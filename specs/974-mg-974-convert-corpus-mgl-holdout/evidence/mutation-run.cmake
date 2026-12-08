@@ -168,6 +168,25 @@ if(STEM STREQUAL "taxonomy")
     file(WRITE "${WORK}/tx-network/${_c}" "import urllib.request  # planted\n${_t}")
 endif()
 
+if(STEM STREQUAL "loader")
+    # Mirrors ld-<case>: the old test, tmpclean.py, scripts/experiments/*.py with the sidecars and the source list, the
+    # prompt sets and the preregistration, and the single-reader scan. The fixture trees are planted by each test itself.
+    set(_c "scripts/experiments/corpus.py")
+    foreach(_m base clean planted sidecars reader)
+        set(_r "${WORK}/ld-${_m}")
+        mirror_files("${_r}" tests/r6/corpus/test_corpus_loader.py tests/r6/runner/tmpclean.py
+                     scripts/experiments/prompt_attributes.json scripts/experiments/holdout_attributes.json
+                     scripts/experiments/corpus_sources.json docs/lab/engineering/protocol/prompts/tuning.json
+                     docs/lab/engineering/protocol/prompts/holdout.json docs/lab/engineering/protocol/preregistration-v1.json
+                     tests/governance/r7/corpus_single_reader_test.cmake)
+        mirror_experiments("${_r}")
+    endforeach()
+    plant_edit("${WORK}/ld-clean/${_c}" "rec[\"label\"] = f\"recorded {model} {rec['date']}\"" "rec[\"label\"] = f\"recorded {model}\"")
+    plant_edit("${WORK}/ld-planted/${_c}" "            elif not rec[\"plan_sha256_ok\"]:" "            elif False:")
+    plant_edit("${WORK}/ld-sidecars/scripts/experiments/prompt_attributes.json" "\"6/8\"" "\"3/4\"")
+    file(WRITE "${WORK}/ld-reader/scripts/experiments/e99/mine.py" "p = 'C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/x/cells.jsonl'\n")
+endif()
+
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"
                         "-DLOG=${EVIDENCE}/${STEM}.mutation-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=900
