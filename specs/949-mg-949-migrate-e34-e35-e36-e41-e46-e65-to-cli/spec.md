@@ -13,6 +13,32 @@ with Track C equivalence proofs (round7-plan.md MG-949; equivalence-checklist.md
 E36, E41, E46, E65; row O10, section 5.5; shared M1 design D1-D9 in specs/930-mg-930-migrate-e02-to-cli/research.md and
 the M4 decisions W1-W9 in specs/940-mg-940-migrate-e51-e48-e49-to-cli/research.md)."
 
+## Clarifications
+
+### Session 2026-12-08
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: main at the branch point,
+  6e8d4b0bd5 (the full sha in the CMake registration), exported once for the whole `scripts/experiments` tree with
+  `mg_evidence equiv export` (the old scripts import `stats.py` beside them), as the wave-2 registration does.
+- Q: Which bounds do the real dry runs use, identical on both sides? → A: E34 none (the built-in planted corpus, mock
+  arms); E35 seed 11 and PER_TOOL 5; E36 SEEDS 11, 12, 13; E41 SEED 11 and CASES 20; E65 BRIEFS main-01 and main-02
+  with development songs and their sidecars as stand-ins under those names on a planted root; E46 the smoke grid
+  (GRID smoke, BARS 8 and 16, TRACKS 1 and 2, WARMUP 1, ITERATIONS 2). The old side gets the bounds by a line edit of
+  the oracle text (old scripts unedited in git), the new side by test overrides; none of these seeds is on a
+  registered seed list.
+- Q: Who reads the repository fixtures the old analyses read (E34 corpus manifest, E41 verdict tables, E65 sidecars)?
+  → A: E34's manifest and E41's verdict tables are read by the C++ analysis from the root named in steps.json, as E42
+  reads its set; E65's re-targeted brief files are written by the step list before each call (they are inputs of the
+  call's argv, as E42 writes its brief files), with the old bytes.
+- Q: Are the timings E46 reports compared? → A: no; the timing values of real runs differ between any two runs, so the
+  real smoke-grid run compares the grid structure, coverage and outcome only, and the slopes, shares and ratios are
+  compared byte for byte on planted 35-cell reports (row E46: D, P).
+- Q: What is each entry's not_run case? → A: the runner's not_run record when the entry analysis exits non-zero (a
+  missing required key planted in a recorded file), compared with the old script's raised error on the same planted
+  input (both give a run without a result.json outcome).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The actor is the research lead, who runs a registered entry through the repository runner
