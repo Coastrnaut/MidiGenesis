@@ -79,3 +79,7 @@ the implementation is as below.
   run. The cases are those of T013, T014, T020 and T021.
 - An unknown or malformed value the old code met with a KeyError gives exit 1 `entry.analysis_error` (a run technical
   failure, as before).
+- Key table lines confirmed at the merge-base (T005): `error.code` is written at src/cli/studio_core.cpp:990-994, and
+  the envelope `revision` at studio_core.cpp:999-1004 (null without a branch snapshot). `revision show` writes its
+  result at src/cli/studio_branch.cpp:284-298. The catalog line studio_catalog.cpp:172 is unchanged. The lines moved,
+  the classes did not.

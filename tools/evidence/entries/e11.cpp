@@ -268,7 +268,14 @@ EntryOutput analyze(const EntryInput& in) {
                 rd.exclude(unit, c.failReason());
                 status = c.timeout() ? "excluded:timeout" : "excluded:exit " + std::to_string(c.code());
             } else {
-                const Json r = c.env && (*c.env)["result"].isObject() ? (*c.env)["result"] : Json::object();
+                Json r = c.env && (*c.env)["result"].isObject() ? (*c.env)["result"] : Json::object();
+                if (c.code() == 0 && c.env) {
+                    // Condition 10 (contract key table): an exit-0 `lab rank` reply always carries result.ranking and
+                    // its order (src/evolution/lab_commands.cpp:472, src/analysis/ranking.cpp:334), so a missing one
+                    // fails the analysis (exit 5) instead of the old `missing_output` default.
+                    const Json& rr = needObject(*c.env, "result", "", c.path);
+                    need(needObject(rr, "ranking", "result", c.path), "order", "result.ranking", c.path);
+                }
                 const Json& ranking = r["ranking"];
                 const Json order = ranking.isObject() ? ranking["order"] : Json();
                 if (c.code() != 0 || !order.isArray() || order.size() == 0) {
