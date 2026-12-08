@@ -63,7 +63,7 @@ mgh::JsonValue jnumber(const std::string& spelling);
 mgh::JsonValue jarray(const std::vector<std::string>& items);
 mgh::JsonValue jobject();
 // Python `json.dumps(v, indent=2, sort_keys=True)` byte form (ASCII escapes for non-ASCII, as ensure_ascii does).
-std::string pyDumps(const mgh::JsonValue& v);
+std::string pyDumps(const mgh::JsonValue& v, bool ensureAscii = true);  // false: UTF-8 kept, as ensure_ascii=False
 // `entries[*].id -> entries[*][field]` as text, for status maps of run-all summaries and plans.
 std::map<std::string, std::string> byId(const mgh::JsonValue& doc, const std::string& field);
 std::string show(const std::map<std::string, std::string>& m);  // {A: x, B: y}
