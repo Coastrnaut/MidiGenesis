@@ -201,6 +201,21 @@ MG_TEST_MAIN(mgl_core_check) {
         CHECK(loaded.ok() && loaded.document->key->tonic == "G" && loaded.document->harmonies.size() == 1);
         auto newer = mg::mgl::migrateJson(mg::Json::parse(R"({"mgl_version":2})").value());
         CHECK(!newer.ok() && mg::mgl::countCode(newer.diagnostics, "mgl.migrate.newer_version") == 1);
+        // docs/lab/macos.md MAC-TEST-028: a legacy meter or bar count that MGL text cannot carry is refused with
+        // mgl.migrate.invalid_legacy (before: cast and printed as text that does not parse again).
+        for (const char* bad : {R"("meter":[-1,4],"sections":[{"label":"a","bars":4}])", R"("meter":[0,4],"sections":[{"label":"a","bars":4}])",
+                                R"("meter":[4,3],"sections":[{"label":"a","bars":4}])", R"("meter":[4,0],"sections":[{"label":"a","bars":4}])",
+                                R"("meter":[4,4],"sections":[{"label":"chorus","bars":4294967296}])",
+                                R"("meter":[4,4],"sections":[{"label":"chorus","bars":-2}])"}) {
+            auto j = mg::Json::parse(std::string(R"({"title":"L","tempo":100,"key":{"tonic":0,"scale":"major"},)") + bad + "}");
+            CHECK(j.ok());
+            auto m = mg::mgl::migrateJson(j.value());
+            CHECK(!m.ok() && mg::mgl::countCode(m.diagnostics, "mgl.migrate.invalid_legacy") == 1);
+        }
+        auto edge = mg::mgl::migrateJson(
+            mg::Json::parse(R"({"title":"L","genre":"pop","tempo":100,"key":{"tonic":0,"scale":"major"},"meter":[7,8],
+                "sections":[{"label":"a","type":"verse","bars":2147483647}],"tracks":[{"role":"bass","engine":"bass_octave"}]})").value());
+        CHECK(edge.ok());
     }
 
     // MG-157: a generator-free plan compiles to exact notes; an engine plan compiles to identical MIDI per seed.
