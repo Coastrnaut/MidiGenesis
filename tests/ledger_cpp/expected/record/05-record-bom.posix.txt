@@ -1,0 +1,4 @@
+exit 0
+ledger changed: 148942 diff lines, sha256 25c5c291647eb01a5be2953483ae0d0e0bcd5ce9a16d087436c6899f25d8433b
+--- stdout
+recorded 6 checks for MG-869

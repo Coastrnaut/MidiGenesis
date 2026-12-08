@@ -3,7 +3,9 @@ planted loopback TCP listener and UDP socket (and agrees with Get-NetTCPConnecti
 and 3: the analysis on a simulated studio CLI (planted endpoints and mock categories), then the real E15 entry through
 the repository's runner on a planted root with the slot's binaries (a dry run, never of record). The only sockets
 opened are the planted child's loopback ones; nothing connects anywhere. macOS and Linux (MAC-TEST-009): the poller
-reads lsof, and plain lsof output stands in for the cmdlets (the same tool, so there it checks the parsing only)."""
+reads lsof, and plain lsof output stands in for the cmdlets (the same tool, so there it checks the parsing only). Linux
+(fix round F2): a bound-only TCP socket has no readable address there, so the Bound sweep reports it with an empty local
+address and the checks accept that form (bound_seen)."""
 import importlib.util
 import json
 import os
@@ -57,6 +59,13 @@ def listed_ports(pid):
     return ",".join(ports["TCP"]) + ";" + ",".join(ports["UDP"])
 
 
+def bound_seen(rows, port):
+    """True when the Bound sweep rows hold the planted bound-only socket on 127.0.0.1:`port`; on Linux lsof lists it
+    only as a TCP `sock` file, reported with an empty local address (run_experiment.lsof_unnamed_tcp)."""
+    want = {f"127.0.0.1:{port}", ""} if RX.LINUX else {f"127.0.0.1:{port}"}
+    return any(e.get("state") == "bound" and e["local"] in want for e in rows)
+
+
 def load():
     spec = importlib.util.spec_from_file_location("e15_analysis", ANALYSIS)
     mod = importlib.util.module_from_spec(spec)
@@ -102,7 +111,7 @@ def poller_checks(c):
         print(f"[timing] Bound sweep: {poll['bound_sweeps']} sweeps in a {hold} s child; measuring again")
     port = int(out.decode().split()[0])
     bound = [e for e in poll["endpoints"] if e.get("state") == "bound"]
-    c.expect(code == 0 and any(e["local"] == f"127.0.0.1:{port}" for e in bound) and poll["bound_sweeps"] >= 2
+    c.expect(code == 0 and bound_seen(bound, port) and poll["bound_sweeps"] >= 2
              and poll["bound_interval_ms"] == 1000,
              f"the Bound sweep sees the planted bound-only socket: {bound} sweeps {poll.get('bound_sweeps')} "
              f"{poll.get('error')}")
@@ -112,8 +121,9 @@ def poller_checks(c):
 
 
 class FailingStarts:
-    """Chore C16: the next `fails` Bound-sweep starts (PowerShell; lsof on macOS and Linux) fail (alternately a start OSError and exit 0xC0000142, as in the
-    machine-wide start-failure bursts); every other process call goes through unchanged. `failed` keeps the -Command
+    """Chore C16: the next `fails` Bound-sweep starts (PowerShell; lsof on macOS and Linux) fail (alternately a start
+    OSError and exit 0xC0000142 as in the machine-wide start-failure bursts on Windows, exit 127 elsewhere); every other
+    process call goes through unchanged. `failed` keeps the -Command
     text of each failed start (its last argument names the pid the sweep was asked about)."""
 
     def __init__(self, fails):
@@ -131,8 +141,8 @@ class FailingStarts:
             self.fails -= 1
             self.failed.append(cmd[-1])
             if self.fails % 2:
-                raise OSError("[WinError 1114] planted start failure")
-            return subprocess.CompletedProcess(cmd, 0xC0000142, "", "")
+                raise OSError("[WinError 1114] planted start failure" if os.name == "nt" else "planted start failure")
+            return subprocess.CompletedProcess(cmd, 0xC0000142 if os.name == "nt" else 127, "", "")
         return self.real(cmd, *a, **kw)
 
 
@@ -149,7 +159,7 @@ def start_retry_checks(c, mod):
             retries = []
             with FailingStarts(fails):
                 rows = RX.bound_rows(child.pid, tries, wait, retries)
-            c.expect(rows == clean and len(retries) == fails and any(e["local"] == f"127.0.0.1:{port}" for e in rows),
+            c.expect(rows == clean and len(retries) == fails and bound_seen(rows, port),
                      f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}")
         with FailingStarts(3):
             try:
