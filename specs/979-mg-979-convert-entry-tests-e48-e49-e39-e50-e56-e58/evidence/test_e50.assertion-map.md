@@ -46,7 +46,7 @@ catalog` and `--stage items` on the recorded folder as the step list left it.
 | 214 | no network or process module imported (now: a text scan of the step list; the analysis is C++ under the T1 allow-list) | settings | E50-214 | equivalent |
 | 216 | DEVIATIONS lists the four method notes (now: `entry describe` deviations) | settings | E50-216 | exact |
 
-New checks without an old site: E50-F (fixture manifest), E50-F.root (root rows), E50-S01 (MAX_CODES and RESAMPLES
+New checks without an old site: E50-F (fixture manifest), E50-D01 (TAXONOMY from `entry describe`), E50-F.root (root rows), E50-S01 (MAX_CODES and RESAMPLES
 overridable), E50-B00, E50-RT1 (the C13 raw table of the raw-table case, old EP.raw_table_checks), E50-OV1 (test-mode
 overrides recorded in result.json), E50-O10.* (five refusals, call log), E50-K00/K01 (condition 10: a repair reply
 without errors_after), E50-R01 (condition 5 ruling: the planted raising statistic, exit 1 ZeroDivisionError), E50-R02 and
@@ -57,4 +57,4 @@ site 152: RESAMPLES unneeded: override file (each recorded case's test overrides
 
 Annex extras (not in the residual baseline; evidence/residual-census.md E50):
 site 201: EP.raw_table_checks unneeded: planted case raw-table.json checks the raw table and the kept crashed attempt in C++ (E50-RT1, test_e50.cpp:189-198); the annex's "run without the raw table" wording differs, the mechanism (a planted run instead of the stats helper) is the same
-site 208: mod.TAXONOMY unneeded: E50-209 (test_e50.cpp:236-238) reads tests/r6/mgl/taxonomy/taxonomy.json, the path the TAXONOMY constant names (tools/evidence/entries/e50.cpp:83); a describe check that compares the constant itself is not added (no build in this sweep; listed for the lead)
+site 208: mod.TAXONOMY unneeded: E50-209 (test_e50.cpp:236-238) reads tests/r6/mgl/taxonomy/taxonomy.json, the path the TAXONOMY constant names (tools/evidence/entries/e50.cpp:83); the constant itself is compared through `entry describe --entry E50` with the hand-written path of the old analysis text (92e93de18 line 31) in E50-D01 (test_e50.cpp settingsBlock)

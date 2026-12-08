@@ -98,6 +98,8 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
             "E50-141", "E50 frozen settings: 25 codes, MDE 0.51, arms A..D = code, locator, hint, fix: " + d.brief());
     r.equal(d.integer(c + "RESAMPLES/value"), 10000LL, "E50-151");
     r.equal(d.count("/result/deviations"), std::size_t{4}, "E50-216");
+    // The taxonomy the old test read as mod.TAXONOMY (old 208); hand-written from the old analysis text (92e93de18 line 31).
+    r.equal(d.str(c + "TAXONOMY/value"), std::string("tests/r6/mgl/taxonomy/taxonomy.json"), "E50-D01");
     std::vector<std::string> over;
     for (const auto& k : d.keys("/result/constants"))
         if (d.str(c + k + "/overridable") == "true") over.push_back(k);
