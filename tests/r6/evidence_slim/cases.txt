@@ -52,7 +52,7 @@ claims-usage|claims|2|same
 claims-holm|claims;holm;--root;{ROOT};--out;{WORK}/{SIDE}-claims|0|same
 tables-missing-family|tables;--root;{ROOT};--out;{WORK}/{SIDE}-tables;--family-table;{WORK}/no-family.json|3|same
 drift-missing|drift-check;--manuscript;{WORK}/no-manuscript.md|3|same
-drift-planted|drift-check;--manuscript;{FIX}/drifted-manuscript.md|0|same
+drift-planted|drift-check;--manuscript;{FIX}/drifted-manuscript.md;--tables;{PL}/empty-release|0|same
 reproduce-usage|reproduce|2|same
 release-usage|release|2|same
 release-assemble-no-build|release;assemble;--root;{ROOT};--out;{WORK}/{SIDE}-release|2|same
