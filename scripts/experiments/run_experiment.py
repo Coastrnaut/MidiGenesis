@@ -1788,8 +1788,15 @@ class ForwardingContext(Context):
         args = [str(a) for a in args]
         if args[:1] == ["entry"] and self.test_overrides():
             args += ["--test-overrides", str(self.test_overrides())]
+        if args[:2] == ["entry", "analyze"] and "--root" not in args:  # MG-942 R1, as Context.evidence
+            args += ["--root", str(self.root)]
         ans = self._step("evidence", {"args": args, "timeout": timeout})
-        return ans["exit"], self._envelope(Path(ans["stdout"]).read_bytes())
+        code, envelope = ans["exit"], self._envelope(Path(ans["stdout"]).read_bytes())
+        if code == 1 and envelope and (envelope.get("error") or {}).get("code") == "entry.analysis_error":
+            kind, _, text = envelope["error"]["message"].partition(": ")  # MG-942 R8, as Context.evidence
+            exc = getattr(builtins, kind, None)
+            raise (exc if isinstance(exc, type) and issubclass(exc, Exception) else RuntimeError)(text)
+        return code, envelope
 
     def recorded(self, path):
         p = self._step("recorded", {"path": str(path)})["path"]
