@@ -135,7 +135,7 @@ fs::path repo() {
 
 std::string python() {
     const auto v = mg::platform::getEnv("MG_EVIDENCE_PYTHON");
-    return run::onPath(v && !v->empty() ? *v : std::string("python"));
+    return run::onPath(v && !v->empty() ? *v : std::string(mg::platform::kWindows ? "python" : "python3"));  // PEP 394 off Windows (MAC-RUN-016)
 }
 
 fs::path home() { return run::homePath(); }
