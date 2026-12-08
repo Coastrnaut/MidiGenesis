@@ -404,7 +404,9 @@ void configurations(const Ctx& c, const fs::path& scratch) {
         auto rec = good;
         auto& target = std::string(v.cfg).empty() ? rec : rec.members["configurations"].members[v.cfg];
         target.members[v.key] = v.value;
-        cfgCheck(rec, "EBC-006", v.what, v.want, {v.name});
+        // config_record's relative-path rule (absolute_paths) is re-expressed by the absolute-path refusals.
+        const bool absolute = std::string(v.want) == "absolute_path_in_record";
+        cfgCheck(rec, absolute ? "EBC-015" : "EBC-006", v.what, v.want, {v.name});
     }
     {
         auto rec = good;
@@ -460,8 +462,10 @@ void configurations(const Ctx& c, const fs::path& scratch) {
             v = mgh::parseJson(last);
         } catch (const std::exception&) {
         }
-        c.rep->check(vr.exitCode == 0 && !hb::text(v.find("compiler")).empty() && hb::text(v.find("buildType")) == "Release",
-                     "EBC-012", "the CLI answers --version --json with its compiler and build type");
+        c.rep->check(vr.exitCode == 0 && v.kind == mgh::JsonValue::Kind::Object && !v.members.empty(), "EBC-012",
+                     "the CLI answers --version --json: " + hb::tail(vr.out + vr.err, 300));
+        c.rep->check(!hb::text(v.find("compiler")).empty() && hb::text(v.find("buildType")) == "Release", "EBC-016",
+                     "the CLI's --version --json names its compiler and a Release build type");
         c.rep->check(!hb::text(v.find("sourceCommit")).empty() && hb::text(v.find("sourceCommit")) != std::string(40, 'f'),
                      "EBC-013", "the CLI names a sourceCommit other than a planted freeze commit");
     }
