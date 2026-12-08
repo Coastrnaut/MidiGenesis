@@ -14,10 +14,11 @@
 // match with a recorded-source hash passes only when the allow-list row's `equals` is the census path (or source id)
 // registering the same sha256: a reviewed committed record of that source (MG-975 lead decision). --certificate
 // (registered-run check at the candidate SHA, never run by CTest) also hashes the files under the explicit root
-// out/experiments, refusing any path that resolves under out/r6-holdout or the holdout backup (links and junctions
-// included); it prints paths and hashes only. Self-tests on planted roots run first.
+// out/experiments, refusing any path that resolves under a folder given with --forbid (the operator passes the sealed
+// holdout folder and its backup; links and junctions included; certificate mode refuses to run without --forbid, and
+// no test source names those folders); it prints paths and hashes only. Self-tests on planted roots run first.
 //   mg_core_tests r7_recorded_inputs_no_peek --repo DIR --git EXE --work DIR [--evidence EXE] [--scan DIR]...
-//                                            [--certificate]
+//                                            [--certificate --forbid DIR...]
 // With --evidence it also checks that `mg_evidence entry analyze` refuses a recorded file without a manifest
 // (steps.json) of the same run and a listing of another run (--refusal runs only that part).
 #include "files.h"
@@ -391,6 +392,7 @@ int refusal(mgh::Report& rep, const fs::path& evidence, const fs::path& work) {
 MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
     fs::path repo, git = "git", work, evidence;
     std::vector<std::string> scanRoots;
+    std::vector<std::string> forbidArgs;
     bool certificate = false, refusalOnly = false;
     for (int i = 1; i < argc; ++i) {
         const std::string k = argv[i];
@@ -401,11 +403,12 @@ MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
         else if (k == "--scan") scanRoots.push_back(next());
         else if (k == "--evidence") evidence = next();
         else if (k == "--certificate") certificate = true;
+        else if (k == "--forbid") forbidArgs.push_back(next());
         else if (k == "--refusal") refusalOnly = true;
     }
     if (work.empty() || (refusalOnly ? evidence.empty() : repo.empty())) {
         std::fprintf(stderr, "usage: r7_recorded_inputs_no_peek --repo DIR --git EXE --work DIR [--scan DIR]... "
-                             "[--certificate] | --refusal --evidence EXE --work DIR\n");
+                             "[--certificate --forbid DIR...] | --refusal --evidence EXE --work DIR\n");
         return 2;
     }
     mgh::Report rep(refusalOnly ? "r7_recorded_inputs_refusal" : "r7_recorded_inputs_no_peek");
@@ -418,8 +421,12 @@ MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
         const Lists l = readLists(repo, 72, 74, 22);
         std::vector<std::string> errors = l.errors;
         std::size_t hashed = 0;
-        std::vector<fs::path> forbidden = {fs::weakly_canonical(repo / "out" / "r6-holdout"),
-                                           fs::weakly_canonical(repo.parent_path() / "MidiGenesis-holdout-backup")};
+        std::vector<fs::path> forbidden;
+        for (const auto& f : forbidArgs) forbidden.push_back(fs::weakly_canonical(fs::absolute(f)));
+        if (certificate && forbidden.empty()) {
+            rep.check(false, "NP-103", "--certificate needs --forbid for each sealed folder (never walked without it)");
+            return rep.finish();
+        }
         const auto found = scan(repo, git, scanRoots, certificate, forbidden, l, errors, hashed);
         for (const auto& e : errors) rep.check(false, "NP-100", e);
         for (const auto& f : found) rep.check(false, "NP-101", f.path + " " + f.sha + " matches a " + f.kind);

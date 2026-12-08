@@ -122,7 +122,8 @@ fails.
 - A stand-in that hangs is stopped by the call's own timeout; the test's CTest timeout (600 s) is a backstop only.
 - A scan root outside tests/ or specs/ is refused; the CTest check never walks out/.
 - Certificate mode (candidate SHA only, never run by CTest) refuses any path resolving under the holdout folder or its
-  backup, links included, and prints paths and hashes only.
+  backup, links included, and prints paths and hashes only. The operator passes both folders with `--forbid`; without
+  it the mode refuses to run, and no test source names those folders (`governance.r7_tests_no_holdout_names`).
 - A capture folder whose outputs depend on time or commit lists those keys as volatile; no other byte may differ.
 
 ## Requirements *(mandatory)*
