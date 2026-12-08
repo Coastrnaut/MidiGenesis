@@ -200,12 +200,63 @@ endforeach()
 # built in tests/r6/paper/claims/ (plus the repository inventory, written to a temporary folder); offline, never of
 # record. Tests: governance.r6_family_holm_once, governance.r6_claim_table_rules,
 # governance.r6_claim_table_no_instrument_backing, governance.r6_claim_table_weights.
-foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instrument_backing claim_table_weights)
-    add_test(NAME governance.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/claims/test_${_mg_r6x}.py")
-    set_tests_properties(governance.r6_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
-endforeach()
+# MG-973: converted from tests/r6/paper/claims/test_<name>.py; `mg_evidence claims holm|table` as subprocesses on
+# planted roots from tests/r6/hb/hb_claims_root.h; the stats.holm call count stays residual_family_holm_once.py.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_rules
+    PROGRAM r6_claim_table_rules RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_rules.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_rules.py)
+add_test(NAME governance.r6_claim_table_rules COMMAND mg_core_tests r6_claim_table_rules ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_rules PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_rules: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_family_holm_once
+    PROGRAM r6_family_holm_once RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/family_holm_once.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_family_holm_once.py
+    SUBPROCESS_SCRIPTS tests/r6/paper/claims/residual_family_holm_once.py)
+add_test(NAME governance.r6_family_holm_once COMMAND mg_core_tests r6_family_holm_once ${_mg_hb_args})
+set_tests_properties(governance.r6_family_holm_once PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_family_holm_once: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_weights
+    PROGRAM r6_claim_table_weights RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_weights.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_weights.py)
+add_test(NAME governance.r6_claim_table_weights COMMAND mg_core_tests r6_claim_table_weights ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_weights PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_weights: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_no_instrument_backing
+    PROGRAM r6_claim_table_no_instrument_backing RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_no_instrument_backing.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_no_instrument_backing.py)
+add_test(NAME governance.r6_claim_table_no_instrument_backing COMMAND mg_core_tests r6_claim_table_no_instrument_backing ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_no_instrument_backing PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_no_instrument_backing: OK" TIMEOUT 300)
+endif()
 
 # MG-821 (R6-082): Results v2 tables (evidence.py tables): marked Markdown fragments and inline numbers rendered from
 # the result files, the experiments file and the claims family table, on planted roots from

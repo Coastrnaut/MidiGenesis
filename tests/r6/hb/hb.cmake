@@ -4,6 +4,7 @@
 # Included by tests/r6/experiments.cmake.
 if(NOT TARGET hb_test_support)
     add_library(hb_test_support STATIC
+        "${CMAKE_CURRENT_LIST_DIR}/hb_claims_root.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/hb_evidence.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/hb_pipeline_root.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/hb_planted_repo.cpp"
