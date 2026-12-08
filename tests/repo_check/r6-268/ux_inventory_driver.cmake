@@ -37,9 +37,10 @@ endfunction()
 # Per-platform normalisation of Qt standard dialogs (MAC-TEST-026 cause D, fix round F5, 2026-12-07; reversible lead
 # decision). The baseline is recorded on Windows. On macOS QMessageBox::setWindowTitle does nothing (Apple's guideline:
 # message boxes have no title), so a live run records "QMessageBox:" with an empty title where Windows records
-# "QMessageBox:About MidiGenesis". Off Windows only, a live QMessageBox/QFileDialog/QInputDialog record with an empty
-# title takes the title of the baseline dialogs of the same class opened by the same menu action, when they agree on one
-# title. Everything else is compared as recorded: a record with a title is never touched, nor is any MidiGenesis
+# "QMessageBox:About MidiGenesis"; QMessageBox::about is also non-modal there (shown, not exec'd). Off Windows only, a
+# live QMessageBox/QFileDialog/QInputDialog record with an empty title takes the title of the baseline dialogs of the
+# same class opened by the same menu action, when they agree on one title; a QMessageBox restored this way also takes
+# that baseline record's modal flag. Everything else is compared as recorded: a record with a title is never touched, nor is any MidiGenesis
 # dialog, a missing dialog or an extra one. Windows never runs this (NORMALISE_DIALOGS defaults to OFF there), so the
 # Windows baseline and its result stay byte-identical. -DNORMALISE_DIALOGS=ON|OFF overrides the default.
 if(NOT DEFINED NORMALISE_DIALOGS)
@@ -97,6 +98,7 @@ function(normalise_dialogs live_file)
                         string(JSON btitle GET "${base_dialogs}" ${k} title)
                         if(hits EQUAL 0 OR NOT btitle STREQUAL found)  # count distinct titles only
                             set(found "${btitle}")
+                            string(JSON found_modal GET "${base_dialogs}" ${k} modal)
                             math(EXPR hits "${hits} + 1")
                         endif()
                         break()
@@ -108,6 +110,13 @@ function(normalise_dialogs live_file)
                 string(REPLACE "\"" "\\\"" esc "${esc}")
                 string(JSON live_dialogs SET "${live_dialogs}" ${i} title "\"${esc}\"")
                 string(JSON live_dialogs SET "${live_dialogs}" ${i} name "\"${cls}:${esc}\"")
+                if(cls STREQUAL "QMessageBox")  # QMessageBox::about is non-modal on macOS
+                    if(found_modal)
+                        string(JSON live_dialogs SET "${live_dialogs}" ${i} modal true)
+                    else()
+                        string(JSON live_dialogs SET "${live_dialogs}" ${i} modal false)
+                    endif()
+                endif()
                 message(STATUS "ux_inventory_driver: ${cls} opened by ${entry} has no window title on this platform; "
                                "title '${found}' taken from the baseline")
                 set(changed TRUE)

@@ -814,11 +814,12 @@ foreach(_r7 IN ITEMS python_math python_rng draw_order)
     add_test(NAME core.r7_stats_${_r7} COMMAND mg_core_tests r7_stats_check ${_r7} "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins")
     set_tests_properties(core.r7_stats_${_r7} PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_${_r7}: OK" TIMEOUT 300)
 endforeach()
-# Planted: a forged runtime takes the 4 ULP path and says so; a large-x erfc pin 5 ULP off fails on any runtime.
+# Planted: a forged runtime takes the 4 ULP path and says so (against the pins of the runtime that computes the values,
+# a runtime pin set where one exists, chore C48-2); a large-x erfc pin 5 ULP off fails on any runtime.
 add_test(NAME core.r7_stats_python_math_forged_crt COMMAND mg_core_tests r7_stats_check python_math
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins" --crt "ucrtbase 0.0.0.0")
 set_tests_properties(core.r7_stats_python_math_forged_crt PROPERTIES
-    PASS_REGULAR_EXPRESSION "CRT differs from pins: ucrtbase 0.0.0.0 vs ucrtbase 10.0.26100.9711"
+    PASS_REGULAR_EXPRESSION "CRT differs from pins: ucrtbase 0\\.0\\.0\\.0 vs [a-z]"
     FAIL_REGULAR_EXPRESSION "MISMATCH;checks failed" TIMEOUT 300)
 add_test(NAME core.r7_stats_python_math_planted_5ulp COMMAND mg_core_tests r7_stats_check python_math
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins" --crt "ucrtbase 0.0.0.0" --plant erfc5)
@@ -852,9 +853,14 @@ set_tests_properties(core.r7_stats_multiverse PROPERTIES PASS_REGULAR_EXPRESSION
 add_test(NAME core.r7_stats_validate COMMAND mg_core_tests r7_stats_check validate "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference"
          "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/cluster_bootstrap_coverage.json" "${CMAKE_CURRENT_BINARY_DIR}")
 set_tests_properties(core.r7_stats_validate PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_validate: OK" TIMEOUT 900)
+# Chore C48-2 (per-runtime pins, lead decision 2026-12-07): every runtime pin set under tests/fixtures/runtime-pins has
+# every decision identical to the Windows pins and expected files (floating values within 4 ULP or 1e-12 relative,
+# reported), with planted decision changes reported. Committed files only, so it runs on every platform.
+add_test(NAME core.r7_stats_runtime_pins COMMAND mg_core_tests r7_stats_check runtime_pins "${PROJECT_SOURCE_DIR}")
+set_tests_properties(core.r7_stats_runtime_pins PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_runtime_pins: OK" TIMEOUT 300)
 
 # Chore C42 (g): the OK line alone never passes an r7 stats test; a MISMATCH or failed-checks line fails it.
-foreach(_r7 IN ITEMS python_math python_rng draw_order paired proportion association adjust bootstrap power multiverse validate)
+foreach(_r7 IN ITEMS python_math python_rng draw_order paired proportion association adjust bootstrap power multiverse validate runtime_pins)
     set_tests_properties(core.r7_stats_${_r7} PROPERTIES FAIL_REGULAR_EXPRESSION "MISMATCH;checks failed")
 endforeach()
 

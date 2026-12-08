@@ -7,6 +7,8 @@
 #include <sstream>
 
 #include "../support/metric_reference_fixtures.h"
+#include "../support/runtime_pins.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/analysis/metric_registry.h"
 
 using namespace mg;
@@ -18,7 +20,16 @@ std::string readFile(const std::string& path) {
     std::stringstream ss; ss << in.rdbuf();
     return ss.str();
 }
-std::string frozenPath() { return std::string(MG_FIXTURE_DIR) + "/metrics/baseline_v1.txt"; }
+// Chore C48-2: on a math runtime with a runtime pin set (tests/fixtures/runtime-pins/<label>, recorded on that runtime)
+// the snapshot is compared exactly with the set's metrics/baseline_v1.txt (core.r7_stats_runtime_pins checks that every
+// decision there equals the frozen Windows baseline); everywhere else with the frozen baseline, byte for byte.
+std::string frozenPath() {
+    const std::string base = std::string(MG_FIXTURE_DIR) + "/metrics/baseline_v1.txt";
+    const auto set = testfx::runtimePinSetFor(testfx::repoRootAbove(MG_FIXTURE_DIR), platform::mathRuntime());
+    if (!set.empty() && std::filesystem::is_regular_file(set / "metrics" / "baseline_v1.txt"))
+        return (set / "metrics" / "baseline_v1.txt").string();
+    return base;
+}
 std::string replaceFirst(std::string s, const std::string& from, const std::string& to) {
     auto p = s.find(from);
     if (p != std::string::npos) s.replace(p, from.size(), to);

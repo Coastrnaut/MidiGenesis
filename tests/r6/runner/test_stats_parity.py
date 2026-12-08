@@ -952,11 +952,26 @@ def coverage_report(called):
                      f"{', '.join(fn for fn in PORTED if fn in called)}")
 
 
+def oracle_python_differs():
+    """Chore C48-2 (lead decision 2026-12-07): the stats.py parity oracle is pinned to the CPython version the pins
+    were recorded with (tests/r6/stats/r7/pins/crt.json "python", major.minor). Another CPython (for example 3.15,
+    whose math.lgamma differs) is never passed, failed or re-pinned: the test reports Not Run with the reason."""
+    import platform
+    crt = json.loads((ROOT / "tests" / "r6" / "stats" / "r7" / "pins" / "crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    running = ".".join(platform.python_version().split(".")[:2])
+    return None if running == pinned else f"oracle CPython {platform.python_version()} differs from pinned {pinned}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
     ap.add_argument("--studio-core")
     a = ap.parse_args()
+    reason = oracle_python_differs()
+    if reason:
+        print(f"r6_stats_parity: Not Run ({reason})")
+        return 0
     vectors = json.loads((FIX / "parity_vectors.json").read_text(encoding="utf-8"))
     failures = []
     with tempfile.TemporaryDirectory(prefix="mg666-parity-") as tmp:
