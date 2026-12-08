@@ -33,9 +33,8 @@ the folder of the built `mg_evidence` (for example `build/windows-msvc/Release`)
    call raises `StudioError` (`exit`, `code`, `field`) and is never retried. Avoid the lint hazards: unseeded random,
    wall-clock reads, reads not in fixtures.json, subprocess or socket use, output in set order.
 5. Freeze: `op freeze <name>`. It refuses an empty field, a non-offline cost class or a fixture whose sha256 differs
-   (exit 7), records the lint findings in `prereg.lock.json` (findings never refuse; until the lint scanner MG-959b is
-   merged the list is empty) and fixes the sha256 of prereg.md, run.py and fixtures.json. Do not edit those files
-   afterwards.
+   (exit 7), records the lint findings in `prereg.lock.json` (findings never refuse) and fixes the sha256 of
+   prereg.md, run.py and fixtures.json. Do not edit those files afterwards.
 6. Run: `run --entry docs/lab/experiments/<name>/prereg.md --bin <bin>`. It refuses a file changed after freeze
    (`freeze_mismatch`, `fixture_mismatch`, exit 7) and writes `results/run.json`; exit 5 means run.py itself failed.
 7. Check the record: `op verify --session exp-<name> --chain --schema` (outcome `verified`), and replay it agent-free:

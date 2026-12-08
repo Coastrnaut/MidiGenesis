@@ -15,9 +15,10 @@ group is returned) and `deviation` (M-4 applies, with its deviation-log row). Ro
 to section 5.2 after MG-960 was specified; it belongs to MG-909 and the entry migrations (the per-entry records beside
 this file) and is not part of this section.
 
-Open parts at this revision: MG-954b (the reproduce `--track` layer, named MG-994 in the OB merge message) and MG-959b
-(the reproducibility lint) are being finished in another slot; rows O1 (its MG-959 freeze part), O5 and O7 stay
-`pending` until the lead reports them on main. Row O9 is `pending` until MG-961, MG-963 and MG-964 add their proof.
+MG-954 Part 2 (the reproduce `--track` layer, named MG-994 in the OB merge message) and MG-959b (the reproducibility
+lint) merged at c0eb92a38 (records: specs/954-mg-954-mg-evidence-reproduce/amendments/001.md and
+specs/959-mg-959-mg-evidence-op-new-experiment/amendments/001.md); rows O1, O5 and O7 are written from that evidence.
+Row O9 is `pending` until MG-963 and MG-964 add the wrapper proof (MG-961's skills part is in the row).
 
 ## Inputs and registration
 
@@ -36,12 +37,12 @@ Open parts at this revision: MG-954b (the reproduce `--track` layer, named MG-99
 ## Rows
 
 ### O1 freeze check|write, registry order and reuse keys
-- **Features**: MG-914 (freeze check/write, pass c4cffbeea), MG-908 (registry order and reuse keys, pass 9036fa1f7), MG-959 (op freeze, merged a4448821a; lint part MG-959b open)
-- **Inputs**: the repository experiments file, frozen.json, registry and rules, read only and on a copy for write (D); tests/evidence/freeze/fixture two-entry experiments file and tests/evidence/freeze/new/*.md new entries (S); planted edits of fixture copies and 14 planted registry defects (P); op freeze synthetic experiments in the op_check.py work root (S)
-- **Compared**: freeze.py --check/--write exit and stdout (CRLF read as LF), frozen.json and multiplicity_registry.json sha256 after write; evidence.py registry check/order/reuse-key exit, stdout and stderr, registry --write bytes; studio.py op freeze lock and tree bytes
-- **Revisions**: old scripts/experiments at 19d282eb1 (freeze.py) and 387fe0603 (evidence.py registry), new c4cffbeea and 4b6e6d62c; op freeze old b034613a2, new a4448821a
-- **Fields**: identical 53 freeze case records (check 12, write 21, new entry 12, result-p 6, repository 2) plus the MG-908 registry cases and the op freeze tree, within tolerance 0, different 0
-- **Verdict**: pending (MG-959b lint findings in prereg.lock.json; MG-914 and MG-908 parts pass)
+- **Features**: MG-914 (freeze check/write, pass c4cffbeea), MG-908 (registry order and reuse keys, pass 9036fa1f7), MG-959 (op freeze merged a4448821a, lint scanner MG-959b merged c0eb92a38)
+- **Inputs**: the repository experiments file, frozen.json, registry and rules, read only and on a copy for write (D); tests/evidence/freeze/fixture two-entry experiments file and tests/evidence/freeze/new/*.md new entries (S); planted edits of fixture copies and 14 planted registry defects (P); op freeze synthetic experiments and the MG-959b planted lint drafts in the op_check.py work root (S, P)
+- **Compared**: freeze.py --check/--write exit and stdout (CRLF read as LF), frozen.json and multiplicity_registry.json sha256 after write; evidence.py registry check/order/reuse-key exit, stdout and stderr, registry --write bytes; studio.py op freeze lock (with its lint findings) and tree bytes
+- **Revisions**: old scripts/experiments at 19d282eb1 (freeze.py) and 387fe0603 (evidence.py registry), new c4cffbeea and 4b6e6d62c; op freeze old b034613a2, new a4448821a (lint c0eb92a38)
+- **Fields**: identical 53 freeze case records (check 12, write 21, new entry 12, result-p 6, repository 2) plus the MG-908 registry cases and the op freeze tree with its lint findings, within tolerance 0, different 0
+- **Verdict**: pass
 - **Tests**: evidence.r7_freeze, governance.r7_freeze_parity, evidence.r7_registry, evidence.r7_op_new_experiment
 
 | Planted case | Old | New | Match |
@@ -53,7 +54,8 @@ Open parts at this revision: MG-954b (the reproduce `--track` layer, named MG-99
 
 Notes: MG-908 adds the stale entry_sha256, cycle, unknown dependency and malformed-registry cases (equal exit, stdout
 and stderr); MG-959's op freeze cases (empty field, paid cost class, changed fixture byte, missing fixture, second
-freeze, add-only second experiment) are byte-equal trees in evidence.r7_op_new_experiment. Declared (MG-914): an
+freeze, add-only second experiment, and since MG-959b the lintdemo freezes with and without the listed fixture) are
+byte-equal trees in evidence.r7_op_new_experiment. Declared (MG-914): an
 unreadable experiments file exits 3 and an invalid frozen.json or registry exits 5 where freeze.py ends with a
 traceback; regular-expression classes are ASCII.
 
@@ -115,14 +117,14 @@ traceback; regular-expression classes are ASCII.
 | rewritten output blob, non-offline provider (MG-958) | replay_mismatch field files / step refused field provider | same | yes |
 
 ### O5 reproducibility lint and the wording lint
-- **Features**: MG-952 (wording guard in the run finish, pass 2793e8b6e), MG-915 (`result wording`, pass c4cffbeea), MG-959 (op new-experiment/freeze, merged a4448821a; the lint scanner MG-959b open)
-- **Inputs**: every committed result.md (git ls-files, out/ never walked) (D); tests/evidence/runner/md/*.md planted wording files (P); planted drafts for the lint rules (P, MG-959b)
+- **Features**: MG-952 (wording guard in the run finish, pass 2793e8b6e), MG-915 (`result wording`, pass c4cffbeea), MG-959 (op new-experiment/freeze merged a4448821a; the lint scanner MG-959b merged c0eb92a38)
+- **Inputs**: every committed result.md (git ls-files, out/ never walked) (D); tests/evidence/runner/md/*.md planted wording files (P); tests/r6/r7/op_check.py lintdemo drafts run.py, helper.py and seeded.py, frozen with and without the listed fixture (P, MG-959b)
 - **Compared**: (line, rule, text) findings in the same order; lint findings per rule in the same order as studio.py
-- **Revisions**: old run_experiment.py / evidence.py at 23641eb68 and 19d282eb1, new 30ee2d011 and c4cffbeea; lint old b034613a2, new pending
-- **Fields**: identical on the wording findings over every committed result.md and the planted files, within tolerance 0, different 0; lint pending
+- **Revisions**: old run_experiment.py / evidence.py at 23641eb68 and 19d282eb1, new 30ee2d011 and c4cffbeea; lint old studio.py at b034613a2, new c0eb92a38
+- **Fields**: identical on the wording findings over every committed result.md and the planted files, and on the prereg.lock.json lint findings (all five rules, files run.py, helper.py and seeded.py) of both lintdemo freezes, within tolerance 0, different 0 (declared, amendment 959/001: a draft Python cannot parse ends `op.internal` with a different message; no equivalence input holds one)
 - **Required cases**: 12 (five lint rules: unseeded random, wall clock, unlisted reads, network modules, set-order output; seven banned wordings: `no effect`, `no difference`, `did not change`, `same as`, `significant`, `non-significant`, `significantly`)
-- **Verdict**: pending (MG-959b lint scanner and its planted drafts)
-- **Tests**: evidence.r7_run_rendering, evidence.r7_result_check, evidence.r7_op_new_experiment (lint cases with MG-959b)
+- **Verdict**: pass
+- **Tests**: evidence.r7_run_rendering, evidence.r7_result_check, evidence.r7_op_new_experiment (lint cases)
 
 | Planted case | Old | New | Match |
 |---|---|---|---|
@@ -133,6 +135,11 @@ traceback; regular-expression classes are ASCII.
 | sentence with `significant` | same deviation line | same | yes |
 | sentence with `non-significant` | same deviation line | same | yes |
 | sentence with `significantly` | same deviation line | same | yes |
+| lint: unseeded `random` in a draft module | finding `unseeded-random` in prereg.lock.json | same finding, same order | yes |
+| lint: wall-clock read | finding `wall-clock` | same | yes |
+| lint: read of a file not in fixtures.json (and none once it is listed) | finding `unlisted-read` (absent with the fixture listed) | same in both freezes | yes |
+| lint: network module imported by helper.py | finding `subprocess-or-socket` | same | yes |
+| lint: output in set order | finding `hash-order` | same | yes |
 
 ### O6 bundle write|verify and selfcheck
 - **Features**: MG-910 (bundle write/verify/compare, pass b0b12c5c5), MG-908 (selfcheck preflight/postflight, pass 9036fa1f7)
@@ -149,13 +156,13 @@ traceback; regular-expression classes are ASCII.
 | a planted outbound connection attempt (MG-908 outbound probe) | outbound_probe fails, reported | same failed check | yes |
 
 ### O7 clean-room compare and reproduce
-- **Features**: MG-953 (cleanroom, pass b59717922), MG-954 (reproduce Part 1 merged 17022c2d2; Part 2 MG-954b open), MG-910 (compare basis, pass b0b12c5c5)
+- **Features**: MG-953 (cleanroom, pass b59717922), MG-954 (reproduce Part 1 merged 17022c2d2; Part 2, tracks and causes, merged c0eb92a38), MG-910 (compare basis, pass b0b12c5c5)
 - **Inputs**: the MG-791 synthetic fixture run folder bundled in a temporary folder (S); planted bundle pairs, a planted git root with planted commits and a planted reference (P); MG-823's planted pipeline root with a synthetic evidence-build record (P)
-- **Compared**: cleanroom-report.json and .md byte for byte (run-id timestamp blanked); reproduce-report.json and stdout byte for byte (output folder name blanked)
-- **Revisions**: old evidence.py at 2793e8b6e, new 17022c2d2 (MG-954b pending)
-- **Fields**: identical on every compare and reproduce report of Part 1, within tolerance 0, different 0
-- **Verdict**: pending (MG-954b track layer and its cases)
-- **Tests**: evidence.r7_cleanroom, governance.r6_cleanroom_compare, governance.r6_cleanroom_planted_diff, evidence.r7_reproduce, governance.r6_reproduce_rebuilds, governance.r6_reproduce_planted_difference, governance.r6_reproduce_timing_tolerated, governance.r6_reproduce_wrong_build (each once per tool)
+- **Compared**: cleanroom-report.json and .md byte for byte (run-id timestamp blanked); reproduce-report.json and stdout byte for byte (output folder name blanked); Part 2 has no evidence.py counterpart: reproduce-report.json and stdout byte-equal with and without `--track` under A, B and C, and reproduce-track.json verdicts against the frozen reproduction-rules.md
+- **Revisions**: old evidence.py at 2793e8b6e, new 17022c2d2; Part 2 c0eb92a38
+- **Fields**: identical on every compare and reproduce report, with and without `--track` (volatile `run` and re-run timing blanked), within tolerance 0, different 0
+- **Verdict**: pass
+- **Tests**: evidence.r7_cleanroom, governance.r6_cleanroom_compare, governance.r6_cleanroom_planted_diff, evidence.r7_reproduce, governance.r6_reproduce_rebuilds, governance.r6_reproduce_planted_difference, governance.r6_reproduce_timing_tolerated, governance.r6_reproduce_wrong_build (each once per tool), evidence.r7_reproduce_tracks
 
 | Planted case | Old | New | Match |
 |---|---|---|---|
@@ -163,6 +170,11 @@ traceback; regular-expression classes are ASCII.
 | a pair that differs in one content byte | different, same first differing offset | same | yes |
 | a pair that differs only in volatile fields | identical, environment fields listed apart | same | yes |
 | `reproduce` on a mock run on the same build | reproduced, 2 entries / 7 files, exit 0 | same report | yes |
+| `--track A`, `B`, `C` on the clean root | report and stdout without `--track` | byte-equal; every entry reproduced, exit 0 | yes |
+| float within its class tolerance | rules: B reproduced_within_tolerance (float_order), A and C failed | same verdicts | yes |
+| float outside tolerance, changed category | rules: failed, unexplained (A, B, C) | same | yes |
+| changed manifest input hash (Track B) | rules: failed, input_drift | same | yes |
+| library_unspecified cause entry (A, B) | rules: not_reproduced, exit 5 | same | yes |
 
 ### O8 release assemble|check, lineage, claims tables and drift
 - **Features**: MG-955 (release, pass b59717922), MG-910 (lineage, pass b0b12c5c5), MG-911 (claims holm/table, tables render/drift, pass b0b12c5c5)
@@ -219,6 +231,7 @@ delivering feature's spec, plan or log before its group merged (checked with `gi
 | reproduce-report.json | re-run is `mg_evidence run-all --rerun-all` (with `--python`, `--runner`) | MG-954 | 7af8f9592 | 17022c2d2 | none |
 | release-manifest.json | run-all child `mg_evidence run-all`; citations.py from the root | MG-955 | 943f1dfdd | 17022c2d2 | release manifest bytes where the step command is recorded |
 | (none) | none (wrapper_version keeps studio.py's string) | MG-956, MG-957, MG-958, MG-959 | 6a612974e | a4448821a | none |
+| reproduce-track.json | none (new file, schema docs/cli/schema/evidence-reproduce-track.schema.json); MG-959b: an unparseable draft's `op.internal` message | MG-954 Part 2, MG-959b | 334f5692d | c0eb92a38 | none |
 
 Declared for groups not yet merged (FR-014: they get a table row with their merge commit once merged):
 
@@ -337,7 +350,7 @@ Open items for research at merge:
 - MG-958's replay harness plants one tamper kind; the four O4 tamper kinds are covered by op verify (MG-957) and
   transcript verify (MG-908), so O4 passes; replay refuses any unverified session before running (op.replay.unverified).
 - The skill command rows (old to new) come with MG-961 and are listed under O9 when it merges.
-- MG-954b and MG-959b rows are added when the lead reports them on main.
+- MG-954 Part 2 and MG-959b: path-map row for `--track` landed with c8caa4c34; the lint scanner is inside `mg_evidence op freeze` (studio.py op freeze lint, already in the op freeze row).
 
 ## Research checks at merge
 
