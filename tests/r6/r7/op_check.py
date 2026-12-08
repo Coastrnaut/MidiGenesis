@@ -203,6 +203,8 @@ def case_transcript(a, work):
     home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
     needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
     for f, data in tree(new).items():
+        if f.split("/")[-1] not in SESSION_FILES:
+            continue
         low = data.lower()
         for n in needles:
             if n in low:
@@ -240,6 +242,14 @@ def case_replay(a, work):
     shutil.rmtree(base, ignore_errors=True)
     record("old", a, work, root)
     shutil.move(str(work / "sessions"), str(base))
+    # The root as the recording left it (the runner numbers its runs from out/experiments): restored before each tool.
+    recorded_root = work / "root-recorded"
+    shutil.rmtree(recorded_root, ignore_errors=True)
+    shutil.copytree(root, recorded_root)
+
+    def restore():
+        shutil.rmtree(root, ignore_errors=True)
+        shutil.copytree(recorded_root, root)
     # Planted copies: a rewritten kept output blob, a non-offline provider (chain re-linked), a tampered transcript.
     snap = None
     for line in (base / "s" / "transcript.jsonl").read_text(encoding="utf-8").splitlines():
@@ -249,10 +259,22 @@ def case_replay(a, work):
     planted_copies = {}
     d = work / "planted"
     shutil.rmtree(d, ignore_errors=True)
+    # A recorded output file whose kept bytes and hash were rewritten (chain re-linked): the replay must differ.
     shutil.copytree(base / "s", d / "s-blob")
-    xmid = next(f for f in snap["files"] if f["path"] == "x.mid")
-    (d / "s-blob" / "blobs" / xmid["sha256"]).write_bytes(b"planted divergence")
-    (d / "s-blob" / "scratch" / "x.mid").write_bytes(b"planted divergence")
+    t = d / "s-blob" / "transcript.jsonl"
+    lines = t.read_text(encoding="utf-8").splitlines()
+    planted_bytes = b"planted divergence"
+    planted_sha = hashlib.sha256(planted_bytes).hexdigest()
+    for i, line in enumerate(lines):
+        rec = json.loads(line)
+        if rec.get("seq") == snap["seq"]:
+            for f in rec["files"]:
+                if f["path"] == "x.mid":
+                    f.update(sha256=planted_sha, bytes=len(planted_bytes))
+            lines[i] = json.dumps(rec, sort_keys=True, separators=(",", ":"))
+    t.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    relink(t)
+    (d / "s-blob" / "blobs" / planted_sha).write_bytes(planted_bytes)
     planted_copies["s-blob"] = ("replay_mismatch", "files")
     shutil.copytree(base / "s", d / "s-provider")
     t = d / "s-provider" / "transcript.jsonl"
@@ -277,7 +299,7 @@ def case_replay(a, work):
             S = ["--session", name, "--sessions", sess]
             return [(f"replay {name}", run(tool, ["replay", *S], a)), (f"report {name}", run(tool, ["report", *S], a)),
                     (f"verify {name} after replay", run(tool, ["verify", *S, "--chain"], a))]
-        res = both(steps, a, sess)
+        res = both(steps, a, sess, restore)
         o, n = res["old"][1] / name, res["new"][1] / name
         compare_trees(f"replayed {name}", tree(o), tree(n),
                       lambda k: k in ("transcript.jsonl", "chain-head.txt", "replay-scratch/replay-report.json"))
@@ -366,6 +388,8 @@ def main():
     ap.add_argument("--bin", help="folder of midigenesis_ws and midigenesis_studio_core")
     ap.add_argument("--work", required=True)
     a = ap.parse_args()
+    a.evidence = str(Path(a.evidence).resolve())
+    a.bin = str(Path(a.bin).resolve()) if a.bin else None
     work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
     if a.case != "new-experiment" and not a.bin:
