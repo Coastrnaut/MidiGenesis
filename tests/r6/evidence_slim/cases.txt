@@ -1,0 +1,67 @@
+# MG-964 research.r7_evidence_slim: command forms of scripts/experiments/evidence.py, old (the pre-MG-964 evidence.py of
+# the export of tests/r6/evidence_slim/old_rev.txt, its path lines re-pointed by tests/r6/runner/oracle_evidence.py)
+# against new (the forwarding evidence.py). One line per case: <id>|<argv, ';'-separated>|<exit>|<kind>[|out]
+# kind: same (both sides exit <exit>), planted (a deliberately wrong expected exit: the driver must report it),
+# new-only (the new side only: a declared change). `out`: stdout is compared too (CRLF read as LF, {SIDE} folded back).
+# `{SIDE}` is side-old or side-new (a separate folder per side), `{ROOT}` the repository, `{WORK}` the work folder,
+# `{FIX}` tests/r6/evidence_slim/planted (text inputs), `{PL}` the planted bundles, cycle registry and empty release
+# folder the driver makes in {WORK}/planted. Dev and planted inputs only: never --bin-root, never a registered input,
+# never a path under out/. exit 1 is not an exit code of the forms (R6-061; the results test forms use it for FAIL).
+no-args||2|same
+help|-h|0|same
+unknown-form|nope|2|same
+check|check;--root;{ROOT}|0|same|out
+check-registry-missing|check;--root;{ROOT};--registry;{WORK}/missing-registry.json|3|same
+check-registry-invalid|check;--root;{ROOT};--registry;{FIX}/invalid-registry.json|5|same
+check-registry-cycle|check;--root;{ROOT};--registry;{PL}/cycle-registry.json|5|same
+registry-no-write|registry;--root;{ROOT}|2|same
+registry-write|registry;--write;--root;{ROOT};--registry;{WORK}/{SIDE}-registry.json|0|same|out
+run-all-plan|run-all;--dry-run;--root;{ROOT}|0|same|out
+run-all-two-builds|run-all;--dry-run;--bin-root;{WORK}/a;--dev-bin;{WORK}/b;--root;{ROOT}|2|same
+run-all-resume-conflict|run-all;--resume;{WORK}/r;--dry-run;--root;{ROOT}|2|same
+run-all-jobs|run-all;--dry-run;--jobs;0;--root;{ROOT}|2|same
+run-all-only|run-all;--dry-run;--only;E99;--root;{ROOT}|2|same
+run-all-no-build|run-all;--root;{ROOT};--out;{WORK}/{SIDE}-run|2|same
+bundle-no-target|bundle|2|same
+bundle-missing|bundle;{WORK}/no-run|3|same
+bundle|bundle;{ROOT}/tests/r6/pipeline/bundle/fixture-run;--out;{WORK}/{SIDE}.zip|0|same|out
+verify|verify;{WORK}/{SIDE}.zip|0|same|out
+verify-missing|verify;{WORK}/no-bundle.zip|3|same
+verify-invalid|verify;{PL}/invalid-bundle.zip|3|same
+verify-byte|verify;{PL}/byte-bundle.zip|0|same|out
+cleanroom-usage|cleanroom|2|same
+cleanroom-identical|cleanroom;--reference;{PL}/bundle-a.zip;--candidate;{PL}/bundle-b.zip;--report-dir;{WORK}/{SIDE}-cr-same|0|same|out
+cleanroom-env-only|cleanroom;--reference;{PL}/bundle-a.zip;--candidate;{PL}/env-bundle.zip;--report-dir;{WORK}/{SIDE}-cr-env|0|same|out
+cleanroom-content|cleanroom;--reference;{PL}/bundle-a.zip;--candidate;{PL}/byte-bundle.zip;--report-dir;{WORK}/{SIDE}-cr-byte|0|same|out
+selfcheck-no-target|selfcheck|2|same
+selfcheck-phase|selfcheck;{WORK};--phase;x|2|same
+selfcheck-pre-no-build|selfcheck;{WORK};--phase;pre|2|same
+selfcheck-missing|selfcheck;{WORK}/no-run;--phase;post|3|same
+wording-clean|wording;--root;{ROOT};{FIX}/clean-result.md|0|same
+wording-violation|wording;--root;{ROOT};{FIX}/overclaim-result.md|5|same
+wording-missing|wording;--root;{ROOT};{WORK}/no-result.md|3|same
+results-usage|results|2|same
+results-check|results;check|0|same
+results-self-test|results;self-test|0|same|out
+validity-no-studio|validity;check|2|same
+validity-missing-studio|validity;write;--studio;{WORK}/no-studio.exe|3|same
+validity-summary|validity;summary-check|0|same
+lineage-usage|lineage|2|same
+lineage-missing|lineage;check;{WORK}/no-bundle.zip|3|same
+claims-usage|claims|2|same
+claims-holm|claims;holm;--root;{ROOT};--out;{WORK}/{SIDE}-claims|0|same
+tables-missing-family|tables;--root;{ROOT};--out;{WORK}/{SIDE}-tables;--family-table;{WORK}/no-family.json|3|same
+drift-missing|drift-check;--manuscript;{WORK}/no-manuscript.md|3|same
+drift-planted|drift-check;--manuscript;{FIX}/drifted-manuscript.md|0|same
+reproduce-usage|reproduce|2|same
+release-usage|release|2|same
+release-assemble-no-build|release;assemble;--root;{ROOT};--out;{WORK}/{SIDE}-release|2|same
+release-check-empty|release;check;--root;{ROOT};--release;{PL}/empty-release|3|same
+build-check|build-check;record|0|same
+build-check-usage|build-check;nope|2|same
+build-freeze-check-only|build-freeze;--check-only|0|same
+build-freeze-usage|build-freeze;--check-only;--rebuild|2|same
+cli-reference|cli-reference;check;--program;none|2|new-only
+evidence-absent|check;--root;{ROOT};--evidence-bin;{WORK}/no-evidence-folder|3|new-only
+secret-like|check;--root;{ROOT};--api-key;planted|5|new-only
+planted-wrong-exit|check;--root;{ROOT}|5|planted
