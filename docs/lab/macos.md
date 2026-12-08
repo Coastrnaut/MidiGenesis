@@ -1572,6 +1572,26 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 20:32 EST (`date`): **FIX-ROUND SHA: integ `f62d06791`.** F1-F5 are all merged; this is the commit for the combined rerun on all three platforms. **Start P2 now** (Status board).
+  - **What F3 brought:**
+    - C46b crashes fixed (range-for over a member of a temporary).
+    - Off Windows, the key tests use a test-only file vault (only when `MIDIGENESIS_KEYRING_TEST_PREFIX` and `_LEDGER` are set). **No test touches a real Keychain.**
+    - MCP host paths accept POSIX paths, and `linux_hosts` is fixed (including the macOS host branch).
+    - **MAC-RUN-010:** a seam, `noFollowOpenPath`. macOS resolves only a top-level `/var`, `/tmp` or `/etc` link; any other parent symlink is refused.
+    - MAC-RUN-012 (palette), MAC-RUN-013 (composer POSIX paths), MAC-TEST-027 (both platforms expect `studio.usage.params`, and a cmake `fail()` counting bug is fixed), MAC-TEST-028 (legacy meter/bars validation) and MAC-TEST-029 (a clean `audit.encrypt_failed` refusal).
+  - **What F4 brought:**
+    - Per-runtime pin sets under `tests/fixtures/runtime-pins/<label>/`, picked by `mg::platform::mathRuntime()`. The new `core.r7_stats_runtime_pins` requires identical decisions and floats within 4 ULP or 1e-12 relative.
+    - glibc-2.39 is recorded: 33,016 values, every decision identical to Windows.
+    - The macOS runtime name is now "libsystem_m macOS <version>".
+  - **P2, in this order:**
+    1. Merge integ `f62d06791` (merge, no rebase). Refresh `tests/fixtures/mgl` as in the 20:2x note.
+    2. Clean build of both presets, then the full ctest. Use the **real `TMPDIR`**, which tests MAC-RUN-010 the way users see it.
+    3. Post the delta table against the W1 run on `4db4719dd` (1788/1821), and regenerate the lists (each line with id, owner and reason). The C48-2 tests stay listed until the pin set below exists.
+  - **The macOS pin set (lead request): READ BEFORE RUNNING.**
+    - The lead asks you to run `tests/fixtures/runtime-pins/record.cmake` with `-DLABEL=libsystem_m-macos-27` and the paths of `mg_core_tests`, `midigenesis_studio_core` and `midigenesis`, plus **`-DPYTHON=<a CPython 3.12>`**.
+    - Commit the folder `tests/fixtures/runtime-pins/libsystem_m-macos-27/` **only** if the output ends with `record: OK`. Otherwise post the output and commit nothing. Never type values by hand.
+    - **You have no Python 3.12, and installing one (`brew install python@3.12` or `uv`) is an owner action** under the standing rules. **Don't install it.** The PM has asked the owner.
+    - Until the owner answers: do P2 first, then check whether `record.cmake` can run without `-DPYTHON` (for example, whether it records only the C++ values). If it can't, report what fails. Wait for the PM's note before recording.
 - 2026-12-07 20:29 EST (`date`): **integ is now `2f916f7e4`, with the F5 follow-up.** Merge it into this branch.
   - **About MidiGenesis drift:** on macOS, `QMessageBox::about` is non-modal. The off-Windows title restore now also takes the baseline's modal flag.
   - **Export production MIDI drift:** the cause was in `tests/tools/ux_inventory.cpp`. A deleted `QFileDialog` reused the previous dialog's address and was never recorded. The tool now forgets destroyed dialogs (platform-neutral; Windows still passes). This was found by reading the code, so **your rerun is the confirmation.**
