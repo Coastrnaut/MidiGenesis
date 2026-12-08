@@ -40,7 +40,7 @@ struct FreezeLoad {
 };
 
 // Throws EvidenceError(kExitIo) when the experiments file is unreadable.
-FreezeLoad loadEntries(const fs::path& root);
+FreezeLoad loadFreezeEntries(const fs::path& root);
 std::optional<double> marginOf(const std::optional<std::string>& text);
 std::vector<std::string> entryFamilyProblems(const FreezeEntry& e);
 std::optional<std::string> entryMarginProblem(const FreezeEntry& e);

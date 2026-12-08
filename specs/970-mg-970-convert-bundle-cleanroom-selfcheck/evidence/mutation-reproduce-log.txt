@@ -1,0 +1,15 @@
+case rebuilds-base-1 kind=baseline old=pass new=pass agree=yes
+case rebuilds-base-2 kind=baseline old=pass new=pass agree=yes
+case planted_difference-base-1 kind=baseline old=pass new=pass agree=yes
+case planted_difference-base-2 kind=baseline old=pass new=pass agree=yes
+case timing_tolerated-base-1 kind=baseline old=pass new=pass agree=yes
+case timing_tolerated-base-2 kind=baseline old=pass new=pass agree=yes
+case wrong_build-base-1 kind=baseline old=pass new=pass agree=yes
+case wrong_build-base-2 kind=baseline old=pass new=pass agree=yes
+case setup-inv-1 kind=mutation old=fail new=fail agree=yes
+case rebuilds-inv-1 kind=mutation old=fail new=fail agree=yes
+case difference-inv-1 kind=mutation old=fail new=fail agree=yes
+case timing-inv-1 kind=mutation old=fail new=fail agree=yes
+case wrongbuild-inv-1 kind=mutation old=fail new=fail agree=yes
+case main-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=14

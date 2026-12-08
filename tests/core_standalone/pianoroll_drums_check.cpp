@@ -1,7 +1,7 @@
 // Qt-free layered piano roll drum-lane check (MG-426): links only mg_core; runs in every preset.
 // Acceptance: correct channel mapping; no pitched keyboard confusion.
 // - GM1 percussion names for all 128 notes against the committed oracle table (argv[1]) and, through --dump, against
-//   the independent Python oracle tests/scripts/pianoroll_drums_oracle.py;
+//   the independent oracle tests/scripts/pianoroll_drums_oracle.cpp (MG-968, was Python);
 // - classification and presentation over >= 1,000 random tracks (channels -3..20, random roles): drum lanes if and only
 //   if the channel is 9; notices for drums-role tracks off the percussion channel and for invalid channels; audition
 //   channel; mode and notice texts; pitch view only on percussion tracks; scene carries channel and role;

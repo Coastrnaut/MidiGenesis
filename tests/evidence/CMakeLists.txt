@@ -130,6 +130,67 @@ if(Python3_EXECUTABLE)
                          PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
 endif()
 
+# MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
+# the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core
+   AND TARGET midigenesis)
+    add_test(NAME evidence.r7_run_entry
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_entry_check.py"
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>")
+    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
+    add_test(NAME evidence.r7_run_rendering
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_rendering_check.py"
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
+    # MG-953: `mg_evidence cleanroom` against evidence.py cleanroom (compare pairs, dev clean rooms, planted failures)
+    add_test(NAME evidence.r7_cleanroom
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/cleanroom_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_cleanroom PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cleanroom: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-954: `mg_evidence reproduce` against evidence.py reproduce on MG-823's planted root (reports byte for byte,
+    # the run-of-record guard, committed hashes unchanged, planted failures)
+    add_test(NAME evidence.r7_reproduce
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_reproduce PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-954 Part 2: `mg_evidence reproduce --track A|B|C [--causes FILE]` against reproduction-rules.md on the same
+    # planted root (six planted track cases, the report unchanged by --track, refusals, one planted failing verdict)
+    add_test(NAME evidence.r7_reproduce_tracks
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py" --tracks
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_reproduce_tracks PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce_tracks: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-955: `mg_evidence release assemble|check` against evidence.py release on MG-826's planted root (manifest,
+    # README and outputs byte for byte, planted assemble failures and check cases, refs unchanged)
+    add_test(NAME evidence.r7_release
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/release_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_release PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_release: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
+    # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
+    add_test(NAME evidence.r7_run_all
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_all_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_run_all PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_all: OK")
+endif()
+
 # MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).
 if(Python3_EXECUTABLE)
     add_test(NAME evidence.r7_results
@@ -171,3 +232,26 @@ endif()
 
 # Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
 include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
+
+# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle) on development inputs; the two tools
+# run the same steps one after the other at the same paths (tests/r6/r7/op_check.py). plan, transcript and replay start
+# the studio hosts (Qt targets), so the Qt-free core build skips them; new-experiment needs Python only.
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg_op plan transcript replay)
+        add_test(NAME evidence.r7_op_${_mg_op}
+                 COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case ${_mg_op}
+                         --evidence "$<TARGET_FILE:mg_evidence>" --bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}")
+        set_tests_properties(evidence.r7_op_${_mg_op} PROPERTIES LABELS evidence TIMEOUT 1800
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_op_${_mg_op}: OK"
+                             FAIL_REGULAR_EXPRESSION "FAIL |r7_op_${_mg_op}: FAILED")
+    endforeach()
+endif()
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_op_new_experiment
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case new-experiment
+                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment")
+    set_tests_properties(evidence.r7_op_new_experiment PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
+endif()

@@ -1,0 +1,13 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case base-3 kind=baseline old=pass new=pass agree=yes
+case records-inv-1 kind=mutation old=fail new=fail agree=yes
+case turns-inv-1 kind=mutation old=fail new=fail agree=yes
+case registry-inv-1 kind=mutation old=fail new=fail agree=yes
+case determinism-inv-1 kind=mutation old=fail new=fail agree=yes
+case refusal-inv-1 kind=mutation old=fail new=fail agree=yes
+case canary-inv-1 kind=mutation old=fail new=fail agree=yes
+case freetext-inv-1 kind=mutation old=fail new=fail agree=yes
+case committed-inv-1 kind=mutation old=fail new=fail agree=yes
+case network-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=12

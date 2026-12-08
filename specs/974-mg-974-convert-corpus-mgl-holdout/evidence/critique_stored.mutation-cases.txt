@@ -1,0 +1,17 @@
+# MG-974 governance.r6_critique_stored_corpus: old = test_critique_stored_corpus.py (with stored_subset.py), new =
+# mg_core_tests critique_stored_check (test-only builder stored_builder.cpp over `studio corpus read`). The recorded
+# sources were lost on 2026-12-07, so on the repository both sides print the same skip line (case skip-1); the bodies
+# are compared on mirrored synthetic roots planted by mutation-run.cmake (@WORK@/crit-<case>: a synthetic MG-642 song
+# source, a census naming it and a manifest written by the old builder in that mirror). Both sides take the mirror as
+# their repository root.
+# id|kind|old command|old condition|new command|new condition
+skip-1|baseline|@PYTHON@ -I @SRC@/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: SKIPPED \(local evidence not available|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @SRC@ @WORK@/n-skip|pass=critique stored corpus: SKIPPED \(local evidence not available
+base-1|baseline|@PYTHON@ -I @WORK@/crit-base/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: OK|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @WORK@/crit-base @WORK@/n-base @WORK@/crit-base|pass=critique stored corpus: OK
+# The committed manifest no longer matches its source (item_sha256 zeroed): regeneration and validation differ.
+manifest-inv-1|mutation|@PYTHON@ -I @WORK@/crit-manifest/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: OK|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @WORK@/crit-manifest @WORK@/n-manifest @WORK@/crit-manifest|pass=critique stored corpus: OK
+# A stage record added after the manifest was written: neither selected nor listed with a reason.
+coverage-inv-1|mutation|@PYTHON@ -I @WORK@/crit-coverage/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: OK|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @WORK@/crit-coverage @WORK@/n-coverage @WORK@/crit-coverage|pass=critique stored corpus: OK
+# The S4 fact list is empty: every item carries an empty fact list (the planted empty-facts case, in the data).
+planted-inv-1|mutation|@PYTHON@ -I @WORK@/crit-planted/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: OK|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @WORK@/crit-planted @WORK@/n-planted @WORK@/crit-planted|pass=critique stored corpus: OK
+# Both builders gain a network client (urllib.request import; winsock include).
+offline-inv-1|mutation|@PYTHON@ -I @WORK@/crit-offline/tests/r6/corpus/critique_stored/test_critique_stored_corpus.py|pass=critique stored corpus: OK|@CORE_TESTS@ critique_stored_check @BIN@/midigenesis_studio_core @CMAKE@ @WORK@/crit-offline @WORK@/n-offline @WORK@/crit-offline|pass=critique stored corpus: OK

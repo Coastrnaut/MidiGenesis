@@ -158,3 +158,9 @@ tests/fixtures/mgl/compile/reference.mgl text eol=crlf
 tests/fixtures/mgl/format/extended.canonical.mgl text eol=crlf
 tests/fixtures/mgl/harmony/mixed_meter.mgl text eol=crlf
 tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf
+tests/evidence/entries/m3/real/*.json -text
+# MG-940/941 (condition 9): real studio captures; manifest.json pins the SHA-256 of the exact LF bytes
+tests/evidence/entries/m4/fixtures/captures/** -text
+tests/evidence/entries/e32/** -text
+tests/evidence/entries/e56/** -text
+tests/evidence/entries/e58/** -text

@@ -116,6 +116,10 @@ Args parseArgs(const Command& c, const std::vector<std::string>& words) {
 int runCli(const std::vector<std::string>& argvIn, std::string& out, std::string& err) {
     std::vector<Command> cmds = builtinCommands();
     std::sort(cmds.begin(), cmds.end(), [](const Command& a, const Command& b) { return a.name < b.name; });
+    if (!argvIn.empty())  // MG-956: raw commands (`op`) parse, check and print for themselves
+        for (const auto& c : cmds)
+            if (c.raw && c.name == argvIn[0])
+                return c.raw(std::vector<std::string>(argvIn.begin() + 1, argvIn.end()), out, err);
     std::vector<std::string> argv;
     bool json = false;
     for (const auto& a : argvIn) {

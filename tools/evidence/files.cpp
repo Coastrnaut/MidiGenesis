@@ -41,10 +41,21 @@ bool writeBytes(const fs::path& p, std::string_view data) {
     return static_cast<bool>(out);
 }
 
+namespace {
+void (*g_killPoint)(const std::string&) = nullptr;
+}
+
+void setKillPointHook(void (*hook)(const std::string& label)) { g_killPoint = hook; }
+
+void killPoint(const std::string& label) {
+    if (g_killPoint) g_killPoint(label);
+}
+
 bool atomicWrite(const fs::path& p, std::string_view data) {
     fs::path tmp = p;
     tmp.replace_filename(fs::path(u8".") += p.filename() += fs::path(u8".tmp"));
     if (!writeBytes(tmp, data)) return false;
+    killPoint("atomic:" + pathToUtf8(p.filename()));
     std::error_code ec;
     fs::rename(tmp, p, ec);
     if (ec) {

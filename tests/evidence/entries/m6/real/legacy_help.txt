@@ -1,0 +1,24 @@
+midigenesis 0.1.0 - local-first algorithmic MIDI composition (offline)
+usage:
+  midigenesis --version [--json]   (--json: build provenance as one JSON object)
+  midigenesis generate [--preset ID | --prompt TEXT] [--seed N] [--tempo BPM] [--key NOTE:scale] [--form F] [--strategy ROLE=ID[,ROLE=ID]] [--strict] --out FILE.mid [--project FILE.mgproj]
+  midigenesis validate FILE.mid
+  midigenesis analyze FILE.mid|FILE.mgproj [--weights GENRE] [--all]   (--all: every catalogue metric, not only the 39 baseline ones)
+  midigenesis render FILE.mid|FILE.mgproj --out FILE.wav
+  midigenesis export FILE.mgproj --dir DIR [--name NAME] [--no-audio]
+  midigenesis av FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--fps N]   (audiovisual package + visual feed)
+  midigenesis midi-export FILE.mid|FILE.mgproj --dir DIR [--name NAME] [--articulations none|keyswitch-basic|cc-basic|MAP.json] [--lanes LANES.json] [--exclude-muted]
+  midigenesis batch CONFIG.json --dir DIR
+  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]
+  midigenesis campaign --resume DIR [--max-jobs N]
+  midigenesis reproduce generation_settings.json
+  midigenesis catalog [ID]
+  midigenesis presets   (genre profiles accepted by generate --preset; last line is the total)
+  midigenesis aliases [--resolve TEXT]   (prompt words that select a preset; last line is the total)
+  midigenesis strategies [--search TEXT] [--category C] [--role R] [--seed-policy P] [--include-disabled] [--pins FILE]
+  midigenesis preview ID [--param K=V[,K=V]] [--seed N] [--pins FILE] [--role R] [--start-bar N] [--bars N] [--strict] [--manifest FILE.json] [--out FILE.mid]
+  midigenesis pipeline PIPELINE.json [--seed N] [--project FILE.mgproj] [--out FILE.mid] [--json]
+  midigenesis mgl validate|format|compile|inspect|revision|patch|decompile|registers ...   (run: midigenesis mgl)
+  midigenesis judge flip --set SET.json (--mock KIND[,KIND] | --verdicts FILE.jsonl) [--policy tie|escalate] [--text]   (run: midigenesis judge)
+  midigenesis listen package|rank ...   (blind A/B listening loop; run: midigenesis listen)
+  midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)   (brief adherence JSON)

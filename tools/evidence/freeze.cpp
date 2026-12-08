@@ -244,7 +244,7 @@ const FreezeEntry* FreezeLoad::find(const std::string& id) const {
     return nullptr;
 }
 
-FreezeLoad loadEntries(const fs::path& root) {
+FreezeLoad loadFreezeEntries(const fs::path& root) {
     const auto text = readTextLf(root / pathFromUtf8(kExperimentsFile));
     if (!text) throw EvidenceError(kExitIo, "evidence.io.read", std::string("cannot read ") + kExperimentsFile);
     static const std::regex row("\\| \\[(E[0-9]+)\\]\\(#e[0-9]+\\) \\|[^\\n]*\\| `([0-9a-f]{64})` \\|[ \\t\\r\\f\\v]*");
@@ -405,7 +405,7 @@ std::string multiplicityText(const mg::Json& reg) { return dumps(reg, Form::Pret
 std::vector<std::string> freezeCheck(const fs::path& root, std::size_t* entryCount) {
     const auto frozen = readJsonFile(root / pathFromUtf8(kFrozenFile), kFrozenFile);
     if (!frozen) return {std::string(kFrozenFile) + " missing"};
-    const FreezeLoad l = loadEntries(root);
+    const FreezeLoad l = loadFreezeEntries(root);
     if (entryCount) *entryCount = l.entries.size();
     std::set<std::string> idSet;
     for (const auto& [id, sha] : l.index) idSet.insert(id);
@@ -447,7 +447,7 @@ FreezeWrite freezeWrite(const fs::path& root, std::size_t* entryCount) {
     }
     if (!get(frozen, "entries").isObject())
         throw EvidenceError(kExitValidation, "evidence.validation.frozen", std::string(kFrozenFile) + ": no entries object");
-    const FreezeLoad l = loadEntries(root);
+    const FreezeLoad l = loadFreezeEntries(root);
     if (entryCount) *entryCount = l.entries.size();
     std::vector<std::string> msgs, added;
     for (const auto& e : l.entries) {

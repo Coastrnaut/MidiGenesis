@@ -1,0 +1,7 @@
+{
+ "command": "studio validity levels --input tests/fixtures/mgl/genres/pop.mgl --seed 11 --construct repetition",
+ "files": {
+  "validity_levels.json": "7fd8dc0cccf753fafac88c8ff7359bb25126b15541ca45c03606916818541312"
+ },
+ "schema": "mg.entry.capture/1"
+}

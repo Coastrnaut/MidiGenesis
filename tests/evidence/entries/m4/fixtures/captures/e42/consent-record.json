@@ -1,0 +1,16 @@
+{
+ "command": "consent record",
+ "content_hash": "76c416a92ab7ca1c987796be53367360d09dcee38baa40a692d958e299d5ecb7",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "actor": "cli",
+  "flag": "--i-agree",
+  "outcome": "recorded",
+  "recorded_at": "2026-12-08T06:09:17.273Z",
+  "scope": "mock"
+ },
+ "revision": "rev_01a25445-4b9e-7c98-b2c9-f42042d6c703",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

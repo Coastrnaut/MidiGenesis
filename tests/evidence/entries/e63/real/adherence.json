@@ -1,0 +1,203 @@
+{
+ "command": "adherence",
+ "content_hash": "ed57054e9422615edb5a919ed65d00ce62218f2441eda548a7ea8b523a45fed1",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "chord_fit": {
+   "in_outcome": false,
+   "threshold": 0.5,
+   "threshold_status": "uncalibrated",
+   "tracks": [
+    {
+     "chord_tone_time": null,
+     "in_scale_time": 1.0,
+     "margin": null,
+     "notes": 1152,
+     "pass": null,
+     "reason": "no chord map",
+     "role": "bass",
+     "strong_beat_chord_tones": null,
+     "track": "bass"
+    },
+    {
+     "chord_tone_time": null,
+     "in_scale_time": 0.970198,
+     "margin": null,
+     "notes": 672,
+     "pass": null,
+     "reason": "no chord map",
+     "role": "piano",
+     "strong_beat_chord_tones": null,
+     "track": "piano"
+    },
+    {
+     "chord_tone_time": null,
+     "in_scale_time": 1.0,
+     "margin": null,
+     "notes": 924,
+     "pass": null,
+     "reason": "no chord map",
+     "role": "lead",
+     "strong_beat_chord_tones": null,
+     "track": "lead"
+    },
+    {
+     "chord_tone_time": null,
+     "in_scale_time": 0.968179,
+     "margin": null,
+     "notes": 362,
+     "pass": null,
+     "reason": "no chord map",
+     "role": "pad",
+     "strong_beat_chord_tones": null,
+     "track": "pad"
+    }
+   ]
+  },
+  "declared_key": "D minor",
+  "failed_fields": [
+   "score_vs_plan.length",
+   "score_vs_plan.sections",
+   "score_vs_plan.tempo"
+  ],
+  "inputs": {
+   "plan": {
+    "file": "neutral.mgl",
+    "sha256": "0f9bfb8618644fc90b0970e4e6f9b28ba1aa33f3b92a7483348925db8224fb5f"
+   }
+  },
+  "interpretation": "adherence to the plan and brief, field by field; not a judgement of musical quality",
+  "note": "Margins are actual minus requested. The score's key verdict uses only the notes-only realised estimate (realised_key); the shipped estimate and the declared key are shown for reference and decide nothing. Chord fit is descriptive (threshold uncalibrated). Not a judgement of musical quality.",
+  "outcome": "fail",
+  "realised_key": {
+   "confidence": 0.933517,
+   "evidence": "notes_only",
+   "key": "D minor",
+   "rule": "tonic_and_mode"
+  },
+  "schema": "midigenesis.adherence_instrument/1",
+  "score_vs_plan": {
+   "chords": {
+    "actual": "0",
+    "given": false,
+    "margin": null,
+    "pass": null,
+    "requested": null,
+    "tolerance": "root and pitch-class set equal per plan chord",
+    "unit": "chords"
+   },
+   "key": {
+    "actual": "D minor",
+    "given": false,
+    "margin": null,
+    "pass": null,
+    "requested": null,
+    "tolerance": "notes-only realised key equals the plan key (rule)",
+    "unit": "semitones"
+   },
+   "length": {
+    "actual": "160",
+    "given": true,
+    "margin": 152.0,
+    "pass": false,
+    "requested": "8",
+    "tolerance": "abs(margin) <= 1 bar",
+    "unit": "bars"
+   },
+   "metre": {
+    "actual": "4/4",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "4/4",
+    "tolerance": "exact",
+    "unit": "quarters_per_bar"
+   },
+   "sections": {
+    "actual": "6",
+    "detail": [
+     {
+      "actual_bars": 16,
+      "actual_label": "intro",
+      "index": 0,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": 8,
+      "requested_label": "A"
+     },
+     {
+      "actual_bars": 32,
+      "actual_label": "build",
+      "index": 1,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 32,
+      "actual_label": "theme",
+      "index": 2,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 16,
+      "actual_label": "breakdown",
+      "index": 3,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 48,
+      "actual_label": "climax",
+      "index": 4,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 16,
+      "actual_label": "outro",
+      "index": 5,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     }
+    ],
+    "given": true,
+    "margin": 5.0,
+    "pass": false,
+    "requested": "1",
+    "tolerance": "count and bars per section equal",
+    "unit": "sections"
+   },
+   "tempo": {
+    "actual": "128",
+    "given": true,
+    "margin": 8.0,
+    "pass": false,
+    "requested": "120",
+    "tolerance": "abs(margin) <= 0.5 BPM",
+    "unit": "bpm"
+   }
+  },
+  "shipped": {
+   "confidence": 0.933517,
+   "evidence": "notes_and_final_chord",
+   "key": "D minor",
+   "label": "shipped",
+   "note": "the shipped default estimate; it reads the last chord-map root and feeds no verdict"
+  }
+ },
+ "revision": "rev_01a2528d-64ce-7cd8-98c8-cbfb42315b99",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

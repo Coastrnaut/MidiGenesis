@@ -32,7 +32,7 @@ mode of MG-930/MG-931 (T003-T006 of MG-930, T003 of MG-931), then `git merge mai
 - [X] T012 [US2] Point tests/r6/e17/test_e17.py `ANALYSIS` at the oracle export (load path only, no assertion edit); `research.r6_e17` keeps its 58 assertions passing
 - [X] T013 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake: `mg_evidence equiv run --entry E17 --old-rev <oracle> --inputs dev|planted --dev-bin` with the SEEDS override on both sides; class I compare of R6-004 seam rows and realised-note hashes (no statistic); require 0 different fields besides the listed `overrides` block
 - [X] T014 [US2] Failure paths in tests/evidence/entries/test_entries.cpp and equiv_entry.cmake: one planted technical failure (crash exit N / timeout), one not_estimable, one not_run give the same records old and new; the five MG-909 refusals (including step files) and the planted extra and reordered calls give their record
-- [ ] T015 [US2] Seam-table cross-check test: the step record for a development plan, seed and mode equals `studio lab seam-table` for the same input (F1)
+- [x] T015 [US2] Seam-table cross-check test: the step record for a development plan, seed and mode equals `studio lab seam-table` for the same input (F1)
 - [X] T016 [US2] Register CTest `research.r7_equiv_e17` (label research, timeout 900) in tests/evidence/entries/CMakeLists.txt
 - [X] T017 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e17.md: inputs and classes, per-field verdicts (from `mg_evidence equiv report`), failure records, constants census, code-identity fields, proposed path-map rows
 
@@ -60,3 +60,7 @@ Setup -> T003/T004 -> T005 -> T006/T007/T008 -> T009 -> US2; US3 after T005-T008
 ## Implementation strategy
 
 MVP: T004-T009 with the D equivalence of T013; then failure paths, pins, constants, report.
+
+## Phase 8: Convergence
+
+- [x] T022 Update docs/lab/engineering/rounds/round7/equivalence/e17.md: decision 1 and the open item now name the test-only `entry step --step records` and the T015 cross-check in tests/r6/e17/test_e17_entry.py per T015 (partial)

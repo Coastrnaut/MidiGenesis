@@ -1,0 +1,16 @@
+case bundle_canonical-base-1 kind=baseline old=pass new=pass agree=yes
+case bundle_canonical-base-2 kind=baseline old=pass new=pass agree=yes
+case bundle_verify-base-1 kind=baseline old=pass new=pass agree=yes
+case bundle_verify-base-2 kind=baseline old=pass new=pass agree=yes
+case bundle_volatile_split-base-1 kind=baseline old=pass new=pass agree=yes
+case bundle_volatile_split-base-2 kind=baseline old=pass new=pass agree=yes
+case bundle-inv-1 kind=mutation old=fail new=fail agree=yes
+case zipform-inv-1 kind=mutation old=fail new=fail agree=yes
+case roots-inv-1 kind=mutation old=fail new=fail agree=yes
+case verify-inv-1 kind=mutation old=fail new=fail agree=yes
+case usage-inv-1 kind=mutation old=fail new=fail agree=yes
+case odd-inv-1 kind=mutation old=fail new=fail agree=yes
+case scan-inv-1 kind=mutation old=fail new=fail agree=yes
+case fixture-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=15

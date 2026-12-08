@@ -147,7 +147,7 @@ std::string utcText(double t) {
     const unsigned d = doy - (153 * mp + 2) / 5 + 1;
     const unsigned m = mp < 10 ? mp + 3 : mp - 9;
     y += m <= 2;
-    char buf[32];
+    char buf[48];
     std::snprintf(buf, sizeof buf, "%04lld-%02u-%02uT%02lld:%02lld:%02lldZ", y, m, d, rem / 3600, (rem / 60) % 60, rem % 60);
     return buf;
 }
@@ -411,8 +411,8 @@ mg::Json committedAt(const fs::path& root, const std::string& folder) {
 
 }  // namespace
 
-mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root) {
-    const auto man = readJson(runDir / "manifest.json");
+mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root, const mg::Json* manifest) {
+    const auto man = manifest ? std::optional<mg::Json>(*manifest) : readJson(runDir / "manifest.json");
     if (!man || !man->isObject())
         throw EvidenceError(kExitIo, "evidence.io.manifest", pathToUtf8(runDir.filename()) + ": manifest.json missing or not JSON");
     Inputs in;

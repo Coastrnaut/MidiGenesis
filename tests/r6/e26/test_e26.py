@@ -11,6 +11,7 @@ through the repository's runner on a planted root (dry run: arms not run, never 
 import ast
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -21,7 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import evidence  # noqa: E402  (scripts/experiments, put on the path by entry_plant)
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e26" / "analysis.py"
+# MG-948 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m7/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e26" / "analysis.py"
 
 
 def load():
@@ -56,7 +58,7 @@ def plant_run(folder, change=None, extra=None, host="h1", not_run=("E02",), star
 
 
 def main(argv=None) -> int:
-    EP.args(argv)
+    opts = EP.args(argv)
     c = EP.Checks("r6_e26")
     mod = load()
     with tempfile.TemporaryDirectory() as td:
@@ -157,7 +159,7 @@ def main(argv=None) -> int:
 
     # The registered entry through the repository's runner on a planted root: dry run, no evidence build.
     with EP.EntryRoot("E26", {}) as p:
-        r, res = p.run()
+        r, res = p.run(dev_bin=opts.dev_bin)  # MG-948: the step list runs `mg_evidence entry analyze` (release folder)
         c.expect(r.returncode == 0 and res is not None and res.get("outcome") == "not_estimable"
                  and res.get("reason", "").startswith("arms not run"),
                  f"runner dry run: arms not run: {res and res.get('reason')} {r.stdout[-300:]} {r.stderr[-600:]}")

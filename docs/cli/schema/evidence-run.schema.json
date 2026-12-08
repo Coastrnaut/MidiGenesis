@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-run.schema.json",
+  "title": "mg_evidence run and run step results (MG-951/952, Round 7)",
+  "description": "run_experiment.py's runner path in C++. `run --entry Exx` returns the run summary (the run files are written to the run folder as run_experiment.py writes them); `run --entry docs/lab/experiments/<name>/prereg.md` returns the results/run.json document; `run step <kind>` returns one Context call's answer to the analysis step's forwarding context.",
+  "oneOf": [
+    {"$ref": "#/$defs/run"},
+    {"$ref": "#/$defs/experiment_run"},
+    {"$ref": "#/$defs/step"}
+  ],
+  "$defs": {
+    "runner_run": {
+      "description": "MG-952: runner-run.json beside the five run files in --evidence-dir (command is the declared 5.3 field).",
+      "type": "object",
+      "required": ["command", "exit_code", "outcome", "files_sha256"],
+      "properties": {
+        "command": {"type": "string", "pattern": "^mg_evidence run --entry "},
+        "exit_code": {"type": "integer"},
+        "outcome": {"type": "string"},
+        "files_sha256": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "revision": {"type": ["string", "null"]}
+      }
+    },
+    "raw_tables": {
+      "description": "MG-952: the manifest field raw_tables.",
+      "oneOf": [
+        {"type": "object", "required": ["raw.json"], "properties": {"raw.json": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["not_representable"], "properties": {"not_representable": {"type": "string"}}, "additionalProperties": false},
+        {"type": "null"}
+      ]
+    },
+    "inputs_read": {
+      "description": "MG-943 T003 (chore): the manifest field inputs_read, written only when an entry analysis read studio-written run files; paths inside the run folder (outside ones are refused by entry analyze, exit 7 entry.refused.outside_run).",
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "sha256"], "properties": {"path": {"type": "string"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}
+    },
+    "run": {
+      "type": "object",
+      "required": ["schema", "entry", "exit", "out"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "mg.evidence.run/1"},
+        "entry": {"type": "string", "pattern": "^E[0-9]+$"},
+        "exit": {"enum": [0, 3, 5, 7]},
+        "out": {"type": "string", "description": "the run folder, relative to the root when inside it"}
+      }
+    },
+    "experiment_run": {
+      "type": "object",
+      "required": ["schema", "name", "lock", "exit", "outcome"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "mg.r6.experiment.run/1"},
+        "name": {"type": "string"},
+        "lock": {"type": "object"},
+        "exit": {"type": ["integer", "null"]},
+        "outcome": {"enum": ["completed", "failed"]}
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["schema", "kind", "ctx"],
+      "properties": {
+        "schema": {"const": "mg.evidence.run_step/1"},
+        "kind": {"enum": ["studio", "setup", "mcp", "legacy", "evidence", "check", "exclude", "note", "declare",
+                          "song-path", "keep-song", "recorded", "call-log"]},
+        "ctx": {
+          "type": "object",
+          "required": ["seq", "calls", "exclusions", "song_count", "notes"],
+          "properties": {
+            "seq": {"type": "integer"},
+            "calls": {"type": "integer"},
+            "exclusions": {"type": "integer"},
+            "song_count": {"type": "integer"},
+            "notes": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "exit": {"type": ["integer", "null"], "description": "the child's exit code; null after a timeout"},
+        "recorded": {"type": ["string", "null"], "description": "recorded/call-NNNN.json of a studio call"},
+        "stdout": {"type": ["string", "null"], "description": "a file holding the child's stdout bytes"},
+        "answers": {"type": ["array", "null"], "description": "MCP answers: ok, error_code, text, raw"},
+        "last_poll": {"type": ["object", "null"]},
+        "path": {"type": ["string", "null"], "description": "song-path, keep-song and recorded answers"},
+        "difference": {"description": "call-log: null when the calls match the listing, else the first difference"},
+        "error": {
+          "type": "object",
+          "required": ["type", "message"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"enum": ["RuntimeError", "ValueError", "FileNotFoundError", "TechnicalFailure"]},
+            "message": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

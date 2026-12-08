@@ -1,0 +1,13 @@
+# MG-968 mcp_adversarial_fixture: old = Python generator (no CTest), new = cmake -P generator + freshness check.
+# mutation-run.cmake (STEM mcp_adversarial_fixture) prepares under @WORK@: afx_old/ (the old generator run in that
+# folder: afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl), afx_dev/adversarial.jsonl (the new generator, -DOUT),
+# afx_run/ (an empty folder for the old generator's own run) and afx_planted/ (a root whose committed fixture copy has
+# one byte changed: "limit zero" -> "limit zerO").
+# Old-side comparisons with a checkout copy use --ignore-eol (core.autocrlf=true holds the LF blob with CRLF line
+# ends); base-3 compares the new and old generator outputs (both LF) byte for byte.
+# id|kind|old command|old condition|new command|new condition
+base-1|baseline|@CMAKE@ -E compare_files --ignore-eol @WORK@/afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl @SRC@/tests/fixtures/mcp/fuzz/adversarial.jsonl|exit0|@CMAKE@ -DROOT=@SRC@ -DWORK=@WORK@/afx_fresh -P @SRC@/tests/scripts/mcp_adversarial_fixture.cmake|pass=adversarial fixture fresh: OK lines=28
+base-2|baseline|@CMAKE@ -E chdir @WORK@/afx_run @PYTHON@ -I @SRC@/tests/scripts/mcp_adversarial_fixture.py|pass=28 cases|@CMAKE@ -DOUT=@WORK@/afx_dev2/adversarial.jsonl -P @SRC@/tests/scripts/mcp_adversarial_fixture.cmake|pass=28 cases
+base-3|baseline|@CMAKE@ -E compare_files --ignore-eol @WORK@/afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl @SRC@/tests/fixtures/mcp/fuzz/adversarial.jsonl|exit0|@CMAKE@ -E compare_files @WORK@/afx_dev/adversarial.jsonl @WORK@/afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl|exit0
+fresh-inv-1|mutation|@CMAKE@ -E compare_files --ignore-eol @WORK@/afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl @WORK@/afx_planted/tests/fixtures/mcp/fuzz/adversarial.jsonl|exit0|@CMAKE@ -DROOT=@WORK@/afx_planted -DWORK=@WORK@/afx_fresh_planted -P @SRC@/tests/scripts/mcp_adversarial_fixture.cmake|pass=adversarial fixture fresh: OK lines=28
+fresh-inv-2|mutation|@CMAKE@ -E compare_files --ignore-eol @WORK@/afx_old/tests/fixtures/mcp/fuzz/adversarial.jsonl @WORK@/afx_empty/tests/fixtures/mcp/fuzz/adversarial.jsonl|exit0|@CMAKE@ -DROOT=@WORK@/afx_empty -DWORK=@WORK@/afx_fresh_empty -P @SRC@/tests/scripts/mcp_adversarial_fixture.cmake|pass=adversarial fixture fresh: OK lines=28

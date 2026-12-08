@@ -208,7 +208,7 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         throw EvidenceError(kExitUsage, "evidence.usage.argument", "--bin-root and --dev-bin exclude each other");
     const std::string mode = (o.binRoot && !o.dryRun && !o.mock) ? "registered" : "dry";
     const bool registered = mode == "registered";
-    const FreezeLoad l = loadEntries(root);
+    const FreezeLoad l = loadFreezeEntries(root);
     const FreezeEntry* e = l.find(eid);
     if (!e)
         throw EvidenceError(kExitUsage, "evidence.usage.entry",

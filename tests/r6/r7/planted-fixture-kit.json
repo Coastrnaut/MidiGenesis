@@ -1,0 +1,36 @@
+{
+  "schema": "mg.r7.planted_fixture_kit/1",
+  "note": "MG-975 kit for the entry test conversions (HD, HE): each planted callable of an old in-process test (a fake studio class returning a bad answer) becomes a planted recorded-input fixture fed to `mg_evidence entry analyze --mode dry`. Build the run folder as the runner does (steps.json, recorded/index.jsonl, recorded/call-NNNN.json), change one thing as the row says, and assert the expected outcome. Codes come from the recorded-input reader (tools/evidence/entries/recorded.cpp) and condition 9 (entry.h need()). Inputs P only.",
+  "mappings": [
+    {
+      "planted_callable": "malformed output (the fake studio returns text that is not a JSON envelope)",
+      "planted_fixture": "recorded/call-NNNN.json holds non-JSON bytes; its index.jsonl line lists the true sha256 of those bytes",
+      "expected": "the call reads as no envelope: the unit gets the entry's technical-failure record, as the old test asserted for ok=false"
+    },
+    {
+      "planted_callable": "wrong hash (the fake studio's answer differs from what the manifest pins)",
+      "planted_fixture": "recorded/call-NNNN.json changed by one byte after its index.jsonl line was written",
+      "expected": "recorded.hash_mismatch (technical failure or exit 7 entry.refused.recorded.hash_mismatch, as the entry reads it)"
+    },
+    {
+      "planted_callable": "missing fields (the fake studio's envelope lacks a required key)",
+      "planted_fixture": "a valid envelope with the key removed, listed with its own sha256",
+      "expected": "exit 5 entry.validation.missing_key naming the key path and the recorded file (never a silent default)"
+    },
+    {
+      "planted_callable": "wrong count (the fake studio is called more or fewer times, or in another order)",
+      "planted_fixture": "an extra, a missing or a reordered index.jsonl line (a missing line's file absent: recorded.missing)",
+      "expected": "the call-log difference record of the entry (extra, missing or reordered call); a listed file absent is recorded.missing"
+    },
+    {
+      "planted_callable": "an answer that belongs to no call of this run",
+      "planted_fixture": "a recorded file with no index.jsonl line, or a line whose run_id is another run's",
+      "expected": "recorded.unlisted, or exit 7 entry.refused.recorded.other_run when the listing names another run"
+    },
+    {
+      "planted_callable": "no studio at all (the old test ran the analysis without a recorded run)",
+      "planted_fixture": "a run folder without steps.json, or without recorded/index.jsonl",
+      "expected": "exit 7 entry.refused.recorded.missing (no steps.json) or recorded.no_manifest (no listing)"
+    }
+  ]
+}

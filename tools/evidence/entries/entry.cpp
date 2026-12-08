@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <optional>
+#include <stdexcept>
 
 namespace mgevidence::entries {
 
@@ -47,6 +48,12 @@ std::map<std::string, mg::Json> constantsWith(const EntryDef& e, const Args& a, 
     if (!doc || !doc->isObject())
         throw EvidenceError(kExitValidation, "entry.validation.overrides", "test overrides: not a JSON object " + why);
     for (const auto& [name, v] : doc->asObject()) {
+        if (name == kPlantedRaise) {  // the R8 test-mode throw hook (entry.h): a type name, never a constant
+            if (!v.isString() || v.asString().empty())
+                throw EvidenceError(kExitValidation, "entry.validation.override_fixed",
+                                    std::string("test overrides: ") + kPlantedRaise + " must name a Python exception type");
+            continue;
+        }
         const Constant* k = nullptr;
         for (const auto& c : e.constants)
             if (c.name == name) k = &c;
@@ -133,13 +140,36 @@ Command analyzeCommand() {
     c.name = "entry analyze";
     c.summary = "run an entry analysis over the recorded inputs of one run folder (steps.json, MG-909 listing)";
     c.schema = kAnalyzeSchema;
-    c.usage = "--entry Exx --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --run DIR --mode dry|registered [--root DIR] [--stage NAME] [--code C] [--test-overrides FILE]";
+    c.valueOptions = {"entry", "run", "mode", "test-overrides", "root", "stage", "code"};
     c.run = [](const Args& a) {
         EntryInput in;
         std::optional<RecordedInputs> recorded;
         const EntryDef& e = loadInput(a, in, recorded);
-        EntryOutput out = e.analyze(in);
+        if (const auto root = a.value("root")) in.root = fs::absolute(pathFromUtf8(*root)).lexically_normal();
+        else if (e.needsRoot)
+            throw EvidenceError(kExitUsage, "entry.usage.root_required", "--root is required for " + e.id);
+        if (const auto stage = a.value("stage")) in.stage = *stage;
+        if (in.stage != "full" && std::find(e.stages.begin(), e.stages.end(), in.stage) == e.stages.end())
+            throw EvidenceError(kExitUsage, "entry.usage.stage", "--stage " + in.stage + ": no stage of that name for " + e.id);
+        if (const auto code = a.value("code")) in.code = *code;
+        EntryOutput out;
+        if (in.overrides.isObject() && in.overrides.contains(kPlantedRaise))  // R8 test-mode throw hook (dry only)
+            throw EvidenceError(kExitInternal, "entry.analysis_error",
+                                in.overrides[kPlantedRaise].asString() + ": planted raise (test overrides)");
+        try {
+            out = e.analyze(in);
+        } catch (const EvidenceError&) {
+            throw;
+        } catch (const AnalysisError& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", ex.type + ": " + ex.what());
+        } catch (const std::overflow_error& ex) {  // R8: Python's names for the C++ exceptions of the stats port
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("OverflowError: ") + ex.what());
+        } catch (const std::domain_error& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        } catch (const std::invalid_argument& ex) {
+            throw EvidenceError(kExitInternal, "entry.analysis_error", std::string("ValueError: ") + ex.what());
+        }
         if (!in.overrides.isNull()) out.result["overrides"] = in.overrides;
         mg::Json r = mg::Json::object();
         r["schema"] = mg::Json(kAnalyzeSchema);
@@ -150,6 +180,7 @@ Command analyzeCommand() {
         r["cluster_bootstraps"] = out.clusterBootstraps;
         r["written"] = out.written;
         r["stats_calls"] = out.statsCalls;
+        r["inputs_read"] = out.inputsRead;
         r["overrides"] = in.overrides;
         return Outcome::ok(r);
     };
@@ -164,9 +195,12 @@ Command stepCommand() {
     c.name = "entry step";
     c.summary = "answer one call-plan question of an entry from the recorded inputs so far (no run file, no result)";
     c.schema = kStepSchema;
-    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "step", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]"
+              " | --entry E64|E44 --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]";
+    c.valueOptions = {"entry", "step", "run", "mode", "run-id", "test-overrides"};
+    c.listOptions = {"call"};  // M3 (MG-938, MG-939): E64 and E44 steps over the recorded calls named by --call
     c.run = [](const Args& a) {
+        if (const auto id = a.value("entry"); id && m3HasSteps(findEntry(*id).id)) return runM3Step(a);  // m3step.cpp
         EntryInput in;
         std::optional<RecordedInputs> recorded;
         const EntryDef& e = loadInput(a, in, recorded);
@@ -228,6 +262,27 @@ const std::vector<EntryDef>& allEntries() {
         e17Entry(),
         e29Entry(),
         e59Entry(),
+        e43Entry(), e63Entry(), e57Entry(), e52Entry(), e31Entry(),  // M2 (MG-935..937)
+        e51Entry(),
+        e48Entry(),
+        e49Entry(),
+        e42Entry(),
+        e47Entry(),
+        e03Entry(),  // M3
+        e64Entry(),  // M3
+        e01Entry(),  // M3
+        e07Entry(),  // M3
+        e44Entry(),  // M3
+        e05Entry(), e08Entry(), e09Entry(), e11Entry(), e10Entry(),  // M6 (MG-945, MG-946)
+        e39Entry(), e32Entry(), e50Entry(), e04Entry(), e58Entry(), e56Entry(),  // M5 (MG-942..944)
+        e13Entry(), e60Entry(), e14Entry(), e15Entry(), e26Entry(),  // M7 (MG-947/948)
+        e34Entry(),  // M8 (MG-949)
+        e35Entry(),  // M8 (MG-949)
+        e36Entry(),  // M8 (MG-949)
+        e41Entry(),  // M8 (MG-949)
+        e65Entry(),  // M8 (MG-949)
+        e46Entry(),  // M8 (MG-949)
+        e06Entry(),  // M9 (MG-931)
     };
     return all;
 }
@@ -269,6 +324,24 @@ const mg::Json& needArray(const mg::Json& obj, const std::string& key, const std
 const mg::Json& needString(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
     const mg::Json& v = need(obj, key, where, file);
     return typed(v, v.isString(), "a string", key, where, file);
+}
+
+std::optional<std::string> readRunInput(const EntryInput& in, EntryOutput& out, const std::string& rel) {
+    const fs::path given = pathFromUtf8(rel);
+    const fs::path full = (in.runDir / given).lexically_normal();
+    const fs::path inside = full.lexically_relative(in.runDir);
+    const std::string first = inside.empty() ? std::string() : pathToUtf8(*inside.begin());
+    if (rel.empty() || given.is_absolute() || given.has_root_name() || given.has_root_directory() || inside.empty() ||
+        first == ".." || first == ".")
+        throw EvidenceError(kExitRefused, "entry.refused.outside_run",
+                            "the studio-written input " + rel + " is outside the run folder");
+    auto bytes = readBytes(full);
+    if (!bytes) return std::nullopt;
+    mg::Json row = mg::Json::object();
+    row["path"] = mg::Json(pathToUtf8(inside));
+    row["sha256"] = mg::Json(sha256(*bytes));
+    out.inputsRead.push(row);
+    return bytes;
 }
 
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc) {

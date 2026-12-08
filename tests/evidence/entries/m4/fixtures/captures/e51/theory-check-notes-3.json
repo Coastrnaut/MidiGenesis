@@ -1,0 +1,69 @@
+{
+ "command": "theory check",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "families": {
+   "voice": {
+    "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+    "findings": [
+     {
+      "bar": 1,
+      "beat": 1.0,
+      "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+      "evidence": {
+       "chords": [
+        "V7",
+        "I"
+       ],
+       "key": {
+        "mode": "major",
+        "tonic_pc": 0
+       },
+       "kind": "verdict",
+       "pitch": 53,
+       "possible_appoggiatura": false,
+       "preprocess": "none",
+       "reading": "definitions",
+       "resolution": 55,
+       "scope": "sourced"
+      },
+      "label_source": "checker",
+      "rule_id": "vl.unresolved_seventh",
+      "schema": "mg.theory.finding/1",
+      "severity": "warning",
+      "subtype": null,
+      "tick": 0,
+      "tracks": [
+       2
+      ],
+      "voices": [
+       "T"
+      ]
+     }
+    ],
+    "not_applicable": [],
+    "passage_id": "we-10b",
+    "reading": "definitions",
+    "schema": "mg.theory.voice_report/1"
+   }
+  },
+  "family_outcomes": {
+   "voice": "findings"
+  },
+  "input": "notes",
+  "note_list_sha256": "8861a67d354c81badc5c77912c45f377318a5ea59686633aa435781e39405806",
+  "outcome": "findings",
+  "rule_outcomes": {
+   "vl.unresolved_seventh": "findings"
+  },
+  "rules": [
+   "vl.unresolved_seventh"
+  ],
+  "schema": "mg.studio.theory_check/1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

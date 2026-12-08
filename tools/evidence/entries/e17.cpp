@@ -1350,6 +1350,77 @@ Json stepScored(const EntryInput& in) {
     return j;
 }
 
+// `entry step --entry E17 --step records` (MG-932 T015, F1): the per-realisation records analyze builds, in the field
+// names of `studio lab seam-table` (mg.seam_table/1 records) for the fields both have, so a test can compare a record
+// with seam-table's record for the same plan, seed and mode. Not used by the step list; analyze is the only source of
+// the result. A unit that was not realised (technical failure) is listed with `record` null.
+
+Json stepRecords(const EntryInput& in) {
+    EntryOutput scratch;
+    const Route route = studioRoute(in, scratch, in.steps["help_call"]);
+    Reader rd{in, scratch, fs::path(pathFromUtf8(needString(in.steps, "root", "steps", "steps.json").asString()))};
+    Json units = Json::array();
+    for (const auto& u : arr(needArray(in.steps, "records", "steps", "steps.json"))) {
+        Json row = Json::object();
+        row["set"] = u["set"];
+        row["song"] = u["song"];
+        row["seed"] = u["seed"];
+        row["engine_mode"] = u["mode"];
+        const auto rec = rd.realise(u, route.melodyOnly);
+        if (!rec) {
+            row["record"] = Json();
+            units.push(row);
+            continue;
+        }
+        Json r = Json::object();
+        r["smf_sha256"] = rec->smfSha ? Json(*rec->smfSha) : Json();
+        r["assert_ok"] = Json(rec->assertOk);
+        r["smf_notes_match"] = Json(rec->smfNotesMatch);
+        r["identity_same"] = Json(rec->identitySame);
+        r["identity_check"] = Json(rec->identityCheck);
+        r["overlap_rewrites"] = rec->overlap;
+        r["scope"] = rec->scope;
+        r["default_scope"] = rec->defaultScope;
+        r["sep1"] = Json(rec->sep1);
+        Json bs = Json::array();
+        for (const auto& b : rec->boundaries) {
+            Json x = Json::object();
+            x["index"] = b.index;
+            x["section_after"] = b.sectionAfter;
+            x["subtype"] = b.subtype;
+            x["hit"] = Json(b.hit);
+            x["defined"] = Json(b.defined);
+            x["pitch_jump_semitones"] = optNum(b.pj);
+            x["harmonic_continuity"] = optNum(b.hc);
+            x["density_step_signed"] = optNum(b.dss);
+            x["density_step_abs"] = optNum(b.dsa);
+            bs.push(x);
+        }
+        r["boundaries"] = bs;
+        Json m = Json::object();
+        for (const auto& [k, v] : rec->metrics) m[k] = Json(v);
+        r["metrics"] = m;
+        Json tn = Json::object();  // name -> notes_sha256 (a later duplicate name wins, as seam-table's object)
+        for (const auto& [name, sha] : rec->trackNotes) tn[name] = sha;
+        r["track_notes"] = tn;
+        r["transition_fallback"] = Json(rec->transitionFallback);
+        Json dp = Json::array();
+        for (const auto& d : rec->densityProblems) dp.push(Json(d));
+        r["density_problems"] = dp;
+        r["mg766_differs"] = rec->mg766Differs ? Json(*rec->mg766Differs) : Json();
+        r["mg766_reason"] = rec->mg766Reason;
+        const SeedVals sv = seedValues(*rec);
+        Json summary = Json::object();
+        for (const auto& [k, v] : sv.v) summary[k] = optNum(v);
+        r["summary"] = summary;
+        row["record"] = r;
+        units.push(row);
+    }
+    Json j = Json::object();
+    j["records"] = units;
+    return j;
+}
+
 }  // namespace
 
 EntryDef e17Entry() {
@@ -1360,7 +1431,7 @@ EntryDef e17Entry() {
     e.methods = {"wilcoxon_signed_rank_exact", "sign_test", "hodges_lehmann", "percentile_bootstrap_ci", "tost"};
     e.deviations = deviations();
     e.analyze = analyze;
-    e.steps = {{"route", stepRoute}, {"scored", stepScored}};
+    e.steps = {{"route", stepRoute}, {"scored", stepScored}, {"records", stepRecords}};
     return e;
 }
 

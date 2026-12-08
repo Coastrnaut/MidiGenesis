@@ -1,0 +1,18 @@
+{
+ "schema": "mg.r7.captures/1",
+ "source": "midigenesis_ws studio, slot Release build (QT_QPA_PLATFORM=offscreen), development inputs only: tuning prompt P001 (docs/lab/engineering/protocol/prompts/tuning.json) and tests/fixtures/mgl/genres/pop.mgl; no registered input, no holdout, no sealed brief",
+ "commands": [
+  "studio lab arm --arm P-text --prompt <tuning P001 text> --prompt-id P001 --seed 2026 --out arm.mid --overwrite",
+  "studio adherence --plan neutral.mgl --score arm.mid (neutral.mgl = the lab-neutral plan)",
+  "studio snapshot --input pop.mgl --seed 2026 --out pop.mid --overwrite",
+  "studio adherence --plan pop.mgl --score pop.mid",
+  "studio reproduce --mgl pop.mgl --seed 2026"
+ ],
+ "files": {
+  "lab_arm": "dfb4b6c098863058c4295fa3cb00e9307d7f0ae4cb6ff0c7b8a6f80dc18e32cd",
+  "adherence": "9761747e0cd57a6e30c68320dbd7d0e637c3756553257bddead2e2758af1f5ed",
+  "snapshot": "a0febdf45f06412735c0f23826f19d06860e4780092f98dda35432b7bec087ab",
+  "adherence_plan": "97ff1052837281207b15a75035a231453a9011783f8b178aeb37d4c9366b66a8",
+  "reproduce": "353bf9b36a615f5a948787e312955f4322dfc5bfd78674d8bc705e2367189754"
+ }
+}

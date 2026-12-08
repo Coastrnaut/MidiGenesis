@@ -86,6 +86,16 @@ def lifecycle(f, tmp: Path, bins):
 
 
 def main():
+    """MG-953: the cases run once per tool (evidence.py, and mg_evidence when --evidence is given)."""
+    f = []
+    for tool in C.tools_from_args():
+        C.TOOL["name"] = tool
+        f += [f"{tool}: {x}" for x in one()]
+    return C.PP.report(NAME, f, "changed byte at offset, removed/added file, invalid bundle, exits 2/3/5, dev clean "
+                                "room identical with the main checkout unchanged, bad commit")
+
+
+def one():
     f = []
     bins = C.PP.bins_from_args()
     tmp = Path(tempfile.mkdtemp(prefix="mg795p-"))
@@ -127,8 +137,7 @@ def main():
             lifecycle(f, tmp, bins)
     finally:
         cleanup_temp(tmp)
-    return C.PP.report(NAME, f, "changed byte at offset, removed/added file, invalid bundle, exits 2/3/5, dev clean "
-                                "room identical with the main checkout unchanged, bad commit")
+    return f
 
 
 if __name__ == "__main__":

@@ -19,4 +19,7 @@ foreach(_mg754_mode IN ITEMS complete deterministic)
                      ${_mg754_cmd} --program "${_mg754_ws}" --root "${PROJECT_SOURCE_DIR}")
     set_tests_properties(governance.r6_cli_reference_${_mg754_mode} PROPERTIES LABELS governance TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "r6_cli_reference_${_mg754_mode}: OK")
+    if(_mg754_mode STREQUAL "complete")
+        set_property(TEST governance.r6_cli_reference_complete APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
+    endif()
 endforeach()

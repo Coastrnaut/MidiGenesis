@@ -1,0 +1,81 @@
+{
+ "command": "corpus read",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "count": 2,
+  "records": [
+   {
+    "arm": "claude-direct-mgl",
+    "date": "2026-12-01",
+    "duplicate_files": [],
+    "file": "ev/MG-286/fx-claude/cells.jsonl",
+    "grade": "bindable",
+    "id": "cell:MG-286:claude-direct-mgl:P001:2026",
+    "input_tokens": null,
+    "kind": "cell",
+    "label": "recorded claude-fixture-model 2026-12-01",
+    "max_tokens": null,
+    "mgl_sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d",
+    "midi_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "millis": null,
+    "model": "claude-fixture-model",
+    "output_tokens": null,
+    "plan_file": "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+    "plan_sha256_ok": true,
+    "prompt": "P001",
+    "provider": "claude",
+    "reason": null,
+    "reasoning_tokens": null,
+    "repairs": 0,
+    "requests": 1,
+    "seed": 2026,
+    "shares_plan_with": null,
+    "source": "fx-claude",
+    "status": "ok",
+    "stop_reasons": [
+     "end_turn"
+    ],
+    "usd": null
+   },
+   {
+    "arm": "claude-tools",
+    "date": "2026-12-01",
+    "duplicate_files": [],
+    "file": "ev/MG-286/fx-claude/cells.jsonl",
+    "grade": "unbindable",
+    "id": "cell:MG-286:claude-tools:P001:2026",
+    "input_tokens": null,
+    "kind": "cell",
+    "label": "recorded claude-fixture-model 2026-12-01",
+    "max_tokens": null,
+    "mgl_sha256": null,
+    "midi_sha256": null,
+    "millis": null,
+    "model": "claude-fixture-model",
+    "output_tokens": null,
+    "plan_file": null,
+    "plan_sha256_ok": null,
+    "prompt": "P001",
+    "provider": "claude",
+    "reason": "status_failed",
+    "reasoning_tokens": null,
+    "repairs": 0,
+    "requests": 1,
+    "seed": 2026,
+    "shares_plan_with": null,
+    "source": "fx-claude",
+    "status": "failed",
+    "stop_reasons": [
+     "end_turn"
+    ],
+    "usd": null
+   }
+  ],
+  "schema": "mg.corpus.records/1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

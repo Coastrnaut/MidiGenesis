@@ -5,6 +5,7 @@
 
 #include "canonjson.h"
 #include "cli.h"
+#include "equiv_classes.h"
 #include "refusals.h"
 
 #include <algorithm>
@@ -28,36 +29,16 @@ const char* verdictName(Verdict v) {
     return "different";
 }
 
-constexpr double kRatioTol = 1e-9;
-constexpr double kLogExpTol = 1e-7;
-constexpr double kStatisticFactor = 10.0;
+using equivclass::kLogExpTol;
+using equivclass::kRatioTol;
+using equivclass::kStatisticFactor;
+using equivclass::loadCauses;
+using equivclass::tolerance;
 
-const std::set<std::string> kStatisticKeys = {"estimate", "interval", "lo", "hi", "p", "p_raw", "hl", "mde"};
 const std::set<std::string> kClassIForbidden = {"p", "p_raw", "interval", "estimate", "outcome", "holm_p"};
 // manifest.json keys compared besides every top-level `*_sha256` (the runner's manifest(): inputs and identity of the
 // run, condition 9: names taken from real run folders, tests/evidence/equiv/real/).
 const std::set<std::string> kManifestKeys = {"seeds", "outcome", "exit_code", "raw_tables"};
-const std::set<std::string> kAllowedCauses = {"library_unspecified", "toolchain_version", "input_drift"};
-
-std::string lower(std::string s) {
-    for (char& c : s)
-        if (c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
-    return s;
-}
-
-bool has(const std::string& hay, const char* needle) { return hay.find(needle) != std::string::npos; }
-
-// research D1-D2: the tolerance of a float pair at a field whose last object key is `key` (0: exact).
-double tolerance(const std::string& key, double a, double b) {
-    const std::string k = lower(key);
-    const bool logExp = has(k, "log") || has(k, "exp") || has(k, "entropy") || has(k, "information") ||
-                        has(k, "tension") || has(k, "fit");
-    const bool ratio = has(k, "corr") || has(k, "rate") || has(k, "ratio") || (a >= 0 && a <= 1 && b >= 0 && b <= 1);
-    if (kStatisticKeys.count(k)) return (logExp ? kLogExpTol : kRatioTol) * kStatisticFactor;
-    if (logExp) return kLogExpTol;
-    if (ratio) return kRatioTol;
-    return 0.0;
-}
 
 bool plainKey(const std::string& k) {
     if (k.empty()) return false;
@@ -280,28 +261,6 @@ bool hasForbiddenKey(const mg::Json& v) {
             if (hasForbiddenKey(x)) return true;
     }
     return false;
-}
-
-std::map<std::pair<std::string, std::string>, std::string> loadCauses(const fs::path& file) {
-    std::map<std::pair<std::string, std::string>, std::string> out;
-    if (file.empty()) return out;
-    std::string why;
-    const auto v = loadJson(file, &why);
-    auto bad = [&](const std::string& m) {
-        return EvidenceError(kExitValidation, "evidence.validation.causes", pathToUtf8(file) + ": " + m);
-    };
-    if (!v) throw bad(why);
-    if (!v->isObject() || (*v)["schema"].asString() != "mg.evidence.equiv.causes/1" || !(*v)["causes"].isArray())
-        throw bad("expected {schema: mg.evidence.equiv.causes/1, causes: [...]}");
-    for (const auto& c : (*v)["causes"].asArray()) {
-        if (!c.isObject() || !c["file"].isString() || !c["path"].isString() || !c["cause"].isString())
-            throw bad("each cause needs string file, path and cause");
-        if (!kAllowedCauses.count(c["cause"].asString()))
-            throw bad("cause " + c["cause"].asString() +
-                      " is not one of library_unspecified, toolchain_version, input_drift (float_order is assigned by the tool)");
-        out[{c["file"].asString(), c["path"].asString()}] = c["cause"].asString();
-    }
-    return out;
 }
 
 std::vector<std::string> prefixesOf(const fs::path& dir) {
