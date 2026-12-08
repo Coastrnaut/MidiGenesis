@@ -74,11 +74,11 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 **Independent test**: `research.r7_equiv_e46` and `research.r6_e46` pass.
 
-- [ ] T033 [US6] E46 analysis (void reasons, slopes, shares, repeat ratios, census files, cells.tsv) in tools/evidence/entries/e46.cpp
-- [ ] T034 [US6] E46 step list in scripts/experiments/e46/analysis.py
-- [ ] T035 [US6] Old test load path in tests/r6/e46/test_e46.py
-- [ ] T036 [US6] Harness (planted 35-cell reports byte for byte, failure paths, describe, smoke-grid real run structure only) in tests/r6/e46/test_e46_entry.py
-- [ ] T037 [US6] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e46.md
+- [x] T033 [US6] E46 analysis (void reasons, slopes, shares, repeat ratios, census files, cells.tsv) in tools/evidence/entries/e46.cpp
+- [x] T034 [US6] E46 step list in scripts/experiments/e46/analysis.py
+- [x] T035 [US6] Old test load path in tests/r6/e46/test_e46.py
+- [x] T036 [US6] Harness (planted 35-cell reports byte for byte, failure paths, describe, smoke-grid real run structure only) in tests/r6/e46/test_e46_entry.py
+- [x] T037 [US6] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e46.md
 
 ## Phase 9: Polish (User Story 7 evidence)
 
