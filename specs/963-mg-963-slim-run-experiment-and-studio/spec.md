@@ -175,6 +175,13 @@ in run_experiment.py fails both).
 - Q: Is the size still one feature? -> A: No: the importer count makes part 1 alone about a full slot. The record stays
   MG-963 (plan sub-id MG-963b for studio.py, ledger next_action); the tasks keep part 1 mergeable alone and, within part
   1, the forwarding of the command forms (no importer impact) before the name removals.
+- Q: Where do old tests load the old runner from once names leave the head? -> A: From a CTest fixture
+  `evidence.r7_oracle_runner` that exports scripts/experiments at the revision in tests/r6/runner/slim/old_rev.txt
+  (`mg_evidence equiv export`), exposed as `MG_R7_ORACLE_RUNNER`; the existing entry_plant helper puts that export first
+  on sys.path when the variable is set (one load-path line per test, no assertion changed).
+- Q: What does the entry form print when `mg_evidence run` refuses or is absent? -> A: mg_evidence's own stdout,
+  stderr and exit code, passed through unchanged; absent mg_evidence is exit 3 with
+  `error: mg_evidence not found (looked in: <list>)` on stderr (O9 contract, one planted case).
 
 
 
