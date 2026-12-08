@@ -61,9 +61,9 @@ find or grep under out/ or the repository root). Committed fixtures never hold h
 
 ## Phase 6: Polish
 
-- [ ] T019 Confirm reproduction-rules.md, frozen.json, the files it pins, the deviation-log registration rows and scripts/experiments/evidence.py are byte-unchanged (`git diff --stat main -- <paths>` empty) (FR-020)
-- [ ] T020 Run the governance tooling_portable, test_honesty and qt_free checks (FR-017)
-- [ ] T021 Build and run `ctest -R "^(evidence\.r7_reproduce|evidence\.r7_reproduce_tracks|governance\.r6_reproduce_wrong_build|governance\.r6_reproduce_timing_tolerated|governance\.r6_reproduce_rebuilds|governance\.r6_reproduce_planted_difference|evidence\.r7_equiv_compare)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
+- [X] T019 Confirm reproduction-rules.md, frozen.json, the files it pins, the deviation-log registration rows and scripts/experiments/evidence.py are byte-unchanged (`git diff --stat main -- <paths>` empty) (FR-020)
+- [X] T020 Run the governance tooling_portable, test_honesty and qt_free checks (FR-017)
+- [X] T021 Build and run `ctest -R "^(evidence\.r7_reproduce|evidence\.r7_reproduce_tracks|governance\.r6_reproduce_wrong_build|governance\.r6_reproduce_timing_tolerated|governance\.r6_reproduce_rebuilds|governance\.r6_reproduce_planted_difference|evidence\.r7_equiv_compare)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
 
 ## Dependencies
 
@@ -88,3 +88,7 @@ in the same branch. One commit per logical unit, with the WIP committed after ea
 - T011/T014: the cases run end to end through both tools in tests/r6/r7/reproduce_check.py (evidence.r7_reproduce)
   instead of a reproduce.cmake script; the comparison is byte for byte after blanking `run` and the re-run side of
   timing values (both volatile by the spec's classes), stricter than `equiv compare`.
+- T019-T021 (after the final main merge): the protected paths are byte-unchanged against main; ^governance\. ran
+  (tooling_portable, test_honesty, qt_free pass); evidence.r7_reproduce, the four governance.r6_reproduce_* cases
+  for both tools and evidence.r7_equiv_compare pass. evidence.r7_reproduce_tracks belongs to Part 2 (MG-954b) and
+  does not exist on this branch.

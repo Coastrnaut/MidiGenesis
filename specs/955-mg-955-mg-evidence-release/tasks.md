@@ -58,7 +58,7 @@ same planted run folder; manifest, README and outputs compared old vs new.
 
 ## Phase 6: Polish
 
-- [ ] T016 Confirm frozen.json, the files it pins, the claim-table rules, the multiplicity registry, the deviation-log registration rows, scripts/experiments/evidence.py and scripts/experiments/citations.py are byte-unchanged (`git diff --stat main -- <paths>` empty); confirm tools/evidence/release*.cpp contain no git invocation and no network include; run the governance tooling_portable, test_honesty and qt_free checks; build and run `ctest -R "^(evidence\.r7_release|governance\.r6_release_(complete|verify|reuse))$"` through the build token, below-normal priority, -j 8; then tick the tasks (FR-006, FR-010, FR-013, SC-005)
+- [X] T016 Confirm frozen.json, the files it pins, the claim-table rules, the multiplicity registry, the deviation-log registration rows, scripts/experiments/evidence.py and scripts/experiments/citations.py are byte-unchanged (`git diff --stat main -- <paths>` empty); confirm tools/evidence/release*.cpp contain no git invocation and no network include; run the governance tooling_portable, test_honesty and qt_free checks; build and run `ctest -R "^(evidence\.r7_release|governance\.r6_release_(complete|verify|reuse))$"` through the build token, below-normal priority, -j 8; then tick the tasks (FR-006, FR-010, FR-013, SC-005)
 
 ## Dependencies
 

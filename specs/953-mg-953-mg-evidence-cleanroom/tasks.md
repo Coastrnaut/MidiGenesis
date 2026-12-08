@@ -58,7 +58,7 @@ MG-795 planted git root, old vs new.
 
 ## Phase 6: Polish
 
-- [ ] T018 Confirm frozen.json, the files it pins, the deviation-log registration rows and scripts/experiments/evidence.py are byte-unchanged (`git diff --stat main -- <paths>` empty); run the governance tooling_portable, test_honesty and qt_free checks; build and run `ctest -R "^(evidence\.r7_cleanroom|governance\.r6_cleanroom_compare|governance\.r6_cleanroom_planted_diff)$"` through the build token, below-normal priority, -j 8; then tick the tasks (FR-016, SC-005)
+- [X] T018 Confirm frozen.json, the files it pins, the deviation-log registration rows and scripts/experiments/evidence.py are byte-unchanged (`git diff --stat main -- <paths>` empty); run the governance tooling_portable, test_honesty and qt_free checks; build and run `ctest -R "^(evidence\.r7_cleanroom|governance\.r6_cleanroom_compare|governance\.r6_cleanroom_planted_diff)$"` through the build token, below-normal priority, -j 8; then tick the tasks (FR-016, SC-005)
 
 ## Dependencies
 
