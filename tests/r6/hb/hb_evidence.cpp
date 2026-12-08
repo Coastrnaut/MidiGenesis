@@ -172,7 +172,7 @@ mgh::JsonValue jobject() {
 
 namespace {
 
-std::string pyString(const std::string& s) {
+std::string pyString(const std::string& s, bool ascii) {
     std::string o = "\"";
     for (std::size_t i = 0; i < s.size(); ++i) {
         const unsigned char c = static_cast<unsigned char>(s[i]);
@@ -189,7 +189,7 @@ std::string pyString(const std::string& s) {
                     char buf[8];
                     std::snprintf(buf, sizeof buf, "\\u%04x", c);
                     o += buf;
-                } else if (c < 0x80) {
+                } else if (c < 0x80 || !ascii) {
                     o += static_cast<char>(c);
                 } else {
                     // UTF-8 sequence -> \uXXXX (surrogate pairs above the BMP), as ensure_ascii does.
@@ -216,14 +216,14 @@ std::string pyString(const std::string& s) {
     return o + "\"";
 }
 
-void dumpTo(const mgh::JsonValue& v, int depth, std::string& o) {
+void dumpTo(const mgh::JsonValue& v, int depth, std::string& o, bool ascii) {
     const std::string pad(static_cast<std::size_t>(depth + 1) * 2, ' ');
     const std::string end(static_cast<std::size_t>(depth) * 2, ' ');
     switch (v.kind) {
         case mgh::JsonValue::Kind::Null: o += "null"; break;
         case mgh::JsonValue::Kind::Bool: o += v.boolean ? "true" : "false"; break;
         case mgh::JsonValue::Kind::Number: o += v.text; break;
-        case mgh::JsonValue::Kind::String: o += pyString(v.text); break;
+        case mgh::JsonValue::Kind::String: o += pyString(v.text, ascii); break;
         case mgh::JsonValue::Kind::Array:
             if (v.items.empty()) {
                 o += "[]";
@@ -232,7 +232,7 @@ void dumpTo(const mgh::JsonValue& v, int depth, std::string& o) {
             o += "[\n";
             for (std::size_t i = 0; i < v.items.size(); ++i) {
                 o += pad;
-                dumpTo(v.items[i], depth + 1, o);
+                dumpTo(v.items[i], depth + 1, o, ascii);
                 o += i + 1 < v.items.size() ? ",\n" : "\n";
             }
             o += end + "]";
@@ -245,8 +245,8 @@ void dumpTo(const mgh::JsonValue& v, int depth, std::string& o) {
             o += "{\n";
             std::size_t i = 0;
             for (const auto& [k, m] : v.members) {
-                o += pad + pyString(k) + ": ";
-                dumpTo(m, depth + 1, o);
+                o += pad + pyString(k, ascii) + ": ";
+                dumpTo(m, depth + 1, o, ascii);
                 o += ++i < v.members.size() ? ",\n" : "\n";
             }
             o += end + "}";
@@ -257,9 +257,9 @@ void dumpTo(const mgh::JsonValue& v, int depth, std::string& o) {
 
 }  // namespace
 
-std::string pyDumps(const mgh::JsonValue& v) {
+std::string pyDumps(const mgh::JsonValue& v, bool ensureAscii) {
     std::string o;
-    dumpTo(v, 0, o);
+    dumpTo(v, 0, o, ensureAscii);
     return o;
 }
 

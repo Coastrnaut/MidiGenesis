@@ -143,25 +143,83 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 # governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
 # governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
 # below) and governance.r6_journal_kill_points.
-# MG-950: governance.r6_journal_resume and the kill-point shards run their cases once per tool, evidence.py and
-# `mg_evidence run-all` (--evidence), when mg_evidence and midigenesis_ws exist; otherwise the Python-only form.
-set(_mg_r6x_evidence)
-if(TARGET mg_evidence AND TARGET midigenesis_ws)
-    set(_mg_r6x_evidence --evidence "$<TARGET_FILE:mg_evidence>")
+# MG-970: the bundle and self-check harnesses are C++ programs running `mg_evidence bundle write|verify`, `run-all` and
+# `selfcheck` as subprocesses (converted from tests/r6/pipeline/{bundle,selfcheck}/test_<name>.py; zips read and written
+# with the test-only tests/r6/hb/hb_zip); same names, labels, timeouts and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_bundle_canonical
+    PROGRAM r6_bundle_canonical RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/bundle/bundle_canonical.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/bundle/golden-manifest.json tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_canonical.py)
+add_test(NAME governance.r6_bundle_canonical COMMAND mg_core_tests r6_bundle_canonical ${_mg_hb_args})
+set_tests_properties(governance.r6_bundle_canonical PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_canonical: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_bundle_verify
+    PROGRAM r6_bundle_verify RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/bundle/bundle_verify.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_verify.py)
+add_test(NAME governance.r6_bundle_verify COMMAND mg_core_tests r6_bundle_verify ${_mg_hb_args})
+set_tests_properties(governance.r6_bundle_verify PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_verify: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_bundle_volatile_split
+    PROGRAM r6_bundle_volatile_split RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/bundle/bundle_volatile_split.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/pipeline/bundle/test_bundle_volatile_split.py)
+add_test(NAME governance.r6_bundle_volatile_split COMMAND mg_core_tests r6_bundle_volatile_split ${_mg_hb_args})
+set_tests_properties(governance.r6_bundle_volatile_split PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_bundle_volatile_split: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_selfcheck_preflight
+    PROGRAM r6_selfcheck_preflight RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/selfcheck/selfcheck_preflight.cpp"
+    SUBJECT_HEADERS tools/evidence/selfcheck.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/selfcheck/test_selfcheck_preflight.py)
+add_test(NAME governance.r6_selfcheck_preflight COMMAND mg_core_tests r6_selfcheck_preflight ${_mg_hb_args})
+set_tests_properties(governance.r6_selfcheck_preflight PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_selfcheck_preflight: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_selfcheck_postflight
+    PROGRAM r6_selfcheck_postflight RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/selfcheck/selfcheck_postflight.cpp"
+    SUBJECT_HEADERS tools/evidence/selfcheck.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/selfcheck/test_selfcheck_postflight.py)
+add_test(NAME governance.r6_selfcheck_postflight COMMAND mg_core_tests r6_selfcheck_postflight ${_mg_hb_args})
+set_tests_properties(governance.r6_selfcheck_postflight PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_selfcheck_postflight: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_selfcheck_planted
+    PROGRAM r6_selfcheck_planted RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/selfcheck/selfcheck_planted.cpp"
+    SUBJECT_HEADERS tools/evidence/selfcheck.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/selfcheck/planted-report.json tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/selfcheck/test_selfcheck_planted.py)
+add_test(NAME governance.r6_selfcheck_planted COMMAND mg_core_tests r6_selfcheck_planted ${_mg_hb_args})
+set_tests_properties(governance.r6_selfcheck_planted PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_selfcheck_planted: OK" TIMEOUT 900)
 endif()
-foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
-                         selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
-    get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
-    get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
-    set(_mg_r6x_extra)
-    if(_mg_r6n STREQUAL "journal_resume")
-        set(_mg_r6x_extra ${_mg_r6x_evidence})
-    endif()
-    add_test(NAME governance.r6_${_mg_r6n} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins} ${_mg_r6x_extra})
-    set_tests_properties(governance.r6_${_mg_r6n} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6n}: OK" TIMEOUT 900)
-endforeach()
 # Chore C8 (2026-12-06): 60 kill-and-resume cycles took 360-420 s under gate load and failed in a slot run beside five
 # agent builds; TIMEOUT 3600 s gives about 9x the loaded time.
 # Chore C31 (2026-12-07): the 60 points are split into 4 parallel shards (every 4th point from the same seeded list,
@@ -237,13 +295,36 @@ endif()
 # with the slot binaries; offline, never of record. Tests: governance.r6_cleanroom_compare,
 # governance.r6_cleanroom_planted_diff. MG-953: with mg_evidence and the studio CLI built, each runs its cases once per
 # tool (evidence.py and `mg_evidence cleanroom`).
-foreach(_mg_r6x IN ITEMS compare planted_diff)
-    add_test(NAME governance.r6_cleanroom_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/cleanroom/test_cleanroom_${_mg_r6x}.py" ${_mg_r6x_bins}
-             ${_mg_r6x_evidence})
-    set_tests_properties(governance.r6_cleanroom_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_cleanroom_${_mg_r6x}: OK" TIMEOUT 900)
-endforeach()
+# MG-970: converted to C++ programs running `mg_evidence cleanroom` (and `bundle write`, `run-all`) as subprocesses
+# (from tests/r6/pipeline/cleanroom/test_cleanroom_<name>.py); same names, labels, timeouts and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_cleanroom_compare
+    PROGRAM r6_cleanroom_compare RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom/cleanroom_compare.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/cleanroom/compare-golden.json tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/pipeline/cleanroom/test_cleanroom_compare.py)
+add_test(NAME governance.r6_cleanroom_compare COMMAND mg_core_tests r6_cleanroom_compare ${_mg_hb_args})
+set_tests_properties(governance.r6_cleanroom_compare PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_cleanroom_compare: OK" TIMEOUT 900)
+mg_r7_converted_test(
+    NAME governance.r6_cleanroom_planted_diff
+    PROGRAM r6_cleanroom_planted_diff RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom/cleanroom_planted_diff.cpp"
+    SUBJECT_HEADERS tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/bundle/fixture-run tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py)
+add_test(NAME governance.r6_cleanroom_planted_diff COMMAND mg_core_tests r6_cleanroom_planted_diff ${_mg_hb_args})
+set_tests_properties(governance.r6_cleanroom_planted_diff PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_cleanroom_planted_diff: OK" TIMEOUT 900)
+endif()
 
 # MG-796 (R6-081): per-table lineage records (evidence.py lineage write|query|check) on a committed synthetic run folder
 # (tests/r6/paper/lineage/fixtures/run) bundled in a temporary folder; offline, never of record. Tests:
@@ -386,13 +467,25 @@ endif()
 # governance.r6_reproduce_timing_tolerated, governance.r6_reproduce_wrong_build.
 # MG-954: with mg_evidence and midigenesis_ws built, each case runs once per tool (evidence.py and `mg_evidence
 # reproduce`, --evidence) on its own planted root.
+# MG-970: converted to one C++ program (mode argument) running `mg_evidence reproduce` (and the setup steps) as a
+# subprocess (from tests/r6/pipeline/reproduce/test_reproduce.py); same names, labels, timeouts and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_reproduce_*
+    PROGRAM r6_reproduce RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/reproduce/reproduce.cpp"
+    SUBJECT_HEADERS tools/evidence/reproduce.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/reproduce/test_reproduce.py)
 foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_build)
-    add_test(NAME governance.r6_reproduce_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/reproduce/test_reproduce.py" ${_mg_r6x} ${_mg_r6x_bins}
-             ${_mg_r6x_evidence})
+    add_test(NAME governance.r6_reproduce_${_mg_r6x} COMMAND mg_core_tests r6_reproduce ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_reproduce_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_reproduce_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
+endif()
 
 # MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
 # of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the

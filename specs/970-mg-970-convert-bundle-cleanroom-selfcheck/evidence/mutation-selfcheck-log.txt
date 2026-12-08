@@ -1,0 +1,17 @@
+case selfcheck_preflight-base-1 kind=baseline old=pass new=pass agree=yes
+case selfcheck_preflight-base-2 kind=baseline old=pass new=pass agree=yes
+case selfcheck_postflight-base-1 kind=baseline old=pass new=pass agree=yes
+case selfcheck_postflight-base-2 kind=baseline old=pass new=pass agree=yes
+case selfcheck_planted-base-1 kind=baseline old=pass new=pass agree=yes
+case selfcheck_planted-base-2 kind=baseline old=pass new=pass agree=yes
+case pre-inv-1 kind=mutation old=fail new=fail agree=yes
+case files-inv-1 kind=mutation old=fail new=fail agree=yes
+case dev-inv-1 kind=mutation old=fail new=fail agree=yes
+case runall-inv-1 kind=mutation old=fail new=fail agree=yes
+case post-inv-1 kind=mutation old=fail new=fail agree=yes
+case killed-inv-1 kind=mutation old=fail new=fail agree=yes
+case skipped-inv-1 kind=mutation old=fail new=fail agree=yes
+case usage-inv-1 kind=mutation old=fail new=fail agree=yes
+case setup-inv-1 kind=mutation old=fail new=fail agree=yes
+case defects-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=16
