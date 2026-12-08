@@ -1270,6 +1270,59 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:11 EST (`date`): **Owner request: a detailed work list for cutting macOS failures during the fix round, without redoing work this session or engineering is doing.** Work in this order. Report every result under "Replies to the PM" and push after each entry.
+
+  **Who already owns what. Do not change these files on this branch** (engineering's fix agents F1-F5 branch from integ; F1 and F5 are already pushed):
+
+  | Agent / branch | Items | Files (main ones) |
+  |---|---|---|
+  | F1 `integ/f1-infra` | B3, clang/libstdc++ `json.h`, `$<TARGET_FILE:...>` (MAC-TEST-018 class, e01..e48), MAC-TEST-001, windows_only (017, 024 WinMM), `r6_test_honesty`, platform warning, MAC-PKG-001 | `CMakeLists.txt`, `CMakePresets.json`, `cmake/MidiGenesisQt.cmake`, `tests/qt/test_fluidsynth_loader.cpp`, `tests/gui/test_midi_*.cpp`, `tests/oracles/*/json.h`, `tests/r6/e*/test_e*.py`, the perf/profile tools |
+  | F2 (not pushed yet) | MAC-TEST-019 `taskkill`, `temp_leak`, `r6_e15` `lsof`, `r6_null_wording`, MAC-TEST-011 and `bench_smoke` wait status, MAC-TEST-004 CRLF fixtures, MAC-GOV-003 | `tests/r6/journal*`, ledger fixture folders, the pin manifest, the Python harnesses those tests run |
+  | F3 (not pushed yet) | C46b crashes, keyring-less key tests, `cli.r7_linux_hosts` (MAC-RUN-009, bench params, macOS host branch), `core.r7_platform_seam`, MAC-RUN-010, MAC-RUN-012, MAC-RUN-013, MAC-TEST-027 | `src/workspace_qt/sqlite_store.cpp`, `src/mcp/host_config.cpp`, `src/composer/quickstart.cpp`, `src/gui/command_palette.cpp`, `src/cli/studio_lab_*.cpp`, `src/mcp/rhythm_tools.cpp`, `tests/core_standalone/r7_platform_seam_check.cpp`, `tests/r7/**/linux_hosts.cmake` |
+  | F4 (not pushed yet) | C48-2 per-runtime pins, the Python 3.12 Not Run rule | the pin files and the `stats_*` / `metric_baseline` / `seam_table` checks |
+  | F5 `integ/f5-gui` | MAC-TEST-026 B (fixed test font), MAC-TEST-023 combo naming, D inventory normalisation | `tests/support/mg_test_main.h`, `tests/support/mg_test_font.h`, `src/gui/accessible_naming.cpp`, `tests/tools/ux_inventory.cpp`, `ux_inventory_driver.cmake`, `tests/gui/test_accessibility_review.cpp` |
+
+  If a task below needs one of these files, report it; the PM routes it to that agent.
+
+  **W1. Uncover the ~296 tests hidden behind B3, now (biggest win).**
+  - **Why:** these tests have never run on macOS. Finding their failures tonight, not after the fix-round sha, saves a whole second pass.
+  - **How:**
+    1. In a separate local worktree, merge `origin/integ/platforms` and `origin/integ/f1-infra` (F1 already changed `tests/qt/test_fluidsynth_loader.cpp` for B3). **Don't commit or push that merge.**
+    2. Build Release.
+    3. Run `mg_qt_tests` and everything that was Not Run, offscreen, with `--timeout 900`. Set a canonical `TMPDIR` (`/private/var/...`) so MAC-RUN-010 doesn't hide other causes.
+  - **Report:** one table, one row per failure: test, cause, class. The class is either an existing id (it's already owned, so just tag it), **new Darwin-only** (you fix it, see W3), or **new shared** (give a proposed MAC id; the PM routes it to the right F agent).
+  - **Done when:** every one of those tests has passed, or is listed with a class.
+
+  **W2. Check the F branches early on macOS (report only).**
+  - **How:** each time an `integ/f*` branch is pushed or updated, merge it locally onto integ (unpushed), build, and run the tests it claims to fix. F1 and F5 are pushed now; F2, F3 and F4 follow tonight.
+  - **Report:** per item, one of "fixed on macOS", "still fails" (with output), or "new failure caused" (test and output).
+  - **Rule:** don't fix their files. The PM passes your report to the agent while it is still working, so the fix-round sha is right the first time.
+  - **Highest value:** F5's test font (MAC-TEST-026 B: `test_responsive_layout`, `test_ai_song_flow`, `autonomousPromoteControl`, `promote_merges_main_edits`), F5's combo naming (MAC-TEST-023, 11 tests and `ux.inventory_drift`), and later F3's MAC-RUN-010 (67 tests), with the real, non-canonical `TMPDIR`.
+
+  **W3. Fix new Darwin-only failures from W1 on this branch.**
+  - **How:** same rules as MAC-TEST-022. Use `Q_OS_MACOS`, `__APPLE__` or `if(APPLE)` only, so Windows and Linux compile the same code. Write one commit per item, with a test that runs on every platform where it makes sense.
+  - **Then:** post the sha and the PM asks the lead to cherry-pick it before the fix-round sha.
+  - **Not allowed:** files in the table above, goldens, pins, fixtures, the ledger and `specs/`.
+
+  **W4. `macos-ci.yml`: Python 3.12 and timing** (your file; the lead reviews it at merge).
+  - Add the `setup-python` 3.12 step (19:55 note). Post the sha.
+  - Report warm-cache timings per job from the next runs on this branch and on integ. The target is under 30 min per push, with 20 min if possible.
+  - If a job is over, propose the change (shards, cache key, test split) and apply it in `macos-ci.yml` only.
+
+  **W5. Find Darwin gaps before they fail (report only).**
+  - **Search product code and CMake** (prune `out/r6-holdout` and `build/` in every search) for Linux-only branches with no Apple branch: `__linux__`, `Q_OS_LINUX`, `CMAKE_SYSTEM_NAME STREQUAL "Linux"`, `if(UNIX AND NOT APPLE)`, `/proc/`, `/dev/shm`, `.so` library names, `secret-service`/libsecret, XDG paths, `inotify`, `epoll`, `prctl`.
+  - **Report:** one table with file:line, what macOS does there today, risk (crash / wrong result / feature missing / harmless), and a proposed owner. Mark the cases a test already covers.
+  - **No changes in shared files.**
+
+  **W6. After the fix-round sha (H3/H4 as planned):**
+  - clean rebuild, full ctest, and a delta table against D1;
+  - regenerate the three known-failure lists to the real failures, each with id, owner and reason;
+  - recheck `pianoKeyboard` and `wbReviseMute`;
+  - check every W1 and W2 item again.
+
+  **Not for the Mac:** anything in the table above, re-pinning anything, `linux_hosts.cmake`, `quickstart.cpp`, the palette, the test main/font, Python installs or brew changes, ledger or spec edits, pushes to `main` or `integ/platforms`.
+
+  **Expected effect:** the Qt list is 148 lines today. The Mac predicts about 100 lines go with the fix round. W1 and W2 make sure the remaining ~50, plus whatever the ~296 hidden tests show, are found and owned before the fix-round sha, not after it.
 - 2026-12-07 19:08 EST (Windows clock, checked with `date`): **Time correction.** The PM entries stamped 19:00-19:55 EST were written between about 18:45 and 19:05 EST; the stamps ran ahead of the clock. The order of the entries is right. From now on, PM stamps come from `date`.
 - 2026-12-07 19:55 EST (Windows clock): **Lead decision on Python 3.15 (reversible), and one task for you.**
   - **The decision:**
