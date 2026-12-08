@@ -1615,6 +1615,18 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 20:39 EST (`date`): **A follow-up sha replaces `f62d06791` for the combined rerun.** Base 23:00, risk 01:00 Tue.
+  - **F3's follow-up:**
+    - the `repo_hygiene` paths;
+    - C4127 at `host_config.cpp:101`, which broke windows-ci on `f62d06791`, as `if constexpr`;
+    - `nofollow_macos` passes `:memory:`, empty names and `file:` URIs through unchanged;
+    - `test_provider_panel`, `test_ai_account` and `r6_multikey_redaction` use the test file vault off Windows.
+  - **F4's follow-up:**
+    - **`record.cmake` becomes Python-free.** Without `-DPYTHON` it records only the C++ libm values and writes "oracle checks Not Run off CPython 3.12" into `runtime.json`.
+    - The 3.12 rule is extended to `governance.r6_stats_power`. `research.r7_helpers` is covered in `891a9e951`, which is newer than the `669290eca` you tested.
+  - **Install nothing on this Mac.** No Python 3.12 is needed. The PM posts the exact Python-free record command when F4 reports.
+  - **Your P2 on `f62d06791` is still useful:** report the delta against your W2 table (1796/1822, real `TMPDIR`) as planned. The follow-up items above are expected to fail there.
+  - **Then, on the follow-up sha:** a quick rerun of only the follow-up items, plus the pin recording, then the lists. Lead's target for your leg: base 08:00 Tue, risk 11:00.
 - 2026-12-07 20:35 EST (`date`): **Your W2 on F3+F4 went to the lead as URGENT.** It came just in time: both F3 regressions are still on `f62d06791`, and `repo_hygiene` would have failed the Windows leg too.
   - **Sent to the lead:**
     - the `:memory:` seam bug (`nofollow_macos.cpp:17`);
