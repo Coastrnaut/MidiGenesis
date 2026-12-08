@@ -209,15 +209,12 @@
         "linux_presets_test.cmake",
         "r7_portable.cmake",
         "repo_check_portable_test.cmake",
-<<<<<<< HEAD
         "results_registry.cmake",
         "validity_cards.cmake",
-        "validity_summary.cmake"
-=======
+        "validity_summary.cmake",
         "equivalence_report_test.cmake",
         "skills_executables.cmake",
         "thin_wrappers_test.cmake"
->>>>>>> origin/main
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -278,18 +275,6 @@
         "test_e65.py",
         "test_effects.py",
         "test_helpers.py",
-<<<<<<< HEAD
-        "test_holdout_after_freeze.py",
-        "test_holdout_unsealed.py",
-=======
-        "test_journal_atomic.py",
-        "test_journal_kill_points.py",
-        "test_journal_resume.py",
-        "test_journal_torn_record.py",
-        "test_lineage_chain.py",
-        "test_lineage_check.py",
-        "test_lineage_prov_schema.py",
->>>>>>> origin/main
         "test_method_gate.py",
         "test_multiplicity.py",
         "test_multiverse.py",
