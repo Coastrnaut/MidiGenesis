@@ -243,13 +243,13 @@ struct E58 {
         if (!r.exit.isInt() || r.exit.asInt() != 0 || !r.env)
             throw AnalysisError("RuntimeError", "studio corpus read: exit " +
                                                     (r.exit.isInt() ? std::to_string(r.exit.asInt()) : std::string("timeout")));
-        std::vector<Json> out;
+        std::vector<Json> v;
         for (const auto& rec : needArray(needObject(*r.env, "result", "", r.path), "records", "result", r.path).asArray()) {
             const Json& arm = need(rec, "arm", "result.records[]", r.path);
             if (arm.isString() && std::find(std::begin(kLlmArms), std::end(kLlmArms), arm.asString()) != std::end(kLlmArms))
-                out.push_back(rec);
+                v.push_back(rec);
         }
-        return out;
+        return v;
     }
     static bool accepted(const Json& r) { return get(r, "grade").isString() && r["grade"].asString() == "bindable"; }
 

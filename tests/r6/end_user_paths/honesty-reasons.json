@@ -336,7 +336,8 @@
         "test_e39_entry.py",
         "test_e50_entry.py",
         "test_e04_entry.py",
-        "test_e58_entry.py"
+        "test_e58_entry.py",
+        "test_e56_entry.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
