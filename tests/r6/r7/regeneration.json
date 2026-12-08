@@ -5,7 +5,8 @@
     {"folder": "tests/evidence/entries/e43/real", "regenerate": [
       {"file": "validity_levels.json", "program": "midigenesis_studio_core",
        "args": ["studio", "validity", "levels", "--input", "@SRC@/tests/fixtures/mgl/genres/pop.mgl", "--seed", "11", "--construct", "repetition", "--json"],
-       "volatile": ["sourceCommit", "revision"]}]},
+       "volatile": ["sourceCommit", "revision"],
+       "windows_only": "MSVC-built pin: manifest.build.compiler and 1-2 ULP float differences elsewhere (MAC-DET class)"}]},
     {"folder": "tests/evidence/entries/e02/real", "not_regenerated": "several commands with shortened temporary paths and a planted brief; tests/r6/e02/test_e02_entry.py rebuilds and checks it"},
     {"folder": "tests/evidence/entries/e31/real", "not_regenerated": "album workflow captures across several calls; tests/r6/e31/test_e31_entry.py rebuilds and checks it"},
     {"folder": "tests/evidence/entries/e52/real", "not_regenerated": "captures with planted help text; tests/r6/e52/test_e52_entry.py rebuilds and checks it"},
