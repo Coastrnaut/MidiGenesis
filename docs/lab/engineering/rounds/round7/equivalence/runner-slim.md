@@ -1,24 +1,20 @@
 # run_experiment.py and studio.py slimming: equivalence log (MG-963)
 
-Status: in-progress. Step 1a (the command forms forward to mg_evidence) was written and tried on 2026-12-08 (commit
-088a346bd) and then reverted on this branch because two tests fail with it (below); run_experiment.py is byte-identical
-to 23a10f5ba again. Step 1b (removal of the moved names with their importers) and part 2 (studio.py) are not started.
+Status: in-progress. Step 1a (the command forms forward to mg_evidence) is applied again on feat/mg-963-965-wrappers
+after the mg_evidence run fix (chore 6209330d5); the old side of evidence.r7_run_entry is now run_experiment.py of the
+`evidence.r7_oracle_runner` export (T015 fixture). Step 1b (removal of the moved names with their importers) and part 2
+(studio.py) follow.
 
-## Findings of the step 1a trial (2026-12-08, slot Release build)
+## History of step 1a
 
-- A development dry run of E02 through the forwarding runner (`run_experiment.py E02 --dry-run --dev-bin DIR`) ends
-  with exit 0 and a complete run folder (result.json, manifest.json, attempts.jsonl, raw tables, recorded calls).
-- `governance.r6_deviation_planted` and `governance.r6_deviation_report` pass with `deviations` and
-  `deviation-summary` forwarded to mg_evidence (2/2).
-- `governance.r6_runner_bin_root` fails (7 of 8 `^governance\.r6_runner` tests pass): in the "matching tree" case (a
-  registered run on a planted, committed git root, default output folder inside that root) `mg_evidence run` ends
-  `not_run: dirty_tree`, where the Python runner read the tree state before writing anything and gave `support`. A
-  real behaviour difference of `mg_evidence run` (MG-951), not covered by evidence.r7_run_entry; proposed fix: read
-  the git state before creating the run folder or `.mg-run`, as the Python runner did (new chore or MG id; owner of
-  tools/evidence run). Until then the forwarding cannot land.
-- `evidence.r7_run_entry` fails by construction: it compares `mg_evidence run` against the head run_experiment.py as
-  the oracle (tests/r6/r7/run_entry_check.py RUNNER); once the head forwards, the oracle must come from the
-  `evidence.r7_oracle_runner` export (spec clarification 2026-12-08, task T015). That conversion belongs with step 1a.
+- First trial 2026-12-08 (commit 088a346bd, reverted in 3fe1dc336): `governance.r6_runner_bin_root` failed because
+  `mg_evidence run` read the driving tree after creating the run folder inside a planted committed root (`not_run:
+  dirty_tree` where the Python runner gave `support`), and `evidence.r7_run_entry` used the head runner as its oracle.
+- Fix (chore 6209330d5): `mg_evidence run` hands the tree state it read before writing anything to the preflight, as
+  run_experiment.py did; `governance.r6_runner_bin_root` BR-010 (clean committed root through `mg_evidence run`
+  directly; fails on the old code, checked by a mutant build) and BR-011 (a really dirty root still `dirty_tree`).
+- Re-applied: `evidence.r7_run_entry` 2/2 (fixture and check), `^governance\.r6_runner` 8/8,
+  `^governance\.r6_deviation` 2/2 with forwarding.
 
 - Old revision: 23a10f5ba8ec7addeca1dad2179ce9da08afff64 (tests/r6/runner/slim/old_rev.txt), main before MG-963; the
   old side of every comparison is `mg_evidence equiv export --old-rev` of that revision.

@@ -1,4 +1,4 @@
-"""MG-951/952 evidence.r7_run_entry: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots.
+"""MG-951/952 evidence.r7_run_entry: `mg_evidence run --entry` against run_experiment.py of the oracle export on planted roots.
 
 Each case runs both runners one after the other on the SAME planted root with a fixed --clock (the out/ folder of the
 first run is moved aside first), so run ids, song folders and paths match. Compared: exit code, outcome line and
@@ -23,6 +23,9 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import plant as P  # noqa: E402
 
 RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
+# the old side: run_experiment.py of the oracle export (MG-963 T015, evidence.r7_oracle_runner); the repository's
+# runner forwards to mg_evidence and only hosts the new side's analysis step
+ORACLE = Path(os.environ["MG_R7_ORACLE_RUNNER"]) / "scripts" / "experiments" / "run_experiment.py"
 CLOCK = "2026-12-01T00:00:00Z"
 FAIL = []
 COUNT = [0]
@@ -82,7 +85,7 @@ class Case:
         self.a = a
 
     def old(self, root, args, cwd):
-        return subprocess.run([sys.executable, "-I", str(RUNNER), *args, "--root", str(root)], capture_output=True,
+        return subprocess.run([sys.executable, "-I", str(ORACLE), *args, "--root", str(root)], capture_output=True,
                               timeout=1200, cwd=str(cwd))
 
     def new(self, root, args, cwd, runner=True):
