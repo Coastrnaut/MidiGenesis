@@ -41,7 +41,7 @@ Base: M1 D1-D9; MG-942 R1, R8, R12; MG-943 S5 (`inputs_read`). Each decision is 
 
 | call | key | class | emitter |
 |---|---|---|---|
-| snapshot | result.sha256, result.written | required on the --out path | src/cli/studio_core.cpp:327-331 |
+| snapshot | result.output.sha256, result.output.written | required on the --out path | src/cli/studio_core.cpp:327-331 (the object the snapshot result carries as `output`; checked on the real D run 2026-12-07) |
 | adherence (E56, with --brief) | result.plan_vs_brief.tempo/metre.pass | required on the --brief path | src/analysis/brief_adherence.cpp:687-690 |
 | | result.realised_key.key | required | brief_adherence.cpp:735 |
 | | result.declared_key | required | brief_adherence.cpp:740 |

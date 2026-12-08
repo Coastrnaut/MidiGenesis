@@ -19,3 +19,13 @@ Build slot only; this planning step is doc-only.
   research.r6_e58 are unchanged. MG-913 reached main later (c4cffbeea, the G6 merge), after E39, E32 and E50 were done;
   reversible lead decision: the group hands MG-944 back for a follow-up slot rather than overrun this one. Every task
   of tasks.md stays open; the specs, plan, contracts and checklists (0 unchecked) are ready for implement.
+
+## Implementation record (2026-12-07, slot 1, resumed): implemented
+
+- MG-913 reached main (c4cffbeea) and was merged in; E58 and E56 are implemented (e58.cpp, e56.cpp, step lists of 77
+  and 74 lines), proven by research.r7_equiv_e58 (97 checks) and research.r7_equiv_e56 (90 checks) on dev, synthetic
+  and planted inputs only, with the real-binary dry runs. The old tests run on the oracle export (19d282eb1).
+- Divergence: the recorded MG-286/375/642 sources are being regenerated (X38, deviation item 23); the I comparison
+  (T013) waits for them and the old census is not read as current.
+- Found on the real D run: the snapshot result carries sha256 and written under `result.output`; both entries read them
+  there (research.md U6 and the contracts updated).
