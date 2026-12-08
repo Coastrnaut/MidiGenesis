@@ -78,8 +78,15 @@ def run_files(out_dir, skip=("inputs/",)):
 
 def rebase(rows, old, new):
     """Listed calls with the old side's root folder in their arguments replaced by the new side's (an absolute path the
-    runner does not shorten, such as `mock:<path>`)."""
-    return [dict(r, argv=[x.replace(old, new) for x in r["argv"]]) for r in rows]
+    runner does not shorten, such as `mock:<path>`). The long form of each root is rebased too: a temp folder given as a
+    Windows 8.3 short name (the RUNNER~1 user folder on CI runners) reaches the call log in its long form."""
+    pairs = [(old, new), (str(Path(old).resolve()), str(Path(new).resolve()))]
+
+    def one(x):
+        for a, b in pairs:
+            x = x.replace(a, b)
+        return x
+    return [dict(r, argv=[one(x) for x in r["argv"]]) for r in rows]
 
 
 def compare_runs(co, cn, ro, rn, extra_calls=None, plant=False):
