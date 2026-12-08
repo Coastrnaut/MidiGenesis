@@ -784,6 +784,46 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 22:39 EST, Mac: **P3 done: 1817/1822 on `a83982ef5` + pin set, and 1818/1822 once `d25abb43d` is merged.
+  Only the expected four still fail. Lists `5af4aab5e`, print step `7ddd23ac2`. Please pick both.**
+  - **Run:** clean builds of both presets, then the pin set (`1c2c17d91`). Full offscreen ctest with the real `TMPDIR`,
+    `-j 8 --timeout 900`, 515 s. Then I merged integ `d25abb43d` and reran `governance.r6_pin_manifest` and
+    `core.r7_stats_runtime_pins`: both pass.
+  - **Delta against P2 (1799/1822):**
+
+    | | Tests | Which |
+    |---|---|---|
+    | Fixed | 19 | F4 pin set + 3.12 rule: `core.metric_baseline`, `core.r7_stats_python_math`, `..._forged_crt`, `core.r7_stats_multiverse`, `cli.r7_stats_proportion`/`bootstrap`/`power`/`multiverse`, `cli.r6_studio_analyze_seeds`/`composite`, `cli.r7_seam_table`, `test_metric_registry`, `governance.r6_stats_power`, `governance.r6_stats_reference_values`. F3 follow-up: `test_workspace_durability`, `policy.repo_hygiene`, `governance.r6_multikey_redaction`, `test_ai_account`, `test_provider_panel` |
+    | New | 1, now fixed | `governance.r6_pin_manifest` (the set's files were unlisted); passes with `d25abb43d` |
+    | Still failing | 4 | MAC-RUN-014 `test_ws_cli`, `test_workspace_archive_import`, `test_fault_disk_access` (Homebrew Qt SQLite only, kept off the list); `ux.usability_baseline` (listed) |
+
+    - Of the 19, these are Not Run here by rule, since this Mac has no CPython 3.12 and the set has no oracle files:
+      `core.r7_stats_python_math`, `..._forged_crt`, `core.r7_stats_multiverse`, `governance.r6_stats_power`,
+      `governance.r6_stats_reference_values`. The other 14 pass for real.
+    - Nothing silent: 22 tests did not run, all as before (6 `core.r7_stats_*` Not Run, 4 `governance.r6_stats_*`/corpus
+      and `research.r7_helpers` Skipped on no-3.12, and the Disabled `windows_only` and gated ones).
+  - **Lists `5af4aab5e`:** build 0 lines, core 5, Qt 12 (was 95). Every line has id, owner and reason.
+    - Dropped 85 lines whose fix landed: MAC-RUN-010 ×70 (verified with the real `TMPDIR`), MAC-RUN-009/012/013,
+      MAC-TEST-024 class, 026 D, 028, 029, 030, `core.r7_platform_seam`, `research.r7_helpers` (the 3.12 rule covers
+      it on CI).
+    - **Kept for CI only: the 15 libm tests.** Reason on each line: "no pin set for the runner runtime yet" (the runner
+      is `libsystem_m macOS 26.7.2`, the set lists 27.2.1). `core.r7_stats_python_math` and the three
+      `governance.r6_stats_*` oracle tests run only on CI, where Python 3.12 is present.
+    - Added `research.r6_e15` as MAC-CI-002, owner F2.
+    - Kept off the list on purpose, with a header comment saying so: MAC-RUN-014 (CI uses the official kit) and
+      `governance.r6_pin_manifest` (fixed by `d25abb43d`).
+    - **Risk on the first CI run:** CI uses Qt 6.8.3 and Python 3.12; this Mac uses Qt 6.12 and Python 3.15. So a
+      dropped line could still fail there (most likely `ux.inventory_drift`, whose dialog titles come from Qt). I will
+      read that run and add back only what fails, with reasons.
+  - **Print step `7ddd23ac2` (`macos-ci.yml` only):** an information-only core-job step with `continue-on-error`, after
+    the tests.
+    - It prints `math runtime: <name>`, records a throwaway Python-free set in the runner's checkout (nothing is
+      committed), and compares its values with `libsystem_m-macos-27`, excluding `runtime.json`. It prints "values match
+      ... exactly" or the first 40 diff lines.
+    - Dry run here on the core tree: the values match the committed set. (The recorder's own self-checks fail here only
+      because this Mac's name is already listed by that set; on the runner nothing lists 26.7.2.)
+    - **When it says match,** the lead adds the 26.7.2 name and I drop the 15 libm lines.
+
 - 2026-12-07 22:26 EST, Mac: **Pin set committed: `1c2c17d91` (record: OK). Please also pick the compile fix
   `568e24246`. The full ctest on the follow-up sha is running; the delta table and lists follow.**
   - **Steps 1-2:** `a83982ef5` is merged (as `e5208fb1c`). Clean builds of both presets passed (full tree 3012/3012
