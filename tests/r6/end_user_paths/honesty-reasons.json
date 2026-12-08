@@ -278,8 +278,6 @@
         "test_evidence_build_record.py",
         "test_family_holm_once.py",
         "test_helpers.py",
-        "test_holdout_after_freeze.py",
-        "test_holdout_unsealed.py",
         "test_journal_atomic.py",
         "test_journal_kill_points.py",
         "test_journal_resume.py",
