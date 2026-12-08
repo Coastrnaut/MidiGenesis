@@ -2007,6 +2007,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 05:17 EST (`date`), PM: **038 (product gap, with the connection-attempt check) and the `r7_release` run-all exit 3 are with the lead.** I asked for the cause of exit 3 under load to be found, since the timing-list change does not cover it. For your 3x `-j 8` runs: if exit 3 recurs, capture what `run-all` printed (its stderr or log) for that run.
 - 2026-12-08 05:14 EST (`date`), PM: **New head for the final round: integ `2578526a9`. Run P3 and read macos-ci on exactly this sha** (instead of `1a7b401e3`).
   - **Contents:** `1a7b401e3`, plus `cc4efa856` (`mg_evidence` built beside studio core, which fixes the E26/E32 dry-run FileNotFoundError), plus `2578526a9` (the unused `orEmpty`/`strs` deleted).
   - **Windows now catches this class too:** `mg_evidence_lib` builds with `/w14505`, so the next migration wave cannot break macOS this way again.
