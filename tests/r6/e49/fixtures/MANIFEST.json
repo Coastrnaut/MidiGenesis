@@ -1,0 +1,16 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E49",
+ "note": "E49 real-shaped fixture (MG-979 T039, FR-003 condition 9): one direct studio fuzz call made with the slot Release build of feat/mg-979-982-close (binary copied to a scratch folder, offline, QT_QPA_PLATFORM=offscreen) on a synthetic input (class S: grammar mode generates its documents from the MGL grammar, no song or registered input is read). Capture seed 30261203 = SEED0 20261203 + SEED_SHIFT 10000000 (the D16 test-mode shift), off tests/fixtures/r6/manifest.json run_seeds 20261203..20261212, seed_family, bootstrap_seed, draw.seed and the planted-transform range 20262204..20268227. Regeneration row: tests/r6/r7/recorded-fixtures.json (id e49-fuzz-grammar-30261203). The recorded planted cases under tests/r6/e49/recorded stay class P; this folder is not part of that manifest.",
+ "files": [
+  {
+   "path": "tests/r6/e49/fixtures/recorded/real-1/call-0001.json",
+   "sha256": "4c57916a579fb7b51f8e60260dcb1e83b134bbf24029c26ef1e353490920d8c3",
+   "class": "S",
+   "origin": "registry:e49-fuzz-grammar-30261203",
+   "call_kind": "studio mgl fuzz --mode grammar",
+   "capture_seed": "30261203",
+   "serves": "real-shaped body of the grammar-arm fuzz replies of the planted cases (test_e49.py fuzz census sites; E49-S01 capture-seed rule)"
+  }
+ ]
+}

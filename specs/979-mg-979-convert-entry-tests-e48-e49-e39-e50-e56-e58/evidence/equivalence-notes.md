@@ -59,6 +59,19 @@ permits (P fixtures reuse content under the analysis's argv seeds); none reaches
    should carry its `capture_seed` (and the check should also require the field on every non-P row and refuse the
    planted-transform seeds).
 
+**Follow-up 2026-12-08 (T039).** One real-shaped E49 fixture is committed: tests/r6/e49/fixtures/recorded/real-1/call-0001.json,
+the `--json` stdout of `midigenesis_ws studio mgl fuzz --mode grammar --cases 10 --seed 30261203 --json` (exit 0, outcome
+clean, 20 cases, 0 findings) from the slot Release build copied to a scratch folder. Class S (grammar mode generates its
+documents; no song or registered input read). Capture seed 30261203 = SEED0 + SEED_SHIFT 10000000 (D16), off run_seeds,
+seed_family, bootstrap_seed, draw.seed and the planted-transform range. Listed in tests/r6/e49/fixtures/MANIFEST.json
+(`capture_seed` "30261203", origin registry:e49-fuzz-grammar-30261203) and in tests/r6/r7/recorded-fixtures.json with
+its regeneration command (volatile none). The class-P manifest tests/r6/e49/recorded/manifest.json is unchanged, so
+E49-S01 (which reads only that manifest and requires class P) is unaffected; the new MANIFEST.json row satisfies the
+capture-seed rule E49-S01 states. Still open: real-shaped captures of the uniform, bytes, roundtrip and catalog call kinds
+(condition 9 per call kind), a check that reads the new MANIFEST.json, and the pins-manifest rows for the two new files
+(the lead's `cmake -DCLASS=pins` sweep classifies them by the existing rules tests/r6/*/fixtures/MANIFEST.json and
+tests/r6/*/recorded/*).
+
 ## E50 McNemar overflow
 
 **Old implementation.** The old E50 analysis called `stats.mcnemar_exact(b, c)` (two-sided) for each secondary pair
