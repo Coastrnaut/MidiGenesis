@@ -23,7 +23,8 @@ Registered mode is exercised only for its failure record (no matching preset: co
   (`--evidence`); the compare test also requires both tools' report files to be byte-identical.
 - evidence.r7_cleanroom (tests/r6/r7/cleanroom_check.py): every case runs both tools with the same arguments into
   separate report folders; exit codes, the error line and cleanroom-report.json plus cleanroom-report.md are compared
-  byte for byte after blanking the run-id timestamp in `worktree` (declared volatile). Cases: identical, one content
+  byte for byte after blanking the run-id timestamp in `worktree` (declared volatile) and, in commit mode, the
+  environment differences (declared below). Cases: identical, one content
   byte, volatile only, edited bundle, four usage and input failures, the development clean room (identical, worktree
   removed, main checkout unchanged), a missing commit (worktree_add 2), a changed reference (content_differs), a missing
   reference (exit 3), no matching preset (configure 5) and a broken registry (run_all fails). One planted changed
@@ -64,4 +65,9 @@ slot, exit 1), so a failed build is a non-zero build step.
   build targets. `<run>/bin` holds exactly what evidence.py copies.
 - `--root` defaults to the current folder (evidence.py: its own repository).
 - The run-id timestamp in `worktree` and the default report folder name are volatile.
+- In commit mode the candidate bundle is written by the driver's own run-all, so `environment_differences` (volatile
+  fields only, for example `host` against `[8].envelope_sha256`) reflect the driver; evidence.r7_cleanroom blanks that
+  list in the JSON and Markdown reports of commit-mode cases and compares everything else byte for byte.
+- `branches` comes from `git show-ref --heads` (the same refnames as `git branch --list --format=%(refname)`, which
+  the process helper refuses on Windows because of the `%`).
 - The registered build on Linux uses `nice -n 10 cmake --build ...` instead of the Windows wrapper.

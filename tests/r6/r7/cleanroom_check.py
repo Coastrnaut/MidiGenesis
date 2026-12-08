@@ -28,6 +28,8 @@ from tmpclean import cleanup_temp  # noqa: E402
 
 FAIL, COUNT = [], [0]
 STAMP = re.compile(r"cleanroom-\d{8}T\d{6}Z-")
+ENV_JSON = re.compile(r'"environment_differences": \[.*?\n  \]|"environment_differences": \[\]', re.S)
+ENV_MD = re.compile(r"## Environment differences\n\n(?:- .*\n)*")
 
 
 def expect(cond, what):
@@ -51,7 +53,11 @@ def both(name, args, ev, report_root, want_exit=None, root=None):
         r = C.run(*args, "--report-dir", rep, *extra, evidence=evidence)
         data = b"".join((rep / n).read_bytes() for n in ("cleanroom-report.json", "cleanroom-report.md")
                         if (rep / n).is_file())
-        res[tool] = (r, STAMP.sub("cleanroom-STAMP-", data.decode("utf-8")).encode("utf-8"))
+        text = STAMP.sub("cleanroom-STAMP-", data.decode("utf-8"))
+        if root is not None:  # commit mode: the environment part records the driver (declared code identity)
+            text = ENV_JSON.sub('"environment_differences": "ENV"', text)
+            text = ENV_MD.sub("## Environment differences\n\nENV\n", text)
+        res[tool] = (r, text.encode("utf-8"))
     (ro, do), (rn, dn) = res["python"], res["evidence"]
     expect(ro.returncode == rn.returncode, f"{name}: exit old {ro.returncode} new {rn.returncode}: {rn.stderr[-400:]}")
     if want_exit is not None:

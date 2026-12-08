@@ -104,7 +104,14 @@ mg::Json checkoutState(const fs::path& root) {
     while (!head.empty() && std::isspace(static_cast<unsigned char>(head.back()))) head.pop_back();
     while (!head.empty() && std::isspace(static_cast<unsigned char>(head.front()))) head.erase(head.begin());
     s["head"] = mg::Json(head);
-    s["branches"] = strings(splitWs(gitOut(root, {"branch", "--list", "--format=%(refname)"})), true);
+    // `git branch --list --format=%(refname)`: the process helper refuses '%' on Windows, so the same refnames come
+    // from `git show-ref --heads` (second field of each line)
+    std::vector<std::string> branches;
+    for (const auto& ln : splitLines(gitOut(root, {"show-ref", "--heads"}))) {
+        const auto sp = ln.find(' ');
+        if (sp != std::string::npos) branches.push_back(ln.substr(sp + 1));
+    }
+    s["branches"] = strings(branches, true);
     std::vector<std::string> wts;
     for (const auto& ln : splitLines(gitOut(root, {"worktree", "list", "--porcelain"})))
         if (ln.rfind("worktree ", 0) == 0) wts.push_back(relTo(root, ln.substr(9)));
