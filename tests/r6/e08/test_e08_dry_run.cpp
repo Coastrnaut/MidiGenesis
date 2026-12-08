@@ -13,6 +13,7 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -40,22 +41,26 @@ MG_TEST_MAIN_ARGS(r6_e08_dry_run, int argc, char** argv) {
     const auto field = [](const r7e::DryRun& run, const std::string& p) {
         return run.result ? r7e::text(r7e::pointer(*run.result, p)) : std::string();
     };
-    // The analysis's own result (out/r6-dry/E-NN/.mg-run/analysis.json "result"), before the runner's result checks:
-    // what the old in-process `mod.analyze(RealCtx)` call returned. The runner then judges it like any run.
-    const auto analysisField = [](const r7e::DryRun& run, const std::string& p) {
-        try {
-            const auto doc = mgh::parseJson(mgh::readBytes(run.outDir / ".mg-run" / "analysis.json"));
-            const auto* res = doc.find("result");
-            return res ? r7e::text(r7e::pointer(*res, p)) : std::string();
-        } catch (const std::exception&) {
-            return std::string();
-        }
+    // The analysis's own result, before the runner's result checks: what the old in-process `mod.analyze(RealCtx)` call
+    // returned. The runner keeps the run folder (steps.json and the files the step list wrote) but drops its state, so
+    // `mg_evidence entry analyze --entry E08 --mode dry` runs again on that folder with the planted root and bounds.
+    std::optional<r7e::Envelope> own;
+    const auto analyseOwn = [&](const r7e::DryRun& run) {
+        r7e::Args b = a;
+        b.src = run.root;
+        own = r7e::Entry(b, "E08").analyze(run.outDir, {"--mode", "dry"}, ov);
+    };
+    const auto analysisField = [&](const r7e::DryRun&, const std::string& p) {
+        return own ? own->str("/result/result" + p) : std::string();
     };
 
     // Old T008: the bounded real run (6 histories, 3 calibration histories) with real process kills.
     std::vector<std::string> withReg = copies;
     withReg.push_back("scripts/experiments/validated_methods.json");
     auto run = r7e::dryRun(a, "E08", withReg, writes, ov);
+    analyseOwn(run);
+    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s
+", own ? own->brief().c_str() : "");
     // Six histories give no minimum detectable effect, so the runner's result check (a confirmatory entry needs a
     // numeric primary.mde) refuses the bounded result, which the old in-process call never passed through. The
     // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.
