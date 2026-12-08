@@ -6,8 +6,15 @@
 - Alternatives: parse every log (fragile across layouts).
 
 ## R2. Gate to MG-963
-- Decision: `Report status: complete` requires the `Path-map commit:` line; MG-963's tasks start by checking it.
-- Rationale: plan acceptance "research's path-map commit is named in the report before MG-963 starts".
+- Decision: `Report status: complete` requires the `Path-map commit:` line; MG-963's removal starts once the report has
+  every row, a hex path-map commit and a passing check; `complete` gates the group's recording.
+- Rationale: plan acceptance "path-map commit is named in the report before MG-963 starts"; oracles are git exports
+  (`mg_evidence equiv export --old-rev`), so removing head files loses no proof.
+- Alternatives: wait for research's deviation-log rows before any removal (stalls the group on a research-owned file).
+
+## R5. Path-map rows committed by engineering
+- Decision: append an MG-962 section to docs/lab/round6/experiments-path-map.md (precedent: MG-950..955 commits).
+- Alternatives: hand the table to research only (leaves the `Path-map commit:` line empty and the removal blocked).
 
 ## R3. Unmigrated entries
 - Decision: `deviation` row and MG-965 keeps the helpers the entry imports.

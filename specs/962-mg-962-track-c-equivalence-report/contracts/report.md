@@ -5,13 +5,17 @@
 ```text
 # Track C equivalence report (Round 7)
 Report status: in-progress | complete
-Path-map commit: <hex>            (required when complete)
+Path-map commit: <hex> | none     (hex required when complete)
+Removal gate: <rule of the 2026-12-08 clarification>
 ## Inputs and registration
 ## Shared proofs
 ## Orchestration (summary of equivalence/orchestration.md, rows O1-O10)
 ## Entries
 | Entry | Features | Log | Log commit | Inputs (classes) | Identical | Tolerance | Different | Failure paths | Pinned tests | Realise | Verdict |
-### Eqq details (per entry: compared files, float_order proofs, silent defaults, raise map)
+### Eqq details
+- **Compared**: ...   - **Float order**: ...   - **Silent defaults**: ...   - **Raise map**: ...
+- **Pinned behaviours**: ...   - **Revisions**: old <hex>, new <hex>   - **Notes**: ...
+(one line each; a pending row's block has only `- **Notes**:`)
 ## Proposed path-map rows
 ## Open items
 ## Research checks at merge
@@ -20,7 +24,10 @@ Path-map commit: <hex>            (required when complete)
 ## Check additions
 
 - Every `scripts/experiments/e[0-9][0-9]` folder has a row; every row has a log file that exists.
-- Row cells non-empty; classes within D, S, P, I-intermediate; Verdict in pass, deviation; deviation names a row.
+- Row cells non-empty (pending rows: Features and Verdict only); classes within D, S, P, I-intermediate; Verdict in
+  pass, deviation, pending; deviation names `deviation-log`; every non-pending row has a details block with the six
+  field lines; a pending row is refused when complete; a deviation whose reference contains `proposed` is refused when
+  complete.
 - `pass` with Different > 0, or a Failure paths cell missing technical_failure or not_run: `FAIL`.
 - `complete` without `Path-map commit:` hex, or with a pending orchestration row: `FAIL`.
 - Planted copies: report-missing-row.md, report-pass-different.md, report-complete-no-pathmap.md (each must fail).
