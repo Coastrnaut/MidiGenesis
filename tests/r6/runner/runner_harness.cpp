@@ -337,6 +337,18 @@ public:
         args.push_back(root.string());
         return python(std::move(args), cwd, std::move(extraEnv));
     }
+    // `mg_evidence run` on this root directly (built beside midigenesis_studio_core), with the repository's runner as
+    // the analysis-step host; empty exit -1 result when --studio-core was not given or mg_evidence is absent.
+    mgh::RunResult evidenceRun(std::vector<std::string> args) const {
+        const fs::path tool = fs::path(env_.studio).parent_path() / exeName("mg_evidence");
+        std::error_code ec;
+        if (env_.studio.empty() || !fs::is_regular_file(tool, ec)) return mgh::RunResult{};
+        args.insert(args.begin(), "run");
+        for (const std::string& v : {std::string("--root"), root.string(), std::string("--python"), env_.python.string(),
+                                     std::string("--runner"), (env_.repo / "scripts/experiments/run_experiment.py").string()})
+            args.push_back(v);
+        return runProc(tool.string(), std::move(args), tmp);
+    }
     fs::path dryDir(const std::string& eid) const { return root / "out/r6-dry" / ("E-" + eid.substr(1)); }
     fs::path resultDir(const std::string& eid) const {
         return root / "docs/lab/engineering/rounds/round6/results" / ("E-" + eid.substr(1));
@@ -773,6 +785,25 @@ int caseBinRoot(const Env& env) {
         const auto r = run(pl, res);
         rep.check(r.exitCode == 7 && startsWith(str(res, {"reason"}), "dirty_tree"), "BR-008",
                   "dirty tree: " + rc(r) + " " + canon(res.find("reason")));
+    }
+    // mg_evidence run directly: the driving tree is read before the run folder (inside the planted root) is created,
+    // so a committed root with the default output folder is clean; a really dirty root is still refused.
+    {
+        Planted pl(env, binsOpts(true, true));
+        const auto r = pl.evidenceRun({"--entry", "E93", "--bin-root", pl.binRoot.string()});
+        const JsonValue res = readJson(pl.resultDir("E93") / "result.json");
+        const JsonValue man = readJson(pl.resultDir("E93") / "manifest.json");
+        rep.check(r.exitCode == 0 && isStr(res.find("outcome"), "support") && truthy(man.find("driving_clean")), "BR-010",
+                  "mg_evidence run on a committed root (default output folder): " + rc(r) + " " +
+                      canon(res.find("reason")) + " " + tail(r.err, 400));
+    }
+    {
+        Planted pl(env, binsOpts(true, true));
+        mgh::writeBytes(pl.root / "stray.txt", "uncommitted\n");
+        const auto r = pl.evidenceRun({"--entry", "E93", "--bin-root", pl.binRoot.string()});
+        const JsonValue res = readJson(pl.resultDir("E93") / "result.json");
+        rep.check(r.exitCode == 7 && startsWith(str(res, {"reason"}), "dirty_tree"), "BR-011",
+                  "mg_evidence run on a dirty root: " + rc(r) + " " + canon(res.find("reason")));
     }
     {
         Planted pl(env, binsOpts(true, true, {{"fixture_set_sha256", "\"" + std::string(64, '0') + "\""}}));

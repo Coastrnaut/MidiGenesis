@@ -20,6 +20,13 @@ struct PreflightOptions {
     std::string entry;  // as given (upper-cased like run_experiment.py)
     std::optional<fs::path> binRoot, devBin;
     bool dryRun = false, mock = false, useFallback = false;
+    // The driving tree as `git rev-parse HEAD` / `git status --porcelain` gave it before the caller wrote anything
+    // (mg_evidence run reads it before creating the output folder, as run_experiment.py did); unset: read here.
+    struct Tree {
+        int headRc = 0, statusRc = 0;
+        std::string headOut, statusOut;
+    };
+    std::optional<Tree> tree;
 };
 
 // The preflight report (schema mg.evidence.preflight/1); exit 0 pass, 7 refused. Usage errors and an unreadable

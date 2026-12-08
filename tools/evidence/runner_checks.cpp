@@ -214,11 +214,20 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         throw EvidenceError(kExitUsage, "evidence.usage.entry",
                             "entry " + eid + " is not registered in " + std::string(kExperimentsFile));
     // the driving tree, read before anything else
-    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-    const ProcResult status = runGit(root, {"status", "--porcelain"});
-    const std::optional<std::string> commit = head.rc == 0 ? std::optional<std::string>(strip(head.out)) : std::nullopt;
-    const bool clean = status.rc == 0 && strip(status.out).empty();
-    const std::string treeState = status.rc != 0 ? "not a git tree" : (strip(status.out).empty() ? "clean" : "uncommitted changes");
+    PreflightOptions::Tree t;
+    if (o.tree) {
+        t = *o.tree;
+    } else {
+        const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+        const ProcResult status = runGit(root, {"status", "--porcelain"});
+        t.headRc = head.rc;
+        t.headOut = head.out;
+        t.statusRc = status.rc;
+        t.statusOut = status.out;
+    }
+    const std::optional<std::string> commit = t.headRc == 0 ? std::optional<std::string>(strip(t.headOut)) : std::nullopt;
+    const bool clean = t.statusRc == 0 && strip(t.statusOut).empty();
+    const std::string treeState = t.statusRc != 0 ? "not a git tree" : (strip(t.statusOut).empty() ? "clean" : "uncommitted changes");
 
     const mg::Json frozen = readFrozen(root).value_or(mg::Json::object());
     const mg::Json frozenEntry = get(get(frozen, "entries"), eid);
