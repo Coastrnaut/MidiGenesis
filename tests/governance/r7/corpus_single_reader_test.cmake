@@ -52,7 +52,15 @@ set(_allowed
     tests/r6/corpus/r6_test_util.cpp
     tests/r6/corpus/corpus_loader_check.cpp
     tests/r6/corpus/corpus_census_check.cpp
-    tests/r6/e13/e13_corpus_fixture.cpp)
+    tests/r6/e13/e13_corpus_fixture.cpp
+    # MG-976..982 (Round 7 HD/HE) converted dry runs: they copy a synthetic source list into a planted root; they never
+    # read the recorded sources.
+    tests/r6/e02/test_e02_dry_run.cpp
+    tests/r6/e07/test_e07_dry_run.cpp
+    tests/r6/e29/test_e29_dry_run.cpp
+    tests/r6/e44/test_e44_dry_run.cpp
+    tests/r6/e56/test_e56_dry_run.cpp
+    tests/r6/e58/test_e58_dry_run.cpp)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
 function(scan root out)
