@@ -14,9 +14,8 @@ NAME = "r6_journal_resume"
 STAGES = ["plan", "E81", "E82", "E83", "summary", "bundle"]
 
 
-def main():
-    bins = PP.bins_from_args()
-    f = []
+def one(bins, f):
+    """The unchanged cases for the tool in PP.TOOL; returns the reference content root."""
     with PP.three(bins) as p:
         ref, root, labels = RC.reference(p, bins, "ref")
         # 1. killed at the kill point right after E81's completion record was written
@@ -89,8 +88,23 @@ def main():
         for folder in (p.tmp / "absent", p.tmp / "nojournal"):
             if RC.resume(p, bins, folder).returncode != 3:
                 f.append(f"--resume {folder.name}: not exit 3")
-    return PP.report(NAME, f, "killed run resumed to the reference root, finished run all reused, altered output re-run, "
-                              "--test-no-verify reuses it, exit 2/3")
+    return root
+
+
+def main():
+    """MG-950: once per tool (evidence.py, and `mg_evidence run-all` when --evidence is given); the two tools'
+    reference content roots must also agree."""
+    bins = PP.bins_from_args()
+    f, roots = [], {}
+    for tool in PP.tools_from_args():
+        PP.TOOL["name"] = tool
+        g = []
+        roots[tool] = one(bins, g)
+        f += [f"{tool}: {x}" for x in g]
+    if len(set(roots.values())) > 1:
+        f.append(f"reference content roots differ between the tools: {roots}")
+    return PP.report(NAME, f, f"tools {', '.join(roots)}: killed run resumed to the reference root, finished run all "
+                              "reused, altered output re-run, --test-no-verify reuses it, exit 2/3")
 
 
 if __name__ == "__main__":

@@ -68,13 +68,23 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 # governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
 # governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
 # below) and governance.r6_journal_kill_points.
+# MG-950: governance.r6_journal_resume and the kill-point shards run their cases once per tool, evidence.py and
+# `mg_evidence run-all` (--evidence), when mg_evidence and midigenesis_ws exist; otherwise the Python-only form.
+set(_mg_r6x_evidence)
+if(TARGET mg_evidence AND TARGET midigenesis_ws)
+    set(_mg_r6x_evidence --evidence "$<TARGET_FILE:mg_evidence>")
+endif()
 foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
                          resume/journal_atomic resume/journal_resume resume/journal_torn_record
                          selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
     get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
     get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
+    set(_mg_r6x_extra)
+    if(_mg_r6n STREQUAL "journal_resume")
+        set(_mg_r6x_extra ${_mg_r6x_evidence})
+    endif()
     add_test(NAME governance.r6_${_mg_r6n} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins})
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins} ${_mg_r6x_extra})
     set_tests_properties(governance.r6_${_mg_r6n} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6n}: OK" TIMEOUT 900)
 endforeach()
@@ -91,7 +101,8 @@ foreach(_mg_kps RANGE 1 4)
         set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
     endif()
     add_test(NAME ${_mg_kpn} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins} --shard ${_mg_kps}/4)
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins} --shard ${_mg_kps}/4
+             ${_mg_r6x_evidence})
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()

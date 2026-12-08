@@ -146,6 +146,14 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
                          FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
+    # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
+    # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
+    add_test(NAME evidence.r7_run_all
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_all_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_run_all PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_all: OK")
 endif()
 
 # MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).

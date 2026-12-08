@@ -175,6 +175,7 @@ struct RunAllOptions {
     fs::path root, registryPath;
     std::optional<fs::path> out, resume, binRoot, devBin;
     std::optional<std::string> only, clock, probeCmd, python, runner;
+    std::vector<std::string> testRunner;  // test only: a JSON list started instead of mg_evidence (condition 10 case)
     int jobs = 1;
     bool rerunAll = false, noVerify = false;
 };
@@ -198,7 +199,11 @@ EntryRun runEntry(const RunAllOptions& a, const std::string& eid, const fs::path
     if (a.clock) args.insert(args.end(), {"--clock", *a.clock});
     if (a.python) args.insert(args.end(), {"--python", *a.python});
     if (a.runner) args.insert(args.end(), {"--runner", *a.runner});
-    const fs::path tool = exePath(programDir(), "mg_evidence");
+    fs::path tool = exePath(programDir(), "mg_evidence");
+    if (!a.testRunner.empty()) {
+        tool = pathFromUtf8(a.testRunner.front());
+        args.insert(args.begin(), a.testRunner.begin() + 1, a.testRunner.end());
+    }
     const ProcResult p = runProgram(pathToUtf8(tool), args, a.root);
     std::error_code ec;
     if (p.rc == -1) {
@@ -546,7 +551,7 @@ Command runAllCommand() {
     c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR | --dev-bin DIR] "
               "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
-                      "runner", "test-pause-file", "test-pause-at", "test-probe-cmd"};
+                      "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -563,6 +568,12 @@ Command runAllCommand() {
         if (!a.python)
             if (const char* env = std::getenv("MG_EVIDENCE_PYTHON"); env && *env) a.python = std::string(env);
         a.runner = args.value("runner");
+        if (auto t = args.value("test-runner")) {
+            const auto doc = parseJson(*t);
+            if (!doc || !doc->isArray() || doc->asArray().empty())
+                throw EvidenceError(kExitUsage, "evidence.usage.argument", "--test-runner must be a JSON list");
+            for (const auto& x : doc->asArray()) a.testRunner.push_back(x.asString());
+        }
         a.rerunAll = args.flag("rerun-all");
         a.noVerify = args.flag("test-no-verify");
         auto intOf = [](const std::string& s, const char* what) {
