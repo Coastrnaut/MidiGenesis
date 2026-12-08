@@ -27,6 +27,16 @@
       }
     },
     {
+      "glob": "tests/r6/e17/test_e17.cpp",
+      "class": "input",
+      "why": "MG-976..982 E17 converted test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance, as in test_e17.py; research.r6_e17 checks the recorded constant equals it, not an output pin"
+    },
+    {
+      "glob": "tests/r6/e47/test_e47*.cpp",
+      "class": "determinism",
+      "why": "MG-976..982 E47 converted tests: kPin and the dry-run check repeat the MG-803 mapping pin of tests/r6/e47/frozen-mapping.json (sha256 of tests/r6/critique/counterfactual/mapping.json) that the product's mapping_sha256 must equal; a mapping change needs a new pin with a reason, never an edit in place"
+    },
+    {
       "glob": "tests/r6/*/recorded/*",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
