@@ -3,7 +3,7 @@
 //   r6_multikey_check rollover  <scratch dir>   core.r6_multikey_rollover
 //   r6_multikey_check caps      <scratch dir>   core.r6_multikey_caps
 //   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
-//   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-16 23:59 EST, injected clock)
+//   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-12 23:59 EST, injected clock)
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -408,20 +408,20 @@ int noResend(const fs::path& dir) {
 
 // ---------------- core.r6_multikey_hard_stop (chore C32) ----------------
 int hardStop(const fs::path& dir) {
-    // 2026-12-16 23:59 EST = 2026-12-17 04:59 UTC.
-    CHECK(std::string(ai::kKeyRingHardStopUtc) == "2026-12-17T04:59:00.000Z");
-    CHECK(!ai::keyRingHardStopReached("2026-12-17T04:58:59.999Z"));
-    CHECK(!ai::keyRingHardStopReached("2026-12-17T04:58:59Z"));
-    CHECK(!ai::keyRingHardStopReached("2026-12-16T23:59:00.000Z"));  // 18:59 EST: still open
-    CHECK(ai::keyRingHardStopReached("2026-12-17T04:59:00.000Z"));
-    CHECK(ai::keyRingHardStopReached("2026-12-17T04:59:00Z"));
+    // 2026-12-12 23:59 EST = 2026-12-13 04:59 UTC.
+    CHECK(std::string(ai::kKeyRingHardStopUtc) == "2026-12-13T04:59:00.000Z");
+    CHECK(!ai::keyRingHardStopReached("2026-12-13T04:58:59.999Z"));
+    CHECK(!ai::keyRingHardStopReached("2026-12-13T04:58:59Z"));
+    CHECK(!ai::keyRingHardStopReached("2026-12-12T23:59:00.000Z"));  // 18:59 EST: still open
+    CHECK(ai::keyRingHardStopReached("2026-12-13T04:59:00.000Z"));
+    CHECK(ai::keyRingHardStopReached("2026-12-13T04:59:00Z"));
     CHECK(ai::keyRingHardStopReached("2027-01-01T00:00:00.000Z"));
     for (const char* bad : {"", "garbage", "2026-12-07 10:00:00", "2026-12-07T10:00:00", "2026-12-07T10:00:00.Z", "2026-12-07T1a:00:00.000Z"})
         CHECK(ai::keyRingHardStopReached(bad));  // fails closed
     // Just before: a real (non-mock) dispatch goes ahead.
     {
         Rig rig(dir, "before", ring({{"k1", 0}}));
-        rig.now = "2026-12-17T04:58:59.999Z";
+        rig.now = "2026-12-13T04:58:59.999Z";
         Double d(*rig.session, {okReply(10)}, false);
         ai::KeyRolloverProvider p(d, *rig.session, prices());
         CHECK(p.send(request(100)).ok);
@@ -432,7 +432,7 @@ int hardStop(const fs::path& dir) {
     // Just after: refused before sending with keyring.hard_stop, announced, the ledger unchanged (no reservation, no record).
     {
         Rig rig(dir, "after", ring({{"k1", 0}, {"k2", 0}}));
-        rig.now = "2026-12-17T04:59:00.000Z";
+        rig.now = "2026-12-13T04:59:00.000Z";
         const std::string before = ai::ledgerToJson(rig.session->snapshot()).dump();
         Double d(*rig.session, {okReply(10)}, false);
         ai::KeyRolloverProvider p(d, *rig.session, prices());
@@ -440,7 +440,7 @@ int hardStop(const fs::path& dir) {
         CHECK(!r.ok && r.failure.code == "keyring.hard_stop" && r.failure.kind == ai::FailureKind::SpendLimit);
         CHECK(d.calls == 0);
         CHECK(countKind(rig.notices, "stop") == 1);
-        CHECK(rig.notices.back().text.find("2026-12-16 23:59 EST") != std::string::npos);
+        CHECK(rig.notices.back().text.find("2026-12-12 23:59 EST") != std::string::npos);
         CHECK(ai::ledgerToJson(rig.session->snapshot()).dump() == before);
         CHECK(rig.journalCount() == 0);
         CHECK(!rig.session->checkHardStop().ok());
