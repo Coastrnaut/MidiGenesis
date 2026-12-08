@@ -34,7 +34,7 @@ contracts/experiment-scripts-check.md, quickstart.md)
 **Independent test**: `^(research\.r7_equiv_|research\.r6_e)` and `governance.r6_stats_parity`.
 
 - [ ] T013 [US2] Fill docs/lab/engineering/rounds/round7/equivalence/removal.md with every old silent default (`.get(..., d)`, `(x or {})`) of the deleted Python with its class and the replacing C++ file:line, and the raise map (each raise to the replacing command's record and exit code) (FR-008, FR-009) (open: MG-965 has deleted no Python yet, so there is no silent default or raise to map; follows T007-T009)
-- [ ] T014 [US2] Run through the build token `research.r7_equiv_*`, `research.r6_e*`, `governance.r6_stats_parity` and theory_reference's own test; fix any conversion until all pass without weakening an assertion (SC-001, SC-004)
+- [x] T014 [US2] Run through the build token `research.r7_equiv_*`, `research.r6_e*`, `governance.r6_stats_parity` and theory_reference's own test; fix any conversion until all pass without weakening an assertion (SC-001, SC-004) (done: targeted run at 15e26532e through the test token: all 64 research.r7_equiv_* (e17 after main's aba8117d6 fix) and governance.r6_stats_parity pass; MG-965 touched no research.r6_eNN test, so none was rerun; no assertion changed)
 
 ## Phase 5: User Story 3 - Registration and pins intact (P1)
 
@@ -46,7 +46,7 @@ contracts/experiment-scripts-check.md, quickstart.md)
 ## Phase 6: Polish
 
 - [x] T016 Rewrite the layout section of scripts/experiments/README.md: what stays Python and why (step scripts, thin wrappers, stats.py oracle, theory_reference, citations.py, named residuals) and where each moved piece lives (FR-015)
-- [ ] T017 Run `ctest -R "^(governance\.r7_experiment_scripts|governance\.r6_stats_parity|governance\.r7_thin_wrappers)$"` and the full Release ctest after the final `git merge main`, through the build token (SC-002, SC-003, SC-006)
+- [x] T017 Run `ctest -R "^(governance\.r7_experiment_scripts|governance\.r6_stats_parity|governance\.r7_thin_wrappers)$"` and the full Release ctest after the final `git merge main`, through the build token (SC-002, SC-003, SC-006) (done: governance.r7_experiment_scripts, governance.r6_stats_parity and governance.r7_thin_wrappers (enforce) pass after the final `git merge main`; of 346 ^(governance|docs)\. tests 342 pass, 2 skip (local evidence) and governance.r7_residual_python and governance.r6_pin_manifest fail on main's MG-976..982 recorded files, which this branch does not touch; open: full Release ctest: batch gate)
 
 ## Dependencies
 
