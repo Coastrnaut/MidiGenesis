@@ -1,0 +1,96 @@
+---
+description: "Tasks for MG-974: convert the corpus, MGL taxonomy, holdout and e13 harnesses to C++/CTest"
+---
+
+# Tasks: Convert the corpus, MGL taxonomy, holdout and e13 harnesses to C++/CTest
+
+**Input**: Design documents from `specs/974-mg-974-convert-corpus-mgl-holdout/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md; MG-966 (HA) on the branch.
+
+**Tests**: this feature converts tests; each converted program is itself the test. Verification is the old-vs-new
+mutation run, the map lint and the property comparison per family (HA driver).
+
+**Commit rule**: one commit per converted family holding the replacement, its evidence (map, case file, mutation log,
+property snapshots), the deleted old harness, the honesty-reasons.json edit and the no_python_tooling.cpp edit (FR-013).
+Work-in-progress commits of the new sources before that commit are allowed; the old harness is never deleted earlier.
+
+**Waits**: Phases 3-5 (US1-US3) start their final commit only after MG-913 (G6) is on main; Phase 6 (US4) only after
+MG-947 (M7) is on main. Sources may be written earlier against dev fixtures.
+
+## Phase 1: Setup
+
+- [ ] T001 `git merge main` into feat/mg-974-975-corpus-harnesses and confirm MG-966's tests/harness/harness.cmake, mutation_driver.cmake and the `mgh` helpers are present on the branch
+- [ ] T002 Take the main property snapshot of the nine names with `cmake -DMODE=props-snapshot ... -P tests/harness/mutation_driver.cmake` into specs/974-mg-974-convert-corpus-mgl-holdout/evidence/properties-main.txt (regex in quickstart.md step 1; retake after every later `git merge main`, chore C31)
+
+## Phase 2: Foundational
+
+- [ ] T003 Count the old assertion sites per file with the FR-009 rule (`self.assert*`, `self.fail`, `c.expect`, `c.check` call sites) and confirm the inventory (49, 27, 29, 38, 15, 25, 15, 20, 10 = 228); record each count in the header of its map stub specs/974-mg-974-convert-corpus-mgl-holdout/evidence/<stem>.assertion-map.md with its `guard:` line and subject (contracts/subjects.md)
+- [ ] T004 Read the merged MG-913 catalog entries (`studio corpus census|read|attributes|taxonomy|holdout-verify`) and the single-reader check entry point; note any spelling difference from contracts/subjects.md as a wording note in specs/974-mg-974-convert-corpus-mgl-holdout/research.md
+
+## Phase 3: User Story 1 - Holdout tests, exact, stand-in only (Priority: P1) — waits on MG-913
+
+**Goal**: governance.r6_holdout_unsealed and governance.r6_holdout_after_freeze in C++ with 25 and 15 exact rows.
+**Independent Test**: both CTests pass with their OK lines; maps all `exact`; governance.r7_tests_no_holdout_names passes.
+
+- [ ] T005 [P] [US1] Write the test-only stand-in tests/r6/holdout/holdout_standin.h/.cpp: same files and bytes as standin.py `standin_files` (30 briefs, 30 sidecars, 12 songs, optional invalid song 5), `render_hash_file` format, planted git root (git config user/email/autocrlf as standin.py), freeze record, unseal (python -I scripts/experiments/corpus.py holdout unseal), verify (studio corpus holdout-verify --root), commit, holdout_files(); scratch folder only under the `--scratch` argument
+- [ ] T006 [US1] Write tests/r6/holdout/holdout_unsealed_check.cpp with the 25 conditions copied exactly from test_holdout_unsealed.py (ids HU-001..HU-025), including the repository-mode verify (`sealed` or `verified`) through studio corpus holdout-verify on the repository root; OK line `r6_holdout_unsealed: OK`
+- [ ] T007 [US1] Write tests/r6/holdout/holdout_after_freeze_check.cpp with the 15 conditions copied exactly from test_holdout_after_freeze.py (ids HF-001..HF-015): the planted dependants list with the expected `MG-9003 (R6-901, kind build)` string, the real ledger read through the test-only JSON reader, and the repository holdout state; OK line `r6_holdout_after_freeze: OK`
+- [ ] T008 [US1] Write the two assertion maps (all rows kind `exact`, subject split stated in the header) and specs/974-mg-974-convert-corpus-mgl-holdout/evidence/test_holdout_{unsealed,after_freeze}.mutation-cases.txt: baseline, every planted case, one inverted condition per acceptance block (the ledger block through a mirrored subtree copy, never editing .autonomy/ledger.json); run `-DMODE=run` and `-DMODE=map-lint`
+- [ ] T009 [US1] Swap the COMMAND of the foreach in tests/r6/experiments.cmake to the two programs (same names, LABELS, PASS_REGULAR_EXPRESSION, TIMEOUT, --scratch folder) and add `mg_r7_converted_test()` with SUBJECT none-linked, ALLOW_INCLUDES the folder headers, ALLOW_LINKS empty, FIXTURES tests/r6/holdout and tests/fixtures/r6/holdout/sealed.sha256 (read only through the verify command), OLD_HARNESS the two .py files, SUBPROCESS_SCRIPTS scripts/experiments/corpus.py
+- [ ] T010 [US1] Snapshot the branch, `-DMODE=props-compare` against properties-main.txt; in ONE commit add the programs, evidence, delete tests/r6/holdout/test_holdout_unsealed.py and test_holdout_after_freeze.py (standin.py stays for e43/e63), remove their `python-checks` keys from tests/r6/end_user_paths/honesty-reasons.json and update tools/repo_check/checks/no_python_tooling.cpp only if an entry becomes empty
+
+## Phase 4: User Story 2 - Corpus loader, census and stored critique subset (Priority: P1) — waits on MG-913
+
+**Goal**: governance.r6_corpus_loader, governance.r6_corpus_census and governance.r6_critique_stored_corpus in C++.
+**Independent Test**: each passes (or skips with the old line) with 49, 27 and 29 mapped rows.
+
+- [ ] T011 [P] [US2] Write tests/r6/corpus/corpus_fixture_tree.h/.cpp: the make_tree fixture (run ev/MG-286/real-claude-20261201T2103Z, plans A and B, 4 cells, wire with 3 dispatches and 2 results, result.json, sources.json with fixture caps) and the planted variants (identical duplicate, conflicting duplicate, hash mismatch, unknown source, missing path, unlisted folder)
+- [ ] T012 [US2] Write tests/r6/corpus/corpus_loader_check.cpp (49 rows): records and census through `studio corpus read/census` subprocesses, refusals (exit, empty stdout, message fragment), sidecar counts from the committed sidecar files, attributes check and planted hand edit through `studio corpus attributes`, the holdout prompt hash through the attributes outcome, single reader through the MG-913 scan subprocess (repository and planted root); OK line `corpus loader: OK`
+- [ ] T013 [P] [US2] Write tests/r6/corpus/corpus_census_check.cpp (27 rows): test-side missing_local_sources rule with the byte-identical skip line, regenerated census through `studio corpus census --out` equal to the committed census (CRLF-normalised), X8 counts, A4 and output caps, privacy fields, planted evidence change on a temporary source copy; OK line `corpus census: OK`
+- [ ] T014 [P] [US2] Write the test-only builder tests/r6/corpus/critique_stored/stored_builder.h/.cpp (port of stored_subset.py over `studio corpus read` output and the committed source files; no product include) and tests/r6/corpus/critique_stored/critique_stored_check.cpp (29 rows; network scan of the builder sources with a planted network include; same skip line); OK line `critique stored corpus: OK`
+- [ ] T015 [US2] Write the three maps and case files under specs/974-mg-974-convert-corpus-mgl-holdout/evidence/ (census and critique cases on planted copies only), run `-DMODE=run` and `-DMODE=map-lint`
+- [ ] T016 [US2] Swap the three COMMANDs in tests/governance/CMakeLists.txt (same names, labels, pass and skip expressions, TIMEOUT 300) and add `mg_r7_converted_test()` for each; keep governance.r6_corpus_loader in the temp_leak list
+- [ ] T017 [US2] Props-compare; in ONE commit add the programs and evidence, delete test_corpus_loader.py, test_corpus_census.py, critique_stored/test_critique_stored_corpus.py and stored_subset.py, remove their `python-checks` keys, update no_python_tooling.cpp entries for tests/r6/corpus/ (drop the entry when the folder holds no Python)
+
+## Phase 5: User Story 3 - MGL taxonomy and redaction guard (Priority: P2) — waits on MG-913
+
+**Goal**: governance.r6_mgl_mine_diagnostics and governance.r6_mgl_mine_diagnostics_redaction in C++, exit-code judged.
+**Independent Test**: both exit 0; 38 and 15 mapped rows; taxonomy.json byte-unchanged; other governance.r6_mgl_* unchanged.
+
+- [ ] T018 [P] [US3] Write tests/r6/mgl/taxonomy/taxonomy_fixture.h/.cpp (port of fixture.py: planted root, calls, canary placement in stage reason, cell error and P1 row, FREE_TEXT; the canary constant copied by hand from corpus.py CANARIES[0])
+- [ ] T019 [US3] Write tests/r6/mgl/taxonomy/mine_diagnostics_check.cpp (38 rows through `studio corpus taxonomy`; two roots byte-identical and equal to the committed taxonomy.json; `--check`; missing source exit 2 with nothing written; `--write` tool mode not run by CTest) and mine_diagnostics_redaction_check.cpp (15 rows; canary refusals, no free text, committed report and table clean, network scan of corpus.py text and the studio corpus sources); print `r6_mgl_mine_diagnostics[_redaction]: OK|FAILED`, exit non-zero on failure
+- [ ] T020 [US3] Write the two maps and case files, run `-DMODE=run` and `-DMODE=map-lint`
+- [ ] T021 [US3] Swap the foreach COMMAND in tests/governance/CMakeLists.txt (no pass expression, TIMEOUT 300) and add `mg_r7_converted_test()`; props-compare; in ONE commit add programs and evidence, delete test_mine_diagnostics.py, test_mine_diagnostics_redaction.py and fixture.py, update no_python_tooling.cpp (tests/r6/mgl/taxonomy/ entry dropped when no Python remains); no honesty-reasons key exists for these exit-code tests
+
+## Phase 6: User Story 4 - E13 harness on the synthetic corpus (Priority: P2) — waits on MG-947
+
+**Goal**: research.r6_e13 and research.r6_e13_loader_parity in C++ over the migrated E13.
+**Independent Test**: both pass with their OK lines; 20 and 10 mapped rows; no real recorded source read.
+
+- [ ] T022 [US4] After MG-947 is on main, `git merge main`, retake the property snapshot, and confirm the re-pointed old tests (MG-947 FR-014) pass as the old side
+- [ ] T023 [P] [US4] Write tests/r6/e13/e13_corpus_fixture.h/.cpp (port of e13_fixture.py: sources fx-claude, fx-local, fx-song under ev/MG-286/real-claude-fixture, ev/MG-375/real-local-fixture, ev/MG-642/real-song-fixture; EXPECTED rows; CALL_CAP 3, CALL_WITH_RESULT 7; paper-figure variants) and the planted root through MG-970's helper or tests/r6/e13/e13_root.h/.cpp (research R4)
+- [ ] T024 [US4] Write tests/r6/e13/e13_check.cpp (20 rows; runner dry runs with and without binaries; outcome branches; audit export; privacy) with OK line `r6_e13: OK`
+- [ ] T025 [US4] Write tests/r6/e13/e13_loader_parity_check.cpp (10 rows; parity block; planted recorded `corpus read` copy dropping the first cap-hit call record with its listing sha256 updated, analysed by `mg_evidence entry analyze --entry E13`; source scan of scripts/experiments/e13/*.py for direct file reads and evidence paths with two planted reads; single-reader scan on the planted copy) with OK line `r6_e13_loader_parity: OK`
+- [ ] T026 [US4] Write the two maps and case files, run `-DMODE=run` and `-DMODE=map-lint`
+- [ ] T027 [US4] Swap the foreach COMMAND in tests/r6/experiments.cmake (same names, LABELS research, pass expressions, TIMEOUT 300) and add `mg_r7_converted_test()`; props-compare; in ONE commit add programs and evidence, delete test_e13.py, test_e13_loader_parity.py and e13_fixture.py, remove their `python-checks` keys, update no_python_tooling.cpp for tests/r6/e13/
+
+## Phase 7: Polish & Cross-Cutting
+
+- [ ] T028 Run through the build token the Release build and `ctest --preset agent-ninja-release -R` with the quickstart step 5 regex plus `governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r6_test_honesty|governance.r6_no_python_tooling`
+- [ ] T029 Confirm the `ctest -N` list diff against main shows no removed name and FR-012 pinned files are byte-unchanged (`git diff main -- <files>` empty)
+- [ ] T030 `git merge main`, retake properties-main.txt and rerun props-compare (chore C31), then the full Release ctest through the build token; report per family
+
+## Dependencies & Execution Order
+
+- Setup (T001-T002) -> Foundational (T003-T004) -> US1, US2, US3 (independent; after MG-913 on main) and US4 (after
+  MG-947 on main) -> Polish.
+- Within each story: helper port -> programs -> evidence -> registration -> one replacement commit.
+
+## Parallel Opportunities
+
+- T005, T011, T013, T014, T018, T023 touch disjoint files and can be written in parallel.
+- US1, US2 and US3 can proceed in parallel once MG-913 is on main; US4 is independent of them.
+
+## Implementation Strategy
+
+MVP: US1 (holdout, T3) first, then US2, US3; US4 when M7 lands. Each family is a complete, independently gated commit.
