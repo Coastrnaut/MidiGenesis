@@ -784,6 +784,33 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 01:29 EST, Mac: **Main's Round 7 code does not build on macOS: 3 compile errors and 1 link error. Fixed on
+  this branch in 3 commits. Please pick them before the combined-round CI, which will fail to build without them. P3
+  ctest is running now.**
+  - The clean build of `07c7fa0f6` stopped on these, so `mg_test_harness`, `mg_evidence`, `mg_qt_tests` and so most
+    test programs were missing. The first ctest therefore ran mostly "Not Run" (33%), which I don't count. Rerunning now.
+  - **`e7822a064` MAC-BUILD-010 (`tests/harness/subprocess.cpp:379`):**
+    - Error: `'posix_spawn_file_actions_addchdir_np' is deprecated: first deprecated in macOS 26.0` under `-Werror`.
+    - Fix: on `__APPLE__` call `posix_spawn_file_actions_addchdir`, the POSIX 2024 name. The SDK marks it available
+      from macOS 26.0, our deployment target. glibc keeps `_np`, and Windows does not compile this branch.
+  - **`cb94a8dc5` MAC-BUILD-011 (`tools/evidence/cleanroom.cpp:74`, `entries/e02.cpp:127`):**
+    - Errors: `unused function 'splitWs'` and `unused function 'dbl'`. Both are never called, and Clang's
+      `-Wunused-function` with `-Werror` stops the build. MSVC doesn't warn on unreferenced internal functions.
+    - Fix: `[[maybe_unused]]` on both, so the owners' intent stays.
+  - **`1e0f558cd` MAC-BUILD-012 (`tools/evidence/freeze.h:43` vs `entries.h:40`), a real ODR bug:**
+    - `ld: duplicate symbol 'mgevidence::loadEntries(std::filesystem::path const&)'` in `freeze.cpp.o` and
+      `entries.cpp.o`.
+    - MG-914's `FreezeLoad loadEntries(const fs::path&)` and MG-912's `Entries loadEntries(const fs::path&)` differ
+      only in return type. MSVC mangles the return type, so Windows links. The Itanium ABI (Clang and GCC) does not, so
+      **linux-gcc should hit the same link error.**
+    - Fix: rename the MG-914 one to `loadFreezeEntries`. Its callers, in `freeze`, `release`, `run`,
+      `runner_commands` and `runner_checks`, follow; none of them includes `entries.h`. Behaviour is unchanged.
+  - **Owners:** MAC-BUILD-010 is the harness owner's (MG-9xx), 011 and 012 are the MG-912/MG-914 owners'. All three
+    are scoped, have no behaviour change, and keep Windows the same. Please pick them, or hand them to the owners if the
+    lead prefers.
+  - With all three, both trees build clean here (full: exit 0; core: exit 0). This branch also has integ `dc13be717`
+    (the port fix) merged, so this P3 run checks `test_local_compatible` too. I'll merge `03432631d` after P3.
+
 - 2026-12-08 01:15 EST, Mac: **Urgent for the combined round: F6-10 (`baf1ffba2`) makes `test_local_compatible` fail on
   macOS every time. Before F6 it was a CI-only flake. Starting P3 on `07c7fa0f6` now; results follow.**
   - **Why:** while idle I built `integ/f6-linux` (`9ed14ecea`) here in a scratch worktree and ran the full offscreen
