@@ -499,11 +499,17 @@ void Entry::missingKey(mgh::Report& r, const std::string& baseCase, int call, co
             id, "a reply without its required key fails with exit 5 naming " + callPath(call) + ": " + e.brief());
 }
 
-void Entry::o10(mgh::Report& r, const std::string& baseCase, const std::string& id) const {
+void Entry::o10(mgh::Report& r, const std::string& baseCase, const std::string& id, int targetCall) const {
     const fs::path base = build(baseCase, id + "-base");
     const auto rows = listing(base);
     if (!r.check(rows.size() >= 2, id + ".calls", "the base run lists at least two calls")) return;
-    const std::string target = text(rows.back().find("path"));
+    std::string target = text(rows.back().find("path"));
+    if (targetCall > 0) {
+        target.clear();
+        for (const auto& x : rows)
+            if (text(x.find("call")) == std::to_string(targetCall)) target = text(x.find("path"));
+        if (!r.check(!target.empty(), id + ".target", "the base run lists call " + std::to_string(targetCall))) return;
+    }
     const auto refusal = [&](const std::string& reason, auto mutate) {
         const fs::path d = a_.work / (id + "-" + reason);
         copyTree(base, d);

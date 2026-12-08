@@ -89,9 +89,15 @@ void supportBlock(mgh::Report& r, const r7e::Entry& e) {
             "perturbations.json with the card-named inputs is written before any arm runs: " + (ci ? r7e::dump(*ci) : "-"));
     const auto cj = res.file("cells.json");
     const std::string named = cj ? r7e::text(cj->find("perturbations_sha256")) : std::string();
+    // The analysis hashes the LF text; a checkout with CRLF line ends holds the same text (the entry accepts both).
     std::string actual;
     try {
-        actual = mgh::sha256File(res.run / "perturbations.json");
+        std::string t = mgh::readBytes(res.run / "perturbations.json");
+        std::string lf;
+        for (std::size_t i = 0; i < t.size(); ++i)
+            if (!(t[i] == '' && i + 1 < t.size() && t[i + 1] == '
+')) lf += t[i];
+        actual = mgh::sha256Hex(lf);
     } catch (const std::exception&) {
     }
     r.check(res.has("/result/written/cells.json") && named.size() == 64 &&

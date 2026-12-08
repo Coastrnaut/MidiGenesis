@@ -112,7 +112,8 @@ public:
     // Block 4 (O10): the five refusals of recorded inputs on a copy of the built base case, then the planted extra and
     // reordered call through `run step call-log`. Block 5 (condition 10) helper: missingKey replaces one listed call by
     // a valid envelope without `result` keys and expects exit 5 entry.validation.missing_key naming the file.
-    void o10(mgh::Report& r, const std::string& baseCase, const std::string& idPrefix) const;
+    // targetCall: the recorded call number to tamper with (0: the last listed call); pick one the analysis reads.
+    void o10(mgh::Report& r, const std::string& baseCase, const std::string& idPrefix, int targetCall = 0) const;
     void missingKey(mgh::Report& r, const std::string& baseCase, int call, const std::string& replyJson,
                     const std::string& id) const;
 

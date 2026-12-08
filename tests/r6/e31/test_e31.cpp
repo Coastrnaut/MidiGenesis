@@ -169,7 +169,7 @@ MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
     settingsBlock(r, e);
     supportBlock(r, e);
     outcomeBlock(r, e);
-    e.o10(r, "support", "E31-O10");
+    e.o10(r, "support", "E31-O10", 9);  // call 9: an `album links` reply the analysis reads (the last calls are exports)
     conditionBlocks(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     return r.finish();

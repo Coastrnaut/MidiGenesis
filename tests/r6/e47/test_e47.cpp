@@ -26,8 +26,8 @@ namespace fs = std::filesystem;
 
 // tests/r6/e47/frozen-mapping.json (the MG-748 mapping pin), written out.
 const char* const kPin = "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247";
-const char* const kClasses[] = {"density_spike",  "flattened_velocity", "leap_insertion",
-                                "off_key_notes",  "register_collision", "rhythm_displacement"};
+const char* const kClasses[] = {"bass_non_chord_tones", "density_spike",      "flattened_velocity",
+                                "leap_insertion",       "off_key_notes",      "register_collision"};  // sorted
 // Old sites with no new assertion: the simulated studio's own program/config asserts (the fake studio is removed).
 const char* const kRetired[] = {"E47-050"};
 
