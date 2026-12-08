@@ -360,8 +360,12 @@ MG_TEST_MAIN_ARGS(r6_e14, int argc, char** argv) {
         // E14-A07 (MG-981 T024, residual rows R-describe S 108/158): FAULTS and POLICIES through `entry describe`
         // against the hand-written names (the seven pinned capture names kFaults and the policies of the old test's
         // cell literals, e.g. "timeout|none", "rate_limited|resilient", "server_error|rate_limit_only")
-        const std::vector<std::string> faults =
-            d.constants.count("FAULTS") ? he::strings(&d.constants.at("FAULTS")) : std::vector<std::string>();
+        // FAULTS is [[fault, params], ...] in the old dict order, so each name is the first item of its pair
+        std::vector<std::string> faults;
+        if (d.constants.count("FAULTS"))
+            for (const auto& pair : d.constants.at("FAULTS").items)
+                if (!pair.items.empty() && pair.items.front().kind == JsonValue::Kind::String)
+                    faults.push_back(pair.items.front().text);
         const std::vector<std::string> policies =
             d.constants.count("POLICIES") ? he::strings(&d.constants.at("POLICIES")) : std::vector<std::string>();
         std::set<std::string> wantFaults;
