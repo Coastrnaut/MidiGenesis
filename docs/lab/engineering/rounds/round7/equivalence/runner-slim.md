@@ -140,3 +140,74 @@ runner_slim.cmake.
 Known residue: evidence.r7_transcript (tests/evidence/registry/transcript.cmake) compares `mg_evidence transcript
 verify` with `studio.py op verify`, which now forwards to `mg_evidence op verify`; both are C++ (the MG-908 verifier
 and the op verifier are separate code), so the check still compares two implementations but no longer the Python one.
+
+## Part 2: condition 5 and 10 rows of the removed studio.py code (T023)
+
+Old side: studio.py at 23a10f5ba (the `evidence.r7_oracle_runner` export). Every silent default of the 33 removed names
+and the C++ line that now owns it (all class 1: the same default, kept):
+
+| Old line | Default | Owner now |
+|---|---|---|
+| 489 op_studio | `opts.get("expect", []) or [ok]` | tools/evidence/op_verbs.cpp:500-501 (empty list -> kExitOk) |
+| 654 op_run | `(result or {}).get("outcome")` | op_verbs.cpp:474-477 (absent or non-JSON result.json -> null outcome) |
+| 727 verify_v0 | `REQUIRED.get(kind, ())` | tools/evidence/transcript.cpp:192-193 (unknown kind -> malformed, same verdict) |
+| 738 schema_problem | `root.get("$defs", {}).get(kind)` | transcript.cpp:258 |
+| 759 value_problem | `sch.get("minimum", v)` | transcript.cpp:158-160 (no minimum -> no check) |
+| 762, 763 value_problem | `sch.get("properties", {})`, `sch.get("required", [])` | transcript.cpp:163-166 |
+| 816 op_replay | `recs[0].get("build") or {}` | tools/evidence/op_replay.cpp:457 |
+| 907 replay_inputs | `r.get("files") or []` | op_replay.cpp:150-151 |
+| 948 replay_step | `r.get("argv") or []` | op_replay.cpp:305 (`strings()` of a non-array is empty) |
+| 968 replay_step | `files_problem(a or [], b or [])` | op_replay.cpp:346 (filesProblem treats a non-array as empty) |
+| 1012 script_check | `r.get("files") or []` | op_replay.cpp:259 |
+| 1027 script_check | `((json_out(out) or {}).get("result") or {}).get("outcome")` | op_replay.cpp:289 |
+| 1064 revalidate | `e.get("argv") or []` | op_verbs.cpp:368 |
+| 1097 op_report | `(json_out(result) or {}).get("outcome")` | op_replay.cpp:584 |
+| 1133 record_rejection | `opts.get("session") or ""` | op_verbs.cpp:280-281 (no name -> nothing recorded) |
+| 2075 op_freeze | `.get("fixtures", [])` | tools/evidence/op_experiment.cpp:133 |
+| 2114 lint_file | `n.module or ""` | tools/evidence/op_lint.cpp:362, 426 |
+
+Condition 10 (keys read): the removed bodies read only the keys of this table and of the transcript schema
+(tests/r6/operator/schema); the C++ reads the same names (no key renamed, none added).
+
+Condition 5 (raises). Old `main` mapped `OpError(key, code, message)` to `EXIT[key]` (ok 0, internal 1, usage 2, io 3,
+validation 5, refused 7) and every other exception to exit 1 `op.internal`. The C++ keeps the map in
+tools/evidence/op_session.cpp:18-25 (`exitOf`) and the handler in op_verbs.cpp:594-620 (OpError -> exitOf(key) with the
+same stderr line and envelope; EvidenceError, the MG-908 verifier's own refusals, -> its exit; any other exception ->
+exit 1 `op.internal`). The 16 codes the removed bodies raised and where they are raised now:
+
+| Codes | Exit | Now raised in |
+|---|---|---|
+| op.usage.unknown_verb, op.usage.positional, op.usage.entry, op.usage.missing_bin | 2 | op_verbs.cpp:373-396, 456-458, 578 |
+| op.validation.clock | 5 | op_verbs.cpp:183 |
+| op.io.input, op.io.no_experiment | 3 | op_verbs.cpp:247, op_experiment.cpp:67 |
+| op.refused.no_plan | 7 | op_verbs.cpp:343 |
+| op.replay.unverified, op.replay.build_mismatch, op.replay.fresh_not_empty | 7 | op_replay.cpp:440, 449, 475 |
+| op.scaffold.name, op.freeze.frozen, op.freeze.field_missing, op.freeze.fixture_hash, op.freeze.cost_not_offline | 7 | op_experiment.cpp:93-139 |
+
+The seven `ValueError` handlers of the removed code are not exits: clock_args (old 597, a bad clock -> the
+op.validation.clock OpError; op_verbs.cpp:176-183), op_verify and verify_v0 (old 681, 693, 723: a line that is not JSON
+-> verdict op.chain.not_json; transcript.cpp:190, 228, 240), Normalizer.__call__ (old 882: undecodable data -> no
+normalized form; op_replay.cpp:107, an empty optional) and record_rejection (old 1144: any failure while recording a
+rejection is ignored; op_verbs.cpp:306 catches std::exception). The rows of the exits are compared old against new by
+the studio.py op rows of tests/r6/runner/slim/cases.txt and by evidence.r7_op_plan|transcript|replay|new_experiment.
+
+## Part 2: named exemption for the client's helpers (T024)
+
+Lead decision, reversible (2026-12-08): Session, secret_like, run_child, keep_blob, scratch_state, note_inputs,
+studio_session, studio_child, studio_request, validate, check_value, find_command, place_words, parse_options,
+split_op_options, verdict, version_records, fetch_catalog, qt_env, fill, TEMPLATES, json_out, canonical and sha256 stay
+in studio.py as a named exemption, recorded in tests/governance/r7/thin_wrappers_retained.txt (the studio.py row, region
+`------ options` through `# END generated studio api`). Reason: `Client.call`, the generated client region that FR-003
+keeps unchanged, validates, starts and records every call in process through them. End condition: the client forwards
+to `mg_evidence op studio` (a later feature). MG-963's spec is not edited for this; the exemption is the spec's own
+edge-case route ("stays with a named exemption in tests/governance/r7/thin_wrappers_retained.txt").
+
+## Development dry runs of E06, E17, E29 and E59 (T025)
+
+research.r7_runner_slim gains an opt-in part 3: `-DEXTRA_ENTRIES=E06;E17;E29;E59` (or the MG_RUNNER_SLIM_EXTRA
+environment variable) runs each entry's development dry run old and new on a fresh subset root and requires exit 0 both
+and `equiv compare` identical. Lead decision, reversible: off on the gate (an E02 run took about 7 minutes under slot
+load, so the four add about an hour); the four entries' analyses are compared old against new on every gate by their
+`research.r7_equiv_eNN` tests and by evidence.r7_run_entry. None of the four reads tests/r6/eNN (their analysis.py
+files name no tests/ path), so the subset root needs no entry-test files. Not run in this slot (owner rule 2026-12-08:
+the batch gate is the only test run).

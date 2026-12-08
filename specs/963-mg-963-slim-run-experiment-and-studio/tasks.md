@@ -100,6 +100,10 @@ MVP is part 1 (Phases 1-4): run_experiment.py slim with both new tests. Part 2 a
 
 ## Phase 7: Convergence
 
-- [ ] T023 Add the studio.py part to docs/lab/engineering/rounds/round7/equivalence/runner-slim.md: every old silent default (`.get(..., d)`, `(x or {})`) of the removed op_* bodies, verify_v0, Normalizer and replay helpers with its class and the tools/evidence/op_*.cpp line that now owns it, and the OpError/ValueError map to the mg_evidence op exit codes per FR-008, FR-009 (partial)
-- [ ] T024 Move Client.call's in-process session, child and secret-like path (Session, secret_like, run_child, studio_request and their helpers kept outside the client region) behind `mg_evidence op studio`, or record them as the named exemption in the path-map proposal, per FR-003, SC-003 (partial)
-- [ ] T025 Add the E06, E17, E29 and E59 development dry runs old and new to tests/r6/runner/slim/runner_slim.cmake when the gate time allows (lead decision T008), per SC-006 (partial)
+- [x] T023 Add the studio.py part to docs/lab/engineering/rounds/round7/equivalence/runner-slim.md: every old silent default (`.get(..., d)`, `(x or {})`) of the removed op_* bodies, verify_v0, Normalizer and replay helpers with its class and the tools/evidence/op_*.cpp line that now owns it, and the OpError/ValueError map to the mg_evidence op exit codes per FR-008, FR-009 (partial)
+- [x] T024 Move Client.call's in-process session, child and secret-like path (Session, secret_like, run_child, studio_request and their helpers kept outside the client region) behind `mg_evidence op studio`, or record them as the named exemption in the path-map proposal, per FR-003, SC-003 (partial)
+- [x] T025 Add the E06, E17, E29 and E59 development dry runs old and new to tests/r6/runner/slim/runner_slim.cmake when the gate time allows (lead decision T008), per SC-006 (partial)
+
+Convergence notes (2026-12-08): T023 rows in runner-slim.md (Part 2: condition 5 and 10); T024 recorded as the named
+exemption of thin_wrappers_retained.txt (lead decision, reversible; spec not edited); T025 added as the opt-in part 3 of
+runner_slim.cmake (EXTRA_ENTRIES / MG_RUNNER_SLIM_EXTRA), off on the gate (lead decision, reversible), not run here.

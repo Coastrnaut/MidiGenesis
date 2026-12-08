@@ -7,7 +7,10 @@
 #     a fresh copy per side): one development dry run of E02 old and new with the same --clock, compared with
 #     `mg_evidence equiv compare` (identical; the declared 5.3 fields are handled there), a planted freeze mismatch
 #     (exit 7 both) and a planted invalid analysis result (exit 5 both); wall times logged (fail above 2x when the old
-#     run took at least 60 s, SC-006).
+#     run took at least 60 s, SC-006);
+#  3. opt-in (MG-963 T025, lead decision: about 7 minutes per run under slot load, so not on every gate): the entries
+#     listed in -DEXTRA_ENTRIES= or the MG_RUNNER_SLIM_EXTRA environment variable (for example "E06;E17;E29;E59"), one
+#     development dry run each old and new on a fresh subset root, compared the same way (identical, exit 0 both).
 # Dev and synthetic inputs only: never --bin-root, never registered inputs, never out/ of the repository.
 #   cmake -DEXE=<mg_evidence> -DPYTHON=<python> -DGIT=<git> -DREPO=<root> -DDEV_BIN=<dir> -DWORK=<dir> -P runner_slim.cmake
 cmake_minimum_required(VERSION 3.25)
@@ -135,7 +138,10 @@ function(run_side side case rcvar secvar)
              "\"\"\"Planted analysis (MG-963 runner_slim): an invalid result.\"\"\"\n\n\ndef analyze(ctx):\n    return {\"outcome\": \"planted-invalid\"}\n")
     endif()
     string(TIMESTAMP t0 "%s" UTC)
-    execute_process(COMMAND "${PYTHON}" -I "${${side}}" E02 --dry-run --dev-bin "${DEV_BIN}" --clock 2026-12-01T00:00:00Z
+    if(NOT DEFINED entry)
+        set(entry E02)
+    endif()
+    execute_process(COMMAND "${PYTHON}" -I "${${side}}" ${entry} --dry-run --dev-bin "${DEV_BIN}" --clock 2026-12-01T00:00:00Z
                             --out "${WORK}/${case}-${side}/run" --root "${root}"
                     WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE r OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 1500)
     string(TIMESTAMP t1 "%s" UTC)
@@ -143,6 +149,19 @@ function(run_side side case rcvar secvar)
     file(WRITE "${WORK}/${case}-${side}/log.txt" "exit ${r}\n${o}\n${e}\n")
     set(${rcvar} "${r}" PARENT_SCOPE)
     set(${secvar} "${s}" PARENT_SCOPE)
+endfunction()
+# compare_runs(<case> <entry>): the old and new run folders of <case> are identical under `mg_evidence equiv compare`.
+function(compare_runs case entry)
+    execute_process(COMMAND "${EXE}" equiv compare "${WORK}/${case}-OLD/run" "${WORK}/${case}-NEW/run" --json
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    string(JSON verdict ERROR_VARIABLE je GET "${out}" result verdict)
+    if(je)
+        string(JSON verdict ERROR_VARIABLE je GET "${out}" verdict)
+    endif()
+    if(NOT verdict STREQUAL "identical")
+        message("FAIL ${case}: equiv compare old/new ${entry} run folders: '${verdict}' (exit ${rc}) ${err}")
+        set(fails "${fails};${case}" PARENT_SCOPE)
+    endif()
 endfunction()
 foreach(case dev freeze invalid)
     run_side(OLD ${case} ro so)
@@ -164,15 +183,25 @@ foreach(case dev freeze invalid)
                 fail("dev: new wall time ${sn} s above 2x the old ${so} s (SC-006)")
             endif()
         endif()
-        execute_process(COMMAND "${EXE}" equiv compare "${WORK}/dev-OLD/run" "${WORK}/dev-NEW/run" --json
-                        RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
-        string(JSON verdict ERROR_VARIABLE je GET "${out}" result verdict)
-        if(je)
-            string(JSON verdict ERROR_VARIABLE je GET "${out}" verdict)
-        endif()
-        if(NOT verdict STREQUAL "identical")
-            fail("dev: equiv compare old/new E02 run folders: '${verdict}' (exit ${rc}) ${err}")
-        endif()
+        compare_runs(dev E02)
+    endif()
+endforeach()
+
+if(NOT DEFINED EXTRA_ENTRIES AND DEFINED ENV{MG_RUNNER_SLIM_EXTRA})
+    set(EXTRA_ENTRIES "$ENV{MG_RUNNER_SLIM_EXTRA}")
+endif()
+foreach(entry IN LISTS EXTRA_ENTRIES)
+    if(NOT entry MATCHES "^E[0-9][0-9]$")
+        fail("EXTRA_ENTRIES: '${entry}' is not an entry id")
+        continue()
+    endif()
+    run_side(OLD dev-${entry} ro so)
+    run_side(NEW dev-${entry} rn sn)
+    message("dev-${entry}: old exit ${ro} (${so} s), new exit ${rn} (${sn} s)")
+    if(NOT ro STREQUAL "0" OR NOT rn STREQUAL "0")
+        fail("dev-${entry}: exit old ${ro} new ${rn}, expected 0 (logs ${WORK}/dev-${entry}-*/log.txt)")
+    else()
+        compare_runs(dev-${entry} ${entry})
     endif()
 endforeach()
 
