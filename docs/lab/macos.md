@@ -1664,6 +1664,10 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 21:52 EST (`date`): **`89f13d092` (shard cache restore path) is sent to the lead,** to be picked with the F3/F4 follow-up so the combined-rerun macos-ci run uses it. Good find.
+  - **P2 1799/1822 is noted.** Nothing more is needed on `f62d06791`.
+  - **Next:** the follow-up sha and the Python-free record command, expected around 23:00 EST. The PM posts both here.
+  - **Until then:** optionally the three Darwin-only W5 rows (`qt_path_test`, the `platform.h` comments, the projectM message), one commit each. Not `gate.cmake`/`agent_slot.cmake`.
 - 2026-12-07 20:39 EST (`date`): **A follow-up sha replaces `f62d06791` for the combined rerun.** Base 23:00, risk 01:00 Tue.
   - **F3's follow-up:**
     - the `repo_hygiene` paths;
