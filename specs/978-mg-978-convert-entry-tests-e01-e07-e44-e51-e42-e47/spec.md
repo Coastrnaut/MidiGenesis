@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Draft (doc-only pipelined pre-spec; implement waits for the predecessors named under "When implementable")
+**Status**: Implementing on `feat/mg-978-979-entry-tests` (slot 5), cut from main 1b2de14e7 (refined 2026-12-08)
 
 **Input**: User description: "MG-978 (Round 7 group HD): convert the in-process entry tests e01, e07, e44, e51, e42 and e47 to
 fixture-fed CTest tests (round7-plan.md MG-978). Predecessors MG-939 (M3), MG-940, MG-941 (M4), MG-967..MG-975 (HA, HB,
@@ -44,6 +44,41 @@ is involved).
   Python rather than the analysis? → A: Into residual_e44.py and residual_e47.py, which import the retained modules under
   T4 and read registered constants only through `entry describe`; a later C++ port of those modules moves the check in its
   own feature, not here.
+
+## Implementation notes on main 1b2de14e7 (refinement 2026-12-08, reversible lead decisions)
+
+These notes take precedence over the pre-spec text where they differ; every difference is a layout or mechanism change,
+not a change of what is tested.
+
+- **Predecessors and divergence**: MG-939, MG-940, MG-941, C29 and MG-967..975 are merged on main. MG-970 (bundle,
+  cleanroom, selfcheck, reproduce harnesses) is still in progress in slot 3; its shared helpers are on main and nothing
+  here needs more of it (lead decision: implement now with this note). MG-976 is not on main: its group conventions
+  are the ones restated in this spec and are implemented here first.
+- **Recorded inputs**: each entry's committed inputs live under `tests/r6/eNN/recorded/` (`cases/<case>.json`,
+  `blobs/`, `manifest.json` with path, sha256, class and origin per file), not `tests/r6/eNN/fixtures/`, because
+  `tests/r6/e44/fixtures/` is registration-frozen (FR-014). The planted runs are the old test's simulated-studio
+  scenarios as the entry's step list recorded them in its equivalence harness (`research.r7_equiv_eNN`, class P), with
+  the run folder, its parent and the source root written as `@RUN@`, `@WORK@`, `@SRC@` (no machine path is committed).
+  A case may name a base case and list only its differing files. The folders are byte-exact (`-text` in
+  .gitattributes).
+- **Shared code**: `tests/r6/r7/entry_cases.{h,cpp}` (library `r7_entry_cases`, product-free, linked through
+  `ALLOW_LINKS`) builds run folders, runs `mg_evidence` as a subprocess, applies the O10 plants and the planted
+  `run step call-log` checks, and runs the bounded dry runs on a planted root (`mg_evidence freeze write --root`, the
+  retained runner as a subprocess).
+- **Assertion maps** are `specs/<feature>/evidence/test_eNN.assertion-map.md`, the name `governance.r7_residual_python`
+  reads (baseline sites as `site <line>: <name> unneeded: <reason>` rows).
+- **Condition 5 record**: a raising analysis is planted with the MG-943 test-mode hook (`__raise` test override, dry
+  only): exit 1 `entry.analysis_error` "<Type>: ...", the counterpart of the old `not_run analysis_error:<Type>`; a reply
+  without a required key stays exit 5 `entry.validation.missing_key` naming the recorded file.
+- **O10 refusals**: as the MG-975 kit states, each of the five reasons is either a technical-failure record
+  (`recorded.<reason>`, exit 0) or exit 7 `entry.refused.recorded.<reason>`, as the entry reads that input.
+- **E47 residual**: `freeze.result_p_problems` has the C++ command `mg_evidence freeze result-p`, so the check runs as a
+  subprocess from the C++ test and residual_e47.py is not needed (site disposition `unneeded: mg_evidence freeze
+  result-p`).
+- **Mutation run**: old side = a tree copy of the old test with one planted-input literal changed, or the oracle
+  analysis copy with one constant changed (`MG_R7_ORACLE`); new side = the converted test with `--case-alias` (the
+  matching recorded planted run) or `--plant-override` (the same constant through the test overrides), driven by
+  `tests/r6/r7/entry_mutation_run.cmake` over the MG-966 driver.
 
 ## User Scenarios & Testing *(mandatory)*
 
