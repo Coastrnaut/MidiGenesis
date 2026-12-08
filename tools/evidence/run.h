@@ -59,6 +59,8 @@ void appendAttempt(State& s, mg::Json rec);
 fs::path homePath();                               // Path.home() (USERPROFILE on Windows, HOME elsewhere)
 std::string relOf(const fs::path& root, const std::string& value);
 std::string shortOf(const fs::path& root, const std::string& value);
+// An absolute path inside the root, relative to it; any other absolute path as `placeholder` (no local layout)
+std::string rootRelOr(const fs::path& root, const std::string& value, const std::string& placeholder);
 std::string nativeString(const fs::path& p);       // str(Path) as Python prints it on this platform
 fs::path resolvePath(const fs::path& p);           // Path.resolve() (absolute, symlinks followed where they exist)
 bool samePath(const fs::path& a, const fs::path& b);  // Path == Path (case-insensitive on Windows)

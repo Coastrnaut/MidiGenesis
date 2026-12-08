@@ -11,6 +11,7 @@ result.md files as text (git ls-files; out/ never walked). Prints `r7_run_render
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -86,6 +87,20 @@ def home_paths(folder: Path, *paths) -> list:
     return [f.name for f in folder.rglob("*") if f.is_file() and any(n in f.read_bytes() for n in needles)]
 
 
+# An absolute path in any written text: a drive letter (C:\ or C:/), or a rooted or UNC path (/x, \\host) at the
+# start of a token. MAC-TEST-036: a home-text check alone passes wherever the repo lies outside the home folder.
+ABSOLUTE = re.compile(rb'(?<![A-Za-z0-9])[A-Za-z]:[\\/]|(?:^|[\s"\'=(\[,])(?:/|\\\\)[A-Za-z0-9._~$-]', re.M)
+
+
+def absolute_paths(folder: Path) -> list:
+    """(file, match) for every absolute path in a written file under folder."""
+    out = []
+    for f in sorted(folder.rglob("*")):
+        if f.is_file():
+            out += [(f.name, m.group(0).decode("utf-8", "replace")) for m in ABSOLUTE.finditer(f.read_bytes())]
+    return out
+
+
 class FakeHome:
     """HOME and USERPROFILE pointed at the dev-bin's parent for both runners, so the --dev-bin path lies under the
     home folder wherever the repo lives (MAC-TEST-036: on macOS the repo is under the home folder, on Windows not)."""
@@ -146,18 +161,24 @@ def main(argv):
         cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
         E.expect(cmd.get("command", "").startswith("mg_evidence run --entry E90"), f"runner-run.json command {cmd}")
         E.expect(not home_paths(pl.tmp / "new-evidence-dir"), "a written file holds the home-directory path")
-        # MAC-TEST-036: the same with the dev-bin under the home folder, whatever the repo location: both runners write
-        # it as ~/<rest>; no written file holds the home folder or the absolute dev-bin path
+        E.expect(" --dev-bin <dev-bin> " in cmd.get("command", "") + " ", f"runner-run.json --dev-bin not a placeholder {cmd}")
+        held = absolute_paths(pl.tmp / "new-evidence-dir")
+        E.expect(not held, f"written files hold absolute paths: {held[:6]}")
+        # MAC-TEST-036: the same with the dev-bin under the home folder, whatever the repo location: no written file
+        # holds the home folder, the dev-bin path or any absolute path. mg_evidence writes the declared runner-run
+        # command with the <dev-bin> placeholder; the oracle writes ~/<rest> there (run_experiment.py Context.rel).
         dev_bin = Path(a.dev_bin).resolve()
         with FakeHome(dev_bin.parent):
             plant(pl, CASES[0][1])
             t_old, t_new, _, _ = c.pair("evidence-dir-home", pl, ["E90", *dev, *ev], declared=declared_command)
             rr = pl.tmp / "new-evidence-dir-home" / "evidence" / "runner-run.json"
             cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
-            E.expect(f"--dev-bin ~/{dev_bin.name}" in cmd.get("command", ""), f"home: runner-run.json command {cmd}")
+            E.expect(" --dev-bin <dev-bin> " in cmd.get("command", "") + " ", f"home: runner-run.json command {cmd}")
             for side in ("old", "new"):
                 held = home_paths(pl.tmp / f"{side}-evidence-dir-home", dev_bin)
                 E.expect(not held, f"home ({side}): written files hold the home or dev-bin path: {held}")
+            held = absolute_paths(pl.tmp / "new-evidence-dir-home")
+            E.expect(not held, f"home: written files hold absolute paths: {held[:6]}")
         # new only: non-finite number (declared allow_nan difference) and an unwritable evidence dir
         (pl.root / "planted_result.json").write_text('{"outcome": "support", "primary": {"estimate": Infinity}}',
                                                      encoding="utf-8")

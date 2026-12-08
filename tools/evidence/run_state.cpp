@@ -178,6 +178,13 @@ std::string relOf(const fs::path& root, const std::string& value) {
     return value;
 }
 
+std::string rootRelOr(const fs::path& root, const std::string& value, const std::string& placeholder) {
+    const fs::path p = pathFromUtf8(value);
+    if (!p.is_absolute()) return value;
+    if (auto in = relUnder(root, resolvePath(p))) return *in;
+    return placeholder;
+}
+
 // Context.short: rel(), and only the file name for an absolute path outside the root or one under the home folder
 std::string shortOf(const fs::path& root, const std::string& value) {
     const std::string v = relOf(root, value);

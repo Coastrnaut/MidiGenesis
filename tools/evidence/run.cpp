@@ -360,8 +360,12 @@ Outcome runEntryCommand(const Args& a) {
 
     // printable_argv
     std::string printable = e->id;
-    if (binRootArg && !binRootArg->empty()) printable += " --bin-root " + relOf(root, pathToUtf8(resolvePath(pathFromUtf8(*binRootArg))));
-    if (devBinArg && !devBinArg->empty()) printable += " --dev-bin " + relOf(root, pathToUtf8(resolvePath(pathFromUtf8(*devBinArg))));
+    // MAC-TEST-036: a folder outside the root is written as the flag's placeholder, never as an absolute or ~/ path
+    // (runner-run.json `command` is a declared field: run_experiment.py printable_argv writes ctx.rel there)
+    if (binRootArg && !binRootArg->empty())
+        printable += " --bin-root " + rootRelOr(root, pathToUtf8(resolvePath(pathFromUtf8(*binRootArg))), "<bin-root>");
+    if (devBinArg && !devBinArg->empty())
+        printable += " --dev-bin " + rootRelOr(root, pathToUtf8(resolvePath(pathFromUtf8(*devBinArg))), "<dev-bin>");
     if (auto sd = a.value("seeds"); sd && !sd->empty()) printable += " --seeds " + *sd;
     if (dryRun) printable += " --dry-run";
     if (mock) printable += " --mock";
