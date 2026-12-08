@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-release-manifest.schema.json",
+  "title": "mg_evidence release assemble: the release manifest (MG-955, Round 7)",
+  "description": "evidence.py release assemble in C++. <out>/release-manifest.json holds the full manifest below; stdout is the summary (schema, outcome, of_record, out, entries, steps), or the run_failed document (schema, outcome, run, steps, reason). With --json the mg.evidence.cli/1 envelope's result is the printed document. Exit 0 when the command did its job.",
+  "type": "object",
+  "required": ["schema", "outcome"],
+  "properties": {
+    "schema": {"const": "midigenesis.r6.release_manifest.v1"},
+    "outcome": {"enum": ["assembled", "assembled_with_findings", "run_failed"]},
+    "of_record": {"type": "boolean"},
+    "out": {"type": "string"},
+    "evidence": {"type": "object", "required": ["source_commit", "preset", "compiler"]},
+    "run": {
+      "type": ["object", "string"],
+      "properties": {"folder": {"type": "string"}, "mode": {"enum": ["run", "bin_root", "dev_bin"]},
+                     "outcome": {}, "source_commit": {"type": ["string", "null"]}, "counts": {}}
+    },
+    "bundle": {"type": "object", "required": ["path", "sha256", "content_root", "environment_root", "verify"]},
+    "selfcheck": {"type": "object", "required": ["outcome", "failed"]},
+    "entries": {
+      "oneOf": [
+        {"type": "integer"},
+        {"type": "array", "items": {"type": "object",
+                                    "required": ["id", "weight", "family", "p_raw", "adjusted_p", "round_adjusted_p",
+                                                 "outcome", "result", "reason"],
+                                    "properties": {"result": {"enum": ["re-run", "reused", "not_run"]}}}}
+      ]
+    },
+    "holm": {"type": "object", "required": ["families", "round_level"]},
+    "steps": {
+      "type": "array",
+      "items": {"type": "object", "required": ["name", "exit", "outcome"],
+                "properties": {"name": {"enum": ["run-all", "verify", "claims holm", "claims table", "tables", "lineage",
+                                                 "reproduce", "cli-reference", "drift-check", "citations"]},
+                               "exit": {"type": ["integer", "null"]}, "error": {"type": "string"}}}
+    },
+    "reproduce": {"type": "object", "required": ["outcome", "reason"]},
+    "e26": {"type": "object", "required": ["outcome", "reason"]},
+    "drift": {"type": "object", "required": ["outcome"]},
+    "citations": {"type": "object", "required": ["outcome"]},
+    "claim_statuses": {"type": "object"},
+    "outputs": {"type": "object", "additionalProperties": {"type": "string"}},
+    "reason": {"type": "string"}
+  }
+}

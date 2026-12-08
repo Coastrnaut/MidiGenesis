@@ -5,6 +5,7 @@ record). Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e09" / "analysis.py"
+# Round 7 M6 (MG-945/946, B2): the pre-migration analysis from the oracle export (load path only)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e09" / "analysis.py"
 SONGS = "tests/fixtures/r6/main/songs"
 SIM_BRIEFS = ["main-01", "main-02", "main-03", "main-13", "main-15", "main-20"]
 

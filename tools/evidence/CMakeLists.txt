@@ -51,6 +51,10 @@ add_library(mg_evidence_lib STATIC
     run_prereg.cpp
     journal.cpp
     runall.cpp
+    # Round 7 OB: clean room (MG-953)
+    cleanroom.cpp
+    reproduce.cpp
+    release.cpp
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
     op_session.cpp
     op_child.cpp
@@ -77,7 +81,20 @@ add_library(mg_evidence_lib STATIC
     entries/e48.cpp
     entries/e49.cpp
     entries/e42.cpp
-    entries/e47.cpp)
+    entries/e47.cpp
+    entries/m3common.cpp  # Round 7 M3 (MG-938, MG-939)
+    entries/m3step.cpp
+    entries/e03.cpp
+    entries/e64.cpp
+    entries/e01.cpp
+    entries/e07.cpp
+    entries/e44.cpp
+    entries/m6common.cpp  # Round 7 M6 (MG-945, MG-946)
+    entries/e05.cpp
+    entries/e08.cpp
+    entries/e09.cpp
+    entries/e11.cpp
+    entries/e10.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)

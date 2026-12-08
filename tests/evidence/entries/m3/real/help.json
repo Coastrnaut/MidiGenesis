@@ -1,0 +1,166 @@
+{
+ "command": "help",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "command_count": 133,
+  "commands": [
+   {
+    "group": "snapshot",
+    "id": "snapshot",
+    "summary": "head (or --revision) summary; --out FILE realises it as SMF, score JSON or project file"
+   },
+   {
+    "group": "export",
+    "id": "export",
+    "summary": "the studio's export of one revision (--format mid|musicxml|mgproj|archive|package --out DIR) plus a manifest"
+   },
+   {
+    "group": "analyze",
+    "id": "analyze",
+    "summary": "registry metrics of one revision (--all: every registered metric; --seeds LIST; --mgl FILE; --composite [--weights NAME]: the MG-086 composite); diagnostic, not quality"
+   },
+   {
+    "group": "metrics",
+    "id": "metrics",
+    "summary": "metric id -> value (null when unknown) of one revision (--seeds LIST: means); diagnostic, not quality"
+   },
+   {
+    "group": "metrics",
+    "id": "metrics card",
+    "summary": "the validity card of a registered metric (<id> or --all; no song needed)"
+   },
+   {
+    "group": "reproduce",
+    "id": "reproduce",
+    "summary": "re-realise a recorded MGL plan (--mgl FILE --seed, or the song's attached plan) and compare the SMF with --recorded FILE.mid and/or --expect-sha256 per track"
+   },
+   {
+    "group": "validity",
+    "id": "validity matrix",
+    "summary": "registered metric values of the song head (per piece and per song)"
+   },
+   {
+    "group": "smf",
+    "id": "smf dump",
+    "summary": "the events of a Standard MIDI File as smf.py reads them (tracks, events, ppq; --notes, --maps for notes and tempo/metre maps)"
+   },
+   {
+    "group": "smf",
+    "id": "smf diff",
+    "summary": "compare two Standard MIDI Files: the first differing event (--what events), the e07 note multiset and onset/pitch F1 (notes), or the tempo and metre maps (maps)"
+   },
+   {
+    "group": "smf",
+    "id": "smf write",
+    "summary": "write a Standard MIDI File from JSON: a dumped song (events layout), notes rebuilt into --like SONG, validity voices (voices) or an E59 control (control)"
+   },
+   {
+    "group": "plan",
+    "id": "plan set",
+    "summary": "set one parameter of an MGL plan as text, as E03 edit_plan does (density, energy, tension, velocity, swing; --probe adds the E03 probe track)"
+   },
+   {
+    "group": "lab",
+    "id": "lab perturb",
+    "summary": "write an E64 graded perturbation of a song (displace, transpose-top, jitter at strength 1-3 with Python random.Random(seed)) or the E02 section swap (swap --plan)"
+   }
+  ],
+  "exit_codes": [
+   {
+    "code": 0,
+    "key": "ok",
+    "meaning": "success; a check that ran reports its verdict in result.outcome"
+   },
+   {
+    "code": 1,
+    "key": "internal",
+    "meaning": "internal error (a bug, never a verdict)"
+   },
+   {
+    "code": 2,
+    "key": "usage",
+    "meaning": "usage error: unknown command, bad option or parameter"
+   },
+   {
+    "code": 3,
+    "key": "io",
+    "meaning": "I/O error: file or folder missing or unreadable, store not openable"
+   },
+   {
+    "code": 4,
+    "key": "parse",
+    "meaning": "parse error: request or input document is not valid"
+   },
+   {
+    "code": 5,
+    "key": "validation",
+    "meaning": "validation error: content fails a workspace or plan check"
+   },
+   {
+    "code": 6,
+    "key": "export",
+    "meaning": "export error: an export or generation produced no usable output"
+   },
+   {
+    "code": 7,
+    "key": "refused",
+    "meaning": "refused: stale, locked, in use, read-only, existing target or no persistent store"
+   },
+   {
+    "code": 8,
+    "key": "consent_required",
+    "meaning": "consent required before a provider may be contacted"
+   },
+   {
+    "code": 9,
+    "key": "budget",
+    "meaning": "budget limit reached; nothing further was sent"
+   },
+   {
+    "code": 10,
+    "key": "provider_failure",
+    "meaning": "provider failure without fallback (no silent switch, no automatic resend)"
+   }
+  ],
+  "host": {
+   "persistent_store": true,
+   "program": "midigenesis_ws"
+  },
+  "invalid_params": {
+   "code": "studio.usage.params",
+   "exit": 2
+  },
+  "placeholders": [
+   {
+    "meaning": "an existing song file: .mgl, MGL plan .json, .mid, .midi or .mgproj",
+    "name": "{song}"
+   },
+   {
+    "meaning": "an existing empty folder outside any song workspace (outputs are written there)",
+    "name": "{outdir}"
+   },
+   {
+    "meaning": "a song workspace folder; create it first with the setup arguments (midigenesis_ws only; hosts without a persistent store cannot run such examples)",
+    "name": "{project}",
+    "setup": [
+     "create",
+     "{project}",
+     "--title",
+     "catalog example"
+    ],
+    "setup_host": "midigenesis_ws"
+   }
+  ],
+  "schema": "mg.studio.catalog/1",
+  "trimmed": "real `studio --help` capture: 133 commands, the entries' commands kept with id, group and summary (MG-938/939 condition 9)",
+  "version": {
+   "major": 1,
+   "minor": 133
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

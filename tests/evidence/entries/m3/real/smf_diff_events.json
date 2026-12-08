@@ -1,0 +1,43 @@
+{
+ "command": "smf diff",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "first_difference": {
+   "a": [
+    0,
+    "meta",
+    3,
+    "47726176656c204c616e6573"
+   ],
+   "b": [
+    0,
+    "meta",
+    3,
+    "4f70656e205368757474657273"
+   ],
+   "event_index": 0,
+   "tick": 0,
+   "track": 0,
+   "track_name": "Gravel Lanes"
+  },
+  "identical": false,
+  "inputs": {
+   "a": {
+    "name": "a.mid",
+    "sha256": "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc"
+   },
+   "b": {
+    "name": "b.mid",
+    "sha256": "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a"
+   }
+  },
+  "outcome": "different",
+  "schema": "mg.smf.diff/1",
+  "what": "events"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

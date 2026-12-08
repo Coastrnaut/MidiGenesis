@@ -1,0 +1,68 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1485,
+  "changed": [
+   {
+    "after": "SECTION INTRO 4 BARS { TYPE INTRO; HARMONY verse; TENSION 1; ENERGY 0 }",
+    "before": "SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.5; HARMONY verse }",
+    "line": 8
+   },
+   {
+    "after": "SECTION VERSE1 8 BARS { TYPE VERSE; HARMONY verse; TENSION 1; ENERGY 0 }",
+    "before": "SECTION VERSE1 8 BARS { TYPE VERSE; ENERGY 0.6; HARMONY verse }",
+    "line": 9
+   },
+   {
+    "after": "SECTION CHORUS1 8 BARS { TYPE CHORUS; HARMONY chorus; TENSION 1; ENERGY 0 }",
+    "before": "SECTION CHORUS1 8 BARS { TYPE CHORUS; ENERGY 0.85; HARMONY chorus }",
+    "line": 10
+   },
+   {
+    "after": "SECTION VERSE2 8 BARS { TYPE VERSE; HARMONY verse; TENSION 1; ENERGY 0 }",
+    "before": "SECTION VERSE2 8 BARS { TYPE VERSE; ENERGY 0.65; HARMONY verse }",
+    "line": 11
+   },
+   {
+    "after": "SECTION CHORUS2 8 BARS { TYPE CHORUS; HARMONY chorus; TENSION 1; ENERGY 0 }",
+    "before": "SECTION CHORUS2 8 BARS { TYPE CHORUS; ENERGY 0.9; HARMONY chorus }",
+    "line": 12
+   },
+   {
+    "after": "SECTION SOLO 8 BARS { TYPE BRIDGE; HARMONY solo; TENSION 1; ENERGY 0 }",
+    "before": "SECTION SOLO 8 BARS { TYPE BRIDGE; ENERGY 0.95; HARMONY solo }",
+    "line": 13
+   },
+   {
+    "after": "SECTION CHORUS3 8 BARS { TYPE CHORUS; HARMONY chorus; TENSION 1; ENERGY 0 }",
+    "before": "SECTION CHORUS3 8 BARS { TYPE CHORUS; ENERGY 1; HARMONY chorus }",
+    "line": 14
+   },
+   {
+    "after": "SECTION OUTRO 4 BARS { TYPE OUTRO; HARMONY verse; TENSION 1; ENERGY 0 }",
+    "before": "SECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.5; HARMONY verse }",
+    "line": 15
+   }
+  ],
+  "energy": 0.0,
+  "input": {
+   "name": "rock.mgl",
+   "sha256": "e64228edc946af2f52c73decad373f42975577d9918dbd580a3f0c0306b1b9a9"
+  },
+  "out": "plan.mgl",
+  "param": "tension",
+  "probe": false,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "1b5a99a671d9ec10535b8b360ecedabb80cf7df3fe204b036b2caddd1cf274e2",
+  "value": 1.0,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

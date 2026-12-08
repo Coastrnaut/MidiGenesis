@@ -1,0 +1,18 @@
+{
+ "command": "branch create",
+ "content_hash": "9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "archived": false,
+  "createdAt": "2026-12-08T00:34:06.407Z",
+  "forkedFrom": "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+  "head": "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+  "id": "brn_01a25312-6dc1-7b7c-89f1-ba08997487a2",
+  "kind": "draft",
+  "name": "d1"
+ },
+ "revision": "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

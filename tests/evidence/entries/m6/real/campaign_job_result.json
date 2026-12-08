@@ -1,0 +1,57 @@
+{
+ "bestCandidateId": "c0-3",
+ "bestLineage": [
+  "seed 23768"
+ ],
+ "bestMidiSha256": "a216ab98ddf51c92a71c4edb2c91f0179e0bd45b929cc50d9ce75df91b5762ff",
+ "bestPerGeneration": [
+  0.6625113435013709,
+  0.6625113435013709
+ ],
+ "bestScore": 0.6625113435013709,
+ "evolutionSeed": 11,
+ "flagged": 0,
+ "generationsRun": 1,
+ "guard": {
+  "ceiling": null,
+  "ceilingSource": "none",
+  "flagged": [],
+  "flaggedTotal": 0,
+  "melodyGuards": "mg.melody_guards.v1",
+  "note": "no recurrence ceiling declared",
+  "scoreNote": "flagged candidates score -1 inside the search when the guard is on; the bands are heuristic guards, not judgements of musical quality",
+  "selected": {
+   "codes": [],
+   "exactRecurrence": 0.5344827586206896,
+   "id": "c0-3",
+   "overCeiling": false,
+   "recurrenceKnown": true
+  },
+  "state": "on",
+  "version": "mg.campaign_guards.v1"
+ },
+ "id": "dev-01-s11",
+ "request": {
+  "form": "verse:8,chorus:8",
+  "humanize": true,
+  "key": {
+   "scale": "major",
+   "tonic": 0
+  },
+  "meter": [
+   4,
+   4
+  ],
+  "preset": "pop",
+  "roles": [],
+  "sections": [],
+  "seed": 11,
+  "strategyOverride": {},
+  "tempo": 112.0,
+  "title": "dev-01"
+ },
+ "schema": "midigenesis.campaign-job",
+ "stopReason": "generations",
+ "wallSeconds": 0.0107164,
+ "weightProfile": "pop"
+}
