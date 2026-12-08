@@ -237,7 +237,7 @@ def main(argv):
     with P.Planted() as pl:
         fake = pl.tmp / "fakebin"
         fake.mkdir()
-        shutil.copyfile(a.standin, fake / P.exe_name("midigenesis_studio_core"))
+        shutil.copy2(a.standin, fake / P.exe_name("midigenesis_studio_core"))
         (fake / "studio.json").write_text('{"schema": "planted", "result": {}}\n', encoding="utf-8")
         r = c.new(pl.root, ["E93", "--dev-bin", str(fake), "--dry-run", "--clock", CLOCK], pl.tmp)
         res = json.loads((pl.dry_dir("E93") / "result.json").read_text(encoding="utf-8"))
