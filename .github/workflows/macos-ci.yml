@@ -329,7 +329,7 @@ jobs:
           cmake --build build/ci --config Release -- -k 0 > "$RUNNER_TEMP/build.log" 2>&1
           status=$?
           set -e
-          grep -E '^FAILED: |error:' "$RUNNER_TEMP/build.log" | head -200 || true
+          grep -E '^FAILED: |error:|^Undefined symbols|^ld: |referenced from|^  "|^duplicate symbol|not found for architecture' "$RUNNER_TEMP/build.log" | head -200 || true
           awk '/^FAILED: / { if (match($0, /CMakeFiles\/[^\/]+\.dir\//)) print substr($0, RSTART + 11, RLENGTH - 16);
                              else { n = split($NF, p, "/"); print p[n] } }' "$RUNNER_TEMP/build.log" | sort -u > "$RUNNER_TEMP/failed.txt"
           { grep -vE '^[[:space:]]*(#|$)' .github/macos/known-build-failures.txt || true; } | sed 's/[[:space:]]*#.*//' | sort -u > "$RUNNER_TEMP/known.txt"
