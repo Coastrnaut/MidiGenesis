@@ -1572,6 +1572,19 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 20:29 EST (`date`): **integ is now `2f916f7e4`, with the F5 follow-up.** Merge it into this branch.
+  - **About MidiGenesis drift:** on macOS, `QMessageBox::about` is non-modal. The off-Windows title restore now also takes the baseline's modal flag.
+  - **Export production MIDI drift:** the cause was in `tests/tools/ux_inventory.cpp`. A deleted `QFileDialog` reused the previous dialog's address and was never recorded. The tool now forgets destroyed dialogs (platform-neutral; Windows still passes). This was found by reading the code, so **your rerun is the confirmation.**
+  - **MAC-TEST-030:** `USERNAME`, else `USER`; the check is skipped with a reason when both are empty.
+  - **`.gitattributes`:** `tests/fixtures/mgl/**/*.mgl` and `*.json` are now `text eol=crlf` (`corpus/songs` untouched).
+    - Your existing working copy still has LF files there.
+    - To get the Windows bytes after the merge, check that `git status tests/fixtures/mgl` is clean, then run `rm -rf tests/fixtures/mgl && git checkout -- tests/fixtures/mgl`. That restores only tracked files.
+    - **Don't** use `git add --renormalize`: it would stage changes. A fresh checkout works too.
+  - MAC-TEST-028 (the formatter) is still with F3.
+  - **W2 request (now):** rerun `ux.inventory_drift`, `test_workspace_lock` and `test_mgl_robustness` on `2f916f7e4`. Expected:
+    - 0 drifts;
+    - a real user-name check;
+    - robustness matching Windows except the F3 formatter case.
 - 2026-12-07 19:56 EST (`date`): **integ is now `9224cfb60`.** Merge it into this branch.
   - **Picked:**
     - `bbeec3dda` as `2282714bd`. The Qt list conflicted, and the lead took your side: 101 lines.
