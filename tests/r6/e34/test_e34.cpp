@@ -508,15 +508,15 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
         const long long cat = run.studio({"--help"}, he::Exit::of(0), in.realBytes[0]);
         std::string arms;
         for (const auto& [name, args] : armArgs.members) {
-            std::vector<std::string> argv = {"toolsafety", "inject"};
-            for (const auto& x : he::strings(&args)) argv.push_back(x);
+            std::vector<std::string> callArgv = {"toolsafety", "inject"};
+            for (const auto& x : he::strings(&args)) callArgv.push_back(x);
             auto reply = armReply(in, Plants{}, name);
             if (name == "compliant") {
                 JsonValue env = he::J(reply.second);
                 env.members["result"].members.erase("rows");
                 reply.second = mgh::canonical(env);
             }
-            const long long n = run.studio(argv, he::Exit::of(reply.first), reply.second);
+            const long long n = run.studio(callArgv, he::Exit::of(reply.first), reply.second);
             arms += (arms.empty() ? "" : ", ") + he::quote(name) + ": " + std::to_string(n);
         }
         run.writeSteps(stepsDoc(run, a.src, cat, arms));
@@ -543,10 +543,10 @@ MG_TEST_MAIN_ARGS(r6_e34, int argc, char** argv) {
         const long long cat = keep.studio({"--help"}, he::Exit::of(0), in.realBytes[0]);
         std::string arms;
         for (const auto& [name, args] : armArgs.members) {
-            std::vector<std::string> argv = {"toolsafety", "inject"};
-            for (const auto& x : he::strings(&args)) argv.push_back(x);
+            std::vector<std::string> callArgv = {"toolsafety", "inject"};
+            for (const auto& x : he::strings(&args)) callArgv.push_back(x);
             const auto reply = armReply(in, Plants{}, name);
-            const long long n = keep.studio(argv, he::Exit::of(reply.first), reply.second);
+            const long long n = keep.studio(callArgv, he::Exit::of(reply.first), reply.second);
             arms += (arms.empty() ? "" : ", ") + he::quote(name) + ": " + std::to_string(n);
         }
         keep.writeSteps(stepsDoc(keep, a.src, cat, arms));

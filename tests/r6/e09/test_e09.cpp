@@ -282,11 +282,11 @@ MG_TEST_MAIN_ARGS(r6_e09, int argc, char** argv) {
     bool composite = true;
     for (const auto& line : base->indexLines()) {
         const auto v = he::parse(line);
-        const auto argv = v ? he::strings(v->find("argv")) : std::vector<std::string>();
-        if (argv.size() < 4 || argv[2] != "lab" || argv[3] != "rank") continue;
-        for (std::size_t i = 0; i + 1 < argv.size(); ++i) {
-            if (argv[i] == "--compile-seed") rankSeeds.push_back(argv[i + 1]);
-            if (argv[i] == "--ranker") composite = composite && argv[i + 1] == "composite";
+        const auto callArgv = v ? he::strings(v->find("argv")) : std::vector<std::string>();
+        if (callArgv.size() < 4 || callArgv[2] != "lab" || callArgv[3] != "rank") continue;
+        for (std::size_t i = 0; i + 1 < callArgv.size(); ++i) {
+            if (callArgv[i] == "--compile-seed") rankSeeds.push_back(callArgv[i + 1]);
+            if (callArgv[i] == "--ranker") composite = composite && callArgv[i + 1] == "composite";
         }
     }
     c.expect(!overSeeds.empty() && rankSeeds == overSeeds && composite && pr && numbers(he::at(*pr, "seeds")) == overSeeds,

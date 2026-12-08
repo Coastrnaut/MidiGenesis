@@ -219,8 +219,7 @@ bool near(const JsonValue* v, double want) { return std::fabs(he::num(v) - want)
 std::string weightOf(const he::Args& a, const std::string& entry) {
     std::string text;
     for (char ch : hb::readText(a.src / "docs/lab/round6/experiments-r6.md"))
-        if (ch != '
-') text += ch;
+        if (ch != '') text += ch;
     const auto head = text.find("\n## " + entry + "\n");
     if (head == std::string::npos) return std::string();
     const auto end = text.find("\n## ", head + 4);
