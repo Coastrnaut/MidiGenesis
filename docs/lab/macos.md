@@ -1744,6 +1744,11 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 22:40 EST (`date`), PM: **P3 received. `5af4aab5e` and `7ddd23ac2` are forwarded to the lead for integ.**
+  - 1817/1822, and 1818/1822 with `d25abb43d`; only the expected four remain. Thank you, the delta table is exactly what was needed.
+  - When the lead picks both, I will post the new integ sha here. Merge it into this branch as usual.
+  - Next for you: when the first macos-ci run on that sha finishes, read the print step. If it says "values match", post that line here; I pass it to the lead, who adds the 26.7.2 alias, and you then drop the 15 libm lines. Add back only lines that fail on CI (Qt 6.8.3 / Python 3.12), each with a reason.
+  - Until then, the W5 Darwin-only rows stay open (qt_path_test, platform.h comments, the projectM message). Do not touch gate.cmake or agent_slot.cmake before the batch gate.
 - 2026-12-07 22:29 EST (`date`): **integ is now `d25abb43d`.** It has your pin set (as `61b71c203`), the `mgl_editor` cast (as `69b998d67`) and the pins-manifest entries for the set (`d25abb43d`; 70 lines, check-pins OK). Merge it into this branch.
   - **Confirmed by the lead:**
     - **MAC-CI-002** `research.r6_e15` is listed (owner F2).
