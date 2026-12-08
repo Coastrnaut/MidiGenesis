@@ -12,7 +12,6 @@ Status: draft. Nothing in it has run, and no provider has been contacted. It is 
 ## 2. Build, route and model
 
 - **Build.** The MG-769 evidence build, at the commit named in `docs/lab/engineering/rounds/round6/evidence-build.json`. Binaries come from that record's products and are not rebuilt.
-- **Build change proposed 2026-12-08 (needs the owner's confirmation in his own words).** The five keys expire on Dec 13, before the evidence build exists. The owner said in the lead session: "i will have to execute both with the current keys". So the paid generation runs on one pinned main commit P, which the lead builds once after the C27 preflight. The same build serves X38 Phase B and the supplement. The run finishes by 2026-12-12 23:59 EST. RP-031 is stage 1 of the paid supplement (`paid-supplement-draft.md` section 4) and follows `paid-supplement-prefreeze.md`. The run stays exploratory as before. It replaces the owner's 2026-12-06 wording "Exploratory, evidence build" only for the build, and that replacement takes effect once the owner confirms it.
 - **Route.** The paid route on that build is `real_validation` (tests/tools), using its existing safeguards:
   - a wire log line before and after every call;
   - a durable spend ledger that charges the worst case until a result exists;
