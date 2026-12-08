@@ -38,8 +38,8 @@ struct Ctx {
     std::map<int, const JsonValue*> entries;  // n -> scenario entry
 };
 
-// The one failure id of a crash: the old main turned every exception (and a failed `claims holm`) into a failure.
-void crash(const Ctx& c, const std::string& what) { c.rep->check(false, "TBL-000", "crash: " + what); }
+// The failure id of a crash: the old main turned every exception (and a failed `claims holm`) into a failure.
+void crash(const Ctx& c, const std::string& what) { c.rep->check(false, "TBL-036", "crash: " + what); }
 
 const JsonValue* field(const JsonValue* v, const std::string& k) { return v ? v->find(k) : nullptr; }
 bool isNull(const JsonValue* v) { return !v || v->kind == K::Null; }
@@ -614,7 +614,7 @@ MG_TEST_MAIN_ARGS(r6_tables, int argc, char** argv) {
     mgtest::ScopedTempDir dir("r6-tables-");
     c.tmp = dir.path();
     if (!c.bins.error.empty() || !dir.ok()) {
-        crash(c, "usage or scratch folder: " + c.bins.error);
+        rep.check(false, "TBL-000", "usage or scratch folder: " + c.bins.error);  // the old Checks collector
         return rep.finish();
     }
     try {

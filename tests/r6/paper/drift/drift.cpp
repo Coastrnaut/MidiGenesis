@@ -51,7 +51,7 @@ struct Ctx {
     std::atomic<int> serial{0};
 };
 
-void crash(const Ctx& c, const std::string& what) { c.rep->check(false, "DRF-000", "crash: " + what); }
+void crash(const Ctx& c, const std::string& what) { c.rep->check(false, "DRF-024", "crash: " + what); }
 
 Lines splitLines(const std::string& text) {
     Lines out(1);
@@ -686,7 +686,7 @@ MG_TEST_MAIN_ARGS(r6_drift, int argc, char** argv) {
     mgtest::ScopedTempDir dir("r6-drift-");
     c.tmp = dir.path();
     if (!c.bins.error.empty() || !dir.ok()) {
-        crash(c, "usage or scratch folder: " + c.bins.error);
+        rep.check(false, "DRF-000", "usage or scratch folder: " + c.bins.error);  // the old Checks collector
         return rep.finish();
     }
     c.manuscript = c.bins.source / "docs/lab/paper/manuscript.md";
@@ -696,6 +696,20 @@ MG_TEST_MAIN_ARGS(r6_drift, int argc, char** argv) {
         std::error_code ec;
         fs::create_directories(c.tmp / "check", ec);
         loadFragments(c);
+        // the preconditions the old helpers raised on (a crash there): the rendered folder, the heading, the section
+        rep.check(c.frags.size() == 2 && c.nums.size() == 19, "DRF-025",
+                  "fixtures/tables: " + std::to_string(c.frags.size()) + " fragments, " + std::to_string(c.nums.size()) + " numbers");
+        const std::string ms = lf(hb::readText(c.manuscript));
+        rep.check(ms.find("
+## 5. Results
+") != std::string::npos, "DRF-026", "'## 5. Results' is not in the manuscript");
+        bool section = false;
+        try {
+            const Regions r = regions(fixtureLines(c));
+            section = r.rs.first < r.rs.second && r.regs.size() == 2;
+        } catch (const std::exception&) {
+        }
+        rep.check(section, "DRF-027", "the fixture manuscript has no results section with two closed table regions");
         cases.at(mode)(c);
     } catch (const std::exception& e) {  // a crash is a failure, never an OK
         crash(c, e.what());
