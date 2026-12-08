@@ -14,8 +14,10 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QNetworkAccessManager>
+#include <QNetworkProxy>
 #include <QNetworkReply>
 #include <QNetworkRequest>
+#include <QTcpSocket>
 #include <QTimer>
 
 #include <algorithm>
@@ -89,6 +91,187 @@ QIODevice* newOneShotUploadBody(const QByteArray& body, QObject* parent) {
     return d;
 }
 
+namespace {
+// MAC-TEST-038: an HTTP/1.1 response read from one plain connection. complete: the whole body is there (by
+// Content-Length, the last chunk, or the end of a close-delimited body at EOF); bad: not a valid response.
+struct PlainHttpResponse {
+    bool headersDone = false, complete = false, bad = false;
+    int status = 0;
+    std::map<QByteArray, QByteArray> headers;
+    QByteArray body;
+};
+
+PlainHttpResponse parsePlainHttpResponse(const QByteArray& raw, bool atEof) {
+    PlainHttpResponse p;
+    qsizetype start = 0;
+    for (;;) {
+        const qsizetype end = raw.indexOf("\r\n\r\n", start);
+        if (end < 0) {
+            p.bad = atEof;
+            return p;
+        }
+        const QList<QByteArray> lines = raw.mid(start, end - start).split('\n');
+        const QList<QByteArray> parts = lines.value(0).trimmed().split(' ');
+        bool ok = false;
+        const int st = parts.size() >= 2 && parts[0].startsWith("HTTP/1.") ? parts[1].toInt(&ok) : 0;
+        if (!ok || st < 100 || st > 999) {
+            p.bad = true;
+            return p;
+        }
+        start = end + 4;
+        if (st < 200) continue;  // interim 1xx response: the final one follows
+        p.status = st;
+        p.headersDone = true;
+        for (qsizetype i = 1; i < lines.size(); ++i) {
+            const QByteArray l = lines[i].trimmed();
+            const qsizetype c = l.indexOf(':');
+            if (c > 0) p.headers[l.left(c).trimmed().toLower()] = l.mid(c + 1).trimmed();
+        }
+        break;
+    }
+    const QByteArray rest = raw.mid(start);
+    const auto header = [&](const char* n) {
+        const auto it = p.headers.find(n);
+        return it == p.headers.end() ? QByteArray() : it->second;
+    };
+    if (p.status == 204 || p.status == 304) {
+        p.complete = true;
+        return p;
+    }
+    if (header("transfer-encoding").toLower().contains("chunked")) {
+        QByteArray body;
+        qsizetype at = 0;
+        for (;;) {
+            const qsizetype le = rest.indexOf("\r\n", at);
+            if (le < 0) {
+                p.bad = atEof;
+                return p;
+            }
+            QByteArray field = rest.mid(at, le - at);
+            if (const qsizetype semi = field.indexOf(';'); semi >= 0) field.truncate(semi);
+            bool ok = false;
+            const qint64 n = field.trimmed().toLongLong(&ok, 16);
+            if (!ok || n < 0) {
+                p.bad = true;
+                return p;
+            }
+            if (n == 0) {  // last chunk; trailers are ignored
+                p.body = body;
+                p.complete = true;
+                return p;
+            }
+            if (rest.size() < le + 2 + n + 2) {
+                p.bad = atEof;
+                return p;
+            }
+            body += rest.mid(le + 2, n);
+            at = le + 2 + n + 2;
+        }
+    }
+    if (const QByteArray cl = header("content-length"); !cl.isEmpty()) {
+        bool ok = false;
+        const qint64 n = cl.toLongLong(&ok);
+        if (!ok || n < 0) {
+            p.bad = true;
+        } else if (rest.size() >= n) {
+            p.body = rest.left(n);
+            p.complete = true;
+        } else {
+            p.bad = atEof;  // the connection closed before the whole body arrived
+        }
+        return p;
+    }
+    p.body = rest;
+    p.complete = atEof;
+    return p;
+}
+
+// MAC-TEST-038: the GET of a plain-http (local) endpoint, e.g. GET /v1/models, over exactly one TCP connection
+// attempt. QNetworkAccessManager resends an idempotent GET by itself (QHttpNetworkConnectionChannel, up to 3
+// reconnects after the connection drops; measured on Qt 6.11.1: 3 connections for one GET to a server that accepts
+// and closes), there is no request attribute that turns this off, and on Qt 6.8.3 (macos-ci) a GET to a refused
+// loopback port waited the whole limit (FailureKind::Timeout) while a POST failed at once. Here a refused or dropped
+// connection ends the request at its first socket error: never retried, never resent, no proxy, no other address
+// than the one the policy admitted. HTTPS stays on QNetworkAccessManager (certificate checks, MG-170); the networking
+// policy, resolved-address checks, timeout, cancellation and size bound are the same as for every other request.
+void plainHttpGet(const GuardedHttpRequest& r, const std::atomic<bool>& cancel, GuardedHttpResult& out) {
+    const QUrl& url = out.decision.url;
+    QByteArray target = url.path(QUrl::FullyEncoded).toUtf8();
+    if (target.isEmpty()) target = "/";
+    if (url.hasQuery()) target += "?" + url.query(QUrl::FullyEncoded).toUtf8();
+    const QByteArray host = url.host(QUrl::FullyEncoded).toUtf8();
+    QByteArray request = "GET " + target + " HTTP/1.1\r\nHost: " + (host.contains(':') ? "[" + host + "]" : host) +
+                         (url.port() >= 0 ? ":" + QByteArray::number(url.port()) : QByteArray()) +
+                         "\r\nAccept: application/json\r\nConnection: close\r\n";
+    for (const auto& [name, value] : r.headers) request += name + ": " + value + "\r\n";
+    request += "\r\n";
+
+    QTcpSocket socket;
+    socket.setProxy(QNetworkProxy::NoProxy);  // the admitted endpoint itself, never a proxy
+    QByteArray raw;
+    PlainHttpResponse parsed;
+    bool done = false, eof = false;
+    QEventLoop loop;
+    const auto stop = [&] {
+        done = true;
+        loop.quit();
+    };
+    QTimer deadline, poll, idle;
+    deadline.setSingleShot(true);
+    idle.setSingleShot(true);
+    QObject::connect(&deadline, &QTimer::timeout, &loop, [&] { out.timedOut = true; stop(); });
+    QObject::connect(&idle, &QTimer::timeout, &loop, [&] { out.timedOut = out.idleTimedOut = true; stop(); });
+    QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
+        if (cancel.load() || (r.shouldCancel && r.shouldCancel())) { out.cancelled = true; stop(); }
+    });
+    QObject::connect(&socket, &QTcpSocket::connected, &loop, [&] { socket.write(request); });
+    QObject::connect(&socket, &QTcpSocket::readyRead, &loop, [&] {
+        if (done) return;
+        raw += socket.readAll();
+        if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
+        if (raw.size() > r.maxResponseBytes + 65536) { out.tooLarge = true; stop(); return; }  // body bound plus headers
+        parsed = parsePlainHttpResponse(raw, false);
+        if (parsed.complete || parsed.bad) stop();
+    });
+    QObject::connect(&socket, &QTcpSocket::disconnected, &loop, [&] { eof = true; stop(); });
+    QObject::connect(&socket, &QAbstractSocket::errorOccurred, &loop, [&](QAbstractSocket::SocketError e) {
+        if (e == QAbstractSocket::RemoteHostClosedError) eof = true;  // judged by what arrived before the close
+        else if (out.errorString.isEmpty()) out.errorString = socket.errorString();
+        stop();
+    });
+    QElapsedTimer timer;
+    timer.start();
+    socket.connectToHost(url.host(), static_cast<quint16>(url.port(80)));
+    deadline.start(r.timeoutMs);
+    poll.start(25);
+    if (r.idleTimeoutMs > 0) idle.start(r.idleTimeoutMs);
+    if (!done) loop.exec();
+    out.elapsedMs = timer.elapsed();
+    if (!out.timedOut && !out.cancelled && !out.tooLarge) {
+        raw += socket.readAll();
+        parsed = parsePlainHttpResponse(raw, eof);
+    }
+    socket.abort();
+    if (parsed.headersDone) {
+        out.status = parsed.status;
+        out.headers = parsed.headers;
+    }
+    if (out.timedOut || out.cancelled || out.tooLarge) return;
+    if (parsed.body.size() > r.maxResponseBytes) {
+        out.tooLarge = true;
+        return;
+    }
+    if (parsed.complete && !parsed.bad) {
+        out.body = parsed.body;
+        return;
+    }
+    out.networkError = true;
+    if (out.errorString.isEmpty())
+        out.errorString = parsed.bad && !eof ? QStringLiteral("the reply is not a valid HTTP response")
+                                             : QStringLiteral("the connection closed before the whole reply arrived");
+}
+}  // namespace
+
 // MG-168: the single guarded HTTP transport shared by every provider adapter.
 GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic<bool>& cancel) {
     detail::countTransportAttempt();  // MG-292: every call, including those the policy refuses
@@ -111,6 +294,11 @@ GuardedHttpResult guardedPostJson(const GuardedHttpRequest& r, const std::atomic
         if (!out.decision.allowed) return out;
     }
     detail::countNetworkObject();  // MG-292: only after the policy and the resolved-address checks
+    // MAC-TEST-038: a plain-http GET (local model listing and detection) uses one connection attempt, never resent.
+    if (r.method == "GET" && !r.onChunk && out.decision.url.scheme().compare(QStringLiteral("http"), Qt::CaseInsensitive) == 0) {
+        plainHttpGet(r, cancel, out);
+        return out;
+    }
     QNetworkAccessManager nam;
     nam.setRedirectPolicy(QNetworkRequest::ManualRedirectPolicy);  // MG-139 FR-007: redirects are never followed
     QNetworkRequest nreq(out.decision.url);
