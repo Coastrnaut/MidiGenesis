@@ -133,6 +133,10 @@ const std::vector<Entry>& realAllowlist() {
              "Python oracle of the mg_evidence bundle and lineage port (removed with evidence.py)"},
             {"tests/evidence/claims/oracle.py", Kind::Temporary, "MG-962",
              "Python oracle of the mg_evidence claims and tables port (removed with evidence.py)"},
+            // MG-940/941: the Track C equivalence harness of E51, E48, E49, E42 and E47; it drives the old analysis.py
+            // (the MG_R7_ORACLE export) and run_experiment.py and goes with that Python in its removal (MG-965).
+            {"tests/evidence/entries/m4/equiv_m4.py", Kind::Temporary, "MG-965",
+             "Track C equivalence harness of the wave-4 entries (removed with the experiment Python)"},
             // MG-909: tests of the shared helpers and the recording step in scripts/experiments/run_experiment.py.
             {"tests/r6/r7/", Kind::Permanent, "", "tests of the Round 7 runner helpers in scripts/experiments/"},
             {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},
@@ -476,9 +480,9 @@ void selfTest(Cases& c, const Context&) {
         for (const auto& e : realAllowlist()) {
             ok = ok && seen.insert(e.path).second && !e.reason.empty();
             if (e.kind == Kind::Temporary)
-                ok = ok && (e.successor == "MG-869c (port)" || e.successor == "MG-962");
+                ok = ok && (e.successor == "MG-869c (port)" || e.successor == "MG-962" || e.successor == "MG-965");
         }
-        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors (MG-869c, MG-962)");
+        c.expect("allowlist-well-formed", ok, "unique paths, reasons, known successors (MG-869c, MG-962, MG-965)");
     }
 }
 
