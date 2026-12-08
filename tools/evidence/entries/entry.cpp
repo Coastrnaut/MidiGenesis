@@ -265,6 +265,7 @@ const std::vector<EntryDef>& allEntries() {
         e44Entry(),  // M3
         e05Entry(), e08Entry(), e09Entry(), e11Entry(), e10Entry(),  // M6 (MG-945, MG-946)
         e39Entry(), e32Entry(), e50Entry(), e04Entry(), e58Entry(), e56Entry(),  // M5 (MG-942..944)
+        e13Entry(), e60Entry(), e14Entry(), e15Entry(), e26Entry(),  // M7 (MG-947/948)
     };
     return all;
 }

@@ -117,6 +117,12 @@ EntryDef e50Entry();  // MG-943
 EntryDef e04Entry();  // MG-943
 EntryDef e58Entry();  // MG-944
 EntryDef e56Entry();  // MG-944
+// Round 7 M7 (MG-947/948, wave 7: infrastructure)
+EntryDef e13Entry();  // MG-947 (M7)
+EntryDef e60Entry();  // MG-947 (M7)
+EntryDef e14Entry();  // MG-947 (M7)
+EntryDef e15Entry();  // MG-948 (M7)
+EntryDef e26Entry();  // MG-948 (M7)
 
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry

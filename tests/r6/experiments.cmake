@@ -361,7 +361,9 @@ set_tests_properties(research.r6_e39 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-825 (R6-087): E26 three-arm reproducibility comparison (scripts/experiments/e26/analysis.py) on planted bundles
 # (identical, changed content, environment-only, control pure/impure/missed, failed arm, not_run difference) and a dry
 # run of the real E26 entry through the runner (arms not run). Offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e26 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e26/test_e26.py")
+# MG-948: the runner dry run now runs the step list, which calls mg_evidence from the release folder (--studio-core).
+add_test(NAME research.r6_e26 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e26/test_e26.py"
+         ${_mg_r6x_bins})
 set_tests_properties(research.r6_e26 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e26: OK" TIMEOUT 1800)
 
 # MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted
