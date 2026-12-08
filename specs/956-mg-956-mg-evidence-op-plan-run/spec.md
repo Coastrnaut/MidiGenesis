@@ -12,6 +12,16 @@ repository's evidence tool, calling the studio programs through `--json`, with t
 any call and the schema check of every step. Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md
 section 5: rows O4 (secret-argument refusal) and O9, inputs 5.1 (dev transcripts and planted copies), rule 5.3.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: Does `mg_evidence op` wrap its output in the evidence tool's mg.evidence.cli/1 envelope when `--json` is given? → A: No. The `op` command takes its words unparsed and prints studio.py's mg.r6.operator/0 document in every case; `--json` reaches the verb as it does in studio.py (`op studio` drops it from the studio options, the other verbs refuse it as an unknown option, exit 2), so old and new stdout compare directly.
+- Q: Which secret-like check runs for `op`: the evidence tool's general one (evidence.validation.secret_like) or studio.py's? → A: studio.py's: the `op` path runs before the tool's general check, refuses with `op.validation.secret_like`, the message "argument N looks like a credential; nothing was started and its value was not recorded" (N counted from the word `op` as index 0) and records the `rejected` record on an existing session; the patterns are the shared MG-908 ones.
+- Q: What does a child record hold when the 900 s timeout ends a child? → A: exit null, and the stdout and stderr the launcher kept, which are empty (the shared launcher keeps no partial output, studio.py kept partial bytes). This is a declared difference under research condition 5, never reached on the test inputs, and listed in the equivalence notes.
+- Q: Which Python interpreter starts the runner templates, and how is it recorded? → A: MG_EVIDENCE_PYTHON when set, else `python` found on PATH (as `mg_evidence run` and `run-all`); the argv records it as `{python}`, so the records do not depend on the interpreter path.
+- Q: Where does the operator find the repository (`{repo}`: the runner, the operator guide, the skills, CMakePresets.json)? → A: The first folder at or above the evidence tool's own folder that holds scripts/experiments/studio.py; if none is found, the current folder. In-tree builds (build/<preset>/Release) always find the checkout they were built from.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Plan and run an entry through the operator without the Python wrapper (Priority: P1)
@@ -115,8 +125,9 @@ exit, code and stderr line through both tools.
 - `op plan` without `--dev-bin`, with no or two entry ids: usage exit 2. `op run` with a positional word: usage exit 2.
 - An invalid `--clock` value: validation exit 5 (`op.validation.clock`) before any session change or child start.
 - `op studio` for a new session without `--bin`: usage exit 2; a binary folder without a studio program: io exit 3.
-- A child that cannot start: io exit 3 (`op.io.no_binary`); a child that times out (900 s): exit null in the record and
-  the verdict names that step.
+- A child that cannot start: io exit 3 (`op.io.no_binary`); a child that times out (900 s): exit null in the record,
+  empty stdout and stderr (declared difference, see Clarifications), and the verdict names that step.
+- `--json` anywhere in an `op` request: passed to the verb as in studio.py (no envelope).
 - A failing child is never retried.
 - Recorded argv, cwd and environment digests keep the anchors `{root}`, `{repo}`, `{sessions}`, `{scratch}`, `{bin}`,
   `{home}` and `{python}`: no home-directory path is written.
