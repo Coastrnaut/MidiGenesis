@@ -22,6 +22,7 @@
 #include <QtCore/QStringList>
 #include <QtGui/QFont>
 #include <QtGui/QFontDatabase>
+#include <QtGui/QFontInfo>
 #include <QtGui/QGuiApplication>
 #include <cstdint>
 #include <string>
@@ -30,6 +31,7 @@
 namespace mg::test {
 
 inline constexpr int kFixedTestFontPixelSize = 12;              // Windows offscreen: "Sans Serif" 9 pt at 96 dpi
+inline constexpr double kFixedTestFontPointSize = 9.0;
 inline constexpr char kFixedTestFontFamily[] = "MidiGenesis Test Box";
 
 namespace detail {
@@ -189,8 +191,12 @@ inline QString applyFixedTestFont() {
             }
     }
     if (family.isEmpty()) return family;
+    // A point size, not a pixel size: the studio's text scale (and its tests) scale the application font's point size.
+    // 9 pt is 12 px at the 96-dpi attribute the test mains set; at another logical dpi the size is corrected to 12 px.
     QFont font(family);
-    font.setPixelSize(kFixedTestFontPixelSize);
+    font.setPointSizeF(kFixedTestFontPointSize);
+    const int px = QFontInfo(font).pixelSize();
+    if (px > 0 && px != kFixedTestFontPixelSize) font.setPointSizeF(kFixedTestFontPointSize * kFixedTestFontPixelSize / px);
     QGuiApplication::setFont(font);
     return family;
 }
