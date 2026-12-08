@@ -118,3 +118,8 @@ statement; the planted raise of condition 5 therefore uses the reserved test ove
   tools/evidence/entries/e39.cpp:215) but written by no raw-table writer, so on real output the key is always absent
   and both sides take the old default (old analysis line 106). It appears only in planted tables, where both sides
   read the same value. Declared; no estimate depends on it.
+
+## Residual Python (T026, amendments/003.md)
+
+- E48: no residual file. The retained `load_stored` source is pinned by sha256 in C++ (E48-LS1); FACT_MAP and
+  STORED_DIR through `entry describe` (E48-D01, E48-D02). Lead decision 2026-12-08 (reversible).
