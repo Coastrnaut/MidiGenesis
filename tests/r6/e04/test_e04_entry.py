@@ -84,7 +84,7 @@ class S(OLDTEST.Sim):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=900)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -430,7 +430,7 @@ def main(argv=None) -> int:
         condition_cases(c, old, a.dev_bin, root)
     finally:
         cleanup_temp(root_tmp)
-    if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
+    if (Path(a.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
         bounded_dry_runs(c, old_path, a.dev_bin)
     else:
         print("skip: the bounded dry run needs midigenesis_ws beside mg_evidence")

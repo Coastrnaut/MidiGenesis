@@ -40,7 +40,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -235,7 +235,7 @@ def lab_attributes_equality(c, dev_bin, new_dir, work):
     text = json.loads((EP.REPO / OLD.PROMPTS_FILE).read_text(encoding="utf-8"))["prompts"]
     text = next(p["text"] for p in text if p["id"] == "P001")
     env = dict(RX.qt_path_env(Path(dev_bin)), QT_QPA_PLATFORM="offscreen")
-    ws = [str(Path(dev_bin) / "midigenesis_ws.exe"), "studio"]
+    ws = [str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "studio"]
     smf = work / "p001-p-text-2026.mid"
     r1 = subprocess.run(ws + ["lab", "arm", "--arm", "P-text", "--prompt", text, "--prompt-id", "P001", "--seed", "2026",
                               "--out", str(smf), "--overwrite", "--json"], capture_output=True, timeout=300, env=env)
