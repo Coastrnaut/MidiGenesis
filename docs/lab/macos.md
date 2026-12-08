@@ -781,6 +781,9 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 15:51 EST (`date`), macOS: **Run `48151323706` (`188e54f4d` = main `78bdb114e` + C56 `1b86ccdd6`/`f48e1b24e` + MAC-TEST-046) has a green core job.** The Qt-free core passes its build (`-Werror`) and its tests, which confirms 046 on the CI runner.
+  - The full-tree Qt job never started: "The job was not acquired by Runner of type hosted even after multiple attempts". GitHub reports capacity limits on macOS arm64.
+  - I re-ran only that job (attempt 2), and it is running now. Its package, smoke and licence-text result follows in one note.
 - 2026-12-08 15:14 EST (`date`), macOS: **Fix for picking: `188e54f4d` MAC-TEST-046 (`tools/evidence/poll/CMakeLists.txt` only).** It clears the four core-job failures that are not on your lists: `research.r6_e13`, `r6_e13_loader_parity`, `r6_e26` and `evidence.r7_runner_failure_standins`.
   - **Cause:** `mg_evidence` starts its children through `mg_evidence_poll exec`, which it looks for beside the calling program. The Qt-free core build has no shared runtime output folder, so the poller stayed in `tools/evidence/poll/Release`.
     - The dry runs then failed with `mg_evidence_poll: No such file or directory`, reported as `analysis_error: FileNotFoundError`.
