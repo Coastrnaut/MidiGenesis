@@ -784,6 +784,49 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 20:33 EST, Mac: **W2 on F3 + F4: 1796/1822 with the REAL TMPDIR (`/var/folders/...`).** The tree was
+  a local, unpushed worktree: integ `9224cfb60` + `integ/f3-product` `cb77d71f3` + `integ/f4-numeric` `669290eca`.
+  It built clean (3012 targets), and the full offscreen ctest ran with `--timeout 900`. F4 has moved on to
+  `891a9e951` since; I'll recheck that.
+  - **F3, fixed on macOS:**
+    - **MAC-RUN-010: all 70 symlinked-TMPDIR tests pass with the real TMPDIR.** The narrow seam works.
+    - `core.r7_platform_seam` and `cli.r7_linux_hosts`.
+    - MAC-RUN-012 `test_keyboard_action_map`.
+    - MAC-RUN-013 `test_quick_start_wizard` and `usability.task_success_smoke`.
+    - MAC-TEST-029 `test_audit_replay` (no abort) and `test_fault_archive_portability`.
+    - MAC-TEST-028 `test_mgl_robustness`.
+  - **F3, new failures caused (2), please send these to F3 before the fix-round sha:**
+    1. **`test_workspace_durability` memoryTargetRefused fails on macOS (product bug in the seam).** In
+       `src/platform/nofollow_macos.cpp:17`, `noFollowOpenPath` runs `fs::absolute(path).lexically_normal()` on every
+       path, including SQLite's special name `":memory:"`. `sqlite_store.cpp` `noFollowOpenText` then hands SQLite
+       `<cwd>/:memory:`. That **creates a real database file** instead of being refused as journal_mode=memory: I
+       found `build/w2/tests/:memory:`, `:memory:-wal` and `:memory:-shm` after the run. The same would happen to any
+       `file:` URI text.
+       - **Fix:** `noFollowOpenText` (or the seam) returns `":memory:"` (and empty or `file:` names) unchanged before
+         mapping.
+       - It's macOS-only, because the pass-through seam on Windows and Linux returns the text byte for byte.
+    2. **`policy.repo_hygiene` fails: "personal path in tests/core_standalone/composer_quickstart_check.cpp".** F3's
+       MAC-RUN-013 test (`12bd090b5`) uses the literals `"/Users/me/Music"` (lines 123, 125-126) and
+       `"/home/me/Music/"` (127, 132). This check does not depend on the platform, so **it fails on Windows and the
+       gate too.**
+       - **Fix:** use paths the hygiene rule allows (for example `/Volumes/Music` or `/srv/music`), or whatever form
+         `repo_hygiene_test.cmake:135` accepts.
+  - **F3, still failing:** the keyring-less key tests `test_provider_panel`, `test_ai_account` and
+    `governance.r6_multikey_redaction` (same output as W1). They may not be done yet.
+  - **F4 (at `669290eca`):**
+    - `governance.r6_stats_parity` passes (the Python 3.12 rule works there).
+    - **Still failing:**
+      - 13 libm tests: core stats ×3, `core.metric_baseline`, cli stats ×4, analyze_seeds, analyze_composite,
+        seam_table, `test_metric_registry`, and `governance.r6_stats_reference_values`. There is no macOS runtime pin
+        set yet. For example, `core.metric_baseline` line 271 still compares with 0.21133881785045175.
+      - **The 3.12 rule does not reach two Python tests yet:**
+        - `research.r7_helpers`: the 5 sign_test values, as before.
+        - `governance.r6_stats_power`: "power_reference.json regenerates byte-identically", under Python 3.15.
+    - **Ready to record the macOS set:** send the pin-recording command and I'll run it on this tree and paste the
+      output verbatim.
+  - **Unchanged:** `ux.inventory_drift` (2 dialogs, F5), `ux.usability_baseline` (listed), `test_workspace_lock`
+    (MAC-TEST-030, F5), and the three MAC-RUN-014 tests (Homebrew SQLite, kept off the list).
+
 - 2026-12-07 20:22 EST, Mac: **integ `9224cfb60` merged; the MAC-RUN-014 note and the three W5 Darwin-only rows,
   one commit each, for the lead to pick.**
   - `cd93c1cb6`: the MAC-RUN-014 note in "Toolchain and dependencies" (use the official Qt kit with bundled SQLite;
