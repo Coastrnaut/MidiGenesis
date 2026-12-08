@@ -15,7 +15,12 @@
   "smf_diff_notes.json": "2c4ff3fce2f5d05632ed9f09fe6f5814053c376ae90e76a999be5c19e3d5d425",
   "smf_dump.json": "ae0bd037643e679ccdfda0009e204425892be25abf9dc10759fe3dac330b96ac",
   "smf_write.json": "0b48f1da0bfd53195b567af89f383cfb0caef2d7f5dea048414e071546761232",
-  "snapshot.json": "f8c2b01f2d0f24538fa2eeeafb4cdaea29f5db48b94b522542b3dc1a1f1e9ee9"
+  "snapshot.json": "f8c2b01f2d0f24538fa2eeeafb4cdaea29f5db48b94b522542b3dc1a1f1e9ee9",
+  "validity_matrix.json": "616b9b75d9705331b5134c15364c69d0136967fc6a997bece3be622f5431b9b0",
+  "validity_matrix_alternate.json": "b7c644e74eefd1ddac40709987433be61a031a310a87eb124676130e046af9b1",
+  "validity_matrix_contrast.json": "508d317c7935057a31349865128b9914fec490d3d01906022e73ef52e26c5b2e",
+  "validity_matrix_declared.json": "d372883f2b3858ec40cea22444f1338878452a711fd57889aef27e9dfaf62edf",
+  "validity_matrix_primary.json": "1a6ec13106ab52d345120e5acbe960440828391df787fbb501dada5a61c7f36e"
  },
- "source": "slot build of feat/mg-938-939-migration-wave3 on tests/fixtures/mgl/genres/rock.mgl (development song, seed 11); MG-938/939 condition 9"
+ "source": "slot build of feat/mg-938-939-migration-wave3 on tests/fixtures/mgl/genres/rock.mgl (development song, seed 11); MG-938/939 condition 9; validity_matrix.json: the slot build on tests/fixtures/album/01_ignition.mgl (seed 20261203, no --engine-family); validity_matrix_<family>.json: tests/r6/e44/fixtures (chore C19 captures of the same song)"
 }

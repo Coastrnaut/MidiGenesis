@@ -183,6 +183,7 @@ const std::vector<EntryDef>& allEntries() {
         e64Entry(),  // M3
         e01Entry(),  // M3
         e07Entry(),  // M3
+        e44Entry(),  // M3
     };
     return all;
 }

@@ -4,7 +4,7 @@
 # B2 (D6): each migrated entry's old test loads the pre-migration analysis from an oracle export of its folder at the
 # merge-base before the rewrite (main dfef02cdb), not from the repository.
 set(MG_R7_ORACLE_M3_REV dfef02cdba6669f8ec4c95bb63091f7e72e209f5)  # main before the M3 rewrites (MG-938, MG-939)
-set(MG_R7_M3_ENTRIES e03 e64 e01 e07)
+set(MG_R7_M3_ENTRIES e03 e64 e01 e07 e44)
 foreach(_e IN LISTS MG_R7_M3_ENTRIES)
     set(MG_R7_ORACLE_${_e} "${CMAKE_BINARY_DIR}/evidence/r7-oracle/${_e}")
     add_test(NAME evidence.r7_oracle_${_e}

@@ -2,7 +2,8 @@
 // (Round 7 M3, MG-938 research J4): a decision of an entry analysis that picks the step list's next studio call, run
 // over the recorded calls named by --call (each must belong to the run id). E64 has two: `perturbations` writes
 // perturbations.json from the recorded `metrics card --all` before any arm runs, `writer` gives the writer-identity
-// status (observed, writer_moved or the failure status) that decides whether the nine perturbation cells run.
+// status (observed, writer_moved or the failure status) that decides whether the nine perturbation cells run. E44
+// (MG-939) has one: `gate` tells whether the old script went on to the recorded-plan stratum.
 #include "entry.h"
 #include "m3common.h"
 
@@ -12,6 +13,7 @@ namespace mgevidence::entries {
 
 namespace m3 {
 mg::Json e64Step(const std::string& step, const EntryInput& in, const std::vector<std::int64_t>& calls);  // e64.cpp
+mg::Json e44Step(const std::string& step, const EntryInput& in, const std::vector<std::int64_t>& calls);  // e44.cpp
 }
 
 namespace {
@@ -20,6 +22,7 @@ using StepFn = mg::Json (*)(const std::string&, const EntryInput&, const std::ve
 
 StepFn stepsOf(const std::string& id) {
     if (id == "E64") return &m3::e64Step;
+    if (id == "E44") return &m3::e44Step;
     return nullptr;
 }
 
@@ -34,7 +37,7 @@ std::string required(const Args& a, const char* name) {
 Command entryStepCommand() {
     Command c;
     c.name = "entry step";
-    c.summary = "one decision of an entry analysis that picks the step list's next call, over recorded calls (E64)";
+    c.summary = "one decision of an entry analysis that picks the step list's next call, over recorded calls (E64, E44)";
     c.schema = "mg.entry.step/1";
     c.usage = "--entry Exx --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]";
     c.valueOptions = {"entry", "step", "run", "run-id", "test-overrides"};
@@ -65,6 +68,15 @@ Command entryStepCommand() {
                 in.constants[name] = v;
             }
             in.overrides = *doc;
+        }
+        if (fs::is_regular_file(run / "steps.json", ec)) {  // E44's gate reads the steps written so far (MG-939)
+            const auto bytes = readBytes(run / "steps.json");
+            const auto doc = bytes ? parseJson(*bytes) : std::nullopt;
+            if (!doc || !doc->isObject())
+                throw EvidenceError(kExitValidation, "entry.validation.steps", "steps.json: not a JSON object");
+            if (!(*doc)["run_id"].isString() || (*doc)["run_id"].asString() != required(a, "run-id"))
+                throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run", "steps.json belongs to another run");
+            in.steps = *doc;
         }
         RecordedInputs recorded(run, required(a, "run-id"));
         in.recorded = &recorded;
