@@ -262,6 +262,12 @@ std::optional<std::int64_t> physicalMemoryBytes() {
     return static_cast<std::int64_t>(mem.ullTotalPhys);
 }
 
+bool runWithStack(std::size_t /*stackBytes*/, void (*fn)(void*), void* context) {
+    // Chore F6-1: the MSVC regex engine bounds its own work (kRegexBoundsItsComplexity), so no larger stack is needed.
+    fn(context);
+    return true;
+}
+
 std::optional<std::string> cpuBrand() {
     // Moved from frame_budget_bench.cpp cpuName().
     int regs[4] = {};

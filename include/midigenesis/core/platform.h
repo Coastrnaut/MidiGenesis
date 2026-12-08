@@ -150,6 +150,19 @@ ProcessMemory processMemory();
 // sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGESIZE).
 std::optional<std::int64_t> physicalMemoryBytes();
 
+// ---- deep recursion (chore F6-1) ---------------------------------------------------------------------------------
+// True when the platform's std::regex bounds its own work: the MSVC library throws regex_error (error_complexity or
+// error_stack) instead of recursing without limit. libstdc++ and libc++ (POSIX) recurse once per matched character
+// and overflow the thread stack on long input (about 10,000 characters per 8 MiB), so callers that match untrusted
+// text bound the input and run the match through runWithStack.
+inline constexpr bool kRegexBoundsItsComplexity = kWindows;
+
+// Runs `fn` on a new thread whose stack holds at least `stackBytes`, waits for it and returns true; false (fn not run)
+// when such a thread cannot be started. Windows: runs `fn` on the calling thread and returns true (the regex callers
+// use it only when kRegexBoundsItsComplexity is false). POSIX: pthread_attr_setstacksize (page-rounded) and join;
+// the stack is reserved address space, committed only as it is used. `fn` must not throw.
+bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context);
+
 // The compiler that built the platform library, for report metadata: "MSVC <_MSC_FULL_VER>" (as the benches wrote it,
 // also under clang-cl), "Clang <major.minor.patch>", "GCC <major.minor.patch>", otherwise "unknown".
 std::string compilerDescription();

@@ -3,6 +3,7 @@
 #include "midigenesis/core/platform.h"
 
 #include <cerrno>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -124,6 +125,35 @@ std::optional<std::int64_t> physicalMemoryBytes() {
     const long pageSize = ::sysconf(_SC_PAGESIZE);
     if (pages <= 0 || pageSize <= 0) return std::nullopt;
     return static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
+}
+
+namespace {
+struct StackCall {
+    void (*fn)(void*);
+    void* context;
+};
+void* runStackCall(void* arg) {
+    auto* call = static_cast<StackCall*>(arg);
+    call->fn(call->context);
+    return nullptr;
+}
+}  // namespace
+
+bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context) {
+    // Chore F6-1: libstdc++/libc++ std::regex recurses once per matched character; the caller sizes the stack from the
+    // input length. The stack is reserved address space (mmap), committed only as the recursion touches it.
+    const long page = ::sysconf(_SC_PAGESIZE);
+    const std::size_t pageSize = page > 0 ? static_cast<std::size_t>(page) : 4096;
+    std::size_t size = stackBytes < static_cast<std::size_t>(PTHREAD_STACK_MIN) ? static_cast<std::size_t>(PTHREAD_STACK_MIN) : stackBytes;
+    size = (size + pageSize - 1) / pageSize * pageSize;
+    pthread_attr_t attr;
+    if (::pthread_attr_init(&attr) != 0) return false;
+    StackCall call{fn, context};
+    pthread_t thread;
+    const bool started = ::pthread_attr_setstacksize(&attr, size) == 0 && ::pthread_create(&thread, &attr, &runStackCall, &call) == 0;
+    ::pthread_attr_destroy(&attr);
+    if (!started) return false;
+    return ::pthread_join(thread, nullptr) == 0;
 }
 
 struct NamedProcessLock::Impl {
