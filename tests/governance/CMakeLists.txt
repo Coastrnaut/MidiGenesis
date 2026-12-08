@@ -443,6 +443,14 @@ set(_mg_token_runner "")
 if(TARGET mg_job_run)
     set(_mg_token_runner "-DRUNNER=$<TARGET_FILE:mg_job_run>")
 endif()
+# Staleness checks of the generated files (cmake/regen_generated.cmake, build engineer 2026-12-07) carry the label
+# generated-staleness; agents skip them on group branches (ctest -LE generated-staleness), the gate runs them on main.
+# This test keeps the labelled set equal to the list in that script.
+add_test(NAME governance.generated_staleness_labels
+         COMMAND "${CMAKE_COMMAND}" -DACTION=check-labels "-DBUILD_DIR=${PROJECT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+                 -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
+set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]5 tests[)]")
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")

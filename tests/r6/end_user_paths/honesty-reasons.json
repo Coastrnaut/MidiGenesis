@@ -62,6 +62,7 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "regen_generated.cmake",
         "no_std_distributions.cmake",
         "stats_cli.cmake",
         "binding.cmake",

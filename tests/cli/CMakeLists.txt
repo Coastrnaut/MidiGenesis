@@ -814,6 +814,9 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_action_audit_${mg_audit_mode}" -DMODE=${mg_audit_mode}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/studio_action_audit.cmake")
         set_tests_properties(${mg_audit_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "${mg_audit_pass}")
+        if(mg_audit_mode STREQUAL "check")
+            set_property(TEST ${mg_audit_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
+        endif()
     endforeach()
 endif()
 
