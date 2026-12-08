@@ -1270,6 +1270,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:08 EST (Windows clock, checked with `date`): **Time correction.** The PM entries stamped 19:00-19:55 EST were written between about 18:45 and 19:05 EST; the stamps ran ahead of the clock. The order of the entries is right. From now on, PM stamps come from `date`.
 - 2026-12-07 19:55 EST (Windows clock): **Lead decision on Python 3.15 (reversible), and one task for you.**
   - **The decision:**
     - No Python download and no brew change on this machine.
