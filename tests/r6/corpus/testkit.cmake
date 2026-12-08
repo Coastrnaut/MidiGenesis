@@ -5,8 +5,11 @@
 # tests/governance/CMakeLists.txt before the first registration that links it.
 add_library(mg_r6_testkit STATIC
     "${CMAKE_CURRENT_LIST_DIR}/r6_test_util.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/../holdout/holdout_standin.cpp")
+    "${CMAKE_CURRENT_LIST_DIR}/corpus_fixture_tree.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../holdout/holdout_standin.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/../mgl/taxonomy/taxonomy_fixture.cpp")
 set_target_properties(mg_r6_testkit PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
-target_include_directories(mg_r6_testkit PUBLIC "${CMAKE_CURRENT_LIST_DIR}" "${CMAKE_CURRENT_LIST_DIR}/../holdout")
+target_include_directories(mg_r6_testkit PUBLIC "${CMAKE_CURRENT_LIST_DIR}" "${CMAKE_CURRENT_LIST_DIR}/../holdout"
+                           "${CMAKE_CURRENT_LIST_DIR}/../mgl/taxonomy")
 target_link_libraries(mg_r6_testkit PUBLIC mg_test_harness)
 mg_apply_flags(mg_r6_testkit)

@@ -44,7 +44,10 @@ JsonValue num(long long v);
 JsonValue boolean(bool b);
 JsonValue null();
 // Python json.dumps(v, sort_keys=True[, indent=N], ensure_ascii=...): indent < 0 is the one-line form (", " and ": ").
-std::string pyDumps(const JsonValue& v, int indent = -1, bool ensureAscii = true);
+// Numbers are written as Python re-serialises what json.loads read: integers as spelled, floats in repr form
+// ("1e5" -> "100000.0"). tight=true uses the (",", ":") separators (stored_subset.py canonical()).
+std::string pyDumps(const JsonValue& v, int indent = -1, bool ensureAscii = true, bool tight = false);
+std::string pyFloat(double d);  // Python float repr
 const JsonValue* at(const JsonValue* v, const std::string& key);    // member or nullptr
 const JsonValue* at(const JsonValue* v, std::size_t index);         // item or nullptr
 std::string strOf(const JsonValue* v);                              // string value or "" (nullptr / other kind)
@@ -55,6 +58,11 @@ bool isFalse(const JsonValue* v);
 bool isNull(const JsonValue* v);
 bool sameJson(const JsonValue* a, const std::string& expectedJson);  // canonical equality with a literal
 double numOf(const JsonValue* v, double fallback = -1e300);
+
+// corpus.py missing_local_sources, computed by the test (FR-008c): the source paths listed in
+// <root>/scripts/experiments/corpus_sources.json that do not exist under root (recorded evidence is local only, owner
+// 2026-12-05). The census and critique tests skip, saying so, when any is missing.
+std::vector<std::string> missingLocalSources(const fs::path& root);
 
 // Processes.
 struct Proc {

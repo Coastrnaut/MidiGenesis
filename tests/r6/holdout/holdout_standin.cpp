@@ -58,6 +58,10 @@ bool parseTools(int argc, char** argv, Tools& t) {
     }
     std::error_code ec;
     t.scratch = fs::absolute(t.scratch, ec);
+    t.repo = fs::absolute(t.repo, ec);
+    // As standin.py args(): the executables resolved to absolute paths (the unseal runs in the stand-in folder).
+    t.midigenesis = r6t::text(fs::absolute(r6t::u8path(t.midigenesis), ec));
+    t.studio = r6t::text(fs::absolute(r6t::u8path(t.studio), ec));
     return true;
 }
 

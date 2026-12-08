@@ -4,6 +4,8 @@
 #include "files.h"
 
 #include <algorithm>
+#include <charconv>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <stdexcept>
@@ -245,7 +247,18 @@ std::string pyString(const std::string& s, bool ensureAscii) {
     return out;
 }
 
-void dump(const JsonValue& v, int indent, bool ascii, int level, std::string& out) {
+std::string pyNumber(const std::string& spelling) {
+    if (spelling.find_first_of(".eE") == std::string::npos) {
+        return spelling;
+    }
+    try {
+        return pyFloat(std::stod(spelling));
+    } catch (const std::exception&) {
+        return spelling;
+    }
+}
+
+void dump(const JsonValue& v, int indent, bool ascii, bool tight, int level, std::string& out) {
     using K = JsonValue::Kind;
     const auto nl = [&](int lv) {
         out += "\n";
@@ -259,7 +272,7 @@ void dump(const JsonValue& v, int indent, bool ascii, int level, std::string& ou
         out += v.boolean ? "true" : "false";
         return;
     case K::Number:
-        out += v.text;
+        out += pyNumber(v.text);
         return;
     case K::String:
         out += pyString(v.text, ascii);
@@ -273,13 +286,13 @@ void dump(const JsonValue& v, int indent, bool ascii, int level, std::string& ou
         bool first = true;
         for (const auto& it : v.items) {
             if (!first) {
-                out += indent < 0 ? ", " : ",";
+                out += (indent < 0 && !tight) ? ", " : ",";
             }
             first = false;
             if (indent >= 0) {
                 nl(level + 1);
             }
-            dump(it, indent, ascii, level + 1, out);
+            dump(it, indent, ascii, tight, level + 1, out);
         }
         if (indent >= 0) {
             nl(level);
@@ -296,15 +309,15 @@ void dump(const JsonValue& v, int indent, bool ascii, int level, std::string& ou
         bool first = true;
         for (const auto& [k, m] : v.members) {  // std::map: sorted keys (sort_keys=True)
             if (!first) {
-                out += indent < 0 ? ", " : ",";
+                out += (indent < 0 && !tight) ? ", " : ",";
             }
             first = false;
             if (indent >= 0) {
                 nl(level + 1);
             }
             out += pyString(k, ascii);
-            out += ": ";
-            dump(m, indent, ascii, level + 1, out);
+            out += tight ? ":" : ": ";
+            dump(m, indent, ascii, tight, level + 1, out);
         }
         if (indent >= 0) {
             nl(level);
@@ -317,10 +330,52 @@ void dump(const JsonValue& v, int indent, bool ascii, int level, std::string& ou
 
 }  // namespace
 
-std::string pyDumps(const JsonValue& v, int indent, bool ensureAscii) {
+std::string pyDumps(const JsonValue& v, int indent, bool ensureAscii, bool tight) {
     std::string out;
-    dump(v, indent, ensureAscii, 0, out);
+    dump(v, indent, ensureAscii, tight, 0, out);
     return out;
+}
+
+std::string pyFloat(double d) {
+    if (std::isnan(d)) {
+        return "NaN";
+    }
+    if (std::isinf(d)) {
+        return d < 0 ? "-Infinity" : "Infinity";
+    }
+    char buf[64];
+    const auto r = std::to_chars(buf, buf + sizeof buf, d, std::chars_format::scientific);
+    std::string s(buf, r.ptr);
+    std::string sign;
+    if (!s.empty() && s[0] == '-') {
+        sign = "-";
+        s.erase(0, 1);
+    }
+    const auto e = s.find('e');
+    const int exp = std::stoi(s.substr(e + 1));
+    std::string digits;
+    for (char ch : s.substr(0, e)) {
+        if (ch != '.') {
+            digits += ch;
+        }
+    }
+    while (digits.size() > 1 && digits.back() == '0') {
+        digits.pop_back();
+    }
+    if (exp < -4 || exp >= 16) {
+        std::string m = digits.substr(0, 1) + (digits.size() > 1 ? "." + digits.substr(1) : "");
+        char eb[8];
+        std::snprintf(eb, sizeof eb, "e%c%02d", exp < 0 ? '-' : '+', exp < 0 ? -exp : exp);
+        return sign + m + eb;
+    }
+    if (exp < 0) {
+        return sign + "0." + std::string(static_cast<std::size_t>(-exp - 1), '0') + digits;
+    }
+    const auto intLen = static_cast<std::size_t>(exp) + 1;
+    if (digits.size() <= intLen) {
+        return sign + digits + std::string(intLen - digits.size(), '0') + ".0";
+    }
+    return sign + digits.substr(0, intLen) + "." + digits.substr(intLen);
 }
 
 const JsonValue* at(const JsonValue* v, const std::string& key) {
@@ -369,6 +424,23 @@ double numOf(const JsonValue* v, double fallback) {
     } catch (const std::exception&) {
         return fallback;
     }
+}
+
+std::vector<std::string> missingLocalSources(const fs::path& root) {
+    std::vector<std::string> out;
+    const auto doc = parse(readFile(root / "scripts" / "experiments" / "corpus_sources.json"));
+    const JsonValue* sources = doc ? at(&*doc, "sources") : nullptr;
+    if (sources == nullptr || sources->kind != JsonValue::Kind::Array) {
+        return out;
+    }
+    for (const auto& s : sources->items) {
+        const std::string p = strOf(at(&s, "path"));
+        std::error_code ec;
+        if (!fs::exists(root / u8path(p), ec)) {
+            out.push_back(p);
+        }
+    }
+    return out;
 }
 
 Proc run(const std::string& program, const std::vector<std::string>& args, const fs::path& cwd, double timeout,
