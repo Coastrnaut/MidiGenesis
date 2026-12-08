@@ -14,14 +14,14 @@ group branch. Builds and ctest run through the build token, below-normal, `-j 8`
 ## Phase 1: Setup
 
 - [x] T001 Record the predecessor merge commits (and whether C37 is on main) in `specs/982-.../evidence/predecessors.md`; park (do not ask) any missing predecessor's entries (done: evidence/predecessors.md; main 630d83e43 merged)
-- [ ] T002 Re-scan `tests/r6/e34/test_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` at the merge-base (section 8.5 rule plus `analysis.py` text reads) and extend `specs/982-.../contracts/residual-dispositions.md` (open: not re-verified separately at the merge-base; the maps cite the current old lines)
-- [ ] T003 Take the "before" property snapshot (`-DMODE=props-snapshot -DREGEX="^research\.r6_e(34|35|36|41|46|65)$"`) into `specs/982-.../evidence/props-before.txt` (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
-- [ ] T004 Record the old verdicts and OK lines into `specs/982-.../evidence/old-verdicts.txt` (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+- [x] T002 Re-scan `tests/r6/e34/test_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` at the merge-base (section 8.5 rule plus `analysis.py` text reads) and extend `specs/982-.../contracts/residual-dispositions.md` (done 2026-12-08: evidence/rescan.md; 2 sites appended to contracts/residual-dispositions.md)
+- [x] T003 Take the "before" property snapshot (`-DMODE=props-snapshot -DREGEX="^research\.r6_e(34|35|36|41|46|65)$"`) into `specs/982-.../evidence/props-before.txt` (done 2026-12-08: evidence/props-before.txt from main 7a6d2e0c6 in a clean worktree)
+- [ ] T004 Record the old verdicts and OK lines into `specs/982-.../evidence/old-verdicts.txt` (open: runs in the post-merge combined gate round, owner 2026-12-08; a run on the slot build before the direction is in evidence/old-verdicts.txt, 6 of 6 pass with their OK lines)
 
 ## Phase 2: Foundational
 
 - [x] T005 Count old assertion sites with the FR-003 rule (expected e34 31, e35 26, e36 31, e41 23, e46 32, e65 22) and planted cases; write each map header (`subject:`, `planted: <n>`) in `specs/982-.../evidence/map-eNN.md` (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
-- [ ] T006 Read the MG-949 contract on main and list in `specs/982-.../evidence/contract-check.md` the describe constants, overridable constants (E35 PER_TOOL, SEED; E36 SEEDS; E41 CASES, SEED; E46 GRID, ITERATIONS, WARMUP; E65 SEED), route rules, E65 steps and required/optional keys; record whether `entry analyze` accepts a two-brief E65 cells plan (spec clarification 2) (open: contract-check.md not written; the programs read every constant through entry describe)
+- [x] T006 Read the MG-949 contract on main and list in `specs/982-.../evidence/contract-check.md` the describe constants, overridable constants (E35 PER_TOOL, SEED; E36 SEEDS; E41 CASES, SEED; E46 GRID, ITERATIONS, WARMUP; E65 SEED), route rules, E65 steps and required/optional keys; record whether `entry analyze` accepts a two-brief E65 cells plan (spec clarification 2) (done 2026-12-08: evidence/contract-check.md; E65 accepts a two-brief cells plan only with the BRIEFS test override (e65.cpp:40, 131, 140-148); overridable sets differ from the brief (E35 no SEED; E46 BARS, TRACKS; E65 BRIEFS, PRESET_LIMIT))
 - [x] T007 Draft the six `tests/r6/eNN/fixtures/MANIFEST.json` skeletons (`mg.r7.entry_fixtures/1`; "`class` enum `D`, `S`, `P` or `I` (never registered)"; E34 captures `S`, E65 sidecar copies `D`) (done: fixtures/MANIFEST.json for the he-style entries; the r7e entries use recorded/cases with a sha256 per blob (Entry::verifyFixtures))
 
 ## Phase 3: User Story 1 - fixture-fed analysis tests (Priority: P1) MVP
@@ -35,14 +35,14 @@ group branch. Builds and ctest run through the build token, below-normal, `-j 8`
 - [x] T012 [P] [US1] E65: planted two-brief cells plan run folder `base` with real-shaped create and adherence replies, `silent-fallback`, `announced-fallback`, `create-failed`, `no-genre-block`, `no-song-create`, `overrides/seed.json` (SEED); `step probe-brief` and `step cells` checks on a planted root against the D sidecars; program `tests/r6/e65/test_e65.cpp`; registration (timeout 300) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
 - [x] T013 [US1] E35 (only if C37 is on main): `clean` with every (tool, path) cell, `extra-field-false-pass`, `wrong-type-false-pass`, `usage-refusal`, `missing-in-app`, `path-disagreement`, `unfuzzed-offered-cell`, `not-offered-cell`, `audit-empty` and `overrides/bounded.json` (PER_TOOL, SEED); program `tests/r6/e35/test_e35.cpp`; registration (timeout 900) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
 - [x] T014 [US1] Crash and timeout cases (E34 none; E35 crash 3221225477 and timeout; E36 crash-limits; E41 crash-canary; E46 crash 2; E65 crash) through the MG-975 stand-ins via the runner (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
-- [ ] T015 [US1] Dry-run parts as runner subprocesses only with `--dev-bin` (E35, E41, E46 with their override files; E65 on a planted copy plus the registered-entry run without song create); old skip lines word for word (open: E41 inline --dev-bin dry run; the E35, E36, E46, E65 dry runs stay the old Python tests research.r6_eNN_dry_run)
+- [ ] T015 [US1] Dry-run parts as runner subprocesses only with `--dev-bin` (E35, E41, E46 with their override files; E65 on a planted copy plus the registered-entry run without song create); old skip lines word for word (open: the E35, E36, E46 and E65 dry runs are still the whole old Python test (research.r6_eNN_dry_run, MG_R7_LEGACY_DRY_RUNS); converting them needs a build, so it moves to the post-merge round; E34 and E41 run theirs in C++)
 - [x] T016 [US1] Fill each `MANIFEST.json` and make each program fail on a missing file or an unlisted file; register the real-shaped fixtures in `tests/r6/r7/recorded-fixtures.json` (done: manifest checks fail on a missing or unlisted file (he-style entries); recorded checks otherwise)
 
 ## Phase 4: User Story 2 - recorded-input refusals and no-peek (Priority: P1)
 
 - [x] T017 [P] [US2] Seven O10 planted folders per entry with checks (exit 7 and `recorded.*` in MG-909 order; call-log difference) (done: O10 blocks)
 - [x] T018 [P] [US2] One condition-10 planted missing-required-key folder per entry (E34 `rows`, E36 `steps`, E41 `runs`, E46 `cells`, E65 `genre` on a reply reaching the block, E35 a fuzz report key), exit 5 naming key and file; optional keys keep old defaults with the emitter citation (done: missing-required-key blocks)
-- [ ] T019 [US2] `@HOLDOUT@` in any committed fixture naming the holdout; run `governance.r7_tests_no_holdout_names` and `governance.r7_recorded_inputs_no_peek`; record OK lines in `specs/982-.../evidence/no-peek.txt` (open: no committed fixture names the holdout path; the governance ctest is the gate's)
+- [ ] T019 [US2] `@HOLDOUT@` in any committed fixture naming the holdout; run `governance.r7_tests_no_holdout_names` and `governance.r7_recorded_inputs_no_peek`; record OK lines in `specs/982-.../evidence/no-peek.txt` (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: evidence/no-peek.txt)
 
 ## Phase 5: User Story 4 - registered behaviours and rulings (Priority: P1)
 
@@ -51,22 +51,22 @@ group branch. Builds and ctest run through the build token, below-normal, `-j 8`
 - [x] T022 [P] [US4] E36 and E41 groups (commits, limits, audit, grants, probes, determinism; violations, canary, suites, rule of three) (done: groups in the programs; rows in the maps)
 - [x] T023 [P] [US4] E46 slope per stage byte-identical, else Track B (<= 4 ULP) named per field in `specs/982-.../evidence/condition5.md`; verdict category exact (done: groups in the programs; rows in the maps)
 - [x] T024 [P] [US4] E65 groups: silent-fallback count, announcement, genre block, no interval or p, steps outputs (done: E65 groups in the program; lines 146 and 149 (step-list checks) are open gaps in the map)
-- [ ] T025 [US4] FR-014 (condition 5): old vs new on the same inputs per entry into `specs/982-.../evidence/condition5.md`; assert no test invokes `--mode registered`; check that each test-mode override is written into the result and the manifest (FR-009) (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+- [ ] T025 [US4] FR-014 (condition 5): old vs new on the same inputs per entry into `specs/982-.../evidence/condition5.md`; assert no test invokes `--mode registered`; check that each test-mode override is written into the result and the manifest (FR-009) (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: evidence/condition5.md; the only registered-mode use is the planted refusal test_e41.cpp:449)
 
 ## Phase 6: User Story 3 - residual Python (Priority: P2)
 
-- [ ] T026 [P] [US3] Write `tests/r6/e34/residual_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` from the MG-975 template with exactly the R-* rows of contracts/residual-dispositions.md (R-describe, R-source, E65's BRIEFS R-surface if T006 found the two-brief plan refused) (open: only tests/r6/e34/residual_e34.py; the other entries need none)
-- [ ] T027 [US3] Wire each residual into its program as a subprocess step and add the U-* rows to each map (open: residual_e34 wired into test_e34.cpp; others none)
-- [ ] T028 [US3] Run `governance.r7_residual_python`; record the six entries as converted (or five with E35 parked) and one planted literal-assignment residual reported (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+- [ ] T026 [P] [US3] Write `tests/r6/e34/residual_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` from the MG-975 template with exactly the R-* rows of contracts/residual-dispositions.md (R-describe, R-source, E65's BRIEFS R-surface if T006 found the two-brief plan refused) (open: lead decision; only tests/r6/e34/residual_e34.py; the planted-copy source edits of e35, e46 and e65 still run in the old Python dry runs (T015); see evidence/rescan.md)
+- [ ] T027 [US3] Wire each residual into its program as a subprocess step and add the U-* rows to each map (open: follows T026; residual_e34 is wired into test_e34.cpp as E34-028)
+- [ ] T028 [US3] Run `governance.r7_residual_python`; record the six entries as converted (or five with E35 parked) and one planted literal-assignment residual reported (open: runs in the post-merge combined gate round, owner 2026-12-08)
 
 ## Phase 7: Polish and proof
 
-- [ ] T029 Mutation cases (every old planted case, one inverted condition per group, O10 and condition-10 cases) in `specs/982-.../evidence/mutation-cases.txt`; run the MG-966 driver; `mutation run: OK cases=<n>` and log (open: new-side proof only (evidence/test_eNN.new-side-mutation.log: baseline passes, planted mutations fail); the old-side comparison of the MG-966 driver needs the old run, left to the lead's gate)
+- [ ] T029 Mutation cases (every old planted case, one inverted condition per group, O10 and condition-10 cases) in `specs/982-.../evidence/mutation-cases.txt`; run the MG-966 driver; `mutation run: OK cases=<n>` and log (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: evidence/test_eNN.mutations.txt for all six (37 cases), evidence/mutation-cases.txt, evidence/mutation-run.cmake; 36 old planted cases of E35, E36, E46 and E65 are not expressible because their entry_run-style programs have no per-check --mutate (needs a change to the shared tests/harness/entry_run.h, lead decision))
 - [x] T030 `map-lint` per entry; no row dropped or merged (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
-- [ ] T031 `props-after.txt` and `props-compare`: only the declared FAIL expression differs; `ctest -N` diff shows no name change (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
-- [ ] T032 Delete each `tests/r6/eNN/test_eNN.py` only in the commit that adds its replacement with map, mutation log lines and property comparison (open: old files kept (evidence/kept-old-files.md): OLD_HARNESS registration and the equivalence harnesses still read them)
-- [ ] T033 Registration freeze and FR-017/FR-018: `freeze --check` OK; empty diffs for `scripts/experiments/frozen.json`, its pinned files (the six analysis files, `tests/fixtures/r6/injection/manifest.json`), the deviation-log registration rows and `src include tools` (`evidence/freeze.txt`); no provider, paid or network argument in any converted program or residual (FR-018) (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
-- [ ] T034 Run SC-001, report the fixture-fed run time per entry (SC-007), merge main once, run the full Release ctest once through the build token (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+- [x] T031 `props-after.txt` and `props-compare`: only the declared FAIL expression differs; `ctest -N` diff shows no name change (done 2026-12-08: evidence/props-after.txt, evidence/props-compare.log: only the declared FAIL_REGULAR_EXPRESSION; the four legacy dry-run names are listed in evidence/props-allowed.txt)
+- [ ] T032 Delete each `tests/r6/eNN/test_eNN.py` only in the commit that adds its replacement with map, mutation log lines and property comparison (open: after T029 and, for E35, E36, E46 and E65, T015; evidence/kept-old-files.md)
+- [ ] T033 Registration freeze and FR-017/FR-018: `freeze --check` OK; empty diffs for `scripts/experiments/frozen.json`, its pinned files (the six analysis files, `tests/fixtures/r6/injection/manifest.json`), the deviation-log registration rows and `src include tools` (`evidence/freeze.txt`); no provider, paid or network argument in any converted program or residual (FR-018) (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: evidence/freeze.txt, empty diffs, no paid or network argument)
+- [ ] T034 Run SC-001, report the fixture-fed run time per entry (SC-007), merge main once, run the full Release ctest once through the build token (open: runs in the post-merge combined gate round, owner 2026-12-08)
 
 ## Dependencies
 
@@ -88,3 +88,10 @@ after every logical unit; never leave a merge open.
 ## Phase 8: Convergence
 
 - [ ] T035 Convert old tests/r6/e65/test_e65.py lines 146 and 149 (re-targeting replaces the genre only; one seed of the 20261203 family realised to generate: step-list checks on the Sim call log) to C++ checks through entry step, or declare them residual with their reason in evidence/test_e65.assertion-map.md per FR-005 (partial)
+
+## Phase 9: Convergence
+
+- [ ] T036 Add a per-check `--mutate <check id>` to the entry_run-style programs (test_e35, e36, e46, e65; shared tests/harness/entry_run.h needs the lead's approval) so the 36 old planted cases can fail on the new side in the mutation run per FR-005 (missing)
+- [ ] T037 Add the condition-10 missing-key cases to test_e35.cpp, test_e36.cpp, test_e46.cpp and test_e65.cpp (evidence/contract-check.md) per FR-006 (missing)
+- [ ] T038 Map the bounded dry-run assertions of e35, e36, e46 and e65 (evidence/map-coverage.md) in their maps once T015 converts the dry runs, and confirm e65 old 183 and 186 per the assertion-map rule (partial)
+- [ ] T039 Replace the hand-written LOAD, STAGES and NOT_MEASURABLE copies in test_e46.cpp by `entry describe` reads per the R-describe rows (partial; evidence/rescan.md)
