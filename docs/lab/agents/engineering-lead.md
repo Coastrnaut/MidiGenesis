@@ -50,11 +50,12 @@ notes. Real owner questions go through the PM, with options and your recommendat
 - Owner rulings today: "steer.md: finish all" (all 12 close before MG-769); MG-965 T009 = A (amendment 002) and
   T018 = A (amendment 003, ac325c4ef), both moved to Round 8; E32 routes in chore C57; the Track C deviation row
   appended in 643e27ab7 (deviations item 26); the paid supplement as registered with no new cap.
-- Slots: slot-5 a0c94f990f55ac314 MG-976..978 (feat/mg-976-978-close); slot-6 a977cc896790993ee MG-979..982
-  finished on feat/mg-979-982-close (4d13cd308, unbuilt; gate-round notes: goldens_update CLASS=pins for the two
-  E49 hash files, map-lint NEW_SOURCE for E35/36/46/65, hand-run proofs E49-N300 and E50-OV1); slot-2
-  a737f69e31bb8fe15 C57 (chore/c57-e32-routes). The forms must match E32's registered argv in
-  `scripts/experiments/e32/analysis.py`.
+- Slots (18:30 EST): slot-5 a0c94f990f55ac314 MG-976..978 (feat/mg-976-978-close), running. MG-979..982
+  (feat/mg-979-982-close, 4d13cd308) and C57 (chore/c57-e32-routes, e6d8978df) are merged on local main (043b79d64,
+  140d5c024), unbuilt, push held until the f5bf642bc windows-ci run reaches its tests; slot-2 released. Gate-round
+  notes for 979..982: goldens_update CLASS=pins for the two E49 hash files, map-lint NEW_SOURCE for E35/36/46/65,
+  hand-run proofs E49-N300 and E50-OV1; regenerate generated files (cli.md) for C57. slot-6 a3fd7436bd1af9284 runs
+  chore C58 (chore/c58-e32-import): an import step in E32's step list before `album create`/`auto album`.
 - Lead sweep: MG-963 T027, MG-964 T016-T018, MG-965 T019, MG-944 T013 and MG-947 T019 after the X38 corpus is
   complete. The equivalence report is complete (aa4893a8e).
 - Gates: GF on 8c7c48f00 passed and recorded MG-962/970; GG on 6123ea6d4 passed 2001/2001 and core 917/917 (signal
@@ -64,10 +65,14 @@ notes. Real owner questions go through the PM, with options and your recommendat
   skipped with a message on a different compiler, r6_pin_manifest timeout 1500 s, r6_e05 null guard plus diagnostics,
   redaction_long_input per-case progress. Expect r6_e05 and redaction_long_input to fail once more, now with names,
   then fix their real causes. macos-ci hit 75 min with no hang; MAC-CI-005 (dac22af7f, 120 min) is pushed.
-- C57 is done on chore/c57-e32-routes (e6d8978df); regenerate the stale cli.md after the merge. Open E32 questions
-  for research and the owner: analysis.py runs `album create`/`auto album --project` on folders it never creates
-  (fix in a registration file, or `album create` initialising an empty project), the motif-plant positives may be too
-  easy, and the album fixtures (pairs.json, album-briefs) are missing.
+- E32 (research rulings 2026-12-08): analysis.py and e32.cpp are not registration files (frozen.json pins only the
+  entry text; not on the repath.cpp list), so the project-init fix is an implementation correction (C58: a declared
+  difference in e32.md, a D case on development songs, a planted case, E06/E60's import form). The positives stay
+  as frozen; research carries the construct limitation into the paper. Owner decision on the PM's freeze list: build
+  the registered album fixtures (pairs.json, album-briefs) by a reviewed deterministic generator before the
+  candidate, or freeze with E32 declared not_run route_missing. C57's ad-hoc guard check and its committed test
+  cli.r6_studio_c57_e32_routes used the registered R6-004 main-01; research drafts the disclosure and rules whether
+  the test moves to development songs.
 - X38: on `out/paid-build/17c4a82bd` with `--repo` slot-7, research's share. MG-375 runs now; MG-286 claude-tools seed
   7 runs last with its 415 USD cumulative cap. MG-642 AB truncation stays provider_failed (sweep item 7).
 - ETA: merged about 01:30 Wed; big gate about 01:30-04:30; records about 08:00-10:00; candidate and three CIs about
