@@ -63,18 +63,28 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-// A loopback port bound for the whole test and never listening: a connection to it is refused, and no other process
-// can take it meanwhile. A port freed after QTcpServer::listen could be reused at once by a mock server of a test running
-// in parallel, which accepted the request and never answered (macos-ci: listCompatibleModels gave Timeout after 10 s).
+// A closed loopback port that no parallel test can be handed: mock servers ask for port 0, which the OS picks from its
+// ephemeral range (Windows and macOS 49152-65535, Linux 32768-60999), so a port found free below 32768 is never given to
+// them. A connection to it is refused at once on every platform. Two earlier forms failed: a port freed after
+// QTcpServer::listen could be reused at once by a parallel test's mock server, which accepted and never answered
+// (macos-ci: Timeout after 10 s); a socket bound and never listening is refused on Linux but silently dropped by
+// Darwin/BSD (SYN ignored, Timeout every run on macOS).
 class RefusingPort {
 public:
-    RefusingPort() { bound_ = socket_.bind(QHostAddress::LocalHost, 0, QAbstractSocket::DontShareAddress); }
-    bool bound() const { return bound_ && socket_.localPort() != 0; }
-    quint16 port() const { return socket_.localPort(); }
+    RefusingPort() {
+        for (quint16 p = 20000; p < 32000 && port_ == 0; ++p) {
+            QTcpServer probe;
+            if (probe.listen(QHostAddress::LocalHost, p)) {
+                probe.close();
+                port_ = p;
+            }
+        }
+    }
+    bool bound() const { return port_ != 0; }
+    quint16 port() const { return port_; }
 
 private:
-    QTcpSocket socket_;
-    bool bound_ = false;
+    quint16 port_ = 0;
 };
 }  // namespace
 
