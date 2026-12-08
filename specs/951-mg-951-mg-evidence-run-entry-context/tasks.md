@@ -158,3 +158,9 @@ Commit the WIP after every task.
 
 - [ ] T023 Add tests/r6/r7/test_runner_context.py (research.r7_runner_context, registered in tests/r6/experiments.cmake inside the mg_evidence and studio CLI target guard): on a planted dry run, ForwardingContext's public attribute names and values equal Context's (declared extra: state_file), RuntimeError and ValueError from the routes are preserved, and one planted failing verdict is reported; print `r7_runner_context: OK` only when all held per SC-005 (partial)
 - [ ] T024 Run the prereg run.py through `mg_evidence_poll exec --spec` with a 3600 s timeout instead of the untimed process helper per FR-013 (contradicts)
+- T023 (convergence): research.r7_runner_context (tests/r6/r7/test_runner_context.py) is added after all, so SC-005's
+  two tests exist; it compares ForwardingContext's public attributes with Context's through a note in deviations.md
+  (declared extras state_file and tool), the preserved ValueError/RuntimeError and analysis_error: RuntimeError.
+  analysis_step_failed stays in evidence.r7_run_entry.
+- T024 (convergence): the prereg run.py starts through `mg_evidence_poll exec` with 3600 s (a bare `python` is looked
+  up on PATH first, because the poller's POSIX start does not search PATH); a timeout exits 5 without results/run.json.

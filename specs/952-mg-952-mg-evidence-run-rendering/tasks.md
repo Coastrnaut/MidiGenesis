@@ -87,3 +87,5 @@ MVP is US1 (rendering and finish byte-identical). Then US2 (guard), then polish 
 ## Phase 6: Convergence
 
 - [ ] T021 Add two planted cases to evidence.r7_run_rendering: an analysis that writes raw.json (manifest raw_tables `{"raw.json": sha256}`) and one that declares RAW_TABLE_NOT_REPRESENTABLE (`{"not_representable": reason}`), both runners byte-identical per FR-004 (partial)
+- T021 (convergence): the rendering stand-in writes raw.json when planted_raw.json exists, and a second stand-in
+  declares RAW_TABLE_NOT_REPRESENTABLE; both manifests compare byte for byte old vs new.

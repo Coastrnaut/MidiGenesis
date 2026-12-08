@@ -29,6 +29,8 @@ fewer, and the comparison covers result.json, deviations.md and manifest.json to
 | missing-outcome | result without outcome (the result check refuses it the same way) |
 | wording | `no effect`, `no difference`, `did not change`, `same as`, `significant`, `non-significant`, `significantly`: the same `wording guard: result.md line N rule (text)` deviation lines |
 | null-no-margin | null without MDE: refused (`primary.mde missing`) in both runners |
+| raw-json | manifest raw_tables `{"raw.json": sha256}` from the raw table the analysis wrote |
+| raw-not-representable | manifest raw_tables `{"not_representable": reason}` from RAW_TABLE_NOT_REPRESENTABLE |
 | evidence-dir | the five run files and runner-run.json copied; runner-run.json identical in the planted dry run |
 
 Row O5: `mg_evidence result wording FILE` and run_experiment.wording_problems give the same (line, rule, text) findings
