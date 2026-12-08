@@ -39,6 +39,7 @@ on:
 
 permissions:
   contents: read
+  actions: write  # only to delete this workflow's superseded caches (last step of the qt job)
 
 concurrency:
   group: macos-ci-${{ github.ref }}
@@ -50,7 +51,7 @@ env:
   HOMEBREW_NO_ANALYTICS: '1'
   MIDIGENESIS_SCCACHE: 'ON'
   SCCACHE_DIR: ${{ github.workspace }}/.sccache
-  SCCACHE_CACHE_SIZE: 4G
+  SCCACHE_CACHE_SIZE: 1G  # the full tree's objects take about 0.3 GB; keeps macOS well inside the shared cache
   MG_QT: '6.8.3'
   MG_SHARDS: '3'
 
@@ -72,7 +73,16 @@ jobs:
           clang++ --version
           echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
-      - name: Install Qt 6.8.3 (macOS, cached)
+      # One Qt cache under a fixed key (install-qt-action's own cache key includes the runner's kernel version, which
+      # left one 1.26 GB copy per runner image in the shared 10 GB repository cache).
+      - name: Restore Qt 6.8.3 (fixed cache key)
+        id: qtcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.workspace }}/Qt
+          key: qt-macos-clang_64-6.8.3-qtmultimedia-v1
+      - name: Install Qt 6.8.3 (cache miss only)
+        if: steps.qtcache.outputs.cache-hit != 'true'
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
@@ -80,7 +90,23 @@ jobs:
           target: desktop
           arch: clang_64
           modules: qtmultimedia
-          cache: true
+          dir: ${{ runner.workspace }}
+          cache: false
+          set-env: false
+      - name: Save Qt 6.8.3 (cache miss only)
+        if: steps.qtcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true  # another job of the same run may have saved it first
+        with:
+          path: ${{ runner.workspace }}/Qt
+          key: qt-macos-clang_64-6.8.3-qtmultimedia-v1
+      - name: Qt environment
+        run: |
+          qt="$RUNNER_WORKSPACE/Qt/6.8.3/macos"
+          test -f "$qt/lib/cmake/Qt6/Qt6Config.cmake"
+          { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
+            echo "QT_PLUGIN_PATH=$qt/plugins"; } >> "$GITHUB_ENV"
+          echo "$qt/bin" >> "$GITHUB_PATH"
       - name: Restore compiler cache (newest merged cache, else this shard's newest)
         uses: actions/cache/restore@v4
         with:
@@ -164,7 +190,7 @@ jobs:
         run: sccache --show-stats || true
       - name: Test Release (governance/docs as in the core preset; known macOS gaps not run)
         run: |
-          grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-core.txt | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/exclude.txt"
+          { grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-core.txt || true; } | sed 's/[[:space:]]*#.*//' > "$RUNNER_TEMP/exclude.txt"
           echo "Not run here: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps (.github/macos/known-test-failures-core.txt)"
           ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
             -E '^(governance|docs)\.' --exclude-from-file "$RUNNER_TEMP/exclude.txt"
@@ -193,7 +219,16 @@ jobs:
           xcodebuild -version
           echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
-      - name: Install Qt 6.8.3 (macOS, cached)
+      # One Qt cache under a fixed key (install-qt-action's own cache key includes the runner's kernel version, which
+      # left one 1.26 GB copy per runner image in the shared 10 GB repository cache).
+      - name: Restore Qt 6.8.3 (fixed cache key)
+        id: qtcache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.workspace }}/Qt
+          key: qt-macos-clang_64-6.8.3-qtmultimedia-v1
+      - name: Install Qt 6.8.3 (cache miss only)
+        if: steps.qtcache.outputs.cache-hit != 'true'
         uses: jurplel/install-qt-action@v4
         with:
           version: '6.8.3'
@@ -201,7 +236,23 @@ jobs:
           target: desktop
           arch: clang_64
           modules: qtmultimedia
-          cache: true
+          dir: ${{ runner.workspace }}
+          cache: false
+          set-env: false
+      - name: Save Qt 6.8.3 (cache miss only)
+        if: steps.qtcache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true  # another job of the same run may have saved it first
+        with:
+          path: ${{ runner.workspace }}/Qt
+          key: qt-macos-clang_64-6.8.3-qtmultimedia-v1
+      - name: Qt environment
+        run: |
+          qt="$RUNNER_WORKSPACE/Qt/6.8.3/macos"
+          test -f "$qt/lib/cmake/Qt6/Qt6Config.cmake"
+          { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
+            echo "QT_PLUGIN_PATH=$qt/plugins"; } >> "$GITHUB_ENV"
+          echo "$qt/bin" >> "$GITHUB_PATH"
       - name: Restore shard cache 0
         uses: actions/cache/restore@v4
         with:
@@ -246,7 +297,7 @@ jobs:
           grep -E '^FAILED: |error:' "$RUNNER_TEMP/build.log" | head -200 || true
           awk '/^FAILED: / { if (match($0, /CMakeFiles\/[^\/]+\.dir\//)) print substr($0, RSTART + 11, RLENGTH - 16);
                              else { n = split($NF, p, "/"); print p[n] } }' "$RUNNER_TEMP/build.log" | sort -u > "$RUNNER_TEMP/failed.txt"
-          grep -vE '^[[:space:]]*(#|$)' .github/macos/known-build-failures.txt | sed 's/[[:space:]]*#.*//' | sort -u > "$RUNNER_TEMP/known.txt"
+          { grep -vE '^[[:space:]]*(#|$)' .github/macos/known-build-failures.txt || true; } | sed 's/[[:space:]]*#.*//' | sort -u > "$RUNNER_TEMP/known.txt"
           comm -23 "$RUNNER_TEMP/failed.txt" "$RUNNER_TEMP/known.txt" > "$RUNNER_TEMP/new.txt"
           comm -13 "$RUNNER_TEMP/failed.txt" "$RUNNER_TEMP/known.txt" > "$RUNNER_TEMP/fixed.txt"
           echo "build exit $status; $(wc -l < "$RUNNER_TEMP/failed.txt" | tr -d ' ') failed targets, all listed unless shown below"
@@ -271,13 +322,25 @@ jobs:
         with:
           path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-all-${{ github.sha }}-${{ github.run_attempt }}
+      # Keep the shared repository cache small: drop this ref's older macOS compiler caches and any install-qt-action
+      # copies once this run's merged cache is saved. Best effort (a fork's read-only token cannot delete).
+      - name: Delete superseded macOS caches on this ref
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/caches?ref=${GITHUB_REF}&per_page=100" --paginate \
+            -q '.actions_caches[] | "\(.id) \(.key)"' |
+            awk -v sha="$GITHUB_SHA" '($2 ~ /^macos-/ && index($2, sha) == 0) || $2 ~ /^install-qt-action-mac-/ { print $1, $2 }' |
+            while read -r id key; do echo "delete $key"; gh api -X DELETE "repos/${GITHUB_REPOSITORY}/actions/caches/$id" || true; done
       # The core job runs the core tree's tests (minus governance/docs); here they are not run a second time.
       - name: Test Release offscreen (tests the core job does not run; known macOS gaps not run)
         run: |
           cmake --preset macos-appleclang-core -B build/core-names > /dev/null
           ctest --test-dir build/core-names -N | sed -nE 's/^ *Test +#[0-9]+: (.*)$/\1/p' | grep -vE '^(governance|docs)\.' > "$RUNNER_TEMP/exclude.txt"
           echo "In the core job: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') tests"
-          grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-qt.txt | sed 's/[[:space:]]*#.*//' >> "$RUNNER_TEMP/exclude.txt"
+          { grep -vE '^[[:space:]]*(#|$)' .github/macos/known-test-failures-qt.txt || true; } | sed 's/[[:space:]]*#.*//' >> "$RUNNER_TEMP/exclude.txt"
           # A test whose program was not built has no command in ctest's JSON. The build step already failed the job
           # unless every failed target is in known-build-failures.txt, so these come only from listed targets.
           ctest --test-dir build/ci -C Release --show-only=json-v1 | jq -r '.tests[] | select(.command == null) | .name' \
