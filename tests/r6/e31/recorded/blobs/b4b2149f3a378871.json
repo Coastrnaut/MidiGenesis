@@ -1,0 +1,1 @@
+{"ok": true, "result": {"outcome": "satisfied", "evaluations": 66, "log_run": 1, "checks": [{"round": 0, "items": {"duplicate:t1:t2": true, "relation.key:t1:t2": true, "relation.tempo:t1:t2": false}}], "track_branches": ["auto-album/run-1/t1", "auto-album/run-1/t2", "auto-album/run-1/t3", "auto-album/run-1/t4", "auto-album/run-1/t5", "auto-album/run-1/t6"]}}
