@@ -66,7 +66,7 @@ census over both tools.
 
 ## Phase 6: Polish
 
-- [ ] T019 Run the governance tooling_portable, test_honesty and qt_free checks, then build and run `ctest -R "^(evidence\.r7_run_all|governance\.r6_journal_resume|governance\.r6_journal_kill_points)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
+- [X] T019 Run the governance tooling_portable, test_honesty and qt_free checks, then build and run `ctest -R "^(evidence\.r7_run_all|governance\.r6_journal_resume|governance\.r6_journal_kill_points)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
 
 ## Dependencies
 
@@ -92,10 +92,11 @@ per logical unit, with the WIP committed after each task.
 
 ## Phase 7: Convergence
 
-- [ ] T020 Start each entry runner through `mg_evidence_poll exec --spec` with a 7200 s timeout (the launch spec gains an optional `stderr` file so runner.log keeps evidence.py's stdout/stderr layout); a timeout gives runner_exit null and `runner timeout`; add a planted timeout case (test-only `--test-entry-timeout`) to evidence.r7_run_all per FR-004 (contradicts)
-- [ ] T021 Bring SC-002 in line with the recorded O2 decision (the MG-786 planted root E81..E87 covering every status and decision, with the 42-entry registry covered by the O1 plan comparison) and record it in the implementation notes per SC-002 (partial)
+- [X] T020 Start each entry runner through `mg_evidence_poll exec --spec` with a 7200 s timeout (the launch spec gains an optional `stderr` file so runner.log keeps evidence.py's stdout/stderr layout); a timeout gives runner_exit null and `runner timeout`; add a planted timeout case (test-only `--test-entry-timeout`) to evidence.r7_run_all per FR-004 (contradicts)
+- [X] T021 Bring SC-002 in line with the recorded O2 decision (the MG-786 planted root E81..E87 covering every status and decision, with the 42-entry registry covered by the O1 plan comparison) and record it in the implementation notes per SC-002 (partial)
 - T020 (convergence): the entry child starts through `mg_evidence_poll exec --spec` (launch spec and output files in a
   temporary folder outside the run folder); the poller's exec spec gained an optional `stderr` file so runner.log keeps
   evidence.py's layout. `--test-entry-timeout S` is test only.
 - T021 (convergence): SC-002, US1 scenario 2 and the planted-root assumption now name the MG-786 root E81..E87; a stale
   registry hash case was added to O2 so entry_hash_mismatch is compared too.
+- Targeted tests after the final `git merge main` (owner rule 2026-12-07, no full Release ctest): the feature tests, ^governance\., ^docs\., ^evidence\. and ^research\.r7_ through the test token; governance.r7_corpus_single_reader failed on main's merged entry harnesses and is fixed on main by 28f745004 (picked up at the lead's merge); evidence.r7_endpoint_poller's bound-only sweep misses under below-normal load (passes run directly; its self-test path is unchanged).

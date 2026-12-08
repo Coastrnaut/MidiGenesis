@@ -128,7 +128,7 @@ call-log case agree.
 - [X] T020 Write specs/951-mg-951-mg-evidence-run-entry-context/equivalence.md: inputs and classes, per-field verdicts, the condition 10 list of old silent defaults with classes, the condition 5 raise map, the planted cases with both verdicts, and the measured step overhead per studio call
   against the 0.3 s goal (FR-011, FR-012, FR-015, plan performance goals)
 - [X] T021 Add the runner rows to docs/lab/round6/experiments-path-map.md: Context.studio, _record, _keep_outputs, keep_song, song_path, workspace_import, mcp, legacy, recorded, Run checks, analyze, check_cluster_counts, validate call, manifest and entry_main, each to its `mg_evidence run` or `run step` form, with commit and test names. Declare the 5.3 fields as none or list them. Add the runner part to docs/lab/engineering/rounds/round7/equivalence/orchestration.md (FR-015)
-- [ ] T022 Run the governance tooling_portable, test_honesty and qt_free checks, then build and run `ctest -R "^(evidence\.r7_run_entry|research\.r7_runner_context)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
+- [X] T022 Run the governance tooling_portable, test_honesty and qt_free checks, then build and run `ctest -R "^(evidence\.r7_run_entry|research\.r7_runner_context)$"` through the build token, below-normal priority, -j 8; then tick the tasks (SC-005)
 
 ## Dependencies
 
@@ -156,11 +156,12 @@ Commit the WIP after every task.
 
 ## Phase 8: Convergence
 
-- [ ] T023 Add tests/r6/r7/test_runner_context.py (research.r7_runner_context, registered in tests/r6/experiments.cmake inside the mg_evidence and studio CLI target guard): on a planted dry run, ForwardingContext's public attribute names and values equal Context's (declared extra: state_file), RuntimeError and ValueError from the routes are preserved, and one planted failing verdict is reported; print `r7_runner_context: OK` only when all held per SC-005 (partial)
-- [ ] T024 Run the prereg run.py through `mg_evidence_poll exec --spec` with a 3600 s timeout instead of the untimed process helper per FR-013 (contradicts)
+- [X] T023 Add tests/r6/r7/test_runner_context.py (research.r7_runner_context, registered in tests/r6/experiments.cmake inside the mg_evidence and studio CLI target guard): on a planted dry run, ForwardingContext's public attribute names and values equal Context's (declared extra: state_file), RuntimeError and ValueError from the routes are preserved, and one planted failing verdict is reported; print `r7_runner_context: OK` only when all held per SC-005 (partial)
+- [X] T024 Run the prereg run.py through `mg_evidence_poll exec --spec` with a 3600 s timeout instead of the untimed process helper per FR-013 (contradicts)
 - T023 (convergence): research.r7_runner_context (tests/r6/r7/test_runner_context.py) is added after all, so SC-005's
   two tests exist; it compares ForwardingContext's public attributes with Context's through a note in deviations.md
   (declared extras state_file and tool), the preserved ValueError/RuntimeError and analysis_error: RuntimeError.
   analysis_step_failed stays in evidence.r7_run_entry.
 - T024 (convergence): the prereg run.py starts through `mg_evidence_poll exec` with 3600 s (a bare `python` is looked
   up on PATH first, because the poller's POSIX start does not search PATH); a timeout exits 5 without results/run.json.
+- Targeted tests after the final `git merge main` (owner rule 2026-12-07, no full Release ctest): the feature tests, ^governance\., ^docs\., ^evidence\. and ^research\.r7_ through the test token; governance.r7_corpus_single_reader failed on main's merged entry harnesses and is fixed on main by 28f745004 (picked up at the lead's merge); evidence.r7_endpoint_poller's bound-only sweep misses under below-normal load (passes run directly; its self-test path is unchanged).

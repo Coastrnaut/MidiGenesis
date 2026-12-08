@@ -56,7 +56,7 @@ description: "Task list for MG-952: mg_evidence run rendering (result.md, wordin
 - [X] T017 Register `evidence.r7_run_rendering` in tests/evidence/CMakeLists.txt inside `if(Python3_EXECUTABLE AND TARGET midigenesis_ws)` (the core build lacks the studio CLI)
 - [X] T018 [P] Add the path-map rows (render_md, wording guard call, finish, manifest write, evidence-dir copy) in docs/lab/round6/experiments-path-map.md, with the declared 5.3 field runner-run.json `command`
 - [X] T019 [P] Write specs/952-mg-952-mg-evidence-run-rendering/equivalence.md and the rendering part of docs/lab/engineering/rounds/round7/equivalence/orchestration.md: inputs used (D/S/P only), comparison commands and logs, every old silent default with its class, the condition 5 mappings and the declared differences
-- [ ] T020 Build Release through the build token, run `ctest -R "^(evidence\.r7_run_rendering)$"`, then the full Release ctest after the final `git merge main`; confirm scripts/experiments/run_experiment.py is unchanged (FR-011)
+- [X] T020 Build Release through the build token, run `ctest -R "^(evidence\.r7_run_rendering)$"`, then the full Release ctest after the final `git merge main`; confirm scripts/experiments/run_experiment.py is unchanged (FR-011)
 
 ## Dependencies & Execution Order
 
@@ -86,6 +86,7 @@ MVP is US1 (rendering and finish byte-identical). Then US2 (guard), then polish 
 
 ## Phase 6: Convergence
 
-- [ ] T021 Add two planted cases to evidence.r7_run_rendering: an analysis that writes raw.json (manifest raw_tables `{"raw.json": sha256}`) and one that declares RAW_TABLE_NOT_REPRESENTABLE (`{"not_representable": reason}`), both runners byte-identical per FR-004 (partial)
+- [X] T021 Add two planted cases to evidence.r7_run_rendering: an analysis that writes raw.json (manifest raw_tables `{"raw.json": sha256}`) and one that declares RAW_TABLE_NOT_REPRESENTABLE (`{"not_representable": reason}`), both runners byte-identical per FR-004 (partial)
 - T021 (convergence): the rendering stand-in writes raw.json when planted_raw.json exists, and a second stand-in
   declares RAW_TABLE_NOT_REPRESENTABLE; both manifests compare byte for byte old vs new.
+- Targeted tests after the final `git merge main` (owner rule 2026-12-07, no full Release ctest): the feature tests, ^governance\., ^docs\., ^evidence\. and ^research\.r7_ through the test token; governance.r7_corpus_single_reader failed on main's merged entry harnesses and is fixed on main by 28f745004 (picked up at the lead's merge); evidence.r7_endpoint_poller's bound-only sweep misses under below-normal load (passes run directly; its self-test path is unchanged).
