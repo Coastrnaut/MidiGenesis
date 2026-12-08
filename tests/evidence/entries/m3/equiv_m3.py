@@ -136,7 +136,8 @@ def run_sides(c, dev_bin, eid, songs, old_text, overrides, work, extra_files=Non
             r, res = p.run(*run_args, dev_bin=dev_bin, timeout=1500)
             c.expect(res is not None, f"{side}: result written {r.stdout[-300:]} {r.stderr[-1500:]}")
             shutil.copytree(p.out, work / side)
-            shutil.copytree(p.root / "out" / "experiments", work / f"{side}-songs")
+            if (p.root / "out" / "experiments").is_dir():  # E44 keeps no songs
+                shutil.copytree(p.root / "out" / "experiments", work / f"{side}-songs")
             runs[side] = res or {}
     return runs
 
@@ -510,7 +511,8 @@ def e01_census(c, dev_bin, oracle):
 E01_OVR = {"ENGINE_DIRS": [], "SONG_IDS": ["main-01"], "N_SEEDS": 1}
 
 
-def e01_minimal(work, name, core=None, have=("core-release", "fp-fast-probe", "release"), snap=None, core_code=0):
+def e01_minimal(work, name, core=None, have=("core-release", "fp-fast-probe", "release"), snap=None, core_code=0,
+                diff_code=0, diff_data=None):
     """One song, seed 11: 3 catalogs, 3 labels, 4 snapshots with 3 diffs, 5 perturbations with diffs, 2 metrics."""
     calls = [(["--help"], 0, real("help"))] * 3 + [(["reproduce"], 0, real("reproduce"))] * 3
     cats = [{"cfg": cfg, "prog": prog, "call": n + 1} for n, (cfg, prog) in enumerate(
@@ -527,7 +529,8 @@ def e01_minimal(work, name, core=None, have=("core-release", "fp-fast-probe", "r
             cell["diffs"][arm] = None
         elif arm != "release":
             same = data == real("snapshot")
-            calls.append((["smf", "diff"], 0, real("smf_diff_events_same" if same else "smf_diff_events")))
+            calls.append((["smf", "diff"], 0 if same else diff_code,
+                          real("smf_diff_events_same") if same else diff_data or real("smf_diff_events")))
             cell["diffs"][arm] = len(calls)
     for _ in range(5):
         calls += [(["snapshot"], 0, real("snapshot")), (["smf", "diff"], 0, real("smf_diff_events_same"))]
@@ -602,9 +605,9 @@ def e07_census(c, dev_bin, oracle):
 E07_OVR = {"ENGINE_DIRS": [], "SONG_IDS": ["main-01"]}
 
 
-def e07_minimal(work, name, diff=None, export_code=0, export_data=None, release=True):
+def e07_minimal(work, name, diff=None, export_code=0, export_data=None, release=True, diff_code=0):
     calls = [(["--help"], 0, real("help")), (["export"], export_code, real("export_mid") if export_data is None else export_data),
-             (["snapshot"], 0, real("snapshot")), (["smf", "diff"], 0, diff or real("smf_diff_notes"))]
+             (["snapshot"], 0, real("snapshot")), (["smf", "diff"], diff_code, diff or real("smf_diff_notes"))]
     unit = {"unit": "main-01", "kind": "r6_song", "seed": 20261203, "label": None, "a_file": True, "b_file": True,
             "calls": {"export": 2, "reimport": 3, "diff": 4}}
     return planted_run(work, name, "E07", calls, {"release": release, "catalog_call": 1, "units": [unit],
@@ -780,6 +783,116 @@ def e44_equivalence(c, dev_bin, oracle_text, work):
     c.expect(pr.get("n_realisations") == 24 and pr.get("n_songs") == 3, f"E44: 3 songs x 2 seeds x 4 families {pr}")
 
 
+# ------------------------------------------------------------------------------- E07 reader and raise parity (FR-020)
+def studio_ws(dev_bin, *args):
+    env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
+    r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "studio", *map(str, args), "--json"],
+                       capture_output=True, timeout=300, env=env)
+    return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
+
+
+def tracks_of(data):
+    """(offset, length) of every MTrk chunk of an SMF."""
+    out, i = [], 8 + int.from_bytes(data[4:8], "big")
+    while i + 8 <= len(data):
+        size = int.from_bytes(data[i + 4:i + 8], "big")
+        out.append((i, size))
+        i += 8 + size
+    return out
+
+
+def insert_events(data, track, raw):
+    off, size = tracks_of(data)[track]
+    return data[:off + 4] + (size + len(raw)).to_bytes(4, "big") + raw + data[off + 8:]
+
+
+MALFORMED = {  # planted malformed re-imports (T030)
+    "truncated track": lambda b: b[:-7],
+    "wrong chunk length": lambda b: b[:tracks_of(b)[0][0] + 4] + (tracks_of(b)[0][1] + 16).to_bytes(4, "big") +
+                                    b[tracks_of(b)[0][0] + 8:],
+    "bad running status": lambda b: insert_events(b, -1, b"\x00\x40\x40"),
+    "unmatched note-off": lambda b: insert_events(b, -1, b"\x00\x80\x3c\x40"),
+}
+COPIED = ("notes_a", "notes_b", "exact", "lost", "added", "diffs", "f1", "tempo_identical", "metre_identical",
+          "reported", "unreported", "drop_items")
+
+
+def roundtrip_files(dev_bin, work, name, text):
+    d = work / name
+    (d / "pkg").mkdir(parents=True)
+    (d / "plan.mgl").write_text(text, encoding="utf-8")
+    studio_ws(dev_bin, "export", "--input", d / "plan.mgl", "--seed", 20261203, "--format", "package", "--out", d / "pkg")
+    a, report = d / "pkg" / "song" / "full_composition.mid", d / "pkg" / "song" / "export_report.json"
+    studio_ws(dev_bin, "snapshot", "--input", a, "--out", d / "reimport.mid", "--overwrite")
+    return a, d / "reimport.mid", report
+
+
+def parity_row(dev_bin, oracle, case, a, b, report):
+    items = json.loads(report.read_text(encoding="utf-8")).get("items", []) if report.is_file() else []
+    try:
+        old, old_err = oracle.compare(a.read_bytes(), b.read_bytes(), items), None
+    except Exception as e:  # the old record: the analysis raised (runner not_run)
+        old, old_err = None, type(e).__name__
+    code, e = studio_ws(dev_bin, "smf", "diff", "--a", a, "--b", b, "--what", "notes",
+                        *(["--drop-report", report] if report.is_file() else []))
+    new = (e or {}).get("result") if code == 0 else None
+    line = (f"| {case} | {'yes' if old is not None else 'no (' + old_err + ')'} | "
+            f"{old['lost'] if old is not None else '-'} | {code} | {new['lost'] if new is not None else '-'} |")
+    return old, new, line
+
+
+def e07_reader_parity(c, dev_bin, work):
+    oracle = load_oracle(Path(os.environ["MG_R7_ORACLE"]) / "scripts/experiments/e07/analysis.py")
+    doc = (EP.REPO / "docs/lab/engineering/rounds/round7/equivalence/e07.md").read_text(encoding="utf-8")
+    lines = []
+    for name, text in (("rock", (EP.REPO / "tests/fixtures/mgl/genres/rock.mgl").read_text(encoding="utf-8")),
+                       ("synthetic-7", synthetic_plan(7))):
+        a, b, report = roundtrip_files(dev_bin, work, name, text)
+        old, new, line = parity_row(dev_bin, oracle, f"{name} (studio export)", a, b, report)
+        c.expect(old is not None and new is not None and all(old[k] == new[k] for k in COPIED),
+                 f"T030 {name}: old smf.py compare and `studio smf diff --what notes` give the same fields")
+        lines.append(line)
+        for case, plant in MALFORMED.items():
+            bad = b.parent / f"{case.replace(' ', '_')}.mid"
+            bad.write_bytes(plant(b.read_bytes()))
+            old, new, line = parity_row(dev_bin, oracle, f"{name}: {case}", a, bad, report)
+            same = (old is None) == (new is None) and (old is None or old["lost"] == new["lost"])
+            c.expect(same or line in doc, f"T030 {name}: {case}: equal counts, or the difference is listed in "
+                                          f"equivalence/e07.md: {line}")
+            lines.append(line)
+    print("T030 reader parity table:\n" + "\n".join(lines))
+    c.expect(all(ln in doc for ln in lines), "T030: equivalence/e07.md holds the reader parity table as measured")
+    # T031 raise parity: a malformed drop report (old json.loads raised) and a failing `smf diff` (old smf.read raised)
+    a, b, report = roundtrip_files(dev_bin, work, "badreport", synthetic_plan(11))
+    report.write_text("{not json", encoding="utf-8")
+    try:
+        oracle.compare(a.read_bytes(), b.read_bytes(), json.loads(report.read_text(encoding="utf-8")).get("items", []))
+        old_raised = None
+    except ValueError as e:
+        old_raised = type(e).__name__
+    code, _ = studio_ws(dev_bin, "smf", "diff", "--a", a, "--b", b, "--what", "notes", "--drop-report", report)
+    c.expect(old_raised == "JSONDecodeError" and code != 0, f"T031 E07: malformed drop report: old raised "
+                                                            f"{old_raised}, new smf diff exit {code}")
+    err = json.dumps({"ok": False, "error": {"code": "studio.io.smf", "message": "planted"}}).encode()
+    d = e07_minimal(work / "t031", "diff_fails", diff=err, diff_code=4)
+    code, e = analyze_run(dev_bin, d, "E07", E07_OVR)
+    c.expect(code == 5 and e["error"]["code"] == "entry.validation.smf_diff", f"T031 E07: a failing smf diff -> exit 5 "
+                                                                               f"(old: the analysis raised) {e}")
+    d = e01_minimal(work / "t031", "e01_diff_fails", core=json.dumps(dict(json.loads(real("snapshot")), result=dict(
+        json.loads(real("snapshot"))["result"], output={"sha256": "0" * 64}))).encode(), diff_code=4, diff_data=err)
+    code, e = analyze_run(dev_bin, d, "E01", E01_OVR)
+    c.expect(code == 5 and e["error"]["code"] == "entry.validation.smf_diff", f"T031 E01: a failing smf diff -> exit 5 "
+                                                                               f"(old: smf.first_difference raised) {e}")
+    try:
+        sys.path.insert(0, str(EP.REPO / "scripts/experiments"))
+        import smf as old_smf
+        old_smf.first_difference(a.read_bytes(), MALFORMED["wrong chunk length"](b.read_bytes()))
+        first_raised = None
+    except Exception as e:
+        first_raised = type(e).__name__
+    print(f"T031 E01: old smf.first_difference on a wrong chunk length: {first_raised or 'no raise'}")
+
+
 def main(argv=None) -> int:
     import argparse
     ap = argparse.ArgumentParser()
@@ -825,6 +938,7 @@ def main(argv=None) -> int:
             e07_census(c, b.dev_bin, oracle)
             e07_p(c, b.dev_bin, work / "p")
             e07_equivalence(c, b.dev_bin, oracle_text, work / "s")
+            e07_reader_parity(c, b.dev_bin, work / "r")
         else:
             e44_census(c, b.dev_bin, oracle)
             e44_p(c, b.dev_bin, oracle, work / "p")

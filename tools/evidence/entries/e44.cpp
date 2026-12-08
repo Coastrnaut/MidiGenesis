@@ -234,7 +234,8 @@ Json block(const std::vector<std::string>& names, const std::vector<std::vector<
         if (!p.asArray().empty()) partners[names[i]] = p;
     }
     Json clusters = Json::array();
-    for (const auto& c : xs::clustersAt(names, rho).asArray())
+    const Json groups = xs::clustersAt(names, rho);  // kept alive for the loop
+    for (const auto& c : groups.asArray())
         if (c.asArray().size() > 1) clusters.push(c);
     Json b = Json::object();
     b["eigenvalues"] = eff["eigenvalues"];
@@ -287,7 +288,9 @@ struct E44 {
         r.family = family;
         const std::string key = unit + "|" + seedText(seed) + (family.isString() ? "|" + family.asString() : "");
         const Call c = rd.call(call, key);
-        if (!c.refused.empty()) {
+        if (!c.refused.empty()) {  // MG-909: a technical-failure record, the realisation excluded
+            rd.exclude(key, "recorded input " + c.refused);
+            out.technicalFailures.push(technicalFailure(c.path, c.refused));
             r.status = "excluded";
             return r;
         }
@@ -707,7 +710,8 @@ State prefix(E44& x) {
     }
     const double rc = is && ic ? rhoC[*is][*ic] : xs::kNaN;
     bool together = false;
-    for (const auto& c : xs::clustersAt(namesC, rhoC).asArray()) {
+    const Json groupsC = xs::clustersAt(namesC, rhoC);  // kept alive for the loop
+    for (const auto& c : groupsC.asArray()) {
         const auto ms = m3::strList(c);
         together = together || (std::count(ms.begin(), ms.end(), src) && std::count(ms.begin(), ms.end(), kControl));
     }
