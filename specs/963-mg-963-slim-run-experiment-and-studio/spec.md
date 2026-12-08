@@ -1,6 +1,6 @@
 # Feature Specification: run_experiment.py and studio.py become thin wrappers over `mg_evidence run` and `mg_evidence op`
 
-**Feature Branch**: `feat/mg-960-965-equivalence-removal` (groups OD and R, MG-960..MG-965, one chain group)
+**Feature Branch**: `feat/mg-962-965-equiv-removal` (groups OD and R, MG-960..MG-965, one chain group)
 
 **Created**: 2026-12-07
 
@@ -144,8 +144,7 @@ in run_experiment.py fails both).
   (oracle export at the pre-MG-963 revision) vs new, compares with `mg_evidence equiv compare`, runs the O9 exit-code
   cases for run_experiment.py and studio.py op, and prints `r7_runner_slim: OK` only when all match and its planted
   failing case (a wrapper argument the old script refuses with exit 2) fails in both.
-- Q: When may the removal start? -> A: Only when equivalence-report.md has `Report status: complete` with a
-  `Path-map commit:` line (MG-962); the first task checks it.
+- Q: When may the removal start? -> A: As MG-962's `Removal gate:` line says (clarification of 2026-12-08 below).
 - Q: Does starting a process per context call make runs too slow? -> A: A bound is set: a development dry run of each M1
   entry through the slim runner takes at most 2x the old wall time on the same machine, measured in
   `research.r7_runner_slim` and written to its log (not a pass condition on timing noise below 60 s; reported).
@@ -155,7 +154,29 @@ in run_experiment.py fails both).
   governance.r7_no_duplicate_checks goes with part 1 and gains the studio.py list in part 2. Until the lead splits it,
   tasks are ordered so part 1 can merge alone.
 
-## Requirements *(mandatory)*
+### Session 2026-12-08 (slot-1 group agent, reversible lead decisions)
+
+- Q: The removal gate. -> A: MG-962 (equivalence-report.md, `Removal gate:` line): removal may start once the report
+  has a row for every entry, a hex `Path-map commit:` and a passing `governance.r7_equivalence_report`; every oracle is
+  a git export (`mg_evidence equiv export --old-rev`), so removing head code loses no proof. MG-963 is recorded `pass`
+  only after the report is `complete`. This replaces "only when the report is complete" (FR-004 below).
+- Q: Do `mg_evidence deviations` and `mg_evidence deviation-summary` exist? -> A: Yes on main 23a10f5ba
+  (tools/evidence/deviations.cpp, runner_commands.cpp; MG-915 path-map row c4cffbeea), with the same arguments
+  (`RUN_DIR [--write]`, `RUN_DIR... [--out FILE]`). The two subcommands forward there and the deviation functions are on
+  the moved list.
+- Q: How many in-process importers does the removal touch? -> A: Counted on 23a10f5ba: about 45 test files import
+  run_experiment from the repository head (tests/r6/eNN/test_eNN.py and test_eNN_entry.py, tests/r6/r7/*,
+  tests/r6/runner/*, tests/evidence/entries/m4/equiv_m4.py, tests/evidence/runner/runner.cmake's embedded script,
+  tests/r6/evidence_build/*) and scripts/experiments/evidence.py imports nine names. The new-side entry tests also use
+  the in-process `Context` and `S` helpers. Disposition order: (1) the old tests that check the oracle's behaviour load
+  run_experiment from an oracle export at the pre-MG-963 revision (load-path-only diff, FR-010); (2) tests of the new
+  side keep `Context`/`S` (kept, FR-002); (3) any remaining name stays as a named exemption until its importer is
+  converted. Removal of a name happens only in the commit that disposes of all its importers.
+- Q: Is the size still one feature? -> A: No: the importer count makes part 1 alone about a full slot. The record stays
+  MG-963 (plan sub-id MG-963b for studio.py, ledger next_action); the tasks keep part 1 mergeable alone and, within part
+  1, the forwarding of the command forms (no importer impact) before the name removals.
+
+
 
 ### Functional Requirements
 
@@ -169,9 +190,10 @@ in run_experiment.py fails both).
   new-experiment, freeze) to `mg_evidence op` with the same arguments, setting `MG_OP_PYTHON` to its own interpreter, and
   pass through stdout, stderr and the exit code unchanged; it MUST keep the client region (from the `# --- client (MG-752)` marker line through `# END generated studio api`: Client, StudioError, the
   generated `api` block and `client-api write|check`) unchanged.
-- **FR-004**: The removal MUST start only after equivalence-report.md is `complete` with the path-map commit (MG-962);
-  every removed function MUST have a passing equivalence row and a path-map row; a function without one stays as a
-  named exemption.
+- **FR-004**: The removal MUST start only after MG-962's removal gate holds (every entry row, hex path-map commit,
+  passing check); every removed function MUST have a path-map row (orchestration section or the MG-962 consolidated
+  rows) and its owning C++ feature's equivalence row; a function without one stays as a named exemption. The feature is
+  recorded only after the report is `complete`.
 - **FR-005 (row O9)**: For every path the runbooks, the r6 skills, evidence.py and the tests call on the two files, one
   planted case per exit code (0, 2, 3, 5, 7; 1 listed with its reason) MUST give the same exit code, error code and
   output form old and new.
