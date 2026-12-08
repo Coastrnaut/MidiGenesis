@@ -26,6 +26,13 @@ foreach(_v LABEL CORE_TESTS STUDIO_CORE LEGACY)
         message(FATAL_ERROR "record: pass -D${_v}=...")
     endif()
 endforeach()
+# Every path argument must be absolute: a relative one resolves against whatever folder cmake runs in. LABEL is a
+# folder name checked below, and the set folder is always tests/fixtures/runtime-pins/<LABEL>.
+foreach(_v CORE_TESTS STUDIO_CORE LEGACY PYTHON)
+    if(DEFINED ${_v} AND NOT "${${_v}}" STREQUAL "" AND NOT IS_ABSOLUTE "${${_v}}")
+        message(FATAL_ERROR "record: -D${_v}=${${_v}} is a relative path; pass an absolute path")
+    endif()
+endforeach()
 if(NOT LABEL MATCHES "^[a-z0-9][a-z0-9._-]*$")
     message(FATAL_ERROR "record: LABEL '${LABEL}' must be lower-case letters, digits, '.', '_' or '-'")
 endif()
