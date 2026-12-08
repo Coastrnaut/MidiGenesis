@@ -74,3 +74,8 @@ builds and ctest only through the build token at below-normal priority with `-j 
 ## Implementation strategy
 
 - MVP: US1 (E05, no loop) proves the shared M6 test and equivalence plumbing; then US2 (loop, simulated store, replay).
+
+## Phase 7: Convergence
+
+- [ ] T027 Record in docs/lab/engineering/rounds/round7/equivalence/e08.md that the workspace import is a runner setup (attempt kind `setup`), not an MG-909 listing row, and that E08 keeps its exit in steps.json `import_exit` and its durations as clock readings per FR-010 (partial)
+- [ ] T028 State in e05.md and e08.md that the old side is the oracle text bounded by line replacement (the M3 precedent, the oracle file itself unedited) per FR-015 (partial)
