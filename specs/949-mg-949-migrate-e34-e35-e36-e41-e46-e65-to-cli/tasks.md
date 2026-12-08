@@ -32,11 +32,11 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 **Independent test**: `research.r7_equiv_e35` and `research.r6_e35` pass.
 
-- [ ] T011 [US2] E35 analysis (census, coverage, C37 cells, per-class/per-path rows with Wilson, disagreements, three run files, outcome) in tools/evidence/entries/e35.cpp
-- [ ] T012 [US2] E35 step list in scripts/experiments/e35/analysis.py
-- [ ] T013 [US2] Old test load path in tests/r6/e35/test_e35.py
-- [ ] T014 [US2] Harness (planted cases, failure paths, describe, S real fuzz at seed 11 PER_TOOL 5) in tests/r6/e35/test_e35_entry.py
-- [ ] T015 [US2] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e35.md
+- [x] T011 [US2] E35 analysis (census, coverage, C37 cells, per-class/per-path rows with Wilson, disagreements, three run files, outcome) in tools/evidence/entries/e35.cpp
+- [x] T012 [US2] E35 step list in scripts/experiments/e35/analysis.py
+- [x] T013 [US2] Old test load path in tests/r6/e35/test_e35.py
+- [x] T014 [US2] Harness (planted cases, failure paths, describe, S real fuzz at seed 11 PER_TOOL 5) in tests/r6/e35/test_e35_entry.py
+- [x] T015 [US2] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e35.md
 - [ ] T016 Slice 1: merge origin/main, run the E34/E35 tests and `^(governance|docs)\.`, progress note to the lead
 
 ## Phase 5: User Story 3 - E36 tool-safety census (P1)

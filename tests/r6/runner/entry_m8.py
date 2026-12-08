@@ -148,11 +148,12 @@ class Entry:
     """What one entry's harness declares."""
 
     def __init__(self, eid, old_test, scenarios, files, banned, frozen, bounds=None, d_files=None, real_check=None,
-                 declared=(), real_timeout=1500):
+                 declared=(), real_timeout=1500, min_calls=3):
         self.eid, self.nn = eid, eid[1:]
         self.old_test, self.scenarios, self.files, self.banned, self.frozen = old_test, scenarios, files, banned, frozen
         self.bounds, self.d_files, self.real_check = bounds, d_files or (lambda: {}), real_check
         self.declared, self.real_timeout = list(declared), real_timeout
+        self.min_calls = min_calls  # the calls a recorded P run needs before the R checks use it (E35 makes two)
 
 
 def compare_scenario(c, e, name, oracle_loader, new_path, make_sim, overrides, dev_bin, work, plant=False):
@@ -417,7 +418,7 @@ def main(e, klass="S", missing_key=None, argv=None):
             rec = compare_scenario(c, e, name, lambda n=name: load(oracle_path, f"{e.eid.lower()}_oracle_{n}"), new_path,
                                    make_sim, overrides, dev.dev_bin, work, plant=a.plant_difference and i == 0)
             idx = Path(rec.out_dir) / RX.RECORDED_INDEX
-            if first_run is None and idx.is_file() and len(RX.read_listing(idx)) >= 3 and not name.startswith("raise-"):
+            if first_run is None and idx.is_file() and len(RX.read_listing(idx)) >= e.min_calls and not name.startswith("raise-"):
                 first_run, first_ov = Path(rec.out_dir), rec.test_overrides()
             if a.plant_difference:
                 break
@@ -425,7 +426,7 @@ def main(e, klass="S", missing_key=None, argv=None):
             planted = [f for f in c.failures if "result identical" in f and "planted_difference" in f]
             print(f"{tag}: planted difference {'detected' if planted else 'MISSED'}; failures {len(c.failures)}")
             return 1 if planted and len(c.failures) == len(planted) else 0
-        c.expect(first_run is not None, f"{e.eid} R: a recorded P run with at least three calls exists")
+        c.expect(first_run is not None, f"{e.eid} R: a recorded P run with at least {e.min_calls} calls exists")
         if first_run is not None:
             refusals(c, e, dev.dev_bin, first_run, work, first_ov, missing_key)
             overrides_refused(c, e, dev.dev_bin, first_run, work, first_ov)
