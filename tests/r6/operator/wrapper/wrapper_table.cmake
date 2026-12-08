@@ -9,6 +9,23 @@ set(doc "${REPO}/docs/lab/engineering/rounds/round6/operator/op-cli.md")
 
 # mg_py_keys(<var> <source> <table name>): the string keys of a top-level `NAME = {...}` dict (block ends at "\n}").
 function(mg_py_keys var text name)
+    # MG-963: VERBS is a tuple of the verb names (NAME = ("a", "b", ...), block ends at ")\n"); the verbs
+    # run in `mg_evidence op` (tools/evidence/op_verbs.cpp verbNames, the same names in the same order).
+    string(FIND "${text}" "\n${name} = (" tat)
+    if(NOT tat EQUAL -1)
+        string(SUBSTRING "${text}" ${tat} -1 rest)
+        string(FIND "${rest}" ")\n" end)
+        string(SUBSTRING "${rest}" 0 ${end} block)
+        string(REGEX MATCHALL "\"[a-z-]+\"" hits "${block}")
+        set(keys "")
+        foreach(h IN LISTS hits)
+            string(REPLACE "\"" "" k "${h}")
+            list(APPEND keys "${k}")
+        endforeach()
+        list(SORT keys)
+        set(${var} "${keys}" PARENT_SCOPE)
+        return()
+    endif()
     string(FIND "${text}" "\n${name} = {" at)
     if(at EQUAL -1)
         set(${var} "" PARENT_SCOPE)
