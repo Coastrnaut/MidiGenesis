@@ -1,0 +1,265 @@
+{
+ "cases": [
+  {
+   "n_full": 144,
+   "name": "robust",
+   "problems": [],
+   "sampled": false,
+   "specifications": "TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++TT+++",
+   "summary": {
+    "effect_range": [
+     3.4166666666666665,
+     3.625
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 0.0,
+     "exclusions": 0.0,
+     "interval": 0.0,
+     "test": 0.04166666666666652,
+     "unknown": 0.09375,
+     "zeros": 0.0
+    },
+    "label": "robust",
+    "median_effect": 3.5,
+    "most_influential_dimension": "unknown",
+    "n": 144,
+    "not_estimable": 0,
+    "same_sign_share": 1.0,
+    "significant_share": 1.0
+   }
+  },
+  {
+   "n_full": 24,
+   "name": "fragile",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FT+++FT+nnFT+++FT+nnFT+++FT+nnFT+++FT+nnFF--+FF-nnFF--+FF-nnFF--+FF-nnFF--+FF-nnFF00+FF0nnFF00+FF0nnFF00+FF0nnFF00+FF0nn",
+   "summary": {
+    "effect_range": [
+     -5.0,
+     3.0
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 0.0,
+     "exclusions": 0.0,
+     "interval": 0.0,
+     "unknown": 8.0
+    },
+    "label": "fragile",
+    "median_effect": 0.0,
+    "most_influential_dimension": "unknown",
+    "n": 24,
+    "not_estimable": 0,
+    "same_sign_share": 0.3333333333333333,
+    "significant_share": 0.0
+   }
+  },
+  {
+   "n_full": 12,
+   "name": "mixed",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FT+++FT+nnFT+++FT+nnTF---TF---TF---TF---FT+++FT+nnFT+++FT+nn",
+   "summary": {
+    "effect_range": [
+     -1.0,
+     3.0
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 0.0,
+     "interval": 0.0,
+     "unknown": 4.0
+    },
+    "label": "mixed",
+    "median_effect": 3.0,
+    "most_influential_dimension": "unknown",
+    "n": 12,
+    "not_estimable": 0,
+    "same_sign_share": 0.6666666666666666,
+    "significant_share": 0.3333333333333333
+   }
+  },
+  {
+   "n_full": 4,
+   "name": "reference",
+   "problems": [],
+   "sampled": false,
+   "specifications": "TT+++TT+++TF---TF---",
+   "summary": {
+    "effect_range": [
+     -0.95,
+     0.95
+    ],
+    "effect_range_by_dimension": {
+     "interval": 0.0,
+     "reference": 1.9
+    },
+    "label": "mixed",
+    "median_effect": 0.0,
+    "most_influential_dimension": "reference",
+    "n": 4,
+    "not_estimable": 0,
+    "same_sign_share": 0.5,
+    "significant_share": 1.0
+   }
+  },
+  {
+   "n_full": 576,
+   "name": "large",
+   "problems": [],
+   "sampled": true,
+   "specifications": "TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+-+TT+++FT+++FT+++FT+-+FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+-+FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+0+FT+++FT+0+TT+++FT+0+FT+++FT+++TT+++FT+0+FT+++FT+-+FT+0+FT+++FT+0+FT+++FT+++TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+++FT+-+TT+++FT+++FT+0+TT+++FT+++FT+++FT+0+TT+++FT+++FT+++TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+0+FT+++FT+-+FT+0+FT+++FT+0+TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+0+FT+-+FT+-+TT+++FT+0+FT+0+FT+-+FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+++FT+-+FT+++FT+++FT+++TT+++FT+0+FT+-+FT+-+TT+++FT+0+FT+0+FT+-+FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++TT+++FT+-+FT+-+TT+++FT+0+FT+0+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+++TT+++FT+++FT+-+TT+++FT+++FT+++FT+++FT+-+FT+++FT+-+FT+++FT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+-+FT+-+TT+++FT+++FT+++TT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+-+FT+-+TT+++FT+-+FT+++TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+TT+++FT+++FT+-+FT+-+TT+++FT+++FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+0+FT+++FT+0+TT+++FT+++FT+++TT+++FT+0+FT+-+TT+++FT+0+FT+++FT+0+TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+0+FT+++FT+-+TT+++FT+0+FT+++FT+0+TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++FT+++FT+-+TT+++FT+0+FT+++FT+0+TT+++FT+++FT+++FT+0+TT+++FT+++FT+++FT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+0+FT+-+TT+++FT+0+FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+++FT+++FT+-+TT+++FT+++FT+++FT+++TT+++FT+0+FT+-+FT+-+TT+++FT+0+FT+-+TT+++FT+++FT+++FT+-+TT+++FT+++FT+++TT+++FT+++FT+++FT+-+FT+++TT+++FT+0+FT+-+FT+-+TT+++FT+0+FT+-+TT+++FT+++TT+++FT+++FT+++",
+   "summary": {
+    "effect_range": [
+     0.5666666666666667,
+     1.4
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 0.0,
+     "exclusions": 0.19999999999999996,
+     "interval": 0.0,
+     "reference": 0.7999999999999998,
+     "test": 0.06666666666666676,
+     "unknown": 0.06666666666666676,
+     "zeros": 0.3666666666666667
+    },
+    "label": "robust",
+    "median_effect": 1.0,
+    "most_influential_dimension": "reference",
+    "n": 512,
+    "not_estimable": 0,
+    "same_sign_share": 1.0,
+    "significant_share": 0.25
+   }
+  },
+  {
+   "n_full": 108,
+   "name": "d1_min_clusters_above",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FT+-+FT+-+FT+-+FT+-+FT+-+FT+-+FT+0+FT+0+FT+-+FT+-+FT+0+FT+0+FT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+-+FT+-+FT+-+FT+-+FT+-+FT+-+FT+0+FT+-+FT+-+FT+-+FT+0+FT+-+FT+-+FF--+FT+-+FF--+FT+++FT+-+FT+0+FF0-+FT+-+FF--+FT+0+FF0-+FT+nnFF-nnFT+nnFF-nnFT+nnFT+nnFT+nnFF0nnFT+nnFF-nnFT+nnFF0nnFT+-+FF--+FT+-+FF--+FT+++FT+-+FT+-+FF0-+FT+-+FF--+FT+0+FF0-+FT+-+FT+-+FT+-+FT+-+FT+-+FT+-+FT+0+FT+0+FT+-+FT+-+FT+0+FT+0+FT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+nnFT+-+FT+-+FT+-+FT+-+FT+-+FT+-+FT+0+FT+-+FT+-+FT+-+FT+0+FT+-+",
+   "summary": {
+    "effect_range": [
+     -2.0,
+     4.75
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 1.5,
+     "exclusions": 0.5,
+     "interval": 0.0,
+     "unknown": 0.375,
+     "zeros": 0.75
+    },
+    "label": "mixed",
+    "median_effect": 2.1458333333333335,
+    "most_influential_dimension": "aggregation",
+    "n": 108,
+    "not_estimable": 0,
+    "same_sign_share": 0.8611111111111112,
+    "significant_share": 0.0
+   }
+  },
+  {
+   "n_full": 108,
+   "name": "d1_min_clusters_below",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+0+FF+0+FF+-+FF+-+FF+0+FF+0+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+0+FF+-+FF+-+FF+-+FF+0+FF+-+FF+-+FT--+FF+-+FT--+FF+++FF+-+FF+0+FF0-+FF+-+FT--+FF+0+FF0-+FF+-+FT--+FF+-+FT--+FF+++FF+-+FF+-+FF0-+FF+-+FT--+FF+0+FF0-+FF+-+FT--+FF+-+FT--+FF+++FF+-+FF+-+FF0-+FF+-+FT--+FF+0+FF0-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+0+FF+0+FF+-+FF+-+FF+0+FF+0+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+-+FF+0+FF+-+FF+-+FF+-+FF+0+FF+-+",
+   "summary": {
+    "effect_range": [
+     -2.0,
+     4.75
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 1.5,
+     "exclusions": 0.5,
+     "interval": 0.0,
+     "unknown": 0.375,
+     "zeros": 0.75
+    },
+    "label": "fragile",
+    "median_effect": 2.1458333333333335,
+    "most_influential_dimension": "aggregation",
+    "n": 108,
+    "not_estimable": 0,
+    "same_sign_share": 0.08333333333333333,
+    "significant_share": 0.0
+   }
+  },
+  {
+   "n_full": 6,
+   "name": "no_usable_unit",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FFnnnFF---FF---FF---FFnnnFF---",
+   "summary": {
+    "effect_range": [
+     -7.0,
+     -7.0
+    ],
+    "effect_range_by_dimension": {
+     "exclusions": 0.0,
+     "unknown": 0.0
+    },
+    "label": "fragile",
+    "median_effect": -7.0,
+    "most_influential_dimension": "unknown",
+    "n": 6,
+    "not_estimable": 2,
+    "same_sign_share": 0.0,
+    "significant_share": 0.0
+   }
+  },
+  {
+   "n_full": 3,
+   "name": "all_equal",
+   "problems": [],
+   "sampled": false,
+   "specifications": "FT+++FT+++FT+++",
+   "summary": {
+    "effect_range": [
+     2.0,
+     2.0
+    ],
+    "effect_range_by_dimension": {
+     "test": 0.0
+    },
+    "label": "robust",
+    "median_effect": 2.0,
+    "most_influential_dimension": "test",
+    "n": 3,
+    "not_estimable": 0,
+    "same_sign_share": 1.0,
+    "significant_share": 0.0
+   }
+  },
+  {
+   "n_full": 3,
+   "name": "unicode_names",
+   "problems": [
+    "declaration entry missing or not a plain name",
+    "declaration primary missing or not a plain name"
+   ],
+   "sampled": false,
+   "specifications": "FF+-+FF+-+FF+-+",
+   "summary": {
+    "effect_range": [
+     3.25,
+     3.5
+    ],
+    "effect_range_by_dimension": {
+     "aggregation": 0.25
+    },
+    "label": "fragile",
+    "median_effect": 3.25,
+    "most_influential_dimension": "aggregation",
+    "n": 3,
+    "not_estimable": 0,
+    "same_sign_share": 0.0,
+    "significant_share": 0.0
+   }
+  }
+ ],
+ "generator": "tests/r6/stats/r7/make_pins.py",
+ "schema": "mg.stats.r7.pins.multiverse_decisions/1"
+}
