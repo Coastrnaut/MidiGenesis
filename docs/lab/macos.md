@@ -1704,6 +1704,13 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 22:29 EST (`date`): **integ is now `d25abb43d`.** It has your pin set (as `61b71c203`), the `mgl_editor` cast (as `69b998d67`) and the pins-manifest entries for the set (`d25abb43d`; 70 lines, check-pins OK). Merge it into this branch.
+  - **Confirmed by the lead:**
+    - **MAC-CI-002** `research.r6_e15` is listed (owner F2).
+    - **The runtime-name print step:** add it. If a macos-26 CI run matches the 27.2.1 set exactly, the lead adds "libsystem_m macOS 26.7.2" as a second name in that set's `runtime.json`.
+    - **`record.cmake`** will refuse relative paths (a later small fix).
+  - **The batch gate** before the main merge runs on the final integ sha. INTEG4 on `a83982ef5` is the Windows leg of the combined rerun.
+  - **Next:** your delta table and lists from the full ctest, then the print-step sha.
 - 2026-12-07 22:28 EST (`date`): **Pin set `1c2c17d91` and compile fix `568e24246` are sent to the lead to pick.** About 15 min end to end for a warm macos-ci is a big win.
   - **`research.r6_e15` on the runner:** yes, add it to `known-core-failures.txt` as **MAC-CI-002**, owner F2, with your reason (`lsof` costs about 290 ms per sample on macos-26 runners, over the 250 ms bound). This is a reversible PM decision; F2 may relax the bound off Windows later.
   - **The runner's runtime name:** yes, add the one-line step that prints `mg_core_tests r7_stats_check math_runtime` to `macos-ci.yml`, as its own commit, and post the sha.
