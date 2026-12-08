@@ -1,0 +1,13 @@
+# MG-979 E39 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake, run with MG_R7_ORACLE_E32 set to
+# the E32 oracle export for the old side's chore C35 block). Old side: a copy of the old test with one planted input
+# literal changed, or the oracle analysis copy with one constant changed. New side: the converted test with the same
+# change through --case-alias (the recorded root of the matching planted case) or --plant-override (the same constant
+# through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e39,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md,tests/fixtures/r6/manifest.json
+e39-base|baseline||||--dev-bin @BIN@
+settings-inv-1|mutation|oracle/scripts/experiments/e39/analysis.py|RESAMPLES = 1999|RESAMPLES = 999|--dev-bin @BIN@ --plant-override RESAMPLES=999
+planted-inv-1|mutation|tests/r6/e39/test_e39.py|        root = planted_root(tmp)|        root = planted_root(tmp, swap=True)|--dev-bin @BIN@ --case-alias planted=swap
+cases-inv-1|mutation|tests/r6/e39/test_e39.py|planted_root(tmp / "swap", swap=True)|planted_root(tmp / "swap", swap=False)|--dev-bin @BIN@ --case-alias swap=planted
+cases-inv-2|mutation|tests/r6/e39/test_e39.py|"C01-R1": {"kind": "confirmatory", "members": ["E03.primary"]}}})|"C01-R1": {"kind": "confirmatory", "members": ["E02.primary"]}}})|--dev-bin @BIN@ --case-alias empty=planted
+cases-inv-3|mutation|tests/r6/e39/test_e39.py|("z1", (0.0, 0.0, 3.0))|("z1", (1.0, 0.0, 3.0))|--dev-bin @BIN@ --case-alias c29-median=planted
+cases-inv-4|mutation|tests/r6/e39/test_e39.py|plant_source(r35, "E32", outcome="null", declared=declared)|plant_source(r35, "E32", outcome="null", declared=why)|--dev-bin @BIN@ --case-alias c35-undeclared=c35-declared
