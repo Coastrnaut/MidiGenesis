@@ -1,5 +1,30 @@
 {
   "schema": "mg.r7.no_peek_intermediates/1",
-  "note": "Committed byte copies of development fixtures that governance.r7_recorded_inputs_no_peek may accept (equivalence-checklist 6.4a ruling 4). Each row: path, entry, reason, equals (the tests/fixtures/r6 manifest path it equals). Starts empty; each addition is its own reviewed commit.",
-  "files": []
+  "note": "Committed byte copies that governance.r7_recorded_inputs_no_peek may accept (equivalence-checklist 6.4a ruling 4). Each row: path, entry (the feature or entry that committed it), reason, equals: the tests/fixtures/r6 manifest path it equals, or for a committed record of a recorded source the corpus-census path that registers the same sha256. A sealed holdout match is never accepted. Each addition is reviewed in its own commit.",
+  "files": [
+    {
+      "path": "tests/fixtures/records/MG-642/real-song/summary.json",
+      "entry": "MG-642",
+      "reason": "Committed historical record of the MG-642 real-song run summary (restored record fixture, chore 2026-12-05); a record of a finished run, read by record checks, never an experiment input.",
+      "equals": ".autonomy/evidence/MG-642/real-song/summary.json"
+    },
+    {
+      "path": "tests/r6/mgl/fixits/golden/plain-song.mgl",
+      "entry": "MG-750",
+      "reason": "Validation golden input: a byte copy of the R6-004 development song main-01 (class D).",
+      "equals": "tests/fixtures/r6/main/songs/main-01.mgl"
+    },
+    {
+      "path": "tests/r6/mgl/versions/docs/current-main-01.mgl",
+      "entry": "MG-727",
+      "reason": "Frozen MGL version corpus: the current R6-004 development song main-01 (class D).",
+      "equals": "tests/fixtures/r6/main/songs/main-01.mgl"
+    },
+    {
+      "path": "tests/r6/mgl/versions/docs/current-main-02.mgl",
+      "entry": "MG-727",
+      "reason": "Frozen MGL version corpus: the current R6-004 development song main-02 (class D).",
+      "equals": "tests/fixtures/r6/main/songs/main-02.mgl"
+    }
+  ]
 }

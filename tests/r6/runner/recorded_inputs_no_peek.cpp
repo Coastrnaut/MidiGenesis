@@ -8,12 +8,14 @@
 // scripts/experiments/frozen.json declares no registered-input hash field today; a field `input_sha256` under an entry
 // would be read too. Fail closed: a missing or unparsable list, or fewer hashes than the floor (72 sealed, 74 manifest,
 // 22 recorded-source), fails the check. Scanned: every tracked file (`git ls-files`) and every file under each --scan
-// root, which must lie under tests/ or specs/ (the CTest check never walks out/). A match with a sealed or a
-// recorded-source hash is always a violation; a match with a manifest hash passes only at the manifest's own registered
-// path or when tests/r6/r7/no-peek-intermediates.json lists the file (path, entry, reason, equals) - the allow-list starts
-// empty. --certificate (registered-run check at the candidate SHA, never run by CTest) also hashes the files under the
-// explicit root out/experiments, refusing any path that resolves under out/r6-holdout or the holdout backup (links and
-// junctions included); it prints paths and hashes only. Self-tests on planted roots run first.
+// root, which must lie under tests/ or specs/ (the CTest check never walks out/). A match with a sealed hash is always
+// a violation. A match with a manifest hash passes only at the manifest's own registered path or when
+// tests/r6/r7/no-peek-intermediates.json lists the file (path, entry, reason, equals = a registered manifest path). A
+// match with a recorded-source hash passes only when the allow-list row's `equals` is the census path (or source id)
+// registering the same sha256: a reviewed committed record of that source (MG-975 lead decision). --certificate
+// (registered-run check at the candidate SHA, never run by CTest) also hashes the files under the explicit root
+// out/experiments, refusing any path that resolves under out/r6-holdout or the holdout backup (links and junctions
+// included); it prints paths and hashes only. Self-tests on planted roots run first.
 //   mg_core_tests r7_recorded_inputs_no_peek --repo DIR --git EXE --work DIR [--evidence EXE] [--scan DIR]...
 //                                            [--certificate]
 // With --evidence it also checks that `mg_evidence entry analyze` refuses a recorded file without a manifest
@@ -43,6 +45,7 @@ namespace {
 struct Lists {
     std::set<std::string> sealed, manifest, recorded;
     std::set<std::string> registeredPaths;  // repo-relative paths of the manifest's own files
+    std::map<std::string, std::string> recordedPaths;  // census path (or source id) -> its recorded sha256
     std::vector<std::string> errors;
 };
 
@@ -99,10 +102,16 @@ Lists readLists(const fs::path& repo, std::size_t floorSealed, std::size_t floor
         const JsonValue c = mgh::parseJson(readOr(repo / kCensus, ok));
         if (const JsonValue* s = c.find("sources"))
             for (const auto& [k, v] : s->members)
-                if (const JsonValue* h = v.find("files_sha256"); h && isHex64(h->text)) l.recorded.insert(h->text);
+                if (const JsonValue* h = v.find("files_sha256"); h && isHex64(h->text)) {
+                    l.recorded.insert(h->text);
+                    l.recordedPaths[k] = h->text;
+                }
         if (const JsonValue* md = c.find("metadata_files"))
             for (const auto& [k, v] : md->members)
-                if (isHex64(v.text)) l.recorded.insert(v.text);
+                if (isHex64(v.text)) {
+                    l.recorded.insert(v.text);
+                    l.recordedPaths[k] = v.text;
+                }
     } catch (const std::exception& e) {
         l.errors.push_back(std::string("list source unreadable: ") + kCensus + ": " + e.what());
     }
@@ -212,7 +221,14 @@ std::vector<Finding> scan(const fs::path& repo, const fs::path& git, const std::
         const std::string sha = mgh::sha256File(repo / f);
         ++hashed;
         if (l.sealed.count(sha)) out.push_back({f, sha, "sealed holdout input"});
-        else if (l.recorded.count(sha)) out.push_back({f, sha, "recorded-source input"});
+        else if (l.recorded.count(sha)) {
+            // A reviewed committed record of a recorded source passes only when its allow-list row names, as `equals`,
+            // the census path that registers exactly these bytes.
+            const auto it = allowed.find(f);
+            const auto rp = it == allowed.end() ? l.recordedPaths.end() : l.recordedPaths.find(it->second);
+            if (rp == l.recordedPaths.end() || rp->second != sha)
+                out.push_back({f, sha, "recorded-source input (not on the allow-list)"});
+        }
         else if (l.manifest.count(sha)) {
             if (l.registeredPaths.count(f)) continue;  // the registered fixture itself
             const auto it = allowed.find(f);
@@ -286,6 +302,16 @@ int runSelfTests(mgh::Report& rep, const fs::path& work, const fs::path& git) {
                      "\"equals\":\"tests/fixtures/r6/dev/song.mgl\"}]}"},
                     {"tests/x/sealed-copy.md", "@sealed"}},
          {}, true, 1, false, "a sealed match is a violation whatever the allow-list says"},
+        {"NP-014", {{"specs/999-x/evidence/copy.json", "@recorded"},
+                    {"tests/r6/r7/no-peek-intermediates.json",
+                     "{\"files\":[{\"path\":\"specs/999-x/evidence/copy.json\",\"entry\":\"MG-642\",\"reason\":\"record\","
+                     "\"equals\":\"s\"}]}"}},
+         {}, true, 0, false, "an allow-listed committed record of a recorded source (equals = its census key) passes"},
+        {"NP-015", {{"specs/999-x/evidence/copy.json", "@recorded"},
+                    {"tests/r6/r7/no-peek-intermediates.json",
+                     "{\"files\":[{\"path\":\"specs/999-x/evidence/copy.json\",\"entry\":\"MG-642\",\"reason\":\"record\","
+                     "\"equals\":\"tests/fixtures/r6/dev/song.mgl\"}]}"}},
+         {}, true, 1, false, "a recorded-source copy whose allow-list row names a non-census path still fails"},
         {"NP-007", {{"tests/untracked-dir/.keep", "x"}}, {"out"}, true, 0, true, "a --scan root outside tests/ or specs/ is refused"},
         {"NP-008", {}, {}, false, 0, true, "a missing allow-list fails closed"},
     };
