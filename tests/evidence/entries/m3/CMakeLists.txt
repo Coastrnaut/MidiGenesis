@@ -23,13 +23,12 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                                  ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_${_e}}")
         endif()
         # The step list and `mg_evidence entry analyze` against the oracle on development, synthetic and planted inputs
-        # (equiv_m3.py: describe census, condition-9 key presence on real captures, refusals, overrides, planted failure
+        # (tests/r6/<entry>/test_<entry>_entry.py with tests/r6/runner/entry_m3.py: describe census, condition-9 key presence on real captures, refusals, overrides, planted failure
         # paths, old/new runs compared with `mg_evidence equiv compare`, call log, source check). Offline only, never
         # registered, never the holdout. It starts midigenesis_ws (Qt) and mg_evidence, so the Qt-free core build skips it.
         if(TARGET midigenesis_ws AND TARGET mg_evidence)
-            string(TOUPPER "${_e}" _id)
             add_test(NAME research.r7_equiv_${_e}
-                     COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_LIST_DIR}/equiv_m3.py" --entry ${_id}
+                     COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/${_e}/test_${_e}_entry.py"
                              --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
             set_tests_properties(research.r7_equiv_${_e} PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
                                  FIXTURES_REQUIRED r7_oracle_${_e}
