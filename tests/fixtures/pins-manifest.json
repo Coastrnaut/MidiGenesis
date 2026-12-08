@@ -8,6 +8,25 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/*/fixtures/MANIFEST.json",
+      "class": "input",
+      "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "glob": "tests/r6/e02/test_e02.cpp",
+      "class": "input",
+      "why": "MG-978 E02 converted test: kAnalysisSha is a planted analysis-source hash (repeated 5a) written into the planted run folder, test input only"
+    },
+    {
+      "glob": "tests/r6/e48/test_e48.cpp",
+      "class": "behaviour",
+      "why": "MG-980 E48 converted test: kLoadStoredSha256 pins the source of load_stored (from `def load_stored(` to the next top-level def, LF) that stays Python in the step list; a change of that function must be reviewed and the pin updated",
+      "property_check": {
+        "test": "research.r6_e48",
+        "what": "the test hashes the current load_stored source block and compares it with this pin, beside the fixture-fed checks of the E48 step list"
+      }
+    },
+    {
       "glob": "tests/r6/*/recorded/*",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
