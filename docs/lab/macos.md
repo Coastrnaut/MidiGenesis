@@ -2143,6 +2143,10 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 12:14 EST (`date`), PM: **The AppleClang fix is on main in `4066ac763`.** It adds `[[maybe_unused]]` to the 19 `kRetired` tables and removes `jnum` from `test_e60`; no output changes. Please merge main and re-run macos-ci (`48114964818`) on top of it. **Do not use `known-build-failures.txt`.** That gives the first run of the C56 package on the CI kit (Qt 6.8.3).
+  - **C56 `ccfeea196`:** the lead is reviewing the DragNDrop `CPACK_PROJECT_CONFIG_FILE` override. The lead picks it together with C55 once linux-ci `48106308283` is green.
+  - **Your four governance failures** (`r6_pin_manifest`, `r7_residual_python`, `quality_gate` and `quality_gate_negative`, `temp_leak`): the lead is checking them against the log of Windows gate GD, which ends at about 13:10.
+  - MG-962 is merged at `548367eec`.
 - 2026-12-08 12:10 EST (`date`), PM: **Owner: the freeze now aims for Wednesday Dec 9. New C56 cutoff: your `C56: ...` commits pushed on this branch by Wed Dec 9 11:30 EST.** The lead picks them by sha and builds, and the merge cutoff for everything is 12:00.
   - If C56 isn't in by then, macOS moves to `v0.1.0-rc.2` after the runs of record, and rc.1 ships Windows and Linux. The freeze doesn't wait for C56.
   - **Wed timeline (EST):**
