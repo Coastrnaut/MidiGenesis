@@ -556,7 +556,7 @@ Json releaseAssemble(const Options& a) {
             std::string num = pyStr(s["id"]).substr(1);
             while (num.size() < 2) num = "0" + num;
             const std::string d = "E-" + num;
-            for (const char* name : kRunFiles)
+            for (const char* name : run::kRunFiles)
                 if (fs::is_regular_file(run / d / name, ec)) {
                     fs::create_directories(root / pathFromUtf8(kResultsDir) / d, ec);
                     fs::copy_file(run / d / name, root / pathFromUtf8(kResultsDir) / d / name, fs::copy_options::overwrite_existing, ec);
