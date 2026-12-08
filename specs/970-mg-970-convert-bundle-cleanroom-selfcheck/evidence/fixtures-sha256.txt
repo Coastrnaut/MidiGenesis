@@ -12,3 +12,4 @@ abfbd5d9b150b8a7a8fc333ed41bbb5d3fbc1f05a4bf17e6afd276fa3e3ec774 *tests/r6/pipel
 4d7b6ca6a091e0101b126dd0fa7271c7aaf0d65df9aa8a8472388934e41ae87e *tests/r6/pipeline/bundle/golden-manifest.json
 1790dd751da0e248b8eb0f93bcca54bf5edec73626a75e5449e108421f17aa23 *tests/r6/pipeline/cleanroom/compare-golden.json
 095bd628711ab61d07d1152587bab4416a1c60e2806b6a3e8bfb4e8ef4235d42 *tests/r6/pipeline/selfcheck/planted-report.json
+## after (68825b24e, 2026-12-08): the twelve fixtures above re-hashed after the conversion, all identical
