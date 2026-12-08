@@ -89,6 +89,54 @@ if(STEM STREQUAL "critique_stored")
     file(WRITE "${_ob}/stored_builder.cpp" "#include <winsock2.h>\n${_t}")
 endif()
 
+# Replaces one exact text in a mirrored file; fails when the text is not there exactly once.
+function(plant_edit file from to)
+    file(READ "${file}" _t)
+    string(FIND "${_t}" "${from}" _a)
+    string(FIND "${_t}" "${from}" _b REVERSE)
+    if(_a EQUAL -1 OR NOT _a EQUAL _b)
+        message(FATAL_ERROR "mutation-run: '${from}' not found exactly once in ${file}")
+    endif()
+    string(REPLACE "${from}" "${to}" _t "${_t}")
+    file(WRITE "${file}" "${_t}")
+endfunction()
+
+if(STEM STREQUAL "holdout")
+    # Mirrors ho-<case>: the old tests and standin.py, scripts/experiments/*.py (the retained unseal and the old verify),
+    # the committed tests/fixtures/r6/holdout and the ledger. Both sides take the mirror as their repository root; the
+    # stand-in sets are synthetic (standin.py, holdout_standin.cpp). A defect planted in the mirror's corpus.py reaches
+    # both sides through the retained unseal (the new side verifies with `studio corpus holdout-verify`).
+    set(_c "scripts/experiments/corpus.py")
+    foreach(_m base clean mismatch excluded exits repository refusal freeze dependants)
+        set(_r "${WORK}/ho-${_m}")
+        mirror_files("${_r}" tests/r6/holdout/test_holdout_unsealed.py tests/r6/holdout/test_holdout_after_freeze.py
+                     tests/r6/holdout/standin.py tests/fixtures/r6/holdout/sealed.sha256 .autonomy/ledger.json)
+        mirror_experiments("${_r}")
+    endforeach()
+    # clean-inv: the unseal copies every file with one byte appended (verify then reports a hash mismatch).
+    plant_edit("${WORK}/ho-clean/${_c}" "dst.write_bytes((source / rel).read_bytes())"
+               "dst.write_bytes((source / rel).read_bytes() + b\"x\")")
+    # mismatch-inv: the unseal no longer refuses a mismatched source file.
+    plant_edit("${WORK}/ho-mismatch/${_c}" "    if mismatched:\n        return holdout_summary(\"holdout_hash_mismatch\", entries, set_hash, mismatched)\n    import subprocess"
+               "    if False:\n        return holdout_summary(\"holdout_hash_mismatch\", entries, set_hash, mismatched)\n    import subprocess")
+    # excluded-inv: an invalid song is no longer listed as excluded.
+    plant_edit("${WORK}/ho-excluded/${_c}" "        if r.returncode != 0:\n            m = DIAGNOSTIC" "        if False:\n            m = DIAGNOSTIC")
+    # exits-inv: an unreadable source folder exits 2 instead of 3.
+    plant_edit("${WORK}/ho-exits/${_c}" "raise HoldoutExit(3, \"sealed folder unreadable" "raise HoldoutExit(2, \"sealed folder unreadable")
+    # repository-inv: the mirrored repository's holdout folder holds one unlisted file (neither sealed nor verified).
+    file(WRITE "${WORK}/ho-repository/tests/fixtures/r6/holdout/briefs/stray.md" "stray\n")
+    # refusal-inv: a target already holding files is no longer refused.
+    plant_edit("${WORK}/ho-refusal/${_c}" "    if present:\n        raise HoldoutExit(7" "    if False:\n        raise HoldoutExit(7")
+    # freeze-inv: the unseal record names another evidence source commit (verify: unseal_not_after_freeze, not verified).
+    plant_edit("${WORK}/ho-freeze/${_c}" "\"evidence_source_commit\": rec[\"source_commit\"]," "\"evidence_source_commit\": \"0\" * 40,")
+    # dependants-inv: the mirrored ledger gains a product feature that depends on MG-776.
+    file(READ "${WORK}/ho-dependants/.autonomy/ledger.json" _l)
+    string(JSON _n LENGTH "${_l}" features)
+    string(JSON _l SET "${_l}" features ${_n}
+           "{\"id\": \"MG-9903\", \"predecessors\": [\"MG-776\"], \"notes\": [\"R6 id: R6-903\", \"R6 proposal kind: build\"]}")
+    file(WRITE "${WORK}/ho-dependants/.autonomy/ledger.json" "${_l}")
+endif()
+
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"
                         "-DLOG=${EVIDENCE}/${STEM}.mutation-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=900
