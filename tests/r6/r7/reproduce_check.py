@@ -41,16 +41,28 @@ class Ck:  # the Checks interface committed_root expects
 
 
 def norm(data: bytes) -> bytes:
-    """Blank `run` (the output folder name) and the re-run side of every timing value (each tool re-ran at its own
-    time; timing values are listed, never compared)."""
+    """Blank `run` (the output folder name) and drop the timing list (MAC-TEST-037). Each tool re-runs the entries at its
+    own wall-clock time, and a timing value is listed only when it differs from the committed one: a re-run that starts
+    or ends in the same UTC second as the committed run lists nothing for that key, one a second later lists it. Which
+    keys are listed therefore depends on machine load, not on the code; timing values are listed, never compared
+    (evidence.py TIMING_KEYS). The planted timing edits are checked by timing_listed() instead."""
     data = RUN.sub(b'"run": "RUN"', data.replace(b"\r\n", b"\n"))
     try:
         doc = json.loads(data)
     except ValueError:
         return data
-    for t in doc.get("timing", []):
-        t["rebuilt"] = "TIMING"
+    doc.pop("timing", None)
     return json.dumps(doc, indent=2, sort_keys=True).encode()
+
+
+def timing_listed(res, where, path, committed):
+    """Both tools list the planted timing value: the committed side as planted (the re-run side is
+    the re-run value, null for a key the re-run does not write)."""
+    for tool, (_, rep) in res.items():
+        doc = json.loads(rep or b"{}")
+        hit = [t for t in doc.get("timing", []) if t.get("where") == where and t.get("path") == path]
+        expect(len(hit) == 1 and hit[0].get("committed") == committed and "rebuilt" in hit[0]
+               and hit[0].get("class") == "timing", f"timing ({tool}): {where} {path} not listed as planted: {hit}")
 
 
 def both(p, name, ev, *args, out=True, want=None):
@@ -67,6 +79,10 @@ def both(p, name, ev, *args, out=True, want=None):
     if want is not None:
         expect(rn.returncode == want, f"{name}: exit {rn.returncode}, want {want}: {rn.stderr[-300:]}")
     expect(norm(do) == norm(dn), f"{name}: reports differ: {first_diff(norm(do), norm(dn))}")
+    tl = {t: sorted(f"{x.get('where')} {x.get('path')}" for x in (json.loads(d or b"{}").get("timing") or []))
+          for t, d in (("python", do), ("evidence", dn))}
+    if tl["python"] != tl["evidence"]:  # informational: the wall-clock part norm() leaves out
+        print(f"{name}: timing lists differ (load-dependent, not compared): python {tl['python']} evidence {tl['evidence']}")
     expect(norm(ro.stdout.encode("utf-8")) == norm(rn.stdout.encode("utf-8")), f"{name}: stdout differs")
     if ro.returncode not in (0, 2, 5):
         expect(ro.stderr.strip().splitlines()[-1:] == rn.stderr.strip().splitlines()[-1:],
@@ -112,12 +128,14 @@ def main(argv):
             expect(not (out / "reproduce-report.json").exists() and not (out / "pipeline").exists(),
                    f"guard {label}: something was written")
         expect(T.tree_hashes(p.root) == before, "a committed file changed")
-        # timing and volatile edits only: reproduced, the same timing list
+        # timing and volatile edits only: reproduced, the planted timing values listed by both tools
         T.edit_json(p.root / T.RESULTS / "E-81" / "manifest.json",
                     lambda d: d.update(started_utc="2020-01-01T00:00:00Z", wall_ms=12345))
         T.edit_json(p.root / T.RESULTS / "E-82" / "manifest.json", lambda d: d.update(host="planted-host"))
         p.pl.commit()
-        both(p, "timing", ev, "--build-dir", str(p.pl.bin_root), want=0)
+        res = both(p, "timing", ev, "--build-dir", str(p.pl.bin_root), want=0)
+        timing_listed(res, "E-81/manifest.json", "started_utc", "2020-01-01T00:00:00Z")
+        timing_listed(res, "E-81/manifest.json", "wall_ms", 12345)
         # a planted committed value and a planted table line
         res_file = p.root / T.RESULTS / "E-81" / "result.json"
         T.edit_json(res_file, lambda d: d["primary"].update(estimate=d["primary"]["estimate"] + 2.0))
