@@ -93,7 +93,7 @@ Command resultCheckCommand() {
         std::string eid = *e;
         for (char& ch : eid)
             if (ch >= 'a' && ch <= 'z') ch = static_cast<char>(ch - 'a' + 'A');
-        const FreezeLoad l = loadEntries(root);
+        const FreezeLoad l = loadFreezeEntries(root);
         const FreezeEntry* entry = l.find(eid);
         if (!entry)
             throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + kExperimentsFile);
