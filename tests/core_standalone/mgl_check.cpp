@@ -203,11 +203,11 @@ MG_TEST_MAIN(mgl_core_check) {
         CHECK(!newer.ok() && mg::mgl::countCode(newer.diagnostics, "mgl.migrate.newer_version") == 1);
         // docs/lab/macos.md MAC-TEST-028: a legacy meter or bar count that MGL text cannot carry is refused with
         // mgl.migrate.invalid_legacy (before: cast and printed as text that does not parse again).
-        for (const char* bad : {R"("meter":[-1,4],"sections":[{"label":"a","bars":4}])", R"("meter":[0,4],"sections":[{"label":"a","bars":4}])",
+        for (const char* legacyCase : {R"("meter":[-1,4],"sections":[{"label":"a","bars":4}])", R"("meter":[0,4],"sections":[{"label":"a","bars":4}])",
                                 R"("meter":[4,3],"sections":[{"label":"a","bars":4}])", R"("meter":[4,0],"sections":[{"label":"a","bars":4}])",
                                 R"("meter":[4,4],"sections":[{"label":"chorus","bars":4294967296}])",
                                 R"("meter":[4,4],"sections":[{"label":"chorus","bars":-2}])"}) {
-            auto j = mg::Json::parse(std::string(R"({"title":"L","genre":"pop","tempo":100,"key":{"tonic":0,"scale":"major"},)") + bad +
+            auto j = mg::Json::parse(std::string(R"({"title":"L","genre":"pop","tempo":100,"key":{"tonic":0,"scale":"major"},)") + legacyCase +
                                      R"(,"tracks":[{"role":"bass","engine":"bass_octave"}]})");
             CHECK(j.ok());
             auto m = mg::mgl::migrateJson(j.value());
