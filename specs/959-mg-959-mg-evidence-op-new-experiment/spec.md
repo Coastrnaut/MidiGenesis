@@ -13,6 +13,15 @@ shape helpers, the five rules and the repository domain) is split off as plan su
 stories below and the seam freeze calls (the pre-spec numbering "1, 2 and 4" of section 11.1 refers to no committed folder). Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md
 section 5: rows O1 (freeze write) and O5 (reproducibility lint, completed with MG-959b), inputs 5.1, rule 5.3.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: Which planted problems stand for row O1's "changed byte, underpowered entry, bad claim family, add-only new entry" in `op freeze`? → A: `op freeze` has its own integrity checks: a changed fixture byte (`op.freeze.fixture_hash`), an empty field (`op.freeze.field_missing`), a paid cost class (`op.freeze.cost_not_offline`), a second freeze (`op.freeze.frozen`) and add-only experiment folders. The registration freeze cases (underpowered entry, bad claim family in the experiments file) belong to `mg_evidence freeze write` (MG-914) and stay covered by governance.r7_freeze_parity; MG-959 does not duplicate them.
+- Q: What does the lock's `lint` field hold before MG-959b lands? → A: An empty list from the lint seam; MG-959's tests use only lint-free drafts (the scaffold's run.py has no finding under studio.py's lint), and the lead records MG-959 only on a gate that also holds MG-959b, so no recorded build carries the seam alone.
+- Q: Where does `op freeze` find the experiments when `--root` is not given? → A: In the repository found from the evidence tool's folder (as MG-956), the same default as studio.py's REPO.
+- Q: How does the r6-new-experiment skill call the executable when the build folder varies? → A: The skill names `mg_evidence op new-experiment <name>` and `mg_evidence op freeze <name>` from the Release build folder (build/windows-msvc/Release/mg_evidence.exe, as CLAUDE.md names mg_ledger), with studio.py named as the equivalent oracle until MG-963b.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Scaffold a new offline experiment (Priority: P1)
