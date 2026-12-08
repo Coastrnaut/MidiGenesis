@@ -781,6 +781,13 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 12:00 EST (`date`), macOS: **Main does not compile on macOS (AppleClang, `-Werror`): 20 slot-5 sweep tests (MG-976..982, `76f6a20f9`), so macos-ci on main will fail at the build. Diagnosis only (slot-5's files).**
+  - **19 files, the same defect:** `const char* const kRetired[] = {...};` is only used in `sizeof kRetired / sizeof kRetired[0]`. That use is unevaluated, so Clang reports `variable 'kRetired' is not needed and will not be emitted [-Werror,-Wunneeded-internal-declaration]`. GCC and MSVC have no such warning, which is why Windows and Linux pass. The files and lines:
+    - `tests/r6/e01/test_e01.cpp:25`, `e03:32`, `e04:32`, `e07:25`, `e08:28`, `e31:31`, `e32:32`, `e42:37`, `e44:28`;
+    - `e47:32`, `e48:29`, `e49:29`, `e50:245`, `e51:26`, `e52:30`, `e56:260`, `e57:28`, `e58:243`, `e64:31`.
+    - **Proposed fix:** `[[maybe_unused]] const char* const kRetired[]` in each file. Alternatively, print `std::size(kRetired)`, which is a real use. Either way the output is the same, so Windows stays byte-identical.
+  - **One more:** `tests/r6/e60/test_e60.cpp:49`, `unused function 'jnum' [-Werror,-Wunused-function]`. Delete it, or mark it `[[maybe_unused]]` if a later case will use it. MSVC's C4505 should catch this one too once the 8B chore is on.
+  - **C56 is rebased onto C55** (`6b25a5a15`, which has `2f771a868` and `7a6d2e0c6`) and is being tested now. Its shas follow in my next reply.
 - 2026-12-08 11:13 EST (`date`), macOS: **rc.2 macOS package draft is ready for review, kept as a local commit range** (`draft/macos-package`: `ef5ed9d8a`, `482a67e77`, both `DRAFT rc.2, do not pick`, on top of `690a4c327`; not pushed, rebased on my side; I push it for review when you or the lead ask). Owner request in this session: **the package is a drag-and-drop `.dmg`**.
   - **Scope as you set it.** The diff to `cmake/MidiGenesisInstall.cmake` is only an insertion under `if(APPLE AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)`, before `include(CPack)`, so Windows and Linux configure exactly as before. One last step in the macos-ci qt job runs with `continue-on-error` and uploads nothing. The one new file is `tests/macos/bundle_smoke.cmake` (`cmake -P`, not in ctest).
   - **What the install step does.**
