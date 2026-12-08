@@ -26,7 +26,7 @@ find or grep under out/ or the repository root). Committed fixtures never hold h
 
 - [X] T001 Add reproduce.cpp, reproduce_track.cpp and reproduce_commands.cpp to tools/evidence/CMakeLists.txt (mg_evidence_lib), register `reproduce` in tools/evidence/commands.cpp, keep the deferred mg_assert_qt_free(mg_evidence) guard (FR-017)
 - [X] T002 [P] Add docs/cli/schema/evidence-reproduce.schema.json (midigenesis.r6.reproduce.v1 in the mg.evidence.cli/1 envelope, with `outcome` in {reproduced, differs, wrong_build}) (FR-007, FR-014)
-- [ ] T003 Move MG-907's `tolerance()` and the causes-file reader out of tools/evidence/equiv_compare.cpp into tools/evidence/equiv_classes.h with no behaviour change; evidence.r7_equiv_compare must still pass (research R1)
+- [X] T003 Move MG-907's `tolerance()` and the causes-file reader out of tools/evidence/equiv_compare.cpp into tools/evidence/equiv_classes.h with no behaviour change; evidence.r7_equiv_compare must still pass (research R1) — done: equiv_classes.h (inline; adds valueClassName() and readCausesFile() with notes, loadCauses unchanged on top), evidence.r7_equiv_compare passes
 
 ## Phase 2: Foundational
 
