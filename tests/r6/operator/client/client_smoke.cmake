@@ -37,12 +37,12 @@ if recs[0]['client']['revision_content_hash'] != r.content_hash or r.content_has
     problem('revision content hash not recorded')
 if len((sdir / 'children.log').read_text().splitlines()) != 5:
     problem('children.log does not count 5 starts')
-v = studio.op_verify(['--session', 'smoke', '--sessions', sessions, '--root', work, '--chain', '--schema'])
+v = op('verify', '--session', 'smoke', '--sessions', sessions, '--root', work, '--chain', '--schema')
 if v['outcome'] != 'verified':
     problem('op verify: ' + json.dumps(v))
-rp = studio.op_replay(['--session', 'smoke', '--sessions', sessions, '--fresh', work + '/fresh'])
+rp = op('replay', '--session', 'smoke', '--sessions', sessions, '--fresh', work + '/fresh')
 if rp['outcome'] != 'replayed':
-    problem('op replay: ' + json.dumps({k: rp[k] for k in ('outcome', 'first_mismatch', 'steps')})[:2000])
+    problem('op replay: ' + json.dumps({k: rp.get(k) for k in ('outcome', 'first_mismatch', 'steps', 'error')})[:2000])
 print(json.dumps({'calls': len(recs), 'replay': rp['outcome'], 'problems': len(problems)}))
 " "${WORK}" "${BIN}" "${MG_CL_SONGS}" "${MG_CL_MOCKS}")
 mg_op_report(r6_studio_client_smoke "${s_LAST}")

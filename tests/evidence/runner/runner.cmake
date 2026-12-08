@@ -42,6 +42,13 @@ file(MAKE_DIRECTORY "${WORK}")
 set(PLANT "${SRC}/plant")
 set(EXP "docs/lab/round6/experiments-r6.md")
 set(SCRIPTS "${REPO}/scripts/experiments")
+# MG-963: the Python runner of the parity cases is the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner
+# export (the repository's runner forwards to mg_evidence); evidence.py stays the repository's (MG-964).
+if(DEFINED ORACLE AND NOT ORACLE STREQUAL "")
+    set(RUNNER_SCRIPTS "${ORACLE}/scripts/experiments")
+else()
+    set(RUNNER_SCRIPTS "${SCRIPTS}")
+endif()
 get_filename_component(_standin_ext "${STANDIN}" EXT)
 set(CLI_NAME "midigenesis_studio_core${_standin_ext}")
 set(CLOCK "2026-12-07T00:00:00Z")
@@ -259,7 +266,7 @@ if("preflight" IN_LIST CASES)
         if(MODE STREQUAL "live")
             plant_preflight(${case} "${WORK}/${case}.py" "${WORK}/${case}.py.bin" args)
             string(REPLACE "--entry;" "" pargs "${args}")
-            execute_process(COMMAND "${PYTHON}" -I "${SCRIPTS}/run_experiment.py" ${pargs} --root "${WORK}/${case}.py"
+            execute_process(COMMAND "${PYTHON}" -I "${RUNNER_SCRIPTS}/run_experiment.py" ${pargs} --root "${WORK}/${case}.py"
                                     --clock "${CLOCK}" RESULT_VARIABLE prc OUTPUT_VARIABLE pso ERROR_VARIABLE pse)
             list(GET args 1 eid)
             string(TOUPPER "${eid}" eid)
@@ -310,7 +317,7 @@ if("result" IN_LIST CASES)
         normalise(cpp)
         set(pyrec "")
         if(MODE STREQUAL "live")
-            execute_process(COMMAND "${PYTHON}" -I "${WORK}/result_check.py" "${SCRIPTS}" "${PLANT}/repo" "${SRC}/results/${r}"
+            execute_process(COMMAND "${PYTHON}" -I "${WORK}/result_check.py" "${RUNNER_SCRIPTS}" "${PLANT}/repo" "${SRC}/results/${r}"
                                     ${eid} ${counts} RESULT_VARIABLE prc OUTPUT_VARIABLE pso ERROR_VARIABLE pse)
             set(pyrec "exit=${prc}\n${pso}${pse}")
             normalise(pyrec)
@@ -364,7 +371,7 @@ if("deviations" IN_LIST CASES)
         set(pyrec "")
         if(MODE STREQUAL "live")
             string(REPLACE "runs.cpp" "runs.py" _pargs "${ARGN}")
-            execute_process(COMMAND "${PYTHON}" -I "${SCRIPTS}/run_experiment.py" ${_pargs} --root "${WORK}/dev.py"
+            execute_process(COMMAND "${PYTHON}" -I "${RUNNER_SCRIPTS}/run_experiment.py" ${_pargs} --root "${WORK}/dev.py"
                             RESULT_VARIABLE prc OUTPUT_VARIABLE pso ERROR_VARIABLE pse)
             set(pyrec "exit=${prc}\n${pso}")
             normalise(pyrec)

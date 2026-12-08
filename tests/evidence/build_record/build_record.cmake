@@ -32,6 +32,13 @@ if(MODE STREQUAL "live")
         endif()
     endforeach()
     set(TAG r7_build_record_parity)
+    # MG-964: the Python side is the pre-MG-964 evidence.py (tests/r6/runner/oracle_evidence.py prints its launcher);
+    # the repository's evidence.py forwards to mg_evidence
+    execute_process(COMMAND "${PYTHON}" -I "${REPO}/tests/r6/runner/oracle_evidence.py" RESULT_VARIABLE rc
+                    OUTPUT_VARIABLE OLD_EVIDENCE ERROR_VARIABLE err OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT rc EQUAL 0 OR NOT EXISTS "${OLD_EVIDENCE}")
+        message(FATAL_ERROR "r7_build_record: the oracle evidence.py could not be placed (${rc}): ${err}")
+    endif()
 else()
     set(TAG r7_build_record)
 endif()
@@ -305,7 +312,7 @@ foreach(case IN LISTS CASES)
     endif()
     set(pyrec "")
     if(MODE STREQUAL "live" AND NOT cpponly)
-        execute_process(COMMAND "${PYTHON}" -I "${REPO}/scripts/experiments/evidence.py" ${pywords} ${args} --root "${R}"
+        execute_process(COMMAND "${PYTHON}" -I "${OLD_EVIDENCE}" ${pywords} ${args} --root "${R}"
                         RESULT_VARIABLE prc OUTPUT_VARIABLE pso ERROR_VARIABLE pse)
         set(pyrec "exit=${prc}\n${pso}${pse}")
         normalise(pyrec "${map}")
@@ -342,7 +349,7 @@ if(CLI)
         set(proot "${WORK}/cli-py")
         file(MAKE_DIRECTORY "${proot}/docs/lab/engineering/rounds/round6/evidence-release")
         execute_process(COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen "${PYTHON}" -I
-                                "${REPO}/scripts/experiments/evidence.py" cli-reference write --program "${WS_EXE}" --root "${proot}"
+                                "${OLD_EVIDENCE}" cli-reference write --program "${WS_EXE}" --root "${proot}"
                         RESULT_VARIABLE prc OUTPUT_VARIABLE pso ERROR_VARIABLE pse TIMEOUT 300)
         file(READ "${cli}" one)
         set(two "<missing>")

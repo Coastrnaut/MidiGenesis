@@ -29,6 +29,7 @@ std::vector<Command> builtinCommands() {
     all.push_back(reproduceCommand());                                      // MG-954 (reproduce.cpp)
     all.push_back(releaseCommand());                                        // MG-955 (release.cpp)
     all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
+    for (auto& c : op::opToolCommands()) all.push_back(std::move(c));      // MG-963 (op_tools.cpp)
     return all;
 }
 

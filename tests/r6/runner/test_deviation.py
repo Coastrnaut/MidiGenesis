@@ -20,7 +20,7 @@ REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 sys.path.insert(0, str(HERE))
 import plant as P  # noqa: E402
-import run_experiment as R  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: the deviation report names from the evidence.r7_oracle_runner export)
 
 PLANTED = HERE / "planted_deviations"
 
@@ -29,7 +29,7 @@ def planted(argv):
     f, rows = [], []
     for path in sorted(PLANTED.glob("*.json")):
         fx = json.loads(path.read_text(encoding="utf-8"))
-        rep = R.deviation_report(fx)
+        rep = oracle_runner.load().deviation_report(fx)
         got = [[x["class"], x["severity"]] for x in rep["findings"]]
         want = [list(x) for x in fx["expect"]]
         ok = got == want
@@ -53,7 +53,7 @@ def planted(argv):
 
 
 def between(text):
-    b, e = text.index(R.SECTION_BEGIN), text.index(R.SECTION_END) + len(R.SECTION_END)
+    b, e = text.index(oracle_runner.load().SECTION_BEGIN), text.index(oracle_runner.load().SECTION_END) + len(oracle_runner.load().SECTION_END)
     return text[:b], text[b:e], text[e:]
 
 
@@ -74,7 +74,7 @@ def report():
         lines = [json.loads(x) for x in pl.read(d, "attempts.jsonl").splitlines() if x.strip()]
         if r.returncode != 0 or pl.read(d, "result.json").get("outcome") != "support":
             f.append(f"clean run: exit {r.returncode} {r.stderr[-300:]}")
-        if R.SECTION_BEGIN not in text or "\nnone\n" not in between(text)[1] or \
+        if oracle_runner.load().SECTION_BEGIN not in text or "\nnone\n" not in between(text)[1] or \
                 "Registry: internal. Entry E94" not in text or "no third-party registry" not in text:
             f.append(f"clean section: {text}")
         stats_lines = [x["method"] for x in lines if x["kind"] == "stats"]
@@ -112,8 +112,8 @@ def report():
         (d / "deviations.md").write_bytes(b"# Deviations E94\n\nwritten before MG-706\n")
         r = pl.run("deviations", str(d), "--write")
         after = (d / "deviations.md").read_bytes().decode("utf-8")
-        if not after.startswith("# Deviations E94\n\nwritten before MG-706\n\n" + R.SECTION_BEGIN) or \
-                not after.endswith(R.SECTION_END + "\n"):
+        if not after.startswith("# Deviations E94\n\nwritten before MG-706\n\n" + oracle_runner.load().SECTION_BEGIN) or \
+                not after.endswith(oracle_runner.load().SECTION_END + "\n"):
             f.append(f"append without markers: {after}")
         # a missing run file is named, never turned into a finding
         gone = pl.tmp / "no-result"

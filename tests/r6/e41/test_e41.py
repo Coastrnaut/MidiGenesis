@@ -16,7 +16,7 @@ import entry_plant as EP  # noqa: E402
 # MG-949 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m8/CMakeLists.txt)
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e41" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
-import run_experiment as RX  # noqa: E402  (the runner's result validation)
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import freeze  # noqa: E402
 
 RELATIONS = ("transpose", "time_shift:bars", "track_reorder")
@@ -136,7 +136,7 @@ def main(argv=None) -> int:
             res = mod.analyze(sim)
             pf = sim.out_dir / "pairs.json"
             return res, sim, json.loads(pf.read_text(encoding="utf-8")) if pf.is_file() else None, \
-                RX.validate(res, entry, reg)
+                oracle_runner.load().validate(res, entry, reg)
 
     res, sim, pairs, probs = run()  # US1-1
     pr, sec = res["primary"], res["secondary"]

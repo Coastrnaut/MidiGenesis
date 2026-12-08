@@ -222,6 +222,8 @@ Outcome runEntryCommand(const Args& a) {
     po.dryRun = dryRun;
     po.mock = mock;
     po.useFallback = useFallback;
+    // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
+    po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out};
     const Preflight pf = runPreflight(root, po);
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {

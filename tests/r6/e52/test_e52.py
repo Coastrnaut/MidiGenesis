@@ -20,6 +20,7 @@ ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e52" 
 DEV = "tests/r6/theory/fixtures/dev"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import run_experiment as RE  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 
 
 def load():
@@ -117,7 +118,7 @@ def main(argv=None) -> int:
     c.expect(math.isclose(pr.get("p_raw", -1), 0.9 ** 24, rel_tol=1e-12), f"US1-1 raw p = 0.9^24: {pr.get('p_raw')}")
     c.expect(res["outcome"] == "null" and "mde_note" in res["secondary"],
              f"US1-1 n = 24 cannot reach p < 0.05: null, MDE note: {res['outcome']}")
-    c.expect(not RE.validate(res, entry, reg), f"result passes the runner's check: {RE.validate(res, entry, reg)}")
+    c.expect(not oracle_runner.load().validate(res, entry, reg), f"result passes the runner's check: {oracle_runner.load().validate(res, entry, reg)}")
     c.expect(len(lines) == 144 + 24, f"per-passage.jsonl: 144 key passages + 24 contradiction cases: {len(lines)}")
     c.expect(res["secondary"]["refused"] == {"notes_only_as": "key.unknown_option"} and
              sum(1 for x in sim.calls if "as" in x) == 1 and

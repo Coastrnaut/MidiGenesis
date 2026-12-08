@@ -19,7 +19,8 @@ from types import SimpleNamespace
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
-import run_experiment as RX  # noqa: E402
+sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import stats  # noqa: E402
 
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py"  # MG-942: oracle export
@@ -265,7 +266,7 @@ def main() -> int:
     mc = sec.get("E32.secondary.mcnemar_guard_vs_reference")
     expect(mc and mc["n"] == 240 and close(mc["p_raw"], 1.0), f"reference flags the same copies (score >= 1.5): {mc}")
     expect("not_estimable" == res["secondary"]["fingerprint_detector"]["status"], "fingerprint absent -> not_estimable")
-    expect(RX.validate(res, entry, reg) == [], f"runner validation: {RX.validate(res, entry, reg)}")
+    expect(oracle_runner.load().validate(res, entry, reg) == [], f"runner validation: {oracle_runner.load().validate(res, entry, reg)}")
     expect(no_paths, "no temporary absolute path in the result (FR-013)")
     expect(not any("reuse-related" in str(c) for c in sim.calls), "related-by-construction pair never used (FR-009)")
     auc = res["secondary"]["rt_c18_1"]
@@ -292,7 +293,7 @@ def main() -> int:
     res, _, _ = run(mod, pos_support, only_fold_a=True)
     expect(res["outcome"] == "not_estimable" and "fold B" in res["reason"] and res["coverage"],
            f"no reuse pairs in fold B -> not_estimable: {res.get('reason')}")
-    expect(RX.validate(res, entry, reg) == [], "not_estimable passes validation")
+    expect(oracle_runner.load().validate(res, entry, reg) == [], "not_estimable passes validation")
 
     # ---------------------------------------------------------------- technical exclusions (FR-008)
     lost = folds["B"][0]
@@ -346,7 +347,7 @@ def main() -> int:
         for kw in ({}, {"only_fold_a": True}):
             expect(result_bytes(mod, **kw) == result_bytes(old, **kw), f"C35 result.json byte-identical {kw or 'support'}")
         ns = SimpleNamespace(out_dir=tmpd, raw_not_representable=why)
-        expect(RX.Run.raw_tables(ns) == {"not_representable": why}, "C35 manifest raw_tables carries the reason")
+        expect(oracle_runner.load().Run.raw_tables(ns) == {"not_representable": why}, "C35 manifest raw_tables carries the reason")
     finally:
         shutil.rmtree(tmpd)
 

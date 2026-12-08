@@ -44,13 +44,13 @@ def run_script(script, song, session, out):
 def check(name, script, song):
     # (lint rules, replay ok, re-execution identical, unrecorded calls) of one authored script.
     folder = script.parent
-    lint = sorted({f['rule'] for f in studio.lint_experiment(folder, Path(work), [])})
+    lint = sorted({f['rule'] for f in lint_findings(folder, work)})
     ok_a = run_script(script, song, name + '-a', folder / 'result-a.json')
     ok_b = run_script(script, song, name + '-b', folder / 'result-b.json')
     if not (ok_a and ok_b):
         return lint, False, False, 0
-    rp = studio.op_replay(['--session', name + '-a', '--sessions', work + '/sessions', '--fresh', work + '/fresh/' + name])
-    replay_ok = rp['outcome'] == 'replayed' and all(st['verdict'] == 'identical' for st in rp['steps'])
+    rp = op('replay', '--session', name + '-a', '--sessions', work + '/sessions', '--fresh', work + '/fresh/' + name)
+    replay_ok = rp['outcome'] == 'replayed' and all(st['verdict'] == 'identical' for st in rp.get('steps', []))
     same = (folder / 'result-a.json').read_bytes() == (folder / 'result-b.json').read_bytes()
     unrecorded = 0
     for sess in (name + '-a', name + '-b'):

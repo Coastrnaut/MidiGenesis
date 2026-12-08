@@ -424,6 +424,11 @@ std::string pyStr(const mg::Json& v) {
 
 }  // namespace
 
+std::optional<std::string> normalizeForReplay(const mg::Json& vol, const std::vector<std::pair<std::string, std::string>>& anchors,
+                                              const std::string& data) {
+    return Normalizer(vol, anchors)(data);
+}
+
 mg::Json opReplay(const std::vector<std::string>& tokens) {
     auto [opts, pos] = parseOptions(tokens, verbOptions("replay"));
     Session s(opts);

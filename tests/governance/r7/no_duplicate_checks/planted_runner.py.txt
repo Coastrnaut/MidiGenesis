@@ -1,0 +1,9 @@
+"""Planted copy for governance.r7_no_duplicate_checks: defines a moved name again, so the scan must report it."""
+
+
+def validate(res, entry, reg=None) -> list:
+    return []
+
+
+def deviation_report(inp):
+    return forward(["deviations", inp])
