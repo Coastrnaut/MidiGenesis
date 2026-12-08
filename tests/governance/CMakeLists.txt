@@ -96,24 +96,88 @@ if(Python3_FOUND)
     set_tests_properties(governance.r6_theory_reference PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference: OK" TIMEOUT 300)
     add_test(NAME governance.r6_theory_reference_frozen COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/test_theory_reference.py" frozen)
     set_tests_properties(governance.r6_theory_reference_frozen PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "theory reference frozen: OK" TIMEOUT 300)
+    # MG-974 (Round 7 HC): test-only helper library of the converted corpus, taxonomy, holdout and E13 harnesses.
+    include("${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/testkit.cmake")
     # MG-664 (R6-220): recorded-plan corpus loader (single reader of recorded LLM data): planted duplicate, conflicting
     # duplicate, hash mismatch and unknown source on a fixture tree; frozen prompt attribute sidecars; single-reader scan
-    add_test(NAME governance.r6_corpus_loader COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/test_corpus_loader.py")
+    # MG-974 (Round 7 HC): converted from Python to C++; subjects `studio corpus read|census|attributes` (MG-913) and the
+    # single-reader scan, as subprocesses.
+    mg_r7_converted_test(
+        NAME governance.r6_corpus_loader
+        PROGRAM corpus_loader_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_loader_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES corpus_fixture_tree.h r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/test_corpus_loader.py
+        SUBPROCESS_SCRIPTS tests/governance/r7/corpus_single_reader_test.cmake)
+    add_test(NAME governance.r6_corpus_loader COMMAND mg_core_tests corpus_loader_check "$<TARGET_FILE:midigenesis_studio_core>"
+             "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_loader")
     set_tests_properties(governance.r6_corpus_loader PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus loader: OK" TIMEOUT 300)
     # MG-664 (R6-220): source census regenerated from the committed evidence equals the committed census; X8 counts
-    add_test(NAME governance.r6_corpus_census COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/test_corpus_census.py")
+    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus census|read` (MG-913) as subprocesses; the
+    # skip rule (missing recorded sources) is computed by the test and prints the old skip line.
+    mg_r7_converted_test(
+        NAME governance.r6_corpus_census
+        PROGRAM corpus_census_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/corpus_census_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/test_corpus_census.py)
+    add_test(NAME governance.r6_corpus_census COMMAND mg_core_tests corpus_census_check "$<TARGET_FILE:midigenesis_studio_core>"
+             "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_corpus_census")
     set_tests_properties(governance.r6_corpus_census PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "corpus census: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "corpus census: SKIPPED \\(local evidence not available")
     # MG-739 (R6-172): MGL diagnostic taxonomy of the recorded attempts (corpus.py taxonomy) on a planted fixture root:
     # record counts, turns and removal, registry join, unregistered codes, determinism; canary refusal and report scan
+    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus taxonomy` (MG-913) as a subprocess. Still
+    # exit-code judged (no pass pattern, T2).
+    mg_r7_converted_test(
+        NAME governance.r6_mgl_mine_diagnostics
+        PROGRAM mine_diagnostics_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/taxonomy/mine_diagnostics_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h taxonomy_fixture.h
+        ALLOW_LINKS mg_r6_testkit
+        FIXTURES "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/taxonomy/taxonomy.json"
+        OLD_HARNESS tests/r6/mgl/taxonomy/test_mine_diagnostics.py)
+    mg_r7_converted_test(
+        NAME governance.r6_mgl_mine_diagnostics_redaction
+        PROGRAM mine_diagnostics_redaction_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/mgl/taxonomy/mine_diagnostics_redaction_check.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h taxonomy_fixture.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py)
     foreach(_mg739 IN ITEMS mine_diagnostics mine_diagnostics_redaction)
-        add_test(NAME governance.r6_mgl_${_mg739} COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/mgl/taxonomy/test_${_mg739}.py")
+        add_test(NAME governance.r6_mgl_${_mg739} COMMAND mg_core_tests ${_mg739}_check "$<TARGET_FILE:midigenesis_studio_core>"
+                 "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_mgl_${_mg739}")
         set_tests_properties(governance.r6_mgl_${_mg739} PROPERTIES LABELS governance TIMEOUT 300)
     endforeach()
     # MG-672 (R6-160): stored Round 5 critique subset (MG-642 S5a/S5b with S4 facts) frozen through the R6-220 loader;
     # regeneration equality, facts/hashes/census rows, not-selected coverage; planted failures and a network scan. MG-866:
     # the code moved to tests/r6/corpus/critique_stored/ (it reads only through the R6-220 reader); manifest.json stays
-    add_test(NAME governance.r6_critique_stored_corpus COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/test_critique_stored_corpus.py")
+    # MG-974 (Round 7 HC): converted from Python to C++; subject `studio corpus read` (MG-913) as a subprocess plus the
+    # test-only builder stored_builder.cpp (port of stored_subset.py, which stays for E48); same skip line.
+    mg_r7_converted_test(
+        NAME governance.r6_critique_stored_corpus
+        PROGRAM critique_stored_check RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/critique_stored_check.cpp"
+                "${CMAKE_CURRENT_SOURCE_DIR}/r6/corpus/critique_stored/stored_builder.cpp"
+        SUBJECT_HEADERS midigenesis/analysis/corpus.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES r6_test_util.h
+        ALLOW_LINKS mg_r6_testkit
+        OLD_HARNESS tests/r6/corpus/critique_stored/test_critique_stored_corpus.py
+        SUBPROCESS_SCRIPTS tests/governance/r7/corpus_single_reader_test.cmake)
+    add_test(NAME governance.r6_critique_stored_corpus COMMAND mg_core_tests critique_stored_check
+             "$<TARGET_FILE:midigenesis_studio_core>" "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}"
+             "${CMAKE_CURRENT_BINARY_DIR}/r6_critique_stored_corpus")
     set_tests_properties(governance.r6_critique_stored_corpus PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "critique stored corpus: OK" TIMEOUT 300
         SKIP_REGULAR_EXPRESSION "critique stored corpus: SKIPPED \\(local evidence not available")
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
@@ -494,13 +558,22 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
 # MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
+# MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
+# (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-961 (Round 7 OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
+# the executables; report-only (-DMODE=report) until the removal feature MG-965 switches the registration to enforce.
+add_test(NAME governance.r7_thin_wrappers
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_thin_wrappers"
+                 -DMODE=report -P "${CMAKE_CURRENT_LIST_DIR}/r7/thin_wrappers_test.cmake")
+set_tests_properties(governance.r7_thin_wrappers PROPERTIES TIMEOUT 300 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r7_thin_wrappers: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
 add_test(NAME governance.r7_corpus_single_reader
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"

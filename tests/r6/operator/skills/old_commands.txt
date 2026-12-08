@@ -1,0 +1,78 @@
+# MG-961 T002: the skill and runbook command lines at the pre-MG-961 revision (old side of governance.r7_skills_executables).
+# Captured with git show 20f04eb27:<path>; the five r6-new-experiment lines are its inline step commands (steps 1, 5, 6, 7) in
+# the studio.py and run_experiment.py form (steps 1 and 5 already named mg_evidence.exe with studio.py as the oracle),
+# which were not in a fenced block at that revision. Format: '# revision', '# sha256 <path> <sha256 of the file at the revision>',
+# then '[<path>]' sections with one command line each. Placeholders as in the skills.
+# revision 20f04eb27
+# sha256 .claude/skills/r6-new-experiment/SKILL.md a5a72cb456c8c87c2a0ad46a4e3a1d5dc63b05bb07c267377b74cf1fabc8a3a9
+# sha256 .claude/skills/r6-plan-experiment/SKILL.md 9dd2e4a1ec5f2e9ed40e6e2f4be7e95668d7c4e5930b74b2d3c8bf484384543d
+# sha256 .claude/skills/r6-replay-verify/SKILL.md 78f1408580b30e546ee6927f78bb20bb0b957b0f163374805c7d242a1d700623
+# sha256 .claude/skills/r6-run-experiment/SKILL.md e9a148448d32e144aeade9d6421ead71b631892a090befbfbf03ed60aa03b476
+# sha256 .claude/skills/r6-run-experiment/families/critique-theory-mgl.md bfac870e5f608bbd09a828e5fbb5b61ce6e9434b32290d40500068429570ebff
+# sha256 .claude/skills/r6-run-experiment/families/metric-validity.md 523689aa0df4a0aaa4f5fefd12c4a0a3a5138d6eeb9009782976854bd5a17db6
+# sha256 .claude/skills/r6-run-experiment/families/pipeline-provenance.md cf6dba4112ae003c67c1cacbb4807fe2c90678cd38f6fae388e2f6f31f33daed
+# sha256 .claude/skills/r6-run-experiment/families/plan-adherence.md a684ce3caa27ad832dc87876fc6d8670adb2e198445f8610dddd779351f309e8
+# sha256 .claude/skills/r6-run-experiment/families/production-album.md 4f1a94c87ddd745fa80646a93c135c094bcb67d3000772c677cf0c2330f64e99
+# sha256 .claude/skills/r6-run-experiment/families/recorded-llm-plans.md 3e86901566c0a83cb79c418f209fee1909247d7fb978b213aa930c5f6dc2dbd2
+# sha256 .claude/skills/r6-run-experiment/families/tool-safety.md e0d1a7158a7c7fd71725ab439ac45d92ef102f095f7991084939e422ca92eb5d
+[.claude/skills/r6-plan-experiment/SKILL.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+[.claude/skills/r6-replay-verify/SKILL.md]
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+[.claude/skills/r6-run-experiment/families/critique-theory-mgl.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/metric-validity.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/pipeline-provenance.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/plan-adherence.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/production-album.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/recorded-llm-plans.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-run-experiment/families/tool-safety.md]
+python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
+python -I scripts/experiments/studio.py op status --session <session>
+python -I scripts/experiments/studio.py op run --session <session>
+python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
+python -I scripts/experiments/studio.py op replay --session <session>
+python -I scripts/experiments/studio.py op report --session <session>
+[.claude/skills/r6-new-experiment/SKILL.md]
+python -I scripts/experiments/studio.py op new-experiment <name>
+python -I scripts/experiments/studio.py op freeze <name>
+python -I scripts/experiments/run_experiment.py --entry docs/lab/experiments/<name>/prereg.md --bin <bin>
+python -I scripts/experiments/studio.py op verify --session exp-<name> --chain --schema
+python -I scripts/experiments/studio.py op replay --session exp-<name>

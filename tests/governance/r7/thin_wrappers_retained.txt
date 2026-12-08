@@ -1,0 +1,10 @@
+# MG-961 governance.r7_thin_wrappers: Python under scripts/experiments that keeps its logic (not scanned).
+# One entry per line: <path or glob> | <region start text> | <region end text> | <reason and end condition>
+# An empty region retains the whole file; a region runs from the first line containing the start text through the
+# first later line containing the end text (or the next top-level `def `/`class ` when the end text is `def`).
+scripts/experiments/e[0-9][0-9]/*.py |  |  | per-entry analysis scripts (equivalence-checklist section 2); move per entry in the migration groups
+scripts/experiments/theory_reference/*.py |  |  | independent theory reference (inventory review I2); stays Python until Round 8
+scripts/experiments/citations.py |  |  | citations (owner Q5, CLAUDE.md); stays Python
+scripts/experiments/stats.py |  |  | stats parity oracle until governance.r6_stats_parity covers every method
+scripts/experiments/studio.py | client (MG-752) | # END generated studio api | generated studio client and its writer (api.<command> wrappers); retained Python
+# corpus.py load_stored (E48, MG-940 W5) is not in corpus.py at this revision (it lives with E48's analysis, which the e[0-9][0-9] entry retains).

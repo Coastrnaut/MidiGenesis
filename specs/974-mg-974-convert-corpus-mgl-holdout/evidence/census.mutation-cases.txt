@@ -1,0 +1,9 @@
+# MG-974 governance.r6_corpus_census: old = test_corpus_census.py, new = mg_core_tests corpus_census_check. The recorded
+# sources were lost on 2026-12-07: on the repository both sides print the same skip line (skip-1). regen-inv-1 runs both
+# on a mirror whose listed sources are present but synthetic (@WORK@/cs-regen): the regenerated census differs from the
+# committed one. The groups counts, records, sections, privacy and planted cannot be reached without the recorded data;
+# census-unreachable.md logs them with the reason (not counted as passed).
+# id|kind|old command|old condition|new command|new condition
+skip-1|baseline|@PYTHON@ -I @SRC@/tests/r6/corpus/test_corpus_census.py|pass=corpus census: SKIPPED \(local evidence not available|@CORE_TESTS@ corpus_census_check @BIN@/midigenesis_studio_core.exe @SRC@ @WORK@/n-cs-skip|pass=corpus census: SKIPPED \(local evidence not available
+# Listed sources present but not the recorded ones: the census regenerated from them differs from the committed census.
+regen-inv-1|mutation|@PYTHON@ -I @WORK@/cs-regen/tests/r6/corpus/test_corpus_census.py|pass=corpus census: OK|@CORE_TESTS@ corpus_census_check @BIN@/midigenesis_studio_core.exe @WORK@/cs-regen @WORK@/n-cs-regen|pass=corpus census: OK

@@ -335,6 +335,11 @@
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
     },
     {
+      "glob": "tests/r6/operator/skills/old_commands.txt",
+      "class": "input",
+      "why": "MG-961 old skill command lines captured at 20f04eb27: each [path] section header records the sha256 of the old skill file it was read from (provenance of the capture), not an output pin; governance.r7_skills_executables runs the lines"
+    },
+    {
       "glob": "tests/r6/operator/transcript/*.cmake",
       "class": "input",
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
@@ -363,6 +368,11 @@
       "glob": "tests/r6/mgl/taxonomy/*.json",
       "class": "input",
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
+      "glob": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
     },
     {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
@@ -7151,6 +7161,12 @@
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
     },
     {
+      "path": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
+    },
+    {
       "path": "tests/r6/mgl/versions-v2/manifest.json",
       "class": "determinism",
       "count": 35,
@@ -7256,6 +7272,12 @@
       "class": "input",
       "count": 1,
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
+    },
+    {
+      "path": "tests/r6/operator/skills/old_commands.txt",
+      "class": "input",
+      "count": 11,
+      "why": "MG-961 old skill command lines captured at 20f04eb27: each [path] section header records the sha256 of the old skill file it was read from (provenance of the capture), not an output pin; governance.r7_skills_executables runs the lines"
     },
     {
       "path": "tests/r6/operator/transcript/transcript_chain.cmake",
