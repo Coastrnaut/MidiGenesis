@@ -46,7 +46,7 @@ contracts merged). Build and ctest only through the build token, `-j 8`, below n
 ## Phase 6: Polish
 
 - [x] T016 Add the path-map proposals (skill command lines old to new; transcript `skills[].sha256` declared 5.3) to docs/lab/engineering/rounds/round7/equivalence/orchestration.md — done: two skill path-map rows; skills[].sha256 declared under rule 5.3
-- [ ] T017 Confirm `git diff main -- scripts/experiments docs/lab/paper/v2/deviation-log.md docs/lab/engineering/rounds/round6/claim-table-rules.md` is empty
+- [x] T017 Confirm `git diff main -- scripts/experiments docs/lab/paper/v2/deviation-log.md docs/lab/engineering/rounds/round6/claim-table-rules.md` is empty — done: empty against origin/main cfa92d174 (also docs/lab/paper/deviations.md and experiments-r6.md); 0 skill lines on studio.py op or run_experiment.py
 - [ ] T018 Build Release (agent-ninja-release) and run `ctest -R "^(governance\.r7_thin_wrappers|governance\.r7_skills_executables|governance\.r6_operator_skills_.*)$"` then the full Release ctest after the final `git merge main`, through the build token
 
 ## Dependencies
