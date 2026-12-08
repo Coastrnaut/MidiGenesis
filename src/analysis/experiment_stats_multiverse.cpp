@@ -426,6 +426,12 @@ std::string robustnessLabel(double share) { return share >= 0.9 ? "robust" : (sh
 
 }  // namespace
 
+Json multiversePreregistered(const Json& decl, const Json& rows) { return preregisteredOf(multiverseDimensions(decl, rows)); }
+
+Json analyseSpecificationRow(const Json& rows, const Json& options, const Json& decl, int resamples) {
+    return analyseSpecification(rows, options, decl, resamples);
+}
+
 std::string pyJsonDumps(const Json& value, int indent) {
     std::string out;
     dumpPy(out, value, indent, 0);
