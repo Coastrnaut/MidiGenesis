@@ -68,6 +68,9 @@ struct EntryDef {
     std::map<std::string, std::function<mg::Json(const EntryInput&)>> steps;
 };
 
+EntryDef e02Entry();  // MG-930
+EntryDef e17Entry();  // MG-932
+EntryDef e29Entry();  // MG-933
 EntryDef e59Entry();  // MG-934
 // Round 7 M6 (MG-945 E05/E08, MG-946 E09/E11/E10)
 EntryDef e05Entry();

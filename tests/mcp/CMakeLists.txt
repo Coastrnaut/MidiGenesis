@@ -61,15 +61,50 @@ add_test(NAME mcp.stdio_noise
             -DEXPECTED=${_mcp_interop}/noise.expected.jsonl -DEXPECT_LINES=11 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/mcp_stdio_test.cmake"
     WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
 # The server must answer while stdin stays open (interactive MCP clients); piping a whole file would hide buffering bugs.
-find_package(Python3 3.10 COMPONENTS Interpreter)
+find_package(Python3 3.10 COMPONENTS Interpreter)  # kept: later included files may use Python3_EXECUTABLE
 # MG-611 core.role_toolsets_doc: mg_repo_check role-toolsets-doc, tests/repo_check/batches/r6-280.cmake (MG-862).
-if(Python3_EXECUTABLE)
-  add_test(NAME mcp.stdio_interactive COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.py" $<TARGET_FILE:midigenesis_mcp>)
-  set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
-  # MG-201: a scripted MCP host drives a compose-analyze-revise-export session through the real executable in both eras, offline.
-  add_test(NAME mcp.end_to_end COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_end_to_end.py" $<TARGET_FILE:midigenesis_mcp>)
-  set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
-endif()
+mg_r7_converted_test(
+    NAME mcp.stdio_interactive
+    PROGRAM mcp_interactive_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_interactive_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_mcp
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/mcp_interactive_check.py)
+add_test(NAME mcp.stdio_interactive COMMAND mg_core_tests mcp_interactive_check $<TARGET_FILE:midigenesis_mcp>)
+set_tests_properties(mcp.stdio_interactive PROPERTIES PASS_REGULAR_EXPRESSION "mcp_interactive: OK")
+# MG-201: a scripted MCP host drives a compose-analyze-revise-export session through the real executable in both eras, offline.
+mg_r7_converted_test(
+    NAME mcp.end_to_end
+    PROGRAM mcp_end_to_end RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/mcp_end_to_end.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_mcp
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/mcp_end_to_end.py)
+add_test(NAME mcp.end_to_end COMMAND mg_core_tests mcp_end_to_end $<TARGET_FILE:midigenesis_mcp>)
+set_tests_properties(mcp.end_to_end PROPERTIES PASS_REGULAR_EXPRESSION "mcp_end_to_end: OK" TIMEOUT 300)
+# MG-199 fixture freshness (MG-968): the cmake -P generator regenerates the adversarial fixture and compares it with
+# the committed copy (CRLF read as LF).
+mg_r7_converted_test(
+    NAME mcp.adversarial_fixture_fresh
+    SCRIPT tests/scripts/mcp_adversarial_fixture.cmake
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    FIXTURES "${PROJECT_SOURCE_DIR}/tests/fixtures/mcp/fuzz"
+    OLD_HARNESS tests/scripts/mcp_adversarial_fixture.py)
+add_test(NAME mcp.adversarial_fixture_fresh
+    COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/adversarial_fixture_fresh"
+            -P "${PROJECT_SOURCE_DIR}/tests/scripts/mcp_adversarial_fixture.cmake")
+set_tests_properties(mcp.adversarial_fixture_fresh PROPERTIES PASS_REGULAR_EXPRESSION "adversarial fixture fresh: OK lines=28" TIMEOUT 60)
+# Planted MCP server for the MG-968 mutation cases only (evidence/mutation-run.cmake); no CTest runs it.
+mg_test_program(mg_core_tests mcp_buffering_standin "${CMAKE_CURRENT_SOURCE_DIR}/scripts/standins/mcp_buffering_standin.cpp")
+target_link_libraries(mcp_buffering_standin PRIVATE mg_test_harness)
+mg_apply_flags(mcp_buffering_standin)
 # Negative control: the purity check must reject a program that prints a banner on stdout (the CLI's version line).
 add_test(NAME mcp.stdio_purity_negative
     COMMAND ${CMAKE_COMMAND} -DEXE=$<TARGET_FILE:midigenesis> -DINPUT=${_mcp_interop}/modern_2026-07-28.in.jsonl

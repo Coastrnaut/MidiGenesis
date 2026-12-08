@@ -47,6 +47,9 @@ add_library(mg_evidence_lib STATIC
     entries/pyjson.cpp
     entries/recorded.cpp
     entries/entry.cpp
+    entries/e02.cpp
+    entries/e17.cpp
+    entries/e29.cpp
     entries/e59.cpp
     entries/m6common.cpp  # Round 7 M6 (MG-945, MG-946)
     entries/e05.cpp

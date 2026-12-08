@@ -91,21 +91,28 @@ add_test(NAME core.r6_revision_provenance COMMAND mg_core_tests r6_revision_prov
 set_tests_properties(core.r6_revision_provenance PROPERTIES PASS_REGULAR_EXPRESSION "r6_revision_provenance_check: OK")
 # cli.r6_version_json: `--version --json` of midigenesis (and midigenesis_ws, midigenesis_ws_mcp in Qt trees), the
 # configure-time source commit capture (clean, -dirty, outside git) and the reproducibility manifest's build object.
-if(Python3_EXECUTABLE)
-    set(_mg_r6vj_args $<TARGET_FILE:midigenesis> "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_version_json")
-    if(MIDIGENESIS_BUILD_QT)
-        list(APPEND _mg_r6vj_args $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_ws_mcp>)
-    endif()
-    add_test(NAME cli.r6_version_json
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_version_json_check.py" ${_mg_r6vj_args})
-    set_tests_properties(cli.r6_version_json PROPERTIES PASS_REGULAR_EXPRESSION "r6_version_json_check: OK" TIMEOUT 300)
-    find_package(Git QUIET)
-    if(MIDIGENESIS_BUILD_QT)
-        set_tests_properties(cli.r6_version_json PROPERTIES
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
-    endif()
-    if(GIT_EXECUTABLE)
-        set_property(TEST cli.r6_version_json APPEND PROPERTY ENVIRONMENT "MG_GIT=${GIT_EXECUTABLE}")
-    endif()
+set(_mg_r6vj_args $<TARGET_FILE:midigenesis> "${CMAKE_COMMAND}" "${PROJECT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/r6_version_json")
+if(MIDIGENESIS_BUILD_QT)
+    list(APPEND _mg_r6vj_args $<TARGET_FILE:midigenesis_ws> $<TARGET_FILE:midigenesis_ws_mcp>)
+endif()
+mg_r7_converted_test(
+    NAME cli.r6_version_json
+    PROGRAM r6_version_json_check RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/scripts/r6_version_json_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/r6_version_json_check.py)
+add_test(NAME cli.r6_version_json
+    COMMAND mg_core_tests r6_version_json_check ${_mg_r6vj_args})
+set_tests_properties(cli.r6_version_json PROPERTIES PASS_REGULAR_EXPRESSION "r6_version_json_check: OK" TIMEOUT 300)
+find_package(Git QUIET)
+if(MIDIGENESIS_BUILD_QT)
+    set_tests_properties(cli.r6_version_json PROPERTIES
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+endif()
+if(GIT_EXECUTABLE)
+    set_property(TEST cli.r6_version_json APPEND PROPERTY ENVIRONMENT "MG_GIT=${GIT_EXECUTABLE}")
 endif()
 # cli.usage_exit_code: exact exit code 2, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).

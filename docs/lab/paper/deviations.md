@@ -165,3 +165,34 @@ Every post hoc analysis is labelled exploratory, reads the saved run outputs, an
     - The pre-plan look disclosed in the plan (one plan compiled once to learn the hash convention; keyword frequencies
       over the plans) stands. The manuscript summarises this entry in Section 4.5 and Appendix F.2 and lists the items
       in Appendix G.8.
+
+23. **2026-12-07, the recorded corpus is regenerated after the original files were lost (X38; owner-approved).**
+   - *What happened.* Thirteen of the fourteen recorded-corpus sources in `scripts/experiments/corpus_sources.json`
+     were found missing on disk on 2026-12-07: the MG-286 real arms (Claude and Qwen runs, comparative report and run
+     metadata), the eight MG-375 runs and comparisons, and the MG-642 real song. `.autonomy/evidence/` is gitignored and
+     was never tracked; the folder was recreated on 2026-12-05. No backup, git object, Recycle Bin copy or shadow copy
+     was found. The fourteenth source (MG-201 client session) was restored byte-identically from its committed copy and
+     verified against the census `files_sha256`. The files were last read on 2026-12-03 (X8) and 2026-12-04 (census).
+   - *Historical record.* The census of 2026-12-04 (`docs/lab/engineering/rounds/round6/results/corpus-census.json`,
+     a77af7308) stays the description of the original corpus, and so do the analyses that read it: X8
+     (`docs/lab/paper/exp/x8-results.json`) and the MGL error taxonomy (`results/mgl-error-taxonomy.json`). Their
+     figures are not changed or recomputed. Figures that came only from the raw files (X8's repair-turn split and the
+     in-loop tool-call counts) stay as reported and are marked "not re-verifiable after the 2026-12-07 loss".
+   - *Owner decisions (2026-12-07).* Option (c), regenerate. Spend: up to 80 USD from the 100 USD buffer of the
+     2026-12-07 key budget, hard stop at the cap, same prompts and parameters. This entry was approved by the owner,
+     append-only, before any rerun.
+   - *Replacement.* New runs reproduce the same cell grid, prompts (the 30 tuning prompts, no holdout), models and
+     settings, seeds and harness turn structure (two repair turns with full diagnostics; read-only tools in the tool
+     arms), as listed in the regeneration specification. The new sources get new names and paths and a new census.
+     Old names and hashes are never reused for new bytes.
+   - *Effect on entries.* E56 (MG-811), E57 (MG-812), E58 (MG-813) and E13 (MG-778) run on the regenerated corpus in
+     place of "the MG-286 record" (E13 also on the regenerated MG-375 runs and the restored MG-201 session). E48 stage 2
+     runs on regenerated MG-642 critique items with a rebuilt stored manifest. The recorded-plan strata of E02 (S1/S2),
+     E04 (one negative source), E07 (secondary), E29, E44 and E59 use the regenerated accepted plans. No question,
+     unit, measure, threshold, test, multiplicity family or decision rule changes. The new corpus is a new sample from
+     a later build and possibly a later model snapshot (model ids as returned are recorded); results are reported as on
+     the regenerated corpus and are not presented as the original record.
+   - *Effect on the paper.* X8's cross-build findings stay as reported on the original corpus. Re-measured X8 figures
+     on the regenerated corpus are reported beside the originals and labelled as a new sample.
+   - *Prevention.* Each run folder gets a sha256 manifest at the end of the run and an immediate copy outside the
+     working tree, and its census is committed the same day.

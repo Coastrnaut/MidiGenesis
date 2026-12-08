@@ -1,0 +1,58 @@
+{
+ "command": "analyze form-score",
+ "content_hash": "8fa98ef3b92fd886d447c4e96ce27766dcd91bccf11f3c6eef0567a34f000d8c",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bars": 64,
+  "boundaries": [
+   0,
+   4,
+   12,
+   16,
+   24,
+   32,
+   36,
+   44,
+   52,
+   60
+  ],
+  "count_ok": false,
+  "input": {
+   "file": "pop.mid",
+   "sha256": "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a"
+  },
+  "labels": [
+   0,
+   1,
+   2,
+   3,
+   1,
+   2,
+   3,
+   4,
+   3,
+   5
+  ],
+  "labels_text": "ABCDBCDEDF",
+  "order_ok": false,
+  "parameters": {
+   "half_kernel_bars": 2,
+   "min_bars": 2,
+   "same_label_cosine": 0.95,
+   "threshold_sd": 0.0
+  },
+  "schema": "mg.form_score/1",
+  "score": 0.0,
+  "target": [
+   0,
+   1,
+   2,
+   1,
+   2
+  ]
+ },
+ "revision": "rev_01a25251-1d25-7dbf-ade9-b34c1bd6be82",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

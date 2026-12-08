@@ -1,0 +1,15 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case create-inv-1 kind=mutation old=fail new=fail agree=yes
+case set-inv-1 kind=mutation old=fail new=fail agree=yes
+case tracks-inv-1 kind=mutation old=fail new=fail agree=yes
+case sequence-inv-1 kind=mutation old=fail new=fail agree=yes
+case arc-inv-1 kind=mutation old=fail new=fail agree=yes
+case history-inv-1 kind=mutation old=fail new=fail agree=yes
+case roundtrip-inv-1 kind=mutation old=fail new=fail agree=yes
+case export-inv-1 kind=mutation old=fail new=fail agree=yes
+case export-inv-2 kind=mutation old=fail new=fail agree=yes
+case export-inv-3 kind=mutation old=fail new=fail agree=yes
+case metrics-inv-1 kind=mutation old=fail new=fail agree=yes
+case structure-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=14
