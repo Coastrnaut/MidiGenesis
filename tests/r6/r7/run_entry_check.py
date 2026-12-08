@@ -92,7 +92,7 @@ class Case:
         return subprocess.run([self.a.mg_evidence, "run", *args, "--root", str(root), *extra], capture_output=True,
                               timeout=1200, cwd=str(cwd))
 
-    def pair(self, name, pl, args, want_exit=None, compare_dir="out"):
+    def pair(self, name, pl, args, want_exit=None, compare_dir="out", declared=None):
         """Both runners on pl.root; returns (old tree, new tree, old proc, new proc)."""
         root, park = pl.root, pl.tmp / f"old-{name}"
         r_old = self.old(root, args, pl.tmp)
@@ -100,6 +100,8 @@ class Case:
             shutil.move(str(root / compare_dir), str(park))
         r_new = self.new(root, args, pl.tmp)
         t_old, t_new = tree(park), tree(root / compare_dir)
+        if declared:  # declared 5.3 fields, blanked in both trees before the comparison
+            t_old, t_new = ({k: declared(k, v) for k, v in t.items()} for t in (t_old, t_new))
         diffs = tree_diff(t_old, t_new)
         expect(r_old.returncode == r_new.returncode, f"{name}: exit old {r_old.returncode} new {r_new.returncode}: "
                f"{r_new.stderr.decode('utf-8', 'replace')[-600:]}")

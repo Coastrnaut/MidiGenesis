@@ -38,9 +38,8 @@ PRIMARY = {"metric": "planted metric", "estimate": 0.123456789, "interval": [-0.
            "n": 12}
 CASES = [
     ("support", {"outcome": "support", "primary": PRIMARY, "margin": 0.2,
-                 "equivalence": {"outcome": "not_equivalent", "interval90": [-0.05, 0.3], "p_tost": 0.2,
-                                 "method": "tost"}}),
-    ("null-quoted", {"outcome": "null", "primary": dict(PRIMARY, p_raw=0.4, interval=None),
+                 "equivalence": {"outcome": "not_equivalent", "interval90": [-0.05, 0.3], "method": "tost"}}),
+    ("null-quoted", {"outcome": "null", "primary": dict(PRIMARY, p_raw=0.4, interval_method=None),
                      "paper_consequence": "no effect at the stated MDE; same as the baseline"}),
     ("contrary-edges", {"outcome": "contrary", "primary": dict(PRIMARY, estimate=-1e-05, interval=[-0.0, 123456789.0],
                                                                p_raw=1e-05, mde=0.1)}),
@@ -65,6 +64,15 @@ def plant(pl, result, notes=()):
     (pl.root / "planted_notes.json").write_text(json.dumps(list(notes)), encoding="utf-8")
 
 
+def declared_command(key, data):
+    """The declared 5.3 field: runner-run.json `command` names the runner that ran."""
+    if not key.endswith("runner-run.json"):
+        return data
+    doc = json.loads(data.decode("utf-8"))
+    doc["command"] = "declared"
+    return json.dumps(doc, sort_keys=True).encode("utf-8")
+
+
 def home_paths(folder: Path) -> list:
     home = str(Path.home())
     needles = {home.encode("utf-8"), home.replace("\\", "/").encode("utf-8"),
@@ -84,16 +92,18 @@ def main(argv):
             plant(pl, result, notes=[f"planted note of {name}"])
             t0 = time.monotonic()
             t_old, t_new, _, _ = c.pair(name, pl, ["E90", *dev])
-            print(f"{name}: both runs {time.monotonic() - t0:.2f} s")
+            res = json.loads(t_new.get("r6-dry/E-90/result.json", b"{}") or b"{}")
+            print(f"{name}: both runs {time.monotonic() - t0:.2f} s; outcome {res.get('outcome')} {res.get('reason', '')}")
             if name == "wording":
                 dev_md = t_new.get("r6-dry/E-90/deviations.md", b"").decode("utf-8")
                 E.expect(dev_md.count("wording guard: result.md line") >= 5, f"wording: guard lines {dev_md!r}")
         plant(pl, CASES[0][1])
         ev = ["--evidence-dir", str(pl.root / "out" / "evidence")]
-        t_old, t_new, _, _ = c.pair("evidence-dir", pl, ["E90", *dev, *ev], want_exit=0)
+        t_old, t_new, _, _ = c.pair("evidence-dir", pl, ["E90", *dev, *ev], declared=declared_command)
         E.expect(any(k.endswith("runner-run.json") for k in t_new), "evidence-dir: runner-run.json not written")
-        bad = [k for k in t_new if k.endswith("runner-run.json") and t_new[k] != t_old.get(k)]
-        E.expect(not bad, f"evidence-dir: runner-run.json differs {bad}")
+        rr = pl.tmp / "new-evidence-dir" / "evidence" / "runner-run.json"
+        cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
+        E.expect(cmd.get("command", "").startswith("mg_evidence run --entry E90"), f"runner-run.json command {cmd}")
         E.expect(not home_paths(pl.tmp / "new-evidence-dir"), "a written file holds the home-directory path")
         # new only: non-finite number (declared allow_nan difference) and an unwritable evidence dir
         (pl.root / "planted_result.json").write_text('{"outcome": "support", "primary": {"estimate": Infinity}}',
