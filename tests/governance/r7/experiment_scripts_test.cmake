@@ -66,6 +66,7 @@ set(_ex "")
 set(n_ex 0)
 file(STRINGS "${_HERE}/experiment_scripts_exemptions.txt" _rows REGEX "^[^#]")
 foreach(row IN LISTS _rows)
+    string(REPLACE ";" "," row "${row}")  # a ';' in a reason would split the row
     string(REPLACE "|" ";" c "${row}")
     list(LENGTH c nc)
     if(NOT nc EQUAL 4)
