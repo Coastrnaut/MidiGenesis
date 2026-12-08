@@ -23,7 +23,7 @@ import run_experiment as RX  # noqa: E402
 import stats  # noqa: E402
 
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py"  # MG-942: oracle export
-E04 = Path(os.environ["MG_R7_ORACLE_E04"]) / "scripts" / "experiments" / "e04" / "analysis.py"  # MG-943: oracle export
+E04 = Path(os.environ.get("MG_R7_ORACLE_E04", "MG_R7_ORACLE_E04-unset")) / "scripts" / "experiments" / "e04" / "analysis.py"  # MG-943: oracle export
 TYPES = ["exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"]
 
 

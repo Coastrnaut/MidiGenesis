@@ -314,20 +314,15 @@ def source_problems(text):
 
 def raising_cases(c, old, dev_bin):
     """T017/T026 (FR-012): no E32 input reaches a raising statistic (the primary needs two songs, so t_interval never
-    divides by n - 1 = 0; the McNemar rows count at most 24 songs x 10 copies = 240 discordant pairs, far below the
-    1,030 where 2 ** n overflows a float). The raising path is therefore checked at its two ends: the oracle's and the
-    C++ port's McNemar both raise OverflowError past that size, and the runner turns an `entry analyze` exit 1
-    `entry.analysis_error` "OverflowError: ..." into that Python exception, so Run records not_run
-    "analysis_error: OverflowError" exactly as when the old analysis raised."""
+    divides by n - 1 = 0, and the exact McNemar works on Python-sized integers in both the oracle and the C++ port's
+    PyInt, so no pair count raises). The raising path is therefore checked at the runner's end, the only place left:
+    an `entry analyze` exit 1 `entry.analysis_error` "OverflowError: ..." becomes that Python exception, so Run records
+    not_run "analysis_error: OverflowError" exactly as when the old analysis raised."""
     import stats
-    try:
-        stats.mcnemar_exact(1100, 0)
-        raised = None
-    except OverflowError:
-        raised = "OverflowError"
-    c.expect(raised == "OverflowError", "raising: the oracle's exact McNemar raises OverflowError past 1,030 pairs")
+    c.expect(stats.mcnemar_exact(1100, 1) == 0.0 and stats.mcnemar_exact(600, 600) == 1.0,
+             "raising: the oracle's exact McNemar does not raise at large pair counts (big-integer division)")
     c.expect(len(old.SONGS) * len(old.TYPES) * len(old.PLANT_SEEDS) < 1030,
-             "raising: E32's McNemar rows stay below the overflow size (no registered input raises)")
+             "raising: E32's McNemar rows stay small (24 songs x types x copies)")
     env = {"schema": "mg.evidence.cli/1", "ok": False,
            "error": {"code": "entry.analysis_error", "message": "OverflowError: integer division result too large"}}
 
