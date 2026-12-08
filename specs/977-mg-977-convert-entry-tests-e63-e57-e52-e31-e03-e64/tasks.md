@@ -1,0 +1,90 @@
+# Tasks: Convert the in-process entry tests e63, e57, e52, e31, e03 and e64 to fixture-fed CTest tests
+
+**Input**: Design documents from `specs/977-mg-977-convert-entry-tests-e63-e57-e52-e31-e03-e64/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
+**When implementable**: M1 (MG-930..934), M2 (MG-936, MG-937) and M3 (MG-938, itself parked until M1 and C29) merged with
+their entry commands and equivalence reports; HA (MG-966..969), HB (MG-970..973), HC (MG-974..975) merged. Implement does
+not start before then (pipelined Spec Kit).
+**Tests**: this feature is a test conversion; every task produces or proves a test.
+
+## Phase 1: Setup
+
+- [ ] T001 Merge main into the group branch and confirm the predecessors' artifacts exist: `mg_evidence entry describe --entry E63|E57|E52|E31|E03|E64`, `entry step` for E57 (random-plans), E52 (passages), E31 (briefs), E64 (perturbations, writer), tests/harness/ (mg_test_harness, mutation_driver.cmake), tests/r6/r7/recorded-fixtures.json, the MG-975 kit helper, tests/r6/r7/residual_template.py and the stand-in under tests/r6/holdout/; record their commits in specs/977-mg-977-convert-entry-tests-e63-e57-e52-e31-e03-e64/evidence/predecessors.md
+- [ ] T002 Re-verify every condition-10 citation marked "HD" in the spec annex at the merge-base, including the E52 fixtures-generate data-model difference (src/cli/studio_theory_fixtures.cpp:183, 196-197) and the absence of an `album links` emitter for E31; write corrections (if any) to specs/977-.../amendments/001.md (never edit spec.md after its gate); record the E52 data-model difference and the missing E31 `album links` emitter as reported gaps for the lead in specs/977-.../evidence/equivalence-notes.md (spec Edge Cases)
+- [ ] T003 Take the T2 property snapshot of main with `props-snapshot` (REGEX `^research\.r6_e(63|57|52|31|03|64)`) into specs/977-.../evidence/props-before.txt and write specs/977-.../evidence/props-allowed.txt (FAIL_REGULAR_EXPRESSION addition, the six new `_dry_run` names, the command change; FR-016)
+
+## Phase 2: Foundational (blocking all stories)
+
+- [ ] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log (planted case names and verdicts) to specs/977-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` for the mutation run
+- [ ] T005 Write the old assertion inventory per file (MG-966 counting rule) as the skeleton of specs/977-.../evidence/assertion-map-eNN.md for the six entries (E63 29, E57 26, E52 38, E31 36, E03 41, E64 34)
+
+## Phase 3: User Story 1 - Fixture-fed tests (P1) MVP
+
+Independent test: `ctest -R "^research\.r6_e(63|57|52|31|03|64)$"` prints each OK line.
+
+- [ ] T006 [P] [US1] Capture the E63 real-shaped fixtures (adherence, lab arm with manifest.grammar and defaulted) on D inputs, append rows to tests/r6/r7/recorded-fixtures.json and list them with sha256 and class in tests/r6/e63/fixtures/manifest.json ("every file in fixtures/ is listed; every P file names its base real-shaped fixture; no I file is an outcome"); sealed-brief cases use only the tests/r6/holdout stand-in
+- [ ] T007 [P] [US1] Same for E57 in tests/r6/e57/fixtures/ (adherence, lab arm with constraint_set/key/genre, snapshot and reproduce files)
+- [ ] T008 [P] [US1] Same for E52 in tests/r6/e52/fixtures/ (catalog, theory key, key batch, fixtures generate as written by the emitter, error envelope)
+- [ ] T009 [P] [US1] Same for E31 in tests/r6/e31/fixtures/ (auto album, auto log, album arc, album relations, album duplicates on tests/fixtures/album/*.mgl); the `album links` keys only as P files labelled "emitter absent"
+- [ ] T010 [P] [US1] Same for E03 in tests/r6/e03/fixtures/ (catalog, plan set, smf dump --notes, export) on tests/fixtures/mgl/genres/*.mgl; R6-004 songs only as I intermediates (note hashes, plan-set records)
+- [ ] T011 [P] [US1] Same for E64 in tests/r6/e64/fixtures/ (analyze report metrics, catalog, metric cards, export files, smf dump notes, lab perturb)
+- [ ] T012 [P] [US1] Write the E63 planted fixtures for its 8 planted cases and tests/r6/e63/test_e63.cpp check blocks 1-3 (manifest, baseline, planted cases) against hand-written constants, including the sha256 pin of scripts/experiments/prompt_attributes.json
+- [ ] T013 [P] [US1] Write the E57 planted fixtures for its 4 planted cases and tests/r6/e57/test_e57.cpp blocks 1-3, feeding `entry step --step random-plans` per attempt in the step-list order (FR-017); pin seed 2026 primary and seed 7 description
+- [ ] T014 [P] [US1] Write the E52 planted fixtures for its 8 planted cases (including the BAR_P0 support key batch and the FR-002 group-hash match and mismatch fixtures-generate outputs) and tests/r6/e52/test_e52.cpp blocks 1-3, running `entry step --step passages` then analyze once
+- [ ] T015 [P] [US1] Write the E31 planted fixtures for its 6 planted cases (with the raw-table checks of the crash case) and tests/r6/e31/test_e31.cpp blocks 1-3, running `entry step --step briefs` then analyze once
+- [ ] T016 [P] [US1] Write the E03 planted fixtures for its 8 planted cases and tests/r6/e03/test_e03.cpp blocks 1-3; the check that the analysis source does not name the holdout builds the text at run time from the `@HOLDOUT@` token
+- [ ] T017 [P] [US1] Write the E64 planted fixtures for its 8 planted cases and tests/r6/e64/test_e64.cpp blocks 1-3, feeding `entry step --step perturbations` and `--step writer` per song (FR-017); pin the card_inputs format-loss rule
+- [ ] T018 [US1] Add condition-10 blocks (block 5) to the six programs: one missing-required-key fixture per required key group (exit 5 naming key and file) and one missing-optional-key fixture per optional key (old default kept), per the spec annex
+- [ ] T019 [US1] Add condition-5 blocks (block 6): one planted raise case per entry (E63 adherence without score_vs_plan, E57 lab arm without constraint_set, E52 key without mode, E31 auto album without outcome, E03 smf dump without notes, E64 export without files); log the old oracle's `analysis_error:<PythonType>` and mark the type name as the declared difference in specs/977-.../evidence/equivalence-notes.md
+- [ ] T020 [US1] Move the dry runs into tests/r6/eNN/test_eNN_dry_run.cpp for all six (runner subprocess, old dry-run assertions copied exactly; E52's three phases in one test; E63 on the stand-in holdout)
+
+## Phase 4: User Story 2 - Recorded-input refusals (P1)
+
+Independent test: block 4 of each program logs five refusals and one call-log difference.
+
+- [ ] T021 [P] [US2] Add block 4 (O10) to the six programs with the MG-975 kit variants unlisted, hash_mismatch, other_run_id, missing, no_manifest (exit 7, refusal code, attempt line, no result.json) and extra_call/reordered_call (call-log difference reported)
+
+## Phase 5: User Story 3 - T3 exact assertions (P1)
+
+Independent test: the maps of E63, E52, E31, E03 list every T3 assertion as kind `exact`.
+
+- [ ] T022 [P] [US3] Fill the `exact` rows: E63 sealed briefs never read (old 153, 171-174, 239-240), E52 `as` arm not run (old 120-123), E31 B-C (old 142-144, 149) plus the new B = C contract check, E03 ENERGY (old 134, 140, 154-156, 193-195, 211-213) in specs/977-.../evidence/assertion-map-eNN.md
+- [ ] T023 [US3] Add the new E31 check of the record the merged MG-937 contract defines for B = C to tests/r6/e31/test_e31.cpp; if the contract defines no not_estimable record, assert the contract as merged and report the gap to the lead in specs/977-.../evidence/equivalence-notes.md
+
+## Phase 6: User Story 4 - Residual Python (P2)
+
+Independent test: `governance.r7_residual_python` reports the six entries converted with zero sites in neither place.
+
+- [ ] T024 [US4] Write tests/r6/e52/residual_e52.py (BAR_P0 describe check) from the MG-975 template, constants only through `mg_evidence entry describe`; add block 7 (residual subprocess, `residual_e52: OK` required) to tests/r6/e52/test_e52.cpp
+- [ ] T025 [US4] Add every baseline and extra site (E52 17, E03 11, E57 2, E64 2, E63 1, E31 1, plus the annex extras) with its disposition (residual or `unneeded: <mechanism>`) to the six maps
+
+## Phase 7: User Story 5 - Names, properties and verdicts (P1)
+
+Independent test: props-compare OK; mutation run OK.
+
+- [ ] T026 [US5] Register the six programs in tests/r6/experiments.cmake with `mg_r7_converted_test()` (contracts/converted-tests.md allow-lists; `if(Python3_FOUND AND TARGET mg_evidence)`), keeping names, LABELS, PASS_REGULAR_EXPRESSION, TIMEOUT (E63 900, E57 900, E52 600, E31 900, E03 1200, E64 300) and E03 PROCESSORS 2, adding FAIL_REGULAR_EXPRESSION `FAIL [A-Za-z0-9_.-]+:`; register the six dry-run tests inside `if(TARGET midigenesis_ws)` with the contract timeouts (new names, so not a T2 difference; E03 dry run keeps PROCESSORS 2) and add their keys to tests/honesty-reasons.json
+- [ ] T027 [US5] Add block 8 (sha256 pin of scripts/experiments/frozen.json) to each program; confirm `freeze --check` OK and no diff in the FR-014 files (frozen.json, multiplicity_registry.json, prompt_attributes.json, holdout_attributes.json, docs/lab/engineering/protocol/prompts/tuning.json and holdout.json, tests/fixtures/r6/manifest.json) and the deviation-log registration rows
+- [ ] T028 [US5] Write specs/977-.../evidence/mutation-cases.txt (every planted case plus one `<group>-inv-<n>` per assertion group) and run the MG-966 mutation driver on old and new; save the log as specs/977-.../evidence/mutation.log (`mutation run: OK`)
+- [ ] T029 [US5] Run `map-lint` on the six maps and `props-compare` against props-before.txt with props-allowed.txt; save outputs to specs/977-.../evidence/
+- [ ] T030 [US5] In the same commit as the proof, delete tests/r6/e63/test_e63.py, tests/r6/e57/test_e57.py, tests/r6/e52/test_e52.py, tests/r6/e31/test_e31.py, tests/r6/e03/test_e03.py and tests/r6/e64/test_e64.py
+
+## Phase 8: Polish and cross-cutting
+
+- [ ] T031 Run `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r7_fixture_regeneration`, `governance.r7_residual_python` and the feature regex of SC-001 through the build token; confirm `git diff --stat main -- src include tools` is empty (FR-018) and that no committed file under tests/r6/e63, e57, e52, e31, e03, e64 contains the holdout path text (FR-004, `@HOLDOUT@` token only)
+- [ ] T032 Record per-entry time spent against FR-019 in specs/977-.../evidence/predecessors.md; if the feature passes 3 h, split the remainder into MG-977b (E52 first, rule 7) and report
+- [ ] T033 `git merge main`, full Release ctest through the build token, report per feature
+
+## Dependencies
+
+- Phase 1 -> Phase 2 -> US1 (T006-T011 before T012-T017; T018-T020 after T012-T017) -> US2, US3, US4 in parallel -> US5 (T026-T030 last; T030 only after T028 and T029 pass) -> Phase 8.
+- T026, T027 and T030 land in one commit together with the proof of T028 and T029 (FR-013).
+- Entries are independent of each other: the [P] tasks of different entries touch disjoint folders. E03 and E64 wait only on M3 (MG-938); E63, E57, E52 and E31 can start once M2 is merged.
+
+## Parallel example
+
+T006-T011 together (six fixture folders); then T012-T017 together (six programs); then T021, T022 and T024 together.
+
+## Implementation strategy
+
+MVP: E52 (largest, residual file, T3) end to end first (T008, T014, its blocks, residual, map, mutation, delete), then the
+other five in the same pattern; one map set, one mutation run and one props comparison for the group at the end.
