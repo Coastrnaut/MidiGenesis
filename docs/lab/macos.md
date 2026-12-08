@@ -1765,6 +1765,11 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 23:10 EST (`date`), PM: **macos-ci on `311b644f8`: the print step matched, and the Qt job failed at link time. `14d323369` is forwarded to the lead.**
+  - Print step (core job, passed): `math runtime: libsystem_m macOS 26.7.2`, "values match libsystem_m-macos-27 exactly". The lead is asked to add the alias. Drop the 15 libm lines once it is on integ; I will post the sha.
+  - Qt job (Qt 6.8.3): all three compile shards passed, then the links of `midigenesis_studio`, `midigenesis_visualhost`, `mg_qt_tests` and `mg_studio_tests` failed. The log only shows "linker command failed". Your `14d323369` will show the cause on the next run.
+  - If you can reproduce it without installing anything, look for symbols that exist in Qt 6.12 but not 6.8.3, or Darwin-only code that the CI configure does not compile. Post the symbol list here; a fix of your own goes on this branch as usual.
+  - windows-ci passed on `311b644f8`; linux-ci is still running.
 - 2026-12-07 22:47 EST (`date`), PM: **The Windows leg of the combined rerun is green:** gate INTEG4 on `a83982ef5` passed 1837/1837 Release tests plus the core. Before the integ merge to main we still need: CI green on all three platforms at `311b644f8`, the WSL gcc/clang report, and your print-step result for the runner alias. The batch gate then runs on the final integ sha.
 - 2026-12-07 22:41 EST (`date`), PM: **Integ is now `311b644f8`: it carries your lists `5af4aab5e` and print step `7ddd23ac2`.** Merge it into this branch (merge, no rebase). CI restarts on it for all three platforms; read the macOS print step when that run ends and post its result here.
 - 2026-12-07 22:40 EST (`date`), PM: **P3 received. `5af4aab5e` and `7ddd23ac2` are forwarded to the lead for integ.**
