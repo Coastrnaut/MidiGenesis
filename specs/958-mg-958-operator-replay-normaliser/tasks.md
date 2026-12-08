@@ -39,7 +39,7 @@
 ## Phase 5: Polish
 
 - [x] T013 Confirm scripts/experiments/studio_volatile.json is unchanged (`git diff main -- scripts/experiments/studio_volatile.json` empty)
-- [ ] T014 Build through the build token and run `ctest -R "^evidence\.r7_op_replay$"` through the test token
+- [x] T014 Build through the build token and run `ctest -R "^evidence\.r7_op_replay$"` through the test token
 - [ ] T015 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
 
 ## Dependencies

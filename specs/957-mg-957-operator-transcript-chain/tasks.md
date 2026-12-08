@@ -39,7 +39,7 @@
 ## Phase 5: Polish
 
 - [x] T013 Confirm no home-directory path, credential or model text in any session file written by the test (scan the recorded sessions in the harness) in tests/r6/r7/op_check.py
-- [ ] T014 Build through the build token and run `ctest -R "^evidence\.r7_op_transcript$"` through the test token
+- [x] T014 Build through the build token and run `ctest -R "^evidence\.r7_op_transcript$"` through the test token
 - [ ] T015 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
 
 ## Dependencies

@@ -44,12 +44,12 @@
 ## Phase 6: User Story 3 - The skill calls the executable (P2)
 
 - [x] T015 [US3] Edit .claude/skills/r6-new-experiment/SKILL.md steps 1 and 5 to call `build/windows-msvc/Release/mg_evidence.exe op new-experiment <name>` and `... op freeze <name>` (studio.py named as the equivalent oracle until MG-963b), and keep the r6-run-experiment families table hashes valid
-- [ ] T016 [US3] Run `ctest -R "^governance\.r6_operator_skills_"` to confirm the skills checks still pass
+- [x] T016 [US3] Run `ctest -R "^governance\.r6_operator_skills_"` to confirm the skills checks still pass
 
 ## Phase 7: Polish
 
-- [ ] T017 Confirm no write to the registration (frozen.json, multiplicity_registry.json, experiments-r6.md) and `python -I scripts/experiments/freeze.py --check` says frozen: OK
-- [ ] T018 Build through the build token and run `ctest -R "^evidence\.r7_op_new_experiment$"` through the test token
+- [x] T017 Confirm no write to the registration (frozen.json, multiplicity_registry.json, experiments-r6.md) and `python -I scripts/experiments/freeze.py --check` says frozen: OK
+- [x] T018 Build through the build token and run `ctest -R "^evidence\.r7_op_new_experiment$"` through the test token
 - [ ] T019 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
 
 ## Dependencies
