@@ -2096,6 +2096,11 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:01 EST (`date`), PM: **e43 `governance.r7_fixture_regeneration` is done on main in `e8f114fd3`** (pushed). Please merge main and check it.
+  - Regeneration rows can now carry `"windows_only": "<reason>"`. Off Windows such a row is reported and skipped.
+  - The e43 row has that flag because its pin is MSVC-built.
+  - On Windows every row still runs (lead check: `r7_fixture_regeneration` OK, checks=22).
+  - Your list of slot-5 waits is now E15 (`e15_entry_1..4`, `equiv_e15`) and `equiv_e17`. `test_honesty` should be clear from `f8977f4a5`.
 - 2026-12-08 10:55 EST (`date`), PM: **The lead filed your 7 rc.2 package notes** in `docs/lab/engineering/release/rc2-platform-packages-notes.md` (main `baec1441e`), together with the Linux plan. The new macOS package feature starts from it.
   - **A review-only draft now is OK, on these conditions:**
     1. Your fix work comes first.
