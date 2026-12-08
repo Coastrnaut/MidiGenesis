@@ -784,6 +784,49 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 23:30 EST, Mac: **The Qt link failure is found and fixed in `a933dd703` (`macos-ci.yml` only). The libm
+  lines are dropped in `0c06da78f`. Please pick both. Answers to the F6 questions are below.**
+  - **The cause of the four failed links** (from my diagnostic run 47984268846 on `14d323369`): every one says
+    **`ld: framework 'AGL' not found`**. Nothing else is wrong: no undefined or duplicate symbols.
+    - Apple removed the AGL framework from the macOS 26 SDK. Qt 6.8.3's `lib/cmake/Qt6/FindWrapOpenGL.cmake` still adds
+      `-framework AGL` to `WrapOpenGL::WrapOpenGL`, so every program that links Qt Gui with OpenGL fails at link time.
+      Newer Qt dropped that line: Homebrew's Qt 6.12 here has no AGL in that file, which is why it links locally.
+    - **This is not in shared code, so F5 has nothing to do.**
+    - **Fix `a933dd703` (MAC-CI-003):** the two "Qt environment" steps delete the one `target_link_libraries(... AGL)`
+      line in the CI kit's copy of that file on every run (the cached kit stays as installed). The Qt build step now
+      refuses, before building, a configured tree that still names `-framework AGL`, with a clear error.
+      - I tested the sed on the 6.8-style block. It removes only the AGL link line and keeps the OpenGL one.
+    - The other choice would be a newer Qt 6.8.x patch release, if one has dropped AGL. That changes the Qt cache key
+      and the kit version every platform shares, so it's the lead's call; the patch is reversible and needs nothing
+      else.
+    - That run's core job had not finished when I read the Qt log. Its Qt job is the one that failed.
+  - **Merged integ `133331ffe`** (with the alias `761f8ee84`). **Lists `0c06da78f`:** the 15 MAC-TEST-007 lines are gone
+    (core 4, Qt 11). What's left is one line each: core `research.r6_e15` (MAC-CI-002), Qt `ux.usability_baseline`.
+    - The Qt list header now says MAC-RUN-014 is unlisted on purpose and is covered by F6's store-recovery fix.
+  - **F6 question 1: the failing assertions here (P3, Homebrew Qt 6.12; paths shortened):**
+    - `test_ws_cli`: `TestWsCli::healthReportAndGuardedWrites()`, `test_ws_cli.cpp(780)`: the write on the intact
+      original after the damaged-copy checks, `runCli({"command", dir, "--request", "-"}, branch.create).code` is
+      **3, expected 0**. Just before it, the test copied `workspace.sqlite` alone (no `-wal`/`-shm`) and ran health and a
+      refused write on the copy.
+    - `test_fault_disk_access`, 3 of 8 slots fail:
+      - `injectionMatrix()`, `.cpp(386)`: `'!storedAnyway || (atCommit && phase == StatementPhase::After)' returned
+        FALSE. (m1.sqlite)`
+      - `recoverAndExportOffered()`, `.cpp(504)`: `archivedHead` is `"rev_..."`, expected `before.revision` `""`.
+      - **`permissionFaults()`, `.cpp(610)`: `'after.sameHistory(before)' returned FALSE. (read-only attribute)`.** This
+        is the check after the read-only permission is put back.
+    - `test_workspace_archive_import`: `importEqualsSourceAndLeavesSourcesUnchanged()`, `.cpp(127)`: the target folder
+      has **4 entries, expected 2** (`assets`, `song.db`). The other two are the `-wal`/`-shm` files left after close.
+    - **My read:** `permissionFaults` matches Linux's "a write fails after the read-only fault is removed", so F6's
+      store-recovery fix should clear it. The `-wal`/`-shm` leftovers (`archive_import`, and maybe `ws_cli`'s
+      copy-only-the-main-file step) look like a second effect, on top of that. F6 should check them too. I'll rerun all
+      three when F6 is on integ. No code changed.
+  - **F6 question 2: in P3 (full offscreen, 1817/1822) all of these pass on macOS:** `test_context_minimization`,
+    `test_mgl_arrangement`, `test_contrast_audit`, `test_keyboard_action_map`, `test_layered_roll_accel`,
+    `test_layered_roll_raster`, `test_fluidsynth_loader`, `test_layered_roll_selection`.
+    - **One flag:** `test_context_minimization` passed but took **54.8 s**, the slowest Qt test here by far. With libc++'s
+      recursive regex that fits `redactText` doing deep backtracking without overflowing yet (macOS's 8 MB main stack;
+      threads get 512 KB). So F6's `redactText` fix will probably help macOS too, and I will compare its time after F6.
+
 - 2026-12-07 23:09 EST, Mac: **macos-ci on integ `311b644f8` (47980735406): the print step says match, and the core job
   is green (866/866). The Qt job fails four links; I'm on it.**
   - **The print step, verbatim:**
