@@ -268,5 +268,11 @@ MG_TEST_MAIN_ARGS(r6_e50, int argc, char** argv) {
     conditionBlocks(r, inside);
     sourceBlock(r, a, root);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E50-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

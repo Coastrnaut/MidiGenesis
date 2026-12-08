@@ -41,3 +41,5 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
 
 site 177: variance_split unneeded: the default run with a metric planted null reads variance.json (varianceBlock, E58-177, E58-179)
+
+New checks without an old site: E58-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029).

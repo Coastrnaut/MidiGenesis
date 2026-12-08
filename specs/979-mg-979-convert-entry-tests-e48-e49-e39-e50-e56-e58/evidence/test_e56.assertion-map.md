@@ -41,3 +41,5 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 Annex extras (the residual baseline lists none for e56; evidence/residual-census.md E56):
 site 179: corpus.key_met unneeded: MG-913 corpus command; E56-179 (test_e56.cpp:153-165) asserts the planted corpus's keyed plans are met, and the old false cases (F# major, G major, E minor) and null cases ("nonsense", no tonic) are covered by core.r7_lab_attributes (tests/r7/analysis_outputs/lab_attributes_check.cpp; oracle tests/fixtures/r7/lab_attributes/oracle.json, 35 true, 205 false, 98 null pairs), which tests attributeKeyMet, the port E56's keyMet wraps (tools/evidence/entries/attributes_common.h:66-70)
 site 186: corpus.brief_targets unneeded: MG-913 corpus command with its own C++ tests and the planted cells (E56-186)
+
+New checks without an old site: E56-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029).

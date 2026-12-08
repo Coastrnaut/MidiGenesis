@@ -42,7 +42,7 @@ module attribute set; new: each case's test overrides).
 | 254 | deviations D1-D5 written to deviations.md | runner | E39-254 | exact |
 | 255 | control curves written; no studio call | runner | E39-255 | exact |
 
-New checks without an old site: E39-F (fixture manifest), E39-F.root (root rows), E39-S01 (only RESAMPLES overridable),
+New checks without an old site: E39-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029), E39-F (fixture manifest), E39-F.root (root rows), E39-S01 (only RESAMPLES overridable),
 E39-B00, E39-228b, E39-228c, E39-OV1 (test-mode overrides recorded in result.json), E39-O10 (no recorded call log),
 E39-R01 (condition 5: a control without frozen_estimate, exit 1 TypeError), E39-R02 (registered mode refuses test
 overrides), E39-R03 (a fixed constant is not overridable), E39-R04 (--root required).

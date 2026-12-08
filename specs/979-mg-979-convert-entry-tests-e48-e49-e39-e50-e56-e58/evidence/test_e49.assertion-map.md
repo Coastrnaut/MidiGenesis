@@ -44,7 +44,7 @@ main-01.mgl, seed 20261209 of grammar call 7).
 | 202 | no network or process module imported by the analysis (now: by the step list scripts/experiments/e49/analysis.py; the C++ analysis is under the T1 allow-list) | settings | E49-202 | equivalent |
 | 204 | DEVIATIONS lists the call cap and the time budget (now: from `entry describe`) | settings | E49-204 | exact |
 
-New checks without an old site: E49-F (fixture manifest), E49-S01 (every fixture is a simulated reply, class P; no
+New checks without an old site: E49-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029), E49-F (fixture manifest), E49-S01 (every fixture is a simulated reply, class P; no
 capture seed on tests/fixtures/r6/manifest.json run_seeds), E49-B00, E49-N300 (ruling: the n = 300 reduced case with
 TARGET 300 and MAX_CASES_PER_CALL 100 through the test overrides), E49-O10.* (five refusals, call log), E49-K01
 (condition 10: a fuzz reply without `cases`), E49-R01 (condition 5, __raise), E49-R02 (registered mode refuses test

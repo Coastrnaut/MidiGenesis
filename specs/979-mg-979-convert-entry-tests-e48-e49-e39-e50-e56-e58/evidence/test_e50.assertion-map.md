@@ -46,7 +46,7 @@ catalog` and `--stage items` on the recorded folder as the step list left it.
 | 214 | no network or process module imported (now: a text scan of the step list; the analysis is C++ under the T1 allow-list) | settings | E50-214 | equivalent |
 | 216 | DEVIATIONS lists the four method notes (now: `entry describe` deviations) | settings | E50-216 | exact |
 
-New checks without an old site: E50-F (fixture manifest), E50-D01 (TAXONOMY from `entry describe`), E50-F.root (root rows), E50-S01 (MAX_CODES and RESAMPLES
+New checks without an old site: E50-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029), E50-F (fixture manifest), E50-D01 (TAXONOMY from `entry describe`), E50-F.root (root rows), E50-S01 (MAX_CODES and RESAMPLES
 overridable), E50-B00, E50-RT1 (the C13 raw table of the raw-table case, old EP.raw_table_checks), E50-OV1 (test-mode
 overrides recorded in result.json), E50-O10.* (five refusals, call log), E50-K00/K01 (condition 10: a repair reply
 without errors_after), E50-R01 (condition 5 ruling: the planted raising statistic, exit 1 ZeroDivisionError), E50-R02 and
