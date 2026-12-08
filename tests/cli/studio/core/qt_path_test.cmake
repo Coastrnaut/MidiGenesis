@@ -4,6 +4,8 @@
 # Every PATH entry that holds Qt6Core.dll is removed and QT_PLUGIN_PATH is unset before the programs run.
 # Off Windows (chore C45) every LD_LIBRARY_PATH entry that holds libQt6Core.so* is removed instead (':' separated);
 # PATH is kept, and the programs find Qt through the build-tree RPATH.
+# On macOS every DYLD_LIBRARY_PATH and DYLD_FRAMEWORK_PATH entry that holds QtCore.framework or libQt6Core*.dylib is
+# removed instead (the macOS loader's search variables), so the programs must find Qt through their RPATH.
 cmake_minimum_required(VERSION 3.25)  # script mode: NEW policies (IN_LIST) on CMake 3.x too, as on CI
 if(NOT DEPLOYED)
     message(FATAL_ERROR "qt_path: the Qt runtime is not deployed next to the workspace tools (windeployqt was not found at "
@@ -11,6 +13,7 @@ if(NOT DEPLOYED)
 endif()
 set(_kept "")
 set(_removed 0)
+set(_env_extra "")
 if(CMAKE_HOST_WIN32)
     file(TO_CMAKE_PATH "$ENV{PATH}" _entries)
     foreach(_e IN LISTS _entries)
@@ -26,6 +29,25 @@ if(CMAKE_HOST_WIN32)
     endforeach()
     list(JOIN _kept ";" _clean)
     set(_env_var "PATH=${_clean}")
+elseif(CMAKE_HOST_APPLE)
+    foreach(_var IN ITEMS DYLD_LIBRARY_PATH DYLD_FRAMEWORK_PATH)
+        string(REPLACE ":" ";" _entries "$ENV{${_var}}")
+        set(_kept "")
+        foreach(_e IN LISTS _entries)
+            if(_e STREQUAL "")
+                continue()
+            endif()
+            file(GLOB _qtcore "${_e}/libQt6Core*.dylib")
+            if(_qtcore OR EXISTS "${_e}/QtCore.framework")
+                math(EXPR _removed "${_removed} + 1")
+                continue()
+            endif()
+            list(APPEND _kept "${_e}")
+        endforeach()
+        list(JOIN _kept ":" _clean_${_var})
+    endforeach()
+    set(_env_var "DYLD_LIBRARY_PATH=${_clean_DYLD_LIBRARY_PATH}")
+    set(_env_extra "DYLD_FRAMEWORK_PATH=${_clean_DYLD_FRAMEWORK_PATH}")
 else()
     string(REPLACE ":" ";" _entries "$ENV{LD_LIBRARY_PATH}")
     foreach(_e IN LISTS _entries)
@@ -43,7 +65,7 @@ else()
     set(_env_var "LD_LIBRARY_PATH=${_clean}")
 endif()
 foreach(_exe IN ITEMS "${WS}" "${WS_MCP}")
-    execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" "${_exe}" --version --json
+    execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" ${_env_extra} "${_exe}" --version --json
                     RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 120)
     if(NOT _rc EQUAL 0)
         message(FATAL_ERROR "qt_path: ${_exe} did not start without the Qt bin folder on PATH (exit ${_rc}): ${_err}")
@@ -54,12 +76,12 @@ foreach(_exe IN ITEMS "${WS}" "${WS_MCP}")
 endforeach()
 # The workspace store (Qt Sql driver plugin) also works without PATH: create a project and read it.
 file(REMOVE_RECURSE "${WORK}")
-execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" "${WS}" create "${WORK}" --title "qt path"
+execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" ${_env_extra} "${WS}" create "${WORK}" --title "qt path"
                 RESULT_VARIABLE _rc ERROR_VARIABLE _err TIMEOUT 120)
 if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "qt_path: midigenesis_ws create failed without the Qt bin folder on PATH (exit ${_rc}): ${_err}")
 endif()
-execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" "${WS}" studio info --project "${WORK}" --json
+execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=QT_PLUGIN_PATH "${_env_var}" ${_env_extra} "${WS}" studio info --project "${WORK}" --json
                 RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _err TIMEOUT 120)
 if(NOT _rc EQUAL 0 OR NOT _out MATCHES "\"ok\": true")
     message(FATAL_ERROR "qt_path: midigenesis_ws studio info failed without the Qt bin folder on PATH (exit ${_rc}): ${_err}")
