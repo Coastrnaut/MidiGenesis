@@ -6,7 +6,9 @@
 // a child `mg_evidence run-all`; `--python` names the interpreter of the citation tool (and with `--runner` is passed to
 // run-all and reproduce); citations.py is <root>/scripts/experiments/citations.py; a step that throws an unexpected exception is
 // recorded as exit 3 `internal: <what>`; a manifest or README write failure exits 3; `--root` defaults to the current
-// folder; the C41 `release pins` action stays evidence.py's. The only git use is evidence.py's read-only
+// folder; the work folder is out/r6-release/<stamp>-<n> when <stamp> is already taken (MAC-TEST-037b: evidence.py reuses
+// it, and a second assemble in the same UTC second refused the first one's pipeline folder); the C41 `release pins`
+// action stays evidence.py's. The only git use is evidence.py's read-only
 // `git rev-parse HEAD` for run.source_commit. Portable standard C++; no Qt, no network.
 #include "bundle.h"
 #include "canonjson.h"
@@ -462,6 +464,16 @@ std::string utcStamp() {
     return buf;
 }
 
+// MAC-TEST-037b: the work folder <stamp> under out/r6-release, or <stamp>-2, -3, ... when an earlier assemble of the
+// same UTC second (another tool or process) already has it; reserved by creating it, so two runs never share one.
+fs::path reserveWork(const fs::path& base, const std::string& stamp) {
+    std::error_code ec;
+    fs::create_directories(base, ec);
+    fs::path w = base / stamp;
+    for (int n = 2; !fs::create_directory(w, ec) && n < 10000; ++n) w = base / (stamp + "-" + std::to_string(n));
+    return w;
+}
+
 void writeOrFail(const fs::path& p, const std::string& text) {
     if (!atomicWrite(p, text))
         throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + pathToUtf8(p.filename()));
@@ -475,7 +487,7 @@ Json releaseAssemble(const Options& a) {
     if (samePath(out, paper) || below(out, paper))
         throw EvidenceError(kExitUsage, "evidence.usage.release", "release never writes under docs/lab/paper/");
     const Json reg = loadRegistry(a.registryPath);
-    const fs::path work = root / pathFromUtf8(kReleaseOut) / utcStamp();
+    const fs::path work = reserveWork(root / pathFromUtf8(kReleaseOut), utcStamp());
     Json steps = Json::array();
     const std::string rootNative = pathToUtf8(root), rootPosix = pathToUtf8(fs::path(root.generic_string()));
     auto scrub = [&](std::string text) {

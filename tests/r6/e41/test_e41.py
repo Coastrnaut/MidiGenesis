@@ -21,6 +21,9 @@ import freeze  # noqa: E402
 
 RELATIONS = ("transpose", "time_shift:bars", "track_reorder")
 METRICS = ("harmony.a", "harmony.b", "rhythm.c", "melody.d")
+# MAC-TEST-039: a planted counterexample folder that is absolute on every platform (C:/x on Windows, /x elsewhere), as
+# the studio reports absolute paths; "C:/x" is relative off Windows, where Context.short keeps the whole string.
+PLANTED_DIR = Path(os.path.abspath(os.sep)) / "x"
 
 
 def load():
@@ -39,7 +42,8 @@ def run_row(metric, relation, kind="invariant", passed=1000, violations=0, unkno
     return {"metric": metric, "relation": relation, "kind": kind, "cases": 1000, "applied": 1000 - unknown,
             "passed": passed, "violations": violations, "unknown": unknown, "not_checkable": 0,
             "inapplicable": inapplicable or {}, "identity": identity, "counterexample": ce,
-            "counterexample_files": [f"C:/x/{metric}__{relation.replace(':', '_')}.mgl"] if violations else []}
+            "counterexample_files": [(PLANTED_DIR / f"{metric}__{relation.replace(':', '_')}.mgl").as_posix()]
+                                    if violations else []}
 
 
 class Sim:
