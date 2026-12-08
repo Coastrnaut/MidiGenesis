@@ -545,13 +545,22 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
 # MG-983 (Round 7 L1): the Linux GCC/Clang presets (linux_presets) and the floating-point flag rules (fp_flags: no
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
+# MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
+# (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-961 (Round 7 OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
+# the executables; report-only (-DMODE=report) until the removal feature MG-965 switches the registration to enforce.
+add_test(NAME governance.r7_thin_wrappers
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_thin_wrappers"
+                 -DMODE=report -P "${CMAKE_CURRENT_LIST_DIR}/r7/thin_wrappers_test.cmake")
+set_tests_properties(governance.r7_thin_wrappers PROPERTIES TIMEOUT 300 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r7_thin_wrappers: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
 add_test(NAME governance.r7_corpus_single_reader
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"

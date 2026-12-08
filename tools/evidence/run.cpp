@@ -408,6 +408,7 @@ Outcome runEntryCommand(const Args& a) {
                        "exclusions", "paper_consequence", "margin"};
         in.fallbackUsed = fallbackUsed;
         in.rawTables = rawTables;
+        in.inputsRead = st.inputsRead;
         in.entryId = e->id;
         in.printableArgv = printable;
         in.drivingCommit = drivingCommit.value_or("");

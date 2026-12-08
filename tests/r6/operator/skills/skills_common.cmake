@@ -33,10 +33,14 @@ extra = sys.argv[4:] + ["-", "-"]
 catalog = json.loads(Path(extra[0]).read_text(encoding="utf-8")) if extra[0] != "-" else None
 transcript = Path(extra[1]) if extra[1] != "-" else None
 SAMPLES = {"<bin>": "build/bin", "<session>": "e01-run", "<entry>": "E01", "<fresh>": "build/fresh",
-           "<song>": "song.mgl", "<name>": "demo"}
-WRAPPER = ["python", "-I", "scripts/experiments/studio.py", "op"]
-RUNNER = ["python", "-I", "scripts/experiments/run_experiment.py"]
-RUNNER_OPTIONS = {"entry": "value", "bin": "value", "root": "value"}
+           "<song>": "song.mgl", "<name>": "demo", "<evidence>": "build/evidence"}
+# MG-961: skill lines call the executables. `mg_evidence op` takes studio.py's verbs and options (the tables MG-956
+# ported; `mg_evidence --help --json` lists op as one raw command); `mg_evidence run` the prereg-form options of its
+# usage. A line in the old Python form (studio.py op, run_experiment.py) is a finding.
+OP = ["build/evidence/mg_evidence", "op"]
+RUN = ["build/evidence/mg_evidence", "run"]
+RUN_OPTIONS = {"entry": "value", "bin": "value", "root": "value", "python": "value"}
+OLD_FORMS = (["python", "-I", "scripts/experiments/studio.py", "op"], ["python", "-I", "scripts/experiments/run_experiment.py"])
 findings, notes = [], []
 registry = json.loads((repo / "scripts/experiments/evidence_registry.json").read_text(encoding="utf-8"))["entries"]
 frozen = set(json.loads((repo / "scripts/experiments/frozen.json").read_text(encoding="utf-8"))["entries"])
@@ -81,8 +85,10 @@ if mode == "commands":
                 line = line.replace(k, v)
             toks, where = shlex.split(line), f"{rel(p)}:{n}"
             try:
-                if toks[:4] == WRAPPER and len(toks) > 4:
-                    verb, rest = toks[4], toks[5:]
+                if any(toks[:len(f)] == f for f in OLD_FORMS):
+                    find("old_form", where, f"calls the Python orchestration instead of mg_evidence: {line}")
+                elif toks[:2] == OP and len(toks) > 2:
+                    verb, rest = toks[2], toks[3:]
                     if verb not in studio.VERBS:
                         find("verb", where, f"unknown wrapper verb {verb}")
                     elif verb == "studio":
@@ -94,10 +100,10 @@ if mode == "commands":
                         studio.studio_request(catalog, rest, opts)
                     else:
                         studio.parse_options(rest, studio.VERB_OPTIONS.get(verb, studio.EXP_OPTIONS))
-                elif toks[:3] == RUNNER:
-                    studio.parse_options(toks[3:], RUNNER_OPTIONS)
+                elif toks[:2] == RUN:
+                    studio.parse_options(toks[2:], RUN_OPTIONS)
                 else:
-                    find("program", where, f"not a wrapper or runner command: {line}")
+                    find("program", where, f"not an mg_evidence op or run command: {line}")
             except studio.OpError as e:
                 find("option", where, f"{e.code}: {e.message}")
     summary = f"{len(docs)} files, {lines} command lines ({studio_lines} studio)"

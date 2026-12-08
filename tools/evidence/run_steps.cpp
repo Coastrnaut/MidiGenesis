@@ -575,6 +575,17 @@ mg::Json evidenceStep(State& s, const mg::Json& call) {
         }
         for (const auto& t : result["technical_failures"].asArray()) appendAttempt(s, t);
         for (const auto& c : result["cluster_bootstraps"].asArray()) s.clusterBootstraps.push(c);
+        for (const auto& c : result["stats_calls"].asArray()) {  // MG-706: as stats.CALLS logs them (Context.evidence)
+            mg::Json st = mg::Json::object();
+            st["kind"] = mg::Json("stats");
+            st["function"] = c["function"];
+            st["method"] = c["method"];
+            appendAttempt(s, st);
+        }
+        // MG-943 T003: the studio-written run files the analysis read (`result.get("inputs_read") or []`); a path
+        // outside the run folder never gets here: `entry analyze` refuses it with exit 7 entry.refused.outside_run.
+        if (result["inputs_read"].isArray())
+            for (const auto& x : result["inputs_read"].asArray()) s.inputsRead.push(x);
     } else if (r.exit && *r.exit == 5 && envelope && py::truthy(*envelope)) {
         const mg::Json code = (*envelope)["error"]["code"];
         if (code == mg::Json("entry.validation.missing_key") || code == mg::Json("entry.validation.key_type")) {

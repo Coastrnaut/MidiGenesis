@@ -335,6 +335,11 @@
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
     },
     {
+      "glob": "tests/r6/operator/skills/old_commands.txt",
+      "class": "input",
+      "why": "MG-961 old skill command lines captured at 20f04eb27: each [path] section header records the sha256 of the old skill file it was read from (provenance of the capture), not an output pin; governance.r7_skills_executables runs the lines"
+    },
+    {
       "glob": "tests/r6/operator/transcript/*.cmake",
       "class": "input",
       "why": "MG-737 transcript checks: 64 zeros (a planted chain head) and a 64-digit hex folder name (a hash in a path that the secret screen must accept) are inputs, not pinned hashes"
@@ -7267,6 +7272,12 @@
       "class": "input",
       "count": 1,
       "why": "MG-740 replay checks: 64 zeros is the genesis prev_sha256 of a planted chain that mg_rp_relink rebuilds (an input), not a pinned hash"
+    },
+    {
+      "path": "tests/r6/operator/skills/old_commands.txt",
+      "class": "input",
+      "count": 11,
+      "why": "MG-961 old skill command lines captured at 20f04eb27: each [path] section header records the sha256 of the old skill file it was read from (provenance of the capture), not an output pin; governance.r7_skills_executables runs the lines"
     },
     {
       "path": "tests/r6/operator/transcript/transcript_chain.cmake",
