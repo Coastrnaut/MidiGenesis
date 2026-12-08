@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-build-freeze.schema.json",
+  "title": "mg_evidence build freeze --check-only verdict (MG-916, Round 7)",
+  "description": "The precondition verdict of evidence.py build-freeze, read at the freeze commit; nothing is built here.",
+  "type": "object",
+  "required": [
+    "schema",
+    "commit",
+    "outcome",
+    "problems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "midigenesis.r6.evidence_build_freeze.v1"
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "outcome": {
+      "enum": [
+        "preconditions_ok",
+        "refused_commit_not_on_main",
+        "refused_preconditions",
+        "refused_parser_inputs"
+      ]
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "checked": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "state",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "pass",
+              "not_applicable"
+            ]
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "parser_inputs": {
+      "type": "object",
+      "required": [
+        "prompt_key_parser_fix",
+        "prompt_tempo_parser_fix"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "prompt_key_parser_fix": {
+          "type": "object",
+          "required": [
+            "decision",
+            "merge_commit",
+            "commit_checked"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "enum": [
+                "merged",
+                "excluded"
+              ]
+            },
+            "merge_commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit_checked": {}
+          }
+        },
+        "prompt_tempo_parser_fix": {
+          "type": "object",
+          "required": [
+            "decision",
+            "merge_commit",
+            "commit_checked"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "enum": [
+                "merged",
+                "excluded"
+              ]
+            },
+            "merge_commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "commit_checked": {}
+          }
+        }
+      }
+    }
+  }
+}

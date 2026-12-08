@@ -1,0 +1,71 @@
+exit=0
+{
+  "deviations": [],
+  "entry": "E03",
+  "fallback_used": null,
+  "method_gate": "checked",
+  "methods_refused": [],
+  "mode": "dry",
+  "outcome": "pass",
+  "provenance": {
+    "release": {
+      "clis": {
+        "midigenesis_studio_core": {
+          "binary_sha256_informational": "<sha>",
+          "version_json": {
+            "buildType": "Release",
+            "compiler": "MSVC 19.50 (planted)",
+            "engineVersion": "planted-1",
+            "fpMode": "precise",
+            "qt": false,
+            "sourceCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        }
+      }
+    }
+  },
+  "refusal": null,
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "dc02ac22392ae5391bd204e038ba6e4e2962aa68c1a6445046444df09696b415",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e03/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "dry run (frozen: True)",
+      "status": "skipped",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "dry run (binaries not checked)",
+      "status": "skipped",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "dry run (set 1111111111111111111111111111111111111111111111111111111111111111)",
+      "status": "skipped",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "dry run (clean: True)",
+      "status": "skipped",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "m_ok",
+      "status": "pass",
+      "step": "method_gate"
+    }
+  ]
+}

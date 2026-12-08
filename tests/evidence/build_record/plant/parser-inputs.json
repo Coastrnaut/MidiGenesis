@@ -1,0 +1,14 @@
+{
+  "prompt_key_parser_fix": {
+    "branch": "fix/key",
+    "commit_checked": "@A@",
+    "decision": "merged",
+    "merge_commit": "@A@"
+  },
+  "prompt_tempo_parser_fix": {
+    "branch": "fix/tempo",
+    "commit_checked": "@A@",
+    "decision": "excluded",
+    "merge_commit": null
+  }
+}

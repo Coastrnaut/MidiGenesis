@@ -1,0 +1,2 @@
+exit=7
+error: docs/lab/engineering/rounds/round6/claim-table-rules.md missing

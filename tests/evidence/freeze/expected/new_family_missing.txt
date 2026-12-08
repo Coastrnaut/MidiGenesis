@@ -1,0 +1,4 @@
+exit=7
+E03: contrast entry without a claim family; not frozen
+frozen=unchanged
+registry=unchanged

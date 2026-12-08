@@ -1,0 +1,2 @@
+exit=7
+error: arms.catalog:mgl ablate.p_raw: p-value without a registry key

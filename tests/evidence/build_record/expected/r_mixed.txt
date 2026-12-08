@@ -1,0 +1,14 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "record_incomplete",
+  "problems": [
+    "field checked missing",
+    "schema is not midigenesis.r6.evidence_build.v1",
+    "source_commit is not a full commit id",
+    "fixture_set.sha256 missing",
+    "checked list missing or empty",
+    "configurations are not exactly release, core-release, fp-fast-probe",
+    "core-extra.compiler missing"
+  ]
+}

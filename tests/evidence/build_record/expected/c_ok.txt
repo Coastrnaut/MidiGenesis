@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "ok",
+  "problems": []
+}
+evidence build configurations: OK

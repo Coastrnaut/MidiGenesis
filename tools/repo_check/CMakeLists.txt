@@ -5,11 +5,16 @@
 file(GLOB MG_REPO_CHECK_CHECKS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/checks/*.cpp")
 # MG-988: the offline probe's platform layer is one file per host (offline_probe_os_windows.cpp or _posix.cpp).
 list(FILTER MG_REPO_CHECK_CHECKS EXCLUDE REGEX "/offline_probe_os_(windows|posix)\\.cpp$")
+# MG-915: the layer is a small library so mg_evidence_poll (tools/evidence/poll) reuses its table reader and process
+# start; it links nothing but the system libraries below.
 if(WIN32)
-    list(APPEND MG_REPO_CHECK_CHECKS "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_windows.cpp")
+    add_library(mg_offline_os STATIC "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_windows.cpp")
 else()
-    list(APPEND MG_REPO_CHECK_CHECKS "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_posix.cpp")
+    add_library(mg_offline_os STATIC "${CMAKE_CURRENT_SOURCE_DIR}/checks/offline_probe_os_posix.cpp")
 endif()
+target_include_directories(mg_offline_os PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/checks")
+target_compile_features(mg_offline_os PUBLIC cxx_std_20)
+mg_apply_flags(mg_offline_os)
 list(SORT MG_REPO_CHECK_CHECKS)
 add_executable(mg_repo_check
     main.cpp
@@ -30,8 +35,9 @@ target_include_directories(mg_repo_check PRIVATE "${PROJECT_SOURCE_DIR}/tools")
 mg_apply_flags(mg_repo_check)
 # MG-857 (R6-282), MG-988: the offline probe's platform layer (checks/offline_probe_os_windows.cpp, allowlisted) reads
 # the Windows connection tables and runs a loopback proxy sink; off Windows checks/offline_probe_os_posix.cpp reads /proc.
+target_link_libraries(mg_repo_check PRIVATE mg_offline_os)
 if(WIN32)
-    target_link_libraries(mg_repo_check PRIVATE iphlpapi ws2_32)
+    target_link_libraries(mg_offline_os PUBLIC iphlpapi ws2_32)
 endif()
 # MG-862 (R6-280): the DAW report comparers (checks/daw_reports.cpp) read MIDI with the independent SMF reader of the
 # file-format oracles (MG-861), never mg_core's reader; both sources are standard C++ only.

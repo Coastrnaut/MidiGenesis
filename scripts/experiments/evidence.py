@@ -2761,6 +2761,7 @@ def cli_reference_main(argv) -> int:
 # JSON summary captured), so the release adds orchestration only. Contract: specs/826-*/contracts/release-cli.md.
 RELEASE_SCHEMA = "midigenesis.r6.release_manifest.v1"
 RELEASE_CHECK_SCHEMA = "midigenesis.r6.release_check.v1"
+RELEASE_PINS_SCHEMA = "midigenesis.r6.release_pins.v1"
 RELEASE_OUT = "out/r6-release"
 REPRODUCE_COMMAND = "python -I scripts/experiments/evidence.py reproduce --build-dir <evidence build>"
 CITATIONS = Path(__file__).resolve().parent / "citations.py"
@@ -2962,6 +2963,7 @@ def release_assemble(root: Path, a) -> dict:
          "evidence": {"source_commit": rec.get("source_commit"), "preset": cfg.get("preset"),
                       "compiler": cfg.get("compiler")},
          "run": {"folder": rel_to(root, str(run)), "mode": mode, "outcome": summary.get("outcome"),
+                 "source_commit": (git(root, "rev-parse", "HEAD") or "").strip() or None,
                  "counts": summary.get("counts")},
          "bundle": {"path": rel_to(root, str(zip_)), "sha256": sha256(zip_.read_bytes()),
                     "content_root": bm.get("content_root"), "environment_root": bm.get("environment_root"),
@@ -2987,6 +2989,60 @@ def release_assemble(root: Path, a) -> dict:
     atomic_write(out / "README.md", readme_md(m).encode("utf-8"))
     return {"schema": RELEASE_SCHEMA, "outcome": m["outcome"], "of_record": of_record, "out": rel_to(root, str(out)),
             "entries": len(m["entries"]), "steps": [{k: s[k] for k in ("name", "exit", "outcome")} for s in steps]}
+
+
+def pinned_records(folder: Path):
+    """(name, record) for every JSON record directly in folder that pins input sha256 values: `inputs` [{path, sha256}]
+    read under run.paper_dir (citations.py's citation-integrity.json, and its copy citations.json in an assembly)."""
+    for p in sorted(folder.glob("*.json")):
+        doc = read_json(p)
+        ins = doc.get("inputs") if isinstance(doc, dict) else None
+        if isinstance(ins, list) and ins and isinstance(doc.get("run"), dict) and \
+                all(isinstance(i, dict) and "path" in i and "sha256" in i for i in ins):
+            yield p.name, doc
+
+
+def checkout_bytes(root: Path, commit: str, rel: str):
+    """A file's bytes at a commit as a checkout writes them (eol and filters applied, as the pins hash them), or None."""
+    p = git_run(root, "cat-file", "--filters", f"{commit}:{rel}")
+    return p.stdout if p.returncode == 0 else None
+
+
+def pin_defects(root: Path, folder: Path, commit=None) -> tuple:
+    """C41: each pinned record names its source_commit and each pinned input sha256 verifies against the candidate tree
+    (the working tree under root, or the tree of commit). Returns (defects, records, inputs)."""
+    defects, n_rec, n_in = [], 0, 0
+    for name, doc in pinned_records(folder):
+        n_rec += 1
+        if not doc["run"].get("source_commit"):
+            defects.append({"code": "no_source_commit", "detail": f"{name} pins input sha256 values but names no "
+                                                                  "source_commit"})
+        base = Path(str(doc["run"].get("paper_dir") or "."))
+        if base.is_absolute() and root in base.resolve().parents:  # a record made outside the repository's own paper
+            base = base.resolve().relative_to(root)
+        for i in doc["inputs"]:
+            n_in += 1
+            rel = (base / str(i["path"])).as_posix()
+            data = checkout_bytes(root, commit, rel) if commit else \
+                ((root / rel).read_bytes() if (root / rel).is_file() else None)
+            if data is None or sha256(data) != i["sha256"]:
+                defects.append({"code": "stale_input", "detail": f"{name}: {rel} "
+                                f"{'missing' if data is None else 'differs from the pinned sha256'} at "
+                                f"{commit or 'the working tree'}; regenerate the record at the candidate commit"})
+    return defects, n_rec, n_in
+
+
+def release_pins(root: Path, a) -> dict:
+    """`release pins`: the certificate-B input-pin check of the committed evidence-release folder (needs no manifest)."""
+    rel = Path(a.release).resolve() if a.release else root / EVIDENCE_RELEASE
+    if not rel.is_dir():
+        raise Fail(EXIT_IO, f"release folder {rel.name} missing")
+    commit = resolve(root, a.commit) if a.commit else None
+    if a.commit and not commit:
+        raise Fail(EXIT_USAGE, f"--commit {a.commit} is not a commit of {root.name}")
+    defects, n_rec, n_in = pin_defects(root, rel, commit)
+    return {"schema": RELEASE_PINS_SCHEMA, "outcome": "defects" if defects else "verified", "commit": commit,
+            "records": n_rec, "inputs": n_in, "defects": defects}
 
 
 def release_check(root: Path, a) -> dict:
@@ -3051,6 +3107,8 @@ def release_check(root: Path, a) -> dict:
                 bad("holm_mismatch", f"{k[0]} {k[1]}: adjusted p {old.get(k)}, recomputed {new.get(k)}")
     else:
         bad("claim_status_mismatch", "family-table.json or claim-table.json missing")
+    for d in pin_defects(root, rel)[0]:
+        bad(d["code"], d["detail"])
     rp = (m.get("reproduce") or {}).get("outcome")
     if rp in ("differs", "wrong_build") or (rp != "reproduced" and m.get("of_record")):
         bad("reproduce_differs", f"reproduce {rp}: {(m.get('reproduce') or {}).get('reason')}")
@@ -3061,11 +3119,11 @@ def release_check(root: Path, a) -> dict:
 
 
 def release_main(args) -> int:
-    """`evidence.py release assemble|check` (MG-826)."""
+    """`evidence.py release assemble|check|pins` (MG-826; pins C41)."""
     ap = argparse.ArgumentParser(prog="evidence.py release")
-    ap.add_argument("action", choices=("assemble", "check"))
+    ap.add_argument("action", choices=("assemble", "check", "pins"))
     for opt in ("--root", "--out", "--registry", "--bin-root", "--dev-bin", "--run", "--reproduce-build",
-                "--manuscript", "--studio", "--release", "--bundle"):
+                "--manuscript", "--studio", "--release", "--bundle", "--commit"):
         ap.add_argument(opt)
     try:
         a = ap.parse_args(args)
@@ -3078,6 +3136,12 @@ def release_main(args) -> int:
             if sum(bool(x) for x in (a.bin_root, a.dev_bin, a.run)) != 1:
                 raise Fail(EXIT_USAGE, "assemble needs exactly one of --bin-root, --dev-bin, --run")
             doc = release_assemble(root, a)
+        elif a.action == "pins":
+            doc = release_pins(root, a)
+            print(dumps(doc), end="")
+            print(f"release pins: {doc['outcome']} records={doc['records']} inputs={doc['inputs']} "
+                  f"defects={len(doc['defects'])}")
+            return EXIT_OK if doc["outcome"] == "verified" else EXIT_VALIDATION
         else:
             doc = release_check(root, a)
         print(dumps(doc), end="")

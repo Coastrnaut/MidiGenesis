@@ -1,0 +1,28 @@
+{
+  "configurations": {
+    "core-release": {
+      "build_type": "Release",
+      "clis": [
+        "midigenesis_studio_core"
+      ],
+      "compiler": "MSVC 19.50 (planted)",
+      "engine_version": "planted-1",
+      "fp_mode": "precise",
+      "preset": "windows-msvc-core-release",
+      "qt": false
+    },
+    "release": {
+      "build_type": "Release",
+      "clis": [
+        "midigenesis_studio_core"
+      ],
+      "compiler": "MSVC 19.50 (planted)",
+      "engine_version": "planted-1",
+      "fp_mode": "precise",
+      "preset": "windows-msvc-release",
+      "qt": false
+    }
+  },
+  "fixture_set_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
