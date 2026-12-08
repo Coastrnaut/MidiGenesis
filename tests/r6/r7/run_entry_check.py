@@ -36,13 +36,45 @@ def expect(cond, what):
     return cond
 
 
+def volatile_setup(data: bytes) -> bytes:
+    """attempts.jsonl with the setup lines' envelope_sha256 blanked: `midigenesis_ws import` prints fresh workspace and
+    revision ids (uuid v7) on every call, and the MCP song.read answer names them, in both runners alike (declared
+    volatile, not a runner difference; the MCP error answer of the same batch keeps its hash compared)."""
+    out = []
+    for ln in data.decode("utf-8").splitlines(keepends=True):
+        if '"kind": "setup"' in ln or ('"kind": "mcp"' in ln and '"tool": "song.read"' in ln):
+            rec = json.loads(ln)
+            rec["envelope_sha256" if rec["kind"] == "setup" else "answer_sha256"] = "volatile"
+            ln = json.dumps(rec, sort_keys=True) + "\n"
+        out.append(ln)
+    return "".join(out).encode("utf-8")
+
+
 def tree(d: Path) -> dict:
-    return {f.relative_to(d).as_posix(): f.read_bytes() for f in sorted(d.rglob("*")) if f.is_file()} if d.is_dir() else {}
+    t = {f.relative_to(d).as_posix(): f.read_bytes() for f in sorted(d.rglob("*")) if f.is_file()} if d.is_dir() else {}
+    return {k: volatile_setup(v) if k.endswith("attempts.jsonl") else v for k, v in t.items()}
+
+
+def equiv_verdict(exe, a, b) -> str:
+    e = subprocess.run([exe, "equiv", "compare", str(a), str(b), "--json"], capture_output=True, timeout=300)
+    try:
+        return json.loads(e.stdout.decode("utf-8"))["result"]["verdict"]
+    except (ValueError, KeyError, TypeError):
+        return f"exit {e.returncode}: {e.stdout[-300:]!r} {e.stderr[-300:]!r}"
 
 
 def tree_diff(a: dict, b: dict) -> list:
     out = [f"only in {'old' if k in a else 'new'}: {k}" for k in sorted(set(a) ^ set(b))]
     return out + [f"bytes differ: {k}" for k in sorted(set(a) & set(b)) if a[k] != b[k]]
+
+
+def first_line_diff(a: bytes, b: bytes) -> str:
+    la, lb = a.split(b"\n"), b.split(b"\n")
+    for i in range(max(len(la), len(lb))):
+        x, y = (la[i] if i < len(la) else b"<none>"), (lb[i] if i < len(lb) else b"<none>")
+        if x != y:
+            return f"line {i + 1}:\n  old {x[:700]!r}\n  new {y[:700]!r}"
+    return "same lines"
 
 
 class Case:
@@ -74,14 +106,17 @@ class Case:
         if want_exit is not None:
             expect(r_new.returncode == want_exit, f"{name}: exit {r_new.returncode}, expected {want_exit}")
         expect(not diffs, f"{name}: {diffs[:8]}")
+        for d in diffs[:3]:
+            if d.startswith("bytes differ: "):
+                k = d[len("bytes differ: "):]
+                print(f"  {name} {k}: {first_line_diff(t_old[k], t_new[k])}")
         lo = r_old.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip().splitlines()[-1:]
         ln = r_new.stdout.decode("utf-8", "replace").replace("\r\n", "\n").strip().splitlines()[-1:]
         expect(lo == ln, f"{name}: outcome line old {lo} new {ln}")
         for d in sorted(root.glob(f"{compare_dir}/r6-dry/E-*")) + sorted(root.glob(f"{compare_dir}/reg")):
             rel = d.relative_to(root / compare_dir)
-            e = subprocess.run([self.a.mg_evidence, "equiv", "compare", str(park / rel), str(d), "--json"],
-                               capture_output=True, timeout=300)
-            expect(e.returncode == 0, f"{name}: equiv compare {rel}: {e.stdout[-400:]!r}")
+            v = equiv_verdict(self.a.mg_evidence, park / rel, d)
+            expect(v == "identical", f"{name}: equiv compare {rel}: {v}")
         if (root / compare_dir).exists():
             shutil.move(str(root / compare_dir), str(pl.tmp / f"new-{name}"))
         return t_old, t_new, r_old, r_new
@@ -109,7 +144,7 @@ def main(argv):
         shutil.copyfile(REPO / "tests/fixtures/r6/main/songs/main-01.mgl", pl.root / "song.mgl")
         t_old, t_new, _, _ = c.pair("routes", pl, ["E93", *dev], want_exit=0)
         att = t_new.get("r6-dry/E-93/attempts.jsonl", b"").decode("utf-8")
-        for kind in ('"kind": "studio"', '"kind": "setup"', '"kind": "mcp"', '"kind": "legacy"',
+        for kind in ('"kind": "call"', '"kind": "setup"', '"kind": "mcp"', '"kind": "legacy"',
                      '"kind": "exclusion"', "recorded.no_manifest", "recorded.unlisted", "recorded.other_run",
                      "recorded.missing", "recorded.hash_mismatch", '"perturbation"'):
             expect(kind in att, f"routes: attempts.jsonl lacks {kind}")
@@ -123,14 +158,13 @@ def main(argv):
         # planted extra difference: one changed byte must be reported by both comparisons
         planted = dict(t_new)
         key = "r6-dry/E-93/result.json"
-        planted[key] = planted[key].replace(b"support", b"supporT", 1)
+        planted[key] = planted[key].replace(b'"outcome": "', b'"outcome": "x', 1)
         expect(tree_diff(t_old, planted) == [f"bytes differ: {key}"], "planted difference not reported")
         bad = pl.tmp / "planted-new"
         shutil.copytree(pl.tmp / "new-routes", bad)
         (bad / key).write_bytes(planted[key])
-        e = subprocess.run([a.mg_evidence, "equiv", "compare", str(pl.tmp / "old-routes/r6-dry/E-93"),
-                            str(bad / "r6-dry/E-93"), "--json"], capture_output=True, timeout=300)
-        expect(e.returncode != 0, "planted difference: equiv compare reported identical")
+        v = equiv_verdict(a.mg_evidence, pl.tmp / "old-routes/r6-dry/E-93", bad / "r6-dry/E-93")
+        expect(v != "identical", "planted difference: equiv compare reported identical")
 
     # 2. planted fixture entries, preflight and result faults, an analysis exception
     with P.Planted() as pl:
@@ -172,8 +206,14 @@ def main(argv):
         frozen = pl.root / "scripts/experiments/frozen.json"
         keep = frozen.read_bytes() if frozen.is_file() else None
         if expect(keep is not None, "planted root has no frozen.json"):
+            # declared (condition 5): the oracle stops with a traceback (exit 1), the new runner exits 5 naming the file
             frozen.write_bytes(b"{ not json")
-            c.pair("broken-frozen", pl, ["E90", *dev])
+            r_old = c.old(pl.root, ["E90", *dev], pl.tmp)
+            r_new = c.new(pl.root, ["E90", *dev], pl.tmp)
+            expect(r_old.returncode == 1 and b"Traceback" in r_old.stderr, f"broken frozen: oracle exit {r_old.returncode}")
+            expect(r_new.returncode == 5 and b"frozen.json" in r_new.stderr, f"broken frozen: new exit {r_new.returncode}")
+            if (pl.root / "out").exists():
+                shutil.rmtree(pl.root / "out")
             frozen.write_bytes(keep)
 
     with P.Planted(rules=False) as pl:

@@ -3,7 +3,6 @@ Context route, so the two runners' run folders can be compared byte for byte. De
 import hashlib
 import json
 import shutil
-import tempfile
 from pathlib import Path
 
 
@@ -12,7 +11,9 @@ def analyze(ctx):
     rows.append({"route": "recorded before any call", "bytes": ctx.recorded("recorded/call-0001.json")})
     song = ctx.root / "song.json"
     mgl = ctx.root / "song.mgl"
-    tmp = Path(tempfile.mkdtemp(prefix="mg-r7-routes-"))
+    tmp = ctx.root.parent / "routes-tmp"  # the same path in both runners' runs (a temp name would differ)
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir()
     try:
         code, env = ctx.studio("release", "midigenesis_studio_core",
                                ["info", "--input", str(song), "--clock", "2026-01-01T00:00:00Z", "--seed", "7"])
