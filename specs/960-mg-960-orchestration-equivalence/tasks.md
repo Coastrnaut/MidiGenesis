@@ -25,8 +25,8 @@ until merged. Doc-only slot: no native build; the check runs through the build t
 - [x] T007 [US1] Fill O3 (MG-915, MG-951: seven preflight faults plus adjusted-p, unknown registry key, cluster count below minimum) and O4 (MG-908, MG-956..MG-958: flipped byte, reordered, dropped, appended line, secret-like argument) in the same file
 - [x] T008 [US1] Fill O5 (MG-952, MG-959: rule list with one planted case per rule, one null-result sentence per banned wording) and O6 (MG-908, MG-910: changed file in a bundle, planted outbound connection) in the same file
 - [x] T009 [US1] Fill O7 (MG-953, MG-954) and O8 (MG-910, MG-911, MG-955) in the same file, or mark them `pending` with the open predecessor named
-- [ ] T009a [US1] PENDING (lead to report MG-954b on main): O7 `reproduce --track` cases and verdict from MG-954b's log
-- [ ] T009b [US1] PENDING (lead to report MG-959b on main): O5 lint rule list with one planted case per rule and O1's MG-959 freeze part from the merged op_check.py lint cases
+- [x] T009a [US1] O7 `reproduce --track` cases and verdict from MG-954b's log — done: lead reported MG-954 Part 2 on main (c0eb92a38); O7 pass from amendment 954/001 and evidence.r7_reproduce_tracks, five track rows, 5.3 row 334f5692d -> c0eb92a38
+- [x] T009b [US1] O5 lint rule list with one planted case per rule and O1's MG-959 freeze part from the merged op_check.py lint cases — done: MG-959b on main (c0eb92a38); O5 has 12 rows (5 lint rules from op_check.py lintdemo, 7 wordings), O1 and O5 pass; declared unparseable-draft difference (amendment 959/001)
 - [x] T010 [US1] Write O9 as the argument and exit-code contract table (every path the runbooks and the r6-* skills call, exit codes 0, 1, 2, 3, 5, 7 per command) marked `pending` for MG-961, MG-963 and MG-964 in the same file
 
 ## Phase 4: User Story 2 - record identity 5.3 (P1)
