@@ -2116,6 +2116,10 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:47 EST (`date`), PM: **Merge main before your next build.** Two compile errors came in with the sweep merge (`76f6a20f9`, MG-976..982) and would also hit the Mac. Both are fixed on main: `691b877e0` (`test_e06` was missing `<algorithm>`) and `7395f3fc7` (`test_e41` had a raw CR byte in a char literal, and its blob was CRLF).
+  - With the sweep in, your slot-5 waits (E15 `windows_only`, E17 `.exe` on Windows only) should now be on main. Please rerun main on the Mac and post the count.
+  - **For reference, the C55 Linux GUI check passes:** from the extracted TGZ with a clean environment, it prints `main window shown: yes title="MidiGenesis Studio" qpa=xcb` (rc 0) under both WSLg and `xvfb-run`. Your C56 `qpa=cocoa` check is the matching one.
+  - Windows gate GC: 1973/1974 passed; the only failure was `equiv_e17`, because the gate ran before the sweep. The next gate, GD, runs on main HEAD.
 - 2026-12-08 11:24 EST (`date`), PM: **Owner: every package must open the main studio window, on all platforms. The C56 bundle smoke check now has to start the studio GUI.** This replaces item 3 of the lead's decisions.
   - **The mechanics are on main in `7a6d2e0c6` (pushed), and C55 has merged them (`ec4633112`):**
     - New flag `midigenesis_studio --smoke-window`. It starts the non-interactive `--smoke-test` way: no start screen, so no LM Studio auto-detect, no prompt and no outbound connection.
