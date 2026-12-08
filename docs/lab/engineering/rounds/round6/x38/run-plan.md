@@ -1,0 +1,107 @@
+# X38 corpus regeneration: run plan (engineering, 2026-12-07)
+
+Owner approvals (lead session, 2026-12-07): up to 80 USD from the 100 USD buffer of the Dec 7 key budget for the
+MG-286, MG-375 and MG-642 Claude arms, same prompts and parameters, hard stop at the cap; registered deviation
+docs/lab/paper/deviations.md item 23 (commit 6d4cc7969). MG-201 was restored byte-exact and is not rerun.
+Authoritative spec: out/research-tools/regeneration-spec.md and corpus-loss-map.md (research lead).
+
+This is a new sample on today's build and today's model, not the record. Nothing here replaces or overwrites the old
+census, X8 or taxonomy.
+
+## Build and binaries
+- Source: branch run/x38-regen at main 6d4cc7969f082dd02ec540759aef3dcf92aa0dd2, preset agent-ninja-release (Ninja, MSVC).
+- Compiler: MSVC cl 19.51.36260.0 (toolset 14.51.36231, Visual Studio 18 Community, Hostx64/x64), from
+  build/windows-msvc-ninja/CMakeFiles/4.4.0/CMakeCXXCompiler.cmake.
+- Binaries run from a copy outside the build tree: C:\GIT\MidiGenesis\out\x38-bin\6d4cc7969\ (mg_qt_tests.exe for
+  `real_validation`, midigenesis.exe for the diagnostics recompute), with sha256 of each copied binary in
+  bin-manifest.sha256 in that folder and in every run folder's run-meta.json.
+
+## Fixed parameters (all sources)
+- Prompts: docs/lab/engineering/protocol/prompts/tuning.json (30 development prompts P001-P030). No holdout prompt.
+  The harness loads the tuning file only (PromptMode::Development).
+- Local model: qwen/qwen3.8-27b Q4_K_M in LM Studio at 127.0.0.1:1234, loaded_context_length 66048 (checked read-only
+  with GET /api/v0/models before each source; LM Studio settings are never changed).
+- Claude: claude-opus-5-5 (the model id returned per call is recorded from the provider answer).
+- Engine fallback off (`checkPlan`, comparative_benchmark.cpp). One sample per cell.
+- Turn structure: `bench::generateRealArm`, maxRepairs 2, full compiler diagnostics (at most 20 formatted errors) plus
+  "Answer again with the complete corrected MGL 1 document only"; tool arms run `mgl_check` and `mgl_engines` in a tool
+  loop of at most 6 iterations per attempt; a tool-loop failure ends the cell. This is the harness structure, not the
+  product's one-repair structure (llm_song_plan.cpp), and is used for comparability with the record.
+
+## What each run folder records
+- cells.jsonl (per cell: arm, prompt, seed, status, error with code and position, repairs, requests, tool calls,
+  tokens, stop reasons per request, model as returned, mgl_sha256, midi_sha256 (MIDI export version of this build),
+  usd), mgl/ (accepted plans), result.json per invocation (kept as result-<subrun>.json).
+- wire.jsonl: a dispatch and a result line per send with max_tokens per call, usage, stop reason, timing (no content).
+- checkpoint.jsonl: every answer in full (text, tool calls, stop reason, usage, model, request id), keyed
+  cell#ordinal with the request hash. This is where every rejected attempt's text lives.
+- attempts.jsonl (written after the run, run step, no provider): for every answered direct-arm attempt its extracted
+  MGL, sha256 and the diagnostics recomputed offline with midigenesis.exe `mgl validate` and `mgl compile --seed S`.
+  Caveat stated up front: the CLI compiles with engine fallback on and announces fallbacks, while the harness repair turn
+  used engine fallback off; the recompute lists the CLI errors and the announced fallbacks (each a refusal the harness
+  counted as an error). The exact repair-turn text is reproducible from the checkpoint answer with this build.
+- run-meta.json: build commit, compiler version, binary hashes, LM Studio model state as read, command lines, UTC
+  start/end, wall time.
+- MANIFEST.sha256: sha256 of every file in the source folder, written at the end; the folder is then copied to
+  C:\GIT\MidiGenesis-out\x38\<source>\ at once (local copy; the lead commits and pushes in that repo).
+- Kept songs (.mid, .mgproj, .mgl, index.csv) under <run folder>/songs/ (--songs-root).
+
+## Sources, cells and commands
+
+### 1. MG-286 local arms (Phase A, 0 USD)
+Cell grid as recorded (spec section 1): seed 2026 P001-P030, seed 7 P001-P025, seed 99 P001-P004, for each of
+`local-llm` and `local-llm-tools` (59 cells each, 118 in all). max_tokens 8192 per request (bench default; the census
+records 8192 for every MG-286 local call), timeout 900 s, repairs 2, tool iterations 6.
+One folder per arm, one sub-run per seed (the bench loop is prompt-major, so the grid needs one invocation per seed):
+```
+RUN=C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/regen-<UTC>-<arm>
+mg_qt_tests.exe real_validation bench --provider local --arms <arm> --seeds <S> --prompts <N> \
+  --out $RUN/seed-<S> --checkpoint $RUN/seed-<S>/checkpoint.jsonl --repo <slot> \
+  --songs-root $RUN/songs --experiment x38-mg286 --timeout 900
+```
+(S, N) = (2026, 30), (7, 25), (99, 4). Expected requests: the record had 399 local calls for 118 cells; worst case
+59 x 3 = 177 (local-llm) and 59 x 3 x 6 = 1062 (local-llm-tools). Cost 0 USD. Wall time: measured on the first sub-run.
+
+### 2. MG-375 local runs at context 66048 (Phase A, 0 USD)
+`real_validation fullsong --provider local --variant plan_only|tool_use --windows all` (140 study windows), max_tokens
+8192 (fullsong local default; census records 8192 for every MG-375 local call), repairs 2, critique 1 (fullsong default
+at the record's commit df6fd00ae and today), workers 1, timeout 900, no --rich-tools and no --check-draft (they did not
+exist when the Qwen runs were made; added in cb7a46567 afterwards).
+```
+RUN=C:/GIT/MidiGenesis/.autonomy/evidence/MG-375/regen-<UTC>-qwen-ctx66048-<variant>
+mg_qt_tests.exe real_validation fullsong --provider local --variant <variant> --windows all --out $RUN \
+  --work $RUN/work --checkpoint $RUN/checkpoint.jsonl --songs-root $RUN/songs --experiment x38-mg375 --timeout 900
+```
+Record: 180 (plan_only) and 372 (tool_use) requests. The 8192-context variant (record 188 calls) needs an LM Studio
+reload: not done by this run; the lead asks the owner. The two short 16:30 runs (Claude 40, Qwen 24 calls) have no
+committed parameter record; they are not rerun unless the research lead names their window selection.
+
+### 3. MG-642 real song (Phase B)
+`real_validation production` builds a Claude lane and a Qwen lane in one campaign (S0-S8); it cannot run the local
+stages without the Claude lane, so it waits for Phase B. Then:
+```
+mg_qt_tests.exe real_validation production --share <share> --cap <remaining> --dry-run yes ...   (preflight first)
+mg_qt_tests.exe real_validation production --share <share> --cap <remaining> --out $RUN --work $RUN/work ...
+```
+Record: 14 stages, 10 calls, Claude 0.93228 USD. E48 stage 2's stored-critique manifest must be rebuilt (deviation).
+
+### 4. MG-286 Claude arms (Phase B)
+`claude-direct-mgl` (seed 2026 P001-P030, seed 7 P001-P026: 56 cells) then `claude-tools` (seed 2026 P001-P030, seed 7
+P001-P025: 55 cells); effort low, max_tokens 8192 (ledger: "max_tokens 8192, 2 repairs"), A4 refinement on (offline,
+no request). Command as section 1 with `--provider claude --share <share> --cap <remaining> --effort low`, preceded
+by `--dry-run yes` per sub-run. Record: 334 requests, 13.016352 USD for both arms.
+
+### 5. MG-375 Claude runs (Phase B, lowest priority)
+1630 (parameters to be named), effort low full 140 windows plan_only and tool_use (record 393 calls, 14.768592 USD;
+max_tokens 4096 inferred from the census's 435 calls at 4096), effort medium with --rich-tools yes --check-draft yes
+(record 627 calls, 32.479964 USD; max_tokens 8192 inferred) last. The effort-medium pair alone exceeds the 80 USD
+remainder only if the price moved; the dry run decides.
+
+## Claude cost (Phase B)
+Worst cases from `--dry-run yes` (chore C33 price table) are filled in below before Phase B; the record's actual spend
+was 13.02 (MG-286), 0.93 (MG-642), 47.25 (MG-375) USD = 61.20 USD. Combined hard cap 80 USD. A source whose dry-run
+worst case would cross the remaining cap is not started.
+
+Open point for the lead (Phase B): `--share` takes research or engineering only; the 100 USD reserve is never
+selectable by a flag (resolveShare, tests/tools/real_validation.cpp). The share to charge for the buffer money, and
+its --cap, must be named in the Phase B go.
