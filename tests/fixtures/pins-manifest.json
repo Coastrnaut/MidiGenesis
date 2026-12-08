@@ -8,6 +8,11 @@
   ],
   "rules": [
     {
+      "glob": "tests/r6/*/recorded/*",
+      "class": "input",
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
       "glob": "tests/r6/e11/fixtures/lab-rank-pool-dev-*.json",
       "class": "input",
       "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
