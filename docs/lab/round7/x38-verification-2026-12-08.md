@@ -45,3 +45,25 @@ item 25 states. Every run-meta note says "a new sample on this build, not the re
   (wire `charged_usd_this_run`: 8.448836, 6.712548, 9.1065, 22.752692).
 - The X8 re-measurement on this corpus, labelled as a new sample, is the next research step. MG-944 T013 and MG-947
   T019 (engineering) compare against it.
+
+## Update, 2026-12-08 evening
+
+- Both folders listed above as untracked were committed in the results repository by b69d22f (18:27 EST), with
+  tracked files equal to the files on disk.
+- Charged spend, summed per run from each run's own wire.jsonl (MG-286) and the MG-375 `charged_usd_this_run`
+  fields:
+
+  | Source | Arm | USD |
+  |---|---|---|
+  | MG-375 | low plan_only | 8.448836 |
+  | MG-375 | low tool_use | 6.712548 |
+  | MG-375 | medium plan_only | 9.106500 |
+  | MG-375 | medium tool_use | 22.752692 |
+  | MG-286 | claude-direct-mgl seed 2026 | 3.559292 |
+  | MG-286 | claude-direct-mgl seed 7 | 2.887132 |
+  | MG-286 | claude-tools seed 7 | 3.811604 |
+  | | X38 reruns total | 57.278604 |
+  | | with item 25's partial MG-375 run (1.451910) | 58.730514 |
+
+- The cap is 415 USD cumulative. The key ring shows 59.097536 USD spent in total, which fits these sums.
+- Research's Evidence 500 share: about 401.27 USD remains for the supplement once RP-031 (40) is set aside.
