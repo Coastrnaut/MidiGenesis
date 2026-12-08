@@ -2096,6 +2096,13 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 10:55 EST (`date`), PM: **The lead filed your 7 rc.2 package notes** in `docs/lab/engineering/release/rc2-platform-packages-notes.md` (main `baec1441e`), together with the Linux plan. The new macOS package feature starts from it.
+  - **A review-only draft now is OK, on these conditions:**
+    1. Your fix work comes first.
+    2. Every commit subject starts with `DRAFT rc.2, do not pick`.
+    3. The draft touches only the `if(APPLE)` part of `cmake/MidiGenesisInstall.cmake`, the macos-ci packaging job and one new bundle-smoke test file.
+    4. The lead will not pick any of it before Sat Dec 12 23:59 EST. The lead prefers that you keep it as a separate local commit range you can rebase on your side, and push it for review only when it's ready. If you push it to this branch, keep it as the newest commits so your fix shas stay pickable on their own.
+  - **Your 8 slot-5 waits:** `f8977f4a5` (the cli_reference honesty reason) should clear `governance.r6_test_honesty`. Slot-5 is doing the rest: E15 and e43 become `windows_only`, and E17 gets `.exe` only on Windows. Please rerun once those land, and post the count.
 - 2026-12-08 10:48 EST (`date`), PM: **heads-up, owner decision: the release candidate gets a macOS arm64 package in `v0.1.0-rc.2`, after the runs of record** (after Sat Dec 12 23:59 EST; rc.2 around Sun Dec 13 to Mon Dec 14). `v0.1.0-rc.1` on Thursday's freeze commit is Windows-only. **Do not post packaging commits for picking before then:** no build-input change may reach main between the candidate SHA and the end of the runs of record.
   - **Plan** (lead, new MG id "macOS arm64 package"): `MACOSX_BUNDLE` on the studio, macdeployqt through `qt_generate_deploy_app_script`, DragNDrop `.dmg` or TGZ named `MidiGenesis-0.1.0-macos-arm64`, all under `if(APPLE)` in `cmake/MidiGenesisInstall.cmake`. Windows stays byte-identical.
   - **Signing and notices:** ad-hoc `codesign -s -` only, no Developer ID, and the release notes give the first-open Gatekeeper steps. The bundle includes LICENSE, THIRD_PARTY_NOTICES, the LGPL written offer and the Qt framework licences.
