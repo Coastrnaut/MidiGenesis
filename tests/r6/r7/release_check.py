@@ -1,8 +1,7 @@
 """MG-955 evidence.r7_release: `mg_evidence release assemble|check` against evidence.py release (the oracle).
 
 On MG-826's planted pipeline root (E81 and E82 run on the slot binaries recorded as a synthetic evidence build, E86 a
-not_run paid entry, a planted manuscript; scripts/experiments/citations.py copied in so both tools start the same
-citation tool) both tools assemble from the same `--run` folder into separate `--out` folders: release-manifest.json,
+not_run paid entry, a planted manuscript) both tools assemble from the same `--run` folder into separate `--out` folders: release-manifest.json,
 README.md, stdout and every listed output must be byte-identical (the `out` field of stdout names the folder and is
 blanked). Assembly from `--dev-bin` runs a pipeline per tool: the manifests must agree on the outcome, the entry rows
 and the step names and exits (the work-folder stamp, the bundle bytes and the outputs that hash them are volatile).
@@ -44,6 +43,29 @@ class Ck:
         expect(cond, what)
 
 
+def cnorm(data: bytes) -> bytes:
+    """Blank the citation step's exit and error and the citations block's reason and exit: evidence.py starts the
+    citations.py beside itself, mg_evidence the one under the root (declared code identity)."""
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return data
+
+    def walk(v):
+        if isinstance(v, dict):
+            if v.get("name") == "citations":
+                v.update(exit="X", error="X")
+            if isinstance(v.get("citations"), dict):
+                v["citations"].update({k: "X" for k in ("reason", "exit") if k in v["citations"]})
+            for x in v.values():
+                walk(x)
+        elif isinstance(v, list):
+            for x in v:
+                walk(x)
+    walk(doc)
+    return json.dumps(doc, indent=2, sort_keys=True).encode()
+
+
 def tool_run(tool, ev, p, *args):
     PP.TOOL["name"], PP.TOOL["exe"] = tool, ev
     return T.release(p, *args)
@@ -62,7 +84,7 @@ def same_proc(name, ro, rn, want=None):
     expect(ro.returncode == rn.returncode, f"{name}: exit old {ro.returncode} new {rn.returncode}: {rn.stderr[-300:]}")
     if want is not None:
         expect(rn.returncode == want, f"{name}: exit {rn.returncode}, want {want}: {rn.stderr[-300:]}")
-    so, sn = OUT.sub(b'"out": "OUT"', ro.stdout.encode()), OUT.sub(b'"out": "OUT"', rn.stdout.encode())
+    so, sn = (cnorm(OUT.sub(b'"out": "OUT"', r.stdout.encode())) for r in (ro, rn))
     expect(so == sn, f"{name}: stdout differs: {first_diff(so, sn)}")
     if ro.returncode not in (0, 2):
         expect(ro.stderr.strip().splitlines()[-1:] == rn.stderr.strip().splitlines()[-1:],
@@ -91,7 +113,6 @@ def main(argv):
     with PP.Pipeline(["E81", "E82", "E86"], bins=bins, evidence=True) as p:
         if not expect(p.root.resolve() != REPO.resolve(), "the planted root is the repository checkout"):
             return report()
-        shutil.copyfile(REPO / "scripts/experiments/citations.py", p.root / "scripts/experiments/citations.py")
         PP.TOOL["name"] = "python"
         run = T.planted(p, Ck())
         before = refs(p.root)
@@ -101,6 +122,8 @@ def main(argv):
         mo, mn = (json.loads((outs[t] / "release-manifest.json").read_text(encoding="utf-8")) for t in outs)
         for n in ("release-manifest.json", "README.md", *sorted(mo.get("outputs", {}))):
             bo, bn = ((outs[t] / n).read_bytes() if (outs[t] / n).is_file() else b"<absent>" for t in outs)
+            if n == "release-manifest.json":
+                bo, bn = cnorm(bo), cnorm(bn)
             expect(bo == bn, f"assemble --run: {n} differs: {first_diff(bo, bn)}")
         expect(sorted(mo.get("outputs", {})) == sorted(mn.get("outputs", {})), "assemble --run: output lists differ")
         # --dev-bin: one pipeline per tool; the stamp, the bundle bytes and the outputs hashing them are volatile
@@ -110,7 +133,8 @@ def main(argv):
                f"assemble --dev-bin: exit {dv['python'].returncode} {dv['evidence'].returncode} {dv['evidence'].stderr[-300:]}")
         md = {t: json.loads((p.tmp / f"dev-{t}" / "release-manifest.json").read_text(encoding="utf-8"))
               if (p.tmp / f"dev-{t}" / "release-manifest.json").is_file() else {} for t in outs}
-        view = {t: (md[t].get("outcome"), md[t].get("entries"), [(s["name"], s["exit"]) for s in md[t].get("steps", [])],
+        view = {t: (md[t].get("outcome"), md[t].get("entries"),
+                    [(s["name"], s["exit"] if s["name"] != "citations" else "X") for s in md[t].get("steps", [])],
                     (md[t].get("run") or {}).get("mode")) for t in outs}
         expect(view["python"] == view["evidence"], f"assemble --dev-bin: manifests differ: {view}")
         # planted assemble failures

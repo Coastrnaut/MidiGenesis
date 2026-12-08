@@ -41,7 +41,16 @@ class Ck:  # the Checks interface committed_root expects
 
 
 def norm(data: bytes) -> bytes:
-    return RUN.sub(b'"run": "RUN"', data.replace(b"\r\n", b"\n"))
+    """Blank `run` (the output folder name) and the re-run side of every timing value (each tool re-ran at its own
+    time; timing values are listed, never compared)."""
+    data = RUN.sub(b'"run": "RUN"', data.replace(b"\r\n", b"\n"))
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return data
+    for t in doc.get("timing", []):
+        t["rebuilt"] = "TIMING"
+    return json.dumps(doc, indent=2, sort_keys=True).encode()
 
 
 def both(p, name, ev, *args, out=True, want=None):

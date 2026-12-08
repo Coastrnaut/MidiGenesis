@@ -370,7 +370,8 @@ Json tableList(const fs::path& root, const fs::path& out, const std::map<std::st
 Json releaseRows(const fs::path& root, const Json& reg, const Json& summary, const Json& ft) {
     const FreezeLoad frozen = loadEntries(root);
     std::map<std::string, Json> results, status, fam, level;
-    for (const auto& r : listOf(at(resultsBuild(root), "entries")).asArray()) results[pyStr(at(r, "id"))] = r;
+    const Json registry = resultsBuild(root);  // kept alive: the range below refers into it
+    for (const auto& r : listOf(at(registry, "entries")).asArray()) results[pyStr(at(r, "id"))] = r;
     for (const auto& s : listOf(at(summary, "entries")).asArray()) status[pyStr(at(s, "id"))] = s;
     for (const auto& f : listOf(at(ft, "families")).asArray())
         for (const auto& m : listOf(at(f, "members")).asArray()) fam[pyStr(at(m, "id"))] = m;
