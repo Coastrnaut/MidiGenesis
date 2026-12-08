@@ -1,0 +1,18 @@
+{
+ "command": "lock add",
+ "content_hash": "ed0cb03d086063591a8cba77e2f5f1d39334aef077fe88bbdce2799941db93ec",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "content_hash": "ed0cb03d086063591a8cba77e2f5f1d39334aef077fe88bbdce2799941db93ec",
+  "kind": "region",
+  "lock": "region lock rl1: rl1: bars 57.1-58.4 (ticks 107520-111360), tracks PAD, protects notes, controller events, chords - reason: E06 E06-0001",
+  "revision": "rev_01a254c9-4507-7a8d-8dbe-fec98fbafbfe",
+  "score_hash": "a0c9c01c95b3c39ab3694dadb3e58de481ef167a16b8c9057ca67c37f3d76dd4",
+  "sequence": 3,
+  "token": "w1-3-ed0cb03d086063591a8cba77e2f5f1d39334aef077fe88bbdce2799941db93ec"
+ },
+ "revision": "rev_01a254c9-4507-7a8d-8dbe-fec98fbafbfe",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

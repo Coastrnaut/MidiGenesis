@@ -214,7 +214,9 @@
         "validity_summary.cmake",
         "equivalence_report_test.cmake",
         "skills_executables.cmake",
-        "thin_wrappers_test.cmake"
+        "thin_wrappers_test.cmake",
+        "fixture_regeneration.cmake",
+        "residual_python.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -222,7 +224,6 @@
       "id": "python-checks",
       "programs": [
         "evidence.py",
-        "test_bin_root.py",
         "test_bundle_canonical.py",
         "test_bundle_verify.py",
         "test_bundle_volatile_split.py",
@@ -275,10 +276,8 @@
         "test_e65.py",
         "test_effects.py",
         "test_helpers.py",
-        "test_method_gate.py",
         "test_multiplicity.py",
         "test_multiverse.py",
-        "test_null_report.py",
         "test_null_wording.py",
         "test_power.py",
         "test_recording_step.py",
@@ -290,10 +289,7 @@
         "reproduce_check.py",
         "release_check.py",
         "op_check.py",
-        "test_raw_p_only.py",
-        "test_refuses_changed_hash.py",
         "test_reproduce.py",
-        "test_runner.py",
         "test_selfcheck_planted.py",
         "test_selfcheck_postflight.py",
         "test_selfcheck_preflight.py",
@@ -304,7 +300,6 @@
         "test_validation.py",
         "test_workspace_fault_oracle.py",
         "test_workspace_sqlite_oracle.py",
-        "test_wrong_build.py",
         "validity.py",
         "test_e59_entry.py",
         "test_e02_entry.py",
@@ -331,7 +326,8 @@
         "test_e14_entry.py",
         "test_e13_entry.py",
         "test_e15_entry.py",
-        "test_e26_entry.py"
+        "test_e26_entry.py",
+        "equiv_e06.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
