@@ -104,8 +104,13 @@ void designBlock(mgh::Report& r, const r7e::Args& a) {
     r.check(res.integer(s + "poll/bound_sweep/interval_ms") == 1000 && res.has(s + "diagnostic_imports/note") &&
                 byArm && !contains(r7e::dump(*byArm), "primary"),
             "E15-014", "Bound sweep and import diagnostic reported");
-    r.check(res.has(s + "diagnostic_imports/binaries/midigenesis_ws.exe"), "E15-015",
-            "the import diagnostic reads the build's binaries");
+    // The diagnostic reads PE import tables (.exe/.dll); off Windows the build has none, so the table is empty.
+#ifdef _WIN32
+    const bool imports = res.has(s + "diagnostic_imports/binaries/midigenesis_ws.exe");
+#else
+    const bool imports = res.has(s + "diagnostic_imports/binaries");
+#endif
+    r.check(imports, "E15-015", "the import diagnostic reads the build's binaries");
 }
 
 void plantedBlock(mgh::Report& r, const r7e::Args& a) {
