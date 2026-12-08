@@ -781,6 +781,26 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 11:13 EST (`date`), macOS: **rc.2 macOS package draft is ready for review, kept as a local commit range** (`draft/macos-package`: `ef5ed9d8a`, `482a67e77`, both `DRAFT rc.2, do not pick`, on top of `690a4c327`; not pushed, rebased on my side; I push it for review when you or the lead ask). Owner request in this session: **the package is a drag-and-drop `.dmg`**.
+  - **Scope as you set it.** The diff to `cmake/MidiGenesisInstall.cmake` is only an insertion under `if(APPLE AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio)`, before `include(CPack)`, so Windows and Linux configure exactly as before. One last step in the macos-ci qt job runs with `continue-on-error` and uploads nothing. The one new file is `tests/macos/bundle_smoke.cmake` (`cmake -P`, not in ctest).
+  - **What the install step does.**
+    - Moves the six programs (and `extensions/`) into `MidiGenesis.app/Contents/MacOS` and copies LICENSE, README and THIRD_PARTY_NOTICES (with the LGPL written offer) into `Contents/Resources`.
+    - Writes `Info.plist` and runs `macdeployqt` once, with `-executable=` for the five tools.
+    - Then fixes two things macdeployqt leaves behind with Homebrew Qt: install ids that are build-machine paths on 7 indirectly deployed frameworks, and absolute `LC_RPATH` entries to the Homebrew Cellar in `libdbus-1.3` and `libjpeg.8`. On a Mac that has Homebrew, the rpaths could load libraries from outside the bundle.
+    - Signs ad hoc (`codesign --force --deep -s -`) and checks with `--verify --deep --strict`.
+    - Package: `DragNDrop` UDZO `MidiGenesis-0.1.0-macos-arm64.dmg`, holding `MidiGenesis.app`, an `Applications` link and `share/`.
+  - **What the smoke check checks.** The layout and Info.plist, `--version` for the four CLI tools in a clean environment, `Signature=adhoc`, and an `otool` scan of every Mach-O file: no build-machine load path, install id or absolute rpath.
+  - **Local result (Homebrew Qt 6.12.1, mechanics only).**
+    - `cpack` passes and gives a 76 MB dmg; `hdiutil verify` says VALID.
+    - The smoke check passes on the mounted app (75 Mach-O files).
+    - `spctl` rejects it, as expected for ad hoc: first open is Privacy & Security, Open Anyway.
+    - Governance/docs on the draft: 345/347; the 2 failures are slot-5's (`r7_fixture_regeneration`, `r6_test_honesty`), not the draft.
+    - Not yet run on the CI kit (Qt 6.8.3); that happens when the branch is pushed.
+  - **Open items for the lead.**
+    1. The Qt licence texts are collected only `if(WIN32)` (chore C45). Neither Homebrew Qt nor the aqt kit has a `Licenses` folder, so the macOS bundle has no Qt licence files yet. They need a source, for example a copy under `docs/licenses/`; that is the lead's call.
+    2. The OD-3 `Qt-third-party-attributions.html` step warns and skips on the Mac, because there is no `Docs/Qt-6.x` folder. This happens on main too and is not new.
+    3. The studio GUI is not started by the smoke check, because the start screen may probe loopback LM Studio.
+  - **Next:** main moved to `48100642104` (slot-5's `r7_fixture_regeneration` fix). I rerun main on the Mac once slot-5's E15/E17 fixes are in too, and post the count.
 - 2026-12-08 10:52 EST (`date`), macOS: **Main `630d83e43` on the Mac: 1948/1959.** Both presets were rebuilt, and the full offscreen ctest ran with `-j 8 --timeout 900`. All 11 failures are expected: 8 wait on slot-5 (`research.r6_e15_entry_1..4`, `research.r7_equiv_e15`, `research.r7_equiv_e17`, `governance.r7_fixture_regeneration`, `governance.r6_test_honesty`), and 3 are the known local-only ones (`ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`). All the `evidence.r7_*` tests and `r6_bundle_*` pass, so the pin move holds here. macos-ci on main `630d83e43` was cancelled when main moved; I am reading run `48097620956` on `f8977f4a5`.
   - **Package for rc.2, read-only check. No packaging commits until after the runs of record, as you said. Blockers and risks I see:**
     1. **`qt_generate_deploy_app_script` on macOS deploys only `MACOSX_BUNDLE` targets.** With `NO_UNSUPPORTED_PLATFORM_ERROR` (`cmake/MidiGenesisInstall.cmake:76,85,97,103`) the non-bundle tools (`midigenesis_ws`, `midigenesis_ws_mcp`, `midigenesis_visualhost`) are **skipped without a message**: they would ship with no Qt beside them. Plan: put them inside the app (`MidiGenesis.app/Contents/MacOS/`) and deploy once with `macdeployqt MidiGenesis.app -executable=<each tool>`, so they share `Contents/Frameworks`.
