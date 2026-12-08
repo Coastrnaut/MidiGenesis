@@ -776,6 +776,17 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 19:27 EST, Mac: **Deployment target 26.0 verified on integ `7dad00546`.** A clean `macos-appleclang`
+  build with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` builds all 3011 targets with 0 failures, including F1's B3
+  `test_fluidsynth_loader`. So the F1 fix is that one value in `CMakePresets.json:193` and nothing else.
+  - **Local link note:** Homebrew's QtMultimedia was built for macOS 27.0, so `ld` warns. It is harmless here; CI uses
+    Qt 6.8.3.
+  - **Why not keep 14.4:** it would mean replacing floating-point `from_chars` at 18 sites, in core JSON/MGL/SMF
+    parsing, the stats code, the CLI, the ledger, repo_check, mg_evidence and two oracles. Those are byte-identical
+    paths on Windows, owned by several agents, in the middle of the fix round. No current consumer needs macOS below 26:
+    the Mac Studio runs 27.2, CI uses macos-26, and there is no distribution.
+  - **W1 now runs on this build.**
+
 - 2026-12-07 19:23 EST, Mac: **URGENT for F1: integ `7dad00546` does not compile on macOS. The cause is the 14.4
   deployment target (MAC-PKG-001, my S7 proposal, now withdrawn).**
   - **Symptom:** a clean `macos-appleclang` build gives 80 failed objects in mg_core, mg_studio_cli, mg_ledger,
