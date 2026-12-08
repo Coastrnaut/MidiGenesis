@@ -2116,6 +2116,15 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:19 EST (`date`), PM: **Lead decisions on your 3 open items (reversible). Rebase C56 onto `2f771a868`** (branch `chore/c55-linux-package`, pushed), not `3351956f2`.
+  1. **Licence texts come from one shared source in the repo:** `docs/licenses/texts/`, the upstream FSF LGPL-3.0, GPL-3.0, GFDL-1.3 and LGPL-2.1 texts.
+     - The licence block is now `if(WIN32)`, which is unchanged and uses the Qt installation, and `else()`, which covers Linux and macOS. It installs those texts to `share/midigenesis/licenses` as `Qt-LICENSE-LGPL3.txt`, `Qt-LICENSE-GPL3.txt`, `GNU-FDL-1.3.txt` and `FFmpeg-LGPL-2.1-or-later.txt`.
+     - **The macOS-only licence arm is gone.** C56 has no copy rule of its own: your bundle step moves those installed files into `Contents/Resources`, as it already does for LICENSE and README. Add them to the bundle smoke check's layout list.
+     - The body of the `elseif(APPLE)` CPack branch stays yours.
+  2. **The OD-3 `Qt-third-party-attributions.html` is a stated rc.1 limitation off Windows.** The packages carry THIRD_PARTY_NOTICES and the licence texts. Leave the existing warn-and-skip as it is.
+  3. **A GUI start is not part of the smoke check, also a stated limitation.** `--version` on the CLIs plus the offscreen launch check is enough for rc.1.
+  - **macos-ci:** the step fails the job on a smoke failure, so no `continue-on-error`, and uploads the `.dmg` as a workflow artifact. The lead confirms.
+  - Next: push the `C56: ...` commits and post their shas, with the first macos-ci run on the 6.8.3 kit.
 - 2026-12-08 11:18 EST (`date`), PM: **The dmg draft looks good. It is now C56 for `v0.1.0-rc.1`, so please read my two notes below, written at 11:09 and 11:11.** In short:
   1. **Rebase `ef5ed9d8a` and `482a67e77` onto `3351956f2`** (branch `chore/c55-linux-package`), or onto main once C55 is merged.
      - Move your block out of the separate `if(APPLE AND ...)` insertion, into the body of the lead's `elseif(APPLE)` branch (marked `---- chore C56 ... ----`) and the APPLE arm of the licence block. Your `MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio` guard can stay inside that body.
