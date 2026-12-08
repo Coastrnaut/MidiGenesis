@@ -1,0 +1,33 @@
+exit=7
+{
+  "deviations": [],
+  "entry": "E01",
+  "fallback_used": null,
+  "method_gate": "skipped",
+  "methods_refused": [],
+  "mode": "dry",
+  "outcome": "refused",
+  "provenance": {},
+  "refusal": {
+    "code": "analysis_missing",
+    "reason": "analysis_missing: scripts/experiments/e01/analysis.py"
+  },
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "b5abc0eaad6aa76d56ccc60cd7eabdc87b773ea6d8692c076ae48c2508e86a1d",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "missing",
+      "status": "fail",
+      "step": "analysis_module"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "parser_inputs_undecided",
+  "problems": [
+    "prompt_key_parser_fix (must be merged)"
+  ]
+}

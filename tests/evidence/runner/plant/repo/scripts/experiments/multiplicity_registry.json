@@ -1,0 +1,76 @@
+{
+  "entries": {
+    "E01": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "rate == 1.0",
+      "weight": "check"
+    },
+    "E02": {
+      "fallback": "descriptive",
+      "family": "C02-R1",
+      "keys": [
+        "E02.primary"
+      ],
+      "methods": [
+        "m_ok",
+        "m_bad"
+      ],
+      "moves": [
+        "C02-R1"
+      ],
+      "support_rule": "p_raw < 0.05",
+      "weight": "contrast"
+    },
+    "E03": {
+      "fallback": "sign_test",
+      "family": "C03-R1",
+      "keys": [
+        "E03.primary"
+      ],
+      "methods": [
+        "m_ok"
+      ],
+      "moves": [
+        "C03-R1"
+      ],
+      "support_rule": "p_raw < 0.05",
+      "weight": "contrast"
+    }
+  },
+  "families": {
+    "C02-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E02.primary"
+      ]
+    },
+    "C03-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E03.primary"
+      ]
+    },
+    "E02:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E02.secondary.",
+      "q": 0.05
+    },
+    "E03:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E03.secondary.",
+      "q": 0.05
+    }
+  },
+  "schema": "midigenesis.r6.multiplicity_registry.v1",
+  "source": "docs/lab/round6/experiments-r6.md"
+}

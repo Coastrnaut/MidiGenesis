@@ -1,0 +1,4 @@
+exit=7
+E03: null branch names no equivalence margin (margin <number>, unit of the primary estimate); not frozen
+frozen=unchanged
+registry=unchanged

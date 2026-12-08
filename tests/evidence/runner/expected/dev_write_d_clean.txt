@@ -1,0 +1,15 @@
+exit=0
+{
+  "counts": {
+    "major": 0,
+    "minor": 0
+  },
+  "entry": "E11",
+  "entry_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "findings": [],
+  "not_checked": [],
+  "not_declared": [],
+  "outcome": "support",
+  "registry": "Registry: internal. Entry E11 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.",
+  "schema": "midigenesis.r6.deviations.v1"
+}

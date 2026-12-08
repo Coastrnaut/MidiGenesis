@@ -1,0 +1,1 @@
+{"extra": {"p": "0.1", "p_x": null, "value_p": 1}, "primary": {"p_raw": 1}, "secondaries": [{"id": "s", "p_raw": 0.1}, {"id": "t", "inner": {"p_raw": 0.2}}]}

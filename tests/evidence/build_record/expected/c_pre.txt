@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "pre_freeze",
+  "problems": []
+}
+evidence build configurations: OK

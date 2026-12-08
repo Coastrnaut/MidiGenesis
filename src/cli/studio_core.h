@@ -209,6 +209,7 @@ void addValiditySetCommands(Registry& r);  // MG-927..929: validity critique-set
 Result<Json> cmdLevelsSummary(Invocation& inv);
 // MG-917..919 (Round 7 G3): smf dump|diff|write, mgl ablate, plan set, lab control|perturb (studio_music_inputs.cpp).
 void addMusicInputCommands(Registry& r);
+void addCorpusCommands(Registry& r);    // MG-913: corpus census|read|attributes|taxonomy|holdout-verify (studio_corpus.cpp)
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 void addStatsPowerCommand(Registry& r);      // MG-903: stats power (studio_stats_power.cpp), called by addStatsCommands
 void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio_stats_multiverse.cpp)

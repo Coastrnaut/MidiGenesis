@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-build-check.schema.json",
+  "title": "mg_evidence build check verdict (MG-916, Round 7)",
+  "description": "evidence.py build-check: one of the three evidence-build record checks; pre_freeze when no record exists.",
+  "type": "object",
+  "required": [
+    "check",
+    "outcome",
+    "problems"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "check": {
+      "enum": [
+        "record",
+        "after-products",
+        "configurations"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "ok",
+        "pre_freeze",
+        "record_incomplete",
+        "history_missing",
+        "build_input_after_freeze",
+        "predecessor_open",
+        "checked_list_differs",
+        "absolute_path_in_record",
+        "fp_split_wrong",
+        "qt_split_wrong",
+        "compiler_differs",
+        "built_outside_bin_root",
+        "parser_inputs_undecided",
+        "runner_check_failed"
+      ]
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

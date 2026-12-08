@@ -1,0 +1,4 @@
+exit=7
+docs/lab/engineering/rounds/round6/claim-table-rules.md: frozen hash ed43a7d8b605ec43a5306e11f9cb50d3f178a08dcd3969ce777c5a8ac20eb82d would change to 6a5e9b57692ba42d0be9d10359921a06a368075b3d9cc0c5bcf64768b3af2dc0; refused (add-only)
+frozen=unchanged
+registry=unchanged

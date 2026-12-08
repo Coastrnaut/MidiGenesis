@@ -1,0 +1,7 @@
+{"kind": "call", "seq": 1}
+not json
+{"kind": "stats", "method": "bootstrap", "seq": 3}
+{"kind": "exclusion", "reason": "timeout", "seq": 4}
+{"kind": "exclusion", "reason": "crash", "seq": 5}
+{"kind": "exclusion", "reason": "metric too low", "seq": 6}
+{"kind": "stats", "method": null, "seq": 8}

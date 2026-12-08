@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-freeze.schema.json",
+  "title": "mg_evidence freeze check|write|result-p result (MG-914, Round 7)",
+  "description": "The result of `mg_evidence freeze check` (freeze.py --check: problems in freeze.py's order and wording), `freeze write` (freeze.py --write: its messages, or its single refusal line) and `freeze result-p` (freeze.result_p_problems of one result object).",
+  "type": "object",
+  "required": ["schema", "action", "outcome"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {"const": "mg.evidence.freeze/1"},
+    "action": {"enum": ["check", "write", "result-p"]},
+    "outcome": {"enum": ["ok", "refused", "written", "unchanged"]},
+    "entries": {"type": "integer", "minimum": 0},
+    "problems": {"type": "array", "items": {"type": "string"}},
+    "messages": {"type": "array", "items": {"type": "string"}}
+  }
+}

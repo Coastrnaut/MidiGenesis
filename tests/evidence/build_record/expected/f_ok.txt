@@ -1,0 +1,36 @@
+exit=0
+{
+  "checked": [
+    {
+      "id": "MG-001",
+      "revision": "<A>",
+      "state": "pass"
+    },
+    {
+      "id": "MG-002",
+      "revision": null,
+      "state": "not_applicable"
+    },
+    {
+      "id": "MG-003",
+      "revision": "<A>",
+      "state": "pass"
+    }
+  ],
+  "commit": "<C>",
+  "outcome": "preconditions_ok",
+  "parser_inputs": {
+    "prompt_key_parser_fix": {
+      "commit_checked": "<A>",
+      "decision": "merged",
+      "merge_commit": "<A>"
+    },
+    "prompt_tempo_parser_fix": {
+      "commit_checked": "<A>",
+      "decision": "excluded",
+      "merge_commit": null
+    }
+  },
+  "problems": [],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

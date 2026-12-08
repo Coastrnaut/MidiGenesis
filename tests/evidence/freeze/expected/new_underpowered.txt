@@ -1,0 +1,4 @@
+exit=7
+E03: power 0.152 < 0.8 at n = 8: label the entry precision-only with a target half-width, or raise n; not frozen
+frozen=unchanged
+registry=unchanged

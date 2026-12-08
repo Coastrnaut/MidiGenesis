@@ -1,0 +1,9 @@
+exit=0
+{
+  "commit": "<D>",
+  "outcome": "refused_preconditions",
+  "problems": [
+    "MG-003: source_revision <S:12> is not an ancestor of <D:12>"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

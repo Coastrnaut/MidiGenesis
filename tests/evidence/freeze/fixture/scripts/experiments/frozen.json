@@ -1,0 +1,17 @@
+{
+  "claim_table_rules": {
+    "path": "docs/lab/engineering/rounds/round6/claim-table-rules.md",
+    "sha256": "ed43a7d8b605ec43a5306e11f9cb50d3f178a08dcd3969ce777c5a8ac20eb82d"
+  },
+  "entries": {
+    "E01": "5ea424c42cc607f5c31e01a5f1ca6695b93083e23fa94a58744ef4a523c7bb36",
+    "E02": "dcbca7aebe793fc1925cd14ea1da9a79bf064c32b8a06bb9a68b7d927ac74964"
+  },
+  "multiplicity_registry": {
+    "deviations": [],
+    "path": "scripts/experiments/multiplicity_registry.json",
+    "sha256": "d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c"
+  },
+  "runner_version": "r6-runner/1.0.0",
+  "schema": "midigenesis.r6.runner_frozen.v1"
+}

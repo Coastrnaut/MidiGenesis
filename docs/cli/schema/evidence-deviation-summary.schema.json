@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-deviation-summary.schema.json",
+  "title": "mg_evidence deviation-summary result (MG-915, Round 7)",
+  "description": "The round deviation summary over run folders exactly as run_experiment.py deviation-summary renders it (Markdown text; with --out the text is written to that file).",
+  "type": "object",
+  "required": [
+    "text"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "text": {
+      "type": "string"
+    }
+  }
+}

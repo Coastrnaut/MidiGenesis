@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "qt_split_wrong",
+  "problems": [
+    "core-release: qt 0"
+  ]
+}

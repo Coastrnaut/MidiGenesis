@@ -1,0 +1,60 @@
+exit=7
+{
+  "deviations": [],
+  "entry": "E03",
+  "fallback_used": null,
+  "method_gate": "checked",
+  "methods_refused": [
+    "m_ok"
+  ],
+  "mode": "dry",
+  "outcome": "refused",
+  "provenance": {},
+  "refusal": {
+    "code": "method_not_validated",
+    "reason": "method_not_validated: m_ok"
+  },
+  "schema": "mg.evidence.preflight/1",
+  "steps": [
+    {
+      "detail": "dc02ac22392ae5391bd204e038ba6e4e2962aa68c1a6445046444df09696b415",
+      "status": "pass",
+      "step": "entry_hash"
+    },
+    {
+      "detail": "0cf46d69d61efdbc181d0bf9879ce9ec6a2e194ca67b5687f2936ef603291b7b",
+      "status": "pass",
+      "step": "multiplicity_registry"
+    },
+    {
+      "detail": "scripts/experiments/e03/analysis.py",
+      "status": "pass",
+      "step": "analysis_module"
+    },
+    {
+      "detail": "dry run (frozen: True)",
+      "status": "skipped",
+      "step": "claim_table_rules"
+    },
+    {
+      "detail": "dry run without binaries",
+      "status": "skipped",
+      "step": "evidence_build"
+    },
+    {
+      "detail": "dry run (set 1111111111111111111111111111111111111111111111111111111111111111)",
+      "status": "skipped",
+      "step": "fixture_manifest"
+    },
+    {
+      "detail": "dry run (clean: True)",
+      "status": "skipped",
+      "step": "clean_tree"
+    },
+    {
+      "detail": "not validated: m_ok",
+      "status": "fail",
+      "step": "method_gate"
+    }
+  ]
+}

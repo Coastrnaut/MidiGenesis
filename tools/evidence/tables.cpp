@@ -292,6 +292,53 @@ std::string renderValue(const Json& v, const std::string& field, const Json& pla
     return replaceAll(joinWords(pyStr(v)), "|", "\\|");
 }
 
+namespace {
+
+// MG-933 T022 (research ruling on the E29 ties, 2026-12-07): result.json stays byte-identical, so the tie count and the
+// effective n of the E29 primary come from its raw table (mg.multiverse.raw/1, reference O: per brief and seed the L
+// minus O AUC difference). Per brief the seed mean of the ok, known rows is the paired difference the Wilcoxon reads;
+// zeros are dropped and nonzero differences of equal magnitude share mid-ranks. Adds three numbers and returns the line
+// naming the source path; nothing when the raw table is absent.
+std::string e29Ties(const fs::path& root, std::vector<std::tuple<std::string, std::string, std::string>>& nums) {
+    const std::string rel = std::string(kResultsDir) + "/E-29/raw.json";
+    const auto doc = readJson(root / pathFromUtf8(rel));
+    if (!doc || !doc->isObject() || !(*doc)["rows"].isArray()) return {};
+    const std::string ref = (*doc)["reference"].isString() ? (*doc)["reference"].asString() : "O";
+    std::vector<std::string> order;
+    std::map<std::string, std::vector<double>> byUnit;
+    for (const auto& r : (*doc)["rows"].asArray()) {
+        if (!r.isObject() || !r["unit"].isString()) continue;
+        const std::string u = r["unit"].asString();
+        if (!byUnit.count(u)) order.push_back(u);
+        auto& vals = byUnit[u];
+        const Json v = r["values"].isObject() ? r["values"][ref] : Json();
+        if (r["status"].isString() && r["status"].asString() == "ok" && isNum(v)) vals.push_back(v.asDouble());
+    }
+    std::vector<double> d;
+    for (const auto& u : order) {
+        const auto& vals = byUnit[u];
+        if (vals.empty()) continue;
+        double total = 0.0;
+        for (double x : vals) total += x;  // stats.mean: left to right
+        d.push_back(total / static_cast<double>(vals.size()));
+    }
+    std::size_t zeros = 0, tied = 0;
+    std::vector<double> mags;
+    for (double x : d) {
+        if (x == 0.0) ++zeros;
+        else mags.push_back(std::fabs(x));
+    }
+    for (double m : mags)
+        if (std::count(mags.begin(), mags.end(), m) > 1) ++tied;
+    nums.emplace_back("E-29", "ties_zeros", std::to_string(zeros));
+    nums.emplace_back("E-29", "ties_tied_magnitudes", std::to_string(tied));
+    nums.emplace_back("E-29", "ties_n_effective", std::to_string(mags.size()));
+    return "\nE-29 ties (MG-933): computed from " + rel + " (" + std::to_string(d.size()) +
+           " briefs with a known difference; zeros dropped, tied magnitudes share mid-ranks).\n";
+}
+
+}  // namespace
+
 Rendered tablesRender(const fs::path& root, const Json& family) {
     const Entries entries = loadEntries(root);
     const auto specs = tableSpecs(root, entries);
@@ -315,11 +362,12 @@ Rendered tablesRender(const fs::path& root, const Json& family) {
         }
     std::vector<std::tuple<std::string, std::string, std::string>> nums;
     for (const auto& [k, v] : found) nums.emplace_back(k.first, k.second, v);
+    const std::string ties = e29Ties(root, nums);
     std::sort(nums.begin(), nums.end());
     std::string text = "# Round 6 inline numbers\n\nRendered by `python -I scripts/experiments/evidence.py tables` from the "
                        "result files. Do not edit.\n";
     for (const auto& [d, f, v] : nums) text += "\n- " + d + "/" + f + ": <!-- r6:num " + d + "/" + f + " -->" + v;
-    out.files["numbers.md"] = text + "\n";
+    out.files["numbers.md"] = text + "\n" + ties;
     out.tables = specs.size();
     out.numbers = nums.size();
     return out;
