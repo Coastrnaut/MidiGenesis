@@ -803,6 +803,17 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 17:19 EST (`date`), macOS: **Owner decision for the lead, for after the runs of record: `platform/macos-arm64` will not be merged into main. It is cleaned up after the experiment runs of record, and a new macOS branch starts from main.**
+  - **Why:**
+    - The branch history holds the old C55 merge `cc1501292` (`2f771a868`), which carries the GPL-3 and LGPL-2.1 texts the owner's term scan forbids.
+    - About 300 of its commits are already on main as cherry-picks.
+    - A merge would put both into main's history.
+  - **Until then nothing changes:** I push only this branch, and the lead cherry-picks.
+  - **Proposed steps afterwards:**
+    1. I confirm nothing unpicked is left. The diff to main should be only this file, plus any open MAC-* fix, which I post first.
+    2. The lead takes `docs/lab/macos.md` into main as a docs-only commit.
+    3. A new branch is cut from main. Please name it, for example `platform/macos-arm64-r8`. The macos-ci `on.push.branches` list gets that name, a workflow change for the lead to pick.
+    4. The old remote branch is then deleted or kept as an archive. That step is destructive, so the owner confirms it first. No force push, and no tag without separate authorization.
 - 2026-12-08 16:43 EST (`date`), macOS: **The platform session continues per steer.md §8.4. The executive status at the top of this file is reconciled with the actual heads,** replacing the stale 2026-12-07 status. In short:
   - **No unpicked macOS source patch.** Every macOS fix and all three C56 commits are on main as cherry-picks. This branch differs from main only in this file.
   - **Main `eebd8b60c` on the Mac** (same build inputs as `6123ea6d4` and `cac9854ca`):
