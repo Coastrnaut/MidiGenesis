@@ -2,7 +2,10 @@
 planted loopback TCP listener and UDP socket (and agrees with Get-NetTCPConnection/Get-NetUDPEndpoint). User Story 1
 and 3: the analysis on a simulated studio CLI (planted endpoints and mock categories), then the real E15 entry through
 the repository's runner on a planted root with the slot's binaries (a dry run, never of record). The only sockets
-opened are the planted child's loopback ones; nothing connects anywhere."""
+opened are the planted child's loopback ones; nothing connects anywhere. macOS and Linux (MAC-TEST-009): the poller
+reads lsof, and plain lsof output stands in for the cmdlets (the same tool, so there it checks the parsing only). Linux
+(fix round F2): a bound-only TCP socket has no readable address there, so the Bound sweep reports it with an empty local
+address and the checks accept that form (bound_seen)."""
 import importlib.util
 import json
 import os
@@ -42,6 +45,28 @@ PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction Silently
       " + ';' + (@(Get-NetUDPEndpoint -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')")
 
 
+def listed_ports(pid):
+    """'<tcp ports>;<udp ports>' of `pid`, comma separated: the cmdlets on Windows, plain lsof on macOS and Linux."""
+    if os.name == "nt":
+        r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
+                           capture_output=True, text=True, timeout=120)
+        return r.stdout.strip()
+    r = subprocess.run(["lsof", "-nP", "-a", "-i", "-p", str(pid)], capture_output=True, text=True, timeout=120)
+    ports = {"TCP": [], "UDP": []}
+    for f in (line.split() for line in r.stdout.splitlines()[1:]):  # ... NODE NAME [(STATE)]; NODE is TCP or UDP
+        i = next((k for k, x in enumerate(f) if x in ports), None)
+        if i is not None and i + 1 < len(f):
+            ports[f[i]].append(f[i + 1].partition("->")[0].rpartition(":")[2])
+    return ",".join(ports["TCP"]) + ";" + ",".join(ports["UDP"])
+
+
+def bound_seen(rows, port):
+    """True when the Bound sweep rows hold the planted bound-only socket on 127.0.0.1:`port`; on Linux lsof lists it
+    only as a TCP `sock` file, reported with an empty local address (run_experiment.lsof_unnamed_tcp)."""
+    want = {f"127.0.0.1:{port}", ""} if RX.LINUX else {f"127.0.0.1:{port}"}
+    return any(e.get("state") == "bound" and e["local"] in want for e in rows)
+
+
 def load():
     spec = importlib.util.spec_from_file_location("e15_analysis", ANALYSIS)
     mod = importlib.util.module_from_spec(spec)
@@ -57,9 +82,7 @@ def poller_checks(c):
         import time
         for _ in range(20):
             time.sleep(0.5)
-            r = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", PS.format(pid=pid)],
-                               capture_output=True, text=True, timeout=120)
-            cmdlets["out"] = r.stdout.strip()
+            cmdlets["out"] = listed_ports(pid)
             tcp, _, udp = cmdlets["out"].partition(";")
             if tcp and udp:
                 return
@@ -89,7 +112,7 @@ def poller_checks(c):
         print(f"[timing] Bound sweep: {poll['bound_sweeps']} sweeps in a {hold} s child; measuring again")
     port = int(out.decode().split()[0])
     bound = [e for e in poll["endpoints"] if e.get("state") == "bound"]
-    c.expect(code == 0 and any(e["local"] == f"127.0.0.1:{port}" for e in bound) and poll["bound_sweeps"] >= 2
+    c.expect(code == 0 and bound_seen(bound, port) and poll["bound_sweeps"] >= 2
              and poll["bound_interval_ms"] == 1000,
              f"the Bound sweep sees the planted bound-only socket: {bound} sweeps {poll.get('bound_sweeps')} "
              f"{poll.get('error')}")
@@ -99,9 +122,10 @@ def poller_checks(c):
 
 
 class FailingStarts:
-    """Chore C16: the next `fails` PowerShell starts fail (alternately a start OSError and exit 0xC0000142, as in the
-    machine-wide start-failure bursts); every other process call goes through unchanged. `failed` keeps the -Command
-    text of each failed start (it names the pid the cmdlet was asked about)."""
+    """Chore C16: the next `fails` Bound-sweep starts (PowerShell; lsof on macOS and Linux) fail (alternately a start
+    OSError and exit 0xC0000142 as in the machine-wide start-failure bursts on Windows, exit 127 elsewhere); every other
+    process call goes through unchanged. `failed` keeps the -Command
+    text of each failed start (its last argument names the pid the sweep was asked about)."""
 
     def __init__(self, fails):
         self.fails, self.real, self.failed = fails, RX.subprocess.run, []
@@ -114,20 +138,20 @@ class FailingStarts:
         RX.subprocess.run = self.real
 
     def run(self, cmd, *a, **kw):
-        if cmd and cmd[0] == "powershell.exe" and self.fails > 0:
+        if cmd and cmd[:4] == RX.bound_command(0)[:4] and self.fails > 0:
             self.fails -= 1
             self.failed.append(cmd[-1])
             if self.fails % 2:
-                raise OSError("[WinError 1114] planted start failure")
-            return subprocess.CompletedProcess(cmd, 0xC0000142, "", "")
+                raise OSError("[WinError 1114] planted start failure" if os.name == "nt" else "planted start failure")
+            return subprocess.CompletedProcess(cmd, 0xC0000142 if os.name == "nt" else 127, "", "")
         return self.real(cmd, *a, **kw)
 
 
 def start_retry_checks(c, mod):
     """Chore C16: a failed poller start is retried (3 tries) before the measured process is launched; the rows equal a
     run without failures, and three failures in a row still make the unit poller_unavailable."""
-    import os
     tries, wait = RX.POLLER_START_TRIES, RX.POLLER_RETRY_WAIT_S
+    names_me = f"-OwningProcess {os.getpid()} " if os.name == "nt" else str(os.getpid())
     child = subprocess.Popen([sys.executable, "-I", "-c", BOUND_CHILD.format(hold=60)], stdout=subprocess.PIPE)
     try:
         port = int(child.stdout.readline().split()[0])
@@ -136,7 +160,7 @@ def start_retry_checks(c, mod):
             retries = []
             with FailingStarts(fails):
                 rows = RX.bound_rows(child.pid, tries, wait, retries)
-            c.expect(rows == clean and len(retries) == fails and any(e["local"] == f"127.0.0.1:{port}" for e in rows),
+            c.expect(rows == clean and len(retries) == fails and bound_seen(rows, port),
                      f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}")
         with FailingStarts(3):
             try:
@@ -165,7 +189,7 @@ def start_retry_checks(c, mod):
                 row = mod.run_unit(ctx, "catalog:info|planted", [], "MGCANARYPLANTED", Path(td))
             st = ctx.last_poll["poller_start"]
             c.expect(row.get("status") == want and st["attempts"] == min(fails + 1, tries)
-                     and all(f"-OwningProcess {os.getpid()} " in f for f in fs.failed)
+                     and all(names_me in f for f in fs.failed)
                      and st["ready_at"] <= st["launched_at"]
                      and (fails == 3) == ctx.last_poll.get("error", "").startswith("poller start"),
                      f"C16 {fails} failed start(s): unit {row.get('status')}, attempts {st['attempts']}, the failed "
@@ -386,8 +410,9 @@ def main(argv=None) -> int:
         c.expect("GetExtendedTcpTable" in dev and "preregistration deviation" in dev and "-State Bound" in dev
                  and "svchost" in dev, "method note in deviations.md")
         diag = (res or {}).get("secondary", {}).get("diagnostic_imports", {})
-        c.expect(isinstance(diag.get("binaries"), dict) and "midigenesis_ws.exe" in diag["binaries"],
-                 f"import-table diagnostic line for the studio CLI: {diag}")
+        c.expect(isinstance(diag.get("binaries"), dict)
+                 and ("midigenesis_ws.exe" in diag["binaries"] or os.name != "nt"),
+                 f"import-table diagnostic line for the studio CLI (Windows import tables only): {diag}")
     return c.done()
 
 

@@ -8,7 +8,11 @@
 # Inputs: -DWS= -DCORE= -DLEGACY= -DFIXTURES=<tests/fixtures> -DGOLDEN_DIR=<tests/fixtures/r6_registry_report> -DWORK=
 # Optional -DUPDATE=1 rewrites the analyze-seeds golden (never used by the test). The golden holds "<spec-sha256>"
 # in place of the spec file's sha256 (line endings of the checkout change it); the real hash is checked separately.
+# Chore C48-2: with -DCORE_TESTS=<mg_core_tests> the goldens of a runtime pin set (tests/fixtures/runtime-pins) are used
+# on the runtime they were recorded on (velocity_arc, key_distance, spectral_centroid_hz and pc_dispersion go through
+# std::sin/cos/pow); -DRECORD_SET=<set folder> records the outputs that differ from the Windows goldens into that set.
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../fixtures/runtime-pins/runtime_pins.cmake")
 
 set(_failures 0)
 macro(fail msg)
@@ -33,7 +37,7 @@ file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(_plan "${FIXTURES}/mgl/genres/pop.mgl")
 set(_det --spec "${_plan}" --n 5 --clock 2026-01-01T00:00:00Z --seed 1 --json)
-set(_golden "${GOLDEN_DIR}/analyze_seeds_pop_n5.json")
+mg_runtime_golden("${CORE_TESTS}" tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json _golden)
 
 # ---- determinism and golden ----
 run_studio("${WS}" ws1 rc1 ${_det})
@@ -61,6 +65,10 @@ if(UPDATE)
     message(STATUS "golden written")
 endif()
 read_lf("${_golden}" golden)
+read_lf("${GOLDEN_DIR}/analyze_seeds_pop_n5.json" _windows_golden)
+if(NOT ws1_cmp STREQUAL _windows_golden)
+    mg_runtime_record("${RECORD_SET}" tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json "${ws1_cmp}")
+endif()
 if(NOT ws1_cmp STREQUAL golden)
     file(WRITE "${WORK}/actual_pop_n5.json" "${ws1_cmp}")
     fail("output differs from the golden ${_golden} (actual: ${WORK}/actual_pop_n5.json)")
@@ -135,6 +143,11 @@ foreach(_pair "musicxml/tempo_key_changes.mgproj|legacy_analyze_all_tempo_key_ch
     execute_process(COMMAND "${LEGACY}" analyze --all "${FIXTURES}/${_in}" OUTPUT_VARIABLE _lo RESULT_VARIABLE _lrc)
     string(REPLACE "\r\n" "\n" _lo "${_lo}")
     read_lf("${GOLDEN_DIR}/${_gold}" _lg)
+    if(NOT _lo STREQUAL _lg)
+        mg_runtime_record("${RECORD_SET}" tests/fixtures/r6_registry_report/${_gold} "${_lo}")
+    endif()
+    mg_runtime_golden("${CORE_TESTS}" tests/fixtures/r6_registry_report/${_gold} _gold_path)
+    read_lf("${_gold_path}" _lg)
     if(NOT _lrc EQUAL 0 OR NOT _lo STREQUAL _lg)
         fail("legacy analyze --all ${_in} differs from ${_gold} (exit ${_lrc})")
     endif()

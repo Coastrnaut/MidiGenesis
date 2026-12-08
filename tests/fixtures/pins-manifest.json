@@ -90,6 +90,33 @@
       }
     },
     {
+      "glob": "tests/fixtures/runtime-pins/*/stats-pins/*.json",
+      "class": "determinism",
+      "why": "chore C48-2 runtime pin sets: the make_pins.py output (stats.py oracle, CPython 3.12) recorded by tests/fixtures/runtime-pins/record.cmake on a non-Windows C runtime (glibc, macOS libsystem_m); the same pins as tests/r6/stats/r7/pins, compared exactly on that runtime only; a set is never edited in place (record a new label)",
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision in the set (integers, booleans, keys, strings, multiverse spec codes) equals the Windows pins; floats within 4 ULP or 1e-12 relative; only curve, SVG, sequence and content hashes may differ"
+      }
+    },
+    {
+      "glob": "tests/fixtures/runtime-pins/*/stats-captures/*.json",
+      "class": "behaviour",
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs",
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      }
+    },
+    {
+      "glob": "tests/fixtures/runtime-pins/*/goldens/*",
+      "class": "behaviour",
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)",
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      }
+    },
+    {
       "glob": "tests/fixtures/r7/smf/expected/*.json",
       "class": "behaviour",
       "why": "MG-917 smf dump/diff/write equivalence: values pinned once from the unchanged Python (smf.py, e07 compare, e64 rebuild, validity smf_bytes, e59 write_smf) on development, synthetic and planted inputs only; core.r7_smf_dump/core.r7_smf_write and cli.r7_smf/cli.r7_smf_write compare byte for byte; a change needs a new oracle run with a reason (specs/917 equivalence.md)",
@@ -4577,6 +4604,206 @@
       "why": "Round 5 journey oracles (canonical JSON incl. MGL/MIDI hashes of mock journeys); regenerated with cmake -DCLASS=journeys -P cmake/goldens_update.cmake"
     },
     {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/goldens/tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_planted.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json",
+      "class": "behaviour",
+      "count": 10,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/goldens/tests/fixtures/r7/seam_table/oracle.json",
+      "class": "behaviour",
+      "count": 90,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/stats-captures/multiverse-robust-param.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/stats-captures/multiverse-robust-result.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/stats-captures/multiverse-robust.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/stats-pins/multiverse.json",
+      "class": "determinism",
+      "count": 25,
+      "values": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "00aab6665e9c67e66fafa03ac75b3eb934a5274f713682aa855af67cbc887a7c",
+        "071b383cc0299622886b7cc8cb54bd4fe9496f7c3e388201c42c12683bd142aa",
+        "083b16e7768a7e62113529bcbd753bbd2146270844f482a8a0e5bb9ecadeebac",
+        "11f44714648e6af57cb715cb377b687432c373c10c1035b1d26110bc40687f9a",
+        "2a292d3ee34299965964a93adc2562da5b544c858b27d08caf40018d212730f8",
+        "3a1232e98c3c869b09d2601136fc795715b7d2225736a758083e9cbe6318d275",
+        "46be647c6807eeca1c2af96e75ac3f96c2dfb469490997f0d64bf32771f23a5d",
+        "47ad92b3ea6d0ebbf419d6a05362a436cce8bc69b5775387ad1b13b8a5c0a624",
+        "50b4a2c20dee19cd2b44aae701a740e8637ddb5d7854e567739311267d4b0b3a",
+        "a5131a4a28be0d76a2c520f11e24dd7c5fc77735e6114d2c16a51cd251ab80eb",
+        "aaa25b66c0ff904ad9c4dc3f524ae7def0dd4149cb492f0105a5241b1bb73885",
+        "b565ca08f8b29e18ba636676f16d559a03d29ad5ec4c0fb012894b9eaacd8967",
+        "d5b35dc3baec745b410a5d7937cd4d04bea2b823c4e3c93303ab703037838139",
+        "daafbcc8aea4ae689ac74032f008450bd6feec64640b83b60850e3aa1e3d3673",
+        "de1dde0a5e5d65798c182b147bfb20ad8eea0d4d961d21e22150f38e9fc62eaf",
+        "e75e550d4ca3d905f9a1791da26707586418dabfcb0f4e2408269585bce8a9ed",
+        "f155da5f00e31c8e17c38ade7d5c8d4d61fe5ce88c9dd20729bccef7cc7e5b9a",
+        "fa946a8afcc02239bf5ada10c46dbc4a44ee5f37d511e151284a50a7d21fcdd2",
+        "ffa0971dcd6b894ef9891f88f010254e4bd7ba8f5ba8031e90d91aa2c4e21aac",
+        "fff9e0374d8367c212bbbc62a8504958621fbad2553ea6907cc45ef08856c9a4"
+      ],
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision in the set (integers, booleans, keys, strings, multiverse spec codes) equals the Windows pins; floats within 4 ULP or 1e-12 relative; only curve, SVG, sequence and content hashes may differ"
+      },
+      "why": "chore C48-2 runtime pin sets: the make_pins.py output (stats.py oracle, CPython 3.12) recorded by tests/fixtures/runtime-pins/record.cmake on a non-Windows C runtime (glibc, macOS libsystem_m); the same pins as tests/r6/stats/r7/pins, compared exactly on that runtime only; a set is never edited in place (record a new label)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/glibc-2.39/stats-pins/rng.json",
+      "class": "determinism",
+      "count": 15,
+      "values": [
+        "03d65967fd38dcb83c8afc8786bb8aae6c5bc83cb9dd8ca82153c0718f950587",
+        "14cbffe40a39af459de2928a4230953ed10d905bc72adebbc65c8e404a5e17c4",
+        "3f85446806dee6dfba2cff393ab2df522db2be7cecb62b966d7d602cd028b6d1",
+        "40ae585204bfbf133491f2307b2199b2350f21eb2499012032c603c082765b4e",
+        "4daddcbbac39bbe27413bfdb3ef7edede35e9e5f7e6048fc939f23bb97c0c41b",
+        "7366a6dfee2ca685d7daa9a947a417ad49208962523c49460f04f3f8f3b27ded",
+        "90512c69a7a55634b36ee5db312cd9947306470d9dd224c19351e9e74c46d335",
+        "a1ef2079ac7ee7162a0fd2f2c7650458a30911d895f461205f1dff72f63b40fc",
+        "b91c25c19a1e07d675c792c156ed14e67f7411e7dd968bf7c36da23ccdcd3f09",
+        "bfe65800ef4895cecfb78a4e0c04b225abcb666529fbd27e062d446fd8224040",
+        "e179c14ab908edd530fdbbbe79cef92e233edf4d97d7ba3725320d59c7da6250",
+        "e33a301a3fbd006a5b99c6a0c1b6fef04b9a803e60d30892538352c5a90e0570",
+        "eb605eb2e21a41d58cda588942124e5ad6c07bb6bfc73063f677837239eef43e",
+        "fbb2a5641138e3c43d12305ab66af45ac1a3f6f617ae88e35b0ab50b3a210ffa",
+        "ff2957607cb2ff14230c60370887239d8d3f1492c2553724ebda0450cfe1547a"
+      ],
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision in the set (integers, booleans, keys, strings, multiverse spec codes) equals the Windows pins; floats within 4 ULP or 1e-12 relative; only curve, SVG, sequence and content hashes may differ"
+      },
+      "why": "chore C48-2 runtime pin sets: the make_pins.py output (stats.py oracle, CPython 3.12) recorded by tests/fixtures/runtime-pins/record.cmake on a non-Windows C runtime (glibc, macOS libsystem_m); the same pins as tests/r6/stats/r7/pins, compared exactly on that runtime only; a set is never edited in place (record a new label)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/analyze_seeds_pop_n5.json",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_planted.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r6_registry_report/legacy_analyze_all_tempo_key_changes.json",
+      "class": "behaviour",
+      "count": 10,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/goldens/tests/fixtures/r7/seam_table/oracle.json",
+      "class": "behaviour",
+      "count": 90,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision and every hash other than content_hash equals the Windows golden; floats within 4 ULP or 1e-12 relative"
+      },
+      "why": "chore C48-2 runtime pin sets: outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table that differ on that C runtime from the Windows file of the same path (floating point only; smf, notes and score hashes compare equal)"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust-param.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust-result.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
+      "path": "tests/fixtures/runtime-pins/libsystem_m-macos-27/stats-captures/multiverse-robust.json",
+      "class": "behaviour",
+      "count": 4,
+      "property_check": {
+        "test": "core.r7_stats_runtime_pins",
+        "what": "every decision equals the Windows capture; cli.r7_stats_* compare the capture exactly on that runtime"
+      },
+      "why": "chore C48-2 runtime pin sets: `studio stats` captures that differ on that C runtime from tests/r6/stats/r7/captures (floating point only), recorded by record.cmake; curve and SVG hashes are outputs"
+    },
+    {
       "path": "tests/fixtures/workspace/schema/v1_negative.sql",
       "class": "input",
       "count": 20,
@@ -4988,7 +5215,27 @@
       "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/first_bind_wins.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/first_bind_wins.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/ledger_hit.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -5008,7 +5255,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/nonascii_name.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -5028,7 +5295,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_bad_json.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -5048,7 +5335,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/started_empty_value.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_from_record.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -5068,7 +5375,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/started_kept.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_not_object.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -5088,7 +5415,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.posix.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/unknown_id.posix.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
@@ -5108,7 +5455,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/commands/01-current.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/commands/03-real-evidence-replaces.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5128,7 +5495,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/commands/06-real-note.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/commands/06-real-note.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/extend/01-r4-append.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5148,7 +5535,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/extend/21-r5-append.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/extend/21-r5-append.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/extend/61-amend-cpptools.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5168,7 +5575,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/01-record-pending.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/01-record-pending.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/02-record-again-tests.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5188,7 +5615,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/03-record-replace.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/03-record-replace.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/04-record-started.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5208,6 +5655,16 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/05-record-bom.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/05-record-bom.txt",
       "class": "behaviour",
       "count": 1,
@@ -5218,7 +5675,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/13-extend-write-manifest.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/13-extend-write-manifest.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/17-extend-append.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5358,7 +5835,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/01-in-progress.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/01-in-progress.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/set/02-blocked-options.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -5378,6 +5875,16 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/06-reopen-owner.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/06-reopen-owner.txt",
       "class": "behaviour",
       "count": 1,
@@ -5388,7 +5895,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/07-pass-note.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/07-pass-note.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/set/10-wording-ok.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {

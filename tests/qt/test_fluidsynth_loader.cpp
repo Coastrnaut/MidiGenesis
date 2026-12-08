@@ -10,12 +10,20 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+// The loader checks run on every platform (B3, fix round F1): the substitute libraries build as .dll, .so or .dylib, and
+// the "is the module loaded" probe is GetModuleHandleW on Windows and dlopen(RTLD_NOLOAD) elsewhere. File names use the
+// host library suffix; the PE bad-image cases stay Windows-only, with a PE image and a truncated host header elsewhere.
+#if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
 
 #include <cmath>
+#include <initializer_list>
 #include <utility>
 
 #include "midigenesis/core/project.h"
@@ -53,10 +61,27 @@ Composition piece() {
     r.seed = 9;
     return gen::composeSong(r).value();
 }
+#if defined(_WIN32)
+const QString kLib = QStringLiteral(".dll");
 bool moduleLoaded(const QString& path) {
     const QString native = QDir::toNativeSeparators(path);
     return GetModuleHandleW(reinterpret_cast<LPCWSTR>(native.utf16())) != nullptr;
 }
+#else
+#if defined(__APPLE__)
+const QString kLib = QStringLiteral(".dylib");
+#else
+const QString kLib = QStringLiteral(".so");
+#endif
+// RTLD_NOLOAD never loads: it returns a handle only when the library is already loaded (taking one reference, which is
+// released at once).
+bool moduleLoaded(const QString& path) {
+    void* h = dlopen(QFile::encodeName(path).constData(), RTLD_NOW | RTLD_NOLOAD);
+    if (!h) return false;
+    dlclose(h);
+    return true;
+}
+#endif
 }  // namespace
 
 class TestFluidSynthLoader : public QObject {
@@ -84,14 +109,15 @@ private slots:
     void loadRefusals() {
         QTemporaryDir d;
         QCOMPARE(QString::fromStdString(FluidSynthLibrary::load("").error().code), QString("fluidsynth.not_configured"));
-        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load("libfluidsynth-3.dll").error().code), QString("fluidsynth.library_missing"));
-        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("none.dll")).error().code), QString("fluidsynth.library_missing"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load("libfluidsynth-3" + kLib).error().code), QString("fluidsynth.library_missing"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("none" + kLib)).error().code), QString("fluidsynth.library_missing"));
         QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.path()).error().code), QString("fluidsynth.library_missing"));
-        QFile txt(d.filePath("notalib.dll"));
+        QFile txt(d.filePath("notalib" + kLib));
         QVERIFY(txt.open(QIODevice::WriteOnly));
         txt.write("this is not a library");
         txt.close();
-        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("notalib.dll")).error().code), QString("fluidsynth.load_failed"));
+        QCOMPARE(QString::fromStdString(FluidSynthLibrary::load(d.filePath("notalib" + kLib)).error().code), QString("fluidsynth.load_failed"));
+#if defined(_WIN32)
         // Images that would make Windows show a "Bad Image" dialog are refused before LoadLibrary is called.
         QByteArray mzOnly("MZ");
         mzOnly.append(QByteArray(200, '\0'));
@@ -102,8 +128,22 @@ private slots:
         truncated[0x84] = char(0x64);
         truncated[0x85] = static_cast<char>(static_cast<unsigned char>(0x86));  // looks like x64 ...
         truncated.truncate(0x86);      // ... but has no optional header or sections
-        for (const auto& [name, bytes] : {std::pair<const char*, QByteArray>{"mzonly.dll", mzOnly}, {"x86.dll", x86}, {"truncated.dll", truncated}}) {
-            QFile f(d.filePath(name));
+        const std::initializer_list<std::pair<const char*, QByteArray>> badImages = {{"mzonly.dll", mzOnly}, {"x86.dll", x86}, {"truncated.dll", truncated}};
+#else
+        // Off Windows: a PE image under the host library name, and a truncated host header, are refused before dlopen.
+        QByteArray pe("MZ");
+        pe.append(QByteArray(200, '\0'));
+#if defined(__APPLE__)
+        const QByteArray truncatedHost("\xcf\xfa\xed\xfe\x0c\x00\x00\x01", 8);  // MH_MAGIC_64, CPU_TYPE_ARM64, nothing else
+#else
+        const QByteArray truncatedHost("\x7f" "ELF\x02\x01\x01", 7);  // ELF64 little-endian, no header body
+#endif
+        const QByteArray peName = ("pe" + kLib).toUtf8();
+        const QByteArray truncatedName = ("truncated" + kLib).toUtf8();
+        const std::initializer_list<std::pair<const char*, QByteArray>> badImages = {{peName.constData(), pe}, {truncatedName.constData(), truncatedHost}};
+#endif
+        for (const auto& [name, bytes] : badImages) {
+            QFile f(d.filePath(QString::fromUtf8(name)));
             QVERIFY(f.open(QIODevice::WriteOnly));
             f.write(bytes);
             f.close();
@@ -156,7 +196,7 @@ private slots:
         QVERIFY(bad.open(QIODevice::WriteOnly));
         bad.write(QByteArray(64, 'z'));
         bad.close();
-        QFile txt(d.filePath("notalib.dll"));
+        QFile txt(d.filePath("notalib" + kLib));
         QVERIFY(txt.open(QIODevice::WriteOnly));
         txt.write("x");
         txt.close();
@@ -164,8 +204,8 @@ private slots:
         struct Case { QString lib, sf, code; };
         const QList<Case> cases = {
             {"", "", "fluidsynth.not_configured"},
-            {d.filePath("missing.dll"), good, "fluidsynth.library_missing"},
-            {d.filePath("notalib.dll"), good, "fluidsynth.load_failed"},
+            {d.filePath("missing" + kLib), good, "fluidsynth.library_missing"},
+            {d.filePath("notalib" + kLib), good, "fluidsynth.load_failed"},
             {MG_FAKE_FLUIDSYNTH_INCOMPLETE, good, "fluidsynth.entry_points_missing"},
             {MG_FAKE_FLUIDSYNTH_OLD, good, "fluidsynth.version_unsupported"},
             {MG_FAKE_FLUIDSYNTH, d.filePath("absent.sf2"), "soundfont.missing"},

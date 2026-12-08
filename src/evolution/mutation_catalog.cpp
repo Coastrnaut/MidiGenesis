@@ -97,11 +97,16 @@ Status transposeBy(Ctx& x, int k, bool diatonic) {
 }
 Status motifTransposeDiatonic(Ctx& x) {
     if (auto s = needHepta(x); !s) return s;
-    int k = x.rng.range(1, 3) * (x.rng.chance(0.5) ? 1 : -1);
+    // Two draws in one expression have no defined order in C++; the sign is drawn first, as MSVC evaluated it
+    // (C53, see MAC-DET-001), so every compiler draws in the same order.
+    const int sign = x.rng.chance(0.5) ? 1 : -1;
+    int k = x.rng.range(1, 3) * sign;
     return transposeBy(x, k, true);
 }
 Status motifTransposeChromatic(Ctx& x) {
-    int k = x.rng.range(1, 5) * (x.rng.chance(0.5) ? 1 : -1);
+    // Sign drawn first, as MSVC evaluated it (C53).
+    const int sign = x.rng.chance(0.5) ? 1 : -1;
+    int k = x.rng.range(1, 5) * sign;
     return transposeBy(x, k, false);
 }
 Status motifInvert(Ctx& x) {

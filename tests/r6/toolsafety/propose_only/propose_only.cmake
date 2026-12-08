@@ -12,5 +12,5 @@ if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_propose_only COMMAND mg_core_tests r6_propose_only_probe cli $<TARGET_FILE:midigenesis_ws>
              "${_mg699_dir}/propose-only.golden.json" "${CMAKE_CURRENT_BINARY_DIR}/r6_toolsafety_propose_only")
     set_tests_properties(cli.r6_toolsafety_propose_only PROPERTIES PASS_REGULAR_EXPRESSION "r6_propose_only_probe: OK cli" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

@@ -592,6 +592,7 @@ MG_TEST_MAIN_ARGS(r6_studio_edit_check, int argc, char** argv) {
     }
     const std::string mode = argv[1];
     g_tmp = fs::temp_directory_path() / ("mg_r6_studio_edit_" + mode + "_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard tempGuard(g_tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(g_tmp);
     catalog();
     if (mode == "ops") {

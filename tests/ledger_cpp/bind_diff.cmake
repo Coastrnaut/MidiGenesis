@@ -14,6 +14,9 @@
 # -DRECORD=ON rewrites the fixtures (the only way to update them). Without -DPYTHON the cases that start the Spec Kit
 # create step are skipped. Covers what tests/r6/process/test_ledger_lint.py checked of the started.json rules (first
 # bind wins, an existing ledger value is used). cmake -P; CMake only (portable rule, owner 2026-12-04).
+# Off Windows the files block differs for files this harness plants: file(WRITE) is text mode on Windows (CRLF on disk)
+# and binary elsewhere, so every case has a POSIX variant <case>.posix.txt recorded on Linux (fix round F2,
+# tests/ledger_cpp/fixture-changes.md); the shared fixtures stay the Windows ones.
 #
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python for Spec Kit>] [-DRECORD=ON] [-DREPORT=<md>]
 #   [-DEXPECTED=<fixture dir, default tests/ledger_cpp/expected/bind>]
@@ -26,6 +29,18 @@ endforeach()
 set(_have_py OFF)
 if(DEFINED PYTHON AND NOT "${PYTHON}" STREQUAL "" AND NOT "${PYTHON}" MATCHES "NOTFOUND$")
     set(_have_py ON)
+endif()
+# Off Windows only POSIX variants are recorded (-DRECORD=ON -DRECORD_SUFFIX=.posix); the shared fixtures are
+# recorded on Windows and never change on another host (chore C47b-7).
+if(DEFINED RECORD_SUFFIX AND NOT "${RECORD_SUFFIX}" STREQUAL "")
+    if(NOT RECORD_SUFFIX STREQUAL ".posix" OR NOT RECORD OR CMAKE_HOST_WIN32)
+        message(FATAL_ERROR "bind_diff.cmake: -DRECORD_SUFFIX=.posix needs -DRECORD=ON and a non-Windows host")
+    endif()
+else()
+    set(RECORD_SUFFIX "")
+    if(RECORD AND NOT CMAKE_HOST_WIN32)
+        message(FATAL_ERROR "bind_diff.cmake: off Windows record POSIX variants only (-DRECORD_SUFFIX=.posix)")
+    endif()
 endif()
 if(NOT DEFINED EXPECTED OR "${EXPECTED}" STREQUAL "")
     set(EXPECTED "${CMAKE_CURRENT_LIST_DIR}/expected/bind")
@@ -322,6 +337,12 @@ function(_mg_case name id expected_rc mask needs_create)
     list(LENGTH _nl nfiles)
     set(got "exit ${crc}\n--- stdout\n${cmp_out}--- stderr\n${cerr}--- files\n${files}")
     set(fx "${EXPECTED}/${name}.txt")
+    if(NOT CMAKE_HOST_WIN32)  # POSIX variant <case>.posix.txt when it exists (chore C47b-7, see ledger_cases.cmake)
+        string(REGEX REPLACE "\\.txt$" ".posix.txt" _posix_fixture "${fx}")
+        if((RECORD AND RECORD_SUFFIX STREQUAL ".posix") OR (NOT RECORD AND EXISTS "${_posix_fixture}"))
+            set(fx "${_posix_fixture}")
+        endif()
+    endif()
     if(RECORD)
         file(WRITE "${fx}" "${got}")
         set(verdict "${verdict} (recorded)")

@@ -11,8 +11,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 FIX = HERE / "fixtures"
-EVIDENCE = REPO / "scripts" / "experiments" / "evidence.py"
 sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
+import oracle_evidence  # noqa: E402
+# MG-964: the Python side is the pre-MG-964 evidence.py (tests/r6/runner/oracle_evidence.py); the repository's
+# evidence.py forwards to mg_evidence, so running it here would compare mg_evidence with itself.
+EVIDENCE = oracle_evidence.launcher()
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
 import plant as P  # noqa: E402

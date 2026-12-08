@@ -216,7 +216,10 @@
         "skills_executables.cmake",
         "thin_wrappers_test.cmake",
         "fixture_regeneration.cmake",
-        "residual_python.cmake"
+        "residual_python.cmake",
+        "runner_slim.cmake",
+        "no_duplicate_checks_test.cmake",
+        "experiment_scripts_test.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -393,8 +396,7 @@
     {
       "id": "evidence-r7-poller",
       "programs": [
-        "mg_evidence_poll.exe",
-        "mg_evidence_poll"
+        "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
     }

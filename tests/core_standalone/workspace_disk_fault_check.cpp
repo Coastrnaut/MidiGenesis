@@ -6,6 +6,7 @@
 // own folder refused, a missing folder refused, and the suggested folder never inside the song folder. The real engine
 // faults (full, locked, read-only, simulated I/O) are tests/workspace_qt/test_workspace_disk_faults.cpp.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
 #include <filesystem>
 #include <string>
@@ -91,6 +92,7 @@ int checkFailedCommitNeverSaved() {
 
 int checkRecoveryCopy() {
     const fs::path root = fs::temp_directory_path() / "mg_disk_fault_check";
+    const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root / "song");

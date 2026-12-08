@@ -969,9 +969,52 @@ Result<RevisionGraph> WorkspaceService::graph() {
 }
 
 Result<GraphReport> WorkspaceService::verifyGraph(bool content) {
-    auto rd = store_->read();
-    if (!rd.ok()) return rd.error();
-    return verifyRevisionGraph(*rd.value(), content);
+    std::vector<RevisionId> ids;
+    Result<GraphReport> report = [&]() -> Result<GraphReport> {
+        auto rd = store_->read();
+        if (!rd.ok()) return rd.error();
+        auto& reader = *rd.value();
+        auto rep = verifyRevisionGraph(reader, content);
+        if (!rep.ok() || !content) return rep;
+        if (auto g = RevisionGraph::load(reader); g.ok())
+            for (const auto& r : g->records()) ids.push_back(r.id);
+        // F6-9: the workspace.created record (no hash covers it either) names an initial version and a branch that exist.
+        if (auto events = reader.eventsFor(info_.id.str()); events.ok()) {
+            int created = 0;
+            bool intact = true;
+            for (const auto& e : events.value()) {
+                if (e.kind != "workspace.created") continue;
+                ++created;
+                auto j = Json::parse(e.payload);
+                if (!j.ok() || !j->isObject() || j->asObject().size() != 3 || j.value()["actor"].asString() != Actor::system().label()) {
+                    intact = false;
+                    continue;
+                }
+                const Json& o = j.value();
+                auto root = optRevision(o["revision"]);
+                auto rootRecord = root ? findRevision(reader, *root) : Result<RevisionRecord>::fail("ws.service.metadata", "");
+                auto branch = BranchId::parse(o["branch"].asString());
+                auto branches = reader.branches();
+                const bool branchExists = branch.ok() && branches.ok() &&
+                                          std::any_of(branches->begin(), branches->end(),
+                                                      [&](const BranchRecord& b) { return b.id == branch.value(); });
+                if (!rootRecord.ok() || !rootRecord->parents.empty() || !branchExists) intact = false;
+            }
+            if (created > 1 || !intact) rep.value().findings.push_back(GraphFinding{"ws.graph.commit_record", info_.id.str(), ""});
+        }
+        return rep;
+    }();
+    if (!report.ok() || !content) return report;
+    // Chore F6-9 (MG-564 gap): with `content`, every version's commit record (the revision.committed event, which no
+    // hash covers) is cross-checked against the version record, as revisionMetadata does for display; a changed byte in
+    // a field name, in a field it checks (actor, branch, kind, revision, sequence, base revision and hashes, merge
+    // parents, target, provider) or in the undo record is reported instead of passing silently.
+    for (const auto& id : ids) {
+        auto meta = revisionMetadata(id.str());
+        if (!meta.ok() && meta.error().code == "ws.service.metadata")
+            report.value().findings.push_back(GraphFinding{"ws.graph.commit_record", id.str(), ""});
+    }
+    return report;
 }
 
 Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view revision) {
@@ -1027,6 +1070,33 @@ Result<RevisionMetadata> WorkspaceService::revisionMetadata(std::string_view rev
     if (!changeKindFromName(m.operation)) return mismatch("unknown operation '" + m.operation + "'");
     if (p["actor"].asString() != r.author) return mismatch("author differs");
     if (p.contains("branch") && p["branch"].asString() != r.branch.str()) return mismatch("branch differs");
+    // F6-9: the record holds only the fields its writer has ever written, names its own id and sequence (written by
+    // every version of the writer), and its undo record (MG-379) names versions that exist, so a changed byte in a key
+    // or in one of these values is reported rather than read past.
+    static const std::set<std::string, std::less<>> kCommitKeys{
+        "actor",     "branch",        "kind",          "revision", "sequence", "meta",    "author_type", "role",
+        "base_revision", "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "decision"};
+    for (const auto& field : p.asObject())
+        if (!kCommitKeys.count(field.first)) return mismatch("unknown field in the commit record");
+    for (const char* key : {"actor", "branch", "kind", "revision", "sequence"})
+        if (!p.contains(key)) return mismatch(std::string("commit record without '") + key + "'");
+    if (p["revision"].asString() != r.id.str()) return mismatch("revision differs");
+    if (!p["sequence"].isNumber() || p["sequence"].asInt() != static_cast<std::int64_t>(r.sequence)) return mismatch("sequence differs");
+    if (p.contains("history")) {
+        const Json& h = p["history"];
+        auto names = [&](const Json& ref, bool nullable) {
+            if (ref.isNull()) return nullable;
+            auto id = optRevision(ref);
+            return id && findRevision(reader, *id).ok();
+        };
+        if (!h.isObject() || h.asObject().size() != 3 || !h.contains("undo") || !h.contains("redo") || !h.contains("push"))
+            return mismatch("damaged undo record");
+        const Json& push = h["push"];
+        if (!names(h["undo"], true) || !names(h["redo"], true) || !push.isObject() || push.asObject().size() != 3 ||
+            !names(push["value"], false) || !push.contains("next") || !names(push["next"], true) || !push["depth"].isNumber() ||
+            push["depth"].asInt(0) < 1)
+            return mismatch("damaged undo record");
+    }
     if (!p.contains("meta")) {
         m.recorded = false;  // saved before MG-378: derived from the record and the recorded operation
         return m;

@@ -85,3 +85,10 @@ target_link_libraries(privacy_summary_check PRIVATE mg_core)
 mg_apply_flags(privacy_summary_check)
 add_test(NAME core.privacy_summary COMMAND mg_core_tests privacy_summary_check)
 set_tests_properties(core.privacy_summary PROPERTIES PASS_REGULAR_EXPRESSION "privacy_summary_check: OK")
+
+# Chore F6-1: redactText on long input never crashes or leaks (libstdc++/libc++ regex recursion; every preset incl. core-only).
+mg_test_program(mg_core_tests redaction_long_input_check core_standalone/redaction_long_input_check.cpp)
+target_link_libraries(redaction_long_input_check PRIVATE mg_core)
+mg_apply_flags(redaction_long_input_check)
+add_test(NAME core.redaction_long_input COMMAND mg_core_tests redaction_long_input_check)
+set_tests_properties(core.redaction_long_input PROPERTIES PASS_REGULAR_EXPRESSION "redaction_long_input_check: OK" TIMEOUT 600)

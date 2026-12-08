@@ -15,5 +15,5 @@ if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_fuzz COMMAND mg_core_tests r6_schema_fuzz_check cli $<TARGET_FILE:midigenesis_ws>
              "${_mg698_dir}/fuzz-summary.golden.json" "${CMAKE_CURRENT_BINARY_DIR}/r6_toolsafety_fuzz")
     set_tests_properties(cli.r6_toolsafety_fuzz PROPERTIES PASS_REGULAR_EXPRESSION "r6_schema_fuzz_check: OK cli" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

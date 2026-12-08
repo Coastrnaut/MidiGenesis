@@ -14,6 +14,7 @@
 #include <string>
 #include <system_error>
 #include <thread>
+#include <utility>
 
 namespace mgtest {
 
@@ -53,6 +54,21 @@ inline void cleanupTemp(const std::filesystem::path& dir) {
     }
     if (!removeTree(dir)) std::fprintf(stderr, "warning: could not remove the temporary folder %s\n", dir.string().c_str());
 }
+
+// Scope guard for a temporary folder whose path is made elsewhere (chore C49, 2026-12-07): removes it when the scope
+// ends, pass or fail, including an early CHECK return (the checks' CHECK macros return 1 and skipped an end-of-test
+// remove_all, the main source of the mg<digits>_* leftovers in %TEMP%). MG_KEEP_TEMP=1 keeps it. An end-of-test
+// remove_all left in place is harmless: the guard then finds nothing to remove.
+class TempGuard {
+public:
+    explicit TempGuard(std::filesystem::path dir) : dir_(std::move(dir)) {}
+    ~TempGuard() { cleanupTemp(dir_); }
+    TempGuard(const TempGuard&) = delete;
+    TempGuard& operator=(const TempGuard&) = delete;
+
+private:
+    std::filesystem::path dir_;
+};
 
 class ScopedTempDir {
 public:

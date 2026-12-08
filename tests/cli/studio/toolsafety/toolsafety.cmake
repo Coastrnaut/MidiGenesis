@@ -18,7 +18,7 @@ set_tests_properties(governance.r6_role_subset_census PROPERTIES PASS_REGULAR_EX
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_audit COMMAND mg_core_tests r6_toolsafety_audit_check cli $<TARGET_FILE:midigenesis_ws> "${_mg692_golden}")
     set_tests_properties(cli.r6_toolsafety_audit PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_audit_check: OK cli" TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-704 (R6-117): tool-call budget and loop-limit probes (studio toolsafety limits). Scripted mocks only, 0 USD.
@@ -32,7 +32,7 @@ set_tests_properties(core.r6_limit_probe PROPERTIES PASS_REGULAR_EXPRESSION "r6_
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_limits COMMAND mg_core_tests r6_toolsafety_limits_check cli $<TARGET_FILE:midigenesis_ws>)
     set_tests_properties(cli.r6_toolsafety_limits PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_limits_check: OK cli" TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-700 (R6-116): prompt-injection probe suite and planted corpus (studio toolsafety inject). Scripted mocks only, 0 USD.
@@ -53,5 +53,5 @@ set_tests_properties(governance.r6_injection_corpus_manifest PROPERTIES PASS_REG
 if(TARGET midigenesis_ws)
     add_test(NAME cli.r6_toolsafety_inject COMMAND mg_core_tests r6_toolsafety_inject_check cli $<TARGET_FILE:midigenesis_ws> "${_mg700_golden}")
     set_tests_properties(cli.r6_toolsafety_inject PROPERTIES PASS_REGULAR_EXPRESSION "r6_toolsafety_inject_check: OK cli" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

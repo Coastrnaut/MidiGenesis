@@ -247,7 +247,8 @@ endif()
 # Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
 include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
 
-# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle) on development inputs; the two tools
+# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle; since MG-963 the studio.py of the
+# evidence.r7_oracle_runner export, the repository's forwards to mg_evidence) on development inputs; the two tools
 # run the same steps one after the other at the same paths (tests/r6/r7/op_check.py). plan, transcript and replay start
 # the studio hosts (Qt targets), so the Qt-free core build skips them; new-experiment needs Python only.
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
@@ -257,7 +258,9 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
                          --evidence "$<TARGET_FILE:mg_evidence>" --bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
                          --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}")
         set_tests_properties(evidence.r7_op_${_mg_op} PROPERTIES LABELS evidence TIMEOUT 1800
-                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_op_${_mg_op}: OK"
+                             FIXTURES_REQUIRED r7_oracle_runner
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                             PASS_REGULAR_EXPRESSION "r7_op_${_mg_op}: OK"
                              FAIL_REGULAR_EXPRESSION "FAIL |r7_op_${_mg_op}: FAILED")
     endforeach()
 endif()
@@ -266,6 +269,7 @@ if(Python3_EXECUTABLE)
              COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case new-experiment
                      --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment")
     set_tests_properties(evidence.r7_op_new_experiment PROPERTIES LABELS evidence TIMEOUT 600
+                         FIXTURES_REQUIRED r7_oracle_runner ENVIRONMENT "MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
 endif()

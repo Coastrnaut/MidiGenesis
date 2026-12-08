@@ -174,12 +174,6 @@ std::string replaceAll(std::string s, const std::string& from, const std::string
     return s;
 }
 
-std::string replaceFirst(std::string s, const std::string& from, const std::string& to, std::size_t from_pos = 0) {
-    const std::size_t pos = s.find(from, from_pos);
-    if (pos != std::string::npos) s.replace(pos, from.size(), to);
-    return s;
-}
-
 // Removes a tree with read-only files (git objects), as tests/r6/runner/tmpclean.py does.
 void removeTree(const fs::path& p) {
     std::error_code ec;
@@ -829,8 +823,8 @@ int caseClaimTableRules(const Env& env) {
     static const char* const required[] = {
         "Support predicate",
         "Holm-adjusted p",
-        "`newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no "
-        "contrast entry of that family whose outcome is contrary",
+        ("`newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no "
+         "contrast entry of that family whose outcome is contrary"),
         "Any contrary outcome gives `measured: contrary`",
         "Only null outcomes give `measured: null`",
         "Census, check, by_construction and reanalysis entries never change a status",

@@ -3,8 +3,9 @@
   python -I residual_family_holm_once.py <planted root>
 
 The one in-process assertion of the old test_family_holm_once.py that a subprocess cannot observe: count the
-stats.holm calls of evidence.family_table on the planted root (copied verbatim). It fails loudly once evidence.py has no
-family_table (hand-over to MG-964/MG-965, which remove the Python claims code). Prints `residual_family_holm_once: OK`
+stats.holm calls of evidence.family_table on the planted root (copied verbatim). Since MG-964 the
+family_table counted is the pre-MG-964 evidence.py's (tests/r6/runner/oracle_evidence.py); the C++ count is
+family_holm_once.cpp's. Prints `residual_family_holm_once: OK`
 last, only when the count held."""
 import sys
 from pathlib import Path
@@ -18,7 +19,9 @@ def main():
     if root is None or not root.is_dir():
         print("FAIL residual: usage residual_family_holm_once.py <planted root>")
         return 2
-    import evidence  # noqa: E402
+    sys.path.insert(0, str(SCRIPTS.parents[1] / "tests" / "r6" / "runner"))
+    import oracle_evidence  # noqa: E402  (MG-964: family_table left evidence.py; the pre-MG-964 file is the oracle)
+    evidence = oracle_evidence.load()
     if not hasattr(evidence, "family_table"):
         print("FAIL residual: evidence.family_table not found")
         return 1

@@ -11,7 +11,7 @@ if(MIDIGENESIS_BUILD_QT)
         mg_apply_flags(${name})
         add_test(NAME ${name} COMMAND ${runner} ${name})
         set_tests_properties(${name} PROPERTIES ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endfunction()
 
     file(GLOB _unit_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/unit/test_*.cpp")
@@ -76,7 +76,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME governance.workspace_fault_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_fault_oracle.py"
                  $<TARGET_FILE:mg_qt_tests> --program workspace_fault_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_fault_oracle")
         set_tests_properties(governance.workspace_fault_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_fault_oracle: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
     # MG-485: provider budget ledger on real files (restart, recovery, two handles, v1 upgrade).
     mg_add_qtest(mg_qt_tests test_provider_budget_sqlite workspace_qt/test_provider_budget_sqlite.cpp)
@@ -135,7 +135,7 @@ if(MIDIGENESIS_BUILD_QT)
         add_test(NAME governance.workspace_sqlite_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_sqlite_oracle.py"
                  $<TARGET_FILE:mg_qt_tests> --program workspace_sqlite_fixture "${CMAKE_CURRENT_BINARY_DIR}/workspace_sqlite_oracle")
         set_tests_properties(governance.workspace_sqlite_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_sqlite_oracle: OK"
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endif()
 
     # MG-128: hybrid composition harness. hybrid_run needs a live local server and an owner-chosen model, so it is
@@ -182,7 +182,7 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(real_song_resume_commits_once)
     add_test(NAME qt.real_song_resume_commits_once COMMAND mg_qt_tests real_song_resume_commits_once)
     set_tests_properties(qt.real_song_resume_commits_once PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     file(GLOB _gui_tests CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/gui/test_*.cpp")
     foreach(src IN LISTS _gui_tests)
@@ -203,7 +203,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _mg828 1 _mg828_slot)
         add_test(NAME gui.r6_connect_${_mg828_name} COMMAND mg_studio_tests r6_connect_flow ${_mg828_slot})
         set_tests_properties(gui.r6_connect_${_mg828_name} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     endforeach()
     # MG-730 (R6-199) ux.r6_metric_tooltip: the Compare metrics view shows each metric's registry card text as the first
     # tooltip line, its accessible description and, on keyboard row moves, the status line (offscreen, scripted MOCK).
@@ -213,7 +213,7 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(test_r6_metric_tooltip)
     add_test(NAME ux.r6_metric_tooltip COMMAND mg_studio_tests test_r6_metric_tooltip)
     set_tests_properties(ux.r6_metric_tooltip PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-832 (R6-256, RP-178 F5-02): composer Cancel and close stop the provider request in flight within 2 s (scripted
     # slow provider, offscreen, no network). Named test gui.r6_composer_cancel_stops_request.
     mg_test_program(mg_studio_tests test_r6_composer_cancel_stops_request ${CMAKE_CURRENT_SOURCE_DIR}/r6/provider_cancel/test_composer_cancel_stops_request.cpp)
@@ -223,7 +223,7 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(test_r6_composer_cancel_stops_request)
     add_test(NAME gui.r6_composer_cancel_stops_request COMMAND mg_studio_tests test_r6_composer_cancel_stops_request)
     set_tests_properties(gui.r6_composer_cancel_stops_request PROPERTIES RUN_SERIAL TRUE TIMEOUT 120 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-833 (R6-257, RP-178 F5-04/F5-05/F5-06): Provider Studio limits and prices hold on the composer session and the AI
     # song flow chain; spend is recorded in the song's ledger and shown in the Cost and tokens panel (scripted priced
     # adapter, offscreen, no network, 0 USD). One program, two named ctests over its slot groups.
@@ -237,7 +237,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME gui.r6_cost_panel_shows_spend COMMAND mg_studio_tests test_r6_spend_safety costPanelShowsSummedSpend
              costPanelUncertainAfterReopen costPanelKeyboardAndNames)
     set_tests_properties(gui.r6_composer_respects_session_limits gui.r6_cost_panel_shows_spend PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-834 (R6-258, RP-178 F5-07): the Run controls' Promote draft merges the draft into main (main edits made after
     # the draft was created are kept; conflicts refuse with the items listed). Offscreen, scripted MOCK candidates only.
     mg_test_program(mg_studio_tests test_r6_promote_merges_main_edits ${CMAKE_CURRENT_SOURCE_DIR}/r6/drafts_provenance/test_promote_merges_main_edits.cpp)
@@ -247,7 +247,7 @@ if(MIDIGENESIS_BUILD_QT)
     mg_apply_flags(test_r6_promote_merges_main_edits)
     add_test(NAME gui.r6_promote_merges_main_edits COMMAND mg_studio_tests test_r6_promote_merges_main_edits)
     set_tests_properties(gui.r6_promote_merges_main_edits PROPERTIES RUN_SERIAL TRUE TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-530/MG-537: these suites turn accessibility on through the platform accessibility object (as Qt's own
     # accessibility tests do); QAccessible::setActive(true) does not make QAccessible::isActive() true in Qt 6.8.
     # Qt 6.8 defines Qt6::GuiPrivate with Qt6::Gui; newer Qt (6.11) ships it as a separate package.
@@ -278,7 +278,7 @@ if(MIDIGENESIS_BUILD_QT)
     add_test(NAME midi.roundtrip_probe_list COMMAND mg_qt_tests midi_roundtrip_probe --list)
     set_tests_properties(midi.roundtrip_probe_self_check midi.roundtrip_probe_self_check_drop midi.roundtrip_probe_list PROPERTIES
         PASS_REGULAR_EXPRESSION "midi_roundtrip_probe: done"
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-526: the audio integration gate starts studio windows (transport, mock MIDI devices, guided export).
     set_tests_properties(test_audio_integration PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
@@ -294,7 +294,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _scale 1 _factor)
         add_test(NAME test_dpi_scaling_${_pct} COMMAND mg_studio_tests test_dpi_scaling)
         set_tests_properties(test_dpi_scaling_${_pct} PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
-            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins"
             ENVIRONMENT_MODIFICATION "QT_SCALE_FACTOR=set:${_factor}")
     endforeach()
 
@@ -343,7 +343,7 @@ if(MIDIGENESIS_BUILD_QT)
         list(GET _mg_pair 1 _mg_factor)
         add_test(NAME test_layered_roll_navigation_scale${_mg_tag} COMMAND mg_studio_tests test_layered_roll_navigation)
         set_tests_properties(test_layered_roll_navigation_scale${_mg_tag} PROPERTIES ENVIRONMENT
-            "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
+            "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_SCALE_FACTOR=${_mg_factor}")
     endforeach()
 
     # MG-296: test-only stand-ins for libprojectM, loaded through the real runtime loader (never reported as projectM).
@@ -359,7 +359,7 @@ if(MIDIGENESIS_BUILD_QT)
         # Must never block on UI: the loader validates files and suppresses system error dialogs.
         set_tests_properties(test_projectm_loader PROPERTIES TIMEOUT 60)
     endif()
-    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set(_mg_qt_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     add_test(NAME visualhost.probe_refuses_relative COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:midigenesis_visualhost>"
              "-DARGS=probe|--projectm|projectM-4.dll" "-DEXPECT=2" "-DREGEX=absolute" -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/mgl_expect.cmake")
     set_tests_properties(visualhost.probe_refuses_relative PROPERTIES ENVIRONMENT "${_mg_qt_env}")
@@ -422,26 +422,26 @@ if(MIDIGENESIS_BUILD_QT)
         ARGS check --runs 3
         PASS_REGULAR_EXPRESSION "usability baseline: 12 plans, 5 probes, 3 runs, 0 defects" TIMEOUT 300)
     set_tests_properties(ux.usability_baseline PROPERTIES RUN_SERIAL TRUE ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-394: Studio 2.0 first-song journey (Simple mode) after project setup, <= 3 primary actions, 3 stable runs.
     # Separate tool mode so the committed classic baseline above is unchanged. Automated measurement, not user research.
     add_test(NAME ux.studio2_first_song COMMAND mg_studio_tests ux_baseline --plan "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/mgl/workbench/plan.mgl"
              --runs 3 --shell studio2)
     set_tests_properties(ux.studio2_first_song PROPERTIES RUN_SERIAL TRUE TIMEOUT 300
         PASS_REGULAR_EXPRESSION "first song \\(studio2 simple\\): primary=[0-3] outcome=completed runs=3 stable=yes" ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     add_test(NAME studio.startup COMMAND midigenesis_studio --smoke-test)
     set_tests_properties(studio.startup PROPERTIES TIMEOUT 60 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-406: the default shell is Studio 2.0; the classic studio still starts behind --shell=classic.
     add_test(NAME studio.startup_classic COMMAND midigenesis_studio --smoke-test --shell=classic)
     set_tests_properties(studio.startup_classic PROPERTIES TIMEOUT 60 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # An unknown shell name starts the default shell (with a status message) instead of failing.
     add_test(NAME studio.startup_unknown_shell COMMAND midigenesis_studio --smoke-test --shell=unknown)
     set_tests_properties(studio.startup_unknown_shell PROPERTIES TIMEOUT 60 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-319 governance.workspace_schema_oracle; MG-967 (Round 7 HA, decision D1): converted from Python's sqlite3 to
     # Qt's SQLite engine with hand-written SQL and constants (moved here from tests/governance/CMakeLists.txt, whose

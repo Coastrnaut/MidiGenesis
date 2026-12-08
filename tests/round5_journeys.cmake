@@ -43,5 +43,5 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws)
         COMMAND mg_core_tests round5_cli_journey
                 $<TARGET_FILE:midigenesis_ws> "${MG_FIXTURE_DIR}/round5_journeys" "${CMAKE_CURRENT_BINARY_DIR}/round5_cli_journey_work")
     set_tests_properties(workspace.round5_cli_journey PROPERTIES PASS_REGULAR_EXPRESSION "round5_cli_journey: OK" RUN_SERIAL TRUE TIMEOUT 300
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

@@ -32,6 +32,11 @@ def args(argv=None):
     return a
 
 
+def exe(folder, name: str) -> Path:
+    """The program `name` in `folder` (a build's single bin folder): name.exe on Windows, name elsewhere."""
+    return Path(folder) / (name + ".exe" if os.name == "nt" else name)
+
+
 def real_entry(eid: str):
     """(entry text, Index row) of a preregistered entry, byte-for-byte from the repository."""
     text = freeze.read_text_lf(REPO / EXPERIMENTS)
@@ -116,6 +121,22 @@ class EntryRoot:
     def __exit__(self, *exc):
         self.close()
         return False
+
+
+def oracle_python_not_run(name) -> bool:
+    """Chore C48-2 rule (F4), for the equivalence tests whose oracle is the pinned stats.py: the oracle side runs under
+    the CPython of tests/r6/stats/r7/pins/crt.json (major.minor). Under another CPython (3.15 changed math.lgamma, so
+    binomial, sign-test and McNemar p-values move in the last digits, beyond the pins' 1e-12 relative) prints
+    `<name>: Not Run (<reason>)` and returns True; the test is then never passed, failed or re-pinned (CTest
+    SKIP_REGULAR_EXPRESSION). The C++ side ports CPython 3.12's lgamma (src/core/python_math.cpp), so it is unchanged."""
+    import platform
+    crt = json.loads((REPO / "tests/r6/stats/r7/pins/crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    running = ".".join(platform.python_version().split(".")[:2])
+    if running == pinned:
+        return False
+    print(f"{name}: Not Run (oracle CPython {platform.python_version()} differs from pinned {pinned})")
+    return True
 
 
 class Checks:
@@ -306,7 +327,7 @@ class Captures:
     def direct(self, sub, dev_bin, name, args, paths, timeout=1800):
         """One real studio call (`midigenesis_ws studio ARGS --json`) captured as it is; returns (exit, envelope)."""
         import run_experiment as RX
-        cmd = [str(Path(dev_bin) / "midigenesis_ws.exe"), "studio", *map(str, args), "--json"]
+        cmd = [str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "studio", *map(str, args), "--json"]
         r = subprocess.run(cmd, capture_output=True, timeout=timeout, env=RX.qt_path_env(Path(dev_bin)))
         self.write(sub, name, ["midigenesis_ws", "studio", *map(str, args)], r.returncode, r.stdout, paths)
         return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)

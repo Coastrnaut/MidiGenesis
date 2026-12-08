@@ -1,0 +1,16 @@
+{
+  "batch": "C45",
+  "mg": "chore C45",
+  "note": "new check (raw CR and NUL bytes in tracked C++/CMake sources, WSL finding B3 guard, Linux chore 2026-12-07), no old tool replaced",
+  "checks": [
+    {
+      "check": "source-bytes",
+      "tests": [
+        "governance.r7_source_bytes",
+        "governance.r7_source_bytes_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

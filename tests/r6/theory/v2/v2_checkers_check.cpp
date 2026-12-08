@@ -15,6 +15,7 @@
 // Usage: r6_theory_v2_checkers_check <v2 dev dir> <v1 dev dir> <source root> <cadence test dir> --python <exe>
 //        --reference <script>
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -30,6 +31,7 @@
 
 #include "../cadence/cadence_support.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/theory/checkers.h"
 #include "midigenesis/theory/checkers_cadence_v2.h"
 #include "midigenesis/theory/preprocess_v2.h"
@@ -97,30 +99,18 @@ struct OracleResult {
     Json json;
 };
 
-OracleResult runReference(const std::string& python, const std::string& script, const fs::path& notes, const fs::path& errFile,
-                          bool performed) {
+OracleResult runReference(const std::string& python, const std::string& script, const fs::path& notes, bool performed) {
     OracleResult r;
-    const std::string cmd = "\"\"" + python + "\" -I \"" + script + "\" check \"" + notes.string() + "\" --definitions 2" +
-                            (performed ? " --performed" : "") + " 2> \"" + errFile.string() + "\"\"";
-#ifdef _WIN32
-    FILE* pipe = _popen(cmd.c_str(), "r");
-#else
-    FILE* pipe = popen(cmd.c_str(), "r");
-#endif
-    if (!pipe) { r.exit = -1; return r; }
-    std::string out;
-    char buf[4096];
-    std::size_t n;
-    while ((n = std::fread(buf, 1, sizeof buf, pipe)) > 0) out.append(buf, n);
-#ifdef _WIN32
-    r.exit = _pclose(pipe);
-#else
-    r.exit = pclose(pipe);
-#endif
-    r.err = readText(errFile);
+    std::vector<std::string> args{"-I", script, "check", notes.string(), "--definitions", "2"};
+    if (performed) args.push_back("--performed");
+    // C46a-1: one argument vector through the platform seam (cmd and sh quoting, exit code decoded on POSIX).
+    const auto res = mg::platform::runCommand(python, args);
+    if (res.exitCode == -1) { r.exit = -1; return r; }
+    r.exit = res.exitCode;
+    r.err = res.err;
     r.ran = true;
     if (r.exit == 0) {
-        auto j = Json::parse(out);
+        auto j = Json::parse(res.out);
         if (j.ok()) r.json = j.value();
         else r.exit = -2;
     }
@@ -341,8 +331,8 @@ MG_TEST_MAIN_ARGS(r6_theory_v2_checkers_check, int argc, char** argv) {
     const bool oracle = !python.empty() && !script.empty() && fs::exists(script);
     const fs::path tmp = fs::temp_directory_path() / ("mg877_" + std::to_string(reinterpret_cast<std::uintptr_t>(&python)) + "_" +
                                                      std::to_string(static_cast<long long>(std::time(nullptr))));
+    const mgtest::TempGuard tempGuard(tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(tmp);
-    const fs::path errFile = tmp / "stderr.txt";
 
     // 1 + 2: every version 2 development passage.
     std::size_t passages = 0, compared = 0, mismatches = 0, acceptanceOk = 0, defects = 0;
@@ -424,7 +414,7 @@ MG_TEST_MAIN_ARGS(r6_theory_v2_checkers_check, int argc, char** argv) {
             if (ok) ++acceptanceOk;
         }
         if (oracle) {
-            auto o = runReference(python, script, notes, errFile, false);
+            auto o = runReference(python, script, notes, false);
             if (!o.ran || o.exit != 0) {
                 fail(id + ": oracle failure, exit " + std::to_string(o.exit) + ": " + o.err.substr(0, 300));
                 continue;
@@ -474,7 +464,7 @@ MG_TEST_MAIN_ARGS(r6_theory_v2_checkers_check, int argc, char** argv) {
             if (!vp.ok()) { fail(pc.id + ": refused " + vp.error().message); continue; }
             auto rep = checkVoiceLeading(vp.value(), v2(CheckInput::Performed, "pre/1"));
             if (!rep.ok()) { fail(pc.id + ": check refused " + rep.error().message); continue; }
-            auto o = runReference(python, script, file, errFile, true);
+            auto o = runReference(python, script, file, true);
             if (!o.ran || o.exit != 0) { fail(pc.id + ": oracle failure " + o.err.substr(0, 300)); continue; }
             Multiset got, ref, gotDiag, refDiag;
             for (const auto& f : rep.value().findings) got.insert(keyOf(f));

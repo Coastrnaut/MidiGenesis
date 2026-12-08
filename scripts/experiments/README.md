@@ -21,6 +21,29 @@ Python; repository tooling is C++). Standard library only; run every script with
 | `evidence.py cli-reference` | The evidence pack's studio CLI reference (MG-754): `cli-reference write --program <midigenesis_ws>` renders docs/lab/engineering/rounds/round6/evidence-release/cli.md from `studio --help --json`; `check` ties it to every studio command the registry's studio steps and the experiment scripts' `ctx.studio(...)` calls use (a planted undocumented entry must be caught); `deterministic` regenerates twice and compares with the committed file. Regenerate it after a merge that changes the command table. Tests: `governance.r6_cli_reference_(complete\|deterministic)`. |
 | `evidence.py build-freeze`, `build-check` | Evidence build freeze (MG-769): `build-freeze [--commit REV] [--check-only] [--rebuild]` checks the preconditions at the freeze commit (every ledger predecessor of MG-769 and every id of evidence-build-preconditions.json passed and an ancestor, both prompt-parser branches merged or excluded) and builds release, core-release and fp-fast-probe once from a detached worktree into `out/r6-evidence/<commit>/` of the main checkout, writing docs/lab/engineering/rounds/round6/evidence-build.json; run it through the build token. `build-freeze --rehearse [--rebuild]` runs the same build path without the precondition refusal into `out/r6-evidence-rehearsal/<commit>/` only and never writes a record. `build-check record|after-products|configurations` are the three governance checks (`pre_freeze` until the record exists). Tests: `governance.r6_evidence_build_(record\|after_products\|configurations)`. |
 
+## Layout after Round 7 (MG-963..965)
+
+The rows above describe the command forms; since Round 7 most of them are thin wrappers and the work is done by C++:
+
+- Stays Python: the per-entry step scripts `eNN/analysis.py` (50..120 lines each, `governance.r7_experiment_scripts`),
+  `stats.py` (the parity oracle, owner Q1 option A, until `governance.r6_stats_parity` covers every method),
+  `theory_reference/` (the independent theory reference), `citations.py`, `corpus.py` (byte-identical, the E48 pin),
+  the generated studio client region of `studio.py`, and the named residuals of
+  tests/governance/r7/thin_wrappers_retained.txt (for example `evidence.py build-freeze` without `--check-only`,
+  `release pins`, `results self-test|test` and `validity test`).
+- Thin wrappers (same argv, stdout, stderr and exit, mg_evidence found through `--evidence-bin`, `MG_EVIDENCE`, the
+  binary folder or the build trees): `run_experiment.py` forwards to `mg_evidence run` and `deviations|deviation-summary`
+  (MG-963), `studio.py op <verb>` to `mg_evidence op` (MG-963), `evidence.py` to `mg_evidence registry|run-all|bundle|
+  selfcheck|result wording|results|cards|lineage|claims|tables|cleanroom|reproduce|release|build` (MG-964).
+  `evidence.py cli-reference` was replaced by the catalog page target
+  (`mg_core_tests r6_studio_catalog_check cli_reference <cli.md> [--write]`, MG-916).
+- Moved pieces: MIDI reading and writing to `midigenesis_ws studio smf` (MG-917), validity fixtures, critique set and
+  paraphrase audit to `studio theory` and `studio validity` (MG-924..928), freeze check and write to
+  `mg_evidence freeze` (MG-914), the corpus census, reader and taxonomy callers to `studio corpus` (MG-913), the
+  statistics to `studio stats` (MG-903/909). Tests that compare against the old Python load it from a git export of
+  the old revision (tests/r6/runner/oracle_runner.py, oracle_evidence.py), never from the slimmed files.
+- Equivalence logs: docs/lab/engineering/rounds/round7/equivalence/ (runner-slim.md, evidence-slim.md, removal.md).
+
 ## Where the songs are (for listening in a DAW)
 
 Every experiment run keeps every song it makes, in the repository's `out/` folder (gitignored, so nothing is committed

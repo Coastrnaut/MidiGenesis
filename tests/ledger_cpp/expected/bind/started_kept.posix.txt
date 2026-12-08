@@ -1,0 +1,15 @@
+exit 0
+--- stdout
+setup_tasks.py exit 0
+started_utc 2026-01-01T00:00:00+00:00
+bound specs/904-mg-904-started-kept
+--- stderr
+--- files
+.autonomy/ledger.json=4ca78e882d4e75ee411c8a3efbf116f4d9aac7875b47adebe7934773898ef5f5
+docs/lab/engineering/autocreator.md=e973309e4b4815fbbda80d6469eac2926e132317960d10683af502be3726a7ef
+docs/lab/engineering/rounds/archive/autocreator-round4.md=1d67c304b54d50854144e40938c835c7fcfb85fbb354175dbf7ce0db58ef5cdb
+docs/lab/engineering/rounds/round10/round10-plan.md=31872d027fbbbaae216313c36fb929771af649fd333e857ddf63511a2d829ec7
+docs/lab/engineering/rounds/round7/round7-plan.md=84c77b073bed68bdbb4101a028a0035a4165d454a0711fd7e8e02eeabd927d8f
+specs/904-mg-904-started-kept/plan.md=name
+specs/904-mg-904-started-kept/spec.md=name
+specs/904-mg-904-started-kept/started.json=2f58bebb47c8e53211a04759c98cfc7ae21779f2170a6134f67788f1d5ae2a61

@@ -62,7 +62,7 @@ OLDTEST = load(HERE / "test_e32.py", "e32_old_test")  # Sim, catalog, reuse_pair
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -427,7 +427,7 @@ def capture(dev_bin):
     # one album with a copied song (flagged pairs) and one with two different songs (clear pairs).
     work = Path(tempfile.mkdtemp(prefix="r7_e32_cap_"))
     try:
-        ws, env = str(Path(dev_bin) / "midigenesis_ws.exe"), RX.qt_path_env(Path(dev_bin))
+        ws, env = str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), RX.qt_path_env(Path(dev_bin))
         paths = [work, Path(dev_bin), EP.REPO, Path(tempfile.gettempdir())]
         for name, picks in (("album-duplicates", (0, 1, 0)), ("album-duplicates-clear", (0, 1))):
             proj = work / name
@@ -455,6 +455,8 @@ def capture(dev_bin):
 
 
 def main(argv=None) -> int:
+    if EP.oracle_python_not_run("r7_equiv_e32"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
+        return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e32")
     if CAPTURE:

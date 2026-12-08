@@ -1,0 +1,10 @@
+# Full-tree tests that do not pass on macos-ci today (updated after integ 133331ffe): the P3 run on integ a83982ef5 + pin set 1c2c17d91 (1817/1822 with
+# the real TMPDIR; docs/lab/macos.md, 2026-12-07 P3 delta table), plus what only the macos-26 runner shows. One exact
+# ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the comment. Lines without a reason count
+# as failures. Tests whose program is not built (ctest reports no command; only a target in known-build-failures.txt can
+# be missing, the build step checks that) are skipped by the workflow itself and are not listed here. Tests the core job
+# runs are not listed either. Regenerate after every run; remove a line when its fix lands.
+# Not listed on purpose: test_ws_cli, test_fault_disk_access and test_workspace_archive_import (MAC-RUN-014; the store
+# recovery fix of F6 covers the POSIX seam on Linux and macOS, PM 2026-12-07 23:16: expected to fail on CI until it lands).
+# The libm tests (MAC-TEST-007) pass on CI since the libsystem_m-macos-27 set also lists the runner's macOS 26.7.2.
+ux.usability_baseline  # MAC-TEST-026 A, PM decision: the recorded expert path E1 opens File with Alt+F, which macOS lacks; measurement tool left unchanged

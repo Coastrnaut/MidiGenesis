@@ -12,23 +12,29 @@ absolute path a child sees is the same. Inputs are development inputs only (chec
 stdout and stderr are compared with CRLF read as LF (studio.py prints in text mode; mg_evidence prints LF), and stderr
 is not compared on an internal error (exit 1: the exception type names differ). Each case also checks that its
 comparison catches a planted difference. Prints `r7_op_<case>: OK` only when everything matched.
+
+MG-963: the repository's studio.py forwards every op verb to mg_evidence, so the oracle is studio.py of the
+evidence.r7_oracle_runner export (MG_R7_ORACLE_RUNNER, scripts/experiments at tests/r6/runner/slim/old_rev.txt), run
+from a launcher copy whose REPO is this repository and whose import path is the export (path lines only).
 """
 import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
-STUDIO = REPO / "scripts" / "experiments" / "studio.py"
 SONG = REPO / "tests" / "fixtures" / "mgl" / "valid" / "reference_plan.json"
 CLOCK = ["--clock", "2026-01-01T00:00:00Z", "--seed", "7"]
 SESSION_FILES = ("transcript.jsonl", "chain-head.txt", "session.json", "plan.json", "catalog.json", "inputs.jsonl",
                  "scratch-state.json", "rejected.jsonl")
 problems = []
+# An absolute path (drive letter, or a rooted or UNC path at the start of a token), as tests/r6/r7/run_rendering_check.py
+ABSOLUTE = re.compile(rb'(?<![A-Za-z0-9])[A-Za-z]:[\\/]|(?:^|[\s"\'=(\[,])(?:/|\\\\)[A-Za-z0-9._~$-]', re.M)
 # MG-959b planted drafts (never run; only read by the lint): every rule, imports of experiment modules, shapes the
 # scanner must read as the ast does (attribute chains, a chain over a call, a call split over lines, f-string fields,
 # keyword arguments, comprehensions, dict displays, the listed fixture four folders up)
@@ -89,9 +95,26 @@ stamp = time.time_ns()
 '''
 
 
+def oracle_studio(work):
+    """The pre-MG-963 studio.py of the oracle export, as a launcher in WORK (REPO and the import path re-pointed)."""
+    folder = os.environ.get("MG_R7_ORACLE_RUNNER")
+    if not folder:
+        sys.exit("MG_R7_ORACLE_RUNNER is not set (CTest fixture evidence.r7_oracle_runner)")
+    lib = Path(folder).resolve() / "scripts" / "experiments"
+    text = (lib / "studio.py").read_text(encoding="utf-8")
+    for old, new in (("sys.path.insert(0, str(Path(__file__).resolve().parent))", f"sys.path.insert(0, {str(lib)!r})"),
+                     ("REPO = Path(__file__).resolve().parents[2]", f"REPO = Path({str(REPO)!r})")):
+        if text.count(old) != 1:
+            sys.exit(f"oracle studio.py: expected one line {old!r}")
+        text = text.replace(old, new)
+    launcher = work / "oracle-studio.py"
+    launcher.write_text(text, encoding="utf-8")
+    return launcher
+
+
 def run(tool, args, a):
-    """(exit, stdout, stderr) of one `op` call through studio.py ("old") or mg_evidence ("new")."""
-    cmd = [sys.executable, "-I", str(STUDIO), "op"] if tool == "old" else [a.evidence, "op"]
+    """(exit, stdout, stderr) of one `op` call through the oracle studio.py ("old") or mg_evidence ("new")."""
+    cmd = [sys.executable, "-I", str(a.oracle), "op"] if tool == "old" else [a.evidence, "op"]
     env = dict(os.environ, MG_EVIDENCE_PYTHON=sys.executable)
     p = subprocess.run(cmd + [str(x) for x in args], capture_output=True, env=env, timeout=1200)
     return p.returncode, p.stdout.replace(b"\r\n", b"\n"), p.stderr.replace(b"\r\n", b"\n")
@@ -257,16 +280,37 @@ def case_transcript(a, work):
         nb = sorted(k for k in n if k.startswith("blobs/"))
         if ob != nb:
             problems.append(f"session {name}: blob names differ ({len(ob)} vs {len(nb)})")
-    # No home-directory path or credential text in any file the evidence tool recorded.
+    # No credential text, and no absolute local path (home folder, repository, build, work folder) in any file the
+    # evidence tool recorded, wherever the repository lives (MAC-TEST-036: on macOS the repository is under the home
+    # folder, on Windows not, so a home-only check passed there by accident). session.json is the declared exception:
+    # the local paths of this machine (specs/957 spec.md "session.json (local paths, never part of the chain)";
+    # studio.py Session writes the same bytes). Resume and replay read them back as real paths (op_verbs.cpp
+    # studioSession `bin`, Session::anchors, op_replay.cpp root and bin), it enters no record hash (Session::create
+    # writes it before the header; the chain covers transcript.jsonl lines only) and no bundle, release, reproduce or
+    # clean-room output reads the session folder. So its keys are checked here, and every other file is held to
+    # the no-absolute-path rule.
     home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
-    needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
+    needles = [b"sk-ant-"]
+    for path in (home, str(REPO), a.bin, str(work)):
+        if path and len(path) > 3:
+            needles += [path.lower().encode(), path.lower().replace("\\", "/").encode(),
+                        path.lower().replace("\\", "\\\\").encode()]
     for f, data in tree(new).items():
-        if f.split("/")[-1] not in SESSION_FILES:
+        base = f.split("/")[-1]
+        if base not in SESSION_FILES:
+            continue
+        if base == "session.json":
+            keys = set(json.loads(data.decode("utf-8")))
+            if not keys <= {"bin", "program", "root", "entry"}:
+                problems.append(f"{f}: keys beyond the declared local paths: {sorted(keys)}")
             continue
         low = data.lower()
         for n in needles:
             if n in low:
                 problems.append(f"recorded file {f} holds {n!r}")
+        hits = [m.group(0) for m in ABSOLUTE.finditer(data)]
+        if hits:
+            problems.append(f"recorded file {f} holds absolute paths: {hits[:4]}")
     # Tampered copies of each recorded session: both tools give the same verdict.
     tam = work / "tamper"
     shutil.rmtree(tam, ignore_errors=True)
@@ -480,6 +524,7 @@ def main():
     a.bin = str(Path(a.bin).resolve()) if a.bin else None
     work = Path(a.work).resolve()
     work.mkdir(parents=True, exist_ok=True)
+    a.oracle = oracle_studio(work)
     if a.case != "new-experiment" and not a.bin:
         sys.exit("--bin is required for this case")
     {"plan": case_plan, "transcript": case_transcript, "replay": case_replay,

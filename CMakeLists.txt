@@ -16,19 +16,32 @@ project(MidiGenesis
     DESCRIPTION "Local-first algorithmic multitrack MIDI composition engine"
     LANGUAGES CXX)
 
-# Platforms (CLAUDE.md, owner amendment 2026-12-06): native Windows x64 MSVC is the primary platform and the only one
-# for runs of record; Linux x64 with GCC or Clang is the second platform (MG-983 presets linux-gcc*, linux-clang*).
+# Platforms (CLAUDE.md, owner amendments 2026-12-06 and 2026-12-07, constitution 2.3.0 Principle I): native Windows x64
+# MSVC is the primary platform and the only one for runs of record; Linux x64 with GCC or Clang (MG-983 presets
+# linux-gcc*, linux-clang*) and macOS arm64 with AppleClang (presets macos-appleclang*) are development platforms.
 # MinGW is refused. Other toolchains are unsupported portability experiments (MG-132).
 if(MINGW)
     message(FATAL_ERROR "MidiGenesis does not build with MinGW: use MSVC x64 on Windows (windows-msvc presets) "
                         "or GCC/Clang on Linux x64 (linux-gcc or linux-clang presets).")
 endif()
-if(NOT (WIN32 AND MSVC) AND NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$"))
-    message(WARNING "MidiGenesis builds natively on Windows x64 MSVC (primary) and Linux x64 GCC/Clang (second "
-                    "platform). Other toolchains are unsupported portability experiments (MG-132).")
+if(NOT (WIN32 AND MSVC) AND NOT (CMAKE_SYSTEM_NAME STREQUAL "Linux" AND CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$")
+   AND NOT (APPLE AND CMAKE_CXX_COMPILER_ID MATCHES "^(AppleClang|Clang)$" AND (CMAKE_OSX_ARCHITECTURES STREQUAL "arm64"
+            OR (NOT CMAKE_OSX_ARCHITECTURES AND CMAKE_SYSTEM_PROCESSOR STREQUAL "arm64"))))
+    message(WARNING "MidiGenesis builds natively on Windows x64 MSVC (primary, the only platform for runs of record), "
+                    "and on Linux x64 GCC/Clang and macOS arm64 AppleClang (development platforms). Other toolchains "
+                    "are unsupported portability experiments (MG-132).")
 endif()
 if(MSVC AND NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
     message(FATAL_ERROR "MidiGenesis requires an x64 MSVC toolchain (got 32-bit).")
+endif()
+# C48-1 (Round 7, linux-fix-briefs T4): off Windows the agent, gate and test scripts end with cmake_language(EXIT <code>)
+# (CMake 3.29+): the build token's try mode (2), the MusicXML schema skip (77) and the gate's step codes depend on the
+# real code, and below 3.29 every non-zero code would become 1. Windows keeps the 3.25 minimum (guarded fallbacks).
+# Nothing is downloaded: the person installs a newer CMake.
+if(NOT WIN32 AND CMAKE_VERSION VERSION_LESS 3.29)
+    message(FATAL_ERROR "Builds off Windows (Linux, macOS) need CMake 3.29 or newer (found ${CMAKE_VERSION}; the agent, gate and test "
+                        "scripts use cmake_language(EXIT)). Ubuntu 24.04's apt CMake is 3.28: install a newer CMake "
+                        "yourself (Kitware APT repository or the official release).")
 endif()
 # Chore 2026-12-08: a build cache with empty default MSVC flags (first configured outside the developer environment)
 # builds an unoptimised "Release": research.r6_e15_entry_1..4 then overflowed the stack (0xC00000FD) in the toolsafety
@@ -74,6 +87,27 @@ if(MIDIGENESIS_BUILD_TESTS)
     # MG-836: development tools (mg_repo_check), never installed; tests register checks with mg_add_repo_check.
     add_subdirectory(tools)
     add_subdirectory(tests)
+    # MAC-RUN-017 (2026-12-08): the thin run_experiment.py and studio.py (MG-963/964) find mg_evidence through
+    # MG_EVIDENCE, else a fixed list of preset folders that misses macOS (macos-appleclang, build/ci). Every test gets
+    # the mg_evidence of the build under test, so no platform or preset depends on that list and no stale tree is
+    # picked up. A test that sets MG_EVIDENCE itself keeps its own value. The scripts are not changed.
+    if(TARGET mg_evidence AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)  # DIRECTORY form of the test properties
+        function(_mg_tests_set_evidence dir)
+            get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+            foreach(_t IN LISTS _tests)
+                get_test_property(${_t} ENVIRONMENT DIRECTORY "${dir}" _env)
+                if(NOT _env MATCHES "MG_EVIDENCE=")
+                    set_property(TEST ${_t} DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
+                endif()
+            endforeach()
+            get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+            foreach(_s IN LISTS _subs)
+                _mg_tests_set_evidence("${_s}")
+            endforeach()
+        endfunction()
+        _mg_tests_set_evidence("${CMAKE_CURRENT_SOURCE_DIR}/tests")
+        _mg_tests_set_evidence("${CMAKE_CURRENT_SOURCE_DIR}/tools")
+    endif()
 endif()
 
 include(MidiGenesisInstall)

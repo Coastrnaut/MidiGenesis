@@ -42,10 +42,13 @@
 #include <windows.h>
 #include <intrin.h>
 #include <psapi.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 
 #include "../support/regression_library.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/evolution/evolution.h"
 #include "midigenesis/mgl/compiler.h"
@@ -399,26 +402,35 @@ std::string selfPath() {
     wchar_t buf[MAX_PATH * 4];
     const DWORD n = GetModuleFileNameW(nullptr, buf, static_cast<DWORD>(std::size(buf)));
     return fs::path(std::wstring(buf, n)).string();
+#elif defined(__APPLE__)
+    char buf[4096];
+    std::uint32_t n = sizeof buf;
+    return _NSGetExecutablePath(buf, &n) == 0 ? fs::path(buf).lexically_normal().string() : std::string();
 #else
-    return "profile_tool";
+    std::error_code ec;
+    return fs::read_symlink("/proc/self/exe", ec).string();
 #endif
 }
 
 std::optional<Stats> spawn(const fs::path& repo, const std::string& name, int warmup, int reps, std::string& err) {
-    const std::string cmd = "\"\"" + selfPath() + "\" profile_tool run \"" + repo.string() + "\" " + name + " " + std::to_string(warmup) + " " + std::to_string(reps) + "\"";
 #ifdef _WIN32
+    const std::string cmd = "\"\"" + selfPath() + "\" profile_tool run \"" + repo.string() + "\" " + name + " " + std::to_string(warmup) + " " + std::to_string(reps) + "\"";
     FILE* p = _popen(cmd.c_str(), "r");
-#else
-    FILE* p = popen(cmd.c_str(), "r");
-#endif
     if (!p) { err = "cannot start child process"; return std::nullopt; }
     std::string out;
     char buf[4096];
     while (std::fgets(buf, sizeof buf, p)) out += buf;
-#ifdef _WIN32
     const int rc = _pclose(p);
 #else
-    const int rc = pclose(p);
+    // Off Windows the child gets an argv through the platform process seam (no shell string; fix round F1, C46a-1):
+    // this executable, then "profile_tool run <repo> <workload> <warmup> <reps>". Its stderr is passed through.
+    const std::string self = selfPath();
+    if (self.empty()) { err = "cannot find this executable to start the child process"; return std::nullopt; }
+    const auto r = platform::runCommand(self, {"profile_tool", "run", repo.string(), name, std::to_string(warmup), std::to_string(reps)});
+    if (!r.err.empty()) std::fputs(r.err.c_str(), stderr);
+    if (r.exitCode == -1) { err = "cannot start child process"; return std::nullopt; }
+    const std::string& out = r.out;
+    const int rc = r.exitCode;
 #endif
     std::optional<Stats> s;
     std::istringstream in(out);

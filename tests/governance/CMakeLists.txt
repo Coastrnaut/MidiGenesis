@@ -221,7 +221,9 @@ if(Python3_FOUND)
     include("${CMAKE_CURRENT_SOURCE_DIR}/r6/experiments.cmake")
     add_test(NAME governance.r6_stats_parity COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_stats_parity.py"
              --core-tests "$<TARGET_FILE:mg_core_tests>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
-    set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300)
+    # Chore C48-2: on a CPython other than the pins' (crt.json "python") the oracle parity is Not Run (skipped), never passed.
+    set_tests_properties(governance.r6_stats_parity PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_parity: OK" TIMEOUT 300
+        SKIP_REGULAR_EXPRESSION "r6_stats_parity: Not Run")
     # MG-898 (Round 7): the stats.py C++ port uses no standard-library distribution or engine (planted case included)
     add_test(NAME governance.r7_stats_no_std_distributions COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
              "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_no_std_distributions" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/no_std_distributions.cmake")
@@ -261,7 +263,9 @@ if(Python3_FOUND)
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
              --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-705/power-selftest.json")
-    set_tests_properties(governance.r6_stats_power PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_power: OK" TIMEOUT 900)
+    # Chore C48-2: Not Run (skipped) off the pins' CPython or on a runtime whose pin set has no stats.py oracle files.
+    set_tests_properties(governance.r6_stats_power PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_stats_power: OK" TIMEOUT 900
+        SKIP_REGULAR_EXPRESSION "r6_stats_power: Not Run")
     # MG-710 (R6-124): effect sizes with percentile, cluster and BCa (sensitivity only) intervals in scripts/experiments/stats.py
     # against tests/r6/stats/effects_reference.json (published values) and hand computations.
     add_test(NAME governance.r6_stats_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_effects.py"
@@ -315,7 +319,8 @@ if(Python3_FOUND)
                  "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_validation.py" --part ${_mg_r6_sv_part}
                  --evidence "${PROJECT_SOURCE_DIR}/.autonomy/evidence/MG-721/${_mg_r6_sv_evidence}.json")
         set_tests_properties(governance.r6_${_mg_r6_sv_name} PROPERTIES LABELS governance
-                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900)
+                             PASS_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: OK" TIMEOUT 900
+                             SKIP_REGULAR_EXPRESSION "r6_${_mg_r6_sv_name}: Not Run")  # chore C48-2: test_power.py Not Run
     endforeach()
     add_test(NAME governance.r6_runner_refuses_unvalidated_method COMMAND ${Python3_EXECUTABLE} -I
              "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/test_unvalidated_method.py"
@@ -437,7 +442,7 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
     set_tests_properties(governance.r6_operator_exit_codes PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_exit_codes: OK")
     set_tests_properties(governance.r6_operator_wrapper_schema PROPERTIES PASS_REGULAR_EXPRESSION "r6_operator_wrapper_schema: OK")
     set_tests_properties(governance.r6_operator_exit_codes governance.r6_operator_wrapper_schema PROPERTIES
-        LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        LABELS governance TIMEOUT 300 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     # MG-892: `op plan` and `op run` take --clock (pinned sessions identical, wall-clock fields pinned, refusals).
     add_test(NAME governance.r6_operator_clock
              COMMAND ${CMAKE_COMMAND} "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
@@ -445,7 +450,7 @@ if(Python3_FOUND AND TARGET midigenesis_studio_core AND TARGET midigenesis_ws)
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_operator_clock" -P "${_mg729}/wrapper_clock.cmake")
     set_tests_properties(governance.r6_operator_clock PROPERTIES LABELS governance TIMEOUT 600
         PASS_REGULAR_EXPRESSION "r6_operator_clock: OK"
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-737 (R6-184) operator transcript version 1: schema, hash chain, redaction (registered in the feature's own folder).
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/transcript/transcript.cmake")
@@ -595,7 +600,11 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
 # MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
 # the planted copy must be reported.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks)
+# MG-965 (Round 7): experiment_scripts, each scripts/experiments/eNN/analysis.py is a 50..120-line step script with no
+# smf/stats/validity/subprocess import, no local clean/mde_at/one_sided/write, no .mid writing and no process start
+# (exemptions file); three planted copies must be reported.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks
+             experiment_scripts)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
@@ -706,13 +715,19 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
-# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about ten tests itself; with
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about 18 tests itself; with
 # -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count. Chore C31 (2026-12-07): instead of RUN_SERIAL, one
 # RESOURCE_LOCK per test it reruns (shared with that test), so it never runs beside the same test writing the same
 # build-tree folders, and the rest of the suite runs on (as a serial test it held the suite for 113-153 s).
+# Chore C49 (2026-12-07, temp hygiene): the subset grows to every group seen in %TEMP% after the 2026-12-07 clean-up
+# (about 6900 mg* entries, 5.1 GB): repo_check (all TempTree self-tests), ledger (mg_ledger round trip), mcp (the
+# authoring and workspace checks, the Python end-to-end harness), journeys (Round 5 core and Round 6 CLI/MCP) and the
+# oracle stderr file of core.r6_theory_voice_checkers. A test missing from a build is not run (the core build has few).
 set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
     governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
-    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
+    governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51
+    governance.r6_repo_check_helpers governance.r6_ledger_cpp_roundtrip core.mcp_authoring_standalone core.mcp_standalone
+    mcp.end_to_end cli.r6_journeys core.r6_theory_voice_checkers)
 list(JOIN _mg_temp_leak_tests "|" _mg_temp_leak_re)
 string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"

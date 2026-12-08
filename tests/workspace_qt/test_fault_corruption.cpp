@@ -129,7 +129,7 @@ struct Truth {
 };
 
 enum class Verdict { Detected, Benign, Silent };
-const char* verdictName(Verdict v) { return v == Verdict::Detected ? "detected" : v == Verdict::Benign ? "benign" : "silent"; }
+[[maybe_unused]] const char* verdictName(Verdict v) { return v == Verdict::Detected ? "detected" : v == Verdict::Benign ? "benign" : "silent"; }
 
 // The independent reader. `why` names the first detection (or the silent difference).
 Verdict judge(const QString& path, const Truth& truth, std::string* why) {
@@ -277,6 +277,7 @@ class TestFaultCorruption : public QObject {
     Q_OBJECT
 private slots:
     void databasePages();
+    void commitRecords();
     void storedBlobs();
     void recoveryOptionsForDetectedDamage();
     void backups();
@@ -325,6 +326,57 @@ void TestFaultCorruption::databasePages() {
     qInfo("MG-564 database pages: page size %d, %d pages, %zu damaged copies (fixed offsets on every page, 13 header fields, 200 "
           "random offsets seed %u): %d detected, %d benign, %d silent",
           ps, pages, offsets.size(), kSeed, t.detected, t.benign, t.silent);
+}
+
+// F6-9: the commit records (revision.committed events) and the workspace.created record, covered by no hash, found by
+// content, not by file offset: a changed byte in each field name and each field value of every record is never silent. Random offsets alone hit them
+// only by layout (macos-ci: offsets 460270 and 466065 landed in "base_revision" and a version id and passed silently).
+void TestFaultCorruption::commitRecords() {
+    QTemporaryDir dir;
+    const QString original = dir.filePath(QStringLiteral("song.sqlite"));
+    Truth truth;
+    QVERIFY(makeSong(original, &truth));
+    const QByteArray base = fileBytes(original);
+    std::vector<qsizetype> offsets;
+    for (const char* key : {"actor", "branch", "kind", "revision", "sequence", "meta", "author_type", "role", "base_revision",
+                            "base_hash", "result_hash", "merge_parents", "target", "provider", "history", "undo", "redo",
+                            "push", "value", "next", "depth"}) {
+        const QByteArray needle = QByteArray("\"") + key + "\":";
+        for (qsizetype at = base.indexOf(needle); at >= 0; at = base.indexOf(needle, at + 1)) {
+            // Only the version records' events: the durability.verified note (actor, class, engine, modes) records how a
+            // connection was opened, names no version and is covered by no check (a known gap, reported by F6-9).
+            const qsizetype record = base.lastIndexOf("{\"actor\":", at);
+            if (record >= 0 && base.mid(record, 26) == "{\"actor\":\"system\",\"class\":") continue;
+            offsets.push_back(at + 1);  // the field name
+            const qsizetype v = at + needle.size();
+            if (v >= base.size()) continue;
+            if (base[v] == '"') {
+                const qsizetype end = base.indexOf('"', v + 1);
+                offsets.push_back(end > v + 6 ? v + 6 : v + 1);  // inside a version id (after "rev_") or the string
+            } else {
+                offsets.push_back(v);  // a number, null, array or object
+            }
+        }
+    }
+    QVERIFY2(offsets.size() >= 6 * 2 * 15, qPrintable(QString("only %1 planted offsets").arg(offsets.size())));
+    Tally t;
+    int n = 0;
+    for (qsizetype off : offsets) {
+        QByteArray damaged = base;
+        damaged[off] = static_cast<char>(damaged[off] ^ 0x5A);
+        const QString copy = dir.filePath(QStringLiteral("c%1.sqlite").arg(n++));
+        QVERIFY(writeBytes(copy, damaged));
+        std::string why;
+        const Verdict v = judge(copy, truth, &why);
+        t.add(v, why, "offset " + std::to_string(off) + " (" + base.mid(std::max<qsizetype>(0, off - 12), 24).toStdString() + ")");
+        QFile::remove(copy);
+        QFile::remove(copy + "-wal");
+        QFile::remove(copy + "-shm");
+    }
+    for (const auto& w : t.silentWhy) qWarning("F6-9 SILENT %s", w.c_str());
+    QCOMPARE(t.silent, 0);
+    qInfo("F6-9 commit records: %zu planted changes (field names and values found by content): %d detected, %d benign, %d silent",
+          offsets.size(), t.detected, t.benign, t.silent);
 }
 
 // A changed byte in every stored content blob (on copies, through SQL): always detected, by the blob re-hash.

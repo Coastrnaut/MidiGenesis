@@ -80,7 +80,29 @@ private:
 // backend that always answers Unavailable.
 std::shared_ptr<SecretServiceBackend> makeSecretServiceBackend();
 
-// The platform credential store: Windows Credential Manager on Windows, the Secret Service store elsewhere.
+// docs/lab/macos.md MAC-SEC-001: the macOS Keychain store. Same policy shape as the Secret Service store, over the
+// same backend interface (a mock in tests): validates keys with the Windows codes first; refuses with
+// cred.keychain_unavailable (no usable keychain), cred.keychain_locked (locked, or this program may not use the item
+// without asking: it never prompts), cred.write_failed / cred.delete_failed. Never writes a file.
+class KeychainCredentialStore : public CredentialStore {
+public:
+    explicit KeychainCredentialStore(std::shared_ptr<SecretServiceBackend> backend);
+    std::optional<QString> read(const QString& target) const override;
+    Result<bool> write(const QString& target, const QString& secret) override;
+    Result<bool> remove(const QString& target) override;
+    QString backendName() const override { return "macOS Keychain"; }
+
+private:
+    std::shared_ptr<SecretServiceBackend> backend_;
+};
+
+// The production Keychain transport on macOS: generic-password items {service: <service>, account: <target>,
+// label: <target>} in the default (login) keychain, never synchronized, with user interaction turned off for each
+// call. Elsewhere a backend that always answers Unavailable. Tests pass a throwaway service name.
+std::shared_ptr<SecretServiceBackend> makeKeychainBackend(const QString& service = QString::fromLatin1(kSecretServiceApplication));
+
+// The platform credential store: Windows Credential Manager on Windows, the macOS Keychain store on macOS, the Secret
+// Service store elsewhere.
 std::shared_ptr<CredentialStore> makePlatformCredentialStore();
 
 struct CredentialPolicy {

@@ -40,6 +40,9 @@
 #include <windows.h>
 #include <wincred.h>
 #endif
+#if !defined(_WIN32)
+#include <sys/wait.h>
+#endif
 
 namespace fs = std::filesystem;
 namespace ai = mg::ai;
@@ -116,7 +119,9 @@ Proc runProc(const std::string& exe, const std::vector<std::string>& args, const
 #ifdef _WIN32
         r.exit = _pclose(p);
 #else
-        r.exit = pclose(p);
+        // pclose returns a wait status; the checks compare exit codes (docs/lab/macos.md MAC-TEST-011 class).
+        const int status = pclose(p);
+        r.exit = status == -1 ? -1 : WIFEXITED(status) ? WEXITSTATUS(status) : 128 + (WIFSIGNALED(status) ? WTERMSIG(status) : 0);
 #endif
     }
     r.err = readFile(err);
@@ -168,9 +173,48 @@ int scratchCredentialCount() {
     return static_cast<int>(count);
 }
 #else
-bool credentialExists(const std::string&) { return false; }
-int removeScratchCredentials() { return 0; }
-int scratchCredentialCount() { return 0; }
+// Off Windows (Linux has no secure key store; macOS test runs never touch the real Keychain): midigenesis_ws keeps the
+// scratch credentials of an isolated test run in its test-only file store, one file per credential named by the hex of prefix + label, in "<test ledger>.test-vault"
+// (src/cli_ws/studio_host.cpp TestFileKeyVault). Only file names are listed here, never the key bytes.
+fs::path scratchVault() {
+    const char* ledger = std::getenv("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    return ledger && *ledger ? fs::path(std::string(ledger) + ".test-vault") : fs::path();
+}
+
+std::string hexName(const std::string& s) {
+    static const char* d = "0123456789abcdef";
+    std::string out;
+    for (unsigned char c : s) {
+        out += d[c >> 4];
+        out += d[c & 15];
+    }
+    return out;
+}
+
+std::vector<fs::path> scratchFiles() {
+    std::vector<fs::path> out;
+    const fs::path dir = scratchVault();
+    std::error_code ec;
+    if (dir.empty() || !fs::is_directory(dir, ec)) return out;
+    const std::string start = hexName(g_prefix);
+    for (const auto& e : fs::directory_iterator(dir, ec))
+        if (e.path().filename().string().rfind(start, 0) == 0) out.push_back(e.path());
+    return out;
+}
+
+bool credentialExists(const std::string& label) {
+    std::error_code ec;
+    return !scratchVault().empty() && fs::exists(scratchVault() / hexName(g_prefix + label), ec);
+}
+
+int removeScratchCredentials() {
+    int n = 0;
+    std::error_code ec;
+    for (const auto& f : scratchFiles()) n += fs::remove(f, ec) ? 1 : 0;
+    return n;
+}
+
+int scratchCredentialCount() { return static_cast<int>(scratchFiles().size()); }
 #endif
 
 void setEnv(const char* k, const std::string& v) {

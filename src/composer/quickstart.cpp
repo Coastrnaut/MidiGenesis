@@ -6,6 +6,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/workspace/plan_bridge.h"
 
@@ -155,16 +156,22 @@ LocationCheck checkLocation(std::string_view parent, std::string_view folder, co
     std::string p(parent);
     const bool unc = p.size() >= 2 && (p[0] == '\\' || p[0] == '/') && (p[1] == '\\' || p[1] == '/');
     const bool drive = p.size() >= 3 && std::isalpha(static_cast<unsigned char>(p[0])) && p[1] == ':' && (p[2] == '\\' || p[2] == '/');
-    while (p.size() > (drive ? 3u : 0u) && (p.back() == '\\' || p.back() == '/')) p.pop_back();
-    c.path = p.empty() ? c.folder : ((p.back() == '\\' || p.back() == '/') ? p + c.folder : p + "\\" + c.folder);
+    // docs/lab/macos.md MAC-RUN-013: off Windows a parent that starts with exactly one '/' is absolute and the folder is
+    // joined with '/'. Windows keeps its drive and share rules and the backslash join byte for byte (platform::kWindows).
+    bool posixAbsolute = false;
+    if constexpr (!platform::kWindows) posixAbsolute = !unc && !p.empty() && p[0] == '/';
+    while (p.size() > (drive ? 3u : (posixAbsolute ? 1u : 0u)) && (p.back() == '\\' || p.back() == '/')) p.pop_back();
+    const char* join = posixAbsolute ? "/" : "\\";
+    c.path = p.empty() ? c.folder : ((p.back() == '\\' || p.back() == '/') ? p + c.folder : p + join + c.folder);
     auto problem = [&](const char* code, std::string msg) { c.problems.push_back({code, std::move(msg)}); };
     auto warning = [&](const char* code, std::string msg) { c.warnings.push_back({code, std::move(msg)}); };
     const auto comps = components(p);
     bool dotted = false;
     for (const auto& comp : comps)
         if (comp == "." || comp == "..") dotted = true;
-    if ((!unc && !drive) || dotted || (unc && comps.size() < 2))
-        problem("composer.location.relative", "Choose a full folder location (a drive such as C:\\ or a network share).");
+    if ((!unc && !drive && !posixAbsolute) || dotted || (unc && comps.size() < 2))
+        problem("composer.location.relative", platform::kWindows ? "Choose a full folder location (a drive such as C:\\ or a network share)."
+                                                                 : "Choose a full folder location (a path that starts with /).");
     if (c.folder.empty()) problem("composer.location.empty", "The song folder needs a name.");
     else {
         bool bad = !mgl::isValidUtf8(c.folder);

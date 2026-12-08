@@ -141,26 +141,58 @@ std::string nativeString(const fs::path& p) {
     return s;
 }
 
-// Context.rel: an absolute path inside the root, relative to it (posix form); any other value unchanged
-std::string relOf(const fs::path& root, const std::string& value) {
-    const fs::path p = pathFromUtf8(value);
-    if (!p.is_absolute()) return value;
-    const fs::path r = resolvePath(p);
+fs::path homePath() {
+    if constexpr (mg::platform::kWindows) {
+        if (const auto p = mg::platform::getEnv("USERPROFILE"); p && !p->empty()) return pathFromUtf8(*p);
+        const auto drive = mg::platform::getEnv("HOMEDRIVE").value_or(""), path = mg::platform::getEnv("HOMEPATH").value_or("");
+        return pathFromUtf8(drive + path);
+    } else {
+        return pathFromUtf8(mg::platform::getEnv("HOME").value_or(""));
+    }
+}
+
+namespace {
+// PurePath.is_relative_to + relative_to: r's components after base (posix form, "." for base itself), or nullopt
+std::optional<std::string> relUnder(const fs::path& base, const fs::path& r) {
     auto ri = r.begin();
-    for (auto bi = root.begin(); bi != root.end(); ++bi, ++ri) {
+    for (auto bi = base.begin(); bi != base.end(); ++bi, ++ri) {
         if (bi->empty()) continue;
-        if (ri == r.end() || !componentEq(*bi, *ri)) return value;
+        if (ri == r.end() || !componentEq(*bi, *ri)) return std::nullopt;
     }
     fs::path rest;
     for (; ri != r.end(); ++ri)
         if (!ri->empty()) rest /= *ri;
     const std::string out = pathToUtf8(rest);
-    return out.empty() ? "." : out;
+    return out.empty() ? std::string(".") : out;
+}
+}  // namespace
+
+// Context.rel: an absolute path inside the root, relative to it (posix form); one elsewhere under the home folder as
+// ~/<rest> (no home-directory path in the outputs, chore C46a-2); any other value unchanged
+std::string relOf(const fs::path& root, const std::string& value) {
+    const fs::path p = pathFromUtf8(value);
+    if (!p.is_absolute()) return value;
+    const fs::path r = resolvePath(p);
+    if (auto in = relUnder(root, r)) return *in;
+    const fs::path home = homePath();
+    if (!home.empty() && home.is_absolute())
+        if (auto in = relUnder(resolvePath(home), r)) return *in == "." ? std::string("~/.") : "~/" + *in;
+    return value;
 }
 
+std::string rootRelOr(const fs::path& root, const std::string& value, const std::string& placeholder) {
+    const fs::path p = pathFromUtf8(value);
+    if (!p.is_absolute()) return value;
+    if (auto in = relUnder(root, resolvePath(p))) return *in;
+    return placeholder;
+}
+
+// Context.short: rel(), and only the file name for an absolute path outside the root or one under the home folder
 std::string shortOf(const fs::path& root, const std::string& value) {
     const std::string v = relOf(root, value);
     const fs::path p = pathFromUtf8(v);
+    if (v == "~/.") return "~";  // Path("~/.").name
+    if (v.rfind("~/", 0) == 0) return pathToUtf8(pathFromUtf8(v.substr(2)).filename());
     return p.is_absolute() ? pathToUtf8(p.filename()) : v;
 }
 

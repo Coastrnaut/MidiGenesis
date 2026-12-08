@@ -13,6 +13,7 @@ fields excluded: samples, intervals, Bound sweeps, poller start, unsampled count
 mode; mocks only.
 --plant-difference: the failing-verdict guard (WILL_FAIL).
 """
+import os
 import json
 import sys
 import tempfile
@@ -120,7 +121,7 @@ def main(argv=None) -> int:
     tag = "r7_equiv_e15" + ("_failing_verdict" if plant else "")
     c = EP.Checks(tag)
     M.source_check(c, "E15", EP.REPO / E15, BANNED)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source check only")
         return c.done()
     oracle, new = T.load(), M.load(EP.REPO / E15, "e15_step_list")

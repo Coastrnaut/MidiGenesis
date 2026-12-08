@@ -7,7 +7,9 @@
 #include <cctype>
 #include <charconv>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <limits>
 #include <set>
 #include <sstream>
 
@@ -345,6 +347,16 @@ Result<Json> legacyToMgl1(const Json& in, std::vector<Diagnostic>& notes) {
     const Json& meter = in["meter"];
     if (!meter.isArray() || meter.asArray().size() != 2 || !meter.asArray()[0].isInt() || !meter.asArray()[1].isInt())
         return bad("meter must be [numerator, denominator]");
+    // docs/lab/macos.md MAC-TEST-028: values the MGL text cannot carry are refused here instead of being cast and printed
+    // as text that does not parse again (METER -1/4, a bar count wrapped to 0).
+    {
+        const std::int64_t num = meter.asArray()[0].asInt();
+        const std::int64_t den = meter.asArray()[1].asInt();
+        if (num < 1 || num > std::numeric_limits<std::int32_t>::max())
+            return bad("meter numerator must be a whole number from 1 (got " + std::to_string(num) + ")");
+        if (den < 1 || den > std::numeric_limits<std::int32_t>::max() || (den & (den - 1)) != 0)
+            return bad("meter denominator must be a power of two (got " + std::to_string(den) + ")");
+    }
     JsonObject m;
     m["numerator"] = Json(static_cast<int>(meter.asArray()[0].asInt()));
     m["denominator"] = Json(static_cast<int>(meter.asArray()[1].asInt()));
@@ -357,6 +369,8 @@ Result<Json> legacyToMgl1(const Json& in, std::vector<Diagnostic>& notes) {
         const std::string label = s["label"].asString();
         if (!isIdentifier(label) || label.size() + 8 > kMaxIdentifierLength)
             return bad("section label '" + label + "' is not an MGL identifier (letters, digits, '_'; at most 56 characters)");
+        if (s["bars"].asInt() < 0 || s["bars"].asInt() > std::numeric_limits<std::int32_t>::max())
+            return bad("section '" + label + "' bars must be a whole number from 0 to 2147483647 (got " + std::to_string(s["bars"].asInt()) + ")");
         JsonObject o;
         o["name"] = Json(label);
         o["bars"] = Json(static_cast<int>(s["bars"].asInt()));

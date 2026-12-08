@@ -22,6 +22,10 @@ if(UNIX AND NOT APPLE)
         target_compile_definitions(mg_qtsupport PRIVATE MG_HAVE_QTDBUS=1)
     endif()
 endif()
+# docs/lab/macos.md MAC-SEC-001: macOS keeps API keys in the Keychain (src/qt/credentials_keychain.cpp).
+if(APPLE)
+    target_link_libraries(mg_qtsupport PRIVATE "-framework Security" "-framework CoreFoundation")
+endif()
 # MG-990: the optional FluidSynth and libprojectM loaders use dlopen on Linux (src/qt/native_library.cpp).
 if(UNIX)
     target_link_libraries(mg_qtsupport PRIVATE ${CMAKE_DL_LIBS})

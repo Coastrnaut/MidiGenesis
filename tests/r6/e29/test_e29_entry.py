@@ -42,7 +42,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -374,13 +374,13 @@ def trace_crosscheck(c, dev_bin, oracle, work):
     envq = RX.qt_path_env(Path(dev_bin))
 
     def st(*a):
-        r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "studio", *map(str, a), "--json"],
+        r = subprocess.run([str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "studio", *map(str, a), "--json"],
                            capture_output=True, timeout=600, env=envq)
         return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
     checked = 0
     for k, (arm, budget, seed) in enumerate((("loop", 12, 11), ("loop", 24, 12), ("single", 1, 11))):
         ws = work / f"t-ws-{k}"
-        subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "import", str(song), "--into", str(ws), "--format",
+        subprocess.run([str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "import", str(song), "--into", str(ws), "--format",
                         "mgl", "--seed", str(seed), "--json"], capture_output=True, timeout=300, env=envq)
         args = ["auto", "run", "--project", ws, "--provider", "offline", "--plan", song, "--brief", brief, "--budget",
                 json.dumps({"evaluations": budget}), "--arm", arm, "--seed", seed]

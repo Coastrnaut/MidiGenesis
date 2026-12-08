@@ -10,6 +10,7 @@ a missing optional key, describe census, overrides, the source check, the runner
 dry run (one workspace, one case per class, a development song under the main-01 name). Never the registered songs,
 never registered mode, never the holdout. --plant-difference: the failing-verdict guard (WILL_FAIL).
 """
+import os
 import json
 import sys
 import tempfile
@@ -133,7 +134,7 @@ def main(argv=None) -> int:
     oracle_path = M.ORACLE / E60
     oracle_text = oracle_path.read_text(encoding="utf-8")
     M.source_check(c, "E60", EP.REPO / E60, BANNED)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source check only")
         return c.done()
     new = M.load(EP.REPO / E60, "e60_step_list")
@@ -145,7 +146,7 @@ def main(argv=None) -> int:
             return M.finish(c, tag, plant)
         describe_cases(c, M.load(oracle_path, "e60_oracle_d"), a.dev_bin, work / "d")
         p_cases(c, a.dev_bin, run, work / "p")
-        if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
+        if (Path(a.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             real(c, oracle_text, a.dev_bin, work / "r", M.load(oracle_path, "e60_oracle_r"))
     return c.done()
 

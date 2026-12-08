@@ -19,4 +19,4 @@ endif()
 add_test(NAME cli.r6_studio_critique COMMAND mg_core_tests r6_studio_critique_check cli "${_mg731_ws}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique_cli" "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_critique_transcript.txt")
 set_tests_properties(cli.r6_studio_critique PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_critique_check: OK cli" TIMEOUT 600
-    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

@@ -21,6 +21,7 @@
 #include <vector>
 
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mgl/ast.h"
 #include "midigenesis/mgl/diagnostic.h"
 
@@ -61,13 +62,15 @@ std::vector<std::string> lines(const std::string& text) {
     return out;
 }
 
-// Runs `"exe" args < in > out 2> err` through the command processor; returns the exit code.
-int run(const std::string& exe, const std::string& args, const fs::path& in, const fs::path& out, const fs::path& err) {
-    std::string cmd = "\"\"" + exe + "\" " + args;
-    if (!in.empty()) cmd += " < \"" + in.string() + "\"";
-    cmd += " > \"" + out.string() + "\" 2> \"" + err.string() + "\"\"";
+// Runs `exe args < in > out 2> err` through the platform seam (C46a-1: cmd and sh quoting); returns the exit code.
+int run(const std::string& exe, const std::vector<std::string>& args, const fs::path& in, const fs::path& out, const fs::path& err) {
+    mg::platform::CommandOptions opt;
+    if (!in.empty()) opt.stdinText = readBytes(in);
     std::fflush(nullptr);
-    return std::system(cmd.c_str());
+    const auto r = mg::platform::runCommand(exe, args, opt);
+    writeBytes(out, r.out);
+    writeBytes(err, r.err);
+    return r.exitCode;
 }
 
 // JSON string literal for raw bytes: escapes quote, backslash and C0 controls; other bytes pass unchanged, so invalid
@@ -101,7 +104,7 @@ struct CliResult {
 CliResult runCli(const std::string& cli, const Source& s, const fs::path& work, std::size_t i) {
     const fs::path out = work / ("cli_" + std::to_string(i) + ".out"), err = work / ("cli_" + std::to_string(i) + ".err");
     CliResult r;
-    r.exit = run(cli, "mgl validate \"" + s.file.string() + "\"", {}, out, err);
+    r.exit = run(cli, {"mgl", "validate", s.file.string()}, {}, out, err);
     const std::string prefix = s.file.string() + ": ";
     for (const auto& l : lines(readBytes(err)))
         if (l.rfind(prefix, 0) == 0) r.diags.push_back(l.substr(prefix.size()));
@@ -116,7 +119,7 @@ std::string initLines() {
 }
 
 // Sends `calls` (raw JSON-RPC lines) to one server process; returns responses by id (null-id responses under -1).
-std::map<std::int64_t, Json> session(const std::string& exe, const std::string& args, const std::string& calls, const fs::path& work,
+std::map<std::int64_t, Json> session(const std::string& exe, const std::vector<std::string>& args, const std::string& calls, const fs::path& work,
                                      const std::string& tag) {
     const fs::path in = work / (tag + ".in"), out = work / (tag + ".out"), err = work / (tag + ".err");
     writeBytes(in, initLines() + calls);
@@ -194,13 +197,13 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work / "src");
-    std::vector<std::string> hostArgs = {""};
+    std::vector<std::vector<std::string>> hostArgs = {{}};
     if (argc == 8) {
         const fs::path ws = work / "parity.mgworkspace";
-        const int created = run(argv[7], "create \"" + ws.string() + "\" --title \"MGL parity\"", {}, work / "ws_create.out", work / "ws_create.err");
+        const int created = run(argv[7], {"create", ws.string(), "--title", "MGL parity"}, {}, work / "ws_create.out", work / "ws_create.err");
         if (created != 0) fail("midigenesis_ws create exit " + std::to_string(created) + ": " + readBytes(work / "ws_create.err"));
         hosts.push_back({"midigenesis_ws_mcp", argv[6]});
-        hostArgs.push_back("--workspace \"" + ws.string() + "\"");
+        hostArgs.push_back({"--workspace", ws.string()});
     }
 
     // ---- sources ----
@@ -248,7 +251,7 @@ MG_TEST_MAIN_ARGS(r6_mcp_validate_parity, int argc, char** argv) {
     for (std::size_t h = 0; h < hosts.size(); ++h) {
         const std::string& host = hosts[h].first;
         const std::string exe = hosts[h].second;
-        const std::string args = hostArgs[h];
+        const std::vector<std::string> args = hostArgs[h];
         // US1-6: the tool description states that it runs the CLI's checks, compile stages included.
         {
             auto r = session(exe, args, "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}\n", work, host + "_list");

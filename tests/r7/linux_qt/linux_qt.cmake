@@ -1,7 +1,7 @@
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts. Included from tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Programs run in the mg_qt_tests runner; Qt runs offscreen.
 if(MIDIGENESIS_BUILD_QT)
-    set(_mg_r7lq_env "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    set(_mg_r7lq_env "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 
     # MG-989: credential-store seam (mock keyring everywhere; real Secret Service only on Linux when reachable).
     mg_test_program(mg_qt_tests test_r7_credential_store r7/linux_qt/test_r7_credential_store.cpp)
@@ -47,5 +47,5 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
                 "-DPINS=${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/host-pins.txt" "-DFIXTURES=${MG_FIXTURE_DIR}"
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_linux_hosts" -P "${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_hosts.cmake")
     set_tests_properties(cli.r7_linux_hosts PROPERTIES TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

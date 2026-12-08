@@ -56,9 +56,12 @@ mg::Json stateJson(const State& s);
 
 // Context._append: json.dumps(dict(rec, seq=n), sort_keys=True) + "\n" appended to attempts.jsonl.
 void appendAttempt(State& s, mg::Json rec);
-// Context.rel / Context.short
+// Context.rel / Context.short (a path under the home folder as ~/<rest>, chore C46a-2)
+fs::path homePath();                               // Path.home() (USERPROFILE on Windows, HOME elsewhere)
 std::string relOf(const fs::path& root, const std::string& value);
 std::string shortOf(const fs::path& root, const std::string& value);
+// An absolute path inside the root, relative to it; any other absolute path as `placeholder` (no local layout)
+std::string rootRelOr(const fs::path& root, const std::string& value, const std::string& placeholder);
 std::string nativeString(const fs::path& p);       // str(Path) as Python prints it on this platform
 fs::path resolvePath(const fs::path& p);           // Path.resolve() (absolute, symlinks followed where they exist)
 bool samePath(const fs::path& a, const fs::path& b);  // Path == Path (case-insensitive on Windows)
@@ -97,9 +100,13 @@ StepAnswer runStep(const std::string& kind, const fs::path& out, const mg::Json&
 
 // An ordered JSON value (document order kept): Python's dicts keep insertion order, which repr() and str() inside
 // result.md follow (MG-952 research R2). Rendering only; result.json is written from mg::Json (sorted keys).
+// A member is a plain struct (first, second) rather than std::pair: a std::pair of the still-incomplete OValue inside
+// the variant does not compile with Clang and libstdc++ (std::pair requires complete types); std::vector of an
+// incomplete struct is allowed.
 struct OValue;
+struct OMember;
 using OArray = std::vector<OValue>;
-using OObject = std::vector<std::pair<std::string, OValue>>;
+using OObject = std::vector<OMember>;
 struct OValue {
     std::variant<std::monostate, bool, long long, double, std::string, OArray, OObject> v;
     bool isNull() const { return v.index() == 0; }
@@ -107,6 +114,10 @@ struct OValue {
     bool isArray() const { return v.index() == 5; }
     const OValue* get(const std::string& key) const;  // nullptr when absent or not an object
     void set(const std::string& key, OValue value);   // dict[key] = value (existing keys keep their position)
+};
+struct OMember {
+    std::string first;
+    OValue second;
 };
 std::optional<OValue> parseOrdered(const std::string& text);  // json.loads (NaN, Infinity accepted)
 mg::Json toJson(const OValue& v);

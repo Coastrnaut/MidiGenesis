@@ -204,7 +204,7 @@ def main(argv=None) -> int:
     c.expect(any("5000" in d for d in mod.DEVIATIONS) and any("10 s" in d for d in mod.DEVIATIONS),
              "DEVIATIONS lists the call cap and the time budget")
 
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):  # Qt-free core build: no studio CLI
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     bounded_dry_run(c, a.dev_bin)

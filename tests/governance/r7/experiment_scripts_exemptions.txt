@@ -1,0 +1,7 @@
+# MG-965 governance.r7_experiment_scripts exemptions: <file under scripts/experiments>|<rule or *>|<reason>|<owner MG id>
+# A row exempts one rule of experiment_scripts_test.cmake (lines, import X, def X, mid_bytes, process X) for one script.
+e15/analysis.py|def write|E15 writes its own probe spec file (write(spec)), not the MG-909 result writer, moves with the E15 step script|MG-965
+e48/analysis.py|def write|E48 stays Python beside load_stored (research row: unchanged by hash, corpus.py pin)|MG-940
+e48/analysis.py|load_stored|E48 load_stored stays Python, unchanged by hash (research row of the equivalence report)|MG-940
+e51/analysis.py|import validity|locates the independent theory reference (theory_reference/) through validity.py's folder, theory_reference stays Python|MG-965
+e52/analysis.py|import validity|builds the frozen validity items (validity.make_item, plan_split, definitions_sha), moving when validity.py's MG-713 sections do (MG-965 T008)|MG-965

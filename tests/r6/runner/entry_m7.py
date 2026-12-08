@@ -33,7 +33,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args, timeout=600):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=timeout)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 

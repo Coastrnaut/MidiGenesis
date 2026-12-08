@@ -137,6 +137,7 @@ private slots:
     void everyInventoryCommandAndDescription();
     void openPanelApprovalsDefaultRoute();
     void installedRoutesReceiveIds();
+    void settingEntriesWithCommandsReachSettings();
     void rowsSpeakCategoryDescriptionKeys();
 };
 
@@ -277,6 +278,43 @@ void TestPaletteCatalogue::installedRoutesReceiveIds() {
         QTRY_VERIFY(tracks->isVisible());
         QCOMPARE(panelCalls.size(), 1);
     }
+}
+
+// docs/lab/macos.md MAC-RUN-012: a Settings entry that absorbed window commands (for example "AI setup (Models)" and
+// "Provider studio") is routed to its settings place, not refused because no QAction carries the setting's id.
+void TestPaletteCatalogue::settingEntriesWithCommandsReachSettings() {
+    std::size_t total = 0;
+    for (const QString& shell : {QStringLiteral("studio2"), QStringLiteral("classic")}) {
+        QTemporaryDir d;
+        MainWindow w(opts(d, shell));
+        w.show();
+        QVERIFY(QTest::qWaitForWindowActive(&w));
+        QStringList settingsCalls;
+        CommandPalette* pal = w.commandPalette();
+        pal->setSettingsRoute([&](const QString& section, const QString& id) {
+            settingsCalls << section + QLatin1Char('|') + id;
+            return true;
+        });
+        CommandPalette* p = openPalette(w);
+        QVERIFY(p == pal);
+        std::vector<mg::shell::PaletteEntry> cases;
+        for (const auto& e : p->entries())
+            if (e.kind == mg::shell::PaletteKind::Setting && !e.commandIds.empty() && e.available &&
+                !w.findChild<QAction*>(QString::fromStdString(e.id)))
+                cases.push_back(e);
+        QTest::keyClick(p->query(), Qt::Key_Escape);
+        total += cases.size();
+        for (const auto& e : cases) {
+            settingsCalls.clear();
+            p = openPalette(w);
+            const QString label = QString::fromStdString(e.label);
+            QVERIFY2(selectAndRun(p, label, QString::fromStdString(e.id)), qPrintable(label));
+            QVERIFY2(!p->isVisible(), qPrintable(label + QStringLiteral(": ") + p->status()->text()));
+            QCOMPARE(settingsCalls, QStringList{QString::fromStdString(e.section + "|" + e.catalogueId)});
+        }
+        pal->resetRoutes();
+    }
+    QVERIFY(total > 0);  // the shells list such entries (AI setup, Provider studio)
 }
 
 void TestPaletteCatalogue::rowsSpeakCategoryDescriptionKeys() {

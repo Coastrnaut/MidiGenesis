@@ -8,10 +8,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
-EVIDENCE = REPO / "scripts" / "experiments" / "evidence.py"
 FIXTURE_RUN = HERE.parent / "bundle" / "fixture-run"
 sys.path.insert(0, str(HERE.parent / "orchestrator"))
 import pipeline_plant as PP  # noqa: E402,F401  (report, bins_from_args, Pipeline)
+EVIDENCE = PP.EVIDENCE  # MG-964: the pre-MG-964 evidence.py (tests/r6/runner/oracle_evidence.py)
 
 
 # MG-953: `cleanroom` goes to evidence.py (TOOL "python") or to `mg_evidence cleanroom` (TOOL "evidence", the

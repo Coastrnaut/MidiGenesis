@@ -11,11 +11,14 @@
 #include "midigenesis/qt/credentials.h"
 #include "midigenesis/qt/key_ring_vault.h"
 
+// Windows-only subject (tests/windows_only.cmake, chore C47a): off Windows the file compiles and every case skips.
+#if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
 #include <wincred.h>
+#endif
 
 using namespace mg;
 using namespace mg::qt;
@@ -26,6 +29,7 @@ std::string fakeKey() { return "sk-ant-test-" + QUuid::createUuid().toString(QUu
 // Every generic credential whose target starts with `prefix`.
 QStringList targetsWithPrefix(const QString& prefix) {
     QStringList out;
+#if defined(_WIN32)
     DWORD count = 0;
     PCREDENTIALW* creds = nullptr;
     const QString filter = prefix + "*";
@@ -33,6 +37,9 @@ QStringList targetsWithPrefix(const QString& prefix) {
         for (DWORD i = 0; i < count; ++i) out << QString::fromWCharArray(creds[i]->TargetName);
         CredFree(creds);
     }
+#else
+    Q_UNUSED(prefix);
+#endif
     return out;
 }
 }  // namespace
@@ -40,6 +47,11 @@ QStringList targetsWithPrefix(const QString& prefix) {
 class TestCredentialsMultikey : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() {
+#if !defined(_WIN32)
+        QSKIP("Windows Credential Manager layout (MG-871); the Linux store is covered by test_r7_credential_store");
+#endif
+    }
     void init();
     void cleanup();
     void threeKeysPerLabelAndRemoval();

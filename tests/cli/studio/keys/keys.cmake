@@ -6,6 +6,9 @@ set(_mg872_dir "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     mg_test_program(mg_core_tests r6_studio_keys_cli_check "${_mg872_dir}/keys_cli_check.cpp")
     target_link_libraries(r6_studio_keys_cli_check PRIVATE mg_studio_cli mg_core)
+    if(APPLE)  # docs/lab/macos.md MAC-SEC-001: lists the scratch Keychain items
+        target_link_libraries(r6_studio_keys_cli_check PRIVATE "-framework Security" "-framework CoreFoundation")
+    endif()
     mg_apply_flags(r6_studio_keys_cli_check)
     add_test(NAME cli.r6_studio_keys COMMAND mg_core_tests r6_studio_keys_cli_check cli $<TARGET_FILE:midigenesis_ws>
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/cli"
@@ -18,11 +21,11 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
              $<TARGET_FILE:midigenesis_studio_core> "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/import-transcript.txt")
     set_tests_properties(cli.r6_studio_keys_import PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK import" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.r6_studio_keys PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK cli" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
     set_tests_properties(cli.r6_studio_keys_redaction PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_keys_cli_check: OK redaction" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # The keys panel (offscreen; fake in-memory vault and clipboard; scratch ledger).
@@ -33,5 +36,5 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     mg_apply_flags(test_r6_keys_panel)
     add_test(NAME gui.r6_keys_panel COMMAND mg_studio_tests test_r6_keys_panel "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_keys/panel")
     set_tests_properties(gui.r6_keys_panel PROPERTIES TIMEOUT 300 ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

@@ -1,0 +1,8 @@
+{
+ "math_runtimes": [
+  "glibc 2.39"
+ ],
+ "recorded": "2026-12-08, tests/fixtures/runtime-pins/record.cmake: Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39, Python 3.12.3",
+ "rule": "on a listed runtime every file here is compared exactly; every decision equals the Windows pins and expected files (core.r7_stats_runtime_pins); the Windows files and the 4 ULP rule of docs/lab/paper/v2/reproduction-rules.md section 2a are unchanged",
+ "schema": "mg.runtime_pins/1"
+}

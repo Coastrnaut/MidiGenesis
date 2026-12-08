@@ -213,7 +213,7 @@ def run_files(out_dir, patterns):
 
 # ------------------------------------------------------------------------------------------------- refusals (R)
 def evidence(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     try:
         return r.returncode, json.loads(r.stdout) if r.stdout.strip() else None
@@ -430,7 +430,7 @@ def main(e, klass="S", missing_key=None, argv=None):
         if first_run is not None:
             refusals(c, e, dev.dev_bin, first_run, work, first_ov, missing_key)
             overrides_refused(c, e, dev.dev_bin, first_run, work, first_ov)
-        if not a.skip_real and e.bounds is not None and (Path(dev.dev_bin) / "midigenesis_ws.exe").is_file():
+        if not a.skip_real and e.bounds is not None and (Path(dev.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             real_class(c, e, dev.dev_bin, work, klass)
     finally:
         cleanup_temp(work)

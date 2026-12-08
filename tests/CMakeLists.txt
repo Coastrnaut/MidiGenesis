@@ -3,6 +3,13 @@
 # mg_studio_tests); see tests/cmake/MidiGenesisTestRunners.cmake.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cmake/MidiGenesisTestRunners.cmake")
 set(MG_FIXTURE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
+# Chore C47c-1: separator after ${MG_QT_BIN_DIR} in test ENVIRONMENT "PATH=..." values. On Windows it is the escaped
+# list separator, so every generated string is the same as the former literal "\;"; elsewhere PATH joins with ':'.
+if(WIN32)
+    set(MG_TEST_PATH_SEP "\;")
+else()
+    set(MG_TEST_PATH_SEP ":")
+endif()
 # MG-639: compiler cache and Qt code-generation guard checks (script mode).
 include("${CMAKE_CURRENT_SOURCE_DIR}/build.cmake")
 # MG-966 (Round 7 HA): converted-test helper mg_r7_converted_test(), mg_test_harness and the harness CTests;

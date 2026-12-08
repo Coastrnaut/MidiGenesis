@@ -65,8 +65,7 @@ cases += [
     {'label': 'refusal: schema-invalid input', 'id': 'lab arm', 'args': ['lab', 'arm', '--arm', 'Z9', '--prompt', 'x',
      '--seed', '1', '--json']},
 ]
-vol = json.loads((studio.REPO / studio.VOLATILE_FILE).read_text(encoding='utf-8'))
-norm = studio.Normalizer(vol, [(str(roots['client']), '{scratch}'), (str(roots['direct']), '{scratch}'),
+norm = Normalizer([(str(roots['client']), '{scratch}'), (str(roots['direct']), '{scratch}'),
                                (str(studio.REPO), '{repo}')])
 counts = {'cases': len(cases), 'both_ran': 0, 'refused_before_start': 0, 'identical': 0, 'product_nondeterministic': []}
 

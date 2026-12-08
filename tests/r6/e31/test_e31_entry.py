@@ -43,7 +43,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -254,6 +254,8 @@ def s_equivalence(c, dev_bin, oracle_text, work):
 
 
 def main(argv=None) -> int:
+    if EP.oracle_python_not_run("r7_equiv_e31"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
+        return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e31")
     oracle_path = Path(os.environ["MG_R7_ORACLE"]) / E31
@@ -264,7 +266,7 @@ def main(argv=None) -> int:
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
     c.expect("def paired" in source_problems(step_list + "\ndef paired(p):\n    return 0\n"), "source: a planted paired is found")
     real_keys(c)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source and capture checks only")
         return c.done()
     new = load(EP.REPO / E31, "e31_step_list")
@@ -275,7 +277,7 @@ def main(argv=None) -> int:
         describe_cases(c, a.dev_bin, oracle, work / "d")
         run = p_cases(c, oracle, new, a.dev_bin, work / "p")
         failure_paths(c, a.dev_bin, run, work / "f")
-        if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
+        if (Path(a.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             s_equivalence(c, a.dev_bin, oracle_text, work / "s")
     return c.done()
 

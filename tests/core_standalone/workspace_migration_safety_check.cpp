@@ -4,6 +4,7 @@
 // engine part (the safety copy written before a migration, failures and process kill inside the migration) is tested
 // on real SQLite files by tests/workspace_qt/test_workspace_migration.cpp.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -97,6 +98,7 @@ bool writeFile(const fs::path& p, const std::string& bytes) {
 int checkFolder() {
     std::mt19937 rng(std::random_device{}());
     const fs::path root = fs::temp_directory_path() / ("mg_migration_check_" + std::to_string(rng()));
+    const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code ec;
     fs::create_directories(root, ec);
     CHECK(!ec);

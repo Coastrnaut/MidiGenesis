@@ -71,7 +71,7 @@ struct CatalogueRule {
     }
 };
 
-QStringList tabState(QTabWidget* t) {
+[[maybe_unused]] QStringList tabState(QTabWidget* t) {
     QStringList out;
     for (int i = 0; i < t->count(); ++i)
         out << QStringLiteral("%1=%2").arg(t->widget(i)->property("mgTab").toString()).arg(t->isTabVisible(i));

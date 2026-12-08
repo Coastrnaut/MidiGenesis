@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTcpServer>
+#include <QTcpSocket>
 #include <QtTest>
 
 #include <map>
@@ -62,13 +63,29 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-quint16 unusedPort() {
-    QTcpServer s;
-    s.listen(QHostAddress::LocalHost, 0);
-    const quint16 p = s.serverPort();
-    s.close();
-    return p;
-}
+// A closed loopback port that no parallel test can be handed: mock servers ask for port 0, which the OS picks from its
+// ephemeral range (Windows and macOS 49152-65535, Linux 32768-60999), so a port found free below 32768 is never given to
+// them. A connection to it is refused at once on every platform. Two earlier forms failed: a port freed after
+// QTcpServer::listen could be reused at once by a parallel test's mock server, which accepted and never answered
+// (macos-ci: Timeout after 10 s); a socket bound and never listening is refused on Linux but silently dropped by
+// Darwin/BSD (SYN ignored, Timeout every run on macOS).
+class RefusingPort {
+public:
+    RefusingPort() {
+        for (quint16 p = 20000; p < 32000 && port_ == 0; ++p) {
+            QTcpServer probe;
+            if (probe.listen(QHostAddress::LocalHost, p)) {
+                probe.close();
+                port_ = p;
+            }
+        }
+    }
+    bool bound() const { return port_ != 0; }
+    quint16 port() const { return port_; }
+
+private:
+    quint16 port_ = 0;
+};
 }  // namespace
 
 class TestLocalCompatible : public QObject {
@@ -80,6 +97,7 @@ private slots:
     void chatUsesSelectedModel();
     void offlineMakesZeroConnections();
     void noServerRunningIsTyped();
+    void refusedGetMakesOneAttempt();
     void tokenIsSentAndRedacted();
     void tokenTargetAndSource();
     void configRangesAreValidated();
@@ -251,8 +269,10 @@ void TestLocalCompatible::offlineMakesZeroConnections() {
 }
 
 void TestLocalCompatible::noServerRunningIsTyped() {
+    const RefusingPort closed;
+    QVERIFY(closed.bound());
     LlmEndpointConfig c;
-    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(unusedPort());
+    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed.port());
     c.model = "test-model-b";
     // Windows retries a refused loopback connection for about 2 s before reporting it; the timeout leaves room for
     // that so the result is the typed "connection failed" rather than a timeout.
@@ -263,9 +283,73 @@ void TestLocalCompatible::noServerRunningIsTyped() {
     const auto r = OpenAiCompatibleProvider(c).send(req());
     QVERIFY2(r.failure.kind == FailureKind::Network, failureKindName(r.failure.kind).c_str());
     QVERIFY(QString::fromStdString(adviseFailure(r.failure).remediation).contains("server is running"));
+    // MAC-TEST-038: the second call scans for a fresh closed port right before it runs. On the macOS runner the
+    // first port was taken between the two calls (listCompatibleModels then timed out instead of being refused), so
+    // each call gets a port that was closed a moment earlier.
+    const RefusingPort closed2;
+    QVERIFY(closed2.bound());
+    LlmEndpointConfig c2 = c;
+    c2.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed2.port());
     std::atomic<bool> cancel{false};
-    QCOMPARE(listCompatibleModels(c, cancel).failure.kind, FailureKind::Network);
+    QCOMPARE(listCompatibleModels(c2, cancel).failure.kind, FailureKind::Network);
     QVERIFY(t.elapsed() < 2 * 10000);  // within the configured timeout for each of the two calls
+}
+
+// MAC-TEST-038: the model-list GET makes exactly one connection attempt. QNetworkAccessManager resends an idempotent
+// GET by itself after the connection drops (3 connections for one GET on Qt 6.11.1) and on Qt 6.8.3 (macos-ci) a GET
+// to a refused loopback port waited the whole limit (Timeout) while a POST failed at once. A loopback server that
+// accepts and closes at once counts every connection: one attempt only, typed Network well under the timeout, never
+// resent. Then a closed port (RefusingPort): Network well under the timeout. Loopback only, ports opened here.
+void TestLocalCompatible::refusedGetMakesOneAttempt() {
+    QTcpServer dropper;
+    QVERIFY(dropper.listen(QHostAddress::LocalHost, 0));
+    int connections = 0;
+    QObject::connect(&dropper, &QTcpServer::newConnection, &dropper, [&] {
+        while (QTcpSocket* s = dropper.nextPendingConnection()) {
+            ++connections;
+            s->abort();
+            s->deleteLater();
+        }
+    });
+    LlmEndpointConfig c;
+    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(dropper.serverPort());
+    c.timeoutMs = 10000;
+    c.network.mode = NetworkMode::LocalOnly;
+    std::atomic<bool> cancel{false};
+    QElapsedTimer t;
+    t.start();
+    const auto listed = listCompatibleModels(c, cancel);
+    const qint64 listMs = t.elapsed();
+    QTest::qWait(500);  // a resend Qt might schedule after the reply would arrive within this window
+    QCOMPARE(connections, 1);
+    QVERIFY2(listed.failure.kind == FailureKind::Network, failureKindName(listed.failure.kind).c_str());
+    QCOMPARE(listed.failure.code, std::string("net.unreachable"));
+    QVERIFY2(listMs < 5000, qPrintable(QString::number(listMs)));
+    QVERIFY(!isAutoResendable(listed.failure.kind));  // never resent automatically
+
+    // The transport itself: one GET, one connection, a network error (not uncertain delivery: nothing billable).
+    connections = 0;
+    GuardedHttpRequest hr;
+    hr.url = c.baseUrl + "/models";
+    hr.method = "GET";
+    hr.network = c.network;
+    hr.timeoutMs = 10000;
+    const auto res = guardedPostJson(hr, cancel);
+    QTest::qWait(500);
+    QCOMPARE(connections, 1);
+    QVERIFY(res.networkError);
+    QVERIFY(!res.timedOut);
+    QVERIFY(!res.uploadComplete);
+    QCOMPARE(res.status, 0);
+
+    // A closed loopback port: refused at the first attempt, typed Network well under the 10 s limit.
+    const RefusingPort closed;
+    QVERIFY(closed.bound());
+    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed.port());
+    t.restart();
+    const auto refused = listCompatibleModels(c, cancel);
+    QVERIFY2(refused.failure.kind == FailureKind::Network, failureKindName(refused.failure.kind).c_str());
+    QVERIFY2(t.elapsed() < 6000, qPrintable(QString::number(t.elapsed())));  // Windows retries the SYN for about 2 s
 }
 
 void TestLocalCompatible::tokenIsSentAndRedacted() {

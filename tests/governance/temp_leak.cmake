@@ -10,6 +10,7 @@
 # One entry is expected and not counted: mg_ledger's git-answer cache for this checkout (mg-ledger-cpp-git-<first 16 hex
 # of sha256 of the lower-case native checkout path>.json, tools/ledger/validate.cpp). It is one file per real checkout,
 # rewritten on each run, so it does not pile up; planted test roots inside the temporary folder get no cache file.
+# Chore C49 (2026-12-07): the tests now run with MG_LEDGER_GIT_CACHE=0, so normally no cache file is written at all.
 #
 #   -DCTEST=<ctest> -DBUILD=<build dir> -DCONFIG=<config or empty> -DWORK=<dir> -DROOT=<checkout>
 #   -DTESTS=<regex of test names>
@@ -70,7 +71,9 @@ foreach(i RANGE ${last})
         string(JSON arg GET "${json}" tests ${i} command ${k})
         list(APPEND cmd "${arg}")
     endforeach()
-    set(env_args "TEMP=${tmp}" "TMP=${tmp}" "TMPDIR=${tmp}")
+    # MG_LEDGER_GIT_CACHE=0 (chore C49): mg_ledger's git-answer cache is one file per checkout path; a test planting a
+    # root in its build-tree scratch folder would add one for that path. The cache only saves time, so it is off here.
+    set(env_args "TEMP=${tmp}" "TMP=${tmp}" "TMPDIR=${tmp}" "MG_LEDGER_GIT_CACHE=0")
     set(cwd "${BUILD}")
     set(pass_re "")
     set(timeout 900)
@@ -94,13 +97,20 @@ foreach(i RANGE ${last})
                 string(JSON vals GET "${json}" tests ${i} properties ${p} value)
             endif()
             if(pname STREQUAL "ENVIRONMENT")
+                # Fix round F2 (2026-12-07): a Windows test PATH value such as "PATH=<qt bin>\;$ENV{PATH}" splits at the
+                # unescaped ';' of $ENV{PATH}, so the property holds bare directories after the first element. CTest
+                # ignores an element without '='; passed on, `cmake -E env` took the first bare directory as the
+                # command ("no such file or directory": cli.r6_journeys, added to the subset by C49). Such elements are
+                # skipped here as CTest does, and a ';' inside a value stays escaped so the value is one argument.
                 foreach(e IN LISTS vals)
-                    if(NOT e MATCHES "^(TEMP|TMP|TMPDIR)=")
+                    if(e MATCHES "^[^=]+=" AND NOT e MATCHES "^(TEMP|TMP|TMPDIR|MG_LEDGER_GIT_CACHE)=")
+                        string(REPLACE ";" "\\;" e "${e}")
                         list(PREPEND env_args "${e}")
                     endif()
                 endforeach()
             elseif(pname STREQUAL "ENVIRONMENT_MODIFICATION")
                 foreach(e IN LISTS vals)
+                    string(REPLACE ";" "\\;" e "${e}")
                     list(APPEND env_args --modify "${e}")
                 endforeach()
             elseif(pname STREQUAL "WORKING_DIRECTORY")

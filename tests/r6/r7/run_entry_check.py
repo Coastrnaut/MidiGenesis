@@ -240,7 +240,7 @@ def main(argv):
     with P.Planted() as pl:
         fake = pl.tmp / "fakebin"
         fake.mkdir()
-        shutil.copyfile(a.standin, fake / P.exe_name("midigenesis_studio_core"))
+        shutil.copy2(a.standin, fake / P.exe_name("midigenesis_studio_core"))
         (fake / "studio.json").write_text('{"schema": "planted", "result": {}}\n', encoding="utf-8")
         r = c.new(pl.root, ["E93", "--dev-bin", str(fake), "--dry-run", "--clock", CLOCK], pl.tmp)
         res = json.loads((pl.dry_dir("E93") / "result.json").read_text(encoding="utf-8"))
@@ -268,7 +268,7 @@ def main(argv):
         with P.Planted() as pl:
             fake = pl.tmp / "fakebin"
             fake.mkdir()
-            shutil.copyfile(a.standin, fake / P.exe_name("mg_evidence"))
+            shutil.copy2(a.standin, fake / P.exe_name("mg_evidence"))  # keeps the execute bit (MAC-TEST-042)
             (fake / "entry.json").write_text(json.dumps(env) + "\n", encoding="utf-8")
             (fake / "entry.exit").write_text(str(code), encoding="utf-8")
             (pl.root / "scripts/experiments/e93/analysis.py").write_text(analysis, encoding="utf-8")

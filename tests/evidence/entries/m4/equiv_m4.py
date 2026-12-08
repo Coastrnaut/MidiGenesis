@@ -222,7 +222,7 @@ def compare_scenario(c, eid, name, old_mod_loader, new_path, make_sim, overrides
 
 # ------------------------------------------------------------------------------------------------- refusals (R)
 def evidence(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     try:
         return r.returncode, json.loads(r.stdout) if r.stdout.strip() else None
@@ -582,7 +582,7 @@ def capture_direct(eid, dev_bin, work):
         plan("song-create", prose, ["--input", song])
         plan("song-create-fallback", fallback, ["--input", song])
         project = work / "mock-project"  # the mock pipeline check's setup, as the step list makes it
-        r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "import", str(song), "--into", str(project),
+        r = subprocess.run([str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "import", str(song), "--into", str(project),
                             "--format", "mgl", "--seed", str(int(k["SEED"])), "--json"], capture_output=True,
                            timeout=300, env=RX.qt_path_env(Path(dev_bin)))
         assert r.returncode == 0, r.stdout[-500:]
@@ -731,6 +731,8 @@ def main(argv=None):
     dev = EP.args(rest)
     eid, nn = a.entry, a.entry[1:]
     tag = f"r7_equiv_{eid.lower()}" + ("_failing_verdict" if a.plant_difference else "")
+    if eid == "E47" and EP.oracle_python_not_run(tag):  # chore C48-2 rule: E47's sign and binomial tests need 3.12
+        return 0
     c = EP.Checks(tag)
     if ORACLE is None or not dev.dev_bin:
         print(f"{tag}: FAIL needs MG_R7_ORACLE and --studio-core")
@@ -779,7 +781,7 @@ def main(argv=None):
             overrides_refused(c, eid, dev.dev_bin, first_run, work, frozen, first_ov)
         if eid == "E42":
             class_i_e42(c, dev.dev_bin, work)
-        if not a.skip_real and (Path(dev.dev_bin) / "midigenesis_ws.exe").is_file():
+        if not a.skip_real and (Path(dev.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             d_class(c, eid, dev.dev_bin, work)
     finally:
         cleanup_temp(work)

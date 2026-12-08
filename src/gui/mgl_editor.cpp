@@ -23,6 +23,9 @@
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/format.h"
 #include "midigenesis/mgl/transaction.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -35,7 +38,7 @@ std::vector<int> utf16Index(const QString& s, std::string& utf8) {
     std::size_t b = 0;
     for (int i = 0; i < s.size() && b < utf8.size();) {
         const bool pair = s[i].isHighSurrogate() && i + 1 < s.size() && s[i + 1].isLowSurrogate();
-        const char32_t cp = pair ? QChar::surrogateToUcs4(s[i], s[i + 1]) : s[i].unicode();
+        const char32_t cp = pair ? QChar::surrogateToUcs4(s[i], s[i + 1]) : static_cast<char32_t>(s[i].unicode());
         const std::size_t nb = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
         for (std::size_t k = 0; k < nb && b + k < utf8.size(); ++k) map[b + k] = i;
         b += nb;
@@ -203,6 +206,9 @@ MglEditorPanel::MglEditorPanel(StudioDocument* doc, QWidget* parent) : QWidget(p
     connect(text_, &QPlainTextEdit::textChanged, this, [this] {
         if (doc_->attached() && !doc_->workspaceReadOnly()) (void)doc_->setDraftDirty(QStringLiteral("mgl.source"), planText());
     });
+#ifdef Q_OS_MACOS
+    enterActivates(list_);  // MAC-RUN-011
+#endif
     connect(list_, &QListWidget::itemActivated, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     connect(list_, &QListWidget::itemDoubleClicked, this, [this](QListWidgetItem* it) { activateDiagnostic(list_->row(it)); });
     applyBtn_->setEnabled(false);
@@ -307,7 +313,9 @@ bool MglEditorPanel::check() {
     }
     applyBtn_->setEnabled(lastOk_);
     if (lastOk_) setStatus(tr("Plan is valid (%1 warning(s), %2 note(s)).").arg(warnings).arg(notes));
-    else setStatus(tr("%1 error(s), %2 warning(s).").arg(errors).arg(warnings));
+    else {
+        setStatus(tr("%1 error(s), %2 warning(s).").arg(errors).arg(warnings));
+    }
     emit checked(lastOk_);
     return lastOk_;
 }

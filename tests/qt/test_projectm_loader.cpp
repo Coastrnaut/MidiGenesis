@@ -8,7 +8,18 @@
 #include <filesystem>
 #include <vector>
 
+// Windows-only subject (tests/windows_only.cmake, chore C47a): the stub libraries are built only on Windows
+// (tests/qt/CMakeLists.txt), so off Windows the file compiles and initTestCase skips every case. The Linux ELF/dlopen
+// path of the loader has its own MG-990 tests.
+#if defined(_WIN32)
 #include <windows.h>
+#endif
+#ifndef MG_PROJECTM_STUB
+#define MG_PROJECTM_STUB ""
+#endif
+#ifndef MG_PROJECTM_STUB_INCOMPLETE
+#define MG_PROJECTM_STUB_INCOMPLETE ""
+#endif
 
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/project.h"
@@ -22,6 +33,11 @@ using namespace mg;
 class TestProjectMLoader : public QObject {
     Q_OBJECT
 private slots:
+    void initTestCase() {
+#if !defined(_WIN32)
+        QSKIP("Windows PE loader checks of the projectM loader; MG-990 tests cover the Linux path");
+#endif
+    }
     void refusesRelativePath() {
         auto r = qt::ProjectMLibrary::load("projectM-4.dll");
         QVERIFY(!r.ok());
@@ -116,6 +132,7 @@ private slots:
         QVERIFY2(rep.ok(), rep.ok() ? "" : rep.error().message.c_str());
         QCOMPARE(rep.value().framesRendered, std::size_t(25));
 
+#if defined(_WIN32)
         using StatsFn = void (*)(unsigned long long*);
         HMODULE h = GetModuleHandleW(L"projectm_stub.dll");
         QVERIFY(h != nullptr);
@@ -130,6 +147,7 @@ private slots:
         QCOMPARE(st[5], 48000ull); // every sample submitted once
         QCOMPARE(st[6], 320ull);
         QCOMPARE(st[7], 200ull);
+#endif
     }
 };
 

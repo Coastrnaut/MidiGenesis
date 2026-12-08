@@ -1,0 +1,17 @@
+{
+  "form" : "design",
+  "mde" : null,
+  "n_for_power" : null,
+  "overrides" : {},
+  "row" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "power" : 0.050000000000000086,
+    "se" : 0.29999999999999999,
+    "true_effect" : 0,
+    "type_m" : null,
+    "type_s" : 0.50000000000000044
+  },
+  "schema" : "mg.stats.power/1",
+  "test" : "retrodesign"
+}

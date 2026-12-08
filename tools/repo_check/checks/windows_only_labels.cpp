@@ -9,6 +9,7 @@
 // and on Windows a registry name that is not a registered windows_only test (stale). Exit 2 for unreadable input or a
 // missing or invalid argument.
 #include <iostream>
+#include <map>
 #include <set>
 
 #include "repo_check.h"
@@ -77,13 +78,31 @@ int run(const Context& ctx) {
         return kExitError;
     }
 
+    // Off Windows only: some CTest versions leave custom properties of DISABLED tests out of the JSON listing, so a
+    // labelled test without MG_SKIP_REASON there takes its reason from the registry row written by the same
+    // mg_windows_only_tests call. On Windows the JSON listing stays the only source (verdicts unchanged).
+    std::map<std::string, std::string> registryReason;
+    for (const auto& row : splitLines(*registryText)) {
+        const auto tab = row.find('\t');
+        if (tab == std::string::npos) continue;
+        const auto tab2 = row.find('\t', tab + 1);
+        registryReason[row.substr(0, tab)] = row.substr(tab + 1, tab2 == std::string::npos ? std::string::npos : tab2 - tab - 1);
+    }
+
     Reporter rep;
     const std::string listShown = "ctest --show-only=json-v1";
     std::set<std::string> labelled;
     std::size_t total = 0;
     for (const auto& t : (*ctest)["tests"].asArray()) {
         ++total;
-        const TestInfo info = readTest(t);
+        TestInfo info = readTest(t);
+        if (!windows && info.label && !info.hasReason) {
+            const auto it = registryReason.find(info.name);
+            if (it != registryReason.end()) {
+                info.hasReason = true;
+                info.reason = it->second;
+            }
+        }
         if (info.label) labelled.insert(info.name);
         if (info.label && !info.hasReason)
             rep.defect(listShown, 1, "test '" + info.name + "' has the windows_only label but no MG_SKIP_REASON");
@@ -169,6 +188,16 @@ void selfTest(Cases& c, const Context&) {
         const auto o = runCase({plain, testJson("gov.win", true, nullptr, false)}, reg, "windows");
         c.expect("label-without-reason-fails",
                  o.exit == kExitDefects && o.contains("'gov.win' has the windows_only label but no MG_SKIP_REASON"));
+    }
+    {
+        const auto p = runCase({plain, testJson("gov.win", true, nullptr, true)}, reg, "posix");
+        const auto q = runCase({plain, testJson("gov.win", true, nullptr, true)}, "gov.win\tshort\t1\n", "posix");
+        const auto u = runCase({plain, testJson("gov.win", true, nullptr, true)}, "other\tWindows facility elsewhere\t0\n",
+                               "posix");
+        c.expect("posix-reason-from-registry",
+                 p.exit == kExitOk && q.exit == kExitDefects && q.contains("skip reason shorter than 10 characters") &&
+                     u.exit == kExitDefects && u.contains("'gov.win' has the windows_only label but no MG_SKIP_REASON"),
+                 "off Windows a reason missing from the JSON listing comes from the registry row, still length-checked");
     }
     {
         const auto o = runCase({testJson("core.plain", false, reason, false), testJson("gov.win", true, reason, false)},

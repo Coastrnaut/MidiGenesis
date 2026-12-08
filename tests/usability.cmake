@@ -17,7 +17,9 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
     target_compile_definitions(task_success_harness PRIVATE MG_BUILD_CONFIG=$<CONFIG>)
     mg_apply_flags(task_success_harness)
     # /MAP on the runner that holds the harness resolves the crash report offsets printed by main.cpp.
-    set_property(TARGET task_success_harness PROPERTY MG_TEST_LINK_OPTIONS /MAP)
+    if(MSVC)
+        set_property(TARGET task_success_harness PROPERTY MG_TEST_LINK_OPTIONS /MAP)
+    endif()
     # The checker step runs `mg_repo_check task-success` (MG-846; was scripts/task_success_check.py).
     add_test(NAME usability.task_success_smoke
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_studio_tests>" "-DPROGRAM=task_success_harness"
@@ -28,5 +30,5 @@ if(MIDIGENESIS_BUILD_QT AND TARGET mg_gui)
                      -P "${CMAKE_CURRENT_SOURCE_DIR}/usability/task_success_smoke.cmake")
     set_tests_properties(usability.task_success_smoke PROPERTIES PASS_REGULAR_EXPRESSION "task_success smoke: OK" TIMEOUT 900
         RUN_SERIAL TRUE
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()

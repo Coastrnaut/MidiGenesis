@@ -2,6 +2,7 @@
 // Typed RFC 9562 v7 IDs (format, refusals, kinds), monotonic concurrent minting, UTC timestamps, project identity
 // rename / JSON round trip / v1 project-file export-import, and canonical MIDI unchanged by the stamp.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
@@ -215,6 +216,7 @@ int checkProjectIdentity() {
     stampProjectId(c, r->id);
     CHECK(mg::midi::writeSmf(mg::midi::compositionToSmf(c)) == midiBefore);
     const auto dir = std::filesystem::temp_directory_path() / "mg_workspace_identity_check";
+    const mgtest::TempGuard tempGuard(dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::filesystem::create_directories(dir);
     const std::string path = (dir / "stamped.mgproj").string();
     CHECK(mg::saveProject(path, c).ok());

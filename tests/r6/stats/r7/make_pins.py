@@ -6,6 +6,7 @@ random and the MG-721 reference fixtures (dev inputs; never registered inputs or
     python -I make_pins.py --write   write pins/*.json
     python -I make_pins.py --crt R   check as if the math runtime were R (planted case)
     python -I make_pins.py --self-test   the cross-runtime comparator's planted cases
+    python -I make_pins.py --write --out DIR   write a runtime pin set (chore C48-2) to DIR instead of pins/
 
 math.erfc, exp and log come from the C runtime (ucrtbase on Windows, glibc on Linux), so the pins hold one runtime's
 rounding and are not portable (chore C42). pins/crt.json records the runtime and Python they were made with. On that
@@ -14,7 +15,15 @@ docs/lab/paper/v2/reproduction-rules.md section 2a: function values within 4 ULP
 every decision identical (a changed decision is a mismatch with cause float_order), never the absolute 1e-7.
 
 Arguments of the function tables come from stats.RandomStream(seed).uniform() by the rule stored in each file, so the
-C++ test regenerates them without a list of arguments."""
+C++ test regenerates them without a list of arguments.
+
+Chore C48-2 (per-runtime pins, lead decision 2026-12-07): a math runtime other than the one of pins/crt.json may have
+its own pin set, tests/fixtures/runtime-pins/<label>/stats-pins, recorded on that runtime with --write --out and listed
+by runtime.json "math_runtimes". On a listed runtime the check is exact against that set; the Windows pins are not
+changed and the 4 ULP bound is not loosened; a runtime with no set keeps the section 2a rule above. That every decision
+under a set equals the Windows pins is checked by core.r7_stats_runtime_pins (r7_stats_check runtime_pins).
+multiverse_decisions.json holds every decision of each curve (label, problems, the summary, and per specification the
+significant and agrees flags and the signs of the estimate and interval ends) for that check."""
 import hashlib
 import json
 import math
@@ -315,9 +324,33 @@ def multiverse_pins():
             "reference": "tests/r6/stats/multiverse_reference.json", "cases": out}
 
 
+def sign_code(x):
+    if not isinstance(x, (int, float)) or isinstance(x, bool):
+        return "n"
+    return "n" if x != x else "+" if x > 0 else "-" if x < 0 else "0"
+
+
+def multiverse_decisions():
+    """Chore C48-2: the decisions of every curve of multiverse_pins (no hashes, no float a decision does not need):
+    per specification significant (T/F), agrees (T/F) and the signs (+ - 0, n for none) of estimate, interval low and
+    interval high, five characters each in curve order."""
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "multiverse_reference.json").read_text(encoding="utf-8"))
+    cases = [(n, c["declaration"], c["raw"]["rows"], c["frozen_estimate"]) for n, c in ref["cases"].items()]
+    out = []
+    for name, decl, rows, frozen in cases + multiverse_synthetic():
+        curve = S.specification_curve(decl, rows, frozen)
+        codes = "".join(("T" if sp.get("significant") else "F") + ("T" if sp.get("agrees") else "F") + sign_code(sp.get("estimate")) +
+                        sign_code((sp.get("interval") or [None, None])[0]) + sign_code((sp.get("interval") or [None, None])[1])
+                        for sp in curve["specifications"])
+        out.append({"name": name, "problems": S.validate_multiverse(decl, rows), "n_full": curve["n_full"],
+                    "sampled": curve["sampled"], "summary": curve["summary"], "specifications": codes})
+    return {"schema": "mg.stats.r7.pins.multiverse_decisions/1", "generator": "tests/r6/stats/r7/make_pins.py", "cases": out}
+
+
 def all_pins():
     return {"math.json": math_pins(), "sum.json": sum_pins(), "repr.json": repr_pins(), "rng.json": rng_pins(),
-            "draw_order.json": draw_order_pins(), "power.json": power_pins(), "multiverse.json": multiverse_pins()}
+            "draw_order.json": draw_order_pins(), "power.json": power_pins(), "multiverse.json": multiverse_pins(),
+            "multiverse_decisions.json": multiverse_decisions()}
 
 
 def text(doc):
@@ -417,11 +450,54 @@ def rng_cross(got, want, notes):
     return bad
 
 
+# CPython 3.12 says "float division by zero" for a float ZeroDivisionError, later versions "division by zero"; both are
+# the same exception (chore C48-2), so pin comparisons treat the two wordings as one.
+ZERO_DIVISION_WORDINGS = ("float division by zero", "division by zero")
+
+
+def same_wording(doc):
+    """power.json with the ZeroDivisionError text in one wording (a parsed copy; the pin file is not changed)."""
+    doc = json.loads(json.dumps(doc))
+    for c in doc.get("calls", []):
+        if c.get("error") in ZERO_DIVISION_WORDINGS:
+            c["error"] = ZERO_DIVISION_WORDINGS[1]
+    return doc
+
+
+RUNTIME_PINS = ROOT / "tests" / "fixtures" / "runtime-pins"
+
+
+def runtime_set(runtime):
+    """Chore C48-2: the runtime pin set folder whose runtime.json lists `runtime`, or None."""
+    for f in sorted(RUNTIME_PINS.glob("*/runtime.json")):
+        if runtime in json.loads(f.read_text(encoding="utf-8")).get("math_runtimes", []):
+            return f.parent
+    return None
+
+
+def oracle_not_run():
+    """Chore C48-2 (lead decisions 2026-12-07): why the stats.py oracle checks cannot run here, or None. The oracle is
+    pinned to the CPython of pins/crt.json (major.minor; 3.15 changed math.lgamma), and a runtime pin set recorded
+    without that CPython (record.cmake without -DPYTHON) holds no stats.py oracle files (no stats-pins folder) for its
+    runtime. Either way the oracle checks report Not Run with this reason: never passed, failed or re-pinned."""
+    import platform
+    crt = json.loads((PINS / "crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    if ".".join(platform.python_version().split(".")[:2]) != pinned:
+        return f"oracle CPython {platform.python_version()} differs from pinned {pinned}"
+    actual = math_runtime()
+    rset = runtime_set(actual) if actual != crt["math_runtime"] else None
+    if rset is not None and not (rset / "stats-pins").is_dir():
+        return f"runtime pin set {rset.name} for {actual} was recorded without CPython {pinned}: no stats.py oracle files"
+    return None
+
+
 def compare_cross(name, got, want, notes):
     bad = []
     if name == "rng.json":
         return rng_cross(got, want, notes)
-    walk(got, want, name, {"math.json": leaf_math, "power.json": leaf_derived}.get(name, leaf_exact), bad)
+    walk(got, want, name, {"math.json": leaf_math, "power.json": leaf_derived,
+                          "multiverse_decisions.json": leaf_derived}.get(name, leaf_exact), bad)
     return bad
 
 
@@ -518,21 +594,36 @@ def main(argv):
         return 1 if bad else 0
     pins = all_pins()
     if "--write" in argv:
-        PINS.mkdir(exist_ok=True)
+        out = Path(option(argv, "--out")) if option(argv, "--out") else PINS
+        out.mkdir(parents=True, exist_ok=True)
         for name, doc in {**pins, "crt.json": crt_pins()}.items():
-            (PINS / name).write_bytes(text(doc).encode("utf-8"))
-        print("make_pins: wrote %d files" % (len(pins) + 1))
+            (out / name).write_bytes(text(doc).encode("utf-8"))
+        print("make_pins: wrote %d files to %s" % (len(pins) + 1, out))
+        return 0
+    reason = oracle_not_run()
+    if reason:
+        print("make_pins: Not Run (%s)" % reason)
         return 0
     crt_file = PINS / "crt.json"
-    pinned = json.loads(crt_file.read_text(encoding="utf-8"))["math_runtime"] if crt_file.is_file() else "unrecorded"
-    running = option(argv, "--crt") or math_runtime()
-    cross = running != pinned
+    base = json.loads(crt_file.read_text(encoding="utf-8"))["math_runtime"] if crt_file.is_file() else "unrecorded"
+    actual = math_runtime()
+    # chore C48-2: the pin set is chosen by the runtime that computes the values; --crt only forges the name compared
+    rset = runtime_set(actual) if actual != base else None
+    pins_dir = rset / "stats-pins" if rset else PINS
+    listed = json.loads((rset / "runtime.json").read_text(encoding="utf-8"))["math_runtimes"] if rset else [base]
+    pinned = json.loads((pins_dir / "crt.json").read_text(encoding="utf-8"))["math_runtime"] if rset else base
+    running = option(argv, "--crt") or actual
+    cross = running not in listed
+    if rset:
+        print("math runtime %s: runtime pin set %s (chore C48-2)" % (actual, rset.name))
     if cross:
         print("CRT differs from pins: %s vs %s" % (running, pinned))
     stale, notes = [], []
     for n, d in pins.items():  # parsed comparison: a checkout's line endings do not matter
-        want = json.loads((PINS / n).read_text(encoding="utf-8")) if (PINS / n).is_file() else None
+        want = json.loads((pins_dir / n).read_text(encoding="utf-8")) if (pins_dir / n).is_file() else None
         got = json.loads(text(d))
+        if n == "power.json" and want is not None:
+            got, want = same_wording(got), same_wording(want)
         if want is None:
             stale.append("%s missing" % n)
         elif not cross and got != want:

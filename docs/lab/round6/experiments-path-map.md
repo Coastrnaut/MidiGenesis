@@ -219,15 +219,23 @@ Engineering appends these rows (MG-962, as MG-950..MG-955 did above) from the Tr
 (docs/lab/engineering/rounds/round7/equivalence-report.md, section "Proposed path-map rows"); research confirms or
 rewords them at merge. A row is valid evidence only together with its entry row in that report.
 
+Note (MG-962 follow-up, research verification at 1467907d82f5): two old paths in these rows are names from frozen
+experiment entries, not files that are or were in the repository. scripts/r6/e02/segment_notes.py (row of e02
+`bar_vectors` .. `form_score`) is named in frozen entry E02 but was never created; its functions lived in
+scripts/experiments/e02/analysis.py. scripts/r6/corpus/loader.py is named in frozen entries E56, E57, E58 and E59; the
+loader is scripts/experiments/corpus.py. The entries stay unedited (frozen); the rows name both. Where a row here and
+a row of an earlier section name different commands for the same old code, the row says which one the current code
+calls (library called by command, or both kept).
+
 | Old code | New command | Commit; tests | Source log |
 |---|---|---|---|
 | scripts/experiments/freeze.py --check | `mg_evidence freeze check` | c4cffbeea; evidence.r7_freeze, governance.r7_freeze_parity | orchestration.md |
 | scripts/experiments/freeze.py --write | `mg_evidence freeze write` | c4cffbeea; evidence.r7_freeze, governance.r7_freeze_parity | orchestration.md |
 | freeze.result_p_problems (used by run_experiment.validate) | `mg_evidence freeze result-p`, library resultPProblems (MG-915 result check) | c4cffbeea; evidence.r7_freeze | orchestration.md |
-| scripts/experiments/run_experiment.py Run.check_freeze .. check_methods (row O3) | `mg_evidence preflight` | c4cffbeea; evidence.r7_preflight, governance.r7_runner_parity | orchestration.md |
-| run_experiment.py validate, check_cluster_counts (row O3) | `mg_evidence result check` | c4cffbeea; evidence.r7_result_check, governance.r7_runner_parity | orchestration.md |
+| scripts/experiments/run_experiment.py Run.check_freeze .. check_methods (row O3) | `mg_evidence preflight` (library called by command: `mg_evidence run --entry Exx` runs the same checks, tools/evidence/run.cpp, so the earlier MG-951 row and this one name one code path) | c4cffbeea; evidence.r7_preflight, governance.r7_runner_parity | orchestration.md |
+| run_experiment.py validate, check_cluster_counts (row O3) | `mg_evidence result check` (library called by command: `mg_evidence run --entry Exx` calls the same validateResult, tools/evidence/runner_checks.cpp, as in the earlier MG-951 row) | c4cffbeea; evidence.r7_result_check, governance.r7_runner_parity | orchestration.md |
 | evidence.py wording / run_experiment.wording_problems (row O5) | `mg_evidence result wording` | c4cffbeea; evidence.r7_result_check, governance.r7_runner_parity | orchestration.md |
-| run_experiment.py deviation_report, deviation_summary | `mg_evidence deviations`, `mg_evidence deviation-summary` | c4cffbeea; evidence.r7_result_check, governance.r7_runner_parity | orchestration.md |
+| run_experiment.py deviation_report and the `deviation-summary` subcommand (deviation_main, render_summary; no function deviation_summary existed) | `mg_evidence deviations`, `mg_evidence deviation-summary` | c4cffbeea; evidence.r7_result_check, governance.r7_runner_parity | orchestration.md |
 | run_experiment.py endpoint poller (E15) | `mg_evidence_poll run`, `mg_evidence_poll self-test` | c4cffbeea; evidence.r7_endpoint_poller | orchestration.md |
 | scripts/experiments/evidence.py generate, load_registry, check, order, current_key, reuse_check | `mg_evidence registry check\|write\|order\|reuse-key` | 4b6e6d62c; evidence.r7_registry | orchestration.md |
 | scripts/experiments/evidence.py preflight, postflight, selfcheck_doc, violates | `mg_evidence selfcheck` | 4b6e6d62c; evidence.r7_selfcheck | orchestration.md |
@@ -242,23 +250,23 @@ rewords them at merge. A row is valid evidence only together with its entry row 
 | `studio.py op new-experiment\|freeze` | `mg_evidence op new-experiment\|freeze` | a4448821a; evidence.r7_op_new_experiment | orchestration.md |
 | .claude/skills/r6-run-experiment/families/*.md, r6-plan-experiment, r6-replay-verify: `python -I scripts/experiments/studio.py op plan\|status\|run\|verify\|replay\|report ...` | `<evidence>/mg_evidence op plan\|status\|run\|verify\|replay\|report ...` (same options) | this branch (MG-961); governance.r7_skills_executables, governance.r6_operator_skills_commands | orchestration.md |
 | .claude/skills/r6-new-experiment: `studio.py op new-experiment\|freeze`, `run_experiment.py --entry docs/lab/experiments/<name>/prereg.md --bin <bin>`, `studio.py op verify\|replay --session exp-<name>` | `<evidence>/mg_evidence op new-experiment\|freeze`, `<evidence>/mg_evidence run --entry ... --bin <bin>`, `<evidence>/mg_evidence op verify\|replay --session exp-<name>` | this branch (MG-961); governance.r7_skills_executables | orchestration.md |
-| scripts/experiments/e01/analysis.py analysis functions | `mg_evidence entry analyze --entry E01` | f0b876384; research.r7_equiv_e01 (row derived from the log's opening paragraph) | e01.md |
+| scripts/experiments/e01/analysis.py analysis functions | `mg_evidence entry analyze --entry E01`, `mg_evidence entry describe --entry E01` | f0b876384; research.r7_equiv_e01 (row derived from the log's opening paragraph) | e01.md |
 | scripts/experiments/e02/analysis.py `statements`, `clauses`, `sections`, `flat`, `looped`, `no_theme`, `no_register` (REWRITES) | `studio mgl ablate --input P --kind full\|flat\|looped\|no-theme\|no-register --out F` (MG-918) | 99cea0db1; research.r7_equiv_e02 (class I, S plans) | e02.md |
-| scripts/experiments/e02/analysis.py `bar_vectors`, `cosine`, `segment`, `form_score` (formerly scripts/r6/e02/segment_notes.py) | `studio analyze form-score --input F.mid --target T` (MG-920) | 99cea0db1; research.r7_equiv_e02 (class I) | e02.md |
+| scripts/experiments/e02/analysis.py `bar_vectors`, `cosine`, `segment`, `form_score` (the frozen E02 entry names scripts/r6/e02/segment_notes.py, a planned path never created; the functions lived in e02/analysis.py, see the note above the table) | `studio analyze form-score --input F.mid --target T` (MG-920) | 99cea0db1; research.r7_equiv_e02 (class I) | e02.md |
 | scripts/experiments/e02/analysis.py `swap_notes` | `studio lab perturb --kind swap --plan P --input F.mid --out G.mid` | 99cea0db1; research.r7_equiv_e02 (S redteam.json) | e02.md |
-| scripts/experiments/e02/analysis.py `paired`, `one_sided`, `shift`, `mde_at`, `tost_row`, `offtarget`, `red_team_loop`, `red_team_swap`, `summarise`, `raw_table`, outcome | `mg_evidence entry analyze --entry E02` (tools/evidence/entries/e02.cpp) | 99cea0db1; research.r7_equiv_e02 (S identical, P records) | e02.md |
+| scripts/experiments/e02/analysis.py `paired`, `one_sided`, `shift`, `mde_at`, `tost_row`, `offtarget`, `red_team_loop`, `red_team_swap`, `summarise`, `raw_table`, outcome | `mg_evidence entry analyze --entry E02` (tools/evidence/entries/e02.cpp; for `red_team_swap` the section swap itself is the step-list call `studio lab perturb --kind swap` of the earlier MG-919 row, and entry analyze tallies the recorded swap results: both rows hold) | 99cea0db1; research.r7_equiv_e02 (S identical, P records) | e02.md |
 | scripts/experiments/e02/analysis.py constants, DEVIATIONS | `mg_evidence entry describe --entry E02` | 99cea0db1; research.r7_equiv_e02 (census) | e02.md |
-| scripts/experiments/e03/analysis.py analysis functions | `mg_evidence entry analyze --entry E03` | f0b876384; research.r7_equiv_e03 (row derived from the log's opening paragraph) | e03.md |
-| catalog check | e04.cpp `catalog` stage | 32609b617; not given | e04.md |
-| folds, negative_targets, mg286_plans (record filter), seeds | e04.cpp `plan` stage (plan.json) and the full replay | 32609b617; not given | e04.md |
-| call, detect, positive_result, screen (scoring) | e04.cpp full replay over steps.json | 32609b617; not given | e04.md |
-| screen (reference files) | step list (same bytes) | 32609b617; not given | e04.md |
-| recall_row, rate, auc_row, calibrate, primary_test, refused_listing, refusals_as_misses, outcome | e04.cpp full analysis | 32609b617; not given | e04.md |
-| tests | research.r7_equiv_e04, research.r6_e04 (oracle) | 32609b617; not given | e04.md |
+| scripts/experiments/e03/analysis.py analysis functions | `mg_evidence entry analyze --entry E03`, `mg_evidence entry describe --entry E03` | f0b876384; research.r7_equiv_e03 (row derived from the log's opening paragraph) | e03.md |
+| catalog check | e04.cpp `catalog` stage | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
+| folds, negative_targets, mg286_plans (record filter), seeds | e04.cpp `plan` stage (plan.json) and the full replay | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
+| call, detect, positive_result, screen (scoring) | e04.cpp full replay over steps.json | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
+| screen (reference files) | step list (same bytes) | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
+| recall_row, rate, auc_row, calibrate, primary_test, refused_listing, refusals_as_misses, outcome | e04.cpp full analysis | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
+| tests | research.r7_equiv_e04, research.r6_e04 (oracle) | 32609b617; research.r7_equiv_e04, research.r6_e04 (oracle) | e04.md |
 | scripts/experiments/e05/analysis.py `make_items` and the 18 rules | `mg_evidence entry step --entry E05 --step items` | f3fe6d5a5; research.r7_equiv_e05 (generator identity) | e05.md |
 | scripts/experiments/e05/analysis.py `classify`, `rate_row`, `analyze` statistics | `mg_evidence entry analyze --entry E05` | f3fe6d5a5; research.r7_equiv_e05, research.r7_equiv_e05_failing_verdict | e05.md |
 | constants | `mg_evidence entry describe --entry E05` | f3fe6d5a5; research.r7_equiv_e05 (census) | e05.md |
-| scripts/experiments/e07/analysis.py analysis functions | `mg_evidence entry analyze --entry E07` | f0b876384; research.r7_equiv_e07 (row derived from the log's opening paragraph) | e07.md |
+| scripts/experiments/e07/analysis.py analysis functions | `mg_evidence entry analyze --entry E07`, `mg_evidence entry describe --entry E07` | f0b876384; research.r7_equiv_e07 (row derived from the log's opening paragraph) | e07.md |
 | scripts/experiments/e08/analysis.py `script`, `calibrate` medians, kill moments | `mg_evidence entry step --entry E08 --step calibration-scripts` and `--step history-scripts` | ec08b4ba8; research.r7_equiv_e08 | e08.md |
 | scripts/experiments/e08/analysis.py `recover` classification, `analyze` statistics | `mg_evidence entry analyze --entry E08` | ec08b4ba8; research.r7_equiv_e08, research.r7_equiv_e08_failing_verdict | e08.md |
 | constants | `mg_evidence entry describe --entry E08` | ec08b4ba8; research.r7_equiv_e08 (census) | e08.md |
@@ -272,7 +280,7 @@ rewords them at merge. A row is valid evidence only together with its entry row 
 | constants | `mg_evidence entry describe --entry E11` | f3fe6d5a5; research.r7_equiv_e11 (census) | e11.md |
 | scripts/experiments/e13/analysis.py classify, parity, cost_table, paper_comparison, share, call_class | mg_evidence entry analyze --entry E13 (tools/evidence/entries/e13.cpp) | 65c5c7493; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e13, research.r6_e13, research.r6_e13_loader_parity | e13.md |
 | missing_local_sources | stays in corpus.py (called by the step list) | 65c5c7493; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e13, research.r6_e13, research.r6_e13_loader_parity | e13.md |
-| scripts/r6/corpus/loader.py (as named in the entry) | studio corpus census\|read (MG-913) | 65c5c7493; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e13, research.r6_e13, research.r6_e13_loader_parity | e13.md |
+| scripts/r6/corpus/loader.py (the name in frozen entries E56, E57, E58 and E59; E13 says "R6-220 recorded-plan corpus loader"; see the note above the table) | studio corpus census\|read (MG-913) | 65c5c7493; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e13, research.r6_e13, research.r6_e13_loader_parity | e13.md |
 | scripts/experiments/e14/analysis.py discover, cell_args, mock_script | entry step --step grid | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e14, research.r6_e14 | e14.md |
 | observe, judge, classify, columns, outcome | mg_evidence entry analyze --entry E14 (tools/evidence/entries/e14.cpp) | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e14, research.r6_e14 | e14.md |
 | cell loop | step list | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e14, research.r6_e14 | e14.md |
@@ -289,8 +297,8 @@ rewords them at merge. A row is valid evidence only together with its entry row 
 | scripts/experiments/e29/analysis.py `summary`, `best_trace`, `auc`, `first_full`, `stop_index`, RULES | `mg_evidence entry analyze --entry E29` (e29.cpp `Reader::summary`, trace and stop-rule code); cross-checked against `studio auto log --trace` | cf73d7a7c; research.r7_equiv_e29 (T016, S and P identical) | e29.md |
 | scripts/experiments/e29/analysis.py `run_arm` reading, guards, faults, repair-vs-resample, McNemar, raw table, primary and secondaries, outcome | `mg_evidence entry analyze --entry E29` | cf73d7a7c; research.r7_equiv_e29 | e29.md |
 | scripts/experiments/e29/analysis.py constants, DEVIATIONS | `mg_evidence entry describe --entry E29` | cf73d7a7c; research.r7_equiv_e29 (census) | e29.md |
-| (new) tie count of the E29 primary | `mg_evidence tables` numbers `E-29/ties_*` | cf73d7a7c; tools/evidence/tables.cpp | e29.md |
-| scripts/experiments/e31/analysis.py | step list + tools/evidence/entries/e31.cpp | be00b2c31; not stated in the row | e31.md |
+| (new) tie count of the E29 primary | `mg_evidence tables render` numbers `E-29/ties_*` | cf73d7a7c; tools/evidence/tables.cpp; research.r7_equiv_e29, evidence.r7_claims (tables cases) | e29.md |
+| scripts/experiments/e31/analysis.py | step list + tools/evidence/entries/e31.cpp | be00b2c31; research.r7_equiv_e31, research.r6_e31 (oracle) | e31.md |
 | folds, related, catalog_commands, route_missing | e32.cpp route stage (`--stage route`) | 32609b617; research.r7_equiv_e32, research.r6_e32 (oracle) (tests row) | e32.md |
 | call, album, pair_entry, ratios, scored, build_pairs, part2 | step list (calls) + e32.cpp replay over steps.json | 32609b617; research.r7_equiv_e32, research.r6_e32 (oracle) (tests row) | e32.md |
 | calibrate, rate, t_interval, primary_p, part2_summary, not_estimable, grade | e32.cpp full stage | 32609b617; research.r7_equiv_e32, research.r6_e32 (oracle) (tests row) | e32.md |
@@ -304,7 +312,7 @@ rewords them at merge. A row is valid evidence only together with its entry row 
 | scripts/experiments/e42/analysis.py (set check, comparison, rates, mock summary, outcome) | `mg_evidence entry analyze --entry E42` (+ `entry step --step set/pair-fields`) | 32609b617; research.r7_equiv_e42, research.r7_equiv_e42_failing_verdict, research.r6_e42 (oracle) | e42.md |
 | scripts/experiments/e43/analysis.py (analysis) | tools/evidence/entries/e43.cpp + include/midigenesis/analysis/level_summary.h | e78ff5677; research.r7_equiv_e43 | e43.md |
 | scripts/experiments/e43/analysis.py (calls) | scripts/experiments/e43/analysis.py (step list) | e78ff5677; research.r7_equiv_e43 | e43.md |
-| scripts/experiments/e44/analysis.py analysis functions | `mg_evidence entry analyze --entry E44` | f0b876384; research.r7_equiv_e44 (row derived from the log's opening paragraph) | e44.md |
+| scripts/experiments/e44/analysis.py analysis functions | `mg_evidence entry analyze --entry E44`, `mg_evidence entry describe --entry E44`, helper step `mg_evidence entry step --entry E44 --step gate` | f0b876384; research.r7_equiv_e44 (row derived from the log's opening paragraph) | e44.md |
 | scripts/experiments/e46/analysis.py (slope, void_reasons, analyze) | `mg_evidence entry analyze --entry E46` | fdb492417; research.r7_equiv_e46, research.r7_equiv_e46_failing_verdict, research.r6_e46 (oracle) | e46.md |
 | scripts/experiments/e47/analysis.py (differences, tests, secondaries, raw table, outcome) | `mg_evidence entry analyze --entry E47` (+ `entry step --step notes`) | 32609b617; research.r7_equiv_e47, research.r7_equiv_e47_failing_verdict, research.r6_e47 (oracle) | e47.md |
 | scripts/experiments/e48/analysis.py (verdicts, tallies, stage 2, consistency, outcome) | `mg_evidence entry analyze --entry E48` (+ `entry step --step set/stage1/texts/critic`) | 32609b617; research.r7_equiv_e48, research.r7_equiv_e48_failing_verdict, research.r6_e48 (oracle) | e48.md |
@@ -315,34 +323,34 @@ rewords them at merge. A row is valid evidence only together with its entry row 
 | tests | research.r7_equiv_e50, research.r6_e50 (oracle) | c237b0307; research.r7_equiv_e50 | e50.md |
 | scripts/experiments/e51/analysis.py (scoring, controls, kappa, disagreements, outcome) | `mg_evidence entry analyze --entry E51` (+ `entry step --step passages`) | 32609b617; research.r7_equiv_e51, research.r7_equiv_e51_failing_verdict, research.r6_e51 (oracle) | e51.md |
 | the in-process exhaustive detector (validity / fixture generator import) | mg_core `detectV1` inside `entry analyze` | 32609b617; same | e51.md |
-| scripts/experiments/e52/analysis.py | step list + tools/evidence/entries/e52.cpp | de64ad037; missing | e52.md |
-| loader filter, brief_targets | e56.cpp `plan` stage (cells with brief text, A4 cells) | 32609b617; missing | e56.md |
-| realise_and_score, a4_rows (calls) | step list (same argv) | 32609b617; missing | e56.md |
-| verdicts, passes, prompt_means, rate, pairing, a4_rows (rows), census, X8, outcome | e56.cpp full analysis | 32609b617; missing | e56.md |
-| tests | research.r7_equiv_e56, research.r6_e56 (oracle) | 32609b617; missing | e56.md |
+| scripts/experiments/e52/analysis.py | step list + tools/evidence/entries/e52.cpp | de64ad037; research.r7_equiv_e52, research.r6_e52 (oracle) | e52.md |
+| loader filter, brief_targets | e56.cpp `plan` stage (cells with brief text, A4 cells) | 32609b617; research.r7_equiv_e56, research.r6_e56 (oracle) | e56.md |
+| realise_and_score, a4_rows (calls) | step list (same argv) | 32609b617; research.r7_equiv_e56, research.r6_e56 (oracle) | e56.md |
+| verdicts, passes, prompt_means, rate, pairing, a4_rows (rows), census, X8, outcome | e56.cpp full analysis | 32609b617; research.r7_equiv_e56, research.r6_e56 (oracle) | e56.md |
+| tests | research.r7_equiv_e56, research.r6_e56 (oracle) | 32609b617; research.r7_equiv_e56, research.r6_e56 (oracle) | e56.md |
 | scripts/experiments/e57/analysis.py `realised`, `judge`, rows, comparisons, shuffled control, key misses, genre, by-construction, X8, outcome | `mg_evidence entry analyze --entry E57` (e57.cpp, attributes_common.h) | 5059fac07; research.r7_equiv_e57 (P, S identical) | e57.md |
 | scripts/experiments/e57/analysis.py `derangement` | attributes_common.h `derangement` (Sattolo over PyRandom) | 5059fac07; research.r7_equiv_e57 (shuffled control identical) | e57.md |
 | scripts/experiments/e57/analysis.py constants, DEVIATIONS | `mg_evidence entry describe --entry E57` | 5059fac07; research.r7_equiv_e57 (census) | e57.md |
 | scripts/experiments/e57/analysis.py `random_plan`, corpus loading, source check | unchanged in the step list (input preparation deciding the calls) | 5059fac07; research.r7_equiv_e57 (call log) | e57.md |
-| loader filter, accepted cells, seeds | e58.cpp `plan` stage | 32609b617; missing | e58.md |
-| realise, metrics and adherence calls | step list (same argv) | 32609b617; missing | e58.md |
-| words, drift rows, causes, constructs, funnel, variance_split, outcome | e58.cpp full analysis | 32609b617; missing | e58.md |
-| tests | research.r7_equiv_e58, research.r6_e58 (oracle) | 32609b617; missing | e58.md |
-| scripts/experiments/e59/analysis.py `write_smf`, `make_control`, `triad`, `shape` | `studio lab control --kind constant\|arpeggio\|random --like REF.mid --seed S --out F.mid` (MG-919) | f2c422deb; research.r7_equiv_e59 (pins S and I) | e59.md |
+| loader filter, accepted cells, seeds | e58.cpp `plan` stage | 32609b617; research.r7_equiv_e58, research.r6_e58 (oracle) | e58.md |
+| realise, metrics and adherence calls | step list (same argv) | 32609b617; research.r7_equiv_e58, research.r6_e58 (oracle) | e58.md |
+| words, drift rows, causes, constructs, funnel, variance_split, outcome | e58.cpp full analysis | 32609b617; research.r7_equiv_e58, research.r6_e58 (oracle) | e58.md |
+| tests | research.r7_equiv_e58, research.r6_e58 (oracle) | 32609b617; research.r7_equiv_e58, research.r6_e58 (oracle) | e58.md |
+| scripts/experiments/e59/analysis.py `write_smf`, `make_control`, `triad`, `shape` | `studio lab control --kind constant\|arpeggio\|random --like REF.mid --seed S --out F.mid` (MG-919; library called by command: `lab control` writes the file with the same control-layout SMF writer, sd::writeControl, as `studio smf write --layout control` of the earlier MG-917 row; e59/analysis.py calls `lab control`) | f2c422deb; research.r7_equiv_e59 (pins S and I) | e59.md |
 | scripts/experiments/e59/analysis.py `failed`, `realise`, `score`, `composite_of`, `directions` | `mg_evidence entry analyze --entry E59` (tools/evidence/entries/e59.cpp `Run`) | f2c422deb; research.r7_equiv_e59 (P failure records) | e59.md |
 | scripts/experiments/e59/analysis.py `rank_auc`, `separation`, `table`, `analyze` outcome | `mg_evidence entry analyze --entry E59` (e59.cpp `rankAuc`, `Stats::separation`, `table`, `analyze`) | f2c422deb; research.r7_equiv_e59 (S identical) | e59.md |
 | scripts/experiments/e59/analysis.py constants, DEVIATIONS, RAW_TABLE_NOT_REPRESENTABLE | `mg_evidence entry describe --entry E59` | f2c422deb; research.r7_equiv_e59 (census) | e59.md |
 | scripts/experiments/e60/analysis.py case rows, rates, codes, per-workspace tables, outcome | `mg_evidence entry analyze --entry E60` | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e60, research.r6_e60 | e60.md |
-| case-set check and edit plan | `entry step --step cases\|plan` (tools/evidence/entries/e60.cpp) | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e60, research.r6_e60 | e60.md |
+| case-set check and edit plan | `entry step --step cases\|plan` (tools/evidence/entries/e60.cpp; the case set comes from the `studio lab lock-cases` generator, analysis/lock_cases.cpp, in process; the earlier MG-929 row's `studio lab check-set --regenerate-from e60-cases`, analysis/case_sets.cpp, still exists but is not what the entry calls: annotated, not merged) | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e60, research.r6_e60 | e60.md |
 | per-case loop | step list | 7a2c44746; MG-947 commits on feat/mg-947-948-migration-wave7, CTest research.r7_equiv_e60, research.r6_e60 | e60.md |
 | scripts/experiments/e63/analysis.py `realise` (row part), `verdicts`, prompt rows, misses | `mg_evidence entry analyze --entry E63` (e63.cpp, attributes_common.h) | 9669cef1e; research.r7_equiv_e63 (P, S identical) | e63.md |
 | scripts/experiments/e63/analysis.py derangement, secondaries, Holm, primary bootstrap, MDE, outcome | `mg_evidence entry analyze --entry E63` | 9669cef1e; research.r7_equiv_e63 | e63.md |
 | scripts/experiments/e63/analysis.py constants, DEVIATIONS, RAW_TABLE_NOT_REPRESENTABLE | `mg_evidence entry describe --entry E63` | 9669cef1e; research.r7_equiv_e63 (census) | e63.md |
 | scripts/experiments/e63/analysis.py holdout check, sealed lookup, `brief_attrs`, `text_attrs`, E57 recorded read | unchanged in the step list (input preparation deciding the calls) | 9669cef1e; research.r7_equiv_e63 (call log) | e63.md |
-| scripts/experiments/e64/analysis.py analysis functions | `mg_evidence entry analyze --entry E64` | f0b876384; research.r7_equiv_e64 (row derived from the log's opening paragraph) | e64.md |
+| scripts/experiments/e64/analysis.py analysis functions | `mg_evidence entry analyze --entry E64`, `mg_evidence entry describe --entry E64`, helper steps `mg_evidence entry step --entry E64 --step perturbations\|writer` | f0b876384; research.r7_equiv_e64 (row derived from the log's opening paragraph) | e64.md |
 | scripts/experiments/e65/analysis.py (discover, retarget, realise, rate, analyze) | `mg_evidence entry analyze --entry E65`, `entry step --entry E65 --step presets` | 9902d664c; research.r7_equiv_e65, research.r7_equiv_e65_failing_verdict, research.r6_e65 (oracle) | e65.md |
 | scripts/experiments/e06/analysis.py `bar_ticks`, `geometry`, `windows`, `lock_window`, `far`, `pick`, `concurrent_target`, `case_changes`, `rt_setup` | `mg_evidence entry step --entry E06 --step plan` (e06.cpp) | 2d27b35b2; research.r7_equiv_e06 (pinned geometry, P, S) | e06.md |
 | scripts/experiments/e06/analysis.py `cli_apply`, `mcp_apply`, `run_pair`, `present`, `locked_material`, `lock_id_of`, `refusal_class` | `mg_evidence entry analyze --entry E06` | 2d27b35b2; research.r7_equiv_e06 (P scenarios, refusal classes) | e06.md |
 | scripts/experiments/e06/analysis.py `rate`, `false_refusal`, `summarize`, outcome | `mg_evidence entry analyze --entry E06` | 2d27b35b2; research.r7_equiv_e06 (result identity) | e06.md |
-| scripts/experiments/e06/analysis.py `make_cases`, cases.json check | `studio lab lock-cases --mode e06` + `entry step --step cases` | 2d27b35b2; research.r7_equiv_e06 (lock-cases equals cases.json) | e06.md |
+| scripts/experiments/e06/analysis.py `make_cases`, cases.json check | `studio lab lock-cases --mode e06` + `entry step --step cases` (current code: e06/analysis.py and e06.cpp call `lab lock-cases`; the earlier MG-929 row's `studio lab check-set --manifest cases.json --regenerate-from e06-cases` still exists but is not what the entry calls: annotated, not merged) | 2d27b35b2; research.r7_equiv_e06 (lock-cases equals cases.json) | e06.md |
 | scripts/experiments/e06/analysis.py constants | `mg_evidence entry describe --entry E06` | 2d27b35b2; research.r7_equiv_e06 (census) | e06.md |

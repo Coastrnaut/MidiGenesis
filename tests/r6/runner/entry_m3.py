@@ -64,7 +64,7 @@ def load_oracle(path):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=900)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -255,7 +255,7 @@ def common_p(c, dev_bin, eid, work, make, overrides, call=3):
 # ------------------------------------------------------------- studio round trip (E07 reader parity, E01/E07 raises)
 def studio_ws(dev_bin, *args):
     env = dict(os.environ, QT_QPA_PLATFORM="offscreen")
-    r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "studio", *map(str, args), "--json"],
+    r = subprocess.run([str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), "studio", *map(str, args), "--json"],
                        capture_output=True, timeout=300, env=env)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 

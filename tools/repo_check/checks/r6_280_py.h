@@ -28,33 +28,52 @@ struct V {
     std::vector<V> items;                         // List, Tuple
     std::vector<std::pair<std::string, V>> dict;  // Dict (string keys; dumped with sorted keys)
 
+    // Special members declared here and defaulted after the class: left implicit, clang with libstdc++ 13 defines them
+    // while std::pair<std::string, V> is still being instantiated and rejects the incomplete pair (fix round F1).
+    V();
+    V(const V&);
+    V(V&&) noexcept;
+    V& operator=(const V&);
+    V& operator=(V&&) noexcept;
+    ~V();
+
     bool isNone() const { return k == K::None; }
     bool isNumber() const { return k == K::Bool || k == K::Int || k == K::Float; }
     bool isSeq() const { return k == K::List || k == K::Tuple; }
     double num() const { return k == K::Bool ? (b ? 1.0 : 0.0) : k == K::Int ? static_cast<double>(i) : f; }
     // dict.get(key) / d[key]: None when missing or not a dict
-    const V& get(std::string_view key) const {
-        static const V none;
-        if (k != K::Dict) return none;
-        for (const auto& [name, v] : dict)
-            if (name == key) return v;
-        return none;
-    }
-    bool has(std::string_view key) const {
-        if (k != K::Dict) return false;
-        for (const auto& kv : dict)
-            if (kv.first == key) return true;
-        return false;
-    }
-    void set(const std::string& key, V v) {
-        for (auto& kv : dict)
-            if (kv.first == key) {
-                kv.second = std::move(v);
-                return;
-            }
-        dict.emplace_back(key, std::move(v));
-    }
+    const V& get(std::string_view key) const;
+    bool has(std::string_view key) const;
+    void set(const std::string& key, V v);
 };
+
+inline V::V() = default;
+inline V::V(const V&) = default;
+inline V::V(V&&) noexcept = default;
+inline V& V::operator=(const V&) = default;
+inline V& V::operator=(V&&) noexcept = default;
+inline V::~V() = default;
+inline const V& V::get(std::string_view key) const {
+    static const V none;
+    if (k != K::Dict) return none;
+    for (const auto& [name, v] : dict)
+        if (name == key) return v;
+    return none;
+}
+inline bool V::has(std::string_view key) const {
+    if (k != K::Dict) return false;
+    for (const auto& kv : dict)
+        if (kv.first == key) return true;
+    return false;
+}
+inline void V::set(const std::string& key, V v) {
+    for (auto& kv : dict)
+        if (kv.first == key) {
+            kv.second = std::move(v);
+            return;
+        }
+    dict.emplace_back(key, std::move(v));
+}
 
 inline V none() { return {}; }
 inline V boolean(bool x) { V v; v.k = V::K::Bool; v.b = x; return v; }

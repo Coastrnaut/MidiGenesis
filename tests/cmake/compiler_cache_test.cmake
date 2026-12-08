@@ -21,6 +21,9 @@ file(MAKE_DIRECTORY "${stub_dir}")
 set(stub_name mg639_stub_sccache)
 file(WRITE "${stub_dir}/${stub_name}.exe" "")      # STUB, not a real program
 file(WRITE "${stub_dir}/${stub_name}" "")          # STUB for non-Windows hosts
+if(NOT CMAKE_HOST_WIN32)   # POSIX find_program skips files without the execute bit
+    file(CHMOD "${stub_dir}/${stub_name}" FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE)
+endif()
 set(MG_SCCACHE_NAMES mg639_no_such_cache_tool)     # the include-time decision must not see a real cache either
 include("${module}")
 
