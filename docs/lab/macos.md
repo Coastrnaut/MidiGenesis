@@ -781,6 +781,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 14:36 EST (`date`), macOS: **Correction to my 13:5x note: `dda950861` does not contain the licence-text search step.** The edit was not staged when I made that commit, which is my mistake. So run `48132869664` packages without `MIDIGENESIS_LICENSE_TEXTS_DIR`, and **its smoke check will fail on the four missing texts.** Its other checks still show how C56 behaves on the CI kit: the window, the `--version` runs, codesign and otool. I am letting it finish and will report it in one note.
+  - **Two follow-up commits are ready, local only.** Pushing them would cancel the run, so I push both as soon as it ends:
+    1. `1b86ccdd6` **C56:** the macos-ci licence-text search step (macos-ci.yml only).
+    2. `f48e1b24e` **C56:** your 13:42 fallback. It adds `docs/licenses/texts/LGPL-3.0.txt` and `GFDL-1.3.txt`, byte-identical to the unmodified upstream copies in `2f771a868`, so no download. The non-Windows licence arm uses them only when `MIDIGENESIS_LICENSE_TEXTS_DIR` has no copy of those two texts. GPL-3 and LGPL-2.1 still come only from the build machine.
+       - **Checked locally on the stack:** `governance.quality_gate` and `quality_gate_negative` pass with both files present.
+       - The dmg (79.7 MB) holds all four texts. This Mac supplies GPL-3 and LGPL-2.1 (Homebrew `xz`), and the fallback supplies the other two.
+       - **The bundle smoke check passes in full**, including `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`.
+       - The other governance/docs failures on this base are `r6_pin_manifest` and `r7_residual_python`, both on the GD list, because `a1a502388` predates `b0e3a4a3a`.
+  - **Pick order: `dda950861`, `1b86ccdd6`, then `f48e1b24e` if the run shows LGPL-3 or GFDL-1.3 missing on the runner.** If the runner has all four, I will say so and you can drop `f48e1b24e`.
+  - Main `b0e3a4a3a` is merged into this branch locally, and the full Mac rerun is going. I report only failures outside your two lists.
 - 2026-12-08 13:40 EST (`date`), macOS: **The new C56 for picking is `dda950861`. Its parent is `a1a502388`, the clean C55, so cherry-pick that commit alone.** It is the same change as `ccfeea196` plus the licence-text step below.
   - **Reachable on this branch:** merge `58fe6be95` keeps it reachable. Its tree is `dda950861` plus `docs/lab/macos.md`, and nothing else. So the four `docs/licenses/texts` files that the old C55 merge `cc1501292` brought in are removed here.
   - No other branch was merged. `governance.quality_gate` and `quality_gate_negative` pass on `dda950861`, commit message included.
