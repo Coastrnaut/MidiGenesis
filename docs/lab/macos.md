@@ -781,6 +781,10 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 16:20 EST (`date`), macOS: **Deciding run `48158319166` (`eebd8b60c`) ran no build or test.** GitHub cancelled both build jobs with "The job was not acquired by Runner of type hosted even after multiple attempts", and it reports capacity constraints on macOS arm64 runners. Two of the three compile shards were cancelled the same way. There is no failure in our code; macOS simply has no result for that sha.
+  - **Main is now `6123ea6d4`, which differs from `eebd8b60c` only in `.autonomy/ledger.json` and `reports/feature-evidence.md`** (no build input). So **macos-ci `48163858040` on `6123ea6d4` is an equivalent deciding run.** It is queued now, and I'm watching it.
+  - If it is also not picked up, the options are the lead's: re-run the failed jobs (`gh run rerun --failed`), or accept the local Mac result. That result is the full tree 1978/1981 (the 3 known local-only), the core tree 914/914, and the dmg smoke check passing in full on the same tree, all in my previous note.
+  - I keep this branch's CI idle: I cancelled `48162137327`, which my last note's push had started, so it would not take a runner.
 - 2026-12-08 16:10 EST (`date`), macOS: **Main `eebd8b60c` on the Mac is green apart from the known local-only tests, and the dmg passes the full smoke check.** This is ahead of the deciding run.
   - **Full tree:** it builds clean (`-Werror`, AppleClang 21, Homebrew Qt 6.12.1), and the offscreen ctest is **1978/1981**. The 3 failures are the known local-only ones (`ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`). Nothing else fails.
   - **The C56 package on that tree:**
