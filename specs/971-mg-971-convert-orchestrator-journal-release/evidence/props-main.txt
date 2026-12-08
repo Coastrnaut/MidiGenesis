@@ -1,0 +1,106 @@
+governance.r6_evidence_build_after_products	(name)	
+governance.r6_evidence_build_after_products	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_evidence_build_after_products	LABELS	governance
+governance.r6_evidence_build_after_products	PASS_REGULAR_EXPRESSION	evidence build after-products: OK
+governance.r6_evidence_build_after_products	TIMEOUT	300.0
+governance.r6_evidence_build_after_products	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_evidence_build_configurations	(name)	
+governance.r6_evidence_build_configurations	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_evidence_build_configurations	LABELS	governance
+governance.r6_evidence_build_configurations	PASS_REGULAR_EXPRESSION	evidence build configurations: OK
+governance.r6_evidence_build_configurations	TIMEOUT	300.0
+governance.r6_evidence_build_configurations	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_evidence_build_record	(name)	
+governance.r6_evidence_build_record	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_evidence_build_record	LABELS	governance
+governance.r6_evidence_build_record	PASS_REGULAR_EXPRESSION	evidence build record: OK
+governance.r6_evidence_build_record	TIMEOUT	300.0
+governance.r6_evidence_build_record	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_atomic	(name)	
+governance.r6_journal_atomic	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_atomic	LABELS	governance
+governance.r6_journal_atomic	PASS_REGULAR_EXPRESSION	r6_journal_atomic: OK
+governance.r6_journal_atomic	TIMEOUT	900.0
+governance.r6_journal_atomic	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_kill_points	(name)	
+governance.r6_journal_kill_points	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_kill_points	LABELS	governance
+governance.r6_journal_kill_points	PASS_REGULAR_EXPRESSION	r6_journal_kill_points: OK
+governance.r6_journal_kill_points	PROCESSORS	2
+governance.r6_journal_kill_points	TIMEOUT	3600.0
+governance.r6_journal_kill_points	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_kill_points_2	(name)	
+governance.r6_journal_kill_points_2	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_kill_points_2	LABELS	governance
+governance.r6_journal_kill_points_2	PASS_REGULAR_EXPRESSION	r6_journal_kill_points: OK
+governance.r6_journal_kill_points_2	PROCESSORS	2
+governance.r6_journal_kill_points_2	TIMEOUT	3600.0
+governance.r6_journal_kill_points_2	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_kill_points_3	(name)	
+governance.r6_journal_kill_points_3	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_kill_points_3	LABELS	governance
+governance.r6_journal_kill_points_3	PASS_REGULAR_EXPRESSION	r6_journal_kill_points: OK
+governance.r6_journal_kill_points_3	PROCESSORS	2
+governance.r6_journal_kill_points_3	TIMEOUT	3600.0
+governance.r6_journal_kill_points_3	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_kill_points_4	(name)	
+governance.r6_journal_kill_points_4	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_kill_points_4	LABELS	governance
+governance.r6_journal_kill_points_4	PASS_REGULAR_EXPRESSION	r6_journal_kill_points: OK
+governance.r6_journal_kill_points_4	PROCESSORS	2
+governance.r6_journal_kill_points_4	TIMEOUT	3600.0
+governance.r6_journal_kill_points_4	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_resume	(name)	
+governance.r6_journal_resume	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_resume	LABELS	governance
+governance.r6_journal_resume	PASS_REGULAR_EXPRESSION	r6_journal_resume: OK
+governance.r6_journal_resume	TIMEOUT	900.0
+governance.r6_journal_resume	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_journal_torn_record	(name)	
+governance.r6_journal_torn_record	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_journal_torn_record	LABELS	governance
+governance.r6_journal_torn_record	PASS_REGULAR_EXPRESSION	r6_journal_torn_record: OK
+governance.r6_journal_torn_record	TIMEOUT	900.0
+governance.r6_journal_torn_record	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_pipeline_not_run	(name)	
+governance.r6_pipeline_not_run	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_pipeline_not_run	LABELS	governance
+governance.r6_pipeline_not_run	PASS_REGULAR_EXPRESSION	r6_pipeline_not_run: OK
+governance.r6_pipeline_not_run	TIMEOUT	900.0
+governance.r6_pipeline_not_run	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_pipeline_order	(name)	
+governance.r6_pipeline_order	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_pipeline_order	LABELS	governance
+governance.r6_pipeline_order	PASS_REGULAR_EXPRESSION	r6_pipeline_order: OK
+governance.r6_pipeline_order	TIMEOUT	900.0
+governance.r6_pipeline_order	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_pipeline_plan	(name)	
+governance.r6_pipeline_plan	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_pipeline_plan	LABELS	governance
+governance.r6_pipeline_plan	PASS_REGULAR_EXPRESSION	r6_pipeline_plan: OK
+governance.r6_pipeline_plan	TIMEOUT	900.0
+governance.r6_pipeline_plan	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_pipeline_reuse	(name)	
+governance.r6_pipeline_reuse	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_pipeline_reuse	LABELS	governance
+governance.r6_pipeline_reuse	PASS_REGULAR_EXPRESSION	r6_pipeline_reuse: OK
+governance.r6_pipeline_reuse	TIMEOUT	900.0
+governance.r6_pipeline_reuse	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_release_complete	(name)	
+governance.r6_release_complete	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_release_complete	LABELS	governance
+governance.r6_release_complete	PASS_REGULAR_EXPRESSION	r6_release_complete: OK
+governance.r6_release_complete	TIMEOUT	900.0
+governance.r6_release_complete	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_release_reuse	(name)	
+governance.r6_release_reuse	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_release_reuse	LABELS	governance
+governance.r6_release_reuse	PASS_REGULAR_EXPRESSION	r6_release_reuse: OK
+governance.r6_release_reuse	TIMEOUT	900.0
+governance.r6_release_reuse	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_release_verify	(name)	
+governance.r6_release_verify	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_release_verify	LABELS	governance
+governance.r6_release_verify	PASS_REGULAR_EXPRESSION	r6_release_verify: OK
+governance.r6_release_verify	TIMEOUT	900.0
+governance.r6_release_verify	WORKING_DIRECTORY	@BIN@/tests

@@ -239,11 +239,24 @@ if(Python3_FOUND)
     # MG-679 (R6-058): results registry (scripts/experiments/evidence.py): every E-NN entry listed once with weight, family,
     # status and the values of its result files; the committed registry.json/registry.md equal a fresh build; planted
     # missing rows, changed outcomes and file problems fail (self-test on a synthetic root, then the repository check).
-    add_test(NAME governance.r6_results_registry COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" results test)
-    set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK" TIMEOUT 300)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/results_registry.cmake over `mg_evidence results check` (planted
+    # failing inputs on a copy of the governed folders, then the repository).
+    if(TARGET mg_evidence)
+        add_test(NAME governance.r6_results_registry COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DROOT=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/results_registry
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/results_registry.cmake")
+        set_tests_properties(governance.r6_results_registry PROPERTIES LABELS governance PASS_REGULAR_EXPRESSION "r6_results_registry: OK"
+                             FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 300)
+    endif()
     # MG-807 (R6-071): validity summary counts equal the counts on metric-cards/index.md (no binary needed).
-    add_test(NAME docs.r6_validity_summary COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py" validity summary-check)
-    set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK" TIMEOUT 300)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/validity_summary.cmake over `mg_evidence cards check --summary-only`.
+    if(TARGET mg_evidence)
+        add_test(NAME docs.r6_validity_summary COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DROOT=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/validity_summary
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/validity_summary.cmake")
+        set_tests_properties(docs.r6_validity_summary PROPERTIES LABELS docs PASS_REGULAR_EXPRESSION "r6_validity_summary: OK"
+                             FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 300)
+    endif()
     # MG-705 (R6-121): power and MDE calculator in scripts/experiments/stats.py against tests/r6/stats/power_reference.json
     # (separate enumeration script), one definition per package test, the stats.py E-NN command and the freeze power gate.
     add_test(NAME governance.r6_stats_power COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/test_power.py"
@@ -679,10 +692,15 @@ set_tests_properties(governance.r6_order_profiles_frozen PROPERTIES TIMEOUT 120 
 # renderer; every cited field chains to the results registry; planted breaks (edited result, edited card, stale summary,
 # unregistered metric) are caught, then the committed fold is checked.
 if(Python3_FOUND AND TARGET midigenesis_ws)
-    add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/scripts/experiments/evidence.py"
-             validity test --studio $<TARGET_FILE:midigenesis_ws>)
-    set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "FAIL" TIMEOUT 600)
+    # MG-973: re-pointed to tests/r6/paper/verdicts/validity_cards.cmake over `mg_evidence cards check --studio`.
+    if(TARGET mg_evidence)
+        add_test(NAME governance.r6_validity_cards_cite_results COMMAND ${CMAKE_COMMAND} -DEVIDENCE=$<TARGET_FILE:mg_evidence>
+                 -DSTUDIO=$<TARGET_FILE:midigenesis_ws> -DROOT=${PROJECT_SOURCE_DIR}
+                 -DWORK=${CMAKE_BINARY_DIR}/r6_verdicts/validity_cards
+                 -P "${PROJECT_SOURCE_DIR}/tests/r6/paper/verdicts/validity_cards.cmake")
+        set_tests_properties(governance.r6_validity_cards_cite_results PROPERTIES LABELS governance
+                             PASS_REGULAR_EXPRESSION "r6_validity_cards_cite_results: OK" FAIL_REGULAR_EXPRESSION "(^|[\r\n])FAIL " TIMEOUT 600)
+    endif()
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder

@@ -1,0 +1,14 @@
+# MG-970 T002: sha256 of the pinned fixtures (git ls-files order)
+## before (74eca9038, 2026-12-08)
+03331e9fa737a78356d48b2825fc68bd3868785587fc55d70dadb6540be97618 *tests/r6/pipeline/bundle/fixture-run/E-81/attempts.jsonl
+84ceee9d2d360d9ce8baf19d09cf37f58cb0816e0c3ef8f7a52c756a11328c5e *tests/r6/pipeline/bundle/fixture-run/E-81/deviations.md
+d6677d22a78cb105b4c4cf6f998c29c24212161f1d6f7c8e2ba7d73f9756b96e *tests/r6/pipeline/bundle/fixture-run/E-81/manifest.json
+acbadfc5b4a59f29ed8154850d45dda77173e7855f946ff030f29da337f61eb3 *tests/r6/pipeline/bundle/fixture-run/E-81/result.json
+fdaeb4e7ee0d18e46f1e8511f5e2219413d5789560d6375929a93283fb4b2ca4 *tests/r6/pipeline/bundle/fixture-run/E-81/result.md
+2327f10c7ed9256c82764df923a79df9025e68a2514af739d99bb0c584fe008a *tests/r6/pipeline/bundle/fixture-run/E-81/song.mid
+e8d23cb60692fd72d638d088662263986d0216d908f489dc7dc2aa793e5b9b82 *tests/r6/pipeline/bundle/fixture-run/plan.json
+c72c4c623cc52e714d9b1ae4c51972a596e3e06c25996201cadad84ed31d15bf *tests/r6/pipeline/bundle/fixture-run/run.log
+abfbd5d9b150b8a7a8fc333ed41bbb5d3fbc1f05a4bf17e6afd276fa3e3ec774 *tests/r6/pipeline/bundle/fixture-run/summary.json
+4d7b6ca6a091e0101b126dd0fa7271c7aaf0d65df9aa8a8472388934e41ae87e *tests/r6/pipeline/bundle/golden-manifest.json
+1790dd751da0e248b8eb0f93bcca54bf5edec73626a75e5449e108421f17aa23 *tests/r6/pipeline/cleanroom/compare-golden.json
+095bd628711ab61d07d1152587bab4416a1c60e2806b6a3e8bfb4e8ef4235d42 *tests/r6/pipeline/selfcheck/planted-report.json

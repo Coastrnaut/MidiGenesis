@@ -1,0 +1,12 @@
+## before (2026-12-08, slot-3 at the conversion start)
+f8299e7c65601ed58e6417489d9f94b95f99b7917fbfe6ff63010a83740f3836  tests/r6/pipeline/orchestrator/plan-golden.json
+0d40c543f2c5736729502b31dd061d6dec4cc15b77a2ca399c64508335b62af5  tests/r6/pipeline/orchestrator/fixtures/entries.md
+3519aa7d753123aa878c87f0a110db7bea84a37aabdcb4436f4e70170df245c9  tests/r6/pipeline/orchestrator/fixtures/analyses/_common.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e81.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e82.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e83.py
+4e2d2b07f4cd788c4db5d1b683d52219b6c4c081b6e0a5d2bbff43c046c5aa48  tests/r6/pipeline/orchestrator/fixtures/analyses/e84.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e85.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e86.py
+a713cb8cd59e6c559523719ed11665c4aa27c0349c1cfaf15dda622c5b69b514  tests/r6/pipeline/orchestrator/fixtures/analyses/e87.py
+## after (5304c56e7, 2026-12-08): every fixture above re-hashed, all identical (no fixture changed)

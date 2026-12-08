@@ -3,14 +3,33 @@
 # Every test is a stdlib Python script run with `python -I`; experiment tests reach the product only through the
 # studio CLI binaries passed on the command line (the slot or gate Release build; never of record).
 set(_mg_r6x_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+include("${CMAKE_CURRENT_LIST_DIR}/hb/hb.cmake")  # MG-970..973 HB shared test code
 
-# MG-786 (R6-076): unattended evidence pipeline orchestrator (scripts/experiments/evidence.py)
+# Converted evidence-pipeline harnesses (MG-970..973, Round 7 HB): C++ programs on mg_core_tests that run
+# `mg_evidence` as a subprocess on planted roots (tests/r6/hb); the fixture analyses stay Python run by the runner.
+set(_mg_hb_args --mg-evidence "$<TARGET_FILE:mg_evidence>" ${_mg_r6x_bins} --python "${Python3_EXECUTABLE}"
+                --source "${PROJECT_SOURCE_DIR}")
+
+# MG-786 (R6-076): unattended evidence pipeline orchestrator (`mg_evidence run-all`, registry check). MG-971: converted
+# from tests/r6/pipeline/orchestrator/test_pipeline_<mode>.py.
+# Guard: the converted tests need the mg_evidence target (main's Python form fell back to evidence.py without it).
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_pipeline_*
+    PROGRAM r6_pipeline RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/orchestrator/pipeline.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h tools/evidence/registry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/plan-golden.json tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/orchestrator/test_pipeline_plan.py)
 foreach(_mg_r6x IN ITEMS plan order not_run reuse)
-    add_test(NAME governance.r6_pipeline_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/orchestrator/test_pipeline_${_mg_r6x}.py" ${_mg_r6x_bins})
+    add_test(NAME governance.r6_pipeline_${_mg_r6x} COMMAND mg_core_tests r6_pipeline ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_pipeline_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_pipeline_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
+endif()
 
 # MG-776 (R6-235): holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
 # holdout-verify). The tests build a synthetic stand-in set in a scratch folder under the build tree; they never open
@@ -131,7 +150,6 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
     set(_mg_r6x_evidence --evidence "$<TARGET_FILE:mg_evidence>")
 endif()
 foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
-                         resume/journal_atomic resume/journal_resume resume/journal_torn_record
                          selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
     get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
     get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
@@ -150,15 +168,61 @@ endforeach()
 # --shard K/4; each shard makes its own reference run in its own temporary planted root, so no file is shared) and
 # RUN_SERIAL is dropped: as one serial test it held the whole suite for 537-728 s. governance.r6_journal_kill_points
 # keeps its name as shard 1/4; PROCESSORS 2 leaves the kill-and-resume cycles CPU under load.
+# MG-971: the journal harnesses are C++ programs running `mg_evidence run-all` (and --resume) as a subprocess
+# (converted from tests/r6/pipeline/resume/test_journal_*.py); same names, labels, timeouts, shards and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_journal_atomic
+    PROGRAM r6_journal_atomic RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_atomic.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_atomic.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_resume
+    PROGRAM r6_journal_resume RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_resume.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_resume.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_torn_record
+    PROGRAM r6_journal_torn_record RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_torn_record.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_torn_record.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_kill_points*
+    PROGRAM r6_journal_kill_points RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_kill_points.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h tests/r6/hb/pyrandom.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_kill_points.py)
+foreach(_mg_jn IN ITEMS atomic resume torn_record)
+    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    set_tests_properties(governance.r6_journal_${_mg_jn} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_journal_${_mg_jn}: OK" TIMEOUT 900)
+endforeach()
 foreach(_mg_kps RANGE 1 4)
     if(_mg_kps EQUAL 1)
         set(_mg_kpn governance.r6_journal_kill_points)
     else()
         set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
     endif()
-    add_test(NAME ${_mg_kpn} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins} --shard ${_mg_kps}/4
-             ${_mg_r6x_evidence})
+    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args} --shard ${_mg_kps}/4)
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()
@@ -166,6 +230,7 @@ endforeach()
 # tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
 # contention for this shard only (about 420 s at gate CG). The shards share no files with each other (chore C31).
 set_tests_properties(governance.r6_journal_kill_points_3 PROPERTIES RUN_SERIAL TRUE)
+endif()
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
@@ -183,35 +248,136 @@ endforeach()
 # MG-796 (R6-081): per-table lineage records (evidence.py lineage write|query|check) on a committed synthetic run folder
 # (tests/r6/paper/lineage/fixtures/run) bundled in a temporary folder; offline, never of record. Tests:
 # governance.r6_lineage_chain, governance.r6_lineage_check, governance.r6_lineage_prov_schema.
-foreach(_mg_r6x IN ITEMS chain check prov_schema)
-    add_test(NAME governance.r6_lineage_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/lineage/test_lineage_${_mg_r6x}.py")
-    set_tests_properties(governance.r6_lineage_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_lineage_${_mg_r6x}: OK" TIMEOUT 300)
-endforeach()
+# MG-973: converted from tests/r6/paper/lineage/test_lineage_<name>.py; `mg_evidence lineage|bundle` as subprocesses on
+# the bundled fixture run (tests/r6/paper/lineage/lineage_common.h).
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_chain
+    PROGRAM r6_lineage_chain RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_chain.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures tests/r6/paper/lineage/golden-lineage.json
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_chain.py)
+add_test(NAME governance.r6_lineage_chain COMMAND mg_core_tests r6_lineage_chain ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_chain PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_chain: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_check
+    PROGRAM r6_lineage_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_check.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_check.py)
+add_test(NAME governance.r6_lineage_check COMMAND mg_core_tests r6_lineage_check ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_check PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_check: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_prov_schema
+    PROGRAM r6_lineage_prov_schema RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_prov_schema.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_prov_schema.py)
+add_test(NAME governance.r6_lineage_prov_schema COMMAND mg_core_tests r6_lineage_prov_schema ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_prov_schema PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_prov_schema: OK" TIMEOUT 300)
+endif()
 
 # MG-820 (R6-242): Paper v2 claim table (evidence.py claims holm|table): Holm once per claim family over the
 # preregistered members (stats.holm) and once at round level, statuses by the frozen claim-table rules, on planted roots
 # built in tests/r6/paper/claims/ (plus the repository inventory, written to a temporary folder); offline, never of
 # record. Tests: governance.r6_family_holm_once, governance.r6_claim_table_rules,
 # governance.r6_claim_table_no_instrument_backing, governance.r6_claim_table_weights.
-foreach(_mg_r6x IN ITEMS family_holm_once claim_table_rules claim_table_no_instrument_backing claim_table_weights)
-    add_test(NAME governance.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/claims/test_${_mg_r6x}.py")
-    set_tests_properties(governance.r6_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
-endforeach()
+# MG-973: converted from tests/r6/paper/claims/test_<name>.py; `mg_evidence claims holm|table` as subprocesses on
+# planted roots from tests/r6/hb/hb_claims_root.h; the stats.holm call count stays residual_family_holm_once.py.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_rules
+    PROGRAM r6_claim_table_rules RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_rules.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_rules.py)
+add_test(NAME governance.r6_claim_table_rules COMMAND mg_core_tests r6_claim_table_rules ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_rules PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_rules: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_family_holm_once
+    PROGRAM r6_family_holm_once RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/family_holm_once.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_family_holm_once.py
+    SUBPROCESS_SCRIPTS tests/r6/paper/claims/residual_family_holm_once.py)
+add_test(NAME governance.r6_family_holm_once COMMAND mg_core_tests r6_family_holm_once ${_mg_hb_args})
+set_tests_properties(governance.r6_family_holm_once PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_family_holm_once: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_weights
+    PROGRAM r6_claim_table_weights RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_weights.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_weights.py)
+add_test(NAME governance.r6_claim_table_weights COMMAND mg_core_tests r6_claim_table_weights ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_weights PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_weights: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_claim_table_no_instrument_backing
+    PROGRAM r6_claim_table_no_instrument_backing RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/claims/claim_table_no_instrument_backing.cpp"
+    SUBJECT_HEADERS tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES docs/lab/engineering/rounds/round6/claim-table-rules.md
+    OLD_HARNESS tests/r6/paper/claims/test_claim_table_no_instrument_backing.py)
+add_test(NAME governance.r6_claim_table_no_instrument_backing COMMAND mg_core_tests r6_claim_table_no_instrument_backing ${_mg_hb_args})
+set_tests_properties(governance.r6_claim_table_no_instrument_backing PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_claim_table_no_instrument_backing: OK" TIMEOUT 300)
+endif()
 
 # MG-821 (R6-082): Results v2 tables (evidence.py tables): marked Markdown fragments and inline numbers rendered from
 # the result files, the experiments file and the claims family table, on planted roots from
 # tests/r6/paper/tables/fixtures/scenario.json (plus the committed table specs on the repository); offline, never of
 # record. Tests: governance.r6_tables_render, governance.r6_tables_deterministic, governance.r6_tables_all_outcomes.
+# MG-973: converted from tests/r6/paper/tables/test_tables.py; `mg_evidence claims holm` and `tables render` as
+# subprocesses on planted roots from tests/r6/hb/hb_claims_root.h, cells re-rendered with tests/r6/hb/decimal_text.h.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_tables_*
+    PROGRAM r6_tables RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/tables/tables.cpp"
+    SUBJECT_HEADERS tools/evidence/tables.h tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/tables/fixtures tests/r6/paper/tables/golden/results-summary.md
+    OLD_HARNESS tests/r6/paper/tables/test_tables.py)
 foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
-    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/tables/test_tables.py" ${_mg_r6x})
+    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND mg_core_tests r6_tables ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_tables_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+endif()
 
 # MG-823 (R6-243): evidence.py reproduce (build check against the evidence-build record, run-all with reuse off, the
 # claim table and Results v2 tables re-rendered in a shadow root, exact/volatile/timing comparison) on a planted
@@ -232,12 +398,25 @@ endforeach()
 # of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
 # planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
 # Tests: governance.r6_drift_clean, governance.r6_drift_planted, governance.r6_drift_unmarked.
+# MG-973: converted from tests/r6/paper/drift/test_drift.py; `mg_evidence tables drift` as a subprocess per manuscript
+# (at most four at once), the study's positions drawn with tests/r6/hb/pyrandom.h.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_drift_*
+    PROGRAM r6_drift RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/drift/drift.cpp"
+    SUBJECT_HEADERS tools/evidence/tables.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h tests/r6/hb/pyrandom.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/drift/fixtures tests/r6/paper/drift/report-golden.json
+    OLD_HARNESS tests/r6/paper/drift/test_drift.py)
 foreach(_mg_r6x IN ITEMS clean planted unmarked)
-    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/drift/test_drift.py" ${_mg_r6x})
+    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND mg_core_tests r6_drift ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+endif()
 
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
@@ -512,19 +691,28 @@ set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXP
 # --check-only) on planted git repositories, ledgers and records in a scratch folder under the build tree, then the
 # live check on this repository (pre_freeze until the record exists); the configurations test also copies the slot's
 # CLIs for the runner's same-version rebuild and wrong_build checks. Offline, never of record.
+# MG-971: converted from tests/r6/evidence_build/test_evidence_build_<check>.py; `mg_evidence build check|freeze
+# --check-only` and `preflight` as subprocesses, `evidence.py build-freeze --rehearse` as a retained-script subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_evidence_build_*
+    PROGRAM r6_evidence_build RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/evidence_build/evidence_build.cpp"
+    SUBJECT_HEADERS tools/evidence/build_record.h tools/evidence/freeze.h tools/evidence/runner_checks.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_planted_repo.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/evidence_build/test_evidence_build_record.py
+    SUBPROCESS_SCRIPTS scripts/experiments/evidence.py)
 foreach(_mg_r6x IN ITEMS record after_products configurations)
-    if(_mg_r6x STREQUAL "configurations")
-        set(_mg769_bins ${_mg_r6x_bins})
-    else()
-        set(_mg769_bins)
-    endif()
     string(REPLACE "_" "-" _mg769_check "${_mg_r6x}")
-    add_test(NAME governance.r6_evidence_build_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/evidence_build/test_evidence_build_${_mg_r6x}.py" ${_mg769_bins}
+    add_test(NAME governance.r6_evidence_build_${_mg_r6x} COMMAND mg_core_tests r6_evidence_build ${_mg_r6x} ${_mg_hb_args}
              --scratch "${CMAKE_BINARY_DIR}/r6_evidence_build")
     set_tests_properties(governance.r6_evidence_build_${_mg_r6x} PROPERTIES LABELS governance TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "evidence build ${_mg769_check}: OK")
 endforeach()
+endif()
 
 # MG-792 (R6-105): E32 near-duplicate guard calibration and album duplicate rate (scripts/experiments/e32/analysis.py)
 # on a simulated studio CLI only: route refusal per missing step or fixture, support, null, both contrary rules,

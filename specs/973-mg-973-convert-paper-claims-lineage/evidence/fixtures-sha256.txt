@@ -1,0 +1,24 @@
+# MG-973 T002: sha256 of the tests/r6/paper fixtures except citations (git ls-files order)
+## before (c05d8a0ff)
+2a88f7cdf04fc93d096622b198df5efb65f9ac6d9333fa82528bf3204761be0e  tests/r6/paper/claims/claim_table_no_instrument_backing.cpp
+8f5b09bf158a705211a4cfd1dff04e0277ec0042db4c41f9a3da66b616697db2  tests/r6/paper/claims/claim_table_rules.cpp
+66cb6c018c2ea37af5bac3ad7cd92c29018fde6be3b35d5a5c29b237273f8ace  tests/r6/paper/claims/claim_table_weights.cpp
+9d142529c74d8d07c5b8486377ea5cdb90d56b6491233dd805bad70e219b33f4  tests/r6/paper/claims/family_holm_once.cpp
+b136637221b739100b1627183fc9042a51b8e9142982f9d45b7bb4a346c23a48  tests/r6/paper/drift/fixtures/tables/numbers.md
+c37380b44717b9b63746735312a7360c5f4c09e9716074be4731d235b12466b5  tests/r6/paper/drift/fixtures/tables/results-summary.md
+066e16a6ae468762c5f3d4380f3ff11a9e3b6ac9fb84945f1e81b975bda548b0  tests/r6/paper/drift/fixtures/tables/topic.md
+f138d845786f9e33c275a6239bb75788abc28238cff322cad18dce8e7fb478cc  tests/r6/paper/drift/report-golden.json
+43f30599b7879ac146abb0d8b9403995ad6d4778693d187af6690a04ff3b8c84  tests/r6/paper/lineage/fixtures/run/E-81/attempts.jsonl
+c8263082e9629e07df48f7e1c4737dadcdb807e23815b1c17450d92d5df4bf5f  tests/r6/paper/lineage/fixtures/run/E-81/manifest.json
+006ff81035a3391dad8114d84d1549ac3974d5ce38223d8a667b258facfbcf2a  tests/r6/paper/lineage/fixtures/run/E-81/result.json
+3fa7950e16b0f758783f165c39d8605caf6352c4b1713009355753b6962e5359  tests/r6/paper/lineage/fixtures/run/E-82/attempts.jsonl
+6d9f79daa0d4e719cb1815f6ad5804a9de2756c24e34bed04723e8a60126513b  tests/r6/paper/lineage/fixtures/run/E-82/manifest.json
+4a64b7afdd791cd3828a30ec2bb7e65c5469a6203181dcb7aac73494923ffd5f  tests/r6/paper/lineage/fixtures/run/E-82/result.json
+f8a8372ff6d6a618c45e4283b042ad7d1a2d438c44c782d23a36696d5b3352d4  tests/r6/paper/lineage/fixtures/run/plan.json
+026d76a54598b9bae7a5613a26ef4f0f70dc0c986b6a38ca33eb2fa86cfce6c2  tests/r6/paper/lineage/fixtures/run/run.log
+fef6ceb5c0c8b7dbfbb6ffeeb4fc327e677727edd23615c65f55a504f6584567  tests/r6/paper/lineage/fixtures/run/summary.json
+628ec9cfbee1a142c5186b84ae8fac06a0e72be7b242cbec252fd4a3dc6c1a8b  tests/r6/paper/lineage/fixtures/tables.json
+5522e8612cc0b8e1a0dea48a8aec783206cbfcbd99416e27a5b9d97dc7657d44  tests/r6/paper/lineage/golden-lineage.json
+1161fa7b4de1e0154ae474d102fb69c08ccf8c32ea547927afa3c75e264f54c4  tests/r6/paper/tables/fixtures/scenario.json
+c37380b44717b9b63746735312a7360c5f4c09e9716074be4731d235b12466b5  tests/r6/paper/tables/golden/results-summary.md
+## after (5304c56e7, 2026-12-08): every fixture above re-hashed, all identical (no fixture changed)
