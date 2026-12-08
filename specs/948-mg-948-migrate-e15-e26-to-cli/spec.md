@@ -10,6 +10,28 @@
 their equivalence proofs (round7-plan.md M7 MG-948; equivalence-checklist.md rows E15, E26, section 1 conditions 1-10;
 shared M1 design D1-D9 in specs/930-mg-930-migrate-e02-to-cli/research.md; MG-947 layout)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side? → A: main before the M7 rewrites (99dda71f1, the branch base),
+  the same oracle export as MG-947 (CTest fixture `r7_oracle_wave7`).
+- Q: How does the E15 analysis see the endpoint poll, which is a runner observation and not studio stdout? → A: the
+  step list copies the runner's poll record of each unit (`ctx.last_poll`) into the steps file next to the call number;
+  the analysis treats it as the runner's observation (not a studio key, so outside condition 10).
+- Q: How does the E15 analysis count canaries in a unit's output folder? → A: it reads the unit output folder inside
+  the run folder (canary/out/<unit>) as the old script did; those files are run files the comparison covers.
+- Q: Where does the E26 orchestration (arm runs, clean-room worktree and build, control copies) live? → A: in the step
+  list through the existing evidence pipeline functions (`evidence.step`, `cleanroom_build`, `checkout_state`,
+  `bundle`), not in the analysis command; the step list names each arm bundle and both control bundles with their
+  sha256 and the analysis compares them with the C++ clean-room comparison (MG-910).
+- Q: How are the E26 judge cases compared old vs new without the six-hour arms? → A: on planted run folders bundled by
+  the pipeline: the old `judge` (with the old control check on two planted control copies) against the new analysis
+  command on the same bundles; the arm orchestration code is carried over unchanged and the dry run is compared through
+  the runner.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E15 canary egress as a step list (Priority: P1)
