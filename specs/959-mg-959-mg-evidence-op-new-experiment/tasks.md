@@ -63,3 +63,8 @@
 ## Implementation Strategy
 
 MVP: scaffold (US1); then freeze with the empty seam (US2); then the skill (US3). MG-959b fills the seam later.
+
+## Phase 8: Convergence
+
+- [ ] T020 Remove the stale "Until the lint scanner (MG-959b) is merged the executable records an empty lint list" sentence from step 5 of .claude/skills/r6-new-experiment/SKILL.md now that op_lint.cpp fills the seam, and rerun `ctest -R "^governance\.r6_operator_skills_"` per FR-004, FR-005 (partial)
+- [ ] T021 Update the header comment of tools/evidence/op_experiment.cpp, which still calls the lint a seam MG-959b will fill, per FR-004 (partial)
