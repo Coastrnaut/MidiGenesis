@@ -95,8 +95,7 @@ void supportBlock(mgh::Report& r, const r7e::Entry& e) {
         std::string t = mgh::readBytes(res.run / "perturbations.json");
         std::string lf;
         for (std::size_t i = 0; i < t.size(); ++i)
-            if (!(t[i] == '' && i + 1 < t.size() && t[i + 1] == '
-')) lf += t[i];
+            if (!(t[i] == 13 && i + 1 < t.size() && t[i + 1] == 10)) lf += t[i];  // drop the CR of a CR LF
         actual = mgh::sha256Hex(lf);
     } catch (const std::exception&) {
     }
