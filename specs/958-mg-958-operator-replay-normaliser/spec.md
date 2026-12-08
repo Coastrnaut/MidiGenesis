@@ -11,6 +11,15 @@
 tool's operator. Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5, row O4, inputs 5.1,
 rule 5.3.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: How are the two tools' replays compared when each writes its own report? → A: Each tool replays its own copy of the same recorded session (copies made after recording, so chain head and inputs are equal) into the default fresh folder `<session>/replay-scratch`; the printed results and replay-report.json are compared byte for byte (anchored paths make them folder-independent), and so are the records each replay appends.
+- Q: How does the normaliser match absolute paths: as regular expressions or as plain text? → A: As plain text compared case-insensitively (ASCII letters), for both the forward-slash and the backslash form of each anchor folder, longest folder first, exactly the matches studio.py's escaped `re.I` patterns make; after replacement, a string holding `{` has its backslashes turned into forward slashes.
+- Q: Which planted divergence is used for "reported at the same step"? → A: A copy of a dev session whose kept blob for the snapshot's output file is rewritten (and a second copy whose recorded studio child names a non-offline provider): both tools must give replay_mismatch (field files, same path) and a refused step (`op.replay.provider_refused`) at the same record.
+- Q: Are the replay's own child records (template `version` and re-run children, verb `replay`) also compared? → A: Yes: the session's transcript after the replay is compared byte for byte between the tools, which covers the appended version records, the replayed child records and the replay verdict.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Replay a recorded session without an agent (Priority: P1)
