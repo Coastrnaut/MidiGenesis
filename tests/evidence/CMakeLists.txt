@@ -146,6 +146,14 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
                          FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
+    # MG-953: `mg_evidence cleanroom` against evidence.py cleanroom (compare pairs, dev clean rooms, planted failures)
+    add_test(NAME evidence.r7_cleanroom
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/cleanroom_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_cleanroom PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cleanroom: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
     # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all

@@ -110,10 +110,12 @@ endforeach()
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
 # with the slot binaries; offline, never of record. Tests: governance.r6_cleanroom_compare,
-# governance.r6_cleanroom_planted_diff.
+# governance.r6_cleanroom_planted_diff. MG-953: with mg_evidence and the studio CLI built, each runs its cases once per
+# tool (evidence.py and `mg_evidence cleanroom`).
 foreach(_mg_r6x IN ITEMS compare planted_diff)
     add_test(NAME governance.r6_cleanroom_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/cleanroom/test_cleanroom_${_mg_r6x}.py" ${_mg_r6x_bins})
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/cleanroom/test_cleanroom_${_mg_r6x}.py" ${_mg_r6x_bins}
+             ${_mg_r6x_evidence})
     set_tests_properties(governance.r6_cleanroom_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_cleanroom_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
