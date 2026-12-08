@@ -36,3 +36,13 @@ no-loss case is null at p = 0.99^30), E08-048 (crash, failed import and crashed 
 (incomplete calibration), E08-O10 (MG-909 refusals and call log), E08-K01 (missing required key), E08-R01/R02 (planted
 raise, registered-mode override refusal), E08-190/202 (dry-run bounds overridable, never of record), E08-F (fixtures and
 roots pinned).
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e08)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 144: RETRY_WAIT unneeded: the RETRY_WAIT test override (0.0) is passed to `entry analyze`
+site 147: script unneeded: the history scripts are recorded in the run folders' steps.json (E08-010)
+site 148: script unneeded: as site 147 (E08-010)
+site 202: N_HISTORIES, N_CALIBRATION unneeded: the bounded dry run passes N_HISTORIES 6 and N_CALIBRATION 3 as test overrides (E08-190)
+site 214: N_HISTORIES, N_CALIBRATION unneeded: restores site 202; overrides need no restore and E08-001 reads 1000 and 20 from `entry describe`

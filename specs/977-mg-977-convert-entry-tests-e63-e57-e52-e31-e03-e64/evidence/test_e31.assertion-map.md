@@ -47,3 +47,9 @@ simulated song store (the kept-song count is now E31-060 on the recorded export 
 | 209 | "bounded dry run wrote" | analysis | E31-225 | exact |
 | 211 | "never of record: mode" | analysis | E31-228 | exact |
 | 212 | "FR-008 18 songs kept" | analysis | E31-229 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e31)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 125: album_briefs unneeded: the album briefs are the step list's (Python, research.r7_equiv_e31) and are read from steps.json (E31-010, E31-031)

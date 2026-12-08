@@ -42,3 +42,13 @@ no_rank_command, the catalog the only call) are checked on the recorded no-rank 
 New checks beyond the old file: E11-003 (rankers in order), E11-022 (prompt_attributes never named), E11-034 (crashed
 adherence), E11-039 (paper figures that agree), E11-041/042 (missing_objectives, unknown sense), E11-050 (real-dev run),
 E11-O10, E11-K01, E11-R01/R02, E11-F.
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e11)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 83: pools unneeded: the pool design is read from `entry describe` (E11-002, 48 pools of 32)
+site 84: pools unneeded: the seeds of each pool are in the recorded pools/*/pool.json of the planted root (4 pools of 6 at a non-registered seed base)
+site 86: tau unneeded: the rank correlation is computed by `mg_evidence entry analyze --entry E11`, read through the result of the recorded cases
+site 124: FIGURES unneeded: the figures are the analysis result read from the recorded cases (discordant_pools)
+site 128: FIGURES unneeded: restores site 124; nothing to restore

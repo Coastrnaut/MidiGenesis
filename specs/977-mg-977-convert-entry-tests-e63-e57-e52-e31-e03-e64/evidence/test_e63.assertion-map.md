@@ -33,3 +33,9 @@ covers 22. Not converted on this branch (the old file stays on disk and register
 | 202 | "US2-3 a dry E57 result is never used" | analysis | E63-18 | exact |
 | 207 | "FR-008 offline: no network or process module imported () (new: the step list's import lines as text)" | analysis | E63-OFFLINE | equivalent |
 | 254 | "E63 sizes: seeds 20261203..05, margin -0.15, bootstrap seed 20261203, E57 check at seed 2026 (new: describe)" | analysis | E63-01 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e63)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 36: RESAMPLES unneeded: the RESAMPLES test override (400, kOverrides) is passed to `entry analyze`
