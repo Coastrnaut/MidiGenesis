@@ -1,113 +1,50 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Convert the runner and process harnesses (MG-972)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `feat/mg-931-975-entries-runner` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The eight MG-666 runner tests become one C++ test program `r6_runner_harness` (tests/r6/runner/runner_harness.cpp, run
+by `mg_core_tests`, one case per CTest) that builds the planted root of plant.py itself and runs the retained runner and
+freeze.py as `python -I` subprocesses. `governance.r6_test_lists_per_area` becomes the cmake -P script
+tests/r6/process/test_lists_per_area.cmake. test_deviation.py and test_unvalidated_method.py stay Python (in-process
+imports, rule T4). Each old file is deleted in the commit that adds its proof (assertion map, mutation log, property
+comparison) under `evidence/`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang), CMake 3.25 script mode; the subject stays Python 3 (run_experiment.py,
+freeze.py, fixture analyses e90-e97)
+**Primary Dependencies**: tests/harness (`mg_test_harness`: subprocess, test-only sha256, JSON reader, Report)
+**Storage**: planted roots in fresh folders under the system temporary folder, removed afterwards
+**Testing**: CTest names and properties unchanged; MG-966 mutation driver for the mutation run and property comparison
+**Target Platform**: Windows x64 (runs of record), Linux and macOS development builds
+**Project Type**: test harness conversion
+**Performance Goals**: each case within its unchanged 600 s timeout
+**Constraints**: T1 (no expected value through the code under test; allow-lists declared), T2 (names, labels,
+RUN_SERIAL, timeout, working directory, skip reason, pass condition unchanged); inputs P only; no holdout access
+**Scale/Scope**: 8 + 1 converted tests (about 830 lines of Python), 3 retained
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- Principle I (platforms): no platform code beyond the Windows error-mode probe, which is guarded by `_WIN32` like the
+  old `sys.platform` check. PASS.
+- Qt-free core: the program links only `mg_test_harness`, no product library. PASS.
+- C++/CMake tooling first (owner 2026-12-04, Round 7 rule T4): Python only where the subject is retained Python run as a
+  subprocess or imported in-process by a retained test. PASS.
+- Offline, no spend, no holdout: planted roots and dry/registered runs on planted roots only. PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/r6/runner/runner_harness.cpp        # new: the eight cases
+tests/r6/process/test_lists_per_area.cmake  # new: the layout and name-snapshot check
+tests/governance/CMakeLists.txt           # registrations (mg_r7_converted_test + unchanged add_test properties)
+tests/r6/runner/test_{runner,method_gate,raw_p_only,wrong_build,bin_root,claim_table_rules,refuses_changed_hash,null_report}.py  # deleted
+tests/r6/process/test_test_lists_per_area.py  # deleted
+specs/972-.../evidence/                   # assertion maps, mutation cases and logs, property snapshots, mutation-run.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Post-design Constitution Check
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+Unchanged: PASS.
