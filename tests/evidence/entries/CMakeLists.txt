@@ -102,6 +102,8 @@ if(Python3_EXECUTABLE)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941)
+include("${CMAKE_CURRENT_LIST_DIR}/m3/CMakeLists.txt")  # Round 7 M3 (MG-938, MG-939)
+include("${CMAKE_CURRENT_LIST_DIR}/m6/CMakeLists.txt")  # Round 7 M6 (MG-945, MG-946)
 
 # Round 7 M5 (MG-942): E39 and E32. One oracle export per entry folder at main before the rewrites (19d282eb1, after
 # chores C29 and C35); the old tests load the oracle (load path only), the r7_equiv tests compare old and new.

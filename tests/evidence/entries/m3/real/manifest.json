@@ -1,0 +1,26 @@
+{
+ "files": {
+  "analyze_all.json": "7e3a6b21422a7f09b65d22d4a823db15cd9f059c2ac21dfedfe9a11e20d53d33",
+  "export_mgproj.json": "71473b251ef11d2d8dbfa0b35cfb59d1a79315c81550e9fdc355ca398d5fba76",
+  "export_mid.json": "b97b7bc26ec21e546bcd43ebbb41ba7fe0195b598c00a15e3dfda04ef4fad026",
+  "help.json": "c87e7a665e61ab39bf5941fd8a12bb057ee8aec5ec8530e3da0f572486b32aa8",
+  "lab_perturb.json": "053b043a887eb9300da8885075aaeebfc78fcc8e503fe9392c06fa3593e457e1",
+  "metrics.json": "7da6b849034875fa220305162fd1958163b99fcf60f09b234120d4d00a474e43",
+  "metrics_card.json": "5749a51b801ce9ef1345b50d87db6fc0605f597df8d1514f4b134008da1e3a91",
+  "plan_set.json": "3e3e8d8af286344cea4255be07f6dcec3ccf1a3945409f54602f6631ae37e05a",
+  "plan_set_cross.json": "a121e2bfeb2fdf273d418f3890f82a694b6ac75bab45d201dab0e3faa53a0d21",
+  "reproduce.json": "79a52afa57f37a7509feee1592cd93b45368e167aec449b78350f35a576d7dcf",
+  "smf_diff_events.json": "89f16ba283588cd2d9f6bfad4dda910f057823831d87a58f66712b12ba3fef03",
+  "smf_diff_events_same.json": "0a15b1a53efacf6f35ac1d37e9fb2416234f383383134a4b71b3564aa36e8706",
+  "smf_diff_notes.json": "2c4ff3fce2f5d05632ed9f09fe6f5814053c376ae90e76a999be5c19e3d5d425",
+  "smf_dump.json": "ae0bd037643e679ccdfda0009e204425892be25abf9dc10759fe3dac330b96ac",
+  "smf_write.json": "0b48f1da0bfd53195b567af89f383cfb0caef2d7f5dea048414e071546761232",
+  "snapshot.json": "f8c2b01f2d0f24538fa2eeeafb4cdaea29f5db48b94b522542b3dc1a1f1e9ee9",
+  "validity_matrix.json": "616b9b75d9705331b5134c15364c69d0136967fc6a997bece3be622f5431b9b0",
+  "validity_matrix_alternate.json": "b7c644e74eefd1ddac40709987433be61a031a310a87eb124676130e046af9b1",
+  "validity_matrix_contrast.json": "508d317c7935057a31349865128b9914fec490d3d01906022e73ef52e26c5b2e",
+  "validity_matrix_declared.json": "d372883f2b3858ec40cea22444f1338878452a711fd57889aef27e9dfaf62edf",
+  "validity_matrix_primary.json": "1a6ec13106ab52d345120e5acbe960440828391df787fbb501dada5a61c7f36e"
+ },
+ "source": "slot build of feat/mg-938-939-migration-wave3 on tests/fixtures/mgl/genres/rock.mgl (development song, seed 11); MG-938/939 condition 9; validity_matrix.json: the slot build on tests/fixtures/album/01_ignition.mgl (seed 20261203, no --engine-family); validity_matrix_<family>.json: tests/r6/e44/fixtures (chore C19 captures of the same song)"
+}

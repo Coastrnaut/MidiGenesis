@@ -7,6 +7,7 @@ and their sidecars only (printed before the run). Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -15,7 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 import freeze  # noqa: E402  (scripts/experiments, put on sys.path by entry_plant)
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e10" / "analysis.py"
+# Round 7 M6 (MG-945/946, B2): the pre-migration analysis from the oracle export (load path only)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e10" / "analysis.py"
 SONGS = "tests/fixtures/r6/main/songs"
 SIDECARS = "tests/fixtures/r6/main/sidecars"
 HELP = "usage:\n  midigenesis campaign CAMPAIGN.json --dir DIR [--max-jobs N] [--guard on|off]\n"

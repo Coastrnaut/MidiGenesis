@@ -1,0 +1,45 @@
+{
+ "command": "smf diff",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "added": 0,
+  "diffs": [],
+  "drop_items": 5,
+  "exact": 1735,
+  "f1": {
+   "f1": 1.0,
+   "fn": 0,
+   "fp": 0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "tp": 1735,
+   "unmatched": 0
+  },
+  "identical": true,
+  "inputs": {
+   "a": {
+    "name": "full_composition.mid",
+    "sha256": "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc"
+   },
+   "b": {
+    "name": "re.mid",
+    "sha256": "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc"
+   }
+  },
+  "lost": 0,
+  "metre_identical": true,
+  "notes_a": 1735,
+  "notes_b": 1735,
+  "outcome": "identical",
+  "reported": [],
+  "schema": "mg.smf.diff/1",
+  "tempo_identical": true,
+  "unreported": [],
+  "what": "notes"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
