@@ -1427,6 +1427,7 @@ def forward_op(args):
         return EXIT["io"]
     sys.stdout.flush()
     env = dict(os.environ, MG_OP_PYTHON=sys.executable)
+    env.setdefault("MG_EVIDENCE_PYTHON", sys.executable)  # mg_evidence reads this name
     return subprocess.run([str(tool), "op", *args], env=env).returncode
 
 
