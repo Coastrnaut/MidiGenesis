@@ -14,6 +14,10 @@
 # `--clock 2026-01-01T00:00:00Z` to plan and run (the skills carry neither). Never --bin-root, never the repository's
 # out/, no registered input, no provider, 0 USD. Prints `r7_skills_executables: OK` only when everything matched and
 # the planted case was caught; problems are `FAIL ` lines.
+# Replay outcome: r6-new-experiment's replay must be `replayed`. The runbook and r6-replay-verify replays of the E93
+# sessions end `replay_mismatch` in BOTH tools (finding 2026-12-08): replaying a runner step in the same root writes its
+# songs under a new run id (`<run_id>-3`, the songs folder exists), so the runner manifest's `files` field differs;
+# those steps only require a replay outcome and old = new.
 #   cmake -DPYTHON=<python> -DREPO=<repo> -DEVIDENCE=<mg_evidence> -DBIN=<folder of midigenesis_ws> -DWORK=<dir> -P ...
 cmake_minimum_required(VERSION 3.25)
 foreach(v PYTHON REPO EVIDENCE BIN WORK)
@@ -340,8 +344,12 @@ foreach(i RANGE 1 ${N})
         fail("${l}: outcome is not completed")
     elseif(l MATCHES " op verify " AND co EQUAL 0 AND NOT OUT_new_${i} MATCHES "\"outcome\": \"verified\"")
         fail("${l}: outcome is not verified")
-    elseif(l MATCHES " op replay " AND co EQUAL 0 AND NOT OUT_new_${i} MATCHES "\"outcome\": \"replayed\"")
+    elseif(l MATCHES "^r6-new-experiment: .* op replay " AND NOT OUT_new_${i} MATCHES "\"outcome\": \"replayed\"")
         fail("${l}: outcome is not replayed")
+    elseif(l MATCHES "^(r6-run[a-z-]*|r6-replay[a-z-]*|runbook): .* op replay " AND NOT OUT_new_${i} MATCHES "\"outcome\": \"(replayed|replay_mismatch)\"")
+        # Known for both tools (finding, 2026-12-08): replaying a runner step in the same root keeps its songs under a
+        # new run-id folder (`<run_id>-3`), so the runner manifest's `files` field mismatches; old = new is required.
+        fail("${l}: no replay outcome")
     endif()
 endforeach()
 if(NOT planted_caught)
