@@ -22,17 +22,11 @@
 #else
 #define MG_PLATFORM_WINDOWS 0
 #endif
-#if defined(__APPLE__)
-#define MG_PLATFORM_MACOS 1
-#else
-#define MG_PLATFORM_MACOS 0
-#endif
 
 namespace mg::platform {
 
 // ---- traits ------------------------------------------------------------------------------------------------------
 inline constexpr bool kWindows = MG_PLATFORM_WINDOWS != 0;
-inline constexpr bool kMacOS = MG_PLATFORM_MACOS != 0;
 inline constexpr std::string_view kPlatformName = kWindows ? "windows" : "posix";
 inline constexpr std::string_view kExecutableSuffix = kWindows ? ".exe" : "";
 inline constexpr std::string_view kTextNewline = kWindows ? "\r\n" : "\n";
@@ -97,12 +91,6 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // is writable by this process and the sidecar is not; returns the sidecars changed (empty when nothing was needed or
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
-
-// True where the SQLite a build may use keeps "<db>-wal" and "<db>-shm" after the last connection closes (chore F6-3b,
-// docs/lab/macos.md MAC-RUN-014: Apple's /usr/lib/libsqlite3, which Homebrew Qt links, persists the WAL). There a
-// writable store checkpoints and leaves WAL mode itself when it closes, so a closed workspace is one file, as it is
-// with the stock SQLite on Windows and Linux (which delete both files on the last close; false there).
-inline constexpr bool kSqliteMayKeepWalAfterClose = kMacOS;
 
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
