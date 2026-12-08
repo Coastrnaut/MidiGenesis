@@ -593,7 +593,9 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
 # MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report)
+# MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
+# the planted copy must be reported.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
