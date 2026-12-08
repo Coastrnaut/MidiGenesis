@@ -4,8 +4,8 @@ Commands, envelope and exit codes are the M1 ones (entry.h): `entry describe --e
 --run DIR --mode dry|registered [--test-overrides FILE]`, `entry check-result RESULT.json`. Refusals: exit 7
 `entry.refused.recorded.*` and `entry.refused.overrides_registered`; exit 5 `entry.validation.missing_key|key_type`;
 exit 2 unknown entry. The result object equals the old `analyze(ctx)` return value; `exclusions` equal the old
-`ctx.exclude` calls in order; `stats_calls` equal the old stats.CALLS lines (E35: wilson per interval and rule_of_three
-when computed... in call order; E41: rule_of_three per held pair, then the nominal one; E46: none, median is not logged).
+`ctx.exclude` calls in order; `stats_calls` equal the old stats.CALLS lines (E35: one wilson line per interval row field, overall then per class then per path; the rule of three is
+computed inline as in the old script and not logged; E41: rule_of_three per held pair, then the nominal one; E46: none, median is not logged).
 
 ## Studio replies read
 
