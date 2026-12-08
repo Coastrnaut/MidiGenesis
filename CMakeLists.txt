@@ -87,6 +87,27 @@ if(MIDIGENESIS_BUILD_TESTS)
     # MG-836: development tools (mg_repo_check), never installed; tests register checks with mg_add_repo_check.
     add_subdirectory(tools)
     add_subdirectory(tests)
+    # MAC-RUN-017 (2026-12-08): the thin run_experiment.py and studio.py (MG-963/964) find mg_evidence through
+    # MG_EVIDENCE, else a fixed list of preset folders that misses macOS (macos-appleclang, build/ci). Every test gets
+    # the mg_evidence of the build under test, so no platform or preset depends on that list and no stale tree is
+    # picked up. A test that sets MG_EVIDENCE itself keeps its own value. The scripts are not changed.
+    if(TARGET mg_evidence AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)  # DIRECTORY form of the test properties
+        function(_mg_tests_set_evidence dir)
+            get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+            foreach(_t IN LISTS _tests)
+                get_test_property(${_t} ENVIRONMENT DIRECTORY "${dir}" _env)
+                if(NOT _env MATCHES "MG_EVIDENCE=")
+                    set_property(TEST ${_t} DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
+                endif()
+            endforeach()
+            get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+            foreach(_s IN LISTS _subs)
+                _mg_tests_set_evidence("${_s}")
+            endforeach()
+        endfunction()
+        _mg_tests_set_evidence("${CMAKE_CURRENT_SOURCE_DIR}/tests")
+        _mg_tests_set_evidence("${CMAKE_CURRENT_SOURCE_DIR}/tools")
+    endif()
 endif()
 
 include(MidiGenesisInstall)
