@@ -1,0 +1,71 @@
+{
+ "command": "reproduce",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "build": {
+   "buildType": "Release",
+   "compiler": "MSVC 19.51.36260.0",
+   "engineVersion": "midigenesis 0.1.0",
+   "fpMode": "precise"
+  },
+  "build_match": "unknown",
+  "engine_mode": "default",
+  "expected": {},
+  "file": "pop.mgl",
+  "mismatches": [],
+  "outcome": "not_compared",
+  "plan_sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040",
+  "seed": 2026,
+  "smf_sha256": "dcc6dd6c81777cb72a4093dd223adf67894b96a92b54a147b4769004878dc87c",
+  "source": "file",
+  "tracks": [
+   {
+    "bytes": 157,
+    "index": 0,
+    "name": "Open Shutters",
+    "sha256": "f6046ec4e6c289b960a23db769df6cd3ae6877351514c7e510af6f478d3088b7"
+   },
+   {
+    "bytes": 7289,
+    "index": 1,
+    "name": "DRUMS",
+    "sha256": "5368d0b6454f24520838722fe86f572883e404ff70d962107819f1d49ffcc9b2"
+   },
+   {
+    "bytes": 1175,
+    "index": 2,
+    "name": "BASS",
+    "sha256": "c2bf83de1ddd8debe7230df2710a15a2f807b70cc4ba3011163660fa5e540994"
+   },
+   {
+    "bytes": 4631,
+    "index": 3,
+    "name": "KEYS",
+    "sha256": "eba5ce11273db06ba66378fc2b5a13864ae08abb33316005349900040f371617"
+   },
+   {
+    "bytes": 1346,
+    "index": 4,
+    "name": "PAD",
+    "sha256": "f806796b5d50b6d65b9a8c79b1b58a7177ffa27fe3eeca2a508970a72726ecb6"
+   },
+   {
+    "bytes": 903,
+    "index": 5,
+    "name": "LEAD",
+    "sha256": "fd14853366568940b07e2c59077517fc17a35f35f9ee30f854fd2187a6dea49e"
+   },
+   {
+    "bytes": 898,
+    "index": 6,
+    "name": "HOOK_LINE",
+    "sha256": "7b98ffa15f82c261d2f33ddb862109b432a897a6e9a6e1701854196d2cb15e11"
+   }
+  ]
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -411,8 +411,8 @@ mg::Json committedAt(const fs::path& root, const std::string& folder) {
 
 }  // namespace
 
-mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root) {
-    const auto man = readJson(runDir / "manifest.json");
+mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root, const mg::Json* manifest) {
+    const auto man = manifest ? std::optional<mg::Json>(*manifest) : readJson(runDir / "manifest.json");
     if (!man || !man->isObject())
         throw EvidenceError(kExitIo, "evidence.io.manifest", pathToUtf8(runDir.filename()) + ": manifest.json missing or not JSON");
     Inputs in;

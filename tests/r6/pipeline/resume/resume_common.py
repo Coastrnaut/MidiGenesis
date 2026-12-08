@@ -1,7 +1,10 @@
 """MG-789 helpers for the resume tests: start `evidence.py run-all` on a planted root paused at a kill point, kill its
 whole process tree (taskkill /F /T), resume it, and read the bundle's content root. Nothing here touches the
-repository itself; every run folder is called `run` so content roots compare across parents."""
+repository itself; every run folder is called `run` so content roots compare across parents. MG-950: the tool under
+test is pipeline_plant.TOOL (evidence.py, or `mg_evidence run-all` with --evidence EXE); Linux kills the process group."""
 import json
+import os
+import signal
 import subprocess
 import sys
 import time
@@ -38,9 +41,10 @@ def killed(p, bins, parent, at, timeout=300):
     (folder, None) when the run ended without reaching the point."""
     out = p.tmp / parent / "run"
     marker = p.tmp / f"{parent}-pause.txt"
-    cmd = [sys.executable, "-I", str(PP.EVIDENCE), *run_args(p, bins, out), "--root", str(p.root),
-           "--test-pause-file", str(marker), "--test-pause-at", str(at)]
-    proc = subprocess.Popen(cmd, cwd=str(p.tmp), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    cmd = PP.tool_cmd(*run_args(p, bins, out), "--root", str(p.root), "--test-pause-file", str(marker),
+                      "--test-pause-at", str(at))
+    proc = subprocess.Popen(cmd, cwd=str(p.tmp), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            **({} if os.name == "nt" else {"start_new_session": True}))
     label, end = None, time.monotonic() + timeout
     while time.monotonic() < end:
         if marker.is_file():
@@ -54,7 +58,13 @@ def killed(p, bins, parent, at, timeout=300):
     # Load-robust (chore C8, 2026-12-06): under parallel ctest and build load taskkill itself can fail to start
     # (0xC0000142) or the tree can take long to end; the kill is tried again, at most 3 times, and the wait is 300 s.
     for _ in range(3):
-        subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], capture_output=True)
+        else:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
         try:
             proc.wait(timeout=300)
             break

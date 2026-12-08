@@ -5,6 +5,7 @@
 #include "midigenesis/core/json.h"
 
 #include <optional>
+#include <vector>
 #include <string>
 
 namespace mgevidence {
@@ -19,5 +20,9 @@ struct SelfcheckOptions {
 };
 
 mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o);
+// MG-950 run-all: evidence.py preflight(root, reg, a, run) and postflight(root, run, entries) without the file write.
+std::vector<mg::Json> selfcheckPreflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o,
+                                         const fs::path& run);
+std::vector<mg::Json> selfcheckPostflight(const fs::path& root, const fs::path& run, const mg::Json& entries);
 
 }  // namespace mgevidence

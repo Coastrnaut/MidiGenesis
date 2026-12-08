@@ -301,6 +301,10 @@
         "test_pipeline_reuse.py",
         "test_power.py",
         "test_recording_step.py",
+        "test_runner_context.py",
+        "run_entry_check.py",
+        "run_rendering_check.py",
+        "run_all_check.py",
         "test_release.py",
         "test_raw_p_only.py",
         "test_refuses_changed_hash.py",
@@ -323,6 +327,11 @@
         "test_e02_entry.py",
         "test_e29_entry.py",
         "test_e17_entry.py",
+        "test_e43_entry.py",
+        "test_e63_entry.py",
+        "test_e57_entry.py",
+        "test_e52_entry.py",
+        "test_e31_entry.py",
         "equiv_m6.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
