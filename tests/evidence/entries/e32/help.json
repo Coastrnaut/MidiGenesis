@@ -1,0 +1,625 @@
+{
+ "command": "help",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "commands": [
+   {
+    "id": "info"
+   },
+   {
+    "id": "snapshot"
+   },
+   {
+    "id": "do"
+   },
+   {
+    "id": "analyze seeds"
+   },
+   {
+    "id": "audit export"
+   },
+   {
+    "id": "provider list"
+   },
+   {
+    "id": "provider show"
+   },
+   {
+    "id": "provider select"
+   },
+   {
+    "id": "provider send"
+   },
+   {
+    "id": "consent show"
+   },
+   {
+    "id": "consent record"
+   },
+   {
+    "id": "budget show"
+   },
+   {
+    "id": "budget check"
+   },
+   {
+    "id": "budget set"
+   },
+   {
+    "id": "keys list"
+   },
+   {
+    "id": "keys add"
+   },
+   {
+    "id": "keys import"
+   },
+   {
+    "id": "keys remove"
+   },
+   {
+    "id": "keys caps"
+   },
+   {
+    "id": "role list"
+   },
+   {
+    "id": "role show"
+   },
+   {
+    "id": "role run"
+   },
+   {
+    "id": "proposals list"
+   },
+   {
+    "id": "proposals show"
+   },
+   {
+    "id": "proposals accept"
+   },
+   {
+    "id": "proposals reject"
+   },
+   {
+    "id": "critique run"
+   },
+   {
+    "id": "critique list"
+   },
+   {
+    "id": "critique show"
+   },
+   {
+    "id": "critique check"
+   },
+   {
+    "id": "critique counterfactual"
+   },
+   {
+    "id": "critique consistency"
+   },
+   {
+    "id": "adherence"
+   },
+   {
+    "id": "toolsafety audit"
+   },
+   {
+    "id": "toolsafety limits"
+   },
+   {
+    "id": "toolsafety inject"
+   },
+   {
+    "id": "toolsafety propose-only"
+   },
+   {
+    "id": "toolsafety fuzz"
+   },
+   {
+    "id": "export"
+   },
+   {
+    "id": "analyze"
+   },
+   {
+    "id": "metrics"
+   },
+   {
+    "id": "album create",
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "file": {
+       "description": "mg.album/1 JSON file",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "keys": {
+       "description": "album keys, comma-separated, e.g. C_major,A_minor",
+       "maxLength": 200,
+       "minLength": 1,
+       "type": "string"
+      },
+      "reason": {
+       "maxLength": 2000,
+       "minLength": 1,
+       "type": "string"
+      },
+      "title": {
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   },
+   {
+    "id": "album add-track",
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "album_base": {
+       "description": "album token the change is prepared against, default the head",
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      },
+      "id": {
+       "maxLength": 32,
+       "minLength": 1,
+       "pattern": "^[a-z0-9][a-z0-9-]*$",
+       "type": "string"
+      },
+      "mgl": {
+       "description": "the track's MGL plan (needs KEY)",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "reason": {
+       "maxLength": 2000,
+       "minLength": 1,
+       "type": "string"
+      },
+      "slot": {
+       "enum": [
+        "opener",
+        "up",
+        "down",
+        "closer",
+        "unassigned"
+       ],
+       "type": "string"
+      },
+      "title": {
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "mgl",
+      "id"
+     ],
+     "type": "object"
+    }
+   },
+   {
+    "id": "album order"
+   },
+   {
+    "id": "album check"
+   },
+   {
+    "id": "album export"
+   },
+   {
+    "id": "album relations"
+   },
+   {
+    "id": "bench run"
+   },
+   {
+    "id": "metrics card"
+   },
+   {
+    "id": "screen"
+   },
+   {
+    "id": "branch list"
+   },
+   {
+    "id": "branch create"
+   },
+   {
+    "id": "branch switch"
+   },
+   {
+    "id": "branch diff"
+   },
+   {
+    "id": "branch merge"
+   },
+   {
+    "id": "branch promote"
+   },
+   {
+    "id": "revision restore"
+   },
+   {
+    "id": "revision show"
+   },
+   {
+    "id": "history list"
+   },
+   {
+    "id": "history search"
+   },
+   {
+    "id": "plan show"
+   },
+   {
+    "id": "plan lint"
+   },
+   {
+    "id": "plan diff"
+   },
+   {
+    "id": "plan apply"
+   },
+   {
+    "id": "edit apply"
+   },
+   {
+    "id": "lock list"
+   },
+   {
+    "id": "lock add"
+   },
+   {
+    "id": "lock remove"
+   },
+   {
+    "id": "reproduce"
+   },
+   {
+    "id": "lab arm"
+   },
+   {
+    "id": "lab plant",
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "branch": {
+       "description": "branch whose head the envelope reports",
+       "maxLength": 256,
+       "minLength": 1,
+       "type": "string"
+      },
+      "compile_seed": {
+       "description": "MGL compile seed (default 20261203, the R6-004 freeze)",
+       "maxLength": 18,
+       "minLength": 1,
+       "pattern": "^[0-9]+$",
+       "type": "string"
+      },
+      "labels_out": {
+       "description": "label document output (JSON)",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "level": {
+       "description": "1..4",
+       "maxLength": 18,
+       "minLength": 1,
+       "pattern": "^[0-9]+$",
+       "type": "string"
+      },
+      "out": {
+       "description": "output song (.mgproj or .mid)",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "overwrite": {
+       "type": "boolean"
+      },
+      "song": {
+       "description": "song file: .mgl/.json (compiled with --compile-seed), .mid or .mgproj",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "song_id": {
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "transform": {
+       "maxLength": 32,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "required": [
+      "song",
+      "transform",
+      "level"
+     ],
+     "type": "object"
+    }
+   },
+   {
+    "id": "lab detect"
+   },
+   {
+    "id": "lab rank"
+   },
+   {
+    "id": "lab critic-ablation"
+   },
+   {
+    "id": "lab critique-loop"
+   },
+   {
+    "id": "lab qd"
+   },
+   {
+    "id": "lab retry"
+   },
+   {
+    "id": "theory check"
+   },
+   {
+    "id": "theory key"
+   },
+   {
+    "id": "theory export-notes"
+   },
+   {
+    "id": "theory fixtures generate"
+   },
+   {
+    "id": "theory fixtures check"
+   },
+   {
+    "id": "theory fixtures check-definitions"
+   },
+   {
+    "id": "theory fixtures write-manifest"
+   },
+   {
+    "id": "run"
+   },
+   {
+    "id": "replay"
+   },
+   {
+    "id": "song create"
+   },
+   {
+    "id": "song status"
+   },
+   {
+    "id": "validity metamorphic"
+   },
+   {
+    "id": "validity levels"
+   },
+   {
+    "id": "validity matrix"
+   },
+   {
+    "id": "validity critique-set write"
+   },
+   {
+    "id": "validity critique-set check"
+   },
+   {
+    "id": "validity paraphrase-audit"
+   },
+   {
+    "id": "validity plan-fields"
+   },
+   {
+    "id": "lab check-set"
+   },
+   {
+    "id": "mgl grammar"
+   },
+   {
+    "id": "mgl diagnostics"
+   },
+   {
+    "id": "mgl fuzz"
+   },
+   {
+    "id": "mgl roundtrip"
+   },
+   {
+    "id": "mgl validate"
+   },
+   {
+    "id": "mgl repair"
+   },
+   {
+    "id": "album arc"
+   },
+   {
+    "id": "album motif-map"
+   },
+   {
+    "id": "album duplicates",
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "album": {
+       "description": "album revision token, default the head",
+       "maxLength": 128,
+       "minLength": 1,
+       "type": "string"
+      }
+     },
+     "type": "object"
+    }
+   },
+   {
+    "id": "album sequence"
+   },
+   {
+    "id": "auto run"
+   },
+   {
+    "id": "auto album",
+    "params_schema": {
+     "additionalProperties": false,
+     "properties": {
+      "album_brief": {
+       "description": "mg.auto.album_brief/1 file: the mg.album/1 album with tracks, one MGL plan per track, locked tracks",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "album_patience": {
+       "description": "passes without album improvement before stopping, 1..10 (default 1)",
+       "type": "integer"
+      },
+      "budget": {
+       "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0",
+       "maxLength": 4096,
+       "minLength": 2,
+       "type": "string"
+      },
+      "passes": {
+       "description": "album repair passes 1..10 (default 3)",
+       "type": "integer"
+      },
+      "provider": {
+       "description": "offline or mock; any other name is refused (exit 7)",
+       "maxLength": 64,
+       "minLength": 1,
+       "type": "string"
+      },
+      "scripts": {
+       "description": "mg.auto.album_scripts/1 file: mock scripts per track for repairs (provider mock)",
+       "maxLength": 4096,
+       "minLength": 1,
+       "type": "string"
+      },
+      "stop": {
+       "description": "inline JSON {patience, margin, max_iterations} of each track loop",
+       "maxLength": 4096,
+       "minLength": 2,
+       "type": "string"
+      }
+     },
+     "required": [
+      "album_brief"
+     ],
+     "type": "object"
+    }
+   },
+   {
+    "id": "auto status"
+   },
+   {
+    "id": "auto log"
+   },
+   {
+    "id": "auto curve"
+   },
+   {
+    "id": "auto faults"
+   },
+   {
+    "id": "auto stop"
+   },
+   {
+    "id": "analyze form-score"
+   },
+   {
+    "id": "lab attributes"
+   },
+   {
+    "id": "lab seam-table"
+   },
+   {
+    "id": "lab lock-cases"
+   },
+   {
+    "id": "smf dump"
+   },
+   {
+    "id": "smf diff"
+   },
+   {
+    "id": "smf write"
+   },
+   {
+    "id": "mgl ablate"
+   },
+   {
+    "id": "plan set"
+   },
+   {
+    "id": "lab control"
+   },
+   {
+    "id": "lab perturb"
+   },
+   {
+    "id": "corpus census"
+   },
+   {
+    "id": "corpus read"
+   },
+   {
+    "id": "corpus attributes"
+   },
+   {
+    "id": "corpus taxonomy"
+   },
+   {
+    "id": "corpus holdout-verify"
+   },
+   {
+    "id": "stats describe"
+   },
+   {
+    "id": "stats paired"
+   },
+   {
+    "id": "stats proportion"
+   },
+   {
+    "id": "stats association"
+   },
+   {
+    "id": "stats adjust"
+   },
+   {
+    "id": "stats bootstrap"
+   },
+   {
+    "id": "stats power"
+   },
+   {
+    "id": "stats multiverse"
+   },
+   {
+    "id": "stats validate"
+   }
+  ],
+  "schema": "mg.studio.catalog/1"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

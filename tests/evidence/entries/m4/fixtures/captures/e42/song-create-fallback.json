@@ -1,0 +1,124 @@
+{
+ "command": "song create",
+ "content_hash": "76c416a92ab7ca1c987796be53367360d09dcee38baa40a692d958e299d5ecb7",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "abandoned": [],
+  "brief_file": {
+   "file": "brief.json",
+   "sha256": "232d4d311e9561e37a3959f2bbccd28cfc8f5c824f280d2753fd0cc2d47a07ec",
+   "source": "brief_targets"
+  },
+  "brief_sha256": "2f0c0ad3e0191723d84bb9e95af6563ecb446c0918be52b35961856991226b0f",
+  "calls": 0,
+  "draft": "song-2f0c0ad3e019",
+  "fallback": {
+   "reason": "offline by default: no provider was selected (--provider)",
+   "used": false
+  },
+  "generation_plan_sha256": "eb4988b55951dd9d97600f06a572e456a06438f71611110a44550b1fffc4e575",
+  "genre": {
+   "available": [
+    "progressive_trance",
+    "techno",
+    "ambient",
+    "synthwave",
+    "classical",
+    "cinematic",
+    "jazz",
+    "progressive_rock",
+    "piano_solo",
+    "experimental",
+    "house",
+    "deep_house",
+    "drum_and_bass",
+    "halftime_bass",
+    "breakbeat",
+    "uk_two_step",
+    "electro",
+    "downtempo",
+    "trip_hop",
+    "chiptune",
+    "folk_waltz",
+    "bluegrass_breakdown",
+    "celtic_jig",
+    "slip_jig",
+    "singer_songwriter",
+    "country_shuffle",
+    "bebop",
+    "cool_jazz",
+    "bossa_nova",
+    "jazz_waltz",
+    "jazz_blues",
+    "modal_jazz",
+    "latin_jazz",
+    "chorale",
+    "baroque_fugue",
+    "minuet",
+    "nocturne",
+    "sonata_allegro",
+    "march",
+    "renaissance_polyphony",
+    "dark_ambient",
+    "drone_meditation",
+    "ambient_piano",
+    "generative_ambient",
+    "serial_twelve_tone",
+    "minimalist_process",
+    "stochastic_sieve",
+    "fractal_lsystem",
+    "polymetric_additive",
+    "spectral_drift",
+    "funk",
+    "boom_bap",
+    "pop",
+    "rock",
+    "lofi_hiphop",
+    "rnb",
+    "trap"
+   ],
+   "default": "synthwave",
+   "fallback_announced": true,
+   "requested": "zydeco",
+   "used": "synthwave"
+  },
+  "outcome": "reached",
+  "plan": {
+   "attempt": "evt_01a25445-4b36-77fa-89b7-df9be808e008",
+   "divergences": [],
+   "source": "offline_fallback",
+   "status": "offline_fallback",
+   "text_sha256": "8a7f3b86546d4cd3c9f1f69d27d784df05fa902670c558c1e94fd92e0602b8f8"
+  },
+  "plan_output": {
+   "bytes": 1023,
+   "format": "mgl",
+   "sha256": "eb4988b55951dd9d97600f06a572e456a06438f71611110a44550b1fffc4e575",
+   "written": true
+  },
+  "resumed": false,
+  "review": {
+   "not_restored": [
+    {
+     "field": "sections",
+     "reason": "the reviewed plan does not validate as MGL (mgl.sem.unknown_reference, mgl.sem.unknown_reference, mgl.sem.unknown_reference)"
+    }
+   ],
+   "restored": []
+  },
+  "revision": {
+   "branch": "song-2f0c0ad3e019",
+   "content_hash": "32bd77c48657b290e4f45416fe905b1fad817417f2bbde28234de59cd904598c",
+   "id": "rev_01a25445-4b40-7525-9559-43397332b84e"
+  },
+  "seed": 20261203,
+  "step": "generate"
+ },
+ "revision": "rev_01a25445-4b26-7ffe-8a65-062f802b50d6",
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "the brief's genre hint 'zydeco' names no genre profile of this build; the plan used 'synthwave'",
+  "the brief's sections were not applied to the plan (its tracks name the plan's own sections); the plan's sections were kept"
+ ]
+}

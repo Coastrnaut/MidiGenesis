@@ -29,6 +29,64 @@ CLOCK = ["--clock", "2026-01-01T00:00:00Z", "--seed", "7"]
 SESSION_FILES = ("transcript.jsonl", "chain-head.txt", "session.json", "plan.json", "catalog.json", "inputs.jsonl",
                  "scratch-state.json", "rejected.jsonl")
 problems = []
+# MG-959b planted drafts (never run; only read by the lint): every rule, imports of experiment modules, shapes the
+# scanner must read as the ast does (attribute chains, a chain over a call, a call split over lines, f-string fields,
+# keyword arguments, comprehensions, dict displays, the listed fixture four folders up)
+LINT_RUN = '''"""Planted lint draft."""
+import random
+import time, datetime
+import subprocess
+import helper
+from seeded import value
+from socket import socket as sock
+from pathlib import Path
+import pathlib
+
+x = random.random()
+t = time.time()
+n = datetime.datetime.now()
+d = datetime.date.today()
+os.system("x")
+y = os.popen(
+    "y")
+h = hash("a")
+for k in {1, 2}:
+    pass
+for k in {1: 2}:
+    pass
+s = [v for v in set([3, 4])]
+u = {a for a in
+     frozenset((1,))}
+data = open("../../../../fx/a.txt").read()
+other = open("../../../../fx/b.txt")
+inside = Path("results/x.json")
+far = pathlib.Path("/elsewhere/x")
+kw = open(file="../../../../fx/c.txt")
+r = random.Random()
+q = random.Random(4)
+v = (random
+     .choice([1]))
+msg = f"{time.time()} and {x!r:>{len(msg)}}"
+g = foo().time.time()
+w = random.seed(a=1)
+
+
+def later(path="../../../../fx/d.txt"):
+    return open(path), open(("../../../../fx/e.txt"))
+'''
+LINT_HELPER = '''import requests
+import http.client
+from urllib import request
+for x in {1, 2}:
+    print(x)
+'''
+LINT_SEEDED = '''import random
+import time
+random.seed(7)
+value = random.random()
+rng = random.Random()
+stamp = time.time_ns()
+'''
 
 
 def run(tool, args, a):
@@ -371,6 +429,17 @@ def case_new_experiment(a, work):
         op("freeze demo3", "freeze", "demo3", *R)
         if tree(exp / "demo") != before:
             problems.append(f"{tool}: freezing demo3 changed demo (add-only)")
+        # MG-959b: the reproducibility lint and its repository domain on planted drafts (findings only, never a refusal)
+        op("new-experiment lintdemo", "new-experiment", "lintdemo", *R)
+        fill(exp / "lintdemo", "offline")
+        (exp / "lintdemo" / "run.py").write_text(LINT_RUN, encoding="utf-8")
+        (exp / "lintdemo" / "helper.py").write_text(LINT_HELPER, encoding="utf-8")
+        (exp / "lintdemo" / "seeded.py").write_text(LINT_SEEDED, encoding="utf-8")
+        fixtures(exp / "lintdemo", [{"path": "fx/a.txt", "sha256": good}])
+        op("freeze lintdemo", "freeze", "lintdemo", *R)
+        (exp / "lintdemo" / "prereg.lock.json").unlink()
+        fixtures(exp / "lintdemo", [])
+        op("freeze lintdemo without the listed fixture", "freeze", "lintdemo", *R)
         return res
     res = both(steps, a, root)
     compare_trees("experiment files", tree(res["old"][1]), tree(res["new"][1]))
@@ -379,6 +448,25 @@ def case_new_experiment(a, work):
         if not lock.is_file():
             problems.append(f"{tool}: no lock for the valid draft")
     planted("a changed scaffold byte", tree_diff({"prereg.md": b"a\r\n"}, {"prereg.md": b"a\n"}) == ["prereg.md"])
+    # MG-959b: the planted drafts must give findings of every rule (so equal locks are not equal empty lists), and the
+    # comparison must catch one changed finding
+    lock = res["new"][1] / "docs" / "lab" / "experiments" / "lintdemo" / "prereg.lock.json"
+    lint = json.loads(lock.read_text(encoding="utf-8")).get("lint", []) if lock.is_file() else []
+    rules = {f["rule"] for f in lint}
+    want = {"unseeded-random", "wall-clock", "unlisted-read", "subprocess-or-socket", "hash-order"}
+    if rules != want or {f["file"] for f in lint} != {"run.py", "helper.py", "seeded.py"}:
+        problems.append(f"lint findings: rules {sorted(rules)} files {sorted({f['file'] for f in lint})}")
+    old_res = [o for label, o in res["old"][0] if label.startswith("freeze lintdemo")]
+    new_res = [o for label, o in res["new"][0] if label.startswith("freeze lintdemo")]
+    if len(old_res) != 2 or [o[1] for o in old_res] != [n[1] for n in new_res]:
+        problems.append("lint: the freeze outputs differ between the tools")
+    elif old_res[0][1] == old_res[1][1]:
+        problems.append("lint: listing the fixture did not change the unlisted-read findings (repository domain)")
+    if lint:
+        moved = [dict(f) for f in lint]
+        moved[0]["line"] += 1
+        planted("a changed lint finding", same_outputs("lint", (0, json.dumps(lint).encode(), b""),
+                                                       (0, json.dumps(moved).encode(), b"")) is not None)
 
 
 def main():

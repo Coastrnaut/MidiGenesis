@@ -1,0 +1,2185 @@
+{
+ "command": "album duplicates",
+ "content_hash": "00d604296c4ce0c3a0b975cfcd69258c20772bede333adac2410473dc86f718e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "album": {
+   "hash": "25eaf4a23ad3383f959d635940c4e4bfa6afcf83fc9963115f203f362e436043",
+   "number": 4,
+   "token": "a4-25eaf4a23ad3383f959d635940c4e4bfa6afcf83fc9963115f203f362e436043",
+   "tracks": 3
+  },
+  "note": "a similarity measurement with declared motif uses masked, not a judgement of originality or merit",
+  "order": [
+   "t1",
+   "t2",
+   "t3"
+  ],
+  "outcome": "flagged",
+  "report": {
+   "detector": {
+    "guard_version": "mg-746/1",
+    "library": "shared detector library",
+    "mask": "whole uses (every type except fragmented) of each declared bible motif, located by mg.album.motif_map/1",
+    "representations_version": "mg-743/1",
+    "spans": "one pitched track inside one declared section, else inside consecutive 8-bar spans",
+    "voices": "all"
+   },
+   "masked": [],
+   "min_span_set": 8,
+   "motifs": [
+    {
+     "name": "RIFF",
+     "status": "searched"
+    }
+   ],
+   "not_measured": [],
+   "pairs": [
+    {
+     "a": "t1",
+     "b": "t2",
+     "flags": [],
+     "reference": {
+      "a_vs_b": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "b_vs_a": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "detector": "near_literal_ngram",
+      "role": "reference only; never part of the verdict",
+      "threshold": 0.35,
+      "version": "mg-085/1"
+     },
+     "span_max": {
+      "contour": 0.25,
+      "interval": 0.0,
+      "onset": 0.875
+     },
+     "spans_compared": 768,
+     "spans_too_small": 672,
+     "verdict": "clear",
+     "whole": [
+      {
+       "containment_a_in_b": 0.0,
+       "containment_b_in_a": 0.0,
+       "known": true,
+       "n": 6,
+       "representation": "interval",
+       "resemblance": 0.0,
+       "shared": 0,
+       "size_a": 425,
+       "size_b": 317,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.15841584158415842,
+       "containment_b_in_a": 0.11347517730496454,
+       "known": true,
+       "n": 6,
+       "representation": "contour",
+       "resemblance": 0.07079646017699115,
+       "shared": 16,
+       "size_a": 101,
+       "size_b": 141,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.06048387096774194,
+       "containment_b_in_a": 0.25862068965517243,
+       "known": true,
+       "n": 2,
+       "representation": "onset",
+       "resemblance": 0.05154639175257732,
+       "shared": 15,
+       "size_a": 248,
+       "size_b": 58,
+       "unit": "bars",
+       "version": "mg-743/1"
+      }
+     ]
+    },
+    {
+     "a": "t1",
+     "b": "t3",
+     "flags": [
+      {
+       "kind": "whole",
+       "n": 6,
+       "representation": "interval",
+       "shared": 425,
+       "size_a": 425,
+       "size_b": 425,
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "kind": "whole",
+       "n": 6,
+       "representation": "contour",
+       "shared": 101,
+       "size_a": 101,
+       "size_b": 101,
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "kind": "whole",
+       "n": 2,
+       "representation": "onset",
+       "shared": 248,
+       "size_a": 248,
+       "size_b": 248,
+       "threshold": 0.65,
+       "threshold_status": "provisional",
+       "unit": "bars",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 38,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 38,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 35,
+       "size_a": 35,
+       "size_b": 35,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 41,
+       "size_b": 38,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 38,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 41,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 38,
+       "size_a": 38,
+       "size_b": 38,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "BASS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 22,
+       "size_a": 22,
+       "size_b": 22,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 58,
+       "size_a": 58,
+       "size_b": 58,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 60,
+       "size_a": 60,
+       "size_b": 60,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 33,
+       "size_a": 33,
+       "size_b": 33,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 51,
+       "size_a": 51,
+       "size_b": 51,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 22,
+       "size_a": 22,
+       "size_b": 22,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 41,
+       "size_a": 41,
+       "size_b": 41,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "LEAD"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "LEAD"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 42,
+       "size_a": 42,
+       "size_b": 42,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "LEAD"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "LEAD"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "interval",
+       "shared": 14,
+       "size_a": 14,
+       "size_b": 14,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "MOTIF_LINE"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "MOTIF_LINE"
+       },
+       "threshold": 0.75,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 13,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 13,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 13,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 13,
+       "size_b": 10,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 13,
+       "size_b": 10,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 13,
+       "size_b": 10,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 13,
+       "size_a": 13,
+       "size_b": 13,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 13,
+       "size_b": 10,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "b_in_a",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 13,
+       "size_b": 10,
+       "span_a": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 13,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 1,
+        "bar_last": 4,
+        "label": "INTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 13,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 21,
+        "bar_last": 24,
+        "label": "BREAK",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 10,
+       "size_a": 10,
+       "size_b": 10,
+       "span_a": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "span_b": {
+        "bar": 33,
+        "bar_last": 36,
+        "label": "OUTRO",
+        "track": "KEYS"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 39,
+       "size_a": 39,
+       "size_b": 39,
+       "span_a": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "LEAD"
+       },
+       "span_b": {
+        "bar": 13,
+        "bar_last": 20,
+        "label": "LOOP2",
+        "track": "LEAD"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 43,
+       "size_a": 43,
+       "size_b": 43,
+       "span_a": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "LEAD"
+       },
+       "span_b": {
+        "bar": 25,
+        "bar_last": 32,
+        "label": "LOOP3",
+        "track": "LEAD"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      },
+      {
+       "direction": "a_in_b",
+       "kind": "span",
+       "n": 6,
+       "representation": "contour",
+       "shared": 13,
+       "size_a": 13,
+       "size_b": 13,
+       "span_a": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "MOTIF_LINE"
+       },
+       "span_b": {
+        "bar": 5,
+        "bar_last": 12,
+        "label": "LOOP1",
+        "track": "MOTIF_LINE"
+       },
+       "threshold": 0.55,
+       "threshold_status": "provisional",
+       "unit": "steps",
+       "value": 1.0
+      }
+     ],
+     "reference": {
+      "a_vs_b": {
+       "hit_tracks": [
+        "BASS",
+        "KEYS",
+        "LEAD",
+        "MOTIF_LINE"
+       ],
+       "max_overlap": 1.0,
+       "outcome": "hit"
+      },
+      "b_vs_a": {
+       "hit_tracks": [
+        "BASS",
+        "KEYS",
+        "LEAD",
+        "MOTIF_LINE"
+       ],
+       "max_overlap": 1.0,
+       "outcome": "hit"
+      },
+      "detector": "near_literal_ngram",
+      "role": "reference only; never part of the verdict",
+      "threshold": 0.35,
+      "version": "mg-085/1"
+     },
+     "span_max": {
+      "contour": 1.0,
+      "interval": 1.0,
+      "onset": 1.0
+     },
+     "spans_compared": 531,
+     "spans_too_small": 144,
+     "verdict": "flagged",
+     "whole": [
+      {
+       "containment_a_in_b": 1.0,
+       "containment_b_in_a": 1.0,
+       "known": true,
+       "n": 6,
+       "representation": "interval",
+       "resemblance": 1.0,
+       "shared": 425,
+       "size_a": 425,
+       "size_b": 425,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 1.0,
+       "containment_b_in_a": 1.0,
+       "known": true,
+       "n": 6,
+       "representation": "contour",
+       "resemblance": 1.0,
+       "shared": 101,
+       "size_a": 101,
+       "size_b": 101,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 1.0,
+       "containment_b_in_a": 1.0,
+       "known": true,
+       "n": 2,
+       "representation": "onset",
+       "resemblance": 1.0,
+       "shared": 248,
+       "size_a": 248,
+       "size_b": 248,
+       "unit": "bars",
+       "version": "mg-743/1"
+      }
+     ]
+    },
+    {
+     "a": "t2",
+     "b": "t3",
+     "flags": [],
+     "reference": {
+      "a_vs_b": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "b_vs_a": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "detector": "near_literal_ngram",
+      "role": "reference only; never part of the verdict",
+      "threshold": 0.35,
+      "version": "mg-085/1"
+     },
+     "span_max": {
+      "contour": 0.25,
+      "interval": 0.0,
+      "onset": 0.875
+     },
+     "spans_compared": 768,
+     "spans_too_small": 672,
+     "verdict": "clear",
+     "whole": [
+      {
+       "containment_a_in_b": 0.0,
+       "containment_b_in_a": 0.0,
+       "known": true,
+       "n": 6,
+       "representation": "interval",
+       "resemblance": 0.0,
+       "shared": 0,
+       "size_a": 317,
+       "size_b": 425,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.11347517730496454,
+       "containment_b_in_a": 0.15841584158415842,
+       "known": true,
+       "n": 6,
+       "representation": "contour",
+       "resemblance": 0.07079646017699115,
+       "shared": 16,
+       "size_a": 141,
+       "size_b": 101,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.25862068965517243,
+       "containment_b_in_a": 0.06048387096774194,
+       "known": true,
+       "n": 2,
+       "representation": "onset",
+       "resemblance": 0.05154639175257732,
+       "shared": 15,
+       "size_a": 58,
+       "size_b": 248,
+       "unit": "bars",
+       "version": "mg-743/1"
+      }
+     ]
+    }
+   ],
+   "schema": "mg.album.duplicates/1",
+   "statement": "A similarity measurement over the shared detector library, with declared bible-motif uses masked. Not a judgement of originality, copyright or merit.",
+   "thresholds": [
+    {
+     "n": 6,
+     "representation": "interval",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": 0.75,
+     "status": "provisional",
+     "unit": "steps",
+     "whole": 0.55
+    },
+    {
+     "n": 6,
+     "representation": "contour",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": 0.55,
+     "status": "provisional",
+     "unit": "steps",
+     "whole": 0.55
+    },
+    {
+     "n": 2,
+     "representation": "onset",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": null,
+     "span_note": "onset spans are measured, never flagged: accompaniment rhythms of unrelated frozen songs reach 1.0",
+     "status": "provisional",
+     "unit": "bars",
+     "whole": 0.65
+    }
+   ],
+   "verdict": "flagged"
+  }
+ },
+ "revision": "rev_01a2544f-0553-7028-8e76-eb55c4359016",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

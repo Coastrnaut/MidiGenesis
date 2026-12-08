@@ -163,6 +163,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_reproduce PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-954 Part 2: `mg_evidence reproduce --track A|B|C [--causes FILE]` against reproduction-rules.md on the same
+    # planted root (six planted track cases, the report unchanged by --track, refusals, one planted failing verdict)
+    add_test(NAME evidence.r7_reproduce_tracks
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py" --tracks
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_reproduce_tracks PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce_tracks: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-955: `mg_evidence release assemble|check` against evidence.py release on MG-826's planted root (manifest,
     # README and outputs byte for byte, planted assemble failures and check cases, refs unchanged)
     add_test(NAME evidence.r7_release

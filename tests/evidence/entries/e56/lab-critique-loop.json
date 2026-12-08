@@ -1,0 +1,30 @@
+{
+ "command": "lab critique-loop",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "budget": 24,
+  "mode": "a1",
+  "refinement": {
+   "accepted": 1,
+   "accepted_ops": [
+    "rhythm.accent_alignment@bar7:rhythm.shift_earlier"
+   ],
+   "arm": "guided",
+   "evaluations": 20,
+   "final": 0.682166,
+   "improvement": 9.7e-05,
+   "initial": 0.682069,
+   "proposals": 24,
+   "refused": 4,
+   "seed": 2026,
+   "stop_reason": "budget"
+  },
+  "seed": 2026,
+  "song": "pop.mgl"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
