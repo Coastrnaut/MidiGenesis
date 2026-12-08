@@ -58,7 +58,7 @@ def plant_run(folder, change=None, extra=None, host="h1", not_run=("E02",), star
 
 
 def main(argv=None) -> int:
-    EP.args(argv)
+    a = EP.args(argv)
     c = EP.Checks("r6_e26")
     mod = load()
     with tempfile.TemporaryDirectory() as td:
@@ -159,7 +159,7 @@ def main(argv=None) -> int:
 
     # The registered entry through the repository's runner on a planted root: dry run, no evidence build.
     with EP.EntryRoot("E26", {}) as p:
-        r, res = p.run()
+        r, res = p.run(dev_bin=a.dev_bin)  # MG-948: the step list runs `mg_evidence entry analyze` (release folder)
         c.expect(r.returncode == 0 and res is not None and res.get("outcome") == "not_estimable"
                  and res.get("reason", "").startswith("arms not run"),
                  f"runner dry run: arms not run: {res and res.get('reason')} {r.stdout[-300:]} {r.stderr[-600:]}")
