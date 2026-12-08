@@ -66,6 +66,7 @@ bool copyAny(const fs::path& src, const fs::path& dest);
 std::string utcNow();                              // %Y-%m-%dT%H:%M:%SZ
 fs::path binDir(const State& s, const std::string& cfg, bool* found);
 std::optional<std::string> qtBinOf(const fs::path& folder);  // run_experiment.qt_path_env's Qt bin folder
+std::string onPath(const std::string& program);    // a bare program name looked up on PATH (run_prereg.cpp)
 bool writeDeviationsPrewrite(const State& s);      // deviations.md before the analysis (run_experiment.py:1447-1450)
 
 // One child start through mg_evidence_poll (`exec`, or `run` with polling).

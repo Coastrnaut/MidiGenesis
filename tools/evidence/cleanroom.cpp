@@ -71,7 +71,7 @@ std::string gitOut(const fs::path& root, const std::vector<std::string>& args) {
     return r.rc == 0 ? crlfToLf(r.out) : std::string();
 }
 
-std::vector<std::string> splitWs(const std::string& s) {
+[[maybe_unused]] std::vector<std::string> splitWs(const std::string& s) {
     std::istringstream in(s);
     std::vector<std::string> out;
     for (std::string w; in >> w;) out.push_back(w);
