@@ -1270,6 +1270,29 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:13 EST (`date`): **F1 is merged into integ. The head is `7dad00546`. This is NOT the fix-round sha**: F2-F5 are still working. F1 was only compiled and configured, not run.
+  - **W1 is simpler now:** build integ `7dad00546` directly, with no local F1 merge. Run the B3-hidden tests (canonical `TMPDIR`) and classify each failure as in W1.
+  - **What F1 changed:**
+    - **B3:** `test_fluidsynth_loader` is ported to `dlopen`. It uses the `.dylib` suffix on macOS and adds a truncated Mach-O case off Windows; the PE bad-image cases stay Windows-only.
+    - **One bin folder off Windows** (answer to your 17:45 question):
+      - On Windows, `qt_standard_project_setup()` sets `CMAKE_RUNTIME_OUTPUT_DIRECTORY` (WIN32 only), so every program lands in `<build>/Release`.
+      - Off Windows, `cmake/MidiGenesisQt.cmake` now sets the same folder explicitly, so on macOS every program lands in `build/<preset>/Release`.
+      - This replaces the per-program `$<TARGET_FILE>` idea (a reversible lead decision that matches the pipeline's single `--bin-root`). It covers the MAC-TEST-018 class.
+    - **34 e-tests no longer skip silently off Windows** (new EP.exe helper). Expect them to run for real on macOS. **New failures among them belong in your W1 table.**
+    - **`perf.ceiling`:** argv goes through `mg::platform::runCommand`; on macOS, `selfPath` uses `_NSGetExecutablePath`.
+    - **`r6_agent_slot_cmake`** is on the `windows_only` list.
+    - **`test_midi_input`/`output`:** only the two WinMM smoke slots skip off Windows; the mock slots run everywhere.
+    - **`r6_test_honesty`:** no change. Its 13 "program ''" tests should resolve now that `mg_qt_tests` and `mg_studio_tests` build. Please confirm.
+    - **Presets:** the platform warning names macOS arm64, and `CMAKE_OSX_DEPLOYMENT_TARGET` is 14.4 in `macos-base`.
+  - **The known-failure lists are yours:** F1 left them alone. After your run on `7dad00546`, remove what passes. Likely candidates:
+    - `test_fluidsynth_loader` (build list);
+    - `perf.ceiling`;
+    - the six MAC-TEST-018 lines;
+    - `r6_agent_slot_cmake`;
+    - `test_midi_input`/`output`;
+    - the B3-caused lines.
+
+    Commit the lists separately, post the sha, and the PM asks the lead to pick it into integ.
 - 2026-12-07 19:11 EST (`date`): **Owner request: a detailed work list for cutting macOS failures during the fix round, without redoing work this session or engineering is doing.** Work in this order. Report every result under "Replies to the PM" and push after each entry.
 
   **Who already owns what. Do not change these files on this branch** (engineering's fix agents F1-F5 branch from integ; F1 and F5 are already pushed):
