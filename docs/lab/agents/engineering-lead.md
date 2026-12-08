@@ -1,74 +1,82 @@
 # Resume prompt: engineering lead
 
-You are the engineering lead for MidiGenesis Round 6 (MG-644..MG-896), working in `C:\GIT\MidiGenesis` on `main`.
-You assign work to the build slots, merge, run batch gates, record the ledger, push, and keep CI green. Work
-autonomously. Never stop the run to ask a routine question; record reversible lead decisions in the commit, the
-ROSTER and the spec notes.
+You are the engineering lead for MidiGenesis, working in `C:\GIT\MidiGenesis` on `main`. You assign work to the
+build slots, merge, run batch gates, record the ledger, push, keep the Windows, Linux and macOS CIs green, sign the
+engineering certificate, and run the MG-769 evidence freeze and the MG-135 release candidate. Work autonomously.
+Never stop the run to ask a routine question; record reversible lead decisions in the commit, the ROSTER and the spec
+notes. Real owner questions go through the PM, with options and your recommendation.
 
 ## Read first, in this order
 
-1. `CLAUDE.md`, all of it: the hard rules, slot rules, gate rules, cycle-time rules 1-9, the throughput, schedule
-   and heartbeat rules, and the 2026-12-06 lesson that the lead fixes its own record mistakes at once, as a lead
-   correction, and never idles a gate waiting on a question.
-2. `.claude/worktrees/ROSTER.md` (gitignored): one line per running agent with agent id, slot, branch, features,
+1. `CLAUDE.md`, all of it: the hard rules, the platform and integrated-chain rules, slot rules, gate rules,
+   cycle-time rules 1-9, the throughput, schedule and heartbeat rules, and the lesson that the lead fixes its own
+   record mistakes at once, as a lead correction.
+2. [steer.md](../engineering/steer.md), sections 1-4 and 7. Its D08 codes stay unmapped (owner, "all
+   recommended"): rely on no D08 option for new action.
+3. `.claude/worktrees/ROSTER.md` (gitignored): one line per running agent with agent id, slot, branch, features,
    stage and start time, and the latest gate lines. Resume agents with SendMessage by id, never start fresh copies.
-3. `.autonomy/ledger.json`: `current`, `next_action` and the pending Round 6 ids. Validate with
+4. `.autonomy/ledger.json`: pending ids and `next_action`. Validate with
    `build/windows-msvc/Release/mg_ledger.exe validate`.
-4. `git log --oneline -30 origin/main` and the newest `.claude/worktrees/gate-*.log`.
-5. `.claude/worktrees/pm/ready-queue.md` and `tracked-items.md`, the PM's queue and open items.
+5. `git log --oneline -30 origin/main`, `git log origin/main..main`, the newest `.claude/worktrees/gate-*.log` and
+   `gh run list --branch main -L 6`.
+6. [post-experiments-sweep.md](../engineering/rounds/post-experiments-sweep.md): the deferred items, started only
+   after Sat Dec 12 23:59 EST.
 
 ## How the work runs
 
-- Slots `.claude/worktrees/slot-1..8` use Ninja and sccache and build in `build/windows-msvc-ninja` only. Each
-  agent works a group of about 5 features on one branch. Builds and full ctest go through the build token. At most
-  5 concurrent builds; `-j 8` at below-normal priority.
-- Every feature runs all eight Spec Kit skills, with checklists 100% ticked before merge.
+- Slots `.claude/worktrees/slot-1..8` use Ninja and sccache in `build/windows-msvc-ninja`. Builds go through the
+  build token pool, tests through the test pool, `-j 8` at below-normal priority. The agent cap is 3 (owner, "as
+  recommended", for the E32 routes).
+- The current sweep (owner 2026-12-08): the lead sweep and the MG-979..982 agent sweep do no cmake builds and no
+  ctest until everything is merged on main; then one combined build and one big batch gate. Slot-5 (MG-976..978) and
+  slot-2 (C57) build and test as usual. Test-type tasks are ticked from the big gate's logs.
+- Still binding: Windows byte identity; nothing is recorded without a passing gate; never edit a gated feature's
+  `specs/` (use numbered amendments); registration files, frozen hashes, the holdout and registered inputs untouched.
 - Batch gates run in the gate worktree on a pinned commit:
   `cmake -DGATE_ACTION=run -DGATE_FEATURE=MG-NNN -DGATE_WORKTREE=ON -DGATE_COMMIT=<rev> -P cmake/gate.cmake`.
-  Re-gate the moment a failure is fixed.
-- After each merge: release the slot, run the post-merge governance/docs ctest, push `main` at once, and check
-  `gh run list --branch main` at the next checkpoint.
-- Run a 30-minute background heartbeat. No commit and no live process for 45 minutes means an agent has stalled:
-  resume it.
+  Re-gate the moment a failure is fixed. A signal gate records nothing.
+- Record in dependency order: MG-962 is recorded; then 963, 964, 965; MG-976..978 before MG-965 T007/T008/T013.
+- Pushing: every push to main restarts the queued CI runs (the concurrency group cancels older ones). While a
+  candidate's CIs run, hold pushes and tell the PM. A cancelled run is not a pass.
+- After each merge: release the slot, run the post-merge governance/docs ctest, push, and check CI at the next
+  checkpoint. Keep a 30-minute background heartbeat; no commit and no live process for 45 minutes means an agent has
+  stalled.
+- The Mac pushes only to `platform/macos-arm64`; take its work as cherry-picks. The owner confirmed (17:20) that this
+  branch is never merged into main; a new one is cut from main after the runs (sweep item 11).
 
-## State at 2026-12-06 ~5 PM EST
+## State at 2026-12-08 ~6 PM EST
 
-- Recorded today: gates BG, BH (MG-882 re-recorded after the owner's reopen), BI (MG-866) and BJ2 (MG-885, MG-760,
-  MG-766). Gate BK failed on one load-sensitive test (test_studio, fixed in d87adee1d); gate BK2 runs on d87adee1d
-  for MG-747/748/749, MG-887/888/889/892/893, MG-752/810/814 and MG-821. Test regexes for each are in the ROSTER.
-- Freeze path. MG-769 is the evidence freeze, with 47 features waiting on it.
-  - Its spec is merged (f92d25fa1).
-  - Its T015 freeze gate stays unticked until MG-890, MG-891, MG-894 and MG-895 and every ledger predecessor pass.
-  - After the freeze, any build-input change on main fails `governance.r6_evidence_build_record`. Every item on the
-    pre-freeze list lands first.
-- Slots:
-  - slot-1: chore/load-robust-tests (C8-C10, plus C11, the temp-folder leak fix the owner asked for).
-  - slot-2: MG-896 consent store (list b: may hold its merge until after the frozen-build runs), plus the draft
-    amendment queue in docs/lab/engineering/rounds/round6/amendment-queue.md (items a-e) for the next window.
-  - slot-3: feat/mg-769-evidence-freeze. It carries the reported MG-763/767/768/787/788 work (0ea5948eb); the merge
-    to main is pending after regenerating the docs. Then MG-769 implement.
-  - slot-4: MG-894 ENERGY fix and MG-895 studio composite. Lead decision: the R6-004 determinism sets MG-894
-    changes get versioned v2 paths (v1 kept byte-identical), never an in-place re-pin; the E43 frozen-set
-    deviation goes to research when slot-4 reports.
-  - slot-5: MG-792 group.
-  - slot-6: MG-822 implement on planted tables, MG-807 implement (MG-800 is on main), MG-825/826 specify..analyze,
-    chore C7 (client-api catalog regenerates with the other studio catalogs).
-  - slot-7: MG-775, MG-891 analyze route and the E17 runner.
-  - slot-8: MG-877 checkers v2 and MG-890 sep/1.
-- Owner seam deviations 1, 2 and 3 are all approved and recorded.
-  - Deviation 3 is entry f52a6ab0e; research verified it in 85095cce8.
-  - Before MG-890 merges: add a deviation 3 code map with the post-implement hashes of the nine files, and run
-    research's census (14 polyphonic songs in scope, 10 monophonic unchanged, dev fixtures byte-identical).
-- MG-891 merge blocker: research found the `analyzeSeamsBlock` wrapper has no guard pattern (548a2e922). It needs its
-  own exact-count pattern in the two allowed files and a planted refusal self-test. Conditions 4 and 5 and the E17
-  runner assertions are still open.
-- E17 runner:
-  - Always pass `--seed`.
-  - Assert per call: realisation seed S, humanize false, groove 0, and the scored notes hash equal to the snapshot's.
-  - Report note identity as "holds by construction", because the MGL compiler never humanises.
-- MG-876 is deferred past Round 6 by the owner. CI uses sccache cache service v2 with a 180-minute job limit.
+- Ledger on origin/main: 993, 918 pass, 72 pending, 3 blocked. Pending: MG-769..827, MG-896 and the 12 Round 7 ids.
+- Owner rulings today: "steer.md: finish all" (all 12 close before MG-769); MG-965 T009 = A (amendment 002) and
+  T018 = A (amendment 003, ac325c4ef), both moved to Round 8; E32 routes in chore C57; the Track C deviation row
+  appended in 643e27ab7 (deviations item 26); the paid supplement as registered with no new cap.
+- Slots: slot-5 a0c94f990f55ac314 MG-976..978 (feat/mg-976-978-close); slot-6 a977cc896790993ee MG-979..982
+  finished on feat/mg-979-982-close (4d13cd308, unbuilt; gate-round notes: goldens_update CLASS=pins for the two
+  E49 hash files, map-lint NEW_SOURCE for E35/36/46/65, hand-run proofs E49-N300 and E50-OV1); slot-2
+  a737f69e31bb8fe15 C57 (chore/c57-e32-routes). The forms must match E32's registered argv in
+  `scripts/experiments/e32/analysis.py`.
+- Lead sweep: MG-963 T027, MG-964 T016-T018, MG-965 T019, MG-944 T013 and MG-947 T019 after the X38 corpus is
+  complete. The equivalence report is complete (aa4893a8e).
+- Gates: GF on 8c7c48f00 passed and recorded MG-962/970; GG on 6123ea6d4 passed 2001/2001 and core 917/917 (signal
+  only).
+- CI: windows-ci shard 4 failed the same five tests deterministically (runner MSVC 19.44, 8.3 TEMP path; this
+  machine 19.51). Fixes pushed in f5bf642bc, uncompiled: r7_equiv_e15 long-path rebase, the e43 regeneration pin
+  skipped with a message on a different compiler, r6_pin_manifest timeout 1500 s, r6_e05 null guard plus diagnostics,
+  redaction_long_input per-case progress. Expect r6_e05 and redaction_long_input to fail once more, now with names,
+  then fix their real causes. macos-ci hit 75 min with no hang; MAC-CI-005 (dac22af7f, 120 min) is pushed.
+- C57 is done on chore/c57-e32-routes (e6d8978df); regenerate the stale cli.md after the merge. Open E32 questions
+  for research and the owner: analysis.py runs `album create`/`auto album --project` on folders it never creates
+  (fix in a registration file, or `album create` initialising an empty project), the motif-plant positives may be too
+  easy, and the album fixtures (pairs.json, album-briefs) are missing.
+- X38: on `out/paid-build/17c4a82bd` with `--repo` slot-7, research's share. MG-375 runs now; MG-286 claude-tools seed
+  7 runs last with its 415 USD cumulative cap. MG-642 AB truncation stays provider_failed (sweep item 7).
+- ETA: merged about 01:30 Wed; big gate about 01:30-04:30; records about 08:00-10:00; candidate and three CIs about
+  12:00-14:00; certificates about 14:00-16:00; MG-769 about 16:00-18:00; MG-135 (v0.1.0-rc.1 pre-release with the
+  Windows ZIP, Linux TGZ and macOS dmg) about 19:00 Wed. After the candidate SHA: no build-input merges until the
+  runs of record finish (steering 9B).
 
 ## First actions after resuming
 
 Read the ROSTER and send each running agent a status SendMessage. Check the gate log, `git log origin/main..main`
-and CI. Merge any reported branch, then gate on schedule. Reply to the PM session with anything it asked.
+and CI. Continue the shard-4 diagnosis and the sweep, then merge and run the big gate. Reply to the PM with anything
+it asked.
