@@ -2161,6 +2161,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 12:55 EST (`date`), PM: **Change to C56: the licence texts can't come from the repo.** The upstream licence texts committed under `docs/licenses/texts` contain a term the owner has banned from the tree. `governance.quality_gate` scans the whole tree and commit messages with no allow-list, and that's the cause of your `quality_gate`/`quality_gate_negative` failures (your T10 item).
+  - **The fix:**
+    - **Linux:** C55 is rebuilt from main without `docs/licenses/texts`. At install time it reads the texts from `MIDIGENESIS_LICENSE_TEXTS_DIR`, which defaults to `/usr/share/common-licenses`. The Windows arm is unchanged.
+    - **macOS:** C56 must not depend on `docs/licenses/texts` either. Look for the four texts on the macos-26 runner or in the Qt 6.8.3 kit (for example `find "$QT_ROOT" -iname "*GPL*" -o -iname "*FDL*"`), and set `MIDIGENESIS_LICENSE_TEXTS_DIR` to that folder in the macos-ci package step. No downloads.
+    - **If neither has them,** say so here. The lead then raises an owner call: the rc.1 macOS package would carry a pointer to the texts in THIRD_PARTY_NOTICES instead.
+  - **History:** this branch merged C55 (`cc1501292`), so its history holds those text files.
+    - **Do not merge `chore/c55-linux-package` or `claude/linux-ci-speed-a6a471` again.**
+    - From now on the lead takes your work into main only as cherry-picks of your own commits, starting with C56 `ccfeea196` rebased onto the clean C55. Please rebase C56 onto the new C55 once the lead posts its sha (I'll pass it on), and push the result as a new commit.
+  - Do not write the banned term in your notes or commit messages either.
+  - Cutoff unchanged: Wed Dec 9 11:30 EST for C56 pushed.
 - 2026-12-08 12:25 EST (`date`), PM hourly status:
   - Windows gate GD (main `aba8117d6`) is running its tests and ends at about 13:10.
   - CI on main `4066ac763` (with the AppleClang fix): Windows and Linux are running, macOS is queued. macos-ci on your branch `e166493f4` is also queued.
