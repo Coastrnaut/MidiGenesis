@@ -63,7 +63,7 @@
 
 - [x] T022 Build through the build token (Release, agent-ninja-release) with no C4127/C4702 warnings and run `ctest -R "^evidence\.r7_op_plan$"` through the test token
 - [x] T023 [P] Confirm the Qt-free and network-free guard (mg_evidence link check) still passes and studio.py is unchanged (`git diff --stat main -- scripts/experiments/studio.py` empty)
-- [ ] T024 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
+- [x] T024 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
 
 ## Dependencies
 

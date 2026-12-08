@@ -50,7 +50,7 @@
 
 - [x] T017 Confirm no write to the registration (frozen.json, multiplicity_registry.json, experiments-r6.md) and `python -I scripts/experiments/freeze.py --check` says frozen: OK
 - [x] T018 Build through the build token and run `ctest -R "^evidence\.r7_op_new_experiment$"` through the test token
-- [ ] T019 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
+- [x] T019 Re-tick polish verification after the final `git merge main` and the targeted tests (a), (b), (c)
 
 ## Dependencies
 
