@@ -240,7 +240,7 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 28
+    timeout-minutes: 40  # 26 min warm with test_context_minimization at 209 s (F6 fixes its regex); back to 28 after F6
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
