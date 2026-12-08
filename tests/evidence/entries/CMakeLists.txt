@@ -97,6 +97,10 @@ if(Python3_EXECUTABLE)
                                  FIXTURES_REQUIRED r7_oracle_wave2
                                  ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_W2};QT_QPA_PLATFORM=offscreen"
                                  PASS_REGULAR_EXPRESSION "r7_equiv_${_mg_w2}: OK")
+            if(_mg_w2 MATCHES "^e(43|52|31)$")  # chore C48-2 rule: the stats.py oracle needs the pinned CPython
+                set_tests_properties(research.r7_equiv_${_mg_w2} PROPERTIES
+                                     SKIP_REGULAR_EXPRESSION "r7_equiv_${_mg_w2}: Not Run")
+            endif()
         endforeach()
     endif()
 endif()
@@ -170,20 +174,23 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r7_equiv_e39 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED "r7_oracle_e39;r7_oracle_e32"
                              ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e39};MG_R7_ORACLE_E32=${MG_R7_ORACLE_e32}"
-                             PASS_REGULAR_EXPRESSION "r7_equiv_e39: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e39: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
+                             SKIP_REGULAR_EXPRESSION "r7_equiv_e39: Not Run")
         add_test(NAME research.r7_equiv_e32
                  COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e32/test_e32_entry.py"
                          --studio-core "$<TARGET_FILE:mg_evidence>")
         set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 600
                              FIXTURES_REQUIRED r7_oracle_e32 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
-                             PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
+                             SKIP_REGULAR_EXPRESSION "r7_equiv_e32: Not Run")
         # MG-943: E50 on every simulated studio case of the old test recorded as MG-909 files (P)
         add_test(NAME research.r7_equiv_e50
                  COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e50/test_e50_entry.py"
                          --studio-core "$<TARGET_FILE:mg_evidence>")
         set_tests_properties(research.r7_equiv_e50 PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e50 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}"
-                             PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+                             PASS_REGULAR_EXPRESSION "r7_equiv_e50: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
+                             SKIP_REGULAR_EXPRESSION "r7_equiv_e50: Not Run")
         # MG-944: E58 on the old test's synthetic corpora (planted roots), the simulated studio recorded as MG-909 files
         add_test(NAME research.r7_equiv_e58
                  COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e58/test_e58_entry.py"

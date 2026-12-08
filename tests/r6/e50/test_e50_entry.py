@@ -324,6 +324,8 @@ def source_problems(text):
 
 
 def main(argv=None) -> int:
+    if EP.oracle_python_not_run("r7_equiv_e50"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
+        return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e50")
     old_path = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e50" / "analysis.py"

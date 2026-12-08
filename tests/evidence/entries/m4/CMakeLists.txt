@@ -40,5 +40,9 @@ foreach(_nn 51 48 49 42 47)
                          --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
         set_tests_properties(research.r7_equiv_e${_nn}_failing_verdict PROPERTIES LABELS research TIMEOUT 1800
                              FIXTURES_REQUIRED r7_oracle_e${_nn} ENVIRONMENT "${_env}" WILL_FAIL TRUE)
+        if(_nn STREQUAL "47")  # chore C48-2 rule: E47's sign and binomial tests need the stats.py oracle's pinned CPython
+            set_tests_properties(research.r7_equiv_e47 research.r7_equiv_e47_failing_verdict PROPERTIES
+                                 SKIP_REGULAR_EXPRESSION "r7_equiv_e47(_failing_verdict)?: Not Run")
+        endif()
     endif()
 endforeach()

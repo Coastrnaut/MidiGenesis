@@ -123,6 +123,22 @@ class EntryRoot:
         return False
 
 
+def oracle_python_not_run(name) -> bool:
+    """Chore C48-2 rule (F4), for the equivalence tests whose oracle is the pinned stats.py: the oracle side runs under
+    the CPython of tests/r6/stats/r7/pins/crt.json (major.minor). Under another CPython (3.15 changed math.lgamma, so
+    binomial, sign-test and McNemar p-values move in the last digits, beyond the pins' 1e-12 relative) prints
+    `<name>: Not Run (<reason>)` and returns True; the test is then never passed, failed or re-pinned (CTest
+    SKIP_REGULAR_EXPRESSION). The C++ side ports CPython 3.12's lgamma (src/core/python_math.cpp), so it is unchanged."""
+    import platform
+    crt = json.loads((REPO / "tests/r6/stats/r7/pins/crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    running = ".".join(platform.python_version().split(".")[:2])
+    if running == pinned:
+        return False
+    print(f"{name}: Not Run (oracle CPython {platform.python_version()} differs from pinned {pinned})")
+    return True
+
+
 class Checks:
     def __init__(self, name):
         self.name, self.failures, self.count = name, [], 0
