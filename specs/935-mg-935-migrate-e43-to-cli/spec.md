@@ -32,7 +32,7 @@ specs/930-mg-930-migrate-e02-to-cli/research.md D1-D9 (group M1), followed uncha
   byte-identical (the plan's hand-over named in the MG-929 header).
 - Q: Which constants may the test-overrides mode change? → A: CONSTRUCTS, MAX_SONGS, SEEDS and RESAMPLES (the four the
   old bounded dry run edits); every other constant is refused as not overridable with
-  `entry.refused.not_overridable`.
+  the shared `entry.validation.override_fixed` (exit 5).
 - Q: Where does the holdout lookup run? → A: In the step list, as today: the caller's folder, else the Python holdout
   verification (corpus.py, retained until group G6 ports it) and the unseal record's exclusions. It is custody logic
   with no statistic; it is never pointed at out/r6-holdout or its backup in tests (synthetic stand-in only).
@@ -178,7 +178,7 @@ visible test mode; the pinned behaviours of the E43 row and the 27 T3 assertions
 - **FR-009**: Every registered constant MUST have one source, the E43 analysis command, reported by describe; overrides
   apply only in test mode and only to CONSTRUCTS, MAX_SONGS, SEEDS and RESAMPLES, are written into the result and
   manifest, and are refused in registered mode (`entry.refused.overrides_registered`) or for any other name
-  (`entry.refused.not_overridable`).
+  (the shared `entry.validation.override_fixed`, exit 5).
 - **FR-010**: The old test tests/r6/e43/test_e43.py MUST change only its load path, to the export of the oracle
   revision made by `mg_evidence equiv export --old-rev <oracle>`, and keep passing; the new code MUST have its own test for each pinned behaviour of the E43 row and each of
   the 27 T3 assertions that concerns it.

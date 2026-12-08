@@ -6,8 +6,8 @@
 | `entry analyze` | `--entry E43 --run DIR [--root DIR] [--test-overrides FILE]` | the E43 result object (as result.json) | 0 (any outcome), 2, 3 (run folder missing), 5 (steps.json malformed), 7 (recorded refusal, overrides in registered mode, not overridable name) |
 
 Refusals (exit 7, technical-failure attempt line, no result.json): `recorded.no_manifest`, `recorded.unlisted`,
-`recorded.other_run`, `recorded.missing`, `recorded.hash_mismatch`, `entry.refused.overrides_registered`,
-`entry.refused.not_overridable`.
+`recorded.other_run`, `recorded.missing`, `recorded.hash_mismatch`, `entry.refused.overrides_registered`. A fixed
+constant in --test-overrides is the shared `entry.validation.override_fixed` (exit 5).
 
 ## Studio calls (row O10)
 
