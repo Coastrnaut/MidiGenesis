@@ -53,7 +53,7 @@ Independent test: block 4 of each program logs five refusals and one call-log di
 Independent test: the maps of E63, E52, E31, E03 list every T3 assertion as kind `exact`.
 
 - [x] T022 [P] [US3] Fill the `exact` rows: E63 sealed briefs never read (old 153, 171-174, 239-240), E52 `as` arm not run (old 120-123), E31 B-C (old 142-144, 149) plus the new B = C contract check, E03 ENERGY (old 134, 140, 154-156, 193-195, 211-213) in specs/977-.../evidence/assertion-map-eNN.md (done: exact rows in the six maps)
-- [ ] T023 [US3] Add the new E31 check of the record the merged MG-937 contract defines for B = C to tests/r6/e31/test_e31.cpp; if the contract defines no not_estimable record, assert the contract as merged and report the gap to the lead in specs/977-.../evidence/equivalence-notes.md (open: the E31 B = C record check was not verified separately against the merged MG-937 contract)
+- [x] T023 [US3] Add the new E31 check of the record the merged MG-937 contract defines for B = C to tests/r6/e31/test_e31.cpp; if the contract defines no not_estimable record, assert the contract as merged and report the gap to the lead in specs/977-.../evidence/equivalence-notes.md (done: the merged MG-937 contract defines no not_estimable record for B = C (an ordinary B-C paired row plus b_c_by_construction true); new check E31-BC asserts that contract on a planted support run with arm-C links replies equal to arm B; gap reported in evidence/equivalence-notes.md (T023 section); research.r6_e31 passed (evidence/test_e31.bc-run.log))
 
 ## Phase 6: User Story 4 - Residual Python (P2)
 

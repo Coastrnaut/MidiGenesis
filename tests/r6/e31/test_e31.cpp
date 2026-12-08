@@ -15,6 +15,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
@@ -157,6 +158,53 @@ void conditionBlocks(mgh::Report& r, const r7e::Entry& e) {
     r.check(res.exit == 7, "E31-R02", "test overrides are refused in registered mode: " + res.brief());
 }
 
+// T023 (MG-977 clarification): "arms B and C identical give not_estimable" has no old assertion. The merged MG-937
+// contract (tools/evidence/entries/e31.cpp) defines no not_estimable record for B = C: the B-C secondary is an ordinary
+// paired row and the record carries `b_c_by_construction`. This check asserts that contract as merged on a support run
+// whose arm-C `album links` replies are made byte-equal to the arm-B reply of the same album and seed; the gap is
+// reported in specs/977-.../evidence/equivalence-notes.md. Expected values are hand-written: every B-C difference is 0,
+// so the Hodges-Lehmann estimate is 0 over the 15 unrelated albums, and the primary A-B result is unchanged (support).
+void bEqualsCBlock(mgh::Report& r, const r7e::Entry& e) {
+    const auto run = e.build("support", "b-equals-c");
+    std::map<std::string, std::string> bReply;  // "<album>-<seed>" -> the arm-B links reply bytes
+    std::vector<std::pair<int, std::string>> cCalls;
+    for (const auto& row : r7e::Entry::listing(run)) {
+        const auto* argv = row.find("argv");
+        if (!argv || argv->items.size() < 6 || argv->items[2].text != "album" || argv->items[3].text != "links") continue;
+        const std::string project = argv->items[5].text;  // ws-<album>-<seed>-<arm>
+        const int call = std::stoi(r7e::text(row.find("call")));
+        const std::string key = project.substr(0, project.size() - 2);
+        if (project.size() > 2 && project.compare(project.size() - 2, 2, "-B") == 0)
+            bReply[key] = r7e::Entry::callBytes(run, call);
+        else if (project.size() > 2 && project.compare(project.size() - 2, 2, "-C") == 0)
+            cCalls.emplace_back(call, key);
+    }
+    bool paired = !cCalls.empty() && cCalls.size() == bReply.size();
+    for (const auto& [call, key] : cCalls) {
+        paired = paired && bReply.count(key);
+        if (bReply.count(key)) r7e::Entry::setCall(run, call, bReply[key], 0);
+    }
+    if (!r.check(paired, "E31-BC.plant", "every arm-C links call has an arm-B twin: " + std::to_string(cCalls.size())))
+        return;
+    const Envelope res = e.analyzeCase("support", run);
+    long long n = -1;
+    double est = 1.0;
+    bool hasP = false;
+    for (std::size_t i = 0; i < res.count("/result/result/secondaries"); ++i) {
+        const std::string at = "/result/result/secondaries/" + std::to_string(i) + "/";
+        if (res.str(at + "id") != "B-C") continue;
+        n = res.integer(at + "n_units");
+        est = res.num(at + "estimate");
+        hasP = res.has(at + "p_raw");
+    }
+    const auto* bc = res.at("/result/result/secondary/b_c_by_construction");
+    r.check(res.exit == 0 && rr(res, "outcome") == "support" && n == 15 && est == 0.0 && hasP && bc &&
+                bc->kind == mgh::JsonValue::Kind::Bool && bc->boolean,
+            "E31-BC",
+            "B = C as merged (MG-937): a B-C row with estimate 0 over 15 albums and a raw p, b_c_by_construction true, "
+            "no not_estimable record: " + rr(res, "outcome") + " n=" + std::to_string(n));
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
@@ -171,6 +219,7 @@ MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
     outcomeBlock(r, e);
     e.o10(r, "support", "E31-O10", 9);  // call 9: an `album links` reply the analysis reads (the last calls are exports)
     conditionBlocks(r, e);
+    bEqualsCBlock(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
     // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
