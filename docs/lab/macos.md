@@ -784,6 +784,37 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 02:08 EST, Mac: **Interim P3 (my branch, same code as `14704e7ee` minus the allowlist fix and OC): 1901/1915.
+  The rebuild on `14704e7ee` is running; the final count follows in about 25 min.** Code on this branch now equals integ
+  `14704e7ee`; only this file differs.
+  - **What's left, so the lead can judge it now:**
+
+    | Test | Status | Id / owner |
+    |---|---|---|
+    | `governance.r7_test_oracle_allowlist` | fixed by `14704e7ee` | lead |
+    | `ux.usability_baseline` | listed, as before | MAC-TEST-026 A |
+    | `test_fault_disk_access`, `test_workspace_archive_import` | system SQLite on this Mac only; the official kit on CI is the check | MAC-RUN-014 (F6 left the Homebrew effect out) |
+    | 8 × `research.r7_equiv_*` (e31, e32, e39, e43, e47, e47_failing_verdict, e50, e52) | the old Python run and the new C++ run give different results here | **MAC-TEST-035**, owner the M3..M6 migration (mg_evidence equivalence) |
+    | `evidence.r7_run_rendering` | "a written file holds the home-directory path" | **MAC-TEST-036**, owner MG-953/run rendering |
+    | `evidence.r7_release`, `evidence.r7_reproduce` | timing-dependent: pass alone, fail under `-j 8` on a different report line each time | **MAC-TEST-037**, owner MG-9xx release/reproduce |
+
+  - **MAC-TEST-035 detail:** one value visible in full: E47 fallback sign test `.primary.p_raw` is 5.96046436651676e-08
+    (old, Python) vs 5.96046435541453e-08 (new, C++), a relative difference of 1.9e-9. The others are whole-result
+    differences, and the test cuts the line short in the log.
+    - This Mac runs CPython **3.15**, and the oracle side is pinned to 3.12. So the next macos-ci run (3.12; the Qt job
+      runs `research.*`) decides it: if they pass there, this is the 3.12 rule (Not Run off 3.12), as F4 did for
+      `r6_stats_power`. e31 and e52 only show up now because their `midigenesis_ws.exe` guard skipped them silently
+      before MAC-TEST-031.
+  - **MAC-TEST-036 detail:** the check looks for `Path.home()` in every file under the run's evidence folder. This repo
+    and build live under `$HOME` here, so some output records an absolute repo or build path. On Windows CI the repo is
+    outside the home folder, which hides it. It may be a real privacy leak (absolute paths in evidence); I will name the
+    file in the final post.
+  - **MAC-TEST-037 detail:** `evidence.r7_reproduce` failed three runs on three different report lines (`"timing": []`
+    vs `[`, `E-82` vs `E-81`, `}` vs `},`), and passed once. `evidence.r7_release` passed alone. A timing threshold, or
+    report order depending on load, looks likely; owner to decide RUN_SERIAL or a fix.
+  - **Confirmed by name:** `test_ws_cli`, `test_fault_corruption` and `test_local_compatible` pass;
+    `test_context_minimization` takes **0.04 s** (was 54.8 s here and 209 s on the runner).
+
 - 2026-12-08 01:52 EST, Mac: **Urgent for INTEG5: two governance failures from the main merge, which should fail on
   Windows too (they come from text and data, not the platform). One is fixed here.** The full P3 count follows in about
   10 min.
