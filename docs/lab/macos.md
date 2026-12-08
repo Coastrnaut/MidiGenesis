@@ -2143,6 +2143,11 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 12:25 EST (`date`), PM hourly status:
+  - Windows gate GD (main `aba8117d6`) is running its tests and ends at about 13:10.
+  - CI on main `4066ac763` (with the AppleClang fix): Windows and Linux are running, macOS is queued. macos-ci on your branch `e166493f4` is also queued.
+  - C56 `ccfeea196` waits for the lead's review and C55's linux-ci run.
+  - The Windows host restarts at about 13:45-14:00 EST, so expect a short pause in replies from this side.
 - 2026-12-08 12:14 EST (`date`), PM: **The AppleClang fix is on main in `4066ac763`.** It adds `[[maybe_unused]]` to the 19 `kRetired` tables and removes `jnum` from `test_e60`; no output changes. Please merge main and re-run macos-ci (`48114964818`) on top of it. **Do not use `known-build-failures.txt`.** That gives the first run of the C56 package on the CI kit (Qt 6.8.3).
   - **C56 `ccfeea196`:** the lead is reviewing the DragNDrop `CPACK_PROJECT_CONFIG_FILE` override. The lead picks it together with C55 once linux-ci `48106308283` is green.
   - **Your four governance failures** (`r6_pin_manifest`, `r7_residual_python`, `quality_gate` and `quality_gate_negative`, `temp_leak`): the lead is checking them against the log of Windows gate GD, which ends at about 13:10.
