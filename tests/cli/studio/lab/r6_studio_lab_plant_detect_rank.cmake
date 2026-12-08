@@ -1,6 +1,6 @@
 # MG-720 (R6-011) cli.r6_studio_lab_plant_detect_rank: `studio lab plant|detect|rank` through midigenesis_ws (cmake -P,
 # offline):
-#  - plant transpose level 2 (seed 20262204 of the frozen seed list) on R6-004 song main-01 twice, in two folders:
+#  - plant transpose level 2 (seed 7) on a development song copied in as main-01 twice, in two folders:
 #    identical JSON, identical .mgproj and label files, labels {type, track, bar, beat};
 #  - detect --detector motif --labels on the planted output finds a match on the labelled track at the labelled bar,
 #    identical twice; --detector development prints matches and its threshold, identical twice;
@@ -43,11 +43,18 @@ endmacro()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/a" "${WORK}/b" "${WORK}/pool" "${WORK}/empty")
-set(_songs "${REPO}/tests/fixtures/r6/main/songs")
+# Development songs only (research finding 2026-12-08): pop, rock and rnb from tests/fixtures/mgl/genres copied in as
+# main-01..03, and plant seed 7 (outside the registered planted-transform seed rule), so no registered R6-004 song or
+# E04 planted unit is evaluated by this route test.
+set(_songs "${WORK}/songs")
+file(MAKE_DIRECTORY "${_songs}")
+file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/pop.mgl" "${_songs}/main-01.mgl")
+file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/rock.mgl" "${_songs}/main-02.mgl")
+file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/rnb.mgl" "${_songs}/main-03.mgl")
 
 # ---- plant ----
-run_lab(_p1 _r1 plant --song "${_songs}/main-01.mgl" --transform transpose --level 2 --seed 20262204 --out "${WORK}/a/planted.mgproj" --labels-out "${WORK}/a/labels.json")
-run_lab(_p2 _r2 plant --song "${_songs}/main-01.mgl" --transform transpose --level 2 --seed 20262204 --out "${WORK}/b/planted.mgproj" --labels-out "${WORK}/b/labels.json")
+run_lab(_p1 _r1 plant --song "${_songs}/main-01.mgl" --transform transpose --level 2 --seed 7 --out "${WORK}/a/planted.mgproj" --labels-out "${WORK}/a/labels.json")
+run_lab(_p2 _r2 plant --song "${_songs}/main-01.mgl" --transform transpose --level 2 --seed 7 --out "${WORK}/b/planted.mgproj" --labels-out "${WORK}/b/labels.json")
 if(NOT _r1 EQUAL 0 OR NOT _r2 EQUAL 0)
     fail("plant: exit ${_r1}/${_r2}: ${_p1}")
 else()
