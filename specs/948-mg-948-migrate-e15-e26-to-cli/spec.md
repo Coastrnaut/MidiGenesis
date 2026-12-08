@@ -144,8 +144,11 @@ census, the pinned-behaviour tests, the proposed path-map rows and `freeze --che
   oracle export with a diff that changes only the load path; new tests cover each pinned behaviour (E15: the C16
   poller start retries before the measured process, unchanged in the runner; E26: the differing content files per
   entry).
-- **FR-009**: The comparison MUST be mechanical (`mg_evidence equiv compare` and the call-log check) on classes D, S
-  and P only; poll-timing fields of real runs (samples, achieved interval, bound sweeps) are declared volatile.
+- **FR-009**: The comparison MUST be mechanical (`mg_evidence equiv compare` and the call-log check) on the rows'
+  class D only, with planted cases built on D fixtures (class P): the old tests' simulated studio over development
+  songs and briefs, planted run folders bundled by the pipeline, and real dry runs on planted roots with development
+  fixtures; no registered input. Poll-timing fields of real runs (per-unit samples, sampled and unsampled counts,
+  achieved interval and its maximum, bound sweeps and their total) are declared volatile and listed in e15.md.
 - **FR-010**: The feature MUST deliver docs/lab/engineering/rounds/round7/equivalence/e15.md and e26.md (inputs,
   classes, per-field verdicts, failure paths, constants census, key census, declared differences, path-map rows).
 - **FR-011**: Every key read from studio output MUST be classed from the emitter (condition 10) with one planted
