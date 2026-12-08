@@ -14,6 +14,10 @@ merged; chores C20, C21 and C29 item 5 on main. Implement does not start before 
 
 ## Phase 2: Foundational (blocking all stories)
 
+- [ ] T034 Write tests/harness/entry_run.h (header only; standard library and tests/harness headers only): RunFolder (recorded calls in the runner's MG-909 listing form with sha256, run files, steps.json, mutations drop-line / change-after-listing / remove file / remove listing / other run id), analyze/step/describe subprocess runners with parsed JSON, and `at()` path helpers; shared by MG-976..MG-977 (and usable by MG-978..982)
+- [ ] T035 Per entry, register the converted program from a fragment tests/r6/eNN/eNN.cmake (mg_r7_converted_test with empty ALLOW_INCLUDES/ALLOW_LINKS) included by tests/r6/experiments.cmake in place of the old add_test's command; old CTest name, labels, timeout and pass pattern unchanged
+- [ ] T036 For each old test file a research.r7_equiv_eNN harness imports (Sim class), keep the file on disk unregistered instead of deleting it (spec FR-013 exception), and list it in specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43/evidence/kept-old-files.md
+
 - [ ] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log (planted case names and verdicts) to specs/976-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` for the mutation run
 - [ ] T005 Write the old assertion inventory per file (counting rule: `expect(`, `assert`, `check(` sites; Sim `check` stub listed) as the skeleton of specs/976-.../evidence/assertion-map-eNN.md for the six entries (E02 36, E06 32, E17 73, E29 39, E59 35, E43 29)
 
@@ -87,3 +91,10 @@ T006-T011 together (six fixture folders); then T012-T017 together (six programs)
 
 MVP: E17 (largest, T3-heavy) end to end first (T008, T014, its blocks, map, mutation, delete), then the other five in
 the same pattern; one map, one mutation run and one props comparison for the group at the end.
+
+## Update 2026-12-08
+
+T034-T036 follow the spec divergence note and the Session 2026-12-08 clarifications: planted run folders are built at
+test time (T012-T017 build them with entry_run.h rather than committing captured run folders; real-shaped D fixtures stay
+those already under tests/evidence/entries/*/real), residual files only for sites describe or a shaped input cannot
+express (T024), and T030 deletes only old files no equivalence harness imports (T036 keeps the others).
