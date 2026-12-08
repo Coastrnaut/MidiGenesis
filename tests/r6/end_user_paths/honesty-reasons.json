@@ -308,6 +308,7 @@
         "cleanroom_check.py",
         "reproduce_check.py",
         "release_check.py",
+        "op_check.py",
         "test_release.py",
         "test_raw_p_only.py",
         "test_refuses_changed_hash.py",

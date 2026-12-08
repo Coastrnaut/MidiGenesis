@@ -86,6 +86,7 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
     const bool pretty = form == Form::Pretty || form == Form::PrettyUnicode || form == Form::Indent1;
     const bool ascii = form != Form::Compact && form != Form::PrettyUnicode;
     const int width = form == Form::Indent1 ? 1 : 2;
+    const bool spaced = form == Form::Spaced;
     auto newline = [&](int lvl) {
         out.push_back('\n');
         out.append(static_cast<std::size_t>(width * lvl), ' ');
@@ -104,7 +105,7 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
             }
             out.push_back('[');
             for (std::size_t k = 0; k < a.size(); ++k) {
-                if (k) out.push_back(',');
+                if (k) out += spaced ? ", " : ",";
                 if (pretty) newline(level + 1);
                 dumpValue(out, a[k], form, level + 1);
             }
@@ -121,11 +122,11 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
             out.push_back('{');
             bool first = true;
             for (const auto& [k, x] : o) {
-                if (!first) out.push_back(',');
+                if (!first) out += spaced ? ", " : ",";
                 first = false;
                 if (pretty) newline(level + 1);
                 dumpString(out, k, ascii);
-                out += pretty ? ": " : ":";
+                out += pretty || spaced ? ": " : ":";
                 dumpValue(out, x, form, level + 1);
             }
             if (pretty) newline(level);
@@ -151,6 +152,7 @@ const char* formName(Form f) {
         case Form::CompactAscii: return "compact-ascii";
         case Form::PrettyUnicode: return "pretty-unicode";
         case Form::Indent1: return "indent1";
+        case Form::Spaced: return "spaced";
     }
     return "pretty";
 }
