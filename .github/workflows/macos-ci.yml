@@ -202,6 +202,25 @@ jobs:
           echo "Not run here: $(wc -l < "$RUNNER_TEMP/exclude.txt" | tr -d ' ') known macOS gaps (.github/macos/known-test-failures-core.txt)"
           ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
             -E '^(governance|docs)\.' --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+      # Information only, never fails the job (MAC-TEST-007): prints the runner's math runtime name, records a throwaway
+      # pin set in this checkout (C++ values only, nothing is committed) and compares its values with the macOS set
+      # recorded on a real Mac. "match" means the lead may add the runner's name to that set's math_runtimes, and the
+      # libm lines in the known lists can go.
+      - name: Runner math runtime vs the macOS pin set (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          echo "math runtime: $(build/ci/tests/Release/mg_core_tests r7_stats_check math_runtime)"
+          cmake -DLABEL=macos-ci-runner-check -DCORE_TESTS="$PWD/build/ci/tests/Release/mg_core_tests" \
+            -DSTUDIO_CORE="$PWD/build/ci/src/Release/midigenesis_studio_core" -DLEGACY="$PWD/build/ci/src/Release/midigenesis" \
+            -P tests/fixtures/runtime-pins/record.cmake > "$RUNNER_TEMP/record.log" 2>&1 || true
+          tail -4 "$RUNNER_TEMP/record.log"
+          if diff -r -x runtime.json tests/fixtures/runtime-pins/libsystem_m-macos-27 tests/fixtures/runtime-pins/macos-ci-runner-check > "$RUNNER_TEMP/pins.diff"; then
+            echo "runner pins: values match libsystem_m-macos-27 exactly"
+          else
+            echo "runner pins: values differ from libsystem_m-macos-27 ($(grep -c '^[<>]' "$RUNNER_TEMP/pins.diff" || true) differing lines)"
+            head -40 "$RUNNER_TEMP/pins.diff"
+          fi
       - name: Upload test logs
         if: failure()
         uses: actions/upload-artifact@v4
