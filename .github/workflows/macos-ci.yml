@@ -149,22 +149,30 @@ jobs:
           xcodebuild -version
           echo "MG_CACHE_TAG=xcode$(xcodebuild -version | awk 'NR==1{print $2}')-qt${MG_QT}-macos-appleclang" >> "$GITHUB_ENV"
           brew install sccache
+      # actions/cache matches an entry by key AND path, so every shard cache is restored at the path it was saved from
+      # (.sccache) and moved aside before the next one; the merge step then joins them.
       - name: Restore shard cache 0
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s0
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
+      - name: Set shard cache 0 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s0; fi
       - name: Restore shard cache 1
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s1
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s1-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Set shard cache 1 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s1; fi
       - name: Restore shard cache 2
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s2
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Set shard cache 2 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s2; fi
       - name: Merge the shard caches
         run: |
           mkdir -p .sccache
@@ -253,22 +261,30 @@ jobs:
           { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
             echo "QT_PLUGIN_PATH=$qt/plugins"; } >> "$GITHUB_ENV"
           echo "$qt/bin" >> "$GITHUB_PATH"
+      # actions/cache matches an entry by key AND path, so every shard cache is restored at the path it was saved from
+      # (.sccache) and moved aside before the next one; the merge step then joins them.
       - name: Restore shard cache 0
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s0
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s0-${{ github.sha }}-${{ github.run_attempt }}
           restore-keys: macos-${{ env.MG_CACHE_TAG }}-all-
+      - name: Set shard cache 0 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s0; fi
       - name: Restore shard cache 1
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s1
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s1-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Set shard cache 1 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s1; fi
       - name: Restore shard cache 2
         uses: actions/cache/restore@v4
         with:
-          path: .sccache-s2
+          path: .sccache
           key: macos-${{ env.MG_CACHE_TAG }}-s2-${{ github.sha }}-${{ github.run_attempt }}
+      - name: Set shard cache 2 aside
+        run: if [ -d .sccache ]; then mv .sccache .sccache-s2; fi
       - name: Merge the shard caches
         run: |
           mkdir -p .sccache
