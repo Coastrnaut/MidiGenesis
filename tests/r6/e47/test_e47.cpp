@@ -29,7 +29,7 @@ const char* const kPin = "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15f
 const char* const kClasses[] = {"bass_non_chord_tones", "density_spike",      "flattened_velocity",
                                 "leap_insertion",       "off_key_notes",      "register_collision"};  // sorted
 // Old sites with no new assertion: the simulated studio's own program/config asserts (the fake studio is removed).
-const char* const kRetired[] = {"E47-050"};
+[[maybe_unused]] const char* const kRetired[] = {"E47-050"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 

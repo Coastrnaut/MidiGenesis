@@ -29,7 +29,7 @@ namespace fs = std::filesystem;
 // Old sites with no new assertion: the oracle-only checks of the old test (the E32 folds equal the E04 module's folds,
 // now the describe constants; the runner's oracle validate(), now `freeze result-p`; chore C35's byte comparison of
 // result.json with and without the module constant, which has no Python module left to strip).
-const char* const kRetired[] = {"E32-folds-e04-module", "E32-c35-stripped-module"};
+[[maybe_unused]] const char* const kRetired[] = {"E32-folds-e04-module", "E32-c35-stripped-module"};
 const char* const kTypes[] = {"exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }

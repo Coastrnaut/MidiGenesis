@@ -29,7 +29,7 @@ using r7e::Envelope;
 // Old sites with no new assertion: the pure-function checks of the old analysis (negative_targets, the mid-rank AUC
 // helper against stats.auc_mann_whitney, the cluster_mean_t stand-in) and the real-binary analyze() of RealCtx (now the
 // dry run).
-const char* const kRetired[] = {"E04-negative-targets", "E04-auc-helper"};
+[[maybe_unused]] const char* const kRetired[] = {"E04-negative-targets", "E04-auc-helper"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }

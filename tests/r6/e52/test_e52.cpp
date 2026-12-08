@@ -27,7 +27,7 @@ using r7e::Envelope;
 // Old sites with no new assertion: the simulated studio's own asserts and the analysis helpers kappa, relation and
 // correct, which moved into tools/evidence/entries/e52.cpp and are read here through the result (kappa n_units,
 // partial credit, accuracy per class).
-const char* const kRetired[] = {"E52-190", "E52-192", "E52-194", "E52-196"};
+[[maybe_unused]] const char* const kRetired[] = {"E52-190", "E52-192", "E52-194", "E52-196"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }

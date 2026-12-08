@@ -240,7 +240,7 @@ void sourceBlock(mgh::Report& r, const r7e::Args& a) {
 }
 
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).
-const char* const kRetired[] = {"E58-081", "E58-088"};
+[[maybe_unused]] const char* const kRetired[] = {"E58-081", "E58-088"};
 
 }  // namespace
 

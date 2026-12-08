@@ -23,7 +23,7 @@ const std::vector<std::string> kRules = {"vl.parallel_fifths", "vl.parallel_octa
                                          "vl.voice_crossing", "vl.spacing_upper", "vl.range",
                                          "vl.unresolved_leading_tone", "vl.unresolved_seventh", "cad.type"};
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).
-const char* const kRetired[] = {"E51-046", "E51-053", "E51-140", "E51-141"};
+[[maybe_unused]] const char* const kRetired[] = {"E51-046", "E51-053", "E51-140", "E51-141"};
 
 bool startsWith(const std::string& s, const std::string& p) { return s.compare(0, p.size(), p) == 0; }
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }

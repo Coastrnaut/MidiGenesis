@@ -34,7 +34,7 @@ const char* const kTempoFlips[] = {
 // The plan the old simulated parser wrote for the probe text (probe defaults), class P fixture.
 const char* const kProbePlan = "MGL 1\nKEY C_MAJOR\nTEMPO 120\nMETER 4/4\nSECTION A 8 BARS\n";
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).
-const char* const kRetired[] = {"E42-063", "E42-074"};
+[[maybe_unused]] const char* const kRetired[] = {"E42-063", "E42-074"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 

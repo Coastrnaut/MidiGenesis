@@ -25,7 +25,7 @@ namespace {
 using r7e::Envelope;
 
 // Old sites with no new assertion: the simulated studio's own stub and call-shape asserts (the fake studio is removed).
-const char* const kRetired[] = {"E44-122", "E44-132", "E44-136"};
+[[maybe_unused]] const char* const kRetired[] = {"E44-122", "E44-132", "E44-136"};
 const char* const kFamilies[] = {"declared", "primary", "alternate", "contrast"};
 const std::string kRes = "/result/result/";
 

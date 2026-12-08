@@ -28,7 +28,7 @@ const char* const kRelated[] = {"album-01", "album-02", "album-10", "album-11", 
                                 "album-13", "album-22", "album-23", "album-24"};
 // Old sites with no new assertion: the simulated studio's own asserts and the step list's brief derivation (album
 // briefs, track key and tempo from the songs: Python step-list code, checked by research.r7_equiv_e31).
-const char* const kRetired[] = {"E31-030", "E31-033", "E31-064"};
+[[maybe_unused]] const char* const kRetired[] = {"E31-030", "E31-033", "E31-064"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
