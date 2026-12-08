@@ -333,7 +333,10 @@
         "timeline_readonly_check.py",
         "validity.py",
         "ws_cli_check.py",
-        "test_e59_entry.py"
+        "test_e59_entry.py",
+        "test_e32_entry.py",
+        "test_e39_entry.py",
+        "test_e50_entry.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },

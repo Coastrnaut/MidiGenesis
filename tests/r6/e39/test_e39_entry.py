@@ -26,6 +26,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[0] / "runner"))
 import entry_plant as EP  # noqa: E402
+from tmpclean import cleanup_temp  # noqa: E402
 
 NEW = EP.REPO / "scripts" / "experiments" / "e39" / "analysis.py"
 
@@ -212,7 +213,7 @@ def main(argv=None) -> int:
         s_cases(c, oracle, a.dev_bin, work)
         runner_case(c, oracle_path, a.dev_bin)
     finally:
-        shutil.rmtree(work, ignore_errors=True)
+        cleanup_temp(work)
     return c.done()
 
 

@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[0] / "runner"))
 import entry_plant as EP  # noqa: E402
+from tmpclean import cleanup_temp  # noqa: E402
 import run_experiment as RX  # noqa: E402
 
 NEW = EP.REPO / "scripts" / "experiments" / "e32" / "analysis.py"
@@ -119,7 +120,7 @@ def pair_run(old, new_text_dir, dev_bin, pos, fold_scores=None, mutate=None, **k
                     res = {"error": str(e)}
                 out.append((res, sim, rec))
         finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+            cleanup_temp(tmp)
     return out[0], out[1]
 
 
@@ -288,7 +289,7 @@ def condition_cases(c, old, dev_bin, pos):
                    "--test-overrides", rec.overrides)[1]["result"]["result"]
         c.expect(strip(good) != strip(bad), "planted differing case: a changed recorded score is detected as a difference")
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        cleanup_temp(tmp)
 
 
 def describe_cases(c, old, dev_bin):
