@@ -315,7 +315,7 @@ Captured cliReferenceStep(const fs::path& root, const std::optional<fs::path>& p
 // evidence.py table_list
 Json tableList(const fs::path& root, const fs::path& out, const std::map<std::string, std::string>& entries) {
     const auto specs = tableSpecEntries(root);
-    const FreezeLoad load = loadEntries(root);
+    const FreezeLoad load = loadFreezeEntries(root);
     std::vector<std::pair<std::string, std::string>> folder;  // file order
     for (const auto& e : load.entries) folder.emplace_back(e.id, "E-" + e.id.substr(1));
     auto folderOf = [&](const std::string& id) -> std::optional<std::string> {
@@ -368,7 +368,7 @@ Json tableList(const fs::path& root, const fs::path& out, const std::map<std::st
 
 // evidence.py release_rows
 Json releaseRows(const fs::path& root, const Json& reg, const Json& summary, const Json& ft) {
-    const FreezeLoad frozen = loadEntries(root);
+    const FreezeLoad frozen = loadFreezeEntries(root);
     std::map<std::string, Json> results, status, fam, level;
     const Json registry = resultsBuild(root);  // kept alive: the range below refers into it
     for (const auto& r : listOf(at(registry, "entries")).asArray()) results[pyStr(at(r, "id"))] = r;

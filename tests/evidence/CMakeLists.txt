@@ -223,3 +223,26 @@ endif()
 
 # Round 7 M1 entry migrations (MG-930..934): oracle exports, equivalence and entry-command tests.
 include("${CMAKE_CURRENT_LIST_DIR}/entries/CMakeLists.txt")
+
+# MG-956..959 (Round 7 OC): `mg_evidence op` against `studio.py op` (the oracle) on development inputs; the two tools
+# run the same steps one after the other at the same paths (tests/r6/r7/op_check.py). plan, transcript and replay start
+# the studio hosts (Qt targets), so the Qt-free core build skips them; new-experiment needs Python only.
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    foreach(_mg_op plan transcript replay)
+        add_test(NAME evidence.r7_op_${_mg_op}
+                 COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case ${_mg_op}
+                         --evidence "$<TARGET_FILE:mg_evidence>" --bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                         --work "${CMAKE_BINARY_DIR}/evidence/r7_op_${_mg_op}")
+        set_tests_properties(evidence.r7_op_${_mg_op} PROPERTIES LABELS evidence TIMEOUT 1800
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_op_${_mg_op}: OK"
+                             FAIL_REGULAR_EXPRESSION "FAIL |r7_op_${_mg_op}: FAILED")
+    endforeach()
+endif()
+if(Python3_EXECUTABLE)
+    add_test(NAME evidence.r7_op_new_experiment
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/op_check.py" --case new-experiment
+                     --evidence "$<TARGET_FILE:mg_evidence>" --work "${CMAKE_BINARY_DIR}/evidence/r7_op_new_experiment")
+    set_tests_properties(evidence.r7_op_new_experiment PROPERTIES LABELS evidence TIMEOUT 600
+                         PASS_REGULAR_EXPRESSION "r7_op_new_experiment: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL |r7_op_new_experiment: FAILED")
+endif()
