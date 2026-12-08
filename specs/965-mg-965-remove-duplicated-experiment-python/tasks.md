@@ -75,5 +75,5 @@ MVP is the check plus the helper-copy removal (T003-T006, T011); module deletion
 
 ## Phase 7: Convergence
 
-- [ ] T018 Narrow the whole-file residuals of tests/governance/r7/thin_wrappers_retained.txt (studio.py back to the generated client region once sha256, canonical, ZERO, emit and the replay alias move; run_experiment.py once its logic sites move to mg_evidence run) so enforce mode guards them again per FR-006 (partial)
+- [x] T018 Narrow the whole-file residuals of tests/governance/r7/thin_wrappers_retained.txt (studio.py back to the generated client region once sha256, canonical, ZERO, emit and the replay alias move; run_experiment.py once its logic sites move to mg_evidence run) so enforce mode guards them again per FR-006 (partial) (closed: moved to the post-runs Round 8 feature, owner option A, amendment 003; studio.py and run_experiment.py stay named whole-file residuals)
 - [ ] T019 Confirm from the batch gate log that `governance.r6_stats_parity` covers every method id of scripts/experiments/validated_methods.json and record it in docs/lab/engineering/rounds/round7/equivalence/removal.md per FR-004 (partial)
