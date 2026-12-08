@@ -19,6 +19,11 @@ Only D, S and P inputs (no registered input, no R6-004 song, no provider, never 
 Both runners run one after the other on the same planted root (the first run's `out/` is moved aside), so run ids,
 song folders and paths are identical. The test is `evidence.r7_run_entry` (`tests/r6/r7/run_entry_check.py`).
 
+Declared volatile in the comparison (not a runner difference): the `setup` attempt line's envelope_sha256 and the
+MCP `song.read` answer_sha256, because `midigenesis_ws import` prints fresh workspace and revision ids (uuid v7) on
+every call; the MCP error answer of the same batch keeps its hash compared, so the hashing itself is checked. A broken
+frozen.json is a traceback (exit 1) in the oracle and exit 5 naming the file in the new runner (condition 5).
+
 ## Per-field verdicts
 
 Every file under `out/` compares byte for byte: attempts.jsonl (every `check`, `studio`, `setup`, `mcp`, `legacy`,
@@ -37,7 +42,7 @@ manifest.json; `mg_evidence equiv compare` on each run folder reports identical.
 | E96 missing analysis | exit 7 |
 | cluster bootstrap below the minimum | not_run, cluster_count check |
 | analysis exception | exit 7, `analysis_error: ValueError` |
-| changed entry, broken frozen.json, no claim-table rules, no validated methods | refusal at the same check |
+| changed entry, no claim-table rules, no validated methods | refusal at the same check |
 | registered without an evidence-build record, dirty tree, fixture mismatch | refusal at the same check |
 | prereg not frozen, intact, fixture changed, run.py changed | 7, 0, 7, 7; results/run.json identical |
 | planted extra byte in result.json | reported by the byte comparison and by `mg_evidence equiv compare` |

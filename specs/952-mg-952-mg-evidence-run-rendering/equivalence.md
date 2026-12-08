@@ -20,15 +20,15 @@ fewer, and the comparison covers result.json, deviations.md and manifest.json to
 
 | Case | Render branch |
 |---|---|
-| support | interval with method, raw p with test and sided, MDE with unit and n, margin, TOST line |
-| null-quoted | interval none, quoted paper consequence (wording exemption) |
+| support | interval with method, raw p with test and sided, MDE with unit and n, margin, the equivalence line without a TOST p (a TOST p needs a registry key, so the result check refuses it in both runners) |
+| null-quoted | interval without method, quoted paper consequence (wording exemption) |
 | contrary-edges | -1e-05, -0.0, 123456789.0 and 1e-05 through fmt |
 | not-estimable-table | coverage rows as objects, a None cell, a float cell |
 | not-estimable-list | coverage plain values (str, int, float, None, True); a CRLF inside the reason |
-| census | no primary (`-` defaults) |
+| census | no primary block: refused by the result check in both runners (the not_run page) |
 | missing-outcome | result without outcome (the result check refuses it the same way) |
 | wording | `no effect`, `no difference`, `did not change`, `same as`, `significant`, `non-significant`, `significantly`: the same `wording guard: result.md line N rule (text)` deviation lines |
-| null-no-margin | null without MDE and with an interval |
+| null-no-margin | null without MDE: refused (`primary.mde missing`) in both runners |
 | evidence-dir | the five run files and runner-run.json copied; runner-run.json identical in the planted dry run |
 
 Row O5: `mg_evidence result wording FILE` and run_experiment.wording_problems give the same (line, rule, text) findings

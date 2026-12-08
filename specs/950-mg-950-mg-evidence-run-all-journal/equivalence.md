@@ -31,6 +31,11 @@ two with `--jobs 2`) at a fraction of the run time.
 - Resume and kill points: governance.r6_journal_resume and the four governance.r6_journal_kill_points shards run their
   unchanged cases once per tool and require both tools' reference content roots to be equal.
 
+Declared volatile in the comparison (not a tool difference): the summary entries' `manifest_sha256`, because the
+studio CLI prints fresh workspace, branch and revision ids (uuid v7) on every call and the manifest hashes the
+recorded-input index; two runs of the same tool differ the same way. The canonical bundle content still compares
+equal. evidence.py's stdout is text mode (CRLF on Windows); mg_evidence writes LF; the comparison strips CR.
+
 ## Condition 10: old silent defaults
 
 | Old default | New class |
