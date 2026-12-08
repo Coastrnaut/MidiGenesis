@@ -1,8 +1,9 @@
 name: macos-ci
 
 # macOS arm64 compatibility CI (MAC-CI-001, docs/lab/macos.md). Development builds and dev fixtures only: macOS is a
-# development platform, Windows stays the only platform for runs of record. Nothing here signs, notarizes, packages or
-# publishes, and no secret or provider is used. Standard Apple Silicon runners (macos-26, free for public repositories;
+# development platform, Windows stays the only platform for runs of record. Nothing here notarizes or publishes, and no
+# secret or provider is used. The qt job ends with the chore C56 package: it builds the arm64 .dmg (signed ad hoc, no
+# Developer ID), checks the mounted app (tests/macos/bundle_smoke.cmake) and keeps the .dmg as a workflow artifact. Standard Apple Silicon runners (macos-26, free for public repositories;
 # the xcode-27 image was tried first but its jobs were often not picked up by any runner), the image's default Xcode,
 # Qt 6.8.3 pinned (the windows-ci and linux-ci version).
 #
@@ -401,6 +402,27 @@ jobs:
           ctest --test-dir build/ci -C Release -N --exclude-from-file "$RUNNER_TEMP/exclude.txt" | tail -1
           ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
             --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+      # Chore C56: install, package and check the arm64 .dmg; a failed smoke check fails the job. The runner has a GUI
+      # session, so the check also opens the studio window on the Cocoa plugin (--smoke-window).
+      - name: Package (.dmg) and bundle smoke check
+        timeout-minutes: 10
+        run: |
+          (cd build/ci && cpack -C Release) > "$RUNNER_TEMP/package.log" 2>&1 || { tail -60 "$RUNNER_TEMP/package.log"; exit 1; }
+          dmg=$(ls build/ci/package/MidiGenesis-*-macos-arm64.dmg)
+          ls -l "$dmg"
+          hdiutil verify "$dmg"
+          mkdir -p "$RUNNER_TEMP/dmg" && hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+          status=0
+          cmake -DAPP="$RUNNER_TEMP/dmg/MidiGenesis.app" -P tests/macos/bundle_smoke.cmake || status=$?
+          hdiutil detach "$RUNNER_TEMP/dmg" || true
+          exit $status
+      - name: Upload the .dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: MidiGenesis-macos-arm64-dmg
+          path: build/ci/package/MidiGenesis-*-macos-arm64.dmg
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload build and test logs
         if: failure()
         uses: actions/upload-artifact@v4
@@ -408,5 +430,6 @@ jobs:
           name: macos-qt-logs
           path: |
             ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/package.log
             build/ci/Testing/Temporary/
           if-no-files-found: ignore
