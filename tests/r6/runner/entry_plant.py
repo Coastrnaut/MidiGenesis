@@ -158,7 +158,10 @@ def raw_table_checks(c, entry, scenario, failed=(), unknown=()):
              f"(outcome {res.get('outcome')} vs {res0.get('outcome')})")
     if raw is None:
         return
-    spec = importlib.util.spec_from_file_location("e39_for_raw", REPO / "scripts/experiments/e39/analysis.py")
+    # MG-942 moved E39's analysis to C++; its declaration() stays in the oracle export (MG_R7_ORACLE_E39, CTest
+    # fixture evidence.r7_oracle_e39), the pre-migration Python
+    e39_path = Path(os.environ["MG_R7_ORACLE_E39"]) / "scripts/experiments/e39/analysis.py"
+    spec = importlib.util.spec_from_file_location("e39_for_raw", e39_path)
     e39 = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(e39)
     data = (json.dumps(raw, indent=1, sort_keys=True) + "\n").encode("utf-8")

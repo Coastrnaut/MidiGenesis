@@ -89,6 +89,13 @@ add_library(mg_evidence_lib STATIC
     entries/e09.cpp
     entries/e11.cpp
     entries/e10.cpp
+    # Round 7 M5 (MG-942..944)
+    entries/e39.cpp
+    entries/e32.cpp
+    entries/e50.cpp
+    entries/e04.cpp
+    entries/e58.cpp
+    entries/e56.cpp
     # Round 7 M8 (MG-949)
     entries/m8common.cpp
     entries/e34.cpp

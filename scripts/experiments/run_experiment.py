@@ -24,6 +24,7 @@ frozen by `studio.py op freeze` after checking its lock (freeze_mismatch, fixtur
 Contract: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md.
 """
 import argparse
+import builtins
 import csv
 import datetime
 import hashlib
@@ -589,6 +590,8 @@ class Context:
         args = [str(a) for a in args]
         if args[:1] == ["entry"] and self.test_overrides():
             args += ["--test-overrides", str(self.test_overrides())]
+        if args[:2] == ["entry", "analyze"] and "--root" not in args:  # MG-942 R1: frozen repository files, read-only
+            args += ["--root", str(self.root)]
         try:
             proc = subprocess.run([str(exe(folder, "mg_evidence")), *args, "--json"], capture_output=True,
                                   timeout=timeout)
@@ -616,6 +619,12 @@ class Context:
             # condition 10: a required key of studio output is missing; the run stops for a fix, never an exclusion
             self._append({"kind": "technical_failure", "source": "studio_output", "reason": envelope["error"]["code"],
                           "detail": envelope["error"]["message"]})
+        elif code == 1 and envelope and envelope["error"]["code"] == "entry.analysis_error":
+            # MG-942 R8 (condition 5): a statistic raised; raise the same Python type so the run records
+            # not_run "analysis_error: <type>" as when the old analysis raised
+            kind, _, text = envelope["error"]["message"].partition(": ")
+            exc = getattr(builtins, kind, None)
+            raise (exc if isinstance(exc, type) and issubclass(exc, Exception) else RuntimeError)(text)
         return code, envelope
 
     def _record(self, program, config, args, code, stdout):
@@ -1779,8 +1788,15 @@ class ForwardingContext(Context):
         args = [str(a) for a in args]
         if args[:1] == ["entry"] and self.test_overrides():
             args += ["--test-overrides", str(self.test_overrides())]
+        if args[:2] == ["entry", "analyze"] and "--root" not in args:  # MG-942 R1, as Context.evidence
+            args += ["--root", str(self.root)]
         ans = self._step("evidence", {"args": args, "timeout": timeout})
-        return ans["exit"], self._envelope(Path(ans["stdout"]).read_bytes())
+        code, envelope = ans["exit"], self._envelope(Path(ans["stdout"]).read_bytes())
+        if code == 1 and envelope and (envelope.get("error") or {}).get("code") == "entry.analysis_error":
+            kind, _, text = envelope["error"]["message"].partition(": ")  # MG-942 R8, as Context.evidence
+            exc = getattr(builtins, kind, None)
+            raise (exc if isinstance(exc, type) and issubclass(exc, Exception) else RuntimeError)(text)
+        return code, envelope
 
     def recorded(self, path):
         p = self._step("recorded", {"path": str(path)})["path"]

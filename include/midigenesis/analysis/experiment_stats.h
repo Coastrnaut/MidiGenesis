@@ -312,6 +312,10 @@ std::vector<std::string> validateMultiverse(const Json& decl, const Json& rows);
 // stats.py `specification_curve(decl, rows, frozen_estimate, frozen_source)` (mg.multiverse.curve/1).
 Json specificationCurve(const Json& decl, const Json& rows, const Json& frozenEstimate, const std::string& frozenSource = "declaration");
 std::string curveSvg(const Json& curve);           // stats.py `curve_svg(curve)`, byte for byte
+// stats.py `{name: chosen for name, (_, chosen) in multiverse_dimensions(decl, rows).items()}` (MG-942, E39's
+// zero_differences) and `analyse_specification(rows, options, decl, resamples)`: the specification row.
+Json multiversePreregistered(const Json& decl, const Json& rows);
+Json analyseSpecificationRow(const Json& rows, const Json& options, const Json& decl, int resamples);
 
 // ---------------------------------------------------------------- method validation and re-binding (MG-905)
 // stats.py REFERENCE_CALLS, check_reference, the coverage simulation and validated_methods, with the method ids bound to
