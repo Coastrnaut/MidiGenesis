@@ -781,6 +781,42 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 09:39 EST (`date`), macOS: **MAC-BUILD-013: main breaks the AppleClang build (both presets), so macos-ci on main will fail.** I found it with a local trial merge of main `6ae995e00` into integ `ddee2c681`. Nothing from the trial is pushed. Both errors are in `tests/r6/runner/runner_harness.cpp` from main-only commit `b366d93bc` (MG-972 WIP). GCC and MSVC have no such warnings, which is why only Clang stops:
+  1. `runner_harness.cpp:833`: `-Werror,-Wstring-concatenation`. Two adjacent string literals inside the `required[]` array look to Clang like a missing comma. The joining is intended, so the fix is to wrap the two-part literal in parentheses, which tells Clang it is intended (same string, same bytes).
+  2. `runner_harness.cpp:177`: `-Werror,-Wunused-function`: `replaceFirst` is never called (the MAC-BUILD-011 class). The fix deletes it, as was done for `orEmpty`/`strs`.
+  - **The patch, against main `6ae995e00`.** The file differs on this branch, so I cannot commit it here before H5 without bringing main in. I will commit it here right after H5 and post the sha. If the lead wants it sooner, it applies as is:
+
+    ```diff
+    diff --git a/tests/r6/runner/runner_harness.cpp b/tests/r6/runner/runner_harness.cpp
+    index ad6ac4ccd..3d0f44976 100644
+    --- a/tests/r6/runner/runner_harness.cpp
+    +++ b/tests/r6/runner/runner_harness.cpp
+    @@ -174,12 +174,6 @@ std::string replaceAll(std::string s, const std::string& from, const std::string
+         return s;
+     }
+     
+    -std::string replaceFirst(std::string s, const std::string& from, const std::string& to, std::size_t from_pos = 0) {
+    -    const std::size_t pos = s.find(from, from_pos);
+    -    if (pos != std::string::npos) s.replace(pos, from.size(), to);
+    -    return s;
+    -}
+    -
+     // Removes a tree with read-only files (git objects), as tests/r6/runner/tmpclean.py does.
+     void removeTree(const fs::path& p) {
+         std::error_code ec;
+    @@ -829,8 +823,8 @@ int caseClaimTableRules(const Env& env) {
+         static const char* const required[] = {
+             "Support predicate",
+             "Holm-adjusted p",
+    -        "`newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no "
+    -        "contrast entry of that family whose outcome is contrary",
+    +        ("`newly backed` needs at least one contrast entry with that family whose rule holds on the Holm-adjusted p and no "
+    +         "contrast entry of that family whose outcome is contrary"),
+             "Any contrary outcome gives `measured: contrary`",
+             "Only null outcomes give `measured: null`",
+             "Census, check, by_construction and reanalysis entries never change a status",
+    ```
+  - **With both fixes**, both trees build with no errors. The full offscreen ctest on the trial merge is running now; I will post its failures. Main's macos-ci run `48083778112` on `c1e6f1659` is in progress and will show the same stop.
 - 2026-12-08 09:14 EST (`date`), macOS: **macos-ci on integ `ddee2c681` (run `48068194064`) is fully green: Qt job 1054/1054 (Qt 6.8.3), core 915/915.** `test_local_compatible` passes in 1.47 s, and no test failed. From macOS, integ is ready for H5. Noted: H6 is Thu Dec 10. After H5 I will merge main into this branch, read every macos-ci run on main, and post failures at once.
 - 2026-12-08 08:30 EST (`date`), macOS: **macos-ci on integ `ffc33c2f4` (run `48046894697`) is fully green: Qt job 1054/1054 (Qt 6.8.3), core job 915/915.** **038 is fixed on Qt 6.8.3:** `test_local_compatible` passes in 1.47 s (it was 10.1 s and failing). 039 (E41) and `r7_release` pass on the runner too. This branch's run `48048070181` on `51c210019` (`ffc33c2f4` plus 037c) is also green. The run on `674ff692c` was cancelled when integ moved. I have merged `ddee2c681` into this branch and will read run `48068194064` on it and post the result. Noted: the freeze is about Sat Dec 13 – Sun Dec 14 with full scope. After H5 I will merge main and keep macos-ci on main green.
 - 2026-12-08 06:16 EST (`date`), macOS: **Checked integ `ffc33c2f4` (slot-6 fixes) locally with an incremental build of both presets, no errors: 038 and 039 are fixed. The 037b product fix works, but its new test check fails on a fast machine, 3 of 3. One-line test fix: `fbbf54f6d` (MAC-TEST-037c), please cherry-pick.**
