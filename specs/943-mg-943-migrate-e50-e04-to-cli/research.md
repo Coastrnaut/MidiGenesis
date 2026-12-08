@@ -60,16 +60,16 @@ comparator), T005 (raw-table writer). Each decision below is a reversible lead d
 
 | source | key | class | emitter |
 |---|---|---|---|
-| catalog | result.commands[].id | required | studio help envelope (cited at implementation) |
-| `mgl diagnostics --list` | result.codes[].code, .severity | required; .stage optional (old `c.get("stage")`) | src/mgl/diagnostic_census.cpp (cited at implementation) |
+| catalog | result.commands[].id | required | studio help envelope (src/cli/studio_catalog.cpp:172) |
+| `mgl diagnostics --list` | result.codes[].code, .severity | required; .stage optional (old `c.get("stage")`) | src/mgl/diagnostic_census.cpp:734-736 |
 | `--explain` | result.entry, entry.example_kind, entry.example | optional: example_kind/example absent -> not_seedable (old default kept) | src/mgl/diagnostic_census.cpp:745 |
-| `mgl validate` | result.diagnostics[].severity, .code | required | src/cli/studio_mgl.cpp (cited at implementation) |
+| `mgl validate` | result.diagnostics[].severity, .code | required | src/cli/studio_mgl.cpp:68-69, :257 |
 | | diagnostics[].fixes | optional: omitted when empty (src/cli/studio_mgl.cpp:75), old default [] | |
-| | fixes[].edits[].start, .end, .replacement | required inside a fix (mgl::fixesToJson) | cited at implementation |
+| | fixes[].edits[].start, .end, .replacement | required inside a fix (mgl::fixesToJson) | src/mgl/fixits.cpp:483-489 |
 | `mgl repair` | result.errors_after, .outcome | required (src/cli/studio_mgl.cpp:289/318, output schema :413) | |
 | | result.reply_sha256 | optional: omitted on the errors_before == 0 path (studio_mgl.cpp:288-292), old default None | studio_mgl.cpp:316 |
 | labels.json | occurrences[].track, .start_tick, .end_tick | required per occurrence; occurrences optional (old default []) | src/analysis/transform_suite.cpp:487 |
-| `lab detect` | result.matches[].bar, .source, .score; report.occurrences[].bar, .source, .track, .start_tick, .end_tick | matches and report required (src/evolution/lab_commands.cpp:400 and its report); score optional (old default 0.0; lab_commands.cpp:373 always writes it, so treated as required in the census unless a path omits it) | |
+| `lab detect` | result.matches[].bar, .source, .score; report.occurrences[].bar, .source, .track, .start_tick, .end_tick | matches and report required (src/evolution/lab_commands.cpp:400-402 and its report); score optional (old default 0.0; lab_commands.cpp:373 always writes it, so treated as required in the census unless a path omits it) | |
 | `screen` | result.outcome, result.max_overlap | outcome required; max_overlap old `or 0.0` default kept (src/analysis/originality_screen.cpp:160) | |
 | `corpus census|read` | as MG-913's contract | required | MG-913 |
 
