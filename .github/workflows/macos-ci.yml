@@ -241,7 +241,7 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 60  # MAC-CI-004: run 48008026980 hit 40 min at test 875/1039 (Round 7 research.r7_equiv_* take 30-225 s each on 3 cores)
+    timeout-minutes: 75  # MAC-CI-004: 58 min on run 48015400245 (tests 48 min; Round 7 research.r7_equiv_* take 30-225 s each on 3 cores)
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
