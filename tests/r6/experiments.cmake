@@ -299,12 +299,25 @@ endif()
 # the result files, the experiments file and the claims family table, on planted roots from
 # tests/r6/paper/tables/fixtures/scenario.json (plus the committed table specs on the repository); offline, never of
 # record. Tests: governance.r6_tables_render, governance.r6_tables_deterministic, governance.r6_tables_all_outcomes.
+# MG-973: converted from tests/r6/paper/tables/test_tables.py; `mg_evidence claims holm` and `tables render` as
+# subprocesses on planted roots from tests/r6/hb/hb_claims_root.h, cells re-rendered with tests/r6/hb/decimal_text.h.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "governance.r6_tables_(render|deterministic|all_outcomes)"
+    PROGRAM r6_tables RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/tables/tables.cpp"
+    SUBJECT_HEADERS tools/evidence/tables.h tools/evidence/claims.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/tables/fixtures tests/r6/paper/tables/golden/results-summary.md
+    OLD_HARNESS tests/r6/paper/tables/test_tables.py)
 foreach(_mg_r6x IN ITEMS render deterministic all_outcomes)
-    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/tables/test_tables.py" ${_mg_r6x})
+    add_test(NAME governance.r6_tables_${_mg_r6x} COMMAND mg_core_tests r6_tables ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_tables_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_tables_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+endif()
 
 # MG-823 (R6-243): evidence.py reproduce (build check against the evidence-build record, run-all with reuse off, the
 # claim table and Results v2 tables re-rendered in a shadow root, exact/volatile/timing comparison) on a planted
@@ -325,12 +338,25 @@ endforeach()
 # of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
 # planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
 # Tests: governance.r6_drift_clean, governance.r6_drift_planted, governance.r6_drift_unmarked.
+# MG-973: converted from tests/r6/paper/drift/test_drift.py; `mg_evidence tables drift` as a subprocess per manuscript
+# (at most four at once), the study's positions drawn with tests/r6/hb/pyrandom.h.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "governance.r6_drift_(clean|planted|unmarked)"
+    PROGRAM r6_drift RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/drift/drift.cpp"
+    SUBJECT_HEADERS tools/evidence/tables.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h tests/r6/hb/decimal_text.h tests/r6/hb/pyrandom.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/drift/fixtures tests/r6/paper/drift/report-golden.json
+    OLD_HARNESS tests/r6/paper/drift/test_drift.py)
 foreach(_mg_r6x IN ITEMS clean planted unmarked)
-    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/drift/test_drift.py" ${_mg_r6x})
+    add_test(NAME governance.r6_drift_${_mg_r6x} COMMAND mg_core_tests r6_drift ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_drift_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_drift_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
+endif()
 
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.

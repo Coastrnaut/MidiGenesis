@@ -53,6 +53,12 @@ public:
     std::int64_t randint(std::int64_t a, std::int64_t b) {
         return a + static_cast<std::int64_t>(randbelow(static_cast<std::uint64_t>(b - a + 1)));
     }
+    // random(): 53 bits from two draws, (a >> 5) * 2^26 + (b >> 6), divided by 2^53 (MG-973, the drift study).
+    double random() {
+        const std::uint32_t a = next32() >> 5;
+        const std::uint32_t b = next32() >> 6;
+        return (static_cast<double>(a) * 67108864.0 + static_cast<double>(b)) * (1.0 / 9007199254740992.0);
+    }
     template <typename T>
     const T& choice(const std::vector<T>& v) {
         return v[static_cast<std::size_t>(randbelow(v.size()))];
@@ -140,6 +146,24 @@ inline bool pyrandomSelfCheck(mgh::Report& rep, const std::string& prefix) {
     all = rep.check(killOk, prefix + "-" + std::to_string(++n),
                     "kill-point draws for 100 labels differ from the recorded CPython draws") && all;
     return all;
+}
+
+// random() against values recorded once from CPython 3.12 (repr of the first three draws for three seeds); one check
+// with the caller's id (MG-973).
+inline bool pyrandomFloatSelfCheck(mgh::Report& rep, const std::string& id) {
+    struct Row {
+        std::uint64_t seed;
+        double v[3];
+    };
+    const Row rows[] = {{1u, {0.13436424411240122, 0.8474337369372327, 0.763774618976614}},
+                        {20261203u, {0.8805389562662652, 0.044713406977040626, 0.17485911630308304}},
+                        {20261214u, {0.09202870953605446, 0.34215568059891466, 0.8814916166512639}}};
+    bool ok = true;
+    for (const auto& r : rows) {
+        PyRandom g(r.seed);
+        for (double v : r.v) ok = ok && g.random() == v;
+    }
+    return rep.check(ok, id, "test-only random() differs from the recorded CPython draws");
 }
 
 }  // namespace hb
