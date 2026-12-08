@@ -33,7 +33,7 @@ The original twenty-question option text was not recoverable from the available 
 | D08-19 | B | Recover original option text |
 | D08-20 | B | Recover original option text |
 
-PM 2026-12-08 ~16:50 EST: searched all local session transcripts; source not found; mapping unresolved; no option is relied on for new action. Owner 2026-12-08 ~17:40 EST ("all recommended", PM options list item 4): leave the D08 mapping unresolved unless the original question text is supplied. Reviewed by the engineering lead before commit.
+PM 2026-12-08 ~16:50 EST: searched all local session transcripts; source not found; mapping unresolved; no option is relied on for new action. Owner 2026-12-08 ~16:52 EST ("all recommended", PM options list item 4): leave the D08 mapping unresolved unless the original question text is supplied. Reviewed by the engineering lead before commit.
 
 The separately numbered December 6 decisions remain binding, with their later explicit amendments:
 
