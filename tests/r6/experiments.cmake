@@ -529,9 +529,23 @@ endif()
 
 # MG-782 (R6-052): E11 selection census (scripts/experiments/e11/analysis.py) on a simulated studio CLI and a dry run of
 # the real E11 entry on a planted root with the slot binaries; offline only, never of record.
-add_test(NAME research.r6_e11 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e11/test_e11.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e11: OK" TIMEOUT 300)
+# MG-980 (Round 7 HE): 11 recorded cases from the M6 harness on its planted dev root (recorded/roots/) and the chore
+# C21/C28 real lab rank captures (fixtures/) planted as replies; the old dry run was unreachable on a build with lab rank.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e11
+    PROGRAM r6_e11 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e11/test_e11.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e11/recorded tests/r6/e11/fixtures
+    OLD_HARNESS tests/r6/e11/test_e11.py)
+add_test(NAME research.r6_e11 COMMAND mg_core_tests r6_e11 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e11")
+set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e11: OK" TIMEOUT 900
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
 
 # MG-819 (R6-229): E65 preset check (scripts/experiments/e65/analysis.py) on a simulated studio CLI (two presets x two
 # briefs and planted fallbacks) and a dry run of the real E65 entry on a planted root; offline only, never of record.

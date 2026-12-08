@@ -1,0 +1,8 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E11", "case": "no-objectives", "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario 0007", "root": "default", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"], "POOL_SIZE": 6, "SEED_BASE": 11000000}, "captured_exit": 5, "base": "census",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "c7f0900dbe71af53.jsonl", "sha256": "c7f0900dbe71af535ea897cef4d64b178dd264c40ccbef9e2fbbb77448922cba"},
+  {"path": "recorded/call-0004.json", "blob": "3a5f552f63b26a5e.json", "sha256": "3a5f552f63b26a5e6e928f3f8bea942af801adbf950db6dda0742864a9cf41d4"},
+  {"path": "recorded/call-0009.json", "blob": "07f0256dd63a1a3e.json", "sha256": "07f0256dd63a1a3e2f23b567f11a1bfe998a8c7cf5484cc1057c944909c6fecc"},
+  {"path": "recorded/call-0014.json", "blob": "3a5f552f63b26a5e.json", "sha256": "3a5f552f63b26a5e6e928f3f8bea942af801adbf950db6dda0742864a9cf41d4"},
+  {"path": "recorded/call-0019.json", "blob": "07f0256dd63a1a3e.json", "sha256": "07f0256dd63a1a3e2f23b567f11a1bfe998a8c7cf5484cc1057c944909c6fecc"}
+ ]}

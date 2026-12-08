@@ -1,0 +1,243 @@
+{
+ "command": "lab rank",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "candidates": [
+   "seed-11000033",
+   "seed-11000034",
+   "seed-11000035"
+  ],
+  "missing_objectives": [],
+  "objectives": [
+   {
+    "metric": "melody.leap_recovery",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "interval.gap_fill",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "harmony.chord_tone_ratio",
+    "sense": "more",
+    "weight": 1.0
+   },
+   {
+    "metric": "rhythm.accent_alignment",
+    "sense": "more",
+    "weight": 1.0
+   }
+  ],
+  "pool": {
+   "compiled": 3,
+   "excluded": [],
+   "members": [
+    {
+     "file": "main-01.mgl",
+     "id": "seed-11000033",
+     "seed": 11000033,
+     "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"
+    },
+    {
+     "file": "main-01.mgl",
+     "id": "seed-11000034",
+     "seed": 11000034,
+     "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"
+    },
+    {
+     "file": "main-01.mgl",
+     "id": "seed-11000035",
+     "seed": 11000035,
+     "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"
+    }
+   ],
+   "mode": "plan_seeds",
+   "requested": 3,
+   "source": "pool.json"
+  },
+  "ranker": "chebyshev",
+  "ranking": {
+   "diagnostic": {
+    "candidates": 3,
+    "front_size": 3,
+    "missing_rate": 0.0,
+    "missingness": [
+     {
+      "known": 3,
+      "metric": "melody.leap_recovery",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 3,
+      "metric": "interval.gap_fill",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 3,
+      "metric": "harmony.chord_tone_ratio",
+      "rate": 0.0,
+      "unknown": 0
+     },
+     {
+      "known": 3,
+      "metric": "rhythm.accent_alignment",
+      "rate": 0.0,
+      "unknown": 0
+     }
+    ],
+    "pairs": [
+     {
+      "a": 0,
+      "b": 1,
+      "conflicting": true,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "interval.gap_fill",
+      "n": 3,
+      "reason": "",
+      "tau": -0.3333333333333333
+     },
+     {
+      "a": 0,
+      "b": 2,
+      "conflicting": false,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 3,
+      "reason": "",
+      "tau": 0.3333333333333333
+     },
+     {
+      "a": 0,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "melody.leap_recovery",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 3,
+      "reason": "",
+      "tau": -0.3333333333333333
+     },
+     {
+      "a": 1,
+      "b": 2,
+      "conflicting": true,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "harmony.chord_tone_ratio",
+      "n": 3,
+      "reason": "",
+      "tau": -1.0
+     },
+     {
+      "a": 1,
+      "b": 3,
+      "conflicting": true,
+      "metric_a": "interval.gap_fill",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 3,
+      "reason": "",
+      "tau": -0.3333333333333333
+     },
+     {
+      "a": 2,
+      "b": 3,
+      "conflicting": false,
+      "metric_a": "harmony.chord_tone_ratio",
+      "metric_b": "rhythm.accent_alignment",
+      "n": 3,
+      "reason": "",
+      "tau": 0.3333333333333333
+     }
+    ],
+    "policy": "incomparable"
+   },
+   "objectives": [
+    {
+     "metric": "melody.leap_recovery",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "interval.gap_fill",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "harmony.chord_tone_ratio",
+     "sense": "more",
+     "weight": 1.0
+    },
+    {
+     "metric": "rhythm.accent_alignment",
+     "sense": "more",
+     "weight": 1.0
+    }
+   ],
+   "order": [
+    {
+     "front": 0,
+     "id": "seed-11000033",
+     "index": 0,
+     "rank": 0,
+     "resolved_objectives": 4,
+     "score": 0.08552631578947367,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.6578947368421053,
+      0.7368421052631579,
+      0.930780559646539,
+      0.6627201022362315
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-11000034",
+     "index": 1,
+     "rank": 1,
+     "resolved_objectives": 4,
+     "score": 0.1111111111111111,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5555555555555556,
+      0.7962962962962963,
+      0.9236417033773862,
+      0.6625520264363542
+     ]
+    },
+    {
+     "front": 0,
+     "id": "seed-11000035",
+     "index": 2,
+     "rank": 2,
+     "resolved_objectives": 4,
+     "score": 0.12132352941176472,
+     "sweep_mean_rank": 0.0,
+     "sweep_wins": 0,
+     "unknown": [],
+     "values": [
+      0.5147058823529411,
+      0.7794117647058824,
+      0.9240875912408759,
+      0.6650875545456902
+     ]
+    }
+   ],
+   "policy": "incomparable",
+   "ranker": "chebyshev",
+   "rule": "exclude: an unknown value is left out of its objective and counted, never imputed as 0; every ranker applies the same rule",
+   "schema": "mg.selection.v1",
+   "sweep_vectors": 0
+  }
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

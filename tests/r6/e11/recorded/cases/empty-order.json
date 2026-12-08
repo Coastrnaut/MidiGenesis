@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E11", "case": "empty-order", "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario 0005", "root": "default", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"], "POOL_SIZE": 6, "SEED_BASE": 11000000}, "captured_exit": 0, "base": "census",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "f46496da9a03d567.jsonl", "sha256": "f46496da9a03d5672a4984b0cd17351d45ff90517ad6315ac0b4cac6bb629ba1"},
+  {"path": "recorded/call-0013.json", "blob": "c9bd1fcbd6e89923.json", "sha256": "c9bd1fcbd6e899230be53c6791550c692b0fd159ecced97972efa66c805455e0"}
+ ]}
