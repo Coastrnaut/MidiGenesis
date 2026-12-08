@@ -765,3 +765,16 @@ else()  # no cross-directory test properties before CMake 3.28: run alone as bef
     set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
                          PASS_REGULAR_EXPRESSION "temp_leak: OK")
 endif()
+# MG-963 T015 (Round 7): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
+# render_md) come from the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner export (tests/evidence); the
+# repository's run_experiment.py forwards to mg_evidence. Load path only (tests/r6/runner/oracle_runner.py).
+foreach(_mg963_t research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32 research.r6_e34 research.r6_e36
+        research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50 research.r6_e52 research.r6_e63
+        research.r7_runner_context governance.r6_deviation_planted governance.r6_deviation_report
+        governance.r6_null_wording)
+    if(TEST ${_mg963_t})
+        set_property(TEST ${_mg963_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_runner)
+        set_property(TEST ${_mg963_t} APPEND PROPERTY ENVIRONMENT
+                     "MG_R7_ORACLE_RUNNER=${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+    endif()
+endforeach()

@@ -96,13 +96,25 @@ foreach(_mg_r7 "evidence.r7_preflight|preflight" "evidence.r7_result_check|resul
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/${_mg_r7_name}" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(${_mg_r7_name} PROPERTIES LABELS evidence TIMEOUT 600 PASS_REGULAR_EXPRESSION "r7_runner: OK")
 endforeach()
+# MG-963 T015: the old Python runner for the parity tests is run_experiment.py of the oracle export (scripts/experiments at the revision in
+# tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
+# mg_evidence and is only the new side's analysis-step host.
+file(STRINGS "${PROJECT_SOURCE_DIR}/tests/r6/runner/slim/old_rev.txt" MG_R7_ORACLE_RUNNER_REV LIMIT_COUNT 1)
+set(MG_R7_ORACLE_RUNNER "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+add_test(NAME evidence.r7_oracle_runner
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_RUNNER_REV}
+                 "-DOUT=${MG_R7_ORACLE_RUNNER}" -DPATH=scripts/experiments "-DREPO=${PROJECT_SOURCE_DIR}"
+                 -DNAME=r7_oracle_runner -P "${CMAKE_CURRENT_LIST_DIR}/entries/oracle_export.cmake")
+set_tests_properties(evidence.r7_oracle_runner PROPERTIES LABELS evidence TIMEOUT 300 FIXTURES_SETUP r7_oracle_runner
+                     PASS_REGULAR_EXPRESSION "r7_oracle_runner: OK")
 if(Python3_EXECUTABLE)
     add_test(NAME governance.r7_runner_parity
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DCASES=preflight,result,deviations" "-DMODE=live"
                      "-DPYTHON=${Python3_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}" "-DGIT=${GIT_EXECUTABLE}"
-                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity" -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
-    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900
+                     "-DORACLE=${MG_R7_ORACLE_RUNNER}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_parity"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
+    set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900 FIXTURES_REQUIRED r7_oracle_runner
                          PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
 endif()
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
@@ -134,17 +146,6 @@ endif()
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core
    AND TARGET midigenesis)
-    # MG-963 T015: the old side is run_experiment.py of the oracle export (scripts/experiments at the revision in
-    # tests/r6/runner/slim/old_rev.txt, main before MG-963); the repository's run_experiment.py forwards to
-    # mg_evidence and is only the new side's analysis-step host.
-    file(STRINGS "${PROJECT_SOURCE_DIR}/tests/r6/runner/slim/old_rev.txt" MG_R7_ORACLE_RUNNER_REV LIMIT_COUNT 1)
-    set(MG_R7_ORACLE_RUNNER "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
-    add_test(NAME evidence.r7_oracle_runner
-             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" -DREV=${MG_R7_ORACLE_RUNNER_REV}
-                     "-DOUT=${MG_R7_ORACLE_RUNNER}" -DPATH=scripts/experiments "-DREPO=${PROJECT_SOURCE_DIR}"
-                     -DNAME=r7_oracle_runner -P "${CMAKE_CURRENT_LIST_DIR}/entries/oracle_export.cmake")
-    set_tests_properties(evidence.r7_oracle_runner PROPERTIES LABELS evidence TIMEOUT 300 FIXTURES_SETUP r7_oracle_runner
-                         PASS_REGULAR_EXPRESSION "r7_oracle_runner: OK")
     add_test(NAME evidence.r7_run_entry
              COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_entry_check.py"
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
@@ -155,8 +156,9 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     add_test(NAME evidence.r7_run_rendering
              COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_rendering_check.py"
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
-    set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800
-                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
+    set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800 FIXTURES_REQUIRED r7_oracle_runner
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
+                         PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
                          FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
     # MG-953: `mg_evidence cleanroom` against evidence.py cleanroom (compare pairs, dev clean rooms, planted failures)
     add_test(NAME evidence.r7_cleanroom
