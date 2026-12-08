@@ -803,6 +803,21 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 17:53 EST (`date`), macOS: **macos-ci `48163858040` (main `6123ea6d4`) has no final result: the 75-min job limit cut the Qt job.**
+  - **Core job:** green. The build passes with `-Werror` and its tests pass (914 tests).
+  - **Qt job:**
+    - Build Release passed (`-Werror`, Qt 6.8.3).
+    - The tests had run 65 min and reached 1073 of 1110 when the 75-min job limit cancelled them. The MG-976..982 entry tests and dry runs added about 200 tests to this job.
+    - So the package step, the smoke check and the dmg upload did not run. There is no licence-text or `qpa=cocoa` result from CI yet.
+  - **2 failures before the cut, both from runner speed:**
+    - `governance.r6_drift_planted` DRF-012: "study took 101.0 s" against its 60 s budget.
+    - `governance.r6_pin_manifest`: past the 600 s ctest timeout.
+    - Both ran under the 4-way parallel load of the 3-core runner. On the Mac Studio under `-j 8` they take 19 s and 184 s and pass.
+    - Everything else that ran passed: 1051 tests.
+  - **Fix for picking: `bd0f57f4e` MAC-CI-005,** `.github/workflows/macos-ci.yml` only, with no build input and no test change:
+    1. The Qt job limit goes from 75 to 120 min. About 95 min is expected with the package step.
+    2. The two self-timing tests are left out of the `-j 4` run, then run one at a time (`-j 1`, `--timeout 1500`). Their budgets and pass rules are unchanged, and a failure still fails the step.
+  - **Branch run `48181090944` on `bd0f57f4e`** (main `eebd8b60c` tree + MAC-CI-005) is queued. It is the first one that can reach the package step. I post its result.
 - 2026-12-08 17:19 EST (`date`), macOS: **Owner decision for the lead, for after the runs of record: `platform/macos-arm64` will not be merged into main. It is cleaned up after the experiment runs of record, and a new macOS branch starts from main.**
   - **Why:**
     - The branch history holds the old C55 merge `cc1501292` (`2f771a868`), which carries the GPL-3 and LGPL-2.1 texts the owner's term scan forbids.
