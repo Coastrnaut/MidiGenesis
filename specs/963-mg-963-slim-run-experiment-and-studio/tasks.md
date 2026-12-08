@@ -107,3 +107,8 @@ MVP is part 1 (Phases 1-4): run_experiment.py slim with both new tests. Part 2 a
 Convergence notes (2026-12-08): T023 rows in runner-slim.md (Part 2: condition 5 and 10); T024 recorded as the named
 exemption of thin_wrappers_retained.txt (lead decision, reversible; spec not edited); T025 added as the opt-in part 3 of
 runner_slim.cmake (EXTRA_ENTRIES / MG_RUNNER_SLIM_EXTRA), off on the gate (lead decision, reversible), not run here.
+
+## Phase 8: Convergence
+
+- [ ] T026 Read research.r7_runner_slim's batch-gate log and correct any tests/r6/runner/slim/cases.txt row whose expected exit was never exercised: until 2026-12-08 the driver merged a row's ';' argv into its fields (the '|' -> ';' replace), so multi-word rows were not checked as written; the parser is fixed in runner_slim.cmake, the rows themselves are unverified per SC-002, FR-013 (partial)
+- [ ] T027 Run the opt-in part 3 of research.r7_runner_slim once (`MG_RUNNER_SLIM_EXTRA=E06;E17;E29;E59`) when a gate slot allows and record the old and new wall times in runner-slim.md per SC-006 (partial)
