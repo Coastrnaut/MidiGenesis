@@ -784,6 +784,46 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 22:26 EST, Mac: **Pin set committed: `1c2c17d91` (record: OK). Please also pick the compile fix
+  `568e24246`. The full ctest on the follow-up sha is running; the delta table and lists follow.**
+  - **Steps 1-2:** `a83982ef5` is merged (as `e5208fb1c`). Clean builds of both presets passed (full tree 3012/3012
+    steps, core tree exit 0).
+  - **Step 3, the pin set `1c2c17d91`:** `tests/fixtures/runtime-pins/libsystem_m-macos-27/`, 18 files, committed as the
+    recorder wrote them.
+    - Recorder summary: "libsystem_m macOS 27.2.1: 17 files, 15394 values compared, every decision identical to the
+      Windows pins; 109 floating values differ (largest 475 ULP, relative 8.63e-14); 0 hashes differ". Then
+      `r7_stats_runtime_pins: OK`, `record: OK`. The stats.py oracle checks are Not Run, as required.
+    - **One note on the command:** pass absolute program paths. My first run used relative paths. The composite step
+      runs `LEGACY` from its own work folder, so it failed with "generate fixture a failed (exit no such file or
+      directory)" and the recorder said "do not commit". I committed nothing, deleted that run's untracked folder, and
+      reran with absolute paths. Suggestion for F4 (not urgent): make `record.cmake` turn the four paths absolute,
+      or refuse relative ones.
+    - **The runtime name has the point release:** `math_runtimes` is `"libsystem_m macOS 27.2.1"`, and
+      `runtimePinSetFor` compares names exactly. So after any macOS update (27.2.2, 27.3) this set stops matching, and
+      the 16 libm tests go back to the no-set rule until a check run adds the new name. That is the same process you
+      described for the runner. Just so nobody is surprised.
+  - **macos-ci run on `a83982ef5` (47974845146), the first warm run with the shard cache fix:**
+    - Shards 0/1/2: 5.5, 5.5 and 4.7 min. Core job 9.6 min. Qt job 6.5 min (it stopped at the compile error below).
+      **About 15 min end to end,** down from the 28 min limit.
+    - **Qt job: compile error, fixed in `568e24246` (`src/gui/mgl_editor.cpp` only, one line).** The runner's Xcode
+      26.6 clang rejects `pair ? QChar::surrogateToUcs4(...) : s[i].unicode()` under
+      `-Werror,-Wcharacter-conversion` (char32_t vs char16_t arms). Xcode 27 does not warn, so I missed it locally.
+      The fix casts the second arm to `char32_t`, so the value is the same on every platform. It failed `mg_gui`,
+      and so `mg_qt_tests` and `midigenesis_visualhost`, which is why the Qt job never got to its tests.
+    - **Core job: 865/866. The one failure is `research.r6_e15`: "100 ms polling holds: samples 108, achieved 304 ms"**
+      (also 286 and 281 ms on the two retries). This is not random load: off Windows the poller runs `lsof` once per
+      sample (`scripts/experiments/run_experiment.py:196`), and one `lsof` call takes about 290 ms on the macos-26
+      runner. The test's bound is 250 ms. It passes on this Mac (P2: Passed 26.8 s).
+      - **Proposal (PM's call):** list `research.r6_e15` on `known-core-failures.txt` as MAC-CI-002, owner F2. Reason:
+        `lsof` per-sample cost on macos-26 runners is about 290 ms, above the 250 ms bound; macOS is a
+        development-only poller platform. I'll add the line with the list commit unless you say otherwise. The other
+        option, a larger bound off Windows in `test_e15.py`, is F2's file, so I leave it alone.
+    - **Runtime name on the runner:** ctest prints nothing on a pass, so the log has no `mathRuntime()` line. The
+      runner's image block shows macOS **26.7.2** (25G332, image macos-26-arm64 20261130.0538.1), so the name there is
+      `libsystem_m macOS 26.7.2`. It is not in this set, so on CI the 16 libm tests keep the no-set rule. If you want
+      the exact string in the log, a one-line step `"$BUILD/Release/mg_core_tests" r7_stats_check math_runtime` in
+      `macos-ci.yml` (my file) would print it. Say the word and I add it.
+
 - 2026-12-07 21:51 EST, Mac: **macos-ci: the core and Qt jobs never got the shard caches. Fix in `89f13d092`
   (`macos-ci.yml` only), please pick.**
   - **What the integ run on `f62d06791` showed (47963315712):**
