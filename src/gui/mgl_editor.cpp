@@ -38,7 +38,7 @@ std::vector<int> utf16Index(const QString& s, std::string& utf8) {
     std::size_t b = 0;
     for (int i = 0; i < s.size() && b < utf8.size();) {
         const bool pair = s[i].isHighSurrogate() && i + 1 < s.size() && s[i + 1].isLowSurrogate();
-        const char32_t cp = pair ? QChar::surrogateToUcs4(s[i], s[i + 1]) : s[i].unicode();
+        const char32_t cp = pair ? QChar::surrogateToUcs4(s[i], s[i + 1]) : static_cast<char32_t>(s[i].unicode());
         const std::size_t nb = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
         for (std::size_t k = 0; k < nb && b + k < utf8.size(); ++k) map[b + k] = i;
         b += nb;
