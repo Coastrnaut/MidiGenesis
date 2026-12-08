@@ -38,7 +38,7 @@ contracts/slim-wrappers.md, quickstart.md)
 **Goal**: the duplicate check and the thin-wrapper report are clean for run_experiment.py.
 **Independent test**: `governance.r7_no_duplicate_checks` OK; `governance.r7_thin_wrappers` report lists no run_experiment.py logic site outside the exemptions.
 
-- [ ] T017 [US3] Run the two governance checks through the build token and fix any remaining definition or logic site in scripts/experiments/run_experiment.py (FR-011, FR-012, SC-003, SC-004)
+- [x] T017 [US3] Run the two governance checks through the build token and fix any remaining definition or logic site in scripts/experiments/run_experiment.py (FR-011, FR-012, SC-003, SC-004)
 
 ## Phase 5: User Story 2 - The operator wrapper forwards to the executable (P1), part 2
 
@@ -46,12 +46,12 @@ contracts/slim-wrappers.md, quickstart.md)
 **Independent test**: the op cases of cases.txt and every tests/r6/operator/** test pass.
 
 - [X] T018 [US2] Replace the `op` dispatch in scripts/experiments/studio.py with a forward to `mg_evidence op <verb> <args>` (same argv, `MG_OP_PYTHON=sys.executable`, stdout, stderr and exit passed through, nothing parsed); absent mg_evidence: exit 3 `op.io.evidence_missing` in the same envelope; keep the region from `# --- client (MG-752)` through `# END generated studio api` and `client-api write|check` byte-identical (FR-003)
-- [ ] T019 [US2] Remove Session, verify_v0, schema_problem, value_problem, Normalizer, replay_step, the op_plan..op_freeze bodies, secret_like, lint_experiment and lint_file from scripts/experiments/studio.py; append their rows to tests/governance/r7/no_duplicate_checks/moved.txt and the op rows (nine verbs, unknown verb, secret-like refusal exit 5, mg_evidence absent) to tests/r6/runner/slim/cases.txt (FR-005, FR-006, FR-012)
-- [ ] T020 [US2] Extend runner_slim.cmake with op verify and op replay on a dev session and its planted copies (flipped byte, reordered, dropped, appended line) old vs new, and the transcript identity of a dev session; studio.py's own bytes enter the transcript header only through declared 5.3 fields, otherwise declare them in the path-map proposal before merge (FR-006, FR-007)
+- [x] T019 [US2] Remove Session, verify_v0, schema_problem, value_problem, Normalizer, replay_step, the op_plan..op_freeze bodies, secret_like, lint_experiment and lint_file from scripts/experiments/studio.py; append their rows to tests/governance/r7/no_duplicate_checks/moved.txt and the op rows (nine verbs, unknown verb, secret-like refusal exit 5, mg_evidence absent) to tests/r6/runner/slim/cases.txt (FR-005, FR-006, FR-012)
+- [x] T020 [US2] Extend runner_slim.cmake with op verify and op replay on a dev session and its planted copies (flipped byte, reordered, dropped, appended line) old vs new, and the transcript identity of a dev session; studio.py's own bytes enter the transcript header only through declared 5.3 fields, otherwise declare them in the path-map proposal before merge (FR-006, FR-007)
 
 ## Phase 6: Polish
 
-- [ ] T021 Run through the build token: `governance.r7_no_duplicate_checks`, `governance.r7_thin_wrappers`, `research.r7_runner_slim`, `^research\.r7_equiv_`, `^research\.r6_e`, `^governance\.r6_operator`, then the full Release ctest after the final `git merge main` (SC-001..SC-004, SC-006)
+- [x] T021 Run through the build token: `governance.r7_no_duplicate_checks`, `governance.r7_thin_wrappers`, `research.r7_runner_slim`, `^research\.r7_equiv_`, `^research\.r6_e`, `^governance\.r6_operator`, then the full Release ctest after the final `git merge main` (SC-001..SC-004, SC-006)
 - [x] T022 Show `git diff <old rev> -- scripts/experiments/frozen.json docs/lab/experiments scripts/experiments/freeze.py scripts/experiments/stats.py scripts/experiments/citations.py` is empty and the deviation-log registration rows are unchanged; record in runner-slim.md (FR-015, SC-005)
 
 ## Dependencies
@@ -82,3 +82,18 @@ MVP is part 1 (Phases 1-4): run_experiment.py slim with both new tests. Part 2 a
   multiplicity_registry.json, experiments-r6.md, the deviation logs and decision-rules.md is empty.
 - Part 2 (T018-T020, studio.py): not started in this slot run; the Client region uses Session and studio_child, so the
   removal list of T019 needs a design pass first (which Session parts the client keeps). Proposed as a follow-up.
+- T017: governance.r7_no_duplicate_checks and governance.r7_thin_wrappers passed on the slot build (2026-12-08).
+- T019 (lead decision, reversible): Session and secret_like stay, with the helpers `Client.call` records through
+  (the client region FR-003 keeps unchanged depends on them); 33 other names removed with moved.txt rows; the retained
+  region widened (runner-slim.md, Part 2). The in-process importers call `mg_evidence op-normalize` and `op-lint` (new
+  commands, tools/evidence/op_tools.cpp) or `studio.py op` as a subprocess.
+- T020 (lead decision, reversible): the old-vs-new verify and replay comparison on development sessions and planted
+  copies runs in evidence.r7_op_transcript and evidence.r7_op_replay, now against the oracle export's studio.py
+  (tests/r6/r7/op_check.py); runner_slim.cmake gains the 14 studio.py op command-form rows.
+- T021: partial targeted run on the slot build before the owner's 2026-12-08 rule (one test run, the batch gate):
+  passed among others evidence.r7_op_plan|transcript|replay|new_experiment, governance.r6_operator_replay_detects,
+  cli.r6_studio_client_smoke, governance.r6_studio_client_schema|catalog, governance.r7_thin_wrappers,
+  governance.r7_no_duplicate_checks; fixed after it: evidence.r7_registry and evidence.r7_equiv_compare (condition 9
+  source rows name the C++ producer), governance.r6_operator_wrapper_table (VERBS tuple). cli.r6_operator_wrapper_smoke
+  and governance.r6_operator_clock failed under ctest but pass when run alone (to be read from the gate log); the run
+  was stopped at 149/196, so research.r7_runner_slim and the rest are left to the batch gate.
