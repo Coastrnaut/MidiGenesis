@@ -3,14 +3,33 @@
 # Every test is a stdlib Python script run with `python -I`; experiment tests reach the product only through the
 # studio CLI binaries passed on the command line (the slot or gate Release build; never of record).
 set(_mg_r6x_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+include("${CMAKE_CURRENT_LIST_DIR}/hb/hb.cmake")  # MG-970..973 HB shared test code
 
-# MG-786 (R6-076): unattended evidence pipeline orchestrator (scripts/experiments/evidence.py)
+# Converted evidence-pipeline harnesses (MG-970..973, Round 7 HB): C++ programs on mg_core_tests that run
+# `mg_evidence` as a subprocess on planted roots (tests/r6/hb); the fixture analyses stay Python run by the runner.
+set(_mg_hb_args --mg-evidence "$<TARGET_FILE:mg_evidence>" ${_mg_r6x_bins} --python "${Python3_EXECUTABLE}"
+                --source "${PROJECT_SOURCE_DIR}")
+
+# MG-786 (R6-076): unattended evidence pipeline orchestrator (`mg_evidence run-all`, registry check). MG-971: converted
+# from tests/r6/pipeline/orchestrator/test_pipeline_<mode>.py.
+# Guard: the converted tests need the mg_evidence target (main's Python form fell back to evidence.py without it).
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "governance.r6_pipeline_(plan|order|not_run|reuse)"
+    PROGRAM r6_pipeline RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/orchestrator/pipeline.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h tools/evidence/registry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/plan-golden.json tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/orchestrator/test_pipeline_plan.py)
 foreach(_mg_r6x IN ITEMS plan order not_run reuse)
-    add_test(NAME governance.r6_pipeline_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/orchestrator/test_pipeline_${_mg_r6x}.py" ${_mg_r6x_bins})
+    add_test(NAME governance.r6_pipeline_${_mg_r6x} COMMAND mg_core_tests r6_pipeline ${_mg_r6x} ${_mg_hb_args})
     set_tests_properties(governance.r6_pipeline_${_mg_r6x} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_pipeline_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
+endif()
 
 # MG-776 (R6-235): holdout unseal and verification (scripts/experiments/corpus.py holdout). The tests build a synthetic
 # stand-in set in a scratch folder under the build tree; they never open the real sealed set.
@@ -75,7 +94,6 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
     set(_mg_r6x_evidence --evidence "$<TARGET_FILE:mg_evidence>")
 endif()
 foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
-                         resume/journal_atomic resume/journal_resume resume/journal_torn_record
                          selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
     get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
     get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
@@ -94,18 +112,65 @@ endforeach()
 # --shard K/4; each shard makes its own reference run in its own temporary planted root, so no file is shared) and
 # RUN_SERIAL is dropped: as one serial test it held the whole suite for 537-728 s. governance.r6_journal_kill_points
 # keeps its name as shard 1/4; PROCESSORS 2 leaves the kill-and-resume cycles CPU under load.
+# MG-971: the journal harnesses are C++ programs running `mg_evidence run-all` (and --resume) as a subprocess
+# (converted from tests/r6/pipeline/resume/test_journal_*.py); same names, labels, timeouts, shards and pass patterns.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_journal_atomic
+    PROGRAM r6_journal_atomic RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_atomic.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_atomic.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_resume
+    PROGRAM r6_journal_resume RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_resume.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_resume.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_torn_record
+    PROGRAM r6_journal_torn_record RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_torn_record.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_torn_record.py)
+mg_r7_converted_test(
+    NAME governance.r6_journal_kill_points*
+    PROGRAM r6_journal_kill_points RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/pipeline/resume/journal_kill_points.cpp"
+    SUBJECT_HEADERS tools/evidence/journal.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/proc_tree.h tests/r6/hb/pyrandom.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/pipeline/resume/test_journal_kill_points.py)
+foreach(_mg_jn IN ITEMS atomic resume torn_record)
+    add_test(NAME governance.r6_journal_${_mg_jn} COMMAND mg_core_tests r6_journal_${_mg_jn} ${_mg_hb_args})
+    set_tests_properties(governance.r6_journal_${_mg_jn} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "r6_journal_${_mg_jn}: OK" TIMEOUT 900)
+endforeach()
 foreach(_mg_kps RANGE 1 4)
     if(_mg_kps EQUAL 1)
         set(_mg_kpn governance.r6_journal_kill_points)
     else()
         set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
     endif()
-    add_test(NAME ${_mg_kpn} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins} --shard ${_mg_kps}/4
-             ${_mg_r6x_evidence})
+    add_test(NAME ${_mg_kpn} COMMAND mg_core_tests r6_journal_kill_points ${_mg_hb_args} --shard ${_mg_kps}/4)
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()
+endif()
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
