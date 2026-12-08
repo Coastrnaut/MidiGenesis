@@ -62,7 +62,7 @@ below-normal priority with `-j 8` and `--timeout 900`.
 
 ## Phase 6: Polish
 
-- [ ] T022 `git merge main`, commit, one full Release ctest through the build token and the governance/docs subset (shared with MG-940 T029); report per feature
+- [x] T022 `git merge main`, commit, one full Release ctest through the build token and the governance/docs subset (shared with MG-940 T029); report per feature (done 2026-12-07: final merge of main 6d7c42829; under the owner's targeted-test rule of 2026-12-07, which replaces the full agent run, ran r7_equiv_e* 15/15 after fixes (E47 D bound and recorded-hash planting, E51 refused-song reference), research.r6_* 52/52, governance 282/283, docs 48/48, evidence 15/15, theory 24/24; governance.r6_gate_workflow_resume fails only in its preflight probe (no compiler or Qt kit found in the test shell), a file this branch does not touch, listed for the lead)
   - Note (implement): Owner 2026-12-07 targeted-test rule replaces the full agent ctest.
 - [X] T023 Confirm 0 unchecked checklist items in specs/941-*/checklists and no attribution line or home path in committed files and no test, fixture or script naming out/r6-holdout or its backup
 
