@@ -207,7 +207,8 @@ MG_TEST_MAIN(mgl_core_check) {
                                 R"("meter":[4,3],"sections":[{"label":"a","bars":4}])", R"("meter":[4,0],"sections":[{"label":"a","bars":4}])",
                                 R"("meter":[4,4],"sections":[{"label":"chorus","bars":4294967296}])",
                                 R"("meter":[4,4],"sections":[{"label":"chorus","bars":-2}])"}) {
-            auto j = mg::Json::parse(std::string(R"({"title":"L","tempo":100,"key":{"tonic":0,"scale":"major"},)") + bad + "}");
+            auto j = mg::Json::parse(std::string(R"({"title":"L","genre":"pop","tempo":100,"key":{"tonic":0,"scale":"major"},)") + bad +
+                                     R"(,"tracks":[{"role":"bass","engine":"bass_octave"}]})");
             CHECK(j.ok());
             auto m = mg::mgl::migrateJson(j.value());
             CHECK(!m.ok() && mg::mgl::countCode(m.diagnostics, "mgl.migrate.invalid_legacy") == 1);
