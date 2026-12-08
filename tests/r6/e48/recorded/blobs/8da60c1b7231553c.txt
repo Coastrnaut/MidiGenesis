@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-14 is 1.250. The harmony.chord_tone_ratio of main-14 is 1.052. The harmony.dissonance_rate of main-14 is 0.349. The harmony.cadence_strength of main-14 is 0.250. The harmony.harmonic_rhythm_regularity of main-14 is 1.250.

@@ -1,0 +1,1 @@
+main-02 reaches 100.0% on song.melody_in_scale_time.

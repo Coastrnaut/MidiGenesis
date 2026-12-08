@@ -1,0 +1,630 @@
+{
+ "brief_id": "main-20",
+ "generator_version": 3,
+ "original": "Hip-hop instrumental, C minor, 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-20-p01",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Hip-hop instrumental, C minor, ninety-two beats per minute, four-four time, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 2,
+   "id": "main-20-p02",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Hip-hop instrumental, C minor, 92 beats per minute, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 4,
+   "id": "main-20-p03",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Hip-hop instrumental, C minor, a tempo of 92 bpm, four-four time, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 5,
+   "id": "main-20-p04",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_hip_hop"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Hip hop instrumental, C minor, a tempo of 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 6,
+   "id": "main-20-p05",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_hip_hop"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Here is my brief. Hip hop instrumental, C minor, a tempo of 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 7,
+   "id": "main-20-p06",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Hip-hop instrumental, C minor, 92 bpm, four beats per bar, fifty-two bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 8,
+   "id": "main-20-p07",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Hip-hop instrumental, C minor, 92 bpm, four beats per bar, fifty-two bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 9,
+   "id": "main-20-p08",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. Hip-hop instrumental, C minor, 92 bpm, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 10,
+   "id": "main-20-p09",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_hip_hop"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Hip hop instrumental, C minor, 92 beats per minute, four beats per bar, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  },
+  {
+   "draw": 11,
+   "id": "main-20-p10",
+   "targets": {
+    "brief_id": "main-20",
+    "hints": {
+     "genre": "hiphop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 1"
+      },
+      {
+       "bars": 16,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Hook 2"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 92
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Hip-hop instrumental, C minor, 92 bpm, four-four time, 52 bars in length. Head-nodding drums, a dark piano figure, a sub bass that follows the root, and enough space for someone to rap over it later."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203020,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-20.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-20.md",
+ "source_sha256": "a7399a41d2b314a725b522620052874eacfd4ee94e7a3d13b9c4feea76e5482b"
+}

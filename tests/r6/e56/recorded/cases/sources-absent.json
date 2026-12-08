@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E56", "case": "sources-absent", "origin": "tests/r6/e56/test_e56.py capture 13", "root": "sources-absent", "args": ["--mode", "dry", "--stage", "plan"], "overrides": null, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/index.jsonl", "index": "e3b0c44298fc1c14.jsonl", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  {"path": "steps.json", "blob": "de80a1117c4eb5a7.json", "sha256": "de80a1117c4eb5a7011ae098e9ec314ef04fdbc1fcd922b8165f2ef8defe5757"}
+ ]}

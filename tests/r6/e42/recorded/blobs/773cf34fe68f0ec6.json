@@ -1,0 +1,554 @@
+{
+ "brief_id": "main-14",
+ "generator_version": 3,
+ "original": "An ambient cue for a night scene, 65 BPM, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-14-p01",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_key_spelling"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "vn_length"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 BPM, in C-sharp minor, waltz time. It should have a length of 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 2,
+   "id": "main-14-p02",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_key_spelling"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 BPM, in C-sharp minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 4,
+   "id": "main-14-p03",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "An ambient cue for a night scene, sixty-five beats per minute, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 5,
+   "id": "main-14-p04",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "An ambient cue for a night scene, a tempo of 65 BPM, in the key of C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 7,
+   "id": "main-14-p05",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "vn_length"
+    }
+   ],
+   "text": "Here is my brief. An ambient cue for a night scene, 65 BPM, in the key of C# minor, waltz time. It should have a length of 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 8,
+   "id": "main-14-p06",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "An ambient cue for a night scene, sixty-five beats per minute, in C# minor, waltz time. It should run thirty-two bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 11,
+   "id": "main-14-p07",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 beats per minute, in C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 13,
+   "id": "main-14-p08",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 beats per minute, in C# minor, waltz time. It should run thirty-two bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 14,
+   "id": "main-14-p09",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "vn_length"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 beats per minute, in C# minor, waltz time. It should have a length of 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  },
+  {
+   "draw": 17,
+   "id": "main-14-p10",
+   "targets": {
+    "brief_id": "main-14",
+    "hints": {
+     "genre": "ambient"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "C# minor"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 32
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "3/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 8,
+       "name": "Opening"
+      },
+      {
+       "bars": 16,
+       "name": "Swell"
+      },
+      {
+       "bars": 8,
+       "name": "Fade"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 65
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "An ambient cue for a night scene, 65 beats per minute, in the key of C# minor, waltz time. It should run 32 bars. Mostly soft textures: a slow pad, a low pulse, and a few high notes that drift in and out. Nothing should feel rushed."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203014,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-14.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-14.md",
+ "source_sha256": "0ca9db49fbd8590798264af23636f8a5be95e7fb32dbe5d33762eecfb774f935"
+}

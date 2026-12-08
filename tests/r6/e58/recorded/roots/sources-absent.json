@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_root/1", "entry": "E58", "root": "sources-absent",
+ "files": [
+  {"path": "docs/mgl/grammar/mgl-1.grammar.json", "src": "docs/mgl/grammar/mgl-1.grammar.json", "sha256": "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e"},
+  {"path": "scripts/experiments/corpus_sources.json", "blob": "fe40028162208454.json", "sha256": "fe400281622084541850bb87c33d974e34e6fdcd9785d0ffc81660a33915cf91"}
+ ]}

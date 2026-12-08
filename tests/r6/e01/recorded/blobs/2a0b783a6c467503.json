@@ -1,0 +1,21 @@
+{
+ "command": "help",
+ "ok": true,
+ "result": {
+  "commands": [
+   {
+    "id": "snapshot",
+    "summary": "s"
+   },
+   {
+    "id": "metrics",
+    "summary": "s"
+   },
+   {
+    "id": "reproduce",
+    "summary": "s"
+   }
+  ]
+ },
+ "schema": "mg.studio.cli/1"
+}

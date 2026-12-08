@@ -1,0 +1,1 @@
+Compared with the other songs, energy-curve fit in main-19 is roughly below the median.

@@ -4,6 +4,7 @@
 # studio CLI binaries passed on the command line (the slot or gate Release build; never of record).
 set(_mg_r6x_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
 include("${CMAKE_CURRENT_LIST_DIR}/hb/hb.cmake")  # MG-970..973 HB shared test code
+include("${CMAKE_CURRENT_LIST_DIR}/r7/entry_cases.cmake")  # MG-978/979 HD shared entry-test code
 
 # Converted evidence-pipeline harnesses (MG-970..973, Round 7 HB): C++ programs on mg_core_tests that run
 # `mg_evidence` as a subprocess on planted roots (tests/r6/hb); the fixture analyses stay Python run by the runner.
@@ -569,9 +570,39 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/release/release.cmake")
 # MG-772 (R6-022): E01 determinism census (scripts/experiments/e01/analysis.py, scripts/experiments/smf.py) on a simulated
 # studio CLI (planted mismatches, crash and perturbation) and a bounded dry run of the real E01 entry on a planted root
 # with the slot binaries in every arm; offline only, never of record.
-add_test(NAME research.r6_e01 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e01/test_e01.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e01/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e01_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e01
+    PROGRAM r6_e01 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e01/test_e01.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e01/recorded
+    OLD_HARNESS tests/r6/e01/test_e01.py)
+add_test(NAME research.r6_e01 COMMAND mg_core_tests r6_e01 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e01")
+set_tests_properties(research.r6_e01 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e01_dry_run
+    PROGRAM r6_e01_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e01/test_e01_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e01/test_e01.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e01_dry_run COMMAND mg_core_tests r6_e01_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e01_dry_run")
+set_tests_properties(research.r6_e01_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e01_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-783 (R6-053): E02 plan ablation suite (scripts/experiments/e02/analysis.py, smf.write) on a simulated studio CLI
 # whose realisations follow the plan's sections (planted flat, THEME and key effects, identical and reversed arms,
@@ -584,9 +615,39 @@ set_tests_properties(research.r6_e02 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-774 (R6-028): E07 MIDI export roundtrip census. analyze() on a simulated studio CLI (package export, re-import,
 # planted reported and unreported differences, crash, RT-C08-2) and a synthetic recorded corpus through the R6-220
 # loader, then a bounded dry run of the real E07 entry with the slot binaries; offline only, never of record.
-add_test(NAME research.r6_e07 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e07/test_e07.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e07 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e07: OK" TIMEOUT 600)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e07/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e07_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e07
+    PROGRAM r6_e07 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e07/test_e07.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e07/recorded
+    OLD_HARNESS tests/r6/e07/test_e07.py)
+add_test(NAME research.r6_e07 COMMAND mg_core_tests r6_e07 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e07")
+set_tests_properties(research.r6_e07 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e07: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e07_dry_run
+    PROGRAM r6_e07_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e07/test_e07_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e07/test_e07.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e07_dry_run COMMAND mg_core_tests r6_e07_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e07_dry_run")
+set_tests_properties(research.r6_e07_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e07_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-802 (R6-157): E46 performance scaling census. analyze() on a simulated studio CLI (planted mg.bench.v1 reports:
 # slopes, void cases, repeat ratios, shares) and a dry run of the real E46 entry bounded to the smoke grid with the
@@ -598,9 +659,39 @@ set_tests_properties(research.r6_e46 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-813 (R6-222): E58 recorded-plan re-analysis (scripts/experiments/e58/analysis.py) on a simulated studio CLI with a
 # synthetic recorded corpus (drift causes, constructs, funnel, variance split, absent sources) and a dry run of the real
 # E58 entry with one engine seed and the slot binaries. Offline only, never of record.
-add_test(NAME research.r6_e58 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e58/test_e58.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58: OK" TIMEOUT 600)
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e58/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e58_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e58
+    PROGRAM r6_e58 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e58/test_e58.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e58/recorded
+    OLD_HARNESS tests/r6/e58/test_e58.py)
+add_test(NAME research.r6_e58 COMMAND mg_core_tests r6_e58 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e58")
+set_tests_properties(research.r6_e58 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e58_dry_run
+    PROGRAM r6_e58_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e58/test_e58_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e58/test_e58.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e58_dry_run COMMAND mg_core_tests r6_e58_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e58_dry_run")
+set_tests_properties(research.r6_e58_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e58_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-816 (R6-225): E60 stale-base refusal census (scripts/experiments/e60/analysis.py) on a simulated workspace CLI with
 # planted defects (stale commit, refused control, crash, failed import, too few notes) and a dry run of the real E60
@@ -621,17 +712,77 @@ set_tests_properties(research.r6_e35 PROPERTIES LABELS research PASS_REGULAR_EXP
 # whose parser honours the frozen MG-713 targets, with planted defects (ignored tempo form, dropped section, parse
 # failure, crashed original, changed set), and a dry run of the real E42 entry bounded to two briefs with the slot
 # binaries (mock pipeline check included). Offline only, never of record.
-add_test(NAME research.r6_e42 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e42/test_e42.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42: OK" TIMEOUT 900)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e42/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e42_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e42
+    PROGRAM r6_e42 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e42/test_e42.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e42/recorded
+    OLD_HARNESS tests/r6/e42/test_e42.py)
+add_test(NAME research.r6_e42 COMMAND mg_core_tests r6_e42 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e42")
+set_tests_properties(research.r6_e42 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42: OK" TIMEOUT 900
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e42_dry_run
+    PROGRAM r6_e42_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e42/test_e42_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e42/test_e42.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e42_dry_run COMMAND mg_core_tests r6_e42_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e42_dry_run")
+set_tests_properties(research.r6_e42_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e42_dry_run: OK"
+                     TIMEOUT 900 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-811 (R6-198): E56 descriptive re-analysis of the MG-286 recorded arms (scripts/experiments/e56/analysis.py) on a
 # simulated studio CLI over a synthetic 30-prompt recorded corpus read through the R6-220 loader (X8-shaped Claude arms,
 # A4 sharing the direct plans, a sha256-mismatched local plan, refused and crashed realisations, a count differing from
 # X8), and a dry run of the real E56 entry on a two-cell corpus with the slot binaries. Offline only, never of record.
-add_test(NAME research.r6_e56 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e56/test_e56.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e56 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56: OK" TIMEOUT 900)
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e56/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e56_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e56
+    PROGRAM r6_e56 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e56/test_e56.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e56/recorded
+    OLD_HARNESS tests/r6/e56/test_e56.py)
+add_test(NAME research.r6_e56 COMMAND mg_core_tests r6_e56 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e56")
+set_tests_properties(research.r6_e56 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56: OK" TIMEOUT 900
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e56_dry_run
+    PROGRAM r6_e56_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e56/test_e56_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e56/test_e56.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e56_dry_run COMMAND mg_core_tests r6_e56_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e56_dry_run")
+set_tests_properties(research.r6_e56_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e56_dry_run: OK"
+                     TIMEOUT 900 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-812 (R6-221): E57 descriptive re-measurement, LLM plan vs the parser-only route (scripts/experiments/e57/analysis.py)
 # on a simulated studio CLI over a synthetic 30-prompt recorded corpus (planted realised-key miss, stand-ins missing
@@ -663,29 +814,134 @@ set_tests_properties(research.r6_e63 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-808 (R6-179): E51 theory-checker precision, recall and disagreement (scripts/experiments/e51/analysis.py) on a
 # simulated studio CLI over the development split (planted misses, controls, product and reference errors) and a
 # bounded dry run of the real E51 entry on a planted root; offline only, never of record (pre-build: MG-769, MG-721).
-add_test(NAME research.r6_e51 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e51/test_e51.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e51/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e51_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e51
+    PROGRAM r6_e51 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e51/test_e51.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e51/recorded
+    OLD_HARNESS tests/r6/e51/test_e51.py)
+add_test(NAME research.r6_e51 COMMAND mg_core_tests r6_e51 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51")
+set_tests_properties(research.r6_e51 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e51_dry_run
+    PROGRAM r6_e51_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e51/test_e51_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e51/test_e51.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e51_dry_run COMMAND mg_core_tests r6_e51_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e51_dry_run")
+set_tests_properties(research.r6_e51_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e51_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-803 (R6-163): E47 critique counterfactual fault recall (scripts/experiments/e47/analysis.py) on a simulated studio
 # CLI (perfect, chance-level and blind critics, a blind class, RT-C05-1, changed mapping, missing command) and a bounded
 # dry run of the real E47 entry on two songs; offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e47 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e47/test_e47.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e47: OK" TIMEOUT 600)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e47/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e47_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e47
+    PROGRAM r6_e47 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e47/test_e47.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e47/recorded
+    OLD_HARNESS tests/r6/e47/test_e47.py)
+add_test(NAME research.r6_e47 COMMAND mg_core_tests r6_e47 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e47")
+set_tests_properties(research.r6_e47 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e47: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e47_dry_run
+    PROGRAM r6_e47_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e47/test_e47_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e47/test_e47.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e47_dry_run COMMAND mg_core_tests r6_e47_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e47_dry_run")
+set_tests_properties(research.r6_e47_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e47_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 # research.r6_e48 (MG-804, R6-164 pre-build): the E48 analysis on a simulated studio CLI (perfect, contradiction-blind and
 # over-flagging checkers, missing commands, an unverified set, stage-2 gate, stand-in stored items, planted mock text,
 # consistency totals) and a bounded dry run of the real entry; offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e48 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e48/test_e48.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e48 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48: OK" TIMEOUT 600)
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e48/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e48_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e48
+    PROGRAM r6_e48 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e48/test_e48.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e48/recorded
+    OLD_HARNESS tests/r6/e48/test_e48.py)
+add_test(NAME research.r6_e48 COMMAND mg_core_tests r6_e48 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e48")
+set_tests_properties(research.r6_e48 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e48_dry_run
+    PROGRAM r6_e48_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e48/test_e48_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e48/test_e48.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e48_dry_run COMMAND mg_core_tests r6_e48_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e48_dry_run")
+set_tests_properties(research.r6_e48_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e48_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 # MG-815 (R6-223) E59 trivial-generator controls; MG-976: fixture-fed C++ test and dry run (tests/r6/e59/e59.cmake).
 include("${CMAKE_CURRENT_LIST_DIR}/e59/e59.cmake")
 # MG-822 (R6-128): E39 specification curve (scripts/experiments/e39/analysis.py) on planted source tables (controls,
 # mislabel void, per-primary not_run reasons, skipped dimensions, no p-value) and a dry run of the real E39 entry through
 # the runner (no binary). Offline only, never of record (pre-build: MG-769 and every listed primary).
-add_test(NAME research.r6_e39 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e39/test_e39.py")
-set_tests_properties(research.r6_e39 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e39: OK" TIMEOUT 1800)
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e39/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process).
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e39
+    PROGRAM r6_e39 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e39/test_e39.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e39/recorded
+    OLD_HARNESS tests/r6/e39/test_e39.py)
+add_test(NAME research.r6_e39 COMMAND mg_core_tests r6_e39 ${_mg_r7e_args} --dev-bin "$<TARGET_FILE_DIR:mg_evidence>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e39")
+set_tests_properties(research.r6_e39 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e39: OK" TIMEOUT 1800
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
 # MG-825 (R6-087): E26 three-arm reproducibility comparison (scripts/experiments/e26/analysis.py) on planted bundles
 # (identical, changed content, environment-only, control pure/impure/missed, failed arm, not_run difference) and a dry
 # run of the real E26 entry through the runner (arms not run). Offline only, never of record (pre-build: MG-769).
@@ -697,19 +953,79 @@ set_tests_properties(research.r6_e26 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted
 # findings per class, short replies, excluded calls, failed round-trip properties) and a dry run of the real E49 entry
 # bounded to 40 cases per arm and two seed songs with the slot binaries. Offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e49 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e49/test_e49.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49: OK" TIMEOUT 600)
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e49/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e49_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e49
+    PROGRAM r6_e49 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e49/test_e49.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e49/recorded
+    OLD_HARNESS tests/r6/e49/test_e49.py)
+add_test(NAME research.r6_e49 COMMAND mg_core_tests r6_e49 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e49")
+set_tests_properties(research.r6_e49 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e49_dry_run
+    PROGRAM r6_e49_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e49/test_e49_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e49/test_e49.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e49_dry_run COMMAND mg_core_tests r6_e49_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e49_dry_run")
+set_tests_properties(research.r6_e49_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e49_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-806 (R6-175): E50 diagnostic information and fix effectiveness (scripts/experiments/e50/analysis.py) on a simulated
 # studio CLI (planted repair outcomes per arm, dropped items, excluded calls, the method-gate fallback) and a dry run of
 # the real E50 entry bounded to three codes and two songs with the slot binaries. Offline, mock provider only, never of
 # record (pre-build: MG-769).
-add_test(NAME research.r6_e50 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e50/test_e50.py"
-         ${_mg_r6x_bins})
+# MG-979 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e50/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e50_dry_run.
 # Chore C8 (2026-12-06): 66 s in a gate run, but the bounded dry run starts the slot binaries many times and its 900 s
 # runner bound expired beside five agent builds and a gate; runner 1500 s (test_e50.py), TIMEOUT 1800 s.
-set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 1800)
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e50
+    PROGRAM r6_e50 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e50/test_e50.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e50/recorded
+    OLD_HARNESS tests/r6/e50/test_e50.py)
+add_test(NAME research.r6_e50 COMMAND mg_core_tests r6_e50 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e50")
+set_tests_properties(research.r6_e50 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50: OK" TIMEOUT 1800
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e50_dry_run
+    PROGRAM r6_e50_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e50/test_e50_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e50/test_e50.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e50_dry_run COMMAND mg_core_tests r6_e50_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e50_dry_run")
+set_tests_properties(research.r6_e50_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e50_dry_run: OK"
+                     TIMEOUT 1800 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-797 (R6-120): E36 tool-safety enforcement census (scripts/experiments/e36/analysis.py) on a simulated studio CLI
 # (planted audit, propose-only and limits reports per seed: each violation type, false trips, unprobed roles, excluded
@@ -731,9 +1047,39 @@ set_tests_properties(research.r6_e41 PROPERTIES LABELS research PASS_REGULAR_EXP
 # (planted independent, copied, unknown and constant columns; a broken duplicated-metric control; a synthetic recorded
 # corpus), the fast bootstrap ratio checked equal to the MG-718 toolkit, and a dry run of the real E44 entry bounded to
 # three songs, two seeds and a few resamples with the slot binaries. Offline, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e44 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e44/test_e44.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e44 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44: OK" TIMEOUT 600)
+# MG-978 (Round 7 HD): converted to a fixture-fed C++ test (recorded inputs under tests/r6/e44/recorded, analysed by
+# `mg_evidence entry analyze` as a subprocess; no studio process); the bounded dry run is research.r6_e44_dry_run.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e44
+    PROGRAM r6_e44 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e44/test_e44.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    FIXTURES tests/r6/e44/recorded
+    OLD_HARNESS tests/r6/e44/test_e44.py)
+add_test(NAME research.r6_e44 COMMAND mg_core_tests r6_e44 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e44")
+set_tests_properties(research.r6_e44 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44: OK" TIMEOUT 600
+                     FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+mg_r7_converted_test(
+    NAME research.r6_e44_dry_run
+    PROGRAM r6_e44_dry_run RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e44/test_e44_dry_run.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/r7/entry_cases.h
+    ALLOW_LINKS r7_entry_cases
+    OLD_HARNESS tests/r6/e44/test_e44.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py)
+add_test(NAME research.r6_e44_dry_run COMMAND mg_core_tests r6_e44_dry_run ${_mg_r7e_args}
+         --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>" --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e44_dry_run")
+set_tests_properties(research.r6_e44_dry_run PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e44_dry_run: OK"
+                     TIMEOUT 600 FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
+endif()
+endif()
 
 # MG-785 (R6-055): E17 seam baseline (scripts/experiments/e17/analysis.py) on a simulated studio CLI only: planted
 # envelopes and SMF bytes for every pre-run ruling; no product binary runs (no seam or analyze call on MG-760/MG-766

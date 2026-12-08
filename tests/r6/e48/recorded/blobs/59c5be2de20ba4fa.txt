@@ -1,0 +1,1 @@
+main-12 reaches 50.5% on texture.density_arc.

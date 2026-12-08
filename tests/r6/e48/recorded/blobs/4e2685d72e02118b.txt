@@ -1,0 +1,1 @@
+If I read it right, main-13 sits above the median for song.melody_chord_tone_time.

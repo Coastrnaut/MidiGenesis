@@ -1,0 +1,1 @@
+In main-10, texture.density_arc is 0.79.

@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-06 is 1.250. The harmony.chord_tone_ratio of main-06 is 1.226. The harmony.dissonance_rate of main-06 is 0.301. The harmony.cadence_strength of main-06 is 1.250. The harmony.harmonic_rhythm_regularity of main-06 is 1.250.

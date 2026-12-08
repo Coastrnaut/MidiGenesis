@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "ablation-unsanitized", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario ablation-unsanitized", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
+ "files": [
+  {"path": "recorded/call-0232.json", "blob": "9ff5c3b2f0951a10.json", "sha256": "9ff5c3b2f0951a104e6ad232c4c8f31489e46b7ff7ddb565672c310d8e4b283f"}
+ ]}

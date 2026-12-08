@@ -1,0 +1,36 @@
+{
+ "families": {
+  "C01-R1": {
+   "kind": "confirmatory",
+   "members": [
+    "E02.primary",
+    "E03.primary",
+    "E04.primary"
+   ]
+  },
+  "C02-R2": {
+   "kind": "confirmatory",
+   "members": [
+    "E05.primary",
+    "E06.primary",
+    "E08.primary",
+    "E10.primary"
+   ]
+  },
+  "C03-R1": {
+   "kind": "confirmatory",
+   "members": [
+    "E32.primary",
+    "E50.primary",
+    "E59.primary",
+    "E63.primary"
+   ]
+  },
+  "E02:exploratory": {
+   "kind": "exploratory",
+   "members": [
+    "E02.secondary_x"
+   ]
+  }
+ }
+}

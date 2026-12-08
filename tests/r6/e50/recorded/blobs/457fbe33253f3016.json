@@ -1,0 +1,19 @@
+{
+ "calls": [
+  {
+   "call": 1,
+   "step": "catalog",
+   "unit": "catalog"
+  }
+ ],
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203
+  ]
+ },
+ "entry": "E50",
+ "run_id": "r7-e50",
+ "schema": "mg.entry.steps/1"
+}

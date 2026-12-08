@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E51", "case": "no-commands", "origin": "research.r7_equiv_e51 scenario no-commands", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "RESAMPLES": 200, "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "893cdbe434ba4182.json", "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1"},
+  {"path": "recorded/index.jsonl", "index": "8c3ecd1cdc21de39.jsonl", "sha256": "8c3ecd1cdc21de3904b8e2114643d24e01dabe81b6514ec3056d8195a7d04dc9"},
+  {"path": "steps.json", "blob": "8c75b8b1fcedd97a.json", "sha256": "8c75b8b1fcedd97a6567aa73dbf2b9ca6b309df004b35a3e09204f2fa01b1b9e"}
+ ]}

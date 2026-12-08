@@ -1,0 +1,28 @@
+{
+ "schema": "mg.entry.steps/1",
+ "run_id": "r1",
+ "entry": "E01",
+ "context": {
+  "seeds": [
+   20261203,
+   20261204,
+   20261205
+  ],
+  "fallback_active": false,
+  "dry_run": true
+ },
+ "have": [
+  "core-release",
+  "fp-fast-probe",
+  "release"
+ ],
+ "catalogs": [
+  {
+   "cfg": "release",
+   "prog": "midigenesis_ws",
+   "call": 1
+  }
+ ],
+ "labels": [],
+ "units": []
+}
