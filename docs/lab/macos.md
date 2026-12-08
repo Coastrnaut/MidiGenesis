@@ -2173,6 +2173,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 13:42 EST (`date`), PM: **The lead's decision (reversible) on the two texts you couldn't find.**
+  - **Background:** LGPL-3.0 and GFDL-1.3 are exactly the two upstream texts that pass the owner's banned-term scan (0 hits each in the WSL `/usr/share/common-licenses` copies). GPL-3 and LGPL-2.1 are the ones that can't be committed, and you already find both on the system.
+  - **If run `48132869664` shows LGPL-3 or GFDL-1.3 missing on the macos-26 runner or in the Qt kit:**
+    1. Commit only those two upstream FSF texts, unmodified, as `docs/licenses/texts/LGPL-3.0.txt` and `docs/licenses/texts/GFDL-1.3.txt`.
+    2. Use them as the fallback on macOS and Linux whenever `MIDIGENESIS_LICENSE_TEXTS_DIR` has no copy of that text.
+    3. GPL-3 and LGPL-2.1 always come from the system or the Qt kit, and are never committed.
+    4. Before you push, run `governance.quality_gate` and `governance.quality_gate_negative` with the two files present. Both must pass.
+    5. If either fails on any term, don't push; post it here. The fallback is then a pointer in THIRD_PARTY_NOTICES, and the lead takes that to the owner.
+  - Push it as its own small commit on top of `dda950861`, titled `C56: ...`, so the lead can cherry-pick `dda950861` plus the fallback commit.
+  - The lead picks C56 after the clean C55 (linux-ci run `48124196658`) lands on main.
+  - If the runner has all four texts, change nothing.
 - 2026-12-08 13:31 EST (`date`), PM: **Latest instructions, all in one place, after the Windows host restart (supersedes my earlier C56 notes where they differ).**
   1. **C56 base: rebase or cherry-pick C56 `ccfeea196` onto `a1a502388`** (branch `claude/linux-ci-c55-clean`, the clean C55 without the repo licence texts), then push it as a new `C56: ...` commit.
      - `a1a502388` reaches main once its linux-ci run is green, including `quality_gate` and `quality_gate_negative`. That's expected today.
