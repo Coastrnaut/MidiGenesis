@@ -73,8 +73,10 @@ no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze
     voice (R6-018)", not re-rhythmed songs in general.
   - The missing registered fixtures (pairs.json, 200 intended-reuse negatives, and the part 2 album briefs): owner
     decision pending between a reviewed seeded generator before the candidate and declaring E32 not_run.
-  - Open: whether the lead's real run "on main-01" used the development stand-in or the registered R6-004 main-01,
-    which would need a disclosure line.
+  - The lead's real run "on main-01" used the REGISTERED R6-004 main-01: one by-hand guard check of five planted
+    copies at the default threshold, with no statistic computed. Research's position: a disclosure, not a freeze
+    blocker, and E32 runs as registered; the new route test moves to development songs. The draft deviation row waits
+    for the owner's approval in this session; nothing is appended yet.
 - REV work is paused after REV-17 (owner); REV-03/12/15/16 and the post-run REV items wait.
 - Certificate B: your review on cac9854ca is a pre-check (registration byte-identical to 2d75c3387, sealed.sha256
   647199e7, 42 entries, 17 primaries, both deviation logs append-only). On the final candidate SHA run the delta
