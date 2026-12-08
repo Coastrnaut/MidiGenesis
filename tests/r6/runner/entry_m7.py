@@ -209,9 +209,10 @@ def real_compare(c, eid, dev_bin, work, old_files, new_files, excludes=(), decla
     """A dry run of the entry on two planted roots with the real binaries: equiv compare (identical) and the call log
     (declared_calls(old listing) gives the expected new listing; revision ids compared as `rev_*`). Returns the new run
     folder."""
-    runs = {}
+    runs, roots = {}, {}
     for side, files in (("old", old_files), ("new", new_files)):
         with EP.EntryRoot(eid, files) as p:
+            roots[side] = str(p.root)
             r, res = p.run(dev_bin=dev_bin, timeout=timeout)
             c.expect(res is not None, f"{eid} real {side}: result written {r.stdout[-300:]} {r.stderr[-800:]}")
             shutil.copytree(p.out, Path(work) / f"real-{side}")
@@ -230,6 +231,7 @@ def real_compare(c, eid, dev_bin, work, old_files, new_files, excludes=(), decla
     want = listing(old_dir) if (old_dir / RX.RECORDED_INDEX).is_file() else []
     if declared_calls:
         want = declared_calls(want)
+    want = rebase(want, roots["old"], roots["new"])  # absolute paths the runner does not shorten (mock:<path>)
     got = listing(new_dir) if (new_dir / RX.RECORDED_INDEX).is_file() else []
     diff = RX.call_log_difference(canonical_calls(want), canonical_calls(got))
     c.expect(diff is None, f"{eid} real: call log as declared: {diff}")
