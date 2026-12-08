@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-cleanroom.schema.json",
+  "title": "mg_evidence cleanroom report (MG-953, Round 7)",
+  "description": "evidence.py cleanroom in C++: the compare report of two bundles (mode compare) or the clean-room report of a commit (mode dev or registered). Printed as is, or as the result of the mg.evidence.cli/1 envelope with --json. Verdicts (identical, content_differs, invalid_bundle, cleanroom_failed) are outcomes with exit 0.",
+  "type": "object",
+  "required": ["schema", "mode", "commit", "steps", "failed_step", "reference", "candidate", "content_differences",
+               "environment_differences", "invalid", "worktree", "worktree_removed", "main_checkout", "outcome"],
+  "properties": {
+    "schema": {"const": "midigenesis.r6.cleanroom_report.v1"},
+    "mode": {"enum": ["compare", "dev", "registered"]},
+    "commit": {"type": ["string", "null"]},
+    "worktree": {"type": ["string", "null"]},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "exit_code"],
+        "properties": {
+          "name": {"enum": ["worktree_add", "configure", "build", "build_output", "run_all", "bundle", "compare",
+                            "worktree_remove"]},
+          "exit_code": {"type": "integer"}
+        }
+      }
+    },
+    "failed_step": {"type": ["string", "null"]},
+    "reference": {"$ref": "#/$defs/side"},
+    "candidate": {"oneOf": [{"$ref": "#/$defs/side"}, {"type": "null"}]},
+    "content_differences": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "kind"],
+                "properties": {"path": {"type": "string"}, "kind": {"type": "string"}, "offset": {"type": "integer"}}}
+    },
+    "environment_differences": {
+      "type": "array",
+      "items": {"type": "object", "required": ["path", "fields"],
+                "properties": {"path": {"type": "string"}, "fields": {"type": "array", "items": {"type": "string"}}}}
+    },
+    "invalid": {"type": "array", "items": {"type": "object", "required": ["bundle", "mismatches"]}},
+    "worktree_removed": {"type": ["boolean", "null"]},
+    "main_checkout": {
+      "oneOf": [
+        {"type": "null"},
+        {"type": "object", "required": ["before", "after", "unchanged"],
+         "properties": {"before": {"$ref": "#/$defs/checkout"}, "after": {"$ref": "#/$defs/checkout"},
+                        "unchanged": {"type": "boolean"}}}
+      ]
+    },
+    "outcome": {"enum": ["identical", "content_differs", "invalid_bundle", "cleanroom_failed"]}
+  },
+  "$defs": {
+    "side": {"type": "object", "required": ["bundle", "content_root"],
+             "properties": {"bundle": {"type": "string"}, "content_root": {"type": ["string", "null"]}}},
+    "checkout": {"type": "object", "required": ["head", "branches", "worktrees", "status"],
+                 "properties": {"head": {"type": "string"},
+                                "branches": {"type": "array", "items": {"type": "string"}},
+                                "worktrees": {"type": "array", "items": {"type": "string"}},
+                                "status": {"type": "array", "items": {"type": "string"}}}}
+  }
+}

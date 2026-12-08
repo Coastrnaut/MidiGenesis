@@ -83,6 +83,11 @@ EntryDef e48Entry();  // MG-940 (M4)
 EntryDef e49Entry();  // MG-940 (M4)
 EntryDef e42Entry();  // MG-941 (M4)
 EntryDef e47Entry();  // MG-941 (M4)
+EntryDef e03Entry();  // MG-938 (M3)
+EntryDef e64Entry();  // MG-938 (M3)
+EntryDef e01Entry();  // MG-939 (M3)
+EntryDef e07Entry();  // MG-939 (M3)
+EntryDef e44Entry();  // MG-939 (M3)
 EntryDef e34Entry();  // MG-949 (M8)
 EntryDef e35Entry();  // MG-949 (M8)
 
@@ -111,5 +116,7 @@ void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<mg:
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc);
 
 std::vector<Command> entryCommands();
+bool m3HasSteps(const std::string& id);  // m3step.cpp (MG-938, MG-939): E64 and E44 have M3 steps
+Outcome runM3Step(const Args& a);        // `entry step` for those entries (--run-id, --call)
 
 }  // namespace mgevidence::entries

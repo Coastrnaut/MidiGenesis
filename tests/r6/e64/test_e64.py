@@ -5,6 +5,7 @@ Offline only."""
 import ast
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -16,7 +17,8 @@ import entry_plant as EP  # noqa: E402
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import smf  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e64" / "analysis.py"
+# MG-938 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m3/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e64" / "analysis.py"
 PPQ = 480
 C_MAJOR = {0, 2, 4, 5, 7, 9, 11}
 

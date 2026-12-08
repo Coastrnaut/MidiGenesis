@@ -164,9 +164,12 @@ Command stepCommand() {
     c.name = "entry step";
     c.summary = "answer one call-plan question of an entry from the recorded inputs so far (no run file, no result)";
     c.schema = kStepSchema;
-    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]";
-    c.valueOptions = {"entry", "step", "run", "mode", "test-overrides"};
+    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]"
+              " | --entry E64|E44 --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]";
+    c.valueOptions = {"entry", "step", "run", "mode", "run-id", "test-overrides"};
+    c.listOptions = {"call"};  // M3 (MG-938, MG-939): E64 and E44 steps over the recorded calls named by --call
     c.run = [](const Args& a) {
+        if (const auto id = a.value("entry"); id && m3HasSteps(findEntry(*id).id)) return runM3Step(a);  // m3step.cpp
         EntryInput in;
         std::optional<RecordedInputs> recorded;
         const EntryDef& e = loadInput(a, in, recorded);
@@ -234,6 +237,11 @@ const std::vector<EntryDef>& allEntries() {
         e49Entry(),
         e42Entry(),
         e47Entry(),
+        e03Entry(),  // M3
+        e64Entry(),  // M3
+        e01Entry(),  // M3
+        e07Entry(),  // M3
+        e44Entry(),  // M3
         e34Entry(),  // M8 (MG-949)
         e35Entry(),  // M8 (MG-949)
     };
