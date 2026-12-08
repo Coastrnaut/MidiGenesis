@@ -1,0 +1,47 @@
+{
+  "alternative" : "two-sided",
+  "binomial" : 
+  {
+    "k" : 2,
+    "n" : 5,
+    "p0" : 0.050000000000000003,
+    "p_greater" : 0.022592500000000001,
+    "p_less" : 0.99884187499999977,
+    "p_two_sided" : 0.022592500000000001
+  },
+  "clopper_pearson" : [ 0.05274495052631728, 0.85336720036532676 ],
+  "estimable" : true,
+  "estimate" : 0.40000000000000002,
+  "form" : "single",
+  "k" : 2,
+  "level" : 0.94999999999999996,
+  "mde" : 
+  {
+    "alpha" : 0.050000000000000003,
+    "n" : 5,
+    "note" : "no test of size n can reject at this power",
+    "p0" : 0.050000000000000003,
+    "power" : 0.90000000000000002,
+    "value" : null
+  },
+  "n" : 5,
+  "overrides" : 
+  {
+    "POWER_TARGET" : 
+    {
+      "given" : 0.90000000000000002,
+      "registered" : 0.80000000000000004
+    }
+  },
+  "p" : 0.022592500000000001,
+  "p0" : 0.050000000000000003,
+  "reason" : null,
+  "rule_of_three" : 
+  {
+    "n" : 5,
+    "reason" : "not applicable: events observed",
+    "upper" : null
+  },
+  "schema" : "mg.stats.proportion/1",
+  "wilson" : [ 0.11762077423264783, 0.76927571872398703 ]
+}
