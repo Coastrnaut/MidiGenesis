@@ -1,0 +1,30 @@
+{
+  "entry" : "E02",
+  "form" : "entry",
+  "freeze_problem" : "power 0.687 < 0.8 at n = 24: label the entry precision-only with a target half-width, or raise n",
+  "overrides" : 
+  {
+    "POWER_REPS" : 
+    {
+      "given" : 2000,
+      "registered" : 10000
+    }
+  },
+  "schema" : "mg.stats.power/1",
+  "sizing" : 
+  {
+    "alpha" : 0.012500000000000001,
+    "effect" : 0.59999999999999998,
+    "kind" : "wilcoxon_signed_rank",
+    "mc_se" : 0.010368968126096251,
+    "mde" : null,
+    "n" : 24,
+    "n_for_power" : null,
+    "power" : 0.68700000000000006,
+    "prob_positive" : 0.72574688224992634,
+    "reps" : 2000,
+    "seed" : 20261203,
+    "target_power" : 0.80000000000000004,
+    "text" : "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.0125, d 0.6"
+  }
+}

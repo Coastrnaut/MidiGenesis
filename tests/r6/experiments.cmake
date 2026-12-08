@@ -151,7 +151,14 @@ mg_r7_converted_test(
     FIXTURES tests/r6/e15/recorded
     OLD_HARNESS tests/r6/e15/test_e15.py
     SUBPROCESS_SCRIPTS tests/r6/e15/residual_e15.py scripts/experiments/run_experiment.py)
-add_test(NAME research.r6_e15 COMMAND mg_core_tests r6_e15 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e15")
+# E15-015 reads the import table of a studio CLI beside mg_evidence: midigenesis_ws (Qt) in the full build, the
+# Qt-free midigenesis_studio_core when the build has no Qt programs (the core build; gate GE).
+set(_mg_e15_imports)
+if(NOT TARGET midigenesis_ws)
+    set(_mg_e15_imports --imports-exe "midigenesis_studio_core${CMAKE_EXECUTABLE_SUFFIX}")
+endif()
+add_test(NAME research.r6_e15 COMMAND mg_core_tests r6_e15 ${_mg_r7e_args} ${_mg_e15_imports}
+         --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e15")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
 mg_r7_converted_test(
     NAME research.r6_e15_entry_*

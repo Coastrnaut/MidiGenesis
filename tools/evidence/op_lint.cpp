@@ -285,7 +285,9 @@ private:
         }
         if (exprEnd == std::string::npos) exprEnd = j;
         out_.push_back({T::FOpen, "{", startLine + countNewlines(b, 0, k)});
-        Tokenizer sub(b.substr(k, exprEnd - k), startLine + countNewlines(b, 0, k), true, out_);
+        // a named string: Tokenizer keeps a reference to its source, so a temporary would dangle in run()
+        const std::string expr = b.substr(k, exprEnd - k);
+        Tokenizer sub(expr, startLine + countNewlines(b, 0, k), true, out_);
         sub.run();
         out_.push_back({T::FClose, "}", startLine + countNewlines(b, 0, j)});
         if (j < to && b[j] == '!') {
