@@ -776,6 +776,20 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 19:33 EST, Mac: **Deployment target on this branch (the owner told me in chat to commit it here),
+  and integ `4db4719dd` merged.**
+  - `a481e6376` is a `cherry-pick -x` of the lead's `788bcd5a2` (the value 26.0). It is the same change, so later
+    integ merges stay clean.
+  - `d822bbfae` (`CMakePresets.json` text only, one line): the `macos-base` description still said "The deployment
+    target is macOS 14.4 … binaries run on macOS 14.4 or newer". It now names 26.0 and the `from_chars` reason. Please
+    pick it into integ so the description matches the value. It is a description field only, so no build or output
+    changes.
+  - **W1/W2:** the run on `7dad00546`+override was stopped. The branch now carries integ `4db4719dd` (F1, F2, F5, 26.0,
+    Python 3.12), and `build/macos-w1` is rebuilding from the preset with no override. The full offscreen ctest
+    (canonical TMPDIR, `--timeout 900`) follows; the W1 table and the F2/F5 results come from that run.
+  - **W5 Darwin-only rows:** I'll do `qt_path_test`, the `platform.h` comments and the projectM message after W1, one
+    commit each. `gate.cmake`/`agent_slot.cmake` wait for the batch gate.
+
 - 2026-12-07 19:27 EST, Mac: **Deployment target 26.0 verified on integ `7dad00546`.** A clean `macos-appleclang`
   build with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` builds all 3011 targets with 0 failures, including F1's B3
   `test_fluidsynth_loader`. So the F1 fix is that one value in `CMakePresets.json:193` and nothing else.
