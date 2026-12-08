@@ -140,6 +140,37 @@ jobs:
       - name: sccache statistics
         if: always()
         run: sccache --show-stats
+      # Chore C55 (Linux x64 package, owner 2026-12-08): build the TGZ, then smoke it from an extracted copy with no Qt
+      # or toolchain on any path. The CLIs print their version; the studio must open its main window through the xcb
+      # platform plugin under Xvfb (--smoke-window prints "main window shown: yes ... qpa=xcb"). The X11 helper
+      # libraries the xcb plugin needs are system libraries (Qt's Linux requirements), listed in the release notes.
+      # In this job, before "Pack the Release build tree": cpack needs the full build tree, which the shards do not get.
+      - name: Package (TGZ)
+        run: cd build/linux-gcc && cpack -C Release
+      # The apt timeouts and retries of the first step (/etc/apt/apt.conf.d/99mg-ci-timeouts) apply here too.
+      - name: Package smoke (extracted, clean environment, Xvfb)
+        run: |
+          sudo apt-get install -y --no-install-recommends xvfb xauth libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+            libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libxcb-xkb1
+          mkdir -p "$RUNNER_TEMP/pkg" && tar xzf build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz -C "$RUNNER_TEMP/pkg"
+          P=$(echo "$RUNNER_TEMP"/pkg/MidiGenesis-*-linux-x64)
+          for f in Qt-LICENSE-LGPL3.txt Qt-LICENSE-GPL3.txt GNU-FDL-1.3.txt FFmpeg-LGPL-2.1-or-later.txt; do
+            test -s "$P/share/midigenesis/licenses/$f" || { echo "::error::package licence text missing: $f"; exit 1; }
+          done
+          test -s "$P/share/midigenesis/THIRD_PARTY_NOTICES.md" || { echo "::error::THIRD_PARTY_NOTICES.md missing"; exit 1; }
+          cd "$RUNNER_TEMP"
+          for t in midigenesis midigenesis_ws midigenesis_mcp midigenesis_ws_mcp; do
+            env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 60 "$P/bin/$t" --version
+          done
+          out=$(env -i HOME="$HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 timeout 120 xvfb-run -a "$P/bin/midigenesis_studio" --smoke-window 2>&1); rc=$?
+          echo "$out"
+          [ $rc -eq 0 ] && echo "$out" | grep -q '^main window shown: yes .*qpa=xcb$' || { echo "::error::studio main window not shown (rc $rc)"; exit 1; }
+      - name: Upload the Linux package (workflow artifact, not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MidiGenesis-linux-x64
+          path: build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz
+          retention-days: 14
       # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
       # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
       # these three out.
@@ -170,7 +201,7 @@ jobs:
         if: always() && steps.build.outcome != 'skipped'
         run: |
           rm -rf build/linux-gcc/Testing
-          tar -cf "$RUNNER_TEMP/build-tree.tar" --exclude='*.o' --exclude='*.a' --exclude='*.gch' build/linux-gcc
+          tar -cf "$RUNNER_TEMP/build-tree.tar" --exclude='*.o' --exclude='*.a' --exclude='*.gch' --exclude='build/linux-gcc/package' --exclude='build/linux-gcc/_CPack_Packages' build/linux-gcc
           echo "build-tree.tar: $(du -m "$RUNNER_TEMP/build-tree.tar" | cut -f1) MB"
           echo "tree=packed" >> "$GITHUB_OUTPUT"
       - name: Upload the Release build tree
