@@ -83,3 +83,7 @@ MVP is US1 (rendering and finish byte-identical). Then US2 (guard), then polish 
   (tests/r6/r7/run_rendering_check.py, registered as evidence.r7_run_rendering) instead of render_oracle.py plus a
   CMake script, so run_experiment.py's own finish is the oracle; see equivalence.md.
 - T020: run_experiment.py's runner path is unchanged; its only change is MG-951's `analysis-step` subcommand.
+
+## Phase 6: Convergence
+
+- [ ] T021 Add two planted cases to evidence.r7_run_rendering: an analysis that writes raw.json (manifest raw_tables `{"raw.json": sha256}`) and one that declares RAW_TABLE_NOT_REPRESENTABLE (`{"not_representable": reason}`), both runners byte-identical per FR-004 (partial)
