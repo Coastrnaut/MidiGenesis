@@ -137,6 +137,37 @@ if(STEM STREQUAL "holdout")
     file(WRITE "${WORK}/ho-dependants/.autonomy/ledger.json" "${_l}")
 endif()
 
+if(STEM STREQUAL "taxonomy")
+    # Mirrors tx-<case>: the old tests, fixture.py and the committed taxonomy.json, tmpclean.py, scripts/experiments/*.py
+    # (the old subject), the committed report and table, and the studio corpus sources the new redaction check scans.
+    # The old side's defect is planted in the mirror's corpus.py; the new side's matching defect comes from mg_cli_mutant
+    # standing in for midigenesis_studio_core (cases); a defect in a committed file reaches both sides through the mirror.
+    set(_c "scripts/experiments/corpus.py")
+    foreach(_m base records turns registry determinism refusal canary freetext committed network)
+        set(_r "${WORK}/tx-${_m}")
+        mirror_files("${_r}" tests/r6/mgl/taxonomy/test_mine_diagnostics.py tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py
+                     tests/r6/mgl/taxonomy/fixture.py tests/r6/mgl/taxonomy/taxonomy.json tests/r6/runner/tmpclean.py
+                     docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md
+                     docs/lab/engineering/rounds/round6/results/mgl-error-taxonomy.json
+                     src/cli/studio_corpus.cpp src/analysis/corpus.cpp src/analysis/corpus_attributes.cpp
+                     src/analysis/corpus_holdout.cpp src/analysis/corpus_taxonomy.cpp src/analysis/corpus_util.h
+                     include/midigenesis/analysis/corpus.h)
+        mirror_experiments("${_r}")
+    endforeach()
+    plant_edit("${WORK}/tx-records/${_c}" "\"uncoded_error_strings\": uncoded}" "\"uncoded_error_strings\": uncoded + 1}")
+    plant_edit("${WORK}/tx-turns/${_c}" "\"kept\" if d[\"code\"] in next_codes else \"removed\"" "\"removed\" if d[\"code\"] in next_codes else \"kept\"")
+    plant_edit("${WORK}/tx-registry/${_c}" "production=entry.get(\"rule\")" "production=entry.get(\"stage\")")
+    plant_edit("${WORK}/tx-determinism/tests/r6/mgl/taxonomy/taxonomy.json" "\"uncoded_error_strings\": 1," "\"uncoded_error_strings\": 2,")
+    plant_edit("${WORK}/tx-refusal/${_c}" "print(f\"taxonomy: refused: {e}\", file=sys.stderr)\n        return 2"
+               "print(f\"taxonomy: refused: {e}\", file=sys.stderr)\n        return 0")
+    plant_edit("${WORK}/tx-canary/${_c}" "    if isinstance(text, str) and any(c in text for c in CANARIES):" "    if False:")
+    plant_edit("${WORK}/tx-freetext/${_c}" "texts = {a.json: dumps(doc), a.md: taxonomy_md(doc)}"
+               "texts = {a.json: dumps(doc), a.md: taxonomy_md(doc) + \"unexpected Identifier\n\"}")
+    file(APPEND "${WORK}/tx-committed/docs/lab/engineering/rounds/round6/mgl-error-taxonomy.md" "track 'ARP' REGISTER D6..D8\n")
+    file(READ "${WORK}/tx-network/${_c}" _t)
+    file(WRITE "${WORK}/tx-network/${_c}" "import urllib.request  # planted\n${_t}")
+endif()
+
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"
                         "-DLOG=${EVIDENCE}/${STEM}.mutation-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=900
