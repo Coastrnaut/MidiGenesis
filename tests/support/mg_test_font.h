@@ -202,6 +202,10 @@ inline QString applyFixedTestFont() {
     // A point size, not a pixel size: the studio's text scale (and its tests) scale the application font's point size.
     // 9 pt is 12 px at the 96-dpi attribute the test mains set; at another logical dpi the size is corrected to 12 px.
     QFont font(family);
+    // Chore F6-6: no antialiasing, as the box engine (its alpha map is 0 or 255). With antialiasing a widget grab
+    // (an opaque pixmap, so subpixel antialiasing with colour fringes) and a direct paint into an ARGB32 image
+    // (greyscale antialiasing) drew the same text differently, and the raster tests compare exactly those two.
+    font.setStyleStrategy(QFont::NoAntialias);
     font.setPointSizeF(kFixedTestFontPointSize);
     const int px = QFontInfo(font).pixelSize();
     if (px > 0 && px != kFixedTestFontPixelSize) font.setPointSizeF(kFixedTestFontPointSize * kFixedTestFontPixelSize / px);
