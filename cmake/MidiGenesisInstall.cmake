@@ -26,7 +26,7 @@ endif()
 # installation (no download). Missing files fail the package check.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
-    # Windows takes the texts from the Qt installation; Linux and macOS from the repository copies (chores C55/C56).
+    # Windows takes the texts from the Qt installation; Linux and macOS from MIDIGENESIS_LICENSE_TEXTS_DIR (chores C55/C56).
     if(WIN32)
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
         # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
@@ -48,15 +48,30 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
         endif()
     else()
         # Chores C55/C56 (Linux x64 and macOS arm64 packages): the aqt / install-qt-action and Homebrew Qt layouts have
-        # no Licenses folder, so the same licence texts come from the repository copies of the upstream FSF texts
-        # (docs/licenses/texts, no download). Qt's combined LGPL3/GPL3 file of the Windows package ships as its two texts.
+        # no Licenses folder, and the repository keeps no copies of the FSF texts (the forbidden-term scan covers the
+        # whole tree). The texts are taken from a directory on the build machine instead (no download):
+        # MIDIGENESIS_LICENSE_TEXTS_DIR, on Linux by default the system's common-licenses folder (base-files). macOS has
+        # no such folder: its default stays empty and the macOS package build sets the variable (chore C56). Qt's
+        # combined LGPL3/GPL3 file of the Windows package ships as its two texts. A missing file is a warning, as on
+        # Windows; the package smoke checks that all four are in the package.
+        if(APPLE)
+            set(_mg_lic_default "")
+        else()
+            set(_mg_lic_default "/usr/share/common-licenses")
+        endif()
+        set(MIDIGENESIS_LICENSE_TEXTS_DIR "${_mg_lic_default}" CACHE PATH
+            "Directory with the LGPL-3, GPL-3, GFDL-1.3 and LGPL-2.1 texts for the package (Linux: /usr/share/common-licenses)")
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
-        foreach(_pair "LGPL-3.0.txt|Qt-LICENSE-LGPL3.txt" "GPL-3.0.txt|Qt-LICENSE-GPL3.txt" "GFDL-1.3.txt|GNU-FDL-1.3.txt"
-                      "LGPL-2.1.txt|FFmpeg-LGPL-2.1-or-later.txt")
+        foreach(_pair "LGPL-3|Qt-LICENSE-LGPL3.txt" "GPL-3|Qt-LICENSE-GPL3.txt" "GFDL-1.3|GNU-FDL-1.3.txt"
+                      "LGPL-2.1|FFmpeg-LGPL-2.1-or-later.txt")
             string(REPLACE "|" ";" _p "${_pair}")
             list(GET _p 0 _src)
             list(GET _p 1 _dst)
-            install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/texts/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+            if(NOT MIDIGENESIS_LICENSE_TEXTS_DIR STREQUAL "" AND EXISTS "${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}")
+                install(FILES "${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+            else()
+                message(WARNING "License text not found: ${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}")
+            endif()
         endforeach()
     endif()
 endif()

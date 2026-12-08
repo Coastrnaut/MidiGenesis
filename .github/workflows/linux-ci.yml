@@ -1,10 +1,18 @@
 # Linux CI (MG-993, Round 7 L4). Linux x64 is the second platform (owner amendment 2026-12-06): GCC, Release, the
 # Release test suite on dev fixtures only. The run of record stays on Windows (windows-ci.yml, unchanged).
 # GitHub-hosted ubuntu-latest only (no paid, larger or self-hosted runner); no secrets are used or required.
-# Build tools and Qt are installed inside this job only; the product build itself downloads nothing. Qt comes from
-# the official Qt archives through install-qt-action at the same version as windows-ci, cached.
+# Build tools, sccache and Qt are installed inside these jobs only; the product build itself downloads nothing. Qt comes
+# from the official Qt archives through install-qt-action at the same version as windows-ci, cached.
 # governance.r7_linux_dev_only scans this file: it must never name registered evaluation inputs, a registered-mode
 # entry run or the private results repository.
+#
+# Layout (speed-up 2026-12-08, same pattern as windows-ci chore C54; target under 30 min on a warm cache): one Release
+# build job compiles through a pinned sccache kept in the GitHub Actions cache (the build alone took 60-75 min without
+# a cache), runs the dev-fixture identity checks, and uploads the build tree without object files; 8 test shards
+# download it into the same checkout path (CTestTestfile paths are absolute) and each runs its part of the full suite,
+# balanced by the previous run's test durations; test-summary merges the shard results and fails when the build or any
+# shard failed. The shards also run after a build with failed objects (Ninja -k 0), so one run lists every Linux build
+# error and every test failure; such a run still fails.
 name: linux-ci
 # Same triggers and docs-only filters as windows-ci (owner 2026-12-04, speed-up B).
 on:
@@ -26,26 +34,38 @@ concurrency:
   group: linux-ci-${{ github.ref }}
   cancel-in-progress: true  # C54: a newer push supersedes a running one, as in windows-ci and macos-ci
 jobs:
-  build-test-linux-gcc:
+  build-release:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    outputs:
+      tree: ${{ steps.pack.outputs.tree }}
     env:
       QT_QPA_PLATFORM: offscreen
+      MIDIGENESIS_SCCACHE: 'ON'
+      SCCACHE_GHA_ENABLED: 'true'
+      SCCACHE_IGNORE_SERVER_IO_ERROR: '1'
+      SCCACHE_VERSION: v0.20.1
+      # GitHub's release asset digest of sccache-v0.20.1-x86_64-unknown-linux-musl.tar.gz
+      SCCACHE_TAR_SHA256: c9f6c5a3ae84d9da0956b28c357a365827bda33f3383647fc0b67484c74a5ea9
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # ledger audits resolve recorded gate revisions
+          fetch-depth: 0  # same checkout as the test shards, in case configure reads the history
       # GCC and CMake come with the runner image (no compiler pin). Ninja and the shared libraries Qt loads for
       # offscreen tests (GL, EGL, xkbcommon with its headers for Qt6::Gui's XKB target, fontconfig, freetype, D-Bus, GLib, xcb-cursor, PulseAudio) come from apt.
       # libxml2-dev is the test-time dependency of mg_musicxml_xsd, so the MusicXML schema tests run instead of skipping (C48-1).
       - name: Install build tools and Qt runtime libraries (apt, this job only)
         run: |
+          # A stalled regional mirror cost one shard 60 min (30 s timeout per package, then the fallback mirror):
+          # short timeouts and retries move on quickly; install-qt-action's own apt-get uses the same settings.
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99mg-ci-timeouts
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
             libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0 libxml2-dev
           g++ --version
           cmake --version
           ninja --version
+          echo "runner cores: $(nproc)"
       # C48-1: the agent, gate and test scripts end with cmake_language(EXIT <code>) (CMake 3.29+); below 3.29 the
       # skip code 77 and the gate's step codes collapse to 1. The runner image's CMake is used as is (nothing installed
       # or downloaded for CMake); this step only fails early with a clear message if it is too old. CMakeLists.txt
@@ -59,6 +79,38 @@ jobs:
           message(STATUS "CMake ${CMAKE_VERSION} >= 3.29: OK")
           CMAKE_MIN
           cmake -P "$RUNNER_TEMP/cmake_min.cmake"
+      # CI-only compiler cache, as in windows-ci (owner 2026-12-04, speed-up D): sccache is downloaded here only, at a
+      # pinned version whose SHA-256 is checked before use; local builds never download it. It works through the
+      # MIDIGENESIS_SCCACHE opt-in (cmake/MidiGenesisCompilerCache.cmake; the linux-gcc preset uses Ninja Multi-Config)
+      # and keeps its cache in the GitHub Actions cache service. A cache service failure falls back to plain compiling.
+      - name: Install sccache (CI only, pinned and checksum-verified)
+        run: |
+          name="sccache-$SCCACHE_VERSION-x86_64-unknown-linux-musl"
+          tgz="$RUNNER_TEMP/$name.tar.gz"
+          curl -fsSL -o "$tgz" "https://github.com/mozilla/sccache/releases/download/$SCCACHE_VERSION/$name.tar.gz"
+          echo "$SCCACHE_TAR_SHA256  $tgz" | sha256sum -c -
+          tar -xzf "$tgz" -C "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/$name/sccache"
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+      - name: Expose the Actions cache service to sccache
+        uses: actions/github-script@v7
+        with:
+          script: |
+            for (const k of ['ACTIONS_RESULTS_URL', 'ACTIONS_CACHE_URL', 'ACTIONS_RUNTIME_TOKEN']) {
+              if (process.env[k]) core.exportVariable(k, process.env[k]);
+            }
+            // The legacy cache service is retired: sccache must use cache service v2 (ACTIONS_RESULTS_URL).
+            core.exportVariable('ACTIONS_CACHE_SERVICE_V2', 'on');
+      - name: Probe the cache service (fall back to a local sccache cache when it is down)
+        run: |
+          # sccache refuses to start its server when the Actions cache service fails its startup check, and every
+          # compile then fails. Start the server once here; if that fails, use the runner's local disk cache.
+          if ! sccache --start-server; then
+            echo "::warning::Actions cache service unavailable for sccache; compiling with a local cache only"
+            sccache --stop-server 2>/dev/null || true
+            echo "SCCACHE_GHA_ENABLED=false" >> "$GITHUB_ENV"
+          fi
+          sccache --version
       - name: Install Qt 6.8 (Linux GCC x64, cached)
         uses: jurplel/install-qt-action@v4
         with:
@@ -68,57 +120,34 @@ jobs:
           arch: linux_gcc_64
           modules: qtmultimedia
           cache: true
-      # sccache only if the runner already has it (hosted images normally do not); nothing is downloaded.
-      - name: Compiler cache (only if already installed)
-        run: |
-          if command -v sccache >/dev/null 2>&1; then
-            echo "sccache found at $(command -v sccache): compiling through it"
-            echo "MG_CACHE_ARG=-DMIDIGENESIS_SCCACHE=ON" >> "$GITHUB_ENV"
-          else
-            echo "sccache not installed on this runner: compiling without a compiler cache"
-            echo "MG_CACHE_ARG=-DMIDIGENESIS_SCCACHE=OFF" >> "$GITHUB_ENV"
-          fi
       # `cmake --preset` can exit 0 although the generate step failed (first linux-ci run: "No target projectm_stub"),
-      # so the step also fails on that message or a missing Release build file (chore C45).
+      # so the step also fails on that message or a missing Release build file (chore C45). It also fails when the
+      # compiler cache is not active, so a cold build never passes for a cached one unnoticed.
       - name: Configure (linux-gcc)
         run: |
           set -o pipefail
-          cmake --preset linux-gcc "$MG_CACHE_ARG" 2>&1 | tee "$RUNNER_TEMP/configure.log"
+          cmake --preset linux-gcc -DMIDIGENESIS_SCCACHE=ON 2>&1 | tee "$RUNNER_TEMP/configure.log"
           if grep -q "Generate step failed" "$RUNNER_TEMP/configure.log"; then
             echo "::error::cmake --preset linux-gcc: the generate step failed"; exit 1
           fi
           test -f build/linux-gcc/build-Release.ninja
+          grep -q "MidiGenesis: compiler cache active" "$RUNNER_TEMP/configure.log" || { echo "::error::sccache is not the compiler launcher"; exit 1; }
       # `-k 0` (Ninja): keep compiling after a failed object so one run lists every Linux compile error; the step
-      # still fails if any object fails.
+      # still fails if any object fails. -j at the runner's core count (4 on ubuntu-latest).
       - name: Build Release
-        run: cmake --build --preset linux-gcc-release -j 4 -- -k 0
-      # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
-      # hashes, so a sort tie or a library difference shows up on its own before the full suite.
-      - name: Dev-fixture note identity and portable-source scans
-        run: >-
-          ctest --preset linux-gcc-release --output-on-failure
-          -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
-      # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
-      - name: Windows-only tests skipped on Linux (name, reason, registered)
-        run: |
-          cat build/linux-gcc/windows_only/registry.tsv
-          ctest --preset linux-gcc-release -N -L windows_only
-      - name: Test Release (offscreen)
-        run: >-
-          ctest --preset linux-gcc-release --output-on-failure -j 4
-          -E "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
-      - name: Upload test logs
+        id: build
+        run: cmake --build --preset linux-gcc-release -j "$(nproc)" -- -k 0
+      - name: sccache statistics
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: linux-ctest-logs
-          path: build/linux-gcc/Testing/Temporary/
+        run: sccache --show-stats
       # Chore C55 (Linux x64 package, owner 2026-12-08): build the TGZ, then smoke it from an extracted copy with no Qt
       # or toolchain on any path. The CLIs print their version; the studio must open its main window through the xcb
       # platform plugin under Xvfb (--smoke-window prints "main window shown: yes ... qpa=xcb"). The X11 helper
       # libraries the xcb plugin needs are system libraries (Qt's Linux requirements), listed in the release notes.
+      # In this job, before "Pack the Release build tree": cpack needs the full build tree, which the shards do not get.
       - name: Package (TGZ)
         run: cd build/linux-gcc && cpack -C Release
+      # The apt timeouts and retries of the first step (/etc/apt/apt.conf.d/99mg-ci-timeouts) apply here too.
       - name: Package smoke (extracted, clean environment, Xvfb)
         run: |
           sudo apt-get install -y --no-install-recommends xvfb xauth libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
@@ -142,3 +171,215 @@ jobs:
           name: MidiGenesis-linux-x64
           path: build/linux-gcc/package/MidiGenesis-*-linux-x64.tar.gz
           retention-days: 14
+      # Determinism criterion 4 (round7-plan.md section 3 (c)): the dev fixtures' note hashes equal the pinned Windows
+      # hashes, so a sort tie or a library difference shows up on its own before the full suite. The shards leave
+      # these three out.
+      - name: Dev-fixture note identity and portable-source scans
+        if: always() && steps.build.outcome != 'skipped'
+        run: >-
+          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)"
+          -R "^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$"
+          --output-junit "$RUNNER_TEMP/junit-identity.xml"
+      # MG-992: Windows-only tests are disabled here with a named reason (tests/windows_only.cmake).
+      - name: Windows-only tests skipped on Linux (name, reason, registered)
+        if: always() && steps.build.outcome != 'skipped'
+        run: |
+          cat build/linux-gcc/windows_only/registry.tsv
+          ctest --preset linux-gcc-release -N -L windows_only
+      - name: Upload the identity-check log
+        if: always() && steps.build.outcome != 'skipped'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-ctest-logs-identity
+          path: |
+            build/linux-gcc/Testing/Temporary/
+            ${{ runner.temp }}/junit-identity.xml
+      # The shards need the executables, CTestTestfile.cmake files, CMakeCache.txt and generated files, not the object
+      # files or static libraries. Packed also after a build with failed objects (see the layout note at the top).
+      - name: Pack the Release build tree for the test shards
+        id: pack
+        if: always() && steps.build.outcome != 'skipped'
+        run: |
+          rm -rf build/linux-gcc/Testing
+          tar -cf "$RUNNER_TEMP/build-tree.tar" --exclude='*.o' --exclude='*.a' --exclude='*.gch' --exclude='build/linux-gcc/package' --exclude='build/linux-gcc/_CPack_Packages' build/linux-gcc
+          echo "build-tree.tar: $(du -m "$RUNNER_TEMP/build-tree.tar" | cut -f1) MB"
+          echo "tree=packed" >> "$GITHUB_OUTPUT"
+      - name: Upload the Release build tree
+        if: always() && steps.pack.outputs.tree == 'packed'
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-build-tree-release
+          path: ${{ runner.temp }}/build-tree.tar
+          retention-days: 1
+          compression-level: 1
+          if-no-files-found: error
+  # The full Release suite (less the three identity checks above) in 8 shards balanced by the previous run's test
+  # durations. RUN_SERIAL tests stay serial inside their shard; shards run on separate runners with separate
+  # checkouts, so tests that share files never meet. ctest adds the fixture setup tests a selected test requires to its
+  # shard.
+  test:
+    needs: build-release
+    if: always() && needs.build-release.outputs.tree == 'packed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      QT_QPA_PLATFORM: offscreen
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # ledger audits resolve recorded gate revisions
+      # Same packages as the build job: the tests load the Qt runtime libraries, some configure or build small
+      # fixture projects (g++, Ninja) and the MusicXML schema tests need libxml2.
+      - name: Install build tools and Qt runtime libraries (apt, this job only)
+        run: |
+          # A stalled regional mirror cost one shard 60 min (30 s timeout per package, then the fallback mirror):
+          # short timeouts and retries move on quickly; install-qt-action's own apt-get uses the same settings.
+          printf 'Acquire::http::Timeout "5";\nAcquire::https::Timeout "5";\nAcquire::Retries "3";\n' | sudo tee /etc/apt/apt.conf.d/99mg-ci-timeouts
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ninja-build libgl1-mesa-dev libegl1 libxkbcommon0 libxkbcommon-dev \
+            libxkbcommon-x11-0 libfontconfig1 libfreetype6 libdbus-1-3 libglib2.0-0 libxcb-cursor0 libpulse0 libxml2-dev
+      # Same Qt step as the build job, so Qt (and the Python install-qt-action sets up) sit at the paths the build
+      # tree recorded.
+      - name: Install Qt 6.8 (Linux GCC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          host: linux
+          target: desktop
+          arch: linux_gcc_64
+          modules: qtmultimedia
+          cache: true
+      - name: Download the Release build tree
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-build-tree-release
+          path: ${{ runner.temp }}
+      - name: Unpack the Release build tree
+        run: |
+          tar -xf "$RUNNER_TEMP/build-tree.tar"
+          rm "$RUNNER_TEMP/build-tree.tar"
+      # Test durations of the newest earlier run (ctest's CTestCostData.txt, merged from all shards by test-summary).
+      - name: Restore the recorded test durations
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/ci-test-cost
+          key: linux-ctest-cost-${{ github.run_id }}
+          restore-keys: linux-ctest-cost-
+      # Every shard computes the same greedy longest-first split from the recorded durations (a RUN_SERIAL test costs
+      # its full duration, a parallel one 1/cores, matching -j cores) and keeps its own part. Tests with no recorded
+      # duration count 10 s. Without any recorded durations the shards fall back to the interleaved split of the same
+      # list. The three identity checks of the build job are left out; every other test is in exactly one shard.
+      - name: Select this shard's tests
+        shell: pwsh
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          $n = 8; $cores = [Environment]::ProcessorCount
+          $costFile = "$HOME/ci-test-cost/CTestCostData.txt"
+          $list = Join-Path $env:RUNNER_TEMP 'shard-tests.txt'
+          $cost = @{}
+          if (Test-Path $costFile) {
+            foreach ($l in Get-Content $costFile) { if ($l -eq '---') { break }; $p = $l -split ' '; if ($p.Count -ge 3) { $cost[$p[0]] = [double]$p[2] } }
+          } else { "no recorded durations: interleaved split" }
+          $info = ctest --preset linux-gcc-release --show-only=json-v1 | ConvertFrom-Json
+          $identity = '^core[.]r7_(note_identity|linux_build_part1|linux_build_part2)$'
+          $items = foreach ($t in $info.tests) {
+            if ($t.name -match $identity) { continue }
+            $d = if ($cost.ContainsKey($t.name)) { $cost[$t.name] } else { 10.0 }
+            $serial = [bool](($t.properties | Where-Object { $_.name -eq 'RUN_SERIAL' }).value)
+            [pscustomobject]@{ name = $t.name; w = $(if ($serial) { $d } else { $d / $cores }) }
+          }
+          $mine = [System.Collections.Generic.List[string]]::new()
+          if ($cost.Count -eq 0) {
+            $i = 0; foreach ($it in $items) { if ($i % $n -eq [int]$env:SHARD - 1) { $mine.Add($it.name) }; $i++ }
+          } else {
+            $bins = [double[]]::new($n)
+            foreach ($it in ($items | Sort-Object @{ e = 'w'; Descending = $true }, @{ e = 'name'; Descending = $false })) {
+              $k = 0; for ($i = 1; $i -lt $n; $i++) { if ($bins[$i] -lt $bins[$k]) { $k = $i } }
+              $bins[$k] += $it.w
+              if ($k -eq [int]$env:SHARD - 1) { $mine.Add($it.name) }
+            }
+            "estimated shard loads (s): " + (($bins | ForEach-Object { [math]::Round($_) }) -join ' ')
+          }
+          "shard $env:SHARD runs $($mine.Count) of $(@($items).Count) tests on $cores cores"
+          # --tests-from-file (CMake 3.29+) runs exactly the named tests, one name per line.
+          $mine | Set-Content -Encoding utf8 $list
+          "MG_SHARD_LIST=$list" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Test Release (offscreen)
+        run: >-
+          ctest --preset linux-gcc-release --output-on-failure -j "$(nproc)" --timeout 900
+          --tests-from-file "$MG_SHARD_LIST"
+          --output-junit "$RUNNER_TEMP/junit-shard-${{ matrix.shard }}.xml"
+      - name: Upload test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-ctest-logs-shard-${{ matrix.shard }}
+          path: |
+            build/linux-gcc/Testing/Temporary/
+            ${{ runner.temp }}/junit-shard-${{ matrix.shard }}.xml
+  # Merges the shard results (JUnit counts, failed test names, slowest tests) into the run summary and fails when the
+  # build or any shard did not succeed.
+  test-summary:
+    needs: [build-release, test]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the test logs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: linux-ctest-logs-*
+          path: shards
+      - name: Merge the shard results
+        shell: pwsh
+        env:
+          BUILD_RESULT: ${{ needs.build-release.result }}
+          TEST_RESULT: ${{ needs.test.result }}
+        run: |
+          $rows = @(); $failed = @(); $cases = @()
+          foreach ($f in Get-ChildItem shards -Recurse -Filter 'junit-*.xml') {
+            [xml]$x = Get-Content -Raw $f.FullName
+            $s = $x.testsuites.testsuite; if (-not $s) { $s = $x.testsuite }
+            $rows += [pscustomobject]@{ shard = $f.BaseName; tests = [int]$s.tests; failures = [int]$s.failures; skipped = [int]$s.skipped; seconds = [double]$s.time }
+            foreach ($c in $s.testcase) {
+              $cases += [pscustomobject]@{ name = $c.name; seconds = [double]$c.time }
+              if ($c.status -eq 'fail' -or $c.failure) { $failed += $c.name }
+            }
+          }
+          $total = ($rows | Measure-Object tests -Sum).Sum
+          $fails = ($rows | Measure-Object failures -Sum).Sum
+          $out = @("## linux-ci test shards", "", "build-release: $env:BUILD_RESULT, test shards: $env:TEST_RESULT, tests run: $total, failed: $fails, passed: $($total - $fails - ($rows | Measure-Object skipped -Sum).Sum)", "",
+                   "| shard | tests | failures | skipped | ctest seconds |", "|---|---|---|---|---|")
+          foreach ($r in ($rows | Sort-Object shard)) { $out += "| $($r.shard) | $($r.tests) | $($r.failures) | $($r.skipped) | $([math]::Round($r.seconds)) |" }
+          if ($failed) { $out += ""; $out += "Failed tests:"; $failed | Sort-Object -Unique | ForEach-Object { $out += "- $_" } }
+          $out += ""; $out += "Slowest tests:"
+          $cases | Sort-Object seconds -Descending | Select-Object -First 15 | ForEach-Object { $out += "- $($_.name): $([math]::Round($_.seconds)) s" }
+          $out | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $out | Write-Host
+          if ($env:BUILD_RESULT -ne 'success' -or $env:TEST_RESULT -ne 'success') { throw "Release build or a test shard did not succeed" }
+          if ($rows.Count -ne 9) { throw "expected 8 shard results and the identity checks, found $($rows.Count)" }
+      # Merged durations for the next run's shard split (only when every shard reported; a failed test's duration is
+      # still a duration).
+      - name: Merge the recorded test durations
+        id: cost
+        if: always()
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem shards -Recurse -Filter 'CTestCostData.txt' | Where-Object { $_.FullName -match 'shard-\d' })
+          if ($files.Count -ne 8) { "found $($files.Count) of 8 cost files: not saved"; exit 0 }
+          $seen = @{}; $lines = foreach ($f in $files) { foreach ($l in Get-Content $f.FullName) { if ($l -eq '---') { break }; $n = ($l -split ' ')[0]; if ($n -and -not $seen.ContainsKey($n)) { $seen[$n] = 1; $l } } }
+          New-Item -ItemType Directory -Force "$HOME/ci-test-cost" | Out-Null
+          @($lines) + '---' | Set-Content -Encoding utf8 "$HOME/ci-test-cost/CTestCostData.txt"
+          "merged durations of $($seen.Count) tests"
+          "save=true" | Out-File -Append -Encoding utf8 $env:GITHUB_OUTPUT
+      - name: Save the recorded test durations
+        if: always() && steps.cost.outputs.save == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/ci-test-cost
+          key: linux-ctest-cost-${{ github.run_id }}

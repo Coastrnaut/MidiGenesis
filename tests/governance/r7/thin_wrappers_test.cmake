@@ -6,7 +6,7 @@
 #   appends), transcript (hash chains), render (result.md, deviations.md, README, tables), canonical_write
 #   (sort_keys JSON writing), freeze (frozen.json and holdout checks).
 # Lines: `retained <path> (<reason>)`, `site <file>:<line> <category>`; MODE=enforce also prints `FAIL <file>:<line>
-# <category>` per site. MODE=report (registered until the removal feature MG-965) ends with
+# <category>` per site. MODE=report (registered until the removal feature MG-965, which registers enforce) ends with
 # `r7_thin_wrappers: OK (report-only, N sites)`; MODE=enforce ends with `r7_thin_wrappers: OK (enforce, 0 sites)` only
 # when N is 0. Self-test: thin_wrappers/planted_wrapper.py.txt is always scanned in enforce mode and its hash line
 # (line 10) must be caught, else no OK line. No build target, Python, git or network; reads scripts/experiments only.
@@ -16,7 +16,7 @@ if(NOT DEFINED ROOT OR NOT DEFINED WORK)
     message(FATAL_ERROR "usage: -DROOT=<repo> -DWORK=<dir> -DMODE=report|enforce")
 endif()
 if(NOT DEFINED MODE)
-    set(MODE report)
+    set(MODE enforce)
 endif()
 if(NOT MODE MATCHES "^(report|enforce)$")
     message(FATAL_ERROR "MODE must be report or enforce")
