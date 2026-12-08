@@ -10,6 +10,15 @@
 operator (MG-956) writes the hash-chained transcript.jsonl as studio.py does; `transcript verify` (MG-908) reads it.
 Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5, row O4, inputs 5.1, rule 5.3.
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: Does the evidence tool write its own wrapper version into the header, or studio.py's string? → A: studio.py's string unchanged ("mg.r6.operator/0 (MG-729, transcript/1 MG-737, replay MG-740, dirty MG-888, clock MG-892)"), so transcripts written by either tool are byte-identical and verify alike; the path map declares no code-identity field for MG-957. A later format change is a new transcript version and a new MG id.
+- Q: How are the "dev sessions" of the acceptance obtained, given that no operator session is committed? → A: The test records them itself on development inputs (the reference_plan MGL fixture, the studio host built in the tree, the MG-666 planted runner root entry E93), once per tool, with `--clock 2026-01-01T00:00:00Z --seed 7`; the tamper copies are made from those sessions.
+- Q: In what order are scratch files listed when several were placed at once (inputs.jsonl, scratch-state.json)? → A: As studio.py: inputs.jsonl lines follow Python's sorted path order (part by part; case-insensitive on Windows); scratch-state.json and the child `files` list are written with sorted keys / sorted posix strings.
+- Q: Which line numbers do the tamper verdicts name? → A: The MG-908 verifier's: the first line whose record fails (seq, canonical form, own hash, previous link, schema), or the last line for a chain-head mismatch; old and new must name the same line.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Record a session that is byte-identical to the old operator's (Priority: P1)
