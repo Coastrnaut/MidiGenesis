@@ -42,7 +42,7 @@ OLDTEST = load(HERE / "test_e32.py", "e32_old_test")  # Sim, catalog, reuse_pair
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 

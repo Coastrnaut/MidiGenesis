@@ -41,7 +41,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -280,7 +280,7 @@ def main(argv=None) -> int:
     c.expect(source_problems(step_list) == [], f"source: step list checks {source_problems(step_list)}")
     c.expect(source_problems(step_list + "\ndef kappa(p):\n    return 0\n") == ["def kappa"], "source: a planted kappa is found")
     real_keys(c)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source and capture checks only")
         return c.done()
     new = load(EP.REPO / E52, "e52_step_list")

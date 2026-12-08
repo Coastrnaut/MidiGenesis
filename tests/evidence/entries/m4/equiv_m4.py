@@ -222,7 +222,7 @@ def compare_scenario(c, eid, name, old_mod_loader, new_path, make_sim, overrides
 
 # ------------------------------------------------------------------------------------------------- refusals (R)
 def evidence(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=600)
     try:
         return r.returncode, json.loads(r.stdout) if r.stdout.strip() else None
@@ -643,7 +643,7 @@ def main(argv=None):
             overrides_refused(c, eid, dev.dev_bin, first_run, work, frozen, first_ov)
         if eid == "E42":
             class_i_e42(c, dev.dev_bin, work)
-        if not a.skip_real and (Path(dev.dev_bin) / "midigenesis_ws.exe").is_file():
+        if not a.skip_real and (Path(dev.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             d_class(c, eid, dev.dev_bin, work)
     finally:
         cleanup_temp(work)
