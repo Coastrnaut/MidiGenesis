@@ -59,8 +59,7 @@ MG_TEST_MAIN_ARGS(r6_e08_dry_run, int argc, char** argv) {
     withReg.push_back("scripts/experiments/validated_methods.json");
     auto run = r7e::dryRun(a, "E08", withReg, writes, ov);
     analyseOwn(run);
-    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s
-", own ? own->brief().c_str() : "");
+    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s\n", own ? own->brief().c_str() : "");
     // Six histories give no minimum detectable effect, so the runner's result check (a confirmatory entry needs a
     // numeric primary.mde) refuses the bounded result, which the old in-process call never passed through. The
     // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.

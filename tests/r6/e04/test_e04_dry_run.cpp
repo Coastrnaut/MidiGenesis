@@ -67,8 +67,7 @@ MG_TEST_MAIN_ARGS(r6_e04_dry_run, int argc, char** argv) {
     withReg.push_back("scripts/experiments/validated_methods.json");
     auto run = r7e::dryRun(a, "E04", withReg, writes, ov);
     analyseOwn(run);
-    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s
-", own ? own->brief().c_str() : "");
+    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s\n", own ? own->brief().c_str() : "");
     // Two songs are two clusters: the runner's cluster-count check (validated_methods.json cluster_bootstrap_ci
     // min_clusters 12, MG-721) refuses the bounded result, which the old in-process call never passed through. The
     // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.
