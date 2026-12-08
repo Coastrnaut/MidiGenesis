@@ -17,3 +17,20 @@ Map rows (map-lint.txt) vs sites: see map-lint.txt and the line above (second fi
 - e26 73 `control = mod.control_check(...)`: a residual call matched by `check(`, not an assertion; it is the baseline residual site (see rescan.md).
 - e15: 37 rows for 39 sites; the listed lines are mostly line drift (the C16/C22 edits moved the old file after the map's revision); the two-row difference is the stub 225 and the call-shape assert 235 of the fake studio.
 - Result: no real assertion unmapped; stub rows open for the lead as in MG-980.
+
+## T034 follow-up (2026-12-08, a file edit, no build or lint run)
+
+The stub rows are added, so every map has at least one row per MG-966 site (rows >= sites):
+
+| entry | MG-966 sites | rows before | rows now | added |
+|---|---:|---:|---:|---|
+| e10 | 24 | 28 | 29 | 56 `def check(self, *a)` stub, E10-056 (`kRetired` in tests/r6/e10/test_e10.cpp) |
+| e60 | 24 | 23 | 24 | 41 stub, E60-041 (`kRetired` in tests/r6/e60/test_e60.cpp) |
+| e14 | 36 | 35 | 36 | 62 stub, E14-062 (`kRetired` in tests/r6/e14/test_e14.cpp) |
+| e15 | 39 | 37 | 39 | 225 stub, E15-225; 235 call-shape assert, E15-235 (`kRetired` in tests/r6/e15/test_e15.cpp) |
+| e26 | 22 | 21 | 22 | 73 the `control_check` call (a residual call, not an assertion), sharing E26-001 with line 74 |
+
+e10 keeps 5 rows more than its sites: the 5 sites of the shared helper `EP.raw_table_checks` (spec FR-003). The e15
+rows keep the earlier revision's line numbers apart from 225 and 235 (lines at cac9854ca); no old line is listed twice.
+Each header's declared count equals its rows. map-lint is rerun in the post-merge combined gate round (owner
+2026-12-08); evidence/map-lint.txt holds the earlier run.

@@ -4,3 +4,6 @@ e14: assertion map: OK rows=35 declared=35
 e15: assertion map: OK rows=37 declared=37 
 e26: assertion map: OK rows=21 declared=21 
 e60: assertion map: OK rows=23 declared=23 
+# 2026-12-08 MG-981 T034: the maps changed after this run (stub rows added: e10 29, e60 24, e14 36, e15 39, e26 22 rows,
+# each header's declared count raised to match); map-lint is rerun in the post-merge combined gate round (owner
+# 2026-12-08), not here.
