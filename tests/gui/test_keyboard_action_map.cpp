@@ -78,6 +78,11 @@ void driveAccessPath(QMainWindow& w, const QString& path) {
         QVERIFY2(popup, qPrintable(QString("no open menu at step %1 of %2").arg(i).arg(path)));
         QTest::keyClick(popup, static_cast<Qt::Key>(QKeySequence::fromString(parts[i])[0].key()));
         settle();
+        // F6-5: a submenu reached by its access key opens after the style's submenu delay under Linux offscreen
+        // (Fusion); wait for it before the next key. Where it opened at once (Windows) the wait returns immediately.
+        if (auto* m = qobject_cast<QMenu*>(popup); m && QApplication::activePopupWidget() == m && m->activeAction() &&
+                                                    m->activeAction()->menu())
+            QTest::qWaitFor([m] { return QApplication::activePopupWidget() != m; }, 2000);
     }
     QVERIFY2(!QApplication::activePopupWidget(), qPrintable("menu still open after " + path));
 }
