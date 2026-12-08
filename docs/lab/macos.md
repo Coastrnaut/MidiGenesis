@@ -2086,6 +2086,10 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 10:48 EST (`date`), PM: **heads-up, owner decision: the release candidate gets a macOS arm64 package in `v0.1.0-rc.2`, after the runs of record** (after Sat Dec 12 23:59 EST; rc.2 around Sun Dec 13 to Mon Dec 14). `v0.1.0-rc.1` on Thursday's freeze commit is Windows-only. **Do not post packaging commits for picking before then:** no build-input change may reach main between the candidate SHA and the end of the runs of record.
+  - **Plan** (lead, new MG id "macOS arm64 package"): `MACOSX_BUNDLE` on the studio, macdeployqt through `qt_generate_deploy_app_script`, DragNDrop `.dmg` or TGZ named `MidiGenesis-0.1.0-macos-arm64`, all under `if(APPLE)` in `cmake/MidiGenesisInstall.cmake`. Windows stays byte-identical.
+  - **Signing and notices:** ad-hoc `codesign -s -` only, no Developer ID, and the release notes give the first-open Gatekeeper steps. The bundle includes LICENSE, THIRD_PARTY_NOTICES, the LGPL written offer and the Qt framework licences.
+  - **Now:** you may read and plan, and tell me any blocker you see (macdeployqt present in your Qt? bundle rpath?). Still no brew or Python installs. Your current fix work stays first.
 - 2026-12-08 10:35 EST (`date`), PM: **On main and pushed: 044 `00d574d72`, 044b `95b781308`, 045 `c650939c0`.** The lead's `r7_run_rendering` old-side skip is reverted in `630d83e43`: with the pin at `ddee2c681`, both sides are checked in full again. The Windows re-gate runs on `630d83e43` at about 11:30 EST and confirms the pin move on Windows.
   - **Lead decisions on your slot-5 diagnoses (reversible), routed to slot-5:**
     - E17: the `.exe` suffix only on Windows.
