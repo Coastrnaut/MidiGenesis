@@ -13,6 +13,7 @@ changed manifest byte) must be reported. Planted roots only (never the repositor
 Prints `r7_release: OK` only when everything held.
 """
 import argparse
+import datetime
 import json
 import re
 import shutil
@@ -137,6 +138,28 @@ def main(argv):
                     [(s["name"], s["exit"] if s["name"] != "citations" else "X") for s in md[t].get("steps", [])],
                     (md[t].get("run") or {}).get("mode")) for t in outs}
         expect(view["python"] == view["evidence"], f"assemble --dev-bin: manifests differ: {view}")
+        expect(view["evidence"][2][:1] == [("run-all", 0)], f"assemble --dev-bin: run-all step {view['evidence'][2][:1]}")
+        # MAC-TEST-037b: both tools name the work folder out/r6-release/<UTC second>, so mg_evidence starting in the
+        # same second as evidence.py met its non-empty pipeline folder and run-all refused it (exit 3, macos-ci about 2
+        # runs in 3). The condition forced: a non-empty <stamp>/pipeline planted for every second of the next 10
+        # minutes before the mg_evidence assemble; it must take <stamp>-<n>, pass, and leave the planted folders alone.
+        work = p.root / "out" / "r6-release"
+        now = datetime.datetime.now(datetime.timezone.utc)
+        planted = [work / (now + datetime.timedelta(seconds=i)).strftime("%Y%m%dT%H%M%SZ") / "pipeline" for i in range(600)]
+        for d in planted:
+            d.mkdir(parents=True, exist_ok=True)
+            (d / "planted.txt").write_text("planted\n", encoding="utf-8")
+        tk = tool_run("evidence", ev, p, "assemble", "--dev-bin", dev, "--out", str(p.tmp / "taken-evidence"))
+        mt = (json.loads((p.tmp / "taken-evidence" / "release-manifest.json").read_text(encoding="utf-8"))
+              if (p.tmp / "taken-evidence" / "release-manifest.json").is_file() else {})
+        vt = (mt.get("outcome"), mt.get("entries"),
+              [(s["name"], s["exit"] if s["name"] != "citations" else "X") for s in mt.get("steps", [])],
+              (mt.get("run") or {}).get("mode"))
+        expect(tk.returncode == 0, f"taken stamp: exit {tk.returncode} {tk.stderr[-300:]}")
+        expect(vt == view["python"], f"taken stamp: manifest differs from the oracle's: {vt} != {view['python']}")
+        touched = [str(d) for d in planted if sorted(x.name for x in d.iterdir()) != ["planted.txt"]]
+        expect(not touched, f"taken stamp: wrote into a planted pipeline folder: {touched[:2]}")
+        shutil.rmtree(work, ignore_errors=True)
         # planted assemble failures
         (p.tmp / "no-summary").mkdir()
         both(p, ev, "no summary", "assemble", "--run", str(p.tmp / "no-summary"), "--out", str(p.tmp / "x1"), want=0)
