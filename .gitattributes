@@ -152,3 +152,10 @@ tests/fixtures/mgl/compile/reference.mgl text eol=crlf
 tests/fixtures/mgl/format/extended.canonical.mgl text eol=crlf
 tests/fixtures/mgl/harmony/mixed_meter.mgl text eol=crlf
 tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf
+# MAC-TEST-028 line-ending dependence (fix round F5, 2026-12-07): test_mgl_robustness seeds its fuzz campaigns with every
+# *.mgl and *.json under tests/fixtures/mgl (corpus/songs excluded) and its results were taken on Windows checkouts
+# (core.autocrlf, CRLF bytes). An LF checkout fed different seeds (Linux, macOS). eol=crlf gives every checkout the
+# Windows bytes; the index keeps LF, so Windows and the recorded hashes are unchanged. corpus/songs keeps its default.
+tests/fixtures/mgl/**/*.mgl text eol=crlf
+tests/fixtures/mgl/**/*.json text eol=crlf
+tests/fixtures/mgl/corpus/songs/** !text !eol
