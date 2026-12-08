@@ -232,7 +232,6 @@
         "test_corpus_loader.py",
         "test_critique_stored_corpus.py",
         "test_deviation.py",
-        "test_drift.py",
         "test_e01.py",
         "test_e02.py",
         "test_e03.py",
