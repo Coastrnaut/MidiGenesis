@@ -40,6 +40,9 @@ census, X8 or taxonomy.
   Caveat stated up front: the CLI compiles with engine fallback on and announces fallbacks, while the harness repair turn
   used engine fallback off; the recompute lists the CLI errors and the announced fallbacks (each a refusal the harness
   counted as an error). The exact repair-turn text is reproducible from the checkpoint answer with this build.
+  Every such field is labelled "recomputed offline" per attempt. The harness cannot save the in-loop diagnostics
+  directly without a code change: they exist only inside the next request's user turn (direct arms) or tool result
+  (tool arms), and the checkpoint keeps answers and request hashes, the wire log no content.
 - run-meta.json: build commit, compiler version, binary hashes, LM Studio model state as read, command lines, UTC
   start/end, wall time.
 - MANIFEST.sha256: sha256 of every file in the source folder, written at the end; the folder is then copied to
@@ -73,8 +76,10 @@ mg_qt_tests.exe real_validation fullsong --provider local --variant <variant> --
   --work $RUN/work --checkpoint $RUN/checkpoint.jsonl --songs-root $RUN/songs --experiment x38-mg375 --timeout 900
 ```
 Record: 180 (plan_only) and 372 (tool_use) requests. The 8192-context variant (record 188 calls) needs an LM Studio
-reload: not done by this run; the lead asks the owner. The two short 16:30 runs (Claude 40, Qwen 24 calls) have no
-committed parameter record; they are not rerun unless the research lead names their window selection.
+reload: not done by this run; the lead asks the owner. The two short 16:30 runs (real-claude-20261201T1630Z, 40 calls;
+real-qwen-20261201T1630Z, 24 calls) are dropped from the regeneration, Claude side included (lead, 2026-12-07): research
+confirmed no committed record of their window selection. E13's call census uses the full runs only, as covered by the
+X38 deviation.
 
 ### 3. MG-642 real song (Phase B)
 `real_validation production` builds a Claude lane and a Qwen lane in one campaign (S0-S8); it cannot run the local
@@ -92,7 +97,7 @@ no request). Command as section 1 with `--provider claude --share <share> --cap 
 by `--dry-run yes` per sub-run. Record: 334 requests, 13.016352 USD for both arms.
 
 ### 5. MG-375 Claude runs (Phase B, lowest priority)
-1630 (parameters to be named), effort low full 140 windows plan_only and tool_use (record 393 calls, 14.768592 USD;
+Effort low full 140 windows plan_only and tool_use (record 393 calls, 14.768592 USD;
 max_tokens 4096 inferred from the census's 435 calls at 4096), effort medium with --rich-tools yes --check-draft yes
 (record 627 calls, 32.479964 USD; max_tokens 8192 inferred) last. The effort-medium pair alone exceeds the 80 USD
 remainder only if the price moved; the dry run decides.
