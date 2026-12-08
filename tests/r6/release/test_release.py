@@ -1,6 +1,9 @@
 """MG-826 (R6-090) `evidence.py release assemble|check` on a planted pipeline root (never of record).
 
-  test_release.py complete|verify|reuse --midigenesis EXE --studio-core EXE
+  test_release.py complete|verify|reuse --midigenesis EXE --studio-core EXE [--evidence EXE]
+
+MG-955: with --evidence each case runs twice, once with `evidence.py release` and once with `mg_evidence release`
+(each on its own planted root); the OK line is printed only when both passes held.
 
 The planted root holds E81 and E82 (census, run on the slot binaries recorded as the planted evidence build, results
 committed as of record by the MG-823 helper) and E86 (paid cost class, so not_run). The planted freeze is add-only and
@@ -12,6 +15,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -51,13 +55,27 @@ def tree(folder: Path) -> dict:
             for f in sorted(folder.rglob("*")) if f.is_file()}
 
 
+def release(p, *args):
+    """`release` through the tool of this pass (PP.TOOL): evidence.py or mg_evidence."""
+    if PP.TOOL["name"] != "evidence":
+        return p.run("release", *args)
+    cmd = [PP.TOOL["exe"], "release", *args, "--root", str(p.root), "--python", sys.executable, "--runner",
+           str(PP.RUNNER)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=str(p.tmp))
+    try:
+        r.doc = json.loads(r.stdout) if r.stdout.strip() else None
+    except ValueError:
+        r.doc = None
+    return r
+
+
 def assemble(p, *extra):
-    return p.run("release", "assemble", *extra)
+    return release(p, "assemble", *extra)
 
 
 def check(p, *extra):
     run = p.tmp / "clean" / "run"  # the planted run lives outside the root: name its bundle
-    return p.run("release", "check", "--bundle", str(run / "bundle.zip"), *extra)
+    return release(p, "check", "--bundle", str(run / "bundle.zip"), *extra)
 
 
 def manifest(p):
@@ -251,15 +269,23 @@ def main():
         return 2
     ck = Checks(name)
     bins = PP.bins_from_args(sys.argv[2:])
+    tools = PP.tools_from_args(sys.argv[2:])
     if not bins["midigenesis"] or not bins["midigenesis_studio_core"]:
         ck.expect(False, "the slot binaries are required (--midigenesis, --studio-core)")
         return ck.done()
-    with PP.Pipeline(["E81", "E82", "E86"], bins=bins, evidence=True) as p:
-        try:
-            CASES[name](p, ck)
-        except Exception as e:  # a crash is a failure, never an OK
-            import traceback
-            ck.expect(False, f"crash: {type(e).__name__}: {e} {traceback.format_exc()[-600:]}")
+    for tool in tools:
+        PP.TOOL["name"] = tool
+        with PP.Pipeline(["E81", "E82", "E86"], bins=bins, evidence=True) as p:
+            if p.root.resolve() == PP.REPO.resolve():  # never the repository checkout
+                ck.expect(False, f"{tool}: the planted root is the repository checkout")
+                continue
+            before = len(ck.fails)
+            try:
+                CASES[name](p, ck)
+            except Exception as e:  # a crash is a failure, never an OK
+                import traceback
+                ck.expect(False, f"crash: {type(e).__name__}: {e} {traceback.format_exc()[-600:]}")
+            ck.fails[before:] = [f"{tool}: {f}" for f in ck.fails[before:]]
     return ck.done()
 
 

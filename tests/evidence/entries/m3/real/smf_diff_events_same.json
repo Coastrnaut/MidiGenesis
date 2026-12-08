@@ -1,0 +1,26 @@
+{
+ "command": "smf diff",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "first_difference": null,
+  "identical": true,
+  "inputs": {
+   "a": {
+    "name": "a.mid",
+    "sha256": "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc"
+   },
+   "b": {
+    "name": "a.mid",
+    "sha256": "5712f0ea2a8c093a3d6d4f3920dbd15abe3b98cdf1bea3bdb042d59be13892fc"
+   }
+  },
+  "outcome": "identical",
+  "schema": "mg.smf.diff/1",
+  "what": "events"
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

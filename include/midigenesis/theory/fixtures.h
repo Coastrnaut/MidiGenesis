@@ -78,4 +78,8 @@ std::vector<std::string> definitionsProblems(const std::string& text, const std:
 // The three planted cases of validity.py check_definitions --self-test; returns the cases not reported.
 std::vector<std::string> selfTestDefinitions(const std::string& definitionsBytes, const std::string& manifestSha256);
 
+// MG-940 (Round 7 M4, E51 analysis): the exhaustive detector of validity.py `detect` on a notes document
+// (mg.theory.notes/1), as finding JSON (mg.theory.finding/1) in detection order. Independent of the product checker.
+std::vector<Json> detectV1(const Json& notesDoc);
+
 }  // namespace mg::theory::fixtures

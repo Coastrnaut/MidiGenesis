@@ -305,6 +305,9 @@
         "run_entry_check.py",
         "run_rendering_check.py",
         "run_all_check.py",
+        "cleanroom_check.py",
+        "reproduce_check.py",
+        "release_check.py",
         "test_release.py",
         "test_raw_p_only.py",
         "test_refuses_changed_hash.py",
@@ -332,6 +335,11 @@
         "test_e57_entry.py",
         "test_e52_entry.py",
         "test_e31_entry.py",
+        "test_e03_entry.py",
+        "test_e64_entry.py",
+        "test_e01_entry.py",
+        "test_e07_entry.py",
+        "test_e44_entry.py",
         "equiv_m6.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
@@ -368,6 +376,13 @@
         "lab_cli.cmake"
       ],
       "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-equiv-wave4",
+      "programs": [
+        "equiv_m4.py"
+      ],
+      "reason": "The MG-940/941 Track C harness counts every check (oracle analysis against the new step list on simulated replies, refusals, test overrides, the bounded real-binary runs through `mg_evidence equiv compare`) and prints `r7_equiv_<entry>: OK` only as its last line when no check failed; a failed check prints a FAIL line and the harness exits 1 without that line, an exception ends it with a traceback before that line, and FAIL_REGULAR_EXPRESSION also fails the test on any FAIL line. The failing-verdict variant is WILL_FAIL and exits 1 only when the one planted difference is detected."
     },
     {
       "id": "r7-corpus",

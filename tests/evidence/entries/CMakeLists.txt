@@ -100,4 +100,7 @@ if(Python3_EXECUTABLE)
         endforeach()
     endif()
 endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/m4/CMakeLists.txt")  # Round 7 M4 (MG-940/941)
+include("${CMAKE_CURRENT_LIST_DIR}/m3/CMakeLists.txt")  # Round 7 M3 (MG-938, MG-939
 include("${CMAKE_CURRENT_LIST_DIR}/m6/CMakeLists.txt")  # Round 7 M6 (MG-945, MG-946)
