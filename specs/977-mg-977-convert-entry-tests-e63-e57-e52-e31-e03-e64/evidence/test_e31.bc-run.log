@@ -38,7 +38,7 @@ test 1578
 test 951
     Start  951: research.r6_e31
 
-951: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_e31" "--evidence" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "--src" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "C:/Users/rpanc/AppData/Local/Programs/Python/Python312/python.exe" "--work" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests/r6_e31"
+951: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_e31" "--evidence" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "--src" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "<python>" "--work" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests/r6_e31"
 951: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
 951: Environment variables: 
 951:  MG_R7_ORACLE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/wave2
