@@ -221,3 +221,4 @@ if(TARGET mg_evidence_lib)
 endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
+include("${CMAKE_CURRENT_LIST_DIR}/m9/CMakeLists.txt")  # Round 7 M9 (MG-931 E06)

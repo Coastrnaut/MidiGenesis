@@ -1,0 +1,13 @@
+{
+ "command": "edit apply",
+ "content_hash": "afb7fe261dc6e1d74a02ca7d318b978d942764171881e2537d61365fedb973b6",
+ "dry_run": false,
+ "error": {
+  "code": "ws.service.locked",
+  "message": "change alters locked material: region:rl1 (reason: E06 E06-0901)"
+ },
+ "ok": false,
+ "revision": "rev_01a254c9-5be2-74b3-b5d6-955b33a8e8bb",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

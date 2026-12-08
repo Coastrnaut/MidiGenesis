@@ -1,0 +1,24 @@
+{
+ "command": "snapshot",
+ "content_hash": "93aec681bb20b0c0ea4f24c5ab64dfea743dc97f88e5d2e08e9c24b7fb881b17",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "branch": "main",
+  "content_hash": "93aec681bb20b0c0ea4f24c5ab64dfea743dc97f88e5d2e08e9c24b7fb881b17",
+  "notes": 1857,
+  "output": {
+   "bytes": 73178,
+   "format": "json",
+   "sha256": "0ba8ab511a6b88f31bed9c5a63293a1bcc4904330729243edba2e9c2adbdb7d5",
+   "written": true
+  },
+  "revision": "rev_01a254c9-4455-7a35-ae49-1336fb693eef",
+  "score_hash": "609b37d90ddb569b1dbca8688a420c2acc5aebdbdb8dc5208bc04ced2222971b",
+  "sequence": 2,
+  "tracks": 6
+ },
+ "revision": "rev_01a254c9-4455-7a35-ae49-1336fb693eef",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

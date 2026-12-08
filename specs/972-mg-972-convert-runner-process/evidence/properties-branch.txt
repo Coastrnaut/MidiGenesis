@@ -1,0 +1,69 @@
+governance.r6_claim_table_rules_frozen	(name)	
+governance.r6_claim_table_rules_frozen	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_claim_table_rules_frozen	LABELS	governance
+governance.r6_claim_table_rules_frozen	PASS_REGULAR_EXPRESSION	r6_claim_table_rules_frozen: OK
+governance.r6_claim_table_rules_frozen	TIMEOUT	600.0
+governance.r6_claim_table_rules_frozen	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_deviation_planted	(name)	
+governance.r6_deviation_planted	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_deviation_planted	LABELS	governance
+governance.r6_deviation_planted	PASS_REGULAR_EXPRESSION	r6_deviation_planted: OK
+governance.r6_deviation_planted	TIMEOUT	600.0
+governance.r6_deviation_planted	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_deviation_report	(name)	
+governance.r6_deviation_report	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_deviation_report	LABELS	governance
+governance.r6_deviation_report	PASS_REGULAR_EXPRESSION	r6_deviation_report: OK
+governance.r6_deviation_report	TIMEOUT	600.0
+governance.r6_deviation_report	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner	(name)	
+governance.r6_runner	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner	LABELS	governance
+governance.r6_runner	PASS_REGULAR_EXPRESSION	r6_runner: OK
+governance.r6_runner	TIMEOUT	600.0
+governance.r6_runner	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_bin_root	(name)	
+governance.r6_runner_bin_root	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_bin_root	LABELS	governance
+governance.r6_runner_bin_root	PASS_REGULAR_EXPRESSION	r6_runner_bin_root: OK
+governance.r6_runner_bin_root	TIMEOUT	600.0
+governance.r6_runner_bin_root	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_method_gate	(name)	
+governance.r6_runner_method_gate	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_method_gate	LABELS	governance
+governance.r6_runner_method_gate	PASS_REGULAR_EXPRESSION	r6_runner_method_gate: OK
+governance.r6_runner_method_gate	TIMEOUT	600.0
+governance.r6_runner_method_gate	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_null_report	(name)	
+governance.r6_runner_null_report	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_null_report	LABELS	governance
+governance.r6_runner_null_report	PASS_REGULAR_EXPRESSION	r6_runner_null_report: OK
+governance.r6_runner_null_report	TIMEOUT	600.0
+governance.r6_runner_null_report	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_raw_p_only	(name)	
+governance.r6_runner_raw_p_only	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_raw_p_only	LABELS	governance
+governance.r6_runner_raw_p_only	PASS_REGULAR_EXPRESSION	r6_runner_raw_p_only: OK
+governance.r6_runner_raw_p_only	TIMEOUT	600.0
+governance.r6_runner_raw_p_only	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_refuses_changed_hash	(name)	
+governance.r6_runner_refuses_changed_hash	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_refuses_changed_hash	LABELS	governance
+governance.r6_runner_refuses_changed_hash	PASS_REGULAR_EXPRESSION	r6_runner_refuses_changed_hash: OK
+governance.r6_runner_refuses_changed_hash	TIMEOUT	600.0
+governance.r6_runner_refuses_changed_hash	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_refuses_unvalidated_method	(name)	
+governance.r6_runner_refuses_unvalidated_method	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_refuses_unvalidated_method	LABELS	governance
+governance.r6_runner_refuses_unvalidated_method	PASS_REGULAR_EXPRESSION	r6_runner_refuses_unvalidated_method: OK
+governance.r6_runner_refuses_unvalidated_method	TIMEOUT	900.0
+governance.r6_runner_refuses_unvalidated_method	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_runner_wrong_build	(name)	
+governance.r6_runner_wrong_build	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_runner_wrong_build	LABELS	governance
+governance.r6_runner_wrong_build	PASS_REGULAR_EXPRESSION	r6_runner_wrong_build: OK
+governance.r6_runner_wrong_build	TIMEOUT	600.0
+governance.r6_runner_wrong_build	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_test_lists_per_area	(name)	
+governance.r6_test_lists_per_area	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_test_lists_per_area	WORKING_DIRECTORY	@BIN@/tests
