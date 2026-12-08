@@ -107,7 +107,7 @@ inline mgh::JsonValue resumeDoc(const fs::path& out) {
     }
 }
 
-inline bool exists(const fs::path& p) {
+inline bool pathExists(const fs::path& p) {
     std::error_code ec;
     return fs::exists(p, ec);
 }

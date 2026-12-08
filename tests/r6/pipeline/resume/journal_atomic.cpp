@@ -70,8 +70,8 @@ MG_TEST_MAIN_ARGS(r6_journal_atomic, int argc, char** argv) {
                        "point " + std::to_string(at) + ": paused at " + journal::rootText(kr.label) + ", want " + lab +
                            (kr.error.empty() ? "" : " (" + kr.error + ")")))
             continue;
-        rep.check(!journal::exists(target) || complete(target), "JAT-003", name + ": a partial target after the kill");
-        rep.check(journal::exists(tmp), "JAT-004", name + ": no temporary file after the kill");
+        rep.check(!journal::pathExists(target) || complete(target), "JAT-003", name + ": a partial target after the kill");
+        rep.check(journal::pathExists(tmp), "JAT-004", name + ": no temporary file after the kill");
         const auto r = journal::resume(*p, kr.folder);
         const auto rec = journal::resumeDoc(kr.folder);
         rep.check(r.code() == 0 && r.str("outcome") == "complete", "JAT-005", name + ": resume " + r.brief());
@@ -94,7 +94,7 @@ MG_TEST_MAIN_ARGS(r6_journal_atomic, int argc, char** argv) {
         mgh::writeBytes(planted, "partial\n");
     const auto r = journal::resume(*p, kr.folder);
     const auto rec = journal::resumeDoc(kr.folder);
-    rep.check(r.code() == 0 && listed(rec, "removed", "E-81/") && !journal::exists(planted), "JAT-009",
+    rep.check(r.code() == 0 && listed(rec, "removed", "E-81/") && !journal::pathExists(planted), "JAT-009",
               "partial: E-81 not removed before the re-run: " + hb::text(rec.find("removed")));
     rep.check(hb::contentRoot(kr.folder) == ref.root, "JAT-010", "partial: resumed content root differs from the reference");
     return rep.finish();

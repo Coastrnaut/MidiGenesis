@@ -42,7 +42,7 @@ std::vector<std::string> lines(const std::string& text) {
 
 bool startsWith(const std::string& s, const std::string& p) { return s.compare(0, p.size(), p) == 0; }
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
-bool exists(const fs::path& p) {
+bool pathExists(const fs::path& p) {
     std::error_code ec;
     return fs::exists(p, ec);
 }
@@ -143,7 +143,7 @@ void planted(mgh::Report& rep, const Bins& bins) {
         const auto st = r.hasDoc ? hb::byId(r.doc, "status") : std::map<std::string, std::string>{};
         const std::map<std::string, std::string> want{{"E81", "ran"}, {"E82", "entry_hash_mismatch"}, {"E83", "blocked_by"}};
         rep.check(r.code() == 0 && r.str("outcome") == "entry_hash_mismatch" && st == want &&
-                      !exists(p.tmp() / "stale" / "E-82"),
+                      !pathExists(p.tmp() / "stale" / "E-82"),
                   "PLN-005", "stale hash run: " + hb::show(st) + " " + r.brief());
     }
     // PLN-006: a cycle or bad JSON exits 5.
@@ -232,7 +232,7 @@ void order(mgh::Report& rep, const Bins& bins) {
                 songs = songs && sg && sg->kind == mgh::JsonValue::Kind::Object && !sg->members.empty() &&
                         sg->find("index_sha256");
                 const std::string folder = hb::text(e.find("folder"));
-                if (!exists(out / folder / "manifest.json")) {
+                if (!pathExists(out / folder / "manifest.json")) {
                     files = false;
                     missFiles += hb::text(e.find("id")) + " ";
                 }
@@ -319,7 +319,7 @@ void notRun(mgh::Report& rep, const Bins& bins) {
         rep.check(e && hb::text(e->find("status")) == "not_run" && startsWith(hb::text(e->find("reason")), "cost_class_" + cost),
                   "NRN-003", eid + ": not recorded not_run with reason cost_class_" + cost);
         const std::string folder = "E-" + eid.substr(1);
-        rep.check(!exists(out / folder) && !exists(p.root() / "out/experiments" / folder), "NRN-004",
+        rep.check(!pathExists(out / folder) && !pathExists(p.root() / "out/experiments" / folder), "NRN-004",
                   eid + ": a process was started for a non-offline entry");
     }
     const auto* e85 = st.count("E85") ? st["E85"] : nullptr;
@@ -376,12 +376,12 @@ void reuse(mgh::Report& rep, const Bins& bins) {
     const mgh::JsonValue* e81 = st.count("E81") ? st["E81"] : nullptr;
     if (e81 && e81->find("reuse") && e81->find("reuse")->find("matched"))
         for (const auto& [k, v] : e81->find("reuse")->find("matched")->members) matched.insert(k);
-    rep.check(e81 && hb::text(e81->find("status")) == "reused" && !exists(out / "E-81") && matched == kReuseKey,
+    rep.check(e81 && hb::text(e81->find("status")) == "reused" && !pathExists(out / "E-81") && matched == kReuseKey,
               "REU-004", "E81 not reused with its matched key");
     const mgh::JsonValue* e82 = st.count("E82") ? st["E82"] : nullptr;
     rep.check(e82 && hb::text(e82->find("status")) == "ran" &&
                   hb::text(e82->find("rerun_because")) == "reuse key differs: scripts_r6_sha256" &&
-                  exists(out / "E-82" / "result.json"),
+                  pathExists(out / "E-82" / "result.json"),
               "REU-005", "E82 not re-run for the mismatching field");
     rep.check(hb::digest(res / "E-81") == before81 && hb::digest(res / "E-82") == before82, "REU-006",
               "a committed result changed");
