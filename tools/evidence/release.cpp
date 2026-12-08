@@ -647,6 +647,18 @@ Json releaseAssemble(const Options& a) {
         citations["exit"] = code;
     }
     const Json ft = readOr(out / "family-table.json"), ct = readOr(out / "claim-table.json"), sc = readOr(run / "selfcheck.json");
+    // condition 10 (plan census): required keys of the family and claim tables when the files exist
+    auto require = [](bool ok, const std::string& key, const char* file) {
+        if (!ok)
+            throw EvidenceError(kExitValidation, "evidence.validation.missing_key",
+                                "missing_key: " + key + " in " + file);
+    };
+    for (const auto& f : listOf(at(ft, "families")).asArray())
+        for (const auto& mbr : listOf(at(f, "members")).asArray())
+            require(mbr.isObject() && mbr.contains("id"), "families[].members[].id", "family-table.json");
+    for (const auto& r : listOf(at(ct, "reasons")).asArray())
+        for (const char* k : {"id", "after"})
+            require(r.isObject() && r.contains(k), std::string("reasons[].") + k, "claim-table.json");
     const Json e26 = readOr(root / pathFromUtf8(kResultsDir) / "E-26" / "result.json");
     const Json rec = readOr(root / pathFromUtf8(kEvidenceBuildFile));
     const Json cfg = orEmpty(at(orEmpty(at(rec, "configurations")), "release"));

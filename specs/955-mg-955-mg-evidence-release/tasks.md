@@ -92,5 +92,8 @@ record. One commit per logical unit, with the WIP committed after each task. Est
 
 ## Phase 7: Convergence
 
-- [ ] T017 Record the FR-006/FR-004 conflict (the oracle's read-only `git rev-parse HEAD` for run.source_commit, kept for manifest identity) as specs/955-mg-955-mg-evidence-release/amendments/001.md for the lead's amendment window per FR-006 (contradicts)
-- [ ] T018 Exit 5 naming the key and the file when family-table.json or claim-table.json exists but lacks a required key (`families[].members[].id`, `reasons[].id`, `reasons[].after`) per FR-008 (partial)
+- [X] T017 Record the FR-006/FR-004 conflict (the oracle's read-only `git rev-parse HEAD` for run.source_commit, kept for manifest identity) as specs/955-mg-955-mg-evidence-release/amendments/001.md for the lead's amendment window per FR-006 (contradicts)
+- [X] T018 Exit 5 naming the key and the file when family-table.json or claim-table.json exists but lacks a required key (`families[].members[].id`, `reasons[].id`, `reasons[].after`) per FR-008 (partial)
+- T017/T018 (convergence): amendments/001.md proposes the FR-006 wording; releaseAssemble exits 5
+  `missing_key: <key> in <file>` for the family- and claim-table keys of the plan census (evidence.py read defaults:
+  declared, malformed inputs only).
