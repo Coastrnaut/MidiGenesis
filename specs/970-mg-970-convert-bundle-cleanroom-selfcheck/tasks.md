@@ -34,7 +34,7 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 
 - [x] T005 Create tests/r6/hb/hb_evidence.h and tests/r6/hb/hb_evidence.cpp: `Bins parseBins(argc, argv)` and `EvidenceRun runEvidence(bins, args, root, cwd, timeout = 900 s)` running `mg_evidence <args> --root <root>` through `mgh::run`, parsing stdout with the HA JSON reader (`doc` empty when stdout is not JSON), and `contentRoot(runFolder)` per contracts/hb-common.md
 - [x] T006 Create tests/r6/hb/hb_pipeline_root.h and tests/r6/hb/hb_pipeline_root.cpp: class `PipelineRoot(ids, deps, const Bins*, evidenceBuild, git)` building the planted root as pipeline_plant.py and runner/plant.py do (entries subset of fixtures/entries.md, fixture analyses, slot binaries under bin/release with the planted evidence-build record, registry, scratch git), frozen with the `mg_evidence freeze write` subprocess as setup only; destructor removes read-only files as tmpclean.py
-- [ ] T007 [P] Create tests/r6/hb/hb_zip.h and tests/r6/hb/hb_zip.cpp: test-only reader of stored zip entries (name bytes, flag bits incl. UTF-8, method, DOS date/time, external attributes, bytes; non-stored entries reported unsupported); no product zip code
+- [x] T007 [P] Create tests/r6/hb/hb_zip.h and tests/r6/hb/hb_zip.cpp: test-only reader of stored zip entries (name bytes, flag bits incl. UTF-8, method, DOS date/time, external attributes, bytes; non-stored entries reported unsupported); no product zip code
 - [x] T008 Add the `hb_test_support` static library (tests/r6/hb/*.cpp, linking only `mg_test_harness`, include path tests/harness and tests/r6/hb, no product target) in tests/r6/hb/hb.cmake included from tests/r6/experiments.cmake; converted programs link it only through `ALLOW_LINKS hb_test_support` so `governance.r7_test_oracle_allowlist` sees it
 - [x] T009 Configure and build the Release slot through the build token (`cmake -P cmake/build_token.cmake -- ... cmake --build --preset agent-ninja-release`) and fix compile errors in tests/r6/hb/
 
@@ -45,14 +45,14 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 **Goal**: the six bundle and self-check CTests run C++ programs that call `mg_evidence bundle|bundle verify|selfcheck` as subprocesses, with unchanged names, properties and verdicts.
 **Independent Test**: `ctest -R "^governance\.r6_(bundle|selfcheck)_"` -> 6 pass, each with its OK line; mutation-bundle.log and mutation-selfcheck.log show every case failing on both sides.
 
-- [ ] T010 [P] [US1] Write tests/r6/pipeline/bundle/bundle_canonical.cpp (9 sites): canonical bundle assertions via hb_zip against golden-manifest.json content part; volatile-key, ISO and absolute-path constants pinned as `equivalent` rows; planted edited copy must fail
-- [ ] T011 [P] [US1] Write tests/r6/pipeline/bundle/bundle_verify.cpp (10 sites): changed, removed and added entry, wrong root, absent bundle, text file, no manifest, each with the old expected code
-- [ ] T012 [P] [US1] Write tests/r6/pipeline/bundle/bundle_volatile_split.cpp (7 sites): environment-part fields as hand-written constants; planted volatile key in the content part must fail
-- [ ] T013 [P] [US1] Write tests/r6/pipeline/selfcheck/selfcheck_planted.cpp (2 sites, loop over every defect of planted-report.json), selfcheck_postflight.cpp (6 sites) and selfcheck_preflight.cpp (11 sites; the outbound probe child stays the Python fixture run as a subprocess, T4)
-- [ ] T014 [US1] Switch the six registrations in tests/r6/experiments.cmake in place inside the same `if(Python3_FOUND)` block: `mg_r7_converted_test(...)` with subject, `ALLOW_INCLUDES` tests/harness and tests/r6/hb, `ALLOW_LINKS hb_test_support`, `OLD_HARNESS`, `FIXTURES`; `add_test` name and `set_tests_properties` copied from props-main.txt; command per contracts/converted-tests.md
-- [ ] T015 [US1] Write the six assertion maps specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/map-test_bundle_canonical.md, map-test_bundle_verify.md, map-test_bundle_volatile_split.md, map-test_selfcheck_planted.md, map-test_selfcheck_postflight.md, map-test_selfcheck_preflight.md (HA format, one row per site, kind exact|equivalent) and run `-DMODE=map-lint` on each
+- [x] T010 [P] [US1] Write tests/r6/pipeline/bundle/bundle_canonical.cpp (9 sites): canonical bundle assertions via hb_zip against golden-manifest.json content part; volatile-key, ISO and absolute-path constants pinned as `equivalent` rows; planted edited copy must fail
+- [x] T011 [P] [US1] Write tests/r6/pipeline/bundle/bundle_verify.cpp (10 sites): changed, removed and added entry, wrong root, absent bundle, text file, no manifest, each with the old expected code
+- [x] T012 [P] [US1] Write tests/r6/pipeline/bundle/bundle_volatile_split.cpp (7 sites): environment-part fields as hand-written constants; planted volatile key in the content part must fail
+- [x] T013 [P] [US1] Write tests/r6/pipeline/selfcheck/selfcheck_planted.cpp (2 sites, loop over every defect of planted-report.json), selfcheck_postflight.cpp (6 sites) and selfcheck_preflight.cpp (11 sites; the outbound probe child stays the Python fixture run as a subprocess, T4)
+- [x] T014 [US1] Switch the six registrations in tests/r6/experiments.cmake in place inside the same `if(Python3_FOUND)` block: `mg_r7_converted_test(...)` with subject, `ALLOW_INCLUDES` tests/harness and tests/r6/hb, `ALLOW_LINKS hb_test_support`, `OLD_HARNESS`, `FIXTURES`; `add_test` name and `set_tests_properties` copied from props-main.txt; command per contracts/converted-tests.md
+- [x] T015 [US1] Write the six assertion maps specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/map-test_bundle_canonical.md, map-test_bundle_verify.md, map-test_bundle_volatile_split.md, map-test_selfcheck_planted.md, map-test_selfcheck_postflight.md, map-test_selfcheck_preflight.md (HA format, one row per site, kind exact|equivalent) and run `-DMODE=map-lint` on each
 - [ ] T016 [US1] Write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/mutation-bundle.cases and mutation-selfcheck.cases (every planted case plus one inverted condition per assertion group, reached through inputs, a mirrored subtree in the work folder or a stand-in subject; research R7) and run `-DMODE=run` with old and new side into mutation-bundle.log and mutation-selfcheck.log; every case fails on both sides, baselines pass
-- [ ] T017 [US1] Build and run `ctest -R "^governance\.r6_(bundle|selfcheck)_"` through the build token; 6 pass
+- [x] T017 [US1] Build and run `ctest -R "^governance\.r6_(bundle|selfcheck)_"` through the build token; 6 pass
 - [ ] T018 [US1] In one commit per area delete tests/r6/pipeline/bundle/test_bundle_*.py and tests/r6/pipeline/selfcheck/test_selfcheck_*.py with their programs, maps and logs; keep selfcheck_common.py (imported by tests/evidence/registry/oracle.py); update tests/r6/end_user_paths/honesty-reasons.json (add the new program names, drop the deleted file names)
 
 **Checkpoint**: US1 complete and independently green.
@@ -62,10 +62,10 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 **Goal**: the two clean-room and four reproduce CTests run C++ programs calling `mg_evidence cleanroom|reproduce`.
 **Independent Test**: `ctest -R "^governance\.r6_(cleanroom|reproduce)_"` -> 6 pass; mutation logs show both sides failing every case.
 
-- [ ] T019 [P] [US2] Write tests/r6/pipeline/cleanroom/cleanroom_compare.cpp (11 sites, compare-golden.json via HA canonical JSON) and cleanroom_planted_diff.cpp (14 sites, each planted diff class)
-- [ ] T020 [P] [US2] Write tests/r6/pipeline/reproduce/reproduce.cpp (30 sites shared) with mode argument rebuilds|planted_difference|timing_tolerated|wrong_build; the rebuilds mode uses a stand-in reproduce printing `differs` as its planted failing case
-- [ ] T021 [US2] Switch the six registrations in tests/r6/experiments.cmake in place (same block, properties from props-main.txt, mode as first program argument for reproduce)
-- [ ] T022 [US2] Write evidence/map-test_cleanroom_compare.md, map-test_cleanroom_planted_diff.md, map-test_reproduce.md in specs/970-mg-970-convert-bundle-cleanroom-selfcheck/ and lint each
+- [x] T019 [P] [US2] Write tests/r6/pipeline/cleanroom/cleanroom_compare.cpp (11 sites, compare-golden.json via HA canonical JSON) and cleanroom_planted_diff.cpp (14 sites, each planted diff class)
+- [x] T020 [P] [US2] Write tests/r6/pipeline/reproduce/reproduce.cpp (30 sites shared) with mode argument rebuilds|planted_difference|timing_tolerated|wrong_build; the rebuilds mode uses a stand-in reproduce printing `differs` as its planted failing case
+- [x] T021 [US2] Switch the six registrations in tests/r6/experiments.cmake in place (same block, properties from props-main.txt, mode as first program argument for reproduce)
+- [x] T022 [US2] Write evidence/map-test_cleanroom_compare.md, map-test_cleanroom_planted_diff.md, map-test_reproduce.md in specs/970-mg-970-convert-bundle-cleanroom-selfcheck/ and lint each
 - [ ] T023 [US2] Write and run evidence/mutation-cleanroom.cases and mutation-reproduce.cases into the matching .log files; every case fails on both sides
 - [ ] T024 [US2] Build and run `ctest -R "^governance\.r6_(cleanroom|reproduce)_"` through the build token; 6 pass
 - [ ] T025 [US2] Delete tests/r6/pipeline/cleanroom/test_cleanroom_*.py and cleanroom_common.py with the last clean-room program in one commit; keep tests/r6/pipeline/reproduce/test_reproduce.py until MG-971 converts test_release.py (its last importer) and record that in the map header; update honesty-reasons.json
@@ -98,3 +98,22 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 
 MVP = Phase 1, Phase 2 and US1 (bundle and self-check, gated only by MG-908/910). US2 follows when MG-953/954 are on
 main. US3 closes the proof for the whole feature.
+
+Implementation notes (2026-12-08, slot-3, branch feat/mg-970-harnesses-2):
+- T007: hb_zip also writes stored archives (the verify and planted-diff tests plant edited zips, which the old side wrote
+  with zipfile); hb::pyDumps gained the ensure_ascii=False form for BCN-006.
+- T010-T013 site counts follow the recount in evidence/inventory.txt (volatile split 9, clean-room compare 16, self-check
+  planted 3); every map declares max(recount, spec inventory). The "planted edited copy must fail" cases of T010/T012 are
+  the mutation cases (bundle-inv-1 golden edit, fixture-inv-1 planted pid).
+- T013: selfcheck_planted loops over the rows of the pinned planted-report.json (defect, expected_check); the planting is
+  hand-written per defect name. SPR-006 checks the observer record of the migrated subject (MG-908 FR-006 deliberate
+  difference: samples taken, no observer error) instead of the old poller's interval_ms; recorded as `equivalent`.
+- T019: the four C43 preset sites called evidence.py's cleanroom_presets in process; they are re-expressed as the
+  hand-written C43 rule applied to the committed CMakePresets.json (`equivalent` rows); the MG-953 cross-tool byte
+  comparison becomes a two-run byte comparison (CRC-016, `equivalent`).
+- T014/T021: the registrations sit inside `if(TARGET mg_evidence)` in the same Python3_FOUND block (recorded guard change);
+  the unused `_mg_r6x_evidence` list is gone with its last users.
+- T018/T025 scope: tests/r6/r7/cleanroom_check.py imports cleanroom_common.py and test_cleanroom_planted_diff.py,
+  tests/r6/r7/reproduce_check.py imports test_reproduce.py and tests/evidence/registry/oracle.py imports
+  selfcheck_common.py, so those four files stay (no longer registered as CTests, dropped from honesty-reasons.json);
+  the deleted harnesses are the three bundle, the three self-check and test_cleanroom_compare.py.
