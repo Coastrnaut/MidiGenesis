@@ -1056,6 +1056,37 @@ def e10(c, dev_bin, oracle, oracle_text, oracle_path, work):
 
 # ------------------------------------------------------------------------------------------------------------- main
 RUNS = {"E05": e05, "E08": e08, "E09": e09, "E11": e11, "E10": e10}
+RUNNER_OVERRIDES = {"E05": {"PER_CLASS": 1, "SEED_SHIFT": 10000000},
+                    "E08": {"N_HISTORIES": 1, "N_CALIBRATION": 1, "SEED": 31100000, "CAL_SEED": 31200000,
+                            "RETRY_WAIT": 0.0},
+                    "E09": {"BRIEFS": ["main-01", "main-02"], "SEEDS": [11]},
+                    "E11": {"SONGS": ["main-01"], "POOL_SIZE": 2, "SEED_BASE": 11000000},
+                    "E10": {"SONG_IDS": ["main-01", "main-02"], "SEEDS": [11]}}
+
+
+def runner_paths(c, dev_bin, eid, work):
+    """The repository's runner on a planted root holding the real entry (dry run, slot binaries): without the
+    analysis it ends not_run (analysis_missing, the runner's missing-predecessor path, unchanged); with the step list
+    and test overrides it runs the entry end to end, reading constants, deviations and the raw-table reason from
+    `entry describe`, and writes the overrides into result.json and manifest.json."""
+    nn = eid[1:]
+    files = {"scripts/experiments/validated_methods.json": None}
+    for name, text in dev_songs().items():
+        files[f"{SONG_DIR}/{name}.mgl"] = text
+        files[f"{SIDECAR_DIR}/{name}.targets.json"] = json.dumps(sidecar(name, "pop"))
+    with EP.EntryRoot(eid, files, analysis=False) as p:
+        r, res = p.run(dev_bin=dev_bin, timeout=600)
+        c.expect(res is not None and res.get("outcome") == "not_run" and "analysis_missing" in str(res.get("reason")),
+                 f"runner {eid}: no analysis -> not_run analysis_missing: {res} {r.stderr[-300:]}")
+    files[f"scripts/experiments/e{nn}/test-overrides.json"] = json.dumps(RUNNER_OVERRIDES[eid])
+    with EP.EntryRoot(eid, files) as p:
+        r, res = p.run(dev_bin=dev_bin, timeout=1500)
+        mp = p.out / "manifest.json"
+        man = json.loads(mp.read_text(encoding="utf-8")) if mp.is_file() else {}
+        c.expect(res is not None and res.get("outcome") in RX.OUTCOMES and res.get("outcome") != "not_run" and
+                 res.get("overrides") == RUNNER_OVERRIDES[eid] and man.get("overrides") == RUNNER_OVERRIDES[eid],
+                 f"runner {eid}: the step list runs end to end in dry mode with the overrides recorded: "
+                 f"{str(res)[:300]} {r.stdout[-300:]} {r.stderr[-800:]}")
 
 
 def main(argv=None) -> int:
@@ -1095,6 +1126,7 @@ def main(argv=None) -> int:
         return c.done()
     with tempfile.TemporaryDirectory(prefix=f"r7-e{nn}-") as tmp:
         RUNS[eid](c, b.dev_bin, oracle, oracle_text, oracle_path, Path(tmp))
+        runner_paths(c, b.dev_bin, eid, Path(tmp))
     c.expect(not PLANT["on"], "the planted failing verdict was used")  # planted mode exits at its first comparison
     return c.done()
 
