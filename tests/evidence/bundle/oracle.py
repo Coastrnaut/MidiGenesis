@@ -27,7 +27,9 @@ EV = oracle_evidence.load()
 FIX = REPO / "tests" / "r6" / "paper" / "lineage" / "fixtures"
 EXE, WORK = sys.argv[1], Path(sys.argv[2])
 PY, CPP = WORK / "py", WORK / "cpp"
-platform.node = lambda: os.environ.get("COMPUTERNAME") or os.environ.get("HOSTNAME") or ""
+# mg_evidence bundle hostName(): COMPUTERNAME, HOSTNAME, then gethostname() off Windows (MAC-TEST-044)
+platform.node = lambda: (os.environ.get("COMPUTERNAME") or os.environ.get("HOSTNAME")
+                         or (__import__("socket").gethostname() if os.name != "nt" else ""))
 platform.python_version = lambda: None
 fails, steps = [], 0
 
