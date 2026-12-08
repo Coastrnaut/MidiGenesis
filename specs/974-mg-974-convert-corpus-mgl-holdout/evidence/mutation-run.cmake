@@ -206,6 +206,60 @@ if(STEM STREQUAL "census")
     file(WRITE "${_r}/ev/MG-642/fx-song/stages/S1.json" "MGL 1\nTEMPO 90\n")
 endif()
 
+if(STEM STREQUAL "e13")
+    # Each case gets a mirror e13-<case> (the old tests, e13_fixture.py and entry_plant.py, every top-level
+    # scripts/experiments file with e13/, the experiments file, the claim-table rules, the fixture manifest, the mock
+    # audit and the single-reader scan), an oracle export or-<case> (the pre-migration scripts/experiments at the M7 oracle
+    # revision, the old side's analysis, MG-947 B2) and a binaries folder bin-<case>. Both sides take the mirror as the
+    # repository (the runner, freeze.py and the migrated step list come from it).
+    set(_rev 99dda71f1ebf17ad19cbc2432b65c1cd21e594d8)  # MG_R7_ORACLE_M7_REV of tests/evidence/entries/m7/CMakeLists.txt
+    run_or_fail("oracle export" "${CMAKE_COMMAND}" "-DEXE=${BIN}/mg_evidence.exe" -DREV=${_rev} "-DOUT=${WORK}/oracle"
+                -DPATH=scripts/experiments "-DREPO=${ROOT}" -DNAME=r7_oracle_wave7 -P "${ROOT}/tests/evidence/entries/oracle_export.cmake")
+    file(GLOB _top RELATIVE "${ROOT}" LIST_DIRECTORIES false "${ROOT}/scripts/experiments/*")
+    file(GLOB _e13 RELATIVE "${ROOT}" LIST_DIRECTORIES false "${ROOT}/scripts/experiments/e13/*.py")
+    file(GLOB _dlls "${BIN}/*.dll")
+    set(E13_CASES base primary secondary outcomes nobin parity falsifier reads)
+    foreach(_m ${E13_CASES})
+        set(_r "${WORK}/e13-${_m}")
+        mirror_files("${_r}" tests/r6/e13/test_e13.py tests/r6/e13/test_e13_loader_parity.py tests/r6/e13/e13_fixture.py
+                     tests/r6/runner/entry_plant.py docs/lab/round6/experiments-r6.md
+                     docs/lab/engineering/rounds/round6/claim-table-rules.md tests/fixtures/r6/manifest.json
+                     tests/fixtures/r6/e13/mock-session-audit.json tests/governance/r7/corpus_single_reader_test.cmake
+                     ${_top} ${_e13})
+        file(COPY "${WORK}/oracle/" DESTINATION "${WORK}/or-${_m}")
+        file(MAKE_DIRECTORY "${WORK}/bin-${_m}")
+        file(COPY ${_dlls} "${BIN}/midigenesis.exe" "${BIN}/midigenesis_studio_core.exe" "${BIN}/mg_evidence.exe"
+             DESTINATION "${WORK}/bin-${_m}")
+    endforeach()
+    # Stand-ins: bin-<case>/<program> becomes mg_cli_mutant (the case sets MG_MUTANT_REAL to bin-base's real program).
+    foreach(_p primary:midigenesis_studio_core secondary:midigenesis_studio_core parity:midigenesis_studio_core
+               outcomes:mg_evidence falsifier:mg_evidence)
+        string(REPLACE ":" ";" _p "${_p}")
+        list(GET _p 0 _m)
+        list(GET _p 1 _prog)
+        file(COPY_FILE "${BIN}/mg_cli_mutant.exe" "${WORK}/bin-${_m}/${_prog}.exe")
+    endforeach()
+    set(_oa "scripts/experiments/e13/analysis.py")
+    # primary-inv: max_tokens is no cap stop in the old loader (oracle and mirror corpus.py); the new side's studio read
+    # reports end_turn for max_tokens (case env).
+    plant_edit("${WORK}/or-primary/scripts/experiments/corpus.py" "CAP_STOPS = (\"max_tokens\", \"length\")" "CAP_STOPS = (\"length\",)")
+    plant_edit("${WORK}/e13-primary/scripts/experiments/corpus.py" "CAP_STOPS = (\"max_tokens\", \"length\")" "CAP_STOPS = (\"length\",)")
+    # outcomes-inv: no call result gives support instead of null (oracle analysis; mg_evidence through the stand-in).
+    plant_edit("${WORK}/or-outcomes/${_oa}" "outcome, reason = \"null\", \"too few records" "outcome, reason = \"support\", \"too few records")
+    # nobin-inv: the shared runner fails on a dry run without binaries (mirror run_experiment.py).
+    plant_edit("${WORK}/e13-nobin/scripts/experiments/run_experiment.py"
+               "\"dry run (binaries not checked)\" if self.bin_dirs else \"dry run without binaries\""
+               "\"dry run (binaries not checked)\" if self.bin_dirs else 1 / 0")
+    # parity-inv: the old parity never holds; the new side's studio census loses its per-source record counts.
+    plant_edit("${WORK}/or-parity/${_oa}" "return {\"ok\": not diffs," "return {\"ok\": False,")
+    # falsifier-inv: a parity failure no longer gives contrary (oracle); mg_evidence's reason no longer names parity.
+    plant_edit("${WORK}/or-falsifier/${_oa}" "outcome, reason = \"contrary\", (\"census parity failed" "outcome, reason = \"support\", (\"census parity failed")
+    # reads-inv: the E13 code gains a direct file read (oracle analysis for the old scan, the mirror step list for the new).
+    foreach(_f "${WORK}/or-reads/${_oa}" "${WORK}/e13-reads/${_oa}")
+        file(APPEND "${_f}" "\n\ndef sneaky(p):\n    return open(p).read()\n")
+    endforeach()
+endif()
+
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"
                         "-DLOG=${EVIDENCE}/${STEM}.mutation-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=900
