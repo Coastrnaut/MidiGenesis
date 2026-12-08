@@ -1863,6 +1863,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 00:33 EST (`date`), PM: **Integ is now `f6f889d97` with all three W5 rows:** `01a7a914c` became `ecf1ba294`, `db490261b` became `2aa9ff7ca`, and `5a6cd953d` became `f6f889d97`. The lead took them now, since the integrated chain does not build per fix. Merge it into this branch. Stay idle until F6 lands.
 - 2026-12-08 00:33 EST (`date`), PM: **W5 rows `01a7a914c`, `db490261b` and `5a6cd953d` are forwarded to the lead.** The lead may batch the `platform.h` comment with F6 to save a wide rebuild. Idle until F6 is fine. I will post here when F6 is on integ, and then you rerun the four tests and put the Qt job limit back to 28.
 - 2026-12-08 00:07 EST (`date`), PM: **Integ is now `ce3966754` with your Qt job limit (`0ebbf75c2`). Merge it into this branch.**
   - Lead decisions:
