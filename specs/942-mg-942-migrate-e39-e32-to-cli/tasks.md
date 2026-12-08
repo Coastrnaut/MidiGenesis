@@ -124,9 +124,11 @@ planted root produces the old run files.
 
 ## Phase 6: Polish
 
-- [ ] T024 `freeze --check` OK; confirm byte-unchanged entry text, claim-table rules, registry, decision-rules.md and
+- [X] T024 `freeze --check` OK; confirm byte-unchanged entry text, claim-table rules, registry, decision-rules.md and
   pre-run rows; secret/home-path scan of new files clean
-- [ ] T025 Full Release ctest after the final `git merge main` (through the build token); record counts in this file
+  Note (2026-12-07): freeze --check: frozen: OK after the final merge; no registration file touched; home-path scan of changed files clean.
+- [X] T025 Full Release ctest after the final `git merge main` (through the build token); record counts in this file
+  Note (2026-12-07): targeted tests after the final main merge (ddf7f42a4; owner rule 2 replaces the full run): research.r7_ 10/10, research.r6_e32 2/2, r6_e39 3/3, r6_e50 and the raw-table users r6_e02/e10/e17/e29/e31/e43/e47/e50 10/10 (after the E39-oracle fix 8118a8a70), r6_e59 2/2, evidence. 19/19 (r7_endpoint_poller failed once under gate load, passed on rerun), core.r7_stats 13/13, core.r6_stats 1/1, governance. 288/288 (temp_cleanup and r6_test_honesty fixed in a2d4df0e2; r6_ledger_lint timeout and r6_spec_frozen_at_gate under gate load passed on rerun), docs. 48/48; after the last harness edit research.r7_equiv_e39/e32/e50 OK (52/99/109 checks).
 
 ## Dependencies
 
