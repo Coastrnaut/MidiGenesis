@@ -17,16 +17,16 @@ Entries: E01, E07, E08, E15, E26, E39, E46
 
 ## Commands
 
-Replace `<entry>` with the entry id, `<session>` with a new session name (for example `e01-run1`) and `<bin>`
-with the folder of the built `midigenesis_ws`. Run them in order, one at a time, from the repository root.
+Replace `<entry>` with the entry id, `<session>` with a new session name (for example `e01-run1`), `<bin>`
+with the folder of the built `midigenesis_ws` and `<evidence>` with the folder of the built `mg_evidence` (for example `build/windows-msvc/Release`). Run them in order, one at a time, from the repository root.
 
 ```sh
-python -I scripts/experiments/studio.py op plan <entry> --session <session> --dev-bin <bin>
-python -I scripts/experiments/studio.py op status --session <session>
-python -I scripts/experiments/studio.py op run --session <session>
-python -I scripts/experiments/studio.py op verify --session <session> --chain --schema
-python -I scripts/experiments/studio.py op replay --session <session>
-python -I scripts/experiments/studio.py op report --session <session>
+<evidence>/mg_evidence op plan <entry> --session <session> --dev-bin <bin>
+<evidence>/mg_evidence op status --session <session>
+<evidence>/mg_evidence op run --session <session>
+<evidence>/mg_evidence op verify --session <session> --chain --schema
+<evidence>/mg_evidence op replay --session <session>
+<evidence>/mg_evidence op report --session <session>
 ```
 
 ## Expected exits
