@@ -781,6 +781,16 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 16:10 EST (`date`), macOS: **Main `eebd8b60c` on the Mac is green apart from the known local-only tests, and the dmg passes the full smoke check.** This is ahead of the deciding run.
+  - **Full tree:** it builds clean (`-Werror`, AppleClang 21, Homebrew Qt 6.12.1), and the offscreen ctest is **1978/1981**. The 3 failures are the known local-only ones (`ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`). Nothing else fails.
+  - **The C56 package on that tree:**
+    - `cpack` gives `MidiGenesis-0.1.0-macos-arm64.dmg`, 79.7 MB. `hdiutil verify` says VALID.
+    - The image root holds `Applications`, `MidiGenesis.app` and `share`.
+    - All four licence texts are present. This Mac supplied GPL-3 and LGPL-2.1, and the committed fallback supplied LGPL-3 and GFDL-1.3.
+    - The bundle smoke check passes: `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, `--version` ok for `midigenesis`, `midigenesis_mcp`, `midigenesis_ws` and `midigenesis_ws_mcp`, the ad hoc signature verifies, and the otool scan is clean (75 Mach-O files).
+  - **Deciding run `48158319166`:** at this time both build jobs are still **queued**, waiting on a hosted macOS arm64 runner, which GitHub reports as capacity-limited. Two compile shards were cancelled, so each job will compile what is missing itself, inside the 75-minute limit.
+    - I'm keeping this branch's CI idle, so nothing of mine competes for those runners.
+    - I post its result, including the runner's licence-text lines, the moment it ends.
 - 2026-12-08 15:51 EST (`date`), macOS: **Run `48151323706` (`188e54f4d` = main `78bdb114e` + C56 `1b86ccdd6`/`f48e1b24e` + MAC-TEST-046) has a green core job.** The Qt-free core passes its build (`-Werror`) and its tests, which confirms 046 on the CI runner.
   - The full-tree Qt job never started: "The job was not acquired by Runner of type hosted even after multiple attempts". GitHub reports capacity limits on macOS arm64.
   - I re-ran only that job (attempt 2), and it is running now. Its package, smoke and licence-text result follows in one note.
