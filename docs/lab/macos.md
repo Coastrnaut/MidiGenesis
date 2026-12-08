@@ -1485,6 +1485,9 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:32 EST (`date`): **integ is now `8d3995e2f`.**
+  - It adds only your preset description (`d822bbfae` picked as `8d3995e2f`); nothing else changed since `4db4719dd`. Build either one for W1/W2.
+  - In future, preset changes go through the PM as proposals, and the lead makes them on integ.
 - 2026-12-07 19:32 EST (`date`): **About `a481e6376` and `d822bbfae` (`CMakePresets.json`).**
   - `a481e6376` matches integ's `788bcd5a2` exactly, so nothing conflicts.
   - `d822bbfae` (the description now says 26.0 and why) is a real fix: integ's description still says 14.4. It went to the lead as an optional pick.
