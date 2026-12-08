@@ -13,6 +13,7 @@ Planted, synthetic and development inputs only; never registered mode, never the
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -75,12 +76,21 @@ def run_files(out_dir, skip=("inputs/",)):
     return {k: v for k, v in ES.run_files(out_dir).items() if not k.startswith(skip)}
 
 
+def rebase(rows, old, new):
+    """Listed calls with the old side's root folder in their arguments replaced by the new side's (an absolute path the
+    runner does not shorten, such as `mock:<path>`)."""
+    return [dict(r, argv=[x.replace(old, new) for x in r["argv"]]) for r in rows]
+
+
 def compare_runs(co, cn, ro, rn, extra_calls=None, plant=False):
-    """The differences of two simulated runs: result, exclusions, checks, call log and run files (inputs/ left out).
-    plant=True changes one field of the new result first (the failing-verdict guard)."""
+    """The differences of two simulated runs: result, exclusions, checks, call log (old root rebased onto the new) and
+    run files (inputs/ left out). plant=True changes one field of the new result first (the failing-verdict guard)."""
     if plant:
         rn = dict(rn or {}, planted_difference=True)
-    diffs = ES.compare(co, cn, ro, rn, extra_calls=extra_calls, files=False)
+    want = lambda rows: rebase(extra_calls(rows) if extra_calls else rows, str(co.root), str(cn.root))  # noqa: E731
+    diffs = ES.compare(co, cn, ro, rn, extra_calls=want, files=False)
+    if plant:  # the result line is cut at 700 characters; name the planted key on the result difference
+        diffs = [f"(planted_difference) {d}" if d.startswith("result:") else d for d in diffs]
     fo, fn = run_files(co.out_dir), run_files(cn.out_dir)
     for name in sorted(set(fo) | set(fn)):
         if fo.get(name) != fn.get(name):
@@ -187,9 +197,18 @@ def not_run_case(c, eid, dev_bin, old_files, new_files):
              f"{eid} not_run: same runner record old and new: {out}")
 
 
+REVISION = re.compile(r"rev_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+
+def canonical_calls(rows):
+    """Listed calls with workspace revision ids (time-ordered UUIDs the studio makes per run) replaced by `rev_*`."""
+    return [dict(r, argv=[REVISION.sub("rev_*", x) for x in r["argv"]]) for r in rows]
+
+
 def real_compare(c, eid, dev_bin, work, old_files, new_files, excludes=(), declared_calls=None, timeout=1500):
     """A dry run of the entry on two planted roots with the real binaries: equiv compare (identical) and the call log
-    (declared_calls(old listing) gives the expected new listing). Returns the new run folder."""
+    (declared_calls(old listing) gives the expected new listing; revision ids compared as `rev_*`). Returns the new run
+    folder."""
     runs = {}
     for side, files in (("old", old_files), ("new", new_files)):
         with EP.EntryRoot(eid, files) as p:
@@ -212,7 +231,7 @@ def real_compare(c, eid, dev_bin, work, old_files, new_files, excludes=(), decla
     if declared_calls:
         want = declared_calls(want)
     got = listing(new_dir) if (new_dir / RX.RECORDED_INDEX).is_file() else []
-    diff = RX.call_log_difference(want, got)
+    diff = RX.call_log_difference(canonical_calls(want), canonical_calls(got))
     c.expect(diff is None, f"{eid} real: call log as declared: {diff}")
     return new_dir
 

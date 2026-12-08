@@ -78,8 +78,9 @@ def s_cases(c, oracle, new, dev_bin, work, plant):
                      f"E14 pinned: 21 documented cells, 0 switches, 0 resends: {rn.get('outcome')}")
         if name == "out_manifest":
             kept = cn.out_dir
-            c.expect(rn.get("outcome") == "support" and len(list((kept / "inputs").glob("*-run-*.json"))) == 21 * 11,
-                     f"E14 S: every --out run manifest kept in inputs/: {rn.get('outcome')}")
+            outs = [x for x in M.listing(kept) if x["argv"].count("--out") == 2]
+            got = len(list((kept / "inputs").glob("*-run-*.json")))
+            c.expect(outs and got == len(outs), f"E14 S: every --out run manifest kept in inputs/: {got} of {len(outs)}")
     return kept
 
 

@@ -246,6 +246,7 @@ Json coverageRow(const char* k1, const Json& v1, const char* k2, const Json& v2)
 }
 
 EntryOutput analyze(const EntryInput& in) {
+    m7::refuseWithoutListing(in);
     EntryOutput out;
     m4::Reader rd{in, out};
     Json& res = out.result;

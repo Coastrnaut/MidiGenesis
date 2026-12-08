@@ -321,6 +321,7 @@ Json studioResult(const m4::Reader& rd, const Json& number, const std::string& w
 }
 
 EntryOutput analyze(const EntryInput& in) {
+    m7::refuseWithoutListing(in);
     EntryOutput out;
     m4::Reader rd{in, out};
     Json& res = out.result;

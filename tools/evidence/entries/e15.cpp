@@ -576,6 +576,7 @@ Json runUnit(const EntryInput& in, const m4::Reader& rd, const Unit& u, const Js
 }
 
 EntryOutput analyze(const EntryInput& in) {
+    m7::refuseWithoutListing(in);
     EntryOutput out;
     m4::Reader rd{in, out};
     const Plan plan = planOf(in, rd);
