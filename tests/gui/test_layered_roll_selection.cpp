@@ -66,14 +66,13 @@ struct Rig {
 
 QString many(int n, int tracks, std::initializer_list<StableId> ids) {
     QString s = QStringLiteral("%1 %2 selected in %3 %4").arg(n).arg(n == 1 ? "note" : "notes").arg(tracks).arg(tracks == 1 ? "track" : "tracks");
-    if (ids.size()) {
-        s += QLatin1Char(':');
-        bool first = true;
-        for (StableId id : ids) {
-            s += (first ? QStringLiteral(" ") : QStringLiteral(", ")) + QString::number(id);
-            first = false;
-        }
-    }
+    // F6-8: the ids are joined with QStringList instead of a loop with a `first` flag. Clang 18.1.3 at -O2 compiled
+    // that loop (internal linkage, call sites with 1, 2 and 4 ids) so that the end of its second iteration was
+    // `unreachable` in the IR (not at -O1, not in a standalone copy), and the test jumped into a cleanup pad and
+    // crashed in _Unwind_Resume. The text is unchanged: "<n> notes selected in <t> track: id, id".
+    QStringList parts;
+    for (StableId id : ids) parts << QString::number(id);
+    if (!parts.isEmpty()) s += QStringLiteral(": ") + parts.join(QStringLiteral(", "));
     return s;
 }
 

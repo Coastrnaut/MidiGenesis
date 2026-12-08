@@ -11,6 +11,7 @@ silent switches and 0 automatic resends. The MG-909 refusals, a changed kept run
 cell list, describe census, overrides, the source check, the runner's not_run record and a bounded real dry run (one
 repeat). Never registered mode, never the holdout. --plant-difference: the failing-verdict guard (WILL_FAIL).
 """
+import os
 import json
 import sys
 import tempfile
@@ -136,7 +137,7 @@ def main(argv=None) -> int:
     c = EP.Checks(tag)
     oracle_path = M.ORACLE / E14
     M.source_check(c, "E14", EP.REPO / E14, BANNED)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source check only")
         return c.done()
     new = M.load(EP.REPO / E14, "e14_step_list")
@@ -148,7 +149,7 @@ def main(argv=None) -> int:
             return M.finish(c, tag, plant)
         describe_cases(c, oracle, a.dev_bin, work / "d")
         p_cases(c, a.dev_bin, run, work / "p")
-        if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
+        if (Path(a.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
             real(c, oracle_path.read_text(encoding="utf-8"), a.dev_bin, work / "r")
     return c.done()
 

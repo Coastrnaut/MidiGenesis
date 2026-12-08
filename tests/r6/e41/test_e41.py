@@ -21,6 +21,9 @@ import freeze  # noqa: E402
 
 RELATIONS = ("transpose", "time_shift:bars", "track_reorder")
 METRICS = ("harmony.a", "harmony.b", "rhythm.c", "melody.d")
+# MAC-TEST-039: a planted counterexample folder that is absolute on every platform (C:/x on Windows, /x elsewhere), as
+# the studio reports absolute paths; "C:/x" is relative off Windows, where Context.short keeps the whole string.
+PLANTED_DIR = Path(os.path.abspath(os.sep)) / "x"
 
 
 def load():
@@ -39,7 +42,8 @@ def run_row(metric, relation, kind="invariant", passed=1000, violations=0, unkno
     return {"metric": metric, "relation": relation, "kind": kind, "cases": 1000, "applied": 1000 - unknown,
             "passed": passed, "violations": violations, "unknown": unknown, "not_checkable": 0,
             "inapplicable": inapplicable or {}, "identity": identity, "counterexample": ce,
-            "counterexample_files": [f"C:/x/{metric}__{relation.replace(':', '_')}.mgl"] if violations else []}
+            "counterexample_files": [(PLANTED_DIR / f"{metric}__{relation.replace(':', '_')}.mgl").as_posix()]
+                                    if violations else []}
 
 
 class Sim:
@@ -181,7 +185,7 @@ def main(argv=None) -> int:
              f"no network or process module imported: {sorted(x for x in names if x)}")
     c.expect(len(mod.DEVIATIONS) == 4, "DEVIATIONS lists the four method notes")
 
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     bounded_dry_run(c, a.dev_bin)

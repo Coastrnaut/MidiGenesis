@@ -1,0 +1,17 @@
+exit 0
+--- stdout
+{"BRANCH_NAME":"910-mg-910-nonascii","SPEC_FILE":"@ROOT@/specs/910-mg-910-nonascii/spec.md","FEATURE_NUM":"910"}
+setup_plan.py exit 0
+setup_tasks.py exit 0
+started_utc @NOW@
+bound specs/910-mg-910-nonascii
+--- stderr
+--- files
+.autonomy/ledger.json=282422ae51803c76ed5a34ae3afdb78630015650175e992feb60e27c4edb38a5
+docs/lab/engineering/autocreator.md=e973309e4b4815fbbda80d6469eac2926e132317960d10683af502be3726a7ef
+docs/lab/engineering/rounds/archive/autocreator-round4.md=1d67c304b54d50854144e40938c835c7fcfb85fbb354175dbf7ce0db58ef5cdb
+docs/lab/engineering/rounds/round10/round10-plan.md=31872d027fbbbaae216313c36fb929771af649fd333e857ddf63511a2d829ec7
+docs/lab/engineering/rounds/round7/round7-plan.md=84c77b073bed68bdbb4101a028a0035a4165d454a0711fd7e8e02eeabd927d8f
+specs/910-mg-910-nonascii/plan.md=name
+specs/910-mg-910-nonascii/spec.md=name
+specs/910-mg-910-nonascii/started.json=1516eca404a3d97cfdb7e470f67dc060204b7fc99f0f236d364bff8f3bd718ec

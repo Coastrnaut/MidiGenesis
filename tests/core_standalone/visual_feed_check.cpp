@@ -2,6 +2,7 @@
 // implementation. The driver is exercised with an in-process stub of the libprojectM C entry points; this is a
 // stub, never a claim of real projectM integration.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -126,6 +127,7 @@ MG_TEST_MAIN(visual_feed_check) {
 
     // ---- feed from a real package (MG-131 export unchanged) ----
     const fs::path root = fs::temp_directory_path() / ("mg_visual_feed_check_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code ec;
     fs::remove_all(root, ec);
     fs::create_directories(root, ec);

@@ -16,7 +16,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_form_score"
                 -P "${_r7g4_dir}/form_score_cli.cmake")
     set_tests_properties(cli.r7_form_score PROPERTIES PASS_REGULAR_EXPRESSION "r7_form_score_cli: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # ---- MG-923: studio lab attributes ----
@@ -32,7 +32,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_lab_attributes"
                 -P "${_r7g4_dir}/lab_attributes_cli.cmake")
     set_tests_properties(cli.r7_lab_attributes PROPERTIES PASS_REGULAR_EXPRESSION "r7_lab_attributes_cli: OK" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # ---- MG-921: studio lab seam-table ----
@@ -47,10 +47,10 @@ set_tests_properties(core.r7_seam_table_mg766_null PROPERTIES PASS_REGULAR_EXPRE
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
     add_test(NAME cli.r7_seam_table
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
-                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_seam_table"
+                "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_seam_table" "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
                 -P "${_r7g4_dir}/seam_table_cli.cmake")
     set_tests_properties(cli.r7_seam_table PROPERTIES PASS_REGULAR_EXPRESSION "r7_seam_table_cli: OK" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 
 # ---- MG-922: studio lab lock-cases and studio auto log --trace ----
@@ -73,7 +73,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                 "-DFIXTURES=${MG_FIXTURE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_auto_trace"
                 -P "${_r7g4_dir}/auto_trace_cli.cmake")
     set_tests_properties(cli.r7_lock_cases PROPERTIES PASS_REGULAR_EXPRESSION "r7_lock_cases_cli: OK" TIMEOUT 600
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r7_auto_trace PROPERTIES PASS_REGULAR_EXPRESSION "r7_auto_trace_cli: OK" TIMEOUT 900
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()

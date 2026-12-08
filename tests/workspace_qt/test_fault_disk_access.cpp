@@ -10,7 +10,9 @@
 //                                 itself reports "database or disk is full" (no real disk is filled)
 //   locked             REAL       a separate process (fault_lock_holder) holds BEGIN IMMEDIATE on the file
 //   permission         REAL       read-only attribute; explicit Windows deny ACEs for the current user on the file
-//                                 (write) and on its folder (create files: the journal cannot be created), always undone
+//                                 (write) and on its folder (create files: the journal cannot be created), always undone;
+//                                 POSIX (chore C47a): mode 0444 on the file and 0555 on the folder, restored afterwards,
+//                                 skipped when running as root (root ignores mode bits)
 //   checkpoint faults  SIMULATED  the statement hook during periodic draft checkpoints
 // No studio window is opened; the badge is the Qt-free SaveBadge the studio displays.
 #include "mg_test_main.h"
@@ -26,8 +28,11 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <filesystem>
 #include <string>
+#include <system_error>
 
+#if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -36,6 +41,9 @@
 #endif
 #include <windows.h>
 #include <aclapi.h>
+#else
+#include <unistd.h>
+#endif
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/workspace/archive.h"
@@ -199,11 +207,17 @@ std::string copyOf(QTemporaryDir& dir, const std::string& templ, const QString& 
     return target.toStdString();
 }
 
-// ---- Windows access control (test temp folder only) ----
+// What a permission case takes away (test temp folder only).
+enum class Deny { FileWrite, FolderCreate };
+
+#if defined(_WIN32)
+// ---- Windows access control ----
 std::wstring wide(const QString& s) { return QDir::toNativeSeparators(s).toStdWString(); }
 
 class DenyAce {
 public:
+    DenyAce(const QString& path, Deny what)
+        : DenyAce(path, what == Deny::FileWrite ? DWORD(FILE_WRITE_DATA | FILE_APPEND_DATA) : DWORD(FILE_ADD_FILE)) {}
     // Adds an explicit deny ACE for the current user with `rights` on `path`; the destructor restores the original DACL.
     DenyAce(const QString& path, DWORD rights) : path_(wide(path)) {
         PACL old = nullptr;
@@ -249,6 +263,42 @@ private:
     std::vector<unsigned char> user_;
     bool applied_ = false;
 };
+bool modeBitsBindThisUser() { return true; }
+#else
+// ---- POSIX mode bits (chore C47a): the file loses its write bits, the folder its write bits (no new journal) ----
+class DenyAce {
+public:
+    DenyAce(const QString& path, Deny what) : path_(path.toStdString()) {
+        namespace fs = std::filesystem;
+        std::error_code ec;
+        const fs::file_status st = fs::status(path_, ec);
+        if (ec) return;
+        old_ = st.permissions();
+        const fs::perms next = what == Deny::FileWrite
+                                   ? (fs::perms::owner_read | fs::perms::group_read | fs::perms::others_read)
+                                   : (fs::perms::owner_read | fs::perms::owner_exec | fs::perms::group_read | fs::perms::group_exec |
+                                      fs::perms::others_read | fs::perms::others_exec);
+        fs::permissions(path_, next, fs::perm_options::replace, ec);
+        applied_ = !ec;
+    }
+    ~DenyAce() { restore(); }
+    bool applied() const { return applied_; }
+    void restore() {
+        if (applied_) {
+            std::error_code ec;
+            std::filesystem::permissions(path_, old_, std::filesystem::perm_options::replace, ec);
+        }
+        applied_ = false;
+    }
+
+private:
+    std::string path_;
+    std::filesystem::perms old_ = std::filesystem::perms::none;
+    bool applied_ = false;
+};
+// Root ignores mode bits, so the REAL permission faults cannot be produced there.
+bool modeBitsBindThisUser() { return ::geteuid() != 0; }
+#endif
 
 std::int64_t pageCount(const std::string& db) {
     std::int64_t pages = -1;
@@ -508,6 +558,7 @@ void TestFaultDiskAccess::lockHeldByAnotherProcess() {
 
 // REAL permission faults: read-only attribute; deny-write ACE on the file; deny create-file ACE on the folder.
 void TestFaultDiskAccess::permissionFaults() {
+    if (!modeBitsBindThisUser()) QSKIP("running as root: file mode bits do not restrict this user (POSIX)");
     QTemporaryDir dir;
     const std::string templ = prepare(dir, QStringLiteral("template.sqlite"));
     QVERIFY(!templ.empty());
@@ -531,8 +582,8 @@ void TestFaultDiskAccess::permissionFaults() {
         {
             std::optional<DenyAce> ace;
             if (c.kind == 0) QVERIFY(QFile::setPermissions(path, QFileDevice::ReadOwner | QFileDevice::ReadUser));
-            if (c.kind == 1) ace.emplace(path, FILE_WRITE_DATA | FILE_APPEND_DATA);
-            if (c.kind == 2) ace.emplace(sub, FILE_ADD_FILE);
+            if (c.kind == 1) ace.emplace(path, Deny::FileWrite);
+            if (c.kind == 2) ace.emplace(sub, Deny::FolderCreate);
             if (ace) QVERIFY2(ace->applied(), c.name);
             Song s;
             const mg::Composition shown = score(40 + c.kind, 64);

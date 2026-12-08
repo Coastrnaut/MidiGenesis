@@ -86,7 +86,7 @@ std::map<std::string, std::string> snapshot(const std::filesystem::path& dir) {
     for (const auto& e : std::filesystem::recursive_directory_iterator(dir)) {
         std::error_code ec;
         const auto size = e.is_regular_file(ec) ? e.file_size(ec) : 0;
-        m[e.path().generic_string()] = std::to_string(size) + "@" + std::to_string(e.last_write_time(ec).time_since_epoch().count());
+        m[e.path().generic_string()] = std::to_string(size) + "@" + std::to_string(static_cast<long long>(e.last_write_time(ec).time_since_epoch().count()));
     }
     return m;
 }

@@ -11,3 +11,25 @@ mg_windows_only_tests(REASON "Win32 job-object runner (kill-on-close job, error 
     TESTS governance.job_run)
 mg_windows_only_tests(REASON "Windows process start-failure status (0xC0000142 stand-in) of mg_ledger bind"
     TESTS governance.r6_ledger_cpp_bind_start_failure)
+# C47c-1 (T10): Windows package and Windows-only registrations (tests/repo_check/batches/r6-281.cmake, r6-282.cmake,
+# tests/performance.cmake, tests/qt_headless.cmake, tests/qt/CMakeLists.txt).
+mg_windows_only_tests(REASON "Windows ZIP package install check (DLL layout, VC++ runtime, .exe launch paths)"
+    TESTS governance.r6_install_without_python)
+mg_windows_only_tests(REASON "Windows connection-table observer of the launched studio before AI acceptance (MG-585)"
+    TESTS release.offline_pre_acceptance)
+mg_windows_only_tests(REASON "stress fixture tool built only on Windows (psapi process-memory reads of the notes1m fixture run)"
+    TESTS perf.stress_fixture_tool_list perf.stress_fixture_tool_write)
+mg_windows_only_tests(REASON "Win32 private-desktop headless check of the Qt runners (user32 desktop and window enumeration)"
+    TESTS governance.qt_tests_headless)
+mg_windows_only_tests(REASON "projectM stand-in library (projectm_stub DLL) built only on Windows, the Linux loader path is covered by MG-990 tests"
+    TESTS visualhost.render_missing_package)
+mg_windows_only_tests(REASON "Windows AppContainer sandbox and job-object limits (MG-096) probed by the adversarial worker (chore C47b-2)"
+    TESTS test_sandbox)
+mg_windows_only_tests(REASON "real Windows Credential Manager target (MG-494 connect), MG-989 tests cover the Linux store (chore C47a)"
+    TESTS test_real_validation_connect)
+mg_windows_only_tests(REASON "one Windows Credential Manager entry per key label (MG-871), the Linux Secret Service store is covered by test_r7_credential_store (chore C47a)"
+    TESTS test_credentials_multikey)
+mg_windows_only_tests(REASON "Windows PE loader checks (LoadLibraryExW, .dll names, PE image validation) of the projectM loader, the Linux ELF/dlopen path is covered by MG-990 tests (chore C47a)"
+    TESTS test_projectm_loader)
+mg_windows_only_tests(REASON "Windows agent slot workflow of the lead (slot trees under build/windows-msvc and the windows-msvc-release build hint), MAC-TEST-017, fix round F1"
+    TESTS governance.r6_agent_slot_cmake)

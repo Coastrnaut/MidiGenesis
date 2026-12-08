@@ -56,8 +56,27 @@ struct Registration {
     klass app(argc, argv);                                                                                           \
     app.setAttribute(Qt::AA_Use96Dpi, true);
 
+// MAC-RUN-001 (chore C49, 2026-12-07): every QtTest program runs with QStandardPaths test mode on, set before the
+// application object exists, so writable locations (AppLocalDataLocation for audits, transcripts and the key ring
+// ledger, AppDataLocation, DocumentsLocation, ...) point at Qt's test folders, never the person's real user folders.
+// Test programs that also call it in initTestCase() are unaffected (the call is idempotent).
+#if defined(QT_TESTLIB_LIB)
+#include <QtCore/QStandardPaths>
+#endif
+
+// MAC-TEST-026 cause B (fix round F5, 2026-12-07; reversible lead decision): off Windows, the GUI test programs use a
+// fixed application font that reproduces the Windows offscreen metrics the layout tests were written against
+// (tests/support/mg_test_font.h). Windows defines nothing here: its test runs keep the platform default, byte-identical.
+#if defined(QT_GUI_LIB) && !defined(_WIN32)
+#include "mg_test_font.h"
+#define MG_QTEST_FONT_SETUP ::mg::test::applyFixedTestFont();
+#else
+#define MG_QTEST_FONT_SETUP
+#endif
+
 #define MG_QTEST_MAIN_WRAPPER(name, TestObject, ...)                                                                 \
     MG_TEST_MAIN_ARGS(name, int argc, char** argv) {                                                                 \
+        QT_PREPEND_NAMESPACE(QStandardPaths)::setTestModeEnabled(true);                                              \
         QT_PREPEND_NAMESPACE(QTest::Internal::callInitMain)<TestObject>();                                           \
         __VA_ARGS__                                                                                                  \
         TestObject tc;                                                                                               \
@@ -65,6 +84,7 @@ struct Registration {
         return QTest::qExec(&tc, argc, argv);                                                                        \
     }
 
-#define MG_QTEST_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(MG_QTEST_APP_CLASS))
+#define MG_QTEST_MAIN(name, TestObject) \
+    MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(MG_QTEST_APP_CLASS) MG_QTEST_FONT_SETUP)
 #define MG_QTEST_GUILESS_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(QCoreApplication))
 #define MG_QTEST_APPLESS_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject)

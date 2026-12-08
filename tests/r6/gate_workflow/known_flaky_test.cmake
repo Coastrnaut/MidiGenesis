@@ -7,6 +7,7 @@
 # result lines: demo.flaky fails its counted run with a message wrapped over lines and passes on the rerun (listed),
 # demo.broken fails both runs and demo.ok passes (neither listed). A run of pass-probe only writes no known-flaky.txt.
 cmake_minimum_required(VERSION 3.25)
+set(ENV{MG_GATE_PRUNE_TEMP} 0)  # chore C49: a planted gate never prunes the real temporary folder
 set(failures 0)
 find_program(GIT git REQUIRED)
 

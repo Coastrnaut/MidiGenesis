@@ -287,7 +287,10 @@ void TestMglArrangement::plansWithoutSections() {
 
 void TestMglArrangement::energyCurve() {
     const Compiled c = compileOk(reference());
-    for (const auto& e : oracle()["energy"].asArray()) {
+    // F6-2: the oracle is named first; looping over oracle()["energy"].asArray() read a destroyed temporary (asArray
+    // returns a reference into it), which crashed on Linux.
+    const Json o = oracle();
+    for (const auto& e : o["energy"].asArray()) {
         const int bar = static_cast<int>(e.asArray()[0].asInt());
         auto v = c.arrangement.energyAtBar(bar);
         QVERIFY2(v && near(*v, e.asArray()[1].asDouble(), 1e-12), ("bar " + std::to_string(bar)).c_str());

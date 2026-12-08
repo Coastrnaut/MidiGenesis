@@ -68,7 +68,7 @@
 #include <QTemporaryDir>
 #include <QUrl>
 
-#include <windows.h>
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <atomic>
@@ -240,22 +240,16 @@ double spendPending(const QString& path) {
 }
 
 // Serializes the spend check and the dispatch line across concurrent real_validation processes.
+// Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealSpendLedger mutex, waited on without
+// limit; if it cannot be created the run goes on unlocked, as before.
 class SpendLock {
 public:
-    SpendLock() : h_(::CreateMutexW(nullptr, FALSE, L"Local\\MidiGenesisRealSpendLedger")) {
-        if (h_) ::WaitForSingleObject(h_, INFINITE);
-    }
-    ~SpendLock() {
-        if (h_) {
-            ::ReleaseMutex(h_);
-            ::CloseHandle(h_);
-        }
-    }
+    SpendLock() : lock_("MidiGenesisRealSpendLedger") { lock_.acquire(true); }
     SpendLock(const SpendLock&) = delete;
     SpendLock& operator=(const SpendLock&) = delete;
 
 private:
-    HANDLE h_;
+    mg::platform::NamedProcessLock lock_;
 };
 
 // ---------------- the wire guard (innermost decorator, directly around the adapter) ----------------
@@ -1361,8 +1355,7 @@ struct ChainBuilder {
 [[noreturn]] void killSelf(const char* why) {
     std::fprintf(stdout, "real_validation: deliberate kill (%s)\n", why);
     std::fflush(stdout);
-    ::TerminateProcess(::GetCurrentProcess(), 99);
-    std::abort();
+    mg::platform::terminateNow(99);
 }
 
 std::shared_ptr<WireState> makeWire(const Args& a, const std::string& provider, const std::string& model, const QString& outDir) {
@@ -3316,7 +3309,7 @@ std::string bounded(std::string s, std::size_t n) {
     if (s.size() > n) s.resize(n);
     return s;
 }
-std::string jsonDump(const Json& j) { return j.dump(); }
+[[maybe_unused]] std::string jsonDump(const Json& j) { return j.dump(); }
 Json parseOr(std::string_view text) {
     auto p = Json::parse(std::string(text));
     return p.ok() ? p.value() : Json();
@@ -4720,29 +4713,17 @@ int resolveShare(const Args& a) {
 }
 
 // One real key-ring run at a time on this machine: the ledger is read once and saved after every change.
+// Through the platform seam (chore C47a): on Windows the same Local\MidiGenesisRealKeyRingRun mutex, tried without
+// waiting (an abandoned mutex counts as acquired).
 class RingRunLock {
 public:
     RingRunLock() = default;
-    ~RingRunLock() {
-        if (h_) {
-            ::ReleaseMutex(h_);
-            ::CloseHandle(h_);
-        }
-    }
     RingRunLock(const RingRunLock&) = delete;
     RingRunLock& operator=(const RingRunLock&) = delete;
-    bool acquire() {
-        h_ = ::CreateMutexW(nullptr, FALSE, L"Local\\MidiGenesisRealKeyRingRun");
-        if (!h_) return false;
-        const DWORD w = ::WaitForSingleObject(h_, 0);
-        if (w == WAIT_OBJECT_0 || w == WAIT_ABANDONED) return true;
-        ::CloseHandle(h_);
-        h_ = nullptr;
-        return false;
-    }
+    bool acquire() { return lock_.acquire(false); }
 
 private:
-    HANDLE h_ = nullptr;
+    mg::platform::NamedProcessLock lock_{"MidiGenesisRealKeyRingRun"};
 };
 
 std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }

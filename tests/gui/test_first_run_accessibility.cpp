@@ -268,7 +268,13 @@ void TestFirstRunAccessibility::guideNamesBoundKeys() {
     MainWindow w(opts(d));
     SimpleComposePage* p = w.studioShell()->composePage();
     const QString guide = p->keyboardGuideLabel()->text();
+#ifndef Q_OS_MACOS
     QVERIFY2(guide.contains("Ctrl+Enter"), qPrintable(guide));
+#else
+    // MAC-TEST-022: macOS native key text is the symbol form (⌘↵), built the way the page builds it.
+    QVERIFY2(guide.contains(QKeySequence(Qt::CTRL | Qt::Key_Return).toString(QKeySequence::NativeText).replace(QStringLiteral("Return"), QStringLiteral("Enter"))),
+             qPrintable(guide));
+#endif
     KeyActionMap* map = w.keyActionMap();
     const KeyBinding* save = map->find(QStringLiteral("actionSave"));
     QVERIFY(save && !save->key.isEmpty());

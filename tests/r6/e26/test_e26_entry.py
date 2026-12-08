@@ -12,6 +12,7 @@ Same result, same census.json bytes, same exclusions. New-only: a bundle whose s
 override refusal, the source check, the runner's dry run and not_run record old vs new.
 --plant-difference: the failing-verdict guard (WILL_FAIL).
 """
+import os
 import json
 import shutil
 import sys
@@ -184,7 +185,7 @@ def main(argv=None) -> int:
     tag = "r7_equiv_e26" + ("_failing_verdict" if plant else "")
     c = EP.Checks(tag)
     M.source_check(c, "E26", EP.REPO / E26, BANNED)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source check only")
         return c.done()
     mod = T.load()

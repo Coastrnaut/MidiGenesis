@@ -37,6 +37,16 @@ using namespace mg::gui;
 using mg::shell::TourState;
 
 namespace {
+
+#ifdef Q_OS_MACOS
+// macOS has no Alt mnemonics (Qt turns them off there), so where Windows and Linux press Alt+letter the macOS run
+// presses the same button from the keyboard: focus it, then Space. Still zero pointer events.
+void pressFromKeyboard(QAbstractButton* b) {
+    QVERIFY(b && b->isVisible() && b->isEnabled());
+    b->setFocus(Qt::TabFocusReason);
+    QTest::keyClick(b, Qt::Key_Space);
+}
+#endif
 MainWindow::Options opts(QTemporaryDir& d) {
     MainWindow::Options o;
     o.settingsFile = d.filePath("settings.ini");
@@ -142,7 +152,11 @@ void TestGuidedTour::offerOpensTourAtStepOne() {
     PointerCounter pointer;
     qApp->installEventFilter(&pointer);
     QTRY_COMPARE(focus(), static_cast<QWidget*>(s->composeAiButton()));
+#ifndef Q_OS_MACOS
     QTest::keyClick(focus(), Qt::Key_T, Qt::AltModifier);  // the offer's mnemonic
+#else
+    pressFromKeyboard(tourOffer(s));
+#endif
     QTRY_VERIFY(!s->isVisible());
     GuidedTourDialog* t = waitTour(w);
     QVERIFY(t);
@@ -207,12 +221,24 @@ void TestGuidedTour::altSkipAndBackNext() {
     QVERIFY(t);
     QVERIFY(!t->backButton()->isEnabled());  // step 1: nothing to go back to
     QTRY_COMPARE(focus(), static_cast<QWidget*>(t->nextButton()));
+#ifndef Q_OS_MACOS
     QTest::keyClick(focus(), Qt::Key_X, Qt::AltModifier);  // a mnemonic animates the click: wait for it
+#else
+    pressFromKeyboard(t->nextButton());
+#endif
     QTRY_COMPARE(t->stepIndex(), std::size_t(1));
     QVERIFY(t->backButton()->isEnabled());
+#ifndef Q_OS_MACOS
     QTest::keyClick(focus(), Qt::Key_B, Qt::AltModifier);
+#else
+    pressFromKeyboard(t->backButton());
+#endif
     QTRY_COMPARE(t->stepIndex(), std::size_t(0));
+#ifndef Q_OS_MACOS
     QTest::keyClick(focus(), Qt::Key_S, Qt::AltModifier);
+#else
+    pressFromKeyboard(t->skipButton());
+#endif
     QTRY_VERIFY(!t->isVisible());
     QCOMPARE(storedState(d), TourState::Skipped);
 }
@@ -234,7 +260,11 @@ void TestGuidedTour::closingStartScreenDeclines() {
         MainWindow w(opts(d2));
         StartScreenDialog* s = launchScreen(w);
         QVERIFY(s);
+#ifndef Q_OS_MACOS
         QTest::keyClick(s, Qt::Key_O, Qt::AltModifier);
+#else
+        pressFromKeyboard(s->composeOfflineButton());
+#endif
         QTRY_VERIFY(!s->isVisible());
         QCOMPARE(storedState(d2), TourState::Declined);
     }
@@ -310,7 +340,11 @@ void TestGuidedTour::helpRestartsInEveryState() {
         QVERIFY(t);
         QCOMPARE(t->stepIndex(), std::size_t(0));
         QTRY_COMPARE(focus(), static_cast<QWidget*>(t->nextButton()));
+#ifndef Q_OS_MACOS
         QTest::keyClick(focus(), Qt::Key_X, Qt::AltModifier);
+#else
+        pressFromKeyboard(t->nextButton());
+#endif
         QTRY_COMPARE(t->stepIndex(), std::size_t(1));
         a->trigger();  // a second request raises the open tour (no second tour)
         QCOMPARE(w.studioShell()->guidedTour(), t);

@@ -7,7 +7,13 @@
 #   c) song a with `--weights jazz` (source explicit)
 #   cmake -DLEGACY=<midigenesis> -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DFIXTURES=<tests/fixtures>
 #         -DWORK=<dir> [-DPRINT_PINS=ON] -P r6_studio_analyze_composite.cmake
+# Chore C48-2: tests/fixtures/r6_registry_report/analyze_composite_all_report.json is the Windows `--all` report itself
+# (its LF sha256 must equal the pin below), so a runtime pin set can be compared with it value by value. With
+# -DCORE_TESTS=<mg_core_tests> a set's goldens/<that path> (recorded on its runtime: velocity_arc, pc_dispersion,
+# centroid_motion, key_distance, density_arc and spectral_centroid_hz go through std::sin/cos/pow and the FFT) replaces
+# the hash pin on the runtime it was recorded on; -DRECORD_SET=<set folder> records a differing report there.
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/../../../fixtures/runtime-pins/runtime_pins.cmake")
 foreach(_v LEGACY WS CORE FIXTURES WORK)
     if(NOT DEFINED ${_v})
         message(FATAL_ERROR "cli.r6_studio_analyze_composite: -D${_v}= is required")
@@ -60,6 +66,15 @@ if(NOT rc EQUAL 0)
     message(FATAL_ERROR "cli.r6_studio_analyze_composite: compile fixture b failed (exit ${rc}): ${o}")
 endif()
 
+set(_report_rel tests/fixtures/r6_registry_report/analyze_composite_all_report.json)
+file(READ "${MG_RUNTIME_PINS_ROOT}/${_report_rel}" _windows_report)
+string(REPLACE "\r\n" "\n" _windows_report "${_windows_report}")
+string(SHA256 _wh "${_windows_report}")
+if(NOT _wh STREQUAL _pin_all)
+    fail("${_report_rel} is not the pinned --all report (sha256 ${_wh})")
+endif()
+mg_runtime_golden("${CORE_TESTS}" "${_report_rel}" _report_golden)
+
 # ---- byte identity without the option ----
 foreach(_mode base all)
     if(_mode STREQUAL "all")
@@ -73,7 +88,16 @@ foreach(_mode base all)
     if(PRINT_PINS)
         message(STATUS "pin ${_mode} ${_h}")
     endif()
-    if(NOT _h STREQUAL "${_pin_${_mode}}")
+    if(_mode STREQUAL "all" AND NOT _h STREQUAL _pin_all)
+        mg_runtime_record("${RECORD_SET}" "${_report_rel}" "${_rep}")
+    endif()
+    if(_mode STREQUAL "all" AND NOT _report_golden STREQUAL "${MG_RUNTIME_PINS_ROOT}/${_report_rel}")
+        file(READ "${_report_golden}" _g)
+        string(REPLACE "\r\n" "\n" _g "${_g}")
+        if(NOT _rep STREQUAL _g)
+            fail("studio analyze ${_extra} report differs from the runtime pin set's ${_report_rel}: ${_h}")
+        endif()
+    elseif(NOT _h STREQUAL "${_pin_${_mode}}")
         fail("studio analyze ${_extra} report changed without --composite: ${_h}")
     endif()
     string(JSON _c ERROR_VARIABLE _ce GET "${out}" result composite)

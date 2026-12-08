@@ -9,6 +9,7 @@
 #include <cctype>
 #include <set>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/tool_registry.h"
 
@@ -95,6 +96,11 @@ Status validateHostPath(std::string_view p) {
             return Error{"mcp.hostconfig.bad_path", "path contains a double quote or a control character"};
     if (p.size() >= 2 && (p[0] == '\\' || p[0] == '/') && (p[1] == '\\' || p[1] == '/'))
         return Error{"mcp.hostconfig.unc_path", "network (UNC) paths are not supported; use a local drive path"};
+    // docs/lab/macos.md MAC-RUN-009: off Windows a path that starts with exactly one '/' is absolute (the '//' form is
+    // refused above). Drive paths stay accepted everywhere, so the Windows rule and output are unchanged.
+    if constexpr (!platform::kWindows) {
+        if (!p.empty() && p[0] == '/') return okStatus();
+    }
     if (p.size() < 3 || !std::isalpha(static_cast<unsigned char>(p[0])) || p[1] != ':' || (p[2] != '\\' && p[2] != '/'))
         return Error{"mcp.hostconfig.relative_path", "paths must be absolute (for example C:\\Users\\you\\Music); hosts start the "
                                                      "server from an unspecified working directory"};

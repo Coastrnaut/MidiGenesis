@@ -433,6 +433,7 @@ MG_TEST_MAIN_ARGS(r6_studio_plan_apply_check, int argc, char** argv) {
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     g_songs = mg::pathFromUtf8(argv[1]);
     g_tmp = fs::temp_directory_path() / ("mg_r6_studio_plan_" + std::to_string(std::random_device{}()));
+    const mgtest::TempGuard tempGuard(g_tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(g_tmp);
     catalog();
     applyFresh();

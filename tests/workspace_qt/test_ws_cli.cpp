@@ -496,6 +496,32 @@ private slots:
         QCOMPARE(runCli({"validate", u8(dir)}).code, 0);
     }
 
+    // docs/lab/macos.md MAC-RUN-010: `import <song> --into <tmpdir>/a` works in a fresh QTemporaryDir as given (on macOS
+    // /var/folders/..., reached through the /var -> /private/var link, which the no-follow open maps to its real
+    // folder). A symbolic link the person made in a parent folder is still refused on POSIX; macOS names it with
+    // ws.store.permission. Windows has no POSIX links here (QFile::link makes a shortcut), so that half is skipped.
+    void importIntoTemporaryDirAsGiven() {
+        QTemporaryDir tmp;
+        QVERIFY(tmp.isValid());
+        const QString src = tmp.filePath("song.mgproj");
+        QVERIFY(mg::saveProject(u8(src), scoreWith(64)).ok());
+        const QString into = tmp.path() + QStringLiteral("/a");
+        const Out r = runCli({"import", u8(src), "--into", u8(into), "--json"});
+        QVERIFY2(r.code == 0, (r.out + r.err).c_str());
+        QCOMPARE(runCli({"validate", u8(into)}).code, 0);
+        QCOMPARE(runCli({"info", u8(into), "--json"}).code, 0);
+#if !defined(Q_OS_WIN)
+        QVERIFY(QDir().mkpath(tmp.filePath("real")));
+        QVERIFY(QFile::link(tmp.filePath("real"), tmp.filePath("lnk")));
+        const Out linked = runCli({"import", u8(src), "--into", u8(tmp.filePath("lnk/b")), "--json"});
+        QVERIFY2(linked.code != 0, (linked.out + linked.err).c_str());
+#if defined(Q_OS_MACOS)
+        QVERIFY2((linked.out + linked.err).find("ws.store.permission") != std::string::npos, (linked.out + linked.err).c_str());
+        QVERIFY2((linked.out + linked.err).find("/lnk") != std::string::npos, (linked.out + linked.err).c_str());
+#endif
+#endif
+    }
+
     void importRefusalsLeaveNothing() {
         const QString src = tmp_.filePath("r.mgproj");
         QVERIFY(mg::saveProject(u8(src), scoreWith(62)).ok());

@@ -7,6 +7,9 @@
 #include "mg_test_main.h"
 
 #include <cstdio>
+#ifndef _WIN32
+#include <sys/wait.h>
+#endif
 #include <filesystem>
 #include <string>
 
@@ -40,7 +43,8 @@ Run run(const std::string& command) {
 #ifdef _WIN32
     r.exit = _pclose(p);
 #else
-    r.exit = pclose(p);
+    const int waitStatus = pclose(p);  // POSIX wait status: decode the exit code
+    r.exit = WIFEXITED(waitStatus) ? WEXITSTATUS(waitStatus) : -1;
 #endif
     return r;
 }

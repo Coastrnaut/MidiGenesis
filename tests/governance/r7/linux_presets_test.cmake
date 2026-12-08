@@ -1,11 +1,12 @@
 # MG-983 governance.r7_linux_presets: the Linux configure, build and test presets in CMakePresets.json (Round 7 L1).
 # For each family F in linux-gcc and linux-clang: configure presets F and F-core (Ninja Multi-Config, Debug;Release,
-# hidden off Linux, plain compiler names gcc/g++ or clang/clang++ with no version pin, Qt ON for F and OFF for F-core,
+# hidden off Linux, plain C++ compiler names g++ or clang++ with no version pin and no CMAKE_C_COMPILER (the project is
+# LANGUAGES CXX, so CMake warned that the variable was unused; chore C45), Qt ON for F and OFF for F-core,
 # warnings-as-errors OFF until the Linux CI job MG-993, binaryDir build/<name>, no MinGW); build presets F-debug,
 # F-release, F-core-debug, F-core-release, F-install; test presets F-debug, F-release, F-core-debug, F-core-release
 # with the Windows execution settings, the core ones excluding ^(governance|docs)\. . Every linux-* configure preset
 # (hidden ones included) carries the Linux host condition, directly or inherited; no other preset inherits or points at
-# a Linux preset. Seven planted preset files must each fail first (self-test), then the real file must pass with 22
+# a Linux preset. Eight planted preset files must each fail first (self-test), then the real file must pass with 22
 # visible Linux presets. These names are the ones cmake/host_platform.cmake, gate.cmake and agent_slot.cmake call
 # (MG-988). Windows-preset byte identity is shown by the append-only diff at merge, not here (spec Clarifications).
 # Linux configure and build are not run here (no Linux toolchain on the Windows host; first run by MG-993). Usage:
@@ -16,8 +17,8 @@ if(NOT DEFINED ROOT OR NOT DEFINED WORK)
 endif()
 
 set(_FAMILIES linux-gcc linux-clang)
-set(_COMPILERS_linux-gcc gcc g++)
-set(_COMPILERS_linux-clang clang clang++)
+set(_COMPILERS_linux-gcc g++)
+set(_COMPILERS_linux-clang clang++)
 
 # _index(<json> <array> <name> <out>): index of the preset named <name> in <array>, or -1.
 function(_index json array name out)
@@ -107,8 +108,7 @@ function(_check json out_defects out_count)
     set(count 0)
     # Configure presets.
     foreach(f IN LISTS _FAMILIES)
-        list(GET _COMPILERS_${f} 0 cc)
-        list(GET _COMPILERS_${f} 1 cxx)
+        list(GET _COMPILERS_${f} 0 cxx)
         foreach(name "${f}" "${f}-core")
             _index("${json}" configurePresets "${name}" i)
             if(i EQUAL -1)
@@ -133,8 +133,11 @@ function(_check json out_defects out_count)
             endif()
             _prop("${json}" "${name}" c cacheVariables CMAKE_C_COMPILER)
             _prop("${json}" "${name}" cx cacheVariables CMAKE_CXX_COMPILER)
-            if(NOT c STREQUAL cc OR NOT cx STREQUAL cxx)
-                list(APPEND d "configure preset ${name}: compilers '${c}'/'${cx}' (expected the unpinned ${cc}/${cxx})")
+            if(NOT cx STREQUAL cxx)
+                list(APPEND d "configure preset ${name}: C++ compiler '${cx}' (expected the unpinned ${cxx})")
+            endif()
+            if(NOT c STREQUAL "<unset>")
+                list(APPEND d "configure preset ${name}: sets CMAKE_C_COMPILER '${c}' (the project is LANGUAGES CXX)")
             endif()
             _prop("${json}" "${name}" qt cacheVariables MIDIGENESIS_BUILD_QT)
             if(name MATCHES "-core$")
@@ -278,7 +281,7 @@ if(_perr)
     return()
 endif()
 
-# Self-test: seven planted files, each derived from the real file, must each fail.
+# Self-test: eight planted files, each derived from the real file, must each fail.
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(_planted_ok TRUE)
@@ -302,6 +305,8 @@ if(_i GREATER -1)
     _plant(mingw_generator "${_p}")
     string(JSON _p SET "${_real}" configurePresets ${_ig} cacheVariables CMAKE_CXX_COMPILER "\"g++-13\"")
     _plant(pinned_compiler "${_p}")
+    string(JSON _p SET "${_real}" configurePresets ${_ig} cacheVariables CMAKE_C_COMPILER "\"gcc\"")
+    _plant(c_compiler_set "${_p}")
     _index("${_real}" configurePresets linux-clang _ic)
     string(JSON _p SET "${_real}" configurePresets ${_ic} condition
            "{\"type\":\"equals\",\"lhs\":\"\${hostSystemName}\",\"rhs\":\"Windows\"}")
@@ -330,5 +335,5 @@ if(NOT _defects AND NOT _count EQUAL 22)
     set(_defects "count")
 endif()
 if(_planted_ok AND NOT _defects)
-    message("r7_linux_presets: OK (7 planted files refused, ${_count} Linux presets for linux-gcc and linux-clang)")
+    message("r7_linux_presets: OK (8 planted files refused, ${_count} Linux presets for linux-gcc and linux-clang)")
 endif()

@@ -822,7 +822,9 @@ set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXP
 if(TARGET mg_evidence AND TARGET midigenesis_ws)
     add_test(NAME research.r7_helpers COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_helpers.py"
              ${_mg_r6x_bins})
+    # chore C48-2: under a CPython other than the pins' (crt.json "python") the stats.py oracle is not pinned: Not Run
     set_tests_properties(research.r7_helpers PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r7_helpers: OK"
+                         SKIP_REGULAR_EXPRESSION "r7_helpers: Not Run"
                          TIMEOUT 900 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_test(NAME research.r7_recording_step COMMAND ${Python3_EXECUTABLE} -I
              "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")

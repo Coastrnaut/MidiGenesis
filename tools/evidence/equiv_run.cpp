@@ -7,6 +7,7 @@
 #include "canonjson.h"
 #include "proc.h"
 #include "refusals.h"
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <cctype>
@@ -152,7 +153,7 @@ Command equivRunCommand() {
         fs::create_directories(work, ec);
         exportTree(root, oldCommit, {"scripts/experiments"}, work / "old-export");
 
-        const std::string python = a.value("python").value_or("python");
+        const std::string python = a.value("python").value_or(mg::platform::kWindows ? "python" : "python3");
         std::set<std::string> excluded = {"scripts_r6_sha256", "driving_clean"};
         if (a.lists.count("exclude"))
             for (const auto& e : a.lists.at("exclude")) excluded.insert(e);

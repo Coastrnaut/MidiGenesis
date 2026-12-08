@@ -110,7 +110,7 @@ set_tests_properties(cli.r6_version_json PROPERTIES PASS_REGULAR_EXPRESSION "r6_
 find_package(Git QUIET)
 if(MIDIGENESIS_BUILD_QT)
     set_tests_properties(cli.r6_version_json PROPERTIES
-        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 if(GIT_EXECUTABLE)
     set_property(TEST cli.r6_version_json APPEND PROPERTY ENVIRONMENT "MG_GIT=${GIT_EXECUTABLE}")

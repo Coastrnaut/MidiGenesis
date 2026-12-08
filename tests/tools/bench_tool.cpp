@@ -14,15 +14,8 @@
 #include <vector>
 
 #include <QDir>
-#ifndef WIN32_LEAN_AND_MEAN
-#define WIN32_LEAN_AND_MEAN
-#endif
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#include <psapi.h>
 
+#include "midigenesis/core/platform.h"
 #include "midigenesis/analysis/analysis.h"
 #include "midigenesis/export/package.h"
 #include "midigenesis/generators/song.h"
@@ -36,12 +29,11 @@ static QJsonObject stats(std::vector<double> v, const char* unit) {
     return {{"n", static_cast<int>(v.size())}, {"unit", unit}, {"min", v.front()}, {"p50", pct(0.5)}, {"p95", pct(0.95)}, {"max", v.back()}};
 }
 
+// Process memory through the platform seam (chore C47a; Windows: GetProcessMemoryInfo, PrivateUsage = PagefileUsage).
 static QJsonObject memory() {
-    PROCESS_MEMORY_COUNTERS pmc{};
-    pmc.cb = sizeof(pmc);
-    GetProcessMemoryInfo(GetCurrentProcess(), &pmc, sizeof(pmc));
-    return {{"workingSetMiB", double(pmc.WorkingSetSize) / 1048576.0}, {"peakWorkingSetMiB", double(pmc.PeakWorkingSetSize) / 1048576.0},
-            {"privateMiB", double(pmc.PagefileUsage) / 1048576.0}};
+    const mg::platform::ProcessMemory m = mg::platform::processMemory();
+    return {{"workingSetMiB", double(m.workingSet) / 1048576.0}, {"peakWorkingSetMiB", double(m.peakWorkingSet) / 1048576.0},
+            {"privateMiB", double(m.privateBytes) / 1048576.0}};
 }
 
 MG_TEST_MAIN_ARGS(bench_tool, int argc, char** argv) {

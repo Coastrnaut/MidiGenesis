@@ -12,7 +12,10 @@
 // No network, no GUI.
 #include "studio_host.h"
 
+#include <algorithm>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
 #include <optional>
 #include <random>
 #include <cstdlib>
@@ -25,6 +28,10 @@
 #endif
 #include <windows.h>
 #include <wincred.h>
+#endif
+#if defined(__APPLE__)
+#include <CoreFoundation/CoreFoundation.h>
+#include <Security/Security.h>
 #endif
 
 #include "midigenesis/ai/key_ring.h"
@@ -109,7 +116,9 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
         std::ostringstream name;
         name << "mg-studio-dry-" << std::hex << rd() << rd();
         std::error_code ec;
-        dry->scratch.path = fs::temp_directory_path(ec) / name.str();
+        // Through the platform seam: POSIX resolves the temp folder (the store refuses to follow a symlinked folder; macOS
+        // /var -> /private/var, docs/lab/macos.md MAC-RUN-006); Windows keeps the path as given.
+        dry->scratch.path = mg::platform::noFollowTempDirectory(ec) / name.str();
         if (ec || !fs::create_directories(dry->scratch.path, ec))
             return R::fail("studio.io.scratch", "cannot create the dry-run scratch folder in the temp directory; nothing was changed");
         const fs::path db = pathFromUtf8(dir) / kDatabaseFileName;
@@ -160,7 +169,7 @@ Result<studio::ProjectAccess> openStudioProject(const std::string& dir, bool wri
 }
 
 // ---------------- MG-872 key ring ----------------
-constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
+[[maybe_unused]] constexpr const char* kRingPrefix = "MidiGenesis/claude-api-key/ring/";
 constexpr const char* kTestPrefixStart = "MidiGenesis/test/";
 
 // MG-991: through the platform seam (MG-986); empty when unset, as before. Values are UTF-8 on both platforms, which
@@ -169,7 +178,7 @@ std::string envText(const char* name) { return mg::platform::getEnv(name).value_
 
 // The isolated test prefix, only when it starts with MidiGenesis/test/ and ends with '/' (it can never point at the
 // production ring prefix or another program's credentials).
-std::string testPrefix() {
+[[maybe_unused]] std::string testPrefix() {
     const std::string p = envText("MIDIGENESIS_KEYRING_TEST_PREFIX");
     if (p.size() > std::string_view(kTestPrefixStart).size() && p.rfind(kTestPrefixStart, 0) == 0 && p.back() == '/') return p;
     return {};
@@ -252,6 +261,221 @@ private:
     std::string prefix_;
 };
 
+#endif
+
+#if defined(__APPLE__)
+// docs/lab/macos.md MAC-SEC-001: one Keychain generic password per label (service "MidiGenesis", account <prefix><label>,
+// never synchronizable), the same item shape as the studio's Keychain credential store (src/qt/credentials_keychain.cpp).
+// User interaction is off around every call: a locked keychain, or an item this program may not use without asking
+// (saved by another program or an earlier build), is refused at once with cred.keychain_locked, never a dialog.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"  // the only switch that stops file-keychain prompts
+class KeychainQuiet {
+public:
+    KeychainQuiet() {
+        Boolean allowed = true;
+        if (SecKeychainGetUserInteractionAllowed(&allowed) == errSecSuccess) saved_ = allowed;
+        SecKeychainSetUserInteractionAllowed(false);
+    }
+    ~KeychainQuiet() { SecKeychainSetUserInteractionAllowed(saved_); }
+    KeychainQuiet(const KeychainQuiet&) = delete;
+    KeychainQuiet& operator=(const KeychainQuiet&) = delete;
+
+private:
+    Boolean saved_ = true;
+};
+#pragma clang diagnostic pop
+
+struct CfHold {
+    CFTypeRef ref = nullptr;
+    explicit CfHold(CFTypeRef r = nullptr) : ref(r) {}
+    ~CfHold() {
+        if (ref) CFRelease(ref);
+    }
+    CfHold(const CfHold&) = delete;
+    CfHold& operator=(const CfHold&) = delete;
+};
+
+class MacKeyVault : public ai::KeyVault {
+public:
+    explicit MacKeyVault(std::string prefix) : prefix_(std::move(prefix)) {}
+    Status put(const std::string& label, const std::string& secret) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s;
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        std::string blob = std::move(v).take();
+        ai::registerSessionSecret(blob);
+        KeychainQuiet quiet;
+        CfHold value(CFDataCreateWithBytesNoCopy(nullptr, reinterpret_cast<const UInt8*>(blob.data()), static_cast<CFIndex>(blob.size()),
+                                                 kCFAllocatorNull));
+        CfHold q(query(label));
+        CfHold change(CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks));
+        CFDictionarySetValue((CFMutableDictionaryRef)change.ref, kSecValueData, value.ref);
+        OSStatus st = SecItemUpdate((CFDictionaryRef)q.ref, (CFDictionaryRef)change.ref);
+        if (st == errSecItemNotFound) {
+            CfHold labelText(cfText(prefix_ + label));
+            CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecValueData, value.ref);
+            CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecAttrLabel, labelText.ref);
+            st = SecItemAdd((CFDictionaryRef)q.ref, nullptr);
+        }
+        std::fill(blob.begin(), blob.end(), '\0');
+        if (st == errSecSuccess) return okStatus();
+        return refusal(st, "cred.write_failed", "the macOS Keychain refused to store the key", "The key was not saved.");
+    }
+    Result<bool> remove(const std::string& label) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        KeychainQuiet quiet;
+        CfHold q(query(label));
+        const OSStatus st = SecItemDelete((CFDictionaryRef)q.ref);
+        if (st == errSecSuccess) return true;
+        if (st == errSecItemNotFound) return false;
+        return refusal(st, "cred.delete_failed", "the macOS Keychain could not delete the key", "Nothing was deleted.").error();
+    }
+    bool has(const std::string& label) const override {
+        bool ok = false;
+        withStored(label, [&](const char* p, std::size_t n) {
+            std::string k(p, n);
+            ok = ai::validateKeySecret(k).ok();
+            std::fill(k.begin(), k.end(), '\0');
+        });
+        return ok;
+    }
+    // Chore C34: constant-time comparison over the stored length; the local copy is wiped.
+    bool holdsSecret(const std::string& label, const std::string& secret) const override {
+        bool same = false;
+        withStored(label, [&](const char* p, std::size_t n) {
+            if (n != secret.size()) return;
+            unsigned char diff = 0;
+            for (std::size_t i = 0; i < n; ++i) diff |= static_cast<unsigned char>(p[i] ^ secret[i]);
+            same = diff == 0;
+        });
+        return same;
+    }
+
+private:
+    static CFStringRef cfText(const std::string& s) {
+        return CFStringCreateWithBytes(nullptr, reinterpret_cast<const UInt8*>(s.data()), static_cast<CFIndex>(s.size()), kCFStringEncodingUTF8, false);
+    }
+    CFMutableDictionaryRef query(const std::string& label) const {
+        CFMutableDictionaryRef q = CFDictionaryCreateMutable(nullptr, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
+        CfHold service(cfText("MidiGenesis"));
+        CfHold account(cfText(prefix_ + label));
+        CFDictionarySetValue(q, kSecClass, kSecClassGenericPassword);
+        CFDictionarySetValue(q, kSecAttrService, service.ref);
+        CFDictionarySetValue(q, kSecAttrAccount, account.ref);
+        CFDictionarySetValue(q, kSecAttrSynchronizable, kCFBooleanFalse);
+        return q;
+    }
+    template <class F>
+    void withStored(const std::string& label, F&& use) const {
+        if (!ai::validateKeyLabel(label).ok()) return;
+        KeychainQuiet quiet;
+        CfHold q(query(label));
+        CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecReturnData, kCFBooleanTrue);
+        CFDictionarySetValue((CFMutableDictionaryRef)q.ref, kSecMatchLimit, kSecMatchLimitOne);
+        CFTypeRef out = nullptr;
+        if (SecItemCopyMatching((CFDictionaryRef)q.ref, &out) != errSecSuccess) return;
+        CfHold data(out);
+        if (!data.ref || CFGetTypeID(data.ref) != CFDataGetTypeID()) return;
+        const auto d = static_cast<CFDataRef>(data.ref);
+        use(reinterpret_cast<const char*>(CFDataGetBytePtr(d)), static_cast<std::size_t>(CFDataGetLength(d)));
+    }
+    static Status refusal(OSStatus st, const char* failCode, const char* failText, const char* tail) {
+        if (st == errSecInteractionNotAllowed || st == errSecAuthFailed || st == errSecInvalidOwnerEdit)
+            return Status::fail("cred.keychain_locked",
+                                std::string("the macOS Keychain is locked, or it does not let this program use the MidiGenesis key without "
+                                            "asking (a key saved by another MidiGenesis program or an earlier build); unlock the keychain "
+                                            "or save the key again from this program, and try again. ") + tail);
+        if (st == errSecNotAvailable || st == errSecNoSuchKeychain || st == errSecNoDefaultKeychain || st == errSecMissingEntitlement)
+            return Status::fail("cred.keychain_unavailable", std::string("no usable macOS Keychain was found. ") + tail);
+        return Status::fail(failCode, std::string(failText) + " (OSStatus " + std::to_string(static_cast<int>(st)) + ")");
+    }
+
+    std::string prefix_;
+};
+#endif
+
+#if !defined(_WIN32)
+// Test-only key store off Windows (integrated platform round F3): Linux has no secure key store, and on macOS a test
+// run must never write planted keys into the person's real login Keychain (lead rule 2026-12-07). It exists only
+// for an isolated test run: a valid MIDIGENESIS_KEYRING_TEST_PREFIX (MidiGenesis/test/..., never the production ring
+// prefix) together with MIDIGENESIS_KEYRING_TEST_LEDGER. Each credential is one owner-only file (0600) named by the
+// hex of prefix + label in the folder "<test ledger>.test-vault", so the planted fake keys of the CLI tests never touch
+// a desktop keyring. Without both variables the host still refuses with studio.host.no_key_store (cli.r7_linux_hosts).
+class TestFileKeyVault : public ai::KeyVault {
+public:
+    TestFileKeyVault(std::string prefix, std::filesystem::path dir) : prefix_(std::move(prefix)), dir_(std::move(dir)) {}
+    Status put(const std::string& label, const std::string& secret) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s;
+        auto v = ai::validateKeySecret(secret);
+        if (!v.ok()) return v.error();
+        std::string blob = std::move(v).take();
+        ai::registerSessionSecret(blob);
+        std::error_code ec;
+        std::filesystem::create_directories(dir_, ec);
+        std::filesystem::permissions(dir_, std::filesystem::perms::owner_all, std::filesystem::perm_options::replace, ec);
+        const std::filesystem::path f = file(label);
+        bool ok = false;
+        {
+            std::ofstream out(f, std::ios::binary | std::ios::trunc);
+            std::filesystem::permissions(f, std::filesystem::perms::owner_read | std::filesystem::perms::owner_write,
+                                         std::filesystem::perm_options::replace, ec);
+            out.write(blob.data(), static_cast<std::streamsize>(blob.size()));
+            ok = static_cast<bool>(out);
+        }
+        std::fill(blob.begin(), blob.end(), '\0');
+        if (!ok) return Status::fail("cred.write_failed", "the test key store could not write the key");
+        return okStatus();
+    }
+    Result<bool> remove(const std::string& label) override {
+        if (auto s = ai::validateKeyLabel(label); !s.ok()) return s.error();
+        std::error_code ec;
+        const bool removed = std::filesystem::remove(file(label), ec);
+        if (ec) return Result<bool>::fail("cred.delete_failed", "the test key store could not delete the key");
+        return removed;
+    }
+    bool has(const std::string& label) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        std::string k = read(label);
+        const bool ok = !k.empty() && ai::validateKeySecret(k).ok();
+        std::fill(k.begin(), k.end(), '\0');
+        return ok;
+    }
+    bool holdsSecret(const std::string& label, const std::string& secret) const override {
+        if (!ai::validateKeyLabel(label).ok()) return false;
+        std::string k = read(label);
+        bool same = false;
+        if (k.size() == secret.size()) {
+            unsigned char diff = 0;
+            for (std::size_t i = 0; i < k.size(); ++i) diff |= static_cast<unsigned char>(k[i] ^ secret[i]);
+            same = diff == 0;
+        }
+        std::fill(k.begin(), k.end(), '\0');
+        return same;
+    }
+
+private:
+    std::filesystem::path file(const std::string& label) const {
+        static const char* hexDigits = "0123456789abcdef";
+        std::string name;
+        for (unsigned char c : prefix_ + label) {
+            name += hexDigits[c >> 4];
+            name += hexDigits[c & 15];
+        }
+        return dir_ / name;
+    }
+    std::string read(const std::string& label) const {
+        std::ifstream in(file(label), std::ios::binary);
+        if (!in) return {};
+        std::string k((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+        return k;
+    }
+    std::string prefix_;
+    std::filesystem::path dir_;
+};
+#endif
+
+#ifdef _WIN32
 // CF_UNICODETEXT of the clipboard as UTF-8, read without a window; the local copy is wiped by the caller.
 Result<std::string> readClipboardText() {
     if (!OpenClipboard(nullptr)) return Result<std::string>::fail("studio.io.key_input", "the clipboard is in use");
@@ -288,7 +512,42 @@ Result<studio::KeyRingAccess> openKeyRing() {
     }
     a.readClipboard = readClipboardText;
     return a;
+#elif defined(__APPLE__)
+    // docs/lab/macos.md MAC-SEC-001: the macOS Keychain (MacKeyVault above; one generic password per label under the
+    // same ring prefix). The ledger is where the studio keeps it (AppLocalDataLocation of organisation
+    // MidiGenesis, application MidiGenesis Studio). No clipboard reader: `--key-from clipboard` is refused on macOS.
+    // A test run (valid test prefix) never reaches the Keychain: with MIDIGENESIS_KEYRING_TEST_LEDGER it gets the
+    // test-only file store above, without it the host refuses (lead rule 2026-12-07, integrated platform round F3).
+    studio::KeyRingAccess a;
+    const std::string test = testPrefix();
+    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    if (!test.empty() && testLedger.empty())
+        return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store",
+                                                   "a test key prefix needs MIDIGENESIS_KEYRING_TEST_LEDGER; tests never use the Keychain");
+    if (!test.empty()) {
+        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
+        a.defaultLedger = testLedger;
+        return a;
+    }
+    a.vault = std::make_shared<MacKeyVault>(std::string(kRingPrefix));
+    {
+        const std::string home = envText("HOME");
+        if (!home.empty())
+            a.defaultLedger = pathToUtf8(pathFromUtf8(home) / "Library" / "Application Support" / "MidiGenesis" / "MidiGenesis Studio" /
+                                         "keyring-ledger.json");
+    }
+    return a;
 #else
+    // No secure key store on this platform. An isolated test run (valid test prefix and test ledger) gets the test-only
+    // file store above; everything else is refused as before.
+    const std::string test = testPrefix();
+    const std::string testLedger = test.empty() ? std::string() : envText("MIDIGENESIS_KEYRING_TEST_LEDGER");
+    if (!testLedger.empty()) {
+        studio::KeyRingAccess a;
+        a.vault = std::make_shared<TestFileKeyVault>(test, pathFromUtf8(testLedger + ".test-vault"));
+        a.defaultLedger = testLedger;
+        return a;
+    }
     return Result<studio::KeyRingAccess>::fail("studio.host.no_key_store", "no secure key store on this platform");
 #endif
 }

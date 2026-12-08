@@ -86,6 +86,9 @@ private slots:
 #ifdef _WIN32
         QCOMPARE(store->backendName(), QStringLiteral("Windows Credential Manager"));
         QVERIFY(dynamic_cast<WindowsCredentialStore*>(store.get()) != nullptr);
+#elif defined(__APPLE__)
+        QCOMPARE(store->backendName(), QStringLiteral("macOS Keychain"));  // docs/lab/macos.md MAC-SEC-001
+        QVERIFY(dynamic_cast<KeychainCredentialStore*>(store.get()) != nullptr);
 #else
         QCOMPARE(store->backendName(), QStringLiteral("Secret Service"));
         QVERIFY(dynamic_cast<SecretServiceCredentialStore*>(store.get()) != nullptr);
@@ -216,6 +219,90 @@ private slots:
         auto source2 = makeCredentialSource(store, policy, &origin);
         QVERIFY(!source2().has_value());
         QCOMPARE(origin, CredentialOrigin::None);
+    }
+
+    // ---------------- docs/lab/macos.md MAC-SEC-001: the Keychain store policy (mock backend, every platform) ----------------
+    void keychainMockRoundTripAndCodes() {
+        auto ring = std::make_shared<MockKeyring>();
+        KeychainCredentialStore store(ring);
+        QCOMPARE(store.backendName(), QStringLiteral("macOS Keychain"));
+        const QString target = uniqueTarget();
+        QCOMPARE(code(store.write(target, "")), QStringLiteral("cred.empty"));
+        QCOMPARE(code(store.write(target, "short")), QStringLiteral("cred.too_short"));
+        QCOMPARE(code(store.write(target, QString(600, 'a'))), QStringLiteral("cred.too_long"));
+        QCOMPARE(code(store.write(target, "sk-ant-has a space-1234567890")), QStringLiteral("cred.bad_chars"));
+        QCOMPARE(ring->calls, 0);  // validated before the keychain is contacted
+        const QString key = mockKey();
+        QVERIFY(store.write(target, "  " + key + "\n").ok());
+        QCOMPARE(ring->items.value(target), key.toUtf8());
+        QCOMPARE(store.read(target).value_or(QString()), key);
+        const QString key2 = mockKey();
+        QVERIFY(store.write(target, key2).ok());  // replace, no duplicate
+        QCOMPARE(ring->items.size(), 1);
+        QCOMPARE(store.read(target).value_or(QString()), key2);
+        QVERIFY(store.remove(target).value());
+        QVERIFY(!store.remove(target).value());
+        QVERIFY(!store.read(target).has_value());
+    }
+
+    void keychainRefusals() {
+        auto ring = std::make_shared<MockKeyring>();
+        KeychainCredentialStore store(ring);
+        const QString target = uniqueTarget();
+        const QString key = mockKey();
+        ring->state = SecretStatus::Unavailable;
+        auto u = store.write(target, key);
+        QCOMPARE(code(u), QStringLiteral("cred.keychain_unavailable"));
+        QVERIFY(message(u).contains("the key was not saved"));
+        QVERIFY(!message(u).contains(key));
+        QVERIFY(store.remove(target).ok() && !store.remove(target).value());
+        ring->state = SecretStatus::Locked;
+        ring->calls = 0;
+        auto l = store.write(target, key);
+        QCOMPARE(code(l), QStringLiteral("cred.keychain_locked"));
+        QVERIFY(message(l).contains("locked"));
+        QVERIFY(message(l).contains("The key was not saved."));
+        QCOMPARE(ring->calls, 1);  // no automatic retry, no prompt
+        QCOMPARE(code(store.remove(target)), QStringLiteral("cred.keychain_locked"));
+        ring->state = SecretStatus::Failed;
+        ring->failDetail = "OSStatus -1: rejected " + key + " Bearer abcdefgh";
+        auto f = store.write(target, key);
+        QCOMPARE(code(f), QStringLiteral("cred.write_failed"));
+        QVERIFY(message(f).startsWith("the macOS Keychain refused to store the key ("));
+        QVERIFY(!message(f).contains(key));
+        QVERIFY(!message(f).contains("abcdefgh"));
+        QVERIFY(message(f).contains(kRedactionMarker));
+        QCOMPARE(code(store.remove(target)), QStringLiteral("cred.delete_failed"));
+#ifndef __APPLE__
+        // Off macOS the production Keychain transport does not exist and answers Unavailable.
+        KeychainCredentialStore real(makeKeychainBackend());
+        QCOMPARE(code(real.write(target, key)), QStringLiteral("cred.keychain_unavailable"));
+#endif
+    }
+
+    // The real Keychain round trip, opt-in only (MIDIGENESIS_TEST_KEYCHAIN=1 on macOS): a throwaway service name, a
+    // generated mock key, removed afterwards. It never reads or changes another item.
+    void realKeychainRoundTripOptIn() {
+#if !defined(__APPLE__)
+        QSKIP("the macOS Keychain exists only on macOS");
+#else
+        if (qgetenv("MIDIGENESIS_TEST_KEYCHAIN") != "1") QSKIP("opt-in: set MIDIGENESIS_TEST_KEYCHAIN=1 to use the login keychain");
+        const QString service = "MidiGenesis-test-" + QUuid::createUuid().toString(QUuid::Id128);
+        KeychainCredentialStore store(makeKeychainBackend(service));
+        const QString target = uniqueTarget();
+        QVERIFY(!store.read(target).has_value());
+        const QString key = mockKey();
+        auto w = store.write(target, key);
+        if (code(w) == QStringLiteral("cred.keychain_locked")) QSKIP("the login keychain is locked on this machine");
+        QVERIFY2(w.ok(), qPrintable(message(w)));
+        QCOMPARE(store.read(target).value_or(QString()), key);
+        const QString key2 = mockKey();
+        QVERIFY(store.write(target, key2).ok());
+        QCOMPARE(store.read(target).value_or(QString()), key2);
+        QVERIFY(store.remove(target).value());
+        QVERIFY(!store.read(target).has_value());
+        QVERIFY(!store.remove(target).value());
+#endif
     }
 
     void realKeyringRoundTripOnLinux() {

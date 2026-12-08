@@ -18,4 +18,4 @@ endif()
 add_test(NAME docs.r6_cli_cookbook_runs COMMAND mg_core_tests r6_cli_docs_check cookbook "${_mg738_ws}" "${PROJECT_SOURCE_DIR}"
          "${CMAKE_CURRENT_BINARY_DIR}/r6_cli_cookbook" "${CMAKE_CURRENT_BINARY_DIR}/r6_cli_cookbook_transcript.txt")
 set_tests_properties(docs.r6_cli_cookbook_runs PROPERTIES PASS_REGULAR_EXPRESSION "r6_cli_docs_check: OK cookbook" TIMEOUT 600
-    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

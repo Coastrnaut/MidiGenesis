@@ -67,7 +67,10 @@ std::string mutateInput(std::string_view input, RandomStream& rng, std::size_t m
         }
         case 3: {  // insert a dictionary token
             const auto& d = dictionary();
-            s.insert(pos(n), " " + d[static_cast<std::size_t>(rng.below(d.size()))] + " ");
+            // Two draws in one call have no defined order in C++; MSVC drew the token before the position, so it
+            // is drawn first here on every compiler (C53, see MAC-DET-001).
+            const std::string token = " " + d[static_cast<std::size_t>(rng.below(d.size()))] + " ";
+            s.insert(pos(n), token);
             break;
         }
         case 4: {  // replace a number with an extreme one

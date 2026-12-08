@@ -268,7 +268,7 @@ mg::Json report(const Inputs& in) {
     else if (!started) notChecked.push_back("D6 (no run start time)");
     else if (*committed > *started)
         add("D6", "analysis folder last committed " + utcText(*committed) + ", run started " + utcText(*started));
-    long long calls = 0;
+    std::int64_t calls = 0;
     for (const auto& a : attempts.asArray())
         if (get(a, "kind") == mg::Json("call")) ++calls;
     if (!inList(in.missing, "attempts.jsonl") && !py::eq(get(man, "studio_calls"), mg::Json(calls)))

@@ -6,6 +6,7 @@
 // head, restore event recorded); a backup whose copy cannot be opened is refused and leaves no target or staging folder;
 // messages carry no absolute paths.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -80,6 +81,7 @@ int run() {
         return std::unique_ptr<WorkspaceStore>(std::make_unique<ScriptedStore>(mem));
     };
     const fs::path root = fs::temp_directory_path() / "mg_restore_check";
+    const mgtest::TempGuard tempGuard(root);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code ec;
     fs::remove_all(root, ec);
     BackupRequest req;

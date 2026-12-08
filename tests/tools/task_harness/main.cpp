@@ -21,11 +21,15 @@
 #include <map>
 #include <thread>
 
+#include "midigenesis/core/platform.h"
+
+// The access-violation trace below is a Windows-only diagnostic of this test tool (no report or output change).
+#if defined(_WIN32)
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
 #include <windows.h>
-#include <tlhelp32.h>
+#endif
 
 #include "harness.h"
 
@@ -47,38 +51,35 @@ constexpr const char* kMethod =
     "answers modal dialogs inside their own event loop; oracles read the committed workspace state. Counts follow the "
     "MG-303/MG-314 conventions. Timing is a monotonic clock from the first counted step to the end of the oracles.";
 
-std::uint64_t ft(const FILETIME& f) { return (static_cast<std::uint64_t>(f.dwHighDateTime) << 32) | f.dwLowDateTime; }
-
+// Busy fraction of all processors over `millis` through the platform seam (chore C47a); -1 when unknown.
 double busyFraction(int millis) {
-    FILETIME i0, k0, u0, i1, k1, u1;
-    if (!GetSystemTimes(&i0, &k0, &u0)) return -1;
-    std::this_thread::sleep_for(std::chrono::milliseconds(millis));
-    if (!GetSystemTimes(&i1, &k1, &u1)) return -1;
-    const double idle = static_cast<double>(ft(i1) - ft(i0));
-    const double total = static_cast<double>((ft(k1) - ft(k0)) + (ft(u1) - ft(u0)));  // kernel includes idle
-    return total > 0 ? std::clamp(1.0 - idle / total, 0.0, 1.0) : -1;
+    return mg::platform::hostCpuLoad(std::chrono::milliseconds(millis)).value_or(-1.0);
 }
 
+// Other benchmark or harness processes (chore C47a: the platform seam lists process executable names; on Windows they
+// carry ".exe", elsewhere no suffix).
 QStringList otherBenchmarks() {
-    static const QStringList names{"studio_baseline.exe", "frame_budget_bench.exe", "interaction_latency_bench.exe",
-                                   "workspace_scale_bench.exe", "roll_render_bench.exe", "task_success_harness.exe"};
+    QStringList names;
+    for (const char* base : {"studio_baseline", "frame_budget_bench", "interaction_latency_bench", "workspace_scale_bench",
+                             "roll_render_bench", "task_success_harness"})
+        names << QString::fromLatin1(base) + QString::fromLatin1(mg::platform::kExecutableSuffix.data(),
+                                                                 qsizetype(mg::platform::kExecutableSuffix.size()));
     QStringList found;
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (snap == INVALID_HANDLE_VALUE) return found;
-    PROCESSENTRY32W pe{};
-    pe.dwSize = sizeof(pe);
-    const DWORD self = GetCurrentProcessId();
-    for (BOOL more = Process32FirstW(snap, &pe); more; more = Process32NextW(snap, &pe)) {
-        const QString exe = QString::fromWCharArray(pe.szExeFile).toLower();
-        if (pe.th32ProcessID != self && names.contains(exe)) found << exe;
+    for (const std::string& exe : mg::platform::otherProcessExeNames()) {
+        const QString name = QString::fromStdString(exe);
+        if (names.contains(name)) found << name;
     }
-    CloseHandle(snap);
     return found;
 }
 
+// Windows: the registry's processor name, as before. Elsewhere: the platform seam's CPU brand (chore C47a).
 QString cpuName() {
-    QSettings s(QStringLiteral("HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0"), QSettings::NativeFormat);
-    return s.value(QStringLiteral("ProcessorNameString")).toString().simplified();
+    if constexpr (mg::platform::kWindows) {
+        QSettings s(QStringLiteral("HKEY_LOCAL_MACHINE\\HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0"), QSettings::NativeFormat);
+        return s.value(QStringLiteral("ProcessorNameString")).toString().simplified();
+    } else {
+        return QString::fromStdString(mg::platform::cpuBrand().value_or(std::string())).simplified();
+    }
 }
 
 double median(std::vector<double> v) {
@@ -136,6 +137,7 @@ QJsonObject journeyJson(const Journey& j, const std::vector<RunRecord>& runs, bo
 
 }  // namespace
 
+#if defined(_WIN32)
 static LONG WINAPI mgVeh(EXCEPTION_POINTERS* e) {
     if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) return EXCEPTION_CONTINUE_SEARCH;
     HMODULE m = nullptr;
@@ -155,9 +157,12 @@ static LONG WINAPI mgVeh(EXCEPTION_POINTERS* e) {
     std::fflush(stderr);
     return EXCEPTION_CONTINUE_SEARCH;
 }
+#endif
 
 MG_TEST_MAIN_ARGS(task_success_harness, int argc, char** argv) {
+#if defined(_WIN32)
     AddVectoredExceptionHandler(1, mgVeh);
+#endif
     QApplication app(argc, argv);
     QString planPath, out, revision = QStringLiteral("unknown");
     QStringList only;
@@ -227,7 +232,7 @@ MG_TEST_MAIN_ARGS(task_success_harness, int argc, char** argv) {
     QTimer::singleShot(timeoutS * 1000, [timeoutS] {
         std::fprintf(stderr, "ERROR timeout after %d s; no report written\n", timeoutS);
         std::fflush(stderr);
-        TerminateProcess(GetCurrentProcess(), 5);
+        mg::platform::terminateNow(5);
     });
 
     Harness h;

@@ -11,6 +11,9 @@
 #include <vector>
 
 #include "midigenesis/pianoroll/naming.h"
+#ifdef Q_OS_MACOS
+#include "mac_enter_activates.h"  // MAC-RUN-011
+#endif
 
 namespace mg::gui {
 
@@ -262,8 +265,8 @@ void PianoRollWidget::keyPressEvent(QKeyEvent* e) {
             applyEdit(tr("Delete note"), [=](Composition& c) { return edit::deleteNote(c, tid, nid); });
             if (lastError_.isEmpty()) selected_ = 0;
             break;
-        case Qt::Key_Left: applyEdit(tr("Move note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, -step, 0, snap_); }); break;
-        case Qt::Key_Right: applyEdit(tr("Move note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, step, 0, snap_); }); break;
+        case Qt::Key_Left: applyEdit(tr("Move note"), [=, this](Composition& c) { return edit::moveNote(c, tid, nid, -step, 0, snap_); }); break;
+        case Qt::Key_Right: applyEdit(tr("Move note"), [=, this](Composition& c) { return edit::moveNote(c, tid, nid, step, 0, snap_); }); break;
         case Qt::Key_Up: applyEdit(tr("Transpose note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, 0, 1, 0); }); break;
         case Qt::Key_Down: applyEdit(tr("Transpose note"), [=](Composition& c) { return edit::moveNote(c, tid, nid, 0, -1, 0); }); break;
         case Qt::Key_Plus: case Qt::Key_Minus: {
@@ -334,6 +337,9 @@ TrackPanel::TrackPanel(StudioDocument* doc, QWidget* parent) : QTableWidget(pare
         if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);
     });
     // MG-527: keyboard track switch: arrow to a row and press Enter (item activation).
+#ifdef Q_OS_MACOS
+    enterActivates(this);  // MAC-RUN-011
+#endif
     connect(this, &QAbstractItemView::activated, this, [this](const QModelIndex& ix) {
         const int row = ix.row();
         if (row >= 0 && row < static_cast<int>(doc_->comp().tracks.size())) emit trackActivated(doc_->comp().tracks[static_cast<std::size_t>(row)].id);

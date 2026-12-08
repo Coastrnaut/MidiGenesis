@@ -2,6 +2,7 @@
 // Exports a generated piece with the keyswitch profile and controller lanes, re-reads every file, checks the
 // default byte identity, a negative map, and prints the export time of a 64-bar piece (plan bound: 1 s).
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <chrono>
 #include <cstdio>
 #include <filesystem>
@@ -42,6 +43,7 @@ MG_TEST_MAIN(production_midi_check) {
     o.name = "core_check";
 
     fs::path work = fs::temp_directory_path() / "mg_production_midi_check";
+    const mgtest::TempGuard tempGuard(work);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     std::error_code ec;
     fs::remove_all(work, ec);
     fs::create_directories(work, ec);

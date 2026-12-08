@@ -12,6 +12,7 @@ refused census call, a read reply without records, describe census, the source c
 real dry run on the planted corpus. Never the recorded evidence, never registered mode, never the holdout.
 --plant-difference: the failing-verdict guard (WILL_FAIL).
 """
+import os
 import json
 import sys
 import tempfile
@@ -155,7 +156,7 @@ def main(argv=None) -> int:
     c = EP.Checks(tag)
     oracle_path = M.ORACLE / E13
     M.source_check(c, "E13", EP.REPO / E13, BANNED)
-    if not (a.dev_bin and (Path(a.dev_bin) / "mg_evidence.exe").is_file()):
+    if not (a.dev_bin and (Path(a.dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")).is_file()):
         print("no binaries: source check only")
         return c.done()
     sys.path.insert(0, str(oracle_path.parent.parent))
@@ -169,7 +170,7 @@ def main(argv=None) -> int:
             return M.finish(c, tag, plant)
         describe_cases(c, oracle, corpus, a.dev_bin, work / "d")
         p_cases(c, a.dev_bin, run, work / "p")
-        if (Path(a.dev_bin) / "midigenesis_studio_core.exe").is_file():
+        if (Path(a.dev_bin) / ("midigenesis_studio_core.exe" if os.name == "nt" else "midigenesis_studio_core")).is_file():
             real(c, oracle_path.read_text(encoding="utf-8"), a.dev_bin, work / "r")
     return c.done()
 

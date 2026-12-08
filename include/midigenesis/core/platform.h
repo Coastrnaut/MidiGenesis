@@ -6,11 +6,15 @@
 // that link no mg_core (mg_ledger, mg_job_run) may link mg_platform alone. Per-platform answers:
 // specs/986-mg-986-platform-seam-process-env/contracts/platform-seam.md. Windows behaviour is byte-identical to the
 // inline code it replaced; nothing here logs or prints environment values or command lines.
+#include <chrono>
+#include <cstdint>
 #include <ctime>
 #include <filesystem>
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <system_error>
 #include <vector>
 
 #if defined(_WIN32)
@@ -64,6 +68,30 @@ struct CpuTimes {
 // CPU time used by this process so far.
 CpuTimes processCpuTimes();
 
+// ---- file system ---------------------------------------------------------------------------------------------------
+// True when a directory scan must not follow the entry: a symbolic link, and on Windows also a junction (the MSVC
+// file_type::junction extension). POSIX: is_symlink only (chore C45, WSL finding B5).
+bool isLinkOrReparsePoint(const std::filesystem::file_status& status);
+// The temp folder for scratch copies a store opens with QSQLITE_OPEN_NOFOLLOW (SQLite refuses a symbolic link in any
+// part of the path). Windows: temp_directory_path as given. POSIX: its canonical form (macOS /var -> /private/var).
+// Sets ec on failure (chore C45, port of e023ad1c0's studio dry-run fix).
+std::filesystem::path noFollowTempDirectory(std::error_code& ec);
+// The path a store hands to a QSQLITE_OPEN_NOFOLLOW open (docs/lab/macos.md MAC-RUN-010, lead decision 2026-12-07).
+// macOS: the absolute, lexically normal form, with a leading well-known system root that is a symbolic link (/var,
+// /tmp, /etc -> /private/...) replaced by its canonical folder; any other symbolic link in a parent folder sets
+// `refusedLink` to that link's path and returns `path` unchanged (the caller refuses the open and names the link). The
+// last component is never resolved (the store's own symbolic-link check on the database file stays). Windows, Linux
+// and other POSIX targets: `path` unchanged and `refusedLink` empty (src/platform/nofollow_passthrough.cpp).
+std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::string& refusedLink);
+
+// SQLite sidecars after a read-only period (chore F6-3). SQLite's unix VFS (Linux, macOS) creates "<db>-wal" and
+// "<db>-shm" with the permission bits of the database file and leaves them after the last connection closes, so
+// sidecars made while the database was read-only (mode 0444) stay read-only after its write bits come back, and every
+// later write fails (ws.store.io). Gives each existing sidecar the database file's permission bits when the database
+// is writable by this process and the sidecar is not; returns the sidecars changed (empty when nothing was needed or
+// possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).
@@ -99,5 +127,86 @@ CommandResult runCommand(const std::string& program, const std::vector<std::stri
 // (exit 130) and ends leftovers except sccache.exe, mspdbsrv.exe and conhost.exe; usage error 2, Windows API failure
 // 125. POSIX: the command replaces the process (execvp; 127 when it cannot start), no tree guarantee.
 int runOwnedTree(int argc, char** argv);
+
+// ---- process end (test tools; chore C47a) --------------------------------------------------------------------------
+// Ends this process at once with `code`: no destructor, atexit handler or stdio flush runs (a kill, not an exit).
+// Windows: TerminateProcess on the current process (ExitProcess only if that ever returns). POSIX: _exit.
+[[noreturn]] void terminateNow(int code);
+
+// ---- host and process measurements (test tools and benches only; no product output uses these; chore C47a) --------
+// The signatures name what is measured, not where it comes from, so each platform reads its own source behind them
+// (Linux procfs, macOS host_statistics/task_info/sysctl/libproc in src/platform/host_info_macos.cpp).
+
+// Busy fraction in [0, 1] of all processors over `window` (blocks for the window). nullopt when the platform cannot
+// tell or no processor time passed. Windows: GetSystemTimes before and after (kernel time includes idle time).
+// Linux: the aggregate `cpu` line of /proc/stat before and after (idle + iowait over the sum of the first 8 fields).
+// macOS: host_statistics HOST_CPU_LOAD_INFO ticks before and after (idle over user + system + idle + nice).
+std::optional<double> hostCpuLoad(std::chrono::milliseconds window);
+
+struct ProcessMemory {
+    std::int64_t privateBytes = 0;      // memory private to this process now (Windows PrivateUsage, which equals
+                                        // PagefileUsage, the commit charge; Linux RssAnon; macOS phys_footprint)
+    std::int64_t workingSet = 0;        // resident set now (Windows WorkingSetSize, Linux VmRSS, macOS resident_size)
+    std::int64_t peakWorkingSet = 0;    // peak resident set (Windows PeakWorkingSetSize, Linux VmHWM, macOS
+                                        // resident_size_peak)
+    std::int64_t peakPrivateBytes = 0;  // peak commit (Windows PeakPagefileUsage, Linux VmPeak, macOS
+                                        // ledger_phys_footprint_peak)
+    std::string source;                 // "GetProcessMemoryInfo" | "procfs" | "task_info" | "<source> failed" |
+                                        // "unavailable"
+    bool ok = false;                    // false: every number is 0
+};
+// Memory counters of this process.
+ProcessMemory processMemory();
+
+// Installed physical memory in bytes; nullopt when unknown. Windows: GlobalMemoryStatusEx ullTotalPhys. POSIX:
+// sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGESIZE).
+std::optional<std::int64_t> physicalMemoryBytes();
+
+// ---- deep recursion (chore F6-1) ---------------------------------------------------------------------------------
+// True when the platform's std::regex bounds its own work: the MSVC library throws regex_error (error_complexity or
+// error_stack) instead of recursing without limit. libstdc++ and libc++ (POSIX) recurse once per matched character
+// and overflow the thread stack on long input (about 10,000 characters per 8 MiB), so callers that match untrusted
+// text bound the input and run the match through runWithStack.
+inline constexpr bool kRegexBoundsItsComplexity = kWindows;
+
+// Runs `fn` on a new thread whose stack holds at least `stackBytes`, waits for it and returns true; false (fn not run)
+// when such a thread cannot be started. Windows: runs `fn` on the calling thread and returns true (the regex callers
+// use it only when kRegexBoundsItsComplexity is false). POSIX: pthread_attr_setstacksize (page-rounded) and join;
+// the stack is reserved address space, committed only as it is used. `fn` must not throw.
+bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context);
+
+// The compiler that built the platform library, for report metadata: "MSVC <_MSC_FULL_VER>" (as the benches wrote it,
+// also under clang-cl), "Clang <major.minor.patch>", "GCC <major.minor.patch>", otherwise "unknown".
+std::string compilerDescription();
+
+// Processor brand string, trimmed of surrounding spaces. nullopt when the platform does not report one.
+// Windows and x86-64 Linux: CPUID leaves 0x80000002..4; other Linux: `model name` of /proc/cpuinfo; macOS: sysctl
+// machdep.cpu.brand_string.
+std::optional<std::string> cpuBrand();
+
+// Executable file names of the other processes this user can see (lower-case, as the system reports them, so with
+// kExecutableSuffix on Windows; this process excluded). Empty when the platform cannot list processes. macOS:
+// proc_listallpids with proc_pidpath (proc_name as the fallback).
+std::vector<std::string> otherProcessExeNames();
+
+// A lock shared by the processes of this user on this machine, named by `name` (letters, digits, '-' and '_').
+// Windows: the named mutex Local\<name>. POSIX: flock on <temp directory>/midigenesis-<name>.lock. Released by the
+// destructor (or when the process ends).
+class NamedProcessLock {
+public:
+    explicit NamedProcessLock(std::string name);
+    ~NamedProcessLock();
+    NamedProcessLock(const NamedProcessLock&) = delete;
+    NamedProcessLock& operator=(const NamedProcessLock&) = delete;
+    // wait=true blocks until the lock is free; wait=false returns false at once when another process holds it.
+    // Also false when the lock cannot be created. Returns true at once when this object already holds it.
+    bool acquire(bool wait);
+    bool held() const;
+
+private:
+    struct Impl;
+    std::string name_;
+    std::unique_ptr<Impl> impl_;
+};
 
 }  // namespace mg::platform

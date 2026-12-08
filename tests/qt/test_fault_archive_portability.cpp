@@ -16,9 +16,11 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <memory>
 #include <string>
 
 #include "../support/portable_canonical.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/orchestration/candidate_store.h"
 #include "midigenesis/qt/transcript_cipher.h"
 #include "midigenesis/workspace/archive.h"
@@ -65,6 +67,25 @@ QByteArray bytesOf(const QString& p) {
 }
 
 std::string u8(const QString& s) { return s.toUtf8().toStdString(); }
+
+// docs/lab/macos.md MAC-TEST-029: the real DPAPI cipher exists only on Windows; elsewhere the platform cipher refuses
+// (ws.transcript.encrypt), so the transcript is protected with a test-only reversible transform there (clearly not a
+// cipher, marked output). The archive checks below are the same either way.
+class TestOnlyCipher : public TranscriptCipher {
+public:
+    std::string scheme() const override { return "test-only-v1"; }
+    Result<std::string> protect(std::string_view p) override {
+        std::string out = "TESTCIPHERTEXT";
+        for (char c : p) out.push_back(static_cast<char>(static_cast<unsigned char>(c) ^ 0x5a));
+        return out;
+    }
+    Result<std::string> unprotect(std::string_view c) override { return std::string(c.substr(14)); }
+};
+
+std::unique_ptr<TranscriptCipher> transcriptCipherForTest() {
+    if constexpr (platform::kWindows) return std::make_unique<qt::DpapiTranscriptCipher>();
+    else return std::make_unique<TestOnlyCipher>();
+}
 
 }  // namespace
 
@@ -146,7 +167,8 @@ void TestFaultArchivePortability::moveToCleanPathAndProfile() {
         QVERIFY(auditSeq.ok());
         TranscriptVault vault(*store.value());
         QVERIFY(vault.configure(true, 30).ok());
-        qt::DpapiTranscriptCipher dpapi;
+        const auto cipher = transcriptCipherForTest();
+        TranscriptCipher& dpapi = *cipher;
         // The vault refuses transcript text that still holds key-like secrets (only redacted text is ever stored).
         auto refused = vault.save(auditSeq.value(), TranscriptText{std::string(kPlainRequest) + " " + kFakeKey, kPlainResponse}, dpapi);
         QVERIFY(!refused.ok());

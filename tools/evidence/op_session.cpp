@@ -138,15 +138,7 @@ std::string python() {
     return run::onPath(v && !v->empty() ? *v : std::string("python"));
 }
 
-fs::path home() {
-    if constexpr (mg::platform::kWindows) {
-        if (const auto p = mg::platform::getEnv("USERPROFILE"); p && !p->empty()) return pathFromUtf8(*p);
-        const auto drive = mg::platform::getEnv("HOMEDRIVE").value_or(""), path = mg::platform::getEnv("HOMEPATH").value_or("");
-        return pathFromUtf8(drive + path);
-    } else {
-        return pathFromUtf8(mg::platform::getEnv("HOME").value_or(""));
-    }
-}
+fs::path home() { return run::homePath(); }
 
 std::string exe(const std::string& name) { return name + std::string(mg::platform::kExecutableSuffix); }
 

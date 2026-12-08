@@ -48,7 +48,7 @@ def load(path, name):
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True, timeout=600)
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True, timeout=600)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
 
@@ -282,6 +282,8 @@ def real_keys(c):
 
 
 def main(argv=None) -> int:
+    if EP.oracle_python_not_run("r7_equiv_e43"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
+        return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e43")
     text = NEW.read_text(encoding="utf-8")

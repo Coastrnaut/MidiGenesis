@@ -19,10 +19,21 @@ list(APPEND MG_CORE_SOURCES "${MG_WORKSPACE_SCHEMA_SOURCE}")
 # MG-986 (Round 7 L2): the platform seam (include/midigenesis/core/platform.h). One portable source plus exactly one
 # implementation file per platform, chosen here, so no implementation file tests a platform macro. Qt-free and
 # network-free; mg_core links it PUBLIC, and tools that link no mg_core (mg_ledger, mg_job_run) may link it alone.
+# Host and process measurements for the test tools (chore C47a): Windows has them in platform_windows.cpp, Linux in
+# host_info_linux.cpp (procfs), macOS in host_info_macos.cpp (host_statistics, task_info, sysctl, libproc; MAC-RUN-007);
+# other POSIX targets answer "not available". The no-follow open path (MAC-RUN-010): macOS nofollow_macos.cpp, every
+# other target nofollow_passthrough.cpp (path unchanged).
 if(WIN32)
-    set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp)
+    set(_mg_platform_impl platform/platform_windows.cpp platform/tree_runner_windows.cpp platform/nofollow_passthrough.cpp)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_linux.cpp
+        platform/nofollow_passthrough.cpp)
+elseif(APPLE)
+    set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_macos.cpp
+        platform/nofollow_macos.cpp)
 else()
-    set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp)
+    set(_mg_platform_impl platform/platform_posix.cpp platform/tree_runner_posix.cpp platform/host_info_unavailable.cpp
+        platform/nofollow_passthrough.cpp)
 endif()
 add_library(mg_platform STATIC platform/platform.cpp ${_mg_platform_impl}
     "${PROJECT_SOURCE_DIR}/include/midigenesis/core/platform.h")

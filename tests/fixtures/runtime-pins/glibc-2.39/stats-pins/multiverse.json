@@ -1,0 +1,583 @@
+{
+ "cases": [
+  {
+   "curve_sha256": "fa946a8afcc02239bf5ada10c46dbc4a44ee5f37d511e151284a50a7d21fcdd2",
+   "frozen_estimate": 2.75,
+   "label": "robust",
+   "n": 144,
+   "name": "robust",
+   "problems": [],
+   "sampled": false,
+   "svg_sha256": "fff9e0374d8367c212bbbc62a8504958621fbad2553ea6907cc45ef08856c9a4"
+  },
+  {
+   "curve_sha256": "d5b35dc3baec745b410a5d7937cd4d04bea2b823c4e3c93303ab703037838139",
+   "frozen_estimate": 3.0,
+   "label": "fragile",
+   "n": 24,
+   "name": "fragile",
+   "problems": [],
+   "sampled": false,
+   "svg_sha256": "11f44714648e6af57cb715cb377b687432c373c10c1035b1d26110bc40687f9a"
+  },
+  {
+   "curve_sha256": "071b383cc0299622886b7cc8cb54bd4fe9496f7c3e388201c42c12683bd142aa",
+   "frozen_estimate": 3.0,
+   "label": "mixed",
+   "n": 12,
+   "name": "mixed",
+   "problems": [],
+   "sampled": false,
+   "svg_sha256": "e75e550d4ca3d905f9a1791da26707586418dabfcb0f4e2408269585bce8a9ed"
+  },
+  {
+   "curve_sha256": "50b4a2c20dee19cd2b44aae701a740e8637ddb5d7854e567739311267d4b0b3a",
+   "frozen_estimate": 0.95,
+   "label": "mixed",
+   "n": 4,
+   "name": "reference",
+   "problems": [],
+   "sampled": false,
+   "svg_sha256": "a5131a4a28be0d76a2c520f11e24dd7c5fc77735e6114d2c16a51cd251ab80eb"
+  },
+  {
+   "curve_sha256": "46be647c6807eeca1c2af96e75ac3f96c2dfb469490997f0d64bf32771f23a5d",
+   "frozen_estimate": 1.0,
+   "label": "robust",
+   "n": 512,
+   "name": "large",
+   "problems": [],
+   "sampled": true,
+   "svg_sha256": "00aab6665e9c67e66fafa03ac75b3eb934a5274f713682aa855af67cbc887a7c"
+  },
+  {
+   "curve_sha256": "aaa25b66c0ff904ad9c4dc3f524ae7def0dd4149cb492f0105a5241b1bb73885",
+   "declaration": {
+    "dimensions": [
+     {
+      "name": "aggregation",
+      "options": [
+       "seed_mean",
+       "first_seed",
+       "seed_median"
+      ],
+      "preregistered": "seed_mean"
+     },
+     {
+      "name": "interval",
+      "options": [
+       "percentile",
+       "cluster_percentile",
+       "bca"
+      ],
+      "preregistered": "percentile"
+     },
+     {
+      "name": "zeros",
+      "options": [
+       "drop",
+       "pratt"
+      ],
+      "preregistered": "pratt"
+     },
+     {
+      "name": "unknown",
+      "options": [
+       "exclude",
+       "pessimistic",
+       "incomparable"
+      ],
+      "preregistered": "exclude"
+     },
+     {
+      "name": "exclusions",
+      "options": [
+       "as_registered",
+       "failures_as_failures"
+      ],
+      "preregistered": "as_registered"
+     }
+    ],
+    "entry": "E-planted",
+    "failure_value": -7,
+    "min_clusters": 12,
+    "primary": "P9",
+    "raw": "raw.json",
+    "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resamples": 99,
+    "schema": "mg.multiverse.declaration/1"
+   },
+   "frozen_estimate": 1.0,
+   "label": "mixed",
+   "n": 108,
+   "name": "d1_min_clusters_above",
+   "problems": [],
+   "rows": [
+    {
+     "cluster": "k1",
+     "seed": 3,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 5.0
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 1,
+     "status": "technical_failure",
+     "unit": "a",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 2,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 9.0
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 2,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 4,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": -1.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 4.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 6.0
+     }
+    },
+    {
+     "cluster": null,
+     "seed": 1.5,
+     "status": "ok",
+     "unit": 7,
+     "values": {
+      "v": 2
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 1,
+     "status": "ok",
+     "unit": "d",
+     "values": {
+      "v": 0.0
+     }
+    }
+   ],
+   "sampled": false,
+   "svg_sha256": "daafbcc8aea4ae689ac74032f008450bd6feec64640b83b60850e3aa1e3d3673"
+  },
+  {
+   "curve_sha256": "de1dde0a5e5d65798c182b147bfb20ad8eea0d4d961d21e22150f38e9fc62eaf",
+   "declaration": {
+    "dimensions": [
+     {
+      "name": "aggregation",
+      "options": [
+       "seed_mean",
+       "first_seed",
+       "seed_median"
+      ],
+      "preregistered": "seed_mean"
+     },
+     {
+      "name": "interval",
+      "options": [
+       "percentile",
+       "cluster_percentile",
+       "bca"
+      ],
+      "preregistered": "percentile"
+     },
+     {
+      "name": "zeros",
+      "options": [
+       "drop",
+       "pratt"
+      ],
+      "preregistered": "pratt"
+     },
+     {
+      "name": "unknown",
+      "options": [
+       "exclude",
+       "pessimistic",
+       "incomparable"
+      ],
+      "preregistered": "exclude"
+     },
+     {
+      "name": "exclusions",
+      "options": [
+       "as_registered",
+       "failures_as_failures"
+      ],
+      "preregistered": "as_registered"
+     }
+    ],
+    "entry": "E-planted",
+    "failure_value": -7,
+    "min_clusters": 2,
+    "primary": "P9",
+    "raw": "raw.json",
+    "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resamples": 99,
+    "schema": "mg.multiverse.declaration/1"
+   },
+   "frozen_estimate": -0.5,
+   "label": "fragile",
+   "n": 108,
+   "name": "d1_min_clusters_below",
+   "problems": [],
+   "rows": [
+    {
+     "cluster": "k1",
+     "seed": 3,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 5.0
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 1,
+     "status": "technical_failure",
+     "unit": "a",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 2,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 9.0
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 2,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 4,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": -1.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 4.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 6.0
+     }
+    },
+    {
+     "cluster": null,
+     "seed": 1.5,
+     "status": "ok",
+     "unit": 7,
+     "values": {
+      "v": 2
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 1,
+     "status": "ok",
+     "unit": "d",
+     "values": {
+      "v": 0.0
+     }
+    }
+   ],
+   "sampled": false,
+   "svg_sha256": "083b16e7768a7e62113529bcbd753bbd2146270844f482a8a0e5bb9ecadeebac"
+  },
+  {
+   "curve_sha256": "2a292d3ee34299965964a93adc2562da5b544c858b27d08caf40018d212730f8",
+   "declaration": {
+    "dimensions": [
+     {
+      "name": "unknown",
+      "options": [
+       "exclude",
+       "pessimistic",
+       "incomparable"
+      ],
+      "preregistered": "exclude"
+     },
+     {
+      "name": "exclusions",
+      "options": [
+       "as_registered",
+       "failures_as_failures"
+      ],
+      "preregistered": "as_registered"
+     }
+    ],
+    "entry": "E-planted",
+    "failure_value": -7,
+    "primary": "P9",
+    "raw": "raw.json",
+    "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resamples": 50,
+    "schema": "mg.multiverse.declaration/1"
+   },
+   "frozen_estimate": 1,
+   "label": "fragile",
+   "n": 6,
+   "name": "no_usable_unit",
+   "problems": [],
+   "rows": [
+    {
+     "status": "technical_failure",
+     "unit": "z",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "y",
+     "values": {
+      "v": null
+     }
+    }
+   ],
+   "sampled": false,
+   "svg_sha256": "ffa0971dcd6b894ef9891f88f010254e4bd7ba8f5ba8031e90d91aa2c4e21aac"
+  },
+  {
+   "curve_sha256": "3a1232e98c3c869b09d2601136fc795715b7d2225736a758083e9cbe6318d275",
+   "declaration": {
+    "dimensions": [
+     {
+      "name": "test",
+      "options": [
+       "wilcoxon",
+       "sign",
+       "permutation"
+      ],
+      "preregistered": "sign"
+     }
+    ],
+    "entry": "E-planted",
+    "failure_value": -7,
+    "primary": "P9",
+    "raw": "raw.json",
+    "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resamples": 40,
+    "schema": "mg.multiverse.declaration/1"
+   },
+   "frozen_estimate": 2.0,
+   "label": "robust",
+   "n": 3,
+   "name": "all_equal",
+   "problems": [],
+   "rows": [
+    {
+     "seed": 1,
+     "status": "ok",
+     "unit": "u0",
+     "values": {
+      "v": 2.0
+     }
+    },
+    {
+     "seed": 1,
+     "status": "ok",
+     "unit": "u1",
+     "values": {
+      "v": 2.0
+     }
+    },
+    {
+     "seed": 1,
+     "status": "ok",
+     "unit": "u2",
+     "values": {
+      "v": 2.0
+     }
+    },
+    {
+     "seed": 1,
+     "status": "ok",
+     "unit": "u3",
+     "values": {
+      "v": 2.0
+     }
+    },
+    {
+     "seed": 1,
+     "status": "ok",
+     "unit": "u4",
+     "values": {
+      "v": 2.0
+     }
+    }
+   ],
+   "sampled": false,
+   "svg_sha256": "b565ca08f8b29e18ba636676f16d559a03d29ad5ec4c0fb012894b9eaacd8967"
+  },
+  {
+   "curve_sha256": "47ad92b3ea6d0ebbf419d6a05362a436cce8bc69b5775387ad1b13b8a5c0a624",
+   "declaration": {
+    "dimensions": [
+     {
+      "name": "aggregation",
+      "options": [
+       "seed_mean",
+       "first_seed",
+       "seed_median"
+      ],
+      "preregistered": "seed_mean"
+     }
+    ],
+    "entry": "E-\u00e9",
+    "failure_value": -7,
+    "primary": "P_\u00fc.1",
+    "raw": "raw.json",
+    "raw_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "resamples": 30,
+    "schema": "mg.multiverse.declaration/1"
+   },
+   "frozen_estimate": 0.0,
+   "label": "fragile",
+   "n": 3,
+   "name": "unicode_names",
+   "problems": [
+    "declaration entry missing or not a plain name",
+    "declaration primary missing or not a plain name"
+   ],
+   "rows": [
+    {
+     "cluster": "k1",
+     "seed": 3,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 5.0
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 1,
+     "status": "technical_failure",
+     "unit": "a",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k1",
+     "seed": 2,
+     "status": "ok",
+     "unit": "a",
+     "values": {
+      "v": 9.0
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 2,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": null
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 4,
+     "status": "ok",
+     "unit": "b",
+     "values": {
+      "v": -1.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 4.0
+     }
+    },
+    {
+     "status": "ok",
+     "unit": "c",
+     "values": {
+      "v": 6.0
+     }
+    },
+    {
+     "cluster": null,
+     "seed": 1.5,
+     "status": "ok",
+     "unit": 7,
+     "values": {
+      "v": 2
+     }
+    },
+    {
+     "cluster": "k2",
+     "seed": 1,
+     "status": "ok",
+     "unit": "d",
+     "values": {
+      "v": 0.0
+     }
+    }
+   ],
+   "sampled": false,
+   "svg_sha256": "f155da5f00e31c8e17c38ade7d5c8d4d61fe5ce88c9dd20729bccef7cc7e5b9a"
+  }
+ ],
+ "generator": "tests/r6/stats/r7/make_pins.py",
+ "reference": "tests/r6/stats/multiverse_reference.json",
+ "schema": "mg.stats.r7.pins.multiverse/1"
+}

@@ -79,7 +79,7 @@ Outcome runPreregCommand(const Args& a, const std::string& entry) {
         args.push_back("--bin");
         args.push_back(nativeString(resolvePath(pathFromUtf8(*b))));
     }
-    std::string python = "python";
+    std::string python = mg::platform::kWindows ? "python" : "python3";  // PEP 394 off Windows
     if (auto p = a.value("python")) python = *p;
     else if (auto env = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); env && !env->empty()) python = *env;
     const fs::path tmp = fs::temp_directory_path(ec) /

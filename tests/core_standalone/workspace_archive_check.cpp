@@ -5,6 +5,7 @@
 // the mg.archive/1 manifest (canonical round trip and refusals) and exportArchive on a store without a snapshot format
 // (refused, nothing left). Real SQLite exports are tested by tests/workspace_qt/test_workspace_archive.cpp.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
@@ -231,6 +232,7 @@ int checkExportUnsupportedStore() {
 MG_TEST_MAIN(workspace_archive_core_check) {
     std::mt19937 rng(std::random_device{}());
     g_dir = fs::temp_directory_path() / ("mg_archive_check_" + std::to_string(rng()));
+    const mgtest::TempGuard tempGuard(g_dir);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
     fs::create_directories(g_dir);
     int rc = checkCrc();
     if (!rc) rc = checkContainer();

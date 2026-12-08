@@ -15,6 +15,7 @@
 #include "../support/mock_http_server.h"
 #include "midigenesis/ai/ai.h"
 #include "midigenesis/ai/audit.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
@@ -60,6 +61,9 @@ Result<std::string> scoreHash(ModelProvider& provider, const std::string& prompt
     return sha256Hex(midi::writeSmf(midi::compositionToSmf(song.value())));
 }
 const std::string kPrompt = "calm ambient piece for Alexandra, notes in C:\\Users\\alexandra\\Music";
+// Encrypted audits use Windows data protection (DPAPI). Other platforms refuse an encrypted save cleanly with
+// audit.encrypt_failed (docs/lab/macos.md MAC-TEST-029), so these checks save plain there and check that refusal.
+constexpr bool kEncrypted = platform::kWindows;
 }  // namespace
 
 class TestAuditReplay : public QObject {
@@ -89,7 +93,14 @@ void TestAuditReplay::replayReproducesAcceptedScore() {
         markAccepted(audit, accepted);
         QCOMPARE(srv->requests.size(), 1);
         AuditStore store(dir.path(), 30);
-        QVERIFY(store.save(audit, true).value());
+        if constexpr (!kEncrypted) {
+            const auto refused = store.save(audit, true);
+            QVERIFY(!refused.ok());
+            QCOMPARE(refused.error().code, std::string("audit.encrypt_failed"));
+        }
+        const auto saved = store.save(audit, kEncrypted);
+        QVERIFY2(saved.ok(), saved.ok() ? "" : saved.error().message.c_str());
+        QVERIFY(saved.value());
     }  // the mock server is gone: any network attempt would fail
     AuditStore store(dir.path(), 30);
     const auto loaded = store.load("accepted-session");
@@ -128,6 +139,11 @@ void TestAuditReplay::encryptedFileIsUnreadableAndRoundTrips() {
     RecordingProvider rec(local, audit, true, policy());
     QVERIFY(scoreHash(rec, kPrompt).ok());
     const auto bytes = encodeAuditFile(audit, true);
+    if constexpr (!kEncrypted) {
+        QVERIFY(!bytes.ok());
+        QCOMPARE(bytes.error().code, std::string("audit.encrypt_failed"));
+        return;
+    }
     QVERIFY(bytes.ok());
     QVERIFY(bytes.value().startsWith("MGAUDIT1 dpapi\n"));
     for (const char* s : {"Night drive", "ambient_texture", "calm ambient", "test-model", "nondeterministic"})
@@ -177,7 +193,9 @@ void TestAuditReplay::storeRetentionAndDeletion() {
     QVERIFY(store.save(a, false).value());
     SessionAudit b;
     b.sessionId = "two";
-    QVERIFY(store.save(b, true).value());
+    if constexpr (!kEncrypted) QCOMPARE(store.save(b, true).error().code, std::string("audit.encrypt_failed"));
+    const auto savedB = store.save(b, kEncrypted);
+    QVERIFY(savedB.ok() && savedB.value());
     QCOMPARE(store.sessions(), (QStringList{"one", "two"}));
     QFile old(dir.filePath("one.mgaudit"));
     QVERIFY(old.open(QIODevice::ReadWrite));

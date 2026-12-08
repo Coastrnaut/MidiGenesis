@@ -48,7 +48,7 @@ OLDTEST = load(HERE / "test_e50.py", "e50_old_test")  # Sim (the old simulated s
 
 
 def tool(dev_bin, *args):
-    r = subprocess.run([str(Path(dev_bin) / "mg_evidence.exe"), *map(str, args), "--json"], capture_output=True,
+    r = subprocess.run([str(Path(dev_bin) / ("mg_evidence.exe" if os.name == "nt" else "mg_evidence")), *map(str, args), "--json"], capture_output=True,
                        timeout=900)
     return r.returncode, (json.loads(r.stdout) if r.stdout.strip() else None)
 
@@ -374,6 +374,8 @@ def source_problems(text):
 
 
 def main(argv=None) -> int:
+    if EP.oracle_python_not_run("r7_equiv_e50"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
+        return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e50")
     old_path = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e50" / "analysis.py"
@@ -389,7 +391,7 @@ def main(argv=None) -> int:
     p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin)
     raising_case(c, old_path, a.dev_bin)
-    if (Path(a.dev_bin) / "midigenesis_ws.exe").is_file():
+    if (Path(a.dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
         bounded_dry_runs(c, old_path, a.dev_bin)
     else:
         print("skip: the bounded dry run needs midigenesis_ws beside mg_evidence")

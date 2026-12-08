@@ -4,6 +4,7 @@
 // unreadable, directory or unparsable file gives "unknown" with no error; the probed file's bytes and modification
 // time are unchanged and no file is created. Never reads the person's real LM Studio files; no network.
 #include "mg_test_main.h"
+#include "mg_temp_dir.h"
 
 #include <chrono>
 #include <cstdio>
@@ -117,6 +118,7 @@ MG_TEST_MAIN_ARGS(lmstudio_prompt_log_check, int argc, char** argv) {
         std::error_code ec;
         const fs::path tmp = fs::temp_directory_path(ec) /
                              ("mg_lmstudio_probe_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+        const mgtest::TempGuard tempGuard(tmp);  // chore C49: removed on every exit, MG_KEEP_TEMP=1 keeps it
         CHECK(!ec);
         fs::create_directories(tmp, ec);
         CHECK(!ec);

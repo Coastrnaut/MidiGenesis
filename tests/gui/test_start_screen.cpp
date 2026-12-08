@@ -216,6 +216,10 @@ void TestStartScreen::aiJourneyWithinThreeActions() {
 }
 
 void TestStartScreen::offlineJourneyOneAction() {
+#ifdef Q_OS_MACOS
+    QSKIP("macOS has no Alt mnemonics (Qt turns them off), so the one-action Alt+O path does not exist there; "
+          "offlineJourneyTabEnter covers the keyboard path. A one-key macOS path is a UX decision (MAC-TEST-026 A).");
+#endif
     QTemporaryDir d;
     PointerCounter pointer;
     qApp->installEventFilter(&pointer);

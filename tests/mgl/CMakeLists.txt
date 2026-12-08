@@ -133,7 +133,7 @@ set_tests_properties(mgl.r6_decompile_overlap_lossless PROPERTIES PASS_REGULAR_E
 if(MIDIGENESIS_BUILD_QT)
     add_test(NAME mgl.decompile COMMAND mg_qt_tests test_mgl_decompiler)
     set_tests_properties(mgl.decompile PROPERTIES ENVIRONMENT
-        "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+        "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_QPA_PLATFORM=offscreen;QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
 
 # MG-831 (R6-255, RP-178 F4-04): a PICKUP sounds where the guide says (reference example, mgl.compile.pickup_empty) and the

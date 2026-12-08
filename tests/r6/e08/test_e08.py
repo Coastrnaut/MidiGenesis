@@ -123,13 +123,13 @@ class RealCtx:
         self.excluded.append((unit, reason))
 
     def workspace_import(self, config, source, into, seed):
-        r = subprocess.run([str(self.bins / "midigenesis_ws.exe"), "import", str(source), "--into", str(into),
+        r = subprocess.run([str(EP.exe(self.bins, "midigenesis_ws")), "import", str(source), "--into", str(into),
                             "--format", "mgl", "--seed", str(seed), "--json"], capture_output=True, timeout=300)
         return r.returncode, None
 
     def studio(self, config, program, args, request=None, timeout=300):
         try:
-            r = subprocess.run([str(self.bins / "midigenesis_ws.exe"), "studio", *args, "--json"], capture_output=True,
+            r = subprocess.run([str(EP.exe(self.bins, "midigenesis_ws")), "studio", *args, "--json"], capture_output=True,
                                timeout=timeout)
         except subprocess.TimeoutExpired:
             return None, None
@@ -196,7 +196,7 @@ def main(argv=None) -> int:
     c.expect(not imports & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"},
              f"no network or process module imported: {sorted(imports)}")
 
-    exe = Path(a.dev_bin or "") / "midigenesis_ws.exe"
+    exe = EP.exe(a.dev_bin or "", "midigenesis_ws")
     if not (a.dev_bin and exe.is_file()):
         print("skip: the real-binary runs need midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
