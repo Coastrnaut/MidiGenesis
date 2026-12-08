@@ -12,7 +12,17 @@ endforeach()
 set(MG_CL_LIB "${REPO}/scripts/experiments")
 set(MG_CL_SONGS "${REPO}/tests/fixtures/r6/main/songs")
 set(MG_CL_MOCKS "${REPO}/tests/cli/studio/provider/fixtures")
-file(REMOVE_RECURSE "${WORK}")
+# Each run writes to its own folder below WORK, so a run started after a timeout never shares files with processes
+# the timed-out run left behind (gate CF, cli.r6_operator_authored_replay). Older run folders are removed best effort;
+# a folder still in use by a leftover process stays until a later run.
+file(MAKE_DIRECTORY "${WORK}")
+file(GLOB _mg_cl_old_runs LIST_DIRECTORIES true "${WORK}/run-*")
+foreach(_mg_cl_old IN LISTS _mg_cl_old_runs)
+    file(REMOVE_RECURSE "${_mg_cl_old}")
+endforeach()
+string(TIMESTAMP _mg_cl_stamp "%Y%m%dT%H%M%S" UTC)
+string(RANDOM LENGTH 6 ALPHABET "abcdefghijklmnopqrstuvwxyz0123456789" _mg_cl_rand)
+set(WORK "${WORK}/run-${_mg_cl_stamp}-${_mg_cl_rand}")
 file(MAKE_DIRECTORY "${WORK}")
 file(WRITE "${WORK}/empty.txt" "")
 
