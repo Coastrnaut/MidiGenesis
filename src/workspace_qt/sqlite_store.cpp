@@ -1842,6 +1842,19 @@ SqliteWorkspaceStore::SqliteWorkspaceStore(std::unique_ptr<Impl> impl) : impl_(s
 
 SqliteWorkspaceStore::~SqliteWorkspaceStore() {
     if (!impl_) return;
+    if constexpr (mg::platform::kSqliteMayKeepWalAfterClose) {
+        // Chore F6-3b (macOS): leave no -wal/-shm behind. No wait (busy_timeout 0) and no fault hooks: when another
+        // connection still has the file open the statements fail and the files stay, as SQLite intends.
+        if (!impl_->readOnly && impl_->owner == std::this_thread::get_id()) {
+            QSqlDatabase db = QSqlDatabase::database(impl_->conn, false);
+            if (db.isOpen()) {
+                QSqlQuery q(db);
+                (void)q.exec(QStringLiteral("PRAGMA busy_timeout = 0"));
+                (void)q.exec(QStringLiteral("PRAGMA wal_checkpoint(TRUNCATE)"));
+                (void)q.exec(QStringLiteral("PRAGMA journal_mode = DELETE"));
+            }
+        }
+    }
     { QSqlDatabase::database(impl_->conn, false).close(); }
     QSqlDatabase::removeDatabase(impl_->conn);
 }
