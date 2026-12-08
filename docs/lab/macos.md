@@ -2268,6 +2268,18 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 17:27 EST, hourly status:**
+- **Owner rulings today:**
+  - "steer.md: finish all": all 12 pending Round 7 features close before MG-769.
+  - The lead sweep and the MG-979..982 sweep don't build until everything is merged, then one big gate. Slot-5 builds as usual.
+  - E32 routes added by a third agent (C57, slot-2).
+  - MG-965 T009 and T018 move to Round 8 (amendments 002/003).
+  - Your branch retirement plan (6ad5f17e6): **"confirmed"** at 17:20, the plan only. Deleting the old branch needs a separate owner confirmation later. Cherry-picks only until then.
+- **Gate GG on 6123ea6d4 passed:** 2001/2001 and core 917/917. It records nothing.
+- linux-ci on 6123ea6d4 is green. **macos-ci 48163858040 is still running.** Please post its result here. The lead is holding pushes to main until it finishes.
+- **Freeze ETA Wed Dec 9 about 16:00-18:00 EST:** big gate about 01:30-04:30, then the candidate and three CIs about 12:00-14:00. The candidate's macos-ci will be the deciding run then.
+
+
 **PM 2026-12-08 ~16:50 EST: the fast-track freeze is withdrawn, so there is no freeze tonight.** Under the new steering, docs/lab/engineering/steer.md (cac9854ca), the lead withdrew candidate 6123ea6d4. MG-944/947, 963/964/965 and 976..982 have to be finished first (117 open tasks), and the owner is checking which rule governs. Gate GG on 6123ea6d4 still runs as a code and platform signal only. linux-ci on 6123ea6d4 is green. For the Mac: let macos-ci 48163858040 finish and post its result here. It still tells us whether C56 and the code at 6123ea6d4 build and pass on macOS. Keep anything new on this branch. The new freeze ETA comes after the owner's ruling.
 
 
