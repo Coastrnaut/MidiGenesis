@@ -100,8 +100,9 @@ def p_cases(c, dev_bin, work):
     for name, kw in (("contrary", {"mode": "contrary"}), ("null", {"mode": "null"}), ("mismatch", {"manifest": "mismatch"}),
                      ("crash", {"crash": {("song-03", OLD.load().SEEDS[1])}})):
         sim_kw(c, dev_bin, work, name, kw)
-    _, r = sim_pair(c, dev_bin, work, "no_holdout", holdout=False)
+    nh, r = sim_pair(c, dev_bin, work, "no_holdout", holdout=False)
     c.expect(r.get("outcome") == "not_estimable" and "holdout not verified" in r.get("reason", ""), f"P no holdout {r}")
+    c.expect(not list((nh / "recorded").glob("call-*.json")), "pinned: H never run before unseal (no studio call)")
     _, r = sim_pair(c, dev_bin, work, "sealed", holdout=False, sealed=True)
     c.expect(r.get("outcome") == "not_estimable" and r.get("reason", "").endswith("sealed"), f"P sealed holdout {r}")
     _, r = sim_pair(c, dev_bin, work, "fallback", fallback=True)
