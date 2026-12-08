@@ -51,6 +51,12 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
     r.check(d.exit == 0 && d.str(c + "RECALL_BAR/value") == "0.9" && d.str(c + "FALSE_FLAG_BAR/value") == "0.02" &&
                 d.count(c + "SONGS/value") == 24 && d.count(c + "SEEDS/value") == 5 && d.isNull(c + "LIMIT/value"),
             "E48-084", "frozen settings: 0.9 recall, 0.02 false flags, 24 songs x 5 seeds, all statements: " + d.brief());
+    // The stored-arm inputs the old test read as mod.FACT_MAP and mod.STORED_DIR (old 134-135); hand-written from the old
+    // analysis text (scripts/experiments/e48/analysis.py at 92e93de18, lines 20-21).
+    r.check(d.exit == 0 && d.str(c + "FACT_MAP/value") == "tests/r6/e48/stored-fact-map.json", "E48-D01",
+            "FACT_MAP is the stored fact map tests/r6/e48/stored-fact-map.json: " + d.str(c + "FACT_MAP/value"));
+    r.check(d.exit == 0 && d.str(c + "STORED_DIR/value") == "tests/r6/critique/stored", "E48-D02",
+            "STORED_DIR is the stored corpus folder tests/r6/critique/stored: " + d.str(c + "STORED_DIR/value"));
     // The step list (the analysis's Python remainder) imports no network or process module.
     const std::string steps = stripCr(mgh::readBytes(e.args().src / "scripts/experiments/e48/analysis.py"));
     bool clean = !steps.empty();
