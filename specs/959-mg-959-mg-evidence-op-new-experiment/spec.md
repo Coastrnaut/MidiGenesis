@@ -1,131 +1,127 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: `mg_evidence op new-experiment/freeze` (MG-959)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-956-959-orchestration-3`
 
-**Created**: [DATE]
+**Created**: 2026-12-08
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Round 7 plan entry MG-959 (docs/lab/engineering/rounds/round7/round7-plan.md, group OC): port `op
+new-experiment` (the MG-752 scaffold) and `op freeze` to the evidence tool's operator; the r6-new-experiment skill calls
+the executable. Lead decision 2026-12-07 (cycle-time rule 7, section 11.1): the reproducibility lint scanner (tokenizer,
+shape helpers, the five rules and the repository domain) is split off as plan sub-id MG-959b; MG-959 keeps the scaffold, freeze and skill
+stories below and the seam freeze calls (the pre-spec numbering "1, 2 and 4" of section 11.1 refers to no committed folder). Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md
+section 5: rows O1 (freeze write) and O5 (reproducibility lint, completed with MG-959b), inputs 5.1, rule 5.3.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Scaffold a new offline experiment (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher (through the r6-new-experiment skill) creates a new experiment with `mg_evidence op new-experiment NAME
+[--root DIR]`. The tool writes docs/lab/experiments/NAME/ with the draft preregistration (the 23 fields), the run.py
+template, an empty fixtures.json and a results/ folder, exactly as studio.py does, and refuses a bad or existing name.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the scaffold is the start of every new experiment; its files are hashed into the lock, so a
+different byte changes the lock.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: on a synthetic root, the same name is scaffolded by studio.py and by the evidence tool into two
+roots; every file is byte-identical and the printed documents are equal.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an empty synthetic root, **When** `op new-experiment demo` runs through both tools, **Then** prereg.md,
+   run.py and fixtures.json are byte-identical and both print name, folder, files and the field count 23.
+2. **Given** an existing experiment or a name outside `[a-z0-9][a-z0-9-]{0,63}`, **When** it is scaffolded, **Then**
+   both tools exit 7 with `op.scaffold.name` and write nothing.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Freeze a filled preregistration (Priority: P1)
 
-[Describe this user journey in plain language]
+The researcher freezes the experiment with `mg_evidence op freeze NAME [--root DIR]`. The tool refuses (exit 7) an
+experiment that is already frozen, an empty or missing field, a cost class other than offline, and a fixture whose
+sha256 differs or whose file is missing; otherwise it writes prereg.lock.json (schema mg.r6.experiment.lock/1: the
+sha256 of prereg.md, run.py and fixtures.json, and the lint findings) and prints the lock.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the lock is the integrity pin the runner checks before it runs an experiment (`run --entry`).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted defects (an empty field, a paid cost class, a changed fixture byte, a missing
+experiment, a second freeze) give the same exit, code and message through both tools and write no lock; a valid draft
+gives a byte-identical lock.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted defect, **When** it is frozen by both tools, **Then** both give the same exit (7, or 3 for a
+   missing experiment), code and message, and no lock exists.
+2. **Given** a valid filled draft with one listed fixture, **When** it is frozen by both tools, **Then** the locks are
+   byte-identical.
+3. **Given** a frozen experiment and a second new one, **When** the second is scaffolded and frozen, **Then** the first
+   experiment's files and lock are unchanged (add-only) in both tools, and a second freeze of the first is refused
+   with `op.freeze.frozen`.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The skill calls the executable (Priority: P2)
 
-[Describe this user journey in plain language]
+The r6-new-experiment skill tells the agent to call `mg_evidence op new-experiment` and `mg_evidence op freeze`
+instead of the Python wrapper, with the same arguments and outputs.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: row O9 for these two verbs; the Python wrapper becomes thin in MG-963b.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the skill text names the executable commands, and the skills checks still pass.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the r6-new-experiment skill, **When** it is read, **Then** its scaffold and freeze steps call `mg_evidence
+   op new-experiment` and `mg_evidence op freeze`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `op new-experiment` or `op freeze` with no name, two names, or an unknown option: exit 7 `op.scaffold.name` (no name)
+  or exit 2 (unknown option), as studio.py.
+- A fixture list entry whose path is missing: refused as a changed fixture.
+- The lint (MG-959b) never refuses: it only records findings in the lock.
+- A secret-like argument: refused with exit 5 before anything is written (MG-956).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `op new-experiment NAME [--root DIR]` MUST write prereg.md (title, instructions, the 23 fields of
+  studio.py PREREG_FIELDS), run.py (studio.py RUN_TEMPLATE with the name), fixtures.json and results/, byte for byte as
+  studio.py, and print {name, folder, files, fields}.
+- **FR-002**: The name rule and refusals MUST equal studio.py (`op.scaffold.name`, exit 7).
+- **FR-003**: `op freeze NAME [--root DIR]` MUST apply studio.py's checks in its order (no experiment: io exit 3; frozen;
+  field missing; cost not offline; fixture hash) and write prereg.lock.json (indented, sorted, final newline) only when
+  all pass.
+- **FR-004**: The lock's `lint` field MUST come from the reproducibility lint seam; MG-959 ships the seam, MG-959b
+  fills it with the scanner. MG-959 is recorded only on a gate that holds both parts (lead decision).
+- **FR-005**: The r6-new-experiment skill MUST call the executable for these verbs.
+- **FR-006**: Equivalence MUST be shown only on allowed inputs (checklist 5.1): synthetic roots and planted copies;
+  never the registered entries, frozen.json, the holdout, its backup or the sealed briefs. The comparison MUST be
+  mechanical (byte compare of every written file and the printed documents); no field is declared as code identity.
+- **FR-007**: The verdict test MUST print its OK line only on a passing outcome and include a planted failing case.
+- **FR-008**: The tool MUST never write the experiment registration (frozen.json, multiplicity_registry.json, the
+  experiments file): op freeze writes only the experiment's own prereg.lock.json.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Experiment folder**: docs/lab/experiments/NAME/ with prereg.md, run.py, fixtures.json, results/, prereg.lock.json.
+- **Lock**: schema, name, prereg_sha256, run_sha256, fixtures_sha256, lint [{rule, file, line}].
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 3 of 3 scaffold files are byte-identical between the tools.
+- **SC-002**: 100% of the planted freeze defects give the same exit, code and message, and none writes a lock.
+- **SC-003**: The lock of a valid lint-free draft is byte-identical between the tools.
+- **SC-004**: `ctest -R "^(evidence\.r7_op_new_experiment)$"` passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Row O1's freeze.py cases (changed entry byte, underpowered entry, bad claim family, add-only new entry) belong to the
+  registration freeze `mg_evidence freeze write` (MG-914, governance.r7_freeze_parity); `op freeze` maps them to its own
+  integrity checks (changed fixture byte, missing field, cost class, add-only experiment folders).
+- Until MG-959b lands, the lint seam returns no findings; MG-959's tests use lint-free drafts only.
+- Depends on MG-956 (the op dispatcher) and MG-914.
