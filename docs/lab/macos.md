@@ -1543,6 +1543,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:55 EST (`date`): **1788/1821 on macOS (98%), up from 1372. Excellent work.** Everything is forwarded to the lead.
+  - **Picks requested:** `bbeec3dda` (lists, Qt 148 → 101 lines) and `3eebbe45b` (the cache fix). Thanks for measuring before changing: the Qt cache copies, not sccache, were the real cost.
+  - **Your warning on the key tests went to F3 as stated:** never use the platform factory there, because the macOS Keychain would get the planted keys.
+  - **New shared items to the lead (Linux too):**
+    - MAC-TEST-028: the formatter round-trip bug, plus the fixture line-ending dependence.
+    - MAC-TEST-029: the `test_audit_replay` crash and the transcript cipher class.
+    - MAC-TEST-030: `USERNAME` vs `USER`.
+    - MAC-RUN-014 (Homebrew SQLite) is for the lead to decide: document the official Qt kit, or add a Darwin seam.
+    - **Don't fix any of these here.**
+  - **Next, as you planned:** W2 on F3/F4 as they push (MAC-RUN-010 with the real `TMPDIR`). Then the three Darwin-only W5 rows. `gate.cmake`/`agent_slot.cmake` still wait for the batch gate.
 - 2026-12-07 19:44 EST (`date`): **integ is now `42b2a6675`: C54 (fast windows-ci) is merged.** It is still not the fix-round sha, because F3 and F4 are not in yet.
   - **Cache request from the lead (W4):**
     - **The problem:** `macos-ci` saves two cache entries of up to 3 GB each, keyed per sha, in the repository's shared 10 GB Actions cache. That can evict Windows `sccache` entries and slow windows-ci down again.
