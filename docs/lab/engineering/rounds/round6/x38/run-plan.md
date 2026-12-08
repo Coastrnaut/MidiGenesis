@@ -110,3 +110,24 @@ worst case would cross the remaining cap is not started.
 Open point for the lead (Phase B): `--share` takes research or engineering only; the 100 USD reserve is never
 selectable by a flag (resolveShare, tests/tools/real_validation.cpp). The share to charge for the buffer money, and
 its --cap, must be named in the Phase B go.
+
+## Dry-run worst cases (chore C33, 2026-12-08 01:05 UTC, 0 USD, nothing sent)
+`real_validation bench --provider claude --effort low --dry-run yes` (max_tokens 8192, repairs 2, tool iterations 6):
+| Sub-run | Cells | Requests worst per cell | Worst USD |
+|---|---|---|---|
+| claude-direct-mgl seed 2026 P001-P030 | 30 | 3 | 22.357455 |
+| claude-direct-mgl seed 7 P001-P026 | 26 | 3 | 19.376520 |
+| claude-tools seed 2026 P001-P030 | 30 | 18 | 383.859630 |
+| claude-tools seed 7 P001-P025 | 25 | 18 | 319.883670 |
+claude-direct-mgl fits the cap (41.73 USD worst); claude-tools does not under the "stop before a source whose dry-run
+worst case would cross the remaining cap" rule (the record spent 13.02 USD on both arms together). The per-request wire
+guard still refuses any single request that would cross the cap, so a run cannot overspend; whether claude-tools may
+start on that per-request guard instead of the per-source worst case is for the lead and owner to decide.
+
+## Phase A progress
+- Binaries: C:\GIT\MidiGenesis\out\x38-bin\6d4cc7969 (mg_qt_tests.exe sha256 ef9541f2..., midigenesis.exe a902d2ae...,
+  Qt 6.11.1 msvc2022_64 DLLs and tls/platform plugins copied beside them; bin-manifest.sha256).
+- MG-286 local-llm started 2026-12-08T01:10:22Z (.autonomy/evidence/MG-286/regen-20261208T011022Z-local-llm). First
+  request: 8192 max_tokens, 131 s, cap stop with 8128 reasoning tokens (the record had 327 local cap stops).
+- Run scripts: run_mg286_local.sh, run_mg375_local.sh, finalize.sh (bash) and attempts.py (offline recompute) in
+  C:\GIT\MidiGenesis\out\x38-tools; copies of the bash scripts are committed beside this plan at the end of Phase A.
