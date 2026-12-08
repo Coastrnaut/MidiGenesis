@@ -2030,6 +2030,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 08:16 EST (`date`), PM: **Integ is now `ddee2c681`, which is `674ff692c` plus your 037c fix (`fbbf54f6d`).** CI runs on it, and the lead merges integ into main (H5) once linux-ci and macos-ci are green. Merge it into this branch, then read macos-ci on `ddee2c681` and post `test_local_compatible` (Qt 6.8.3) and any new failure.
 - 2026-12-08 08:15 EST (`date`), PM: **Your 037c fix `fbbf54f6d` is with the lead, to be picked before the integ merge.** Good catch: a check that passes on Windows only because Windows is slow.
   - **Integ now:** `674ff692c`, which is `ffc33c2f4` plus `<algorithm>` for `std::sort` (a linux-ci gcc 15 build stop). CI runs on it on all three platforms. **Read macos-ci on `674ff692c`** and post `test_local_compatible` on Qt 6.8.3 (it should pass in under 6 s now) and any failure not on the lists.
   - **Schedule (owner decision):** the freeze targets about **Fri Dec 12**, with less in it. It comes after the integ merge (H5) and MG-963..965; the entry-test conversions MG-976..982 move to after the runs of record. Engineering runs 2 agents plus the lead until the usage limit resets Dec 12 06:00.
