@@ -36,7 +36,7 @@ filled at the final merge of main if it has landed). The check runs through the 
 
 ## Phase 5: User Story 3 - the check (P2)
 
-- [ ] T013 [US3] Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` through the build token at below-normal priority; `governance.r7_equivalence_report` prints its OK line; keep the log path for the commit message
+- [X] T013 [US3] Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` through the build token at below-normal priority; `governance.r7_equivalence_report` prints its OK line; keep the log path for the commit message
 
 ## Phase 6: Polish
 
@@ -53,3 +53,12 @@ filled at the final merge of main if it has landed). The check runs through the 
 ## Implementation strategy
 
 - MVP: Phase 2 and US1 with status `in-progress`; US2 completes the gate.
+
+## Evidence (2026-12-08, slot-1)
+
+- T013: `ctest --preset agent-ninja-release -R ^governance\.` 296/296 passed (2 skipped by their own conditions) on
+  59f5be372; `-R ^docs\.` 48/48 passed; `governance.r7_equivalence_report` prints
+  `r7_equivalence_report: OK (9 rows, 42 entries, 8 planted)`.
+- Converge (2026-12-08): converged against spec, plan and tasks; nothing appended. Open outside the codebase: research
+  confirms the MG-962 path-map section (ed4c34198845) and commits deviation-log rows D1-D26; then the report turns
+  `complete`. E06 row fills in when MG-931's log reaches main.
