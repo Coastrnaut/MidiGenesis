@@ -1,0 +1,1 @@
+Rate of parallel perfect intervals sits at if I read it right, 39% for main-01.

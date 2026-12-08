@@ -1,0 +1,12 @@
+# MG-979 E48 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted case) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e48,tests/r6/runner,tests/r6/critique,scripts/experiments
+e48-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e48/analysis.py|RECALL_BAR, FALSE_FLAG_BAR = 0.9, 0.02|RECALL_BAR, FALSE_FLAG_BAR = 0.95, 0.02|--plant-override RECALL_BAR=0.95
+perfect-inv-1|mutation|tests/r6/e48/test_e48.py|res, sim = run()  # US1-1 a perfect checker|res, sim = run(commands=False)  # US1-1 a perfect checker|--case-alias perfect=no-commands
+planted-inv-1|mutation|tests/r6/e48/test_e48.py|res, _ = run(judge=lambda st: "supported" if st["label"] == "contradicted" else st["label"])  # US1-2|res, _ = run()  # US1-2|--case-alias contradiction-blind=perfect
+planted-inv-2|mutation|tests/r6/e48/test_e48.py|res, _ = run(judge=lambda st: "contradicted" if st["id"] in sup else st["label"])  # US1-3|res, _ = run()  # US1-3|--case-alias over-flagging=perfect
+planted-inv-3|mutation|tests/r6/e48/test_e48.py|res, sim = run(commands=False)|res, sim = run()|--case-alias no-commands=perfect
+stored-inv-1|mutation|tests/r6/e48/test_e48.py|arm = mod.stored_arm(sim, stand_in)|arm = mod.stored_arm(sim, [])|--case-alias stored-stand-in=perfect

@@ -1,0 +1,1 @@
+In main-22, the song.energy_curve_fit figure of 1.00 is located in bars 17-24.

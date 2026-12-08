@@ -1,0 +1,1 @@
+In VERSE_2, main-01 shows a song.hook_recurrence value of 1.00.

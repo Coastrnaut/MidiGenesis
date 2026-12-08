@@ -1,0 +1,1 @@
+In main-01, melody.stepwise_ratio is 0.37.

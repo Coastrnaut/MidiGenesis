@@ -1,0 +1,1 @@
+In main-08, interval.leap_ratio is 0.18.

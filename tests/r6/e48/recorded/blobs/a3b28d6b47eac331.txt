@@ -1,0 +1,1 @@
+In main-23, the song.section_contrast figure of 0.00 is located in CODA.
