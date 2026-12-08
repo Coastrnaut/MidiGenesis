@@ -1,0 +1,15 @@
+{
+ "schema": "mg.r7.entry_case/1",
+ "entry": "E17",
+ "case": "explo-refused",
+ "origin": "tests/r6/e17/test_e17.py planted cases through the MG-932 harness recorder (tests/r6/e17/test_e17_entry.py Rec) and the step list (scratch driver; no product binary for seam values) scenario 0026",
+ "args": [
+  "--mode",
+  "dry"
+ ],
+ "overrides": {},
+ "captured_exit": 0,
+ "base": "base",
+ "files": [],
+ "root": "variants"
+}

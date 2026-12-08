@@ -1,0 +1,72 @@
+{
+ "command": "plan apply",
+ "content_hash": "07870b9a846e03d633fb9c93df3e11c4f5f301023d07ef1b0917aeeb403bb40b",
+ "dry_run": true,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan bad_register-00.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.contradiction",
+    "column": 54,
+    "hint": "write REGISTER C3..C5",
+    "line": 19,
+    "message": "register low C5 is above high C3",
+    "path": "/tracks/2/register",
+    "severity": "error",
+    "source": "validation"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 19,
+    "message": "track 'KEYS' runs engine comp_block without REGISTER, so it may use the whole A0..C8 (21..108) range",
+    "path": "/tracks/2",
+    "severity": "warning",
+    "source": "lint"
+   }
+  ],
+  "errors": 1,
+  "file": "bad_register-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "6a173118987c8dec117649db2215ccec7f6bc6dd86457d6a31e3a65a8e018c9e",
+  "warnings": 1
+ },
+ "revision": "rev_01a25544-d287-7d29-8db0-834d078e5ca5",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

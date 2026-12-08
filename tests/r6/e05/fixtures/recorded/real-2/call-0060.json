@@ -1,0 +1,31 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "diagnostics": [],
+  "errors": 0,
+  "file": "title-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing",
+   "lint.band.sustained_overlap",
+   "lint.theme.loop_length",
+   "lint.theme.section_length",
+   "lint.theme.strong_beat_chord",
+   "lint.directive.no_effect"
+  ],
+  "lint_rules_skipped": [],
+  "sha256": "9663fc8eba7dcfd48baf9bfe39107d4a1768354f3ea08153c83f2f948b01c701",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

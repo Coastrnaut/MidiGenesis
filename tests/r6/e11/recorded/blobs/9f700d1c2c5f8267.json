@@ -1,0 +1,36 @@
+{
+ "schema": "midigenesis.r6.brief_targets.v1",
+ "brief_id": "main-02",
+ "tempo_bpm": {
+  "value": 100,
+  "stated_in_text": true
+ },
+ "metre": {
+  "value": "4/4",
+  "stated_in_text": true
+ },
+ "key": {
+  "value": "C major",
+  "stated_in_text": true
+ },
+ "length_bars": {
+  "value": 32,
+  "stated_in_text": false
+ },
+ "sections": {
+  "value": [
+   {
+    "name": "verse",
+    "bars": 8
+   },
+   {
+    "name": "chorus",
+    "bars": 8
+   }
+  ],
+  "stated_in_text": true
+ },
+ "hints": {
+  "genre": "pop"
+ }
+}

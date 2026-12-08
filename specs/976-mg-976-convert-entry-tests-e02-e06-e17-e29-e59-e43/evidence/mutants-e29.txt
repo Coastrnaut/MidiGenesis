@@ -1,0 +1,10 @@
+# MG-976 E29 mutation run (mutation-run.cmake -DMUTANTS=<this file>): one inverted planted input per assertion-map group,
+# the same change made in a scratch copy of the old test and through `--mutate <name>` in the converted test. Both sides
+# must fail each one. The dry-run line also turns the old dry run on (its trigger was the `--dry` argument): the extra
+# BOUNDS entry is appended inside the replaced condition, so the old dry run plants one brief but bounds to two.
+e29|e29_primary-inv-1|e29|elif self.mode != "O_better" and False in note:|elif self.mode == "never" and False in note:
+e29|e29_guards-inv-1|e29|checks.append({"id": "seam.energy_jump", "satisfied": True})|checks.append({"id": "seam.other_jump", "satisfied": True})
+e29|e29_crash-inv-1|e29|crash="main-02<BAR>2<BAR>loop"|crash="main-02<BAR>2<BAR>resample"
+e29|e29_recorded-inv-1|e29|"seed": 9, "grade": "bindable", "reason": "mgl_sha256_mismatch"|"seed": 9, "grade": "bindable", "reason": None
+e29|e29_offline-inv-1|e29|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}
+e29|e29_dry_run-inv-1|e29|if argv is None and "--dry" in sys.argv:|if a.dev_bin and BOUNDS.append(('SONG_IDS = ["main-01"]', 'SONG_IDS = ["main-01", "main-02"]')) is None:|dry

@@ -1,0 +1,1 @@
+The rate of parallel perfect intervals of main-08 measures 0.096.

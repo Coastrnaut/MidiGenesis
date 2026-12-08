@@ -1,0 +1,82 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan bad_key-01.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.unknown_scale",
+    "column": 5,
+    "hint": "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor",
+    "line": 5,
+    "message": "unknown scale 'purple'",
+    "path": "/key/mode",
+    "severity": "error",
+    "source": "validation"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 17,
+    "message": "track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range",
+    "path": "/tracks/0",
+    "severity": "warning",
+    "source": "lint"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 20,
+    "message": "track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range",
+    "path": "/tracks/3",
+    "severity": "warning",
+    "source": "lint"
+   }
+  ],
+  "errors": 1,
+  "file": "bad_key-01.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "1b24414537bdee6c2631ad6449dcf7c3d7531a1a7377b782489757a3653359db",
+  "warnings": 2
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

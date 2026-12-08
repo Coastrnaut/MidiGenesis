@@ -1,0 +1,8 @@
+{
+ "plan": "@SRC@/tests/fixtures/r6/main/songs/main-02.mgl",
+ "seeds": [
+  11000033,
+  11000034,
+  11000035
+ ]
+}

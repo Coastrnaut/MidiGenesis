@@ -1,0 +1,8 @@
+case e39-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case cases-inv-1 kind=mutation old=fail new=fail agree=yes
+case cases-inv-2 kind=mutation old=fail new=fail agree=yes
+case cases-inv-3 kind=mutation old=fail new=fail agree=yes
+case cases-inv-4 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7

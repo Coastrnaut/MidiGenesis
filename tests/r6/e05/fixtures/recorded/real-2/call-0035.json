@@ -1,0 +1,62 @@
+{
+ "command": "plan apply",
+ "content_hash": "07870b9a846e03d633fb9c93df3e11c4f5f301023d07ef1b0917aeeb403bb40b",
+ "dry_run": true,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan unknown_engine-00.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.unknown_engine",
+    "column": 21,
+    "hint": "list registered strategies with `midigenesis catalog`",
+    "line": 19,
+    "message": "engine 'no_such_engine' is not a registered strategy",
+    "path": "/tracks/2/engine",
+    "severity": "error",
+    "source": "validation"
+   }
+  ],
+  "errors": 1,
+  "file": "unknown_engine-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "611fb84f6ae35e0d7d6dd99a95c573f84cf595f496baa857148692c4f662dd60",
+  "warnings": 0
+ },
+ "revision": "rev_01a25544-d09a-7c0e-be06-c6068cc47706",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

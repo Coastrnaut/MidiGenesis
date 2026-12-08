@@ -1,0 +1,11 @@
+# MG-978 E51 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted case) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e51,tests/r6/runner,tests/r6/theory/fixtures,tests/r6/theory/fixtures-v2,scripts/experiments
+e51-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e51/analysis.py|PASS = 0.90|PASS = 0.50|--plant-override PASS=0.5
+perfect-inv-1|mutation|tests/r6/e51/test_e51.py|res, sim, dis = run()  # US1-1|res, sim, dis = run(miss="vl.voice_crossing")  # US1-1|--case-alias perfect=missed-rule
+planted-inv-1|mutation|tests/r6/e51/test_e51.py|res, _, _ = run(miss="vl.voice_crossing")  # US1-2|res, _, _ = run()  # US1-2|--case-alias missed-rule=perfect
+planted-inv-2|mutation|tests/r6/e51/test_e51.py|res, sim, _ = run(commands=False)|res, sim, _ = run()|--case-alias no-commands=perfect
+planted-inv-3|mutation|tests/r6/e51/test_e51.py|res, _, dis = run(extra={pid: fake})|res, _, dis = run()|--case-alias product-false-positive=perfect

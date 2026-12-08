@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E11", "case": "paper-differs", "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario 0002", "root": "default", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"], "POOL_SIZE": 6, "SEED_BASE": 11000000}, "captured_exit": 0, "base": "census",
+ "files": [
+  {"path": "steps.json", "blob": "cede57b29842bee9.json", "sha256": "cede57b29842bee9b9e2e3f16a42dcf2ea2c364e81e0a1d8713b5eaefa9e2da1"}
+ ]}

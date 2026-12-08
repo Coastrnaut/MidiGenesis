@@ -1,0 +1,1 @@
+In main-01, rhythm.pattern_similarity is 0.81.

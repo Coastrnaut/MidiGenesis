@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-04 is 1.000. The harmony.chord_tone_ratio of main-04 is 0.936. The harmony.dissonance_rate of main-04 is 0.098. The harmony.cadence_strength of main-04 is 0.000. The harmony.harmonic_rhythm_regularity of main-04 is 1.000.

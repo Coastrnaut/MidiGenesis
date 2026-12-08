@@ -1,0 +1,29 @@
+{
+ "command": "lab perturb",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 908,
+  "input": {
+   "name": "song.mid",
+   "sha256": "2747963d4cbe7ec47cce60e1adbbe529ab1a47ed411de1c8b953816dc825b5b0"
+  },
+  "kind": "displace",
+  "level": 2,
+  "moved": 10,
+  "out": "displace-2.mid",
+  "outcome": "perturbed",
+  "pair": null,
+  "plan": null,
+  "schema": "mg.lab.perturb/1",
+  "seed": 20261205,
+  "sha256": "e3f6867c09d8a12eb3058871cabdfdca37f508b9b3670593a41059cfe793a72d",
+  "status": "perturbed",
+  "strength": 0.15,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

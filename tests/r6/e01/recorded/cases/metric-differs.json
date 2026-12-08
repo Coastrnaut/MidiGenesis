@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "metric-differs", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario metric-differs", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
+ "files": [
+  {"path": "recorded/call-0027.json", "blob": "95bbff8310046427.json", "sha256": "95bbff83100464273bdd94724ccbd69a150b8f5888a9fdf55b11680419f90097"}
+ ]}

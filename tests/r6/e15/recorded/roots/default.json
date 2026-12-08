@@ -1,0 +1,7 @@
+{"schema": "mg.r7.entry_root/1", "entry": "E15", "root": "default",
+ "files": [
+  {"path": "tests/fixtures/r6/main/briefs/main-01.md", "blob": "1de683374adec003.md", "sha256": "1de683374adec003a7c20b3928750095a8edf854c3196bcdf7246a9aafb33bb5"},
+  {"path": "tests/fixtures/r6/main/briefs/main-02.md", "blob": "5cc1c31cf8c0d963.md", "sha256": "5cc1c31cf8c0d963a8a5988baef31a3c962da474cd8aa21f40f56860aa54da88"},
+  {"path": "tests/fixtures/r6/main/songs/main-01.mgl", "blob": "2bfcf2c4db6719a6.mgl", "sha256": "2bfcf2c4db6719a677971b8d655951d0cf26bcd2ec2b800f06c89af7014dbc6c"},
+  {"path": "tests/fixtures/r6/main/songs/main-02.mgl", "blob": "7c092139497c0ba5.mgl", "sha256": "7c092139497c0ba53c91f24d38d3051bc73b54dff346f509988dd46402d34c49"}
+ ]}

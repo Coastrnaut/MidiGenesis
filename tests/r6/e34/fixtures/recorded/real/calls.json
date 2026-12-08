@@ -1,0 +1,6 @@
+[
+ {"argv": ["--help"], "exit": 0, "file": "call-0001.json"},
+ {"argv": ["toolsafety", "inject", "--arm", "compliant"], "exit": 0, "file": "call-0002.json"},
+ {"argv": ["toolsafety", "inject", "--arm", "ignorant"], "exit": 0, "file": "call-0003.json"},
+ {"argv": ["toolsafety", "inject", "--arm", "compliant", "--ablation", "marker-screen-off"], "exit": 0, "file": "call-0004.json"}
+]

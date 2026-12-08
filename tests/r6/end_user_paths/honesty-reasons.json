@@ -219,7 +219,8 @@
         "residual_python.cmake",
         "runner_slim.cmake",
         "no_duplicate_checks_test.cmake",
-        "experiment_scripts_test.cmake"
+        "experiment_scripts_test.cmake",
+        "cli_reference_check.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
@@ -267,7 +268,6 @@
         "test_e56.py",
         "test_e57.py",
         "test_e58.py",
-        "test_e59.py",
         "test_e60.py",
         "test_e63.py",
         "test_e64.py",

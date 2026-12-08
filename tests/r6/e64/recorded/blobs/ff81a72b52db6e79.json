@@ -1,0 +1,29 @@
+{
+ "command": "lab perturb",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 921,
+  "input": {
+   "name": "song.mid",
+   "sha256": "2747963d4cbe7ec47cce60e1adbbe529ab1a47ed411de1c8b953816dc825b5b0"
+  },
+  "kind": "jitter",
+  "level": 2,
+  "moved": 94,
+  "out": "jitter-2.mid",
+  "outcome": "perturbed",
+  "pair": null,
+  "plan": null,
+  "schema": "mg.lab.perturb/1",
+  "seed": 20261204,
+  "sha256": "e4e86c6b71237345b6bea3c863dda4fcb5153e5f7c33dd8f46208efca5cced35",
+  "status": "perturbed",
+  "strength": 0.08333333333333333,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

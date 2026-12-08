@@ -1,0 +1,8 @@
+{"schema": "mg.r7.entry_root/1", "entry": "E11", "root": "real-dev",
+ "files": [
+  {"path": "scripts/experiments/e11/test-overrides.json", "blob": "8a3f6a3d96823275.json", "sha256": "8a3f6a3d9682327571baaf540b9f8b04f0e609893b22a68877f01530ebe2a7d5"},
+  {"path": "tests/fixtures/r6/main/sidecars/main-01.targets.json", "blob": "86752cce2b0a942f.json", "sha256": "86752cce2b0a942fefeb302c1c3b27a747289d75a5a458a32011972cab1f7382"},
+  {"path": "tests/fixtures/r6/main/sidecars/main-02.targets.json", "blob": "9f700d1c2c5f8267.json", "sha256": "9f700d1c2c5f82671b4baf4c5a4f2c49fb9e8302f52c4a1eaf68dea19ffa20fb"},
+  {"path": "tests/fixtures/r6/main/songs/main-01.mgl", "src": "tests/fixtures/mgl/genres/pop.mgl", "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"},
+  {"path": "tests/fixtures/r6/main/songs/main-02.mgl", "src": "tests/fixtures/mgl/genres/rock.mgl", "sha256": "e64228edc946af2f52c73decad373f42975577d9918dbd580a3f0c0306b1b9a9"}
+ ]}

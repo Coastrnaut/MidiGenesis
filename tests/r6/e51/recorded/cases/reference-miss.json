@@ -1,0 +1,17 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E51", "case": "reference-miss", "origin": "research.r7_equiv_e51 scenario reference-miss", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "RESAMPLES": 200, "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]}, "captured_exit": 0, "base": "perfect",
+ "files": [
+  {"path": "reference/rg.above-chorale-k01maj-0122.json", "blob": "64dfc07a92744f89.json", "sha256": "64dfc07a92744f89c9fee249780f6eaadc8d09e159bd7e09044f77f2ae2e7004"},
+  {"path": "reference/rg.above-chorale-k04maj-0128.json", "blob": "2c194d6d06c55407.json", "sha256": "2c194d6d06c5540711f7a61283c5cdc9667c13aae0ae46e5d7089d4dacc0de35"},
+  {"path": "reference/rg.above-pop-k02maj-0124.json", "blob": "384485a1b957b6ac.json", "sha256": "384485a1b957b6ac15c0f2d781235e1d5c750bf58f42a17f07441f1cd8bd58c7"},
+  {"path": "reference/rg.above-pop-k05maj-0130.json", "blob": "07c25ea85369c9dc.json", "sha256": "07c25ea85369c9dc15976090e2de216e97b19fb89a2f050ead59901949d44b4d"},
+  {"path": "reference/rg.above-two_voice-k00maj-0120.json", "blob": "3b4fc05cff70ee0f.json", "sha256": "3b4fc05cff70ee0fb5a77e81a71f5c0e8e82447e027929d648d95be8532892f6"},
+  {"path": "reference/rg.above-two_voice-k03maj-0126.json", "blob": "5dce594c9d1327d3.json", "sha256": "5dce594c9d1327d3b43e914023c3bf02b4276e16c5f6e31355d01553982cddb2"},
+  {"path": "reference/rg.below-chorale-k01min-0123.json", "blob": "6ce549136aa39b1c.json", "sha256": "6ce549136aa39b1cff55521dbdd548d8ae88d3494ced1edc81985c13c3598b6e"},
+  {"path": "reference/rg.below-chorale-k04min-0129.json", "blob": "d1f6ead22535ce88.json", "sha256": "d1f6ead22535ce88a588932b8e4133038ddebae4e72eaddb703f0c3486d196d1"},
+  {"path": "reference/rg.below-pop-k02min-0125.json", "blob": "daa268f046c2e6f3.json", "sha256": "daa268f046c2e6f36b7436a775b65af94206b242b5b8acce6d3a576f5fe81e69"},
+  {"path": "reference/rg.below-pop-k05min-0131.json", "blob": "f27aecf1cb296c54.json", "sha256": "f27aecf1cb296c54e7fea7cf6014d0f7f38751d30fe96dfd228f1a29ff906230"},
+  {"path": "reference/rg.below-two_voice-k00min-0121.json", "blob": "2b1e41b469a1cd7d.json", "sha256": "2b1e41b469a1cd7da65ee54836957a0d49cbd68244e9f3a9ce819853d3f1a322"},
+  {"path": "reference/rg.below-two_voice-k03min-0127.json", "blob": "683cb23f94bd0a90.json", "sha256": "683cb23f94bd0a906767c8447ced540640ece745708b8adbc69dde32e42dd4ea"},
+  {"path": "reference/we-8a.json", "blob": "6020768913e30684.json", "sha256": "6020768913e3068481e641907ece27da6f355bf405ebd5062c524ca888d41cf4"},
+  {"path": "steps.json", "blob": "1a0627e1177aa9f0.json", "sha256": "1a0627e1177aa9f0f40fc63b4612fb8606b31a00010e763f55d13d9a2219277b"}
+ ]}

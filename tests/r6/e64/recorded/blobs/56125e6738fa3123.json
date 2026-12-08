@@ -1,0 +1,27 @@
+{
+ "command": "smf write",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 908,
+  "from": {
+   "name": "identity-notes.json",
+   "sha256": "bd73af5dbab18943cd6f3cdef2d7958a7ac8ede141c9390c2f05d3fcaae63950"
+  },
+  "layout": "events",
+  "like": {
+   "name": "song.mid",
+   "sha256": "2747963d4cbe7ec47cce60e1adbbe529ab1a47ed411de1c8b953816dc825b5b0"
+  },
+  "notes": 96,
+  "out": "writer-identity.mid",
+  "schema": "mg.smf.write/1",
+  "sha256": "2747963d4cbe7ec47cce60e1adbbe529ab1a47ed411de1c8b953816dc825b5b0",
+  "tracks": 4,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

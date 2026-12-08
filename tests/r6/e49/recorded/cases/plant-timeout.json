@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "plant-timeout", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario plant-timeout", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
+ "files": [
+  {"path": "recorded/call-0008.json", "blob": "ab345b8546e2e7a8.json", "sha256": "ab345b8546e2e7a8339eab335477e2632dceb7fbd13b13ec24473a43b96fef79"}
+ ]}

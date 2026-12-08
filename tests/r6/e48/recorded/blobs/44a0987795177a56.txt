@@ -1,0 +1,1 @@
+In main-09, the song.section_contrast figure of 0.54 is located in HEAD_2.

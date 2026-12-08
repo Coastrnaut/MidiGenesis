@@ -1,0 +1,55 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 17,
+    "message": "track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range",
+    "path": "/tracks/0",
+    "severity": "warning",
+    "source": "lint"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 20,
+    "message": "track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range",
+    "path": "/tracks/3",
+    "severity": "warning",
+    "source": "lint"
+   }
+  ],
+  "errors": 0,
+  "file": "tempo_edge-01.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing",
+   "lint.band.sustained_overlap",
+   "lint.theme.loop_length",
+   "lint.theme.section_length",
+   "lint.theme.strong_beat_chord",
+   "lint.directive.no_effect"
+  ],
+  "lint_rules_skipped": [],
+  "sha256": "f3003fec56d65b6354fbdeb90e6009cb1beaf45d67ba379d0820b230a9892bd9",
+  "warnings": 2
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "plan: lint.register.missing: track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range",
+  "plan: lint.register.missing: track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range"
+ ]
+}

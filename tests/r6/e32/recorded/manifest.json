@@ -1,0 +1,1207 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E32",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-976..982): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/01f0a99f6f778706.json",
+   "sha256": "01f0a99f6f778706e42579022b65e2f37bfbc47856adae2f392b1fac0ad217f8",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/029d61c22d157b21.json",
+   "sha256": "029d61c22d157b219cbed67ab039392bb573370fafe6c690bbf6c89549fe906c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0369677c7467aff8.json",
+   "sha256": "0369677c7467aff891b935086865117c8e394c9372f9af5369665c9f501a9776",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/03fa08900e5926f0.json",
+   "sha256": "03fa08900e5926f088f0c4e008b365280e4db934ca6107612505b97bafd8905a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/044d5b768afea9be.json",
+   "sha256": "044d5b768afea9be4c663d7f11377dbd1e89493529bb243b8b891f4a89ad8671",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/04f872cbf2861d32.json",
+   "sha256": "04f872cbf2861d32518d3d4574f91dbbfccaed4a6ce0358e96695fdf5bc1b9da",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/073ba30cda60a160.json",
+   "sha256": "073ba30cda60a160189558a4af777031bf9d08d5fbfe9a31dbdf47855756ac95",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/079e795806847cd4.json",
+   "sha256": "079e795806847cd4dd19a753a34de8d5f526e41dd36c9d3eb8810a4d32be3488",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0964672db7f83af1.json",
+   "sha256": "0964672db7f83af1dc42e3bd86de8e0f9725d7cbb0e788f610c630b28cef9b5c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/099170517057929c.json",
+   "sha256": "099170517057929c78bf07b2cd8369545557f6d4891cc326f5ba2ddcdd58a08d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0a9854be72ac162f.json",
+   "sha256": "0a9854be72ac162fa290c2e38a4edd7218f7625d922a4cb3e67683b2c60ee685",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b1685dc1267593c.json",
+   "sha256": "0b1685dc1267593ca8693b28e89a147347d3327cdd08bb95e94c2d56983d9ed0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b587db8e812de18.json",
+   "sha256": "0b587db8e812de18cf3a88c5300a94269e00865dce97857eec4874018dcbd5d0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0c282f3c4671e37d.json",
+   "sha256": "0c282f3c4671e37d09307740604f237343937c8ac919c25f0b143c3d2c763b8c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0faf8529d174cd91.json",
+   "sha256": "0faf8529d174cd910a20b65c40c0d954e69279abe1ee537803648cb370b4aa03",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/111413b3bc3f0ef8.json",
+   "sha256": "111413b3bc3f0ef85fb0bf80345f4d03df221cef049fdae5f972596d87058fb1",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/12fc5787ca04eb00.json",
+   "sha256": "12fc5787ca04eb005298165aa672feb50cde987f8d19b05f0ee266dd3da05b38",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/180a479f0e8fcac7.json",
+   "sha256": "180a479f0e8fcac7f74d06e84e9eadab2f7ee7eda75af8b235697da7e54e3a95",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/19c748d0054c9aae.json",
+   "sha256": "19c748d0054c9aaea009270b03ba88cc4d99b1a56a5ee6138f77c5f84a126813",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1a3d6bb7f8de81be.json",
+   "sha256": "1a3d6bb7f8de81bee74542274c1a0ea58d39d53a0555b43cd0674ccbe2223274",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1a5f7c8a7edefde2.json",
+   "sha256": "1a5f7c8a7edefde2efc25c787473fdad6ed47d6d83668f76e44a2cc8c46024d9",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1bd89421c8ee94f1.json",
+   "sha256": "1bd89421c8ee94f13f8be007c012de46a7ef1d19ad0398e059aba7de7c6df160",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1fe5d9dbaf0c3c82.json",
+   "sha256": "1fe5d9dbaf0c3c8203e8211668915cd48eeae66a02c098f1fc89cb0b03689df8",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/20c5c1998e888d8c.json",
+   "sha256": "20c5c1998e888d8c98c76da92222d535cff9eed1b460ee7efee8b16370fc0944",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/21cb9656f890d8b2.json",
+   "sha256": "21cb9656f890d8b241060341f2dca54c1784efe981f613ef777f795f84be0feb",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/23adec0401ea3b7d.json",
+   "sha256": "23adec0401ea3b7db5e0f2cd4c353154cbbdfb99d3ae9b28f1203045fa5d6499",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2604b6a9587e2d2f.json",
+   "sha256": "2604b6a9587e2d2febc2493d6876924881302bdfd36c63f5f520ea33a441f879",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/270d61f69e84d27c.json",
+   "sha256": "270d61f69e84d27cd601e13f1c7fb20c5a39ba82d9bfbaf45d2482108fa9eac4",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/274ff5606b55c40b.json",
+   "sha256": "274ff5606b55c40be701cc50376d86eab96448382317505dec7ad53883393dda",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/29044b7411da0faf.json",
+   "sha256": "29044b7411da0faf46f9df583f37a118035f5bffb0ff1b35d690e0a38ccbd8cf",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2a0c08bc2f026a9e.json",
+   "sha256": "2a0c08bc2f026a9e7a65f1cc6d5e556f433f2779c1f377dc30b25280ab92697e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2bafbd6c65e0b7ad.json",
+   "sha256": "2bafbd6c65e0b7ad4696bd0c6580c851c238ed0704a254f92750fb6e804eccd6",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2c46e56b0736ae25.json",
+   "sha256": "2c46e56b0736ae25cb9b159786d3ef453fa66f1ac87e0651119e5990cbb04f2d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2d6e67eace2a28ce.json",
+   "sha256": "2d6e67eace2a28ce8909f7b623825ae796ea4c2568a525bb5ec8ff852c482e8b",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2f7c418a7b4bfd54.json",
+   "sha256": "2f7c418a7b4bfd544f41a22ee816bbcfb2877cdf209d0ab2c70a7721bbbe4132",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3332f9ef7416b36b.json",
+   "sha256": "3332f9ef7416b36bf445e89393a755ca5479ac88130266334512d0cb0ab34865",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/353ff4c1b1aa6a05.json",
+   "sha256": "353ff4c1b1aa6a052481abc750221b43f985e3fdc725d4f6564e543c0e2f507a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3667bb33cbbd705d.json",
+   "sha256": "3667bb33cbbd705d2a06836bbf172c627488bcf7a643b1f63e6c482335817dbd",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/372e96daab0c9f3c.json",
+   "sha256": "372e96daab0c9f3cf8c7e06280bb3eae4f1f7a7abb0bd447b9242f857f9ae9fc",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/372eb3774802a8d9.mgproj",
+   "sha256": "372eb3774802a8d97badd0f3afdabbf7a17ef8a1f900b394db99a460b893406c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/39bc95cc4dafc8b4.json",
+   "sha256": "39bc95cc4dafc8b498838c5ed8b355ffe3e1098266fd84c217af098e030f473d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3a73e318274c2955.json",
+   "sha256": "3a73e318274c2955264b75077b1493f86b95889cca07a48c3ecb858a503bb59b",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b06f8a2c355f127.json",
+   "sha256": "3b06f8a2c355f127c7aebed2e85bbe5fafb6659844eb78465e9343fe83f1ee55",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b6269ba48a6c991.json",
+   "sha256": "3b6269ba48a6c9919d2b094e32d85641da58dd87352a161262d9a5b8bafed03d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3ec8202a465b8af6.json",
+   "sha256": "3ec8202a465b8af6878f6eb860f1d2f999145df8c54389d9308f654a69e2d4d1",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4010dc5e2c2acac4.json",
+   "sha256": "4010dc5e2c2acac4449ed69c4e8be90cfcf71e12aa86fbe054304ab7c2d987ce",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/409881c83180411d.json",
+   "sha256": "409881c83180411dd904d8209dcafbe2641ce29aa9ad47feb63a253017fe3413",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4141a69c82fbb8e5.json",
+   "sha256": "4141a69c82fbb8e5b7f426cce6e1c74b9104537f4402dff62d199e594ed42110",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/42a74a879c3c4433.json",
+   "sha256": "42a74a879c3c443305e1a112c26e1e9a9478b7a01852035561a4c38808b2eecc",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4305f2768b132089.json",
+   "sha256": "4305f2768b1320899eca17cc1a8d97d1996bf3b90ba3ffe0e762d615fcadc714",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44076de890b3feb6.json",
+   "sha256": "44076de890b3feb67eb58b8f5186940e983b96cd07fca82c884dd9695dee4453",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44136fa355b3678a.json",
+   "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/444389df083ff923.json",
+   "sha256": "444389df083ff9230a26604e32986aaae68b2bb4d48db799a5d22acf56405008",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44a56292221d084e.json",
+   "sha256": "44a56292221d084eefb543b7c8689637281333d718396d06c19a5057182be5c8",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44de526044b4aebe.json",
+   "sha256": "44de526044b4aebe48c1793457397bdbbe74da92206f9c4f35e6c589d7d31149",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/46ac0a04a367306d.json",
+   "sha256": "46ac0a04a367306d98d85823c9eb8e70de28f0a0371870e8d9266f900fbaf51e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/47aaca3ed62f2f33.json",
+   "sha256": "47aaca3ed62f2f330c120822165a58480087aec7e04d7a4bf79c1b818f16b8af",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/488c7d717c9b7378.json",
+   "sha256": "488c7d717c9b737823e57f2629c83e40f5ef3aa3beed8a513d0d3851a1b7fb2d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/48d02a49ba6916dc.json",
+   "sha256": "48d02a49ba6916dc347229451fb6b94cb1684c5b076e6401b02cd7bd28f64ed5",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4d6603bdc2cda7fa.json",
+   "sha256": "4d6603bdc2cda7faf1180294ca257e6d1ae6161f80da5d15ed9cad55fd5c17dd",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4d8ec39a705d13ea.json",
+   "sha256": "4d8ec39a705d13eacfae8dce20ecb159f04ea5b40318dc1433ac9d99003dca72",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4da0da057c977143.json",
+   "sha256": "4da0da057c97714397af881900426709ef7b5fc66a5b47167c81a5989ded0e67",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4db6399887dd8e48.json",
+   "sha256": "4db6399887dd8e487186f71e565e28e0de087e5982ea9bf02a49064ad3117b0c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/515541e6761def4c.json",
+   "sha256": "515541e6761def4c1a919f33c725c6dc1ff78547667a79687a3f561ef2d6d6d6",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/559984b054826d52.json",
+   "sha256": "559984b054826d52b619a17234158a4944c7df526ebe60b133accef085259076",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/56223a07b9d455ca.json",
+   "sha256": "56223a07b9d455cae8d1b35f30f731ada2ec15e92715d51d873981b5a588deb1",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/570f6d53d38fa4e3.json",
+   "sha256": "570f6d53d38fa4e33cb080e76be242c66f9f66bee14d0b2d497532142af31df7",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5aa89ab4906a01e8.json",
+   "sha256": "5aa89ab4906a01e8eb91a4b79f46990c6f44e0155f7335ff21445e0dbcf2e363",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5cc6c43b640ca927.json",
+   "sha256": "5cc6c43b640ca9273a059f4b9dd052647f9edb04164fc6e0f7c56042548dd6a0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5cfefbda82b48f00.json",
+   "sha256": "5cfefbda82b48f000cbd06942f7d1928697c68d9e702f24f22439a045a4e86e4",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5e309aaf1e1b061f.json",
+   "sha256": "5e309aaf1e1b061f30287f902806ff3e36e25a12a41eb1e28a63cb35982baf74",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/60f130a1c7bd24d2.json",
+   "sha256": "60f130a1c7bd24d2448f1804a447a83315a516812972dadb0b8faca34f154d12",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/612674587be94048.json",
+   "sha256": "612674587be9404868740af5f4f90d441ab60c0fe9ddd5544a190e9a9db15b6e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/626a127b992f0bf0.json",
+   "sha256": "626a127b992f0bf01e3238a1de2c5e588cad06c140d2b869dff2f94fdf1c6d11",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/64b66a34cbbd573f.json",
+   "sha256": "64b66a34cbbd573f2b053cd841626ddca89ce9bab5de8ffb79c928db66ce2a9f",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/65716ffbb6b36f56.jsonl",
+   "sha256": "65716ffbb6b36f5628c651ac9814f978e69d8bc1f04713d109b8e077dde78bae",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/65a6eec0c561d117.json",
+   "sha256": "65a6eec0c561d117b71e975e698054758d3cbb015314f59f3c6dc1244c969e80",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/67789cc4ee6374d9.json",
+   "sha256": "67789cc4ee6374d94bf2fdda68b6eece513d65a03d08ed3b96045490828dec9c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/67e8ad89cdd69179.json",
+   "sha256": "67e8ad89cdd69179099fadd9c37f414a7a4954210a6164b770494f31a2c3f7d0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/68028547cebeed77.json",
+   "sha256": "68028547cebeed77f6a80af74e80395d1a15369dd56038e98b6e0a479a722740",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/683f656e11f2adbc.json",
+   "sha256": "683f656e11f2adbc3d6df47727d51c63f049c7a7781dbf7ac4642ed7e6163788",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/684170094aabbb41.mgl",
+   "sha256": "684170094aabbb415f5150a336c068cda9ed96879958556930f5e61e412ceb8e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6a29289369d8cf7e.json",
+   "sha256": "6a29289369d8cf7ed1ee4b47d7b77e5a503cfc836b13828863d368b5d7959f6f",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6a67ebbfa20f5f25.json",
+   "sha256": "6a67ebbfa20f5f25c3c4a16d1e0e82bf47569b727436283bb991a2058a8c236b",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6ac5eb6562376887.json",
+   "sha256": "6ac5eb6562376887fa1c2ebec6ee824c7f1519820c01d2c814bcc673986b48ca",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6b34e51dbc76fc91.json",
+   "sha256": "6b34e51dbc76fc91526dd26c79d600476960604e7bcdc3e4387b484d3ebc53b7",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6b92e2c13146990c.json",
+   "sha256": "6b92e2c13146990cf470cf2e6648b4705b0e3c66c7b2032c1b345b6905efe259",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f5608703d9a4329.json",
+   "sha256": "6f5608703d9a43292f7e9c601321526ce758b804ec594ab10682e3af6cfab774",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/700bac091407d6df.json",
+   "sha256": "700bac091407d6dffbc393cfc6d8ef7e62a45f813b1787f44f61c0b2c85cbbf9",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/73294c7c371a84a7.json",
+   "sha256": "73294c7c371a84a71a9d5dd6ba561998d50da5f29a24a8a4add5035cc4cd19e0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/73753b5347c48d77.jsonl",
+   "sha256": "73753b5347c48d77430d29e27d2f992dfb50d6340aafec7f94653373694eff8d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/757887304e20815b.json",
+   "sha256": "757887304e20815b0f62db0cf5bf4db2da7d28603a2cf0782658f68d94cf8871",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/75db570de88141b1.json",
+   "sha256": "75db570de88141b1273ee7f88e61343170382c4a57dfb9b751026eed7fe286e2",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7d0d1e05bc27fddc.json",
+   "sha256": "7d0d1e05bc27fddcddc1dd7ae186ed0983e83ce17e4f08579ec129a0386e61fe",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7dd193e904107547.json",
+   "sha256": "7dd193e904107547fc0f2df6761e5f3a42408bc25bf487ca623c462d821f7223",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/80cca98647950c06.json",
+   "sha256": "80cca98647950c068d5aa9b8ac70439154743f5bddfaf8ea923890d106cf5bc8",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8292b65b80004255.json",
+   "sha256": "8292b65b800042554f95592bdacdf8f62258ce8599c58d70d929d4828a944e1d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/82aeed71713e7485.json",
+   "sha256": "82aeed71713e748573a67d429b49c1c5e5b5affd8049cb0f5b560099a13ea910",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/84bc7577b6883feb.json",
+   "sha256": "84bc7577b6883febe19cd64110da8c68fcc3239983490c582e5861ee29d42ecf",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8590682b5cdaf79a.json",
+   "sha256": "8590682b5cdaf79a52678ddb1175e945f7f0017fbd7e915968716e10d7022d33",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/85ac3842954f4f50.json",
+   "sha256": "85ac3842954f4f504b454549e273c45fb5688ced16ac69518c314d82a52c539d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/85b60af61861d27b.json",
+   "sha256": "85b60af61861d27b4a6848d892fd00b019b07d51b4e06945f7beaa2c8f878e01",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/85e3a7d096387a78.json",
+   "sha256": "85e3a7d096387a78d7644203426f7a5cbca4df12c4da67257205b71e56c7aa92",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8b52ce703bba7363.json",
+   "sha256": "8b52ce703bba73634677332296919d54445dbb70b63372656132ae387e7c868a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8f485217be2d5741.json",
+   "sha256": "8f485217be2d57414dde6d884d93d2f8f56398d025f0eaeb723b516ed684cef6",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8fbfe1de99be16a2.json",
+   "sha256": "8fbfe1de99be16a202e25df987426b6e25734fbd8009b8cb978f1d0b2906e42e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/91f3a3422d5b10cd.json",
+   "sha256": "91f3a3422d5b10cd48fa432ae636e7e3c9b03e36117f89844304de235a2e4081",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/94d364ff02397d6a.json",
+   "sha256": "94d364ff02397d6a55982f693c95895fa8c4d3c18097bdce4950ead5f56c4dba",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/99144e3f75077cdb.json",
+   "sha256": "99144e3f75077cdb355c9af2804d7dd30d39a24135b9ccb441ff4ace84066d62",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9b5b39e35dc37dd9.json",
+   "sha256": "9b5b39e35dc37dd932291820b6c28f04a82e1e2f8b08a3b0c2b27ef508fdb7fe",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9bc9aefd8e7f548a.json",
+   "sha256": "9bc9aefd8e7f548a313b873db283127bc90322b7bcd4156fea4a287733cd102a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9c5f2895d2fd6444.json",
+   "sha256": "9c5f2895d2fd6444aa1d6bd815e67d286ac8f75b77cc0f97574d48d34714ddd5",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9e51646637a731ce.json",
+   "sha256": "9e51646637a731ce032fe8fef36334d4b80841ee10f8233983d9beef66382a7d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f6c1deb52edc0e6.json",
+   "sha256": "9f6c1deb52edc0e653af2a4fadb5addbe17787f66b10b005a18d4fca0ffbc355",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a0aa4e8db5362949.json",
+   "sha256": "a0aa4e8db53629492319a6110b7b9f227261edcffac4f333f5787c3804b08ad4",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a0eeba9e0f9bd63f.json",
+   "sha256": "a0eeba9e0f9bd63ffa3550330f97b89ba47a160270b65ba295ebe8b3d4abc8cf",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a1dc6a81ff2b2287.json",
+   "sha256": "a1dc6a81ff2b2287bb82dfcabf0c446169329deec62f13c861609269b309e117",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a24ec848c6ef8bf0.json",
+   "sha256": "a24ec848c6ef8bf0cd97802c4c8d083ec69573ac8a9b503ed1fe45bac7387490",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a3f6073e671f1509.json",
+   "sha256": "a3f6073e671f1509778797b8897c4985c10d064c470043513f10048cd43b4770",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a500837b50594141.json",
+   "sha256": "a500837b50594141cf3ab0ee9c3b1a9fda8b855d9699602210e4402d1aaa7cd3",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a71a105bcb17fac0.json",
+   "sha256": "a71a105bcb17fac04f5a442b9515f7b2feb4b641cdaaf267f71e65b359e6b70e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a74476e5a655bd71.json",
+   "sha256": "a74476e5a655bd713fab2c7f268dfd3ff49bd4aaf8b39f081cdba581678d8a28",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a82ce3d7ce5c8941.json",
+   "sha256": "a82ce3d7ce5c8941e0d0f1d4ccc22e56b85eeba30adaa7ec3446101b68dbb202",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a9535fa6d4d6d7d5.json",
+   "sha256": "a9535fa6d4d6d7d50b2414e18d5bfcade31dc0ec46a614fc7210e51e362c285e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aa4e0fda50e5ddcc.json",
+   "sha256": "aa4e0fda50e5ddcc1771539056a287e1e5cc1d22f95fb3d0cf42d387721969e6",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aa67568aa34fb412.json",
+   "sha256": "aa67568aa34fb41243649f6aa409f6934f26fa57dc2f9b042354d7aec3e8678d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ab8f7b9985125f05.json",
+   "sha256": "ab8f7b9985125f05591d4859a6be85d3fbda53f121e14317b351dfcaaa4ecc65",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aba6a1e34085b092.json",
+   "sha256": "aba6a1e34085b0926ceae64cd6d9eadb3a237226d685cc2467746e97b5e0b65c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/acf8efd8749d8a21.json",
+   "sha256": "acf8efd8749d8a21672821220c051525140ec94c409ea15610a9861b1f48b67e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ad04dc3bd0918093.json",
+   "sha256": "ad04dc3bd091809339fc2eb1ea390730d0c7ec3e2dccf157e1d99fc3cc4241a4",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ad16af79086fc8e5.json",
+   "sha256": "ad16af79086fc8e5f9536dbd0d660c668217d7d498a77e0696b4db23964e5ec3",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/adcb4f4a30bad86e.json",
+   "sha256": "adcb4f4a30bad86e03bbf2d2685390ac72c86af317054fa44bd7c1159c2bddb7",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b11734a74db7b2b8.json",
+   "sha256": "b11734a74db7b2b80e67e4d1586c8330d399cbd1769409841a9a2a1aa14dc89a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b1948e0b88899855.json",
+   "sha256": "b1948e0b8889985571b1862d0e19505adbf3df9510f45f23a103558cf5859c64",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b48266de62683c1d.json",
+   "sha256": "b48266de62683c1d14630ca25100fcb98c37ed75b780d4064beed9ea19bfa873",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b4adc5b14515dbce.json",
+   "sha256": "b4adc5b14515dbceec7314227135a4f24fbefb6f231631f8ed2a511e91dc8259",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b536e58f03e876e7.json",
+   "sha256": "b536e58f03e876e7cec0bfb4d6ca8037137d89d99dda06f90eee08e4024de373",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b596ca86b7b2d5a4.json",
+   "sha256": "b596ca86b7b2d5a44af5cd17265e8316b7f0fcb9b391fadb8b63f238b1ab54ab",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b840cda4b2700cf9.json",
+   "sha256": "b840cda4b2700cf98cfa450d7e5814ba68eb7fadd2abb41b610e39ff51f868af",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b8bcba78fca62ac8.json",
+   "sha256": "b8bcba78fca62ac8c358aaa1dc9c67636d77577bee3643f441f4feecd60d1197",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ba97678acc601688.json",
+   "sha256": "ba97678acc601688aba3a161a5f2989df1cf3efd159d0a014cf05fd370599cc3",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bb602ea570e6a672.json",
+   "sha256": "bb602ea570e6a6729094f77be9fa1f4f371c150643ff710c389e648448735397",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd428b2a63cb2ede.json",
+   "sha256": "bd428b2a63cb2ede4f09c1c125e751436cee9b46245da2e595148f17d948b62e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c236211b200d91f2.json",
+   "sha256": "c236211b200d91f296b33255db01eb41921553640120fd5be4bc4e1e0bf69280",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c3449074a90c39b8.jsonl",
+   "sha256": "c3449074a90c39b83102f006435742bd24a11abce39da2d0aca744c5651aefd1",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c8425fa03a2e9e01.json",
+   "sha256": "c8425fa03a2e9e0168f672a8bf3850c6cece81d27fc7b2aac1ea8b0d40bc9abf",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c87c9e29f707f9e9.json",
+   "sha256": "c87c9e29f707f9e99647c33353d8b2e288ad85d86b6aa7607db7d21eae82b3c2",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ca3174cc5fba3717.json",
+   "sha256": "ca3174cc5fba371703fd6b66637b51b68154572971f1074e6f746cdaa2c6d44f",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d117906d58dcd576.json",
+   "sha256": "d117906d58dcd5767291bf4d92057c5a69cf36ae33701a89e5b770d3ea1931e2",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d20d856c9e5a2395.json",
+   "sha256": "d20d856c9e5a2395e419640e2c85fe152fbd5f41942ecfca2013b041e9a8b028",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2e9f790bf1af3e4.json",
+   "sha256": "d2e9f790bf1af3e4b4db35ee470715ab718d361cd6a3005793113ed21281fc73",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d38bb335aecf6a31.json",
+   "sha256": "d38bb335aecf6a311caa74daccc0c99fbb6d27823581fffedcfc77cbad4620c2",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d80d39b92d33e64b.json",
+   "sha256": "d80d39b92d33e64b4ec98ba09a78f4d7755d36eec0102517e6ec90c4fc0ee839",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d94ed8d9479d66a9.json",
+   "sha256": "d94ed8d9479d66a96ebb9042f55b77e2c976826f918ef0e419707b77e1b8b902",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/da164aa788ec67ea.json",
+   "sha256": "da164aa788ec67eac16b6d577e65a95fa7964d9da80ebec3b3754a8353ac3717",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/db8a332ded69cf5a.json",
+   "sha256": "db8a332ded69cf5a11c20156584c355bc1b38cefb75e4e247ea629530de5467f",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/db93121870e1d88f.json",
+   "sha256": "db93121870e1d88f4c621df6b109905c854bb3d54cb9ce6e7878d5037c72cd1a",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dcb37c83fc5c562e.json",
+   "sha256": "dcb37c83fc5c562e3851678fd89b595e5c619eac613287491d7f927b2254f40f",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dcd1fc90efb10bd0.json",
+   "sha256": "dcd1fc90efb10bd0af060d439446199d052f2aa9e905d59e9a0bad27fc07f342",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/de4710ca5eb47275.json",
+   "sha256": "de4710ca5eb47275552f607515fd517b3c127d73d885014fdf6a076aa87586b3",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dfacf91723faf677.json",
+   "sha256": "dfacf91723faf67748103a6cb0c66b9f71fad93580024f8d525e35a962837712",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e17ea3bd9d2c219c.json",
+   "sha256": "e17ea3bd9d2c219cb9429173828284c62912eb4095f1a893533417a9b9118af9",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e2f7ea67e4e9a8dd.json",
+   "sha256": "e2f7ea67e4e9a8ddd9f1f00e0e9538079ba8e35183d29c1ece3eeed1ed999575",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3b0c44298fc1c14.json",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3f561165925a87b.json",
+   "sha256": "e3f561165925a87b38cc70d2354443b92df927a7678b28244ddc7b1cbbad7876",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e46bff307a2341c6.json",
+   "sha256": "e46bff307a2341c695c1b0eb709cb5a009ef3a6cc7becff0389296656c16bfd5",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e596b9c4f4f087bb.json",
+   "sha256": "e596b9c4f4f087bb212f514e3bacacb84ddf9c4ee86c9a8ebfb1fa62c324bf44",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e5b1e309a8b206fc.json",
+   "sha256": "e5b1e309a8b206fc19a6c65bb5b3bfdc86cfca3910d85d047102ee4a54a4c6c9",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e5ca785212fdcbdc.json",
+   "sha256": "e5ca785212fdcbdc381e769c4df61f0d373728515b4334709caafa91ce3d2d25",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e61d4ab600a739d7.json",
+   "sha256": "e61d4ab600a739d729d2cbfe1acb96c545fd635860c6195b62e3ce0db2ae6861",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e792f8587751eec2.json",
+   "sha256": "e792f8587751eec2905d6a0c9247426a4bd8c3daa58bb1d062c394da45c417cc",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e7e5242024ff12a6.json",
+   "sha256": "e7e5242024ff12a64f62dcc79ab166f1097d4e8ce193d3f6979b7dabba75d09d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/edf7efea2e60e79a.json",
+   "sha256": "edf7efea2e60e79a2098663c342b038796f99579500c5b173533530ed06f33bf",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef24e5fa62443222.json",
+   "sha256": "ef24e5fa62443222f1569baa1c5d552273e9f776a768cb48c050207d0a0314bc",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f19f77c08c662602.json",
+   "sha256": "f19f77c08c662602ac400a87433138be925dd11e6fd95dfcbe00179723fc5367",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f228db0e6e86a8ec.json",
+   "sha256": "f228db0e6e86a8ec0cfe8e30d6d9781860091b32d233fd5bae09944de3b81dfa",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f2b708f1df158b18.json",
+   "sha256": "f2b708f1df158b189adf02de53d3a444b6d5b0346eab96a6f44bd43ea080d19c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f32553ed6e5f58a3.json",
+   "sha256": "f32553ed6e5f58a320b7ff39fa83ecae801a18aa0a17e9dcb08c2af4c2c97756",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f582256ab430160f.json",
+   "sha256": "f582256ab430160fc42ebef0ac03cfa02a55eb6af31941ad4162e37731496b20",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f821dc6182d4a892.json",
+   "sha256": "f821dc6182d4a892b4ef4291ab78a0ab938a6f7fc25830140716188865f19afe",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fab454087562e656.json",
+   "sha256": "fab454087562e656854659a0154c2db63da12807379b84df47976c33cdc592e7",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fbab4af62194b10d.jsonl",
+   "sha256": "fbab4af62194b10d7d219fb12f3f22de4b867d1d9d9a3b86890e4ac900b751a6",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fbd131f889b67224.json",
+   "sha256": "fbd131f889b67224cd90fc13feaf81edac5d541544d0cf7cab2e97e5a5e6b664",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fc91349932b54cf4.json",
+   "sha256": "fc91349932b54cf4a18d2ee7614618aa9868ef946efbc8868e2fbbae3d97895e",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/febaa553ad7b5d1d.json",
+   "sha256": "febaa553ad7b5d1d2ccd5161dc1e5ec0fbc484c41de1082d614054207ebe8ec0",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fef8be7d0e1ca7d5.json",
+   "sha256": "fef8be7d0e1ca7d5c0ecfe7745ce93c1befcd5d5e8e265f599d547ceff61b7c9",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff0cedd8a90d7504.json",
+   "sha256": "ff0cedd8a90d7504c69c4dfa9c036c465d6cc7cf21dc16e4ef40399158b91bef",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff56595c22ff2635.json",
+   "sha256": "ff56595c22ff2635e00f97657c49db252eda0b4d72aa3c11e973e1d89e1eb637",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/contrary-false-flags.json",
+   "sha256": "8e314553ba60c66b075e8e41b07f5093c15486f7cf218a79d9db2a9f1032e699",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/contrary-type.json",
+   "sha256": "7fce626cc3f2e193b3d466ac8cf7b5da504ef781023a4c435d0d9a0ab16c630d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/fold-isolation.json",
+   "sha256": "4ed6280e008c85b0b487e532297a4ced2b0682aa757fb54aec070d90f043212c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/no-fold-b.json",
+   "sha256": "28f20ee7e3700ed01f741f117fdc822c7c1a8177cd36cecfd31629ce5951caf3",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/null-limit.json",
+   "sha256": "e622b5ed587c64cdd2a7495c9dfc6ef52565b2a93c2d972154bd1db9ba0b57fe",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/part-2.json",
+   "sha256": "56e9c6c52d94715832ed15549e3b95dd53b0640f1a94051975017372d603ee06",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/support.json",
+   "sha256": "f11e780d4420ab2009327b48688374c3861135fbbd876996a100c26bbec3dc52",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "cases/technical-exclusions.json",
+   "sha256": "8c8ed0724ba34c8f5232136c913e38c8ea24ba27f87fce4e12e4c30b11b51fd5",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "roots/contrary-false-flags.json",
+   "sha256": "2a5cf1ee72ea6e5eafd9e31c579964b605fe892df01b5a23acaf0f9ee30b2f9d",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "roots/default.json",
+   "sha256": "f4ec957739ec87416603f636d9e53e39ac81fdea098741be716407e4cde511aa",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "roots/fold-isolation.json",
+   "sha256": "118db20cf2b382b2dd99ed03afad317ea7ce0f23b594b5d93628e8578c439029",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  },
+  {
+   "path": "roots/no-fold-b.json",
+   "sha256": "a55e2010c651cbae9bbd3920054bbf73797c231d607928d9a4f3ce9dc321940c",
+   "class": "P",
+   "origin": "tests/r6/e32/test_e32.py (old simulated studio, recorded through the MG-942 harness tests/r6/e32/test_e32_entry.py) scenario (case file)"
+  }
+ ]
+}

@@ -26,8 +26,7 @@ endif()
 # installation (no download). Missing files fail the package check.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
-    # Chore C45 (Round 7 L5a): the ZIP package is Windows-only (win64 name, VC++ runtime) and the aqt / install-qt-action
-    # layout used off Windows has no Licenses folder, so the packaged licence texts are collected on Windows only.
+    # Windows takes the texts from the Qt installation; Linux and macOS from the repository copies (chores C55/C56).
     if(WIN32)
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
         # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
@@ -48,8 +47,28 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
             message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")
         endif()
     else()
-        message(STATUS "Qt licence texts for the package are collected only for the Windows package (chore C45)")
+        # Chores C55/C56 (Linux x64 and macOS arm64 packages): the aqt / install-qt-action and Homebrew Qt layouts have
+        # no Licenses folder, so the same licence texts come from the repository copies of the upstream FSF texts
+        # (docs/licenses/texts, no download). Qt's combined LGPL3/GPL3 file of the Windows package ships as its two texts.
+        set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
+        foreach(_pair "LGPL-3.0.txt|Qt-LICENSE-LGPL3.txt" "GPL-3.0.txt|Qt-LICENSE-GPL3.txt" "GFDL-1.3.txt|GNU-FDL-1.3.txt"
+                      "LGPL-2.1.txt|FFmpeg-LGPL-2.1-or-later.txt")
+            string(REPLACE "|" ";" _p "${_pair}")
+            list(GET _p 0 _src)
+            list(GET _p 1 _dst)
+            install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/texts/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+        endforeach()
     endif()
+endif()
+
+# Chore C55: the Linux package finds its deployed Qt libraries in lib/ next to bin/ (qt_generate_deploy_app_script
+# copies them there), so every installed program gets that RPATH. Windows and macOS are unchanged.
+if(UNIX AND NOT APPLE)
+    foreach(_mg_t midigenesis midigenesis_mcp midigenesis_studio midigenesis_ws midigenesis_ws_mcp midigenesis_visualhost)
+        if(TARGET ${_mg_t})
+            set_target_properties(${_mg_t} PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
+        endif()
+    endforeach()
 endif()
 
 # Microsoft VC++ runtime (redistributable under Microsoft's terms) so a clean Windows machine can run it.
@@ -124,12 +143,22 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     endif()
 endif()
 
-# ZIP package (no installer framework, no signing; publication is an owner action).
-set(CPACK_GENERATOR "ZIP")
+# Packages (no installer framework; publication is an owner action). Windows: ZIP (no signing). Linux: TGZ (chore C55).
+# macOS: chore C56 sets its generator and name in the APPLE branch.
 set(CPACK_PACKAGE_NAME "MidiGenesis")
 set(CPACK_PACKAGE_VENDOR "MidiGenesis contributors")
 set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
-set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-win64")
+if(WIN32)
+    set(CPACK_GENERATOR "ZIP")
+    set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-win64")
+elseif(APPLE)
+    # ---- chore C56 (macOS arm64 package): generator and file name go here ----
+    set(CPACK_GENERATOR "TGZ")
+    set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-macos-arm64")
+else()
+    set(CPACK_GENERATOR "TGZ")
+    set(CPACK_PACKAGE_FILE_NAME "MidiGenesis-${PROJECT_VERSION}-linux-x64")
+endif()
 set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE")
 set(CPACK_INCLUDE_TOPLEVEL_DIRECTORY ON)
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}/package")

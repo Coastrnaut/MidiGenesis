@@ -1,0 +1,43 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1315,
+  "changed": [
+   {
+    "after": "TRACK DRUMS { DENSITY 0.8; ENGINE drums_four_on_floor; ROLE DRUMS; IN INTRO { MUTE } }",
+    "before": "TRACK DRUMS { ENGINE drums_four_on_floor; ROLE DRUMS; IN INTRO { MUTE } }",
+    "line": 17
+   },
+   {
+    "after": "TRACK BASS { DENSITY 0.8; ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }",
+    "before": "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }",
+    "line": 18
+   },
+   {
+    "after": "TRACK KEYS { DENSITY 0.8; ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }",
+    "before": "TRACK KEYS { ENGINE comp_block; ROLE PIANO; REGISTER C3..C5 }",
+    "line": 19
+   }
+  ],
+  "energy": null,
+  "input": {
+   "name": "main-01.mgl",
+   "sha256": "e3a35045d87c76d53631f0ad9f27273bdd78a64b84291024213d41cd1f2fceb0"
+  },
+  "out": "edit.mgl",
+  "param": "density",
+  "probe": true,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "c6d90cc8c3bc08747ce4d286456d2152f8e751b7131763af60b76368bfa4e58d",
+  "value": 0.8,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

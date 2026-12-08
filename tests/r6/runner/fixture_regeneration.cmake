@@ -130,6 +130,13 @@ foreach(_i RANGE ${_lc})
     math(EXPR _rl "${_nr} - 1")
     foreach(_j RANGE ${_rl})
         string(JSON _row GET "${_reg}" captures ${_i} regenerate ${_j})
+        # A row with "windows_only": "<reason>" regenerates only on Windows (an MSVC-built pin); off Windows it is
+        # reported and skipped. Windows runs every row as before.
+        string(JSON _wo ERROR_VARIABLE _wo_e GET "${_row}" windows_only)
+        if(NOT _wo_e AND NOT _wo STREQUAL "" AND NOT CMAKE_HOST_WIN32)
+            message("r7_fixture_regeneration: skipped off Windows: ${_folder}: ${_wo}")
+            continue()
+        endif()
         regenerate_one(_why "${ROOT}/${_folder}" "${_row}" "${ROOT}")
         if(_why)
             set(_same FALSE)

@@ -1,0 +1,30 @@
+old: tests/r6/e26/test_e26.py assertions: 21 new: tests/r6/e26/test_e26.cpp
+guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
+
+Subject: `mg_evidence entry describe|analyze --entry E26` (subprocess), fed planted run folders whose arm and control
+bundles are made by `mg_evidence` from tests/r6/e26/fixtures/, and the runner dry run of the repository's runner on a
+planted root. Counting rule (FR-003): every `c.expect(` and `assert` site. Every old site maps in order (E26-001..021).
+
+| old line | old assertion (message or condition) | group | new id | kind |
+|---|---|---|---|---|
+| 74 | "US2/AC1 the planted token is the only difference of the control pair" | analysis | E26-001 | exact |
+| 76 | "US2/AC3 no control file in an arm bundle" | analysis | E26-002 | exact |
+| 79 | "US1/AC1 three identical arms -> support, rate 1.0, one content root" | analysis | E26-003 | exact |
+| 83 | "US1/AC3 environment differences listed by field, outcome unchanged (SC-003)" | analysis | E26-004 | exact |
+| 85 | "wall time per stage" | analysis | E26-005 | exact |
+| 86 | "census.json: both pairs with every content file counted" | analysis | E26-006 | exact |
+| 88 | "FR-010 no p-value, no family, moves nothing" | analysis | E26-007 | exact |
+| 94 | "US1/AC2 one changed content file -> contrary naming it with entry, stage, offset (SC-001)" | analysis | E26-008 | exact |
+| 104 | "FR-004 the writer is named from the lineage records when present" | analysis | E26-009 | exact |
+| 109 | "a file in A_repeat only -> contrary (same-build repeat counts)" | analysis | E26-010 | exact |
+| 113 | "US3/AC2 differing not_run lists listed and contrary: ).get('not_run_counts')}" | analysis | E26-011 | exact |
+| 119 | "US2/AC2 an impure control -> not_estimable naming the extra file" | analysis | E26-012 | exact |
+| 122 | "US2/AC2 a missed control -> not_estimable" | analysis | E26-013 | exact |
+| 127 | "a control file in an arm bundle is refused" | analysis | E26-014 | exact |
+| 134 | "US3/AC1 a failed arm -> not_estimable naming arm, step and exit code" | analysis | E26-015 | exact |
+| 140 | "FR-009 a clean-room arm that changed the main checkout -> not_estimable" | analysis | E26-016 | exact |
+| 149 | "a damaged bundle never gives support" | analysis | E26-017 | exact |
+| 157 | "FR-009 no network module imported (new: the step list's import lines as text)" | analysis | E26-018 | equivalent |
+| 163 | "runner dry run: arms not run" | analysis | E26-019 | exact |
+| 167 | "deviations D1-D4 written to deviations.md" | analysis | E26-020 | exact |
+| 168 | "no studio call in the dry run" | analysis | E26-021 | exact |

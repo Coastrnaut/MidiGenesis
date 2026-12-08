@@ -1,0 +1,1 @@
+In the intro, main-10 shows a song.melody_fit_section_min value of 1.00.

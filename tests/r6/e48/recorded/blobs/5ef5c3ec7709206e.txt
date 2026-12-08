@@ -1,0 +1,1 @@
+In main-18, longform.form_balance is 0.67.

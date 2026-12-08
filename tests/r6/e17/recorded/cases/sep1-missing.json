@@ -1,0 +1,66 @@
+{
+ "schema": "mg.r7.entry_case/1",
+ "entry": "E17",
+ "case": "sep1-missing",
+ "origin": "tests/r6/e17/test_e17.py planted cases through the MG-932 harness recorder (tests/r6/e17/test_e17_entry.py Rec) and the step list (scratch driver; no product binary for seam values) scenario 0018",
+ "args": [
+  "--mode",
+  "dry"
+ ],
+ "overrides": {},
+ "captured_exit": 0,
+ "base": "base",
+ "files": [
+  {
+   "path": "recorded/call-0393.json",
+   "blob": "4de86fe613d7cd85.json",
+   "sha256": "4de86fe613d7cd85e6334e1f42281c870178b8128952b69f6cd88ba8f05af198"
+  },
+  {
+   "path": "recorded/call-0396.json",
+   "blob": "46c878ff008fe315.json",
+   "sha256": "46c878ff008fe31515cb69a3dcbc848b6a5d5798b7d89f6954acf69c1ead17d0"
+  },
+  {
+   "path": "recorded/call-0399.json",
+   "blob": "47e41d2e2f2395a0.json",
+   "sha256": "47e41d2e2f2395a0e9393cb685ac1641968afe0d8efcb3f312fe7d6ddd446767"
+  },
+  {
+   "path": "recorded/call-0402.json",
+   "blob": "11f470c1de4a5f08.json",
+   "sha256": "11f470c1de4a5f08dc052412502912bdb7d33f1787eedf590ce4aa81b1c83561"
+  },
+  {
+   "path": "recorded/call-0405.json",
+   "blob": "e3c603c28a0db3fd.json",
+   "sha256": "e3c603c28a0db3fd0ad56dbe74f63c1f2c5b729b6bf97f7cc5c16c3294177ddf"
+  },
+  {
+   "path": "recorded/call-0408.json",
+   "blob": "7c37bcddde6192b9.json",
+   "sha256": "7c37bcddde6192b9bc52993a591e8fb1cfa067baadd1a44b023d7e39eb0aed02"
+  },
+  {
+   "path": "recorded/call-0411.json",
+   "blob": "ddfddde096cad288.json",
+   "sha256": "ddfddde096cad288c7a9009223732453cd228b68c3f2238d5ca77373748cb6b7"
+  },
+  {
+   "path": "recorded/call-0414.json",
+   "blob": "b95c24bdf0190638.json",
+   "sha256": "b95c24bdf0190638862985c2227537af89e41be43204a8fc7adc53c57ffe42ca"
+  },
+  {
+   "path": "recorded/call-0417.json",
+   "blob": "ef361d426c3b53c0.json",
+   "sha256": "ef361d426c3b53c0c257bcaa25a0eabf802003ed5880044a6e3cebeaf48c6cd4"
+  },
+  {
+   "path": "recorded/call-0420.json",
+   "blob": "e24d20f2cc714177.json",
+   "sha256": "e24d20f2cc7141775c446ce8c45c71d661bb4483b0ffbdcee91b6cccdd78c960"
+  }
+ ],
+ "root": "default"
+}

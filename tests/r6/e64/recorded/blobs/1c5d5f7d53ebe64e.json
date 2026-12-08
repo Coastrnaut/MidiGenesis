@@ -1,0 +1,29 @@
+{
+ "command": "lab perturb",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 908,
+  "input": {
+   "name": "song.mid",
+   "sha256": "2747963d4cbe7ec47cce60e1adbbe529ab1a47ed411de1c8b953816dc825b5b0"
+  },
+  "kind": "transpose-top",
+  "level": 2,
+  "moved": 32,
+  "out": "transpose-2.mid",
+  "outcome": "perturbed",
+  "pair": null,
+  "plan": null,
+  "schema": "mg.lab.perturb/1",
+  "seed": 20261205,
+  "sha256": "cbee21892904ef33af96795f789a9e56d184052d956ff9b5bd90bfd356d6606a",
+  "status": "perturbed",
+  "strength": 3.0,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

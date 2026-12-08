@@ -54,6 +54,8 @@ compile_commands.json
 # Temporary files
 *.tmp
 *.log
+# MG-981: the E26 planted run folders carry a run log as a content file of the fixture
+!tests/r6/e26/fixtures/recorded/*/run.log
 *.bak
 *.swp
 

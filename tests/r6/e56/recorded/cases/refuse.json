@@ -1,0 +1,13 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E56", "case": "refuse", "origin": "tests/r6/e56/test_e56.py capture 8", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
+ "remove": ["recorded/call-0127.json"],
+ "files": [
+  {"path": "recorded/call-0120.json", "blob": "9a9225b9967f46fa.json", "sha256": "9a9225b9967f46faa8d37e9bb57bc61f631c18036294d57a96aff156963236e0"},
+  {"path": "recorded/call-0121.json", "blob": "3df16dd859d09f42.json", "sha256": "3df16dd859d09f4277bf2c14489152c6648e8d44e1ce3c03429f81c98ae75846"},
+  {"path": "recorded/call-0122.json", "blob": "95caba462485b0be.json", "sha256": "95caba462485b0be10f732526a0c3bd226c5a18db40dc24aff2ddafee32eac9d"},
+  {"path": "recorded/call-0123.json", "blob": "7cbfeae89b43c04c.json", "sha256": "7cbfeae89b43c04c01c37fee8a00a58916620d28d8bccf6d872835dbfcc14e50"},
+  {"path": "recorded/call-0124.json", "blob": "c3046f5a243cf7ea.json", "sha256": "c3046f5a243cf7ea3181d4f83f91472f9ee07403662f12df5880b6d0c1d1e137"},
+  {"path": "recorded/call-0125.json", "blob": "30c69567f27fd0d2.json", "sha256": "30c69567f27fd0d233b8eee1d1d0f3161c2adcd66a595e1ac31452e513aba83c"},
+  {"path": "recorded/call-0126.json", "blob": "5862ff12541b7e85.json", "sha256": "5862ff12541b7e850296506664b2368e5de626cc667fe6dcf0061f5717a23d63"},
+  {"path": "recorded/index.jsonl", "index": "118d71f7cf224949.jsonl", "sha256": "118d71f7cf2249495e8b2f1e1c5416fcc2c30aa61c2603a9ed4273582e43b60c"},
+  {"path": "steps.json", "blob": "112e61fe9335debf.json", "sha256": "112e61fe9335debf4795823b199f5bc76ae3c843fd73dea7a78b238cc5ae0a78"}
+ ]}

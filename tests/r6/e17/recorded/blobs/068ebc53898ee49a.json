@@ -1,0 +1,22 @@
+{
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203,
+   20261204,
+   20261205,
+   20261206,
+   20261207,
+   20261208
+  ]
+ },
+ "early": {
+  "kind": "route"
+ },
+ "entry": "E17",
+ "help_call": 1,
+ "root": "@WORK@",
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1"
+}

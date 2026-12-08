@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-09 is 1.183. The harmony.chord_tone_ratio of main-09 is 1.149. The harmony.dissonance_rate of main-09 is 0.484. The harmony.cadence_strength of main-09 is 0.250. The harmony.harmonic_rhythm_regularity of main-09 is 1.250.

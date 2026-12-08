@@ -1,0 +1,48 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1265,
+  "changed": [
+   {
+    "after": "TRACK DRUMS { DENSITY 0.5; ENGINE drums_rock; ROLE DRUMS; PARAM energy = 0.8 }",
+    "before": "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS; PARAM energy = 0.8 }",
+    "line": 17
+   },
+   {
+    "after": "TRACK BASS { DENSITY 0.5; ENGINE bass_octave; ROLE BASS; REGISTER G1..G2 }",
+    "before": "TRACK BASS { ENGINE bass_octave; ROLE BASS; REGISTER G1..G2 }",
+    "line": 18
+   },
+   {
+    "after": "TRACK GUITAR { DENSITY 0.5; ENGINE comp_block; ROLE PIANO; PROGRAM 30; REGISTER G2..G4 }",
+    "before": "TRACK GUITAR { ENGINE comp_block; ROLE PIANO; PROGRAM 30; REGISTER G2..G4 }",
+    "line": 19
+   },
+   {
+    "after": "TRACK SOLO_GTR { DENSITY 0.5; ENGINE contour_arch; ROLE LEAD; PROGRAM 29; REGISTER G4..G5; SECTIONS SOLO }",
+    "before": "TRACK SOLO_GTR { ENGINE contour_arch; ROLE LEAD; PROGRAM 29; REGISTER G4..G5; SECTIONS SOLO }",
+    "line": 21
+   }
+  ],
+  "energy": null,
+  "input": {
+   "name": "main-04.mgl",
+   "sha256": "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28"
+  },
+  "out": "edit.mgl",
+  "param": "density",
+  "probe": true,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "98cd0b8822f8414500d320f242e5052758292e95e00577ad19cd20b79b7d9035",
+  "value": 0.5,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

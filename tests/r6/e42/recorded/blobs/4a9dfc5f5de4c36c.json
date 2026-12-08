@@ -1,0 +1,726 @@
+{
+ "brief_id": "main-06",
+ "generator_version": 3,
+ "original": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 BPM, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-06-p01",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 beats per minute, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 2,
+   "id": "main-06-p02",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 BPM, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud."
+  },
+  {
+   "draw": 3,
+   "id": "main-06-p03",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 BPM, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 4,
+   "id": "main-06-p04",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 beats per minute, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud."
+  },
+  {
+   "draw": 5,
+   "id": "main-06-p05",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Here is my brief. Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 BPM, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 7,
+   "id": "main-06-p06",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 BPM, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 10,
+   "id": "main-06-p07",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 beats per minute, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 11,
+   "id": "main-06-p08",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 BPM, total length fifty-two bars. Sequence: a four-bar intro on drums and bass; verse one for eight bars; the chorus for eight bars; the second verse, eight bars; the chorus again, eight bars; a guitar solo over eight bars; and a final chorus of eight bars to finish loud."
+  },
+  {
+   "draw": 13,
+   "id": "main-06-p09",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Here is my brief. Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre 4/4, tempo 145 beats per minute, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud."
+  },
+  {
+   "draw": 15,
+   "id": "main-06-p10",
+   "targets": {
+    "brief_id": "main-06",
+    "hints": {
+     "genre": "rock"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A mixolydian"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 52
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": true,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 8,
+       "name": "Solo"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 3"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 145
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Rock arrangement brief. Key: A mixolydian, which gives that flat-seventh swagger. Metre four-four time, tempo 145 BPM, total length 52 bars. Sequence: a 4-bar intro on drums and bass; verse one for 8 bars; the chorus for 8 bars; the second verse, 8 bars; the chorus again, 8 bars; a guitar solo over 8 bars; and a final chorus of 8 bars to finish loud."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203006,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-06.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-06.md",
+ "source_sha256": "9ae73481a85858c15a6965f1c86ae33193b7c4eeb3c17e535b435eba6d6117ed"
+}

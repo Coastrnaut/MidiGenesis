@@ -1,0 +1,7 @@
+case e44-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case independent-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case recorded-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6

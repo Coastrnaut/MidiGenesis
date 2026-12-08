@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E31", "case": "fallback", "origin": "tests/r6/e31/test_e31_entry.py scenario fallback", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "support",
+ "files": [
+  {"path": "steps.json", "blob": "df7bea1ab5f93094.json", "sha256": "df7bea1ab5f93094569463ec16cb50661d3281cde3d6282e532069b357e56c8d"}
+ ]}

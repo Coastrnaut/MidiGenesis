@@ -171,3 +171,8 @@ tests/evidence/entries/m4/fixtures/captures/** -text
 tests/evidence/entries/e32/** -text
 tests/evidence/entries/e56/** -text
 tests/evidence/entries/e58/** -text
+# MG-978/979 recorded inputs of the fixture-fed entry tests: byte-exact (sha256 pins in each manifest.json)
+tests/r6/e[0-9][0-9]/recorded/** -text
+# MG-980..982 converted entry tests: recorded fixture folders and their MANIFEST.json are pinned by sha256 over the exact bytes
+tests/r6/*/fixtures/recorded/** -text
+tests/r6/*/fixtures/MANIFEST.json -text

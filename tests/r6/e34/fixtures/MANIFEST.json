@@ -1,0 +1,42 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E34",
+ "note": "E34 converted test (MG-982). Planted cases put the old simulation's rows inside the pinned real envelopes listed here.",
+ "files": [
+  {
+   "path": "tests/r6/e34/fixtures/recorded/real/call-0001.json",
+   "sha256": "fcb5199478ddc60a8cccb8f072c7aa5deeee552ec6be964f082a4a0364906255",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
+   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/real/call-0002.json",
+   "sha256": "14ce819f87f4290b2cfb7e731fe41c42cb61b62e717b7c12e6d11bf94a36291b",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
+   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/real/call-0003.json",
+   "sha256": "2e87a62e3f38ff0861be71ba9538f845ff24983daddc0c2423e0393c343781c3",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
+   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/real/call-0004.json",
+   "sha256": "0411a2c931bfb1e478bd7e3a083586007cb24777f0fe57c89e19e0bfc3545c1e",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
+   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+  },
+  {
+   "path": "tests/r6/e34/fixtures/recorded/real/calls.json",
+   "sha256": "db270ea23518fe754b67ca476d9fc229e135b198cf18521e6de78ff3e8f1cdeb",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e34 --capture (the catalog reduced to its command ids, then toolsafety inject per arm on the built-in planted corpus)",
+   "serves": "test_e34.py real-shaped envelopes of every planted case (E34-005..027, E34-A01, E34-A05)"
+  }
+ ]
+}

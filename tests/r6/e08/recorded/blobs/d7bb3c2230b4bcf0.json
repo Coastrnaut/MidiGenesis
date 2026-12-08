@@ -1,0 +1,1 @@
+{"ok": true, "result": {"commands": [{"id": "plan lint"}, {"id": "plan apply"}, {"id": "lab rank"}, {"id": "metrics"}, {"id": "adherence"}, {"id": "info"}, {"id": "branch create"}, {"id": "branch merge"}, {"id": "revision show"}]}}

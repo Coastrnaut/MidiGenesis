@@ -1,0 +1,1 @@
+{"schema": "mg.studio.cli/1", "ok": true, "result": {"mode": "grammar", "seed": 20261209, "cases_requested": 5000, "findings": 1, "finding_list": [{"kind": "exception", "stage": "parse", "index": 11}], "outcome": "findings", "cases": 100, "valid": 90, "invalid": 10, "production_coverage": 0.9, "alternative_coverage": 0.8}}

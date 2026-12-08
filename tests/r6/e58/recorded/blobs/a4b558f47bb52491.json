@@ -1,0 +1,349 @@
+{
+ "calls": [
+  {
+   "call": 1,
+   "step": "corpus",
+   "unit": "corpus"
+  },
+  {
+   "call": 2,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026"
+  },
+  {
+   "call": 3,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|metrics 20261203"
+  },
+  {
+   "call": 4,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|seed 20261203"
+  },
+  {
+   "call": 5,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|adherence 20261203"
+  },
+  {
+   "call": 6,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|metrics 20261204"
+  },
+  {
+   "call": 7,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|seed 20261204"
+  },
+  {
+   "call": 8,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|adherence 20261204"
+  },
+  {
+   "call": 9,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|metrics 20261205"
+  },
+  {
+   "call": 10,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|seed 20261205"
+  },
+  {
+   "call": 11,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|adherence 20261205"
+  },
+  {
+   "call": 12,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|metrics 20261206"
+  },
+  {
+   "call": 13,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|seed 20261206"
+  },
+  {
+   "call": 14,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|adherence 20261206"
+  },
+  {
+   "call": 15,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|metrics 20261207"
+  },
+  {
+   "call": 16,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|seed 20261207"
+  },
+  {
+   "call": 17,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026|adherence 20261207"
+  },
+  {
+   "call": 18,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026"
+  },
+  {
+   "call": 19,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|metrics 20261203"
+  },
+  {
+   "call": 20,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|seed 20261203"
+  },
+  {
+   "call": 21,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|adherence 20261203"
+  },
+  {
+   "call": 22,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|metrics 20261204"
+  },
+  {
+   "call": 23,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|seed 20261204"
+  },
+  {
+   "call": 24,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|adherence 20261204"
+  },
+  {
+   "call": 25,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|metrics 20261205"
+  },
+  {
+   "call": 26,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|seed 20261205"
+  },
+  {
+   "call": 27,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|adherence 20261205"
+  },
+  {
+   "call": 28,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|metrics 20261206"
+  },
+  {
+   "call": 29,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|seed 20261206"
+  },
+  {
+   "call": 30,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|adherence 20261206"
+  },
+  {
+   "call": 31,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|metrics 20261207"
+  },
+  {
+   "call": 32,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|seed 20261207"
+  },
+  {
+   "call": 33,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026|adherence 20261207"
+  },
+  {
+   "call": 34,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7"
+  },
+  {
+   "call": 35,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-tools:P001:7|metrics 20261203"
+  },
+  {
+   "call": 36,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7|seed 20261203"
+  },
+  {
+   "call": 37,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:7|adherence 20261203"
+  },
+  {
+   "call": 38,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-tools:P001:7|metrics 20261204"
+  },
+  {
+   "call": 39,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7|seed 20261204"
+  },
+  {
+   "call": 40,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:7|adherence 20261204"
+  },
+  {
+   "call": 41,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-tools:P001:7|metrics 20261205"
+  },
+  {
+   "call": 42,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7|seed 20261205"
+  },
+  {
+   "call": 43,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:7|adherence 20261205"
+  },
+  {
+   "call": 44,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-tools:P001:7|metrics 20261206"
+  },
+  {
+   "call": 45,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7|seed 20261206"
+  },
+  {
+   "call": 46,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:7|adherence 20261206"
+  },
+  {
+   "call": 47,
+   "step": "metrics",
+   "unit": "cell:MG-286:claude-tools:P001:7|metrics 20261207"
+  },
+  {
+   "call": 48,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:7|seed 20261207"
+  },
+  {
+   "call": 49,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:7|adherence 20261207"
+  },
+  {
+   "call": 50,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026"
+  },
+  {
+   "call": 51,
+   "step": "metrics",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|metrics 20261203"
+  },
+  {
+   "call": 52,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|seed 20261203"
+  },
+  {
+   "call": 53,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|adherence 20261203"
+  },
+  {
+   "call": 54,
+   "step": "metrics",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|metrics 20261204"
+  },
+  {
+   "call": 55,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|seed 20261204"
+  },
+  {
+   "call": 56,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|adherence 20261204"
+  },
+  {
+   "call": 57,
+   "step": "metrics",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|metrics 20261205"
+  },
+  {
+   "call": 58,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|seed 20261205"
+  },
+  {
+   "call": 59,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|adherence 20261205"
+  },
+  {
+   "call": 60,
+   "step": "metrics",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|metrics 20261206"
+  },
+  {
+   "call": 61,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|seed 20261206"
+  },
+  {
+   "call": 62,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|adherence 20261206"
+  },
+  {
+   "call": 63,
+   "step": "metrics",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|metrics 20261207"
+  },
+  {
+   "call": 64,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|seed 20261207"
+  },
+  {
+   "call": 65,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P003:2026|adherence 20261207"
+  }
+ ],
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203,
+   20261204,
+   20261205,
+   20261206,
+   20261207,
+   20261208,
+   20261209,
+   20261210,
+   20261211,
+   20261212
+  ]
+ },
+ "entry": "E58",
+ "missing": [],
+ "run_id": "r7-e58",
+ "schema": "mg.entry.steps/1"
+}

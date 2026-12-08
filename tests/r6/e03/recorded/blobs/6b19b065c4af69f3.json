@@ -1,0 +1,33 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1237,
+  "changed": [
+   {
+    "after": "TRACK DRUMS { PARAM velocity = 0.875; ENGINE drums_rock; ROLE DRUMS; PARAM energy = 0.8 }",
+    "before": "TRACK DRUMS { ENGINE drums_rock; ROLE DRUMS; PARAM energy = 0.8 }",
+    "line": 17
+   }
+  ],
+  "energy": null,
+  "input": {
+   "name": "main-04.mgl",
+   "sha256": "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28"
+  },
+  "out": "edit.mgl",
+  "param": "velocity",
+  "probe": true,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "700ac686e14b2c0d341bcd3e470d57a1f78abe78d07652eadd74db1e92005a3a",
+  "value": 0.875,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

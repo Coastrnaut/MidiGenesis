@@ -1,0 +1,1 @@
+In main-07, melody.range_usage is 0.54.

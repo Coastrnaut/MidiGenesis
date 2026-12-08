@@ -1,0 +1,33 @@
+{
+ "command": "plan apply",
+ "content_hash": "6f40434237e8e335cc039890596f9e8d7bf8be205bc7909a74a205aeeee4fac0",
+ "dry_run": true,
+ "error": {
+  "code": "studio.parse.mgl",
+  "message": "the plan unbalanced_brace-01.mgl does not parse (1 error(s), see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.parse.unexpected_token",
+    "column": 14,
+    "hint": "section items: TYPE, ENERGY, TENSION, HARMONY",
+    "line": 14,
+    "message": "unexpected LBrace '{' in block",
+    "path": "",
+    "severity": "error",
+    "source": "parse"
+   }
+  ],
+  "errors": 1,
+  "file": "unbalanced_brace-01.mgl",
+  "lint_rules_run": [],
+  "lint_rules_skipped": [],
+  "sha256": "f2e89d8e0287ab76cc18c269e0f615a231fd46a5ce4aca2a15833911de041fd8",
+  "warnings": 0
+ },
+ "revision": "rev_01a25544-cf90-73ac-84a5-21696d9cccf2",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

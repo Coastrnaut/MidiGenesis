@@ -1,0 +1,11 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E07", "case": "snapshot-crash", "origin": "research.r6_e07 (MG-978 planted scenario of the old simulated studio) scenario snapshot-crash", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "196475863fdd9b7c.json", "sha256": "196475863fdd9b7c71ff8a2c6536d010753898f6c662b3f6ee7081b5d58db377"},
+  {"path": "recorded/call-0002.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0003.json", "src": "tests/fixtures/mgl/lex/empty.mgl", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  {"path": "recorded/call-0004.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0005.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0006.json", "blob": "a9016ff1a09d7bb0.json", "sha256": "a9016ff1a09d7bb031fae1a244ac4d3fefab0cb909cbba0b734b43cefbac6cec"},
+  {"path": "recorded/index.jsonl", "index": "da4110866c5a7b55.jsonl", "sha256": "da4110866c5a7b5543f82387269772cd06e4ccbdd81fa2fecffa76ad0bfa2f5c"},
+  {"path": "steps.json", "blob": "4ac66d9cd29707af.json", "sha256": "4ac66d9cd29707afab023038c0ed9432c4e3356af2665ecfebf8f2a31cdf9816"}
+ ]}

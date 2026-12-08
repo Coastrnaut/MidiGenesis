@@ -1,0 +1,7 @@
+# MG-976 mutation run (mutation-run.cmake): one inverted planted input per assertion-map group, the same change made in
+# a scratch copy of the old test and through `--mutate <name>` in the converted test. Both sides must fail each one.
+e59|e59_primary-inv-1|e59|return 0.8 + (k % 3) * 0.01 if song else 0.1 + k * 1e-4|return 0.8 + (k % 3) * 0.01 if song else 0.95 + k * 1e-4
+e59|e59_crash-inv-1|e59|crash=("main-02",)|crash=("main-09",)
+e59|e59_recorded-inv-1|e59|"prompt": f"P{i % 2:03d}"|"prompt": f"P{i % 3:03d}"
+e59|e59_offline-inv-1|e59|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}
+e59|e59_dry_run-inv-1|e59|'SONGS = ["main-01", "main-02"]'|'SONGS = ["main-01", "main-02", "main-03"]'|dry

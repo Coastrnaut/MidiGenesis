@@ -1,0 +1,33 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.parse.mgl",
+  "message": "the plan bad_chord-01.mgl does not parse (1 error(s), see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.parse.bad_chord",
+    "column": 16,
+    "hint": "use a root A-G with optional #/b, a quality suffix and optional /bass (Dm7, Bb/D) or a roman numeral (iv, V7/V, bVII)",
+    "line": 14,
+    "message": "invalid chord symbol 'Qmaj9#'",
+    "path": "",
+    "severity": "error",
+    "source": "parse"
+   }
+  ],
+  "errors": 1,
+  "file": "bad_chord-01.mgl",
+  "lint_rules_run": [],
+  "lint_rules_skipped": [],
+  "sha256": "30f64357acadad24426e07a242113c723195fa4aa8b27837f8635d824e179fbc",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

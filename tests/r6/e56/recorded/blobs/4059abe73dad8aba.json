@@ -1,0 +1,626 @@
+{
+ "prompt_set": "tuning",
+ "prompts": [
+  {
+   "genre": {
+    "source": "hint",
+    "value": "ambient"
+   },
+   "id": "P001",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 66
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "pop"
+   },
+   "id": "P002",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 112
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "cinematic"
+   },
+   "id": "P003",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 140
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "jazz"
+   },
+   "id": "P004",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 92
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "house"
+   },
+   "id": "P005",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 124
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "lullaby"
+   },
+   "id": "P006",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 72
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "rock"
+   },
+   "id": "P007",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 128
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "funk"
+   },
+   "id": "P008",
+   "key_tonic": {
+    "pc": 10,
+    "source": "text",
+    "value": "Bb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 104
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "folk"
+   },
+   "id": "P009",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 96
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "chorale"
+   },
+   "id": "P010",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 70
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "minimal"
+   },
+   "id": "P011",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 120
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "electronic"
+   },
+   "id": "P012",
+   "key_tonic": {
+    "pc": 6,
+    "source": "text",
+    "value": "F#"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 90
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "bossa"
+   },
+   "id": "P013",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 118
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "cinematic"
+   },
+   "id": "P014",
+   "key_tonic": {
+    "pc": 10,
+    "source": "text",
+    "value": "Bb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 108
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "indie"
+   },
+   "id": "P015",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 76
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "chiptune"
+   },
+   "id": "P016",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 150
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "swing"
+   },
+   "id": "P017",
+   "key_tonic": {
+    "pc": 8,
+    "source": "text",
+    "value": "Ab"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 160
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "reggae"
+   },
+   "id": "P018",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 76
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "baroque"
+   },
+   "id": "P019",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 84
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "hiphop"
+   },
+   "id": "P020",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 86
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "celtic"
+   },
+   "id": "P021",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": {
+    "source": "text",
+    "value": "6/8"
+   },
+   "mode": {
+    "source": "text",
+    "value": "mixolydian"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 116
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "ambient"
+   },
+   "id": "P022",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 60
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "tango"
+   },
+   "id": "P023",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 120
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "gospel"
+   },
+   "id": "P024",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 84
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "synthwave"
+   },
+   "id": "P025",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 100
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "pastoral"
+   },
+   "id": "P026",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 80
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "latin"
+   },
+   "id": "P027",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 100
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "metal"
+   },
+   "id": "P028",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": {
+    "source": "text",
+    "value": "7/8"
+   },
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 132
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "children"
+   },
+   "id": "P029",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 110
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "lofi"
+   },
+   "id": "P030",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 80
+   }
+  }
+ ],
+ "rule": "Attributes come from the prompt text and hints only, never from a plan. key_tonic: first match of 'in <A-G>[-sharp|-flat][ <mode>]' in the text (source text); mode: only when that match names one of major, minor, ionian, dorian, phrygian, lydian, mixolydian, aeolian, locrian (source text); metre: first 'N/M' in the text (source text); tempo and genre: the hint values, source text when the hint value occurs as a whole word in the text (case-insensitive), otherwise hint. Absent attributes are null.",
+ "rule_version": "r6-attr-1",
+ "schema": "midigenesis.r6.prompt_attributes.v1",
+ "source_file": "docs/lab/engineering/protocol/prompts/tuning.json",
+ "source_sha256_lf": "50bc39aa9519e70cd220ca4238ea4a88002f272e0547c09d00f1da26bd4d35f4",
+ "written_by": "scripts/r6/corpus/loader.py attributes --write (MG-664, R6-220), before any Round 6 scoring"
+}

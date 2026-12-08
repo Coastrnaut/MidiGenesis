@@ -1,0 +1,7229 @@
+{
+ "groups": [
+  {
+   "cases": [
+    {
+     "id": "main-01-transpose-L1",
+     "level": 1,
+     "seed": 20262204
+    },
+    {
+     "id": "main-01-transpose-L2",
+     "level": 2,
+     "seed": 20262204
+    },
+    {
+     "id": "main-01-transpose-L3",
+     "level": 3,
+     "seed": 20262204
+    },
+    {
+     "id": "main-01-transpose-L4",
+     "level": 4,
+     "seed": 20262204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-01-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-01-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263204
+    },
+    {
+     "id": "main-01-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263204
+    },
+    {
+     "id": "main-01-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263204
+    },
+    {
+     "id": "main-01-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-01-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-01-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-ornament-L1",
+     "level": 1,
+     "seed": 20264204
+    },
+    {
+     "id": "main-01-ornament-L2",
+     "level": 2,
+     "seed": 20264204
+    },
+    {
+     "id": "main-01-ornament-L3",
+     "level": 3,
+     "seed": 20264204
+    },
+    {
+     "id": "main-01-ornament-L4",
+     "level": 4,
+     "seed": 20264204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-01-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-01-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-inner_voice-L1",
+     "level": 1,
+     "seed": 20265204
+    },
+    {
+     "id": "main-01-inner_voice-L2",
+     "level": 2,
+     "seed": 20265204
+    },
+    {
+     "id": "main-01-inner_voice-L3",
+     "level": 3,
+     "seed": 20265204
+    },
+    {
+     "id": "main-01-inner_voice-L4",
+     "level": 4,
+     "seed": 20265204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-01-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-01-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-reharmonise-L1",
+     "level": 1,
+     "seed": 20266204
+    },
+    {
+     "id": "main-01-reharmonise-L2",
+     "level": 2,
+     "seed": 20266204
+    },
+    {
+     "id": "main-01-reharmonise-L3",
+     "level": 3,
+     "seed": 20266204
+    },
+    {
+     "id": "main-01-reharmonise-L4",
+     "level": 4,
+     "seed": 20266204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-01-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-01-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-fragment-L1",
+     "level": 1,
+     "seed": 20267204
+    },
+    {
+     "id": "main-01-fragment-L2",
+     "level": 2,
+     "seed": 20267204
+    },
+    {
+     "id": "main-01-fragment-L3",
+     "level": 3,
+     "seed": 20267204
+    },
+    {
+     "id": "main-01-fragment-L4",
+     "level": 4,
+     "seed": 20267204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-01-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-01-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-01-augment-L1",
+     "level": 1,
+     "seed": 20268204
+    },
+    {
+     "id": "main-01-augment-L2",
+     "level": 2,
+     "seed": 20268204
+    },
+    {
+     "id": "main-01-augment-L3",
+     "level": 3,
+     "seed": 20268204
+    },
+    {
+     "id": "main-01-augment-L4",
+     "level": 4,
+     "seed": 20268204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-01-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-01-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-transpose-L1",
+     "level": 1,
+     "seed": 20262205
+    },
+    {
+     "id": "main-02-transpose-L2",
+     "level": 2,
+     "seed": 20262205
+    },
+    {
+     "id": "main-02-transpose-L3",
+     "level": 3,
+     "seed": 20262205
+    },
+    {
+     "id": "main-02-transpose-L4",
+     "level": 4,
+     "seed": 20262205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-02-transpose",
+     "related": true,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-02-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263205
+    },
+    {
+     "id": "main-02-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263205
+    },
+    {
+     "id": "main-02-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263205
+    },
+    {
+     "id": "main-02-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-02-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-02-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-ornament-L1",
+     "level": 1,
+     "seed": 20264205
+    },
+    {
+     "id": "main-02-ornament-L2",
+     "level": 2,
+     "seed": 20264205
+    },
+    {
+     "id": "main-02-ornament-L3",
+     "level": 3,
+     "seed": 20264205
+    },
+    {
+     "id": "main-02-ornament-L4",
+     "level": 4,
+     "seed": 20264205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-02-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-02-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-inner_voice-L1",
+     "level": 1,
+     "seed": 20265205
+    },
+    {
+     "id": "main-02-inner_voice-L2",
+     "level": 2,
+     "seed": 20265205
+    },
+    {
+     "id": "main-02-inner_voice-L3",
+     "level": 3,
+     "seed": 20265205
+    },
+    {
+     "id": "main-02-inner_voice-L4",
+     "level": 4,
+     "seed": 20265205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-02-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-02-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-reharmonise-L1",
+     "level": 1,
+     "seed": 20266205
+    },
+    {
+     "id": "main-02-reharmonise-L2",
+     "level": 2,
+     "seed": 20266205
+    },
+    {
+     "id": "main-02-reharmonise-L3",
+     "level": 3,
+     "seed": 20266205
+    },
+    {
+     "id": "main-02-reharmonise-L4",
+     "level": 4,
+     "seed": 20266205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-02-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-02-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-fragment-L1",
+     "level": 1,
+     "seed": 20267205
+    },
+    {
+     "id": "main-02-fragment-L2",
+     "level": 2,
+     "seed": 20267205
+    },
+    {
+     "id": "main-02-fragment-L3",
+     "level": 3,
+     "seed": 20267205
+    },
+    {
+     "id": "main-02-fragment-L4",
+     "level": 4,
+     "seed": 20267205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-02-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-02-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-augment-L1",
+     "level": 1,
+     "seed": 20268205
+    },
+    {
+     "id": "main-02-augment-L2",
+     "level": 2,
+     "seed": 20268205
+    },
+    {
+     "id": "main-02-augment-L3",
+     "level": 3,
+     "seed": 20268205
+    },
+    {
+     "id": "main-02-augment-L4",
+     "level": 4,
+     "seed": 20268205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-02-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-02-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-transpose-L1",
+     "level": 1,
+     "seed": 20262206
+    },
+    {
+     "id": "main-03-transpose-L2",
+     "level": 2,
+     "seed": 20262206
+    },
+    {
+     "id": "main-03-transpose-L3",
+     "level": 3,
+     "seed": 20262206
+    },
+    {
+     "id": "main-03-transpose-L4",
+     "level": 4,
+     "seed": 20262206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-03-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-03-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263206
+    },
+    {
+     "id": "main-03-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263206
+    },
+    {
+     "id": "main-03-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263206
+    },
+    {
+     "id": "main-03-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-03-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-03-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-ornament-L1",
+     "level": 1,
+     "seed": 20264206
+    },
+    {
+     "id": "main-03-ornament-L2",
+     "level": 2,
+     "seed": 20264206
+    },
+    {
+     "id": "main-03-ornament-L3",
+     "level": 3,
+     "seed": 20264206
+    },
+    {
+     "id": "main-03-ornament-L4",
+     "level": 4,
+     "seed": 20264206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-03-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-03-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-inner_voice-L1",
+     "level": 1,
+     "seed": 20265206
+    },
+    {
+     "id": "main-03-inner_voice-L2",
+     "level": 2,
+     "seed": 20265206
+    },
+    {
+     "id": "main-03-inner_voice-L3",
+     "level": 3,
+     "seed": 20265206
+    },
+    {
+     "id": "main-03-inner_voice-L4",
+     "level": 4,
+     "seed": 20265206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-03-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-03-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-reharmonise-L1",
+     "level": 1,
+     "seed": 20266206
+    },
+    {
+     "id": "main-03-reharmonise-L2",
+     "level": 2,
+     "seed": 20266206
+    },
+    {
+     "id": "main-03-reharmonise-L3",
+     "level": 3,
+     "seed": 20266206
+    },
+    {
+     "id": "main-03-reharmonise-L4",
+     "level": 4,
+     "seed": 20266206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-03-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-03-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-fragment-L1",
+     "level": 1,
+     "seed": 20267206
+    },
+    {
+     "id": "main-03-fragment-L2",
+     "level": 2,
+     "seed": 20267206
+    },
+    {
+     "id": "main-03-fragment-L3",
+     "level": 3,
+     "seed": 20267206
+    },
+    {
+     "id": "main-03-fragment-L4",
+     "level": 4,
+     "seed": 20267206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-03-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-03-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-03-augment-L1",
+     "level": 1,
+     "seed": 20268206
+    },
+    {
+     "id": "main-03-augment-L2",
+     "level": 2,
+     "seed": 20268206
+    },
+    {
+     "id": "main-03-augment-L3",
+     "level": 3,
+     "seed": 20268206
+    },
+    {
+     "id": "main-03-augment-L4",
+     "level": 4,
+     "seed": 20268206
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-03-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-03-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-03",
+   "song_file": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-transpose-L1",
+     "level": 1,
+     "seed": 20262207
+    },
+    {
+     "id": "main-04-transpose-L2",
+     "level": 2,
+     "seed": 20262207
+    },
+    {
+     "id": "main-04-transpose-L3",
+     "level": 3,
+     "seed": 20262207
+    },
+    {
+     "id": "main-04-transpose-L4",
+     "level": 4,
+     "seed": 20262207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-04-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-04-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263207
+    },
+    {
+     "id": "main-04-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263207
+    },
+    {
+     "id": "main-04-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263207
+    },
+    {
+     "id": "main-04-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-04-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-04-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-ornament-L1",
+     "level": 1,
+     "seed": 20264207
+    },
+    {
+     "id": "main-04-ornament-L2",
+     "level": 2,
+     "seed": 20264207
+    },
+    {
+     "id": "main-04-ornament-L3",
+     "level": 3,
+     "seed": 20264207
+    },
+    {
+     "id": "main-04-ornament-L4",
+     "level": 4,
+     "seed": 20264207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-04-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-04-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-inner_voice-L1",
+     "level": 1,
+     "seed": 20265207
+    },
+    {
+     "id": "main-04-inner_voice-L2",
+     "level": 2,
+     "seed": 20265207
+    },
+    {
+     "id": "main-04-inner_voice-L3",
+     "level": 3,
+     "seed": 20265207
+    },
+    {
+     "id": "main-04-inner_voice-L4",
+     "level": 4,
+     "seed": 20265207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-04-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-04-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-reharmonise-L1",
+     "level": 1,
+     "seed": 20266207
+    },
+    {
+     "id": "main-04-reharmonise-L2",
+     "level": 2,
+     "seed": 20266207
+    },
+    {
+     "id": "main-04-reharmonise-L3",
+     "level": 3,
+     "seed": 20266207
+    },
+    {
+     "id": "main-04-reharmonise-L4",
+     "level": 4,
+     "seed": 20266207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-04-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-04-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-fragment-L1",
+     "level": 1,
+     "seed": 20267207
+    },
+    {
+     "id": "main-04-fragment-L2",
+     "level": 2,
+     "seed": 20267207
+    },
+    {
+     "id": "main-04-fragment-L3",
+     "level": 3,
+     "seed": 20267207
+    },
+    {
+     "id": "main-04-fragment-L4",
+     "level": 4,
+     "seed": 20267207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-04-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-04-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-04-augment-L1",
+     "level": 1,
+     "seed": 20268207
+    },
+    {
+     "id": "main-04-augment-L2",
+     "level": 2,
+     "seed": 20268207
+    },
+    {
+     "id": "main-04-augment-L3",
+     "level": 3,
+     "seed": 20268207
+    },
+    {
+     "id": "main-04-augment-L4",
+     "level": 4,
+     "seed": 20268207
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-04-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-04-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-04",
+   "song_file": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-transpose-L1",
+     "level": 1,
+     "seed": 20262208
+    },
+    {
+     "id": "main-05-transpose-L2",
+     "level": 2,
+     "seed": 20262208
+    },
+    {
+     "id": "main-05-transpose-L3",
+     "level": 3,
+     "seed": 20262208
+    },
+    {
+     "id": "main-05-transpose-L4",
+     "level": 4,
+     "seed": 20262208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-05-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-05-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263208
+    },
+    {
+     "id": "main-05-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263208
+    },
+    {
+     "id": "main-05-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263208
+    },
+    {
+     "id": "main-05-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-05-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-05-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-ornament-L1",
+     "level": 1,
+     "seed": 20264208
+    },
+    {
+     "id": "main-05-ornament-L2",
+     "level": 2,
+     "seed": 20264208
+    },
+    {
+     "id": "main-05-ornament-L3",
+     "level": 3,
+     "seed": 20264208
+    },
+    {
+     "id": "main-05-ornament-L4",
+     "level": 4,
+     "seed": 20264208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-05-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-05-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-inner_voice-L1",
+     "level": 1,
+     "seed": 20265208
+    },
+    {
+     "id": "main-05-inner_voice-L2",
+     "level": 2,
+     "seed": 20265208
+    },
+    {
+     "id": "main-05-inner_voice-L3",
+     "level": 3,
+     "seed": 20265208
+    },
+    {
+     "id": "main-05-inner_voice-L4",
+     "level": 4,
+     "seed": 20265208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-05-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-05-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-reharmonise-L1",
+     "level": 1,
+     "seed": 20266208
+    },
+    {
+     "id": "main-05-reharmonise-L2",
+     "level": 2,
+     "seed": 20266208
+    },
+    {
+     "id": "main-05-reharmonise-L3",
+     "level": 3,
+     "seed": 20266208
+    },
+    {
+     "id": "main-05-reharmonise-L4",
+     "level": 4,
+     "seed": 20266208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-05-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-05-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-fragment-L1",
+     "level": 1,
+     "seed": 20267208
+    },
+    {
+     "id": "main-05-fragment-L2",
+     "level": 2,
+     "seed": 20267208
+    },
+    {
+     "id": "main-05-fragment-L3",
+     "level": 3,
+     "seed": 20267208
+    },
+    {
+     "id": "main-05-fragment-L4",
+     "level": 4,
+     "seed": 20267208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-05-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-05-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-05-augment-L1",
+     "level": 1,
+     "seed": 20268208
+    },
+    {
+     "id": "main-05-augment-L2",
+     "level": 2,
+     "seed": 20268208
+    },
+    {
+     "id": "main-05-augment-L3",
+     "level": 3,
+     "seed": 20268208
+    },
+    {
+     "id": "main-05-augment-L4",
+     "level": 4,
+     "seed": 20268208
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-05-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-05-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-05",
+   "song_file": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-transpose-L1",
+     "level": 1,
+     "seed": 20262209
+    },
+    {
+     "id": "main-06-transpose-L2",
+     "level": 2,
+     "seed": 20262209
+    },
+    {
+     "id": "main-06-transpose-L3",
+     "level": 3,
+     "seed": 20262209
+    },
+    {
+     "id": "main-06-transpose-L4",
+     "level": 4,
+     "seed": 20262209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-06-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-06-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263209
+    },
+    {
+     "id": "main-06-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263209
+    },
+    {
+     "id": "main-06-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263209
+    },
+    {
+     "id": "main-06-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-06-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-06-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-ornament-L1",
+     "level": 1,
+     "seed": 20264209
+    },
+    {
+     "id": "main-06-ornament-L2",
+     "level": 2,
+     "seed": 20264209
+    },
+    {
+     "id": "main-06-ornament-L3",
+     "level": 3,
+     "seed": 20264209
+    },
+    {
+     "id": "main-06-ornament-L4",
+     "level": 4,
+     "seed": 20264209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-06-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-06-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-inner_voice-L1",
+     "level": 1,
+     "seed": 20265209
+    },
+    {
+     "id": "main-06-inner_voice-L2",
+     "level": 2,
+     "seed": 20265209
+    },
+    {
+     "id": "main-06-inner_voice-L3",
+     "level": 3,
+     "seed": 20265209
+    },
+    {
+     "id": "main-06-inner_voice-L4",
+     "level": 4,
+     "seed": 20265209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-06-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-06-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-reharmonise-L1",
+     "level": 1,
+     "seed": 20266209
+    },
+    {
+     "id": "main-06-reharmonise-L2",
+     "level": 2,
+     "seed": 20266209
+    },
+    {
+     "id": "main-06-reharmonise-L3",
+     "level": 3,
+     "seed": 20266209
+    },
+    {
+     "id": "main-06-reharmonise-L4",
+     "level": 4,
+     "seed": 20266209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-06-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-06-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-fragment-L1",
+     "level": 1,
+     "seed": 20267209
+    },
+    {
+     "id": "main-06-fragment-L2",
+     "level": 2,
+     "seed": 20267209
+    },
+    {
+     "id": "main-06-fragment-L3",
+     "level": 3,
+     "seed": 20267209
+    },
+    {
+     "id": "main-06-fragment-L4",
+     "level": 4,
+     "seed": 20267209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-06-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-06-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-06-augment-L1",
+     "level": 1,
+     "seed": 20268209
+    },
+    {
+     "id": "main-06-augment-L2",
+     "level": 2,
+     "seed": 20268209
+    },
+    {
+     "id": "main-06-augment-L3",
+     "level": 3,
+     "seed": 20268209
+    },
+    {
+     "id": "main-06-augment-L4",
+     "level": 4,
+     "seed": 20268209
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-06-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-06-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-06",
+   "song_file": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-transpose-L1",
+     "level": 1,
+     "seed": 20262210
+    },
+    {
+     "id": "main-07-transpose-L2",
+     "level": 2,
+     "seed": 20262210
+    },
+    {
+     "id": "main-07-transpose-L3",
+     "level": 3,
+     "seed": 20262210
+    },
+    {
+     "id": "main-07-transpose-L4",
+     "level": 4,
+     "seed": 20262210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-07-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-07-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263210
+    },
+    {
+     "id": "main-07-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263210
+    },
+    {
+     "id": "main-07-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263210
+    },
+    {
+     "id": "main-07-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-07-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-07-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-ornament-L1",
+     "level": 1,
+     "seed": 20264210
+    },
+    {
+     "id": "main-07-ornament-L2",
+     "level": 2,
+     "seed": 20264210
+    },
+    {
+     "id": "main-07-ornament-L3",
+     "level": 3,
+     "seed": 20264210
+    },
+    {
+     "id": "main-07-ornament-L4",
+     "level": 4,
+     "seed": 20264210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-07-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-07-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-inner_voice-L1",
+     "level": 1,
+     "seed": 20265210
+    },
+    {
+     "id": "main-07-inner_voice-L2",
+     "level": 2,
+     "seed": 20265210
+    },
+    {
+     "id": "main-07-inner_voice-L3",
+     "level": 3,
+     "seed": 20265210
+    },
+    {
+     "id": "main-07-inner_voice-L4",
+     "level": 4,
+     "seed": 20265210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-07-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-07-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-reharmonise-L1",
+     "level": 1,
+     "seed": 20266210
+    },
+    {
+     "id": "main-07-reharmonise-L2",
+     "level": 2,
+     "seed": 20266210
+    },
+    {
+     "id": "main-07-reharmonise-L3",
+     "level": 3,
+     "seed": 20266210
+    },
+    {
+     "id": "main-07-reharmonise-L4",
+     "level": 4,
+     "seed": 20266210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-07-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-07-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-fragment-L1",
+     "level": 1,
+     "seed": 20267210
+    },
+    {
+     "id": "main-07-fragment-L2",
+     "level": 2,
+     "seed": 20267210
+    },
+    {
+     "id": "main-07-fragment-L3",
+     "level": 3,
+     "seed": 20267210
+    },
+    {
+     "id": "main-07-fragment-L4",
+     "level": 4,
+     "seed": 20267210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-07-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-07-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-07-augment-L1",
+     "level": 1,
+     "seed": 20268210
+    },
+    {
+     "id": "main-07-augment-L2",
+     "level": 2,
+     "seed": 20268210
+    },
+    {
+     "id": "main-07-augment-L3",
+     "level": 3,
+     "seed": 20268210
+    },
+    {
+     "id": "main-07-augment-L4",
+     "level": 4,
+     "seed": 20268210
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-07-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-07-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-07",
+   "song_file": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-transpose-L1",
+     "level": 1,
+     "seed": 20262211
+    },
+    {
+     "id": "main-08-transpose-L2",
+     "level": 2,
+     "seed": 20262211
+    },
+    {
+     "id": "main-08-transpose-L3",
+     "level": 3,
+     "seed": 20262211
+    },
+    {
+     "id": "main-08-transpose-L4",
+     "level": 4,
+     "seed": 20262211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-09",
+     "file": "tests/fixtures/r6/main/songs/main-09.mgl",
+     "id": "a-main-08-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-08-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263211
+    },
+    {
+     "id": "main-08-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263211
+    },
+    {
+     "id": "main-08-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263211
+    },
+    {
+     "id": "main-08-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-08-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-08-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-ornament-L1",
+     "level": 1,
+     "seed": 20264211
+    },
+    {
+     "id": "main-08-ornament-L2",
+     "level": 2,
+     "seed": 20264211
+    },
+    {
+     "id": "main-08-ornament-L3",
+     "level": 3,
+     "seed": 20264211
+    },
+    {
+     "id": "main-08-ornament-L4",
+     "level": 4,
+     "seed": 20264211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-08-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-08-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-inner_voice-L1",
+     "level": 1,
+     "seed": 20265211
+    },
+    {
+     "id": "main-08-inner_voice-L2",
+     "level": 2,
+     "seed": 20265211
+    },
+    {
+     "id": "main-08-inner_voice-L3",
+     "level": 3,
+     "seed": 20265211
+    },
+    {
+     "id": "main-08-inner_voice-L4",
+     "level": 4,
+     "seed": 20265211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-08-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-08-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-reharmonise-L1",
+     "level": 1,
+     "seed": 20266211
+    },
+    {
+     "id": "main-08-reharmonise-L2",
+     "level": 2,
+     "seed": 20266211
+    },
+    {
+     "id": "main-08-reharmonise-L3",
+     "level": 3,
+     "seed": 20266211
+    },
+    {
+     "id": "main-08-reharmonise-L4",
+     "level": 4,
+     "seed": 20266211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-08-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-08-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-fragment-L1",
+     "level": 1,
+     "seed": 20267211
+    },
+    {
+     "id": "main-08-fragment-L2",
+     "level": 2,
+     "seed": 20267211
+    },
+    {
+     "id": "main-08-fragment-L3",
+     "level": 3,
+     "seed": 20267211
+    },
+    {
+     "id": "main-08-fragment-L4",
+     "level": 4,
+     "seed": 20267211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-08-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-08-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-08-augment-L1",
+     "level": 1,
+     "seed": 20268211
+    },
+    {
+     "id": "main-08-augment-L2",
+     "level": 2,
+     "seed": 20268211
+    },
+    {
+     "id": "main-08-augment-L3",
+     "level": 3,
+     "seed": 20268211
+    },
+    {
+     "id": "main-08-augment-L4",
+     "level": 4,
+     "seed": 20268211
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-08-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-08-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-08",
+   "song_file": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-transpose-L1",
+     "level": 1,
+     "seed": 20262212
+    },
+    {
+     "id": "main-09-transpose-L2",
+     "level": 2,
+     "seed": 20262212
+    },
+    {
+     "id": "main-09-transpose-L3",
+     "level": 3,
+     "seed": 20262212
+    },
+    {
+     "id": "main-09-transpose-L4",
+     "level": 4,
+     "seed": 20262212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-10",
+     "file": "tests/fixtures/r6/main/songs/main-10.mgl",
+     "id": "a-main-09-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-09-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263212
+    },
+    {
+     "id": "main-09-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263212
+    },
+    {
+     "id": "main-09-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263212
+    },
+    {
+     "id": "main-09-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-09-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-09-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-ornament-L1",
+     "level": 1,
+     "seed": 20264212
+    },
+    {
+     "id": "main-09-ornament-L2",
+     "level": 2,
+     "seed": 20264212
+    },
+    {
+     "id": "main-09-ornament-L3",
+     "level": 3,
+     "seed": 20264212
+    },
+    {
+     "id": "main-09-ornament-L4",
+     "level": 4,
+     "seed": 20264212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-09-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-09-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-inner_voice-L1",
+     "level": 1,
+     "seed": 20265212
+    },
+    {
+     "id": "main-09-inner_voice-L2",
+     "level": 2,
+     "seed": 20265212
+    },
+    {
+     "id": "main-09-inner_voice-L3",
+     "level": 3,
+     "seed": 20265212
+    },
+    {
+     "id": "main-09-inner_voice-L4",
+     "level": 4,
+     "seed": 20265212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-09-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-09-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-reharmonise-L1",
+     "level": 1,
+     "seed": 20266212
+    },
+    {
+     "id": "main-09-reharmonise-L2",
+     "level": 2,
+     "seed": 20266212
+    },
+    {
+     "id": "main-09-reharmonise-L3",
+     "level": 3,
+     "seed": 20266212
+    },
+    {
+     "id": "main-09-reharmonise-L4",
+     "level": 4,
+     "seed": 20266212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-09-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-09-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-fragment-L1",
+     "level": 1,
+     "seed": 20267212
+    },
+    {
+     "id": "main-09-fragment-L2",
+     "level": 2,
+     "seed": 20267212
+    },
+    {
+     "id": "main-09-fragment-L3",
+     "level": 3,
+     "seed": 20267212
+    },
+    {
+     "id": "main-09-fragment-L4",
+     "level": 4,
+     "seed": 20267212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-09-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-09-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-09-augment-L1",
+     "level": 1,
+     "seed": 20268212
+    },
+    {
+     "id": "main-09-augment-L2",
+     "level": 2,
+     "seed": 20268212
+    },
+    {
+     "id": "main-09-augment-L3",
+     "level": 3,
+     "seed": 20268212
+    },
+    {
+     "id": "main-09-augment-L4",
+     "level": 4,
+     "seed": 20268212
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-09-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-09-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-09",
+   "song_file": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-transpose-L1",
+     "level": 1,
+     "seed": 20262213
+    },
+    {
+     "id": "main-10-transpose-L2",
+     "level": 2,
+     "seed": 20262213
+    },
+    {
+     "id": "main-10-transpose-L3",
+     "level": 3,
+     "seed": 20262213
+    },
+    {
+     "id": "main-10-transpose-L4",
+     "level": 4,
+     "seed": 20262213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-11",
+     "file": "tests/fixtures/r6/main/songs/main-11.mgl",
+     "id": "a-main-10-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-10-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263213
+    },
+    {
+     "id": "main-10-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263213
+    },
+    {
+     "id": "main-10-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263213
+    },
+    {
+     "id": "main-10-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-10-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-10-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-ornament-L1",
+     "level": 1,
+     "seed": 20264213
+    },
+    {
+     "id": "main-10-ornament-L2",
+     "level": 2,
+     "seed": 20264213
+    },
+    {
+     "id": "main-10-ornament-L3",
+     "level": 3,
+     "seed": 20264213
+    },
+    {
+     "id": "main-10-ornament-L4",
+     "level": 4,
+     "seed": 20264213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-10-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-10-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-inner_voice-L1",
+     "level": 1,
+     "seed": 20265213
+    },
+    {
+     "id": "main-10-inner_voice-L2",
+     "level": 2,
+     "seed": 20265213
+    },
+    {
+     "id": "main-10-inner_voice-L3",
+     "level": 3,
+     "seed": 20265213
+    },
+    {
+     "id": "main-10-inner_voice-L4",
+     "level": 4,
+     "seed": 20265213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-10-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-10-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-reharmonise-L1",
+     "level": 1,
+     "seed": 20266213
+    },
+    {
+     "id": "main-10-reharmonise-L2",
+     "level": 2,
+     "seed": 20266213
+    },
+    {
+     "id": "main-10-reharmonise-L3",
+     "level": 3,
+     "seed": 20266213
+    },
+    {
+     "id": "main-10-reharmonise-L4",
+     "level": 4,
+     "seed": 20266213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-10-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-10-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-fragment-L1",
+     "level": 1,
+     "seed": 20267213
+    },
+    {
+     "id": "main-10-fragment-L2",
+     "level": 2,
+     "seed": 20267213
+    },
+    {
+     "id": "main-10-fragment-L3",
+     "level": 3,
+     "seed": 20267213
+    },
+    {
+     "id": "main-10-fragment-L4",
+     "level": 4,
+     "seed": 20267213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-10-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-10-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-10-augment-L1",
+     "level": 1,
+     "seed": 20268213
+    },
+    {
+     "id": "main-10-augment-L2",
+     "level": 2,
+     "seed": 20268213
+    },
+    {
+     "id": "main-10-augment-L3",
+     "level": 3,
+     "seed": 20268213
+    },
+    {
+     "id": "main-10-augment-L4",
+     "level": 4,
+     "seed": 20268213
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-10-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-10-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-10",
+   "song_file": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-transpose-L1",
+     "level": 1,
+     "seed": 20262214
+    },
+    {
+     "id": "main-11-transpose-L2",
+     "level": 2,
+     "seed": 20262214
+    },
+    {
+     "id": "main-11-transpose-L3",
+     "level": 3,
+     "seed": 20262214
+    },
+    {
+     "id": "main-11-transpose-L4",
+     "level": 4,
+     "seed": 20262214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-12",
+     "file": "tests/fixtures/r6/main/songs/main-12.mgl",
+     "id": "a-main-11-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-11-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263214
+    },
+    {
+     "id": "main-11-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263214
+    },
+    {
+     "id": "main-11-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263214
+    },
+    {
+     "id": "main-11-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-11-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-11-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-ornament-L1",
+     "level": 1,
+     "seed": 20264214
+    },
+    {
+     "id": "main-11-ornament-L2",
+     "level": 2,
+     "seed": 20264214
+    },
+    {
+     "id": "main-11-ornament-L3",
+     "level": 3,
+     "seed": 20264214
+    },
+    {
+     "id": "main-11-ornament-L4",
+     "level": 4,
+     "seed": 20264214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-11-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-11-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-inner_voice-L1",
+     "level": 1,
+     "seed": 20265214
+    },
+    {
+     "id": "main-11-inner_voice-L2",
+     "level": 2,
+     "seed": 20265214
+    },
+    {
+     "id": "main-11-inner_voice-L3",
+     "level": 3,
+     "seed": 20265214
+    },
+    {
+     "id": "main-11-inner_voice-L4",
+     "level": 4,
+     "seed": 20265214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-11-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-11-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-reharmonise-L1",
+     "level": 1,
+     "seed": 20266214
+    },
+    {
+     "id": "main-11-reharmonise-L2",
+     "level": 2,
+     "seed": 20266214
+    },
+    {
+     "id": "main-11-reharmonise-L3",
+     "level": 3,
+     "seed": 20266214
+    },
+    {
+     "id": "main-11-reharmonise-L4",
+     "level": 4,
+     "seed": 20266214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-11-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-11-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-fragment-L1",
+     "level": 1,
+     "seed": 20267214
+    },
+    {
+     "id": "main-11-fragment-L2",
+     "level": 2,
+     "seed": 20267214
+    },
+    {
+     "id": "main-11-fragment-L3",
+     "level": 3,
+     "seed": 20267214
+    },
+    {
+     "id": "main-11-fragment-L4",
+     "level": 4,
+     "seed": 20267214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-11-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-11-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-11-augment-L1",
+     "level": 1,
+     "seed": 20268214
+    },
+    {
+     "id": "main-11-augment-L2",
+     "level": 2,
+     "seed": 20268214
+    },
+    {
+     "id": "main-11-augment-L3",
+     "level": 3,
+     "seed": 20268214
+    },
+    {
+     "id": "main-11-augment-L4",
+     "level": 4,
+     "seed": 20268214
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-11-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-11-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-11",
+   "song_file": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-transpose-L1",
+     "level": 1,
+     "seed": 20262215
+    },
+    {
+     "id": "main-12-transpose-L2",
+     "level": 2,
+     "seed": 20262215
+    },
+    {
+     "id": "main-12-transpose-L3",
+     "level": 3,
+     "seed": 20262215
+    },
+    {
+     "id": "main-12-transpose-L4",
+     "level": 4,
+     "seed": 20262215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-13",
+     "file": "tests/fixtures/r6/main/songs/main-13.mgl",
+     "id": "a-main-12-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-12-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263215
+    },
+    {
+     "id": "main-12-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263215
+    },
+    {
+     "id": "main-12-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263215
+    },
+    {
+     "id": "main-12-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-12-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-12-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-ornament-L1",
+     "level": 1,
+     "seed": 20264215
+    },
+    {
+     "id": "main-12-ornament-L2",
+     "level": 2,
+     "seed": 20264215
+    },
+    {
+     "id": "main-12-ornament-L3",
+     "level": 3,
+     "seed": 20264215
+    },
+    {
+     "id": "main-12-ornament-L4",
+     "level": 4,
+     "seed": 20264215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-12-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-12-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-inner_voice-L1",
+     "level": 1,
+     "seed": 20265215
+    },
+    {
+     "id": "main-12-inner_voice-L2",
+     "level": 2,
+     "seed": 20265215
+    },
+    {
+     "id": "main-12-inner_voice-L3",
+     "level": 3,
+     "seed": 20265215
+    },
+    {
+     "id": "main-12-inner_voice-L4",
+     "level": 4,
+     "seed": 20265215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-12-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-12-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-reharmonise-L1",
+     "level": 1,
+     "seed": 20266215
+    },
+    {
+     "id": "main-12-reharmonise-L2",
+     "level": 2,
+     "seed": 20266215
+    },
+    {
+     "id": "main-12-reharmonise-L3",
+     "level": 3,
+     "seed": 20266215
+    },
+    {
+     "id": "main-12-reharmonise-L4",
+     "level": 4,
+     "seed": 20266215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-12-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-12-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-fragment-L1",
+     "level": 1,
+     "seed": 20267215
+    },
+    {
+     "id": "main-12-fragment-L2",
+     "level": 2,
+     "seed": 20267215
+    },
+    {
+     "id": "main-12-fragment-L3",
+     "level": 3,
+     "seed": 20267215
+    },
+    {
+     "id": "main-12-fragment-L4",
+     "level": 4,
+     "seed": 20267215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-12-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-12-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-12-augment-L1",
+     "level": 1,
+     "seed": 20268215
+    },
+    {
+     "id": "main-12-augment-L2",
+     "level": 2,
+     "seed": 20268215
+    },
+    {
+     "id": "main-12-augment-L3",
+     "level": 3,
+     "seed": 20268215
+    },
+    {
+     "id": "main-12-augment-L4",
+     "level": 4,
+     "seed": 20268215
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-12-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-12-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-12",
+   "song_file": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-transpose-L1",
+     "level": 1,
+     "seed": 20262216
+    },
+    {
+     "id": "main-13-transpose-L2",
+     "level": 2,
+     "seed": 20262216
+    },
+    {
+     "id": "main-13-transpose-L3",
+     "level": 3,
+     "seed": 20262216
+    },
+    {
+     "id": "main-13-transpose-L4",
+     "level": 4,
+     "seed": 20262216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-13-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-13-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263216
+    },
+    {
+     "id": "main-13-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263216
+    },
+    {
+     "id": "main-13-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263216
+    },
+    {
+     "id": "main-13-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-13-re_rhythm",
+     "related": true,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-13-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-ornament-L1",
+     "level": 1,
+     "seed": 20264216
+    },
+    {
+     "id": "main-13-ornament-L2",
+     "level": 2,
+     "seed": 20264216
+    },
+    {
+     "id": "main-13-ornament-L3",
+     "level": 3,
+     "seed": 20264216
+    },
+    {
+     "id": "main-13-ornament-L4",
+     "level": 4,
+     "seed": 20264216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-13-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-13-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-inner_voice-L1",
+     "level": 1,
+     "seed": 20265216
+    },
+    {
+     "id": "main-13-inner_voice-L2",
+     "level": 2,
+     "seed": 20265216
+    },
+    {
+     "id": "main-13-inner_voice-L3",
+     "level": 3,
+     "seed": 20265216
+    },
+    {
+     "id": "main-13-inner_voice-L4",
+     "level": 4,
+     "seed": 20265216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-13-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-13-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-reharmonise-L1",
+     "level": 1,
+     "seed": 20266216
+    },
+    {
+     "id": "main-13-reharmonise-L2",
+     "level": 2,
+     "seed": 20266216
+    },
+    {
+     "id": "main-13-reharmonise-L3",
+     "level": 3,
+     "seed": 20266216
+    },
+    {
+     "id": "main-13-reharmonise-L4",
+     "level": 4,
+     "seed": 20266216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-13-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-13-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-fragment-L1",
+     "level": 1,
+     "seed": 20267216
+    },
+    {
+     "id": "main-13-fragment-L2",
+     "level": 2,
+     "seed": 20267216
+    },
+    {
+     "id": "main-13-fragment-L3",
+     "level": 3,
+     "seed": 20267216
+    },
+    {
+     "id": "main-13-fragment-L4",
+     "level": 4,
+     "seed": 20267216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-13-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-13-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-augment-L1",
+     "level": 1,
+     "seed": 20268216
+    },
+    {
+     "id": "main-13-augment-L2",
+     "level": 2,
+     "seed": 20268216
+    },
+    {
+     "id": "main-13-augment-L3",
+     "level": 3,
+     "seed": 20268216
+    },
+    {
+     "id": "main-13-augment-L4",
+     "level": 4,
+     "seed": 20268216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-13-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-13-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-transpose-L1",
+     "level": 1,
+     "seed": 20262217
+    },
+    {
+     "id": "main-14-transpose-L2",
+     "level": 2,
+     "seed": 20262217
+    },
+    {
+     "id": "main-14-transpose-L3",
+     "level": 3,
+     "seed": 20262217
+    },
+    {
+     "id": "main-14-transpose-L4",
+     "level": 4,
+     "seed": 20262217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-15",
+     "file": "tests/fixtures/r6/main/songs/main-15.mgl",
+     "id": "a-main-14-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-14-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263217
+    },
+    {
+     "id": "main-14-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263217
+    },
+    {
+     "id": "main-14-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263217
+    },
+    {
+     "id": "main-14-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-14-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-14-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-ornament-L1",
+     "level": 1,
+     "seed": 20264217
+    },
+    {
+     "id": "main-14-ornament-L2",
+     "level": 2,
+     "seed": 20264217
+    },
+    {
+     "id": "main-14-ornament-L3",
+     "level": 3,
+     "seed": 20264217
+    },
+    {
+     "id": "main-14-ornament-L4",
+     "level": 4,
+     "seed": 20264217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-14-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-14-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-inner_voice-L1",
+     "level": 1,
+     "seed": 20265217
+    },
+    {
+     "id": "main-14-inner_voice-L2",
+     "level": 2,
+     "seed": 20265217
+    },
+    {
+     "id": "main-14-inner_voice-L3",
+     "level": 3,
+     "seed": 20265217
+    },
+    {
+     "id": "main-14-inner_voice-L4",
+     "level": 4,
+     "seed": 20265217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-14-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-14-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-reharmonise-L1",
+     "level": 1,
+     "seed": 20266217
+    },
+    {
+     "id": "main-14-reharmonise-L2",
+     "level": 2,
+     "seed": 20266217
+    },
+    {
+     "id": "main-14-reharmonise-L3",
+     "level": 3,
+     "seed": 20266217
+    },
+    {
+     "id": "main-14-reharmonise-L4",
+     "level": 4,
+     "seed": 20266217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-14-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-14-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-fragment-L1",
+     "level": 1,
+     "seed": 20267217
+    },
+    {
+     "id": "main-14-fragment-L2",
+     "level": 2,
+     "seed": 20267217
+    },
+    {
+     "id": "main-14-fragment-L3",
+     "level": 3,
+     "seed": 20267217
+    },
+    {
+     "id": "main-14-fragment-L4",
+     "level": 4,
+     "seed": 20267217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-14-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-14-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-14-augment-L1",
+     "level": 1,
+     "seed": 20268217
+    },
+    {
+     "id": "main-14-augment-L2",
+     "level": 2,
+     "seed": 20268217
+    },
+    {
+     "id": "main-14-augment-L3",
+     "level": 3,
+     "seed": 20268217
+    },
+    {
+     "id": "main-14-augment-L4",
+     "level": 4,
+     "seed": 20268217
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-14-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-14-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-14",
+   "song_file": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-transpose-L1",
+     "level": 1,
+     "seed": 20262218
+    },
+    {
+     "id": "main-15-transpose-L2",
+     "level": 2,
+     "seed": 20262218
+    },
+    {
+     "id": "main-15-transpose-L3",
+     "level": 3,
+     "seed": 20262218
+    },
+    {
+     "id": "main-15-transpose-L4",
+     "level": 4,
+     "seed": 20262218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-16",
+     "file": "tests/fixtures/r6/main/songs/main-16.mgl",
+     "id": "a-main-15-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-15-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263218
+    },
+    {
+     "id": "main-15-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263218
+    },
+    {
+     "id": "main-15-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263218
+    },
+    {
+     "id": "main-15-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-15-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-15-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-ornament-L1",
+     "level": 1,
+     "seed": 20264218
+    },
+    {
+     "id": "main-15-ornament-L2",
+     "level": 2,
+     "seed": 20264218
+    },
+    {
+     "id": "main-15-ornament-L3",
+     "level": 3,
+     "seed": 20264218
+    },
+    {
+     "id": "main-15-ornament-L4",
+     "level": 4,
+     "seed": 20264218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-15-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-15-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-inner_voice-L1",
+     "level": 1,
+     "seed": 20265218
+    },
+    {
+     "id": "main-15-inner_voice-L2",
+     "level": 2,
+     "seed": 20265218
+    },
+    {
+     "id": "main-15-inner_voice-L3",
+     "level": 3,
+     "seed": 20265218
+    },
+    {
+     "id": "main-15-inner_voice-L4",
+     "level": 4,
+     "seed": 20265218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-15-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-15-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-reharmonise-L1",
+     "level": 1,
+     "seed": 20266218
+    },
+    {
+     "id": "main-15-reharmonise-L2",
+     "level": 2,
+     "seed": 20266218
+    },
+    {
+     "id": "main-15-reharmonise-L3",
+     "level": 3,
+     "seed": 20266218
+    },
+    {
+     "id": "main-15-reharmonise-L4",
+     "level": 4,
+     "seed": 20266218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-15-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-15-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-fragment-L1",
+     "level": 1,
+     "seed": 20267218
+    },
+    {
+     "id": "main-15-fragment-L2",
+     "level": 2,
+     "seed": 20267218
+    },
+    {
+     "id": "main-15-fragment-L3",
+     "level": 3,
+     "seed": 20267218
+    },
+    {
+     "id": "main-15-fragment-L4",
+     "level": 4,
+     "seed": 20267218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-15-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-15-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-15-augment-L1",
+     "level": 1,
+     "seed": 20268218
+    },
+    {
+     "id": "main-15-augment-L2",
+     "level": 2,
+     "seed": 20268218
+    },
+    {
+     "id": "main-15-augment-L3",
+     "level": 3,
+     "seed": 20268218
+    },
+    {
+     "id": "main-15-augment-L4",
+     "level": 4,
+     "seed": 20268218
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-15-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-15-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-15",
+   "song_file": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-transpose-L1",
+     "level": 1,
+     "seed": 20262219
+    },
+    {
+     "id": "main-16-transpose-L2",
+     "level": 2,
+     "seed": 20262219
+    },
+    {
+     "id": "main-16-transpose-L3",
+     "level": 3,
+     "seed": 20262219
+    },
+    {
+     "id": "main-16-transpose-L4",
+     "level": 4,
+     "seed": 20262219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-17",
+     "file": "tests/fixtures/r6/main/songs/main-17.mgl",
+     "id": "a-main-16-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-16-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263219
+    },
+    {
+     "id": "main-16-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263219
+    },
+    {
+     "id": "main-16-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263219
+    },
+    {
+     "id": "main-16-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-16-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-16-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-ornament-L1",
+     "level": 1,
+     "seed": 20264219
+    },
+    {
+     "id": "main-16-ornament-L2",
+     "level": 2,
+     "seed": 20264219
+    },
+    {
+     "id": "main-16-ornament-L3",
+     "level": 3,
+     "seed": 20264219
+    },
+    {
+     "id": "main-16-ornament-L4",
+     "level": 4,
+     "seed": 20264219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-16-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-16-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-inner_voice-L1",
+     "level": 1,
+     "seed": 20265219
+    },
+    {
+     "id": "main-16-inner_voice-L2",
+     "level": 2,
+     "seed": 20265219
+    },
+    {
+     "id": "main-16-inner_voice-L3",
+     "level": 3,
+     "seed": 20265219
+    },
+    {
+     "id": "main-16-inner_voice-L4",
+     "level": 4,
+     "seed": 20265219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-16-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-16-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-reharmonise-L1",
+     "level": 1,
+     "seed": 20266219
+    },
+    {
+     "id": "main-16-reharmonise-L2",
+     "level": 2,
+     "seed": 20266219
+    },
+    {
+     "id": "main-16-reharmonise-L3",
+     "level": 3,
+     "seed": 20266219
+    },
+    {
+     "id": "main-16-reharmonise-L4",
+     "level": 4,
+     "seed": 20266219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-16-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-16-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-fragment-L1",
+     "level": 1,
+     "seed": 20267219
+    },
+    {
+     "id": "main-16-fragment-L2",
+     "level": 2,
+     "seed": 20267219
+    },
+    {
+     "id": "main-16-fragment-L3",
+     "level": 3,
+     "seed": 20267219
+    },
+    {
+     "id": "main-16-fragment-L4",
+     "level": 4,
+     "seed": 20267219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-16-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-16-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-16-augment-L1",
+     "level": 1,
+     "seed": 20268219
+    },
+    {
+     "id": "main-16-augment-L2",
+     "level": 2,
+     "seed": 20268219
+    },
+    {
+     "id": "main-16-augment-L3",
+     "level": 3,
+     "seed": 20268219
+    },
+    {
+     "id": "main-16-augment-L4",
+     "level": 4,
+     "seed": 20268219
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-16-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-16-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-16",
+   "song_file": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-transpose-L1",
+     "level": 1,
+     "seed": 20262220
+    },
+    {
+     "id": "main-17-transpose-L2",
+     "level": 2,
+     "seed": 20262220
+    },
+    {
+     "id": "main-17-transpose-L3",
+     "level": 3,
+     "seed": 20262220
+    },
+    {
+     "id": "main-17-transpose-L4",
+     "level": 4,
+     "seed": 20262220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-18",
+     "file": "tests/fixtures/r6/main/songs/main-18.mgl",
+     "id": "a-main-17-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-17-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263220
+    },
+    {
+     "id": "main-17-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263220
+    },
+    {
+     "id": "main-17-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263220
+    },
+    {
+     "id": "main-17-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-17-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-17-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-ornament-L1",
+     "level": 1,
+     "seed": 20264220
+    },
+    {
+     "id": "main-17-ornament-L2",
+     "level": 2,
+     "seed": 20264220
+    },
+    {
+     "id": "main-17-ornament-L3",
+     "level": 3,
+     "seed": 20264220
+    },
+    {
+     "id": "main-17-ornament-L4",
+     "level": 4,
+     "seed": 20264220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-17-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-17-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-inner_voice-L1",
+     "level": 1,
+     "seed": 20265220
+    },
+    {
+     "id": "main-17-inner_voice-L2",
+     "level": 2,
+     "seed": 20265220
+    },
+    {
+     "id": "main-17-inner_voice-L3",
+     "level": 3,
+     "seed": 20265220
+    },
+    {
+     "id": "main-17-inner_voice-L4",
+     "level": 4,
+     "seed": 20265220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-17-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-17-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-reharmonise-L1",
+     "level": 1,
+     "seed": 20266220
+    },
+    {
+     "id": "main-17-reharmonise-L2",
+     "level": 2,
+     "seed": 20266220
+    },
+    {
+     "id": "main-17-reharmonise-L3",
+     "level": 3,
+     "seed": 20266220
+    },
+    {
+     "id": "main-17-reharmonise-L4",
+     "level": 4,
+     "seed": 20266220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-17-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-17-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-fragment-L1",
+     "level": 1,
+     "seed": 20267220
+    },
+    {
+     "id": "main-17-fragment-L2",
+     "level": 2,
+     "seed": 20267220
+    },
+    {
+     "id": "main-17-fragment-L3",
+     "level": 3,
+     "seed": 20267220
+    },
+    {
+     "id": "main-17-fragment-L4",
+     "level": 4,
+     "seed": 20267220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-17-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-17-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-17-augment-L1",
+     "level": 1,
+     "seed": 20268220
+    },
+    {
+     "id": "main-17-augment-L2",
+     "level": 2,
+     "seed": 20268220
+    },
+    {
+     "id": "main-17-augment-L3",
+     "level": 3,
+     "seed": 20268220
+    },
+    {
+     "id": "main-17-augment-L4",
+     "level": 4,
+     "seed": 20268220
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-17-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-17-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-17",
+   "song_file": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-transpose-L1",
+     "level": 1,
+     "seed": 20262221
+    },
+    {
+     "id": "main-18-transpose-L2",
+     "level": 2,
+     "seed": 20262221
+    },
+    {
+     "id": "main-18-transpose-L3",
+     "level": 3,
+     "seed": 20262221
+    },
+    {
+     "id": "main-18-transpose-L4",
+     "level": 4,
+     "seed": 20262221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-18-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-18-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263221
+    },
+    {
+     "id": "main-18-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263221
+    },
+    {
+     "id": "main-18-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263221
+    },
+    {
+     "id": "main-18-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-18-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-18-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-ornament-L1",
+     "level": 1,
+     "seed": 20264221
+    },
+    {
+     "id": "main-18-ornament-L2",
+     "level": 2,
+     "seed": 20264221
+    },
+    {
+     "id": "main-18-ornament-L3",
+     "level": 3,
+     "seed": 20264221
+    },
+    {
+     "id": "main-18-ornament-L4",
+     "level": 4,
+     "seed": 20264221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-18-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-18-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-inner_voice-L1",
+     "level": 1,
+     "seed": 20265221
+    },
+    {
+     "id": "main-18-inner_voice-L2",
+     "level": 2,
+     "seed": 20265221
+    },
+    {
+     "id": "main-18-inner_voice-L3",
+     "level": 3,
+     "seed": 20265221
+    },
+    {
+     "id": "main-18-inner_voice-L4",
+     "level": 4,
+     "seed": 20265221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-18-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-18-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-reharmonise-L1",
+     "level": 1,
+     "seed": 20266221
+    },
+    {
+     "id": "main-18-reharmonise-L2",
+     "level": 2,
+     "seed": 20266221
+    },
+    {
+     "id": "main-18-reharmonise-L3",
+     "level": 3,
+     "seed": 20266221
+    },
+    {
+     "id": "main-18-reharmonise-L4",
+     "level": 4,
+     "seed": 20266221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-18-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-18-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-fragment-L1",
+     "level": 1,
+     "seed": 20267221
+    },
+    {
+     "id": "main-18-fragment-L2",
+     "level": 2,
+     "seed": 20267221
+    },
+    {
+     "id": "main-18-fragment-L3",
+     "level": 3,
+     "seed": 20267221
+    },
+    {
+     "id": "main-18-fragment-L4",
+     "level": 4,
+     "seed": 20267221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-18-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-18-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-18-augment-L1",
+     "level": 1,
+     "seed": 20268221
+    },
+    {
+     "id": "main-18-augment-L2",
+     "level": 2,
+     "seed": 20268221
+    },
+    {
+     "id": "main-18-augment-L3",
+     "level": 3,
+     "seed": 20268221
+    },
+    {
+     "id": "main-18-augment-L4",
+     "level": 4,
+     "seed": 20268221
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-18-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-18-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-18",
+   "song_file": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-transpose-L1",
+     "level": 1,
+     "seed": 20262222
+    },
+    {
+     "id": "main-19-transpose-L2",
+     "level": 2,
+     "seed": 20262222
+    },
+    {
+     "id": "main-19-transpose-L3",
+     "level": 3,
+     "seed": 20262222
+    },
+    {
+     "id": "main-19-transpose-L4",
+     "level": 4,
+     "seed": 20262222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-20",
+     "file": "tests/fixtures/r6/main/songs/main-20.mgl",
+     "id": "a-main-19-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-19-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263222
+    },
+    {
+     "id": "main-19-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263222
+    },
+    {
+     "id": "main-19-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263222
+    },
+    {
+     "id": "main-19-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-19-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-19-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-ornament-L1",
+     "level": 1,
+     "seed": 20264222
+    },
+    {
+     "id": "main-19-ornament-L2",
+     "level": 2,
+     "seed": 20264222
+    },
+    {
+     "id": "main-19-ornament-L3",
+     "level": 3,
+     "seed": 20264222
+    },
+    {
+     "id": "main-19-ornament-L4",
+     "level": 4,
+     "seed": 20264222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-19-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-19-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-inner_voice-L1",
+     "level": 1,
+     "seed": 20265222
+    },
+    {
+     "id": "main-19-inner_voice-L2",
+     "level": 2,
+     "seed": 20265222
+    },
+    {
+     "id": "main-19-inner_voice-L3",
+     "level": 3,
+     "seed": 20265222
+    },
+    {
+     "id": "main-19-inner_voice-L4",
+     "level": 4,
+     "seed": 20265222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-19-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-19-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-reharmonise-L1",
+     "level": 1,
+     "seed": 20266222
+    },
+    {
+     "id": "main-19-reharmonise-L2",
+     "level": 2,
+     "seed": 20266222
+    },
+    {
+     "id": "main-19-reharmonise-L3",
+     "level": 3,
+     "seed": 20266222
+    },
+    {
+     "id": "main-19-reharmonise-L4",
+     "level": 4,
+     "seed": 20266222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-19-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-19-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-fragment-L1",
+     "level": 1,
+     "seed": 20267222
+    },
+    {
+     "id": "main-19-fragment-L2",
+     "level": 2,
+     "seed": 20267222
+    },
+    {
+     "id": "main-19-fragment-L3",
+     "level": 3,
+     "seed": 20267222
+    },
+    {
+     "id": "main-19-fragment-L4",
+     "level": 4,
+     "seed": 20267222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-19-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-19-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-19-augment-L1",
+     "level": 1,
+     "seed": 20268222
+    },
+    {
+     "id": "main-19-augment-L2",
+     "level": 2,
+     "seed": 20268222
+    },
+    {
+     "id": "main-19-augment-L3",
+     "level": 3,
+     "seed": 20268222
+    },
+    {
+     "id": "main-19-augment-L4",
+     "level": 4,
+     "seed": 20268222
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-19-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-19-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-19",
+   "song_file": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-transpose-L1",
+     "level": 1,
+     "seed": 20262223
+    },
+    {
+     "id": "main-20-transpose-L2",
+     "level": 2,
+     "seed": 20262223
+    },
+    {
+     "id": "main-20-transpose-L3",
+     "level": 3,
+     "seed": 20262223
+    },
+    {
+     "id": "main-20-transpose-L4",
+     "level": 4,
+     "seed": 20262223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-21",
+     "file": "tests/fixtures/r6/main/songs/main-21.mgl",
+     "id": "a-main-20-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-20-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263223
+    },
+    {
+     "id": "main-20-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263223
+    },
+    {
+     "id": "main-20-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263223
+    },
+    {
+     "id": "main-20-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-20-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-20-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-ornament-L1",
+     "level": 1,
+     "seed": 20264223
+    },
+    {
+     "id": "main-20-ornament-L2",
+     "level": 2,
+     "seed": 20264223
+    },
+    {
+     "id": "main-20-ornament-L3",
+     "level": 3,
+     "seed": 20264223
+    },
+    {
+     "id": "main-20-ornament-L4",
+     "level": 4,
+     "seed": 20264223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-20-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-20-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-inner_voice-L1",
+     "level": 1,
+     "seed": 20265223
+    },
+    {
+     "id": "main-20-inner_voice-L2",
+     "level": 2,
+     "seed": 20265223
+    },
+    {
+     "id": "main-20-inner_voice-L3",
+     "level": 3,
+     "seed": 20265223
+    },
+    {
+     "id": "main-20-inner_voice-L4",
+     "level": 4,
+     "seed": 20265223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-20-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-20-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-reharmonise-L1",
+     "level": 1,
+     "seed": 20266223
+    },
+    {
+     "id": "main-20-reharmonise-L2",
+     "level": 2,
+     "seed": 20266223
+    },
+    {
+     "id": "main-20-reharmonise-L3",
+     "level": 3,
+     "seed": 20266223
+    },
+    {
+     "id": "main-20-reharmonise-L4",
+     "level": 4,
+     "seed": 20266223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-20-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-20-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-fragment-L1",
+     "level": 1,
+     "seed": 20267223
+    },
+    {
+     "id": "main-20-fragment-L2",
+     "level": 2,
+     "seed": 20267223
+    },
+    {
+     "id": "main-20-fragment-L3",
+     "level": 3,
+     "seed": 20267223
+    },
+    {
+     "id": "main-20-fragment-L4",
+     "level": 4,
+     "seed": 20267223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-20-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-20-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-20-augment-L1",
+     "level": 1,
+     "seed": 20268223
+    },
+    {
+     "id": "main-20-augment-L2",
+     "level": 2,
+     "seed": 20268223
+    },
+    {
+     "id": "main-20-augment-L3",
+     "level": 3,
+     "seed": 20268223
+    },
+    {
+     "id": "main-20-augment-L4",
+     "level": 4,
+     "seed": 20268223
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-20-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-20-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-20",
+   "song_file": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-transpose-L1",
+     "level": 1,
+     "seed": 20262224
+    },
+    {
+     "id": "main-21-transpose-L2",
+     "level": 2,
+     "seed": 20262224
+    },
+    {
+     "id": "main-21-transpose-L3",
+     "level": 3,
+     "seed": 20262224
+    },
+    {
+     "id": "main-21-transpose-L4",
+     "level": 4,
+     "seed": 20262224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-22",
+     "file": "tests/fixtures/r6/main/songs/main-22.mgl",
+     "id": "a-main-21-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-21-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263224
+    },
+    {
+     "id": "main-21-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263224
+    },
+    {
+     "id": "main-21-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263224
+    },
+    {
+     "id": "main-21-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-21-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-21-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-ornament-L1",
+     "level": 1,
+     "seed": 20264224
+    },
+    {
+     "id": "main-21-ornament-L2",
+     "level": 2,
+     "seed": 20264224
+    },
+    {
+     "id": "main-21-ornament-L3",
+     "level": 3,
+     "seed": 20264224
+    },
+    {
+     "id": "main-21-ornament-L4",
+     "level": 4,
+     "seed": 20264224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-21-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-21-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-inner_voice-L1",
+     "level": 1,
+     "seed": 20265224
+    },
+    {
+     "id": "main-21-inner_voice-L2",
+     "level": 2,
+     "seed": 20265224
+    },
+    {
+     "id": "main-21-inner_voice-L3",
+     "level": 3,
+     "seed": 20265224
+    },
+    {
+     "id": "main-21-inner_voice-L4",
+     "level": 4,
+     "seed": 20265224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-21-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-21-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-reharmonise-L1",
+     "level": 1,
+     "seed": 20266224
+    },
+    {
+     "id": "main-21-reharmonise-L2",
+     "level": 2,
+     "seed": 20266224
+    },
+    {
+     "id": "main-21-reharmonise-L3",
+     "level": 3,
+     "seed": 20266224
+    },
+    {
+     "id": "main-21-reharmonise-L4",
+     "level": 4,
+     "seed": 20266224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-21-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-21-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-fragment-L1",
+     "level": 1,
+     "seed": 20267224
+    },
+    {
+     "id": "main-21-fragment-L2",
+     "level": 2,
+     "seed": 20267224
+    },
+    {
+     "id": "main-21-fragment-L3",
+     "level": 3,
+     "seed": 20267224
+    },
+    {
+     "id": "main-21-fragment-L4",
+     "level": 4,
+     "seed": 20267224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-21-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-21-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-21-augment-L1",
+     "level": 1,
+     "seed": 20268224
+    },
+    {
+     "id": "main-21-augment-L2",
+     "level": 2,
+     "seed": 20268224
+    },
+    {
+     "id": "main-21-augment-L3",
+     "level": 3,
+     "seed": 20268224
+    },
+    {
+     "id": "main-21-augment-L4",
+     "level": 4,
+     "seed": 20268224
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-21-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-21-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-21",
+   "song_file": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-transpose-L1",
+     "level": 1,
+     "seed": 20262225
+    },
+    {
+     "id": "main-22-transpose-L2",
+     "level": 2,
+     "seed": 20262225
+    },
+    {
+     "id": "main-22-transpose-L3",
+     "level": 3,
+     "seed": 20262225
+    },
+    {
+     "id": "main-22-transpose-L4",
+     "level": 4,
+     "seed": 20262225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-23",
+     "file": "tests/fixtures/r6/main/songs/main-23.mgl",
+     "id": "a-main-22-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-22-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263225
+    },
+    {
+     "id": "main-22-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263225
+    },
+    {
+     "id": "main-22-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263225
+    },
+    {
+     "id": "main-22-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-22-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-22-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-ornament-L1",
+     "level": 1,
+     "seed": 20264225
+    },
+    {
+     "id": "main-22-ornament-L2",
+     "level": 2,
+     "seed": 20264225
+    },
+    {
+     "id": "main-22-ornament-L3",
+     "level": 3,
+     "seed": 20264225
+    },
+    {
+     "id": "main-22-ornament-L4",
+     "level": 4,
+     "seed": 20264225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-22-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-22-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-inner_voice-L1",
+     "level": 1,
+     "seed": 20265225
+    },
+    {
+     "id": "main-22-inner_voice-L2",
+     "level": 2,
+     "seed": 20265225
+    },
+    {
+     "id": "main-22-inner_voice-L3",
+     "level": 3,
+     "seed": 20265225
+    },
+    {
+     "id": "main-22-inner_voice-L4",
+     "level": 4,
+     "seed": 20265225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-22-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-22-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-reharmonise-L1",
+     "level": 1,
+     "seed": 20266225
+    },
+    {
+     "id": "main-22-reharmonise-L2",
+     "level": 2,
+     "seed": 20266225
+    },
+    {
+     "id": "main-22-reharmonise-L3",
+     "level": 3,
+     "seed": 20266225
+    },
+    {
+     "id": "main-22-reharmonise-L4",
+     "level": 4,
+     "seed": 20266225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-22-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-22-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-fragment-L1",
+     "level": 1,
+     "seed": 20267225
+    },
+    {
+     "id": "main-22-fragment-L2",
+     "level": 2,
+     "seed": 20267225
+    },
+    {
+     "id": "main-22-fragment-L3",
+     "level": 3,
+     "seed": 20267225
+    },
+    {
+     "id": "main-22-fragment-L4",
+     "level": 4,
+     "seed": 20267225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-22-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-22-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-22-augment-L1",
+     "level": 1,
+     "seed": 20268225
+    },
+    {
+     "id": "main-22-augment-L2",
+     "level": 2,
+     "seed": 20268225
+    },
+    {
+     "id": "main-22-augment-L3",
+     "level": 3,
+     "seed": 20268225
+    },
+    {
+     "id": "main-22-augment-L4",
+     "level": 4,
+     "seed": 20268225
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-22-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-22-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-22",
+   "song_file": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-transpose-L1",
+     "level": 1,
+     "seed": 20262226
+    },
+    {
+     "id": "main-23-transpose-L2",
+     "level": 2,
+     "seed": 20262226
+    },
+    {
+     "id": "main-23-transpose-L3",
+     "level": 3,
+     "seed": 20262226
+    },
+    {
+     "id": "main-23-transpose-L4",
+     "level": 4,
+     "seed": 20262226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-24",
+     "file": "tests/fixtures/r6/main/songs/main-24.mgl",
+     "id": "a-main-23-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-23-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263226
+    },
+    {
+     "id": "main-23-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263226
+    },
+    {
+     "id": "main-23-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263226
+    },
+    {
+     "id": "main-23-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-23-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-23-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-ornament-L1",
+     "level": 1,
+     "seed": 20264226
+    },
+    {
+     "id": "main-23-ornament-L2",
+     "level": 2,
+     "seed": 20264226
+    },
+    {
+     "id": "main-23-ornament-L3",
+     "level": 3,
+     "seed": 20264226
+    },
+    {
+     "id": "main-23-ornament-L4",
+     "level": 4,
+     "seed": 20264226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-23-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-23-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-inner_voice-L1",
+     "level": 1,
+     "seed": 20265226
+    },
+    {
+     "id": "main-23-inner_voice-L2",
+     "level": 2,
+     "seed": 20265226
+    },
+    {
+     "id": "main-23-inner_voice-L3",
+     "level": 3,
+     "seed": 20265226
+    },
+    {
+     "id": "main-23-inner_voice-L4",
+     "level": 4,
+     "seed": 20265226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-23-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-23-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-reharmonise-L1",
+     "level": 1,
+     "seed": 20266226
+    },
+    {
+     "id": "main-23-reharmonise-L2",
+     "level": 2,
+     "seed": 20266226
+    },
+    {
+     "id": "main-23-reharmonise-L3",
+     "level": 3,
+     "seed": 20266226
+    },
+    {
+     "id": "main-23-reharmonise-L4",
+     "level": 4,
+     "seed": 20266226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-23-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-23-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-fragment-L1",
+     "level": 1,
+     "seed": 20267226
+    },
+    {
+     "id": "main-23-fragment-L2",
+     "level": 2,
+     "seed": 20267226
+    },
+    {
+     "id": "main-23-fragment-L3",
+     "level": 3,
+     "seed": 20267226
+    },
+    {
+     "id": "main-23-fragment-L4",
+     "level": 4,
+     "seed": 20267226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-23-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-23-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-23-augment-L1",
+     "level": 1,
+     "seed": 20268226
+    },
+    {
+     "id": "main-23-augment-L2",
+     "level": 2,
+     "seed": 20268226
+    },
+    {
+     "id": "main-23-augment-L3",
+     "level": 3,
+     "seed": 20268226
+    },
+    {
+     "id": "main-23-augment-L4",
+     "level": 4,
+     "seed": 20268226
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-23-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-23-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-23",
+   "song_file": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "transform": "augment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-transpose-L1",
+     "level": 1,
+     "seed": 20262227
+    },
+    {
+     "id": "main-24-transpose-L2",
+     "level": 2,
+     "seed": 20262227
+    },
+    {
+     "id": "main-24-transpose-L3",
+     "level": 3,
+     "seed": 20262227
+    },
+    {
+     "id": "main-24-transpose-L4",
+     "level": 4,
+     "seed": 20262227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-01",
+     "file": "tests/fixtures/r6/main/songs/main-01.mgl",
+     "id": "a-main-24-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-24-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-re_rhythm-L1",
+     "level": 1,
+     "seed": 20263227
+    },
+    {
+     "id": "main-24-re_rhythm-L2",
+     "level": 2,
+     "seed": 20263227
+    },
+    {
+     "id": "main-24-re_rhythm-L3",
+     "level": 3,
+     "seed": 20263227
+    },
+    {
+     "id": "main-24-re_rhythm-L4",
+     "level": 4,
+     "seed": 20263227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-24-re_rhythm",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-24-re_rhythm",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "re_rhythm"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-ornament-L1",
+     "level": 1,
+     "seed": 20264227
+    },
+    {
+     "id": "main-24-ornament-L2",
+     "level": 2,
+     "seed": 20264227
+    },
+    {
+     "id": "main-24-ornament-L3",
+     "level": 3,
+     "seed": 20264227
+    },
+    {
+     "id": "main-24-ornament-L4",
+     "level": 4,
+     "seed": 20264227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-24-ornament",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "lofi_hiphop",
+     "file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+     "id": "b-main-24-ornament",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "ornament"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-inner_voice-L1",
+     "level": 1,
+     "seed": 20265227
+    },
+    {
+     "id": "main-24-inner_voice-L2",
+     "level": 2,
+     "seed": 20265227
+    },
+    {
+     "id": "main-24-inner_voice-L3",
+     "level": 3,
+     "seed": 20265227
+    },
+    {
+     "id": "main-24-inner_voice-L4",
+     "level": 4,
+     "seed": 20265227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-04",
+     "file": "tests/fixtures/r6/main/songs/main-04.mgl",
+     "id": "a-main-24-inner_voice",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-24-inner_voice",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "inner_voice"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-reharmonise-L1",
+     "level": 1,
+     "seed": 20266227
+    },
+    {
+     "id": "main-24-reharmonise-L2",
+     "level": 2,
+     "seed": 20266227
+    },
+    {
+     "id": "main-24-reharmonise-L3",
+     "level": 3,
+     "seed": 20266227
+    },
+    {
+     "id": "main-24-reharmonise-L4",
+     "level": 4,
+     "seed": 20266227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-05",
+     "file": "tests/fixtures/r6/main/songs/main-05.mgl",
+     "id": "a-main-24-reharmonise",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-24-reharmonise",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "reharmonise"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-fragment-L1",
+     "level": 1,
+     "seed": 20267227
+    },
+    {
+     "id": "main-24-fragment-L2",
+     "level": 2,
+     "seed": 20267227
+    },
+    {
+     "id": "main-24-fragment-L3",
+     "level": 3,
+     "seed": 20267227
+    },
+    {
+     "id": "main-24-fragment-L4",
+     "level": 4,
+     "seed": 20267227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-06",
+     "file": "tests/fixtures/r6/main/songs/main-06.mgl",
+     "id": "a-main-24-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rock",
+     "file": "tests/fixtures/mgl/genres/rock.mgl",
+     "id": "b-main-24-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-24-augment-L1",
+     "level": 1,
+     "seed": 20268227
+    },
+    {
+     "id": "main-24-augment-L2",
+     "level": 2,
+     "seed": 20268227
+    },
+    {
+     "id": "main-24-augment-L3",
+     "level": 3,
+     "seed": 20268227
+    },
+    {
+     "id": "main-24-augment-L4",
+     "level": 4,
+     "seed": 20268227
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-07",
+     "file": "tests/fixtures/r6/main/songs/main-07.mgl",
+     "id": "a-main-24-augment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-24-augment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-24",
+   "song_file": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "transform": "augment"
+  }
+ ],
+ "mg286": "MG-286 evidence absent from this checkout: .autonomy/evidence/mg286/claude, .autonomy/evidence/mg286/qwen"
+}

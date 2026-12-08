@@ -1,0 +1,84 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan duplicate_track-00.mgl has 2 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.duplicate_name",
+    "column": 7,
+    "fixes": [
+     {
+      "edits": [
+       {
+        "end": 1045,
+        "replacement": "BASS_2",
+        "start": 1041
+       }
+      ],
+      "rationale": "rename the later declaration 'BASS' to the unused name 'BASS_2'"
+     }
+    ],
+    "hint": "first declared at line 18; rename one of them",
+    "line": 19,
+    "message": "duplicate track name 'BASS'",
+    "path": "/tracks/2/name",
+    "severity": "error",
+    "source": "validation"
+   },
+   {
+    "code": "lint.names.duplicate",
+    "column": 1,
+    "hint": "rename this track (for example BASS_2) and update the references that mean it, or merge the two declarations",
+    "line": 19,
+    "message": "track name 'BASS' is already used by the track declared on line 18",
+    "path": "/tracks/2",
+    "severity": "error",
+    "source": "lint"
+   }
+  ],
+  "errors": 2,
+  "file": "duplicate_track-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "795d9e23330edf5db2c4dde21a30210b72354da90efebb34aa6c9751e19b9f88",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

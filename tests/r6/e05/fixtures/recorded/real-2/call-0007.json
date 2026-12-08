@@ -1,0 +1,33 @@
+{
+ "command": "plan apply",
+ "content_hash": "07870b9a846e03d633fb9c93df3e11c4f5f301023d07ef1b0917aeeb403bb40b",
+ "dry_run": true,
+ "error": {
+  "code": "studio.parse.mgl",
+  "message": "the plan bad_note-00.mgl does not parse (1 error(s), see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.parse.bad_pitch",
+    "column": 20,
+    "hint": "use scientific pitch notation (D5) or R for a rest",
+    "line": 15,
+    "message": "invalid motif pitch 'H5'",
+    "path": "",
+    "severity": "error",
+    "source": "parse"
+   }
+  ],
+  "errors": 1,
+  "file": "bad_note-00.mgl",
+  "lint_rules_run": [],
+  "lint_rules_skipped": [],
+  "sha256": "d6bbdb13ce4619c1409654db20678fc561e383673b17196ddf1ee19c5cef576b",
+  "warnings": 0
+ },
+ "revision": "rev_01a25544-c7f1-74c8-853f-c721bcdeb302",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

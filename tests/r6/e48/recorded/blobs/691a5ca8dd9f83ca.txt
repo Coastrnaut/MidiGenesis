@@ -1,0 +1,1 @@
+Rate of parallel perfect intervals sits at about 25% for main-08.

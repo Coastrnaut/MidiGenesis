@@ -1,0 +1,257 @@
+{
+ "schema": "mg.r7.entry_root/1",
+ "entry": "E17",
+ "root": "variants",
+ "files": [
+  {
+   "path": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "docs/lab/reference/catalog/strategies.md",
+   "blob": "cc4b3f9774bd8a64.md",
+   "sha256": "cc4b3f9774bd8a642f23572f65be951798b419173418e68ae021f1a894f5a772"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-01.mgl",
+   "blob": "bb83936c2b704fff.mgl",
+   "sha256": "bb83936c2b704fffe7d95fe813f90bfe93e42b27d660d4388bd63caedf26f65d"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-02.mgl",
+   "blob": "4b71de7ebe80ba69.mgl",
+   "sha256": "4b71de7ebe80ba69ef6d47a9cd4d7b97c314b25667d122382e4b8fcbf852ff3c"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-03.mgl",
+   "blob": "f6a0376b4e732287.mgl",
+   "sha256": "f6a0376b4e7322874173f0bf094bde17ff15829e76eeedb3056eae8e550f3d73"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-04.mgl",
+   "blob": "596b1344e6440b52.mgl",
+   "sha256": "596b1344e6440b52163f7eb277075f2b938495dd618932cee203af9cf7f8d880"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-05.mgl",
+   "blob": "b52a4f158dcb5f79.mgl",
+   "sha256": "b52a4f158dcb5f79130396cb712fb626cf203e378a07ea3c39af7bdc7a73e3d7"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-06.mgl",
+   "blob": "81284e7275384957.mgl",
+   "sha256": "81284e7275384957c6ae9f1629d1c4c8829f342df892a875479389ce951a811c"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-07.mgl",
+   "blob": "3b8a5f578bbd99cc.mgl",
+   "sha256": "3b8a5f578bbd99cc0d97b4112b41d5e86b6d69f16119c59e7abc6edae1d90a30"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-08.mgl",
+   "blob": "a86dc69cc7c075c8.mgl",
+   "sha256": "a86dc69cc7c075c834aabd3010533b69f2757df66affc753176ce43fbba55fd3"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-09.mgl",
+   "blob": "5fe70b377a12866c.mgl",
+   "sha256": "5fe70b377a12866cbafb5498c93ba12f72636696fe48e549063a2edcadbdb93e"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-10.mgl",
+   "blob": "aa01ac0d4fb157e9.mgl",
+   "sha256": "aa01ac0d4fb157e975faf6718cfc98e3718bb3b2ea38d118114f37167cc5edd5"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-11.mgl",
+   "blob": "5627462d18a05d4b.mgl",
+   "sha256": "5627462d18a05d4bde92fec0331752bcf2c3dd75bc279ee132fa98e84b746e51"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-12.mgl",
+   "blob": "d9e83f9de8bd483a.mgl",
+   "sha256": "d9e83f9de8bd483a3ef6a9242e595c0b1e27ec653cdc56369283f51aff54ea22"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-13.mgl",
+   "blob": "6bfcc82944d415e4.mgl",
+   "sha256": "6bfcc82944d415e4b9e35b4926f1549378045290b1df644a802a3b4732215c56"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-14.mgl",
+   "blob": "beed0baed567b2ea.mgl",
+   "sha256": "beed0baed567b2ea6d3fb4d8d500c60714b4591055f8a5cd7d74364124286fcd"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-15.mgl",
+   "blob": "bfe4284a50364b77.mgl",
+   "sha256": "bfe4284a50364b7782fe95941e99160eaaaa07095645e36899302698b237105b"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-16.mgl",
+   "blob": "7e0306cd2f8ce4c1.mgl",
+   "sha256": "7e0306cd2f8ce4c1d7956dbf2c6bc2422ef524b597d89f883f73d55a67806dc1"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-17.mgl",
+   "blob": "60a089af31b26858.mgl",
+   "sha256": "60a089af31b2685824ede084d305f98c36b3e5524082e9b7ede0a60b79672e63"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-18.mgl",
+   "blob": "df8406f660d0a694.mgl",
+   "sha256": "df8406f660d0a694864e5863790bbef09301b7b70ab95046fefe8560ce7bb3f4"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-19.mgl",
+   "blob": "0a72d09e3fd81204.mgl",
+   "sha256": "0a72d09e3fd81204409723245d1cfbf977f804f8dc422be7cc8f097a6e62ff69"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-20.mgl",
+   "blob": "89aebda3b3810d45.mgl",
+   "sha256": "89aebda3b3810d4502420dcb423006b94f6219dc0e5ad875b01c0068292a78cd"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-21.mgl",
+   "blob": "87c39ad371ef6ea5.mgl",
+   "sha256": "87c39ad371ef6ea5c8ac5652a07fee6013f89a12c66df5403933ba75b1eac858"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-22.mgl",
+   "blob": "9be84d181335246e.mgl",
+   "sha256": "9be84d181335246ef05f6579ce510da8293b836af0e5c660403bd7fce351837d"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-23.mgl",
+   "blob": "1e03a9f3f09a4dd2.mgl",
+   "sha256": "1e03a9f3f09a4dd28e562ad5b0dc6139e3016399d71fc5374bba1326f9df7b12"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/main-24.mgl",
+   "blob": "02864b884332d620.mgl",
+   "sha256": "02864b884332d620a926b26d2380e56bba752a9cf5fd8a82ddf28b4df3e8b46f"
+  },
+  {
+   "path": "docs/lab/round6/e17-transition-variants/manifest.sha256",
+   "blob": "7b8ca0af01b3b7be.sha256",
+   "sha256": "7b8ca0af01b3b7be300235d2026246e4d832754c533664698d8b6b9c1e1c40bd"
+  }
+ ]
+}

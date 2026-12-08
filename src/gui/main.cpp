@@ -26,7 +26,10 @@ int main(int argc, char** argv) {
     // online-offer policy state line on stdout and stays up 1.5 s so `mg_repo_check offline-probe pre-acceptance` can prove
     // that no outbound connection is opened before the person accepts. The stored choice is read, never written.
     const bool offerPending = QApplication::arguments().contains("--smoke-offer-pending");
-    const bool smokeTest = offerPending || QApplication::arguments().contains("--smoke-test");
+    // --smoke-window (package smoke on every platform, owner 2026-12-08): the --smoke-test start, then one line on stdout
+    // proving the main window was shown through the native platform plugin, exit 0 (1 when no visible window).
+    const bool smokeWindow = QApplication::arguments().contains("--smoke-window");
+    const bool smokeTest = offerPending || smokeWindow || QApplication::arguments().contains("--smoke-test");
     mg::gui::MainWindow::Options opt;
     // MG-327 migration flag: --workspace <folder> opens (or creates) a song workspace instead of the legacy document.
     const QStringList args = QApplication::arguments();
@@ -49,6 +52,14 @@ int main(int argc, char** argv) {
         std::printf("%s\n", state.c_str());
         std::fflush(stdout);
         QTimer::singleShot(1500, &app, &QApplication::quit);
+    } else if (smokeWindow) {
+        QTimer::singleShot(1000, &app, [&app, w = w.get()] {
+            const bool shown = w && w->isVisible();
+            std::printf("main window shown: %s title=\"%s\" qpa=%s\n", shown ? "yes" : "no",
+                        w ? w->windowTitle().toUtf8().constData() : "", QApplication::platformName().toUtf8().constData());
+            std::fflush(stdout);
+            app.exit(shown ? 0 : 1);
+        });
     } else if (smokeTest) {
         QTimer::singleShot(200, &app, &QApplication::quit);
     } else if (studio) {

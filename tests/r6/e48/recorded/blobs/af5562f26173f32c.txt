@@ -1,0 +1,1 @@
+In main-23, form.motif_recurrence is 1.00.
