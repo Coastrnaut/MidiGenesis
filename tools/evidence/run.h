@@ -55,7 +55,8 @@ mg::Json stateJson(const State& s);
 
 // Context._append: json.dumps(dict(rec, seq=n), sort_keys=True) + "\n" appended to attempts.jsonl.
 void appendAttempt(State& s, mg::Json rec);
-// Context.rel / Context.short
+// Context.rel / Context.short (a path under the home folder as ~/<rest>, chore C46a-2)
+fs::path homePath();                               // Path.home() (USERPROFILE on Windows, HOME elsewhere)
 std::string relOf(const fs::path& root, const std::string& value);
 std::string shortOf(const fs::path& root, const std::string& value);
 std::string nativeString(const fs::path& p);       // str(Path) as Python prints it on this platform

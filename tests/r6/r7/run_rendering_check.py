@@ -78,11 +78,34 @@ def declared_command(key, data):
     return json.dumps(doc, sort_keys=True).encode("utf-8")
 
 
-def home_paths(folder: Path) -> list:
-    home = str(Path.home())
-    needles = {home.encode("utf-8"), home.replace("\\", "/").encode("utf-8"),
-               home.replace("\\", "\\\\").encode("utf-8")}
+def home_paths(folder: Path, *paths) -> list:
+    """Files under folder holding the home folder or any of paths (native, '/' and JSON-escaped forms)."""
+    needles = set()
+    for p in (str(Path.home()), *map(str, paths)):
+        needles |= {p.encode("utf-8"), p.replace("\\", "/").encode("utf-8"), p.replace("\\", "\\\\").encode("utf-8")}
     return [f.name for f in folder.rglob("*") if f.is_file() and any(n in f.read_bytes() for n in needles)]
+
+
+class FakeHome:
+    """HOME and USERPROFILE pointed at the dev-bin's parent for both runners, so the --dev-bin path lies under the
+    home folder wherever the repo lives (MAC-TEST-036: on macOS the repo is under the home folder, on Windows not)."""
+    KEYS = ("HOME", "USERPROFILE")
+
+    def __init__(self, folder: Path):
+        self.folder, self.saved = folder, {}
+
+    def __enter__(self):
+        self.saved = {k: os.environ.get(k) for k in self.KEYS}
+        for k in self.KEYS:
+            os.environ[k] = str(self.folder)
+        return self
+
+    def __exit__(self, *exc):
+        for k, v in self.saved.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
 
 
 def main(argv):
@@ -123,6 +146,18 @@ def main(argv):
         cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
         E.expect(cmd.get("command", "").startswith("mg_evidence run --entry E90"), f"runner-run.json command {cmd}")
         E.expect(not home_paths(pl.tmp / "new-evidence-dir"), "a written file holds the home-directory path")
+        # MAC-TEST-036: the same with the dev-bin under the home folder, whatever the repo location: both runners write
+        # it as ~/<rest>; no written file holds the home folder or the absolute dev-bin path
+        dev_bin = Path(a.dev_bin).resolve()
+        with FakeHome(dev_bin.parent):
+            plant(pl, CASES[0][1])
+            t_old, t_new, _, _ = c.pair("evidence-dir-home", pl, ["E90", *dev, *ev], declared=declared_command)
+            rr = pl.tmp / "new-evidence-dir-home" / "evidence" / "runner-run.json"
+            cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
+            E.expect(f"--dev-bin ~/{dev_bin.name}" in cmd.get("command", ""), f"home: runner-run.json command {cmd}")
+            for side in ("old", "new"):
+                held = home_paths(pl.tmp / f"{side}-evidence-dir-home", dev_bin)
+                E.expect(not held, f"home ({side}): written files hold the home or dev-bin path: {held}")
         # new only: non-finite number (declared allow_nan difference) and an unwritable evidence dir
         (pl.root / "planted_result.json").write_text('{"outcome": "support", "primary": {"estimate": Infinity}}',
                                                      encoding="utf-8")

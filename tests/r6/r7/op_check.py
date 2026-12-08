@@ -199,11 +199,25 @@ def case_transcript(a, work):
         nb = sorted(k for k in n if k.startswith("blobs/"))
         if ob != nb:
             problems.append(f"session {name}: blob names differ ({len(ob)} vs {len(nb)})")
-    # No home-directory path or credential text in any file the evidence tool recorded.
+    # No credential text, and no absolute local path (home folder, repository, build, work folder) in any file the
+    # evidence tool recorded, wherever the repository lives (MAC-TEST-036: on macOS the repository is under the home
+    # folder, on Windows not, so a home-only check passed there by accident). session.json is the declared exception:
+    # the local paths of this machine (MG-957 FR "local paths, never part of the chain"; studio.py writes the same
+    # bytes, and replay reads the root from it), so only its keys are checked.
     home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
-    needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
+    needles = [b"sk-ant-"]
+    for path in (home, str(REPO), a.bin, str(work)):
+        if path and len(path) > 3:
+            needles += [path.lower().encode(), path.lower().replace("\\", "/").encode(),
+                        path.lower().replace("\\", "\\\\").encode()]
     for f, data in tree(new).items():
-        if f.split("/")[-1] not in SESSION_FILES:
+        base = f.split("/")[-1]
+        if base not in SESSION_FILES:
+            continue
+        if base == "session.json":
+            keys = set(json.loads(data.decode("utf-8")))
+            if not keys <= {"bin", "program", "root", "entry"}:
+                problems.append(f"{f}: keys beyond the declared local paths: {sorted(keys)}")
             continue
         low = data.lower()
         for n in needles:
