@@ -90991,13 +90991,76 @@
       "spec_path": "specs/930-mg-930-migrate-e02-to-cli",
       "scope": "Rewrites scripts/experiments/e02/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Arms through `studio mgl ablate`, `analyze form-score`, `lab attributes` and `lab perturb` (RT-C15-1, RT-C17-1); the frozen entry names scripts/r6/e02/segment_notes.py, so the move of the notes-only segmentation to `studio analyze form-score` needs its own path-map row and its own section in the equivalence report (research review, pinned paths); FOLLOW HARMONY not ablated and the flat-arm floor and zero pairs reported as the E02 pre-run row says. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E02: wilcoxon exact, hodges-lehmann, percentile bootstrap, tost, mann-whitney auc. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E02 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e02.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e02|research\\.r6_e02)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T10:05:38+00:00",
+      "updated_utc": "2026-12-08T04:48:52+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e02|research.r6_e02)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91087,13 +91150,76 @@
       "spec_path": "specs/933-mg-933-migrate-e29-to-cli",
       "scope": "Rewrites scripts/experiments/e29/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Traces from `studio auto log --trace`; the E29 pre-run row (census, ties, not testable below 5 non-zero pairs, by_construction, held-out guard intersection) is applied as written. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E29: wilcoxon exact, hodges-lehmann, percentile bootstrap, exact mcnemar, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E29 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e29.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e29|research\\.r6_e29)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T10:22:07+00:00",
+      "updated_utc": "2026-12-08T04:49:01+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e29|research.r6_e29)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91120,75 +91246,75 @@
       "spec_path": "specs/934-mg-934-migrate-e59-to-cli",
       "scope": "Rewrites scripts/experiments/e59/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Controls from `studio lab control`; no SMF writer left in the script; composite from studio analyze (MG-895). Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E59: permutation, mann-whitney auc, percentile bootstrap, cluster bootstrap, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E59 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e59.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; pinned test: the three trivial controls are byte-identical SMF old vs new for every kind and seed; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e59|research\\.r6_e59)$\"` passes",
-      "state": "pending",
-      "attempts": 1,
-      "source_revision": "b0b12c5c52a0a56fbbe547ad4629843b906e7bc0",
+      "state": "pass",
+      "attempts": 4,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
       "started_utc": "2026-12-07T10:27:17+00:00",
-      "updated_utc": "2026-12-07T20:25:39+00:00",
+      "updated_utc": "2026-12-08T04:49:59+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/configure.log",
-          "log_sha256": "058793149e1c8dea93ea6d3edcbf6986f1c104623d2b9d8d251149ff715cacef",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         },
         {
           "name": "build-release",
           "command": "cmake --build --preset windows-msvc-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/build-release.log",
-          "log_sha256": "8a292d9535204a46d3c6dbbd2c23059818c920a780ca7e0f7b7c41b60fac58ca",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         },
         {
           "name": "test-release",
           "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/test-release.log",
-          "log_sha256": "5255296c10de6c454c97a669deea97642324bd2a89b3dc3ac76f51570b8b938f",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         },
         {
           "name": "core-configure",
           "command": "cmake --preset windows-msvc-core",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/core-configure.log",
-          "log_sha256": "70006cd7b92822baf5cd493f397b01ee41cfd601497606da40a43f21c4ceecdc",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         },
         {
           "name": "core-build-release",
           "command": "cmake --build --preset windows-msvc-core-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/core-build-release.log",
-          "log_sha256": "070ca0d6eb2c7b45d85717b57318e4afa30888c30fd6af01f02a68957be4771d",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         },
         {
           "name": "core-test-release",
           "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-910/20261207T195550Z/core-test-release.log",
-          "log_sha256": "59fd124aee98b9fbadc3a2a7771a3b7de32c053814375c5dc4895ec62e6df9ce",
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
           "kind": "native-windows",
-          "run_id": "20261207T195550Z",
-          "tests": "^research\\.r(6|7_equiv)_e59$|^evidence\\.r7_oracle_e59$"
+          "run_id": "20261208T035957Z",
+          "tests": "^(research\\.r7_equiv_e59|research\\.r6_e59)$"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-910/20261207T195550Z/manifest.json"
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -91216,13 +91342,76 @@
       "spec_path": "specs/935-mg-935-migrate-e43-to-cli",
       "scope": "Rewrites scripts/experiments/e43/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Values from `studio validity levels --summary rho`; stratum M checked with `studio lab check-set` on the version 1 manifest. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E43: wilcoxon exact, hodges-lehmann, percentile bootstrap, spearman, mann-whitney. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E43 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e43.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; pinned tests: the version 1 manifest is the one checked and a differing regeneration records M as not_estimable: level_set_mismatch with its count; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e43|research\\.r6_e43)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T10:36:00+00:00",
+      "updated_utc": "2026-12-08T04:49:04+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e43|research.r6_e43)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91249,13 +91438,76 @@
       "spec_path": "specs/936-mg-936-migrate-e63-e57-to-cli",
       "scope": "Rewrites scripts/experiments/e63/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Verdicts from `studio lab attributes`; the two-set bootstrap through `studio stats bootstrap`; tests use the synthetic stand-in, never the sealed units. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E63: tost, percentile bootstrap, wilcoxon exact, hodges-lehmann, wilson, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it. Also (merged MG-936, room for the orchestration and harness groups): Rewrites scripts/experiments/e57/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Realised key vs sidecar from `studio lab attributes`; grammar named per arm and parse vs realisation misses kept apart (E57 pre-run row). Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E57: wilson. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E63 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e63.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E57 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e57.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e63|research\\.r6_e63|research\\.r7_equiv_e57|research\\.r6_e57)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T10:43:11+00:00",
+      "updated_utc": "2026-12-08T04:49:06+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e63|research.r6_e63|research.r7_equiv_e57|research.r6_e57)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91284,13 +91536,76 @@
       "spec_path": "specs/937-mg-937-migrate-e52-e31-to-cli",
       "scope": "Rewrites scripts/experiments/e52/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Passages from `studio theory fixtures`, keys from `studio theory key --batch`; research review I2: the reference key finder that e52 runs in process stays in theory_reference/ (Python, unchanged), and a test checks that e52 still imports it from there and that the theory_reference/ files keep their sha256; kk and temperley only. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E52: exact binomial, wilson, exact mcnemar, cluster bootstrap, cohen kappa, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it. Also (merged MG-937, room for the orchestration and harness groups): Rewrites scripts/experiments/e31/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Order percentiles and conformance tables through existing album commands and `studio stats`; related_by_construction pairs handled as the E04/E31/E32 pre-run row says. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E31: wilcoxon exact, hodges-lehmann, percentile bootstrap, tost, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E52 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e52.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E31 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e31.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e52|research\\.r6_e52|research\\.r7_equiv_e31|research\\.r6_e31)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T10:48:33+00:00",
+      "updated_utc": "2026-12-08T04:49:08+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e52|research.r6_e52|research.r7_equiv_e31|research.r6_e31)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91319,13 +91634,76 @@
       "spec_path": "specs/938-mg-938-migrate-e03-e64-to-cli",
       "scope": "Rewrites scripts/experiments/e03/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Plans from `studio plan set`; intersection-union p and the five permutation secondaries as the E03 pre-run row reads them. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E03: spearman, wilcoxon exact, percentile bootstrap, permutation, holm. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it. Also (merged MG-938, room for the orchestration and harness groups): Rewrites scripts/experiments/e64/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Perturbations from `studio lab perturb`, round trips through `studio smf`; perturbations.json with the card-input format-loss list written before any arm. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E64: spearman. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E03 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e03.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E64 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e64.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e03|research\\.r6_e03|research\\.r7_equiv_e64|research\\.r6_e64)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T12:21:11+00:00",
+      "updated_utc": "2026-12-08T04:49:10+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e03|research.r6_e03|research.r7_equiv_e64|research.r6_e64)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91352,13 +91730,76 @@
       "spec_path": "specs/939-mg-939-migrate-e01-e07-e44-to-cli",
       "scope": "Rewrites scripts/experiments/e01 and e07/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). SMF identity, event diff and F1 from `studio smf dump|diff`. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E01: none; E07: none. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it. Also (merged MG-939, room for the orchestration and harness groups): Rewrites scripts/experiments/e44/analysis.py as a short plain script of steps (load the frozen entry and inputs, call the CLI once per arm, cell or batch, compute the registered statistic with one stats call, write result.json and raw.json). Realisations from `studio validity matrix --engine-family`; participation ratio, bootstrap, shuffle null and clusters through `studio stats association`. Every estimand, unit, arm, input set, seed, test, MDE, outcome branch and not_estimable rule computes the same thing; entry text naming old paths is not edited. The old script stays in git history and is the oracle of the comparison. R6-127 methods (equivalence-checklist.md): E44: spearman, cluster bootstrap. Input-file contract (lead design 2026-12-07, equivalence-checklist.md row O10 and section 5.5): the entry's C++ analysis command takes the studio results it needs as recorded input files (an --inputs folder or JSON); the thin Python step list records them from the real CLI through the runner's recording step (MG-909) and passes them in. Entries that pick their next call from an earlier result (E06 applies then reads back, E08 kills and recovers, E29 loops, E17 runs per seed) keep that loop in the Python step list, recording per step and calling the C++ analysis per step or at the end, never record-everything-up-front. Research plan-v3 review (docs/lab/round7/plan-v3-review.md): B1 registered constants (SEEDS, SONGS, RESAMPLES, LEVELS, MDE, MARGIN, THRESHOLD, BOOT_SEED and the entry's other registered constants) have one source, the entry's C++ command, which reports them (`--describe`); overrides exist only in a test mode that writes `overrides` into the result and the manifest. B2 old entry test in the migration window: in this same feature the old tests/r6/eNN/test_eNN.py is pointed at the --old-rev export of `mg_evidence equiv` (MG-907) with a diff that changes only the load path, never an assertion, and stays the oracle for the later mutation run; the new code gets its own tests for each pinned behaviour of the checklist row and each T3 assertion that concerns it",
       "acceptance": "acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for <entry> (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/<entry>.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes (one log per entry: equivalence/e01.md, equivalence/e07.md); row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; acceptance is research's docs/lab/paper/v2/equivalence-checklist.md: its section 1 conditions 1-8 and its row for E44 (allowed inputs, R6-127 methods, pinned behaviours); old vs new is compared only on the input classes that row allows (D dev, S synthetic from non-registered seeds, P planted, I intermediate-only artifacts with no statistic, interval, p or outcome computed on them), never the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; the comparison is mechanical (`mg_evidence equiv`, MG-907, reports identical, within tolerance or different per field; estimates on S inputs are never written into a summary, message or report); result.json, raw.json, stored songs and manifest input hashes are byte-identical, or within the reproduction-rules.md Track B tolerances only where floating-point order differs; outcome category, estimate sign, p, Holm input, units counted and the not_estimable, not_run and technical_failure records match; one planted technical failure, one not_estimable case where the entry defines one and one not_run case give the same records old and new; every R6-127 method the row names passed its stats feature on the MG-721 fixtures before this migration (predecessors); each pinned behaviour of the row has its own test; the group delivers the path-map rows (old path, new command, commit and test names) and the equivalence report docs/lab/engineering/rounds/round7/equivalence/e44.md (inputs used, their classes, per-field verdicts), which research checks at merge, and a group with any different field or an input outside the allowed classes is returned before merge; the entry keeps its own `realise` variant (as a flag of the shared command) until its equivalence report shows identical output; the script reads top to bottom in 50-120 lines; entry text, claim-table rules, the multiplicity registry, decision-rules.md and the pre-run rows are byte-unchanged and `freeze --check` passes; pinned tests: the four registry families of the MG-897 contract give 480 rows (24 x 5 x 4) in 24 clusters on development fixtures, and the default family is byte-identical to the build without the option; row O10 on D/S mock or dry runs only: the same studio calls as today's in-process path (argv, order and count per unit), each recorded file byte-identical to what ctx.studio hands the analysis today, each listed in the run manifest with path, sha256, argv and exit code, the analysis reads only listed files whose hashes match, and an unlisted file, a hash mismatch, a file from another run id, a missing file and an extra or reordered call give the same technical-failure record; section 5.5: fixtures only from D, S and P inputs or I intermediates, and the analysis refuses recorded files without a manifest of the same run; B1: the equivalence report has a per-entry constants census (each registered constant, old Python value vs new value, identical); residual tests read constants from the single source (`--describe`), never a copy; the runner refuses the override test mode in registered mode and `mg_evidence result check` rejects a result with `overrides` as a registered result, with one planted case each; B2: the old test's diff changes only the load path (any other edit to an old entry test before groups HD and HE returns the feature) and new-code tests exist for every pinned behaviour and T3 assertion of the entry; tests named here pass; `ctest --preset windows-msvc-release -R \"^(research\\.r7_equiv_e01|research\\.r7_equiv_e07|research\\.r6_e01|research\\.r6_e07|research\\.r7_equiv_e44|research\\.r6_e44)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T12:21:12+00:00",
+      "updated_utc": "2026-12-08T04:49:11+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(research.r7_equiv_e01|research.r7_equiv_e07|research.r6_e01|research.r6_e07|research.r7_equiv_e44|research.r6_e44)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -91710,15 +92151,78 @@
       "spec_path": "specs/950-mg-950-mg-evidence-run-all-journal",
       "scope": "Ports the evidence.py run-all driver: dependency order and reuse keys from the registry, one stage journal per run with --resume, each entry run through `mg_evidence run` (MG-951). Equivalence-checklist.md section 5 row(s) O1 and O2. Repository tooling in mg_evidence (tools/evidence; links mg_core only, never Qt, no network connection, git through the existing process helper), canonical JSON with schemas under docs/cli/schema/. The Python it replaces stays as the oracle until the removal group R makes it a thin wrapper",
       "acceptance": "on a mock run of every entry the stage sequence and per-entry status (ran, reused, not_run, technical_failure) equal evidence.py; journal records byte-identical after removing only the declared volatile fields; a kill after each journal stage then --resume gives the same outputs with no stage run twice; a planted technical failure and a missing predecessor give the same records; rows O1 and O2 with their planted cases; acceptance is research's equivalence-checklist.md section 5: old vs new only on mock or dry-run runs on dev and synthetic data and on dev operator transcripts with planted copies (5.1), never registered mode, the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; compared mechanically by `mg_evidence equiv`; rule 5.3: only the manifest and journal fields listed in the path map before merge as code identity may differ, and any other difference returns the group; the row's planted cases give the same verdict and record old and new; path-map rows (old path, new command, commit, test names) and the orchestration section of the equivalence report are delivered and research checks them at merge; tests named here pass; `ctest --preset windows-msvc-release -R \"^(evidence\\.r7_run_all|governance\\.r6_journal_resume|governance\\.r6_journal_kill_points)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": "2026-12-07T17:28:32+00:00",
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T14:57:21+00:00",
+      "updated_utc": "2026-12-08T04:50:51+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_all|governance.r6_journal_resume|governance.r6_journal_kill_points)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "predecessor MG-932 (E17 migration) is pending only on its task T015 (seam-table cross-check test); its E17 entry, harness and equivalence tests are in the gated revision and passed gate CF2 (2793e8b6e). This feature uses none of T015, so it is recorded on the same gate; MG-932 is recorded once T015 lands (lead 2026-12-08)",
       "notes": [
         "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
       ],
@@ -91745,15 +92249,78 @@
       "spec_path": "specs/951-mg-951-mg-evidence-run-entry-context",
       "scope": "Moves the run_experiment.py Context where it does more than call the CLI into C++: the run folder, the seven pre-analysis checks through `mg_evidence preflight`, workspace import, the MCP and legacy routes, song keeping with songs/index.csv, the endpoint poller hook and result validation; the analysis step stays the entry's short Python script, given a thin context object (the studio client and `write`) that forwards to these commands. Equivalence-checklist.md section 5 row(s) O3 and O10. Repository tooling in mg_evidence (tools/evidence; links mg_core only, never Qt, no network connection, git through the existing process helper), canonical JSON with schemas under docs/cli/schema/. The Python it replaces stays as the oracle until the removal group R makes it a thin wrapper",
       "acceptance": "run folders, songs/index.csv and manifests equal run_experiment.py on mock runs of the wave 1 entries; one planted fault per preflight check (7 cases) and the 3 planted result faults (adjusted p in the raw field, unknown registry key, cluster count below the minimum) stop at the same check with the same problem code; rows O3 and O10 with their planted cases; acceptance is research's equivalence-checklist.md section 5: old vs new only on mock or dry-run runs on dev and synthetic data and on dev operator transcripts with planted copies (5.1), never registered mode, the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; compared mechanically by `mg_evidence equiv`; rule 5.3: only the manifest and journal fields listed in the path map before merge as code identity may differ, and any other difference returns the group; the row's planted cases give the same verdict and record old and new; path-map rows (old path, new command, commit, test names) and the orchestration section of the equivalence report are delivered and research checks them at merge; tests named here pass; `ctest --preset windows-msvc-release -R \"^(evidence\\.r7_run_entry|research\\.r7_runner_context)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T15:04:35+00:00",
+      "updated_utc": "2026-12-08T04:50:53+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_entry|research.r7_runner_context)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "predecessor MG-932 (E17 migration) is pending only on its task T015 (seam-table cross-check test); its E17 entry, harness and equivalence tests are in the gated revision and passed gate CF2 (2793e8b6e). This feature uses none of T015, so it is recorded on the same gate; MG-932 is recorded once T015 lands (lead 2026-12-08)",
       "notes": [
         "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
       ],
@@ -91773,13 +92340,76 @@
       "spec_path": "specs/952-mg-952-mg-evidence-run-rendering",
       "scope": "Moves result.md rendering, the null-result wording guard, deviations.md and manifest writing from run_experiment.py into `mg_evidence run`. Equivalence-checklist.md section 5 row(s) O2 (run manifests) and O5 (wording lint). Repository tooling in mg_evidence (tools/evidence; links mg_core only, never Qt, no network connection, git through the existing process helper), canonical JSON with schemas under docs/cli/schema/. The Python it replaces stays as the oracle until the removal group R makes it a thin wrapper",
       "acceptance": "result.md and deviations.md are byte-identical to run_experiment.py on mock runs and manifests differ only in the 5.3 fields; the wording guard flags the same planted null-result sentences (one per banned wording); rows O2 (run manifests) and O5 (wording lint) with their planted cases; acceptance is research's equivalence-checklist.md section 5: old vs new only on mock or dry-run runs on dev and synthetic data and on dev operator transcripts with planted copies (5.1), never registered mode, the holdout, its backup or the sealed briefs, and the slot agent never runs a registered entry on registered inputs; compared mechanically by `mg_evidence equiv`; rule 5.3: only the manifest and journal fields listed in the path map before merge as code identity may differ, and any other difference returns the group; the row's planted cases give the same verdict and record old and new; path-map rows (old path, new command, commit, test names) and the orchestration section of the equivalence report are delivered and research checks them at merge; tests named here pass; `ctest --preset windows-msvc-release -R \"^(evidence\\.r7_run_rendering)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T15:11:24+00:00",
+      "updated_utc": "2026-12-08T04:50:57+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(evidence.r7_run_rendering)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -92210,15 +92840,78 @@
       "spec_path": "specs/966-mg-966-harness-conversion-base",
       "scope": "Adds tests/harness/ (C++ helpers for running a program or script as a subprocess, planted run folders and canonical JSON comparison, with no product headers), the CMake helper that declares a converted test's include and link allow-list, `governance.r7_test_oracle_allowlist` (T1) and `governance.r7_tests_no_holdout_names` (no converted test or fixture names out/r6-holdout or the backup), the assertion-map format and the cmake -P mutation-run driver used by every harness group. Converts the Python harnesses to C++ test programs or cmake -P scripts following the existing tests/ conventions, and deletes each old Python harness in the same change that adds its replacement with the proof (never earlier). Lead rule T4 (2026-12-07): a harness that runs a retained Python script as a subprocess (argv in, files and exit code out) converts and calls the script as a subprocess; only tests that import retained Python in-process stay Python (the studio client wrappers, theory_reference's own test, citations.py's test and the stats parity oracle tests until `governance.r6_stats_parity` covers every method); moved logic also gets new C++ tests. The Python fixture analyses run by the runner and orchestrator tests stay Python fixtures",
       "acceptance": "a planted test that includes the header of the function it checks fails the allow-list check; a planted holdout path fails the name check; the mutation driver logs both verdicts per case; acceptance is research's equivalence-checklist.md section 6: T1 every converted test declares its include and link allow-list in its CMake entry, `governance.r7_test_oracle_allowlist` checks it, and expected values come only from hand-written constants, sha256-pinned fixtures or an independent reference outside the product, never a round trip through the code under test (an oracle test such as the workspace SQLite and fault oracles, the piano-roll oracles or the journey oracles uses a separate test-only implementation, as theory_reference does); T2 the same CTest name, labels, RUN_SERIAL, timeout, working directory, honesty (skip) reason and pass condition, so governance and gate regexes are unchanged (the `ctest -N` list diff shows no name removed), a one-to-one assertion map per file in the spec with never fewer assertions, the same planted cases, a mutation run in which old and new both fail (log names each case and both verdicts, compared mechanically) and pinned fixture JSONs byte-unchanged; old and new verdicts are identical on the same inputs; inputs D, S and P only, never registered mode, out/r6-holdout or its backup; the subject of each converted file is named in the spec; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.r7_test_oracle_allowlist|governance\\.r7_tests_no_holdout_names|governance\\.r7_harness_mutation_driver)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T14:17:30+00:00",
+      "updated_utc": "2026-12-08T04:50:55+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.r7_test_oracle_allowlist|governance.r7_tests_no_holdout_names|governance.r7_harness_mutation_driver)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
-      "divergence": null,
+      "divergence": "predecessor MG-932 (E17 migration) is pending only on its task T015 (seam-table cross-check test); its E17 entry, harness and equivalence tests are in the gated revision and passed gate CF2 (2793e8b6e). This feature uses none of T015, so it is recorded on the same gate; MG-932 is recorded once T015 lands (lead 2026-12-08)",
       "notes": [
         "R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM (\"change of plans, i want to execute all of round 7 before running the freeze and experiments\") and owner to the lead (\"Yes, amend both\", CLAUDE.md e912ef9cf): the Round 7 engineering items before MG-769 (stats.py port with parity oracle, mg_evidence, experiment CLI, migration of the 42 experiment scripts with a Track C equivalence proof on dev inputs, removal of the duplicated Python, Linux x64 support; MG-898..MG-993, plan docs/lab/engineering/rounds/round7/round7-plan.md); engineering-only, no research id"
       ],
@@ -92238,13 +92931,76 @@
       "spec_path": "specs/967-mg-967-convert-workspace-oracles",
       "scope": "tests/scripts/test_workspace_schema.py, test_workspace_sqlite_oracle.py, test_workspace_fault_oracle.py, test_workspace_envelope.py, test_reconcile_no_side_effects.py, ws_cli_check.py, timeline_readonly_check.py and test_baseline_tool.py (1,385 lines). The SQLite and fault oracles read the database with a test-only reader and hand-written queries, never src/workspace code. Converts the Python harnesses to C++ test programs or cmake -P scripts following the existing tests/ conventions, and deletes each old Python harness in the same change that adds its replacement with the proof (never earlier). Lead rule T4 (2026-12-07): a harness that runs a retained Python script as a subprocess (argv in, files and exit code out) converts and calls the script as a subprocess; only tests that import retained Python in-process stay Python (the studio client wrappers, theory_reference's own test, citations.py's test and the stats parity oracle tests until `governance.r6_stats_parity` covers every method); moved logic also gets new C++ tests. The Python fixture analyses run by the runner and orchestrator tests stay Python fixtures",
       "acceptance": "the converted tests keep their names and verdicts; acceptance is research's equivalence-checklist.md section 6: T1 every converted test declares its include and link allow-list in its CMake entry, `governance.r7_test_oracle_allowlist` checks it, and expected values come only from hand-written constants, sha256-pinned fixtures or an independent reference outside the product, never a round trip through the code under test (an oracle test such as the workspace SQLite and fault oracles, the piano-roll oracles or the journey oracles uses a separate test-only implementation, as theory_reference does); T2 the same CTest name, labels, RUN_SERIAL, timeout, working directory, honesty (skip) reason and pass condition, so governance and gate regexes are unchanged (the `ctest -N` list diff shows no name removed), a one-to-one assertion map per file in the spec with never fewer assertions, the same planted cases, a mutation run in which old and new both fail (log names each case and both verdicts, compared mechanically) and pinned fixture JSONs byte-unchanged; old and new verdicts are identical on the same inputs; inputs D, S and P only, never registered mode, out/r6-holdout or its backup; the subject of each converted file is named in the spec; tests named here pass; `ctest --preset windows-msvc-release -R \"^(governance\\.workspace_schema_oracle|governance\\.workspace_sqlite_oracle|governance\\.workspace_fault_oracle|governance\\.workspace_envelope_oracle|governance\\.reconcile_no_side_effects|workspace\\.ws_cli_process|core\\.timeline_readonly)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T14:17:30+00:00",
+      "updated_utc": "2026-12-08T04:50:59+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(governance.workspace_schema_oracle|governance.workspace_sqlite_oracle|governance.workspace_fault_oracle|governance.workspace_envelope_oracle|governance.reconcile_no_side_effects|workspace.ws_cli_process|core.timeline_readonly)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -92266,13 +93022,76 @@
       "spec_path": "specs/968-mg-968-convert-pianoroll-journey-mcp",
       "scope": "tests/scripts/pianoroll_drums_oracle.py, pianoroll_keyboard_oracle.py, round5_cli_journey.py, round5_journey_oracles.py, mcp_end_to_end.py, mcp_interactive_check.py and mcp_adversarial_fixture.py (877 lines). The oracles use hand-written expected geometry and journey records, never the product scene or workspace code. Converts the Python harnesses to C++ test programs or cmake -P scripts following the existing tests/ conventions, and deletes each old Python harness in the same change that adds its replacement with the proof (never earlier). Lead rule T4 (2026-12-07): a harness that runs a retained Python script as a subprocess (argv in, files and exit code out) converts and calls the script as a subprocess; only tests that import retained Python in-process stay Python (the studio client wrappers, theory_reference's own test, citations.py's test and the stats parity oracle tests until `governance.r6_stats_parity` covers every method); moved logic also gets new C++ tests. The Python fixture analyses run by the runner and orchestrator tests stay Python fixtures",
       "acceptance": "the converted tests keep their names and verdicts; acceptance is research's equivalence-checklist.md section 6: T1 every converted test declares its include and link allow-list in its CMake entry, `governance.r7_test_oracle_allowlist` checks it, and expected values come only from hand-written constants, sha256-pinned fixtures or an independent reference outside the product, never a round trip through the code under test (an oracle test such as the workspace SQLite and fault oracles, the piano-roll oracles or the journey oracles uses a separate test-only implementation, as theory_reference does); T2 the same CTest name, labels, RUN_SERIAL, timeout, working directory, honesty (skip) reason and pass condition, so governance and gate regexes are unchanged (the `ctest -N` list diff shows no name removed), a one-to-one assertion map per file in the spec with never fewer assertions, the same planted cases, a mutation run in which old and new both fail (log names each case and both verdicts, compared mechanically) and pinned fixture JSONs byte-unchanged; old and new verdicts are identical on the same inputs; inputs D, S and P only, never registered mode, out/r6-holdout or its backup; the subject of each converted file is named in the spec; tests named here pass; `ctest --preset windows-msvc-release -R \"^(core\\.pianoroll_drums_oracle|core\\.pianoroll_keyboard_oracle|workspace\\.round5_cli_journey|docs\\.round5_journey_oracles|docs\\.round5_journey_oracles_negative|mcp\\.end_to_end|mcp\\.stdio_interactive)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T14:17:31+00:00",
+      "updated_utc": "2026-12-08T04:51:00+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(core.pianoroll_drums_oracle|core.pianoroll_keyboard_oracle|workspace.round5_cli_journey|docs.round5_journey_oracles|docs.round5_journey_oracles_negative|mcp.end_to_end|mcp.stdio_interactive)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -92294,13 +93113,76 @@
       "spec_path": "specs/969-mg-969-convert-cli-checks",
       "scope": "tests/scripts/adherence_cli_check.py, album_cli_check.py, analyze_all_check.py, cli_option_check.py, compose_cli_check.py, r6_export_report_check.py, r6_version_json_check.py, midi_info.py and mg_unittest_parallel.py (1,051 lines); the CLI programs are run as subprocesses and checked against hand-written expectations and pinned fixtures. Converts the Python harnesses to C++ test programs or cmake -P scripts following the existing tests/ conventions, and deletes each old Python harness in the same change that adds its replacement with the proof (never earlier). Lead rule T4 (2026-12-07): a harness that runs a retained Python script as a subprocess (argv in, files and exit code out) converts and calls the script as a subprocess; only tests that import retained Python in-process stay Python (the studio client wrappers, theory_reference's own test, citations.py's test and the stats parity oracle tests until `governance.r6_stats_parity` covers every method); moved logic also gets new C++ tests. The Python fixture analyses run by the runner and orchestrator tests stay Python fixtures",
       "acceptance": "the converted tests keep their names and verdicts; acceptance is research's equivalence-checklist.md section 6: T1 every converted test declares its include and link allow-list in its CMake entry, `governance.r7_test_oracle_allowlist` checks it, and expected values come only from hand-written constants, sha256-pinned fixtures or an independent reference outside the product, never a round trip through the code under test (an oracle test such as the workspace SQLite and fault oracles, the piano-roll oracles or the journey oracles uses a separate test-only implementation, as theory_reference does); T2 the same CTest name, labels, RUN_SERIAL, timeout, working directory, honesty (skip) reason and pass condition, so governance and gate regexes are unchanged (the `ctest -N` list diff shows no name removed), a one-to-one assertion map per file in the spec with never fewer assertions, the same planted cases, a mutation run in which old and new both fail (log names each case and both verdicts, compared mechanically) and pinned fixture JSONs byte-unchanged; old and new verdicts are identical on the same inputs; inputs D, S and P only, never registered mode, out/r6-holdout or its backup; the subject of each converted file is named in the spec; tests named here pass; `ctest --preset windows-msvc-release -R \"^(cli\\.adherence|workspace\\.album_cli|cli\\.analyze_all_metrics|workspace\\.cli_option_.*|workspace\\.ws_compose_cli|cli\\.r6_export_report|cli\\.r6_export_report_every_path|cli\\.r6_version_json|cli\\.r6_journeys)$\"` passes",
-      "state": "pending",
-      "attempts": 0,
-      "source_revision": null,
-      "started_utc": null,
-      "updated_utc": null,
-      "checks": [],
-      "evidence": [],
+      "state": "pass",
+      "attempts": 1,
+      "source_revision": "2793e8b6e593571580dd91ca9c2f97a1e2436b88",
+      "started_utc": "2026-12-07T14:17:31+00:00",
+      "updated_utc": "2026-12-08T04:51:02+00:00",
+      "checks": [
+        {
+          "name": "configure",
+          "command": "cmake --preset windows-msvc",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/configure.log",
+          "log_sha256": "3673a080bf23ab601cd3d1f78a0dff9b355aa89ab5a1f62876b20d1a02d16e21",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        },
+        {
+          "name": "build-release",
+          "command": "cmake --build --preset windows-msvc-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/build-release.log",
+          "log_sha256": "90f464c607ba9e248728ab373f94f31276e400af6c8352a24518dd379749576a",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        },
+        {
+          "name": "test-release",
+          "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/test-release.log",
+          "log_sha256": "bf47ed24f53a269f819ba29ddc5409bf592b4755caca04cd0860f81756767d67",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        },
+        {
+          "name": "core-configure",
+          "command": "cmake --preset windows-msvc-core",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-configure.log",
+          "log_sha256": "6ebe5032d78b2226748f62437a3cb0b76c7a49e70df0ac4621df04d2c61d034d",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        },
+        {
+          "name": "core-build-release",
+          "command": "cmake --build --preset windows-msvc-core-release -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-build-release.log",
+          "log_sha256": "5afa2ec53a07820c6f4bb3b601c111aef1236473d2ff7cc2490f1f99c3550334",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        },
+        {
+          "name": "core-test-release",
+          "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
+          "exit_code": 0,
+          "log": ".autonomy/evidence/MG-930/20261208T035957Z/core-test-release.log",
+          "log_sha256": "7f621d30e0cf23264efa6088c856d254174d7cbdc0a4f383fe5663bfe80153dd",
+          "kind": "native-windows",
+          "run_id": "20261208T035957Z",
+          "tests": "^(cli.adherence|workspace.album_cli|cli.analyze_all_metrics|workspace.cli_option_.*|workspace.ws_compose_cli|cli.r6_export_report|cli.r6_export_report_every_path|cli.r6_version_json|cli.r6_journeys)$"
+        }
+      ],
+      "evidence": [
+        ".autonomy/evidence/MG-930/20261208T035957Z/manifest.json"
+      ],
       "blocker": null,
       "divergence": null,
       "notes": [
@@ -93774,7 +94656,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-08T00:25:06+00:00",
+  "updated_utc": "2026-12-08T04:51:04+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
