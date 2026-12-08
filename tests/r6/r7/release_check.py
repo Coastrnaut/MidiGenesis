@@ -144,6 +144,7 @@ def main(argv):
         # runs in 3). The condition forced: a non-empty <stamp>/pipeline planted for every second of the next 10
         # minutes before the mg_evidence assemble; it must take <stamp>-<n>, pass, and leave the planted folders alone.
         work = p.root / "out" / "r6-release"
+        shutil.rmtree(work, ignore_errors=True)  # MAC-TEST-037c: the --dev-bin assembles above may own a <stamp> of the planted range
         now = datetime.datetime.now(datetime.timezone.utc)
         planted = [work / (now + datetime.timedelta(seconds=i)).strftime("%Y%m%dT%H%M%SZ") / "pipeline" for i in range(600)]
         for d in planted:
