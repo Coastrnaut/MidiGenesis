@@ -725,4 +725,52 @@ DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::st
     return d;
 }
 
+void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& dir) {
+    std::error_code ec;
+    fs::remove_all(dir, ec);
+    fs::create_directories(dir, ec);
+    const auto doc = parse(mgh::readBytes(a.recorded / "roots" / (rootName + ".json")));
+    for (const auto& f : doc.find("files")->items) {
+        std::string bytes;
+        if (const auto* s = f.find("src"))
+            bytes = mgh::readBytes(a.src / s->text);
+        else
+            bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / text(f.find("blob"))), "@WORK@",
+                                          dir.generic_string()),
+                               "@SRC@", dir.generic_string());
+        mgh::writeBytes(dir / text(f.find("path")), bytes);
+    }
+}
+
+void verifyRoots(mgh::Report& r, const Args& a, const std::string& idPrefix) {
+    std::error_code ec;
+    int rows = 0, bad = 0;
+    std::string first;
+    for (const auto& de : fs::directory_iterator(a.recorded / "roots", ec)) {
+        const auto doc = parse(mgh::readBytes(de.path()));
+        for (const auto& f : doc.find("files")->items) {
+            ++rows;
+            const bool ok = f.find("src") ? mgh::sha256File(a.src / f.find("src")->text) == text(f.find("sha256"))
+                                          : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / text(f.find("blob"))) ==
+                                                                  text(f.find("sha256"));
+            if (!ok && bad++ == 0) first = de.path().filename().string() + ": " + text(f.find("path"));
+        }
+    }
+    r.check(rows > 0 && bad == 0, idPrefix + "-roots",
+            "planted root rows " + std::to_string(rows) + ", source hash mismatches " + std::to_string(bad) + " " + first);
+}
+
+Entry rootedEntry(const Args& a, const std::string& entry, const std::string& caseName) {
+    std::string recorded = caseName;  // --case-alias (mutation runs)
+    for (const auto& [from, to] : a.aliases)
+        if (from == caseName) recorded = to;
+    const Entry e(a, entry);
+    const fs::path root = a.work / ("root-" + caseName);
+    plantCaseRoot(a, text(e.caseDoc(recorded).find("root")), root);
+    Args b = a;
+    b.src = root;
+    b.work = root;
+    return Entry(b, entry);
+}
+
 }  // namespace r7e

@@ -129,6 +129,15 @@ private:
     std::string entry_;
 };
 
+// Planted roots (MG-977/980): an entry whose step list ran inside a planted root (corpus sources, prompt sidecars) has
+// recorded/roots/<name>.json (schema mg.r7.entry_root/1, rows `src` or `blob` as the case files; @WORK@ and @SRC@ in a
+// blob are the root) and each case names its root (`root`). plantCaseRoot writes one under dir; verifyRoots checks
+// every root row's source hash; rootedEntry plants the case's root under the work folder and returns the entry seen
+// from it (source root and work folder = the planted root, so run folders sit inside it as recorded).
+void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& dir);
+void verifyRoots(mgh::Report& r, const Args& a, const std::string& idPrefix);
+Entry rootedEntry(const Args& a, const std::string& entry, const std::string& caseName);
+
 // The bounded real-binary dry run of a registered entry through the repository's runner (research.r6_eNN_dry_run):
 // a planted root under the work folder holding the entry's preregistered text and Index row byte for byte
 // (docs/lab/round6/experiments-r6.md), the claim-table rules, tests/fixtures/r6/manifest.json, a copy of

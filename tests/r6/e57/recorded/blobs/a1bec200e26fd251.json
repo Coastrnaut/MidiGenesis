@@ -1,0 +1,2998 @@
+{
+ "attrs": [
+  {
+   "genre": {
+    "source": "hint",
+    "value": "ambient"
+   },
+   "id": "P001",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 66
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "pop"
+   },
+   "id": "P002",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 112
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "cinematic"
+   },
+   "id": "P003",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 140
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "jazz"
+   },
+   "id": "P004",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 92
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "house"
+   },
+   "id": "P005",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 124
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "lullaby"
+   },
+   "id": "P006",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 72
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "rock"
+   },
+   "id": "P007",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 128
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "funk"
+   },
+   "id": "P008",
+   "key_tonic": {
+    "pc": 10,
+    "source": "text",
+    "value": "Bb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 104
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "folk"
+   },
+   "id": "P009",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 96
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "chorale"
+   },
+   "id": "P010",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 70
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "minimal"
+   },
+   "id": "P011",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 120
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "electronic"
+   },
+   "id": "P012",
+   "key_tonic": {
+    "pc": 6,
+    "source": "text",
+    "value": "F#"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 90
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "bossa"
+   },
+   "id": "P013",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 118
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "cinematic"
+   },
+   "id": "P014",
+   "key_tonic": {
+    "pc": 10,
+    "source": "text",
+    "value": "Bb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 108
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "indie"
+   },
+   "id": "P015",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 76
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "chiptune"
+   },
+   "id": "P016",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 150
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "swing"
+   },
+   "id": "P017",
+   "key_tonic": {
+    "pc": 8,
+    "source": "text",
+    "value": "Ab"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 160
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "reggae"
+   },
+   "id": "P018",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 76
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "baroque"
+   },
+   "id": "P019",
+   "key_tonic": {
+    "pc": 9,
+    "source": "text",
+    "value": "A"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 84
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "hiphop"
+   },
+   "id": "P020",
+   "key_tonic": {
+    "pc": 0,
+    "source": "text",
+    "value": "C"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 86
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "celtic"
+   },
+   "id": "P021",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": {
+    "source": "text",
+    "value": "6/8"
+   },
+   "mode": {
+    "source": "text",
+    "value": "mixolydian"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 116
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "ambient"
+   },
+   "id": "P022",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 60
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "tango"
+   },
+   "id": "P023",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 120
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "gospel"
+   },
+   "id": "P024",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": null,
+   "tempo": {
+    "source": "hint",
+    "value": 84
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "synthwave"
+   },
+   "id": "P025",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 100
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "pastoral"
+   },
+   "id": "P026",
+   "key_tonic": {
+    "pc": 5,
+    "source": "text",
+    "value": "F"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 80
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "latin"
+   },
+   "id": "P027",
+   "key_tonic": {
+    "pc": 7,
+    "source": "text",
+    "value": "G"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 100
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "metal"
+   },
+   "id": "P028",
+   "key_tonic": {
+    "pc": 4,
+    "source": "text",
+    "value": "E"
+   },
+   "metre": {
+    "source": "text",
+    "value": "7/8"
+   },
+   "mode": {
+    "source": "text",
+    "value": "minor"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 132
+   }
+  },
+  {
+   "genre": {
+    "source": "text",
+    "value": "children"
+   },
+   "id": "P029",
+   "key_tonic": {
+    "pc": 2,
+    "source": "text",
+    "value": "D"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 110
+   }
+  },
+  {
+   "genre": {
+    "source": "hint",
+    "value": "lofi"
+   },
+   "id": "P030",
+   "key_tonic": {
+    "pc": 3,
+    "source": "text",
+    "value": "Eb"
+   },
+   "metre": null,
+   "mode": {
+    "source": "text",
+    "value": "major"
+   },
+   "tempo": {
+    "source": "hint",
+    "value": 80
+   }
+  }
+ ],
+ "cells": [
+  {
+   "adherence": 2,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P001:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P001",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 1,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 4,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P001:7",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P001",
+   "provider": "claude",
+   "reason": null,
+   "seed": 7,
+   "snapshot": 3,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 6,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P002:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P002",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 5,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 8,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P003:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P003",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 7,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 10,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P004:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P004",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 9,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 12,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P005:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P005",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 11,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 14,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P006:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P006",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 13,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 16,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P007:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P007",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 15,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 18,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P008:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P008",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 17,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 20,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P009:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P009",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 19,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 22,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P010:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P010",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 21,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 24,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P011:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P011",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 23,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 26,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P012:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P012",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 25,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 28,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P013:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P013",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 27,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 30,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P014:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P014",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 29,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 32,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P015:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P015",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 31,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 34,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P016:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P016",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 33,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 36,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P017:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P017",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 35,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 38,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P018:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P018",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 37,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 40,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P019:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P019",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 39,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 42,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P020:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P020",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 41,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 44,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P021:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P021",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 43,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 46,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P022:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P022",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 45,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 48,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P023:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P023",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 47,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 50,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P024:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P024",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 49,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 52,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P025:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P025",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 51,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 54,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P026:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P026",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 53,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 56,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P027:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P027",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 55,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 58,
+   "arm": "claude-direct-mgl",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-direct-mgl:P028:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P028",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 57,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": null,
+   "arm": "claude-direct-mgl",
+   "grade": "unbindable",
+   "id": "cell:MG-286:claude-direct-mgl:P029:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P029",
+   "provider": "claude",
+   "reason": "status_failed",
+   "seed": 2026,
+   "snapshot": null,
+   "status": "failed",
+   "written": false
+  },
+  {
+   "adherence": null,
+   "arm": "claude-direct-mgl",
+   "grade": "unbindable",
+   "id": "cell:MG-286:claude-direct-mgl:P030:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P030",
+   "provider": "claude",
+   "reason": "status_failed",
+   "seed": 2026,
+   "snapshot": null,
+   "status": "failed",
+   "written": false
+  },
+  {
+   "adherence": 60,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P001:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P001",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 59,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 62,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P002:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P002",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 61,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 64,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P003:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P003",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 63,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 66,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P004:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P004",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 65,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 68,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P005:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P005",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 67,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 70,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P006:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P006",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 69,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 72,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P007:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P007",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 71,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 74,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P008:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P008",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 73,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 76,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P009:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P009",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 75,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 78,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P010:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P010",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 77,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 80,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P011:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P011",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 79,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 82,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P012:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P012",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 81,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 84,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P013:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P013",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 83,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 86,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P014:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P014",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 85,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 88,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P015:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P015",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 87,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 90,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P016:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P016",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 89,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 92,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P017:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P017",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 91,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 94,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P018:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P018",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 93,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 96,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P019:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P019",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 95,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 98,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P020:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P020",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 97,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 100,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P021:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P021",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 99,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 102,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P022:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P022",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 101,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 104,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P023:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P023",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 103,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 106,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P024:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P024",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 105,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 108,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P025:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P025",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 107,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 110,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P026:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P026",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 109,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 112,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P027:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P027",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 111,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 114,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P028:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P028",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 113,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 116,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P029:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P029",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 115,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 118,
+   "arm": "claude-tools",
+   "grade": "bindable",
+   "id": "cell:MG-286:claude-tools:P030:2026",
+   "label": "recorded claude-fixture-model 2026-12-01",
+   "prompt": "P030",
+   "provider": "claude",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 117,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": null,
+   "arm": "local-llm-tools",
+   "grade": "unbindable",
+   "id": "cell:MG-286:local-llm-tools:P002:99",
+   "label": "recorded local-fixture-model 2026-12-02",
+   "prompt": "P002",
+   "provider": "local",
+   "reason": "status_failed",
+   "seed": 99,
+   "snapshot": null,
+   "status": "failed",
+   "written": false
+  },
+  {
+   "adherence": 120,
+   "arm": "local-llm",
+   "grade": "bindable",
+   "id": "cell:MG-286:local-llm:P001:2026",
+   "label": "recorded local-fixture-model 2026-12-02",
+   "prompt": "P001",
+   "provider": "local",
+   "reason": null,
+   "seed": 2026,
+   "snapshot": 119,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": 122,
+   "arm": "local-llm",
+   "grade": "bindable",
+   "id": "cell:MG-286:local-llm:P002:99",
+   "label": "recorded local-fixture-model 2026-12-02",
+   "prompt": "P002",
+   "provider": "local",
+   "reason": null,
+   "seed": 99,
+   "snapshot": 121,
+   "status": "ok",
+   "written": true
+  },
+  {
+   "adherence": null,
+   "arm": "local-llm",
+   "grade": "unbindable",
+   "id": "cell:MG-286:local-llm:P003:7",
+   "label": "recorded local-fixture-model 2026-12-02",
+   "prompt": "P003",
+   "provider": "local",
+   "reason": "mgl_sha256_mismatch",
+   "seed": 7,
+   "snapshot": null,
+   "status": "ok",
+   "written": false
+  }
+ ],
+ "context": {
+  "dry_run": true,
+  "root": ".."
+ },
+ "entry": "E57",
+ "random": {
+  "2026": {
+   "attempts": 38,
+   "kept": [
+    522,
+    525,
+    528,
+    531,
+    534,
+    537,
+    540,
+    543,
+    546,
+    549,
+    552,
+    555,
+    558,
+    562,
+    565,
+    568,
+    571,
+    575,
+    578,
+    581,
+    584,
+    587,
+    591,
+    597,
+    600,
+    604,
+    607,
+    610,
+    613,
+    616
+   ]
+  },
+  "7": {
+   "attempts": 36,
+   "kept": [
+    619,
+    622,
+    625,
+    628,
+    631,
+    634,
+    637,
+    640,
+    643,
+    647,
+    650,
+    653,
+    656,
+    659,
+    662,
+    665,
+    668,
+    673,
+    676,
+    679,
+    682,
+    685,
+    688,
+    691,
+    696,
+    700,
+    703,
+    706,
+    709,
+    712
+   ]
+  }
+ },
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "standins": [
+  {
+   "adherence": 124,
+   "arm": "P-text",
+   "arm_call": 123,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 126,
+   "arm": "P-hint",
+   "arm_call": 125,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 128,
+   "arm": "A0",
+   "arm_call": 127,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 130,
+   "arm": "A1",
+   "arm_call": 129,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 132,
+   "arm": "A2",
+   "arm_call": 131,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 134,
+   "arm": "A3",
+   "arm_call": 133,
+   "prompt": "P001",
+   "seed": 7
+  },
+  {
+   "adherence": 136,
+   "arm": "P-text",
+   "arm_call": 135,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 138,
+   "arm": "P-hint",
+   "arm_call": 137,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 140,
+   "arm": "A0",
+   "arm_call": 139,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 142,
+   "arm": "A1",
+   "arm_call": 141,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 144,
+   "arm": "A2",
+   "arm_call": 143,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 146,
+   "arm": "A3",
+   "arm_call": 145,
+   "prompt": "P001",
+   "seed": 2026
+  },
+  {
+   "adherence": 148,
+   "arm": "P-text",
+   "arm_call": 147,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 150,
+   "arm": "P-hint",
+   "arm_call": 149,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 152,
+   "arm": "A0",
+   "arm_call": 151,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 154,
+   "arm": "A1",
+   "arm_call": 153,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 156,
+   "arm": "A2",
+   "arm_call": 155,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 158,
+   "arm": "A3",
+   "arm_call": 157,
+   "prompt": "P002",
+   "seed": 99
+  },
+  {
+   "adherence": 160,
+   "arm": "P-text",
+   "arm_call": 159,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 162,
+   "arm": "P-hint",
+   "arm_call": 161,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 164,
+   "arm": "A0",
+   "arm_call": 163,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 166,
+   "arm": "A1",
+   "arm_call": 165,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 168,
+   "arm": "A2",
+   "arm_call": 167,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 170,
+   "arm": "A3",
+   "arm_call": 169,
+   "prompt": "P002",
+   "seed": 2026
+  },
+  {
+   "adherence": 172,
+   "arm": "P-text",
+   "arm_call": 171,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 174,
+   "arm": "P-hint",
+   "arm_call": 173,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 176,
+   "arm": "A0",
+   "arm_call": 175,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 178,
+   "arm": "A1",
+   "arm_call": 177,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 180,
+   "arm": "A2",
+   "arm_call": 179,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 182,
+   "arm": "A3",
+   "arm_call": 181,
+   "prompt": "P003",
+   "seed": 7
+  },
+  {
+   "adherence": 184,
+   "arm": "P-text",
+   "arm_call": 183,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 186,
+   "arm": "P-hint",
+   "arm_call": 185,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 188,
+   "arm": "A0",
+   "arm_call": 187,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 190,
+   "arm": "A1",
+   "arm_call": 189,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 192,
+   "arm": "A2",
+   "arm_call": 191,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 194,
+   "arm": "A3",
+   "arm_call": 193,
+   "prompt": "P003",
+   "seed": 2026
+  },
+  {
+   "adherence": 196,
+   "arm": "P-text",
+   "arm_call": 195,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 198,
+   "arm": "P-hint",
+   "arm_call": 197,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 200,
+   "arm": "A0",
+   "arm_call": 199,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 202,
+   "arm": "A1",
+   "arm_call": 201,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 204,
+   "arm": "A2",
+   "arm_call": 203,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 206,
+   "arm": "A3",
+   "arm_call": 205,
+   "prompt": "P004",
+   "seed": 2026
+  },
+  {
+   "adherence": 208,
+   "arm": "P-text",
+   "arm_call": 207,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 210,
+   "arm": "P-hint",
+   "arm_call": 209,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 212,
+   "arm": "A0",
+   "arm_call": 211,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 214,
+   "arm": "A1",
+   "arm_call": 213,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 216,
+   "arm": "A2",
+   "arm_call": 215,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 218,
+   "arm": "A3",
+   "arm_call": 217,
+   "prompt": "P005",
+   "seed": 2026
+  },
+  {
+   "adherence": 220,
+   "arm": "P-text",
+   "arm_call": 219,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 222,
+   "arm": "P-hint",
+   "arm_call": 221,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 224,
+   "arm": "A0",
+   "arm_call": 223,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 226,
+   "arm": "A1",
+   "arm_call": 225,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 228,
+   "arm": "A2",
+   "arm_call": 227,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 230,
+   "arm": "A3",
+   "arm_call": 229,
+   "prompt": "P006",
+   "seed": 2026
+  },
+  {
+   "adherence": 232,
+   "arm": "P-text",
+   "arm_call": 231,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 234,
+   "arm": "P-hint",
+   "arm_call": 233,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 236,
+   "arm": "A0",
+   "arm_call": 235,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 238,
+   "arm": "A1",
+   "arm_call": 237,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 240,
+   "arm": "A2",
+   "arm_call": 239,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 242,
+   "arm": "A3",
+   "arm_call": 241,
+   "prompt": "P007",
+   "seed": 2026
+  },
+  {
+   "adherence": 244,
+   "arm": "P-text",
+   "arm_call": 243,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 246,
+   "arm": "P-hint",
+   "arm_call": 245,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 248,
+   "arm": "A0",
+   "arm_call": 247,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 250,
+   "arm": "A1",
+   "arm_call": 249,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 252,
+   "arm": "A2",
+   "arm_call": 251,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 254,
+   "arm": "A3",
+   "arm_call": 253,
+   "prompt": "P008",
+   "seed": 2026
+  },
+  {
+   "adherence": 256,
+   "arm": "P-text",
+   "arm_call": 255,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 258,
+   "arm": "P-hint",
+   "arm_call": 257,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 260,
+   "arm": "A0",
+   "arm_call": 259,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 262,
+   "arm": "A1",
+   "arm_call": 261,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 264,
+   "arm": "A2",
+   "arm_call": 263,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 266,
+   "arm": "A3",
+   "arm_call": 265,
+   "prompt": "P009",
+   "seed": 2026
+  },
+  {
+   "adherence": 268,
+   "arm": "P-text",
+   "arm_call": 267,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 270,
+   "arm": "P-hint",
+   "arm_call": 269,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 272,
+   "arm": "A0",
+   "arm_call": 271,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 274,
+   "arm": "A1",
+   "arm_call": 273,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 276,
+   "arm": "A2",
+   "arm_call": 275,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 278,
+   "arm": "A3",
+   "arm_call": 277,
+   "prompt": "P010",
+   "seed": 2026
+  },
+  {
+   "adherence": 280,
+   "arm": "P-text",
+   "arm_call": 279,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 282,
+   "arm": "P-hint",
+   "arm_call": 281,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 284,
+   "arm": "A0",
+   "arm_call": 283,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 286,
+   "arm": "A1",
+   "arm_call": 285,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 288,
+   "arm": "A2",
+   "arm_call": 287,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 290,
+   "arm": "A3",
+   "arm_call": 289,
+   "prompt": "P011",
+   "seed": 2026
+  },
+  {
+   "adherence": 292,
+   "arm": "P-text",
+   "arm_call": 291,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 294,
+   "arm": "P-hint",
+   "arm_call": 293,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 296,
+   "arm": "A0",
+   "arm_call": 295,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 298,
+   "arm": "A1",
+   "arm_call": 297,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 300,
+   "arm": "A2",
+   "arm_call": 299,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 302,
+   "arm": "A3",
+   "arm_call": 301,
+   "prompt": "P012",
+   "seed": 2026
+  },
+  {
+   "adherence": 304,
+   "arm": "P-text",
+   "arm_call": 303,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 306,
+   "arm": "P-hint",
+   "arm_call": 305,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 308,
+   "arm": "A0",
+   "arm_call": 307,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 310,
+   "arm": "A1",
+   "arm_call": 309,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 312,
+   "arm": "A2",
+   "arm_call": 311,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 314,
+   "arm": "A3",
+   "arm_call": 313,
+   "prompt": "P013",
+   "seed": 2026
+  },
+  {
+   "adherence": 316,
+   "arm": "P-text",
+   "arm_call": 315,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 318,
+   "arm": "P-hint",
+   "arm_call": 317,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 320,
+   "arm": "A0",
+   "arm_call": 319,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 322,
+   "arm": "A1",
+   "arm_call": 321,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 324,
+   "arm": "A2",
+   "arm_call": 323,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 326,
+   "arm": "A3",
+   "arm_call": 325,
+   "prompt": "P014",
+   "seed": 2026
+  },
+  {
+   "adherence": 328,
+   "arm": "P-text",
+   "arm_call": 327,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 330,
+   "arm": "P-hint",
+   "arm_call": 329,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 332,
+   "arm": "A0",
+   "arm_call": 331,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 334,
+   "arm": "A1",
+   "arm_call": 333,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 336,
+   "arm": "A2",
+   "arm_call": 335,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 338,
+   "arm": "A3",
+   "arm_call": 337,
+   "prompt": "P015",
+   "seed": 2026
+  },
+  {
+   "adherence": 340,
+   "arm": "P-text",
+   "arm_call": 339,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 342,
+   "arm": "P-hint",
+   "arm_call": 341,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 344,
+   "arm": "A0",
+   "arm_call": 343,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 346,
+   "arm": "A1",
+   "arm_call": 345,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 348,
+   "arm": "A2",
+   "arm_call": 347,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 350,
+   "arm": "A3",
+   "arm_call": 349,
+   "prompt": "P016",
+   "seed": 2026
+  },
+  {
+   "adherence": 352,
+   "arm": "P-text",
+   "arm_call": 351,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 354,
+   "arm": "P-hint",
+   "arm_call": 353,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 356,
+   "arm": "A0",
+   "arm_call": 355,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 358,
+   "arm": "A1",
+   "arm_call": 357,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 360,
+   "arm": "A2",
+   "arm_call": 359,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 362,
+   "arm": "A3",
+   "arm_call": 361,
+   "prompt": "P017",
+   "seed": 2026
+  },
+  {
+   "adherence": 364,
+   "arm": "P-text",
+   "arm_call": 363,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 366,
+   "arm": "P-hint",
+   "arm_call": 365,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 368,
+   "arm": "A0",
+   "arm_call": 367,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 370,
+   "arm": "A1",
+   "arm_call": 369,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 372,
+   "arm": "A2",
+   "arm_call": 371,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 374,
+   "arm": "A3",
+   "arm_call": 373,
+   "prompt": "P018",
+   "seed": 2026
+  },
+  {
+   "adherence": 376,
+   "arm": "P-text",
+   "arm_call": 375,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 378,
+   "arm": "P-hint",
+   "arm_call": 377,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 380,
+   "arm": "A0",
+   "arm_call": 379,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 382,
+   "arm": "A1",
+   "arm_call": 381,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 384,
+   "arm": "A2",
+   "arm_call": 383,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 386,
+   "arm": "A3",
+   "arm_call": 385,
+   "prompt": "P019",
+   "seed": 2026
+  },
+  {
+   "adherence": 388,
+   "arm": "P-text",
+   "arm_call": 387,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 390,
+   "arm": "P-hint",
+   "arm_call": 389,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 392,
+   "arm": "A0",
+   "arm_call": 391,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 394,
+   "arm": "A1",
+   "arm_call": 393,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 396,
+   "arm": "A2",
+   "arm_call": 395,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 398,
+   "arm": "A3",
+   "arm_call": 397,
+   "prompt": "P020",
+   "seed": 2026
+  },
+  {
+   "adherence": 400,
+   "arm": "P-text",
+   "arm_call": 399,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 402,
+   "arm": "P-hint",
+   "arm_call": 401,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 404,
+   "arm": "A0",
+   "arm_call": 403,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 406,
+   "arm": "A1",
+   "arm_call": 405,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 408,
+   "arm": "A2",
+   "arm_call": 407,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 410,
+   "arm": "A3",
+   "arm_call": 409,
+   "prompt": "P021",
+   "seed": 2026
+  },
+  {
+   "adherence": 412,
+   "arm": "P-text",
+   "arm_call": 411,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 414,
+   "arm": "P-hint",
+   "arm_call": 413,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 416,
+   "arm": "A0",
+   "arm_call": 415,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 418,
+   "arm": "A1",
+   "arm_call": 417,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 420,
+   "arm": "A2",
+   "arm_call": 419,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 422,
+   "arm": "A3",
+   "arm_call": 421,
+   "prompt": "P022",
+   "seed": 2026
+  },
+  {
+   "adherence": 424,
+   "arm": "P-text",
+   "arm_call": 423,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 426,
+   "arm": "P-hint",
+   "arm_call": 425,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 428,
+   "arm": "A0",
+   "arm_call": 427,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 430,
+   "arm": "A1",
+   "arm_call": 429,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 432,
+   "arm": "A2",
+   "arm_call": 431,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 434,
+   "arm": "A3",
+   "arm_call": 433,
+   "prompt": "P023",
+   "seed": 2026
+  },
+  {
+   "adherence": 436,
+   "arm": "P-text",
+   "arm_call": 435,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 438,
+   "arm": "P-hint",
+   "arm_call": 437,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 440,
+   "arm": "A0",
+   "arm_call": 439,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 442,
+   "arm": "A1",
+   "arm_call": 441,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 444,
+   "arm": "A2",
+   "arm_call": 443,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 446,
+   "arm": "A3",
+   "arm_call": 445,
+   "prompt": "P024",
+   "seed": 2026
+  },
+  {
+   "adherence": 448,
+   "arm": "P-text",
+   "arm_call": 447,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 450,
+   "arm": "P-hint",
+   "arm_call": 449,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 452,
+   "arm": "A0",
+   "arm_call": 451,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 454,
+   "arm": "A1",
+   "arm_call": 453,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 456,
+   "arm": "A2",
+   "arm_call": 455,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 458,
+   "arm": "A3",
+   "arm_call": 457,
+   "prompt": "P025",
+   "seed": 2026
+  },
+  {
+   "adherence": 460,
+   "arm": "P-text",
+   "arm_call": 459,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 462,
+   "arm": "P-hint",
+   "arm_call": 461,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 464,
+   "arm": "A0",
+   "arm_call": 463,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 466,
+   "arm": "A1",
+   "arm_call": 465,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 468,
+   "arm": "A2",
+   "arm_call": 467,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 470,
+   "arm": "A3",
+   "arm_call": 469,
+   "prompt": "P026",
+   "seed": 2026
+  },
+  {
+   "adherence": 472,
+   "arm": "P-text",
+   "arm_call": 471,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 474,
+   "arm": "P-hint",
+   "arm_call": 473,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 476,
+   "arm": "A0",
+   "arm_call": 475,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 478,
+   "arm": "A1",
+   "arm_call": 477,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 480,
+   "arm": "A2",
+   "arm_call": 479,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 482,
+   "arm": "A3",
+   "arm_call": 481,
+   "prompt": "P027",
+   "seed": 2026
+  },
+  {
+   "adherence": 484,
+   "arm": "P-text",
+   "arm_call": 483,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 486,
+   "arm": "P-hint",
+   "arm_call": 485,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 488,
+   "arm": "A0",
+   "arm_call": 487,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 490,
+   "arm": "A1",
+   "arm_call": 489,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 492,
+   "arm": "A2",
+   "arm_call": 491,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 494,
+   "arm": "A3",
+   "arm_call": 493,
+   "prompt": "P028",
+   "seed": 2026
+  },
+  {
+   "adherence": 496,
+   "arm": "P-text",
+   "arm_call": 495,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 498,
+   "arm": "P-hint",
+   "arm_call": 497,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 500,
+   "arm": "A0",
+   "arm_call": 499,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 502,
+   "arm": "A1",
+   "arm_call": 501,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 504,
+   "arm": "A2",
+   "arm_call": 503,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 506,
+   "arm": "A3",
+   "arm_call": 505,
+   "prompt": "P029",
+   "seed": 2026
+  },
+  {
+   "adherence": 508,
+   "arm": "P-text",
+   "arm_call": 507,
+   "prompt": "P030",
+   "seed": 2026
+  },
+  {
+   "adherence": 510,
+   "arm": "P-hint",
+   "arm_call": 509,
+   "prompt": "P030",
+   "seed": 2026
+  },
+  {
+   "adherence": 512,
+   "arm": "A0",
+   "arm_call": 511,
+   "prompt": "P030",
+   "seed": 2026
+  },
+  {
+   "adherence": 514,
+   "arm": "A1",
+   "arm_call": 513,
+   "prompt": "P030",
+   "seed": 2026
+  },
+  {
+   "adherence": 516,
+   "arm": "A2",
+   "arm_call": 515,
+   "prompt": "P030",
+   "seed": 2026
+  },
+  {
+   "adherence": 518,
+   "arm": "A3",
+   "arm_call": 517,
+   "prompt": "P030",
+   "seed": 2026
+  }
+ ]
+}

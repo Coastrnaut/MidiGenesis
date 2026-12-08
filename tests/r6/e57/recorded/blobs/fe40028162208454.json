@@ -1,0 +1,1 @@
+{"schema": "midigenesis.r6.corpus_sources.v1", "sources": [{"id": "fx-claude", "kind": "mg286_run", "path": "ev/MG-286/fx-claude", "provider": "claude", "date": "2026-12-01"}, {"id": "fx-local", "kind": "mg286_run", "path": "ev/MG-286/fx-local", "provider": "local", "date": "2026-12-02"}]}

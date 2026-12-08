@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E57", "case": "plain", "origin": "tests/r6/e57/test_e57_entry.py scenario plain", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "support",
+ "files": [
+  {"path": "recorded/call-0002.json", "blob": "b868ed40db28dc6a.json", "sha256": "b868ed40db28dc6ac71a8e298434a2e22e965af21ce6a94c766e50183ccd2be6"}
+ ]}
