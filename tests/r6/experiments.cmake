@@ -1039,9 +1039,7 @@ endif()
 # (planted audit, propose-only and limits reports per seed: each violation type, false trips, unprobed roles, excluded
 # calls, non-mock reports) and a dry run of the real E36 entry with the slot binaries. Offline, scripted mocks only,
 # never of record (pre-build: MG-769).
-add_test(NAME research.r6_e36 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e36/test_e36.py"
-         ${_mg_r6x_bins})
-set_tests_properties(research.r6_e36 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e36: OK" TIMEOUT 600)
+include("${CMAKE_CURRENT_LIST_DIR}/e36/e36.cmake")  # MG-982: fixture-fed C++ test
 
 # MG-798 (R6-143): E41 metamorphic census (scripts/experiments/e41/analysis.py) on a simulated studio CLI (planted
 # metric-census runs, canary, skipped metrics, unchecked pairs, MG-715 verdict tables with a recorded fail) and a dry run
