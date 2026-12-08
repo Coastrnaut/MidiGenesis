@@ -39,6 +39,11 @@ keeps its verdict on the same planted cases; equivalence-checklist section 6 T1 
   planted root as tests/r6/runner/plant.py (same fixture files, Index hashes, validated methods, analyses e90-e97 kept
   as Python fixtures, fixture manifest, evidence-build record fields and overrides, git identity and fixed dates) and
   runs the same runner commands in the same order.
+- Q: How does the mutation run give old and new the same mutated subject, when the old harness finds the runner
+  next to its own file? → A: The mutation runner copies the needed repository parts (scripts/experiments, tests/r6/runner
+  with fixtures, the fixture manifest and plan, the rules file, the experiment registry and its frozen and multiplicity
+  files) into a scratch tree under the mutation work folder, changes one literal in the copy, and runs the old Python
+  file from that copy and the new program with `--repo` set to it. Tracked files are never edited. Lead decision.
 
 ## User Scenarios & Testing *(mandatory)*
 

@@ -119,15 +119,35 @@ if(Python3_FOUND)
     # MG-666 (R6-002): preregistered experiment runner (scripts/experiments/run_experiment.py) on planted roots: frozen entry hash,
     # manifest/attempt/deviation/result files, outcome wording, method gate, raw p only, evidence-build checks through
     # --version --json, frozen claim-table rules; statistics parity with paired_stats.h (program r6_stats_parity)
+    # MG-972 (Round 7 HB): the eight runner tests converted from Python (tests/r6/runner/test_<script>.py) to one C++
+    # program, one case per test (same names, labels, timeouts and pass lines); the runner and freeze.py stay retained
+    # Python run as subprocesses (lead rule T4); assertion maps in specs/972-mg-972-convert-runner-process/evidence/.
+    find_package(Git QUIET)
+    if(GIT_EXECUTABLE)
+        set(_mg_r6_git "${GIT_EXECUTABLE}")
+    else()
+        set(_mg_r6_git git)
+    endif()
+    mg_r7_converted_test(
+        NAME governance.r6_{runner*,claim_table_rules_frozen}
+        PROGRAM r6_runner_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/runner/runner_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures"
+        OLD_HARNESS tests/r6/runner/test_runner.py
+        SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
     set(_mg_r6_runner_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
-    foreach(_mg_r6_rt IN ITEMS runner:test_runner runner_method_gate:test_method_gate runner_raw_p_only:test_raw_p_only
-            runner_wrong_build:test_wrong_build runner_bin_root:test_bin_root claim_table_rules_frozen:test_claim_table_rules
-            runner_refuses_changed_hash:test_refuses_changed_hash runner_null_report:test_null_report)
+    foreach(_mg_r6_rt IN ITEMS runner:runner runner_method_gate:method_gate runner_raw_p_only:raw_p_only
+            runner_wrong_build:wrong_build runner_bin_root:bin_root claim_table_rules_frozen:claim_table_rules_frozen
+            runner_refuses_changed_hash:refuses_changed_hash runner_null_report:null_report)
         string(REPLACE ":" ";" _mg_r6_pair "${_mg_r6_rt}")
         list(GET _mg_r6_pair 0 _mg_r6_name)
-        list(GET _mg_r6_pair 1 _mg_r6_script)
-        add_test(NAME governance.r6_${_mg_r6_name} COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/runner/${_mg_r6_script}.py" ${_mg_r6_runner_bins})
+        list(GET _mg_r6_pair 1 _mg_r6_case)
+        add_test(NAME governance.r6_${_mg_r6_name} COMMAND mg_core_tests r6_runner_harness ${_mg_r6_case}
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${_mg_r6_git}" ${_mg_r6_runner_bins})
         set_tests_properties(governance.r6_${_mg_r6_name} PROPERTIES LABELS governance
                              PASS_REGULAR_EXPRESSION "r6_${_mg_r6_name}: OK" TIMEOUT 600)
     endforeach()
@@ -395,10 +415,21 @@ set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint 
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
 # load it measured 10.2 s. Run alone so the wall-clock budget keeps its full strength.
 set_tests_properties(governance.r6_premerge_freshness PROPERTIES RUN_SERIAL TRUE)
+# MG-972 (Round 7 HB): converted from the Python harness tests/r6/process/test_test_lists_per_area.py to cmake -P (same
+# name, Python3_FOUND guard, default properties and exit-code pass condition).
 if(Python3_FOUND)
-    add_test(NAME governance.r6_test_lists_per_area COMMAND ${Python3_EXECUTABLE} -I "${_mg652}/test_test_lists_per_area.py"
-             --ctest "${CMAKE_CTEST_COMMAND}" --build-dir "${CMAKE_BINARY_DIR}" --config $<CONFIG>
-             --options "QT=${MIDIGENESIS_BUILD_QT}")
+    mg_r7_converted_test(
+        NAME governance.r6_test_lists_per_area
+        SCRIPT tests/r6/process/test_lists_per_area.cmake
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/r6/process/test_test_lists_per_area.py)
+    add_test(NAME governance.r6_test_lists_per_area COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+             "-DWORK=${CMAKE_BINARY_DIR}/r6_process/test_lists_per_area" "-DCTEST=${CMAKE_CTEST_COMMAND}"
+             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" -DCONFIG=$<CONFIG> "-DOPTIONS=QT=${MIDIGENESIS_BUILD_QT}"
+             -P "${_mg652}/test_lists_per_area.cmake")
 endif()
 
 # MG-651 (R6-249) stable goldens governance.r6_*: structural MCP oracle, one update path, pin classes, re-pin causes and the
