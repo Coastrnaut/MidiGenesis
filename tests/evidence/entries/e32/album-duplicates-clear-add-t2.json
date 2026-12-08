@@ -1,0 +1,23 @@
+{
+ "command": "album add-track",
+ "content_hash": "00d604296c4ce0c3a0b975cfcd69258c20772bede333adac2410473dc86f718e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "album": {
+   "author": "user",
+   "hash": "4fd14da7e367bd8d5f7f5e41a91d38a915ff234aae6c91787bf8b7727b69a968",
+   "number": 3,
+   "reason": "add track t2 from pop.mgl",
+   "token": "a3-4fd14da7e367bd8d5f7f5e41a91d38a915ff234aae6c91787bf8b7727b69a968",
+   "tracks": 2
+  },
+  "branch": "album-t2",
+  "branch_id": "brn_01a2544f-0917-7315-a80d-560459cef8f1",
+  "outcome": "added",
+  "song_revision": "rev_01a2544f-0926-7952-a42e-fb6f95cc851a"
+ },
+ "revision": "rev_01a2544f-0823-7cb2-8c0a-e2a3197b5b54",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
