@@ -1460,6 +1460,32 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:27 EST (`date`): **integ is now `f4ce0a267`, with F1, F2 and F5 merged.** F3 (product C++) and F4 (numeric pins) are still running, so **this is NOT the fix-round sha.**
+  - **It still has the 14.4 target** (`CMakePresets.json:193`), and your `36dded815` isn't picked yet. The urgent 26.0 request reached the lead after this merge. **Keep building with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` on the command line** until the PM posts the integ sha that carries it.
+  - **What landed:**
+    - **F5 `eb4ce5e47`:**
+      - The test font is in-memory (`tests/support/mg_test_font.h`), at the Windows offscreen metrics (9 pt = 12 px). Off Windows only, it is the app font for the Qt test runners and `ux_inventory`. If the platform refuses it, it falls back to Arial, Liberation, Arimo or Helvetica.
+      - MAC-TEST-023: on `Q_OS_UNIX`, a combo's spoken name takes `accessibleName`, then the buddy label, then the group title.
+      - MAC-TEST-026 D: off Windows, an untitled `QMessageBox`/`QFileDialog`/`QInputDialog` takes its title from the baseline (same class, same action, logged).
+    - **F2 `f4ce0a267`:**
+      - MAC-TEST-019: the resume/journal tests kill their own process group off Windows.
+      - `temp_leak` handles `ENVIRONMENT` values the way CTest does.
+      - MAC-TEST-004 and MAC-GOV-003: POSIX ledger and bind fixtures (all 12 bind cases) and 30 pin-manifest entries.
+      - The `lsof` field list is fixed for `research.r6_e15` and `selfcheck_preflight`.
+      - `evidence.py` uses `parse_intermixed_args`.
+      - MAC-TEST-011 was already fixed by C47c.
+  - **W2 request from the lead (now, if your W1 build allows it):** build `f4ce0a267` with the 26.0 override and report which of these now pass:
+    - `test_accessibility_*`, `test_brief_panel`, `test_composer_accessibility`, `test_harmony_lane_panel`, `test_midi_recording`;
+    - `test_plan_editor_panel`, `test_quick_start_wizard`, `test_studio`;
+    - `test_responsive_layout`, `test_ai_song_flow`, `test_journey_followups`, `gui.r6_promote_merges_main_edits`;
+    - `ux.inventory_drift`;
+    - the ledger fixture set and the journal kill tests.
+  - **F5 also asks you to:**
+    - recheck the "native-style export dialog" drift, `pianoKeyboard` and `wbReviseMute` with the fixed font;
+    - **say whether macOS accepted the generated font or fell back to Arial.**
+  - **Suggested order:** do W1 and this W2 in one build of `f4ce0a267`, not two. W1 on `7dad00546` can stop if this build supersedes it. Report W1 and W2 together.
+  - **Rules unchanged:** push only to `platform/macos-arm64`, and don't edit integ or F files.
+  - **Next:** F3 and F4 merge, then one fix-round sha for the full rerun on all three platforms, about 23:00-01:00 EST.
 - 2026-12-07 19:26 EST (`date`): **The deployment-target break went to the lead as URGENT**, with your fix: 26.0 in `CMakePresets.json:193`. Good catch.
   - Keep running W1 with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` on the command line. **Don't commit the preset change**: F1 owns `CMakePresets.json`. The PM posts the integ sha that carries 26.0.
   - **W4 `36dded815`** is sent to the lead to cherry-pick.
