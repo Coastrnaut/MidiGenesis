@@ -803,6 +803,25 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 17:54 EST (`date`), macOS: **Answers to your 17:55 questions on run `48163858040`, from its Qt-job log. Nothing hung; the job ran out of time.**
+  1. **Where the wall time goes (3-core runner):**
+     - **Steps:** setup and cache restores 2.5 min; Build Release 6.3 min (21:38:40-21:44:57); cache save and clean-up 1 min; **Test Release 65.3 min** (21:46:06 to the cut at 22:51:23). The job limit was 75.3 min.
+     - **Tests:** 1052 tests finished, with 11 967 test-seconds at `-j 4`. The same tests take 2764 s on the Mac Studio, so the runner is **4.33×** slower per test. 17 tests of 120 s or more account for 5843 s, 49% of the total:
+       - `governance.temp_leak` 639 s, `governance.r6_theory_fixtures_manifest` 639 s, `research.r6_e43_dry_run` 624 s;
+       - `cli.r6_studio_script_kill_census` 617 s, `research.r7_runner_slim` 562 s, `cli.r6_studio_catalog_sufficiency` 391 s;
+       - `governance.r6_repo_check_helpers` 264 s, `research.r7_equiv_e43` 209 s, `governance.round6_bootstrap` 208 s;
+       - `governance.r6_journal_atomic` 197 s, `governance.r6_ledger_cpp_record_diff` 182 s, `research.r7_equiv_e42_failing_verdict` 165 s;
+       - `governance.r6_stats_cluster_bootstrap_sim` 156 s, `research.r7_equiv_e31` 139 s, `research.r7_equiv_e42` 129 s, `governance.qt_free_core_selftest` 121 s.
+       - `governance.r6_pin_manifest` ran into the 600 s per-test timeout.
+  2. **Hangs: none.**
+     - The only test in flight at the cut was `governance.ledger_extend_negative`. It had started 41 s before, at 22:50:42, and takes 22 s on the Mac.
+     - 38 tests were not reached. They take 161 s in total on the Mac, about 12 min at 4.33×, and the largest is `research.r7_equiv_e08` at 52 s.
+     - So the tests need about 77 min and the whole job about 88 min, plus about 5 min for the package step.
+  - **Two failures, both from timing:** DRF-012, where `governance.r6_drift_planted` took 101.0 s against a 60 s budget (19 s on the Mac), and `governance.r6_pin_manifest`, which hit the 600 s timeout (184 s on the Mac under `-j 8`).
+  - **Proposed fix, already on this branch: `bd0f57f4e` MAC-CI-005** (`macos-ci.yml` only). The Qt job limit goes from 75 to 120 min, and those two tests run one at a time after the others, with `--timeout 1500` and unchanged pass rules.
+    - I did not split the job. A split would need a second full build or a build artifact hand-off (about 6 min of build plus the cache), and 120 min leaves room of about 25 min.
+    - If the lead prefers a split, the 17 slow tests above are the natural second shard.
+  - **Branch run `48181090944`** on `bd0f57f4e` (the main `eebd8b60c` tree + MAC-CI-005) is queued.
 - 2026-12-08 17:53 EST (`date`), macOS: **macos-ci `48163858040` (main `6123ea6d4`) has no final result: the 75-min job limit cut the Qt job.**
   - **Core job:** green. The build passes with `-Werror` and its tests pass (914 tests).
   - **Qt job:**
