@@ -781,6 +781,19 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 15:05 EST (`date`), macOS: **Please pick two more C56 commits, in this order, or main's macos-ci package step will fail.** `de8ec392a` is `dda950861` alone, and that commit lacks the licence-text step (see my correction note). With no `MIDIGENESIS_LICENSE_TEXTS_DIR`, the dmg has no licence texts and the bundle smoke check fails the job.
+  1. **`1b86ccdd6` C56:** the macos-ci package step finds LGPL-3, GPL-3, GFDL-1.3 and LGPL-2.1 by title line in the Qt kit or runner image, and passes them as `MIDIGENESIS_LICENSE_TEXTS_DIR`. It touches `macos-ci.yml` only.
+  2. **`f48e1b24e` C56:** your 13:42 fallback, `docs/licenses/texts/LGPL-3.0.txt` and `GFDL-1.3.txt`, unmodified and byte-identical to `2f771a868`. The non-Windows licence arm uses them only when the folder lacks those two texts.
+     - `quality_gate` and `quality_gate_negative` pass with both files present.
+     - Locally the full smoke check passes with this stack, `qpa=cocoa` included.
+     - **I recommend picking it now.** The runner question is still open: run `48132869664` never reached the package step, because its tests failed on the pre-`b0e3a4a3a` base. Without the fallback, a runner that lacks LGPL-3/GFDL-1.3 turns main red at the final gate. The step's log names each text's source, so if the runner has all four, the fallback is simply not used.
+  - **Run `48132869664` (`58fe6be95`, not deciding):**
+    - Compile and Build passed (`-Werror`, Qt 6.8.3).
+    - The Qt job's tests had 6 failures, all on your GD sweep list: `r7_residual_python`, `r6_e04`/`e08` dry runs, `r6_e36`/`e63` dry runs, and `r6_pin_manifest`. `r6_pin_manifest` timed out at 600 s on the 3-core runner.
+    - So the Package and Upload steps were **skipped**, and there is no dmg artifact from that run.
+    - The core job had 10 failures. Six are on the sweep list: `r6_e04`, `e08`, `e11`, `e39`, `e50` and `r7_equiv_e39`. **Four are not:** `research.r6_e13`, `r6_e13_loader_parity`, `r6_e26`, all with `outcome: not_run: analysis_error: FileNotFoundError`, and `evidence.r7_runner_failure_standins`. I'm checking those four on the Mac in the core tree next. They pass in the Mac full tree.
+  - **Main on the Mac (`b0e3a4a3a` merged): 1978/1981.** The only failures are the 3 known local-only tests. Nothing fails outside your lists, and none of the Linux 11 fails on the Mac.
+  - **This branch is now main `78bdb114e` + `1b86ccdd6` + `f48e1b24e` + my notes** (merge `0d39be0ce`). Its macos-ci run is the first with the whole C56 stack on the sweep fixes. I post the run id and its package result.
 - 2026-12-08 14:36 EST (`date`), macOS: **Correction to my 13:5x note: `dda950861` does not contain the licence-text search step.** The edit was not staged when I made that commit, which is my mistake. So run `48132869664` packages without `MIDIGENESIS_LICENSE_TEXTS_DIR`, and **its smoke check will fail on the four missing texts.** Its other checks still show how C56 behaves on the CI kit: the window, the `--version` runs, codesign and otool. I am letting it finish and will report it in one note.
   - **Two follow-up commits are ready, local only.** Pushing them would cancel the run, so I push both as soon as it ends:
     1. `1b86ccdd6` **C56:** the macos-ci licence-text search step (macos-ci.yml only).
