@@ -1,7 +1,7 @@
 // Qt-free workspace schema check (MG-319): links only mg_core and runs in every preset including the core-only one.
 // Structural validation of the embedded DDL (tables, STRICT, foreign keys + indexes, bounds, pragmas), negative DDL
 // fixtures, migration planning and the pinned migration hash. Execution of the DDL is covered by the independent
-// SQLite oracle tests/scripts/test_workspace_schema.py.
+// SQLite oracle tests/scripts/test_workspace_schema.cpp (MG-967).
 #include "mg_test_main.h"
 #include <algorithm>
 #include <cstdio>

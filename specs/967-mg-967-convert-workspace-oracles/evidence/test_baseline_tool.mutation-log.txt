@@ -1,0 +1,10 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case base-3 kind=baseline old=pass new=pass agree=yes
+case skip-inv-1 kind=mutation old=fail new=fail agree=yes
+case setup-inv-1 kind=mutation old=fail new=fail agree=yes
+case unchanged-inv-1 kind=mutation old=fail new=fail agree=yes
+case changed-inv-1 kind=mutation old=fail new=fail agree=yes
+case changed-inv-2 kind=mutation old=fail new=fail agree=yes
+case changed-inv-3 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=9

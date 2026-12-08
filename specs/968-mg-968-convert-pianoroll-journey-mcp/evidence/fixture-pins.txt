@@ -1,0 +1,17 @@
+# MG-968 pinned fixtures (FR-003, FR-007): sha256 before the conversion; T013 recomputes them and requires equality.
+# Base: the slot's branch before the MG-968 conversions (record the base sha in README-base.txt, T003).
+# Columns: sha256 of the committed (LF) content | sha256 of this checkout's working-tree file | path.
+# This checkout has core.autocrlf=true, so every file below sits in the working tree with CRLF line ends; the LF column
+# is the working-tree file with CRLF read as LF and equals the git blob content (checked for adversarial.jsonl: the
+# old generator writes exactly those LF bytes, 1,004,417 bytes). Compare the LF column on any checkout, the
+# working-tree column only on a checkout with the same autocrlf setting.
+6c144dc5729fb78e21682835fd9eb20fed123482a1f501e877e356d03706ac69  1661a4c8e95014dbfcf7b3952e8b4d54878b0bd0b5a2300f7896dd72a14ff2ec  tests/fixtures/round5_journeys/oracles/album_sequence_export.json
+0e0d50b1e96257b5c537c0c06af1bb70d91532ed05a254fbdfad0797bea2282a  ce95c2ae1de22c48dc2ea1600c4f3008bc710ee4085a8304c0c4231682658765  tests/fixtures/round5_journeys/oracles/cli_album_process.json
+0b90378089b3cf30f7bdd1f1f03d5d20b27f3447cc43515164606d491f7881f8  0a95feb5c696ca78660e4bd4c72a8a82fc743f5468a35ca677c5f2363835e0d4  tests/fixtures/round5_journeys/oracles/mcp_agent_song.json
+a7899ffdbf1095223e25f56acf5135bcc20a7990dcd653ffc3bc12b9e6000882  39824344a159a706171e6226e2d23e3f4df084677835acf7ca17186588a42c01  tests/fixtures/round5_journeys/oracles/provider_failure_offline.json
+6154bd0e63f906016cab0c42db87f85d65c8512a4fa920b0fb8516567b511ced  78d5d6dc9e3636bee44f40c3829c9b00c6ca4051fc27331dc133019d798e9838  tests/fixtures/round5_journeys/oracles/song_claude_mock.json
+d45ce120d8d83b487a1ff89fdc98ffd547a70349372df18e8800729bc1cdfff6  35c091c7c7b8cac1979c83f21b6c202e380b09d0e7f2bb0cd06d3ddedc3ab994  tests/fixtures/round5_journeys/oracles/song_local_refused_repair.json
+d7755d803fb14809c4d6275c37081d2205e5fe51d04796d6c035f53b97a9b6f9  c166b9aaae8efc0f7f95824349c27b74f8350a2d482941c1904307d41c90360f  tests/fixtures/mcp/fuzz/adversarial.jsonl
+47adc54ef097df9de7f1f9ce7d9923b08f1eb0c06a255204ebf2b422a60f0e6b  8e5af64b661a343f17a9e134cbf5c2ac46c1e0c4a4bf4790b57bb74eb412f5f0  tests/fixtures/pianoroll/gm_percussion_oracle.txt
+d312f70802267b2f78cb6ec49c5e2c2a9251854ee54e0eee049c54ce5fde51ff  f3f2809856955fbbd577c715beb7ab425aab7692f5e934ee3b91c35214589452  tests/fixtures/pianoroll/multitrack_drawn_notes.txt
+8da353d948c1ba232cec9fcea73ac61d0d04df557a40ed5038c833934b7842f3  ce39569f656c7650233a654b1c57b11f9b71382de7f07f8b1fe8af60d2583bf2  tests/fixtures/pianoroll/proposal_text.txt

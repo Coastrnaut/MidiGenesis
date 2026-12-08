@@ -1,0 +1,12 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case exe-inv-1 kind=mutation old=fail new=fail agree=yes
+case exe-inv-2 kind=mutation old=fail new=fail agree=yes
+case hash-inv-1 kind=mutation old=fail new=fail agree=yes
+case count-inv-1 kind=mutation old=fail new=fail agree=yes
+case json-inv-1 kind=mutation old=fail new=fail agree=yes
+case schema-inv-1 kind=mutation old=fail new=fail agree=yes
+case field-inv-1 kind=mutation old=fail new=fail agree=yes
+case plan-inv-1 kind=mutation old=fail new=fail agree=yes
+case canonical-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11
