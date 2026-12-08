@@ -16,7 +16,7 @@ if(NOT Python3_EXECUTABLE)
     return()
 endif()
 # The old tests (load path only) run on the export.
-foreach(_t r6_e60)
+foreach(_t r6_e60 r6_e14)
     if(TEST research.${_t})
         set_property(TEST research.${_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_wave7)
         set_property(TEST research.${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_M7}")
@@ -28,7 +28,7 @@ endforeach()
 # Qt-free core build skips it. _failing_verdict: one planted difference in the new result must fail the comparison.
 if(TARGET midigenesis_ws AND TARGET mg_evidence AND TARGET midigenesis_studio_core AND TARGET midigenesis)
     set(_env "MG_R7_ORACLE=${MG_R7_ORACLE_M7};QT_QPA_PLATFORM=offscreen")
-    foreach(_e e60)
+    foreach(_e e60 e14)
         set(_cmd ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/${_e}/test_${_e}_entry.py"
                  --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
         add_test(NAME research.r7_equiv_${_e} COMMAND ${_cmd})
