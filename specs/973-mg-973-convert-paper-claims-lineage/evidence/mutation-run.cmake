@@ -10,7 +10,9 @@
 #              the new side runs mg_tool_standin with MG_STANDIN_MODE=exit=5 as --mg-evidence)
 #   c_ok0      evidence.py replaced by a stand-in exiting 0 with no output (old side of the silent-success cases; the
 #              new side runs mg_tool_standin with MG_STANDIN_MODE unset, which prints its arguments and exits 0)
-#   cmake -DAREA=claims -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DWORK=<scratch>
+#   lineage area: l_ok (unchanged), l_seed (fixture E-81 seed 20261204 -> 20261205), l_golden (golden entry hash
+#              changed), l_fail5 and l_ok0 (the same stand-ins as c_fail5 and c_ok0)
+#   cmake -DAREA=claims|lineage -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DWORK=<scratch>
 #         -DCORE_TESTS=<mg_core_tests> -P specs/973-mg-973-convert-paper-claims-lineage/evidence/mutation-run.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v AREA ROOT WORK PYTHON BIN CORE_TESTS)
@@ -51,6 +53,19 @@ if(AREA STREQUAL "claims")
                "def family_table(root: Path) -> dict:\n    stats.holm([(\"planted\", 0.5)])")
     file(WRITE "${WORK}/c_fail5/scripts/experiments/evidence.py" "import sys\nprint(\"planted subject failure\", file=sys.stderr)\nsys.exit(5)\n")
     file(WRITE "${WORK}/c_ok0/scripts/experiments/evidence.py" "import sys\nsys.exit(0)\n")
+elseif(AREA STREQUAL "lineage")
+    foreach(_n l_ok l_seed l_golden l_fail5 l_ok0)
+        set(_m "${WORK}/${_n}")
+        file(COPY "${ROOT}/scripts/experiments" DESTINATION "${_m}/scripts" PATTERN "__pycache__" EXCLUDE)
+        file(COPY "${ROOT}/tests/r6/paper/lineage" DESTINATION "${_m}/tests/r6/paper" PATTERN "__pycache__" EXCLUDE)
+        file(COPY "${ROOT}/tests/r6/runner" DESTINATION "${_m}/tests/r6" PATTERN "__pycache__" EXCLUDE)
+    endforeach()
+    replace_in("${WORK}/l_seed/tests/r6/paper/lineage/fixtures/run/E-81/manifest.json" "20261204" "20261205")
+    replace_in("${WORK}/l_golden/tests/r6/paper/lineage/golden-lineage.json"
+               "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf8"
+               "ee79dae46b199aa8dad658fa575ad977ef0236f4ca8e2f5bf6e8ec474c13fdf9")
+    file(WRITE "${WORK}/l_fail5/scripts/experiments/evidence.py" "import sys\nprint(\"planted subject failure\", file=sys.stderr)\nsys.exit(5)\n")
+    file(WRITE "${WORK}/l_ok0/scripts/experiments/evidence.py" "import sys\nsys.exit(0)\n")
 endif()
 
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/mutation-${AREA}.cases"
