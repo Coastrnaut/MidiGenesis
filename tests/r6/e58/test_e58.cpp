@@ -216,9 +216,9 @@ void plantedBlock(mgh::Report& r, const r7e::Args& a) {
 void conditionBlocks(mgh::Report& r, const r7e::Args& a) {
     const Case c = inCase(a, "default");
     c.entry.o10(r, "default", "E58-O10");
-    // Condition 10: a recorded cell without midi_sha256 (the corpus read, call 1) fails with exit 5 naming the file.
+    // Condition 10: a recorded cell without its required arm key (the corpus read, call 1) fails with exit 5 naming the file.
     auto reply = r7e::parse(r7e::Entry::callBytes(c.entry.build("default", "probe"), 1));
-    r.check(r7e::erase(reply, "/result/records/0/midi_sha256"), "E58-K00", "call 1 is the corpus read with cell records");
+    r.check(r7e::erase(reply, "/result/records/0/arm"), "E58-K00", "call 1 is the corpus read with cell records");
     c.entry.missingKey(r, "default", 1, r7e::dump(reply), "E58-K01");
     // Condition 5: a planted raise through the test-mode hook.
     Envelope res = c.entry.analyze(c.entry.build("default", "raise"), {"--mode", "dry"},
