@@ -52,8 +52,21 @@ is done. `/speckit-implement` reads these markers and does not change them.
 - [x] CHK022 Are research-owned files (path map, deviation log) stated as propose-only for engineering? [Assumption, Spec Assumptions]
 - [x] CHK023 Is "no comparison rerun" stated? [Assumption, Spec Assumptions]
 
+## Refinement 2026-12-08
+
+- [x] CHK024 Is the `pending` verdict bounded (only while in-progress, only for an entry whose log is not on main, refused by `complete`)? [Clarity, Spec §FR-002, §FR-012, Clarifications 2026-12-08]
+- [x] CHK025 Is the treatment of logs with unrun coverage ("Not yet proven", "Open") defined as `deviation`, consistent with condition 8? [Consistency, Spec Edge Cases]
+- [x] CHK026 Is the removal gate for MG-963..965 stated separately from the `complete` status, with its rationale (oracles are git exports)? [Clarity, Spec §FR-001, Clarifications 2026-12-08]
+- [x] CHK027 Is the path-map ownership statement consistent between FR-009, Clarifications and Assumptions (engineering appends an MG-962 section, research confirms)? [Consistency, Spec §FR-009, Assumptions]
+- [x] CHK028 Is the proposed-versus-committed deviation-log reference distinguished, and is `complete` tied to committed rows only? [Clarity, Spec §FR-012, Clarifications 2026-12-08]
+- [x] CHK029 Are the Realise cell values and the Failure paths cell vocabulary defined so the check can read them? [Measurability, Clarifications 2026-12-08]
+
 ## Notes
 
 - Review 2026-12-07: 23/23 met after two fixes. CHK008: FR-003 now lists the condition 10 and condition 5 gaps as
   pass blockers. CHK018: FR-012 now applies MG-960's holdout-text rule to the report file. CHK014: the plan's
   one-feature-per-wave predecessor list is kept; the spec waits for every wave (lead decision, reported).
+- Review 2026-12-08 (slot-1 group agent): 29/29 met. CHK007 and CHK022 re-read against the refined spec: the gate
+  is now "a hex path-map commit" and the path map is appended by engineering (precedent MG-950..955) and confirmed by
+  research; the deviation log stays propose-only. One fix made during the review: FR-012 named "every row's log
+  exists", which contradicted the pending E06 row; it now reads "every non-pending row".
