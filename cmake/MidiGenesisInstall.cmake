@@ -26,8 +26,7 @@ endif()
 # installation (no download). Missing files fail the package check.
 if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
     get_filename_component(_mg_qt_root "${QT6_INSTALL_PREFIX}/../.." ABSOLUTE)
-    # Chore C45 (Round 7 L5a): the ZIP package is Windows-only (win64 name, VC++ runtime) and the aqt / install-qt-action
-    # layout used off Windows has no Licenses folder, so the packaged licence texts are collected on Windows only.
+    # Windows takes the texts from the Qt installation; Linux and macOS from the repository copies (chores C55/C56).
     if(WIN32)
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
         # Qt-third-party-attributions.html is generated from the deployed tree at the end of this file (OD-3).
@@ -47,24 +46,18 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
         else()
             message(WARNING "LGPL-2.1 text not found at ${_mg_lgpl21}")
         endif()
-    elseif(UNIX AND NOT APPLE)
-        # Chore C55 (Linux x64 package): the aqt / install-qt-action Qt layout has no Licenses folder, so the same
-        # licence texts come from the system copies (Debian/Ubuntu /usr/share/common-licenses, no download). Qt's
-        # combined LGPL3/GPL3 file of the Windows package is shipped as its two texts.
+    else()
+        # Chores C55/C56 (Linux x64 and macOS arm64 packages): the aqt / install-qt-action and Homebrew Qt layouts have
+        # no Licenses folder, so the same licence texts come from the repository copies of the upstream FSF texts
+        # (docs/licenses/texts, no download). Qt's combined LGPL3/GPL3 file of the Windows package ships as its two texts.
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
-        foreach(_pair "LGPL-3|Qt-LICENSE-LGPL3.txt" "GPL-3|Qt-LICENSE-GPL3.txt" "GFDL-1.3|GNU-FDL-1.3.txt"
-                      "LGPL-2.1|FFmpeg-LGPL-2.1-or-later.txt")
+        foreach(_pair "LGPL-3.0.txt|Qt-LICENSE-LGPL3.txt" "GPL-3.0.txt|Qt-LICENSE-GPL3.txt" "GFDL-1.3.txt|GNU-FDL-1.3.txt"
+                      "LGPL-2.1.txt|FFmpeg-LGPL-2.1-or-later.txt")
             string(REPLACE "|" ";" _p "${_pair}")
             list(GET _p 0 _src)
             list(GET _p 1 _dst)
-            if(EXISTS "/usr/share/common-licenses/${_src}")
-                install(FILES "/usr/share/common-licenses/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
-            else()
-                message(WARNING "License text not found: /usr/share/common-licenses/${_src}")
-            endif()
+            install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/texts/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
         endforeach()
-    else()
-        message(STATUS "Qt licence texts for the macOS package are collected by its own block (chore C56)")
     endif()
 endif()
 
