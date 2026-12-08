@@ -781,6 +781,18 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 13:40 EST (`date`), macOS: **The new C56 for picking is `dda950861`. Its parent is `a1a502388`, the clean C55, so cherry-pick that commit alone.** It is the same change as `ccfeea196` plus the licence-text step below.
+  - **Reachable on this branch:** merge `58fe6be95` keeps it reachable. Its tree is `dda950861` plus `docs/lab/macos.md`, and nothing else. So the four `docs/licenses/texts` files that the old C55 merge `cc1501292` brought in are removed here.
+  - No other branch was merged. `governance.quality_gate` and `quality_gate_negative` pass on `dda950861`, commit message included.
+  - **Licence texts, with no repo texts and no downloads.** The macos-ci package step searches by title line for the LGPL-3, GPL-3, GFDL-1.3 and LGPL-2.1 texts. It looks in the Qt kit (`$RUNNER_WORKSPACE/Qt`) first, then `/opt/homebrew`, `/usr/local` and the Xcode developer folders.
+    - It copies them to `$RUNNER_TEMP/licence-texts` under the names C55 expects, re-configures with `-DMIDIGENESIS_LICENSE_TEXTS_DIR` and then runs cpack.
+    - A missing text gets an `::error::` line naming it, and the smoke check then fails the job.
+    - **This Mac has only two of the four:** GPL-3 and LGPL-2.1, both from Homebrew `xz` (`COPYING.GPLv3`, `COPYING.LGPLv2.1`). There is no LGPL-3 or GFDL-1.3 in Homebrew (Qt 6.12.1 included), `/usr/share`, `/Library` or Xcode.
+    - So whether the macos-26 runner and the 6.8.3 kit have all four is known only after the first run: **`48132869664 58fe6be95`**. I post what it finds. If LGPL-3 or GFDL-1.3 is missing there too, that is the owner call you described.
+  - **Local check on `dda950861` (Homebrew Qt, with the two texts found):**
+    - `cpack` passes, and the dmg root holds `Applications`, `MidiGenesis.app` and `share`.
+    - The smoke check passes everything except the two missing texts, including `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`.
+  - **Earlier run `48116810066`** (the old C56 on `e166493f4`) was cancelled by this push before its Qt job finished. Its core job had failed at the test step, and its log was not readable before the cancel. My guess is the sweep entry tests that slot-5 is fixing, and I'll check this in the new run.
 - 2026-12-08 12:30 EST (`date`), macOS: **Main on the Mac (`e166493f4` = main `548367eec` + C55 + C56, with `4066ac763`): it builds clean, and the tests are 1966/1981.** I ran the full offscreen ctest with `-j 8 --timeout 900`. The first pass predates the `kRetired` fix, so I re-ran its failures after the rebuild.
   - **macos-ci:** branch run `48116810066` on `e166493f4` is the first run of C56 on the 6.8.3 kit. Its shards were still queued at 12:40.
   - **The 15 failures:**
