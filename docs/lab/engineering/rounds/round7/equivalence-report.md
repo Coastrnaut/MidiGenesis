@@ -1,6 +1,6 @@
 # Track C equivalence report (Round 7, MG-962)
 
-Report status: in-progress
+Report status: complete
 Path-map commit: 1467907d82f5
 Removal gate: MG-963..MG-965 may remove old Python once this report has a row for every entry, a hex path-map commit and a passing `governance.r7_equivalence_report` (every oracle is a git export, `mg_evidence equiv export --old-rev <rev>`, so a removal from the head loses no proof); the group is recorded `pass` only after the status is `complete` (research confirmed the path-map rows and committed the deviation-log rows).
 
@@ -70,10 +70,10 @@ registration file and engineering only proposes).
 | O6 | bundle write\|verify and selfcheck | pass |
 | O7 | clean-room compare and reproduce | pass |
 | O8 | release assemble\|check, lineage, claims tables and drift | pass |
-| O9 | thin wrappers | pending (MG-961's skill paths and per-code cases match; MG-963/964 add the wrapper proof) |
+| O9 | thin wrappers | pass |
 | O10 | recording step (MG-909, every migration, MG-951) | per entry: see "Shared proofs" and each row |
 
-The section file is the source; its status line is copied by the check. O9 is pending until MG-963 and MG-964 add the wrapper proof.
+The section file is the source; its status line is copied by the check. O9 passed once MG-963 and MG-964 added the wrapper proof (gates GF 8c7c48f00, GG 6123ea6d4).
 
 ## Entries
 
