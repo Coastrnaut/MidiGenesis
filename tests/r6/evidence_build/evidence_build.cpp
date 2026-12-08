@@ -403,7 +403,7 @@ void configurations(const Ctx& c, const fs::path& scratch) {
          hb::jstring("out/r6-evidence/" + std::string(40, '0') + "/core-release")},
         {"drive-letter path", "absolute_path_in_record", "release.build_tree", "release", "build_tree",
          hb::jstring("C:/GIT/x/trees/release")},
-        {"leading-slash path", "absolute_path_in_record", "bin_root", "", "bin_root", hb::jstring("/home/someone/out")},
+        {"leading-slash path", "absolute_path_in_record", "bin_root", "", "bin_root", hb::jstring("/srv/planted/out")},
         {"UNC path", "absolute_path_in_record", "source_worktree", "", "source_worktree", hb::jstring("\\\\host\\share\\src")},
     };
     for (const auto& v : variants) {
