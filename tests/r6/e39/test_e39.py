@@ -22,6 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 import freeze  # noqa: E402  (scripts/experiments, put on the path by entry_plant)
 
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e39" / "analysis.py"  # MG-942: oracle export
@@ -196,12 +197,11 @@ def main(argv=None) -> int:
         # Chore C35: E32's runner declares its not-representable raw table. The manifest raw_tables comes from the real
         # E32 analysis module through the runner's own method; E39 then lists E32 as not covered (mixed) with that
         # reason. A planted E32 manifest without the reason (a recorded run, no raw table) is not_run, not covered.
-        import run_experiment
         e32_spec = importlib.util.spec_from_file_location("e32_c35", Path(os.environ["MG_R7_ORACLE_E32"]) / "scripts/experiments/e32/analysis.py")
         e32 = importlib.util.module_from_spec(e32_spec)
         e32_spec.loader.exec_module(e32)
         why = e32.RAW_TABLE_NOT_REPRESENTABLE
-        decl = run_experiment.Run.raw_tables(types.SimpleNamespace(out_dir=tmp / "no-raw", raw_not_representable=why))
+        decl = oracle_runner.load().Run.raw_tables(types.SimpleNamespace(out_dir=tmp / "no-raw", raw_not_representable=why))
         c.expect(isinstance(why, str) and len(why) > 20 and decl == {"not_representable": why},
                  f"C35 E32 manifest raw_tables declares the reason: {decl}")
         for declared, name in ((why, "declared"), (None, "undeclared")):
@@ -217,14 +217,14 @@ def main(argv=None) -> int:
                 c.expect(nr.get("E32") == "no raw table" and "E32" not in cov,
                          f"C35 a planted E32 manifest without the reason is not_run (no raw table): {nr.get('E32')}")
 
-    import run_experiment  # C13: the manifest's raw_tables (listing, or the runner's declared reason, else no key)
+    # C13: the manifest's raw_tables (listing, or the runner's declared reason, else no key)
     with tempfile.TemporaryDirectory() as td:
         ns = types.SimpleNamespace(out_dir=Path(td), raw_not_representable="binomial rate (planted)")
-        declared = run_experiment.Run.raw_tables(ns)
+        declared = oracle_runner.load().Run.raw_tables(ns)
         ns.raw_not_representable = None
-        none = run_experiment.Run.raw_tables(ns)
+        none = oracle_runner.load().Run.raw_tables(ns)
         (Path(td) / "raw.json").write_bytes(b"{}")
-        listed = run_experiment.Run.raw_tables(ns)
+        listed = oracle_runner.load().Run.raw_tables(ns)
     c.expect(declared == {"not_representable": "binomial rate (planted)"} and none is None and
              listed == {"raw.json": hashlib.sha256(b"{}").hexdigest()},
              f"C13 manifest raw_tables: declared {declared}, none {none}, listed {listed}")

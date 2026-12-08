@@ -18,9 +18,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(REPO / "scripts" / "experiments"))
 import freeze  # noqa: E402
-import run_experiment as RX  # noqa: E402
 sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import entry_plant as EP  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: moved runner names from the evidence.r7_oracle_runner export)
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
 ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e17" / "analysis.py"  # MG-932 B2: the oracle export
@@ -247,7 +247,7 @@ def main() -> int:
     expect(close(pb["by_song"]["main-01"]["default"], 0.25) and close(pb["by_song"]["main-01"]["boundary-aware"], 0.5),
            "B3: PAC/IAC/HC from the subtype; PC, DC, none and undefined count 0; registry song value ignored")
     expect(pb["fallback_sign_counts"] == {"positive": 20, "negative": 0, "zeros": 4}, "sign-test counts reported")
-    expect(RX.validate(res, Entry, reg) == [], f"result passes the runner validation: {RX.validate(res, Entry, reg)}")
+    expect(oracle_runner.load().validate(res, Entry, reg) == [], f"result passes the runner validation: {oracle_runner.load().validate(res, Entry, reg)}")
     an = [a for a in sim.calls if a[:1] == ["analyze"] and "--engine-mode" in a]
     expect(an and all("--seed" in a and "--seeds" not in a for a in an), "every plan analyze passes --seed S (no --seeds)")
     expect(len([a for a in an if "--humanize" in a]) == 240 and all(a[a.index("--humanize") + 1] == "off" for a in an

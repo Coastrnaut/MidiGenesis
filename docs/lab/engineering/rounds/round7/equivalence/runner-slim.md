@@ -1,28 +1,25 @@
 # run_experiment.py and studio.py slimming: equivalence log (MG-963)
 
-Status: in-progress. Step 1a (the command forms forward to mg_evidence) was written and tried on 2026-12-08 (commit
-088a346bd) and then reverted on this branch because two tests fail with it (below); run_experiment.py is byte-identical
-to 23a10f5ba again. Step 1b (removal of the moved names with their importers) and part 2 (studio.py) are not started.
+Status: in-progress. Step 1a (the command forms forward to mg_evidence) is applied again on feat/mg-963-965-wrappers
+after the mg_evidence run fix (chore 6209330d5); the old side of evidence.r7_run_entry is now run_experiment.py of the
+`evidence.r7_oracle_runner` export (T015 fixture). Step 1b (removal of the moved names with their importers) and part 2
+(studio.py) follow.
 
-## Findings of the step 1a trial (2026-12-08, slot Release build)
+## History of step 1a
 
-- A development dry run of E02 through the forwarding runner (`run_experiment.py E02 --dry-run --dev-bin DIR`) ends
-  with exit 0 and a complete run folder (result.json, manifest.json, attempts.jsonl, raw tables, recorded calls).
-- `governance.r6_deviation_planted` and `governance.r6_deviation_report` pass with `deviations` and
-  `deviation-summary` forwarded to mg_evidence (2/2).
-- `governance.r6_runner_bin_root` fails (7 of 8 `^governance\.r6_runner` tests pass): in the "matching tree" case (a
-  registered run on a planted, committed git root, default output folder inside that root) `mg_evidence run` ends
-  `not_run: dirty_tree`, where the Python runner read the tree state before writing anything and gave `support`. A
-  real behaviour difference of `mg_evidence run` (MG-951), not covered by evidence.r7_run_entry; proposed fix: read
-  the git state before creating the run folder or `.mg-run`, as the Python runner did (new chore or MG id; owner of
-  tools/evidence run). Until then the forwarding cannot land.
-- `evidence.r7_run_entry` fails by construction: it compares `mg_evidence run` against the head run_experiment.py as
-  the oracle (tests/r6/r7/run_entry_check.py RUNNER); once the head forwards, the oracle must come from the
-  `evidence.r7_oracle_runner` export (spec clarification 2026-12-08, task T015). That conversion belongs with step 1a.
+- First trial 2026-12-08 (commit 088a346bd, reverted in 3fe1dc336): `governance.r6_runner_bin_root` failed because
+  `mg_evidence run` read the driving tree after creating the run folder inside a planted committed root (`not_run:
+  dirty_tree` where the Python runner gave `support`), and `evidence.r7_run_entry` used the head runner as its oracle.
+- Fix (chore 6209330d5): `mg_evidence run` hands the tree state it read before writing anything to the preflight, as
+  run_experiment.py did; `governance.r6_runner_bin_root` BR-010 (clean committed root through `mg_evidence run`
+  directly; fails on the old code, checked by a mutant build) and BR-011 (a really dirty root still `dirty_tree`).
+- Re-applied: `evidence.r7_run_entry` 2/2 (fixture and check), `^governance\.r6_runner` 8/8,
+  `^governance\.r6_deviation` 2/2 with forwarding.
 
 - Old revision: 23a10f5ba8ec7addeca1dad2179ce9da08afff64 (tests/r6/runner/slim/old_rev.txt), main before MG-963; the
   old side of every comparison is `mg_evidence equiv export --old-rev` of that revision.
-- Removal gate: MG-962's `Removal gate:` line (equivalence-report.md). This step removes no name.
+- Removal gate: MG-962's `Removal gate:` line (equivalence-report.md): a row for every entry, a hex path-map commit and
+  a passing `governance.r7_equivalence_report` hold on main caff08b0c, so step 1b removes names (below).
 - Inputs: development dry runs (`--dry-run --dev-bin`), synthetic and planted cases only; never `--bin-root` in a test,
   never registered inputs, the holdout, its backup or the sealed briefs.
 
@@ -45,21 +42,54 @@ mg_evidence location: `--evidence-bin DIR`, else `MG_EVIDENCE` (a file or a fold
 `--bin-root/<configuration>` folders or the `--bin` folder, else the repository build trees
 (build/<preset>/Release); absent: exit 3, `error: mg_evidence not found (looked in: <list>)` on stderr.
 
+## Step 1b: names removed (T014) and kept
+
+Removed from run_experiment.py (748 lines, commit 35e7c18d1), each listed in
+tests/governance/r7/no_duplicate_checks/moved.txt with its mg_evidence home: `validate`, `is_number`, `fmt`,
+`render_md`, the deviation report (`deviation_findings`, `deviation_report`, `run_inputs`, `render_section`,
+`merge_section`, `render_summary`, `deviation_main`, `registry_statement`, `holds`, `utc`, the constants
+`DEVIATION_CLASSES`, `DECLARED`, `PREDICATE_OPS`, `SECTION_BEGIN`, `SECTION_END`), `Refusal`, `Run`, `ctx_rel`,
+`utc_now`, `entry_main` (with `ENTRY_RUN_SCHEMA`, `LOCKED`).
+
+Kept, with the reason (lead decisions 2026-12-08, reversible):
+
+| Kept name | Reason | Owner |
+|---|---|---|
+| `wording_problems` and its patterns, `check_evidence_build`, `cli_record`, `version_json` | imported by scripts/experiments/evidence.py (lines 139-141, 718-739, 2362) | MG-964 (evidence.py slim), then MG-965 |
+| `Context`, `ForwardingContext`, `S`, `paired_test`, `one_sample_test`, `proportion_test`, `one_sided_of`, `shift_of`, `mde_of`, `tost_row_of`, `clean`, `write`, `TechnicalFailure`, `RecordedRefusal`, `read_listing`, `read_recorded`, `call_log_difference`, `RECORDED_INDEX` | the analysis step: every eNN/analysis.py receives a ForwardingContext (a Context subclass) and the helpers; `read_listing` and `call_log_difference` are used by 44 and 52 test sites of the per-entry equivalence tests (the recorded-step comparisons) | MG-965 (with the per-entry analysis migration; T012's argv rewrite of the Context methods is already what ForwardingContext does) |
+| `poll_process`, `endpoint_rows`, `bound_rows`, the poller constants, `exe`, `qt_path_env` | the E15 endpoint poller of Context and evidence.py; C16 exemption rule | MG-965 |
+| `sha256`, `sha256_lf`, `sha256_path`, `read_json`, `write_json`, `git`, `scripts_sha256`, `copy_any`, the path constants | small helpers imported by evidence.py | MG-964 |
+
+## Importer dispositions (T015, FR-010)
+
+| Importer | Names | Disposition |
+|---|---|---|
+| tests/r6/e02, e03, e17, e32, e34, e36, e39, e41, e44, e50, e52, e63 test_eNN.py | `validate`, `Run.raw_tables` | load from the oracle export through tests/r6/runner/oracle_runner.py (load path only, assertions unchanged); CTest fixture `evidence.r7_oracle_runner`, `MG_R7_ORACLE_RUNNER` applied at the end of configure |
+| tests/r6/runner/test_deviation.py | `deviation_report`, `SECTION_BEGIN`, `SECTION_END` | oracle export as above; its runs of the deviations forms go to mg_evidence through the forwarding runner |
+| tests/r6/stats/test_null_wording.py | `render_md` (and `wording_problems`, kept) | render_md from the oracle export |
+| tests/r6/r7/run_entry_check.py, run_rendering_check.py, test_runner_context.py | the old runner as a subprocess | old side = run_experiment.py of the export |
+| tests/evidence/runner/runner.cmake (governance.r7_runner_parity) | `Run.check_cluster_counts`, `validate`, the old runner | `-DORACLE` export folder; evidence.py stays the repository's |
+| every other importer (Context, helpers, constants) | kept names | unchanged |
+
 ## Condition 10 (keys the wrappers read)
 
-The step 1a wrappers read no key: stdout, stderr and the exit code pass through unparsed. (The Context methods, step 1b,
-keep reading the step answers as ForwardingContext does today.)
+The forms read no key: stdout, stderr and the exit code pass through unparsed. The Context methods read the step
+answers as ForwardingContext did before (unchanged code).
 
 ## Condition 5 (raises)
 
-Step 1a removes no raise: `Refusal`, `RecordedRefusal` and the preflight refusals were already raised by `mg_evidence
-run` for the forwarded path since MG-951 (row O3); the forms now reach only that path.
+The removed `Refusal` raises of `Run.preflight` (freeze_mismatch, analysis_missing, rules_not_frozen, wrong_build,
+fixture_mismatch, dirty_tree, method_not_validated) and the result-check `validate` problems are the `mg_evidence run`
+refusal records and the exit 5 result check since MG-951/952 (row O3, tools/evidence/runner_checks.cpp); the forms now
+reach only that path. `deviation_main`'s usage and I/O errors are `mg_evidence deviations|deviation-summary` exit 2 and
+3 (cases deviations-missing and deviation-summary-empty of research.r7_runner_slim).
 
 ## 5.3 code-identity fields
 
-None added by step 1a. The manifest `scripts_r6_sha256` and runner-run.json `command` were declared by MG-907 and
+None added by MG-963. The manifest `scripts_r6_sha256` and runner-run.json `command` were declared by MG-907 and
 MG-952.
 
 ## Timings (SC-006)
 
-To be logged by `research.r7_runner_slim` (step 1b).
+Logged by `research.r7_runner_slim` (E02 dev dry run old and new; see the run log of the test). Under a full slot
+load a manual E02 dev dry run through the forwarding runner took about 7 minutes on 2026-12-08.

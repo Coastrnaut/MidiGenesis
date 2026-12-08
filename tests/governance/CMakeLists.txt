@@ -593,7 +593,9 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # contraction on GCC/Clang, no fast-math or host-specific code generation in presets and CMake files); planted self-tests.
 # MG-960 (Round 7 OD): equivalence_report, the layout of the orchestration section of the Track C equivalence report
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report)
+# MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
+# the planted copy must be reported.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
@@ -720,6 +722,46 @@ set(_mg_temp_leak_locks "")
 foreach(_mg_tl IN LISTS _mg_temp_leak_tests)
     list(APPEND _mg_temp_leak_locks "temp_leak_${_mg_tl}")
 endforeach()
+# MG-963 T015 (Round 7): tests whose old side or moved runner names (validate, Run.raw_tables, the deviation report,
+# render_md) come from the pre-MG-963 run_experiment.py of the evidence.r7_oracle_runner export (tests/evidence); the
+# repository's run_experiment.py forwards to mg_evidence. Load path only (tests/r6/runner/oracle_runner.py). Deferred to
+# the end of configure (several of these tests get their ENVIRONMENT set again later) and registered before the
+# temp_leak defer below, so temp_leak inherits the fixture.
+set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS research.r6_e02 research.r6_e03 research.r6_e17 research.r6_e32
+             research.r6_e34 research.r6_e36 research.r6_e39 research.r6_e41 research.r6_e44 research.r6_e50
+             research.r6_e52 research.r6_e63 research.r7_runner_context governance.r6_deviation_planted
+             governance.r6_deviation_report governance.r6_null_wording)
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set_property(GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR "${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+    function(_mg963_oracle_runner_dir dir)
+        get_property(_want GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS)
+        get_property(_out GLOBAL PROPERTY MG963_ORACLE_RUNNER_DIR)
+        get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+        foreach(_t IN LISTS _tests)
+            if(_t IN_LIST _want)
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_runner)
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE_RUNNER=${_out}")
+            endif()
+        endforeach()
+        get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+        foreach(_s IN LISTS _subs)
+            _mg963_oracle_runner_dir("${_s}")
+        endforeach()
+    endfunction()
+    function(_mg963_oracle_runner_all)
+        _mg963_oracle_runner_dir("${CMAKE_SOURCE_DIR}")
+    endfunction()
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg963_oracle_runner_all)
+else()  # no cross-directory test properties before CMake 3.28: the tests defined in this scope so far
+    get_property(_mg963_tests GLOBAL PROPERTY MG963_ORACLE_RUNNER_TESTS)
+    foreach(_mg963_t IN LISTS _mg963_tests)
+        if(TEST ${_mg963_t})
+            set_property(TEST ${_mg963_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_runner)
+            set_property(TEST ${_mg963_t} APPEND PROPERTY ENVIRONMENT
+                         "MG_R7_ORACLE_RUNNER=${CMAKE_BINARY_DIR}/evidence/r7-oracle/runner")
+        endif()
+    endforeach()
+endif()
 if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
     set_tests_properties(governance.temp_leak PROPERTIES LABELS governance TIMEOUT 1800 RESOURCE_LOCK "${_mg_temp_leak_locks}"
                          PASS_REGULAR_EXPRESSION "temp_leak: OK")

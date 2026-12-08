@@ -2154,6 +2154,31 @@ def emit(doc, stream=sys.stdout):
     stream.write(json.dumps(doc, sort_keys=True) + "\n")
 
 
+def evidence_tool():
+    """mg_evidence: MG_EVIDENCE (a file or a folder), else the repository's Release build trees."""
+    name = "mg_evidence.exe" if os.name == "nt" else "mg_evidence"
+    places = [Path(os.environ["MG_EVIDENCE"])] if os.environ.get("MG_EVIDENCE") else [
+        REPO / "build" / p / sub for p in ("windows-msvc-ninja", "windows-msvc", "linux-gcc", "linux-clang", "macos-clang")
+        for sub in ("Release", "bin/Release", "src/Release", "src")]
+    for p in places:
+        f = p if p.is_file() else p / name
+        if f.is_file():
+            return f
+    return None
+
+
+def forward_op(args):
+    """`studio.py op <verb> ...` -> `mg_evidence op <verb> ...`: same argv, stdout, stderr and exit, nothing parsed."""
+    tool = evidence_tool()
+    if tool is None:
+        emit({"schema": OUTPUT_SCHEMA, "verb": args[0], "ok": False,
+              "error": {"code": "op.io.evidence_missing", "message": "mg_evidence not found (set MG_EVIDENCE)"}})
+        return EXIT["io"]
+    sys.stdout.flush()
+    env = dict(os.environ, MG_OP_PYTHON=sys.executable)
+    return subprocess.run([str(tool), "op", *args], env=env).returncode
+
+
 def main(argv):
     if len(argv) >= 2 and argv[0] == "replay":  # alias: studio.py replay <session>/transcript.jsonl [options]
         transcript = Path(argv[1]).resolve()
@@ -2165,6 +2190,8 @@ def main(argv):
               "error": {"code": "op.usage.verb", "message": "usage: studio.py op <verb> ..."}})
         return EXIT["usage"]
     verb = argv[1]
+    if verb != "client-api":  # MG-963 T018: every op verb runs in `mg_evidence op` (MG-956..959); argv as given
+        return forward_op(argv[1:])
     try:
         position = secret_like(argv)
         if position is not None:

@@ -24,7 +24,8 @@ import freeze  # noqa: E402
 import plant as P  # noqa: E402
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 import stats  # noqa: E402
-from run_experiment import render_md, wording_problems  # noqa: E402
+from run_experiment import wording_problems  # noqa: E402
+import oracle_runner  # noqa: E402  (MG-963: render_md from the evidence.r7_oracle_runner export)
 from test_multiplicity import add_entry  # noqa: E402
 
 failures, notes = [], {}
@@ -104,7 +105,7 @@ def equivalence_block():
            "equivalence": eq, "primary": {"metric": "m", "estimate": 0.03, "interval": [-0.02, 0.08], "p_raw": 0.3,
                                           "mde": 0.83, "n": 10},
            "paper_consequence": "Planted consequence if no effect at the stated MDE (equivalence margin 0.2)."}
-    md = render_md(res)
+    md = oracle_runner.load().render_md(res)
     line = [ln for ln in md.split("\n") if ln.startswith("- Equivalence: ")]
     check(len(line) == 1 and "equivalent within +/-0.2" in line[0] and "90% interval" in line[0]
           and "TOST p" in line[0], f"equivalence line: {line}")
