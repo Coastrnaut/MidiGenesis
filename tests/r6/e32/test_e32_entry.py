@@ -406,7 +406,8 @@ def d_route(c, old_path, dev_bin):
 def capture(dev_bin):
     """T015: the new step list through the runner (dry) on the planted D root; its recorded replies are harvested."""
     files, genres, album = d_root_files()
-    shutil.rmtree(CAP.folder, ignore_errors=True)
+    if CAP.folder.exists():
+        shutil.rmtree(CAP.folder)
     with EP.EntryRoot("E32", files, recorded=True) as p:  # recorded before MG-708: its hash is never re-judged
         r, res = p.run(dev_bin=dev_bin, timeout=5400)
         print(f"capture: E32 D run outcome {(res or {}).get('outcome')} {(res or {}).get('reason', '')[:200]}")

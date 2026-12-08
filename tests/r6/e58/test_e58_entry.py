@@ -362,7 +362,8 @@ def dry_runs(c, old_path, dev_bin):
 
 def capture(old_path, dev_bin):
     """T020: the real replies of the new side's dry run."""
-    shutil.rmtree(CAP.folder, ignore_errors=True)
+    if CAP.folder.exists():
+        shutil.rmtree(CAP.folder)
     c = EP.Checks("capture")
     dry_runs(c, old_path, dev_bin)
     CAP.write_manifest("real studio outputs on development inputs (slot Release build, offline): the replies of the "

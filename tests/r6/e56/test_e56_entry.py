@@ -368,7 +368,8 @@ def dry_runs(c, old_path, dev_bin):
 
 def capture(old_path, dev_bin):
     """T020: the real replies of the new side's dry run and the A4 critique loop on a development song."""
-    shutil.rmtree(CAP.folder, ignore_errors=True)
+    if CAP.folder.exists():
+        shutil.rmtree(CAP.folder)
     c = EP.Checks("capture")
     dry_runs(c, old_path, dev_bin)
     pop = EP.REPO / "tests/fixtures/mgl/genres/pop.mgl"  # the A4 refinement, not reached by the two-cell corpus

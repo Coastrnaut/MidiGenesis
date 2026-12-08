@@ -215,6 +215,6 @@ if(TARGET mg_evidence_lib)
     target_link_libraries(mg_evidence_entries_tests PRIVATE mg_evidence_lib)
     mg_apply_flags(mg_evidence_entries_tests)
     add_test(NAME evidence.r7_entries_unit COMMAND mg_evidence_entries_tests)
-    set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120
-                         PASS_REGULAR_EXPRESSION "r7_entries_unit: OK" FAIL_REGULAR_EXPRESSION "FAIL:")
+    # Judged by its exit code (1 on any failed check) plus FAIL lines; no pass pattern (test honesty).
+    set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()

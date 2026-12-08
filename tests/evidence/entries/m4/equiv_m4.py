@@ -742,7 +742,8 @@ def main(argv=None):
     if a.capture:  # rewrite this entry's real captures, then the manifest; no comparison
         try:
             CAPTURE["on"] = True
-            shutil.rmtree(CAPTURES / eid.lower(), ignore_errors=True)
+            if (CAPTURES / eid.lower()).exists():
+                shutil.rmtree(CAPTURES / eid.lower())
             capture_direct(eid, dev.dev_bin, work)
             if eid != "E42":
                 d_class(c, eid, dev.dev_bin, work)
