@@ -34,7 +34,12 @@ endmacro()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/a" "${WORK}/b")
-set(_songs "${REPO}/tests/fixtures/r6/main/songs")
+# Development songs only (research ruling 2026-12-08): pop.mgl and rock.mgl planted as main-01/main-02 in the work
+# folder, so no registered R6-004 song is planted or put through the guard by this route test.
+set(_songs "${WORK}/songs")
+file(MAKE_DIRECTORY "${_songs}")
+file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/pop.mgl" "${_songs}/main-01.mgl")
+file(COPY_FILE "${REPO}/tests/fixtures/mgl/genres/rock.mgl" "${_songs}/main-02.mgl")
 set(_song "${_songs}/main-01.mgl")
 set(_types exact transpose re_rhythm inner_voice section_transplant)
 set(_seed 20261203)
