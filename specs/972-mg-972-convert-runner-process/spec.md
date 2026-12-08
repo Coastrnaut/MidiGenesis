@@ -117,6 +117,8 @@ expected problems.
   `evidence/*.mutation-log.txt`, on planted (P) inputs only; no registered mode, never out/r6-holdout or its backup.
 - **FR-007**: Pinned fixture files (tests/r6/runner/fixtures, tests/r6/process/test-names-before-split.txt) MUST stay
   byte-unchanged.
+- **FR-008**: The converted tests MUST open no network connection and spend nothing: runner calls are dry runs or
+  registered runs on planted roots with planted binaries copies, and no provider other than the mock is ever reached.
 
 ### Key Entities
 
