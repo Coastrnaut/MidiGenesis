@@ -282,8 +282,15 @@ void TestLocalCompatible::noServerRunningIsTyped() {
     const auto r = OpenAiCompatibleProvider(c).send(req());
     QVERIFY2(r.failure.kind == FailureKind::Network, failureKindName(r.failure.kind).c_str());
     QVERIFY(QString::fromStdString(adviseFailure(r.failure).remediation).contains("server is running"));
+    // MAC-TEST-038: the second call scans for a fresh closed port right before it runs. On the macOS runner the
+    // first port was taken between the two calls (listCompatibleModels then timed out instead of being refused), so
+    // each call gets a port that was closed a moment earlier.
+    const RefusingPort closed2;
+    QVERIFY(closed2.bound());
+    LlmEndpointConfig c2 = c;
+    c2.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed2.port());
     std::atomic<bool> cancel{false};
-    QCOMPARE(listCompatibleModels(c, cancel).failure.kind, FailureKind::Network);
+    QCOMPARE(listCompatibleModels(c2, cancel).failure.kind, FailureKind::Network);
     QVERIFY(t.elapsed() < 2 * 10000);  // within the configured timeout for each of the two calls
 }
 

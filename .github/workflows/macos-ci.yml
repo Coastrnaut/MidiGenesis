@@ -102,6 +102,7 @@ jobs:
           key: qt-macos-clang_64-6.8.3-qtmultimedia-v1
       - name: Qt environment
         run: |
+          sysctl net.inet.ip.portrange.first net.inet.ip.portrange.last || true  # MAC-TEST-038: ephemeral range vs the test port scan 20000-32000
           qt="$RUNNER_WORKSPACE/Qt/6.8.3/macos"
           test -f "$qt/lib/cmake/Qt6/Qt6Config.cmake"
           { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
@@ -240,7 +241,7 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 40  # 26 min warm with test_context_minimization at 209 s (F6 fixes its regex); back to 28 after F6
+    timeout-minutes: 60  # MAC-CI-004: run 48008026980 hit 40 min at test 875/1039 (Round 7 research.r7_equiv_* take 30-225 s each on 3 cores)
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
