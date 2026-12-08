@@ -239,9 +239,7 @@ EntryRun runEntry(const RunAllOptions& a, const std::string& eid, const fs::path
     } else if ((*report)["exit_code"].isNumber()) {
         r.code = static_cast<int>((*report)["exit_code"].asInt());
         fs::create_directories(r.folder, ec);
-        writeBytes(r.folder / "runner.log", readBytes(tmp / "stdout.bin").value_or("") + "
---- stderr ---
-" +
+        writeBytes(r.folder / "runner.log", readBytes(tmp / "stdout.bin").value_or("") + "\n--- stderr ---\n" +
                                                 readBytes(tmp / "stderr.bin").value_or(""));
     } else {
         r.timedOut = true;  // evidence.py: TimeoutExpired, code None, no runner.log
