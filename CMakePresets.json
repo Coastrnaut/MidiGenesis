@@ -190,7 +190,7 @@
       "cacheVariables": {
         "CMAKE_CONFIGURATION_TYPES": "Debug;Release",
         "CMAKE_OSX_ARCHITECTURES": "arm64",
-        "CMAKE_OSX_DEPLOYMENT_TARGET": "14.4",
+        "CMAKE_OSX_DEPLOYMENT_TARGET": "26.0",
         "MIDIGENESIS_BUILD_QT": "ON",
         "MIDIGENESIS_BUILD_TESTS": "ON",
         "MIDIGENESIS_WARNINGS_AS_ERRORS": "ON",
