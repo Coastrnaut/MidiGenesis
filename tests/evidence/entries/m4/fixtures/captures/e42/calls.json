@@ -1,0 +1,93 @@
+{
+ "budget-set.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "budget",
+   "set",
+   "--project",
+   "<capture>\\mock-project",
+   "--session",
+   "studio",
+   "--max-requests",
+   "6"
+  ],
+  "exit": 0
+ },
+ "consent-record.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "consent",
+   "record",
+   "--project",
+   "<capture>\\mock-project",
+   "--scope",
+   "mock",
+   "--i-agree"
+  ],
+  "exit": 0
+ },
+ "song-create-fallback.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "song",
+   "create",
+   "--brief",
+   "<capture>\\song-create-fallback\\brief.json",
+   "--until",
+   "generate",
+   "--seed",
+   "20261203",
+   "--plan-out",
+   "<capture>\\song-create-fallback\\plan.mgl",
+   "--overwrite",
+   "--input",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl"
+  ],
+  "exit": 0
+ },
+ "song-create-mock.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "song",
+   "create",
+   "--brief",
+   "<capture>\\song-create-mock\\brief.json",
+   "--until",
+   "generate",
+   "--seed",
+   "20261203",
+   "--plan-out",
+   "<capture>\\song-create-mock\\plan.mgl",
+   "--overwrite",
+   "--project",
+   "<capture>\\mock-project",
+   "--provider",
+   "mock:<capture>\\capture.mock.json"
+  ],
+  "exit": 0
+ },
+ "song-create.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "song",
+   "create",
+   "--brief",
+   "<capture>\\song-create\\brief.json",
+   "--until",
+   "generate",
+   "--seed",
+   "20261203",
+   "--plan-out",
+   "<capture>\\song-create\\plan.mgl",
+   "--overwrite",
+   "--input",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl"
+  ],
+  "exit": 0
+ }
+}

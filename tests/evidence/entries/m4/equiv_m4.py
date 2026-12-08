@@ -493,6 +493,124 @@ def scenarios(eid, t):
     raise SystemExit(f"unknown entry {eid}")
 
 
+# ----------------------------------------------------------------------------- condition 9: real captures (FR-017)
+# MG-940 T006/T031, MG-941 T005/T024: real studio replies on D inputs (the slot build, mock provider only, no network),
+# harvested from the bounded D run of each entry (its MG-909 recorded files) plus the calls a bounded D run does not
+# make (E51 `theory fixtures generate --split dev`; E42 has no D run, so its plan calls on development briefs, the
+# announced genre fallback and the mock-provider plan are made directly). Absolute paths are replaced by <capture>,
+# the help catalog is reduced to the ids and output schemas of the commands the entries call. Written with
+# `--capture` (never by ctest); the sha256 manifest is checked and every key below must be found on every run.
+CAPTURES = Path(__file__).resolve().parent / "fixtures" / "captures"
+CAPTURE = {"on": False}
+M4_COMMANDS = {"theory check", "theory export-notes", "theory fixtures generate", "critique check", "critique run",
+               "critique consistency", "critique counterfactual", "mgl fuzz", "mgl roundtrip", "song create",
+               "consent record", "budget set"}
+# Every studio key the C++ entries read (required or optional): (capture file prefix, dotted path; `*` is any list
+# item or object key), found in at least one real reply. ("schema", command, path): a key only a defect emits (a fuzz
+# finding, a failed roundtrip property), found in that command's output_schema in the real help capture instead.
+KEYS = {
+    "E49": [("help", "commands.*.id"), ("mgl-fuzz-mode-grammar", "cases"), ("mgl-fuzz-mode-grammar", "finding_list"),
+            ("mgl-fuzz-mode-grammar", "invalid"), ("mgl-fuzz-mode-uniform", "cases"),
+            ("mgl-fuzz-mode-uniform", "invalid"), ("mgl-fuzz-mode-bytes", "cases"),
+            ("mgl-fuzz-mode-bytes", "finding_list"), ("mgl-roundtrip", "properties.*.id"),
+            ("mgl-roundtrip", "properties.*.outcome"), ("mgl-roundtrip", "properties.*.reason"),
+            ("schema", "mgl fuzz", "finding_list.*.kind"), ("schema", "mgl fuzz", "finding_list.*.stage"),
+            ("schema", "mgl fuzz", "finding_list.*.index")],
+    "E51": [("help", "commands.*.id"), ("theory-fixtures-generate", "groups.*.sha256"),
+            ("theory-check-notes", "families.voice.findings"), ("theory-check-notes", "families.voice.findings.*.rule_id"),
+            ("theory-check-notes", "families.voice.findings.*.subtype"),
+            ("theory-check-notes", "families.voice.findings.*.voices"),
+            ("theory-check-notes", "families.voice.findings.*.tick"),
+            ("theory-check-notes", "families.voice.findings.*.evidence"),
+            ("theory-check-input", "families.cadence.chord_map.findings"),
+            ("theory-check-input", "families.cadence.chord_map.not_applicable"),
+            ("theory-check-input", "families.cadence.chord_map.findings.*.evidence.none_reason"),
+            ("theory-check-refused", "families.voice.error")],
+    "E48": [("help", "commands.*.id"), ("critique-check", "matches.*.label"), ("critique-check", "matches.*.fact_id"),
+            ("critique-run", "report.findings.*.value"), ("critique-run", "report.findings.*.metric"),
+            ("critique-run", "report.findings.*.bar"), ("critique-run", "report.findings.*.bars"),
+            ("critique-consistency", "totals.unchanged"), ("critique-consistency", "totals.flips"),
+            ("critique-consistency", "repeat_identity.identical")],
+    "E47": [("help", "commands.*.id"), ("critique-counterfactual", "mapping_sha256"),
+            ("critique-counterfactual", "pairs.*.status"), ("critique-counterfactual", "pairs.*.class"),
+            ("critique-counterfactual", "pairs.*.size"), ("critique-counterfactual", "pairs.*.arms"),
+            ("critique-counterfactual", "pairs.*.reason"),
+            ("critique-counterfactual", "pairs.*.arms.*.status"), ("critique-counterfactual", "pairs.*.arms.*.mentioned"),
+            ("critique-counterfactual", "pairs.*.arms.*.baseline")],
+    "E42": [("song-create", "genre.used"), ("song-create", "genre.fallback_announced"),
+            ("song-create-fallback", "genre.fallback_announced"), ("song-create-mock", "provider.is_mock")],
+}
+
+
+CAP = EP.Captures(CAPTURES, M4_COMMANDS)
+
+
+def harvest(eid, run_dir, paths):
+    CAP.harvest(eid.lower(), run_dir, paths)
+
+
+def capture_direct(eid, dev_bin, work):
+    """The calls a bounded D run does not make, on development inputs only."""
+    paths = [work, Path(dev_bin), REPO]
+
+    def direct(name, args):
+        return CAP.direct(eid.lower(), dev_bin, name, args, paths)
+    if eid == "E51":
+        (work / "split-gen").mkdir(parents=True, exist_ok=True)
+        direct("theory-fixtures-generate", ["theory", "fixtures", "generate", "--split", "dev", "--out", work / "split-gen"])
+        # a refused family ({error: ...}), the old `"error" in fam` branch: the voice checker on a development song
+        k = {n: v["value"] for n, v in evidence(dev_bin, "entry", "describe", "--entry", "E51")[1]["result"]["constants"].items()}
+        direct("theory-check-refused", ["theory", "check", "--input", REPO / "tests/fixtures/mgl/genres/pop.mgl",
+                                        "--rules", ",".join(k["VOICE_RULES"])])
+    if eid == "E42":
+        song = REPO / "tests/fixtures/mgl/genres/pop.mgl"
+        k = {n: v["value"] for n, v in evidence(dev_bin, "entry", "describe", "--entry", "E42")[1]["result"]["constants"].items()}
+        prose = {"schema": "mg.composer.brief/1", "prompt": "A bright pop song in C major at 120 bpm with a catchy chorus."}
+        # the announced genre fallback: a synthetic brief-targets sidecar whose genre hint names no genre profile
+        fallback = {"schema": "midigenesis.r6.brief_targets.v1", "brief_id": "capture-fallback",
+                    "tempo_bpm": {"value": 96, "stated_in_text": True}, "metre": {"value": "4/4", "stated_in_text": True},
+                    "key": {"value": "A minor", "stated_in_text": True}, "length_bars": {"value": 16, "stated_in_text": False},
+                    "sections": {"value": [{"name": "verse", "bars": 8}, {"name": "chorus", "bars": 8}],
+                                 "stated_in_text": True}, "hints": {"genre": "zydeco"}}
+
+        def plan(name, doc, extra):
+            cell = work / name
+            cell.mkdir(parents=True, exist_ok=True)
+            (cell / "brief.json").write_text(json.dumps(doc), encoding="utf-8")
+            return direct(name, ["song", "create", "--brief", cell / "brief.json", "--until", "generate", "--seed",
+                                 k["SEED"], "--plan-out", cell / "plan.mgl", "--overwrite", *extra])
+        plan("song-create", prose, ["--input", song])
+        plan("song-create-fallback", fallback, ["--input", song])
+        project = work / "mock-project"  # the mock pipeline check's setup, as the step list makes it
+        r = subprocess.run([str(Path(dev_bin) / "midigenesis_ws.exe"), "import", str(song), "--into", str(project),
+                            "--format", "mgl", "--seed", str(int(k["SEED"])), "--json"], capture_output=True,
+                           timeout=300, env=RX.qt_path_env(Path(dev_bin)))
+        assert r.returncode == 0, r.stdout[-500:]
+        direct("consent-record", ["consent", "record", "--project", project, "--scope", "mock", "--i-agree"])
+        direct("budget-set", ["budget", "set", "--project", project, "--session", "studio", "--max-requests", "6"])
+        script = {"format": "mg.mock_script", "version": 1, "name": "e42-capture", "replies": {
+            "format": "mg.authored_replies", "version": 1,
+            "replies": [{"text": json.dumps({"mgl": (work / "song-create" / "plan.mgl").read_text(encoding="utf-8")})}]}}
+        (work / "capture.mock.json").write_text(json.dumps(script, sort_keys=True), encoding="utf-8")
+        plan("song-create-mock", prose, ["--project", project, "--provider", "mock:" + str(work / "capture.mock.json")])
+
+
+def write_manifest():
+    CAP.write_manifest("real studio outputs on development inputs (slot Release build, offline, mock provider only): "
+                       "the replies of each entry's bounded D run (equiv_m4.py --capture) plus the calls it does not "
+                       "make; absolute folders replaced by <capture>; help reduced to command ids and the M4 output "
+                       "schemas; per-entry calls.json names each file's argv and exit")
+
+
+def condition9(c, eid):
+    """FR-017 / FR-013: the capture manifest holds, and every key the entry reads is in a real capture."""
+    CAP.check(c, eid, eid.lower(), KEYS[eid])
+
+
+def condition9_planted(c, eid):
+    CAP.check_planted(c, eid, eid.lower(), KEYS[eid])
+
+
 # ------------------------------------------------------------------------------------------------- real runs (D)
 BOUNDS = {
     "E49": ([("TARGET = 20000", "TARGET = 300"), ("MAX_CASES_PER_CALL = 5000", "MAX_CASES_PER_CALL = 100")],
@@ -556,6 +674,8 @@ def d_class(c, eid, dev_bin, work):
             c.expect(res is not None, f"{eid} D {side}: result written {r.stdout[-300:]} {r.stderr[-800:]}")
             shutil.copytree(p.out, work / f"d-{side}")
             runs[side] = res or {}
+            if side == "new" and CAPTURE["on"]:  # T006/T031, T005/T024: the real replies of this D run
+                harvest(eid, work / "d-new", [p.root, p.tmp, Path(dev_bin), REPO])
     old_dir, new_dir = work / "d-old", work / "d-new"
     # FR-017 (live form): every required key the analysis reads was present in the real studio replies of this run;
     # a missing one would be a studio_output technical failure (condition 10) and an exit-5 not_run
@@ -606,6 +726,7 @@ def main(argv=None):
     ap.add_argument("--entry", required=True)
     ap.add_argument("--plant-difference", action="store_true")
     ap.add_argument("--skip-real", action="store_true")
+    ap.add_argument("--capture", action="store_true", help="rewrite the real captures (never in ctest)")
     a, rest = ap.parse_known_args(argv)
     dev = EP.args(rest)
     eid, nn = a.entry, a.entry[1:]
@@ -618,7 +739,21 @@ def main(argv=None):
     new_path = REPO / f"scripts/experiments/e{nn}/analysis.py"
     t = old_test(nn)
     work = Path(tempfile.mkdtemp(prefix=f"m4-{eid.lower()}-"))
+    if a.capture:  # rewrite this entry's real captures, then the manifest; no comparison
+        try:
+            CAPTURE["on"] = True
+            shutil.rmtree(CAPTURES / eid.lower(), ignore_errors=True)
+            capture_direct(eid, dev.dev_bin, work)
+            if eid != "E42":
+                d_class(c, eid, dev.dev_bin, work)
+            write_manifest()
+        finally:
+            cleanup_temp(work)
+        return c.done()
     try:
+        if not a.plant_difference:
+            condition9(c, eid)
+            condition9_planted(c, eid)
         source_check(c, eid, new_path)
         describe_census(c, eid, dev.dev_bin, load(oracle_path, f"{eid.lower()}_oracle_census"))
         first_run = None

@@ -1,0 +1,66 @@
+{
+ "critique-check-2.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "critique",
+   "check",
+   "--critique",
+   "out/r6-dry/E-48/inputs/critic-main-02.txt",
+   "--input",
+   "tests/fixtures/r6/main/songs/main-02.mgl",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "critique-check.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "critique",
+   "check",
+   "--critique",
+   "out/r6-dry/E-48/inputs/S-0007.txt",
+   "--facts",
+   "tests/r6/critique/validation_set/facts.json",
+   "--facts-song",
+   "main-24",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "critique-consistency.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "critique",
+   "consistency",
+   "--input",
+   "tests/fixtures/r6/main/songs/main-01.mgl",
+   "--seeds",
+   "20261203,20261204,20261205,20261206,20261207",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "critique-run.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "critique",
+   "run",
+   "--input",
+   "tests/fixtures/r6/main/songs/main-02.mgl",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "help.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "--help"
+  ],
+  "exit": 0
+ }
+}

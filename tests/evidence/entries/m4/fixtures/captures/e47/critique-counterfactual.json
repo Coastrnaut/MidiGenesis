@@ -1,0 +1,2143 @@
+{
+ "command": "critique counterfactual",
+ "content_hash": "76c416a92ab7ca1c987796be53367360d09dcee38baa40a692d958e299d5ecb7",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "arms": [
+   "critic@0.10",
+   "critic@0.15",
+   "critic@0.25",
+   "guard",
+   "diagnose",
+   "mock"
+  ],
+  "basis": "support and sensitivity of located findings to planted faults; not musical judgement",
+  "classes": [
+   "register_collision",
+   "off_key_notes",
+   "leap_insertion",
+   "density_spike",
+   "flattened_velocity",
+   "bass_non_chord_tones"
+  ],
+  "cost_usd": 0.0,
+  "fault_list_version": 1,
+  "mapping_sha256": "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247",
+  "outcome": "scored",
+  "pairs": [
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.67305,
+      "cost_usd": 0.0,
+      "findings_counted": 15,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.47554,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.0625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 0.998673,
+      "cost_usd": 0.0,
+      "findings_counted": 98,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.474408,
+      "cost_usd": 0.0,
+      "findings_counted": 3,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 0.47554,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "register_collision",
+    "label": {
+     "bar": 30,
+     "bar_last": 31,
+     "class": "register_collision",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1745,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1746,
+       "to": 38
+      },
+      {
+       "field": "pitch",
+       "from": 64,
+       "id": 1747,
+       "to": 40
+      },
+      {
+       "field": "pitch",
+       "from": 65,
+       "id": 1748,
+       "to": 41
+      },
+      {
+       "field": "pitch",
+       "from": 64,
+       "id": 1749,
+       "to": 40
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1750,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1751,
+       "to": 38
+      },
+      {
+       "field": "pitch",
+       "from": 64,
+       "id": 1752,
+       "to": 40
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "8f2afc58b877b939cb8b1bda0a1d02a0d928a86541f31a8f678149c538059c98",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE2",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.923578,
+      "cost_usd": 0.0,
+      "findings_counted": 15,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.817132,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.15625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 102,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.439379,
+      "cost_usd": 0.0,
+      "findings_counted": 3,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 0.817132,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "register_collision",
+    "label": {
+     "bar": 2,
+     "bar_last": 9,
+     "class": "register_collision",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1685,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1686,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1687,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1688,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1689,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1690,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1691,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1692,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1693,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1694,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1695,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1696,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1697,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1698,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1699,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1700,
+       "to": 38
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1701,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1702,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1703,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1704,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1705,
+       "to": 48
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1706,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1707,
+       "to": 47
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1708,
+       "to": 45
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1709,
+       "to": 47
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "5316e41d5f2f77267ab12e11d96f39aa6e327ac87fadb6f896531225ecf81353",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "INTRO",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 14,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 2,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 18,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.192982,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 14,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "off_key_notes",
+    "label": {
+     "bar": 48,
+     "bar_last": 49,
+     "class": "off_key_notes",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1769,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1770,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1771,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1772,
+       "to": 63
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1773,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1774,
+       "to": 63
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "648a7b817c44d095c689db1baa97015614e9757e18531ec1cab791e443091987",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "BRIDGE",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 22,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 16,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 2,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 29,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.298246,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 16,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "off_key_notes",
+    "label": {
+     "bar": 44,
+     "bar_last": 51,
+     "class": "off_key_notes",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1757,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1758,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1759,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1760,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1761,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1762,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1763,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1764,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1765,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1766,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1767,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1768,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1769,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1770,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1771,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1772,
+       "to": 63
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1773,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1774,
+       "to": 63
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1775,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1776,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1777,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1778,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1779,
+       "to": 61
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1780,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1781,
+       "to": 70
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1782,
+       "to": 61
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "04cd33be0ee3f5ffceaad0e964d54d1753ceb0c515f5a77d4a5ea2d0612baf7f",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "CHORUS2",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 29,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.982769,
+      "cost_usd": 0.0,
+      "findings_counted": 54,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 107,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.192982,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 29,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "leap_insertion",
+    "label": {
+     "bar": 46,
+     "bar_last": 47,
+     "class": "leap_insertion",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1762,
+       "to": 72
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1764,
+       "to": 72
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1766,
+       "to": 83
+      },
+      {
+       "field": "pitch",
+       "from": 71,
+       "id": 1768,
+       "to": 83
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "cc7aa23db5d1a3c5ac91a1d9345a33b6b50318055c95c78c1b37f59986e92f0d",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "BRIDGE",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.996871,
+      "cost_usd": 0.0,
+      "findings_counted": 28,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.999663,
+      "cost_usd": 0.0,
+      "findings_counted": 43,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 108,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.298246,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 0.996871,
+      "cost_usd": 0.0,
+      "findings_counted": 28,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "leap_insertion",
+    "label": {
+     "bar": 11,
+     "bar_last": 18,
+     "class": "leap_insertion",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1716,
+       "to": 81
+      },
+      {
+       "field": "pitch",
+       "from": 69,
+       "id": 1718,
+       "to": 81
+      },
+      {
+       "field": "pitch",
+       "from": 62,
+       "id": 1720,
+       "to": 74
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1722,
+       "to": 72
+      },
+      {
+       "field": "pitch",
+       "from": 60,
+       "id": 1724,
+       "to": 72
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "7797e96ecf95b224163639b0f398594b1183f171ada885ad2144211947c94088",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE1",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.778023,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.567858,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.0625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 15,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "cost_usd": 0.0,
+      "label": "offline",
+      "status": "not_applicable"
+     },
+     "mock": {
+      "baseline": 0.567858,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "mock",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     }
+    },
+    "class": "density_spike",
+    "label": {
+     "bar": 28,
+     "bar_last": 29,
+     "class": "density_spike",
+     "edits": [
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1737,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1882,
+       "start": 52320,
+       "to": 64
+      },
+      {
+       "field": "duration",
+       "from": 240,
+       "id": 1738,
+       "to": 120
+      },
+      {
+       "duration": 120,
+       "field": "added",
+       "from": null,
+       "id": 1883,
+       "start": 52680,
+       "to": 65
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1739,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1884,
+       "start": 53040,
+       "to": 64
+      },
+      {
+       "field": "duration",
+       "from": 720,
+       "id": 1740,
+       "to": 360
+      },
+      {
+       "duration": 360,
+       "field": "added",
+       "from": null,
+       "id": 1885,
+       "start": 53640,
+       "to": 62
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1741,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1886,
+       "start": 54240,
+       "to": 64
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1742,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1887,
+       "start": 54720,
+       "to": 65
+      },
+      {
+       "field": "duration",
+       "from": 240,
+       "id": 1743,
+       "to": 120
+      },
+      {
+       "duration": 120,
+       "field": "added",
+       "from": null,
+       "id": 1888,
+       "start": 55080,
+       "to": 67
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1744,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1889,
+       "start": 55440,
+       "to": 65
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "3079969a3287c0c4e5e5a7f28205d82567e9861d1c873b7215c550561769577c",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE2",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.976533,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.890155,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.15625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 17,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "cost_usd": 0.0,
+      "label": "offline",
+      "status": "not_applicable"
+     },
+     "mock": {
+      "baseline": 0.890155,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "density_spike",
+    "label": {
+     "bar": 38,
+     "bar_last": 45,
+     "class": "density_spike",
+     "edits": [
+      {
+       "field": "duration",
+       "from": 240,
+       "id": 1757,
+       "to": 120
+      },
+      {
+       "duration": 120,
+       "field": "added",
+       "from": null,
+       "id": 1882,
+       "start": 84600,
+       "to": 60
+      },
+      {
+       "field": "duration",
+       "from": 960,
+       "id": 1758,
+       "to": 480
+      },
+      {
+       "duration": 480,
+       "field": "added",
+       "from": null,
+       "id": 1883,
+       "start": 85200,
+       "to": 71
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1759,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1884,
+       "start": 85920,
+       "to": 60
+      },
+      {
+       "field": "duration",
+       "from": 480,
+       "id": 1760,
+       "to": 240
+      },
+      {
+       "duration": 240,
+       "field": "added",
+       "from": null,
+       "id": 1885,
+       "start": 86400,
+       "to": 69
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "eb83a577436ca4d7ed3d64c67072701c26ab7a7985ae4edd405e3587705b5646",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "CHORUS2",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.742132,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.567858,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.0625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 66,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "cost_usd": 0.0,
+      "label": "offline",
+      "status": "not_applicable"
+     },
+     "mock": {
+      "baseline": 0.567858,
+      "cost_usd": 0.0,
+      "findings_counted": 13,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "flattened_velocity",
+    "label": {
+     "bar": 25,
+     "bar_last": 26,
+     "class": "flattened_velocity",
+     "edits": [
+      {
+       "field": "velocity",
+       "from": 100,
+       "id": 1725,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 86,
+       "id": 1726,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 99,
+       "id": 1727,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 101,
+       "id": 1728,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 91,
+       "id": 1729,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 100,
+       "id": 1730,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 86,
+       "id": 1731,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 99,
+       "id": 1732,
+       "to": 64
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "abe11f4ee32bafc1b7cf77eb43274a74071ff8a74fc473d37b3e869cc4196437",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE2",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.992132,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.949004,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.0,
+      "cost_usd": 0.0,
+      "findings_counted": 0,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 1.0,
+      "cost_usd": 0.0,
+      "findings_counted": 66,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "cost_usd": 0.0,
+      "label": "offline",
+      "status": "not_applicable"
+     },
+     "mock": {
+      "baseline": 0.949004,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "flattened_velocity",
+    "label": {
+     "bar": 5,
+     "bar_last": 12,
+     "class": "flattened_velocity",
+     "edits": [
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1685,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1686,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1687,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1688,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1689,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1690,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1691,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1692,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1693,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1694,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1695,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1696,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1697,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1698,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1699,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1700,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1701,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1702,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1703,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1704,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1705,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1706,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1707,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1708,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1709,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1710,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1711,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1712,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1713,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1714,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1715,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1716,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1717,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1718,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1719,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 94,
+       "id": 1720,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 80,
+       "id": 1721,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 105,
+       "id": 1722,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 82,
+       "id": 1723,
+       "to": 64
+      },
+      {
+       "field": "velocity",
+       "from": 89,
+       "id": 1724,
+       "to": 64
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "778a2639e16d471009da57064c766120e0726d815e7d0a9f0694fd574d6d33d6",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE1",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "LEAD",
+     "track_id": 5,
+     "track_index": 4,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.788351,
+      "cost_usd": 0.0,
+      "findings_counted": 22,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.620188,
+      "cost_usd": 0.0,
+      "findings_counted": 15,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.0625,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": true,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 0.724941,
+      "cost_usd": 0.0,
+      "findings_counted": 20,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.0,
+      "cost_usd": 0.0,
+      "findings_counted": 0,
+      "label": "offline",
+      "mentioned": false,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 0.620188,
+      "cost_usd": 0.0,
+      "findings_counted": 15,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "bass_non_chord_tones",
+    "label": {
+     "bar": 59,
+     "bar_last": 60,
+     "class": "bass_non_chord_tones",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 43,
+       "id": 1001,
+       "to": 44
+      },
+      {
+       "field": "pitch",
+       "from": 38,
+       "id": 1002,
+       "to": 39
+      },
+      {
+       "field": "pitch",
+       "from": 45,
+       "id": 1003,
+       "to": 46
+      },
+      {
+       "field": "pitch",
+       "from": 40,
+       "id": 1004,
+       "to": 41
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "dda53867cd9c8f10e888e1abf9d7de695dcf93b9db70beebd5fe93b6c78c10ec",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "CHORUS3",
+     "seed": 20261203,
+     "size": 2,
+     "song": "main-01",
+     "track": "BASS",
+     "track_id": 2,
+     "track_index": 1,
+     "version": 1
+    },
+    "reason": null,
+    "size": 2,
+    "status": "scored"
+   },
+   {
+    "arms": {
+     "critic@0.10": {
+      "baseline": 0.980482,
+      "cost_usd": 0.0,
+      "findings_counted": 21,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.15": {
+      "baseline": 0.976868,
+      "cost_usd": 0.0,
+      "findings_counted": 20,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "critic@0.25": {
+      "baseline": 0.847907,
+      "cost_usd": 0.0,
+      "findings_counted": 10,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "diagnose": {
+      "baseline": 0.996482,
+      "cost_usd": 0.0,
+      "findings_counted": 30,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     },
+     "guard": {
+      "baseline": 0.213115,
+      "cost_usd": 0.0,
+      "findings_counted": 1,
+      "label": "offline",
+      "mentioned": true,
+      "persisted": false,
+      "points_away": false,
+      "status": "scored"
+     },
+     "mock": {
+      "baseline": 0.976868,
+      "cost_usd": 0.0,
+      "findings_counted": 20,
+      "label": "mock",
+      "mentioned": true,
+      "persisted": true,
+      "points_away": false,
+      "status": "scored"
+     }
+    },
+    "class": "bass_non_chord_tones",
+    "label": {
+     "bar": 9,
+     "bar_last": 16,
+     "class": "bass_non_chord_tones",
+     "edits": [
+      {
+       "field": "pitch",
+       "from": 36,
+       "id": 901,
+       "to": 37
+      },
+      {
+       "field": "pitch",
+       "from": 43,
+       "id": 902,
+       "to": 44
+      },
+      {
+       "field": "pitch",
+       "from": 45,
+       "id": 903,
+       "to": 46
+      },
+      {
+       "field": "pitch",
+       "from": 40,
+       "id": 904,
+       "to": 41
+      },
+      {
+       "field": "pitch",
+       "from": 41,
+       "id": 905,
+       "to": 42
+      },
+      {
+       "field": "pitch",
+       "from": 48,
+       "id": 906,
+       "to": 49
+      },
+      {
+       "field": "pitch",
+       "from": 43,
+       "id": 907,
+       "to": 44
+      },
+      {
+       "field": "pitch",
+       "from": 38,
+       "id": 908,
+       "to": 39
+      },
+      {
+       "field": "pitch",
+       "from": 38,
+       "id": 909,
+       "to": 39
+      },
+      {
+       "field": "pitch",
+       "from": 45,
+       "id": 910,
+       "to": 46
+      },
+      {
+       "field": "pitch",
+       "from": 41,
+       "id": 911,
+       "to": 42
+      },
+      {
+       "field": "pitch",
+       "from": 48,
+       "id": 912,
+       "to": 49
+      },
+      {
+       "field": "pitch",
+       "from": 43,
+       "id": 913,
+       "to": 44
+      },
+      {
+       "field": "pitch",
+       "from": 38,
+       "id": 914,
+       "to": 39
+      },
+      {
+       "field": "pitch",
+       "from": 43,
+       "id": 915,
+       "to": 44
+      },
+      {
+       "field": "pitch",
+       "from": 38,
+       "id": 916,
+       "to": 39
+      }
+     ],
+     "input_sha256": "54e3df2fa49c15c56f52ce2a5cfeb6a1a4cc4429115f6e778835e9f39a708164",
+     "output_sha256": "4a55d6558439adc0b805a353b37a9c088d083fa811fdab1b81af265ee0442974",
+     "schema": "midigenesis.r6.critique_fault_labels.v1",
+     "section": "VERSE1",
+     "seed": 20261203,
+     "size": 8,
+     "song": "main-01",
+     "track": "BASS",
+     "track_id": 2,
+     "track_index": 1,
+     "version": 1
+    },
+    "reason": null,
+    "size": 8,
+    "status": "scored"
+   }
+  ],
+  "schema": "mg.critique.counterfactual/1",
+  "seed": 20261203,
+  "sizes": [
+   2,
+   8
+  ],
+  "song": "main-01",
+  "song_bars": 64,
+  "summaries": [
+   {
+    "arm": "critic@0.10",
+    "label": "offline",
+    "mean_baseline": 0.904523,
+    "mentioned": 11,
+    "pairs": 12,
+    "persisted": 10,
+    "persistence_rate": 0.909091,
+    "points_away": 1,
+    "recall": 0.916667
+   },
+   {
+    "arm": "critic@0.15",
+    "label": "offline",
+    "mean_baseline": 0.82179,
+    "mentioned": 11,
+    "pairs": 12,
+    "persisted": 10,
+    "persistence_rate": 0.909091,
+    "points_away": 1,
+    "recall": 0.916667
+   },
+   {
+    "arm": "critic@0.25",
+    "label": "offline",
+    "mean_baseline": 0.449403,
+    "mentioned": 6,
+    "pairs": 12,
+    "persisted": 5,
+    "persistence_rate": 0.833333,
+    "points_away": 5,
+    "recall": 0.5
+   },
+   {
+    "arm": "guard",
+    "label": "offline",
+    "mean_baseline": 0.26367,
+    "mentioned": 6,
+    "pairs": 8,
+    "persisted": 5,
+    "persistence_rate": 0.833333,
+    "points_away": 1,
+    "recall": 0.75
+   },
+   {
+    "arm": "diagnose",
+    "label": "offline",
+    "mean_baseline": 0.976675,
+    "mentioned": 12,
+    "pairs": 12,
+    "persisted": 11,
+    "persistence_rate": 0.916667,
+    "points_away": 0,
+    "recall": 1.0
+   },
+   {
+    "arm": "mock",
+    "carry_through": 1.0,
+    "label": "mock",
+    "mean_baseline": 0.82179,
+    "mentioned": 11,
+    "pairs": 12,
+    "persisted": 10,
+    "persistence_rate": 0.909091,
+    "points_away": 1,
+    "recall": 0.916667
+   }
+  ]
+ },
+ "revision": "rev_01a25440-d5d7-7ffe-8a65-062f802b50d6",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
