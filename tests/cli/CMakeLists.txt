@@ -48,8 +48,10 @@ if(Python3_EXECUTABLE)
                 $<TARGET_FILE:midigenesis> generate --preset ${_pp} --seed 5 --out "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
     add_test(NAME cli.generate_profile_metre_${_pp}_check
         COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/midi_info.py" "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
+    # C54: a fixture, not only DEPENDS, so a sharded CI run (ctest -I / --tests-from-file) runs the producer with it.
+    set_tests_properties(cli.generate_profile_metre_${_pp} PROPERTIES FIXTURES_SETUP mg_metre_${_pp})
     set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
-        PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
+        FIXTURES_REQUIRED mg_metre_${_pp} PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
   endforeach()
 endif()
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli)
