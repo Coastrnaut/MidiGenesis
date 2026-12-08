@@ -651,7 +651,7 @@ Table 8 gives, per experiment, the design limit, the post hoc finding it hid and
 
 ### 5.10 Earlier negative results
 
-Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses (Dacrema et al. 2019; Melis et al. 2018).
+Two earlier studies in our repository, run under their own protocols, gave negative results, and negative findings delimit hypotheses only for the configurations tested (Dacrema et al. 2019; Melis et al. 2018).
 In the offline arms of the earlier plan benchmark, MGL with algorithmic critique scored lower than the earlier
 procedural generator on its primary objective, an energy-arc fit (mean difference -0.152, r = -0.920, Holm-significant),
 **against its preregistered hypothesis**, and its critique fitness includes two metrics later found gameable. The
@@ -667,7 +667,7 @@ modes (counts in Appendix B; no comparison of models, plans or tools): plans ref
 attributes lost between brief and plan (a default `Tempo: 120 BPM` line overrode the prose tempo, fixed after the
 pin); output cut off by reasoning in the local model; tool use that varied with settings from 0 to 520 calls; and a
 diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023;
-Gou et al. 2024), but this was shown for search, calculators and interpreters, not note inspection. None of this tests
+Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. None of this tests
 whether tools help.
 
 ### 5.12 Claims-versus-code audit
@@ -1165,13 +1165,13 @@ here shows that plans beat them. For general-purpose LLMs without music training
 plan's expected advantage lies mainly where direct writing fails structurally: validity, and bar-duration and
 bar-count bookkeeping (Section 2.1). A plan-free LLM reads an explicitly requested key and time signature as well.
 Checking or verifier training can raise adherence without a plan. The plan's fidelity to the brief is lossy and
-unmeasured, and the compiler's advantage over direct writing is untested. Direct LLM symbolic
+unmeasured, and the compiler's advantage over direct writing is untested, as is the compiler's own correctness beyond repository tests. Direct LLM symbolic
 output contains malformed content (unparseable, unresolved or out of range, though not semantic errors) that a grammar or parse check detects, and typed output exposes such errors to a
 validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where strict output
 formats lowered LLM accuracy on reasoning tasks.
 
 Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022, against an unconditioned baseline and with repeated bars copied by construction); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated, rate few samples per model (three selected samples in Wang et al. 2024), use unvalidated structure measures, and none tests
-LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself. Explicitly given themes make their recurrence countable, by construction in a constraint-based system (Herremans and Chew 2019) and only as a learned tendency in one theme-conditioned architecture, a plainer theme-conditioned model having done worse than an unconditioned baseline (Shih et
+LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself. Explicitly given themes make their recurrence countable, by construction in a constraint-based system (Herremans and Chew 2019) and only as a learned tendency, without control over when the theme recurs, in one theme-conditioned architecture, a plainer theme-conditioned model having done worse than an unconditioned baseline (Shih et
 al. 2023); recurrence is not development. In real pop songs (major mode only), phrase and section ends carry cadential harmony, and long notes mark mainly section ends (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase
 positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al.
 2022); all three pop results come from one corpus, POP909. The same generator did not make phrases with a repeated label alike, so naming a section does not by itself
@@ -1217,7 +1217,7 @@ unchanged. This follows from the previous mechanisms and is not independent evid
 checked granularity and costs refused valid proposals, which we did not measure. Logged
 transactions with crash recovery are designed to return storage to the last transaction-consistent state, provided
 the device, file system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983).
-Never-overwriting revision history keeps earlier stored states addressable (Maddox et al. 2016). The history records
+Never-overwriting revision history keeps earlier committed states addressable (Maddox et al. 2016). The history records
 workspace changes, not their causes, and restoring a stored state is not regenerating it. These are design properties
 checked by repository tests. Archive transfer is between MidiGenesis installations and was tested on one machine;
 history, branches, locks and provenance do not survive export to a DAW.
@@ -1980,7 +1980,7 @@ and weights against the five X7 objectives); it does not measure how much the co
 With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated selection
 returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026;
 Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al.
-2017), though here the correlations were small. Nondominated selection with diversity maintenance can retain
+2017, measured across training variants rather than within a candidate pool), though here the correlations were small. Nondominated selection with diversity maintenance can retain
 trade-offs that one fixed weighted sum discards only when a few objectives genuinely conflict and the pool is large
 enough to populate the front; X7 missed that condition (nearly unrelated objectives, pools of 10, composite weights
 never varied), so it shows nothing that a few weightings would miss. X7 does not show that Pareto search finds better
@@ -2141,7 +2141,7 @@ p per pairing, b and c counts, the parser-coverage reading) are applied above an
 ### G.9 Earlier negative results
 
 Two earlier computational studies in the repository ran under their own protocols, not under this paper's
-analysis plan. We report them because they are negative, and negative findings delimit hypotheses (Dacrema et al.
+analysis plan. We report them because they are negative, and negative findings delimit hypotheses only for the configurations tested (Dacrema et al.
 2019; Melis et al. 2018; Musgrave et al. 2020).
 
 **MG-286 offline benchmark (tuning set, 0 USD; the offline arms of the plan benchmark whose real-provider arms X8
@@ -2153,7 +2153,7 @@ Objectives O1 and O2 were unknown for the MGL arms because they had no chord map
 that protocol was never run. The critique fitness of arm A1 includes two metrics that MG-287 later found gameable
 (leap recovery and accent alignment), so this result is also partly circular. No experiment in this paper tests
 revision. The literature supports bounded revision only with a sound deterministic check the reviser cannot edit, with
-gains that depend on the model and with resampling as a competitive baseline; the product's reviser instead reseeds a
+gains that depend on the model and with resampling as a competitive baseline in code and math studies; the product's reviser instead reseeds a
 window against the window's distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
 `src/analysis/localization.cpp:136-147`), the default studio session runs one pass, and the multi-round loop runs only
 in tests. This is the pinned build's behaviour; a later documentation-only change is listed in Appendix A.
@@ -2232,7 +2232,7 @@ USD).
 5. **A misleading diagnosis tool.** An exploratory MCP trial found the diagnosis tool misleading on 2 of 4 songs.
 
 Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was
-shown for search, calculators and interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et
+shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et
 al. 2023). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
 let failures like these be classified coarsely by inspection, although automated attribution to a specific step is
 still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this tests whether tools help.
@@ -2461,8 +2461,8 @@ The paper does not test the questions that matter most for an LLM-first composit
 whether roles or tools help, and how models compare. Those arms are specified and
 blocked. When they run, replay removes engine variance from those comparisons, because everything after the
 model's output can be re-executed on the same build and machine. Pinning and
-archiving a complete environment addresses a leading cause of
-failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021),
+archiving a complete environment is expected to address a leading cause of
+failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021; no cited study compares pinned with unpinned environments),
 and available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how
 results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020). LLM results remain
 recorded, not reproducible.
