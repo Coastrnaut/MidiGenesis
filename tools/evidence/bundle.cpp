@@ -15,6 +15,9 @@
 #include <cstdlib>
 #include <set>
 #include <vector>
+#ifndef _WIN32
+#include <unistd.h>  // gethostname (MAC-TEST-044)
+#endif
 
 namespace mgevidence {
 
@@ -207,6 +210,12 @@ std::string partRoot(const std::vector<Json>& rows, const std::string& part) {
 std::string hostName() {
     if (auto h = mg::platform::getEnv("COMPUTERNAME"); h && !h->empty()) return *h;
     if (auto h = mg::platform::getEnv("HOSTNAME"); h && !h->empty()) return *h;
+#ifndef _WIN32
+    // MAC-TEST-044: macOS and most Linux shells do not export HOSTNAME; evidence.py's platform.node() is the uname
+    // node name, which gethostname() gives (Windows keeps COMPUTERNAME, as before).
+    char buf[256] = {};
+    if (::gethostname(buf, sizeof buf - 1) == 0 && buf[0]) return buf;
+#endif
     return "";
 }
 
