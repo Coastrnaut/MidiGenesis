@@ -94,3 +94,8 @@ in the same branch. One commit per logical unit, with the WIP committed after ea
   does not exist on this branch.
 - Part 2 (2026-12-08, branch feat/mg-954-959-parts-b): T003 and T015-T018 implemented in the same spec folder
   (the split's MG-954b work); decisions in amendments/001.md; evidence.r7_reproduce_tracks and evidence.r7_equiv_compare pass.
+
+## Phase 7: Convergence
+
+- [ ] T022 Replace the tautological planted failing verdict of tests/r6/r7/reproduce_check.py `--tracks` with one that feeds a real track document whose library_unspecified entry is relabelled `reproduced` to the case's own label check and requires it to be reported per FR-019 (partial)
+- [ ] T023 Record Part 2 in specs/954-mg-954-mg-evidence-reproduce/equivalence.md (the "Part 2" section still says the track layer is not in this branch), add the `--track A|B|C [--causes FILE]` form and evidence.r7_reproduce_tracks to the path-map row of docs/lab/round6/experiments-path-map.md and to docs/lab/engineering/rounds/round7/equivalence/orchestration.md, and name `track` in docs/cli/schema/evidence-reproduce.schema.json's --json description per FR-018, FR-009 (partial)
