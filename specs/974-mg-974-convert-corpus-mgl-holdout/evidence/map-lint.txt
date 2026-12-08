@@ -1,0 +1,11 @@
+# MG-974 map-lint (tests/harness/mutation_driver.cmake -DMODE=map-lint -DCASES=<family cases>), 2026-12-08
+test_corpus_loader (loader): assertion map: OK rows=49 declared=49
+test_critique_stored_corpus (critique_stored): assertion map: OK rows=30 declared=30
+test_mine_diagnostics (taxonomy): assertion map: OK rows=38 declared=38
+test_mine_diagnostics_redaction (taxonomy): assertion map: OK rows=15 declared=15
+test_holdout_unsealed (holdout): assertion map: OK rows=25 declared=25
+test_holdout_after_freeze (holdout): assertion map: OK rows=15 declared=15
+test_e13 (e13): assertion map: OK rows=20 declared=20
+test_e13_loader_parity (e13): assertion map: OK rows=10 declared=10
+test_corpus_census (no cases): assertion map: OK rows=27 declared=27
+test_corpus_census with -DCASES: groups counts, records, sections, privacy and planted have no inverted case (unreachable without the recorded sources; census-unreachable.md)
