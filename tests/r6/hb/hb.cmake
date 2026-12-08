@@ -6,6 +6,7 @@ if(NOT TARGET hb_test_support)
     add_library(hb_test_support STATIC
         "${CMAKE_CURRENT_LIST_DIR}/hb_evidence.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/hb_pipeline_root.cpp"
+        "${CMAKE_CURRENT_LIST_DIR}/hb_planted_repo.cpp"
         "${CMAKE_CURRENT_LIST_DIR}/proc_tree.cpp")
     set_target_properties(hb_test_support PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
     target_include_directories(hb_test_support PUBLIC "${CMAKE_CURRENT_LIST_DIR}" "${PROJECT_SOURCE_DIR}/tests/support")

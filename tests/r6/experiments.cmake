@@ -517,19 +517,28 @@ set_tests_properties(research.r6_e31 PROPERTIES LABELS research PASS_REGULAR_EXP
 # --check-only) on planted git repositories, ledgers and records in a scratch folder under the build tree, then the
 # live check on this repository (pre_freeze until the record exists); the configurations test also copies the slot's
 # CLIs for the runner's same-version rebuild and wrong_build checks. Offline, never of record.
+# MG-971: converted from tests/r6/evidence_build/test_evidence_build_<check>.py; `mg_evidence build check|freeze
+# --check-only` and `preflight` as subprocesses, `evidence.py build-freeze --rehearse` as a retained-script subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "governance.r6_evidence_build_(record|after_products|configurations)"
+    PROGRAM r6_evidence_build RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/evidence_build/evidence_build.cpp"
+    SUBJECT_HEADERS tools/evidence/build_record.h tools/evidence/freeze.h tools/evidence/runner_checks.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_planted_repo.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/evidence_build/test_evidence_build_record.py
+    SUBPROCESS_SCRIPTS scripts/experiments/evidence.py)
 foreach(_mg_r6x IN ITEMS record after_products configurations)
-    if(_mg_r6x STREQUAL "configurations")
-        set(_mg769_bins ${_mg_r6x_bins})
-    else()
-        set(_mg769_bins)
-    endif()
     string(REPLACE "_" "-" _mg769_check "${_mg_r6x}")
-    add_test(NAME governance.r6_evidence_build_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/evidence_build/test_evidence_build_${_mg_r6x}.py" ${_mg769_bins}
+    add_test(NAME governance.r6_evidence_build_${_mg_r6x} COMMAND mg_core_tests r6_evidence_build ${_mg_r6x} ${_mg_hb_args}
              --scratch "${CMAKE_BINARY_DIR}/r6_evidence_build")
     set_tests_properties(governance.r6_evidence_build_${_mg_r6x} PROPERTIES LABELS governance TIMEOUT 300
                          PASS_REGULAR_EXPRESSION "evidence build ${_mg769_check}: OK")
 endforeach()
+endif()
 
 # MG-792 (R6-105): E32 near-duplicate guard calibration and album duplicate rate (scripts/experiments/e32/analysis.py)
 # on a simulated studio CLI only: route refusal per missing step or fixture, support, null, both contrary rules,
