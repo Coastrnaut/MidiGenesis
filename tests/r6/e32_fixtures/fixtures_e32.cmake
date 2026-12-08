@@ -78,6 +78,12 @@ function(plant name)
     file(COPY "${SRC}/${REUSE}" "${SRC}/${BRIEFS}" DESTINATION "${r}/tests/fixtures/r6")
 endfunction()
 
+# file(WRITE) on Windows writes CR LF here; file(CONFIGURE ... NEWLINE_STYLE UNIX) keeps the planted copy LF, so the
+# only difference from the committed bytes is the planted one (the fixtures hold no @ and no #cmakedefine).
+function(lf_write file content)
+    file(CONFIGURE OUTPUT "${file}" CONTENT "${content}" @ONLY NEWLINE_STYLE UNIX)
+endfunction()
+
 function(flip_one_byte file)  # the first "reuse" value becomes "reusf": exactly one byte changes
     file(READ "${file}" t)
     string(FIND "${t}" "\"kind\": \"reuse\"" at)
@@ -85,7 +91,7 @@ function(flip_one_byte file)  # the first "reuse" value becomes "reusf": exactly
     string(SUBSTRING "${t}" 0 ${at} head)
     math(EXPR rest "${at} + 1")
     string(SUBSTRING "${t}" ${rest} -1 tail)
-    file(WRITE "${file}" "${head}f${tail}")
+    lf_write("${file}" "${head}f${tail}")
 endfunction()
 
 plant(control)
@@ -103,7 +109,7 @@ expect("p1_RC EQUAL 5 AND s1 EQUAL s0 AND p1_OUT MATCHES \"differs tests/fixture
 plant(brief)
 file(READ "${WORK}/brief/${BRIEFS}/album-07.json" t)
 string(REPLACE "\"E31 album 07\"" "\"E31 album 0X\"" t "${t}")
-file(WRITE "${WORK}/brief/${BRIEFS}/album-07.json" "${t}")
+lf_write("${WORK}/brief/${BRIEFS}/album-07.json" "${t}")
 run(p2 --root "${WORK}/brief" --check)
 expect("p2_RC EQUAL 5 AND p2_OUT MATCHES \"differs tests/fixtures/r6/album-briefs/album-07.json\""
        "one changed byte in a brief is caught (exit ${p2_RC})")
