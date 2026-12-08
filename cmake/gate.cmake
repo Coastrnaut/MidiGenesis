@@ -58,6 +58,10 @@ if(MG_HOST_WINDOWS)
 else()
     set(_GATE_CORE_LIB "libmg_core.a")
 endif()
+# The VS build's MSBuild worker nodes must exit when the build ends: left running (node reuse), each -j 24 gate leaves
+# about 24 idle nodes with a console each, which used up the desktop heap and made later process starts fail with
+# 0xc0000142 error boxes (2026-12-08). Set for the gate's child processes only; no machine-wide setting.
+set(ENV{MSBUILDDISABLENODEREUSE} 1)
 set(_GATE_DEFAULT_STEPS configure build-release test-release core-configure core-build-release core-test-release)
 set(_GATE_KNOWN_STEPS configure build-debug test-debug build-release test-release core-configure core-build core-test
     core-build-release core-test-release install stage cpack preflight repro ledger package-check zip-check
