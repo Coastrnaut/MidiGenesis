@@ -177,6 +177,9 @@ merge.
   copy, the stale_disjoint refusal primary, the stale_conflict refusal and control commit secondaries, refusal codes,
   per-workspace counts, coverage and the outcome (not_estimable on no binaries, a differing case set or an unobserved
   case; contrary on a defect; support otherwise) with the old reason texts.
+- **FR-005a**: The old no-binaries branches (E13 audit arm not run, E60 and E14 not_estimable) MUST stay in the
+  analysis commands with the old texts; they are unreachable from the new step list, which needs the release folder
+  for `mg_evidence`, and each report lists this as a declared difference (Clarifications).
 - **FR-006**: E14 MUST keep the catalog call and, per fault and policy, 1 + 10 provider requests with the same argv, the
   same mock script files and the same `--out` files; the loop stops a cell at the first timeout or crash as before.
 - **FR-007**: The E14 analysis command MUST discover the adapter and the cell arguments as the old script and compute
