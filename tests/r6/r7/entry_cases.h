@@ -39,6 +39,9 @@ struct Args {
     // --plant-override NAME=JSON (repeatable, mutation runs only): merged into every analyze and describe override
     // object, so one registered constant is changed as the old side's mutated analysis copy changes it.
     std::vector<std::pair<std::string, std::string>> plants;
+    // --case-alias NAME=OTHER (repeatable, mutation runs only): building case NAME builds the recorded case OTHER, so an
+    // input mutation swaps one planted run for another as the old side's mutated simulated studio does.
+    std::vector<std::pair<std::string, std::string>> aliases;
     std::string error;
 };
 

@@ -244,13 +244,16 @@ Args parseArgs(int argc, char** argv, const std::string& entryFolder) {
     take("--recorded", a.recorded, false);
     take("--dev-bin", a.devBin, false);
     for (int i = 1; i + 1 < argc; ++i) {
-        if (std::string(argv[i]) != "--plant-override") continue;
+        const std::string opt = argv[i];
+        if (opt != "--plant-override" && opt != "--case-alias") continue;
         const std::string v = argv[i + 1];
         const auto eq = v.find('=');
         if (eq == std::string::npos) {
-            a.error = "--plant-override needs NAME=JSON";
-        } else {
+            a.error = opt + " needs NAME=VALUE";
+        } else if (opt == "--plant-override") {
             a.plants.emplace_back(v.substr(0, eq), v.substr(eq + 1));
+        } else {
+            a.aliases.emplace_back(v.substr(0, eq), v.substr(eq + 1));
         }
     }
     if (a.recorded.empty() && !a.src.empty()) a.recorded = a.src / "tests" / "r6" / entryFolder / "recorded";
@@ -310,7 +313,10 @@ fs::path Entry::build(const std::string& caseName, const std::string& folder) co
     std::error_code ec;
     fs::remove_all(run, ec);
     fs::create_directories(run, ec);
-    const mgh::JsonValue c = caseDoc(caseName);
+    std::string recordedName = caseName;
+    for (const auto& [from, to] : a_.aliases)
+        if (from == caseName) recordedName = to;
+    const mgh::JsonValue c = caseDoc(recordedName);
     std::string index;
     for (const auto& f : c.members.at("files").items) {
         const std::string rel = f.find("path")->text;
