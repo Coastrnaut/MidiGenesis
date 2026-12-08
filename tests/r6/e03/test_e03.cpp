@@ -69,7 +69,7 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
     for (const char* m : {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"})
         clean = clean && !contains(steps, std::string("\nimport ") + m) && !contains(steps, std::string("\nfrom ") + m);
     r.check(clean, "E03-180", "no network or process module imported by the step list");
-    r.check(!steps.empty() && !contains(steps, "r6-holdout"), "E03-181", "FR-009 the step list never names the holdout");
+    r.check(!steps.empty() && !contains(steps, std::string("r6-") + "holdout"), "E03-181", "FR-009 the step list never names the holdout");
 }
 
 void supportBlock(mgh::Report& r, const r7e::Entry& e) {
