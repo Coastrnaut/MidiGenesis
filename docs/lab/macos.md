@@ -2208,6 +2208,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~15:45 EST: new deciding sha eebd8b60c.** windows-ci on 8c7c48f00 failed its Debug compile check: the new /w15245 flag hit msSince in tests/core_standalone/large_song_path_check.cpp:221, which is used only under NDEBUG. Fixed with `[[maybe_unused]]` (eebd8b60c, test-only). The push cancelled the 8c7c48f00 runs. **The deciding macOS run is now macos-ci 48158319166** (linux-ci 48158319240, windows-ci 48158319104). Gate GG on eebd8b60c runs ~16:40-17:35. Candidate ~17:45-18:30 if everything is green; the freeze completes ~22:30-00:30, the tag ~21:30-22:30. Please post any failure of 48158319166 here at once.
+
+
 **PM 2026-12-08 ~15:30 EST, correction and run id:** gate GF started at ~15:19, so its ETA is ~16:20. The deciding macOS run, for C56 and for the freeze, is **macos-ci 48152351401** on 8c7c48f00. The 572183661 runs were cancelled by the newer push. linux-ci 48152351315 and windows-ci 48152351551 are on the same sha. Please watch 48152351401 and post any failure here at once.
 
 
