@@ -56,3 +56,40 @@ One row per departure from `decision-rules.md` when it is applied to the Round 6
 | 2026-12-07 | All entries with tests or intervals (statistics module, `erfc` rounding) | (no frozen text; method rule) | Registered primaries with up to 300 non-zero pairs use the exact Wilcoxon test, so their p values do not use `erfc`. `erfc` enters only the BCa bootstrap adjustment, `prob_positive` and the normal approximation above 300 pairs. Threshold rule: if a p value lies within 1e-12 (relative) of its threshold (alpha or a Holm step), or a BCa endpoint's quantile position lies within 1e-9 of a whole number (so a different order statistic could be picked), the decision is reported as threshold-adjacent, with the alternative value computed in higher precision beside it. The machine-of-record value stands. | research lead, after CI run 47843315940 | none on the record; adds a disclosure when it applies (reproduction-rules.md 2a) |
 | 2026-12-06 | All 42 entries: M-4 reading for runner code moved into C++/CLI before the freeze (owner direction relayed by the PM, 2026-12-06 late evening EST: "change of plans, i want to execute all of round 7 before running the freeze and experiments") | M-4: "Any other logged deviation in the entry's deviations.md other than a path rename (Conventions, RP-182) gives 'holds' instead of O-1" | Fixed before any run of record and before any rewritten code exists.<br>(1) The frozen hashes cover entry text, the claim-table rules and the multiplicity registry, not code. Entry text is not edited; the 8 old code paths it names stay as written.<br>(2) A function moved from the experiment Python into a CLI command counts as the RP-182 path-rename exemption only if: it has a row in `docs/lab/round6/experiments-path-map.md` (old path, new command, equivalence evidence); and the equivalence proof passed before the freeze. The proof runs old vs new on development, synthetic and planted inputs only (never registered evaluation inputs, the holdout or its backup). It requires byte-identical `result.json`, `raw.json`, songs and manifest input hashes, or the `reproduction-rules.md` Track B tolerances where only floating-point order differs. The outcome category, sign, p, Holm input and not_estimable reasons must match.<br>(3) The behaviours fixed in the pre-run rows above (E17 C14 None value and realisation checks; E39 raw tables; E43 v1 level-set check; E44 contract families and default byte-identity; E59 trivial controls) are pinned by tests in the new code.<br>(4) `stats.py` stays the reviewed statistics module (MG-721). A method moved to C++ must reproduce the MG-721 validation fixtures exactly first.<br>(5) An entry whose moved code is not proven equivalent gets an ordinary deviation row, and M-4 applies. | Research lead (ruling to the PM, 2026-12-06) | none when (2)-(4) hold; M-4 ("holds") for any entry where they do not |
 | 2026-12-07 | E56 (MG-811), E57 (MG-812), E58 (MG-813), E13 (MG-778); E48 stage 2; the recorded-plan strata of E02 (S1/S2), E04 (one negative source), E07 (secondary), E29, E44 and E59 (X38, owner-approved 2026-12-07) | "the MG-286 record" and the recorded sources of `scripts/experiments/corpus_sources.json` | Thirteen of the fourteen recorded sources were lost on disk (see `docs/lab/paper/deviations.md` item 23); MG-201 was restored byte-identically. Owner decision: regenerate, up to 80 USD from the 2026-12-07 key-budget buffer. The new runs reproduce the same cell grid, tuning prompts (no holdout), models, settings, seeds and harness turn structure, under new names and paths with a new census; the 2026-12-04 census, X8 and the error taxonomy stay the historical record. The listed entries run on the regenerated corpus. Registered before any rerun. | lead (owner-approved) | None on questions, units, measures, thresholds, tests, families or decision rules; results are labelled as on the regenerated corpus, a new sample. |
+
+> **2026-12-08, paid evidence supplement registered (preregistered, own family; owner-approved wording).**
+> The study in `docs/lab/paper/v2/paid-supplement-draft.md` (sha256 `cbab5b650109fbd698444259269b3ab53cec83192a3435de0a36e3321a57138b`) is registered with
+> `docs/lab/paper/v2/rp031-protocol.md` (sha256 `f84834c571e35f10b14fccb6f9ede7e549fdb60eb8f540718ebd0c3b01ddd80c`) as its stage 1, before any paid call.
+>
+> *Key source and build.* Claude calls use the five owner-imported keys (key-1..5) through the key ring, Evidence
+> share (`--share research`). Rollover is announced, an uncertain request is never resent, and nothing is switched
+> silently. Every paid call ends by 2026-12-12 23:59 EST. Every call and every offline step (realisation at 5 engine
+> seeds, the arm D ranker and adherence scoring) runs on the MG-769 evidence build named in
+> `docs/lab/engineering/rounds/round6/evidence-build.json`. No slot, gate-worktree or other build is used.
+>
+> *Class.* A preregistered supplement with tests in its own Holm family (m = 3: C vs A, C vs B, C vs D; one-sided
+> exact Wilcoxon signed-rank tests on per-brief adherence, with Hodges-Lehmann shifts and bootstrap CIs), as the
+> owner chose on 2026-12-07 ("Tests, own family"). It is not a Round 6 entry. It changes no frozen entry, no
+> entry in `frozen.json`, neither the 17-primary family nor the v2 decision rules, and it moves no claim grade. It is
+> reported beside the graded evidence and never pooled with it. Stage 1 (RP-031) stays exploratory for its cost and
+> validity readout. Its briefs also count as units of the study, and adherence is computed only after the whole
+> study ends.
+>
+> *Fixed before the first call.* Model `claude-opus-5-5` (pinned, no fallback), effort medium in every Claude arm,
+> the arm commands and parameters in draft section 8, k for arm D (from the dry-run worst case, so that D's median
+> USD per brief is about arm C's), and the brief order P001..P030 of `protocol/prompts/tuning.json`.
+>
+> *n rule.* After stage 1 (P001-P006), n is the largest prefix of the fixed brief order that meets both conditions
+> below. It is recorded before stage 2 and is never raised after outcomes are seen.
+> - **Cost:** its worst case, from stage 1's measured cost per brief x 2, fits the Evidence share left after X38 and stage 1.
+> - **Time:** its projected wall time, from stage 1's measured time per brief x 1.5, ends by Sat Dec 12 18:00 EST.
+>
+> If n < 12, the tests are not run and the study is reported as exploratory (effect sizes and intervals only).
+> If the evidence build is not ready by Sat Dec 12 08:00 EST, only stage 1 runs, as exploratory.
+>
+> *Budget.* Within the Evidence 500 USD share: X38 Phase B up to 80 USD (owner 4A), stage 1 40 USD, and stage 2
+> the remainder. The hard stop is at the share.
+>
+> *Custody.* As in draft section 9 (MidiGenesis-out, sha256 index after each block).
+
+Approval: the owner approved this wording in the research session on 2026-12-08 (about 08:47 EST: "Yes, approve the supplement row wording", row text of `docs/lab/paper/v2/paid-supplement-row-draft.md` at 793ff2b19) and told the lead to append it in the engineering session ("Yes, append it"). Only the date and the two sha256 placeholders were filled. Each sha256 is taken over the committed blob (`git show 22b9d9958:<path> | sha256sum`), not over a working-copy file. After placement, the row and both files change only through a new dated row.
