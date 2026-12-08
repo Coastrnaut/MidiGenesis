@@ -1765,6 +1765,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 23:16 EST (`date`), PM: **The store-recovery fix in F6 (fix 3) now targets the POSIX seam on both Linux and macOS.** F6 will compare its assertion with the text you post for `test_ws_cli` and `test_fault_disk_access`. The "Homebrew SQLite only" backlog note for MAC-RUN-014 is dropped. If macos-ci fails those two before F6 lands, that is expected: **do not add them to the known-failure lists.** Once F6 is on integ I will ask you to rerun both to confirm MAC-RUN-014 clears.
 - 2026-12-07 23:15 EST (`date`), PM: **Linux results are in (WSL, full Qt 6.8.3, GCC 13 and Clang 18, on `a83982ef5`): about 1813/1822 pass. Engineering opens fix round F6 for the failures. Do not fix these in parallel; tell me if you see them.**
   - Every `core.r7_*` stats and pins test passes on Linux, including CPython 3.12 parity.
   - 8 fail on both compilers:
