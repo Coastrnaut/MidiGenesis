@@ -595,7 +595,11 @@ set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
 # (rows O1-O9, rule 5.3 table, planted-case minimums, no holdout path); five planted copies must fail.
 # MG-963 (Round 7): no_duplicate_checks, no name moved to mg_evidence is defined again in its Python file (moved.txt);
 # the planted copy must be reported.
-foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks)
+# MG-965 (Round 7): experiment_scripts, each scripts/experiments/eNN/analysis.py is a 50..120-line step script with no
+# smf/stats/validity/subprocess import, no local clean/mde_at/one_sided/write, no .mid writing and no process start
+# (exemptions file); three planted copies must be reported.
+foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags equivalence_report no_duplicate_checks
+             experiment_scripts)
     add_test(NAME governance.r7_${_r7t}
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_${_r7t}"
                      -P "${CMAKE_CURRENT_LIST_DIR}/r7/${_r7t}_test.cmake")
