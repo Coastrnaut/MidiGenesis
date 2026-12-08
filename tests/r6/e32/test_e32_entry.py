@@ -388,7 +388,13 @@ def d_root_files():
 
 def d_route(c, old_path, dev_bin):
     """D, old vs new through the runner on the planted root with the slot's real studio: this build's catalog lacks the
-    routes E32 needs, so both sides must end with the same not_run route_missing result and the same calls."""
+    routes E32 needs, so both sides must end with the same not_run route_missing result and the same calls.
+    The album calls start midigenesis_ws (Qt): the Qt-free core build has none, so D is skipped there (said, not
+    counted as a pass); the full build always runs it."""
+    folder = Path(dev_bin) if Path(dev_bin).is_dir() else Path(dev_bin).parent
+    if not (folder / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")).is_file():
+        print(f"D: skipped, no midigenesis_ws in {folder.name} (Qt-free build)")
+        return
     files, _, _ = d_root_files()
     old_text = old_path.read_text(encoding="utf-8").replace("RESAMPLES = stats.BOOTSTRAP_RESAMPLES", "RESAMPLES = 200")
     runs = {}
