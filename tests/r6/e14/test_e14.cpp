@@ -118,7 +118,7 @@ public:
             if (args[i] == "--provider") sched = args[i + 1];
             if (args[i] == "--retry-policy") policy = args[i + 1];
         }
-        const auto doc = he::parse(hb::readText(fs::u8path(sched.substr(sched.rfind("mock:", 0) == 0 ? 5 : 0))));
+        const auto doc = he::parse(hb::readText(fs::path(sched.substr(sched.rfind("mock:", 0) == 0 ? 5 : 0))));
         const std::string fault = doc ? he::str(he::at(*doc, "faults.faults.0.fault")) : std::string();
         const std::string cell = fault + "|" + policy;
         const int n = ++seen_[cell];
@@ -222,7 +222,7 @@ Outcome runPlantedIn(he::Run& run, const fs::path& root, const std::string& cata
         const JsonValue& cell = cells->items[i];
         const std::vector<std::string> args = he::strings(cell.find("args"));
         const std::string name = he::str(cell.find("cell"));
-        const std::string outName = fs::u8path(he::str(cell.find("outdir"))).filename().u8string();
+        const std::string outName = fs::path(he::str(cell.find("outdir"))).filename().string();
         std::string runs;
         for (long long r = 0; r <= repeats; ++r) {
             const Answer a = studio.answer(args);

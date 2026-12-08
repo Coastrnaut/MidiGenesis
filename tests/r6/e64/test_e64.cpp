@@ -136,7 +136,7 @@ void supportBlock(mgh::Report& r, const r7e::Entry& e) {
         for (const auto& c : cj->find("cells")->items)
             if (r7e::text(c.find("song")) == "main-01" && c.find("notes_changed"))
                 changed[r7e::text(c.find("arm"))] = c.find("notes_changed")->kind == mgh::JsonValue::Kind::Number
-                                                        ? static_cast<long long>(c.find("notes_changed")->number)
+                                                        ? std::stoll(c.find("notes_changed")->text)
                                                         : -1;
     r.check(changed["displace-1"] == 3 && changed["displace-2"] == 10 && changed["displace-3"] == 19, "E64-042",
             "displacement moves the stated share of the pitched notes (3, 10, 19 of main-01's)");

@@ -259,7 +259,8 @@ void realFixtureBlock(mgh::Report& r, const r7e::Args& a) {
             }
             r7e::Entry::setCall(run, rankCall(0, k), bytes);
         }
-        r.check(keys, "E11-" + tag + "-keys",
+        const bool c21 = tag == "C21";
+        r.check(keys, c21 ? "E11-C21-keys" : "E11-C28-keys",
                 "condition 9: real lab rank (" + std::string(form) + ") has every key E11 reads");
         const Envelope res = e.analyzeCase("census", run);
         bool observed = true;
@@ -268,12 +269,12 @@ void realFixtureBlock(mgh::Report& r, const r7e::Args& a) {
         bool passes = !row.empty();
         for (const char* k : kRankers) passes = passes && res.str(row + "/top_pass/" + k) == "true";
         r.check(res.exit == 0 && observed && passes && res.count(row + "/kendall") == 6 && !res.isNull(row + "/missingness"),
-                "E11-" + tag + "-observed",
+                c21 ? "E11-C21-observed" : "E11-C28-observed",
                 "chore " + tag + ": the four real rankings are observed, 6 objective pairs: " + res.brief());
         r.check(cands > 0 && res.integer(row + "/composite_top3_nondominated") == static_cast<long long>(top3) &&
                     r7e::near(res.num(row + "/random_expected"), 3.0 * static_cast<double>(firstFront) /
                                                                      static_cast<double>(cands), 1e-6),
-                "E11-" + tag + "-front",
+                c21 ? "E11-C21-front" : "E11-C28-front",
                 "chore " + tag + ": the non-dominated set matches the product's first front (" + std::to_string(firstFront) +
                     " of " + std::to_string(cands) + ", top 3: " + std::to_string(top3) + ")");
     }

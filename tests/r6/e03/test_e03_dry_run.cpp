@@ -42,7 +42,7 @@ MG_TEST_MAIN_ARGS(r6_e03_dry_run, int argc, char** argv) {
             for (const auto& x : u->items) {
                 const auto* v = x.find("rho");
                 rho[r7e::text(x.find("param")) + "/" + r7e::text(x.find("song"))] =
-                    v && v->kind == mgh::JsonValue::Kind::Number ? v->number : 0.0;
+                    v && v->kind == mgh::JsonValue::Kind::Number ? std::stod(v->text) : 0.0;
             }
         }
     } catch (const std::exception&) {
