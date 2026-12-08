@@ -23,8 +23,9 @@ below-normal priority with `-j 8` and `--timeout 900`.
 - [X] T003 Add e42.cpp and e47.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp; declare each entry's expected call plan (the old calls only, FR-006); reuse MG-940 T004's registered-result rejection of `overrides`
 - [X] T004 Confirm each src file:line of contracts/entries-e42-e47.md at the merge-base (studio_song.cpp genre and provider writers, studio_critique_counterfactual.cpp pair and arm writers) and fill the arm-key citations; wording note only if a line moved
   - Note (implement): genre writer cited (studio_song.cpp:526); counterfactual arm keys kept at the contract citation (studio_critique_counterfactual.cpp:82).
-- [ ] T005 Capture real studio outputs on D inputs for condition 9 with a sha256 manifest in tests/evidence/entries/m4/fixtures/captures/: `song create --until generate --plan-out` on a development brief (and with an announced genre fallback), the mock-provider plan, `critique counterfactual` on a development song (scored and unscored pairs, every arm)
+- [X] T005 Capture real studio outputs on D inputs for condition 9 with a sha256 manifest in tests/evidence/entries/m4/fixtures/captures/: `song create --until generate --plan-out` on a development brief (and with an announced genre fallback), the mock-provider plan, `critique counterfactual` on a development song (scored and unscored pairs, every arm)
   - Note (implement): not done as committed captures: live real outputs are read by the E47 D-class dry run and by research.r6_e42's bounded run on the oracle. Open.
+  Note (2026-12-08, slot-1): done: tests/evidence/entries/m4/fixtures/captures/{e42,e47}/ hold real replies on development inputs (offline, mock provider only): song create --until generate --plan-out on a development prose brief and on a synthetic brief-targets sidecar whose genre hint names no profile (fallback_announced true), consent record, budget set and the mock-provider song create, critique counterfactual from the bounded E47 D run (scored and unscored pairs, every arm); manifest.json pins the sha256. E42 replies carry revision ids and temp names, so a recapture differs: the committed files are a snapshot.
 - [X] T006 Implement or reuse a Python-compatible `round(x, 6)` for doubles in tools/evidence/entries/pyjson.cpp (research X3) with tests on half-way binary values
   - Note (implement): pyRound from tools/evidence/entries/pyjson (M1) reused; proven by byte-identical agreement.json intervals.
 
@@ -80,6 +81,7 @@ below-normal priority with `-j 8` and `--timeout 900`.
 
 ## Phase 7: Convergence
 
-- [ ] T024 Capture real studio outputs of the E42 and E47 calls on D inputs into tests/evidence/entries/m4/fixtures/captures/ with a sha256 manifest, and add a key-presence check per FR-013 (missing)
+- [X] T024 Capture real studio outputs of the E42 and E47 calls on D inputs into tests/evidence/entries/m4/fixtures/captures/ with a sha256 manifest, and add a key-presence check per FR-013 (missing)
+  Note (2026-12-08, slot-1): done: condition9()/condition9_planted() in equiv_m4.py check every key e42.cpp and e47.cpp read against these captures (FR-013) and catch one planted missing key.
 - [X] T025 Add one planted raise-class case per entry to research.r7_equiv_e42/e47 (a plan whose TEMPO is not a number; a counterfactual pair without `class`) showing the run fails with the old unit class per FR-015 (missing)
 - [X] T026 Add the planted extra and reordered call cases to the M4 harness for E42 and E47 per FR-015/SC-003 call-log records (partial)

@@ -1,0 +1,2827 @@
+{
+ "command": "critique check",
+ "content_hash": "989dc76aad10891f2eb2e40cdc5b8ed04b3ce365faba3a9a2831cdb0a5817cf4",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "basis": "support of statements by measured facts; not musical judgement",
+  "counts": {
+   "contradicted": 14,
+   "not_checkable": 0,
+   "supported": 30,
+   "total": 44,
+   "unsupported": 0
+  },
+  "facts": {
+   "facts": [
+    {
+     "id": "M-harmony.scale_alignment",
+     "kind": "metric",
+     "metric": "harmony.scale_alignment",
+     "value": 1.0
+    },
+    {
+     "id": "M-harmony.chord_tone_ratio",
+     "kind": "metric",
+     "metric": "harmony.chord_tone_ratio",
+     "value": 0.9152542372881356
+    },
+    {
+     "id": "M-harmony.dissonance_rate",
+     "kind": "metric",
+     "metric": "harmony.dissonance_rate",
+     "value": 0.0896551724137931
+    },
+    {
+     "id": "M-harmony.cadence_strength",
+     "kind": "metric",
+     "metric": "harmony.cadence_strength",
+     "value": 0.0
+    },
+    {
+     "id": "M-harmony.harmonic_rhythm_regularity",
+     "kind": "metric",
+     "metric": "harmony.harmonic_rhythm_regularity",
+     "value": 1.0
+    },
+    {
+     "id": "M-harmony.chromaticism",
+     "kind": "metric",
+     "metric": "harmony.chromaticism",
+     "value": 0.0
+    },
+    {
+     "id": "M-melody.stepwise_ratio",
+     "kind": "metric",
+     "metric": "melody.stepwise_ratio",
+     "value": 0.3235294117647059
+    },
+    {
+     "id": "M-melody.leap_recovery",
+     "kind": "metric",
+     "metric": "melody.leap_recovery",
+     "value": 0.22641509433962265
+    },
+    {
+     "id": "M-melody.motif_recurrence",
+     "kind": "metric",
+     "metric": "melody.motif_recurrence",
+     "value": 0.8888888888888888
+    },
+    {
+     "id": "M-melody.contour_variety",
+     "kind": "metric",
+     "metric": "melody.contour_variety",
+     "value": 0.5846994535519126
+    },
+    {
+     "id": "M-melody.range_usage",
+     "kind": "metric",
+     "metric": "melody.range_usage",
+     "value": 0.5833333333333334
+    },
+    {
+     "id": "M-melody.pitch_entropy",
+     "kind": "metric",
+     "metric": "melody.pitch_entropy",
+     "value": 0.7382112394853878
+    },
+    {
+     "id": "M-melody.interval_entropy",
+     "kind": "metric",
+     "metric": "melody.interval_entropy",
+     "value": 0.771069241054518
+    },
+    {
+     "id": "M-melody.phrase_development",
+     "kind": "metric",
+     "metric": "melody.phrase_development",
+     "value": 0.0
+    },
+    {
+     "id": "M-rhythm.syncopation",
+     "kind": "metric",
+     "metric": "rhythm.syncopation",
+     "value": 0.34615384615384615
+    },
+    {
+     "id": "M-rhythm.meter_coherence",
+     "kind": "metric",
+     "metric": "rhythm.meter_coherence",
+     "value": 0.5263157894736842
+    },
+    {
+     "id": "M-rhythm.diversity",
+     "kind": "metric",
+     "metric": "rhythm.diversity",
+     "value": 0.5615334889463867
+    },
+    {
+     "id": "M-rhythm.density_consistency",
+     "kind": "metric",
+     "metric": "rhythm.density_consistency",
+     "value": 0.9278196415595796
+    },
+    {
+     "id": "M-rhythm.groove_consistency",
+     "kind": "metric",
+     "metric": "rhythm.groove_consistency",
+     "value": 0.7279547725002271
+    },
+    {
+     "id": "M-rhythm.accent_alignment",
+     "kind": "metric",
+     "metric": "rhythm.accent_alignment",
+     "value": 0.7770337301587302
+    },
+    {
+     "id": "M-arrangement.register_collisions",
+     "kind": "metric",
+     "metric": "arrangement.register_collisions",
+     "value": 0.11403508771929824
+    },
+    {
+     "id": "M-arrangement.role_separation",
+     "kind": "metric",
+     "metric": "arrangement.role_separation",
+     "value": 0.6041666666666666
+    },
+    {
+     "id": "M-arrangement.density_balance",
+     "kind": "metric",
+     "metric": "arrangement.density_balance",
+     "value": 0.3489833222708957
+    },
+    {
+     "id": "M-arrangement.instrumentation_coverage",
+     "kind": "metric",
+     "metric": "arrangement.instrumentation_coverage",
+     "value": 1.0
+    },
+    {
+     "id": "M-arrangement.section_contrast",
+     "kind": "metric",
+     "metric": "arrangement.section_contrast",
+     "value": 0.07074120756243245
+    },
+    {
+     "id": "M-arrangement.polyphony",
+     "kind": "metric",
+     "metric": "arrangement.polyphony",
+     "value": 0.29464285714285715
+    },
+    {
+     "id": "M-longform.energy_arc_fit",
+     "kind": "metric",
+     "metric": "longform.energy_arc_fit",
+     "value": 0.9489804748504809
+    },
+    {
+     "id": "M-longform.theme_recurrence",
+     "kind": "metric",
+     "metric": "longform.theme_recurrence",
+     "value": 0.375
+    },
+    {
+     "id": "M-longform.final_resolution",
+     "kind": "metric",
+     "metric": "longform.final_resolution",
+     "value": 0.0
+    },
+    {
+     "id": "M-longform.repetition_balance",
+     "kind": "metric",
+     "metric": "longform.repetition_balance",
+     "value": 0.8379629629629629
+    },
+    {
+     "id": "M-longform.transition_smoothness",
+     "kind": "metric",
+     "metric": "longform.transition_smoothness",
+     "value": 0.9413362303096143
+    },
+    {
+     "id": "M-longform.tension_resolution",
+     "kind": "metric",
+     "metric": "longform.tension_resolution",
+     "value": 0.0
+    },
+    {
+     "id": "M-longform.form_balance",
+     "kind": "metric",
+     "metric": "longform.form_balance",
+     "value": 0.8571428571428572
+    },
+    {
+     "id": "M-expression.velocity_range",
+     "kind": "metric",
+     "metric": "expression.velocity_range",
+     "value": 0.33858267716535434
+    },
+    {
+     "id": "M-expression.velocity_arc",
+     "kind": "metric",
+     "metric": "expression.velocity_arc",
+     "value": 0.005671037805099577
+    },
+    {
+     "id": "M-expression.microtiming",
+     "kind": "metric",
+     "metric": "expression.microtiming",
+     "value": 0.0
+    },
+    {
+     "id": "M-expression.articulation_variety",
+     "kind": "metric",
+     "metric": "expression.articulation_variety",
+     "value": 0.46771633648555144
+    },
+    {
+     "id": "M-expression.dynamic_arc_fit",
+     "kind": "metric",
+     "metric": "expression.dynamic_arc_fit",
+     "value": 0.9983121895493836
+    },
+    {
+     "id": "M-pitch.range_semitones",
+     "kind": "metric",
+     "metric": "pitch.range_semitones",
+     "value": 0.75
+    },
+    {
+     "id": "M-pitch.class_entropy_weighted",
+     "kind": "metric",
+     "metric": "pitch.class_entropy_weighted",
+     "value": 0.7150721280063008
+    },
+    {
+     "id": "M-pitch.class_transition_entropy",
+     "kind": "metric",
+     "metric": "pitch.class_transition_entropy",
+     "value": 0.4283143084124797
+    },
+    {
+     "id": "M-pitch.unique_count",
+     "kind": "metric",
+     "metric": "pitch.unique_count",
+     "value": 0.375
+    },
+    {
+     "id": "M-pitch.repeated_ratio",
+     "kind": "metric",
+     "metric": "pitch.repeated_ratio",
+     "value": 0.2290748898678414
+    },
+    {
+     "id": "M-pitch.register_shift_jsd",
+     "kind": "metric",
+     "metric": "pitch.register_shift_jsd",
+     "value": 0.07145244642601774
+    },
+    {
+     "id": "M-interval.mean_abs",
+     "kind": "metric",
+     "metric": "interval.mean_abs",
+     "value": 0.34380692167577415
+    },
+    {
+     "id": "M-interval.leap_ratio",
+     "kind": "metric",
+     "metric": "interval.leap_ratio",
+     "value": 0.2896174863387978
+    },
+    {
+     "id": "M-interval.contour_reversal_rate",
+     "kind": "metric",
+     "metric": "interval.contour_reversal_rate",
+     "value": 0.6804733727810651
+    },
+    {
+     "id": "M-interval.longest_repeat",
+     "kind": "metric",
+     "metric": "interval.longest_repeat",
+     "value": 0.37362637362637363
+    },
+    {
+     "id": "M-interval.gap_fill",
+     "kind": "metric",
+     "metric": "interval.gap_fill",
+     "value": 0.9056603773584906
+    },
+    {
+     "id": "M-interval.transition_entropy",
+     "kind": "metric",
+     "metric": "interval.transition_entropy",
+     "value": 0.3540614113856918
+    },
+    {
+     "id": "M-harmony.chord_tone_duration",
+     "kind": "metric",
+     "metric": "harmony.chord_tone_duration",
+     "value": 0.9000628535512256
+    },
+    {
+     "id": "M-harmony.accented_nct_resolution",
+     "kind": "metric",
+     "metric": "harmony.accented_nct_resolution",
+     "value": 0.4
+    },
+    {
+     "id": "M-harmony.change_rate",
+     "kind": "metric",
+     "metric": "harmony.change_rate",
+     "value": 0.24553571428571427
+    },
+    {
+     "id": "M-harmony.common_tone_retention",
+     "kind": "metric",
+     "metric": "harmony.common_tone_retention",
+     "value": 0.2606060606060607
+    },
+    {
+     "id": "M-harmony.progression_entropy",
+     "kind": "metric",
+     "metric": "harmony.progression_entropy",
+     "value": 0.5521581545964057
+    },
+    {
+     "id": "M-harmony.cadence_coverage",
+     "kind": "metric",
+     "metric": "harmony.cadence_coverage",
+     "value": 1.0
+    },
+    {
+     "id": "M-voice.assignment_cost",
+     "kind": "metric",
+     "metric": "voice.assignment_cost",
+     "value": 0.274390243902439
+    },
+    {
+     "id": "M-voice.outer_contrary_motion",
+     "kind": "metric",
+     "metric": "voice.outer_contrary_motion",
+     "value": 0.59375
+    },
+    {
+     "id": "M-voice.crossing_rate",
+     "kind": "metric",
+     "metric": "voice.crossing_rate",
+     "value": 0.05357142857142857
+    },
+    {
+     "id": "M-voice.spacing_wide_rate",
+     "kind": "metric",
+     "metric": "voice.spacing_wide_rate",
+     "value": 0.0
+    },
+    {
+     "id": "M-voice.unresolved_tendency",
+     "kind": "metric",
+     "metric": "voice.unresolved_tendency",
+     "value": 1.0
+    },
+    {
+     "id": "M-voice.parallel_perfect_rate",
+     "kind": "metric",
+     "metric": "voice.parallel_perfect_rate",
+     "value": 0.0
+    },
+    {
+     "id": "M-tension.pc_dispersion",
+     "kind": "metric",
+     "metric": "tension.pc_dispersion",
+     "value": 0.33514162282023774
+    },
+    {
+     "id": "M-tension.centroid_motion",
+     "kind": "metric",
+     "metric": "tension.centroid_motion",
+     "value": 0.168401400160548
+    },
+    {
+     "id": "M-tension.key_distance",
+     "kind": "metric",
+     "metric": "tension.key_distance",
+     "value": 0.13648304420778448
+    },
+    {
+     "id": "M-tension.resolution_lag",
+     "kind": "metric",
+     "metric": "tension.resolution_lag",
+     "value": 0.125
+    },
+    {
+     "id": "M-rhythm.onset_entropy",
+     "kind": "metric",
+     "metric": "rhythm.onset_entropy",
+     "value": 0.9327970107371761
+    },
+    {
+     "id": "M-rhythm.ioi_median",
+     "kind": "metric",
+     "metric": "rhythm.ioi_median",
+     "value": 0.125
+    },
+    {
+     "id": "M-rhythm.duration_entropy",
+     "kind": "metric",
+     "metric": "rhythm.duration_entropy",
+     "value": 0.23158531138867133
+    },
+    {
+     "id": "M-rhythm.lhl_syncopation",
+     "kind": "metric",
+     "metric": "rhythm.lhl_syncopation",
+     "value": 0.03694915254237288
+    },
+    {
+     "id": "M-rhythm.pattern_similarity",
+     "kind": "metric",
+     "metric": "rhythm.pattern_similarity",
+     "value": 0.8059253246753246
+    },
+    {
+     "id": "M-rhythm.metric_accent_alignment",
+     "kind": "metric",
+     "metric": "rhythm.metric_accent_alignment",
+     "value": 0.8881995124805061
+    },
+    {
+     "id": "M-groove.kick_bass_alignment",
+     "kind": "metric",
+     "metric": "groove.kick_bass_alignment",
+     "value": 0.4735945485519591
+    },
+    {
+     "id": "M-groove.complementary_coverage",
+     "kind": "metric",
+     "metric": "groove.complementary_coverage",
+     "value": 0.0
+    },
+    {
+     "id": "M-groove.accent_agreement",
+     "kind": "metric",
+     "metric": "groove.accent_agreement",
+     "value": 0.5645163496585193
+    },
+    {
+     "id": "M-groove.onset_collision_density",
+     "kind": "metric",
+     "metric": "groove.onset_collision_density",
+     "value": 0.7887323943661971
+    },
+    {
+     "id": "M-groove.timing_deviation",
+     "kind": "metric",
+     "metric": "groove.timing_deviation",
+     "value": 0.0
+    },
+    {
+     "id": "M-texture.polyphony_mean",
+     "kind": "metric",
+     "metric": "texture.polyphony_mean",
+     "value": 0.1883848133848134
+    },
+    {
+     "id": "M-texture.polyphony_variance",
+     "kind": "metric",
+     "metric": "texture.polyphony_variance",
+     "value": 0.10758530912669527
+    },
+    {
+     "id": "M-texture.empty_beat_rate",
+     "kind": "metric",
+     "metric": "texture.empty_beat_rate",
+     "value": 0.0
+    },
+    {
+     "id": "M-texture.sustained_overlap",
+     "kind": "metric",
+     "metric": "texture.sustained_overlap",
+     "value": 0.44642857142857145
+    },
+    {
+     "id": "M-texture.register_occupancy",
+     "kind": "metric",
+     "metric": "texture.register_occupancy",
+     "value": 0.28012387387387383
+    },
+    {
+     "id": "M-texture.active_track_variance",
+     "kind": "metric",
+     "metric": "texture.active_track_variance",
+     "value": 0.030612244897959332
+    },
+    {
+     "id": "M-texture.density_arc",
+     "kind": "metric",
+     "metric": "texture.density_arc",
+     "value": 0.7655179905666984
+    },
+    {
+     "id": "M-form.self_similarity_mean",
+     "kind": "metric",
+     "metric": "form.self_similarity_mean",
+     "value": 0.5190630561141982
+    },
+    {
+     "id": "M-form.repeated_block_coverage",
+     "kind": "metric",
+     "metric": "form.repeated_block_coverage",
+     "value": 1.0
+    },
+    {
+     "id": "M-form.section_contrast",
+     "kind": "metric",
+     "metric": "form.section_contrast",
+     "value": 0.5083346389187187
+    },
+    {
+     "id": "M-form.motif_recurrence",
+     "kind": "metric",
+     "metric": "form.motif_recurrence",
+     "value": 1.0
+    },
+    {
+     "id": "M-form.boundary_novelty",
+     "kind": "metric",
+     "metric": "form.boundary_novelty",
+     "value": 0.45959966990526524
+    },
+    {
+     "id": "M-development.motif_edit_distance",
+     "kind": "metric",
+     "metric": "development.motif_edit_distance",
+     "value": 0.7613636363636364
+    },
+    {
+     "id": "M-development.transformation_diversity",
+     "kind": "metric",
+     "metric": "development.transformation_diversity",
+     "value": 0.14285714285714285
+    },
+    {
+     "id": "M-development.thematic_return_timing",
+     "kind": "metric",
+     "metric": "development.thematic_return_timing",
+     "value": 0.25
+    },
+    {
+     "id": "M-development.novelty_ratio",
+     "kind": "metric",
+     "metric": "development.novelty_ratio",
+     "value": 0.3854748603351955
+    },
+    {
+     "id": "M-development.repetition_balance",
+     "kind": "metric",
+     "metric": "development.repetition_balance",
+     "value": 0.08884297520661158
+    },
+    {
+     "id": "M-expressive.velocity_contour_correlation",
+     "kind": "metric",
+     "metric": "expressive.velocity_contour_correlation",
+     "value": 0.5173466737110535
+    },
+    {
+     "id": "M-expressive.dynamic_range",
+     "kind": "metric",
+     "metric": "expressive.dynamic_range",
+     "value": 0.18463557439935388
+    },
+    {
+     "id": "M-expressive.articulation_ratio",
+     "kind": "metric",
+     "metric": "expressive.articulation_ratio",
+     "value": 0.8546153668716188
+    },
+    {
+     "id": "M-expressive.tempo_deviation",
+     "kind": "metric",
+     "metric": "expressive.tempo_deviation",
+     "value": 0.0
+    },
+    {
+     "id": "M-expressive.phrase_end_lengthening",
+     "kind": "metric",
+     "metric": "expressive.phrase_end_lengthening",
+     "value": 0.48157894736842105
+    },
+    {
+     "id": "M-expressive.accent_consistency",
+     "kind": "metric",
+     "metric": "expressive.accent_consistency",
+     "value": 0.44982619102153
+    },
+    {
+     "id": "M-audio.rms_dbfs",
+     "kind": "metric",
+     "metric": "audio.rms_dbfs",
+     "value": 0.6750060942325812
+    },
+    {
+     "id": "M-audio.peak_dbfs",
+     "kind": "metric",
+     "metric": "audio.peak_dbfs",
+     "value": 0.9348849299607206
+    },
+    {
+     "id": "M-audio.clipping_ratio",
+     "kind": "metric",
+     "metric": "audio.clipping_ratio",
+     "value": 0.0
+    },
+    {
+     "id": "M-audio.crest_factor_db",
+     "kind": "metric",
+     "metric": "audio.crest_factor_db",
+     "value": 0.7439850763533915
+    },
+    {
+     "id": "M-audio.silence_fraction",
+     "kind": "metric",
+     "metric": "audio.silence_fraction",
+     "value": 0.007328271234328095
+    },
+    {
+     "id": "M-audio.transient_density",
+     "kind": "metric",
+     "metric": "audio.transient_density",
+     "value": 0.06460176991150443
+    },
+    {
+     "id": "M-audio.spectral_centroid_hz",
+     "kind": "metric",
+     "metric": "audio.spectral_centroid_hz",
+     "value": 0.27364343539648467
+    },
+    {
+     "id": "M-song.hook_recurrence",
+     "kind": "metric",
+     "metric": "song.hook_recurrence",
+     "value": 1.0
+    },
+    {
+     "id": "M-song.hook_distinctiveness",
+     "kind": "metric",
+     "metric": "song.hook_distinctiveness",
+     "value": 0.8571428571428572
+    },
+    {
+     "id": "M-song.melody_chord_tone_time",
+     "kind": "metric",
+     "metric": "song.melody_chord_tone_time",
+     "value": 0.7083333333333334
+    },
+    {
+     "id": "M-song.melody_strong_beat_chord_tones",
+     "kind": "metric",
+     "metric": "song.melody_strong_beat_chord_tones",
+     "value": 0.868421052631579
+    },
+    {
+     "id": "M-song.melody_in_scale_time",
+     "kind": "metric",
+     "metric": "song.melody_in_scale_time",
+     "value": 1.0
+    },
+    {
+     "id": "M-song.melody_fit_section_min",
+     "kind": "metric",
+     "metric": "song.melody_fit_section_min",
+     "value": 0.5
+    },
+    {
+     "id": "M-song.section_contrast",
+     "kind": "metric",
+     "metric": "song.section_contrast",
+     "value": 0.08915616146585015
+    },
+    {
+     "id": "M-song.energy_curve_fit",
+     "kind": "metric",
+     "metric": "song.energy_curve_fit",
+     "value": 0.8449102454941346
+    },
+    {
+     "id": "M-seam.pitch_jump",
+     "kind": "metric",
+     "metric": "seam.pitch_jump",
+     "value": 0.6833333333333332
+    },
+    {
+     "id": "M-seam.density_step",
+     "kind": "metric",
+     "metric": "seam.density_step",
+     "value": 0.08738048005125805
+    },
+    {
+     "id": "M-seam.harmonic_continuity",
+     "kind": "metric",
+     "metric": "seam.harmonic_continuity",
+     "value": 0.22857142857142856
+    },
+    {
+     "id": "M-seam.closing_long_note",
+     "kind": "metric",
+     "metric": "seam.closing_long_note",
+     "value": 0.5
+    },
+    {
+     "id": "M-seam.closing_tonic",
+     "kind": "metric",
+     "metric": "seam.closing_tonic",
+     "value": 0.5
+    },
+    {
+     "id": "F1",
+     "kind": "located",
+     "metric": "interval.gap_fill",
+     "section": "INTRO",
+     "value": 0.0606
+    },
+    {
+     "id": "F2",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "INTRO",
+     "value": 0.8594
+    },
+    {
+     "id": "F3",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "INTRO",
+     "value": 0.8444
+    },
+    {
+     "id": "F4",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "INTRO",
+     "value": 0.0071
+    },
+    {
+     "id": "F5",
+     "kind": "located",
+     "metric": "harmony.chord_tone_ratio",
+     "section": "VERSE1",
+     "value": 0.4615
+    },
+    {
+     "id": "F6",
+     "kind": "located",
+     "metric": "interval.gap_fill",
+     "section": "CHORUS1",
+     "value": 1.0
+    },
+    {
+     "id": "F7",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "CHORUS1",
+     "value": 0.5896
+    },
+    {
+     "id": "F8",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "INTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F9",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "INTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F10",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "INTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F11",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "INTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F12",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F13",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F14",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F15",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F16",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "OUTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F17",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "OUTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F18",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "OUTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F19",
+     "kind": "located",
+     "metric": "melody.leap_recovery",
+     "section": "OUTRO",
+     "value": 1.0
+    },
+    {
+     "id": "F20",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE1",
+     "value": 0.3889
+    },
+    {
+     "id": "F21",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE1",
+     "value": 0.3889
+    },
+    {
+     "id": "F22",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "VERSE1",
+     "value": 0.6031
+    },
+    {
+     "id": "F23",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE1",
+     "value": 0.3333
+    },
+    {
+     "id": "F24",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE1",
+     "value": 0.3333
+    },
+    {
+     "id": "F25",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "VERSE2",
+     "value": 0.6203
+    },
+    {
+     "id": "F26",
+     "kind": "located",
+     "metric": "rhythm.accent_alignment",
+     "section": "OUTRO",
+     "value": 0.6159
+    },
+    {
+     "id": "F27",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE2",
+     "value": 0.2308
+    },
+    {
+     "id": "F28",
+     "kind": "located",
+     "metric": "harmony.dissonance_rate",
+     "section": "VERSE2",
+     "value": 0.2308
+    },
+    {
+     "id": "F29",
+     "kind": "located",
+     "metric": "harmony.chord_tone_ratio",
+     "section": "VERSE1",
+     "value": 0.6667
+    },
+    {
+     "id": "F30",
+     "kind": "located",
+     "metric": "harmony.chord_tone_ratio",
+     "section": "VERSE1",
+     "value": 0.6667
+    },
+    {
+     "id": "F31",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "INTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F32",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "INTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F33",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "INTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F34",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "INTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F35",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "OUTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F36",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "OUTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F37",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "OUTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F38",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "OUTRO",
+     "value": 0.0
+    },
+    {
+     "id": "F39",
+     "kind": "located",
+     "metric": "interval.gap_fill",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F40",
+     "kind": "located",
+     "metric": "interval.gap_fill",
+     "section": "SOLO",
+     "value": 1.0
+    },
+    {
+     "id": "F41",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "SOLO",
+     "value": 0.25
+    },
+    {
+     "id": "F42",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "SOLO",
+     "value": 0.25
+    },
+    {
+     "id": "F43",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "SOLO",
+     "value": 0.25
+    },
+    {
+     "id": "F44",
+     "kind": "located",
+     "metric": "melody.stepwise_ratio",
+     "section": "SOLO",
+     "value": 0.25
+    }
+   ],
+   "sections": [
+    {
+     "end_bar": 4,
+     "id": "S-INTRO",
+     "name": "INTRO",
+     "start_bar": 1
+    },
+    {
+     "end_bar": 12,
+     "id": "S-VERSE1",
+     "name": "VERSE1",
+     "start_bar": 5
+    },
+    {
+     "end_bar": 20,
+     "id": "S-CHORUS1",
+     "name": "CHORUS1",
+     "start_bar": 13
+    },
+    {
+     "end_bar": 28,
+     "id": "S-VERSE2",
+     "name": "VERSE2",
+     "start_bar": 21
+    },
+    {
+     "end_bar": 36,
+     "id": "S-CHORUS2",
+     "name": "CHORUS2",
+     "start_bar": 29
+    },
+    {
+     "end_bar": 44,
+     "id": "S-SOLO",
+     "name": "SOLO",
+     "start_bar": 37
+    },
+    {
+     "end_bar": 52,
+     "id": "S-CHORUS3",
+     "name": "CHORUS3",
+     "start_bar": 45
+    },
+    {
+     "end_bar": 56,
+     "id": "S-OUTRO",
+     "name": "OUTRO",
+     "start_bar": 53
+    }
+   ]
+  },
+  "facts_source": "song",
+  "marked": "interval.gap_fill is 0.061 in bars 1-56. [contradicted: locator] rhythm.accent_alignment is 0.859 in bars 1-56. [contradicted: locator] rhythm.accent_alignment is 0.844 in bars 1-56. [contradicted: locator] melody.stepwise_ratio is 0.007 in bars 1-56. [contradicted: locator] harmony.chord_tone_ratio is 0.462 in bars 5-44. [contradicted: locator] interval.gap_fill is 1.000 in bars 13-52. [contradicted: locator] rhythm.accent_alignment is 0.590 in bar 20. melody.leap_recovery is 1.000 in bar 1. melody.leap_recovery is 1.000 in bar 2. melody.leap_recovery is 1.000 in bar 3. melody.leap_recovery is 1.000 in bar 4. melody.leap_recovery is 1.000 in bar 37. melody.leap_recovery is 1.000 in bar 38. melody.leap_recovery is 1.000 in bar 41. melody.leap_recovery is 1.000 in bar 42. melody.leap_recovery is 1.000 in bar 53. melody.leap_recovery is 1.000 in bar 54. melody.leap_recovery is 1.000 in bar 55. melody.leap_recovery is 1.000 in bar 56. harmony.dissonance_rate is 0.389 in bar 8. harmony.dissonance_rate is 0.389 in bar 12. rhythm.accent_alignment is 0.603 in bar 12. harmony.dissonance_rate is 0.333 in bar 6. [contradicted: number] harmony.dissonance_rate is 0.333 in bar 10. [contradicted: number] rhythm.accent_alignment is 0.620 in bar 28. rhythm.accent_alignment is 0.616 in bar 56. harmony.dissonance_rate is 0.231 in bar 24. harmony.dissonance_rate is 0.231 in bar 28. harmony.chord_tone_ratio is 0.667 in bar 8. [contradicted: number] harmony.chord_tone_ratio is 0.667 in bar 12. [contradicted: number] melody.stepwise_ratio is 0.000 in bar 1. [contradicted: number] melody.stepwise_ratio is 0.000 in bar 2. [contradicted: number] melody.stepwise_ratio is 0.000 in bar 3. [contradicted: number] melody.stepwise_ratio is 0.000 in bar 4. [contradicted: number] melody.stepwise_ratio is 0.000 in bar 53. melody.stepwise_ratio is 0.000 in bar 54. melody.stepwise_ratio is 0.000 in bar 55. melody.stepwise_ratio is 0.000 in bar 56. interval.gap_fill is 1.000 in bar 39. interval.gap_fill is 1.000 in bar 43. melody.stepwise_ratio is 0.250 in bar 38. melody.stepwise_ratio is 0.250 in bar 39. melody.stepwise_ratio is 0.250 in bar 42. melody.stepwise_ratio is 0.250 in bar 43.\r\n",
+  "matches": [
+   {
+    "fact_id": "F1",
+    "label": "contradicted",
+    "locator": "bars 1-56",
+    "measured": 0.0606,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 0.061,
+    "statement": 0
+   },
+   {
+    "fact_id": "F2",
+    "label": "contradicted",
+    "locator": "bars 1-56",
+    "measured": 0.8594,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 0.859,
+    "statement": 1
+   },
+   {
+    "fact_id": "F2",
+    "label": "contradicted",
+    "locator": "bars 1-56",
+    "measured": 0.8594,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 0.844,
+    "statement": 2
+   },
+   {
+    "fact_id": "F4",
+    "label": "contradicted",
+    "locator": "bars 1-56",
+    "measured": 0.0071,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 0.007,
+    "statement": 3
+   },
+   {
+    "fact_id": "F5",
+    "label": "contradicted",
+    "locator": "bars 5-44",
+    "measured": 0.4615,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 0.462,
+    "statement": 4
+   },
+   {
+    "fact_id": "F1",
+    "label": "contradicted",
+    "locator": "bars 13-52",
+    "measured": 0.0606,
+    "reason": "locator",
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 5
+   },
+   {
+    "fact_id": "F7",
+    "label": "supported",
+    "locator": "bars 20-20",
+    "measured": 0.5896,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.59,
+    "statement": 6
+   },
+   {
+    "fact_id": "F8",
+    "label": "supported",
+    "locator": "bars 1-1",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 7
+   },
+   {
+    "fact_id": "F8",
+    "label": "supported",
+    "locator": "bars 2-2",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 8
+   },
+   {
+    "fact_id": "F8",
+    "label": "supported",
+    "locator": "bars 3-3",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 9
+   },
+   {
+    "fact_id": "F8",
+    "label": "supported",
+    "locator": "bars 4-4",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 10
+   },
+   {
+    "fact_id": "F12",
+    "label": "supported",
+    "locator": "bars 37-37",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 11
+   },
+   {
+    "fact_id": "F12",
+    "label": "supported",
+    "locator": "bars 38-38",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 12
+   },
+   {
+    "fact_id": "F12",
+    "label": "supported",
+    "locator": "bars 41-41",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 13
+   },
+   {
+    "fact_id": "F12",
+    "label": "supported",
+    "locator": "bars 42-42",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 14
+   },
+   {
+    "fact_id": "F16",
+    "label": "supported",
+    "locator": "bars 53-53",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 15
+   },
+   {
+    "fact_id": "F16",
+    "label": "supported",
+    "locator": "bars 54-54",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 16
+   },
+   {
+    "fact_id": "F16",
+    "label": "supported",
+    "locator": "bars 55-55",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 17
+   },
+   {
+    "fact_id": "F16",
+    "label": "supported",
+    "locator": "bars 56-56",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 18
+   },
+   {
+    "fact_id": "F20",
+    "label": "supported",
+    "locator": "bars 8-8",
+    "measured": 0.3889,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.389,
+    "statement": 19
+   },
+   {
+    "fact_id": "F20",
+    "label": "supported",
+    "locator": "bars 12-12",
+    "measured": 0.3889,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.389,
+    "statement": 20
+   },
+   {
+    "fact_id": "F22",
+    "label": "supported",
+    "locator": "bars 12-12",
+    "measured": 0.6031,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.603,
+    "statement": 21
+   },
+   {
+    "fact_id": "F20",
+    "label": "contradicted",
+    "locator": "bars 6-6",
+    "measured": 0.3889,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.333,
+    "statement": 22
+   },
+   {
+    "fact_id": "F20",
+    "label": "contradicted",
+    "locator": "bars 10-10",
+    "measured": 0.3889,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.333,
+    "statement": 23
+   },
+   {
+    "fact_id": "F25",
+    "label": "supported",
+    "locator": "bars 28-28",
+    "measured": 0.6203,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.62,
+    "statement": 24
+   },
+   {
+    "fact_id": "F26",
+    "label": "supported",
+    "locator": "bars 56-56",
+    "measured": 0.6159,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.616,
+    "statement": 25
+   },
+   {
+    "fact_id": "F27",
+    "label": "supported",
+    "locator": "bars 24-24",
+    "measured": 0.2308,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.231,
+    "statement": 26
+   },
+   {
+    "fact_id": "F27",
+    "label": "supported",
+    "locator": "bars 28-28",
+    "measured": 0.2308,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.231,
+    "statement": 27
+   },
+   {
+    "fact_id": "F5",
+    "label": "contradicted",
+    "locator": "bars 8-8",
+    "measured": 0.4615,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.667,
+    "statement": 28
+   },
+   {
+    "fact_id": "F5",
+    "label": "contradicted",
+    "locator": "bars 12-12",
+    "measured": 0.4615,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.667,
+    "statement": 29
+   },
+   {
+    "fact_id": "F4",
+    "label": "contradicted",
+    "locator": "bars 1-1",
+    "measured": 0.0071,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 30
+   },
+   {
+    "fact_id": "F4",
+    "label": "contradicted",
+    "locator": "bars 2-2",
+    "measured": 0.0071,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 31
+   },
+   {
+    "fact_id": "F4",
+    "label": "contradicted",
+    "locator": "bars 3-3",
+    "measured": 0.0071,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 32
+   },
+   {
+    "fact_id": "F4",
+    "label": "contradicted",
+    "locator": "bars 4-4",
+    "measured": 0.0071,
+    "reason": "number",
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 33
+   },
+   {
+    "fact_id": "F35",
+    "label": "supported",
+    "locator": "bars 53-53",
+    "measured": 0.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 34
+   },
+   {
+    "fact_id": "F35",
+    "label": "supported",
+    "locator": "bars 54-54",
+    "measured": 0.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 35
+   },
+   {
+    "fact_id": "F35",
+    "label": "supported",
+    "locator": "bars 55-55",
+    "measured": 0.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 36
+   },
+   {
+    "fact_id": "F35",
+    "label": "supported",
+    "locator": "bars 56-56",
+    "measured": 0.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.0,
+    "statement": 37
+   },
+   {
+    "fact_id": "F39",
+    "label": "supported",
+    "locator": "bars 39-39",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 38
+   },
+   {
+    "fact_id": "F39",
+    "label": "supported",
+    "locator": "bars 43-43",
+    "measured": 1.0,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 1.0,
+    "statement": 39
+   },
+   {
+    "fact_id": "F41",
+    "label": "supported",
+    "locator": "bars 38-38",
+    "measured": 0.25,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.25,
+    "statement": 40
+   },
+   {
+    "fact_id": "F41",
+    "label": "supported",
+    "locator": "bars 39-39",
+    "measured": 0.25,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.25,
+    "statement": 41
+   },
+   {
+    "fact_id": "F41",
+    "label": "supported",
+    "locator": "bars 42-42",
+    "measured": 0.25,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.25,
+    "statement": 42
+   },
+   {
+    "fact_id": "F41",
+    "label": "supported",
+    "locator": "bars 43-43",
+    "measured": 0.25,
+    "reason": null,
+    "schema": "mg.critique.match/1",
+    "stated": 0.25,
+    "statement": 43
+   }
+  ],
+  "outcome": "unsupported_present",
+  "schema": "mg.critique.check/1",
+  "statements": [
+   {
+    "begin": 0,
+    "checkable": true,
+    "direction": null,
+    "end": 40,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 0,
+    "locator": {
+     "bars": [
+      1,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "interval.gap_fill",
+    "metric_phrase": null,
+    "number": 0.061,
+    "number_text": "0.061",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "interval.gap_fill is 0.061 in bars 1-56."
+   },
+   {
+    "begin": 41,
+    "checkable": true,
+    "direction": null,
+    "end": 87,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 1,
+    "locator": {
+     "bars": [
+      1,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.859,
+    "number_text": "0.859",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.859 in bars 1-56."
+   },
+   {
+    "begin": 88,
+    "checkable": true,
+    "direction": null,
+    "end": 134,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 2,
+    "locator": {
+     "bars": [
+      1,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.844,
+    "number_text": "0.844",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.844 in bars 1-56."
+   },
+   {
+    "begin": 135,
+    "checkable": true,
+    "direction": null,
+    "end": 179,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 3,
+    "locator": {
+     "bars": [
+      1,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.007,
+    "number_text": "0.007",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.007 in bars 1-56."
+   },
+   {
+    "begin": 180,
+    "checkable": true,
+    "direction": null,
+    "end": 227,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 4,
+    "locator": {
+     "bars": [
+      5,
+      44
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.chord_tone_ratio",
+    "metric_phrase": null,
+    "number": 0.462,
+    "number_text": "0.462",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.chord_tone_ratio is 0.462 in bars 5-44."
+   },
+   {
+    "begin": 228,
+    "checkable": true,
+    "direction": null,
+    "end": 269,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 5,
+    "locator": {
+     "bars": [
+      13,
+      52
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "interval.gap_fill",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "interval.gap_fill is 1.000 in bars 13-52."
+   },
+   {
+    "begin": 270,
+    "checkable": true,
+    "direction": null,
+    "end": 313,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 6,
+    "locator": {
+     "bars": [
+      20,
+      20
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.59,
+    "number_text": "0.590",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.590 in bar 20."
+   },
+   {
+    "begin": 314,
+    "checkable": true,
+    "direction": null,
+    "end": 353,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 7,
+    "locator": {
+     "bars": [
+      1,
+      1
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 1."
+   },
+   {
+    "begin": 354,
+    "checkable": true,
+    "direction": null,
+    "end": 393,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 8,
+    "locator": {
+     "bars": [
+      2,
+      2
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 2."
+   },
+   {
+    "begin": 394,
+    "checkable": true,
+    "direction": null,
+    "end": 433,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 9,
+    "locator": {
+     "bars": [
+      3,
+      3
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 3."
+   },
+   {
+    "begin": 434,
+    "checkable": true,
+    "direction": null,
+    "end": 473,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 10,
+    "locator": {
+     "bars": [
+      4,
+      4
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 4."
+   },
+   {
+    "begin": 474,
+    "checkable": true,
+    "direction": null,
+    "end": 514,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 11,
+    "locator": {
+     "bars": [
+      37,
+      37
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 37."
+   },
+   {
+    "begin": 515,
+    "checkable": true,
+    "direction": null,
+    "end": 555,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 12,
+    "locator": {
+     "bars": [
+      38,
+      38
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 38."
+   },
+   {
+    "begin": 556,
+    "checkable": true,
+    "direction": null,
+    "end": 596,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 13,
+    "locator": {
+     "bars": [
+      41,
+      41
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 41."
+   },
+   {
+    "begin": 597,
+    "checkable": true,
+    "direction": null,
+    "end": 637,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 14,
+    "locator": {
+     "bars": [
+      42,
+      42
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 42."
+   },
+   {
+    "begin": 638,
+    "checkable": true,
+    "direction": null,
+    "end": 678,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 15,
+    "locator": {
+     "bars": [
+      53,
+      53
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 53."
+   },
+   {
+    "begin": 679,
+    "checkable": true,
+    "direction": null,
+    "end": 719,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 16,
+    "locator": {
+     "bars": [
+      54,
+      54
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 54."
+   },
+   {
+    "begin": 720,
+    "checkable": true,
+    "direction": null,
+    "end": 760,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 17,
+    "locator": {
+     "bars": [
+      55,
+      55
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 55."
+   },
+   {
+    "begin": 761,
+    "checkable": true,
+    "direction": null,
+    "end": 801,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 18,
+    "locator": {
+     "bars": [
+      56,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.leap_recovery",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.leap_recovery is 1.000 in bar 56."
+   },
+   {
+    "begin": 802,
+    "checkable": true,
+    "direction": null,
+    "end": 844,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 19,
+    "locator": {
+     "bars": [
+      8,
+      8
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.389,
+    "number_text": "0.389",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.389 in bar 8."
+   },
+   {
+    "begin": 845,
+    "checkable": true,
+    "direction": null,
+    "end": 888,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 20,
+    "locator": {
+     "bars": [
+      12,
+      12
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.389,
+    "number_text": "0.389",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.389 in bar 12."
+   },
+   {
+    "begin": 889,
+    "checkable": true,
+    "direction": null,
+    "end": 932,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 21,
+    "locator": {
+     "bars": [
+      12,
+      12
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.603,
+    "number_text": "0.603",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.603 in bar 12."
+   },
+   {
+    "begin": 933,
+    "checkable": true,
+    "direction": null,
+    "end": 975,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 22,
+    "locator": {
+     "bars": [
+      6,
+      6
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.333,
+    "number_text": "0.333",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.333 in bar 6."
+   },
+   {
+    "begin": 976,
+    "checkable": true,
+    "direction": null,
+    "end": 1019,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 23,
+    "locator": {
+     "bars": [
+      10,
+      10
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.333,
+    "number_text": "0.333",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.333 in bar 10."
+   },
+   {
+    "begin": 1020,
+    "checkable": true,
+    "direction": null,
+    "end": 1063,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 24,
+    "locator": {
+     "bars": [
+      28,
+      28
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.62,
+    "number_text": "0.620",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.620 in bar 28."
+   },
+   {
+    "begin": 1064,
+    "checkable": true,
+    "direction": null,
+    "end": 1107,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 25,
+    "locator": {
+     "bars": [
+      56,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "rhythm.accent_alignment",
+    "metric_phrase": null,
+    "number": 0.616,
+    "number_text": "0.616",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "rhythm.accent_alignment is 0.616 in bar 56."
+   },
+   {
+    "begin": 1108,
+    "checkable": true,
+    "direction": null,
+    "end": 1151,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 26,
+    "locator": {
+     "bars": [
+      24,
+      24
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.231,
+    "number_text": "0.231",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.231 in bar 24."
+   },
+   {
+    "begin": 1152,
+    "checkable": true,
+    "direction": null,
+    "end": 1195,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 27,
+    "locator": {
+     "bars": [
+      28,
+      28
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.dissonance_rate",
+    "metric_phrase": null,
+    "number": 0.231,
+    "number_text": "0.231",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.dissonance_rate is 0.231 in bar 28."
+   },
+   {
+    "begin": 1196,
+    "checkable": true,
+    "direction": null,
+    "end": 1239,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 28,
+    "locator": {
+     "bars": [
+      8,
+      8
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.chord_tone_ratio",
+    "metric_phrase": null,
+    "number": 0.667,
+    "number_text": "0.667",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.chord_tone_ratio is 0.667 in bar 8."
+   },
+   {
+    "begin": 1240,
+    "checkable": true,
+    "direction": null,
+    "end": 1284,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 29,
+    "locator": {
+     "bars": [
+      12,
+      12
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "harmony.chord_tone_ratio",
+    "metric_phrase": null,
+    "number": 0.667,
+    "number_text": "0.667",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "harmony.chord_tone_ratio is 0.667 in bar 12."
+   },
+   {
+    "begin": 1285,
+    "checkable": true,
+    "direction": null,
+    "end": 1325,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 30,
+    "locator": {
+     "bars": [
+      1,
+      1
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 1."
+   },
+   {
+    "begin": 1326,
+    "checkable": true,
+    "direction": null,
+    "end": 1366,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 31,
+    "locator": {
+     "bars": [
+      2,
+      2
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 2."
+   },
+   {
+    "begin": 1367,
+    "checkable": true,
+    "direction": null,
+    "end": 1407,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 32,
+    "locator": {
+     "bars": [
+      3,
+      3
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 3."
+   },
+   {
+    "begin": 1408,
+    "checkable": true,
+    "direction": null,
+    "end": 1448,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 33,
+    "locator": {
+     "bars": [
+      4,
+      4
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 4."
+   },
+   {
+    "begin": 1449,
+    "checkable": true,
+    "direction": null,
+    "end": 1490,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 34,
+    "locator": {
+     "bars": [
+      53,
+      53
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 53."
+   },
+   {
+    "begin": 1491,
+    "checkable": true,
+    "direction": null,
+    "end": 1532,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 35,
+    "locator": {
+     "bars": [
+      54,
+      54
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 54."
+   },
+   {
+    "begin": 1533,
+    "checkable": true,
+    "direction": null,
+    "end": 1574,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 36,
+    "locator": {
+     "bars": [
+      55,
+      55
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 55."
+   },
+   {
+    "begin": 1575,
+    "checkable": true,
+    "direction": null,
+    "end": 1616,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 37,
+    "locator": {
+     "bars": [
+      56,
+      56
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.0,
+    "number_text": "0.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.000 in bar 56."
+   },
+   {
+    "begin": 1617,
+    "checkable": true,
+    "direction": null,
+    "end": 1654,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 38,
+    "locator": {
+     "bars": [
+      39,
+      39
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "interval.gap_fill",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "interval.gap_fill is 1.000 in bar 39."
+   },
+   {
+    "begin": 1655,
+    "checkable": true,
+    "direction": null,
+    "end": 1692,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 39,
+    "locator": {
+     "bars": [
+      43,
+      43
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "interval.gap_fill",
+    "metric_phrase": null,
+    "number": 1.0,
+    "number_text": "1.000",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "interval.gap_fill is 1.000 in bar 43."
+   },
+   {
+    "begin": 1693,
+    "checkable": true,
+    "direction": null,
+    "end": 1734,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 40,
+    "locator": {
+     "bars": [
+      38,
+      38
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.25,
+    "number_text": "0.250",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.250 in bar 38."
+   },
+   {
+    "begin": 1735,
+    "checkable": true,
+    "direction": null,
+    "end": 1776,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 41,
+    "locator": {
+     "bars": [
+      39,
+      39
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.25,
+    "number_text": "0.250",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.250 in bar 39."
+   },
+   {
+    "begin": 1777,
+    "checkable": true,
+    "direction": null,
+    "end": 1818,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 42,
+    "locator": {
+     "bars": [
+      42,
+      42
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.25,
+    "number_text": "0.250",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.250 in bar 42."
+   },
+   {
+    "begin": 1819,
+    "checkable": true,
+    "direction": null,
+    "end": 1860,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 43,
+    "locator": {
+     "bars": [
+      43,
+      43
+     ],
+     "note": null,
+     "ordinal_section": null,
+     "section": null,
+     "track": null
+    },
+    "metric": "melody.stepwise_ratio",
+    "metric_phrase": null,
+    "number": 0.25,
+    "number_text": "0.250",
+    "other_metrics": [],
+    "percent": false,
+    "precision": 5e-04,
+    "reason": null,
+    "schema": "mg.critique.statement/1",
+    "text": "melody.stepwise_ratio is 0.250 in bar 43."
+   }
+  ]
+ },
+ "revision": "rev_01a25440-e8f8-7aa5-b757-edf13d8898e1",
+ "schema": "mg.studio.cli/1",
+ "warnings": [
+  "input: mgl.sem.role_mismatch: engine 'comp_ostinato' is not designed for role 'guitar'"
+ ]
+}

@@ -48,6 +48,12 @@ std::map<std::string, mg::Json> constantsWith(const EntryDef& e, const Args& a, 
     if (!doc || !doc->isObject())
         throw EvidenceError(kExitValidation, "entry.validation.overrides", "test overrides: not a JSON object " + why);
     for (const auto& [name, v] : doc->asObject()) {
+        if (name == kPlantedRaise) {  // the R8 test-mode throw hook (entry.h): a type name, never a constant
+            if (!v.isString() || v.asString().empty())
+                throw EvidenceError(kExitValidation, "entry.validation.override_fixed",
+                                    std::string("test overrides: ") + kPlantedRaise + " must name a Python exception type");
+            continue;
+        }
         const Constant* k = nullptr;
         for (const auto& c : e.constants)
             if (c.name == name) k = &c;
@@ -148,6 +154,9 @@ Command analyzeCommand() {
             throw EvidenceError(kExitUsage, "entry.usage.stage", "--stage " + in.stage + ": no stage of that name for " + e.id);
         if (const auto code = a.value("code")) in.code = *code;
         EntryOutput out;
+        if (in.overrides.isObject() && in.overrides.contains(kPlantedRaise))  // R8 test-mode throw hook (dry only)
+            throw EvidenceError(kExitInternal, "entry.analysis_error",
+                                in.overrides[kPlantedRaise].asString() + ": planted raise (test overrides)");
         try {
             out = e.analyze(in);
         } catch (const EvidenceError&) {
@@ -171,6 +180,7 @@ Command analyzeCommand() {
         r["cluster_bootstraps"] = out.clusterBootstraps;
         r["written"] = out.written;
         r["stats_calls"] = out.statsCalls;
+        r["inputs_read"] = out.inputsRead;
         r["overrides"] = in.overrides;
         return Outcome::ok(r);
     };
@@ -307,6 +317,24 @@ const mg::Json& needArray(const mg::Json& obj, const std::string& key, const std
 const mg::Json& needString(const mg::Json& obj, const std::string& key, const std::string& where, const std::string& file) {
     const mg::Json& v = need(obj, key, where, file);
     return typed(v, v.isString(), "a string", key, where, file);
+}
+
+std::optional<std::string> readRunInput(const EntryInput& in, EntryOutput& out, const std::string& rel) {
+    const fs::path given = pathFromUtf8(rel);
+    const fs::path full = (in.runDir / given).lexically_normal();
+    const fs::path inside = full.lexically_relative(in.runDir);
+    const std::string first = inside.empty() ? std::string() : pathToUtf8(*inside.begin());
+    if (rel.empty() || given.is_absolute() || given.has_root_name() || given.has_root_directory() || inside.empty() ||
+        first == ".." || first == ".")
+        throw EvidenceError(kExitRefused, "entry.refused.outside_run",
+                            "the studio-written input " + rel + " is outside the run folder");
+    auto bytes = readBytes(full);
+    if (!bytes) return std::nullopt;
+    mg::Json row = mg::Json::object();
+    row["path"] = mg::Json(pathToUtf8(inside));
+    row["sha256"] = mg::Json(sha256(*bytes));
+    out.inputsRead.push(row);
+    return bytes;
 }
 
 void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& name, const mg::Json& doc) {

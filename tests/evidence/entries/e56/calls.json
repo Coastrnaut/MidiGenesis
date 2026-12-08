@@ -1,0 +1,61 @@
+{
+ "adherence.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "adherence",
+   "--plan",
+   "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+   "--brief",
+   "brief-P001.json",
+   "--score",
+   "00001.mid"
+  ],
+  "exit": 0
+ },
+ "corpus-read.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "corpus",
+   "read",
+   "--root",
+   ".",
+   "--kind",
+   "cell"
+  ],
+  "exit": 0
+ },
+ "lab-critique-loop.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "lab",
+   "critique-loop",
+   "--song",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl",
+   "--compile-seed",
+   "2026",
+   "--seed",
+   "2026",
+   "--mode",
+   "a1"
+  ],
+  "exit": 0
+ },
+ "snapshot.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "snapshot",
+   "--input",
+   "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl",
+   "--seed",
+   "2026",
+   "--out",
+   "00001.mid",
+   "--overwrite"
+  ],
+  "exit": 0
+ }
+}

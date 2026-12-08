@@ -1,0 +1,68 @@
+{
+ "help.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "--help"
+  ],
+  "exit": 0
+ },
+ "mgl-fuzz-mode-bytes.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "mgl",
+   "fuzz",
+   "--mode",
+   "bytes",
+   "--cases",
+   "50",
+   "--seed",
+   "20261204",
+   "--mgl",
+   "tests/fixtures/r6/main/songs/main-01.mgl"
+  ],
+  "exit": 0
+ },
+ "mgl-fuzz-mode-grammar.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "mgl",
+   "fuzz",
+   "--mode",
+   "grammar",
+   "--cases",
+   "100",
+   "--seed",
+   "20261204"
+  ],
+  "exit": 0
+ },
+ "mgl-fuzz-mode-uniform.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "mgl",
+   "fuzz",
+   "--mode",
+   "uniform",
+   "--cases",
+   "80",
+   "--seed",
+   "20261205"
+  ],
+  "exit": 0
+ },
+ "mgl-roundtrip.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "mgl",
+   "roundtrip",
+   "--mgl",
+   "tests/fixtures/r6/main/songs/main-01.mgl"
+  ],
+  "exit": 0
+ }
+}

@@ -1,0 +1,123 @@
+{
+ "help.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "--help"
+  ],
+  "exit": 0
+ },
+ "theory-check-input-2.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--input",
+   "out/r6-dry/E-51/split/hn.cadence_midphrase-chorale-k01min-0207.mgl",
+   "--rules",
+   "cad.type",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-check-input.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--input",
+   "out/r6-dry/E-51/split/cd.hc-chorale-k02min-0197.mgl",
+   "--rules",
+   "cad.type",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-check-notes-2.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--notes",
+   "out/r6-dry/E-51/songs/main-01_s20261203.notes.json",
+   "--rules",
+   "vl.parallel_fifths,vl.parallel_octaves_unisons,vl.hidden_outer,vl.voice_crossing,vl.spacing_upper,vl.range,vl.unresolved_leading_tone,vl.unresolved_seventh",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-check-notes-3.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--notes",
+   "out/r6-dry/E-51/split/we-10b.notes.json",
+   "--rules",
+   "vl.unresolved_seventh",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-check-notes.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--notes",
+   "out/r6-dry/E-51/split/hn.contrary_fifths-two_voice-k00min-0013.notes.json",
+   "--rules",
+   "vl.parallel_fifths,vl.parallel_octaves_unisons,vl.hidden_outer,vl.voice_crossing,vl.range",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-check-refused.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "check",
+   "--input",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl",
+   "--rules",
+   "vl.parallel_fifths,vl.parallel_octaves_unisons,vl.hidden_outer,vl.voice_crossing,vl.spacing_upper,vl.range,vl.unresolved_leading_tone,vl.unresolved_seventh"
+  ],
+  "exit": 0
+ },
+ "theory-export-notes.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "export-notes",
+   "--input",
+   "tests/fixtures/r6/main/songs/main-02.mgl",
+   "--seed",
+   "20261203",
+   "--out",
+   "out/r6-dry/E-51/songs/main-02_s20261203.notes.json",
+   "--json"
+  ],
+  "exit": 0
+ },
+ "theory-fixtures-generate.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "theory",
+   "fixtures",
+   "generate",
+   "--split",
+   "dev",
+   "--out",
+   "<capture>\\split-gen"
+  ],
+  "exit": 0
+ }
+}

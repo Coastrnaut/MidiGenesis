@@ -614,6 +614,8 @@ class Context:
             self.cluster_bootstraps += result["cluster_bootstraps"]
             for c in result["stats_calls"]:  # MG-706: the methods the C++ analysis called, as stats.CALLS logs them
                 self._append({"kind": "stats", "function": c["function"], "method": c["method"]})
+            # MG-943 T003: the studio-written run files the analysis read (path inside the run folder, sha256)
+            self.inputs_read = getattr(self, "inputs_read", []) + list(result.get("inputs_read") or [])
         elif code == 5 and envelope and envelope["error"]["code"] in ("entry.validation.missing_key",
                                                                       "entry.validation.key_type"):
             # condition 10: a required key of studio output is missing; the run stops for a fix, never an exclusion
@@ -1567,6 +1569,8 @@ class Run:
             man["overrides"] = res["overrides"]
         if self.raw_tables():
             man["raw_tables"] = self.raw_tables()
+        if getattr(self.ctx, "inputs_read", None):  # MG-943 T003: listed only when the analysis read run files
+            man["inputs_read"] = self.ctx.inputs_read
         section = render_section(deviation_report(run_inputs(out, self.root, man)))
         (out / "deviations.md").write_bytes(merge_section("\n".join(dev) + "\n", section).encode("utf-8"))
         write_json(out / "manifest.json", man)

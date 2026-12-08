@@ -1,0 +1,133 @@
+{
+ "album-duplicates-add-t1.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "add-track",
+   "--project",
+   "<capture>\\album-duplicates",
+   "--mgl",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\lofi_hiphop.mgl",
+   "--id",
+   "t1"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-add-t2.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "add-track",
+   "--project",
+   "<capture>\\album-duplicates",
+   "--mgl",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl",
+   "--id",
+   "t2"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-add-t3.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "add-track",
+   "--project",
+   "<capture>\\album-duplicates",
+   "--mgl",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\lofi_hiphop.mgl",
+   "--id",
+   "t3"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-clear-add-t1.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "add-track",
+   "--project",
+   "<capture>\\album-duplicates-clear",
+   "--mgl",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\lofi_hiphop.mgl",
+   "--id",
+   "t1"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-clear-add-t2.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "add-track",
+   "--project",
+   "<capture>\\album-duplicates-clear",
+   "--mgl",
+   "<capture>\\tests\\fixtures\\mgl\\genres\\pop.mgl",
+   "--id",
+   "t2"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-clear-create.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "create",
+   "--project",
+   "<capture>\\album-duplicates-clear",
+   "--file",
+   "<capture>\\tests\\r6\\autonomy\\album_duplicates\\fixtures\\album-dup.json"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-clear.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "duplicates",
+   "--project",
+   "<capture>\\album-duplicates-clear"
+  ],
+  "exit": 0
+ },
+ "album-duplicates-create.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "create",
+   "--project",
+   "<capture>\\album-duplicates",
+   "--file",
+   "<capture>\\tests\\r6\\autonomy\\album_duplicates\\fixtures\\album-dup.json"
+  ],
+  "exit": 0
+ },
+ "album-duplicates.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "album",
+   "duplicates",
+   "--project",
+   "<capture>\\album-duplicates"
+  ],
+  "exit": 0
+ },
+ "help.json": {
+  "argv": [
+   "midigenesis_ws",
+   "studio",
+   "--help"
+  ],
+  "exit": 0
+ }
+}
