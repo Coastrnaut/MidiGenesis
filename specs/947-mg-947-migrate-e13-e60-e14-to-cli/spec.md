@@ -11,6 +11,30 @@ provider fault grid to the CLI with their equivalence proofs (round7-plan.md M7 
 E13, E60, E14, section 1 conditions 1-10, section 5.5, row O10; shared M1 design D1-D9 in
 specs/930-mg-930-migrate-e02-to-cli/research.md)."
 
+## Clarifications
+
+### Session 2026-12-07
+
+Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
+
+- Q: Which revision is the oracle for the old side of the comparison? → A: main before the M7 script rewrites
+  (99dda71f1, the branch base), exported with `mg_evidence equiv export --old-rev`; each report names the sha.
+- Q: Does E60 check its frozen case set with an extra `studio lab lock-cases` call or in the analysis command? → A: in
+  the analysis command (`entry step --step cases`), through the same core case generator `studio lab lock-cases` wraps
+  (MG-922), so the call log stays the old one (row O10: same calls); the path map names `studio lab lock-cases` as the
+  product command for the same function.
+- Q: How does the analysis read files a studio call wrote with `--out` (E60 snapshot, E14 run manifest), which are not
+  stdout recordings? → A: the step list keeps a copy in the run folder (inputs/) and names it in the steps file with
+  its sha256; the analysis reads it only when the hash matches (else `kept_file.hash_mismatch`, a technical-failure
+  record), as E17 does with its kept SMF.
+- Q: How does E13 learn which recorded sources are absent, given the old script asked the in-process loader? → A: `entry
+  step --step sources` reads the root's source list and reports the absent paths in list order (the loader's
+  `missing_local_sources`); with any absent the step list makes no corpus call.
+- Q: What are the not_run and no-binaries cases, given the new step list needs `mg_evidence` from the binaries? → A:
+  not_run is the runner's record for the entry on a planted root with a missing predecessor, compared old and new; the
+  old no-binaries branches (dry run without `--dev-bin`) cannot occur in the new path, which needs the release folder
+  for `mg_evidence`; this is a declared difference in each report, as in the M1-M4 waves.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - E13 telemetry census as a step list (Priority: P1)
