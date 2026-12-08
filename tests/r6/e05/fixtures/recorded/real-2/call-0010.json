@@ -1,0 +1,62 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan rhythm_count-00.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.contradiction",
+    "column": 72,
+    "hint": "give one duration per motif item (rests included)",
+    "line": 16,
+    "message": "motif has 13 items but rhythm has 12",
+    "path": "/themes/1/rhythm",
+    "severity": "error",
+    "source": "validation"
+   }
+  ],
+  "errors": 1,
+  "file": "rhythm_count-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "fedf88820171520e133f3a9a40c590273abedc35eaf340fd304a37e4a7d844da",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

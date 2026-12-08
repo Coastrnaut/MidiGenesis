@@ -1,0 +1,33 @@
+{
+ "command": "plan apply",
+ "content_hash": "6f40434237e8e335cc039890596f9e8d7bf8be205bc7909a74a205aeeee4fac0",
+ "dry_run": true,
+ "error": {
+  "code": "studio.parse.mgl",
+  "message": "the plan unknown_keyword-01.mgl does not parse (1 error(s), see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.parse.unexpected_token",
+    "column": 1,
+    "hint": "statements start with MGL, COMPOSITION, PPQ, PICKUP, TEMPO, KEY, METER, SECTION, HARMONY, THEME, PHRASE, TRACK or PATCH",
+    "line": 6,
+    "message": "unexpected Identifier 'TEMPOX' at the start of a statement",
+    "path": "",
+    "severity": "error",
+    "source": "parse"
+   }
+  ],
+  "errors": 1,
+  "file": "unknown_keyword-01.mgl",
+  "lint_rules_run": [],
+  "lint_rules_skipped": [],
+  "sha256": "d142ac9f820905de8fe1eaae8f023d5dde6aa18671560263720ce4d14989ed60",
+  "warnings": 0
+ },
+ "revision": "rev_01a25544-c6b3-759c-8904-b67e7372c23a",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

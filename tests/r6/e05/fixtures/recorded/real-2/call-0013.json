@@ -1,0 +1,82 @@
+{
+ "command": "plan apply",
+ "content_hash": "6f40434237e8e335cc039890596f9e8d7bf8be205bc7909a74a205aeeee4fac0",
+ "dry_run": true,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan rhythm_count-01.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.contradiction",
+    "column": 50,
+    "hint": "give one duration per motif item (rests included)",
+    "line": 16,
+    "message": "motif has 7 items but rhythm has 6",
+    "path": "/themes/1/rhythm",
+    "severity": "error",
+    "source": "validation"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 17,
+    "message": "track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range",
+    "path": "/tracks/0",
+    "severity": "warning",
+    "source": "lint"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 20,
+    "message": "track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range",
+    "path": "/tracks/3",
+    "severity": "warning",
+    "source": "lint"
+   }
+  ],
+  "errors": 1,
+  "file": "rhythm_count-01.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "579674c8ec17bcc83d7ceb58ea0813999cc22a0dcde0a805f60a4bb8b1555a45",
+  "warnings": 2
+ },
+ "revision": "rev_01a25544-c946-7a2b-ac7b-765b6aa61fcc",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

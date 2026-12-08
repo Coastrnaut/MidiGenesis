@@ -1,0 +1,114 @@
+{
+ "command": "plan apply",
+ "content_hash": "6f40434237e8e335cc039890596f9e8d7bf8be205bc7909a74a205aeeee4fac0",
+ "dry_run": true,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan duplicate_track-01.mgl has 2 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.duplicate_name",
+    "column": 7,
+    "fixes": [
+     {
+      "edits": [
+       {
+        "end": 1147,
+        "replacement": "ARP_2",
+        "start": 1144
+       }
+      ],
+      "rationale": "rename the later declaration 'ARP' to the unused name 'ARP_2'"
+     }
+    ],
+    "hint": "first declared at line 20; rename one of them",
+    "line": 21,
+    "message": "duplicate track name 'ARP'",
+    "path": "/tracks/4/name",
+    "severity": "error",
+    "source": "validation"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 17,
+    "message": "track 'KEYS' runs engine pad_voice_led without REGISTER, so it may use the whole C2..C7 (36..96) range",
+    "path": "/tracks/0",
+    "severity": "warning",
+    "source": "lint"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 20,
+    "message": "track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range",
+    "path": "/tracks/3",
+    "severity": "warning",
+    "source": "lint"
+   },
+   {
+    "code": "lint.names.duplicate",
+    "column": 1,
+    "hint": "rename this track (for example ARP_2) and update the references that mean it, or merge the two declarations",
+    "line": 21,
+    "message": "track name 'ARP' is already used by the track declared on line 20",
+    "path": "/tracks/4",
+    "severity": "error",
+    "source": "lint"
+   },
+   {
+    "code": "lint.register.missing",
+    "column": 1,
+    "hint": "give it a REGISTER band of about 1-2 octaves that does not overlap the other parts (for example a lead G4..G5, a pad C3..G4)",
+    "line": 21,
+    "message": "track 'ARP' runs engine arp_updown without REGISTER, so it may use the whole C3..C7 (48..96) range",
+    "path": "/tracks/4",
+    "severity": "warning",
+    "source": "lint"
+   }
+  ],
+  "errors": 2,
+  "file": "duplicate_track-01.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "07391810b911d82d2cc8bca5ff719bf14ea740ba0a2eb35ffedf72d923ced5d4",
+  "warnings": 3
+ },
+ "revision": "rev_01a25544-cc10-7b8d-aa92-235298029bda",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

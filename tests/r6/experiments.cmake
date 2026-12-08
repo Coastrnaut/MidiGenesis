@@ -4,6 +4,7 @@
 # studio CLI binaries passed on the command line (the slot or gate Release build; never of record).
 set(_mg_r6x_bins --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
 include("${CMAKE_CURRENT_LIST_DIR}/hb/hb.cmake")  # MG-970..973 HB shared test code
+include("${CMAKE_CURRENT_LIST_DIR}/he/he.cmake")  # MG-980..982 HE shared test code
 
 # Converted evidence-pipeline harnesses (MG-970..973, Round 7 HB): C++ programs on mg_core_tests that run
 # `mg_evidence` as a subprocess on planted roots (tests/r6/hb); the fixture analyses stay Python run by the runner.
@@ -448,12 +449,29 @@ set_tests_properties(research.r6_e64 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-770/771/773/780 (R6-020/021/026/050): E04 detector calibration, E05 validator error rates, E08 kill and recover and
 # E09 seed variance (scripts/experiments/eNN/analysis.py) on simulated studio CLIs and bounded dry runs of the real
 # entries on planted roots with the slot binaries; offline only, never of record (pre-built before MG-769).
-foreach(_mg_r6e IN ITEMS e04 e05 e08 e09)
+foreach(_mg_r6e IN ITEMS e04 e08 e09)
     add_test(NAME research.r6_${_mg_r6e} COMMAND ${Python3_EXECUTABLE} -I
              "${CMAKE_CURRENT_SOURCE_DIR}/r6/${_mg_r6e}/test_${_mg_r6e}.py" ${_mg_r6x_bins})
     set_tests_properties(research.r6_${_mg_r6e} PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_${_mg_r6e}: OK"
                          TIMEOUT 600)
 endforeach()
+# MG-980: research.r6_e05 converted from tests/r6/e05/test_e05.py; `mg_evidence entry describe|step|analyze --entry
+# E05` fed planted and pinned recorded run folders (no studio process), the runner dry run as a subprocess.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME research.r6_e05
+    PROGRAM r6_e05 RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/e05/test_e05.cpp"
+    SUBJECT_HEADERS tools/evidence/entries/entry.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/he/he_entry.h tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS he_test_support hb_test_support
+    FIXTURES tests/r6/e05/fixtures tests/evidence/entries/m6/real
+    OLD_HARNESS tests/r6/e05/test_e05.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py)
+add_test(NAME research.r6_e05 COMMAND mg_core_tests r6_e05 ${_mg_he_args})
+set_tests_properties(research.r6_e05 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e05: OK" TIMEOUT 600)
+endif()
 
 # MG-775 (R6-031): E06 edit contracts (scripts/experiments/e06/analysis.py) on a simulated studio CLI and MCP host (planted
 # refusals, a lost change, a disjoint refusal, a crash, a missing command, a tampered case set) and a dry run of the real
