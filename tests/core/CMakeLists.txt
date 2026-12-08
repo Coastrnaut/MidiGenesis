@@ -807,10 +807,23 @@ set_tests_properties(core.r6_stats_parity_reference PROPERTIES PASS_REGULAR_EXPR
 mg_test_program(mg_core_tests r7_stats_check r6/stats/r7/r7_stats_check.cpp)
 target_link_libraries(r7_stats_check PRIVATE mg_core)
 mg_apply_flags(r7_stats_check)
-foreach(_r7 IN ITEMS portable_math python_rng draw_order)
+# Chore C42: the pins hold the math runtime they were made with (pins/crt.json). core.r7_stats_python_math (was
+# core.r7_stats_portable_math: the values come from the C runtime's erfc/exp/log, so they are not portable) is bit-exact
+# on the pinned runtime and within 4 ULP on another (docs/lab/paper/v2/reproduction-rules.md section 2a).
+foreach(_r7 IN ITEMS python_math python_rng draw_order)
     add_test(NAME core.r7_stats_${_r7} COMMAND mg_core_tests r7_stats_check ${_r7} "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins")
     set_tests_properties(core.r7_stats_${_r7} PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_${_r7}: OK" TIMEOUT 300)
 endforeach()
+# Planted: a forged runtime takes the 4 ULP path and says so; a large-x erfc pin 5 ULP off fails on any runtime.
+add_test(NAME core.r7_stats_python_math_forged_crt COMMAND mg_core_tests r7_stats_check python_math
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins" --crt "ucrtbase 0.0.0.0")
+set_tests_properties(core.r7_stats_python_math_forged_crt PROPERTIES
+    PASS_REGULAR_EXPRESSION "CRT differs from pins: ucrtbase 0.0.0.0 vs ucrtbase 10.0.26100.9711"
+    FAIL_REGULAR_EXPRESSION "MISMATCH;checks failed" TIMEOUT 300)
+add_test(NAME core.r7_stats_python_math_planted_5ulp COMMAND mg_core_tests r7_stats_check python_math
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins" --crt "ucrtbase 0.0.0.0" --plant erfc5)
+set_tests_properties(core.r7_stats_python_math_planted_5ulp PROPERTIES
+    PASS_REGULAR_EXPRESSION "MISMATCH erfc\\(17.33\\) = .* \\(5 ULP\\)" TIMEOUT 300)
 # MG-899: the paired methods against the MG-721 reference files
 add_test(NAME core.r7_stats_paired COMMAND mg_core_tests r7_stats_check paired "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
 set_tests_properties(core.r7_stats_paired PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_paired: OK" TIMEOUT 300)
@@ -824,6 +837,26 @@ add_test(NAME core.r7_stats_adjust COMMAND mg_core_tests r7_stats_check adjust "
 set_tests_properties(core.r7_stats_adjust PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_adjust: OK" TIMEOUT 300)
 add_test(NAME core.r7_stats_bootstrap COMMAND mg_core_tests r7_stats_check bootstrap "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference")
 set_tests_properties(core.r7_stats_bootstrap PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_bootstrap: OK" TIMEOUT 300)
+# MG-903: power, MDE, design analysis and entry sizing against stats.py pins (tests/r6/stats/r7/pins/power.json) and the
+# power_reference.json cases under the test_power.py tolerances
+add_test(NAME core.r7_stats_power COMMAND mg_core_tests r7_stats_check power "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/power_reference.json")
+set_tests_properties(core.r7_stats_power PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_power: OK" TIMEOUT 600)
+# MG-904: specification curves and SVGs against stats.py pins (pins/multiverse.json), planted labels and the hand-built
+# baseline tables (tests/r6/stats/r7/data/multiverse-baseline-*.json)
+add_test(NAME core.r7_stats_multiverse COMMAND mg_core_tests r7_stats_check multiverse "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/pins"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/multiverse_reference.json" "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/data")
+set_tests_properties(core.r7_stats_multiverse PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_multiverse: OK" TIMEOUT 600)
+# MG-905: the 20 method ids against their reference files with the C++ functions, planted failures in a copy of the
+# reference folder, and the full coverage simulation equal to tests/r6/stats/cluster_bootstrap_coverage.json
+add_test(NAME core.r7_stats_validate COMMAND mg_core_tests r7_stats_check validate "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/reference"
+         "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/cluster_bootstrap_coverage.json" "${CMAKE_CURRENT_BINARY_DIR}")
+set_tests_properties(core.r7_stats_validate PROPERTIES PASS_REGULAR_EXPRESSION "r7_stats_validate: OK" TIMEOUT 900)
+
+# Chore C42 (g): the OK line alone never passes an r7 stats test; a MISMATCH or failed-checks line fails it.
+foreach(_r7 IN ITEMS python_math python_rng draw_order paired proportion association adjust bootstrap power multiverse validate)
+    set_tests_properties(core.r7_stats_${_r7} PROPERTIES FAIL_REGULAR_EXPRESSION "MISMATCH;checks failed")
+endforeach()
 
 # MG-660 (R6-047): Qt-free privacy checks. core.r6_tool_result_redaction: planted secrets in tool answers and earlier
 # tool-call inputs never reach the recorded payload (JSON credential fields, third-party keys, cap, musical text kept).
@@ -1140,6 +1173,14 @@ mg_apply_flags(r7_smf_check)
 add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
+# MG-913 (Round 7 G6): the corpus module against corpus.py outputs pinned on planted roots and a synthetic seal stand-in.
+mg_test_program(mg_core_tests r7_corpus_check ${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_check.cpp)
+target_link_libraries(r7_corpus_check PRIVATE mg_core)
+mg_apply_flags(r7_corpus_check)
+add_test(NAME core.r7_corpus COMMAND mg_core_tests r7_corpus_check corpus "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/corpus" "${PROJECT_SOURCE_DIR}"
+         "${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_work")
+add_test(NAME core.r7_corpus_taxonomy COMMAND mg_core_tests r7_corpus_check taxonomy "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/corpus")
+set_tests_properties(core.r7_corpus core.r7_corpus_taxonomy PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_check: OK" TIMEOUT 300)
 
 # MG-918 (Round 7 G3): the plan-text rewrites of studio mgl ablate and plan set against texts pinned from E02/E03
 # (development, synthetic and planted plans only).

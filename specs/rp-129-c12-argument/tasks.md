@@ -11,7 +11,7 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`.
 
 ## Phase 1: Setup
 
-- [X] T001 Read the final C12 reasons (`revised_text`, `argument_note`, links with counted/merged status) from `docs/lab/paper/lit/C12.json` and the C12 rows of `docs/lab/paper/claim-evidence-matrix.csv`; note any wording change since planning in `specs/rp-129-c12-argument/trace.md`
+- [X] T001 Read the final C12 reasons (`revised_text`, `argument_note`, links with counted/merged status) from `docs/lab/paper/evidence/literature/C12.json` and the C12 rows of `docs/lab/paper/claim-evidence-matrix.csv`; note any wording change since planning in `specs/rp-129-c12-argument/trace.md`
 - [X] T002 Read `docs/lab/paper/counterarguments.md` §C12, `docs/lab/paper/experiments.md` §1, §2, §3 (X4) and §4, and `docs/lab/paper/argument-map.md` (read only)
 
 ## Phase 2: Foundational
@@ -59,12 +59,12 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 - [X] T013 Add the false-success counter (a stop reason does not catch a false completion; state checks did) and name Exactly-Once keys (28% to 4%) without the "pending" marker in the counterargument/response per FR-004 (missing)
 - [X] T014 Cite Exactly-Once or Verified Tool Calls in Warrant R3 with "tool side effects" as the limit, and say "two independent groups" per FR-003 (partial)
 - [X] T015 Align the Claim with "predictable and visible", drop all "pending" markers, keep <= 275 words per FR-006 / FR-009 (partial)
-- [X] T016 Adopt the reviewer's `revised_claim` in `docs/lab/paper/lit/C12.json`, fix the stale "two works only" in `gaps` (add: no study tests reservation or no-resend for LLM billing; R3 LLM-agent evidence from two groups), log both in `wording_log` per plan D1 (missing)
+- [X] T016 Adopt the reviewer's `revised_claim` in `docs/lab/paper/evidence/literature/C12.json`, fix the stale "two works only" in `gaps` (add: no study tests reservation or no-resend for LLM billing; R3 LLM-agent evidence from two groups), log both in `wording_log` per plan D1 (missing)
 - [X] T017 Update `specs/rp-129-c12-argument/trace.md` for the revised node per plan: trace (partial)
 
 ## Phase 7: Convergence
 
-- [X] T018 Adopt the red team's proposed claim wording as `revised_claim` in `docs/lab/paper/lit/C12.json` ("bound LLM spend by construction", "mechanically detectable incompleteness", cost in completion and throughput, no net predictability gain measured) with a `wording_log` entry citing RP-149 per FR-006 / redteam-C12 claim_verdict "narrow" (contradicts)
+- [X] T018 Adopt the red team's proposed claim wording as `revised_claim` in `docs/lab/paper/evidence/literature/C12.json` ("bound LLM spend by construction", "mechanically detectable incompleteness", cost in completion and throughput, no net predictability gain measured) with a `wording_log` entry citing RP-149 per FR-006 / redteam-C12 claim_verdict "narrow" (contradicts)
 - [X] T019 Rewrite the node Claim to the narrowed wording (spend bounded by construction; mechanically detectable incompleteness visible; normal-but-incomplete runs not revealed; no net gain measured) in `docs/lab/paper/argument-nodes/C12.md` per FR-001 / FR-006 (contradicts)
 - [X] T020 Replace the node's strongest counterargument with the red team's (spend predictability bought with completion predictability: 95-100% truncation at 2k-8k, multi-call throttling, incidents every ~2 days, normal-ending incompleteness; no net gain measured) and give the honest answer (conceded; spend bounded by construction, completion cost unmeasured); mark merged-only facts "(pending re-review)" per FR-004 / FR-009 / redteam-C12 strongest_counterargument (contradicts)
 - [X] T021 Align Warrant and Qualifiers with the narrowed reasons (R1 truncation cost; R2 serving not spend; R3 true by construction; R4 mechanical terminations only) per FR-002 / FR-003 (partial)
@@ -94,7 +94,7 @@ MVP = US1 (node without edges is not mergeable, so US2 follows immediately). Reo
 **Goal**: paper text for C12 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T036 Verify the code facts of paper-code-mismatches item(s) 2 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/workspace/retry_policy.cpp:60-63, :94; include/midigenesis/workspace/retry_policy.h:45; runWithRetryPolicy called only from tests
-- [X] T037 Correct `docs/lab/paper/lit/C12.json` to match the code, neutrally and without product promises: C12-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T037 Correct `docs/lab/paper/evidence/literature/C12.json` to match the code, neutrally and without product promises: C12-R3 `argument_note`, `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T038 Correct `docs/lab/paper/argument-nodes/C12.md`: Warrant R3: shipped paths never auto-resend uncertain calls; tests-only 5xx policy (<= 275 words, whole file); shorten fields, never drop them
 - [X] T039 Correct the shared paper text that states the same thing: manuscript.md §3.4 retry sentence
 - [X] T040 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C12.json` parses

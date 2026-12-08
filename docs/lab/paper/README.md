@@ -17,7 +17,7 @@ This folder holds the MidiGenesis research paper and the full record behind it: 
 
 ## What is measured, what is design, what is not tested
 
-- **Measured** (with run records): the offline audit in `manuscript.md` (seven preregistered experiments and the replay of 183 recorded LLM plans), and the source audit (reread records and fixes per claim in `audit/`).
+- **Measured** (with run records): the offline audit in `manuscript.md` (seven preregistered experiments and the replay of 183 recorded LLM plans), and the source audit (reread records and fixes per claim in `archive/reread-audit/`).
 - **Design rationale**: the 20 claims and their literature support (`argument-map.md`, `assertionoutline.md`). Literature support is not evidence about MidiGenesis itself.
 - **Fixed but not yet run**: the Round 6 experiments and their grading rules (`v2/decision-rules.md`, `v2/deviation-log.md`, `v2/regrade-worksheet.md`), and the paid supplement (`v2/paid-supplement-draft.md`).
 - **Not tested**: musical quality as judged by people, a matched live comparison of agents or models (limitation L17), general superiority over other systems, and reproduction on a second host (planned, `v2/reproduction-plan.md`).
@@ -28,10 +28,10 @@ This folder holds the MidiGenesis research paper and the full record behind it: 
 |---|---|
 | [adversarial-review.md](adversarial-review.md), [validation-report.md](validation-report.md), [final-audit.md](final-audit.md) | first program-committee style review, validation pass and citation audit (2026-12-03) |
 | [manuscript-node-audit.md](manuscript-node-audit.md), [novelty-matrix.md](novelty-matrix.md) | alignment of the manuscript to the 20 claims; closest-work comparison |
-| [peer-review/](peer-review/) | first simulated referee wave (six reviewer roles), answers G1-G6 and grade decisions |
-| [review2/](review2/) | second simulated referee wave (five roles), fact audits A-E, citation health, answers H1-H6 |
-| [audit/](audit/) | per-claim reread and fix dossiers; `audit/manifest.json` records what was reread |
-| [lit/](lit/) | per-claim literature records, opposing (red-team) literature reviews and review rounds; the candidate searches are kept, including empty ones |
+| [archive/review-wave1/](archive/review-wave1/) | first simulated referee wave (six reviewer roles), answers G1-G6 and grade decisions |
+| [archive/review-wave2/](archive/review-wave2/) | second simulated referee wave (five roles), fact audits A-E, citation health, answers H1-H6 |
+| [archive/reread-audit/](archive/reread-audit/) | per-claim reread and fix dossiers; `archive/reread-audit/manifest.json` records what was reread |
+| [evidence/literature/](evidence/literature/) | per-claim literature records, opposing (red-team) literature reviews and review rounds; the candidate searches are kept, including empty ones |
 | [redteam-register.md](redteam-register.md) | every red-team finding and its disposition |
 | [../research-review.md](../research-review.md) | adversarial review and full-text audit plan, 2026-12-07 (advisory) |
 
@@ -45,8 +45,8 @@ This folder holds the MidiGenesis research paper and the full record behind it: 
 
 | Topic | Authoritative | Derived views (do not edit by hand) |
 |---|---|---|
-| Evidence links and their review verdicts | `lit/C##.json` (worker records) and `lit/review-*.json` (independent reviews) | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `assertionoutline.md`, `counterarguments.md`, `validation-report.md`, `redteam-register.*`, `search-log.jsonl`, `screening.csv`, all written by `tools/integrate.py` |
-| Source register | the same `lit/` records plus `novelty-matrix.md` | `sources.json`, `sources.csv`, `SOURCES.md`, written by `tools/build_sources.py` |
+| Evidence links and their review verdicts | `evidence/literature/C##.json` (worker records) and `evidence/literature/review-*.json` (independent reviews) | `evidence-register.json`, `claim-evidence-matrix.csv`, `bibliography.bib`, `assertionoutline.md`, `counterarguments.md`, `validation-report.md`, `redteam-register.*`, `search-log.jsonl`, `screening.csv`, all written by `tools/integrate.py` |
+| Source register | the same `evidence/literature/` records plus `novelty-matrix.md` | `sources.json`, `sources.csv`, `SOURCES.md`, written by `tools/build_sources.py` |
 | Argument | `argument-nodes/C01..C20.md` (per claim) and `argument-map.md` (combined thesis) | none; `assertionoutline.md` lists the evidence slots |
 | Experiment plan (paper v1) | `preregistration.json` | `experiments.md` narrative |
 | Round 6 grading rules and pre-run notes | `v2/decision-rules.md`, `v2/deviation-log.md`, `v2/regrade-worksheet.*` (all fixed before any result) | `v2/sections-5-7-draft.md` (placeholders) |

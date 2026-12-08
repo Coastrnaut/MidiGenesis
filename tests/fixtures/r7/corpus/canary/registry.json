@@ -1,0 +1,24 @@
+{
+ "schema": "fixture",
+ "count": 3,
+ "codes": [
+  {
+   "code": "lint.range.role_gate",
+   "rule": "track_item",
+   "severity": "error",
+   "stage": "lint"
+  },
+  {
+   "code": "mgl.parse.unexpected_token",
+   "rule": "block",
+   "severity": "error",
+   "stage": "parse"
+  },
+  {
+   "code": "mgl.sem.duplicate_name",
+   "rule": "declaration",
+   "severity": "error",
+   "stage": "semantic"
+  }
+ ]
+}

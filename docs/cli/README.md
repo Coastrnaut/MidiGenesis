@@ -295,6 +295,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio budget set` | open a named budget session with explicit limits (0 = unlimited); an existing session keeps its limits | [catalog](../lab/reference/cli/command-catalog.md#studio-budget-set) |
 | `studio keys list` | the Claude key ring: labels, caps, spend, the active key and the rollover log (never key text) | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-list) |
 | `studio keys add` | add a Claude key under a label; the key is read from --key-from stdin or clipboard, never from the command line | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-add) |
+| `studio keys import` | import every key of a key file (--file PATH) as its own ring entry with the per-key cap; duplicates are skipped, a malformed line is refused by its line number; the file is only read and no key text is ever shown (masked last 4 at most) | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-import) |
 | `studio keys remove` | remove a Claude key: its credential is deleted, its spend stays in the ledger; the next key becomes active | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-remove) |
 | `studio keys caps` | set a key's cap (--cap-usd, above 200 US dollars only with --owner-override) or clear its exhausted mark; the combined cap is fixed | [catalog](../lab/reference/cli/command-catalog.md#studio-keys-caps) |
 | `studio role list` | the 20 role profiles with their curated tool counts (no new role) | [catalog](../lab/reference/cli/command-catalog.md#studio-role-list) |
@@ -362,7 +363,7 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio lab arm` | experimental research command: an MG-286 offline arm (A0-A3) or a parser-only stand-in (P-text, P-hint) for a prompt and seed, or --replay of a recorded report's A0 cells | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-arm) |
 | `studio lab plant` | experimental research command: plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-plant) |
 | `studio lab detect` | experimental research command: run the R6-019 all-voices motif finder or the R6-016 development detector on a song for a motif (planted labels or a track window) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-detect) |
-| `studio lab rank` | experimental research command: rank the .mgl candidate songs of a directory with an R6-010 ranker (--pool DIR --ranker pareto/composite/chebyshev/sweep) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-rank) |
+| `studio lab rank` | experimental research command: rank a pool of candidate songs with an R6-010 ranker (--ranker pareto/composite/chebyshev/sweep): the .mgl files of --pool DIR at one --compile-seed, or one seed per file (repeated --compile-seed), or a plan at each seed (--plan FILE --seeds LIST, or pool.json in DIR); a candidate that does not compile is reported and excluded; ties go to the lowest seed | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-rank) |
 | `studio lab critic-ablation` | experimental research command: MG-281 critic ablation: critique-guided versus random search from a song with equal budgets | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-critic-ablation) |
 | `studio lab critique-loop` | experimental research command: the offline critique iteration (--mode loop) or the MG-281 A1 refinement (--mode a1) on an MGL song | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-critique-loop) |
 | `studio lab qd` | experimental research command: quality-diversity (or novelty, crowding) search from a song with a fixed seed | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-qd) |
@@ -398,6 +399,11 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio smf dump` | the events of a Standard MIDI File as smf.py reads them (--input FILE; --notes, --maps add notes and tempo/metre maps; no song needed) | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-dump) |
 | `studio smf diff` | compare two MIDI files (--a, --b): first differing event, the e07 note comparison with F1 (--what notes) or the tempo and metre maps | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-diff) |
 | `studio smf write` | write a MIDI file from JSON (--from, --out): a dumped song, notes rebuilt into --like SONG, validity voices or an E59 control | [catalog](../lab/reference/cli/command-catalog.md#studio-smf-write) |
+| `studio corpus census` | the census of the recorded LLM data as corpus.py makes it (--out writes it, --check compares with a committed census; read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-corpus-census) |
+| `studio corpus read` | the recorded records by identity (--kind, --source), the single reader of the corpus sources | [catalog](../lab/reference/cli/command-catalog.md#studio-corpus-read) |
+| `studio corpus attributes` | regenerate the prompt attribute sidecars by rule r6-attr-1 and compare them with the committed files and pins (check only) | [catalog](../lab/reference/cli/command-catalog.md#studio-corpus-attributes) |
+| `studio corpus taxonomy` | the MGL error taxonomy of the recorded data (--json-out, --md write it, --check compares) | [catalog](../lab/reference/cli/command-catalog.md#studio-corpus-taxonomy) |
+| `studio corpus holdout-verify` | the seal verdict of the holdout hash file and unseal record (read-only git queries) | [catalog](../lab/reference/cli/command-catalog.md#studio-corpus-holdout-verify) |
 | `studio mgl ablate` | the E02 ablation of an MGL plan as text (--kind full, flat, looped, no-theme, no-register; FOLLOW HARMONY kept): ablated or not_applicable | [catalog](../lab/reference/cli/command-catalog.md#studio-mgl-ablate) |
 | `studio plan set` | set one parameter of an MGL plan as text, as E03 edit_plan does (--param, --value [--energy] [--section] [--probe]) | [catalog](../lab/reference/cli/command-catalog.md#studio-plan-set) |
 | `studio lab control` | an E59 control song shaped like --like SONG (constant, arpeggio or random; seeded, byte-identical to E59) | [catalog](../lab/reference/cli/command-catalog.md#studio-lab-control) |
@@ -408,6 +414,9 @@ One row per studio command. The catalog entry has its parameters, output, exit c
 | `studio stats association` | rank correlations, ICC, AUC, Cliff's delta, kappa, cluster t, correlation matrix and MTMM equal to stats.py | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-association) |
 | `studio stats adjust` | Holm and BH adjustment of a p list, or of every family of a multiplicity registry (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-adjust) |
 | `studio stats bootstrap` | percentile, cluster and BCa bootstrap intervals with the registered seed and draw order | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-bootstrap) |
+| `studio stats power` | power, MDE, design analysis and entry sizing equal to stats.py size_entry and freeze_problem (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-power) |
+| `studio stats multiverse` | specification curve and SVG of a frozen primary from its raw table, equal to stats.py (read only) | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-multiverse) |
+| `studio stats validate` | validates every stats method id against its reference file with the C++ functions; writes validated_methods.json only with --out | [catalog](../lab/reference/cli/command-catalog.md#studio-stats-validate) |
 
 ## Campaigns
 

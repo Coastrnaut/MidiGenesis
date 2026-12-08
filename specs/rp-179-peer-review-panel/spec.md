@@ -30,8 +30,8 @@ cites the paper's key sources, which is where later disputes, failed replication
   C12. HCI and co-creativity: C04 C07 C08 C09 C15 C17 C18 C19. Evaluation statistics and reproducibility: C02 C06 C13
   C14 C16 C20 and the method and results sections. Software systems: C07 C08 C09 C10 C11 C12 C19 C20. Ethics, law and
   creative practice: C03 C05 C10 C14 C18 C19 and the framing. Every claim has at least two reviewers.
-- Q: Where do the outputs live? → A: `docs/lab/paper/peer-review/` (reviewer reports `<field>.md` and `<field>.json`,
-  `oa-calls.jsonl`, `claim-strength.md`, `objections.md`); verifier files `docs/lab/paper/lit/review-round15-*.json`;
+- Q: Where do the outputs live? → A: `docs/lab/paper/archive/review-wave1/` (reviewer reports `<field>.md` and `<field>.json`,
+  `oa-calls.jsonl`, `claim-strength.md`, `objections.md`); verifier files `docs/lab/paper/evidence/literature/review-round15-*.json`;
   downloaded full text in the gitignored `out/rp179/`.
 - Q: Which sources start the citation chase? → A: For each covered claim, the two to four counted links with the
   most weight (direct links first, then those most cited); a reviewer looks at works citing them, newest first, and

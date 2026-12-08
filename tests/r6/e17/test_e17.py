@@ -9,6 +9,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import sys
 import tempfile
@@ -22,7 +23,7 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 import entry_plant as EP  # noqa: E402
 from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders removed, read-only files too)
 
-ANALYSIS = REPO / "scripts" / "experiments" / "e17" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e17" / "analysis.py"  # MG-932 B2: the oracle export
 # Chore C21 (research condition 9): the seams block of real `studio analyze --all` output on a development song
 # (tests/fixtures/album/01_ignition.mgl, seed 20261203, humanize off, groove 0); per-track note lists dropped for size.
 REAL_SEAMS = json.loads((Path(__file__).parent / "fixtures" / "seams-01_ignition.json").read_text(encoding="utf-8"))
@@ -167,6 +168,7 @@ def seams(song, mode, variant):
                      "unknown": {}})
     return {"schema": "mg.seam_report/2", "boundaries": rows, "cadence_scope": "monophonic_tracks",
             "cadence_scope_flags": [], "cadence_quantisation_guard": "v2_onset_pre1",
+            "cadence_voice_separation": "none (planted: no voice separation)",  # chore C29: the key is always printed
             "song": {"seam.cadence_at_boundary": {"value": 0.0}},
             "scored_notes": {"notes_sha256": "n" * 64, "tracks": tracks}}
 
@@ -421,6 +423,27 @@ def main() -> int:
     res, _ = run(mod, plant=poly_real)
     expect(res["outcome"] == "support" and res["out_of_scope"] == ["main-14"],
            f"chore C21: sep/1 read from cadence_voice_separation, as studio prints it: {res.get('reason')}")
+
+    # chore C29 item 5: a seam report with NEITHER sep key is a runner failure naming the unit; an explicit sep/1 under
+    # either key alone still classes
+    def no_sep(song, seed, mode, kind, env, variant):
+        poly(song, seed, mode, kind, env, variant)
+        if song == "main-03" and kind == "unhumanised":
+            del env["result"]["seams"]["cadence_voice_separation"]
+    try:
+        run(mod, plant=no_sep)
+        expect(False, "chore C29: a seam report without either sep key must raise, not read as no sep/1")
+    except KeyError as ex:
+        expect("voice_separation" in str(ex) and "main-03" in str(ex),
+               f"chore C29: the missing sep keys are named with the unit: {ex}")
+
+    def only_old_key(song, seed, mode, kind, env, variant):
+        poly(song, seed, mode, kind, env, variant)
+        del env["result"]["seams"]["cadence_voice_separation"]
+        env["result"]["seams"]["voice_separation"] = "sep/1"
+    res, _ = run(mod, plant=only_old_key)
+    expect(res["outcome"] == "support" and res["out_of_scope"] == ["main-14"],
+           f"chore C29: an explicit sep/1 under voice_separation alone still classes: {res.get('reason')}")
 
     # chore C20: voids and out-of-scope songs stay out of the raw table (fails when that filter is removed)
     def void_and_poly(song, seed, mode, kind, env, variant):

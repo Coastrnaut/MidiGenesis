@@ -135,8 +135,26 @@ tests/r6/mgl/fixits/results.json text eol=lf
 # MG-807 validity fold: index.json pins the sha256 of the exact LF bytes of each card-results file
 docs/lab/engineering/rounds/round6/results/validity/** text eol=lf
 docs/lab/engineering/rounds/round6/validity-summary.md text eol=lf
+# MG-904 multiverse CLI inputs: the declarations pin the SHA-256 of the exact LF raw-table bytes
+tests/r6/stats/r7/data/multiverse-* -text
 # MG-906 (Round 7 G1) mg_evidence fixtures: canonical-form goldens and planted inputs are compared byte for byte
 tests/evidence/** -text
 # MG-929: the synthetic frozen level set is hashed byte for byte (E43 freeze_check reads raw bytes)
 tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
+# MG-913 planted corpus roots: census files_sha256 values are taken over the exact bytes
+tests/fixtures/r7/corpus/** -text
+# MG-914 freeze fixtures: entry, frozen.json and registry hashes are taken over the exact LF bytes
+tests/evidence/freeze/** -text
+tests/evidence/runner/** -text
+tests/evidence/build_record/** -text
+# MG-934 real studio captures (condition 9): manifest.json pins the SHA-256 of the exact LF bytes
+tests/evidence/entries/e59/real/*.json -text
+# Chore C42/CRLF finding (WSL trial 2026-12-07): the R7 plan/lab/smf oracles and the pin manifest pin the SHA-256 of the
+# CRLF bytes of these MGL fixtures (taken on the Windows checkout of record); eol=crlf keeps those bytes in an LF checkout
+tests/fixtures/mgl/register_planner/layered.mgl text eol=crlf
+tests/fixtures/mgl/arrangement/five_minute.mgl text eol=crlf
+tests/fixtures/mgl/compile/reference.mgl text eol=crlf
+tests/fixtures/mgl/format/extended.canonical.mgl text eol=crlf
+tests/fixtures/mgl/harmony/mixed_meter.mgl text eol=crlf
+tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf

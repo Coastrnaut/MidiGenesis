@@ -228,11 +228,21 @@ if(Python3_FOUND)
     # MG-303 ux.task_analysis(_negative): mg_repo_check task-analysis, tests/repo_check/batches/r6-270.cmake (MG-846).
     # MG-867 (R6-291): the MG-290 research backlog check is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
     # MG-317 governance.workspace_adr(_negative): mg_repo_check workspace-adr, tests/repo_check/batches/r6-293.cmake (MG-869).
-    # MG-319: independent SQLite oracle (Python sqlite3, test-time only) executes the schema, seed and negative fixtures.
-    add_test(NAME governance.workspace_schema_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_schema.py")
-    set_tests_properties(governance.workspace_schema_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_schema_oracle: OK")
-    # MG-320: independent hash oracle (Python hashlib) over the envelope components dumped by the core check.
-    add_test(NAME governance.workspace_envelope_oracle COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.py"
+    # MG-319 governance.workspace_schema_oracle: converted to C++ on Qt's SQLite engine by MG-967 (D1), registered in
+    # tests/qt/CMakeLists.txt.
+    # MG-320: independent hash oracle over the envelope components dumped by the core check; MG-967 (Round 7 HA):
+    # converted from Python to C++ with the test-only sha256 and JSON reader of tests/harness (T1).
+    mg_r7_converted_test(
+        NAME governance.workspace_envelope_oracle
+        PROGRAM workspace_envelope_oracle RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_workspace_envelope.cpp"
+        SUBJECT_HEADERS midigenesis/workspace/envelope.h midigenesis/workspace/content_hash.h midigenesis/core/project.h
+                        midigenesis/core/json.h
+        SUBJECT_LIBS mg_core
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/test_workspace_envelope.py)
+    add_test(NAME governance.workspace_envelope_oracle COMMAND mg_core_tests workspace_envelope_oracle
              $<TARGET_FILE:mg_core_tests> --program workspace_envelope_core_check "${CMAKE_CURRENT_BINARY_DIR}/workspace_envelope_oracle")
     set_tests_properties(governance.workspace_envelope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "workspace_envelope_oracle: OK")
     # MG-322/323 governance.workspace_access(_negative, _negative_sql): mg_repo_check workspace-access, tests/repo_check/batches/r6-272.cmake (MG-848).
@@ -249,7 +259,17 @@ if(Python3_FOUND)
     # RP-173 integrity (MG-643 FR-010, MG-619 FR-016): the remaining read-only reconciliation tools (release readiness
     # summary, Round 5 handoff) run under a guard that refuses sockets, ref-writing git commands and writes outside temp; tags
     # and the ledger byte-identical afterwards; the plan lint sources use no file or network API.
-    add_test(NAME governance.reconcile_no_side_effects COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.py")
+    # MG-967 (Round 7 HA): converted from Python to C++ (the guard wrapped Python tools only; none since MG-867).
+    mg_r7_converted_test(
+        NAME governance.reconcile_no_side_effects
+        PROGRAM reconcile_no_side_effects RUNNER mg_core_tests
+        SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_reconcile_no_side_effects.cpp"
+        SUBJECT_HEADERS midigenesis/mgl/lint.h
+        SUBJECT_LIBS mg_core mg_repo_check
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        OLD_HARNESS tests/scripts/test_reconcile_no_side_effects.py)
+    add_test(NAME governance.reconcile_no_side_effects COMMAND mg_core_tests reconcile_no_side_effects)
     # MG-851: the Round 5 handoff check is `mg_repo_check round5-handoff` (binary path in MG_REPO_CHECK_EXE)
     set_tests_properties(governance.reconcile_no_side_effects PROPERTIES PASS_REGULAR_EXPRESSION "reconcile no side effects: OK" TIMEOUT 600
         ENVIRONMENT "MG_REPO_CHECK_EXE=$<TARGET_FILE:mg_repo_check>")
@@ -293,6 +313,15 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/guide/operator_guide.cmake")
 # MG-729 (R6-182) operator wrapper checks (`cmake -P`, planted cases): the verb and template tables of
 # scripts/experiments/studio.py against op-cli.md, catalog validation before any process starts, the one exit table.
 # cli.r6_operator_wrapper_smoke is registered in tests/cli/CMakeLists.txt.
+# MG-905 (Round 7 G7b): scripts/experiments/validated_methods.json equals a fresh `studio stats validate --out` from the
+# repository root; every id validated, bound to a mg::xstats:: function and a studio stats command, one deviation each.
+if(TARGET midigenesis_studio_core)
+    add_test(NAME governance.r7_stats_binding
+             COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_binding" -P "${CMAKE_CURRENT_SOURCE_DIR}/r6/stats/r7/binding.cmake")
+    set_tests_properties(governance.r7_stats_binding PROPERTIES LABELS governance TIMEOUT 600
+        PASS_REGULAR_EXPRESSION "r7_stats_binding: OK")
+endif()
 set(_mg729 "${CMAKE_CURRENT_SOURCE_DIR}/r6/operator/wrapper")
 add_test(NAME governance.r6_operator_wrapper_table
          COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" -P "${_mg729}/wrapper_table.cmake")
@@ -355,6 +384,12 @@ add_test(NAME governance.r6_merge_order COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<
 add_test(NAME governance.r6_spec_frozen_at_gate COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
          "-DREPO=${PROJECT_SOURCE_DIR}"
          "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/spec_frozen" -P "${_mg652}/spec_frozen.cmake")
+# Chore C39 (2026-12-07): `mg_ledger repath` path substitutions accepted by the frozen-spec checks, the registration
+# refusal (owner: the experiment registration is never touched) and `mg_ledger registration-unchanged`, on planted repos.
+add_test(NAME governance.r6_ledger_repath COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>"
+         "-DREPO=${PROJECT_SOURCE_DIR}"
+         "-DSCRATCH=${CMAKE_BINARY_DIR}/r6_process/repath" -P "${_mg652}/repath.cmake")
+set_tests_properties(governance.r6_ledger_repath PROPERTIES TIMEOUT 300)
 set_tests_properties(governance.r6_premerge_freshness governance.r6_ledger_lint PROPERTIES TIMEOUT 300)
 # Throughput rule 3 follow-up (gate AA known-flaky, 2026-12-04): the repository_slot_hook_args and
 # repository_head_fast cases time a real pre-merge check against the 10 s hook limit (MG-842); under parallel ctest
@@ -428,11 +463,19 @@ set(_mg_token_runner "")
 if(TARGET mg_job_run)
     set(_mg_token_runner "-DRUNNER=$<TARGET_FILE:mg_job_run>")
 endif()
+# Staleness checks of the generated files (cmake/regen_generated.cmake, build engineer 2026-12-07) carry the label
+# generated-staleness; agents skip them on group branches (ctest -LE generated-staleness), the gate runs them on main.
+# This test keeps the labelled set equal to the list in that script.
+add_test(NAME governance.generated_staleness_labels
+         COMMAND "${CMAKE_COMMAND}" -DACTION=check-labels "-DBUILD_DIR=${PROJECT_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+                 -P "${PROJECT_SOURCE_DIR}/cmake/regen_generated.cmake")
+set_tests_properties(governance.generated_staleness_labels PROPERTIES TIMEOUT 120
+                     PASS_REGULAR_EXPRESSION "generated-staleness labels: OK [(]5 tests[)]")
 add_test(NAME governance.build_token
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_token"
                  ${_mg_token_runner} -P "${CMAKE_CURRENT_LIST_DIR}/build_token_test.cmake")
 set_tests_properties(governance.build_token PROPERTIES TIMEOUT 120
-                     PASS_REGULAR_EXPRESSION "build token: OK [(]16 cases[)]")
+                     PASS_REGULAR_EXPRESSION "build token: OK [(]25 cases[)]")
 # Chore C6: the token wrapper's job runner (tools/job_run) ends the whole tree when the runner or the wrapper is killed.
 # MG-988 (Round 7 L2): the repository checks on the platform seam (no _WIN32 outside the offline probe's two platform
 # layers; one layer per host) and the agent, slot and gate scripts on the host rule (simulated POSIX host).
@@ -445,6 +488,12 @@ foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
+add_test(NAME governance.r7_corpus_single_reader
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/r7/corpus_single_reader_test.cmake")
+set_tests_properties(governance.r7_corpus_single_reader PROPERTIES TIMEOUT 300 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r7_corpus_single_reader: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-992 (Round 7 L4): Windows-only tests carry the windows_only label and a named reason (MG_SKIP_REASON), run
 # unchanged on Windows and are disabled elsewhere (tests/windows_only.cmake); planted listings in the check's self-test.
 if(TARGET mg_repo_check)
@@ -486,7 +535,7 @@ if(TARGET mg_job_run)
              COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DRUNNER=$<TARGET_FILE:mg_job_run>"
                      "-DPROBE=$<TARGET_FILE:mg_error_mode_probe>"
                      "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/job_run" -P "${CMAKE_CURRENT_LIST_DIR}/job_run_test.cmake")
-    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]12 cases[)]")
+    set_tests_properties(governance.job_run PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "job run: OK [(]15 cases[)]")
 endif()
 # MG-756 (R6-014): the seam contract and the code of the measure are frozen by sha256 (verified deviation chain), recorded
 # before the boundary-aware engines MG-760/MG-766 started (UTC start times, git cross-check), and no engine, compiler or
@@ -531,8 +580,10 @@ if(Python3_FOUND AND TARGET midigenesis_ws)
 endif()
 # Chore C11 (2026-12-06): governance.temp_leak runs formerly leaking tests (C++ temporary workspaces, the MCP fixture,
 # the job-driven round6-migration self-test, Python harnesses with planted git roots) against a private temporary folder
-# and fails when anything is left in it (tests/governance/temp_leak.cmake). RUN_SERIAL: it starts about ten tests
-# itself; with -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count.
+# and fails when anything is left in it (tests/governance/temp_leak.cmake). It starts about ten tests itself; with
+# -E temp_leak it is skipped, and MG_KEEP_TEMP=1 skips its count. Chore C31 (2026-12-07): instead of RUN_SERIAL, one
+# RESOURCE_LOCK per test it reruns (shared with that test), so it never runs beside the same test writing the same
+# build-tree folders, and the rest of the suite runs on (as a serial test it held the suite for 113-153 s).
 set(_mg_temp_leak_tests core.r6_studio_plan_apply core.round5_journeys core.mcp_usability_standalone core.melody_guards
     governance.round6_migration governance.r6_corpus_loader governance.r6_null_wording governance.r6_bundle_canonical
     governance.r6_runner_refuses_unvalidated_method governance.r6_journal_resume research.r6_e51)
@@ -541,5 +592,43 @@ string(REPLACE "." "\." _mg_temp_leak_re "${_mg_temp_leak_re}")
 add_test(NAME governance.temp_leak COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD=${CMAKE_BINARY_DIR}"
          "-DCONFIG=$<CONFIG>" "-DWORK=${CMAKE_BINARY_DIR}/temp_leak" "-DROOT=${CMAKE_SOURCE_DIR}" "-DTESTS=^(${_mg_temp_leak_re})$"
          -P "${CMAKE_CURRENT_SOURCE_DIR}/governance/temp_leak.cmake")
-set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
-                     PASS_REGULAR_EXPRESSION "temp_leak: OK")
+set(_mg_temp_leak_locks "")
+foreach(_mg_tl IN LISTS _mg_temp_leak_tests)
+    list(APPEND _mg_temp_leak_locks "temp_leak_${_mg_tl}")
+endforeach()
+if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)
+    set_tests_properties(governance.temp_leak PROPERTIES LABELS governance TIMEOUT 1800 RESOURCE_LOCK "${_mg_temp_leak_locks}"
+                         PASS_REGULAR_EXPRESSION "temp_leak: OK")
+    # The rerun tests live in several directories, some processed after this one: once the top-level directory is
+    # done, walk every directory and give each rerun test its lock (set_property TEST ... DIRECTORY, CMake 3.28).
+    set_property(GLOBAL PROPERTY MG_TEMP_LEAK_TESTS "${_mg_temp_leak_tests}")
+    function(_mg_temp_leak_lock_dir dir)
+        get_property(_want GLOBAL PROPERTY MG_TEMP_LEAK_TESTS)
+        get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
+        foreach(_t IN LISTS _tests)
+            if(_t IN_LIST _want)
+                set_property(TEST "${_t}" DIRECTORY "${dir}" APPEND PROPERTY RESOURCE_LOCK "temp_leak_${_t}")
+                set_property(GLOBAL APPEND PROPERTY MG_TEMP_LEAK_LOCKED "${_t}")
+            endif()
+        endforeach()
+        get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)
+        foreach(_s IN LISTS _subs)
+            _mg_temp_leak_lock_dir("${_s}")
+        endforeach()
+    endfunction()
+    function(_mg_temp_leak_lock_all)
+        _mg_temp_leak_lock_dir("${CMAKE_SOURCE_DIR}")
+        get_property(_want GLOBAL PROPERTY MG_TEMP_LEAK_TESTS)
+        get_property(_done GLOBAL PROPERTY MG_TEMP_LEAK_LOCKED)
+        foreach(_t IN LISTS _want)
+            if(NOT _t IN_LIST _done)
+                # (the Qt-free core build defines only some of them; temp_leak itself reports a missing test when run)
+                message(STATUS "governance.temp_leak: rerun test ${_t} is not defined in this build; no lock needed")
+            endif()
+        endforeach()
+    endfunction()
+    cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}" CALL _mg_temp_leak_lock_all)
+else()  # no cross-directory test properties before CMake 3.28: run alone as before
+    set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
+                         PASS_REGULAR_EXPRESSION "temp_leak: OK")
+endif()

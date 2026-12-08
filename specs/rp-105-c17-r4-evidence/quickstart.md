@@ -2,7 +2,7 @@
 
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
-1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R4'][0];print(len(r['links']),len(r['contrary']))"`
+1. JSON parses: `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C17.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C17-R4'][0];print(len(r['links']),len(r['contrary']))"`
    Expected: links 4 if MusIAC merged (3 otherwise), contrary 3.
 2. The MusIAC item carries `revision` 3, `merged_from` "scout-music", `music_domain` true, `verification`,
    `review_status` "awaiting re-review", `directness` "indirect".

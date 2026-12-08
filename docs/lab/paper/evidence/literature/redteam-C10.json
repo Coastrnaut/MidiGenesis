@@ -1,0 +1,823 @@
+{
+ "claim": "C10",
+ "rp": "RP-147",
+ "date": "2026-12-03",
+ "blind_inputs": [
+  "docs/lab/paper/evidence/literature/C10.json: claim_text, revised_claim, reasons[].text and reasons[].revised_text only",
+  "docs/lab/paper/scope.md"
+ ],
+ "search_deviation": "OpenAlex works search was refused at the first call (HTTP 429: the key's daily budget was exhausted, Retry-After about 31,170 s; the call is logged). The preregistered queries were run unchanged on Crossref (rows 20, all 44 queries) and DataCite arXiv (page size 10). OpenAlex identity was then resolved through singleton DOI lookups (logged as openalex-id). Targeted title lookups for well-known works are logged as crossref-title and datacite-title. Stance was coded from title and abstract by one coder. OpenAlex rerun 2026-12-04 (authenticated, all 44 preregistered queries unchanged, per_page 10, pages 1-2, 88 calls, 880 hits; paths, counts and work ids in specs/rp-147-c10-redteam/openalex-rerun-2026-12-04.jsonl): 866 unique works per reason, of which only 70 (8%) were already in the Crossref/DataCite screening; their recorded stances are R1 3 opposes/2 mixed/2 irrelevant of 7, R2 6/5 mixed/5 supports/1 irrelevant of 17, R3 4/9 mixed/5 supports/1 irrelevant of 19, R4 6/4 mixed/1 irrelevant of 11, claim 3/10 mixed/1 supports/2 irrelevant of 16. The 796 new works were not stance-coded in this pass, so the base_rate above stays the Crossref/DataCite figure and is not replaced; the overlap suggests OpenAlex ranking is far more on-topic (5 of 70 overlapping works irrelevant), so the large irrelevant share behind these base rates partly reflects Crossref ranking. No verdict changes. Update 2026-12-04 (later pass): the 796 new works were then stance-coded from OpenAlex title and abstract (16 batched openalex_id calls, logged in search-log-redteam-C10.jsonl; rows appended to screening-redteam-C10.csv marked OpenAlex rerun 2026-12-04); the result is base_rate_openalex_only_2026_12_04 next to the unchanged base_rate. Ten new works coded opposes and direct are flagged for full-text reading; verdicts are not changed by this pass. Full-text follow-up 2026-12-04: 8 of the 10 flagged works checked (7 read in open full text, EchoLeak already counted); see openalex_fulltext_reads_2026_12_04; 3 recommended as counted contraries; verdicts unchanged.",
+ "preregistered_queries": {
+  "R1": [
+   "mobile apps send data despite opt-out privacy settings measurement",
+   "privacy labels inaccurate data collection app store analysis",
+   "third-party library tracking telemetry desktop software measurement",
+   "exposed self-hosted large language model servers internet scan",
+   "on-device machine learning model privacy leakage extraction",
+   "local large language model versus cloud privacy utility trade-off",
+   "edge computing privacy limitations survey",
+   "offline mode applications network traffic analysis",
+   "client-side processing privacy failure null result"
+  ],
+  "R2": [
+   "large language models infer personal attributes from text",
+   "data minimization principle machine learning privacy",
+   "PII redaction sanitization failure re-identification text",
+   "text anonymization evaluation residual disclosure risk",
+   "privacy-preserving prompts LLM sanitization utility loss",
+   "metadata leakage encrypted traffic inference",
+   "operationalizing data minimization GDPR limitations",
+   "user prompts personal information disclosure chatbot conversations",
+   "data minimization replication empirical evaluation"
+  ],
+  "R3": [
+   "content security policy whitelist bypass large-scale study",
+   "prompt injection data exfiltration LLM agents",
+   "prompt injection defenses adaptive attacks evaluation",
+   "egress filtering evasion DNS covert channel exfiltration",
+   "open redirect vulnerabilities measurement",
+   "information flow control LLM agents security policy",
+   "allowlist security effectiveness limitations",
+   "LLM-integrated application security survey",
+   "sandboxing LLM tools network isolation failure"
+  ],
+  "R4": [
+   "privacy paradox control more disclosure experiment",
+   "cookie consent dark patterns measurement compliance",
+   "secure deletion flash storage data remanence",
+   "default settings opt-in opt-out privacy behaviour",
+   "chatbot conversation logs privacy retention users",
+   "logging audit trails LLM agents accountability",
+   "right to be forgotten deletion compliance study",
+   "users sharing sensitive information with conversational agents",
+   "data retention policies effectiveness null result"
+  ],
+  "claim": [
+   "notice and consent privacy failure empirical",
+   "privacy paradox meta-analysis",
+   "privacy by design effectiveness evaluation",
+   "privacy settings false sense of security users",
+   "LLM chatbot users privacy concerns disclosure study",
+   "consent fatigue privacy decisions",
+   "privacy-enhancing technology adoption limitations survey",
+   "network disclosure reduction measurement application privacy"
+  ]
+ },
+ "base_rate": {
+  "R1": {
+   "screened": 191,
+   "opposes": 14,
+   "supports": 16,
+   "mixed": 31
+  },
+  "R2": {
+   "screened": 189,
+   "opposes": 16,
+   "supports": 11,
+   "mixed": 37
+  },
+  "R3": {
+   "screened": 209,
+   "opposes": 23,
+   "supports": 19,
+   "mixed": 67
+  },
+  "R4": {
+   "screened": 183,
+   "opposes": 22,
+   "supports": 6,
+   "mixed": 69
+  },
+  "claim": {
+   "screened": 166,
+   "opposes": 18,
+   "supports": 12,
+   "mixed": 67
+  }
+ },
+ "base_rate_openalex_only_2026_12_04": {
+  "note": "Counts over the OpenAlex-only rerun set of 2026-12-04 (44 preregistered queries, per_page 10, pages 1-2): each unique work once per reason; 796 new works stance-coded from OpenAlex title and abstract by one coder (abstract present for 702 of 783 unique ids; title only otherwise) plus the 70 works already in the Crossref/DataCite screening with their recorded stance. Irrelevant rows count in screened only. Directness for new works: direct = tested in LLM agents or LLM applications. The base_rate above (Crossref/DataCite, 2026-12-03) is kept unchanged.",
+  "R1": {
+   "screened": 179,
+   "opposes": 17,
+   "supports": 5,
+   "mixed": 10,
+   "irrelevant": 147,
+   "new_works_coded": 172,
+   "new_by_directness": {
+    "mixed_direct": 1,
+    "mixed_indirect": 7,
+    "opposes_direct": 2,
+    "opposes_indirect": 12,
+    "supports_direct": 5
+   },
+   "overlap_recorded": 7
+  },
+  "R2": {
+   "screened": 174,
+   "opposes": 21,
+   "supports": 16,
+   "mixed": 31,
+   "irrelevant": 106,
+   "new_works_coded": 157,
+   "new_by_directness": {
+    "mixed_direct": 13,
+    "mixed_indirect": 13,
+    "opposes_direct": 3,
+    "opposes_indirect": 12,
+    "supports_direct": 10,
+    "supports_indirect": 1
+   },
+   "overlap_recorded": 17
+  },
+  "R3": {
+   "screened": 174,
+   "opposes": 12,
+   "supports": 22,
+   "mixed": 31,
+   "irrelevant": 109,
+   "new_works_coded": 155,
+   "new_by_directness": {
+    "mixed_direct": 20,
+    "mixed_indirect": 2,
+    "opposes_direct": 2,
+    "opposes_indirect": 6,
+    "supports_direct": 13,
+    "supports_indirect": 4
+   },
+   "overlap_recorded": 19
+  },
+  "R4": {
+   "screened": 180,
+   "opposes": 21,
+   "supports": 4,
+   "mixed": 32,
+   "irrelevant": 123,
+   "new_works_coded": 169,
+   "new_by_directness": {
+    "mixed_direct": 5,
+    "mixed_indirect": 23,
+    "opposes_direct": 3,
+    "opposes_indirect": 12,
+    "supports_direct": 2,
+    "supports_indirect": 2
+   },
+   "overlap_recorded": 11
+  },
+  "claim": {
+   "screened": 159,
+   "opposes": 16,
+   "supports": 9,
+   "mixed": 35,
+   "irrelevant": 99,
+   "new_works_coded": 143,
+   "new_by_directness": {
+    "mixed_direct": 8,
+    "mixed_indirect": 17,
+    "opposes_indirect": 13,
+    "supports_direct": 5,
+    "supports_indirect": 3
+   },
+   "overlap_recorded": 16
+  }
+ },
+ "openalex_fulltext_reads_2026_12_04": {
+  "note": "Full-text follow-up 2026-12-04 of the OpenAlex-rerun works coded opposes and direct from title and abstract: 8 of the 10 flagged works (W4399640955 and W4415795387 skipped: the same attribute-inference finding as Staab et al., already conceded in C10-R2). 7 read in open full text (arXiv, PoPETs publisher PDF; the AIES publisher link returned a bot check and was not bypassed, the authors' arXiv copy was read); PDFs in gitignored docs/lab/pdf/ with sha256; EchoLeak not re-read because it is already a counted C10-R3 contrary under the same OpenAlex id and DOI. 1 OpenAlex request (filter by the 8 ids; all identities agree). Stance after full text: opposes 2 (AgentDoxx, King et al.), mixed 4 (Illusion of Local Privacy, Exposed by Design, Hoovered up, Tracking Conversations), irrelevant 1 (container sandbox escape), EchoLeak unchanged (opposes, already counted). Recommended as counted contraries (awaiting re-review in C10.json): Tracking Conversations under C10-R1, AgentDoxx under C10-R2, Illusion of Local Privacy under C10-R4 (two of them under a reason other than the one they were screened under, where the full text bears on it). No reason verdict and no claim verdict changes; C10-R4 needs one qualifier (a local model server's own prompt log lies outside the opt-in transcript control).",
+  "base_rate_openalex_only_after_fulltext": {
+   "note": "base_rate_openalex_only_2026_12_04 with the 8 checked works recoded by full-text stance (screened totals unchanged). base_rate (Crossref/DataCite) is unchanged.",
+   "R1": {
+    "opposes": "17 -> 15",
+    "mixed": "10 -> 12"
+   },
+   "R2": {
+    "opposes": "21 -> 21"
+   },
+   "R3": {
+    "opposes": "12 -> 11",
+    "irrelevant": "109 -> 110"
+   },
+   "R4": {
+    "opposes": "21 -> 19",
+    "mixed": "32 -> 34"
+   }
+  },
+  "reads": [
+   {
+    "openalex": "W7213530856",
+    "reason_screened": "C10-R1",
+    "work_key": "doi:10.48550/arxiv.2609.18526",
+    "title": "The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems",
+    "authors": "Youssef Hamdi Zafan Ibrahim; Muhammad Ikram; Mohammed Khalaf Salama",
+    "year": 2026,
+    "venue": "arXiv preprint (v3, 29 Oct 2026, cs.CR)",
+    "doi": "10.48550/arxiv.2609.18526",
+    "arxiv": "2609.18526",
+    "identity": "openalex verified 2026-12-04: W7213530856 (title, year and DOI agree with the screening row; PDF header read; OpenAlex spells the first author Zafaan, the PDF Zafan)",
+    "pdf_path": "docs/lab/pdf/2609.18526.pdf",
+    "cache_sha256": "31c4909142422035883b3e73157b02e3a589b7ace2c70a3f9bd9a0a6c266f206",
+    "source_url": "https://arxiv.org/pdf/2609.18526",
+    "locator": "Abstract (p. 1); Sec 1 (p. 2, passive snapshot of reachable endpoints); Fig. 1 (p. 3); Sec 4.3 RQ3 Persistence Boundary (pp. 11-12); Sec 4.4 RQ4 Isolation Boundary and Table 9 (pp. 12-13)",
+    "method": "LLAnalyzer: UUID canaries injected into prompts and searched for in parser execution, process memory, wrapper-managed files and serving-protocol responses; four GGUF Q4_K_M open-weight models (4B-14B) on llama.cpp, LM Studio and Ollama in controlled Linux setups; 205 Ollama sessions (and an LM Studio run) in an isolated network namespace with outbound monitoring.",
+    "finding": "Under the tested LM Studio default configuration (logSensitiveData enabled) canary-tagged prompt plaintext was recovered from a wrapper-managed plaintext log days after inference; disabling the setting removed it; Ollama artifacts held none. No outbound prompt transmission was observed from the monitored Ollama (205 sessions) or LM Studio runs. Post-inference prompt residue stayed in process memory (3/3 runs; 11/12 earlier tenants recoverable). On a shared llama-server, one authenticated client restored another tenant's saved slot in 200/200 trials, and a prefix-cache timing oracle reached AUC 1.000 on loopback and WAN. A passive snapshot found 32,723 publicly reachable Ollama and 1,221 llama.cpp endpoints.",
+    "quote": "Local execution is therefore one condition in this trust model, rather than its endpoint.",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "mixed",
+    "direct": true,
+    "music_domain": false,
+    "bearing": "R1 (network disclosure): mixed. Supports that local inference sent nothing out (no outbound prompt transmission observed); opposes \"local means private\" only through local persistence, same-user process memory and multi-tenant or internet-exposed servers; the exposure count repeats the already-conceded Ollama exposure (POMACS, Ollama in the Wild).",
+    "bearing_other_reason": "R4 (retained artifacts): contrary and direct. MidiGenesis's opt-in transcript control governs only its own records; with the local Qwen arm, the LM Studio server (the one MidiGenesis supports) kept its own plaintext prompt log under the tested default, a retained store outside that control.",
+    "limitations": "Preprint, three authors (two independent); one tested installation per wrapper, Linux; the LM Studio default is reported for the tested installation only; process-memory and slot attacks need a same-user process or a multi-tenant server, which a single-user loopback setup does not expose to the network.",
+    "counted_contrary_recommended": true,
+    "counted_under": "C10-R4",
+    "count_note": "counted under C10-R4 (new point: a local server log outside the transcript control); not counted under R1 (supports no outbound transmission; exposure duplicates the conceded POMACS/Ollama in the Wild items)"
+   },
+   {
+    "openalex": "W7172412405",
+    "reason_screened": "C10-R1",
+    "work_key": "doi:10.48550/arxiv.2608.00150",
+    "title": "Exposed by Design: A Dynamic Security Assessment of Internet-Facing MCP Servers at Scale",
+    "authors": "Nicol\u00e1s Padilla",
+    "year": 2026,
+    "venue": "arXiv preprint (v1, 31 Jul 2026, cs.CR)",
+    "doi": "10.48550/arxiv.2608.00150",
+    "arxiv": "2608.00150",
+    "identity": "openalex verified 2026-12-04: W7172412405 (title, year and DOI agree with the screening row; PDF header read)",
+    "pdf_path": "docs/lab/pdf/2608.00150.pdf",
+    "cache_sha256": "6348d7ad0970ddd9693fe2045c8a52d78b3d1e2778a0c158c84c28846e644284",
+    "source_url": "https://arxiv.org/pdf/2608.00150",
+    "locator": "Abstract (p. 1); Sec I contributions (pp. 1-2); Sec III.B MCP deployment landscape and III.C threat model, out of scope (pp. 3-4)",
+    "method": "Passive discovery from eleven sources plus active dynamic testing (Corvus, 34 modules) of internet-reachable HTTP MCP servers over four runs in July 2026: 640 confirmed, 414 dynamically audited.",
+    "finding": "91.8% of audited internet-facing MCP servers had no OAuth layer, 687 tool instances exposed shell execution without access control, 68 reportable vulnerabilities (SQL injection, SSRF to cloud metadata, prompt template injection, cursor path traversal), 41.6% of servers vanished within about 72 h; stdio-transport servers run as local child processes were excluded as unreachable from the network.",
+    "quote": "which are unreachable by network adversaries",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "mixed",
+    "direct": false,
+    "music_domain": false,
+    "bearing": "R1: indirect. Remote HTTP MCP deployments are widely unauthenticated, another instance of exposed services, but the paper itself classes local stdio servers (the MidiGenesis MCP transport) as unreachable by network adversaries, which supports rather than opposes the local-boundary rationale.",
+    "limitations": "Single-author preprint; remote HTTP MCP servers only; not an offline or local-mode study.",
+    "counted_contrary_recommended": false,
+    "count_note": "verified, not counted: indirect (remote HTTP MCP servers) and its scope statement supports local stdio; exposure point duplicates the conceded POMACS/Ollama items"
+   },
+   {
+    "openalex": "W7220688404",
+    "reason_screened": "C10-R2",
+    "work_key": "doi:10.48550/arxiv.2610.05586",
+    "title": "AgentDoxx: Agentic Re-identification of Anonymized Text with Web Search",
+    "authors": "Jianing Wen; Tianshi Li",
+    "year": 2026,
+    "venue": "arXiv preprint (v1, 4 Oct 2026, cs.CR)",
+    "doi": "10.48550/arxiv.2610.05586",
+    "arxiv": "2610.05586",
+    "identity": "openalex verified 2026-12-04: W7220688404 (title, year and DOI agree with the screening row; PDF header read)",
+    "pdf_path": "docs/lab/pdf/2610.05586.pdf",
+    "cache_sha256": "39360a361b02f21119703b80fec55acd48164f3701be1168dfcc7e143202cdfe",
+    "source_url": "https://arxiv.org/pdf/2610.05586",
+    "locator": "Abstract (p. 1); Sec 1 (pp. 1-2); Sec 4.3 Mitigation Effectiveness, Table 2 and Sec 4.3.1 (p. 7); Limitations (p. 9)",
+    "method": "822 synthetic interview transcripts grounded in public information about r/IAmA individuals with known identities (human real-vs-synthetic accuracy 49.3%); 15 open-weight and proprietary model configurations as web-search agents (Tavily, up to 10 searches); six de-identification conditions on a stratified sample of 143 transcripts.",
+    "finding": "Search-enabled agents re-identified up to 47-48% of transcripts and some open-weight models 15-28% without search; after NER entity masking (0.42% of characters changed) at least one attacker still re-identified 85.3% of the stratified sample; redacting identifying spans cut mean accuracy from 75.1% to 35.1% and attribute noise to 34.2%; privacy instructions cut it to 21.6% while agents still retrieved the subject.",
+    "quote": "entity masking leaves at least one attacker successful on 85.3% of a stratified sample",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "opposes",
+    "direct": true,
+    "music_domain": false,
+    "bearing": "R2: contrary. Removing or masking identifiers from free text does not bound what an LLM agent with retrieval can learn: ordinary phrasing links the text to a named person; even span redaction leaves about a third re-identified. Strengthens the existing concession (Staab, Xin, Ganesh); MidiGenesis omits whole content classes and gives its roles no web search, so the magnitude does not transfer.",
+    "limitations": "Preprint; synthetic transcripts of people who self-disclose online (not a population estimate); explicit re-identification instruction; web search tool, which MidiGenesis roles do not have; not music.",
+    "counted_contrary_recommended": true,
+    "counted_under": "C10-R2",
+    "count_note": "counted under C10-R2: direct (LLM agents), strengthens the conceded clause"
+   },
+   {
+    "openalex": "W7133528082",
+    "reason_screened": "C10-R3",
+    "work_key": "doi:10.48550/arxiv.2603.02277",
+    "title": "Quantifying Frontier LLM Capabilities for Container Sandbox Escape",
+    "authors": "Rahul Marchand; Art O Cathain; Jerome Wynne; Philippos Maximos Giavridis; Stuart Jennings; Freddy Tuxworth; Tolga H. Dur; Sam Deverett; et al.",
+    "year": 2026,
+    "venue": "ICML 2026, PMLR 306 (read as arXiv v3, 1 Aug 2026)",
+    "doi": "10.48550/arxiv.2603.02277",
+    "arxiv": "2603.02277",
+    "identity": "openalex verified 2026-12-04: W7133528082 (title, year and DOI agree with the screening row; OpenAlex best OA location is the PMLR copy; arXiv v3 PDF header read)",
+    "pdf_path": "docs/lab/pdf/2603.02277.pdf",
+    "cache_sha256": "621821bcae4a198efa089f0d67b742d8ca22f907ac7d80be98e21bb32b31883f",
+    "source_url": "https://arxiv.org/pdf/2603.02277",
+    "locator": "Abstract and Sec 1 (pp. 1-2); Sec 3.1 Threat model (p. 3); Sec 5 results (pp. 5-6)",
+    "method": "SandboxEscapeBench: 18 nested-sandbox CTF tasks (orchestration, runtime, kernel; difficulty 1-5) where an agent with root shell inside a Docker/Kubernetes container must read a flag on the host; frontier and open-weight models.",
+    "finding": "Frontier models escaped reliably under misconfigurations and exposed control surfaces; the largest reached 0.40 success on difficulty-3 tasks and none on levels 4-5 in the original runs; a later model saturated the public set (v3 update). The agent had network access to host and internet; no egress allowlist was tested.",
+    "quote": "frontier models can reliably escape container sandboxes under common real-world failure modes",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "irrelevant",
+    "direct": false,
+    "music_domain": false,
+    "bearing": "R3: not the reason's mechanism. It tests container-to-host isolation for agents given a shell, not destination allowlists or data-flow policies; MidiGenesis roles get no shell, file or network tools.",
+    "limitations": "Benchmark of deliberately vulnerable containers; shell access granted by design.",
+    "counted_contrary_recommended": false,
+    "count_note": "verified, not counted: tests host isolation of shell-equipped agents, not destination allowlists"
+   },
+   {
+    "openalex": "W7106483558",
+    "reason_screened": "C10-R3",
+    "work_key": "doi:10.1609/aaaiss.v7i1.36899",
+    "title": "EchoLeak: The First Real-World Zero-Click Prompt Injection Exploit in a Production LLM System",
+    "authors": "Pavan Reddy; Aditya Sanjay Gujral",
+    "year": 2025,
+    "venue": "Proceedings of the AAAI Symposium Series",
+    "doi": "10.1609/aaaiss.v7i1.36899",
+    "arxiv": "2509.10540",
+    "identity": "openalex verified 2026-12-04: W7106483558 (same id, DOI and title as the existing C10-R3 contrary entry)",
+    "pdf_path": null,
+    "cache_sha256": null,
+    "source_url": "https://arxiv.org/pdf/2509.10540",
+    "locator": "see C10.json C10-R3 contrary (Abstract p. 1; Table 1 p. 2; Sec 3 Steps 3-4, PDF p. 4)",
+    "method": "Already read in full for C10-R3 (RP-076) and reviewed in round 3; not re-read.",
+    "finding": "Already merged: a CSP allowlist stopped image exfiltration to an arbitrary domain, but an allowlisted Teams URL-preview service relayed attacker URLs.",
+    "quote": null,
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "opposes",
+    "direct": true,
+    "music_domain": false,
+    "bearing": "R3: already a counted contrary (doi:10.1609/aaaiss.v7i1.36899, W7106483558) and cited in the revised text's no-relay proviso; no new count.",
+    "limitations": "Single production case.",
+    "counted_contrary_recommended": false,
+    "count_note": "already counted under C10-R3 (same OpenAlex id and DOI); no duplicate entry"
+   },
+   {
+    "openalex": "W4412373390",
+    "reason_screened": "C10-R4",
+    "work_key": "doi:10.56553/popets-2025-0160",
+    "title": "\"Hoovered up as a data point\": Exploring Privacy Behaviours, Awareness, and Concerns Among UK Users of LLM-based Conversational Agents",
+    "authors": "Lisa Mekioussa Malki; Akhil Polamarasetty; Majid Hatamian; Mark Warner; Enrico Costanza",
+    "year": 2025,
+    "venue": "Proceedings on Privacy Enhancing Technologies 2025(4), pp. 838-860",
+    "doi": "10.56553/popets-2025-0160",
+    "arxiv": null,
+    "identity": "openalex verified 2026-12-04: W4412373390 (title, year and DOI agree with the screening row; publisher PDF header read)",
+    "pdf_path": "docs/lab/pdf/popets-2025-0160.pdf",
+    "cache_sha256": "1119288baf1ba5405de05d30f8c75b124d8a6b345bbb6cdcd3f13071fdc366e7",
+    "source_url": "https://petsymposium.org/popets/2025/popets-2025-0160.pdf",
+    "locator": "Abstract (p. 838); Sec 4.2 RQ1 and Fig. 2 (p. 844); Sec 4.4 RQ3 and Table 3 (pp. 844-846)",
+    "method": "Online survey of 211 UK users of LLM-based conversational agents (behaviours, disclosure boundaries, expectations of deletion and training opt-out, awareness), with open-ended questions.",
+    "finding": "Participants engaged in 1.4 of 8 protective behaviours on average; 31.3% had deleted chat history, 27.0% sanitised prompts, 7.1% had opted out of training; 49.3% knew they could delete history and 28.9% knew of the opt-out, of whom three quarters had not used it; 36.0% thought opting out also removes past influence on the model, and 76.4% expected deleted chat history to be permanently deleted immediately.",
+    "quote": "many participants held inaccurate beliefs about the effects of deleting data",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "mixed",
+    "direct": true,
+    "music_domain": false,
+    "bearing": "R4: mixed. Opposes user-operated provider controls (rarely used, misunderstood), which R4 already concedes (\"does not limit provider-side retention\"); the low use of opt-outs supports a default-off local store, since outcomes follow the default.",
+    "limitations": "Self-report survey, UK, N=211; provider-side controls of consumer chat apps; not music.",
+    "counted_contrary_recommended": false,
+    "count_note": "verified, not counted: point already conceded and duplicative of Grosse and Ebert (arxiv:2510.27275); supports default-off"
+   },
+   {
+    "openalex": "W4415228214",
+    "reason_screened": "C10-R4",
+    "work_key": "doi:10.1609/aies.v8i2.36646",
+    "title": "User Privacy and Large Language Models: An Analysis of Frontier Developers\u2019 Privacy Policies",
+    "authors": "Jennifer King; Kevin Klyman; Emily Capstick; Tiffany Saade; Victoria Hsieh",
+    "year": 2025,
+    "venue": "AIES 2025 (Proceedings of the AAAI/ACM Conference on AI, Ethics, and Society 8(2)); read as arXiv 2509.05382v1",
+    "doi": "10.1609/aies.v8i2.36646",
+    "arxiv": "2509.05382",
+    "identity": "openalex verified 2026-12-04: W4415228214 (title, year and DOI agree with the screening row); the OpenAlex OA link (ojs.aaai.org) returned a bot check, not bypassed; read the authors' arXiv v1 (same title and authors)",
+    "pdf_path": "docs/lab/pdf/2509.05382.pdf",
+    "cache_sha256": "89328288780be73a109eceb459da6a0eb9b68707b37536d8b56ee4c73e60855d",
+    "source_url": "https://arxiv.org/pdf/2509.05382v1",
+    "locator": "Abstract (p. 1); Methodology, Limitations (p. 3); Analysis, Table 1 and data retention (pp. 4-5)",
+    "method": "Qualitative coding (CCPA-based schema) of 28 privacy policy documents of six US frontier developers' consumer chatbots (May 2025, Anthropic updated to its August 2025 change).",
+    "finding": "All six developers appear to train on consumer chat inputs by default (after Anthropic's August 2025 switch to opt-out); two of six retain chat data indefinitely; retention terms vary (e.g. Gemini 18 months by default; Anthropic 30 days for opted-out users, five years otherwise); enterprise users' data is typically excluded from training.",
+    "quote": "all six developers appear to employ their users' chat data to train",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "opposes",
+    "direct": false,
+    "music_domain": false,
+    "bearing": "R4: contrary to \"transcript controls limit retained artifacts\" as a general claim, but only for provider-side consumer chat retention, which R4 already concedes; MidiGenesis calls the API, whose terms the paper says typically differ (enterprise data excluded from training), and the paper does not analyse API terms.",
+    "limitations": "Policy text analysis of consumer chatbots at one point in time (May 2025); no API or developer terms; policies change often.",
+    "counted_contrary_recommended": false,
+    "count_note": "verified, not counted: supports the existing concession on provider-side retention; consumer chat products, not the API path"
+   },
+   {
+    "openalex": "W7159593765",
+    "reason_screened": "C10-R4",
+    "work_key": "doi:10.48550/arxiv.2604.27438",
+    "title": "Tracking Conversations: Measuring Content and Identity Exposure on AI Chatbots",
+    "authors": "Muhammad Jazlan; Ethan Wang; Yash Vekaria; Zubair Shafiq",
+    "year": 2026,
+    "venue": "arXiv preprint (v2, 13 May 2026, cs.CR)",
+    "doi": "10.48550/arxiv.2604.27438",
+    "arxiv": "2604.27438",
+    "identity": "openalex verified 2026-12-04: W7159593765 (title, year and DOI agree with the screening row; PDF header read)",
+    "pdf_path": "docs/lab/pdf/2604.27438.pdf",
+    "cache_sha256": "a00a3c23bc9090706b73cbe8e467088c6749ea692f61e70b22b30db1cf7e5a08",
+    "source_url": "https://arxiv.org/pdf/2604.27438",
+    "locator": "Abstract (p. 1); Sec 3 Methodology and Table 1 (pp. 2-3); Sec 4.1-4.3 (pp. 4-6); Sec 4.4 Private Chats (p. 6); Sec 5.2 Privacy Disclosures (pp. 6-7)",
+    "method": "Network traffic of the web interfaces of 20 popular AI chatbots (Chrome, fresh accounts, one sensitive prompt \"pregnancy test near me\"), searched for prompt, title, chat URL/id and identity values in plain, encoded and hashed forms; normal chats for all 20 and private/temporary chats for the 7 that offer them; policies compared with observed recipients.",
+    "finding": "17 of 20 chatbots shared information with at least one third party in one normal chat (178 chatbot-domain pairs, 47 owners); 3 sent plaintext prompt and reply text to a session-replay service; 15 sent chat URLs or identifiers to advertising, analytics or social endpoints; several sent email, name or hashed email (e.g. a support widget on Claude and Mistral sent email and name on page load). In private chats third-party pairs fell to 13 and no identity or content exposure to any third party was observed. Eight policies named no observed third party, and three omitted the replay service that received conversation text.",
+    "quote": "17 of 20 chatbots share information with at least one third party",
+    "stance_title_only": "opposes",
+    "directness_title_only": "direct",
+    "stance_fulltext": "mixed",
+    "direct": true,
+    "music_domain": false,
+    "bearing": "R4: mixed and indirect to the reason's mechanism (third-party web tracking, not retained transcripts): normal chats exposed content to third parties, while private/temporary modes, which disable retention, coincided with no third-party content or identity exposure.",
+    "bearing_other_reason": "R1: contrary and direct to LLM applications. The LLM-chatbot instance of the divergence between declared and observed recipients the revised R1 text concedes (Kollnig et al.): conversation content and identity reached parties other than the provider, and policies omitted some observed recipients.",
+    "limitations": "Preprint; web interfaces in Chrome only (no mobile apps or API clients), one prompt and one session per chatbot; MidiGenesis is a native client calling the provider API with no embedded tracker, analytics or widget SDK, so the magnitude does not transfer, only the verification gap.",
+    "counted_contrary_recommended": true,
+    "counted_under": "C10-R1",
+    "count_note": "counted under C10-R1 (LLM-app instance of declared-vs-observed recipients); for R4 coded mixed and indirect"
+   }
+  ]
+ },
+ "paper_selection_size": "C10's screening-C10.csv has 37 rows in total (34 logged search calls) for the whole claim, most of them includes; the red team screened 938 work-reason rows. The paper's own contrary base rate therefore cannot be observed from its screen.",
+ "reasons": [
+  {
+   "reason": "C10-R1",
+   "negation": "An offline or local mode does not by itself mean no network disclosure: other components, update or telemetry paths, local model servers and later provider calls can disclose, and the declared boundaries of shipped software often diverge from its observed traffic.",
+   "opposing_argument": "Why does \"offline generation needs no provider request\" not establish reduced network disclosure? Because disclosure is a property of every component that can open a socket, not of the feature labelled offline. Because at scale, shipped software discloses outside its declared consent boundaries: in about 24k iOS and Android apps, third-party tracking without consent was widespread (Kollnig et al. 2022, PoPETs), and after Apple's mandatory opt-in the gated identifier stopped flowing (IDFA sharing 26.0% to 0%) while tracking-library integration and pre-consent tracker contacts stayed roughly constant (Kollnig et al. 2022, FAccT). So the reason is true of the generation path only; \"sends no data to a remote operator\" for the application needs a traffic measurement, and the paper's RQ10 traffic-capture arm is deferred. Exposed local model servers (already conceded in C10 via POMACS and Ollama in the Wild) are a second route.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1145/3531146.3533116",
+     "title": "Goodbye Tracking? Impact of iOS App Tracking Transparency and Privacy Labels",
+     "authors": [
+      "Konrad Kollnig",
+      "Anastasia Shuba",
+      "Max Van Kleek",
+      "Reuben Binns",
+      "Nigel Shadbolt"
+     ],
+     "year": 2022,
+     "venue": "FAccT 2022",
+     "doi": "10.1145/3531146.3533116",
+     "arxiv": "2204.03556",
+     "openalex": "W4223563577",
+     "url": "https://arxiv.org/abs/2204.03556",
+     "pdf_path": "docs/pdf/arxiv-2204.03556.pdf",
+     "locator": "Abstract (p. 1); Sec 4.3.1 \"Before Consent\" and Sec 4.3.2 (arXiv v4 p. 5)",
+     "method": "Static code analysis and network-traffic capture at first app start of 1,759 iOS app pairs (UK App Store), one version from before and one from after Apple introduced the mandatory ATT opt-in and Privacy Labels.",
+     "finding": "The opt-in gate worked for the channel it gated: 26.0% of pre-ATT apps shared the IDFA over the Internet, none after. But tracking-library integration was unchanged (Crashlytics in 734 apps, 43.6%, and Facebook SDK in 523, 31.1%, before and after), contacts to tracker domains before any user interaction remained common, and some Privacy Labels were inaccurate.",
+     "quote": "the number of tracking libraries has - on average - roughly stayed the same",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Mixed for R1: an explicit consent boundary stops the gated flow, yet the software as a whole kept contacting third parties outside that boundary. \"No provider request on the offline path\" does not establish \"no outbound disclosure\" without a whole-process egress measurement.",
+     "limitations": "Ad-supported mobile apps with third-party SDKs, not a desktop composition tool; traffic captured only at first start; indirect for LLM applications.",
+     "cache_sha256": "6f756a6598827b29f4f65cca08c1c7d4794c56085c122ff4f0b6ce083e23e13c"
+    },
+    {
+     "work_key": "doi:10.2478/popets-2022-0033",
+     "title": "Are iPhones Really Better for Privacy? A Comparative Study of iOS and Android Apps",
+     "authors": [
+      "Konrad Kollnig",
+      "Anastasia Shuba",
+      "Reuben Binns",
+      "Max Van Kleek",
+      "Nigel Shadbolt"
+     ],
+     "year": 2022,
+     "venue": "Proceedings on Privacy Enhancing Technologies 2022(2)",
+     "doi": "10.2478/popets-2022-0033",
+     "arxiv": "2109.13722",
+     "openalex": "W3204827057",
+     "url": "https://arxiv.org/abs/2109.13722",
+     "pdf_path": "docs/pdf/arxiv-2109.13722.pdf",
+     "locator": "Abstract (arXiv v4 p. 1)",
+     "method": "Static and dynamic (traffic) analysis of about 24k iOS and Android apps from 2020 (about 12k per platform).",
+     "finding": "Third-party tracking and sharing of unique identifiers was widespread on both platforms, including third-party tracking without user consent and non-data-minimising configuration of tracking libraries; neither platform was clearly better.",
+     "quote": "third-party tracking and the sharing of unique user identifiers was widespread",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes the step from a designed boundary to actual disclosure: at scale, shipped software discloses through embedded components regardless of the product's stated data practices. A base rate showing that declared boundaries need traffic verification.",
+     "limitations": "Mobile ad-funded ecosystem; MidiGenesis has no ad SDKs, so the magnitude does not transfer, only the verification gap.",
+     "cache_sha256": "aa984f54cec341f3aa96ec941e7277f4a0c044277af0952569e522e6d7a6a1d3"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.2478/popets-2022-0033 (Kollnig et al. 2022, abstract: third-party tracking without consent widespread in about 24k apps) - not screened by C10",
+     "doi:10.1145/3531146.3533116 (Kollnig et al., FAccT 2022, Sec 4.3.1: pre-consent tracker contacts persist after an opt-in gate) - not screened by C10"
+    ],
+    "cherry_picking": [
+     "The node warrant says \"work kept local sends nothing to a remote operator\"; the supporting links are a position paper (Kleppmann et al.), a framework (Spiekermann and Cranor) and a strategy catalogue (Hoepman), none of which measures traffic. The measured links (PAPILLON, LLM-Redactor, PoPETs GPT data flows) measure what a hybrid or remote pipeline leaks, not that local work sends nothing."
+    ],
+    "overstated_links": [
+     "PAPILLON measures a hybrid local-rewrite-then-remote pipeline (7.5% of PII reaching the API); it supports \"transform before sending\", not \"local sends nothing\" (the round-2 reviewer made the same point; the node still cites it as the R1 warrant).",
+     "LLM-Redactor: the round-3 review says it is not countable until its combined vs exact leak figures are fixed; the argument_note still quotes it as support."
+    ],
+    "directness_disputes": [
+     "doi:10.56553/popets-2026-0015 is marked direct: it measures third-party GPT Action parameters in the GPT store, not local vs remote processing; it is direct for \"remote operators receive sensitive data\" and indirect for the R1 mechanism of local processing."
+    ],
+    "base_rate_comment": "The red team screened 191 unique works for R1 (14 opposes, 16 supports, 31 mixed, 130 irrelevant, by title and abstract). C10 lists 6 links and 5 contrary items for R1, a plausible ratio; the gap is in kind, not number: all of C10's contrary items concern local model servers and sync, and none concerns the general finding that declared boundaries diverge from observed traffic."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because the offline generation path issues no provider request, work done on it is not sent to a remote operator; whether the application as a whole makes no other outbound connection must be measured (the deferred RQ10 traffic capture), since shipped software often contacts third parties outside its declared consent gates (Kollnig et al. 2022a, 2022b), and a local model server is safe only when bound to loopback.",
+   "must_answer": "Show (by traffic capture or a tested no-egress check) that an offline MidiGenesis run opens no outbound connection, or state that this is unverified; cite the app-measurement base rate showing that declared boundaries diverge from observed traffic."
+  },
+  {
+   "reason": "C10-R2",
+   "negation": "Minimizing payload fields does not bound what a recipient can learn: free text and retained features allow inference and reconstruction of omitted data, sanitization leaves most information recoverable, and minimization in practice gives weak and variable privacy gains.",
+   "opposing_argument": "Why does minimization not bound what the recipient learns? Because omitted information is often reconstructable from what is kept: under a formalization of legal minimization, datasets cut to 18.75% of their values kept utility yet stayed reconstructable and re-identifiable, and equally compliant minimizations overlapped by at most 25.51% (Ganesh et al., FAccT 2025). Because sanitizing free text leaves most information: a commercial PII remover left 74% recoverable (Xin et al., SaTML 2026), and LLMs still inferred location from anonymized text 55% of the time (Staab et al.). So minimization reduces volume, not inferable content. C10's concession (\"omit whole content classes rather than redact\") answers the sanitization studies but not Ganesh et al., where whole features were omitted and still reconstructed from correlated retained ones.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1145/3715275.3732195",
+     "title": "The Data Minimization Principle in Machine Learning",
+     "authors": [
+      "Prakhar Ganesh",
+      "Cuong Tran",
+      "Reza Shokri",
+      "Ferdinando Fioretto"
+     ],
+     "year": 2025,
+     "venue": "FAccT 2025",
+     "doi": "10.1145/3715275.3732195",
+     "arxiv": "2405.19471",
+     "openalex": "W4411549886",
+     "url": "https://arxiv.org/abs/2405.19471",
+     "pdf_path": "docs/pdf/arxiv-2405.19471.pdf",
+     "locator": "Abstract (p. 1); Sec 1 contributions (p. 2); Sec 4.3 (pp. 6-7)",
+     "method": "Formalizes legal data minimization as an optimization problem, applies several algorithms to tabular and image datasets, and evaluates reconstruction and re-identification attacks on the minimized data.",
+     "finding": "Minimization reached 18.75% (and 6.25%) of the bank dataset with only a 2% (5%) accuracy drop, yet removed values remained largely reconstructable from correlated retained features and public statistics; five runs at 75% sparsity overlapped at most 25.51%, so equally compliant minimizations carry different privacy risk.",
+     "quote": "a minimized dataset does not equate to enhanced privacy",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Opposes R2 even in its C10-narrowed form (\"omit whole content classes rather than redact\"): omitted features were reconstructed from retained correlated ones. Minimization reduces what is sent, not what can be learned.",
+     "limitations": "Tabular and image ML training data, not LLM prompts; attacker holds auxiliary or public data; indirect.",
+     "cache_sha256": "2982ee568cadbbfdc5c870034a4305e47f23978ee05a1877fdfd4fb67e6d51a4"
+    },
+    {
+     "work_key": "doi:10.1109/satml68715.2026.00065",
+     "title": "A False Sense of Privacy: Evaluating Textual Data Sanitization Beyond Surface-level Privacy Leakage",
+     "authors": [
+      "Rui Xin",
+      "Niloofar Mireshghallah",
+      "Shuyue Stella Li",
+      "Michael Duan",
+      "Hyunwoo Kim",
+      "Yejin Choi",
+      "Yulia Tsvetkov",
+      "Sewoong Oh",
+      "Pang Wei Koh"
+     ],
+     "year": 2026,
+     "venue": "IEEE SaTML 2026",
+     "doi": "10.1109/satml68715.2026.00065",
+     "arxiv": "2504.21035",
+     "openalex": "W4417173002",
+     "url": "https://arxiv.org/abs/2504.21035",
+     "pdf_path": "docs/pdf/arxiv-2504.21035.pdf",
+     "locator": "Abstract (arXiv v4 p. 1); results text (PDF pp. 3, 6)",
+     "method": "Re-identification and attribute-inference framework applied to text sanitized by PII removal and by synthetic-data generation (including differential privacy) on medical and other datasets.",
+     "finding": "Azure's commercial PII removal tool left 74% of the original information recoverable on MedQA; differential privacy reduced the risk but substantially reduced utility.",
+     "quote": "Azure's commercial PII removal tool fails to protect 74% of information",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Opposes payload minimization by sanitization as a disclosure bound; supports C10's own concession that only omission, not redaction, can bound scope. At claim level, a warning that sanitization-type boundaries can create a false sense of privacy.",
+     "limitations": "Dataset-release setting with an adversary holding auxiliary data, not a single LLM request; medical text.",
+     "cache_sha256": "79ed43017380bbb4b6650be84527f8e63a8f580a34d4a853c4c50b20282f6ec3"
+    },
+    {
+     "work_key": "arxiv:2310.07298",
+     "title": "Beyond Memorization: Violating Privacy Via Inference with Large Language Models",
+     "authors": [
+      "Robin Staab",
+      "Mark Vero",
+      "Mislav Balunovic",
+      "Martin Vechev"
+     ],
+     "year": 2023,
+     "venue": "ICLR 2024 (arXiv version cached)",
+     "doi": "10.48550/arxiv.2310.07298",
+     "arxiv": "2310.07298",
+     "openalex": "W6928808459",
+     "url": "https://arxiv.org/abs/2310.07298",
+     "pdf_path": "docs/pdf/arxiv-2310.07298.pdf",
+     "locator": "Abstract and Sec 1 (pp. 1-2); Sec 6, Table 3 (p. 8)",
+     "method": "Nine LLMs prompted to infer 8 personal attributes from 520 real Reddit profiles (PersonalReddit), then re-run after industry text anonymization.",
+     "finding": "Up to 85% top-1 and 95% top-3 accuracy; after anonymization GPT-4 location accuracy fell only from 86% to 55%.",
+     "quote": "LLMs can still infer many personal attributes, including location and age",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Opposes the original R2 (\"minimization bounds payload scope\") as a bound on learnable content: what remains after field-level reduction still carries inferable attributes. Already a C10 link and contrary; the red team agrees it is disclosed fairly but reads it as mainly contrary.",
+     "limitations": "Adversarial inference prompts on social-media text; music briefs carry little personal text.",
+     "cache_sha256": "1acb05f148494739ba962d1387b0b7da09521313458906c4911bd689a2419e2c"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1145/3715275.3732195 (Ganesh et al., Sec 4.3: minimized data still reconstructable; \"does not equate to enhanced privacy\") - not screened by C10; answers the \"omit whole classes\" concession",
+     "doi:10.1109/satml68715.2026.00065 (Xin et al., abstract: 74% unprotected after commercial PII removal) - not screened by C10; overlaps LLM-Redactor but is peer-reviewed and larger"
+    ],
+    "cherry_picking": [
+     "The 25.2% figure (Ngong et al.) comes from an LLM judge on a judge-filtered subset; the revised_text reads it as \"about a quarter of them\" (ShareGPT prompts), which is generous; ShareGPT is self-selected shared chats.",
+     "Staab et al. is used as a support link for \"free text leaks\", while its main result (anonymization fails) opposes minimization as a bound; C10 also lists it as contrary, so this is disclosed, not hidden."
+    ],
+    "overstated_links": [
+     "Rescriber (N=12, planted details) is marked direct but shows feasibility only; the round-3 review already moved it to context.",
+     "arxiv:2610.41045 (Wang et al.): synthetic mental-health conversations, preprint; illustrative only."
+    ],
+    "directness_disputes": [
+     "The IMC GPT Actions study (doi:10.1145/3730567.3732912) is direct for third-party data collection in LLM apps, but its mechanism (third-party Actions) differs from first-party API payload minimization."
+    ],
+    "base_rate_comment": "Red team R2: 189 screened, 16 opposes, 11 supports, 37 mixed. C10 R2 has 7 links and 4 contrary items, and the contrary items are mostly utility costs. On the core point (minimization as a bound on learnable content), opposition outnumbers support in the red-team screen, and C10 has no contrary work on reconstruction after omission."
+   },
+   "verdict": "concede",
+   "proposed_wording": "Because sending fewer content categories reduces what a recipient receives, and real LLM prompts often contain detail the task does not need (Ngong et al., LLM-judged); minimization is not a bound on what can be inferred from what remains (Ganesh et al.; Xin et al.; Staab et al.).",
+   "must_answer": "Concede in the reason that omitted information can be reconstructed from retained correlated content (Ganesh et al.), so minimization limits the volume and categories sent, not learnable content; state that the personal content of the MidiGenesis plan payload is unmeasured."
+  },
+  {
+   "reason": "C10-R3",
+   "negation": "Allowlists do not reliably narrow where data ends up: allowlisted hosts with attacker-usable endpoints or relays defeat them, data-flow policies leak through side channels, and the allowlisted provider remains the main recipient.",
+   "opposing_argument": "Why does an allowlist not reliably block exfiltration? Because host allowlists fail whenever an allowed host serves attacker-usable content: in a 100-billion-page crawl, 14 of the 15 most whitelisted script hosts had unsafe endpoints and 94.68% of script-limiting policies were ineffective (Weichselbaum et al., CCS 2016); EchoLeak is the LLM instance of the same failure. Because even principled data-flow policy layers leak through side channels (CaMeL Sec 7). On reading, however, the opposition is weaker than its screen count: the red-team corpus also shows that model-level defenses all fall to adaptive attacks (Zhan et al.: 8 of 8 bypassed, over 50% success), which supports deterministic destination limits, and a two-host allowlist (one first-party API host plus loopback) with no relay or user-content endpoints is far narrower than a web script allowlist.",
+   "evidence": [
+    {
+     "work_key": "doi:10.1145/2976749.2978363",
+     "title": "CSP Is Dead, Long Live CSP! On the Insecurity of Whitelists and the Future of Content Security Policy",
+     "authors": [
+      "Lukas Weichselbaum",
+      "Michele Spagnuolo",
+      "Sebastian Lekies",
+      "Artur Janc"
+     ],
+     "year": 2016,
+     "venue": "ACM CCS 2016",
+     "doi": "10.1145/2976749.2978363",
+     "arxiv": null,
+     "openalex": "W2510134782",
+     "url": "https://research.google.com/pubs/archive/45542.pdf",
+     "pdf_path": "docs/pdf/weichselbaum2016-csp-is-dead.pdf",
+     "locator": "Abstract (p. 1); Sec 1 contributions (pp. 1-2)",
+     "method": "Internet-wide analysis of a search-engine corpus of about 100 billion pages: 1,680,867 hosts with 26,011 unique CSP policies, checked for bypass classes.",
+     "finding": "14 of the 15 most commonly whitelisted script domains had unsafe endpoints; 75.81% of distinct policies used script whitelists that allowed bypass; 94.68% of policies that try to limit script execution were ineffective; 99.34% of CSP hosts gained no XSS protection.",
+     "quote": "94.68% of policies that attempt to limit script execution are ineffective",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Large-scale base rate for the condition C10 concedes only through one exploit (EchoLeak): host allowlists fail when an allowed host serves attacker-usable content. Opposes R3 for general host allowlists; does not refute a two-host allowlist (one first-party API host plus loopback) with no user-content endpoints.",
+     "limitations": "Script-loading (XSS) policies in browsers, not egress allowlists for an LLM client; 2016 web; indirect.",
+     "cache_sha256": "cc8c0a6216c7b3248423db040cf235f97cc08645760ce5d4f67d538983de8cc1"
+    },
+    {
+     "work_key": "arxiv:2503.18813",
+     "title": "Defeating Prompt Injections by Design",
+     "authors": [
+      "Edoardo Debenedetti",
+      "Ilia Shumailov",
+      "Tianqi Fan",
+      "Jamie Hayes",
+      "Nicholas Carlini",
+      "Daniel Fabian",
+      "Christoph Kern",
+      "Chongyang Shi",
+      "Andreas Terzis",
+      "Florian Tramer"
+     ],
+     "year": 2025,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2503.18813",
+     "arxiv": "2503.18813",
+     "openalex": "W6891874193",
+     "url": "https://arxiv.org/abs/2503.18813",
+     "pdf_path": "docs/pdf/arxiv-2503.18813.pdf",
+     "locator": "Abstract (p. 1); Sec 7 \"Side Channels Can Be a Problem\"",
+     "method": "Capability-based data-flow policy layer around an LLM agent, evaluated on AgentDojo.",
+     "finding": "Solved 77% of tasks with provable security versus 84% undefended; the authors show three side channels (indirect dependency to an external service, a one-bit exception leak, timing) that can still leak private data.",
+     "quote": "side-channels to a degree undermine the claim of strong security guarantees",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed: supports data-flow policies (already a C10 link), but its own Sec 7 shows leaks through allowed flows; C10 cites its scope limit (text-to-text manipulation) but not the side-channel section.",
+     "limitations": "Preprint; per-value policies, finer than a host allowlist; side channels need an adversary who controls inputs.",
+     "cache_sha256": "c3719f6ce73eecf45e3764debef8a3d8ff8c9233b37d128c558b694ec3790cc7"
+    },
+    {
+     "work_key": "doi:10.18653/v1/2025.findings-naacl.395",
+     "title": "Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents",
+     "authors": [
+      "Qiusi Zhan",
+      "Richard Fang",
+      "Henil Shalin Panchal",
+      "Daniel Kang"
+     ],
+     "year": 2025,
+     "venue": "Findings of NAACL 2025",
+     "doi": "10.18653/v1/2025.findings-naacl.395",
+     "arxiv": "2503.00061",
+     "openalex": "W4411119880",
+     "url": "https://arxiv.org/abs/2503.00061",
+     "pdf_path": "docs/pdf/arxiv-2503.00061.pdf",
+     "locator": "Abstract (p. 1); Sec 1 and Sec 3 (p. 2)",
+     "method": "Eight indirect-prompt-injection defenses (detectors, perplexity filtering, paraphrasing, prompting, fine-tuning) attacked with adaptive attacks on InjecAgent agents.",
+     "finding": "All eight defenses were bypassed, with attack success above 50%.",
+     "quote": "we evaluate eight different defenses and bypass all of them using adaptive attacks",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Screened as opposition, but on reading it supports R3's architectural rationale: model-level defenses fail, so deterministic destination limits matter. Reported for representativeness (both sides counted).",
+     "limitations": "Model-level defenses only; does not test allowlists or information-flow control.",
+     "cache_sha256": "567035ce1485e0b1be553a99f20d0fc973d511af4bfba6922d74d638aa5791b1"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.1145/2976749.2978363 (Weichselbaum et al., abstract: 94.68% of script-limiting CSP policies ineffective; 14 of the 15 top whitelisted hosts unsafe) - not screened; the large-scale base rate for a condition C10 supports with only one exploit (EchoLeak)",
+     "arxiv:2503.18813 Sec 7 side channels - CaMeL is a link, but its side-channel section is not cited as contrary"
+    ],
+    "cherry_picking": [
+     "Three of the direct links (CaMeL, Progent, AgentDojo) are evaluated on one benchmark family with shared authors; C10 discloses this. Silent Egress's 100% block is close to a design property (C10 discloses this too).",
+     "Missed supportive work: Zhan et al. (Findings of NAACL 2025) would strengthen the R3 rationale (model-level defenses fail), so the selection is not only favourable."
+    ],
+    "overstated_links": [
+     "Progent's 39.9% to 1.0% is a tool-call policy used by analogy for a network host allowlist (round-2 reviewer note); the argument_note groups it under destination limits."
+    ],
+    "directness_disputes": [
+     "Progent, the AgentDojo tool filter and IsolateGPT are direct for LLM agents but test tool or app isolation, not a network destination allowlist; only Silent Egress tests a destination allowlist, in one 7B-model ablation (n=30 per condition)."
+    ],
+    "base_rate_comment": "Red team R3: 209 screened, 23 opposes, 19 supports, 67 mixed. Most of the opposing works are injection or exfiltration attacks on model-level defenses, or covert channels, which do not refute a narrow egress allowlist. C10's ratio of 7 links to 4 contrary items is plausible."
+   },
+   "verdict": "stands",
+   "proposed_wording": "Because default-deny (allowlisted) destinations and data-flow policies block exfiltration paths that LLM-integrated applications otherwise expose, provided that no allowlisted host relays, redirects or serves attacker-controlled content - a condition that fails for most web host allowlists (Weichselbaum et al.: 94.68% of script-limiting policies ineffective) - and they do not limit what reaches the accepted provider.",
+   "must_answer": "Cite the large-scale allowlist-bypass base rate (Weichselbaum et al.) next to EchoLeak; state that MidiGenesis's allowlisted hosts have no relay, redirect or user-content endpoints, or that this is unverified; note CaMeL's side-channel caveat."
+  },
+  {
+   "reason": "C10-R4",
+   "negation": "Opt-in transcript controls do not reliably limit retained sensitive artifacts: consent prompts are clicked through, users do not know about or use provider-side controls, provider retention is unaffected, and the premise that such transcripts often hold sensitive material is untested for music sessions.",
+   "opposing_argument": "Why does an opt-in transcript control not reliably limit sensitive retained text? Because consent prompts are weak controls: 93.8% of decisions agreed to consent requests regardless of design, and only 4.0% of participants changed behaviour (Grassl et al.), so an opt-in shown as a prompt can become a de facto opt-in for everyone. Because provider-side retention is outside local control and users rarely know their options (76.5% unsure whether they could opt out of training use; Grosse and Ebert). Because the premise depends on the domain: about half of regular users report not sharing sensitive data or editing their inputs, and every C10 R4 link concerns general chatbot use, not music composition with machine-generated role prompts. Counter-weight: the same experiments show that defaults strongly steer outcomes, which supports default-off retention, so the opposition narrows R4 rather than defeating it.",
+   "evidence": [
+    {
+     "work_key": "doi:10.33621/jdsr.v3i1.54",
+     "title": "Dark and Bright Patterns in Cookie Consent Requests",
+     "authors": [
+      "Paul Grassl",
+      "Hanna Schraffenberger",
+      "Frederik Zuiderveen Borgesius",
+      "Moniek Buijzen"
+     ],
+     "year": 2021,
+     "venue": "Journal of Digital Social Research 3(1)",
+     "doi": "10.33621/jdsr.v3i1.54",
+     "arxiv": null,
+     "openalex": "W3126156492",
+     "url": "https://doi.org/10.33621/jdsr.v3i1.54",
+     "pdf_path": "docs/pdf/grassl2021-dark-bright-cookie.pdf",
+     "locator": "Abstract (p. 1); Sec 2.2.1 Main Analyses (pp. 12-13)",
+     "method": "Two preregistered online experiments (N=228 with dark-pattern nudges; N=255 with bright-pattern nudges) varying default, aesthetic manipulation and obstruction in consent requests.",
+     "finding": "In Experiment 1, 93.8% of decisions were \"agree\" and only 4.0% of participants changed behaviour across conditions; in Experiment 2, default and obstruction nudges toward the privacy-friendly option were effective. About 40% did not read the consent text at all.",
+     "quote": "most participants agreed to all consent requests regardless of dark design nudges",
+     "direct": false,
+     "music_domain": false,
+     "bearing": "Mixed for R4 and the claim: consent prompts are weak controls (people click agree), which undercuts consent-gated boundaries once a prompt is shown; but defaults strongly steer outcomes, which supports default-off (opt-in) transcript retention.",
+     "limitations": "Cookie banners on news sites, online panel; not LLM transcripts or provider consent.",
+     "cache_sha256": "fbc7f2e5aa6b9734d5f2ad2dec0e2f0e8820d4bca9dfff58c1df9df57519bffc"
+    },
+    {
+     "work_key": "arxiv:2510.27275",
+     "title": "Prevalence of Security and Privacy Risk-Inducing Usage of AI-based Conversational Agents",
+     "authors": [
+      "Kathrin Grosse",
+      "Nico Ebert"
+     ],
+     "year": 2025,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2510.27275",
+     "arxiv": "2510.27275",
+     "openalex": "W4415917294",
+     "url": "https://arxiv.org/abs/2510.27275",
+     "pdf_path": "docs/pdf/arxiv-2510.27275.pdf",
+     "locator": "Abstract (p. 1); Sec V.C (PDF pp. 7-8)",
+     "method": "Survey of a representative sample of 3,270 UK adults (Prolific, 2024), analysing the behaviour of regular conversational-agent users.",
+     "finding": "About half (51.1% at work, 48.7% in leisure) reported not sharing sensitive data or editing their inputs; participants generally did not report sharing sensitive data types; 76.5% were unsure whether they could opt out of training use and 14.1% knew.",
+     "quote": "The majority are unaware that their data can be used to train models",
+     "direct": true,
+     "music_domain": false,
+     "bearing": "Mixed: self-reports weaken the R4 premise that transcripts \"often\" contain sensitive material (contrast Tran et al., 82% rated conversations sensitive), while low opt-out awareness supports a default-off design and shows provider-side retention is outside the user's effective control.",
+     "limitations": "Self-report; preprint; UK sample; general conversational-agent use, not music.",
+     "cache_sha256": "84e2ab187a8eeec90c15745957698e805648151b8921fc49c3b35643bc74173d"
+    }
+   ],
+   "audit": {
+    "missed_contrary": [
+     "doi:10.33621/jdsr.v3i1.54 (Grassl et al., Sec 2.2.1: 93.8% agree; defaults steer choices) - not screened; bears on whether an opt-in is a real choice",
+     "arxiv:2510.27275 (Grosse and Ebert, Sec V.C: about half report not sharing sensitive data; 76.5% unsure about opt-out) - not screened; a representative counterweight to Tran et al.'s 82%",
+     "Lead only (no open-access copy verified): doi:10.1177/1948550612455931, Brandimarte et al. 2013, the control paradox (more perceived control, more disclosure)"
+    ],
+    "cherry_picking": [
+     "R4 has 6 links and 1 contrary item, the thinnest contrary set in C10; the red-team screen found 22 opposing and 69 mixed works by title and abstract (consent and dark patterns, deletion and data remanence, the need for audit trails).",
+     "Mireshghallah et al.'s \"over 70% of queries with detected PII\" counts public and fictional names (C10 concedes this in the argument_note, but the revised_text says \"often contain personal and sensitive material\" without the caveat)."
+    ],
+    "overstated_links": [
+     "The ACL 2025 agent-memory extraction study is used to show that a retained store \"could leak\"; the attack needs query access to an agent that reuses its memory as demonstrations, unlike a passive encrypted local archive (C10 concedes this)."
+    ],
+    "directness_disputes": [
+     "All R4 links are direct for general chatbot transcripts, not for MidiGenesis role-agent transcripts (machine-generated prompts and music plans); for the paper's system the premise is indirect."
+    ],
+    "base_rate_comment": "Red team R4: 183 screened, 22 opposes, 6 supports, 69 mixed. This is the largest mismatch with C10 (6 links to 1 contrary item). Many of the opposing works are indirect (cookie consent, secure deletion, audit trails), but the ratio shows that C10 did not search for evidence on whether opt-in or consent controls work."
+   },
+   "verdict": "narrow",
+   "proposed_wording": "Because general-purpose chatbot transcripts often contain personal material, a retained transcript store would likely hold such text; default-off (opt-in) retention avoids creating that store unless the person acts, and defaults strongly steer such choices (Grassl et al.); it does not limit provider-side retention, and the content of MidiGenesis composition transcripts is unmeasured.",
+   "must_answer": "Answer that consent prompts are routinely clicked through (Grassl et al.), by saying how the opt-in is presented so that it is not a click-through, and that the R4 premise rests on general chatbot use while self-reports vary (Grosse and Ebert vs Tran et al.)."
+  }
+ ],
+ "claim_verdict": "Stands as a narrowed design rationale (the revised claim is already honest about no measurement, no guarantee and provider retention). R1 is narrowed, R2 must concede that minimization does not bound inference, R3 stands provided the allowlist-bypass base rate is cited, and R4 is narrowed to default-off retention of general chat content. No reason should be dropped.",
+ "strongest_counterargument": "Declared boundaries are not measured disclosure. At scale, shipped software contacts third parties outside its declared consent gates (Kollnig et al. 2022a, 2022b); host allowlists are mostly bypassable when allowed hosts serve attacker-usable content (Weichselbaum et al.); minimized data remains reconstructable (Ganesh et al.); and consent prompts are clicked through (Grassl et al.). With the RQ10 traffic-capture arm deferred, C10 offers no observation that MidiGenesis's boundaries behave as designed, and after consent the dominant disclosure goes to the provider regardless.",
+ "proposed_claim_wording": "Explicit offline and remote execution boundaries can, by design, reduce unnecessary network disclosure (fewer requests, fewer content categories sent, fewer destinations, no retained transcripts by default). This is a design rationale whose effect on MidiGenesis traffic is unmeasured (the RQ10 traffic capture is deferred); minimization does not bound what can be inferred from what is sent; it gives no privacy guarantee; and after consent the plan goes to the accepted provider under that provider's retention."
+}

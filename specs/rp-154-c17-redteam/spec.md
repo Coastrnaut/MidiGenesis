@@ -51,7 +51,7 @@ Resolved autonomously with documented defaults from the red-team brief (no owner
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C17.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
+- `docs/lab/paper/evidence/literature/C17.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text`
   (C17-R1..R4).
 - `docs/lab/paper/scope.md`.
 
@@ -205,7 +205,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, limitation,
   survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C17.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C17.jsonl` as
   `{"ts","rp":"RP-154","reason","source","query","hits","screened"}`; any call whose query is not in the
   preregistered list above MUST carry `"supplementary": "post hoc, not preregistered (<why>)"` and is reported
   separately from the preregistered search.

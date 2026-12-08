@@ -1,12 +1,25 @@
 // The command table of mg_evidence (cli.h builtinCommands). Order here does not matter: --help sorts by name.
 #include "commands.h"
 
+#include "entries/entry.h"
+#include "journal.h"
+#include "run.h"
+
 namespace mgevidence {
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
     for (auto& c : equivCommands()) all.push_back(std::move(c));
     for (auto& c : registryCommands()) all.push_back(std::move(c));
+    for (auto& c : freezeCommands()) all.push_back(std::move(c));
+    for (auto& c : runnerCommands()) all.push_back(std::move(c));
+    for (auto& c : buildCommands()) all.push_back(std::move(c));
+    for (auto& c : resultsCommands()) all.push_back(std::move(c));
+    for (auto& c : bundleCommands()) all.push_back(std::move(c));
+    for (auto& c : claimsCommands()) all.push_back(std::move(c));
+    for (auto& c : entries::entryCommands()) all.push_back(std::move(c));  // MG-930..934 (entries/entry.h)
+    for (auto& c : run::runCommands()) all.push_back(std::move(c));        // MG-951/952 (run.h)
+    all.push_back(runall::runAllCommand());                                 // MG-950 (journal.h)
     return all;
 }
 

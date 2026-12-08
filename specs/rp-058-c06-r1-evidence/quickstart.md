@@ -3,7 +3,7 @@
 Run from `C:/GIT/MidiGenesis` after Phase B.
 
 1. JSON parses and shows the reason:
-   `python -I -c "import json;d=json.load(open('docs/lab/paper/lit/C06.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C06-R1'][0];print(len(r['links']),len(r['contrary']),'no_direct_search' in r)"`
+   `python -I -c "import json;d=json.load(open('docs/lab/paper/evidence/literature/C06.json',encoding='utf-8'));r=[x for x in d['reasons'] if x['id']=='C06-R1'][0];print(len(r['links']),len(r['contrary']),'no_direct_search' in r)"`
    Expected: links >= 3 (4 if Saunders merged), contrary >= 4 (if Valmeekam merged), True.
 2. Merged items carry `revision` 3, `merged_from`, `review_status` "awaiting re-review".
 3. For each merged item, recompute sha256 of its `docs/pdf/` file and compare with `cache_sha256`: equal.

@@ -1,0 +1,9 @@
+exit=0
+{
+  "commit": "<S>",
+  "outcome": "refused_commit_not_on_main",
+  "problems": [
+    "<S> is neither main nor an ancestor of it"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

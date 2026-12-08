@@ -11,7 +11,7 @@ result is seen. No Round 6 result exists yet; none may be invented.
 
 The paper (`docs/lab/paper/manuscript.md`, pinned to build f30c9b8d) argues 20 claims (C01-C20), each with four
 reasons (R1-R4), 80 reasons in all (`docs/lab/paper/assertionoutline.md`). Each claim carries a grade A-D under the
-mechanical rubric of RP-179 as tightened by RP-180 (`docs/lab/paper/peer-review/claim-strength.md`, round 2 table).
+mechanical rubric of RP-179 as tightened by RP-180 (`docs/lab/paper/archive/review-wave1/claim-strength.md`, round 2 table).
 Round 6 will run 42 frozen experiment entries (`docs/lab/round6/experiments-r6.md`, E01..E65). Each entry has an
 evidence weight (contrast, census, check, by_construction, reanalysis), a claim family for Holm (a single claim reason
 or none), the claim reasons it may move, a support predicate, methods, a fallback method and frozen "back to the paper"

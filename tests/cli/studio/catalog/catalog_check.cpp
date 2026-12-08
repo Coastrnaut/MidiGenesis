@@ -1,10 +1,12 @@
 // MG-684 (R6-062): checks of the machine-readable studio command catalog. One Qt-free program (mg_core_tests runner),
-// five modes, one named test each:
+// six modes, one named test each:
 //   r6_studio_catalog_check schema      <studio-catalog.schema.json> <fixture-song> <scratch dir>   core.r6_studio_catalog_schema
 //   r6_studio_catalog_check help_json   <midigenesis_ws> <midigenesis_studio_core> <work dir>        cli.r6_studio_help_json
 //   r6_studio_catalog_check docs        <docs/lab/reference/cli/command-catalog.md> [--write]                      governance.r6_studio_catalog_docs
 //   r6_studio_catalog_check covers      <repo root> <planted dir> [--report FILE]                    governance.r6_studio_catalog_covers_entries
 //   r6_studio_catalog_check sufficiency <midigenesis_ws> <midigenesis_studio_core> <song> <work dir> cli.r6_studio_catalog_sufficiency
+//   r6_studio_catalog_check cli_reference <docs/lab/engineering/rounds/round6/evidence-release/cli.md> [--write]
+//                                       (MG-916: the evidence pack's CLI reference; governance.r6_studio_cli_reference)
 // Prints "r6_studio_catalog_check: OK <mode>" on success. Offline: the only processes started are the two studio hosts
 // (help_json, sufficiency); no network, no provider, 0 USD. Paths are never written into reports.
 #include "mg_test_main.h"
@@ -192,7 +194,7 @@ st::Registry builtinPlus(const std::vector<st::CommandRow>& extra) {
     return r;
 }
 
-bool contains(const std::vector<std::string>& v, const std::string& s) {
+[[maybe_unused]] bool contains(const std::vector<std::string>& v, const std::string& s) {
     for (const auto& x : v)
         if (x == s) return true;
     return false;
@@ -450,6 +452,41 @@ int modeDocs(const fs::path& page, bool write) {
     if (pos != std::string::npos) higher.replace(pos, from.size(), "minor " + std::to_string(st::catalogMinor(reg) + 1));
     EXPECT(!writeAllowed(higher, reg), "lower minor refused");
     EXPECT(writeAllowed(generated, grown), "higher minor allowed");
+    return 0;
+}
+
+// ---------------- mode: cli_reference (MG-916) ----------------
+// The catalog midigenesis_ws answers (catalogJson for that host, as help_json proves) and the field names of the
+// in-process `studio --help --json` envelope: the inputs of evidence.py render_cli_reference.
+int modeCliReference(const fs::path& file, bool write) {
+    const RunOut help = runStudio({"studio", "--help", "--json"});
+    EXPECT(help.code == 0 && help.parsed && help.env.isObject(), "in-process studio --help --json");
+    if (!help.parsed || !help.env.isObject()) return 1;
+    std::vector<std::string> fields;
+    for (const auto& [k, v] : help.env.asObject()) fields.push_back(k);
+    const std::string text = st::cliReferenceMarkdown(st::catalogJson(st::builtinRegistry(), st::HostInfo{"midigenesis_ws", true}), fields);
+    if (write) {
+        if (!writeFile(file, text)) {
+            std::printf("r6_studio_catalog_check: FAIL cannot write cli.md\n");
+            return 1;
+        }
+        std::printf("written: cli.md (%zu bytes)\n", text.size());
+        return 0;
+    }
+    std::error_code ec;
+    if (!fs::is_regular_file(file, ec)) {
+        std::printf("r6_studio_catalog_check: FAIL stale cli.md is missing; regenerate: mg_core_tests r6_studio_catalog_check "
+                    "cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n");
+        return 1;
+    }
+    std::string why;
+    const int d = firstDiff(noCr(readFile(file)), text, &why);
+    if (d != 0) {
+        std::printf("r6_studio_catalog_check: FAIL stale cli.md differs from a fresh rendering at line %d (%s); regenerate: "
+                    "mg_core_tests r6_studio_catalog_check cli_reference docs/lab/engineering/rounds/round6/evidence-release/cli.md --write\n",
+                    d, why.c_str());
+        return 1;
+    }
     return 0;
 }
 
@@ -870,7 +907,7 @@ int modeSufficiency(const std::string& ws, const std::string& core, const std::s
 MG_TEST_MAIN_ARGS(r6_studio_catalog_check, int argc, char** argv) {
     const std::vector<std::string> a(argv + 1, argv + argc);
     if (a.empty()) {
-        std::printf("r6_studio_catalog_check: FAIL usage: schema|help_json|docs|covers|sufficiency ...\n");
+        std::printf("r6_studio_catalog_check: FAIL usage: schema|help_json|docs|covers|sufficiency|cli_reference ...\n");
         return 2;
     }
     const std::string mode = a[0];
@@ -880,6 +917,7 @@ MG_TEST_MAIN_ARGS(r6_studio_catalog_check, int argc, char** argv) {
     else if (mode == "docs" && (a.size() == 2 || (a.size() == 3 && a[2] == "--write"))) rc = modeDocs(a[1], a.size() == 3);
     else if (mode == "covers" && (a.size() == 3 || (a.size() == 5 && a[3] == "--report"))) rc = modeCovers(a[1], a[2], a.size() == 5 ? a[4] : "");
     else if (mode == "sufficiency" && a.size() == 5) rc = modeSufficiency(a[1], a[2], a[3], a[4]);
+    else if (mode == "cli_reference" && (a.size() == 2 || (a.size() == 3 && a[2] == "--write"))) rc = modeCliReference(a[1], a.size() == 3);
     else {
         std::printf("r6_studio_catalog_check: FAIL usage for mode '%s'\n", mode.c_str());
         return 2;

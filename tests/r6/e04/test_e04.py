@@ -46,8 +46,9 @@ class Sim:
     `related_flag` makes the main-02 motif match inside main-03; `crash` case ids crash on plant."""
 
     def __init__(self, out, catalog=("lab plant", "lab detect", "screen"), miss=(), noisy=(), related_flag=False,
-                 crash=(), neg_flag=0.0):
+                 crash=(), neg_flag=0.0, refuse=()):
         self.root, self.out_dir = EP.REPO, out
+        self.refuse = refuse  # chore C36: case ids whose planting is refused (exit 2, transform.no_source)
         self.catalog, self.miss, self.noisy, self.related_flag, self.crash = catalog, miss, noisy, related_flag, crash
         self.neg_flag = neg_flag
         self.calls, self.excluded = [], []
@@ -67,6 +68,8 @@ class Sim:
             case = Path(opt["--out"]).parent.name
             if case in self.crash:
                 return 3221225477, None
+            if case in self.refuse:
+                return 2, {"ok": False, "error": {"code": "transform.no_source", "message": "planted refusal"}}
             start = 9600 * int(opt["--level"])
             Path(opt["--labels-out"]).write_text(json.dumps({"occurrences": [
                 {"track": "LEAD", "start_tick": start, "end_tick": start + 1920, "type": opt["--transform"]}]}),
@@ -180,6 +183,30 @@ def main(argv=None) -> int:
     res, sim, _ = run(crash=("main-04-augment-L3",), noisy=("main-05",))
     c.expect(res["primary"]["cases"] == 671 and any(u == "main-04-augment-L3|plant" for u, _ in sim.excluded),
              "a crash excludes that case only and is listed")
+
+    # chore C36: refused plantings listed by song and counted as misses in the sensitivity; the primary is unchanged
+    refused = ("main-01-ornament-L4", "main-02-ornament-L4")
+    res, sim, cj = run(refuse=refused, noisy=("main-05",))
+    crashed, _, _ = run(crash=refused, noisy=("main-05",))
+    lst, sens = res["secondary"]["refused_plantings"], res["secondary"]["recall_refusals_as_misses"]
+    c.expect(lst == {s: [{"case": f"{s}-ornament-L4", "transform": "ornament", "size": 4,
+                          "refusal_code": "transform.no_source", "exit": 2}] for s in ("main-01", "main-02")}
+             and crashed["secondary"]["refused_plantings"] == {},
+             f"chore C36: refused plantings listed by song with transform, size and refusal code: {lst}")
+    c.expect(sens["denominator"] == 672 and sens["refused"] == 2 and sens["per_song"]["main-01"] == 27 / 28
+             and sens["per_song"]["main-02"] == 27 / 28 and res["primary"]["per_song"]["main-01"] == 1.0
+             and res["primary"]["cases"] == 670 and sens["estimate"] < res["primary"]["estimate"]
+             and sens["disagreement"] is None,
+             f"chore C36: the sensitivity counts the 2 refusals as misses over 672: {sens}")
+    c.expect(json.dumps(res["primary"], sort_keys=True) == json.dumps(crashed["primary"], sort_keys=True)
+             and res["outcome"] == crashed["outcome"] and "refusal" not in json.dumps(cj["cases"]),
+             "chore C36: the primary with refusals is byte-identical to the old exclusion path (a crash) and "
+             "cases.json is unchanged in shape")
+    nores, _, _ = run(noisy=("main-05",))
+    ns = nores["secondary"]["recall_refusals_as_misses"]
+    c.expect(nores["secondary"]["refused_plantings"] == {} and ns["refused"] == 0
+             and ns["estimate"] == nores["primary"]["estimate"],
+             f"chore C36: without refusals the sensitivity equals the primary: {ns}")
 
     real_rows = mod.auc_row([{"song": "s1", "motif": {"score": x}} for k, x in units if k],
                             [{"motif_song": "s1", "motif": {"score": x}} for k, x in units if not k], "motif")

@@ -41,7 +41,7 @@ Resolved by the agent with documented defaults from the red-team brief (no owner
 
 ## Blind inputs (Phase 1 reads only these)
 
-- `docs/lab/paper/lit/C15.json` (committed HEAD state): fields `claim_text`, `revised_claim`, and each reason's
+- `docs/lab/paper/evidence/literature/C15.json` (committed HEAD state): fields `claim_text`, `revised_claim`, and each reason's
   `text` / `revised_text` only.
 - `docs/lab/paper/scope.md`.
 

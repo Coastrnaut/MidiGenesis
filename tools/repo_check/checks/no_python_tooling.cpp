@@ -123,6 +123,16 @@ const std::vector<Entry>& realAllowlist() {
             // imports evidence.py and studio.py and goes with them in the Python removal (MG-962..965).
             {"tests/evidence/registry/oracle.py", Kind::Temporary, "MG-962",
              "Python oracle of the mg_evidence registry/selfcheck/transcript ports (removed with that Python)"},
+            // MG-910..912: the Python oracles of the mg_evidence evidence-pack ports (bundle, lineage, claims, tables,
+            // results, cards, bundle, claims); they import evidence.py and go with it in the Python removal (MG-962).
+            {"tests/evidence/results/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence results port (removed with evidence.py)"},
+            {"tests/evidence/cards/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence cards port (removed with evidence.py)"},
+            {"tests/evidence/bundle/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence bundle and lineage port (removed with evidence.py)"},
+            {"tests/evidence/claims/oracle.py", Kind::Temporary, "MG-962",
+             "Python oracle of the mg_evidence claims and tables port (removed with evidence.py)"},
             // MG-909: tests of the shared helpers and the recording step in scripts/experiments/run_experiment.py.
             {"tests/r6/r7/", Kind::Permanent, "", "tests of the Round 7 runner helpers in scripts/experiments/"},
             {"tests/r6/e47/", Kind::Permanent, "", "tests of the E47 analysis in scripts/experiments/"},
@@ -148,19 +158,9 @@ const std::vector<Entry>& realAllowlist() {
             {"specs/rp-", Kind::Permanent, "",
              "research-owned Spec Kit features (specs/rp-*/), never run by the build or CTest"},
         };
-        for (const char* f : {"tests/scripts/adherence_cli_check.py", "tests/scripts/album_cli_check.py",
-                              "tests/scripts/analyze_all_check.py", "tests/scripts/cli_option_check.py",
-                              "tests/scripts/compose_cli_check.py", "tests/scripts/mcp_adversarial_fixture.py",
-                              "tests/scripts/mcp_end_to_end.py", "tests/scripts/mcp_interactive_check.py",
-                              "tests/scripts/mg_unittest_parallel.py", "tests/scripts/midi_info.py",
-                              "tests/scripts/pianoroll_drums_oracle.py", "tests/scripts/pianoroll_keyboard_oracle.py",
-                              "tests/scripts/r6_export_report_check.py", "tests/scripts/r6_version_json_check.py",
-                              "tests/scripts/round5_cli_journey.py", "tests/scripts/round5_journey_oracles.py",
-                              "tests/scripts/test_baseline_tool.py", "tests/scripts/test_reconcile_no_side_effects.py",
-                              "tests/scripts/test_workspace_envelope.py", "tests/scripts/test_workspace_fault_oracle.py",
-                              "tests/scripts/test_workspace_schema.py", "tests/scripts/test_workspace_sqlite_oracle.py",
-                              "tests/scripts/timeline_readonly_check.py", "tests/scripts/ws_cli_check.py",
-                              "tests/r6/process/planted.py", "tests/r6/process/test_test_lists_per_area.py"})
+        for (const char* f : {"tests/scripts/test_workspace_fault_oracle.py",
+                              "tests/scripts/test_workspace_sqlite_oracle.py", "tests/r6/process/planted.py",
+                              "tests/r6/process/test_test_lists_per_area.py"})
             l.push_back({f, Kind::Temporary, "MG-869c (port)", kPending869c});
         return l;
     }();
@@ -378,7 +378,7 @@ void selfTest(Cases& c, const Context&) {
                                 {"tests/r6/e14/x.py", ""},
                                 {".autonomy/evidence/MG-1/x.py", ""},
                                 {"specs/rp-001-x/contracts/y.py", ""},
-                                {"tests/scripts/ws_cli_check.py", ""},
+                                {"tests/scripts/test_workspace_fault_oracle.py", ""},
                                 {"tools/x/a.pyc", ""},
                                 {"tests/x/notes.md", "python x.py\n"}});
         c.expect("allowed-places-pass", o.exit == kExitOk &&
@@ -387,9 +387,9 @@ void selfTest(Cases& c, const Context&) {
         c.expect("allowed-line", o.contains("ALLOWED docs/lab/ (1 files): research and experiments"), "ALLOWED line with reason");
         c.expect("no-866", !o.contains("MG-866"), "MG-866 left no temporary entry (its folders are ported)");
         c.expect("no-873", !o.contains("MG-873"), "MG-873 left no temporary entry (its four scripts are deleted)");
-        c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/ws_cli_check.py (1 files)"),
+        c.expect("pending-869c", o.contains("PENDING MG-869c (port) tests/scripts/test_workspace_fault_oracle.py (1 files)"),
                  "PENDING MG-869c (port) line");
-        c.expect("resolved", o.contains("RESOLVED tests/scripts/adherence_cli_check.py (MG-869c (port))"),
+        c.expect("resolved", o.contains("RESOLVED tests/scripts/test_workspace_sqlite_oracle.py (MG-869c (port))"),
                  "an empty temporary entry is RESOLVED");
     }
     // Stale permanent file entry.

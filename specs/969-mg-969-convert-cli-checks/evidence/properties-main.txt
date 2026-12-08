@@ -1,0 +1,70 @@
+cli.adherence	(name)	
+cli.adherence	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.adherence	PASS_REGULAR_EXPRESSION	adherence_cli_check: OK
+cli.adherence	TIMEOUT	300.0
+cli.adherence	WORKING_DIRECTORY	@BIN@/tests
+cli.analyze_all_metrics	(name)	
+cli.analyze_all_metrics	DEPENDS	cli.generate
+cli.analyze_all_metrics	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.analyze_all_metrics	FIXTURES_REQUIRED	cli_song
+cli.analyze_all_metrics	PASS_REGULAR_EXPRESSION	analyze_all_check: OK metrics=[0-9]+
+cli.analyze_all_metrics	WORKING_DIRECTORY	@BIN@/tests
+cli.generate	(name)	
+cli.generate	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.generate	FIXTURES_SETUP	cli_song
+cli.generate	PASS_REGULAR_EXPRESSION	bars=160
+cli.generate	WORKING_DIRECTORY	@BIN@/tests
+cli.generate_profile_metre_celtic_jig_check	(name)	
+cli.generate_profile_metre_celtic_jig_check	DEPENDS	cli.generate_profile_metre_celtic_jig
+cli.generate_profile_metre_celtic_jig_check	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.generate_profile_metre_celtic_jig_check	PASS_REGULAR_EXPRESSION	timesig=6/8
+cli.generate_profile_metre_celtic_jig_check	WORKING_DIRECTORY	@BIN@/tests
+cli.generate_profile_metre_jazz_waltz_check	(name)	
+cli.generate_profile_metre_jazz_waltz_check	DEPENDS	cli.generate_profile_metre_jazz_waltz
+cli.generate_profile_metre_jazz_waltz_check	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.generate_profile_metre_jazz_waltz_check	PASS_REGULAR_EXPRESSION	timesig=3/4
+cli.generate_profile_metre_jazz_waltz_check	WORKING_DIRECTORY	@BIN@/tests
+cli.generate_profile_metre_synthwave_check	(name)	
+cli.generate_profile_metre_synthwave_check	DEPENDS	cli.generate_profile_metre_synthwave
+cli.generate_profile_metre_synthwave_check	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.generate_profile_metre_synthwave_check	PASS_REGULAR_EXPRESSION	timesig=4/4
+cli.generate_profile_metre_synthwave_check	WORKING_DIRECTORY	@BIN@/tests
+cli.option_needs_value	(name)	
+cli.option_needs_value	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.option_needs_value	PASS_REGULAR_EXPRESSION	cli_option_check: OK
+cli.option_needs_value	TIMEOUT	600.0
+cli.option_needs_value	WORKING_DIRECTORY	@BIN@/tests
+cli.r6_export_report	(name)	
+cli.r6_export_report	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.r6_export_report	PASS_REGULAR_EXPRESSION	r6_export_report_check: OK items=[0-9]+
+cli.r6_export_report	WORKING_DIRECTORY	@BIN@/tests
+cli.r6_version_json	(name)	
+cli.r6_version_json	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MG_GIT=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.r6_version_json	PASS_REGULAR_EXPRESSION	r6_version_json_check: OK
+cli.r6_version_json	TIMEOUT	300.0
+cli.r6_version_json	WORKING_DIRECTORY	@BIN@/tests
+cli.unknown_option	(name)	
+cli.unknown_option	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+cli.unknown_option	PASS_REGULAR_EXPRESSION	cli_option_check: OK
+cli.unknown_option	TIMEOUT	600.0
+cli.unknown_option	WORKING_DIRECTORY	@BIN@/tests
+workspace.album_cli	(name)	
+workspace.album_cli	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.album_cli	PASS_REGULAR_EXPRESSION	album_cli_check: OK
+workspace.album_cli	RUN_SERIAL	ON
+workspace.album_cli	WORKING_DIRECTORY	@BIN@/tests
+workspace.cli_option_needs_value	(name)	
+workspace.cli_option_needs_value	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.cli_option_needs_value	PASS_REGULAR_EXPRESSION	cli_option_check: OK
+workspace.cli_option_needs_value	TIMEOUT	600.0
+workspace.cli_option_needs_value	WORKING_DIRECTORY	@BIN@/tests
+workspace.cli_option_unknown	(name)	
+workspace.cli_option_unknown	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.cli_option_unknown	PASS_REGULAR_EXPRESSION	cli_option_check: OK
+workspace.cli_option_unknown	TIMEOUT	600.0
+workspace.cli_option_unknown	WORKING_DIRECTORY	@BIN@/tests
+workspace.ws_compose_cli	(name)	
+workspace.ws_compose_cli	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.ws_compose_cli	PASS_REGULAR_EXPRESSION	compose_cli_check: OK
+workspace.ws_compose_cli	TIMEOUT	600.0
+workspace.ws_compose_cli	WORKING_DIRECTORY	@BIN@/tests

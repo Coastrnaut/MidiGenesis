@@ -50,7 +50,7 @@ specs/rp-081-c11-r4-evidence/
 ├── contracts/reason-check.md
 ├── checklists/requirements.md
 └── tasks.md
-docs/lab/paper/lit/C11.json, search-log-C11.jsonl, screening-C11.csv   (Phase B)
+docs/lab/paper/evidence/literature/C11.json, search-log-C11.jsonl, screening-C11.csv   (Phase B)
 ```
 
 **Structure Decision**: Same reason-check contract as RP-080.

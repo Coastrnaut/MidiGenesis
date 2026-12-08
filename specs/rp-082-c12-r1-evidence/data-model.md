@@ -1,6 +1,6 @@
 # Data model: RP-082 (C12-R1)
 
-Schema of `lit/C12.json` per `docs/lab/paper/lit/WORKER-BRIEF.md`; this feature adds fields only as listed.
+Schema of `lit/C12.json` per `docs/lab/paper/evidence/literature/WORKER-BRIEF.md`; this feature adds fields only as listed.
 
 ## Reason (C12-R1)
 | Field | Change |

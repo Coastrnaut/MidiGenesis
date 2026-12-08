@@ -27,6 +27,7 @@
 #include "process.h"
 #include "pyfmt.h"
 #include "pyjson.h"
+#include "repath.h"
 #include "text.h"
 
 #include <chrono>
@@ -289,6 +290,33 @@ CheckResult check(const fs::path& repo, const std::string& branch, const std::st
         }
     }
     const auto ids = blobIds(repo, queries);
+    // chore C39: a changed gated doc that a recorded repath explains (reversed it equals the gated blob) is not stale
+    // The substitutions come from the checked ledger and from the branch's own ledger: a folder-move branch records
+    // its repath pairs together with the move (lead decision, chore C39); repathAccepts still refuses registration.
+    Value rep;
+    rep.kind = Value::Kind::Object;
+    {
+        Value list;
+        list.kind = Value::Kind::Array;
+        if (const Value* r = led.find("path_repins"); r && r->isArray()) list.arr = r->arr;
+        bool drift = false;  // read the branch ledger only when some gated doc differs (keeps the hook fast)
+        for (size_t i = 0; i < keys.size() && !drift; ++i)
+            drift = ids[4 * i] != (ids[4 * i + 1] != ids[4 * i + 2] ? ids[4 * i + 1] : ids[4 * i + 3]);
+        ProcessResult shown;
+        if (drift) shown = runGit(repo, {"show", bsha + ":" + kLedgerRel});
+        if (drift && shown.rc == 0) {
+            try {
+                const Value bl = parse(shown.out);
+                if (const Value* r = bl.isObject() ? bl.find("path_repins") : nullptr; r && r->isArray())
+                    for (const Value& e : r->arr) list.arr.push_back(e);
+            } catch (const std::exception&) {
+            }
+        }
+        rep.set("path_repins", std::move(list));
+    }
+    const bool repins = hasRepins(rep);
+    std::vector<RepathItem> repathItems;
+    std::vector<size_t> repathAt;
     for (size_t i = 0; i < keys.size(); ++i) {
         const Value& f = *keys[i].first;
         const std::string& rel = keys[i].second;
@@ -298,10 +326,28 @@ CheckResult check(const fs::path& repo, const std::string& branch, const std::st
         if (old != nw && !premergeWordingOk(f, rel, nw)) {
             const char* what = !old ? "missing at gated revision" : (!nw ? "removed on branch" : "changed");
             const Value& src = pyItem(f, "source_revision");
-            res.findings.push_back({"STALE", pyStr(pyItem(f, "id")), pyStr(pyItem(f, "spec_path")) + "/" + rel,
-                                    std::string(what) + " after gated revision " +
-                                        pySliceTo(reqStr(&src, "source_revision"), 10)});
+            PremergeFinding fd{"STALE", pyStr(pyItem(f, "id")), pyStr(pyItem(f, "spec_path")) + "/" + rel,
+                               std::string(what) + " after gated revision " +
+                                   pySliceTo(reqStr(&src, "source_revision"), 10)};
+            if (repins && old && nw) {
+                const std::string path = reqStr(pyGet(f, "spec_path"), "spec_path") + "/" + rel;
+                const std::string& at = br != atMb ? bsha : baseSha;
+                repathItems.push_back({reqStr(&src, "source_revision") + ":" + path, at + ":" + path, path});
+                repathAt.push_back(res.findings.size());
+            }
+            res.findings.push_back(std::move(fd));
         }
+    }
+    if (!repathItems.empty()) {
+        // the merge result's registration applies: the branch's when it changed the file, else the base's; both are
+        // read at the branch head, whose registration a branch must not have changed (registration-unchanged check)
+        const std::vector<bool> ok = repathAccepts(repo, rep, bsha, repathItems);
+        std::vector<bool> drop(res.findings.size(), false);
+        for (size_t i = 0; i < ok.size(); ++i) drop[repathAt[i]] = ok[i];
+        std::vector<PremergeFinding> kept;
+        for (size_t i = 0; i < res.findings.size(); ++i)
+            if (!drop[i]) kept.push_back(std::move(res.findings[i]));
+        res.findings = std::move(kept);
     }
     // open checklist items: checklists the branch changes, plus every checklist of a --feature
     std::set<std::string> lists;

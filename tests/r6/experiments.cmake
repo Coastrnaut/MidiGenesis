@@ -40,8 +40,18 @@ set_tests_properties(research.r6_e14 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-779 (R6-048): E15 canary egress test (scripts/experiments/e15/analysis.py and the runner's endpoint poller): the
 # poller self-test on a planted loopback process, the analysis on a simulated studio CLI and a dry run of the real E15
 # entry on a planted root with the slot binaries; offline only, never of record.
+# Chore C31 (2026-12-07): research.r6_e15 runs the planted checks (--part checks) and research.r6_e15_entry_1..4 the AC3
+# real-entry dry run, one dev song and brief each (--part entry<K>), in parallel; together they are the former single
+# test (4 songs x every catalogued command, 4 briefs), which took 1367-1952 s at 129 commands and was the gate's
+# critical path. Each shard writes only its own temporary planted root.
 add_test(NAME research.r6_e15 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py"
-         ${_mg_r6x_bins})
+         ${_mg_r6x_bins} --part checks)
+foreach(_mg_e15k RANGE 1 4)
+    add_test(NAME research.r6_e15_entry_${_mg_e15k} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e15/test_e15.py" ${_mg_r6x_bins} --part entry${_mg_e15k})
+    set_tests_properties(research.r6_e15_entry_${_mg_e15k} PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e15: OK"
+                         TIMEOUT 3600 PROCESSORS 2)
+endforeach()
 # Bound: the dev run took 747 s under a loaded parallel suite (one PowerShell bound sweep per second per unit); with
 # the C8 socket holds and measurement retries it takes about 950-1085 s alone and timed out under gate and slot load
 # (chore C8, 2026-12-06), so the ctest TIMEOUT is 3600 s with the runner subprocess at 3300 s
@@ -58,22 +68,44 @@ set_tests_properties(research.r6_e15 PROPERTIES LABELS research PASS_REGULAR_EXP
 # governance.r6_journal_atomic, governance.r6_journal_resume, governance.r6_journal_torn_record,
 # governance.r6_selfcheck_preflight, governance.r6_selfcheck_postflight, governance.r6_selfcheck_planted (the loop
 # below) and governance.r6_journal_kill_points.
+# MG-950: governance.r6_journal_resume and the kill-point shards run their cases once per tool, evidence.py and
+# `mg_evidence run-all` (--evidence), when mg_evidence and midigenesis_ws exist; otherwise the Python-only form.
+set(_mg_r6x_evidence)
+if(TARGET mg_evidence AND TARGET midigenesis_ws)
+    set(_mg_r6x_evidence --evidence "$<TARGET_FILE:mg_evidence>")
+endif()
 foreach(_mg_r6x IN ITEMS bundle/bundle_canonical bundle/bundle_verify bundle/bundle_volatile_split
                          resume/journal_atomic resume/journal_resume resume/journal_torn_record
                          selfcheck/selfcheck_preflight selfcheck/selfcheck_postflight selfcheck/selfcheck_planted)
     get_filename_component(_mg_r6n "${_mg_r6x}" NAME)
     get_filename_component(_mg_r6d "${_mg_r6x}" DIRECTORY)
+    set(_mg_r6x_extra)
+    if(_mg_r6n STREQUAL "journal_resume")
+        set(_mg_r6x_extra ${_mg_r6x_evidence})
+    endif()
     add_test(NAME governance.r6_${_mg_r6n} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins})
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/${_mg_r6d}/test_${_mg_r6n}.py" ${_mg_r6x_bins} ${_mg_r6x_extra})
     set_tests_properties(governance.r6_${_mg_r6n} PROPERTIES LABELS governance
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6n}: OK" TIMEOUT 900)
 endforeach()
-add_test(NAME governance.r6_journal_kill_points COMMAND ${Python3_EXECUTABLE} -I
-         "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins})
 # Chore C8 (2026-12-06): 60 kill-and-resume cycles took 360-420 s under gate load and failed in a slot run beside five
-# agent builds; TIMEOUT 3600 s gives about 9x the loaded time (RUN_SERIAL only holds this ctest, not other slots).
-set_tests_properties(governance.r6_journal_kill_points PROPERTIES LABELS governance RUN_SERIAL TRUE
-                     PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
+# agent builds; TIMEOUT 3600 s gives about 9x the loaded time.
+# Chore C31 (2026-12-07): the 60 points are split into 4 parallel shards (every 4th point from the same seeded list,
+# --shard K/4; each shard makes its own reference run in its own temporary planted root, so no file is shared) and
+# RUN_SERIAL is dropped: as one serial test it held the whole suite for 537-728 s. governance.r6_journal_kill_points
+# keeps its name as shard 1/4; PROCESSORS 2 leaves the kill-and-resume cycles CPU under load.
+foreach(_mg_kps RANGE 1 4)
+    if(_mg_kps EQUAL 1)
+        set(_mg_kpn governance.r6_journal_kill_points)
+    else()
+        set(_mg_kpn governance.r6_journal_kill_points_${_mg_kps})
+    endif()
+    add_test(NAME ${_mg_kpn} COMMAND ${Python3_EXECUTABLE} -I
+             "${CMAKE_CURRENT_SOURCE_DIR}/r6/pipeline/resume/test_journal_kill_points.py" ${_mg_r6x_bins} --shard ${_mg_kps}/4
+             ${_mg_r6x_evidence})
+    set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
+                         PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
+endforeach()
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
@@ -448,4 +480,13 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
              "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_recording_step.py" ${_mg_r6x_bins} --evidence "$<TARGET_FILE:mg_evidence>")
     set_tests_properties(research.r7_recording_step PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                          "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    # MG-951: the analysis step's ForwardingContext against Context (attributes, exception types, analysis_error)
+    if(TARGET midigenesis_studio_core)
+        add_test(NAME research.r7_runner_context COMMAND ${Python3_EXECUTABLE} -I
+                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_runner_context.py" --mg-evidence "$<TARGET_FILE:mg_evidence>"
+                 --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+        set_tests_properties(research.r7_runner_context PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
+                             "r7_runner_context: OK" FAIL_REGULAR_EXPRESSION "r7_runner_context: FAILED" TIMEOUT 1800
+                             ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+    endif()
 endif()

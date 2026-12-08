@@ -1,0 +1,13 @@
+exit=0
+# Round 6 deviation summary
+
+Registry: internal. Every entry is frozen by sha256 in scripts/experiments/frozen.json of this repository and run from a recorded commit and start time (the statement per entry is in its deviations.md); no third-party registry was used.
+
+| Entry | Outcome | Major | Minor | Classes |
+|---|---|---|---|---|
+| E11 | support | 0 | 0 | none |
+| E12 | null | 16 | 7 | D1, D2, D3, D4, D5, D7, D8, D9, D10, X1, X2, X3, X4, X5, X6 |
+| E13 | not_run | 1 | 0 | D1 |
+| E14 | None | 1 | 0 | D1 |
+| E15 | support | 0 | 0 | none |
+| E16 | support | 1 | 0 | D6 |

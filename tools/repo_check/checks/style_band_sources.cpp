@@ -1,7 +1,7 @@
 // style-band-sources (MG-866, port of tests/r6/style_bands/check_style_band_sources.py of MG-661, R6-049; CTest
 // governance.r6_style_band_sources). Checks the frozen human-reference band file
 // docs/lab/engineering/rounds/round6/style-bands-sources.json against the verified paper literature records
-// (docs/lab/paper/lit/C13.json, C15.json, C16.json), the metric registry (docs/metrics/metric-registry.json) and the
+// (docs/lab/paper/evidence/literature/C13.json, C15.json, C16.json), the metric registry (docs/metrics/metric-registry.json) and the
 // built-in C++ table (src/analysis/metric_style.cpp):
 // - every listed source key exists in the lit records and keys are unique; a band's source must still carry the same
 //   finding (quote) and locator as its lit record (strict); for literature-only sources, quote or locator drift and lit
@@ -62,7 +62,7 @@ Value loadJson(const fs::path& p) {
 Lit loadLit(const fs::path& root) {
     Lit lit;
     for (const char* c : {"C13", "C15", "C16"}) {
-        const Value d = loadJson(root / pathFromUtf8(std::string("docs/lab/paper/lit/") + c + ".json"));
+        const Value d = loadJson(root / pathFromUtf8(std::string("docs/lab/paper/evidence/literature/") + c + ".json"));
         for (const auto& r : d["reasons"].items()) {
             const Value links = r.get("links", Value::array());
             for (const auto& link : links.items()) {
@@ -411,7 +411,7 @@ void selfTest(Cases& cases, const Context& ctx) {
         d.set("schema", Value::string("mg.style_bands_sources.v0"));
         t.write(kFrozen, py::dumps(d));
         for (const char* c : {"C13", "C15", "C16"}) {
-            const std::string rel = std::string("docs/lab/paper/lit/") + c + ".json";
+            const std::string rel = std::string("docs/lab/paper/evidence/literature/") + c + ".json";
             t.write(rel, *py::readText(ctx.root / pathFromUtf8(rel)));
         }
         t.write(kRegistry, *py::readText(ctx.root / pathFromUtf8(kRegistry)));

@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-claims.schema.json",
+  "title": "mg_evidence claims holm|table and tables render|drift results (MG-911, Round 7)",
+  "description": "Results of the claims and tables commands, byte-identical to `evidence.py claims holm|table`, `evidence.py tables` and `evidence.py drift-check`. The multiplicity registry and result files are only read. A drift verdict is an outcome with exit 0.",
+  "oneOf": [{"$ref": "#/$defs/holm"}, {"$ref": "#/$defs/table"}, {"$ref": "#/$defs/render"}, {"$ref": "#/$defs/drift"}],
+  "$defs": {
+    "holm": {
+      "type": "object", "required": ["outcome", "families", "round_level_m"], "additionalProperties": false,
+      "properties": {"outcome": {"const": "family_table_written"}, "families": {"type": "integer", "minimum": 0},
+                     "round_level_m": {"type": "integer", "minimum": 0}}
+    },
+    "table": {
+      "type": "object", "required": ["outcome", "reasons", "round_level"], "additionalProperties": false,
+      "properties": {"outcome": {"const": "claim_table_written"}, "reasons": {"type": "integer", "minimum": 0},
+                     "round_level": {"type": "object", "required": ["count", "threshold", "met"]}}
+    },
+    "render": {
+      "type": "object", "required": ["numbers", "outcome", "tables"], "additionalProperties": false,
+      "properties": {"numbers": {"type": "integer", "minimum": 0}, "outcome": {"const": "tables_written"},
+                     "tables": {"type": "integer", "minimum": 0}}
+    },
+    "drift": {
+      "type": "object", "required": ["schema", "outcome", "items", "coverage"],
+      "properties": {"schema": {"const": "midigenesis.r6.drift_check.v1"}, "outcome": {"enum": ["clean", "drift"]},
+                     "items": {"type": "array"}, "coverage": {"type": "object"}}
+    }
+  }
+}

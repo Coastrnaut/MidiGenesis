@@ -19,7 +19,7 @@ build.
 **Primary Dependencies**: Crossref REST (plain User-Agent) for doi:10.30535/mto.22.1.3; OpenAlex (bearer header from
 `openalex_key`, never printed) for the OpenAlex ID; cached PDF `docs/pdf/richards2016-mto-film-themes.pdf` (pre-check
 2026-12-03: sha256 matches)
-**Storage**: `docs/lab/paper/lit/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C15.json`, `lit/search-log-C15.jsonl`, `lit/screening-C15.csv` (only files written)
 **Testing**: JSON parses; merged item fields present; note sentence count <= 4; recomputed sha256 equals recorded;
 `ctest --preset windows-msvc-release -R "^(governance|docs)\."` unaffected
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -60,9 +60,9 @@ specs/rp-095-c15-r2-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C15.json              C15-R2.links (+Richards), C15-R2.argument_note (only if needed)
-docs/lab/paper/lit/search-log-C15.jsonl  verification queries tagged RP-095
-docs/lab/paper/lit/screening-C15.csv     1 candidate decision (claim_reason C15-R2)
+docs/lab/paper/evidence/literature/C15.json              C15-R2.links (+Richards), C15-R2.argument_note (only if needed)
+docs/lab/paper/evidence/literature/search-log-C15.jsonl  verification queries tagged RP-095
+docs/lab/paper/evidence/literature/screening-C15.csv     1 candidate decision (claim_reason C15-R2)
 docs/pdf/richards2016-mto-film-themes.pdf   read only
 ```
 

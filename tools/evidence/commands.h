@@ -11,5 +11,11 @@ namespace mgevidence {
 Command canonCommand();                // MG-906
 std::vector<Command> equivCommands();  // MG-907 (equiv.h)
 std::vector<Command> registryCommands();  // MG-908 (registry_commands.cpp)
+std::vector<Command> freezeCommands();    // MG-914 (freeze_commands.cpp)
+std::vector<Command> runnerCommands();    // MG-915 (runner_commands.cpp)
+std::vector<Command> buildCommands();     // MG-916 (build_commands.cpp)
+std::vector<Command> resultsCommands();   // MG-912 (results_commands.cpp: results, cards)
+std::vector<Command> bundleCommands();    // MG-910 (bundle_commands.cpp: bundle, lineage)
+std::vector<Command> claimsCommands();    // MG-911 (claims_commands.cpp: claims, tables)
 
 }  // namespace mgevidence

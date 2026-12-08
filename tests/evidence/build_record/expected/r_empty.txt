@@ -1,0 +1,31 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "record_incomplete",
+  "problems": [
+    "field schema missing",
+    "field feature missing",
+    "field source_commit missing",
+    "field recorded_utc missing",
+    "field bin_root missing",
+    "field source_worktree missing",
+    "field fixture_set missing",
+    "field fixture_set_sha256 missing",
+    "field holdout_hash_file missing",
+    "field parser_inputs missing",
+    "field checked missing",
+    "field supersedes missing",
+    "field binary_sha256_note missing",
+    "field configurations missing",
+    "schema is not midigenesis.r6.evidence_build.v1",
+    "source_commit is not a full commit id",
+    "fixture_set.path missing",
+    "fixture_set.sha256 missing",
+    "fixture_set.set_sha256 missing",
+    "holdout_hash_file.path missing",
+    "holdout_hash_file.sha256 missing",
+    "parser_inputs incomplete",
+    "checked list missing or empty",
+    "configurations are not exactly release, core-release, fp-fast-probe"
+  ]
+}

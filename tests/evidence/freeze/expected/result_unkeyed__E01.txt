@@ -1,0 +1,2 @@
+exit=7
+error: primary.p_raw: p-value without a registry key

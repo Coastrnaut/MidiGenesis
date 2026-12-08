@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "RP-141 Red team C04: systematic opposing literature review against 'Specialized agents may improve multitrack coordination under matched inference budgets.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15 hits per query; verify included works; build strongest opposing case per reason. Unblinded phase: audit C04 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/lit/redteam-C04.json, search-log-redteam-C04.jsonl, screening-redteam-C04.csv."
+**Input**: User description: "RP-141 Red team C04: systematic opposing literature review against 'Specialized agents may improve multitrack coordination under matched inference budgets.' Blind phase from claim and four reason texts only; negation per reason; preregister >=8 queries per reason; log every query; screen top 15 hits per query; verify included works; build strongest opposing case per reason. Unblinded phase: audit C04 selection, verdict per reason stands/narrow/concede/drop with proposed wording. Outputs docs/lab/paper/evidence/literature/redteam-C04.json, search-log-redteam-C04.jsonl, screening-redteam-C04.csv."
 
 ## Clarifications
 
@@ -26,7 +26,7 @@ Resolved autonomously with defaults from the red-team brief (no owner stop).
 
 ## Blind inputs (the only inputs read before Phase 2)
 
-- `docs/lab/paper/lit/C04.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C04-R1..R4).
+- `docs/lab/paper/evidence/literature/C04.json` fields `claim_text`, `revised_claim`, and each reason's `text` / `revised_text` (C04-R1..R4).
 - `docs/lab/paper/scope.md`.
 
 Claim (original): "Specialized agents may improve multitrack coordination under matched inference budgets."
@@ -161,7 +161,7 @@ The lead needs one claim verdict, the single strongest counterargument and propo
 - **FR-001**: Phase 1 MUST use only the blind inputs listed above until the opposing case is drafted.
 - **FR-002**: The spec MUST hold >= 8 preregistered queries per reason, including failure, null-result, replication,
   limitation, survey and neutral terms, written before any search call.
-- **FR-003**: Every search call MUST be appended to `docs/lab/paper/lit/search-log-redteam-C04.jsonl` as
+- **FR-003**: Every search call MUST be appended to `docs/lab/paper/evidence/literature/search-log-redteam-C04.jsonl` as
   `{"ts","rp":"RP-141","reason","source","query","hits","screened"}`.
 - **FR-004a**: Inclusion follows the Clarifications rule (on-topic, stance opposes/mixed or needed supports, OA full text); every exclude carries a reason.
 - **FR-004**: At least the top 15 hits of each query MUST be screened into `screening-redteam-C04.csv` with columns

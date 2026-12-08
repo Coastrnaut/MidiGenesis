@@ -1,0 +1,9 @@
+exit=0
+{
+  "commit": "<D>",
+  "outcome": "refused_parser_inputs",
+  "problems": [
+    "docs/lab/engineering/rounds/round6/parser-inputs.json missing"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

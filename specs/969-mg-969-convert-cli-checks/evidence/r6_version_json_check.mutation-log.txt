@@ -1,0 +1,13 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case base-3 kind=baseline old=pass new=pass agree=yes
+case version-inv-1 kind=mutation old=fail new=fail agree=yes
+case privacy-inv-1 kind=mutation old=fail new=fail agree=yes
+case plain-inv-1 kind=mutation old=fail new=fail agree=yes
+case plain-inv-2 kind=mutation old=fail new=fail agree=yes
+case capture-inv-1 kind=mutation old=fail new=fail agree=yes
+case capture-inv-2 kind=mutation old=fail new=fail agree=yes
+case manifest-inv-1 kind=mutation old=fail new=fail agree=yes
+case manifest-inv-2 kind=mutation old=fail new=fail agree=yes
+case trees-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=12

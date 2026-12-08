@@ -73,7 +73,7 @@ checks. One file written; no git writes; `.specify/feature.json` untouched.
 **Goal**: paper text for C11 matches the code on origin/main (e0efad1c). **Independent test**: each stated code fact has a file:line on origin/main; no unchanged statement contradicts it.
 
 - [X] T031 Verify the code facts of paper-code-mismatches item(s) 3 (docs/lab/round6/paper-code-mismatches.md) at origin/main and record file:line: src/ai/claude_connect.cpp:229-245 (newest Opus selected), no requested-vs-served model check
-- [X] T032 Correct `docs/lab/paper/lit/C11.json` to match the code, neutrally and without product promises: `revised_claim`, C11-R2 `revised_text` and `argument_note` (pinned -> recorded model version), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
+- [X] T032 Correct `docs/lab/paper/evidence/literature/C11.json` to match the code, neutrally and without product promises: `revised_claim`, C11-R2 `revised_text` and `argument_note` (pinned -> recorded model version), `gaps`; add a `wording_log` entry per change with the previous wording; do not change links, verdicts, access, source_url, cache_sha256, directness or review files
 - [X] T033 Correct `docs/lab/paper/argument-nodes/C11.md`: Qualifiers: recorded, not pinned, versions (six fields <= 275); shorten fields, never drop them
 - [X] T034 Correct the shared paper text that states the same thing: manuscript.md §3.4 model sentence and Table 7 RQ11 row
 - [X] T035 Run `python -I scripts/quality_gate.py scan` (T10: 0 wording hits) and check that `lit/C11.json` parses

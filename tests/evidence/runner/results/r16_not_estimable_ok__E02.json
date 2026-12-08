@@ -1,0 +1,10 @@
+{
+  "coverage": [
+    {
+      "arm": "a",
+      "n": 0
+    }
+  ],
+  "outcome": "not_estimable",
+  "reason": "no unit"
+}

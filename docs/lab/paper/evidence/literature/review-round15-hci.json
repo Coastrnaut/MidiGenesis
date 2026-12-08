@@ -1,0 +1,246 @@
+{
+ "reviewer": "independent-review-round15-hci",
+ "date": "2026-12-04",
+ "scope": "RP-179 task T015: independent verification of the 12 candidate works proposed by the hci referee (docs/lab/paper/archive/review-wave1/hci.json and hci.md), and checks of the report's statements about the paper itself (hci-01, hci-02, hci-03, hci-07 and the referee's questions on lock clearing and on the classic-v1 album arc check). The verifier did not write the report and did not rely on its wording.",
+ "method": "Read hci.json (10 objections, 12 candidates, 6 questions), the target reasons in lit/C04.json, C07.json, C08.json, C09.json, C17.json, C19.json and the C07, C08 and C18 revised claims in assertionoutline.md. Identity: python -I tools/oa.py --who verifier-hci get <doi> for the 8 DOI candidates (free lookups, 8 requests); the 4 arXiv candidates identified from the arXiv PDF first page. Full text: own downloads into out/rp179/verify/hci/ (arXiv PDFs at least 3 s apart, Springer and First Monday PDFs from the OpenAlex oa_url); Cococo from the project's author copy (out/paper-cache/louie2020-chi-cococo-authorcopy.pdf) and Sterman et al. from the project's CC-BY copy (docs/lab/pdf/redteam-c09-sterman2022-creative-version-control.pdf), both copied into the verify folder; text extracted with pdftotext -layout and read at the cited locators. The AIES OJS PDF returned a bot-check page (not bypassed); DesignTrace and Tracing Creativity resolve only to the ACM DL (bot check, not attempted beyond the DOI). Paper checks: manuscript.md Sec 3.6, 3.8, 5.4, E.6, E.8; bibliography.bib; and read-only pin source via git show f30c9b8d (src/export/package.cpp, src/workspace/service.cpp, src/workspace/commands.cpp, src/workspace/envelope.cpp, src/orchestration/state.cpp, include/midigenesis/core/region_locks.h, include/midigenesis/core/score.h); post-pin album layer read on the current branch (src/composer/album.cpp, src/cli_ws/ws_cli.cpp). No keyword searches, no paid calls, no edits outside this file.",
+ "full_text": [
+  {"work_key": "doi:10.1145/3313831.3376739", "file": "out/rp179/verify/hci/cococo.pdf (copy of out/paper-cache/louie2020-chi-cococo-authorcopy.pdf)", "sha256": "2e1a76eed83c88abb69cd060da2348877ef32a124d6d84807a82779d4676050c", "pages": 13, "read": "System section (infill mask, voice lanes, sliders), User Study method and measures, Quantitative Findings (pp. 5-7)"},
+  {"work_key": "arxiv:2611.19203", "file": "out/rp179/verify/hci/arxiv-2611.19203.pdf", "sha256": "66824642a06ec95eb44a3418c765c074b4ab122d617519a36c55daed000163ae", "pages": 26, "read": "Abstract, Sec 1 contributions, Sec 5.1 (Study 1 design), Sec 6.3 Table 3, Sec 6.4 Table 4"},
+  {"work_key": "arxiv:2611.21405", "file": "out/rp179/verify/hci/arxiv-2611.21405.pdf", "sha256": "7d6d9045122ba728f3f38143729065a9c3c1b426a803a934de802dea1d0e1c9b", "pages": 34, "read": "Abstract, Sec 3-4 (measures, N=8 probe), Sec 5 results and Table 1, limitations, App. D.9-D.10"},
+  {"work_key": "arxiv:2507.01022", "file": "out/rp179/verify/hci/arxiv-2507.01022.pdf", "sha256": "ac1cb3839e5d885cc3a5a282ae0031487722ba8a625652c435623a728a04ec4b", "pages": 54, "read": "Abstract, Sec 1.4/2 system list, Sec 3.3 evaluator, Sec 6 end and Table 6 (p. 25-26), Sec 7.1"},
+  {"work_key": "doi:10.1145/3698061.3726924", "file": "out/rp179/verify/hci/arxiv-2505.01601.pdf", "sha256": "b6ef9a324d77907b5480174a0cd78fa6d2dade7c71b58c2791a6028b01cd112f", "pages": 15, "read": "Fig. 1, Sec 3 method, Sec 4.1 incl. 4.1.4 (p. 4, ownership and agency), Sec 4.2-4.3"},
+  {"work_key": "arxiv:2607.24873", "file": "out/rp179/verify/hci/arxiv-2607.24873.pdf", "sha256": "8d7c6ded8519d86153f2f6fc549052bc6e6d2428d51b1eb37bb6d4068ce62553", "pages": 10, "read": "Abstract, Sec 2 system, Sec 3.1 and Table 1, Sec 3.2 and Fig. 3-5, preservation comparison text (p. 5-6)"},
+  {"work_key": "doi:10.1007/s00146-025-02601-6", "file": "out/rp179/verify/hci/herington.pdf", "sha256": "2d5d2a1dd4fe69314831ef83dfc81895bf47cb195ac878343a7d53959e530e9b", "pages": 14, "read": "Abstract, method, Results theme (ii) incl. interviewee #21, Discussion p. 1087"},
+  {"work_key": "doi:10.5210/fm.v30i6.14213", "file": "out/rp179/verify/hci/fm-ethno.pdf", "sha256": "5a7b9b3f6f78ef6d2327161bf6527f9da8cbfc87dfbf359016abb49a42e1e15d", "pages": 36, "read": "Abstract, Sec 4 method, Sec 5.2 (end), 5.3-5.4, Sec 6.2.1, Sec 7"},
+  {"work_key": "doi:10.1145/3555756", "file": "out/rp179/verify/hci/sterman.pdf (copy of docs/lab/pdf/redteam-c09-sterman2022-creative-version-control.pdf, CC-BY)", "sha256": "a4a69194319b140a950a9feaf688a181be72d6c17d4c533a8491fb360a295b1d", "pages": 25, "read": "Abstract, Sec 1, Sec 4.1 (capture practices), Sec 4.2 (versions as a palette)"},
+  {"work_key": "doi:10.1609/aies.v9i1.43144", "file": "none", "sha256": "", "pages": 0, "read": "no full text: OJS download returned a bot-check page (not bypassed)"},
+  {"work_key": "doi:10.1145/3772318.3791036", "file": "none", "sha256": "", "pages": 0, "read": "no full text: ACM DL only"},
+  {"work_key": "doi:10.1145/3772318.3791263", "file": "none", "sha256": "", "pages": 0, "read": "no full text: ACM DL only"}
+ ],
+ "links": [
+  {
+   "reason": "C07-R4",
+   "work_key": "doi:10.1145/3313831.3376739",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (OpenAlex W3031000691: 'Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models', Louie, Coenen, Huang, Terry, Cai, CHI 2020, conference paper; matches the candidate)",
+   "locator_checked": "yes (method and measures; Quantitative Findings, p. 6: controllable 5.9 vs 3.5 p<0.0001, ownership 5.2 vs 3.8 p=0.0071, attribution 4.6 vs 3.4 p=0.0136, effort 4.1 vs 4.8 p=0.1514; infill mask 'present in both conditions')",
+   "finding_accurate": "yes (all numbers match; N=21 novices; the infill mask was in both arms, so region regeneration was not isolated)",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "C07-R4 is about whether a typed, region-scoped edit leaves non-target material unchanged versus model rewrites. Cococo measures user ratings of steering tools; it never measures preservation of material outside a regenerated region, and the region tool was held constant. Already a counted C04-R1 link; nothing to add for C07-R4.",
+   "objection_check": "holds (hci-04 and hci-01 describe Cococo accurately, including that the region tool's own effect was not isolated)"
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2611.19203",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (arXiv 2611.19203v1 [cs.HC], 14 Nov 2026, six Zhejiang University authors as listed, 'Manuscript submitted to ACM'; preprint)",
+   "locator_checked": "yes (Sec 5.1: N=188, 94/94, Credamo, China; Table 3 p. 19: effectiveness t=3.422 p<.001 d=0.499, ease of use t=-1.702 p=.090, control enhancement t=2.743 p=.007 d=0.400; Table 4: Interpretation main effects for theme relevance and comprehensibility, Study 2 N=60)",
+   "finding_accurate": "yes (numbers match; note the control arm received a musical-terminology glossary, and Study 1 ran without any live AI model, output being a text prompt)",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "C17-R1 justifies plans because they let an LLM state targets checkable outside the model. The study tests a human ideation framework (no generator in Study 1), not machine-checkable plans, so it does not bear on R1 as written. It could support a separate, human-facing design rationale only, as hci-05 proposes; one lab, online Chinese sample, preprint.",
+   "objection_check": "holds (hci-05 reports the numbers correctly and offers them as design rationale only; it should add that the comparison arm was a glossary and Study 1 had no generation)"
+  },
+  {
+   "reason": "C17-R1",
+   "work_key": "arxiv:2611.21405",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (arXiv 2611.21405v1 [cs.AI], 16 Nov 2026, Zi Wang and Mahima Pushkarna, Google DeepMind; footer names NeurIPS 2026 Creative AI Track)",
+   "locator_checked": "yes (Sec 4: N=8, recruited within the institution, 5 of 8 in AI research or engineering; Table 1: PaCC overall control 3.89 +/- 0.69 (N=7), ownership 3.22 +/- 1.49, authorship 2.75 +/- 1.13 (N=7), 1-5 scale with 3 = preserved relative to familiar tools; limitations paragraph)",
+   "finding_accurate": "yes",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "Single-arm design probe, N=8 mostly technical staff, image and media ideation rather than music; it shows ownership varies independently of control, which does not bear on R1's machine-checkability rationale.",
+   "objection_check": "holds (hci-05 states single-arm, exploratory, N=8 correctly)"
+  },
+  {
+   "reason": "C07-R4",
+   "work_key": "arxiv:2607.24873",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (arXiv 2607.24873v1 [cs.AI], 27 Jul 2026, Liao, Liao, Zhang; preprint; already in lit/C06.json as a partial, uncounted C06 link)",
+   "locator_checked": "yes (Sec 2 hybrid symbolic engine and three realizers; Sec 3.1 Table 1: single-turn 61/64 = 95.31%, multi-turn 36/36 = 100%; Sec 3.2: 35 participants, MOS 95% CIs and bootstrap pairwise differences around zero; p. 6 text on melody preservation versus a regenerating baseline)",
+   "finding_accurate": "yes (numbers match); omits the result most relevant to R4: the editor preserved melody about 2-3 times better than a basic regenerating baseline, which drifted over turns",
+   "verdict": "partial",
+   "directness": "indirect",
+   "corrected_finding": "An LLM routes conversational edit requests to a deterministic symbolic engine that edits the current piece; requested feature edits (title, key signature, tempo, pitch) were applied correctly in 61 of 64 single-turn and 36 of 36 multi-turn cases, and melody preservation across turns was about 2-3 times that of a basic regenerating baseline; in a 35-listener survey the three realizers did not differ in MOS.",
+   "note": "Supports the contrast in R4 between deterministic edits of the current state and model regeneration, but the edits are global feature changes, not typed region-scoped edits, preservation is shown only in a figure against one simple baseline, and there is no lock or stale check. One group, preprint, small edit set.",
+   "objection_check": "holds (hci-10: MusiChat is absent from manuscript.md, Table 1 and novelty-matrix.md; it is close on the plan/realizer split)"
+  },
+  {
+   "reason": "C09-R2",
+   "work_key": "doi:10.5210/fm.v30i6.14213",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (OpenAlex W4411087691, First Monday 2025, Zhang, Pan, Wang, Xiang, Wang, Xu; journal article)",
+   "locator_checked": "corrected (the 120+ unread messages appear at the end of Sec 5.2 'Communication', not an 'asset management' section; the suggestion of linear version histories is in Sec 6.2.1)",
+   "finding_accurate": "mostly (the paper says 'a hidden cognitive tax', not 'hidden workload'; one band, two months)",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "In a two-month design ethnography of one professional band, tracking songwriting iterations in WeChat threads produced 120+ unread messages in a day, which the authors call a hidden cognitive tax; they suggest tailored tools with linear version histories.",
+   "note": "C09-R2 states that a never-overwriting store keeps earlier states restorable; the ethnography shows a need for versioning, not that a store restores states. Motivation only.",
+   "objection_check": "not used by any objection"
+  },
+  {
+   "reason": "C09-R3",
+   "work_key": "doi:10.1145/3772318.3791036",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (OpenAlex W7153977225: DesignTrace, CHI 2026; authors Xiaohan Peng, Debanjana Haldar, Wendy E. Mackay, Janin Koch; the candidate's author field was incomplete)",
+   "locator_checked": "no",
+   "finding_accurate": "not checked",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "no full text; abstract-only candidate stays not countable.",
+   "objection_check": "hci-04 marks it abstract only; it carries no weight there"
+  },
+  {
+   "reason": "C19-R1",
+   "work_key": "doi:10.1145/3772318.3791263",
+   "reviewer": "independent-review-round15-hci",
+   "identity": "ok (OpenAlex W7154080420: 'Tracing Creativity: A Design Space For Creative Activity Traces in HCI', CHI 2026; Noor Hammad, David Chuan-En Lin, Amy Smith, Max Kreminski, Erik Harpstead, Jessica Hammer)",
+   "locator_checked": "no",
+   "finding_accurate": "not checked",
+   "verdict": "irrelevant",
+   "directness": "indirect",
+   "corrected_finding": "",
+   "note": "no full text; abstract-only candidate stays not countable.",
+   "objection_check": "not used by any objection"
+  }
+ ],
+ "not_added": [
+  {"work_key": "doi:10.1145/3313831.3376739", "reason": "C07-R4: does not measure preservation outside an edited region (region tool in both arms); already counted under C04-R1"},
+  {"work_key": "arxiv:2611.19203", "reason": "C17-R1: human ideation framework, no machine-checkable plan; irrelevant to R1 as written"},
+  {"work_key": "arxiv:2611.21405", "reason": "C17-R1: single-arm N=8 probe on agency and ownership; irrelevant to R1"},
+  {"work_key": "arxiv:2607.24873", "reason": "C07-R4 partial only (global feature edits, not region-scoped; preprint); already a partial, uncounted C06 entry"},
+  {"work_key": "doi:10.5210/fm.v30i6.14213", "reason": "C09-R2: motivates versioning, does not test restoration"},
+  {"work_key": "doi:10.1145/3772318.3791036", "reason": "no full text (abstract only)"},
+  {"work_key": "doi:10.1145/3772318.3791263", "reason": "no full text (abstract only)"},
+  {"work_key": "doi:10.1609/aies.v9i1.43144", "reason": "no full text (OJS bot check; abstract only)"}
+ ],
+ "contrary_reviews": [
+  {
+   "scope": "C08-R1",
+   "work_key": "arxiv:2507.01022",
+   "identity": "ok (arXiv 2507.01022v1 [eess.AS], 11 Jun 2025, Dadman, Bremdal, Bergsland; preprint)",
+   "locator_checked": "corrected (eight systems are named in Sec 1-2, but Table 6, p. 25-26, scores six: MuseCoco and Museformer are not in it; single evaluator, Sec 3.3)",
+   "finding_accurate": "partly (the authors' summary says content-generation control and DAW integration ranged 1-3/5, but Table 6 gives Magenta DDSP-VST 4 for content generation control; DAW compatibility is 1-3 for all six; Magenta Studio 2.0, the MIDI-output plugin, scored DAW 3 and content control 1)",
+   "verdict": "irrelevant",
+   "corrected_finding": "One evaluator scored six of eight open music generation systems on a 1-5 rubric in Ableton Live tasks; DAW compatibility was 1-3 for all six and content-generation control 1-3 for five (DDSP-VST, an audio plugin, scored 4); the authors describe even the DAW plugins as hard to steer and outputs as needing editing.",
+   "note": "C08-R1 concerns which tools read standard MIDI and what survives between writers and readers. The study rates generative systems' steerability and DAW fit, not exported files, so it does not contradict R1; at most context for the headline word 'Editable'.",
+   "objection_check": "overstated (hci-03's core point stands on the paper itself: no export was opened in any DAW or notation editor, and the MusicXML drops are confirmed in the pin source; but its gloss that systems outputting MIDI into Ableton scored 1-3 on content control misreads Table 6, and the study does not test exported files)"
+  },
+  {
+   "scope": "C07-R3",
+   "work_key": "doi:10.1145/3698061.3726924",
+   "identity": "ok (OpenAlex W4411534330, Creativity and Cognition 2025, Cox, Djernaes, van Berkel; read via arXiv 2505.01601v1)",
+   "locator_checked": "corrected (the ownership and agency passage is in Sec 4.1.4 on collaboration, p. 4, not Sec 4.2.1; Fig. 1 percentages confirmed)",
+   "finding_accurate": "yes (173 studies; user experience 90%, artefact quality 54%, user-centric benefits 15%; ad hoc ownership/agency items, no validated measure emerged)",
+   "verdict": "irrelevant",
+   "corrected_finding": "",
+   "note": "Says nothing about lock enforcement or false refusals, so it is not a contrary for C07-R3. It does support hci-01's framing point: HCI readers expect user-facing outcomes that this paper does not measure.",
+   "objection_check": "holds (hci-01 uses it only for how the field measures CSTs, which is accurate)"
+  },
+  {
+   "scope": "C19-R1",
+   "work_key": "doi:10.1007/s00146-025-02601-6",
+   "identity": "ok with minor mismatch (AI & Society 41:1075-1088 (2026), published online 14 Sep 2025; eight authors on the PDF, OpenAlex lists six; open access)",
+   "locator_checked": "yes (abstract; theme (ii) with interviewee #21 on tracing work back; Discussion p. 1087 on attribution and fingerprinting and 'technical solutions alone will be insufficient')",
+   "finding_accurate": "mostly (the authors call exploitation of artists' work 'the most widespread concerns voiced by several interviewees'; the explicit tracing point is one interviewee's quote, #21)",
+   "verdict": "irrelevant",
+   "corrected_finding": "",
+   "note": "C19-R1 already concedes that material entering through training data is not traced; the interviews corroborate that concession rather than contradict the reason. Relevant only to the framing question of whom provenance serves.",
+   "objection_check": "holds (hci-08 is a framing point; the claim should say auditable for whom)"
+  },
+  {
+   "scope": "C09-R3",
+   "work_key": "doi:10.1145/3555756",
+   "identity": "ok (OpenAlex W4308764899, PACM HCI 6 CSCW2 Article 336, 2022, Sterman, Nicholas, Paulos)",
+   "locator_checked": "yes (full text read from the project's CC-BY copy: abstract, 18 interviews; Sec 4.2 'Using Versions as a Palette of Materials', the single true main branch contrasted with practitioners who keep versions as a palette)",
+   "finding_accurate": "yes (the referee marked it abstract only; the full text is in the project cache and confirms the abstract-level finding)",
+   "verdict": "partial",
+   "corrected_finding": "In 18 interviews, several creative practitioners (the three creative coders, a tapestry weaver, an animal-behaviour researcher) rejected a single true main line and kept versions as a palette to return to; git was used by three participants, others versioned manually.",
+   "note": "Bears on promoting one whole alternative as the main version, not on whether branches isolate; already a C09-R3 contrary in lit/C09.json, so nothing new is added.",
+   "objection_check": "holds in substance (hci-04), but 'some avoid git' is loose: the paper shows most practitioners used other means, not that they avoid git"
+  },
+  {
+   "scope": "C19-R1",
+   "work_key": "doi:10.1609/aies.v9i1.43144",
+   "identity": "ok (OpenAlex W7221449633, AIES 2026; authors Julia Barnett, Nathan Pruyne, Nicholas A. Diakopoulos, Bryan Pardo; the candidate's author field was incomplete)",
+   "locator_checked": "no",
+   "finding_accurate": "not checked",
+   "verdict": "irrelevant",
+   "corrected_finding": "",
+   "note": "no full text (OJS bot check, not bypassed); abstract-only candidate stays not countable.",
+   "objection_check": "hci-08 cites it as abstract only; it carries no weight"
+  }
+ ],
+ "missed_contrary": [],
+ "reasons": [],
+ "argument_notes": [
+  {
+   "objection": "hci-02",
+   "check": "Does the manuscript say a workspace edit is a whole replacement score, no operation names a track or note, section locks guard only metadata, and 'the lock is a flag inside the submitted score'; does C07's revised claim list 'typed region-scoped edits' among workspace-enforced contracts; what does the pin enforce?",
+   "result": "All four manuscript statements are present (manuscript.md:238-240 and :1276-1279 for whole-score edits and section metadata; :414 for the flag). The C07 revised claim does list 'typed region-scoped edits' among 'workspace-enforced edit contracts' (assertionoutline.md:332; lit/C07.json revised_claim), while C07-R4 confines region scoping to MGL region operations and to locked units at commit. Pin source confirms change.commit takes a whole proposed score (src/workspace/commands.cpp:74-86) and no scope check exists for unlocked material. But commit-time lock checks are wider than the manuscript's Sec 3.6 sentence and hci-02's proposed wording ('lock checks on tracks'): orch::lockViolations compares locked tracks, notes by id, chords, section records and MG-443 region locks (src/orchestration/state.cpp:333-370; include/midigenesis/core/region_locks.h:1-14), so locked notes and locked bar ranges are protected at commit even under whole-score edits.",
+   "verdict": "holds",
+   "detail": "The objection holds against the claim sentence; its proposed replacement wording is itself too narrow and should read 'commit-time lock checks on locked tracks, notes, chords, section records and bar-range region locks'.",
+   "file_line": "docs/lab/paper/manuscript.md:238-240; docs/lab/paper/manuscript.md:414; docs/lab/paper/assertionoutline.md:332; git show f30c9b8d:src/orchestration/state.cpp:333-370; git show f30c9b8d:src/workspace/service.cpp:508-524"
+  },
+  {
+   "objection": "lead question (hci questions[0])",
+   "check": "Who can set and clear a lock at the pin, and can a whole-score proposal from a model or script remove the lock flag and then change the unit?",
+   "result": "The flag lives in the score, but the service compares the lock summary of the head with that of the proposal. Any change to it is refused unless the caller is the person (ActorKind::User; 'only the person can lock or unlock material', ws.service.not_permitted) and the change kind is lock_change or a restore/undo/redo ('lock changes need kind lock_change', ws.service.locked) (src/workspace/service.cpp:508-518). Agents (in-app collaborative mode, workbench bridge, MCP host) are bound as ActorKind::Agent and cannot clear a lock, cannot commit to main and cannot approve (service.cpp:452-457, 489-490; commands.cpp:230-233). However the CLI and GUI hosts are always bound as the person (commands.cpp:230-233), so a script driving the CLI is indistinguishable from the person and can clear a lock with kind lock_change; the removed locks are then exempt, so the same lock_change commit can also change the formerly locked material (service.cpp:519-521 builds the exempt list, then lockViolations skips exempt keys). The clearing is a recorded commit of kind lock_change by 'user', so it is attributed to the person, not to the script.",
+   "verdict": "does_not_follow",
+   "detail": "A model's whole-score proposal cannot remove the flag; a person, or any script using the CLI under the person's identity, can, in a single lock_change commit that may also alter the unlocked material. Sec 5.4's 'the lock is a flag inside the submitted score' is accurate about X4's setup but invites the wrong reading for agents.",
+   "file_line": "git show f30c9b8d:src/workspace/service.cpp:452-457,489-490,508-524; git show f30c9b8d:src/workspace/commands.cpp:230-233; docs/lab/paper/manuscript.md:414"
+  },
+  {
+   "objection": "hci-03",
+   "check": "Does MusicXML export at the pin drop tempo changes, key changes and differing durations within one chord (and duplicate pitches) without a notice, and does the manuscript say so?",
+   "result": "Confirmed in git show f30c9b8d:src/export/package.cpp. Tempo: only c.timeMap.bpmAt(0) is written, once in bar 1 of the first part (line 249-250), no unsupported entry. Key: one <key> from c.key in bar 1 (line 244) although Composition has keyChanges (include/midigenesis/core/score.h:104-117), no unsupported entry. Within-chord durations: notes grouped by quantized onset get the longest member's duration (line 223), no notice. Duplicate pitches removed by std::unique (line 228-229), no notice. Percussion (line 195) and overlapping-note truncation (line 225) do get notices. The manuscript states tempo, key and duplicate-pitch drops in Sec 3.8 (manuscript.md:258-260) and adds within-chord duration unification only in Appendix E.8 (manuscript.md:1313-1315) and in the C08 claim (assertionoutline.md:382).",
+   "verdict": "holds",
+   "detail": "Statement true; locator fix: the within-chord durations are in E.8, not Sec 3.8, so Sec 3.8 is incomplete relative to E.8 and the code.",
+   "file_line": "git show f30c9b8d:src/export/package.cpp:195,223-229,244,249-250; docs/lab/paper/manuscript.md:258-260; docs/lab/paper/manuscript.md:1313-1315"
+  },
+  {
+   "objection": "hci-01",
+   "check": "Does the manuscript cite AI Chains, the AI Song Contest, Cococo or Sterman et al. 2022, and are they in lit/C04.json and lit/C09.json?",
+   "result": "None is cited in manuscript.md (no occurrence of Louie, Cococo, Song Contest, AI Chains, Sterman or of the bib keys; the 'Huang et al.' at manuscript.md:118 and :1059 is the 2024 self-correction paper). AI Chains, AI Song Contest and Cococo are counted C04-R1 links in lit/C04.json (work_keys doi:10.1145/3491102.3517582, arxiv:2010.05388, doi:10.1145/3313831.3376739) and have entries in bibliography.bib (Wu2022ai, Huang2020ai, Louie2020noviceai) that the manuscript never cites; Sterman et al. is a C09-R3 contrary in lit/C09.json (line 993) and is not in bibliography.bib.",
+   "verdict": "holds",
+   "detail": "",
+   "file_line": "docs/lab/paper/evidence/literature/C04.json:113,161,213; docs/lab/paper/evidence/literature/C09.json:993; docs/lab/paper/bibliography.bib:1158,1535,2727"
+  },
+  {
+   "objection": "hci-07 and lead question (hci questions[4])",
+   "check": "Is the classic-v1 album arc check advisory or blocking, and can a user choose another profile or turn it off (post-pin album layer)?",
+   "result": "Advisory. checkArc reports rules, violations and findings with a pass flag (src/composer/album.cpp:603-699); 'album check' prints pass or fail and exits OK either way, and 'album export' writes the bundle whatever the result, recording the arc report in manifest.json (src/cli_ws/ws_cli.cpp:1302-1320; album.cpp:840-885). The template is fixed: any arc_template other than classic-v1 is refused (album.cpp:254), with no off switch; the person can set the energy margin (up to 0.25), the tempo band and key set (used by the order-independent rules) and slot labels, and the sequencing command orders tracks to minimise classic-v1 violations. The neighbour rule fails only when a pair shares key, tempo and form (album.cpp:664), matching 'differ in key, tempo or form'.",
+   "verdict": "overstated",
+   "detail": "hci-07 is right that the claim lists user-chosen order profiles the layer does not offer (the claim already says so, assertionoutline.md:913) and right to ask; 'a fixed convention checked on every album imposes a style choice' overstates it, because the check never blocks; it does shape the automatic sequencing order.",
+   "file_line": "src/composer/album.cpp:254,603-699,840-885; src/cli_ws/ws_cli.cpp:1010-1012,1302-1320; docs/lab/paper/assertionoutline.md:913"
+  },
+  {
+   "objection": "hci-10",
+   "check": "Is MusiChat absent from the comparison?",
+   "result": "Absent from manuscript.md, novelty-matrix.md and bibliography.bib; present only in lit/C06.json as a partial, uncounted C06-R2 entry.",
+   "verdict": "holds",
+   "detail": "",
+   "file_line": "docs/lab/paper/evidence/literature/C06.json:528"
+  }
+ ],
+ "claims": [],
+ "totals": {
+  "links_reviewed": 7,
+  "supports": 0,
+  "partial": 2,
+  "irrelevant": 10,
+  "contradicts": 0,
+  "added": 0,
+  "contrary_entries_reviewed": 5,
+  "false_statements_found": 2,
+  "locator_fixes": 4,
+  "openalex_requests": 8,
+  "note": "Verdict counts cover all 12 candidates (7 support-side, 5 contrary-side): support-side partial 1 (MusiChat), irrelevant 6; contrary-side partial 1 (Sterman), irrelevant 4. Three candidates had no full text (DesignTrace, Tracing Creativity, AI-tribution). False statements: (1) Dadman et al. finding and hci-03 gloss that content-generation control was 1-3/5 across systems, contradicted by Table 6 (DDSP-VST 4); (2) hci-02 proposed wording limiting commit-time lock checks to tracks, while the pin checks notes, chords, section records and region locks too. Locator fixes: Cox Sec 4.1.4 not 4.2.1; First Monday Sec 5.2 end and 6.2.1; Dadman Table 6 covers six of eight systems; hci-03 within-chord durations are in manuscript E.8, not Sec 3.8."
+ }
+}

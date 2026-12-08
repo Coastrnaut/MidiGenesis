@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only, after the lead's "proceed" and after RP-070 has finished writing `docs/lab/paper/lit/C09.json`
+**Gate**: Phase B only, after the lead's "proceed" and after RP-070 has finished writing `docs/lab/paper/evidence/literature/C09.json`
 (serial writer order RP-070 → RP-073).
 
 Paths relative to `C:/GIT/MidiGenesis`; env `SPECIFY_FEATURE_DIRECTORY=specs/rp-071-c09-r2-evidence`, `SPECIFY_FEATURE_NO_PERSIST=1`;
@@ -12,7 +12,7 @@ Python `-I`; scratch `sk-c09/` under the session scratchpad.
 
 ## Phase 1: Setup
 
-- [X] T001 Record the current C09-R2 `links` work keys, `contrary` work keys and `argument_note` from `docs/lab/paper/lit/C09.json` into `sk-c09/rp-071-before.json`
+- [X] T001 Record the current C09-R2 `links` work keys, `contrary` work keys and `argument_note` from `docs/lab/paper/evidence/literature/C09.json` into `sk-c09/rp-071-before.json`
 
 ## Phase 2: Foundational
 
@@ -22,21 +22,21 @@ Python `-I`; scratch `sk-c09/` under the session scratchpad.
 
 **Goal**: recorded negative sweep. **Independent test**: quickstart step 1.
 
-- [X] T003 [P] [US1] List all files in the eight `docs/lab/paper/lit/candidates/scout-*/` directories and record per directory the files and the count of items with `target_reason`/`claim_reason` C09-R2 or file name `C09-R2*` in `sk-c09/rp-071-sweep.json`
+- [X] T003 [P] [US1] List all files in the eight `docs/lab/paper/evidence/literature/candidates/scout-*/` directories and record per directory the files and the count of items with `target_reason`/`claim_reason` C09-R2 or file name `C09-R2*` in `sk-c09/rp-071-sweep.json`
 - [X] T004 [US1] If any C09-R2 item is found, stop and report it to the lead (do not merge under this feature); otherwise note "0 candidates" for the converge section
 
 ## Phase 4: User Story 2 - Argument note matches the round-2 review (P1)
 
 **Goal**: note meets contract items 2-5. **Independent test**: quickstart step 2.
 
-- [X] T005 [US2] Split the live C09-R2 `argument_note` in `docs/lab/paper/lit/C09.json` into sentences and check (a) <= 4 sentences, (b) supporting works only from Gray, Decibel, MOODS, SHARP, IteraSong, (c) SHARP did not keep version trees between sessions, (d) IteraSong restart behaviour unknown, (e) concession (Pillai routed to C09-R1; no measured fidelity); record pass/fail per point in `sk-c09/rp-071-notecheck.json`
-- [X] T006 [US2] If any point fails, make the minimal edit to C09-R2 `argument_note` in `docs/lab/paper/lit/C09.json` (<= 4 sentences, counted links only) and append a search-log line with notes `RP-071 note-edit` to `docs/lab/paper/lit/search-log-C09.jsonl`; if all pass, make no edit
+- [X] T005 [US2] Split the live C09-R2 `argument_note` in `docs/lab/paper/evidence/literature/C09.json` into sentences and check (a) <= 4 sentences, (b) supporting works only from Gray, Decibel, MOODS, SHARP, IteraSong, (c) SHARP did not keep version trees between sessions, (d) IteraSong restart behaviour unknown, (e) concession (Pillai routed to C09-R1; no measured fidelity); record pass/fail per point in `sk-c09/rp-071-notecheck.json`
+- [X] T006 [US2] If any point fails, make the minimal edit to C09-R2 `argument_note` in `docs/lab/paper/evidence/literature/C09.json` (<= 4 sentences, counted links only) and append a search-log line with notes `RP-071 note-edit` to `docs/lab/paper/evidence/literature/search-log-C09.jsonl`; if all pass, make no edit
 
 ## Phase 5: User Story 3 - Directness recorded (P2)
 
 **Independent test**: >= 1 direct counted link.
 
-- [X] T007 [US3] Confirm from `sk-c09/rp-071-counts.json` that at least 1 counted C09-R2 link has review directness "direct"; no `no_direct_search` is added to `docs/lab/paper/lit/C09.json`
+- [X] T007 [US3] Confirm from `sk-c09/rp-071-counts.json` that at least 1 counted C09-R2 link has review directness "direct"; no `no_direct_search` is added to `docs/lab/paper/evidence/literature/C09.json`
 
 ## Phase 6: Polish
 
@@ -70,8 +70,8 @@ No remaining work for this feature; no convergence tasks appended.
 
 ## Phase 8: Convergence
 
-Source: red team RP-146 `docs/lab/paper/lit/redteam-C09.json` reason C09-R2 (verdict narrow). Answers are recorded in a
-`redteam_response` list on C09-R2 in `docs/lab/paper/lit/C09.json`. Red-team merges are identity checks of works the red
+Source: red team RP-146 `docs/lab/paper/evidence/literature/redteam-C09.json` reason C09-R2 (verdict narrow). Answers are recorded in a
+`redteam_response` list on C09-R2 in `docs/lab/paper/evidence/literature/C09.json`. Red-team merges are identity checks of works the red
 team already found, not new searches (FR-008); no link is removed (FR-008).
 
 - [X] T010 Verify (Crossref, sha256 of the docs/pdf copy, locator read) and merge Maes-Bermejo et al. EMSE 2022 (past snapshots buildable: 38%; under 10% of commits for half of 80 projects) into C09-R2 `contrary` with `merged_from: "redteam-RP-146"`, `revision: 3`, `review_status: "awaiting re-review"` per RP-146 audit.missed_contrary[0] (missing)
@@ -87,7 +87,7 @@ team already found, not new searches (FR-008); no link is removed (FR-008).
 
 ## Phase 9: Convergence
 
-Source: independent round-4 re-review `docs/lab/paper/lit/review-round4-C09.json` (C09-R2 contrary_reviews,
+Source: independent round-4 re-review `docs/lab/paper/evidence/literature/review-round4-C09.json` (C09-R2 contrary_reviews,
 argument_notes, redteam_response_audit, claim_wording). Figures re-read in the cached PDFs before writing.
 
 - [X] T020 Correct the Maes-Bermejo et al. 2022 contrary entry: "under 10% of commits in half the projects" is the 79-repository Apache replication (Sec 7.2; replication median 8.74%, Table 3; about 15% of the replication's commits built, Table 5), not the 80-project reproduction (mean per-project compilability 41%, Sec 7.3); use the reviewer's finding text and fix locator and limitations per review-round4 contrary_reviews[Maes-Bermejo 2022] (contradicts)
@@ -99,7 +99,7 @@ argument_notes, redteam_response_audit, claim_wording). Figures re-read in the c
 
 ## Phase 10: Convergence
 
-Source: independent round-5 re-review `docs/lab/paper/lit/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
+Source: independent round-5 re-review `docs/lab/paper/evidence/literature/review-round5-C09.json` after the round-4 fixes (commit 51f0ead5).
 
 - [X] T026 Correct the Maes-Bermejo 2022 denominator in `finding`, `locator`, `limitations` and `verification.locator`: 14.40% of the replication's commits with a build configuration (Table 4; 14,664 of 101,811), not "about 15% of all commits"; 15.10% in Table 5 includes Ant configurations; re-read Tables 3-5 in the cached PDF first per review-round5 contrary_reviews[Maes-Bermejo 2022] (contradicts)
 - [X] T027 Apply the same correction to `redteam_response[0]` and `[12]` responses per review-round5 wording_proposals[8,9] (contradicts)

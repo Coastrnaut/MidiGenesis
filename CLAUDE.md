@@ -14,6 +14,15 @@ Engineering plans, round folders, release, security, research register and repor
   credential store replacing DPAPI there). Platform seams leave Windows outputs byte-identical. WSL/Linux may run the
   reproduction Track B as a same-commit comparison with no platform patches, on dev fixtures until the Windows record
   exists. Still no MinGW and no Python GUI.
+  Owner amendment 2026-12-07 (direct, lead session; constitution 2.3.0 Principle I): macOS arm64 is a development
+  platform with macos-ci, alongside Linux; Windows stays the only platform for runs of record. platform/macos-arm64 is
+  merged into main through the batch gates, and main is kept current with it until the MG-769 candidate SHA (the Mac
+  session pushes only to that branch). Windows, Linux and macOS CI must all be green before the freeze.
+  Integrated platform chain (owner 2026-12-07, Linux/macOS/CI work only: C45..C49, C53, C54, the macOS merge and the
+  macOS test fixes): everything is implemented on one integration branch (`integ/platforms`) without per-fix builds,
+  test runs or gates (cycle-time rule 2 and the per-feature build/test check do not apply to it), then one combined
+  build and test on Windows, Linux and macOS, a fix round, and one batch gate before the merge to main. Windows
+  byte-identity and "nothing reaches main without a passing gate" still hold.
 - `mg_core` (src/core, midi, theory, generators, analysis, evolution, export) must never link Qt.
 - Tooling is C++ and CMake. The only Python tooling is the experiment and paper-evidence pipeline in
   `scripts/experiments/` (owner 2026-12-05: renamed from `scripts/r6/`). Keep that Python brief and easy for a person
@@ -61,7 +70,7 @@ Engineering plans, round folders, release, security, research register and repor
   subagents; keep native builds, gate runs, ledger updates and commits serialized in the main thread.
   Tune for throughput: run about 6 worktree agents at once on disjoint subsystems and start the next batch
   as soon as one is merged. Agents check each feature with a build plus the feature's own tests
-  (`ctest -R ...`) and the full Release ctest; the lead merges a batch and runs ONE full gate on clean main
+  (`ctest -R ...`) and targeted tests (cycle-time rule 2); the lead merges a batch and runs ONE full gate on clean main
   for the whole batch, recording every ID of the batch from that manifest.
   **Keep all ~6 slots full at all times**: when an agent finishes, launch its replacement in the same turn
   BEFORE merging or gating its work; keep a ready queue of next features with briefs; an unrecorded predecessor
@@ -74,7 +83,7 @@ Engineering plans, round folders, release, security, research register and repor
   specs/rp-*/**, top-level *.md) and caches compiles with sccache (owner 2026-12-05: local Ninja agent builds use
   sccache too, see the slot rules; this reverses the Dec 4 CI-only decision). Round 5 scope is frozen (owner
   2026-12-04): new fixes get Round 6 IDs. After each merge run `ctest --preset windows-msvc-release -R
-  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16); mark any test that shares
+  "^(governance|docs)\." -j 8` on main. Test presets run ctest in parallel (`jobs` 16; owner 2026-12-07 "Yes, use 24": the gate's release test steps pass `-j 24`, `GATE_TEST_JOBS` overrides); mark any test that shares
   files with others `RUN_SERIAL`.
 - **Speed rules (owner, 2026-11-30)**: worktree agents build Release only (no Debug build; the
   lead gate and CI still compile Debug). Research/design-only features (no C++/CMake changes) skip native builds and
@@ -90,15 +99,20 @@ Engineering plans, round folders, release, security, research register and repor
   features at once, as in Round 5, not one feature per agent. A group shares one subsystem and has files disjoint from
   the other slots' groups, and no feature in it waits on another slot. The agent runs all eight Spec Kit skills for
   every feature: one specs/ directory each, the checklist review and dispositions each, and a commit after every step.
-  It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs ONE full Release
-  ctest after its final `git merge main` and reports per feature. The lead merges the group once and records every id
+  It works on one group branch (`feat/mg-AAA-BBB-<area>`) and builds and tests incrementally. It runs the targeted
+  tests of cycle-time rule 2 after its final `git merge main` and reports per feature. The lead merges the group once and records every id
   in it from one batch gate. Size each group to finish in about 4-6 h. Cycle-time rule 7 still splits a single
   oversized feature. Lesson 2026-12-05: Round 6 agents were briefed one feature each. That repeated slot set-up, cold
   builds, main merges and full test runs for every feature and cut throughput well below Round 5.
 - **Cycle-time rules (owner, 2026-12-04; items 1-5 and 7-9 approved, item 6 rejected)**:
   1. The batch gate runs in its own worktree on a pinned commit (`cmake -P cmake/gate.cmake` with `-DGATE_WORKTREE=ON -DGATE_COMMIT=<rev>`); merges to main
      continue while it runs.
-  2. Agents run the full Release ctest after their final `git merge main`, before reporting.
+  2. Owner 2026-12-07 ("Yes, targeted tests", build engineer's proposal): after their final `git merge main` agents run
+     targeted tests through the test pool instead of the full Release ctest: (a) each feature's own tests (the
+     feature regexes), (b) `^(governance|docs)\.`, (c) the tests of every area they changed (tests registered from the
+     touched tests/ subfolders, plus the CLI, MCP and studio suites when src/cli*, src/mcp or src/studio changed). The
+     batch gate is the only full run. If gate failures rise clearly above about 20% over the next two days, go back
+     to the full agent run.
   3. The lead skips local re-verification when a branch already contains current main and has a green full-suite
      log; the gate is the backstop.
   4. A spec or plan edit that changes no FR/SC id gets a wording note (`mg_ledger wording`) instead of a re-gate.
@@ -129,7 +143,11 @@ Engineering plans, round folders, release, security, research register and repor
   process ends; `-DMODE=try` returns 2 when all are taken so the agent keeps doing Spec Kit work). `-j 8` below-normal
   stays; gates take no token and keep priority. Owner 2026-12-06 ("do number 2"): while a gate runs, agents get only
   3 of the 5 tokens (the gate holds `gate.lock` in the token folder and never waits; agents already holding token 4
-  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
+  or 5 are not preempted; `MG_BUILD_TOKEN_GATE_SLOTS` overrides the 3; enforced by chore C12). Owner 2026-12-07
+  ("approved", build engineer's test-token proposal): once `build/test-token-pool` is merged and gated, the token
+  folder has two pools: 4 build tokens for `cmake --build` (including scripts that build before testing) and 3 test
+  tokens for `ctest` runs (`-DPOOL=test`); while a gate holds `gate.lock`, builds get 3 and tests 2; holders are not
+  preempted. Until then the 5-token rule above applies. Agent builds and tests (owner 2026-12-05, Ninja + sccache), from the
   slot root: `cmake -P cmake/msvc_env.cmake -- cmake -P cmake/build_token.cmake -- cmd //c "start /belownormal /wait
   /b cmake --build --preset agent-ninja-release & call exit %^errorlevel%"` and the same wrapper for `ctest --preset
   agent-ninja-release` (outputs in build/windows-msvc-ninja/Release; msvc_env loads the developer environment).

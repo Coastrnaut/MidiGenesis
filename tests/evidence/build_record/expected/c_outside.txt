@@ -1,0 +1,9 @@
+exit=0
+{
+  "check": "configurations",
+  "outcome": "built_outside_bin_root",
+  "problems": [
+    "bin_root out/elsewhere",
+    "release: bin_dir out/r6-evidence/<B>/rel"
+  ]
+}

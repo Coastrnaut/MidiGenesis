@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "after-products",
+  "outcome": "predecessor_open",
+  "problems": [
+    "MG-002: state in_progress"
+  ]
+}

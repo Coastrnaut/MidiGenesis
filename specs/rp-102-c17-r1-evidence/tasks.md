@@ -4,7 +4,7 @@
 
 **Tests**: none beyond the quickstart checks (research feature).
 
-**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/lit/C17.json`).
+**Gate**: Phase B only. Start after the lead's "proceed" (another agent is editing `docs/lab/paper/evidence/literature/C17.json`).
 Single writer: RP-102..RP-105 edit `C17.json` serially in this order.
 
 All paths are relative to `C:/GIT/MidiGenesis`. Shell commands set `SPECIFY_FEATURE_DIRECTORY=specs/rp-102-c17-r1-evidence`
@@ -13,12 +13,12 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 
 ## Phase 1: Setup
 
-- [X] T001 Back up `docs/lab/paper/lit/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp102/` and record their sha256
-- [X] T002 Re-read the current C17-R1 object in `docs/lab/paper/lit/C17.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s and directness values in `sk-c17/rp102-existing.txt`
+- [X] T001 Back up `docs/lab/paper/evidence/literature/C17.json`, `lit/search-log-C17.jsonl`, `lit/screening-C17.csv` to `sk-c17/backup-rp102/` and record their sha256
+- [X] T002 Re-read the current C17-R1 object in `docs/lab/paper/evidence/literature/C17.json` (the review-fix pass may have changed it) and list existing link and contrary `work_key`s and directness values in `sk-c17/rp102-existing.txt`
 
 ## Phase 2: Foundational
 
-- [X] T003 Load both candidates: `docs/lab/paper/lit/candidates/scout-music/C17-R1.json` (doi:10.5281/zenodo.1492519) and `lit/candidates/scout-contra/C17.json` item with `target_reason` C17-R1 (doi:10.24963/ijcai.2025/1134); skip any whose `work_key` or arXiv/published twin is in `sk-c17/rp102-existing.txt` and log the skip in `lit/screening-C17.csv`
+- [X] T003 Load both candidates: `docs/lab/paper/evidence/literature/candidates/scout-music/C17-R1.json` (doi:10.5281/zenodo.1492519) and `lit/candidates/scout-contra/C17.json` item with `target_reason` C17-R1 (doi:10.24963/ijcai.2025/1134); skip any whose `work_key` or arXiv/published twin is in `sk-c17/rp102-existing.txt` and log the skip in `lit/screening-C17.csv`
 - [X] T004 Create `specs/rp-102-c17-r1-evidence/trace.md` with header `| target (work_key / field) | old | new | source |`
 
 ## Phase 3: User Story 1 - Scout candidates verified and merged (P1)
@@ -30,30 +30,30 @@ and `SPECIFY_FEATURE_NO_PERSIST=1`; Python runs with `-I`; scratch in
 - [X] T006 [P] [US1] Verify identity of doi:10.24963/ijcai.2025/1134 via Crossref and arXiv 2502.18008 via OpenAlex (title, authors, 2025, IJCAI 2025); record in `sk-c17/rp102-verify.json`
 - [X] T007 [US1] Hash `docs/pdf/ismir2018-medeot-structurenet.pdf` and `docs/pdf/arxiv-2502.18008.pdf` (fallback `out/paper-cache`); compare with scout `cache_sha256`; on mismatch re-fetch once from `source_url` into `docs/pdf/` (arXiv >= 3 s spacing, 60 s on 429); record in `sk-c17/rp102-verify.json`
 - [X] T008 [US1] Extract text and read each locator (StructureNet: Sec 5.3-5.4, Table 1, Figs 2 and 4; NotaGen: Sec 4.1, Sec 4.3, Fig. 4); confirm or correct the finding (<= 2 sentences, quotes < 15 words) in `sk-c17/rp102-verify.json`
-- [X] T009 [US1] Merge StructureNet into C17-R1 `links` in `docs/lab/paper/lit/C17.json`: all scout fields, `"directness": "direct"`, `limitations` stating the 16-bar phrase-level span, `"revision": 3`, `"merged_from": "scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T005, T007, T008 passed)
-- [X] T010 [US1] Merge NotaGen into C17-R1 `contrary` in `docs/lab/paper/lit/C17.json` with all scout fields (keep `bearing`, `rebuttal_hint`), `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T006-T008 passed)
-- [X] T011 [US1] Append one row per candidate decision to `docs/lab/paper/lit/screening-C17.csv` (`work_key,title,year,full_text,include|exclude,reason,C17-R1`) and add trace rows for both merges in `specs/rp-102-c17-r1-evidence/trace.md`
+- [X] T009 [US1] Merge StructureNet into C17-R1 `links` in `docs/lab/paper/evidence/literature/C17.json`: all scout fields, `"directness": "direct"`, `limitations` stating the 16-bar phrase-level span, `"revision": 3`, `"merged_from": "scout-music"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T005, T007, T008 passed)
+- [X] T010 [US1] Merge NotaGen into C17-R1 `contrary` in `docs/lab/paper/evidence/literature/C17.json` with all scout fields (keep `bearing`, `rebuttal_hint`), `"revision": 3`, `"merged_from": "scout-contra"`, `"music_domain": true`, `verification`, `"review_status": "awaiting re-review"` (only if T006-T008 passed)
+- [X] T011 [US1] Append one row per candidate decision to `docs/lab/paper/evidence/literature/screening-C17.csv` (`work_key,title,year,full_text,include|exclude,reason,C17-R1`) and add trace rows for both merges in `specs/rp-102-c17-r1-evidence/trace.md`
 
 ## Phase 4: User Story 2 - Argument note (P1)
 
 **Goal**: note follows only from counted or merged links, credits de Berardinis et al. with multi-level structure only, concedes Museformer and NotaGen.
 **Independent test**: quickstart step 5.
 
-- [X] T012 [US2] Rewrite C17-R1 `argument_note` in `docs/lab/paper/lit/C17.json` in at most 4 sentences per research D5; mark StructureNet and NotaGen "(pending re-review)"; append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
+- [X] T012 [US2] Rewrite C17-R1 `argument_note` in `docs/lab/paper/evidence/literature/C17.json` in at most 4 sentences per research D5; mark StructureNet and NotaGen "(pending re-review)"; append a "Revision 3: ..." sentence to the reason `note`; trace both in `trace.md`
 
 ## Phase 5: User Story 3 - Directness recorded honestly (P2)
 
 **Goal**: existing directness equals the matrix; one-line `no_direct_search` with a logged trail.
 **Independent test**: quickstart steps 4, 6.
 
-- [X] T013 [US3] Set `directness` to `indirect` for doi:10.5281/zenodo.4245389, doi:10.1109/tmm.2022.3161851 and doi:10.1109/taslp.2022.3178203 in C17-R1 of `docs/lab/paper/lit/C17.json`; one trace row each (source: `claim-evidence-matrix.csv` / `review-round2-C01-C02-C03-C17.json`)
-- [X] T014 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one OpenAlex `cites:` step from arxiv:2209.00182, 2023-2026) per research D6; append each to `docs/lab/paper/lit/search-log-C17.jsonl` with notes tag `RP-102 no-direct`
-- [X] T015 [US3] Screen any LLM or symbolic full-song structure hit at title/abstract level into `docs/lab/paper/lit/screening-C17.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
-- [X] T016 [US3] Add `no_direct_search` (one-line string per research D6) to C17-R1 in `docs/lab/paper/lit/C17.json`
+- [X] T013 [US3] Set `directness` to `indirect` for doi:10.5281/zenodo.4245389, doi:10.1109/tmm.2022.3161851 and doi:10.1109/taslp.2022.3178203 in C17-R1 of `docs/lab/paper/evidence/literature/C17.json`; one trace row each (source: `claim-evidence-matrix.csv` / `review-round2-C01-C02-C03-C17.json`)
+- [X] T014 [US3] Run >= 6 queries over >= 2 sources (OpenAlex works search, Crossref; one OpenAlex `cites:` step from arxiv:2209.00182, 2023-2026) per research D6; append each to `docs/lab/paper/evidence/literature/search-log-C17.jsonl` with notes tag `RP-102 no-direct`
+- [X] T015 [US3] Screen any LLM or symbolic full-song structure hit at title/abstract level into `docs/lab/paper/evidence/literature/screening-C17.csv`; if a direct study is found, stop and report it to the lead instead of merging unverified
+- [X] T016 [US3] Add `no_direct_search` (one-line string per research D6) to C17-R1 in `docs/lab/paper/evidence/literature/C17.json`
 
 ## Phase 6: Polish
 
-- [X] T017 Validate `docs/lab/paper/lit/C17.json` parses and run all quickstart checks in `specs/rp-102-c17-r1-evidence/quickstart.md`
+- [X] T017 Validate `docs/lab/paper/evidence/literature/C17.json` parses and run all quickstart checks in `specs/rp-102-c17-r1-evidence/quickstart.md`
 - [X] T018 Record status "implemented, awaiting re-review", "counted 3 + merged pending M", and flags for the lead (reviewer checklist `checklists/evidence.md` left open) in the converge section of `specs/rp-102-c17-r1-evidence/tasks.md`
 
 ## Dependencies
@@ -86,7 +86,7 @@ MVP = US1 (verified merges). Then US2 note, then US3 directness and trail, then 
 
 ## Phase 8: Convergence
 
-- [X] T020 Set `directness` to `direct` for doi:10.5281/zenodo.4245389 (Jazz Transformer), doi:10.1109/tmm.2022.3161851 (Theme Transformer) and arxiv:2209.00182 (Dai et al. 2022) in C17-R1 of `docs/lab/paper/lit/C17.json` with `lead_fix` "directness per C17 rule (round-3 review)"; apply the same rule consistently to the not-counted de Berardinis entry; one `trace.md` row each per FR-007 and lead decision 1 of review-round3-C17.json (contradicts)
+- [X] T020 Set `directness` to `direct` for doi:10.5281/zenodo.4245389 (Jazz Transformer), doi:10.1109/tmm.2022.3161851 (Theme Transformer) and arxiv:2209.00182 (Dai et al. 2022) in C17-R1 of `docs/lab/paper/evidence/literature/C17.json` with `lead_fix` "directness per C17 rule (round-3 review)"; apply the same rule consistently to the not-counted de Berardinis entry; one `trace.md` row each per FR-007 and lead decision 1 of review-round3-C17.json (contradicts)
 - [X] T021 Mark StructureNet (doi:10.5281/zenodo.1492519) reviewed (supports, direct, counted for the phrase-scale clause only), add the 4-bar / 16-crotchet lookback scope, no significance test and no listening test to `limitations` and narrow `entailment` per review-round3-C17.json links (partial)
 - [X] T022 Reword NotaGen (doi:10.24963/ijcai.2025/1134) `bearing`/`entailment` to the 41.7% vs 50.0% vote share against human scores (no test, coherence not scored separately, classical scores), set directness `direct` per the C17 rule (no count effect) and mark reviewed per review-round3-C17.json contrary_reviews (partial)
 - [X] T023 Rewrite the C17-R1 `no_direct_search` string to say what was not found (no study of section-level coordination by an LLM-authored or explicit full-song plan) and that the closure is provisional because TOMI and M6(GPT)3 were screened at title/abstract only, per review-round3-C17.json no_direct_search_review (partial)

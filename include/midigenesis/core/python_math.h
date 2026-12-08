@@ -9,8 +9,11 @@
 // Platform note (measured 2026-12-07, specs/898-*/research.md D1): on Windows x64 with the dynamic C runtime (ucrtbase,
 // the project default) every value equals Python's; the C runtime exp is not correctly rounded (82 of 20,000 values
 // differ from the correctly rounded result), so no C-runtime-independent implementation could equal Python there. On
-// another platform the same calls reach that platform's C library; differences are reported under the reproduction
-// rules' Track B log/exp tolerance, never as bit equality. Qt-free, part of mg_core.
+// another platform, or another ucrtbase version, the same calls reach that C library, so the values are not portable:
+// the pins record the runtime they were made with (tests/r6/stats/r7/pins/crt.json, read through
+// mg::platform::mathRuntime()); on another runtime core.r7_stats_python_math compares within 4 ULP and every decision
+// identical (docs/lab/paper/v2/reproduction-rules.md section 2a, chore C42), never as bit equality and never with the
+// absolute 1e-7 tolerance. Qt-free, part of mg_core.
 namespace mg::pymath {
 
 double exp(double x);

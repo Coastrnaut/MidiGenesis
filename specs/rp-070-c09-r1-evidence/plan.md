@@ -15,7 +15,7 @@ queries and add a one-line `no_direct_search`. Research only; umbrella pipeline 
 **Primary Dependencies**: OpenAlex (bearer key file, header only), Crossref (`MidiGenesis-research/0.1` UA), USENIX
 proceedings pages, arXiv direct PDF only if a re-fetch is needed (>= 3 s spacing, 60 s on 429); `pdftotext` or
 equivalent for reading
-**Storage**: `docs/lab/paper/lit/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv`; PDFs in `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C09.json`, `lit/search-log-C09.jsonl`, `lit/screening-C09.csv`; PDFs in `docs/pdf/`
 (gitignored; `repro-crashmonkey-1810.02904.pdf`, `usenix-atc20-rebello.pdf` present)
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: shared checkout `C:/GIT/MidiGenesis` (Windows)
@@ -47,9 +47,9 @@ specs/rp-070-c09-r1-evidence/
 ```
 ### Research artifacts touched (repository)
 ```text
-docs/lab/paper/lit/C09.json              reason C09-R1: contrary, argument_note, no_direct_search
-docs/lab/paper/lit/search-log-C09.jsonl  appended queries (notes tag RP-070)
-docs/lab/paper/lit/screening-C09.csv     appended decisions
+docs/lab/paper/evidence/literature/C09.json              reason C09-R1: contrary, argument_note, no_direct_search
+docs/lab/paper/evidence/literature/search-log-C09.jsonl  appended queries (notes tag RP-070)
+docs/lab/paper/evidence/literature/screening-C09.csv     appended decisions
 docs/pdf/                                cached PDFs (read; re-fetch only on hash mismatch)
 ```
 **Structure Decision**: edit only the C09-R1 object inside `C09.json`; RP-071..RP-073 follow serially (single writer).

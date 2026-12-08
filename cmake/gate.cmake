@@ -43,6 +43,16 @@ if(DEFINED GATE_PRESET_FAMILY AND NOT GATE_PRESET_FAMILY STREQUAL "")
 else()
     set(_GATE_FAMILY "${MG_HOST_PRESET_FAMILY}")
 endif()
+# Chore C38 (build engineer item 5): -DGATE_PRESET_FAMILY=windows-msvc-ninja runs the configure, build, test and core-*
+# steps on the Ninja presets (windows-msvc-ninja, -release, -core, -core-release, ...) inside the MSVC developer
+# environment: each such step command becomes `cmake -P cmake/msvc_env.cmake -- <command>`. Install, cpack and stage
+# stay on the Visual Studio family (windows-msvc). Any other family, and no flag, keeps every command unchanged.
+set(_GATE_INSTALL_FAMILY "${_GATE_FAMILY}")
+set(_GATE_ENV_WRAP OFF)
+if(_GATE_FAMILY STREQUAL "windows-msvc-ninja")
+    set(_GATE_INSTALL_FAMILY "windows-msvc")
+    set(_GATE_ENV_WRAP ON)
+endif()
 if(MG_HOST_WINDOWS)
     set(_GATE_CORE_LIB "mg_core.lib")
 else()
@@ -352,6 +362,9 @@ function(_gate_step_command step repo out_display out_argv)
         set(cpack "${_bin}/cpack${CMAKE_EXECUTABLE_SUFFIX}")
     endif()
     set(self "${CMAKE_COMMAND}" "-DGATE_REPO=${repo}")
+    if(NOT "${GATE_PRESET_FAMILY}" STREQUAL "")
+        list(APPEND self "-DGATE_PRESET_FAMILY=${GATE_PRESET_FAMILY}")  # C38: internal actions keep the family
+    endif()
     set(selfp "-P" "${_GATE_SCRIPT}")
     set(argv "")
     set(disp "")
@@ -376,10 +389,10 @@ function(_gate_step_command step repo out_display out_argv)
     elseif(step STREQUAL "core-test-release")
         set(disp ctest --preset ${_GATE_FAMILY}-core-release)
     elseif(step STREQUAL "install")
-        set(disp cmake --build --preset ${_GATE_FAMILY}-install)
+        set(disp cmake --build --preset ${_GATE_INSTALL_FAMILY}-install)
     elseif(step STREQUAL "cpack")
-        set(disp cpack --config build/${_GATE_FAMILY}/CPackConfig.cmake -C Release)
-        set(argv "${cpack}" --config build/${_GATE_FAMILY}/CPackConfig.cmake -C Release)
+        set(disp cpack --config build/${_GATE_INSTALL_FAMILY}/CPackConfig.cmake -C Release)
+        set(argv "${cpack}" --config build/${_GATE_INSTALL_FAMILY}/CPackConfig.cmake -C Release)
     elseif(step STREQUAL "stage")
         set(disp cmake -DGATE_ACTION=stage -P cmake/gate.cmake)
         set(argv ${self} -DGATE_ACTION=stage ${selfp})
@@ -406,13 +419,14 @@ function(_gate_step_command step repo out_display out_argv)
         if(NOT MG_HOST_WINDOWS)
             message(FATAL_ERROR "gate: step zip-check checks the win64 package zip and runs on Windows hosts only (MG-988)")
         endif()
-        set(disp cmake -DMG_PKG_ZIP=build/${_GATE_FAMILY}/package/MidiGenesis-0.1.0-win64.zip
+        set(disp cmake -DMG_PKG_ZIP=build/${_GATE_INSTALL_FAMILY}/package/MidiGenesis-0.1.0-win64.zip
             -DMG_PKG_MANIFEST=build/zip-manifest.json -DMG_PKG_LAUNCH=ON -P cmake/check_package.cmake)
     elseif(step STREQUAL "ledger")
         # MG-870: mg_ledger validate (the checkout's Release build, else MG_LEDGER, else the PATH)
         set(disp mg_ledger validate)
         set(_gate_ml "")
-        foreach(c "${repo}/build/${_GATE_FAMILY}/Release/mg_ledger${MG_HOST_EXE}" "${repo}/build/${_GATE_FAMILY}/Release/mg_ledger")
+        foreach(c "${repo}/build/${_GATE_FAMILY}/Release/mg_ledger${MG_HOST_EXE}" "${repo}/build/${_GATE_FAMILY}/Release/mg_ledger"
+                  "${repo}/build/${_GATE_INSTALL_FAMILY}/Release/mg_ledger${MG_HOST_EXE}")
             if(_gate_ml STREQUAL "" AND EXISTS "${c}")
                 set(_gate_ml "${c}")
             endif()
@@ -450,9 +464,23 @@ function(_gate_step_command step repo out_display out_argv)
         list(APPEND disp --repeat until-pass:2)
         list(APPEND argv --repeat until-pass:2)
     endif()
+    # Owner 2026-12-07 ("Yes, use 24"): the gate's release test steps run 24 tests at once (presets keep jobs 16 for
+    # agents and CI); GATE_TEST_JOBS overrides.
+    if(step MATCHES "^(test-release|core-test-release)$")
+        if("${GATE_TEST_JOBS}" STREQUAL "")
+            set(GATE_TEST_JOBS 24)
+        endif()
+        list(APPEND disp -j ${GATE_TEST_JOBS})
+        list(APPEND argv -j ${GATE_TEST_JOBS})
+    endif()
     if(NOT "${GATE_TEST_REGEX}" STREQUAL "" AND step MATCHES "test")
         list(APPEND disp -R "${GATE_TEST_REGEX}")
         list(APPEND argv -R "${GATE_TEST_REGEX}")
+    endif()
+    # C38: Ninja family steps (and the repro rebuilds) run inside the MSVC developer environment.
+    if(_GATE_ENV_WRAP AND step MATCHES "^(configure|build-debug|test-debug|build-release|test-release|core-.*|repro)$")
+        list(PREPEND disp cmake -P cmake/msvc_env.cmake --)
+        list(PREPEND argv "${CMAKE_COMMAND}" -P "${repo}/cmake/msvc_env.cmake" --)
     endif()
     string(REPLACE ";" " " disp "${disp}")
     set(${out_display} "${disp}" PARENT_SCOPE)
@@ -996,7 +1024,7 @@ endfunction()
 
 function(_gate_action_stage)
     file(REMOVE_RECURSE "${GATE_REPO}/build/stage")
-    execute_process(COMMAND "${CMAKE_COMMAND}" --install build/${_GATE_FAMILY} --config Release --prefix "${GATE_REPO}/build/stage"
+    execute_process(COMMAND "${CMAKE_COMMAND}" --install build/${_GATE_INSTALL_FAMILY} --config Release --prefix "${GATE_REPO}/build/stage"
                     WORKING_DIRECTORY "${GATE_REPO}" RESULT_VARIABLE rc)
     if(NOT rc EQUAL 0)
         _gate_exit(1)
@@ -1047,6 +1075,9 @@ function(gate_driver_register)
     file(REMOVE "${state}")
     set(common "-DGATE_REPO=${main}" "-DGATE_FEATURE=${feature}" "-DGATE_RUN_ID=${run_id}" "-DGATE_STATE=${state}"
                "-DGATE_CTEST_DRIVER=ON")
+    if(NOT "${MG_GATE_PRESET_FAMILY}" STREQUAL "")
+        list(APPEND common "-DGATE_PRESET_FAMILY=${MG_GATE_PRESET_FAMILY}")  # C38: e.g. windows-msvc-ninja
+    endif()
     string(REPLACE ";" "," explicit "${MG_GATE_STEPS}")
     add_test(NAME gate.prepare COMMAND "${CMAKE_COMMAND}" ${common} -DGATE_ACTION=prepare
              "-DGATE_STEPS=${explicit}" "-DGATE_RESUME=${MG_GATE_RESUME}" "-DGATE_COMMIT=${MG_GATE_COMMIT}"
@@ -1078,7 +1109,7 @@ if(NOT DEFINED GATE_REPO OR GATE_REPO STREQUAL "")
     get_filename_component(GATE_REPO "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
 endif()
 
-# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 5 build tokens (cmake/build_token.cmake
+# Chore C12: while a gate runs, agents get only GATE_SLOTS (default 3) of the 4 build tokens (cmake/build_token.cmake
 # probes this lock). The gate holds <token dir>/gate.lock for as long as this process runs (run: the whole gate;
 # workflow prepare/step: each step) and the operating system releases it when the process ends. It never waits: a lock
 # already held (a second gate) or no token dir found just continues. The token dir is GATE_TOKEN_DIR, else
@@ -1103,9 +1134,36 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
         file(LOCK "${_gate_tokdir}/gate.lock" GUARD PROCESS TIMEOUT 0 RESULT_VARIABLE _gate_lockrc)
         if(_gate_lockrc STREQUAL "0")
             message(STATUS "[gate] holding ${_gate_tokdir}/gate.lock: agents limited to the gate share of build tokens")
+            # gate.owner (2026-12-07): who holds the lock, printed by build_token.cmake when it limits agents. It is
+            # read only while gate.lock is held, so the file left behind after a gate ends is harmless.
+            string(TIMESTAMP _gate_owner_t "%Y-%m-%dT%H:%M:%SZ" UTC)
+            set(_gate_owner_c "${GATE_COMMIT}")
+            if(_gate_owner_c STREQUAL "")
+                set(_gate_owner_c "checkout HEAD")
+            endif()
+            file(WRITE "${_gate_tokdir}/gate.owner"
+                 "${GATE_ACTION} ${GATE_FEATURE} ${GATE_STEP} at ${_gate_owner_c}, started ${_gate_owner_t}, repo ${GATE_REPO}\n")
         else()
             message(STATUS "[gate] gate.lock already held (another gate); continuing")
         endif()
+    endif()
+endif()
+
+# Temporary folder under the checkout (build engineer 2026-12-07): the owner excluded C:\GIT from Defender scanning;
+# %LOCALAPPDATA%\Temp is not excluded. The gate's builds and tests therefore get TEMP, TMP and TMPDIR =
+# <main checkout>/.claude/worktrees/tmp, the same folder cmake/msvc_env.cmake gives agents. MG_SYSTEM_TEMP=1 keeps the
+# system temp folder.
+if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT "$ENV{MG_SYSTEM_TEMP}" STREQUAL "1")
+    execute_process(COMMAND git -C "${GATE_REPO}" rev-parse --path-format=absolute --git-common-dir
+                    OUTPUT_VARIABLE _gate_tcommon OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _gate_trc ERROR_QUIET)
+    if(_gate_trc EQUAL 0 AND NOT _gate_tcommon STREQUAL "")
+        get_filename_component(_gate_tmain "${_gate_tcommon}/.." ABSOLUTE)
+        file(MAKE_DIRECTORY "${_gate_tmain}/.claude/worktrees/tmp")
+        file(TO_NATIVE_PATH "${_gate_tmain}/.claude/worktrees/tmp" _gate_tdir)
+        set(ENV{TEMP} "${_gate_tdir}")
+        set(ENV{TMP} "${_gate_tdir}")
+        set(ENV{TMPDIR} "${_gate_tdir}")
+        message(STATUS "[gate] temporary folder ${_gate_tdir}")
     endif()
 endif()
 

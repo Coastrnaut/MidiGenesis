@@ -1,0 +1,10 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E02",
+  "outcome": "invalid",
+  "problems": [
+    "primary block missing"
+  ],
+  "schema": "mg.evidence.result_check/1"
+}

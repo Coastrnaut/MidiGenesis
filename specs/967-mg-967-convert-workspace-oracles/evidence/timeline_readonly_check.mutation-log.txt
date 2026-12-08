@@ -1,0 +1,11 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case base-3 kind=baseline old=pass new=pass agree=yes
+case include-inv-1 kind=mutation old=fail new=fail agree=yes
+case call-inv-1 kind=mutation old=fail new=fail agree=yes
+case def-inv-1 kind=mutation old=fail new=fail agree=yes
+case modules-inv-1 kind=mutation old=fail new=fail agree=yes
+case sources-inv-1 kind=mutation old=fail new=fail agree=yes
+case selftest-inv-1 kind=mutation old=fail new=fail agree=yes
+case selftest-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=10

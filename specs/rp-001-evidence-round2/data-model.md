@@ -1,6 +1,6 @@
 # Data model: Evidence round 2
 
-Schema base: `docs/lab/paper/lit/WORKER-BRIEF.md`. Additions in **bold**.
+Schema base: `docs/lab/paper/evidence/literature/WORKER-BRIEF.md`. Additions in **bold**.
 
 - **Reason** (`reasons[]` in `lit/C##.json`): id, text, revised_text, status (supported|narrowed|replaced|blocked),
   links[], contrary[], note, **argument_note** (<= 4 sentences: joint entailment + strongest counterevidence answered

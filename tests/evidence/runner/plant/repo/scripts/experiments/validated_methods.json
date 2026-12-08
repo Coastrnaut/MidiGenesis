@@ -1,0 +1,17 @@
+{
+  "methods": {
+    "cluster_bootstrap_ci": {
+      "min_clusters": 20,
+      "status": "validated"
+    },
+    "m_bad": {
+      "status": "pending"
+    },
+    "m_ok": {
+      "status": "validated"
+    },
+    "sign_test": {
+      "status": "validated"
+    }
+  }
+}

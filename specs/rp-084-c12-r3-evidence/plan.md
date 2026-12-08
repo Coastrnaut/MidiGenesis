@@ -15,7 +15,7 @@ answer the idempotent-retry alternative. Counted links stay 4 (0 direct); direct
 **Language/Version**: Python 3 stdlib (`python -I`); Markdown/JSON/CSV
 **Primary Dependencies**: OpenAlex (bearer header only), Crossref (ICPE DOI), USENIX open-access proceedings page (OSDI
 2022), arXiv direct PDF only if cache missing; `pdftotext` or equivalent
-**Storage**: `docs/lab/paper/lit/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`;
+**Storage**: `docs/lab/paper/evidence/literature/C12.json`, `lit/search-log-C12.jsonl`, `lit/screening-C12.csv`; PDFs in `docs/pdf/`;
 audit trace `specs/rp-084-c12-r3-evidence/verification.md`
 **Testing**: JSON parses; [contracts/merge-record.md](contracts/merge-record.md); [quickstart.md](quickstart.md)
 **Target Platform**: shared checkout (Windows)
@@ -46,7 +46,7 @@ specs/rp-084-c12-r3-evidence/
 ├── checklists/requirements.md  checklists/evidence.md
 ├── verification.md   (Phase B audit trace)
 └── tasks.md
-docs/lab/paper/lit/C12.json  search-log-C12.jsonl  screening-C12.csv   (C12-R3 only)
+docs/lab/paper/evidence/literature/C12.json  search-log-C12.jsonl  screening-C12.csv   (C12-R3 only)
 ```
 **Structure Decision**: edit only the C12-R3 object; serial order R1 → R4.
 

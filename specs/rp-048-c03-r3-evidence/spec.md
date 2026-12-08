@@ -14,7 +14,7 @@ lit/screening-C03.csv."
 
 ## Context and baseline
 
-Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/lit/C03.json` (revision 2):
+Umbrella: `specs/rp-001-evidence-round2` (definitions reused). Baseline in `docs/lab/paper/evidence/literature/C03.json` (revision 2):
 C03-R3 status `supported`; counted links Fernandez and Vico 2013 (labelled direct), Briot et al. 2017 (indirect),
 Carnovalini and Roda 2020 (labelled direct; round-2 review lowered it to indirect: a narrative review tests no
 mechanism). Ledger baseline says 2 verified, 1 direct; the ledger progress and the round-2 review say 3 counted, 1

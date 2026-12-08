@@ -1,0 +1,20 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case tables-inv-1 kind=mutation old=fail new=fail agree=yes
+case fkindex-inv-1 kind=mutation old=fail new=fail agree=yes
+case seed-inv-1 kind=mutation old=fail new=fail agree=yes
+case negative-inv-1 kind=mutation old=fail new=fail agree=yes
+case fixtures-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0005-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0006-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0007-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0008-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0010-inv-1 kind=mutation old=fail new=fail agree=yes
+case m0009-inv-1 kind=mutation old=fail new=fail agree=yes
+case pinned-inv-1 kind=mutation old=fail new=fail agree=yes
+case v1v2-inv-1 kind=mutation old=fail new=fail agree=yes
+case v2v3-inv-1 kind=mutation old=fail new=fail agree=yes
+case transcript-inv-1 kind=mutation old=fail new=fail agree=yes
+case audit-inv-1 kind=mutation old=fail new=fail agree=yes
+case budget-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=19

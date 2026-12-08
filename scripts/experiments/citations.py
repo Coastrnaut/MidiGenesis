@@ -1,6 +1,6 @@
 """Citation integrity check of the paper (MG-663, R6-086): offline and read-only.
 
-  recount       counted links per reason from lit/C##.json and lit/review-*.json with the paper's own counting rule
+  recount       counted links per reason from evidence/literature/C##.json and evidence/literature/review-*.json with the paper's own counting rule
                 (`countable` of docs/lab/paper/tools/integrate.py, loaded by path), against the sources.json summary
                 and the SOURCES.md summary line
   cache_hashes  sha256 of every cached copy the register records; no cache directory gives `cache absent`, not a failure
@@ -8,6 +8,8 @@
 
   python -I scripts/experiments/citations.py [--paper-dir DIR] [--pdf-dir DIR]... [--rule-file FILE] [--out-dir DIR]
                                              [--reference-counted N] [--json]
+The run block names the source commit (HEAD of the tree the inputs were read from, C41); `evidence.py release pins`
+verifies the pinned input sha256 values against a candidate tree.
 Exit 0 the check ran (verdict in result.outcome), 1 internal error, 2 usage, 3 io, 4 parse. Nothing is written under
 the paper directory and no network module is imported.
 """
@@ -53,6 +55,34 @@ def display(path):
 def sha256_file(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
+
+
+def source_commit(path):
+    """`git rev-parse HEAD` of the work tree holding path, read from .git (no subprocess); None outside a repository."""
+    d = os.path.abspath(path)
+    while not os.path.exists(os.path.join(d, ".git")):
+        if os.path.dirname(d) == d:
+            return None
+        d = os.path.dirname(d)
+
+    def read(*parts):
+        with open(os.path.join(*parts), encoding="utf-8") as f:
+            return f.read().strip()
+    try:
+        git = os.path.join(d, ".git")
+        if os.path.isfile(git):  # a linked worktree: "gitdir: <dir>"
+            git = os.path.join(d, read(git).split("gitdir:", 1)[1].strip())
+        common = os.path.join(git, read(git, "commondir")) if os.path.isfile(os.path.join(git, "commondir")) else git
+        head = read(git, "HEAD")
+        if not head.startswith("ref:"):
+            return head
+        ref = head[4:].strip()
+        for base in (git, common):
+            if os.path.isfile(os.path.join(base, *ref.split("/"))):
+                return read(base, *ref.split("/"))
+        return next((ln.split()[0] for ln in read(common, "packed-refs").splitlines() if ln.endswith(" " + ref)), None)
+    except (OSError, IndexError):
+        return None
 
 
 class Inputs:
@@ -111,7 +141,7 @@ def load_rule(rule_file):
 def load_reviews(inp, rule):
     """(reason, work key) -> review; later review rounds override earlier ones."""
     files = sorted((os.path.relpath(p, inp.paper).replace(os.sep, "/")
-                    for p in glob.glob(os.path.join(inp.paper, "lit", "review-*.json"))), key=rule.review_order)
+                    for p in glob.glob(os.path.join(inp.paper, "evidence", "literature", "review-*.json"))), key=rule.review_order)
     rev = {}
     for rel in files:
         d = inp.json(rel)
@@ -136,9 +166,9 @@ def recount(inp, rule, sources, reference):
     rev = load_reviews(inp, rule)
     uses, per_reason, linked, gated = [], {}, set(), 0
     for cid in CLAIMS:
-        if not inp.exists(f"lit/{cid}.json"):
+        if not inp.exists(f"evidence/literature/{cid}.json"):
             continue
-        d = inp.json(f"lit/{cid}.json")
+        d = inp.json(f"evidence/literature/{cid}.json")
         for r in d.get("reasons", []) if isinstance(d, dict) else []:
             rid = r.get("id")
             seen, seen_gated, nth = set(), set(), Counter()
@@ -356,7 +386,7 @@ def write_md(rep, path):
          "check edits nothing.", "",
          f"- Outcome: **{r['outcome']}** (recount {rc['status']}, cache hashes {ch['status']}, keys {ks['status']})",
          f"- Paper: `{run['paper_dir']}`; cache: `{run['pdf_dir'] or 'none'}`; rule sha256 "
-         f"`{run['rule_sha256'][:16]}...`", "",
+         f"`{run['rule_sha256'][:16]}...`; source commit `{run['source_commit'] or 'none'}`", "",
          "## Recount", "",
          f"- Counted links recomputed {rc['recomputed']['counted_links']}, recorded in sources.json "
          f"{rc['recorded']['counted_links']}, SOURCES.md {rc['sources_md_counted']}; links "
@@ -422,7 +452,7 @@ def run(a):
     rep = {"schema": SCHEMA, "ok": True,
            "result": {"outcome": outcome, "checks": {"recount": rc, "cache_hashes": ch, "keys": ks}},
            "inputs": [{"path": k, "sha256": v} for k, v in sorted(inp.read.items())],
-           "run": {"paper_dir": display(paper), "pdf_dir": display(cache_dir) if cache_dir else None,
+           "run": {"paper_dir": display(paper), "source_commit": source_commit(paper), "pdf_dir": display(cache_dir) if cache_dir else None,
                    "pdf_dirs_searched": [display(d) for d in pdf_dirs], "rule_file": display(a.rule_file),
                    "rule_sha256": sha256_file(a.rule_file), "reference_counted": a.reference_counted}}
     try:

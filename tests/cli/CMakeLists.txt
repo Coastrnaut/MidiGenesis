@@ -2,6 +2,13 @@
 # CMAKE_CURRENT_SOURCE_DIR is tests/ and CMAKE_CURRENT_BINARY_DIR is the tests build directory. Moved verbatim
 # from tests/CMakeLists.txt; register new tests of this area here.
 
+# MG-969 mutation stand-in: forwards to the real CLI named by MG_MUTANT_REAL and plants one output defect (MG_MUTANT).
+# Used only by specs/969-mg-969-convert-cli-checks/evidence/*.mutation-cases.txt; no CTest test runs it.
+add_executable(mg_cli_mutant "${PROJECT_SOURCE_DIR}/tests/scripts/standins/cli_mutant.cpp")
+set_target_properties(mg_cli_mutant PROPERTIES AUTOMOC OFF AUTOUIC OFF AUTORCC OFF)
+target_link_libraries(mg_cli_mutant PRIVATE mg_test_harness)
+mg_apply_flags(mg_cli_mutant)
+
 # ---- MG-121 CLI integration (headless; same mg_core as the studio) ----
 set(MG_CLI_OUT "${CMAKE_BINARY_DIR}/cli-artifacts")
 file(MAKE_DIRECTORY "${MG_CLI_OUT}")
@@ -38,20 +45,27 @@ add_test(NAME governance.r6_musicxml_xsd_skip_reason
 set_tests_properties(governance.r6_musicxml_xsd_skip_reason PROPERTIES
     PASS_REGULAR_EXPRESSION "r6_musicxml_xsd_skip_reason: OK" TIMEOUT 300)
 # MG-250: `generate --preset <genre profile>` uses the profile's metre (3/4 waltz, 6/8 jig), historical presets stay 4/4.
-if(Python3_EXECUTABLE)
-  foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
-    string(REPLACE "|" ";" _pml "${_pm}")
-    list(GET _pml 0 _pp)
-    list(GET _pml 1 _pmeter)
-    add_test(NAME cli.generate_profile_metre_${_pp}
-        COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_CURRENT_BINARY_DIR}" ${CMAKE_COMMAND} -E env --
-                $<TARGET_FILE:midigenesis> generate --preset ${_pp} --seed 5 --out "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
-    add_test(NAME cli.generate_profile_metre_${_pp}_check
-        COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/midi_info.py" "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
-    set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
-        PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
-  endforeach()
-endif()
+mg_r7_converted_test(
+    NAME cli.generate_profile_metre_*_check
+    PROGRAM midi_info RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/scripts/midi_info.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/midi_info.py)
+foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
+  string(REPLACE "|" ";" _pml "${_pm}")
+  list(GET _pml 0 _pp)
+  list(GET _pml 1 _pmeter)
+  add_test(NAME cli.generate_profile_metre_${_pp}
+      COMMAND ${CMAKE_COMMAND} -E chdir "${CMAKE_CURRENT_BINARY_DIR}" ${CMAKE_COMMAND} -E env --
+              $<TARGET_FILE:midigenesis> generate --preset ${_pp} --seed 5 --out "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
+  add_test(NAME cli.generate_profile_metre_${_pp}_check
+      COMMAND mg_core_tests midi_info "${CMAKE_CURRENT_BINARY_DIR}/metre_${_pp}.mid")
+  set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
+      PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
+endforeach()
 add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
@@ -72,22 +86,37 @@ set_tests_properties(cli.analyze PROPERTIES PASS_REGULAR_EXPRESSION "\"harmony.s
 add_test(NAME cli.analyze_melody_source COMMAND midigenesis analyze "${MG_CLI_OUT}/ref.mgproj")
 set_tests_properties(cli.analyze_melody_source PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "\"melodySource\": {[^}]*\"kind\": \"(lead|theme|fallback|none)\"")
 # MG-121 follow-up (paper/code mismatch item 13): `analyze --all` reports every catalogue metric; the default stays at 39.
-if(Python3_EXECUTABLE)
-  add_test(NAME cli.analyze_all_metrics COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/analyze_all_check.py"
-           $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
-  set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
-endif()
+mg_r7_converted_test(
+    NAME cli.analyze_all_metrics
+    PROGRAM analyze_all_check RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/scripts/analyze_all_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/analyze_all_check.py)
+add_test(NAME cli.analyze_all_metrics COMMAND mg_core_tests analyze_all_check
+         $<TARGET_FILE:midigenesis> "${MG_CLI_OUT}/ref.mgproj" "${PROJECT_SOURCE_DIR}/docs/metrics/metric-registry.json")
+set_tests_properties(cli.analyze_all_metrics PROPERTIES FIXTURES_REQUIRED cli_song PASS_REGULAR_EXPRESSION "analyze_all_check: OK metrics=[0-9]+")
 # MG-648 (R6-027): `export` writes export_report.json equal to the golden report of the planted fixture, prints the
 # export_report/export_drop lines, and a removed golden item is detected.
 # Version note (chore RP-178 F3-03, 2026-12-04): with SMF export version 3 the golden's D dorian key_change detail reads
 # "written as a minor key signature (A minor, no sharps or flats); the exact key is kept in an mg:key text event"
 # (was "written as a major key signature"); every other item is unchanged.
-if(Python3_EXECUTABLE)
-  add_test(NAME cli.r6_export_report COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/r6_export_report_check.py"
-           $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
-           "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
-  set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
-endif()
+mg_r7_converted_test(
+    NAME cli.r6_export_report
+    PROGRAM r6_export_report_check RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/scripts/r6_export_report_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    FIXTURES "${MG_FIXTURE_DIR}/r6_export"
+    OLD_HARNESS tests/scripts/r6_export_report_check.py)
+add_test(NAME cli.r6_export_report COMMAND mg_core_tests r6_export_report_check
+         $<TARGET_FILE:midigenesis> "${MG_FIXTURE_DIR}/r6_export/planted.mgproj" "${MG_FIXTURE_DIR}/r6_export/planted.export_report.json"
+         "${CMAKE_CURRENT_BINARY_DIR}/r6_export_report")
+set_tests_properties(cli.r6_export_report PROPERTIES PASS_REGULAR_EXPRESSION "r6_export_report_check: OK items=[0-9]+")
 set_tests_properties(cli.catalog PROPERTIES PASS_REGULAR_EXPRESSION "292 strategies")
 # MG-300: genre profiles accepted by `generate --preset` (count source for the documentation checker).
 add_test(NAME cli.presets COMMAND midigenesis presets)
@@ -257,10 +286,10 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET midigenesis_studio_co
     set_tests_properties(cli.r6_engine_family PROPERTIES TIMEOUT 600 PASS_REGULAR_EXPRESSION "r6_engine_family_cli: OK"
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
 endif()
-# MG-898..MG-902 (Round 7 G7a): `studio stats` commands on both studio hosts against committed real captures, with the
+# MG-898..MG-903 (Round 7 G7a, G7b): `studio stats` commands on both studio hosts against committed real captures, with the
 # key-presence check of equivalence-checklist condition 9 (cmake -P; development and synthetic data only).
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
-    foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap)
+    foreach(_r7 IN ITEMS describe paired proportion association adjust bootstrap power multiverse validate)
         add_test(NAME cli.r7_stats_${_r7}
             COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" -DGROUP=${_r7}
                     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_stats_${_r7}" -P "${PROJECT_SOURCE_DIR}/tests/r6/stats/r7/stats_cli.cmake")
@@ -302,6 +331,14 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     set_tests_properties(cli.r6_studio_lab_plant_detect_rank PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_plant_detect_rank: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    # Chore C28: lab rank pools (plan x seed list, listed files at their own seeds, compile failures excluded, ties to
+    # the lowest seed, attribute files never read) on development and planted pools only.
+    add_test(NAME cli.r6_studio_lab_rank_pools
+        COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_lab_rank_pools"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/lab/r6_studio_lab_rank_pools.cmake")
+    set_tests_properties(cli.r6_studio_lab_rank_pools PROPERTIES PASS_REGULAR_EXPRESSION "cli.r6_studio_lab_rank_pools: OK"
+        TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
 endif()
 # MG-747 (R6-159): `studio critique check` through midigenesis_ws (cmake -P, offline): outcomes, golden, JSON input,
 # song mode, error exits, byte identity and one `studio run --script` line.
@@ -675,7 +712,10 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli)
     mg_apply_flags(r6_studio_script_kill_census)
     add_test(NAME cli.r6_studio_script_kill_census COMMAND mg_qt_tests r6_studio_script_kill_census "${PROJECT_SOURCE_DIR}"
              "${CMAKE_CURRENT_BINARY_DIR}/r6_studio_script_kill_census")
-    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK" RUN_SERIAL TRUE
+    # Chore C31 (2026-12-07): not RUN_SERIAL. Every project folder, script and report is under its own work dir
+    # (r6_studio_script_kill_census in this binary dir) and the children only read the census folder they run in, so
+    # it shares no file; as a serial test it held the whole suite for 148-197 s.
+    set_tests_properties(cli.r6_studio_script_kill_census PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_script_kill_census: OK"
         TIMEOUT 1800 ENVIRONMENT "${_mg_script_env}")
 endif()
 # MG-716 (R6-142) cli.r6_brief_robustness: the brief-perturbation robustness harness on the plan path through
@@ -752,20 +792,29 @@ if(MIDIGENESIS_BUILD_QT AND TARGET midigenesis_ws AND TARGET mg_ws_cli AND TARGE
 endif()
 # Research bug audit RP-178 F6-01/F6-02: every legacy command has an option table; a value option without a value and
 # an unknown or misspelled option exit 2 naming the option (with a near-match hint) and write nothing.
-if(Python3_EXECUTABLE)
-    foreach(_case needs-value unknown)
-        string(REPLACE "-" "_" _case_id "${_case}")
-        if(_case STREQUAL "needs-value")
-            set(_name cli.option_needs_value)
-        else()
-            set(_name cli.unknown_option)
-        endif()
-        add_test(NAME ${_name}
-            COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/cli_option_check.py" legacy ${_case}
-                    $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/cli_option_${_case_id}")
-        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600)
-    endforeach()
-endif()
+# One program for cli.option_needs_value, cli.unknown_option and workspace.cli_option_{needs_value,unknown}
+# (tests/workspace_cli.cmake).
+mg_r7_converted_test(
+    NAME *option*
+    PROGRAM cli_option_check RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/scripts/cli_option_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_core mg_ws_cli
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/cli_option_check.py)
+foreach(_case needs-value unknown)
+    string(REPLACE "-" "_" _case_id "${_case}")
+    if(_case STREQUAL "needs-value")
+        set(_name cli.option_needs_value)
+    else()
+        set(_name cli.unknown_option)
+    endif()
+    add_test(NAME ${_name}
+        COMMAND mg_core_tests cli_option_check legacy ${_case}
+                $<TARGET_FILE:midigenesis> "${CMAKE_CURRENT_BINARY_DIR}/cli_option_${_case_id}")
+    set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "cli_option_check: OK" TIMEOUT 600)
+endforeach()
 # MG-830 (R6-254, RP-178 F3-04): every CLI MIDI export path (mgl compile, midi-export, generate, midigenesis_ws export and
 # album export) prints the same export report (rewrites, approximated keys) on stderr; clean songs print none and keep
 # their SMF export version 3 bytes.
@@ -803,6 +852,9 @@ if(TARGET midigenesis AND TARGET midigenesis_ws AND TARGET mg_repo_check)
                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_action_audit_${mg_audit_mode}" -DMODE=${mg_audit_mode}
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/audit/studio_action_audit.cmake")
         set_tests_properties(${mg_audit_name} PROPERTIES TIMEOUT 120 PASS_REGULAR_EXPRESSION "${mg_audit_pass}")
+        if(mg_audit_mode STREQUAL "check")
+            set_property(TEST ${mg_audit_name} APPEND PROPERTY LABELS generated-staleness)  # cmake/regen_generated.cmake
+        endif()
     endforeach()
 endif()
 
@@ -902,6 +954,29 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
                     -P "${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_cli.cmake")
         set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_cli: OK" TIMEOUT 900
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
+    endforeach()
+endif()
+# MG-913 (Round 7 G6): `studio corpus` on both hosts against corpus.py outputs on planted roots and a synthetic seal
+# stand-in in a planted git repository (never the sealed holdout). holdout-verify runs read-only git queries (git on
+# PATH); the planted repository is made with the same git.
+if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
+    find_package(Git QUIET)
+    set(_mg_r7_git_dir "")
+    if(GIT_EXECUTABLE)
+        get_filename_component(_mg_r7_git_dir "${GIT_EXECUTABLE}" DIRECTORY)
+    endif()
+    foreach(_mode corpus holdout)
+        if(_mode STREQUAL "corpus")
+            set(_name cli.r7_corpus)
+        else()
+            set(_name cli.r7_corpus_holdout_verify)
+        endif()
+        add_test(NAME ${_name}
+            COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
+                    "-DREPO=${PROJECT_SOURCE_DIR}" "-DMODE=${_mode}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_${_mode}"
+                    "-DGIT=${GIT_EXECUTABLE}" -P "${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_cli.cmake")
+        set_tests_properties(${_name} PROPERTIES PASS_REGULAR_EXPRESSION "r7_corpus_cli: OK" TIMEOUT 900
+            ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;${_mg_r7_git_dir}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
     endforeach()
 endif()
 # MG-918 (Round 7 G3): `studio mgl ablate` and `studio plan set` on both hosts against E02/E03 texts (development,

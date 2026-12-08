@@ -14,7 +14,7 @@ and the metrical-level counterevidence stays conceded. Research data only; no pr
 **Language/Version**: Python 3 stdlib (run with `-I`) for checks; JSON/JSONL/CSV research files
 **Primary Dependencies**: DataCite/Zenodo (DOI 10.5281/zenodo.3527749, record 3527750), OpenAlex (bearer key file,
 header only), Crossref if indexed
-**Storage**: `docs/lab/paper/lit/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
+**Storage**: `docs/lab/paper/evidence/literature/C08.json`, `lit/search-log-C08.jsonl`, `lit/screening-C08.csv`; PDFs in gitignored `docs/pdf/`
 **Testing**: Python -I validators: JSON parses; C08-R2 has >= 3 counted full-text links, >= 1 direct; merged item has
 revision 3, merged_from, cache_sha256 equal to the recomputed hash; argument_note <= 4 sentences
 **Target Platform**: Windows shared checkout `C:/GIT/MidiGenesis` (shared with engineering; no git writes)
@@ -45,9 +45,9 @@ specs/rp-067-c08-r2-evidence/
 ```
 ### Research artifacts touched
 ```text
-docs/lab/paper/lit/C08.json              reason C08-R2 only (links, argument_note)
-docs/lab/paper/lit/search-log-C08.jsonl  verification queries appended
-docs/lab/paper/lit/screening-C08.csv     one row for the candidate
+docs/lab/paper/evidence/literature/C08.json              reason C08-R2 only (links, argument_note)
+docs/lab/paper/evidence/literature/search-log-C08.jsonl  verification queries appended
+docs/lab/paper/evidence/literature/screening-C08.csv     one row for the candidate
 docs/pdf/repro-mirdata-ismir2019.pdf     cached PDF (gitignored; already present)
 ```
 **Structure Decision**: edit only C08-R2 inside the shared per-claim file; sequential with RP-066, RP-068, RP-069.

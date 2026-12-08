@@ -30,7 +30,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T010 After the final `git merge main` (G4, G5b, G7b), re-run both tests and fix new part 2 findings with include lines only; a changed Windows cell is reported to the lead, never re-pinned
+- [X] T010 After the final `git merge main` (G4, G5b, G7b), re-run both tests and fix new part 2 findings with include lines only; a changed Windows cell is reported to the lead, never re-pinned
 - [X] T011 Show `git diff <pin revision> -- src/generators src/analysis src/evolution src/composer include/midigenesis` is added `#include` lines only (SC-004)
 - [X] T012 Full Windows Release ctest through the token; report Linux build, warnings and Linux note identity as unverified until MG-993 (SC-005)
 
@@ -45,3 +45,11 @@ T002/T003 (one file) and T004 (CMake) can be written together; T007 and T008 tou
 ## Implementation strategy
 
 MVP is Phase 2 (pins captured on the unchanged part 2 base), since part 2 edits must not start before it. Then the scan fixes, then the post-merge rerun.
+
+## Phase 6: Convergence
+
+- [X] T013 Replace the functional cast `long long(g.bars[bi].num)` at src/analysis/metric_rhythm.cpp:216 with `static_cast<long long>(g.bars[bi].num)` (GCC rejects it; value identical) per Clarifications 2026-12-07 amendment, wsl-trial B2 (missing)
+- [X] T014 Replace the raw CR byte inside the char literal at src/orchestration/critique_counterfactual.cpp:174 and tests/core_standalone/mgl_theme_follow_check.cpp:45 with the escape `'\r'`, and normalise the CR CR LF line ends of src/mgl/diagnostic.cpp to LF (no content change; git then treats all three as text) per Clarifications 2026-12-07 amendment, wsl-trial B3 (missing)
+- [X] T015 Fix the real GCC -Wall -Wextra warnings in mg_core part sources, value-identical: remove the unused `fmtNum` in src/analysis/metamorphic_harness.cpp; `n * m != 0` in src/analysis/ranking.cpp:161; snprintf id buffers sized for a size_t in src/analysis/critique_set.cpp, src/analysis/experiment_stats_multiverse.cpp and src/generators/discovery_lab.cpp; value-initialise `PhrasePairResult r{}` in src/generators/melody.cpp per Clarifications 2026-12-07 amendment, FR-011 (missing)
+- [X] T016 Prove Windows unchanged after T013..T015: core.r7_note_identity 40 ok with no re-pin, core.metric_* goldens and governance.r6_pin_manifest pass, and report a changed cell or pin to the lead per FR-011, SC-003 (missing)
+- [X] T017 Exploratory WSL g++ -Wall -Wextra compile of only the changed files (not a Linux claim; Linux stays unverified until MG-993) per SC-005, Clarifications 2026-12-07 (missing)

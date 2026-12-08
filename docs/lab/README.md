@@ -21,11 +21,20 @@ Early lab notes at this level are dated records from Rounds 4 and 5. They are ke
 | [engineering-plan.md](engineering-plan.md) | historical: research proposals of 2026-12-02; the active plan is [engineering/autocreator.md](engineering/autocreator.md) |
 | [production-strategy.md](production-strategy.md), [ai-songwriting-agenda.md](ai-songwriting-agenda.md) | design: song and album strategy and research agenda (2026-12-02 to 12-05) |
 | [mcp-trial.md](mcp-trial.md), [engine-cookbook.md](engine-cookbook.md) | measured: one MCP-only trial and one offline engine sweep (2026-12-02) |
-| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/lit/](paper/lit/README.md) supersede it |
+| [literature-llm-composition.md](literature-llm-composition.md) | design: early literature note; the paper's literature records in [paper/evidence/literature/](paper/evidence/literature/README.md) supersede it |
 | [pipeline-map.md](pipeline-map.md) | historical: map of the production tools at main `a52136ad` |
 | [songwriter-guide.md](songwriter-guide.md) | design: draft guide for an AI songwriter using MidiGenesis |
 
 Status labels used across the lab: *measured* (a run record exists), *design* (rationale or literature), *planned* (registered or proposed, not run). Reviews in `paper/` are simulated, AI-assisted passes, not human peer review, and no human listening study was run. A file inventory with owners and reference counts is in [process/cleanup-2026-12/lab-inventory.csv](process/cleanup-2026-12/lab-inventory.csv).
+
+**Source cache (owner decision, 2026-12-07).** The source documents behind the paper (PDFs, non-PDF full texts and their text extracts) are never committed here, because many are copyrighted. Their single copy is the private repository MG-doc, and `docs/lab/pdf` is a Windows folder junction to the `pdf` folder of a local MG-doc clone. Records that name `docs/lab/pdf` therefore keep working. This repository ignores the whole junction (`docs/lab/.gitignore`). To set up a machine that has access:
+
+```powershell
+git clone https://github.com/Coastrnaut/MG-doc.git C:\GIT\MG-doc
+cmd /c mklink /J C:\GIT\MidiGenesis\docs\lab\pdf C:\GIT\MG-doc\pdf
+```
+
+`mklink /J` needs no elevated shell. If `docs/lab/pdf` already exists as a plain folder, first check that every file in it is in MG-doc with the same bytes, then remove the folder. `paper/tools/downloads.py` and `paper/tools/build_sources.py` stop with these steps when the folder is missing. They never create it. `downloads.py` adds new files to MG-doc's `index.csv` and prints the git commands to commit and push MG-doc.
 
 ---
 

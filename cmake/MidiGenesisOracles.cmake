@@ -36,6 +36,12 @@ function(mg_add_oracle_target name)
         add_executable(${name} ${sources})
     endif()
     target_compile_features(${name} PRIVATE cxx_std_20)
+    # Oracles share no code with the product, but they must round like it: no fused multiply-add contraction.
+    # Clang contracts by default on arm64 (macOS, Linux aarch64), which moved the chaotic henon50 reference value
+    # (docs/lab/macos.md MAC-DET-002). MSVC /fp:precise never contracts.
+    if(NOT MSVC)
+        target_compile_options(${name} PRIVATE -ffp-contract=off)
+    endif()
     set_target_properties(${name} PROPERTIES MG_ORACLE_SOURCES "${sources}")
     get_property(lists GLOBAL PROPERTY MG_ORACLE_LISTS)
     if(NOT OT_LIST IN_LIST lists)

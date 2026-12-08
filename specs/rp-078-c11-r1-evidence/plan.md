@@ -20,7 +20,7 @@ serves. Research only; no product code, no native build.
 **Primary Dependencies**: Crossref REST (plain User-Agent `MidiGenesis-research/0.1`), OpenAlex (bearer header built
 from `openalex_key` at call time, never printed), cached PDFs in `docs/pdf/` (all three present; recomputed hash
 prefixes f224b5ef, 6bee0717, 0397bc30 match the records); text extraction of the cached PDF to read each locator
-**Storage**: `docs/lab/paper/lit/C11.json`, `lit/search-log-C11.jsonl`, `lit/screening-C11.csv` (only files written)
+**Storage**: `docs/lab/paper/evidence/literature/C11.json`, `lit/search-log-C11.jsonl`, `lit/screening-C11.csv` (only files written)
 **Testing**: JSON parses; merged items carry all candidate fields plus the added fields; recomputed sha256 equals
 recorded; note sentence count <= 4 and every named work is a C11-R1 counted link or merged item; `ctest --preset
 windows-msvc-release -R "^(governance|docs)\."` unaffected
@@ -62,9 +62,9 @@ specs/rp-078-c11-r1-evidence/
 ### Research artifacts touched (Phase B only)
 
 ```text
-docs/lab/paper/lit/C11.json              C11-R1.links (+HAL, +Zhu), C11-R1.contrary (+Cai), C11-R1.argument_note
-docs/lab/paper/lit/search-log-C11.jsonl  verification queries tagged RP-078
-docs/lab/paper/lit/screening-C11.csv     3 candidate decisions
+docs/lab/paper/evidence/literature/C11.json              C11-R1.links (+HAL, +Zhu), C11-R1.contrary (+Cai), C11-R1.argument_note
+docs/lab/paper/evidence/literature/search-log-C11.jsonl  verification queries tagged RP-078
+docs/lab/paper/evidence/literature/screening-C11.csv     3 candidate decisions
 docs/pdf/arxiv-2510.11977.pdf, arxiv-2507.02825.pdf, arxiv-2504.04715.pdf   read only (hash check, locator)
 ```
 

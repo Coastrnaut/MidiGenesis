@@ -136,7 +136,7 @@ def _in(rank, t, n):
 
 def studio(exe, *words):
     """Run one studio command with --json and return its envelope."""
-    proc = subprocess.run([str(Path(exe).resolve()), "studio", *words, "--json"], capture_output=True, text=True, timeout=240,
+    proc = subprocess.run([str(Path(exe).resolve()), "studio", *words, "--json"], capture_output=True, text=True, encoding="utf-8", timeout=240,
                           env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
     try:
         return proc.returncode, json.loads(proc.stdout)
@@ -164,10 +164,21 @@ def stats_call(exe, cmd, a):
 def r7_checks(exe):
     """MG-898: `studio stats describe` equals the stats.py constants, method ids and tolerances; pins equal stats.py."""
     bad, n = [], 0
-    pins = subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")],
-                          capture_output=True, text=True, timeout=600)
+    make_pins = [sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py")]
+    pins = subprocess.run(make_pins, capture_output=True, text=True, timeout=600)
     if pins.returncode != 0:
         bad.append("pins: " + (pins.stdout + pins.stderr).strip())
+    for line in pins.stdout.splitlines():  # chore C42: another math runtime is said aloud, never hidden
+        if line.startswith("CRT differs from pins:"):
+            print(line)
+    # chore C42 planted cases: a forged runtime takes the cross-runtime path; the comparator's own planted cases.
+    forged = subprocess.run(make_pins + ["--crt", "ucrtbase 0.0.0.0"], capture_output=True, text=True, timeout=600)
+    if forged.returncode != 0 or "CRT differs from pins: ucrtbase 0.0.0.0 vs " not in forged.stdout:
+        bad.append("pins: a forged runtime did not take the cross-runtime path: " + (forged.stdout + forged.stderr).strip())
+    selftest = subprocess.run(make_pins + ["--self-test"], capture_output=True, text=True, timeout=600)
+    if selftest.returncode != 0:
+        bad.append("pins: " + (selftest.stdout + selftest.stderr).strip())
+    n += 3
     code, env = studio(exe, "stats", "describe")
     res = env.get("result") or {}
     if code != 0 or not env.get("ok"):
@@ -674,6 +685,273 @@ def adjust_bootstrap_checks(exe):
     return bad, n
 
 
+# ---- MG-903: `studio stats power` against stats.py, field by field ----
+DESIGN_FUNCS = {"wilcoxon": "power_wilcoxon", "sign": "power_sign", "mcnemar": "power_mcnemar", "tost": "power_tost",
+                "binomial_less": "power_binomial_less", "binomial_mde": "binomial_mde", "wilson_halfwidth": "wilson_halfwidth",
+                "newcombe_halfwidth": "newcombe_halfwidth", "spearman_halfwidth": "spearman_halfwidth",
+                "retrodesign": "retrodesign", "design_effect": "design_effect", "effective_n": "effective_n"}
+
+
+def power_expected(a):
+    """What `studio stats power` must return for params a (contracts/stats-power.md); raises what stats.py raises."""
+    reps, seed = a.get("reps", S.POWER_REPS), a.get("seed", S.POWER_SEED)
+    r = {"schema": "mg.stats.power/1"}
+    if "design" in a:
+        d = dict(a["design"])
+        test, search = d.pop("test"), d.pop("search", False)
+        fn = getattr(S, DESIGN_FUNCS[test])
+        if test in ("wilcoxon", "sign"):
+            row = fn(d["n"], d["effect"], d.get("alpha", 0.05), reps=reps, seed=seed)
+        else:
+            row = fn(**d)
+        r.update(form="design", test=test, row=row if isinstance(row, dict) else {"value": row}, n_for_power=None, mde=None)
+        if search:
+            alpha = d.get("alpha", 0.05)
+            if test == "mcnemar":
+                f = lambda k: S.power_mcnemar(k, d["p_b"], d["p_c"], alpha, d.get("alternative", "greater"))["power"]
+                r["n_for_power"] = S.n_for_power(f, n_max=2000)
+            else:
+                small = max(1000, reps // 5)
+                r["n_for_power"] = S.n_for_power(lambda k: fn(k, d["effect"], alpha, reps=small, seed=seed)["power"], n_max=1000)
+                r["mde"] = S.mde(lambda e: fn(d["n"], e, alpha, reps=small, seed=seed)["power"])
+    else:
+        if "entry" in a:
+            import freeze  # scripts/experiments, on sys.path
+            entries, _ = freeze.load(ROOT)
+            eid = "E%02d" % int(a["entry"].upper().lstrip("E").lstrip("-"))
+            text = entries[eid].fields.get(freeze.UNITS_FIELD, "")
+            r.update(form="entry", entry=eid)
+        else:
+            text = a["units_text"]
+            r["form"] = "units"
+        r["sizing"] = S.size_entry(text, reps, seed, a.get("searches", True))
+        r["freeze_problem"] = S.freeze_problem(r["sizing"])
+    over = {}
+    for key, name, reg in (("reps", "POWER_REPS", S.POWER_REPS), ("seed", "POWER_SEED", S.POWER_SEED)):
+        if key in a and a[key] != reg:
+            over[name] = {"registered": reg, "given": a[key]}
+    r["overrides"] = over
+    return clean(r)
+
+
+def power_cases():
+    """(name, params): power_reference.json cases, synthetic designs of every test (edge values included), searches on
+    for one wilcoxon and one mcnemar design, hand-built units texts and every entry of the experiments file."""
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "power_reference.json").read_text(encoding="utf-8"))
+    cases = []
+    for i, c in enumerate(ref["cases"]):
+        k = c["kind"]
+        if k in ("wilcoxon", "sign"):
+            d = {"test": k, "n": c["n"], "effect": c["effect"], "alpha": c["alpha"]}
+            cases.append((f"reference/{i}/{k}", {"design": d, "reps": 2000}))
+        elif k == "mcnemar":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "p_b": c["p_b"], "p_c": c["p_c"], "alpha": c["alpha"]}}))
+        elif k == "wilson_halfwidth":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "p": c["p"]}}))
+        elif k == "tost":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "n": c["n"], "margin": c["margin"], "effect": c["effect"], "alpha": c["alpha"]}}))
+        elif k == "retrodesign":
+            cases.append((f"reference/{i}/{k}", {"design": {"test": k, "true_effect": c["true_effect"], "se": c["se"], "alpha": c["alpha"]}}))
+    syn = [
+        {"design": {"test": "wilcoxon", "n": 8, "effect": 0}, "reps": 500},
+        {"design": {"test": "wilcoxon", "n": 4, "effect": 1.2}, "reps": 300, "seed": 3},
+        {"design": {"test": "wilcoxon", "n": 10, "effect": 0.9, "search": True}, "reps": 1000},
+        {"design": {"test": "sign", "n": 15, "effect": 0.5, "alpha": 0.1}, "reps": 700},
+        {"design": {"test": "mcnemar", "n": 22, "p_b": 0.0, "p_c": 0.0}},
+        {"design": {"test": "mcnemar", "n": 26, "p_b": 0.35, "p_c": 0.05, "alternative": "two-sided"}},
+        {"design": {"test": "mcnemar", "n": 14, "p_b": 0.1, "p_c": 0.4, "alternative": "less", "alpha": 0.1}},
+        {"design": {"test": "tost", "n": 30, "margin": 0.4, "effect": 0.1, "sd": 1.5}},
+        {"design": {"test": "tost", "n": 3, "margin": 1}},
+        {"design": {"test": "binomial_less", "n": 50, "p1": 0.05, "p0": 0.2}},
+        {"design": {"test": "binomial_mde", "n": 0, "p0": 0.2}},
+        {"design": {"test": "binomial_mde", "n": 60, "p0": 0.25, "power": 0.9}},
+        {"design": {"test": "wilson_halfwidth", "n": 17, "p": 0}},
+        {"design": {"test": "newcombe_halfwidth", "n1": 40, "p1": 0.3, "n2": 35, "p2": 0.2}},
+        {"design": {"test": "newcombe_halfwidth", "n1": 9, "p1": 1, "n2": 9, "p2": 0, "z": 2.5}},
+        {"design": {"test": "spearman_halfwidth", "n": 3, "rho": 0.4}},
+        {"design": {"test": "spearman_halfwidth", "n": 25, "rho": -1, "level": 0.9}},
+        {"design": {"test": "retrodesign", "true_effect": 0, "se": 0.3}},
+        {"design": {"test": "retrodesign", "true_effect": -0.4, "se": 0.2}},
+        {"design": {"test": "retrodesign", "true_effect": 0.2, "se": 0.1}},
+        {"design": {"test": "design_effect", "cluster_size": 17, "icc": 0.3}},
+        {"design": {"test": "design_effect", "cluster_size": 4}},
+        {"design": {"test": "effective_n", "units": 50, "cluster_size": 17, "icc": 0.3}},
+        {"design": {"test": "effective_n", "units": 40}},
+    ]
+    cases += [(f"synthetic/{i}/{c['design']['test']}", c) for i, c in enumerate(syn)]
+    texts = [
+        "precision-only, half-width <= 0.08, n = 40",
+        "precision-only, half-width of .1",
+        "Precision-only label; n = 40, Wilcoxon signed-rank, d 0.3",
+        "Descriptive census of all songs, no inferential test",
+        "Wilcoxon signed-rank, d 0.5",
+        "n = 24 songs, Wilcoxon signed-rank, d 0.6",
+        "n = 51 songs in 3 albums, cluster size m = 17, ICC 0.2, Wilcoxon signed-rank, one-sided alpha 0.0125, d 0.5",
+        "n = 51, cluster size 17, sign test, d 0.5",
+        "n = 30 pairs, McNemar, p_b 0.3, one-sided alpha 0.05",
+        "n = 30 pairs, McNemar, p_b 0.3, p_c 0.1",
+        "n = 20, Wilcoxon signed-rank",
+        "\u00e9n = 20, Wilcoxon signed-rank, d 0.4",
+        "caf\u00e9 d 0.4, n = 12, sign test",
+    ]
+    cases += [(f"units/{i}", {"units_text": t, "searches": False, "reps": 2000}) for i, t in enumerate(texts)]
+    import freeze
+    entries, _ = freeze.load(ROOT)
+    for eid in sorted(entries):
+        cases.append((f"entry/{eid}", {"entry": eid, "experiments": str(ROOT / freeze.EXPERIMENTS), "searches": False}))
+    sized = [e for e in sorted(entries) if S.size_entry(entries[e].fields.get(freeze.UNITS_FIELD, ""), 2000, searches=False)["kind"]
+             in ("wilcoxon_signed_rank", "sign")][:2]
+    for eid in sized:
+        cases.append((f"entry/{eid}/searches", {"entry": eid.replace("E", "e-"), "experiments": str(ROOT / freeze.EXPERIMENTS), "reps": 5000}))
+    return cases
+
+
+def power_checks(exe):
+    bad, n = [], 0
+    for name, a in power_cases():
+        try:
+            want = power_expected(a)
+        except (OverflowError, ZeroDivisionError) as e:
+            code, env = studio(exe, "stats", "power", "--params", json.dumps(a))
+            if code != 1 or (env.get("error") or {}).get("code") != "studio.stats.oracle_error" or str(e) not in (env.get("error") or {}).get("message", ""):
+                bad.append(f"{name}: stats.py raises {e!r}; command exit {code} {env.get('error')}")
+            n += 1
+            continue
+        code, env = stats_call(exe, "power", a)
+        if code != 0 or not env.get("ok"):
+            bad.append(f"{name}: exit {code} {env.get('error')}")
+            continue
+        diffs = []
+        exact_diff(name, env["result"], want, diffs)
+        bad += diffs
+        n += sum(1 for _ in _leaves(want))
+    # planted perturbation: one changed stats.py value must be reported
+    a = {"design": {"test": "retrodesign", "true_effect": 0.3, "se": 0.2}}
+    code, env = studio(exe, "stats", "power", "--params", json.dumps(a))
+    planted, caught = power_expected(a), []
+    planted["row"]["type_s"] += 1e-15
+    exact_diff("planted", env.get("result", {}), planted, caught)
+    if len(caught) != 1:
+        bad.append(f"planted power perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
+# ---- MG-904: `studio stats multiverse` against stats.py, field by field, SVG bytes included ----
+def multiverse_checks(exe):
+    """Every planted case of multiverse_reference.json and the make_pins edge tables (first_seed, cluster_percentile
+    with min_clusters below and above, no usable unit, all-equal estimates, invalid names), written as files; the
+    refusals of multiverse_main and E39; a planted perturbation."""
+    import hashlib
+    sys.path.insert(0, str(ROOT / "tests" / "r6" / "stats" / "r7"))
+    import make_pins  # noqa: E402  (the oracle side of the pins; imports only stats.py)
+    ref = json.loads((ROOT / "tests" / "r6" / "stats" / "multiverse_reference.json").read_text(encoding="utf-8"))["cases"]
+    tables = [(n, c["declaration"], c["raw"]["rows"], c["frozen_estimate"]) for n, c in ref.items()]
+    tables += make_pins.multiverse_synthetic()
+    bad, n = [], 0
+    with tempfile.TemporaryDirectory(prefix="mg904-parity-") as tmp:
+        t = Path(tmp)
+
+        def files(name, decl, rows, sha=None, **extra):
+            raw = (json.dumps({"schema": "mg.multiverse.raw/1", "rows": rows}, indent=1) + "\n").encode("utf-8")
+            (t / f"{name}-raw.json").write_bytes(raw)
+            d = dict(decl, raw_sha256=sha or hashlib.sha256(raw).hexdigest(), **extra)
+            (t / f"{name}-decl.json").write_text(json.dumps(d), encoding="utf-8")
+            return d, ["--declaration", str(t / f"{name}-decl.json"), "--raw", str(t / f"{name}-raw.json")]
+
+        def expected(decl, rows, frozen, source="declaration"):
+            curve = S.specification_curve(decl, rows, frozen, source)
+            svg = S.curve_svg(curve)
+            raw_sha = decl["raw_sha256"]
+            over = {}
+            if decl.get("resamples", S.MULTIVERSE_RESAMPLES) != S.MULTIVERSE_RESAMPLES:
+                over["MULTIVERSE_RESAMPLES"] = {"registered": S.MULTIVERSE_RESAMPLES, "given": decl["resamples"]}
+            return clean({"schema": "mg.stats.multiverse/1", "curve": curve, "svg": svg,
+                          "svg_sha256": hashlib.sha256(svg.encode("utf-8")).hexdigest(), "raw_sha256": raw_sha, "overrides": over})
+
+        for name, decl, rows, frozen in tables:
+            d, args = files(name, decl, rows, frozen_estimate=frozen)
+            problems = S.validate_multiverse(d, rows)
+            code, env = studio(exe, "stats", "multiverse", *args)
+            n += 1
+            if problems:
+                msg = (env.get("error") or {}).get("message", "")
+                if code != 2 or msg != "; ".join(problems):
+                    bad.append(f"multiverse {name}: stats.py refuses {problems}; command exit {code} {msg!r}")
+                continue
+            if code != 0 or not env.get("ok"):
+                bad.append(f"multiverse {name}: exit {code} {env.get('error')}")
+                continue
+            want, diffs = expected(d, rows, frozen), []
+            exact_diff(f"multiverse/{name}", env["result"], want, diffs)
+            bad += diffs
+            n += sum(1 for _ in _leaves(want))
+        # result.json and manifest paths, and the refusals (stats.py multiverse_main and E39 texts)
+        case = ref["robust"]
+        d, args = files("robust", case["declaration"], case["raw"]["rows"])
+        (t / "result.json").write_text(json.dumps({"primary": {"estimate": case["frozen_estimate"]}}), encoding="utf-8")
+        (t / "manifest.json").write_text(json.dumps({"raw_tables": {"raw.json": d["raw_sha256"]}}), encoding="utf-8")
+        code, env = studio(exe, "stats", "multiverse", *args, "--result", str(t / "result.json"), "--manifest", str(t / "manifest.json"))
+        diffs = []
+        exact_diff("multiverse/robust-result", env.get("result", {}), expected(d, case["raw"]["rows"], case["frozen_estimate"], "result.json"), diffs)
+        bad += diffs if code == 0 else [f"multiverse robust with result.json: exit {code} {env.get('error')}"]
+        (t / "other.json").write_text(json.dumps({"raw_tables": {"raw.json": "f" * 64}}), encoding="utf-8")
+        (t / "missing.json").write_text(json.dumps({"raw_tables": {"not_representable": "planted"}}), encoding="utf-8")
+        (t / "result-other.json").write_text(json.dumps({"primary": {"estimate": -1.0}}), encoding="utf-8")
+        _, sha_args = files("sha", case["declaration"], case["raw"]["rows"], sha="0" * 64, frozen_estimate=1.0)
+        _, fz_args = files("fz", case["declaration"], case["raw"]["rows"], frozen_estimate=2.75)
+        refusals = [
+            (sha_args, "raw table sha256 differs from the declaration (copied from the run's manifest)"),
+            (args + ["--manifest", str(t / "missing.json"), "--params", '{"frozen_estimate": 1}'], "raw table not listed in the source manifest (raw_tables)"),
+            (args + ["--manifest", str(t / "other.json"), "--params", '{"frozen_estimate": 1}'],
+             f"raw table sha256 {d['raw_sha256']} differs from the source manifest {'f' * 64}"),
+            (args, "no frozen estimate: no result.json and no frozen_estimate in the declaration"),
+            (fz_args + ["--result", str(t / "result-other.json")], "frozen_estimate in the declaration differs from result.json"),
+            (fz_args + ["--params", '{"frozen_estimate": 1.0}'], "frozen_estimate param differs from the declaration"),
+        ]
+        for words, why in refusals:
+            code, env = studio(exe, "stats", "multiverse", *words)
+            n += 1
+            if code != 2 or (env.get("error") or {}).get("message") != why:
+                bad.append(f"multiverse refusal {why!r}: exit {code} {env.get('error')}")
+        # planted perturbation: one changed stats.py value must be reported
+        code, env = studio(exe, "stats", "multiverse", *fz_args)
+        planted, caught = expected(dict(d, frozen_estimate=2.75), case["raw"]["rows"], 2.75), []
+        planted["curve"]["summary"]["same_sign_share"] -= 1e-12
+        exact_diff("planted", env.get("result", {}), planted, caught)
+        if len(caught) != 1:
+            bad.append(f"planted multiverse perturbation not reported exactly once: {caught}")
+    return bad, n
+
+
+# MG-905 coverage report (FR-007): every VALIDATED_METHODS id and every function ported in MG-903/MG-904 needs at least
+# one parity case. The stats.py functions are wrapped while the r7 checks run and record their names when called (at
+# any depth: a composite routine counts for the functions it calls).
+PORTED = ("_wilcoxon_critical", "power_wilcoxon", "power_sign", "power_mcnemar", "power_tost", "power_binomial_less",
+          "binomial_mde", "wilson_halfwidth", "newcombe_halfwidth", "spearman_halfwidth", "retrodesign", "design_effect",
+          "effective_n", "n_for_power", "size_entry", "freeze_problem", "validate_multiverse", "specification_curve",
+          "curve_svg")
+TRACE = set()
+
+
+def trace_stats():
+    def wrap(name, fn):
+        def traced(*args, **kw):
+            TRACE.add(name)
+            return fn(*args, **kw)
+        return traced
+    for name in set(S.VALIDATED_METHODS.values()) | set(PORTED):
+        setattr(S, name, wrap(name, getattr(S, name)))
+
+
+def coverage_report(called):
+    """(failures, report line) of the parity coverage over the validated ids and the ported functions."""
+    missing = [f"no parity case for validated id {mid} ({fn})" for mid, fn in S.VALIDATED_METHODS.items() if fn not in called]
+    missing += [f"no parity case for ported function {fn}" for fn in PORTED if fn not in called]
+    covered = sum(fn in called for fn in S.VALIDATED_METHODS.values())
+    return missing, (f"covered {covered}/{len(S.VALIDATED_METHODS)} validated ids; ported functions covered: "
+                     f"{', '.join(fn for fn in PORTED if fn in called)}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--core-tests", required=True)
@@ -704,18 +982,40 @@ def main():
     caught = compare({k: cpp[k] for k in ("vectors", "holm_families")}, planted)
     if len(caught) != 2:
         failures.append(f"planted perturbation not reported exactly twice: {caught}")
+    # chore C42: the C++ exp/erfc/lgamma against live Python on this machine (bit-exact on one runtime; a planted 1 ULP
+    # split must fail), from `r7_stats_check python_math_dump`.
+    with tempfile.TemporaryDirectory(prefix="c42-math-") as tmp:
+        dump = Path(tmp) / "cpp-math.json"
+        proc = subprocess.run([str(Path(a.core_tests).resolve()), "r7_stats_check", "python_math_dump",
+                               str(ROOT / "tests" / "r6" / "stats" / "r7" / "pins"), str(dump)], capture_output=True, text=True, timeout=240)
+        cmp = subprocess.run([sys.executable, "-I", str(ROOT / "tests" / "r6" / "stats" / "r7" / "make_pins.py"), "--compare-cpp", str(dump)],
+                             capture_output=True, text=True, timeout=600) if proc.returncode == 0 else proc
+        for line in cmp.stdout.splitlines():
+            if line.startswith("CRT differs"):
+                print(line)
+        if cmp.returncode != 0:
+            failures.append("C++ math vs live Python: " + (cmp.stdout + cmp.stderr).strip())
     pub_bad, pub_n = published_checks()
     failures += [f"published {b}" for b in pub_bad]
     r7_note = ""
     if a.studio_core:
+        trace_stats()
         r7_bad, r7_n = r7_checks(a.studio_core)
         p_bad, p_n = paired_checks(a.studio_core)
         q_bad, q_n = proportion_checks(a.studio_core)
         s_bad, s_n = association_checks(a.studio_core)
         b_bad, b_n = adjust_bootstrap_checks(a.studio_core)
-        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad]
+        w_bad, w_n = power_checks(a.studio_core)
+        m_bad, m_n = multiverse_checks(a.studio_core)
+        failures += [f"r7 {b}" for b in r7_bad + p_bad + q_bad + s_bad + b_bad + w_bad + m_bad]
+        cov_bad, cov_line = coverage_report(TRACE)
+        failures += cov_bad
+        planted_bad, _ = coverage_report(TRACE - {"fisher_exact"})  # planted: one id without cases is reported
+        if planted_bad != ["no parity case for validated id fisher_exact (fisher_exact)"]:
+            failures.append(f"coverage self-check: dropping fisher_exact reported {planted_bad}")
+        print(cov_line)
         r7_note = (f", {r7_n} studio stats describe values, {p_n} stats paired values, {q_n} stats proportion values, "
-                   f"{s_n} stats association values and {b_n} stats adjust/bootstrap values equal to stats.py; "
+                   f"{s_n} stats association values, {b_n} stats adjust/bootstrap values, {w_n} stats power values and {m_n} stats multiverse values equal to stats.py; "
                    f"{len(DATA_ROUTED)} cases outside the inline schema subset given as --data")
     for f in failures:
         print("error:", f)

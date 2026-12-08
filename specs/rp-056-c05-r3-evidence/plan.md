@@ -17,7 +17,7 @@ contrary and conceding the tau-bench scope limit.
 
 **Primary Dependencies**: `pdftotext`; OpenAlex (bearer key header) and Crossref
 
-**Storage**: `docs/lab/paper/lit/C05.json` (reasons[2]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
+**Storage**: `docs/lab/paper/evidence/literature/C05.json` (reasons[2]), `lit/search-log-C05.jsonl`, `lit/screening-C05.csv`;
 reading copies in `docs/pdf/`
 
 **Testing**: JSON parse; sha256 recomputation; note sentence count; no-direct query count; umbrella contract
@@ -65,9 +65,9 @@ specs/rp-056-c05-r3-evidence/
 ### Research artifacts touched (repository)
 
 ```text
-docs/lab/paper/lit/C05.json             reasons[2] (C05-R3): links, contrary, argument_note, no_direct_search
-docs/lab/paper/lit/search-log-C05.jsonl identity lookups and >= 6 no-direct queries
-docs/lab/paper/lit/screening-C05.csv    4 candidate rows (+ lead-candidate rows)
+docs/lab/paper/evidence/literature/C05.json             reasons[2] (C05-R3): links, contrary, argument_note, no_direct_search
+docs/lab/paper/evidence/literature/search-log-C05.jsonl identity lookups and >= 6 no-direct queries
+docs/lab/paper/evidence/literature/screening-C05.csv    4 candidate rows (+ lead-candidate rows)
 ```
 
 **Structure Decision**: umbrella schema and contract unchanged; merge fields per the brief.

@@ -9,6 +9,7 @@
 #include <QDateTime>
 #include <QFileInfo>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -20,7 +21,10 @@
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/project.h"
+#include "midigenesis/generators/song.h"
 #include "midigenesis/qt/credentials.h"
+#include "midigenesis/qt/key_ring_vault.h"
 
 using namespace mg;
 using mgtest::MockHttpServer;
@@ -68,7 +72,14 @@ private slots:
     void shareFlagsRefusedWithoutSending();
     void shareCapRefusesBeforeSending();
     void keyRingRolloverIsAnnouncedBeforeTheNextCall();
-    void spendTotalShowsOpeningBalanceAndItIsEnforced();
+    void spendTotalShowsOpeningBalanceOutsideTheCombinedCap();
+    void engineeringShareCapRefusesBeforeSending();
+    void combinedCapCountsTheKeyRingOnly();
+    void preflightProbeStopsBeforeDispatch();
+    void c33DryRunPricesWithoutSending();
+    void c33StrictOptionsRefused();
+    void c33AisongSeedBriefIdAndHints();
+    void c33KeepCopyCopiesAndVerifies();
 
 private:
     QTemporaryDir dir_;
@@ -84,6 +95,19 @@ private:
         l.keys[0].spentMicros = firstKeySpentMicros;
         const QString file = QDir(path(folder)).filePath("keyring-ledger.json");
         return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
+    }
+    // chore C33: a two-prompt tuning set (bench-style hints) in a test repo folder, read by bench and aisong --brief-id.
+    QString miniRepo() {
+        const QString repo = path("c33-repo");
+        const QString file = QDir(repo).filePath("docs/lab/engineering/protocol/prompts/tuning.json");
+        if (QFileInfo::exists(file)) return repo;
+        QDir().mkpath(QFileInfo(file).absolutePath());
+        QFile f(file);
+        if (!f.open(QIODevice::WriteOnly)) return {};
+        f.write(R"({"schema":"midigenesis.prompts","set":"tuning","note":"test fixture","prompts":[
+ {"id":"P001","text":"A slow piano reverie in D minor that fades out","hints":{"genre":"ambient","tempo":66}},
+ {"id":"P002","text":"Bright pop chorus energy in G major with a punchy bass","hints":{"genre":"pop","tempo":112}}]})");
+        return repo;
     }
     QStringList shareRun(const QString& ledger, const QString& out) {
         return {"aisong", "--out", out, "--work", out + "-work", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes"};
@@ -415,16 +439,17 @@ void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
 void TestRealValidationConnect::shareCapRefusesBeforeSending() {
     const QString ledger = ringLedger("ring-cap", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
-    // The research share already holds 39.99 of its 40 USD: the first request's worst case does not fit.
+    // The research share already holds 499.99 of its 500 USD (owner 2026-12-07, chore C32): the first request's worst
+    // case does not fit.
     const QString share = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-research.jsonl");
     QFile f(share);
     QVERIFY(f.open(QIODevice::WriteOnly));
-    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":39.99})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":39.99})" "\n");
+    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":499.99})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":499.99})" "\n");
     f.close();
     const QString out = path("share-cap");
     QCOMPARE(run(shareRun(ledger, out) + QStringList{"--cap", "1000"}), 3);
     const Json r = readJson(QDir(out).filePath("result.json"));
-    QCOMPARE(r["cap_usd"].asDouble(), 40.0);  // --cap is clamped to the share
+    QCOMPARE(r["cap_usd"].asDouble(), 500.0);  // --cap is clamped to the research share (500 USD)
     QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
     QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
     QCOMPARE(readLines(share).size(), 2);  // nothing was added to the share
@@ -466,7 +491,7 @@ void TestRealValidationConnect::keyRingRolloverIsAnnouncedBeforeTheNextCall() {
     QCOMPARE(l.value().combinedReservedMicros(), std::int64_t(0));
 }
 
-void TestRealValidationConnect::spendTotalShowsOpeningBalanceAndItIsEnforced() {
+void TestRealValidationConnect::spendTotalShowsOpeningBalanceOutsideTheCombinedCap() {
     const QString ledger = ringLedger("ring-total", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
     const QString totals = path("spend-total-0.json");
@@ -475,6 +500,7 @@ void TestRealValidationConnect::spendTotalShowsOpeningBalanceAndItIsEnforced() {
     Json t = readJson(totals);
     QVERIFY2(QString::fromStdString(t["lines"].asArray().front().asString()).startsWith("opening balance: 91.711733 USD (worst-case seed: Round 5 cap, spend file absent"),
              t.dump().c_str());
+    QVERIFY(QString::fromStdString(t["lines"].asArray().front().asString()).contains("outside the combined cap"));
     QCOMPARE(t["opening_balance"]["recorded"].asBool(), false);
     const QString balance = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl");
     QVERIFY(!QFileInfo::exists(balance));
@@ -485,41 +511,376 @@ void TestRealValidationConnect::spendTotalShowsOpeningBalanceAndItIsEnforced() {
     t = readJson(totals);
     QCOMPARE(t["opening_balance"]["recorded"].asBool(), true);
     QCOMPARE(t["opening_balance"]["entries"].asInt(), std::int64_t(1));
-    QCOMPARE(t["combined"]["opening_usd"].asDouble(), 91.711733);
-    QCOMPARE(t["combined"]["cap_usd"].asDouble(), 491.711733);
+    QCOMPARE(t["opening_balance"]["amount_usd"].asDouble(), 91.711733);  // still recorded, on its own line
+    QCOMPARE(t["opening_balance"]["counts_against_combined_cap"].asBool(), false);
+    // Owner 2026-12-07 (chore C32): combined cap 1000 USD over the key ring only; shares 500 / 400 / 100 (reserve owner-only).
+    QCOMPARE(t["combined"]["cap_usd"].asDouble(), 1000.0);
+    QCOMPARE(t["combined"]["opening_balance_included"].asBool(), false);
+    QVERIFY(!t["combined"].contains("opening_usd"));
+    const double ring = t["key_ring"]["spent_usd"].asDouble() + t["key_ring"]["reserved_usd"].asDouble();
+    QVERIFY(ring > 0.0);
+    QCOMPARE(t["combined"]["total_usd"].asDouble(), ring);  // the opening balance is not added
+    QCOMPARE(t["combined"]["hard_stop"].asString(), std::string("2026-12-12 23:59 EST"));
     QVERIFY(t["shares"]["research"]["spent_usd"].asDouble() > 0.0);
-    QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 40.0);
+    QCOMPARE(t["shares"]["research"]["reserved_usd"].asDouble(), 0.0);
+    QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 500.0);
+    QCOMPARE(t["shares"]["engineering"]["cap_usd"].asDouble(), 400.0);
+    QCOMPARE(t["shares"]["reserve"]["cap_usd"].asDouble(), 100.0);
     QCOMPARE(t["shares"]["reserve"]["selectable"].asBool(), false);
-    QVERIFY(91.711733 + 40.0 + 160.0 + 200.0 <= 491.711733 + 1e-9);  // every share fits under the combined cap
+    QCOMPARE(mgrv::kShareResearchUsd + mgrv::kShareEngineeringUsd + mgrv::kShareReserveUsd, 1000.0);  // the shares fill the cap exactly
     const std::string all = t.dump();
     QVERIFY(all.find("sk-") == std::string::npos && all.find("keyring-ledger.json") == std::string::npos);  // no key text, no path
-    // An owner-measured figure replaces the seed only by an appended entry; here a (test) quote that leaves almost no room.
+    // An owner-measured figure replaces the seed only by an appended entry. However large, it never refuses a request:
+    // the opening balance is outside the combined cap.
     QFile f(balance);
     QVERIFY(f.open(QIODevice::Append | QIODevice::Text));
-    f.write(R"J({"amount_usd":491.7,"source":"owner 2026-12-07 (test fixture quote)","date":"2026-12-07","note":"measured"})J" "\n");
+    f.write(R"J({"amount_usd":999.9,"source":"owner 2026-12-07 (test fixture quote)","date":"2026-12-07","note":"measured"})J" "\n");
     f.close();
     QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
     t = readJson(totals);
     QCOMPARE(t["opening_balance"]["entries"].asInt(), std::int64_t(2));
-    QVERIFY(QString::fromStdString(t["lines"].asArray().front().asString()).startsWith("opening balance: 491.700000 USD (owner 2026-12-07"));
-    // The combined cap now refuses the next request before sending (the opening balance counts).
+    QVERIFY(QString::fromStdString(t["lines"].asArray().front().asString()).startsWith("opening balance: 999.900000 USD (owner 2026-12-07"));
+    QVERIFY(t["combined"]["total_usd"].asDouble() < 1.0);  // still the key ring only
     const QString out = path("share-total-2");
-    QCOMPARE(run(shareRun(ledger, out)), 3);
-    const Json r = readJson(QDir(out).filePath("result.json"));
-    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
-    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
-    bool refused = false;
-    for (const auto& line : readLines(QDir(out).filePath("wire.jsonl"))) {
-        const Json o = Json::parse(line.toStdString()).value();
-        if (o["event"].asString() == "refused" && o["cap_usd"].asDouble() == 491.711733) refused = true;
-    }
-    QVERIFY(refused);
+    QCOMPARE(run(shareRun(ledger, out)), 0);
+    QVERIFY(readJson(QDir(out).filePath("result.json"))["mock_adapter_calls"].asInt() >= 1);
     // A later entry may not reuse the seed text (a replacement quotes the owner): the file is then refused.
     QVERIFY(f.open(QIODevice::Append | QIODevice::Text));
     f.write(R"({"amount_usd":0,"source":"worst-case seed: Round 5 cap, spend file absent","date":"2026-12-08","note":"x"})" "\n");
     f.close();
     QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 3);
     QCOMPARE(run(shareRun(ledger, path("share-total-3"))), 3);
+}
+
+void TestRealValidationConnect::engineeringShareCapRefusesBeforeSending() {
+    const QString ledger = ringLedger("ring-eng", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    // The engineering share holds 399.99 of its 400 USD (owner 2026-12-07, chore C32).
+    const QString share = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-engineering.jsonl");
+    QFile f(share);
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":399.99})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":399.99})" "\n");
+    f.close();
+    QStringList args = shareRun(ledger, path("share-eng"));
+    args[args.indexOf("research")] = "engineering";
+    QCOMPARE(run(args + QStringList{"--cap", "1000"}), 3);
+    const Json r = readJson(QDir(path("share-eng")).filePath("result.json"));
+    QCOMPARE(r["cap_usd"].asDouble(), 400.0);  // --cap is clamped to the engineering share
+    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    QCOMPARE(readLines(share).size(), 2);
+    // The research share is separate: 0 spent there, so a research run still goes ahead on the same ring.
+    QCOMPARE(run(shareRun(ledger, path("share-eng-research"))), 0);
+}
+
+void TestRealValidationConnect::combinedCapCountsTheKeyRingOnly() {
+    // k1 (owner-override cap) holds 999.99 USD of ring spend; k2 has its full 200 USD. The combined cap of 1000 USD over
+    // the ring refuses the next request before sending although k2 could cover it.
+    QDir().mkpath(path("ring-combined"));
+    ai::KeyRingLedger l;
+    QVERIFY(ai::addKey(l, "k1", 999'995'000, true).ok());
+    QVERIFY(ai::addKey(l, "k2").ok());
+    l.keys[0].spentMicros = 999'990'000;
+    QCOMPARE(l.combinedCapMicros, std::int64_t(1'000'000'000));
+    const QString ledger = QDir(path("ring-combined")).filePath("keyring-ledger.json");
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), l).ok());
+    const QString out = path("share-combined");
+    QCOMPARE(run(shareRun(ledger, out)), 3);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    auto after = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(after.ok());
+    QVERIFY(!after.value().rollovers.empty());
+    QCOMPARE(QString::fromStdString(ai::rolloverReasonName(after.value().rollovers.back().reason)), QString("combined_cap"));
+    QCOMPARE(after.value().combinedReservedMicros(), std::int64_t(0));
+    // With 900 USD of ring spend instead, the same run goes ahead: the 91.711733 USD opening balance is not added.
+    l.keys[0].spentMicros = 900'000'000;
+    QVERIFY(ai::saveKeyRingLedger(ledger.toStdString(), l).ok());
+    QCOMPARE(run(shareRun(ledger, path("share-combined-ok"))), 0);
+    // A ledger saved under the 2026-12-05 default (491.711733 USD) loads with the new cap.
+    ai::KeyRingLedger legacy;
+    QVERIFY(ai::addKey(legacy, "k1").ok());
+    Json j = ai::ledgerToJson(legacy);
+    j["combined_cap_micros"] = Json(std::int64_t(491'711'733));
+    auto migrated = ai::ledgerFromJson(j);
+    QVERIFY(migrated.ok());
+    QCOMPARE(migrated.value().combinedCapMicros, std::int64_t(1'000'000'000));
+}
+
+void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
+    // A planted TEST vault entry (unique MidiGenesis/test/ prefix, MOCK key) and a mock ledger; never the production
+    // prefix, never a real key, no network.
+    const QString ledger = ringLedger("ring-preflight", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QString prefix = QStringLiteral("MidiGenesis/test/c27-") + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral("/ring/");
+    const std::string mockKey = "sk-ant-mock-c27-" + std::string(28, '7') + "WXYZ";
+    auto store = std::make_shared<qt::WindowsCredentialStore>();
+    const QString target = prefix + QStringLiteral("k1");
+    QVERIFY(store->write(target, QString::fromStdString(mockKey)).ok());
+    const QString out = path("preflight");
+    const QStringList base{"aisong", "--preflight", "yes", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
+                           "--vault-prefix", prefix};
+    const int code = run(base + QStringList{"--out", out, "--now-utc", "2026-12-13T04:58:59.999Z"});
+    QVERIFY(code == 0 || code == 3);
+    QCOMPARE(code, 0);
+    Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(QString::fromStdString(r["verdict"].asString()), QString("ready"));
+    QCOMPARE(r["key_loaded"].asBool(), true);
+    QCOMPARE(QString::fromStdString(r["active_label"].asString()), QString("k1"));
+    QCOMPARE(QString::fromStdString(r["key_masked"].asString()), QString("...WXYZ"));
+    QCOMPARE(r["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    QCOMPARE(r["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(r["stopped_before_dispatch"].asBool(), true);
+    QVERIFY(QFileInfo::exists(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl")));  // seeded
+    // Just after the hard stop: blocked with the named diagnostic, still nothing sent.
+    const QString late = path("preflight-late");
+    QCOMPARE(run(base + QStringList{"--out", late, "--now-utc", "2026-12-13T04:59:00.000Z"}), 3);
+    const Json rl = readJson(QDir(late).filePath("result.json"));
+    QCOMPARE(rl["hard_stop_reached"].asBool(), true);
+    QVERIFY2(rl.dump().find("keyring.hard_stop") != std::string::npos, rl.dump().c_str());
+    QCOMPARE(rl["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    // A mock probe never reads a non-test vault prefix.
+    QCOMPARE(run({"aisong", "--preflight", "yes", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--out", path("preflight-bad"),
+                  "--vault-prefix", QString::fromLatin1(qt::kKeyRingCredentialPrefix)}),
+             2);
+    QVERIFY(store->remove(target).ok());
+    QVERIFY(!store->read(target).has_value());
+    // No key material in any output: result files, the ledger, the balance file and the share file.
+    std::string scanned;
+    for (const QString& f : {QDir(out).filePath("result.json"), QDir(late).filePath("result.json"), ledger,
+                             QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl")}) {
+        QFile x(f);
+        if (x.open(QIODevice::ReadOnly)) scanned += x.readAll().toStdString();
+    }
+    for (std::size_t i = 0; i + 8 <= mockKey.size(); ++i) QVERIFY2(scanned.find(mockKey.substr(i, 8)) == std::string::npos, "planted key text found");
+    // spend-total afterwards: research 0 spent and 0 reserved; the ring 0 spent and 0 reserved.
+    const QString totals = path("preflight-total.json");
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
+    const Json t = readJson(totals);
+    QCOMPARE(t["shares"]["research"]["spent_usd"].asDouble(), 0.0);
+    QCOMPARE(t["shares"]["research"]["reserved_usd"].asDouble(), 0.0);
+    QCOMPARE(t["key_ring"]["spent_usd"].asDouble(), 0.0);
+    QCOMPARE(t["key_ring"]["reserved_usd"].asDouble(), 0.0);
+}
+
+// ---------------- chore C33: dry run, strict options, aisong seed/brief id/hints, keep-copy (MOCKS ONLY) ----------------
+void TestRealValidationConnect::c33DryRunPricesWithoutSending() {
+    const QString repo = miniRepo();
+    QVERIFY(!repo.isEmpty());
+    const QString ledger = ringLedger("ring-c33-dry", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QString balance = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl");
+    const QString out = path("c33-bench-dry");
+    const QStringList bench{"bench", "--provider", "claude", "--arms", "claude-direct-mgl,claude-tools", "--seeds", "7,8", "--repo", repo,
+                            "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--songs-root", path("c33-dry-songs"), "--dry-run", "yes"};
+    QCOMPARE(run(bench + QStringList{"--out", out}), 0);
+    const Json d = readJson(QDir(out).filePath("dry-run.json"));
+    QCOMPARE(QString::fromStdString(d["schema"].asString()), QString("mg.real.dry_run/1"));
+    QCOMPARE(QString::fromStdString(d["verdict"].asString()), QString("accepted"));
+    QCOMPARE(d["sent"].asInt(), std::int64_t(0));
+    QCOMPARE(d["cells"].asArray().size(), std::size_t(8));  // 2 prompts x 2 seeds x 2 arms
+    double sum = 0;
+    for (const auto& c : d["cells"].asArray()) {
+        sum += c["worst_usd"].asDouble();
+        const bool tools = c["arm"].asString() == "claude-tools";
+        QCOMPARE(c["requests"].asInt(), std::int64_t(tools ? 3 * 6 : 3));  // (1 + repairs 2) x tool iterations 6
+        // the wire guard's formula at Opus 5.5 prices (input 4, cache write 5, output 20 USD per MTok), growing by the
+        // earlier answer (8192) and one returned message (4096) per earlier request
+        double expect = 0;
+        for (int j = 0; j < c["requests"].asInt(); ++j)
+            expect += (static_cast<double>(c["first_input_tokens"].asInt() + j * (8192 + 4096)) * 5.0 + 8192.0 * 20.0) / 1e6;
+        QVERIFY2(std::abs(c["worst_usd"].asDouble() - expect) < 1e-9, c.dump().c_str());
+    }
+    QVERIFY(std::abs(d["run_worst_usd"].asDouble() - sum) < 1e-9);
+    QCOMPARE(d["caps"]["cap_usd"].asDouble(), 500.0);
+    QCOMPARE(d["caps"]["combined_cap_usd"].asDouble(), 1000.0);
+    // Nothing was sent or charged: no wire log, no cells, no result, no songs, no seeded opening balance, ledger untouched.
+    for (const char* f : {"wire.jsonl", "cells.jsonl", "result.json"}) QVERIFY2(!QFileInfo::exists(QDir(out).filePath(f)), f);
+    QVERIFY(!QFileInfo::exists(path("c33-dry-songs")));
+    QVERIFY(!QFileInfo::exists(balance));
+    auto l = ai::loadKeyRingLedger(ledger.toStdString());
+    QVERIFY(l.ok());
+    QCOMPARE(l.value().combinedSpentMicros() + l.value().combinedReservedMicros(), std::int64_t(0));
+    // The price table refuses an unknown model id (exit 3, nothing sent).
+    const QString unknown = path("c33-bench-dry-unknown");
+    QCOMPARE(run(bench + QStringList{"--out", unknown, "--model", "claude-unknown-9"}), 3);
+    const Json du = readJson(QDir(unknown).filePath("dry-run.json"));
+    QCOMPARE(QString::fromStdString(du["verdict"].asString()), QString("refused"));
+    QVERIFY2(du["reasons"].dump().find("price table refuses an unknown model id") != std::string::npos, du.dump().c_str());
+    QCOMPARE(du["run_worst_usd"].asDouble(), 0.0);
+    // A run whose worst case does not fit the share's room is refused.
+    const QString shareFile = QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-research.jsonl");
+    QFile sf(shareFile);
+    QVERIFY(sf.open(QIODevice::WriteOnly));
+    sf.write(R"({"event":"dispatch","id":"earlier#1","worst_usd":499.99})" "\n" R"({"event":"result","id":"earlier#1","charged_usd":499.99})" "\n");
+    sf.close();
+    QCOMPARE(run(bench + QStringList{"--out", path("c33-bench-dry-full")}), 3);
+    QCOMPARE(readLines(shareFile).size(), 2);
+    QFile::remove(shareFile);
+    // A real (non-mock) Claude dry run without --share is refused, and reads no key (none is given).
+    QCOMPARE(run({"bench", "--out", path("c33-bench-dry-noshare"), "--provider", "claude", "--arms", "claude-direct-mgl", "--repo", repo, "--dry-run", "yes"}), 3);
+    QVERIFY(readJson(QDir(path("c33-bench-dry-noshare")).filePath("dry-run.json"))["reasons"].dump().find("--share") != std::string::npos);
+    // A local model costs nothing.
+    QCOMPARE(run({"bench", "--out", path("c33-bench-dry-local"), "--provider", "local", "--arms", "local-llm", "--repo", repo, "--dry-run", "yes"}), 0);
+    QCOMPARE(readJson(QDir(path("c33-bench-dry-local")).filePath("dry-run.json"))["run_worst_usd"].asDouble(), 0.0);
+    // aisong: the plan requests (first + one repair) and the session's at most 32 coordinator calls; no --work needed.
+    const QString aout = path("c33-aisong-dry");
+    QCOMPARE(run({"aisong", "--out", aout, "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo,
+                  "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--dry-run", "yes"}),
+             0);
+    const Json ad = readJson(QDir(aout).filePath("dry-run.json"));
+    QCOMPARE(QString::fromStdString(ad["verdict"].asString()), QString("accepted"));
+    QCOMPARE(ad["cells"].asArray().size(), std::size_t(2));
+    QCOMPARE(QString::fromStdString(ad["cells"].asArray()[0]["cell"].asString()), QString("P002|s5|plan"));
+    QCOMPARE(ad["cells"].asArray()[0]["requests"].asInt(), std::int64_t(2));
+    QCOMPARE(ad["cells"].asArray()[1]["requests"].asInt(), std::int64_t(32));
+    QVERIFY(std::abs(ad["run_worst_usd"].asDouble() - ad["cells"].asArray()[0]["worst_usd"].asDouble() - ad["cells"].asArray()[1]["worst_usd"].asDouble()) < 1e-9);
+    QVERIFY(ad["run_worst_usd"].asDouble() > 0.0);
+    QVERIFY(!QFileInfo::exists(QDir(aout).filePath("wire.jsonl")) && !QFileInfo::exists(QDir(aout).filePath("result.json")));
+    QVERIFY(!QFileInfo::exists(balance));
+}
+
+void TestRealValidationConnect::c33StrictOptionsRefused() {
+    const QString repo = miniRepo();
+    const QStringList bench{"bench", "--out", path("c33-strict-b"), "--provider", "claude", "--arms", "claude-direct-mgl", "--repo", repo,
+                            "--key-file", keyFile_, "--spend-file", path("c33-strict-spend.jsonl"), "--mock", "yes"};
+    QCOMPARE(run(bench + QStringList{"--dry-run", "maybe"}), 2);
+    QCOMPARE(run(bench + QStringList{"--effort", "turbo"}), 2);
+    QCOMPARE(run(bench + QStringList{"--effort", "Medium"}), 2);  // no case folding
+    QCOMPARE(run(bench + QStringList{"--keep-copy", ""}), 2);
+    QCOMPARE(run({"bench", "--out", path("c33-strict-l"), "--provider", "local", "--arms", "local-llm", "--repo", repo, "--effort", "medium", "--dry-run", "yes"}), 2);
+    const QStringList ais{"aisong", "--out", path("c33-strict-a"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+                          "--repo", repo, "--dry-run", "yes"};
+    for (const char* seed : {"-1", "abc", "1.5", "", "9007199254740992", "+3"}) QCOMPARE(run(ais + QStringList{"--seed", seed}), 2);
+    QCOMPARE(run(ais + QStringList{"--seed", "9007199254740991"}), 0);
+    for (const char* id : {"a b", "", "-x", "P/1", "x,y"}) QCOMPARE(run(ais + QStringList{"--brief-id", id}), 2);
+    QCOMPARE(run(ais + QStringList{"--brief-id", "P999"}), 2);                         // not in the tuning set
+    QCOMPARE(run(ais + QStringList{"--brief-id", "P999", "--brief", "My own brief"}), 0);  // a label for one's own brief
+    QCOMPARE(run(ais + QStringList{"--hints", "maybe", "--brief-id", "P001"}), 2);
+    QCOMPARE(run(ais + QStringList{"--hints", "yes"}), 2);                              // hints need a tuning-set prompt
+    QCOMPARE(run(ais + QStringList{"--hints", "yes", "--brief-id", "P001", "--brief", "x"}), 2);
+    QCOMPARE(run(ais + QStringList{"--keep-copy", ""}), 2);
+    QStringList badDry = ais;
+    badDry[badDry.indexOf("--dry-run") + 1] = "1";
+    QCOMPARE(run(badDry), 2);
+    QVERIFY(!QFileInfo::exists(QDir(path("c33-strict-b")).filePath("wire.jsonl")));
+}
+
+void TestRealValidationConnect::c33AisongSeedBriefIdAndHints() {
+    const QString repo = miniRepo();
+    const QString songsRoot = path("c33-songs");
+    const QString out = path("c33-aisong-seed");
+    QCOMPARE(run({"aisong", "--out", out, "--work", path("c33-aisong-seed-w"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+                  "--repo", repo, "--seed", "5", "--brief-id", "P002", "--hints", "yes", "--songs-root", songsRoot, "--experiment", "c33"}),
+             0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["seed"].asInt(), std::int64_t(5));
+    QCOMPARE(QString::fromStdString(r["brief"]["id"].asString()), QString("P002"));
+    QCOMPARE(QString::fromStdString(r["brief"]["prompt"].asString()), QString("Bright pop chorus energy in G major with a punchy bass"));
+    QCOMPARE(r["brief"]["hints"]["tempo"].asDouble(), 112.0);
+    bool popProfile = false;  // a genre hint only when it is a known genre profile (the brief's rule)
+    for (const auto& g : gen::genrePresets()) popProfile = popProfile || QString::fromStdString(g.id).compare("pop", Qt::CaseInsensitive) == 0;
+    QCOMPARE(r["brief"]["hints"].contains("genre"), popProfile);
+    const QString songs = QDir(songsRoot).filePath(QString::fromStdString(r["final"]["songs_folder"].asString()));
+    QVERIFY2(QFileInfo::exists(QDir(songs).filePath("local/P002_s5.mid")), qPrintable(songs));  // the brief id names the kept song
+    QVERIFY(readLines(QDir(songs).filePath("index.csv")).filter("local/P002_s5.mid,midi,c33,local,P002,5,").size() == 1);
+    // Without the new flags: the brief, seed and kept name are unchanged (seed 1, "aisong", no id, no hints, no seed key).
+    const QString plain = path("c33-aisong-plain");
+    QCOMPARE(run({"aisong", "--out", plain, "--work", path("c33-aisong-plain-w"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+                  "--songs-root", songsRoot, "--experiment", "c33-plain"}),
+             0);
+    const Json p = readJson(QDir(plain).filePath("result.json"));
+    QVERIFY(!p.contains("seed") && !p["brief"].contains("id") && !p["brief"].contains("hints"));
+    QCOMPARE(QString::fromStdString(p["brief"]["prompt"].asString()),
+             QString("A short, bright pop song with a warm bass line, a simple drum groove and a singable melody."));
+    const QString plainSongs = QDir(songsRoot).filePath(QString::fromStdString(p["final"]["songs_folder"].asString()));
+    QVERIFY(QFileInfo::exists(QDir(plainSongs).filePath("local/aisong_s1.mid")));
+    // --seed 1 given explicitly makes the same song as the default (the default seed is 1).
+    const QString one = path("c33-aisong-one");
+    QCOMPARE(run({"aisong", "--out", one, "--work", path("c33-aisong-one-w"), "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes",
+                  "--songs-root", songsRoot, "--experiment", "c33-one", "--seed", "1"}),
+             0);
+    const Json o = readJson(QDir(one).filePath("result.json"));
+    QCOMPARE(o["final"]["score_hash"].asString(), p["final"]["score_hash"].asString());
+}
+
+void TestRealValidationConnect::c33KeepCopyCopiesAndVerifies() {
+    const QString repo = miniRepo();
+    const QString ledger = ringLedger("ring-c33-copy", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QString copy = path("c33-copy");
+    const QString out = path("c33-bench-copy");
+    // bench, mock adapter, 2 prompts x 2 seeds (k = 2 D candidates per prompt), effort medium
+    QCOMPARE(run({"bench", "--out", out, "--provider", "claude", "--arms", "claude-direct-mgl", "--seeds", "7,8", "--repo", repo, "--share", "research",
+                  "--key-ring-ledger", ledger, "--mock", "yes", "--effort", "medium", "--a4", "no", "--songs-root", path("c33-copy-songs"), "--keep-copy", copy}),
+             0);
+    const Json r = readJson(QDir(out).filePath("result.json"));
+    QCOMPARE(r["mock"].asBool(), true);
+    QCOMPARE(QString::fromStdString(r["budget"]["effort"].asString()), QString("medium"));
+    QCOMPARE(r["cells_run_this_process"].asInt(), std::int64_t(4));
+    const Json k = readJson(QDir(out).filePath("keep-copy.json"));
+    QVERIFY2(k["verified"].asBool(), k.dump().c_str());
+    QCOMPARE(k["copied"].asInt(), std::int64_t(4));
+    QCOMPARE(k["verify"]["checked"].asInt(), std::int64_t(4));
+    const QStringList index = readLines(QDir(copy).filePath("index.csv"));
+    QCOMPARE(index.size(), 5);
+    QCOMPARE(index.front(), QString("path,sha256,brief_id,arm,engine_seed,d_candidate,model_id,cost_usd,plan_path,plan_sha256"));
+    std::set<QString> candidates;
+    for (int i = 1; i < index.size(); ++i) {
+        const QStringList c = index[i].split(',');
+        QCOMPARE(c.size(), 10);
+        QCOMPARE(c[3], QString("claude-direct-mgl"));
+        QCOMPARE(c[5], QString(c[4] == "7" ? "1" : "2"));  // the candidate number follows --seeds
+        candidates.insert(c[2] + "#" + c[5]);
+        QVERIFY(c[7].toDouble() > 0.0);
+        QCOMPARE(c[6], QString("claude-opus-5-5"));
+        QFile mid(QDir(copy).filePath(c[0]));
+        QVERIFY(mid.open(QIODevice::ReadOnly));
+        const QByteArray bytes = mid.readAll();
+        QVERIFY(bytes.startsWith("MThd"));
+        QCOMPARE(QString::fromStdString(sha256Hex(std::string(bytes.constData(), static_cast<std::size_t>(bytes.size())))), c[1]);
+        QCOMPARE(QFileInfo(c[8]).path(), QFileInfo(c[0]).path());  // the plan beside the song
+        QVERIFY(QFileInfo::exists(QDir(copy).filePath(c[8])));
+    }
+    QCOMPARE(candidates.size(), std::size_t(4));  // every D candidate of every prompt is copied
+    // Only songs, plans and the index; no key material, no transcript.
+    QDirIterator it(copy, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString f = it.next();
+        QVERIFY2(f.endsWith(".mid") || f.endsWith(".mgl") || f.endsWith("index.csv"), qPrintable(f));
+        QFile x(f);
+        QVERIFY(x.open(QIODevice::ReadOnly));
+        const QByteArray t = x.readAll();
+        QVERIFY2(!t.contains("sk-ant") && !t.contains("\"role\""), qPrintable(f));
+    }
+    // aisong (Claude mock adapter, legacy mock spend file): one song, its charge as cost, verified against result.json.
+    const QString acopy = path("c33-copy-aisong");
+    const QString aout = path("c33-aisong-copy");
+    QCOMPARE(run({"aisong", "--out", aout, "--work", path("c33-aisong-copy-w"), "--provider", "claude", "--key-file", keyFile_, "--spend-file",
+                  path("c33-copy-spend.jsonl"), "--mock", "yes", "--songs-root", path("c33-copy-songs"), "--keep-copy", acopy}),
+             0);
+    const Json ak = readJson(QDir(aout).filePath("keep-copy.json"));
+    QVERIFY2(ak["verified"].asBool(), ak.dump().c_str());
+    const QStringList aindex = readLines(QDir(acopy).filePath("index.csv"));
+    QCOMPARE(aindex.size(), 2);
+    const QStringList ac = aindex[1].split(',');
+    QCOMPARE(ac[2], QString("aisong"));
+    QCOMPARE(ac[3], QString("claude"));
+    QCOMPARE(ac[4], QString("1"));
+    QVERIFY(ac[5].isEmpty());
+    QVERIFY(ac[7].toDouble() > 0.0);
+    QFile aidx(QDir(acopy).filePath("index.csv"));
+    QVERIFY(aidx.open(QIODevice::ReadOnly));
+    QVERIFY(!aidx.readAll().contains(fakeKey().toUtf8()));  // the fake key of the mock key file is nowhere in the copy
+    // A copy that cannot be written fails the run's copy step (exit 4), never silently.
+    QFile blocker(path("c33-copy-blocker"));
+    QVERIFY(blocker.open(QIODevice::WriteOnly));
+    blocker.close();
+    QCOMPARE(run({"aisong", "--out", path("c33-aisong-copy-bad"), "--work", path("c33-aisong-copy-bad-w"), "--provider", "local", "--local-url",
+                  "http://127.0.0.1:9/", "--mock", "yes", "--songs-root", path("c33-copy-songs"), "--keep-copy", path("c33-copy-blocker")}),
+             4);
+    QCOMPARE(readJson(QDir(path("c33-aisong-copy-bad")).filePath("keep-copy.json"))["verified"].asBool(), false);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)

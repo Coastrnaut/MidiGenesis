@@ -33,7 +33,7 @@ Autonomous run: each question was resolved with the recommended default (reversi
 - Q: How are the 20 claims split across the five new referees? → A: Each referee gets 8 claims chosen by lens fit, so
   every claim is read by at least two new referees (40 claim readings in total).
 - Q: Where are the round-2 grades recorded? → A: In a new "Round 2 (RP-180)" section of
-  docs/lab/paper/peer-review/claim-strength.md, keeping the round-1 table unchanged.
+  docs/lab/paper/archive/review-wave1/claim-strength.md, keeping the round-1 table unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 

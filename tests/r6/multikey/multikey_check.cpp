@@ -3,6 +3,7 @@
 //   r6_multikey_check rollover  <scratch dir>   core.r6_multikey_rollover
 //   r6_multikey_check caps      <scratch dir>   core.r6_multikey_caps
 //   r6_multikey_check no_resend <scratch dir>   core.r6_multikey_no_resend
+//   r6_multikey_check hard_stop <scratch dir>   core.r6_multikey_hard_stop (chore C32: 2026-12-12 23:59 EST, injected clock)
 // Prints "r6_multikey_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
@@ -71,9 +72,9 @@ ai::StructuredResponse failReply(ai::FailureKind k, int http = 0) {
 // Scripted double: returns the scripted replies in order, counts every call, records the active label at each call.
 class Double : public ai::ModelProvider {
 public:
-    Double(ai::KeyRingSession& s, std::vector<ai::StructuredResponse> script) : s_(s), script_(std::move(script)) {}
+    Double(ai::KeyRingSession& s, std::vector<ai::StructuredResponse> script, bool mock = true) : s_(s), script_(std::move(script)), mock_(mock) {}
     std::string name() const override { return "claude"; }
-    bool isMock() const override { return true; }
+    bool isMock() const override { return mock_; }  // false: stands in for a real adapter (still in process, no network)
     ai::ProviderCapabilities capabilities() const override { return ai::offlineCapabilities(); }
     ai::StructuredResponse send(const ai::StructuredRequest&) override {
         labels.push_back(s_.activeLabel());
@@ -87,6 +88,7 @@ public:
 private:
     ai::KeyRingSession& s_;
     std::vector<ai::StructuredResponse> script_;
+    bool mock_ = true;
 };
 
 struct Rig {
@@ -97,6 +99,7 @@ struct Rig {
     std::set<std::string> missing;  // labels whose credential is absent
     std::unique_ptr<ai::KeyRingSession> session;
     bool failPersist = false;
+    std::string now;  // when set, the session clock reads this UTC text (chore C32 hard stop)
 
     Rig(const fs::path& dir, const std::string& name, ai::KeyRingLedger l) {
         ledgerPath = mg::pathToUtf8(dir / (name + ".json"));
@@ -111,7 +114,7 @@ struct Rig {
             },
             [this](const ai::RolloverRecord& r) { return ws::appendKeyRolloverEvent(store, ids, r, ws::UtcTime{1'800'000'000'000}); },
             [this](const ai::KeyRingNotice& n) { notices.push_back(n); },
-            [clock]() mutable { return "2026-12-06T00:00:0" + std::to_string((clock++) % 10) + ".000Z"; });
+            [this, clock]() mutable { return !now.empty() ? now : "2026-12-06T00:00:0" + std::to_string((clock++) % 10) + ".000Z"; });
         session->setCredentialCheck([this](const std::string& label) { return !missing.count(label); });
     }
     std::size_t journalCount() {
@@ -251,22 +254,22 @@ int caps(const fs::path& dir) {
     CHECK(ai::setCap(l, "nope", 1).error().code == "keyring.unknown_label");
     l.find("k3")->spentMicros = 40'000'000;
     CHECK(ai::setCap(l, "k3", 30'000'000).error().code == "keyring.cap_below_spent");
-    CHECK(l.combinedCapMicros == 491'711'733);
+    CHECK(l.combinedCapMicros == 1'000'000'000);  // owner 2026-12-07 (chore C32): 1000 USD over the ring only
 
-    // Combined cap: 491.70 USD spent, worst case 0.05 USD -> refused before sending with an offline notice.
+    // Combined cap: 999.95 USD spent over five keys, worst case 0.06 USD -> refused before sending with an offline notice.
     {
-        Rig rig(dir, "combined", ring({{"a", 199'000'000}, {"b", 199'000'000}, {"c", 93'700'000}}));
+        Rig rig(dir, "combined", ring({{"a", 199'990'000}, {"b", 199'990'000}, {"c", 199'990'000}, {"d", 199'990'000}, {"e", 199'990'000}}));
         Double d(*rig.session, {okReply(1)});
         ai::KeyRolloverProvider p(d, *rig.session, prices());
-        auto r = p.send(request(50'000));
+        auto r = p.send(request(60'000));
         CHECK(!r.ok && r.failure.kind == ai::FailureKind::SpendLimit && r.failure.code == "keyring.combined_cap");
         CHECK(d.calls == 0);
         CHECK(countKind(rig.notices, "stop") == 1);
         CHECK(rig.notices.back().text.find("offline") != std::string::npos);
-        CHECK(rig.session->snapshot().combinedSpentMicros() + rig.session->snapshot().combinedReservedMicros() <= 491'711'733);
+        CHECK(rig.session->snapshot().combinedSpentMicros() + rig.session->snapshot().combinedReservedMicros() <= 1'000'000'000);
         CHECK(rig.ledgerRecords() == 1 && rig.journalCount() == 1);
         // A second refused request announces again but adds no record.
-        CHECK(!p.send(request(50'000)).ok);
+        CHECK(!p.send(request(60'000)).ok);
         CHECK(countKind(rig.notices, "stop") == 2);
         CHECK(rig.ledgerRecords() == 1 && rig.journalCount() == 1);
         CHECK(d.calls == 0);
@@ -403,9 +406,61 @@ int noResend(const fs::path& dir) {
 
 }  // namespace
 
+// ---------------- core.r6_multikey_hard_stop (chore C32) ----------------
+int hardStop(const fs::path& dir) {
+    // 2026-12-12 23:59 EST = 2026-12-13 04:59 UTC.
+    CHECK(std::string(ai::kKeyRingHardStopUtc) == "2026-12-13T04:59:00.000Z");
+    CHECK(!ai::keyRingHardStopReached("2026-12-13T04:58:59.999Z"));
+    CHECK(!ai::keyRingHardStopReached("2026-12-13T04:58:59Z"));
+    CHECK(!ai::keyRingHardStopReached("2026-12-12T23:59:00.000Z"));  // 18:59 EST: still open
+    CHECK(ai::keyRingHardStopReached("2026-12-13T04:59:00.000Z"));
+    CHECK(ai::keyRingHardStopReached("2026-12-13T04:59:00Z"));
+    CHECK(ai::keyRingHardStopReached("2027-01-01T00:00:00.000Z"));
+    for (const char* bad : {"", "garbage", "2026-12-07 10:00:00", "2026-12-07T10:00:00", "2026-12-07T10:00:00.Z", "2026-12-07T1a:00:00.000Z"})
+        CHECK(ai::keyRingHardStopReached(bad));  // fails closed
+    // Just before: a real (non-mock) dispatch goes ahead.
+    {
+        Rig rig(dir, "before", ring({{"k1", 0}}));
+        rig.now = "2026-12-13T04:58:59.999Z";
+        Double d(*rig.session, {okReply(10)}, false);
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(100)).ok);
+        CHECK(d.calls == 1);
+        CHECK(rig.session->snapshot().find("k1")->spentMicros == 10);
+        CHECK(countKind(rig.notices, "stop") == 0);
+    }
+    // Just after: refused before sending with keyring.hard_stop, announced, the ledger unchanged (no reservation, no record).
+    {
+        Rig rig(dir, "after", ring({{"k1", 0}, {"k2", 0}}));
+        rig.now = "2026-12-13T04:59:00.000Z";
+        const std::string before = ai::ledgerToJson(rig.session->snapshot()).dump();
+        Double d(*rig.session, {okReply(10)}, false);
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        auto r = p.send(request(100));
+        CHECK(!r.ok && r.failure.code == "keyring.hard_stop" && r.failure.kind == ai::FailureKind::SpendLimit);
+        CHECK(d.calls == 0);
+        CHECK(countKind(rig.notices, "stop") == 1);
+        CHECK(rig.notices.back().text.find("2026-12-12 23:59 EST") != std::string::npos);
+        CHECK(ai::ledgerToJson(rig.session->snapshot()).dump() == before);
+        CHECK(rig.journalCount() == 0);
+        CHECK(!rig.session->checkHardStop().ok());
+        CHECK(rig.session->checkHardStop().error().code == "keyring.hard_stop");
+    }
+    // A mock adapter cannot spend: it is exempt, so offline tests never depend on the calendar.
+    {
+        Rig rig(dir, "mock-after", ring({{"k1", 0}}));
+        rig.now = "2026-12-14T00:00:00.000Z";
+        Double d(*rig.session, {okReply(10)}, true);
+        ai::KeyRolloverProvider p(d, *rig.session, prices());
+        CHECK(p.send(request(100)).ok && d.calls == 1);
+    }
+    std::printf("r6_multikey_check: OK hard_stop\n");
+    return 0;
+}
+
 MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (argc < 3) {
-        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend <scratch dir>\n");
+        std::fprintf(stderr, "usage: r6_multikey_check rollover|caps|no_resend|hard_stop <scratch dir>\n");
         return 2;
     }
     const std::string mode = argv[1];
@@ -415,6 +470,7 @@ MG_TEST_MAIN_ARGS(r6_multikey_check, int argc, char** argv) {
     if (mode == "rollover") return rollover(dir);
     if (mode == "caps") return caps(dir);
     if (mode == "no_resend") return noResend(dir);
+    if (mode == "hard_stop") return hardStop(dir);
     std::fprintf(stderr, "unknown mode %s\n", mode.c_str());
     return 2;
 }

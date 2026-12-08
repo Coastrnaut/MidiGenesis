@@ -1,20 +1,27 @@
 // Round 7 stats parity checks (MG-898..MG-902), Qt-free (mg_core_tests program r7_stats_check). Expected values come
 // only from oracle pins (tests/r6/stats/r7/pins, written by make_pins.py from scripts/experiments/stats.py) and from
 // the MG-721 reference files (tests/r6/stats/reference); nothing is computed by the code under test (T1).
-//   r7_stats_check portable_math <pins dir>   core.r7_stats_portable_math
+//   r7_stats_check python_math <pins dir> [--crt RUNTIME] [--plant erfc5]   core.r7_stats_python_math (+ planted)
+//   r7_stats_check python_math_dump <out.json>   C++ exp/erfc/lgamma of the pin arguments (governance.r6_stats_parity)
 //   r7_stats_check python_rng <pins dir>      core.r7_stats_python_rng
 //   r7_stats_check draw_order <pins dir>      core.r7_stats_draw_order
 //   r7_stats_check paired <reference dir>     core.r7_stats_paired (MG-899)
 //   r7_stats_check proportion <reference dir> core.r7_stats_proportion (MG-900; plus Python-integer rounding cases)
+//   r7_stats_check power <pins dir> <power_reference.json>   core.r7_stats_power (MG-903)
+//   r7_stats_check multiverse <pins dir> <multiverse_reference.json> <data dir>   core.r7_stats_multiverse (MG-904)
+//   r7_stats_check validate <reference dir> <coverage record> <work dir>   core.r7_stats_validate (MG-905)
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <initializer_list>
+#include <limits>
 #include <optional>
 #include <sstream>
 #include <stdexcept>
@@ -23,6 +30,7 @@
 
 #include "midigenesis/analysis/experiment_stats.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/python_math.h"
 #include "midigenesis/core/random.h"
@@ -67,11 +75,44 @@ std::string hex(double x) {
     return buf;
 }
 
-#if defined(_MSC_VER) && defined(_DLL)
-constexpr bool kPrimaryPlatform = true;  // Windows x64 with the dynamic C runtime: the oracle's own library
-#else
-constexpr bool kPrimaryPlatform = false;
-#endif
+// ---------------------------------------------------------------- chore C42: the math runtime of the pins
+// erfc and exp come from the C runtime, as in CPython (MG-898 D1), so the pins hold one runtime's rounding. pins/crt.json
+// records the runtime and Python they were made with (machine of record: ucrtbase 10.0.26100.9711, Python 3.12.10).
+// Same runtime: bit-exact, as before. Another runtime (docs/lab/paper/v2/reproduction-rules.md section 2a): erfc, exp,
+// log and lgamma within 4 ULP of the pins, derived values within 1e-12 relative (or 4 ULP), every decision (integer,
+// string, boolean, category) identical; a decision that differs is a mismatch with cause float_order. Never the
+// absolute 1e-7 Track B tolerance. The C++-against-live-Python equality on one machine is checked by
+// governance.r6_stats_parity.
+bool gCrossCrt = false;
+constexpr std::int64_t kMaxUlps = 4;
+constexpr double kMaxRelative = 1e-12;
+
+// Distance in units in the last place between two finite doubles (ordered integer mapping; -0 and +0 are 0 apart).
+std::int64_t ulpDistance(double a, double b) {
+    auto ordered = [](double x) {
+        const auto v = static_cast<std::int64_t>(bitsOf(x));
+        return v < 0 ? std::numeric_limits<std::int64_t>::min() - v : v;
+    };
+    if (std::isnan(a) || std::isnan(b)) return std::isnan(a) && std::isnan(b) ? 0 : std::numeric_limits<std::int64_t>::max();
+    const std::int64_t d = ordered(a) - ordered(b);
+    return d < 0 ? -d : d;
+}
+bool withinUlps(double got, double want) { return bitsOf(got) == bitsOf(want) || ulpDistance(got, want) <= kMaxUlps; }
+bool withinDerived(double got, double want) {
+    if (withinUlps(got, want)) return true;
+    if (!std::isfinite(got) || !std::isfinite(want)) return false;
+    return std::fabs(got - want) <= kMaxRelative * std::fabs(want);
+}
+
+// Reads pins/crt.json and decides the comparison rule; `forced` replaces the running runtime (planted cases).
+bool decideCrt(const std::string& dir, const std::string& forced, std::string& running, std::string& pinned) {
+    mg::Json c;
+    pinned = loadJson(dir + "/crt.json", c) && c["math_runtime"].isString() ? c["math_runtime"].asString() : "unrecorded";
+    running = forced.empty() ? mg::platform::mathRuntime() : forced;
+    gCrossCrt = running != pinned;
+    if (gCrossCrt) std::printf("CRT differs from pins: %s vs %s\n", running.c_str(), pinned.c_str());
+    return gCrossCrt;
+}
 
 // Same arithmetic as make_pins.py argument().
 double argument(const std::string& name, int i, double u) {
@@ -85,33 +126,55 @@ double argument(const std::string& name, int i, double u) {
     }
 }
 
-int portableMath(const std::string& dir) {
+// The function-table rule: bit-exact on the pinned runtime, within 4 ULP on another one.
+bool sameFunctionValue(double got, double want) { return gCrossCrt ? withinUlps(got, want) : bitsOf(got) == bitsOf(want); }
+
+double mathCall(const std::string& name, double x) {
+    return name == "exp" ? mg::pymath::exp(x) : name == "erfc" ? mg::pymath::erfc(x) : mg::pymath::lgamma(x);
+}
+
+int pythonMath(const std::string& dir, const std::string& forced, const std::string& plant) {
     mg::Json m, s, r;
     if (!loadJson(dir + "/math.json", m) || !loadJson(dir + "/sum.json", s) || !loadJson(dir + "/repr.json", r)) {
         std::fprintf(stderr, "cannot read pins in %s\n", dir.c_str());
         return 3;
     }
-    int libraryDiffs = 0;
+    std::string running, pinned;
+    decideCrt(dir, forced, running, pinned);
+    int lastBit = 0;
     for (const char* name : {"exp", "erfc", "lgamma"}) {
         const auto& f = m["functions"][name];
         mg::RandomStream rng(static_cast<std::uint64_t>(f["seed"].asInt()));
         const auto& res = f["results"].asArray();
         for (int i = 0; i < static_cast<int>(res.size()); ++i) {
             const double x = argument(name, i, rng.uniform());
-            const double got = std::string(name) == "exp" ? mg::pymath::exp(x) : std::string(name) == "erfc" ? mg::pymath::erfc(x) : mg::pymath::lgamma(x);
+            const double got = mathCall(name, x);
             const std::string want = res[static_cast<std::size_t>(i)].asString();
             if (want == "pole") {
                 expect(std::isinf(got) && got > 0, std::string(name) + " pole at " + mg::xstats::pyRepr(x));
                 continue;
             }
             const double w = fromHex(want);
-            if (kPrimaryPlatform) {
-                expect(bitsOf(got) == bitsOf(w), std::string(name) + "(" + mg::xstats::pyRepr(x) + ") = " + hex(got) + ", Python " + want);
-            } else {  // Track B log/exp tolerance; every last-bit difference is counted as a library difference
-                if (bitsOf(got) != bitsOf(w)) ++libraryDiffs;
-                expect(std::fabs(got - w) <= 1e-7 * std::fmax(1.0, std::fabs(w)), std::string(name) + " outside the Track B tolerance");
-            }
+            if (bitsOf(got) != bitsOf(w)) ++lastBit;
+            expect(sameFunctionValue(got, w), std::string(name) + "(" + mg::xstats::pyRepr(x) + ") = " + hex(got) + ", pin " + want + " (" +
+                                                  std::to_string(ulpDistance(got, w)) + " ULP)");
         }
+    }
+    // Planted (core.r7_stats_python_math_planted_5ulp): a pin of the large-x erfc 5 ULP away must fail on any runtime.
+    if (plant == "erfc5") {
+        const double x = 17.33, got = mathCall("erfc", x);
+        const double want = std::nextafter(std::nextafter(std::nextafter(std::nextafter(std::nextafter(got, 1.0), 1.0), 1.0), 1.0), 1.0);
+        expect(sameFunctionValue(got, want), "erfc(17.33) = " + hex(got) + ", pin " + hex(want) + " (" + std::to_string(ulpDistance(got, want)) + " ULP)");
+    }
+    // The comparator itself: erfc(17.33) is about 1.6e-132, so the absolute 1e-7 tolerance would accept any value there;
+    // 4 ULP passes and 5 ULP fails.
+    {
+        const double e = mathCall("erfc", 17.33);
+        double four = e, five;
+        for (int k = 0; k < 4; ++k) four = std::nextafter(four, 1.0);
+        five = std::nextafter(four, 1.0);
+        expect(withinUlps(four, e) && !withinUlps(five, e) && ulpDistance(five, e) == 5, "ULP comparator: 4 ULP passes, 5 ULP fails at erfc(17.33)");
+        expect(std::fabs(five - e) <= 1e-7, "the absolute 1e-7 tolerance cannot see a 5 ULP error at erfc(17.33) (why it is never used)");
     }
     for (const auto& c : s["cases"].asArray()) {
         std::vector<double> items;
@@ -126,12 +189,39 @@ int portableMath(const std::string& dir) {
         expect(mg::xstats::pyFormatG(x) == a[2].asString(), "format g " + a[2].asString() + " got " + mg::xstats::pyFormatG(x));
     }
     if (failures) {
-        std::fprintf(stderr, "r7_stats_portable_math: %d of %d checks failed\n", failures, checked);
+        std::fprintf(stderr, "r7_stats_python_math: %d of %d checks failed\n", failures, checked);
         return 1;
     }
-    std::printf("r7_stats_portable_math: OK (%d checks%s)\n", checked,
-                kPrimaryPlatform ? ", bit-identical to CPython" : (", " + std::to_string(libraryDiffs) + " library differences within Track B tolerance").c_str());
+    std::printf("r7_stats_python_math: OK (%d checks, math runtime %s, %s)\n", checked, running.c_str(),
+                gCrossCrt ? (std::to_string(lastBit) + " values differ from the pins within 4 ULP").c_str() : "bit-identical to the pins");
     return 0;
+}
+
+// The C++ values of the pin arguments, for governance.r6_stats_parity's same-machine comparison with live Python.
+int pythonMathDump(const std::string& pinsDir, const std::string& out) {
+    mg::Json m;
+    if (!loadJson(pinsDir + "/math.json", m)) return 3;
+    mg::Json doc = mg::Json::object(), funcs = mg::Json::object();
+    for (const char* name : {"exp", "erfc", "lgamma"}) {
+        const auto& f = m["functions"][name];
+        mg::RandomStream rng(static_cast<std::uint64_t>(f["seed"].asInt()));
+        mg::Json res = mg::Json::array();
+        for (int i = 0; i < static_cast<int>(f["results"].size()); ++i) {
+            const double got = mathCall(name, argument(name, i, rng.uniform()));
+            res.push(std::isinf(got) && got > 0 && std::string(name) == "lgamma" && f["results"].asArray()[static_cast<std::size_t>(i)].asString() == "pole"
+                         ? mg::Json("pole")
+                         : mg::Json(hex(got)));
+        }
+        mg::Json one = mg::Json::object();
+        one["results"] = res;
+        funcs[name] = one;
+    }
+    doc["math_runtime"] = mg::platform::mathRuntime();
+    doc["functions"] = funcs;
+    std::ofstream o(out, std::ios::binary | std::ios::trunc);
+    o << doc.dump();
+    std::printf("r7_stats_python_math_dump: wrote %s\n", out.c_str());
+    return o ? 0 : 1;
 }
 
 std::string digest(const std::vector<std::string>& lines) {
@@ -146,6 +236,15 @@ std::string digest(const std::vector<std::string>& lines) {
 int pythonRng(const std::string& dir) {
     mg::Json p;
     if (!loadJson(dir + "/rng.json", p)) return 3;
+    std::string running, pinned;
+    decideCrt(dir, "", running, pinned);
+    int hashesNotComparable = 0;
+    // Another runtime: a draw computed through log/cos/sin/exp is compared at 4 ULP; its sequence hash cannot be
+    // compared and is reported as not comparable (the first draws are the pinned evidence).
+    auto drawMatches = [](const std::string& got, const std::string& want) {
+        if (got == want) return true;
+        return gCrossCrt && withinUlps(std::stod(got), std::stod(want));
+    };
     const int draws = static_cast<int>(p["draws"].asInt());
     for (const auto& sj : p["seeds"].asArray()) {
         const auto seed = static_cast<std::uint64_t>(sj.asInt());
@@ -161,10 +260,24 @@ int pythonRng(const std::string& dir) {
                 else lines.push_back(mg::xstats::pyRepr(r.gauss(0.0, 1.0)));
             }
             const auto& want = kinds[kind];
+            const bool crtMath = std::string(kind) == "gauss";
             for (std::size_t i = 0; i < want["first"].size(); ++i)
-                expect(lines[i] == want["first"].asArray()[i].asString(), std::string(kind) + " seed " + std::to_string(seed) + " draw " + std::to_string(i) + ": " + lines[i]);
-            expect(digest(lines) == want["sha256"].asString(), std::string(kind) + " seed " + std::to_string(seed) + " sha256 of 10,000 draws");
+                expect(crtMath ? drawMatches(lines[i], want["first"].asArray()[i].asString()) : lines[i] == want["first"].asArray()[i].asString(),
+                       std::string(kind) + " seed " + std::to_string(seed) + " draw " + std::to_string(i) + ": " + lines[i]);
+            if (crtMath && gCrossCrt && digest(lines) != want["sha256"].asString()) ++hashesNotComparable;
+            else expect(digest(lines) == want["sha256"].asString(), std::string(kind) + " seed " + std::to_string(seed) + " sha256 of 10,000 draws");
         }
+    }
+    for (const auto& c : p["betavariate"].asArray()) {  // MG-905: both gammavariate branches
+        mg::xstats::PyRandom r(static_cast<std::uint64_t>(c["seed"].asInt()));
+        std::vector<std::string> lines;
+        for (int i = 0; i < static_cast<int>(c["draws"].asInt()); ++i)
+            lines.push_back(mg::xstats::pyRepr(r.betavariate(c["alpha"].asDouble(), c["beta"].asDouble())));
+        const std::string what = "betavariate(" + mg::xstats::pyRepr(c["alpha"].asDouble()) + ", " + mg::xstats::pyRepr(c["beta"].asDouble()) + ")";
+        for (std::size_t i = 0; i < c["first"].size(); ++i)
+            expect(drawMatches(lines[i], c["first"].asArray()[i].asString()), what + " draw " + std::to_string(i) + ": " + lines[i]);
+        if (gCrossCrt && digest(lines) != c["sha256"].asString()) ++hashesNotComparable;
+        else expect(digest(lines) == c["sha256"].asString(), what + " sha256 of 1,000 draws");
     }
     for (const auto& c : p["sample"].asArray()) {
         mg::xstats::PyRandom r(static_cast<std::uint64_t>(c["seed"].asInt()));
@@ -178,6 +291,8 @@ int pythonRng(const std::string& dir) {
         std::fprintf(stderr, "r7_stats_python_rng: %d of %d checks failed\n", failures, checked);
         return 1;
     }
+    if (hashesNotComparable)
+        std::printf("r7_stats_python_rng: %d sequence hashes not comparable on runtime %s (first draws within 4 ULP)\n", hashesNotComparable, running.c_str());
     std::printf("r7_stats_python_rng: OK (%d checks, 12 sequences of %d draws equal to random.Random)\n", checked, draws);
     return 0;
 }
@@ -278,109 +393,8 @@ bool closeTo(const mg::Json& got, const mg::Json& want, double tol) {
     return !gotUndefined && (got.isNumber() || got.isBool()) && std::fabs(got.asDouble() - want.asDouble()) <= tol;
 }
 
-mg::Json fields(const mg::Json& r, std::initializer_list<const char*> names) {
-    mg::Json o = mg::Json::object();
-    for (const char* n : names) o[n] = r[n];
-    return o;
-}
-
-// The REFERENCE_CALLS of the methods ported so far; returns null Json for an id not yet ported.
-mg::Json referenceCall(const std::string& id, const mg::Json& a) {
-    using namespace mg::xstats;
-    if (id == "wilcoxon_signed_rank_exact") return fields(wilcoxonSignedRank(numbers(a["diffs"])), {"w_plus", "p_two_sided", "p_greater", "p_less"});
-    if (id == "sign_test") return fields(signTest(numbers(a["diffs"])), {"n", "p_two_sided", "p_greater", "p_less"});
-    if (id == "hodges_lehmann") {
-        mg::Json o = mg::Json::object();
-        o["estimate"] = hodgesLehmann(numbers(a["diffs"]), 1)["estimate"];
-        return o;
-    }
-    if (id == "tost") return fields(tostPaired(numbers(a["diffs"]), pyNumber(a["margin"]), a["margin"].isInt()), {"p_lower", "p_upper", "p_tost", "interval90"});
-    if (id == "permutation_test") {
-        mg::Json o = mg::Json::object();
-        o["p_two_sided"] = permutationTest(numbers(a["diffs"]))["p_two_sided"];
-        return o;
-    }
-    if (id == "exact_mcnemar") {
-        mg::Json o = mg::Json::object();
-        o["p"] = mcnemarExact(a["b"].asInt(), a["c"].asInt(), a.contains("alternative") ? a["alternative"].asString() : "two-sided");
-        return o;
-    }
-    if (id == "exact_binomial") return fields(binomialExact(a["k"].asInt(), a["n"].asInt(), pyNumber(a["p0"])), {"p_two_sided", "p_greater", "p_less"});
-    if (id == "fisher_exact") {
-        const auto& t = a["table"].asArray();
-        return fields(fisherExact(t[0].asInt(), t[1].asInt(), t[2].asInt(), t[3].asInt()), {"p_two_sided", "p_greater", "p_less"});
-    }
-    if (id == "wilson_ci") {
-        const auto w = wilson(a["k"].asInt(), a["n"].asInt());
-        mg::Json o = mg::Json::object();
-        o["low"] = w.first;
-        o["high"] = w.second;
-        return o;
-    }
-    if (id == "rule_of_three") {
-        mg::Json o = mg::Json::object();
-        o["upper"] = ruleOfThree(a["events"].asInt(), a["n"].asInt())["upper"];
-        return o;
-    }
-    if (id == "spearman" || id == "kendall_tau_b" || id == "mann_whitney_auc") {
-        mg::Json o = mg::Json::object();
-        if (id == "spearman") o["rho"] = spearman(numbers(a["x"]), numbers(a["y"]));
-        if (id == "kendall_tau_b") o["tau_b"] = kendallTauB(numbers(a["x"]), numbers(a["y"]));
-        if (id == "mann_whitney_auc") o["auc"] = aucMannWhitney(numbers(a["high"]), numbers(a["low"]));
-        return o;
-    }
-    if (id == "icc_oneway" || id == "cluster_mean_t") {
-        std::vector<std::vector<double>> g;
-        for (const auto& c : a[id == "icc_oneway" ? "groups" : "clusters"].asArray()) g.push_back(numbers(c));
-        if (id == "cluster_mean_t") return fields(clusterMeanT(g, a.contains("mu") ? pyNumber(a["mu"]) : 0.0), {"t", "df", "p_two_sided", "p_greater", "p_less"});
-        mg::Json o = mg::Json::object();
-        o["icc"] = icc1(g, 1)["estimate"];
-        return o;
-    }
-    if (id == "cohen_kappa") {
-        const std::vector<mg::Json> r1(a["rater1"].asArray().begin(), a["rater1"].asArray().end());
-        const std::vector<mg::Json> r2(a["rater2"].asArray().begin(), a["rater2"].asArray().end());
-        mg::Json o = mg::Json::object();
-        o["kappa"] = cohenKappa(r1, r2)["kappa"];
-        return o;
-    }
-    if (id == "holm" || id == "bh_fdr") {
-        std::vector<PCell> cells;
-        const auto& ps = a["p"].asArray();
-        for (std::size_t i = 0; i < ps.size(); ++i)
-            cells.emplace_back(mg::Json(static_cast<std::int64_t>(i)), ps[i].isNull() ? std::nullopt : std::optional<double>(pyNumber(ps[i])));
-        const bool isHolm = id == "holm";
-        const char* key = isHolm ? "alpha" : "q";
-        const double level = a.contains(key) ? pyNumber(a[key]) : 0.05;
-        const mg::Json rows = isHolm ? holm(cells, level) : bh(cells, level);
-        mg::Json o = mg::Json::object(), adj = mg::Json::array();
-        std::int64_t rejected = 0;
-        for (const auto& r : rows.asArray()) {
-            adj.push(r["adjusted_p"]);
-            rejected += r["rejected"].asBool() ? 1 : 0;
-        }
-        o["adjusted_p"] = adj;
-        o["rejected"] = rejected;
-        return o;
-    }
-    if (id == "percentile_bootstrap_ci" || id == "cluster_bootstrap_ci") {
-        const Statistic m = [](const std::vector<double>& v) { return mean(v); };
-        mg::Json row;
-        if (id == "percentile_bootstrap_ci") {
-            row = percentileBootstrapCi(numbers(a["units"]), m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
-        } else {
-            std::vector<std::vector<double>> cl;
-            for (const auto& c : a["clusters"].asArray()) cl.push_back(numbers(c));
-            row = clusterBootstrapCi(cl, m, kBootstrapResamples, kBootstrapSeed, 0.95, "statistic");
-        }
-        mg::Json o = mg::Json::object();
-        o["estimate"] = row["estimate"];
-        o["low"] = row["interval"].asArray()[0];
-        o["high"] = row["interval"].asArray()[1];
-        return o;
-    }
-    return mg::Json();
-}
+// The REFERENCE_CALLS (MG-905 moved them into the library: experiment_stats_validate.cpp).
+mg::Json referenceCall(const std::string& id, const mg::Json& a) { return mg::xstats::referenceCall(id, a); }
 
 // Python-integer conversions against values fixed by IEEE 754 and exact arithmetic (not by the code under test).
 void pyIntCases() {
@@ -460,12 +474,358 @@ int referenceFiles(const std::string& dir, std::initializer_list<const char*> id
     return 0;
 }
 
+// ---------------------------------------------------------------- MG-903 power, MDE and entry sizing
+// Exact JSON equality with the stats.py pin: same keys, same int/float types, same float bits; "nan"/"inf"/"-inf"
+// strings in the pin stand for the non-finite floats the C++ side returns.
+bool sameJson(const mg::Json& got, const mg::Json& want, std::string& where, const std::string& path = "") {
+    if (want.isString() && (want.asString() == "nan" || want.asString() == "inf" || want.asString() == "-inf") && got.isNumber() && !got.isInt()) {
+        const double g = got.asDouble();
+        const bool ok = want.asString() == "nan" ? std::isnan(g) : (std::isinf(g) && ((g > 0) == (want.asString() == "inf")));
+        if (!ok) where = path + ": " + got.dump() + " vs " + want.asString();
+        return ok;
+    }
+    if (want.isObject()) {
+        if (!got.isObject() || got.size() != want.size()) {
+            where = path + ": keys " + got.dump() + " vs " + want.dump();
+            return false;
+        }
+        for (const auto& [k, v] : want.asObject()) {
+            if (!got.contains(k)) {
+                where = path + "." + k + ": missing";
+                return false;
+            }
+            if (!sameJson(got[k], v, where, path + "." + k)) return false;
+        }
+        return true;
+    }
+    if (want.isArray()) {
+        if (!got.isArray() || got.size() != want.size()) {
+            where = path + ": length";
+            return false;
+        }
+        for (std::size_t i = 0; i < want.size(); ++i)
+            if (!sameJson(got.asArray()[i], want.asArray()[i], where, path + "[" + std::to_string(i) + "]")) return false;
+        return true;
+    }
+    bool ok;
+    if (want.isInt()) ok = got.isInt() && got.asInt() == want.asInt();
+    else if (want.type() == mg::Json::Type::Double)
+        ok = got.type() == mg::Json::Type::Double &&
+             (bitsOf(got.asDouble()) == bitsOf(want.asDouble()) || (gCrossCrt && withinDerived(got.asDouble(), want.asDouble())));
+    else ok = got.dump() == want.dump();
+    if (!ok) where = path + ": C++ " + got.dump() + " vs stats.py " + want.dump() + (gCrossCrt && want.type() != mg::Json::Type::Double ? " (decision differs, cause float_order)" : "");
+    return ok;
+}
+
+mg::Json powerCall(const std::string& fn, const mg::Json& a) {
+    using namespace mg::xstats;
+    const auto& v = a.asArray();
+    auto d = [&](std::size_t i, double def) { return i < v.size() ? pyNumber(v[i]) : def; };
+    auto value = [](double x) { return mg::Json(x); };
+    if (fn == "retrodesign") {  // the row echoes its inputs with their Python types (an int stays an int), as the command does
+        mg::Json r = retrodesign(d(0, 0), d(1, 0), d(2, 0.05));
+        const char* keys[] = {"true_effect", "se", "alpha"};
+        for (std::size_t i = 0; i < v.size() && i < 3; ++i) r[keys[i]] = v[i];
+        return r;
+    }
+    if (fn == "power_tost") return powerTost(v[0].asInt(), d(1, 0), d(2, 0.0), d(3, 1.0), d(4, 0.05));
+    if (fn == "wilson_halfwidth") return value(wilsonHalfwidth(v[0].asInt(), d(1, 0), d(2, kWilsonZ)));
+    if (fn == "newcombe_halfwidth") return value(newcombeHalfwidth(v[0].asInt(), d(1, 0), v[2].asInt(), d(3, 0), d(4, kWilsonZ)));
+    if (fn == "spearman_halfwidth") return value(spearmanHalfwidth(v[0].asInt(), d(1, 0), d(2, 0.95)));
+    if (fn == "design_effect") return value(designEffect(d(0, 0), d(1, kDefaultIcc)));
+    if (fn == "effective_n") return value(effectiveN(d(0, 0), d(1, 1), d(2, kDefaultIcc)));
+    if (fn == "power_binomial_less") return value(powerBinomialLess(v[0].asInt(), d(1, 0), d(2, 0), d(3, 0.05)));
+    if (fn == "binomial_mde") {
+        const double x = binomialMde(v[0].asInt(), d(1, 0), d(2, 0.05), d(3, kPowerTarget));
+        return std::isnan(x) ? mg::Json() : mg::Json(x);
+    }
+    if (fn == "power_mcnemar") return powerMcnemar(v[0].asInt(), d(1, 0), d(2, 0), d(3, 0.05), v.size() > 4 ? v[4].asString() : "greater");
+    if (fn == "_wilcoxon_critical") {
+        const auto c = wilcoxonCritical(v[0].asInt(), d(1, 0.05));
+        return c < 0 ? mg::Json() : mg::Json(c);
+    }
+    auto reps = [&](std::size_t i) { return i < v.size() ? static_cast<int>(v[i].asInt()) : kPowerReps; };
+    auto seed = [&](std::size_t i) { return i < v.size() ? static_cast<std::uint64_t>(v[i].asInt()) : kPowerSeed; };
+    if (fn == "power_wilcoxon") return powerWilcoxon(v[0].asInt(), d(1, 0), d(2, 0.05), reps(3), seed(4));
+    if (fn == "power_sign") return powerSign(v[0].asInt(), d(1, 0), d(2, 0.05), reps(3), seed(4));
+    if (fn == "size_entry") {
+        mg::Json o = mg::Json::object();
+        o["sizing"] = sizeEntry(v[0].asString(), reps(1), seed(2), v.size() > 3 ? v[3].asBool() : true);
+        const auto problem = freezeProblem(o["sizing"]);
+        o["freeze_problem"] = problem ? mg::Json(*problem) : mg::Json();
+        return o;
+    }
+    throw std::logic_error("no C++ port bound for " + fn);
+}
+
+int powerChecks(const std::string& pinsDir, const std::string& referencePath) {
+    mg::Json pins, ref;
+    if (!loadJson(pinsDir + "/power.json", pins) || !loadJson(referencePath, ref)) {
+        std::fprintf(stderr, "r7_stats_power: cannot read %s/power.json or %s\n", pinsDir.c_str(), referencePath.c_str());
+        return 1;
+    }
+    std::string running, pinned;
+    decideCrt(pinsDir, "", running, pinned);
+    int calls = 0;
+    for (const auto& c : pins["calls"].asArray()) {
+        ++calls;
+        const std::string fn = c["function"].asString();
+        const std::string what = fn + c["args"].dump();
+        try {
+            const mg::Json got = powerCall(fn, c["args"]);
+            std::string where;
+            expect(!c.contains("error") && sameJson(got, c["result"], where), what + (c.contains("error") ? ": expected " + c["error"].asString() : where));
+        } catch (const std::domain_error& e) {  // pyDiv: Python's ZeroDivisionError
+            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
+        } catch (const std::logic_error& e) {
+            expect(false, what + ": " + e.what());
+        } catch (const std::exception& e) {
+            expect(c.contains("error") && c["error"].asString() == e.what(), what + ": raised " + e.what());
+        }
+    }
+    // power_reference.json (test_power.py rules): exact cases within 0.01 or their own tolerance, simulated cases within
+    // three combined Monte Carlo SEs, and the critical W+ of every Wilcoxon case
+    int cases = 0;
+    for (const auto& c : ref["cases"].asArray()) {
+        ++cases;
+        using namespace mg::xstats;
+        const std::string k = c["kind"].asString();
+        const double tol = c.contains("tolerance") ? c["tolerance"].asDouble() : 0.01;
+        const std::string what = "power_reference " + c.dump();
+        if (k == "wilcoxon") {
+            const mg::Json r = powerWilcoxon(c["n"].asInt(), c["effect"].asDouble(), c["alpha"].asDouble());
+            const double t = 3 * std::sqrt(std::pow(r["mc_se"].asDouble(), 2) + std::pow(c["mc_se"].asDouble(), 2));
+            expect(std::fabs(r["power"].asDouble() - c["power"].asDouble()) <= t, what + ": power " + r["power"].dump());
+            expect(wilcoxonCritical(c["n"].asInt(), c["alpha"].asDouble()) == c["critical"].asInt(), what + ": critical W+");
+        } else if (k == "sign") {
+            const mg::Json r = powerSign(c["n"].asInt(), c["effect"].asDouble(), c["alpha"].asDouble());
+            expect(std::fabs(r["power"].asDouble() - c["power"].asDouble()) <= std::max(0.01, 3 * r["mc_se"].asDouble()), what + ": power " + r["power"].dump());
+        } else if (k == "mcnemar") {
+            const double g = powerMcnemar(c["n"].asInt(), c["p_b"].asDouble(), c["p_c"].asDouble(), c["alpha"].asDouble())["power"].asDouble();
+            expect(std::fabs(g - c["power"].asDouble()) <= tol, what);
+        } else if (k == "wilson_halfwidth") {
+            expect(std::fabs(wilsonHalfwidth(c["n"].asInt(), c["p"].asDouble()) - c["value"].asDouble()) <= tol, what);
+        } else if (k == "tost") {
+            const double g = powerTost(c["n"].asInt(), c["margin"].asDouble(), c["effect"].asDouble(), 1.0, c["alpha"].asDouble())["power"].asDouble();
+            expect(std::fabs(g - c["power"].asDouble()) <= tol, what);
+        } else if (k == "retrodesign") {
+            const mg::Json r = retrodesign(c["true_effect"].asDouble(), c["se"].asDouble(), c["alpha"].asDouble());
+            for (const char* f : {"power", "type_s", "type_m"}) expect(std::fabs(r[f].asDouble() - c[f].asDouble()) <= tol, what + ": " + f);
+        } else {
+            expect(false, what + ": unknown kind");
+        }
+    }
+    // entry ids and the entry text reader (stats.py main and freeze.py entry_texts)
+    using mg::xstats::normalizeEntryId;
+    expect(normalizeEntryId("E2").value_or("") == "E02" && normalizeEntryId("e-02").value_or("") == "E02" &&
+               normalizeEntryId("EE--007").value_or("") == "E07" && normalizeEntryId("E123").value_or("") == "E123",
+           "entry id normalization");
+    expect(!normalizeEntryId("E-x") && !normalizeEntryId("E") && !normalizeEntryId("2a"), "entry id refusals");
+    const std::string file = "# t\r\n## E02\r\n- **Units, sample size and power or precision**: n = 9, d 0.4 \r\n- **Other**: x\r\n## E03 \nno fields\n## E02x\n- **Units, sample size and power or precision**: wrong\n";
+    expect(mg::xstats::entryField(file, "E02").value_or("?") == "n = 9, d 0.4", "entry field read with CRLF and strip");
+    expect(mg::xstats::entryField(file, "E03").value_or("?").empty(), "entry without the field reads as empty");
+    expect(!mg::xstats::entryField(file, "E04"), "missing entry");
+    expect(mg::xstats::pyReprString("E-x") == "'E-x'" && mg::xstats::pyReprString("it's") == "\"it's\"", "Python repr of the id");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_power: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_power: OK (%d stats.py pins, %d power_reference cases, %d checks)\n", calls, cases, checked);
+    return 0;
+}
+
+// ---------------------------------------------------------------- MG-904 multiverse / specification curve
+// The curve's indent-2 json.dumps bytes and the SVG bytes hash to the stats.py pins (same keys, types and float bits);
+// planted labels from multiverse_reference.json; baseline identity on the hand-built tables (FR-008).
+int multiverseChecks(const std::string& pinsDir, const std::string& referencePath, const std::string& dataDir) {
+    using namespace mg::xstats;
+    mg::Json pins, ref;
+    if (!loadJson(pinsDir + "/multiverse.json", pins) || !loadJson(referencePath, ref)) {
+        std::fprintf(stderr, "r7_stats_multiverse: cannot read %s/multiverse.json or %s\n", pinsDir.c_str(), referencePath.c_str());
+        return 1;
+    }
+    int cases = 0;
+    for (const auto& c : pins["cases"].asArray()) {
+        ++cases;
+        const std::string name = c["name"].asString();
+        const bool inline_ = c.contains("declaration");
+        const mg::Json decl = inline_ ? c["declaration"] : ref["cases"][name]["declaration"];
+        const mg::Json rows = inline_ ? c["rows"] : ref["cases"][name]["raw"]["rows"];
+        try {
+            const auto problems = validateMultiverse(decl, rows);
+            mg::Json got = mg::Json::array();
+            for (const auto& x : problems) got.push(mg::Json(x));
+            expect(got == c["problems"], name + ": validate_multiverse " + got.dump() + " vs " + c["problems"].dump());
+            const mg::Json curve = specificationCurve(decl, rows, c["frozen_estimate"]);
+            expect(mg::sha256Hex(pyJsonDumps(curve, 2)) == c["curve_sha256"].asString(), name + ": curve differs from stats.py:\n" + pyJsonDumps(curve, 2).substr(0, 3000));
+            expect(mg::sha256Hex(curveSvg(curve)) == c["svg_sha256"].asString(), name + ": svg differs from stats.py:\n" + curveSvg(curve).substr(0, 1500));
+            if (!inline_) {
+                const mg::Json& rc = ref["cases"][name];
+                const mg::Json& s = curve["summary"];
+                if (rc.contains("expected_label")) expect(s["label"].asString() == rc["expected_label"].asString(), name + ": label from construction");
+                if (rc.contains("expected_same_sign_share"))
+                    expect(std::fabs(s["same_sign_share"].asDouble() - rc["expected_same_sign_share"].asDouble()) < 1e-12, name + ": same-sign share");
+                expect(s["n"].asInt() == rc["expected_n"].asInt(), name + ": n");
+                if (rc.contains("expected_n_full")) expect(curve["n_full"].asInt() == rc["expected_n_full"].asInt() && curve["sampled"].asBool(), name + ": sample");
+            }
+        } catch (const std::exception& e) {
+            expect(false, name + ": raised " + e.what());
+        }
+    }
+    for (const char* file : {"multiverse-baseline-hl.json", "multiverse-baseline-mean.json"}) {
+        mg::Json doc;
+        expect(loadJson(dataDir + "/" + file, doc), std::string(file) + " readable");
+        const mg::Json curve = specificationCurve(doc["declaration"], doc["raw"]["rows"], doc["declaration"]["frozen_estimate"]);
+        int prereg = 0;
+        for (const auto& sp : curve["specifications"].asArray())
+            if (sp["preregistered"].asBool()) {
+                ++prereg;
+                expect(sp["estimate"].type() == mg::Json::Type::Double && sp["estimate"].asDouble() == doc["declaration"]["frozen_estimate"].asDouble(),
+                       std::string(file) + ": preregistered estimate " + sp["estimate"].dump() + " != frozen " + doc["declaration"]["frozen_estimate"].dump());
+            }
+        expect(prereg == 1, std::string(file) + ": one preregistered specification");
+    }
+    // formatting helpers (Python format specs and html.escape)
+    expect(pyFormatG(0.000123456, 3) == "0.000123" && pyFormatG(12345.0, 3) == "1.23e+04" && pyFormatG(-0.0, 3) == "-0" && pyFormatG(100.0, 3) == "100" &&
+               pyFormatG(1000.0, 3) == "1e+03" && pyFormatG(0.00001234, 3) == "1.23e-05",
+           "format .3g");
+    expect(pyFormatFixed(2.675, 2) == "2.67" && pyFormatFixed(-0.0001, 2) == "-0.00" && pyFormatFixed(720.0, 0) == "720", "format .2f/.0f");
+    expect(htmlEscape("a<b>&\"'") == "a&lt;b&gt;&amp;&quot;&#x27;", "html.escape");
+    expect(pyJsonDumps(mg::Json::parse(R"({"b": [1, 2.0, "\u00e9\ud83c\udfb5"], "a": {}, "c": []})").value(), -1) ==
+               R"({"a":{},"b":[1,2.0,"\u00e9\ud83c\udfb5"],"c":[]})",
+           "json.dumps compact with ensure_ascii");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_multiverse: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_multiverse: OK (%d curves and SVGs equal to stats.py, 2 baseline tables, %d checks)\n", cases, checked);
+    return 0;
+}
+
+// ---------------------------------------------------------------- MG-905 validation and the coverage simulation
+// Expected values: the reference files, the committed coverage record (written by stats.py validate --simulate) and
+// planted edits of a copy of the reference folder.
+std::string readAll(const std::string& path) {
+    std::ifstream in(path, std::ios::binary);
+    std::ostringstream ss;
+    ss << in.rdbuf();
+    std::string t = ss.str(), out;
+    for (char ch : t)
+        if (ch != '\r') out += ch;  // the committed files may be checked out with CRLF
+    return out;
+}
+
+int validateChecks(const std::string& refDir, const std::string& recordPath, const std::string& workDir) {
+    namespace fs = std::filesystem;
+    using namespace mg::xstats;
+    mg::Json record;
+    if (!loadJson(recordPath, record)) {
+        std::fprintf(stderr, "r7_stats_validate: cannot read %s\n", recordPath.c_str());
+        return 3;
+    }
+    // 1. every id validated with its reference case count, bound to a C++ function, one deviation per id
+    const mg::Json doc = validatedMethodsDocument(refDir, record);
+    int ids = 0;
+    for (const auto& b : methodBindings()) {
+        ++ids;
+        mg::Json ref;
+        expect(loadJson(refDir + "/" + b.id + ".json", ref), b.id + ": reference readable");
+        const mg::Json row = doc["methods"][b.id];
+        expect(row["status"].asString() == "validated", b.id + ": validated (" + row["failures"].dump() + ")");
+        expect(row["cases"].asInt() == static_cast<std::int64_t>(ref["cases"].size()) && row["cases"].asInt() > 0, b.id + ": case count");
+        expect(row["oracle"].asString() == ref["function"].asString(), b.id + ": oracle is the reference file's stats.py function");
+        expect(row["function"].asString().rfind("mg::xstats::", 0) == 0 && row["command"].asString().rfind("studio stats ", 0) == 0,
+               b.id + ": bound to a C++ function and a command");
+        int dev = 0;
+        for (const auto& d : doc["deviations"].asArray())
+            if (d["id"].asString() == b.id) {
+                ++dev;
+                expect(d["old"].asString() == "stats.py:" + ref["function"].asString() && d["new"].asString() == row["function"].asString() &&
+                           d["date"].asString() == "2026-12-07",
+                       b.id + ": deviation old/new/date");
+            }
+        expect(dev == 1, b.id + ": exactly one deviation");
+    }
+    expect(ids == 20 && doc["methods"].size() == 20 && doc["deviations"].size() == 20, "20 ids");
+    expect(doc["methods"]["cluster_bootstrap_ci"]["min_clusters"] == record["min_clusters"], "min_clusters from the record");
+    // 2. no record: the cluster bootstrap fails with the stats.py text
+    const mg::Json noRecord = validatedMethodsDocument(refDir, mg::Json());
+    const mg::Json cb = noRecord["methods"]["cluster_bootstrap_ci"];
+    expect(cb["status"].asString() == "failed" && cb["failures"].size() >= 1 &&
+               cb["failures"].asArray().back().asString() == "no simulated cluster count reaches coverage 0.93",
+           "no record: cluster_bootstrap_ci failed");
+    expect(noRecord["notes"]["wilson_ci_clustered"].asString().find("coverage nan, not simulated") != std::string::npos, "no record: Wilson note");
+    // 3. planted: fisher_exact expectation + 1e-4 fails with the stats.py text; a missing file is unreadable
+    std::error_code ec;
+    const fs::path work = fs::path(workDir) / "r7_stats_validate";
+    fs::remove_all(work, ec);
+    fs::create_directories(work, ec);
+    fs::copy(refDir, work, fs::copy_options::recursive | fs::copy_options::overwrite_existing, ec);
+    mg::Json fisher;
+    loadJson((work / "fisher_exact.json").string(), fisher);
+    mg::Json cases = fisher["cases"];
+    mg::Json first = cases.asArray()[0];
+    std::string key;
+    double want = 0.0;
+    for (const auto& [k, v] : first["expect"].asObject())
+        if (key.empty() && v.isNumber()) {
+            key = k;
+            want = v.asDouble() + 1e-4;
+        }
+    mg::Json ex = first["expect"];
+    ex[key] = want;
+    first["expect"] = ex;
+    mg::JsonArray arr = cases.asArray();
+    arr[0] = first;
+    fisher["cases"] = mg::Json(arr);
+    {
+        std::ofstream out(work / "fisher_exact.json", std::ios::binary | std::ios::trunc);
+        out << fisher.dump();
+    }
+    fs::remove(work / "holm.json", ec);
+    const mg::Json planted = validatedMethodsDocument(work.string(), record);
+    const mg::Json pf = planted["methods"]["fisher_exact"];
+    const std::string prefix = first["name"].asString() + ": " + key + " = ";
+    const double tol = first.contains("tolerance") ? first["tolerance"].asDouble() : kToleranceClosed;
+    const std::string suffix = ", expected " + pyRepr(want) + " (tolerance " + pyFormatG(tol) + ")";
+    const std::string text = pf["failures"].size() ? pf["failures"].asArray()[0].asString() : "";
+    expect(pf["status"].asString() == "failed" && pf["failures"].size() == 1 && text.rfind(prefix, 0) == 0 && text.size() > suffix.size() &&
+               text.compare(text.size() - suffix.size(), suffix.size(), suffix) == 0,
+           "planted fisher_exact + 1e-4 fails: " + text);
+    const mg::Json ph = planted["methods"]["holm"];
+    expect(ph["status"].asString() == "failed" && ph["cases"].asInt() == 0 && ph["failures"].size() == 1 &&
+               ph["failures"].asArray()[0].asString() == "reference file unreadable: FileNotFoundError",
+           "missing holm.json is unreadable");
+    int stillValid = 0;
+    for (const auto& [id, row] : planted["methods"].asObject()) stillValid += row["status"].asString() == "validated";
+    expect(stillValid == 18, "the other 18 ids stay validated");
+    fs::remove_all(work, ec);
+    // 4. the full coverage simulation equals the committed record byte for byte
+    const mg::Json sim = runSimulation();
+    const std::string bytes = pyJsonDumps(sim, 1) + "\n";
+    expect(bytes == readAll(recordPath), "simulated record equals " + fs::path(recordPath).filename().string() + " byte for byte");
+    if (failures) {
+        std::fprintf(stderr, "r7_stats_validate: %d of %d checks failed\n", failures, checked);
+        return 1;
+    }
+    std::printf("r7_stats_validate: OK (20/20 ids validated, planted failures detected, simulation record identical, %d checks)\n", checked);
+    return 0;
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
     if (argc >= 3) {
         const std::string mode = argv[1];
-        if (mode == "portable_math") return portableMath(argv[2]);
+        if (mode == "python_math") {  // chore C42 (was portable_math): [--crt RUNTIME] [--plant erfc5]
+            std::string forced, plant;
+            for (int k = 3; k + 1 < argc; k += 2) {
+                if (std::string(argv[k]) == "--crt") forced = argv[k + 1];
+                if (std::string(argv[k]) == "--plant") plant = argv[k + 1];
+            }
+            return pythonMath(argv[2], forced, plant);
+        }
+        if (mode == "python_math_dump" && argc >= 4) return pythonMathDump(argv[2], argv[3]);
         if (mode == "python_rng") return pythonRng(argv[2]);
         if (mode == "draw_order") return drawOrder(argv[2]);
         if (mode == "paired")  // MG-899
@@ -478,10 +838,16 @@ MG_TEST_MAIN_ARGS(r7_stats_check, int argc, char** argv) {
             return referenceFiles(argv[2], {"holm", "bh_fdr"}, "r7_stats_adjust");
         if (mode == "bootstrap")  // MG-902
             return referenceFiles(argv[2], {"percentile_bootstrap_ci", "cluster_bootstrap_ci"}, "r7_stats_bootstrap");
+        if (mode == "power" && argc >= 4)  // MG-903: <pins dir> <power_reference.json>
+            return powerChecks(argv[2], argv[3]);
+        if (mode == "multiverse" && argc >= 5)  // MG-904: <pins dir> <multiverse_reference.json> <data dir>
+            return multiverseChecks(argv[2], argv[3], argv[4]);
+        if (mode == "validate" && argc >= 5)  // MG-905: <reference dir> <coverage record> <work dir>
+            return validateChecks(argv[2], argv[3], argv[4]);
         if (mode == "association")  // MG-901
             return referenceFiles(argv[2], {"spearman", "kendall_tau_b", "icc_oneway", "mann_whitney_auc", "cohen_kappa", "cluster_mean_t"},
                                   "r7_stats_association");
     }
-    std::fprintf(stderr, "usage: r7_stats_check portable_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir>\n");
+    std::fprintf(stderr, "usage: r7_stats_check python_math|python_rng|draw_order <pins dir> | paired|proportion|association|adjust|bootstrap <reference dir> | power <pins dir> <power_reference.json>\n");
     return 2;
 }

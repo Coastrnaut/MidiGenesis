@@ -22,7 +22,43 @@ add_library(mg_evidence_lib STATIC
     equiv_export.cpp
     equiv_run.cpp
     equiv_report.cpp
-    equiv_commands.cpp)
+    equiv_commands.cpp
+    freeze.cpp
+    freeze_commands.cpp
+    pyvalue.cpp
+    runner_checks.cpp
+    deviations.cpp
+    runner_commands.cpp
+    build_record.cpp
+    build_commands.cpp
+    pyfmt.cpp
+    entries.cpp
+    results.cpp
+    cards.cpp
+    results_commands.cpp
+    zipstore.cpp
+    bundle.cpp
+    lineage.cpp
+    bundle_commands.cpp
+    claims.cpp
+    tables.cpp
+    claims_commands.cpp
+    # Round 7 OA: mg_evidence run (MG-951 runner Context, MG-952 rendering)
+    run_state.cpp
+    run.cpp
+    run_steps.cpp
+    run_render.cpp
+    run_prereg.cpp
+    journal.cpp
+    runall.cpp
+    # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
+    entries/pyjson.cpp
+    entries/recorded.cpp
+    entries/entry.cpp
+    entries/e02.cpp
+    entries/e17.cpp
+    entries/e29.cpp
+    entries/e59.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
@@ -31,6 +67,10 @@ mg_apply_flags(mg_evidence_lib)
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+
+# MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence
+# links no network library.
+add_subdirectory(poll)
 
 include(MidiGenesisQtFreeGuard)
 cmake_language(DEFER DIRECTORY "${PROJECT_SOURCE_DIR}" CALL mg_assert_qt_free mg_evidence)

@@ -50,6 +50,12 @@ function(mg_apply_flags target)
         # contraction, so seeded floating-point results (and the notes made from them) round as on MSVC /fp:precise.
         # No fast-math, -Ofast or host-specific code generation anywhere (CTest governance.r7_fp_flags).
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -ffp-contract=off)
+        # Clang (and AppleClang) warns under -Wextra about aggregate initializers that leave trailing members to their
+        # default member initializers, a deliberate, well-defined idiom used at about 400 sites; GCC and MSVC /W4 do not
+        # warn there. Off for Clang only, so the other warnings keep their meaning (docs/lab/macos.md MAC-WARN-001).
+        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+            target_compile_options(${target} PRIVATE -Wno-missing-field-initializers)
+        endif()
         if(MIDIGENESIS_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
