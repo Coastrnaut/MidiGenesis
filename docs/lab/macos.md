@@ -784,6 +784,27 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 20:22 EST, Mac: **integ `9224cfb60` merged; the MAC-RUN-014 note and the three W5 Darwin-only rows,
+  one commit each, for the lead to pick.**
+  - `cd93c1cb6`: the MAC-RUN-014 note in "Toolchain and dependencies" (use the official Qt kit with bundled SQLite;
+    Homebrew Qt links Apple's libsqlite3). This file only.
+  - `01a7a914c` (`tests/cli/studio/core/qt_path_test.cmake`): a new `CMAKE_HOST_APPLE` branch strips Qt entries
+    (`QtCore.framework`, `libQt6Core*.dylib`) from `DYLD_LIBRARY_PATH` and `DYLD_FRAMEWORK_PATH`. The Windows and Linux
+    branches are byte-identical, and the env arguments only gain an empty unquoted `${_env_extra}` there.
+    - **Checked:** with Homebrew's Qt folder planted in `DYLD_FRAMEWORK_PATH`, the test prints "removed 1 Qt
+      folder(s)", both programs start through their RPATH, and it passes.
+  - `db490261b` (`include/midigenesis/core/platform.h`): comments only. They name the macOS source of each seam
+    function (HOST_CPU_LOAD_INFO, task_info `phys_footprint`/`resident_size`/`resident_size_peak`/
+    `ledger_phys_footprint_peak`, sysctl `machdep.cpu.brand_string`, `proc_listallpids` + `proc_pidpath`) and add
+    `"task_info"` to the documented `source` values. No code changes, lines stay ≤ 120.
+  - `5a6cd953d` (`src/qt/projectm_library.cpp`): inside `#ifdef __APPLE__`, the not-a-library refusal says "is not a
+    macOS dynamic library (Mach-O arm64 image with a .dylib name)", which is what `kHostLibraryFormat` checks there. The
+    Linux text is unchanged; Windows does not compile this branch. The visual and projectM tests and
+    `qt.r7_linux_services` pass (11/11).
+  - **W2 on F3 + F4:** a local, unpushed worktree at integ + `integ/f3-product` (`cb77d71f3`) + `integ/f4-numeric`
+    (`669290eca`) is building. Both merge cleanly. F4 has the per-runtime mechanism and a glibc set but no macOS set,
+    so I expect a pin-recording request. Results follow, including MAC-RUN-010 with the real TMPDIR.
+
 - 2026-12-07 19:53 EST, Mac: **W1 and W2 on integ `4db4719dd` (= `8d3995e2f` for the build), plus the W4 cache fix.**
   The setup was a clean `build/macos-w1` from the preset (26.0, no override; Homebrew Qt 6.12.1), the full offscreen
   ctest, `--timeout 900` and a canonical TMPDIR.
