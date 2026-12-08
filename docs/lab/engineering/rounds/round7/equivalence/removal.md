@@ -1,13 +1,11 @@
 # Removal of the duplicated experiment Python: equivalence log (MG-965)
 
-Status: partial (2026-12-08, feat/mg-963-965-wrappers). Done: T001 and T002 (this page), T003-T006
-(`governance.r7_experiment_scripts`), T010 (corpus.py retained, unchanged), T016 (scripts/experiments/README.md layout
-section). Open, with the reason: T007 (smf.py), T008 (validity.py sections) and T011 (`realise` bodies) need the
-importers in tests/r6/eNN converted in the same commit, which is the slot-5 entry agent's area; T009 (freeze.py) is
-parked for a lead decision because freeze.py is in the registration diff of MG-963/964 (left byte-identical) and its
-`check`/`write` importers include tests/r6/eNN files; T012 (thin_wrappers enforce) waits on T007-T009, since the
-remaining smf.py, validity.py and freeze.py logic sites would fail in enforce mode; T013-T015 and T017 follow the
-deletions (T014 and T017 are test runs: the lead's batch gate).
+Status: partial (2026-12-08, feat/mg-965-remove-python from main 7395f3fc7). Done: T001 and T002 (this page), T003-T006
+(`governance.r7_experiment_scripts`), T010 (corpus.py retained, unchanged), T011 (no helper copy left; `realise`
+variants kept, FR-003), T012 (`governance.r7_thin_wrappers` enforced with named residuals), T015 (hashes below,
+`mg_evidence freeze check`: `frozen: OK`), T016 (scripts/experiments/README.md layout section). Parked (lead decision,
+reversible, section "Why T007-T009 stay parked"): T007 (smf.py), T008 (validity.py sections), T009 (freeze.py); T013
+follows them (MG-965 has deleted no Python yet, so no silent default or raise is mapped).
 
 ## Proof gate (T001, FR-004, FR-007)
 
@@ -52,3 +50,30 @@ Git blob id (line-end independent) and the sha256 of the working-copy bytes on W
 
 `stored_subset` is not a top-level function of e48/analysis.py at this revision (nothing to hash separately; it is
 covered by the file hash). None of these files is edited by MG-965's commits so far (T015 recomputes them).
+
+## Why T007-T009 stay parked (2026-12-08, after the MG-976..982 merge)
+
+The entry-test conversions MG-976..982 are merged, but their old harnesses stay on disk (each feature's
+evidence/kept-old-files.md, its T030-class deletion task open) until the lead's gate runs the old-side mutation
+comparison, and specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43/evidence/mutation-run.cmake copies
+`<ROOT>/scripts/experiments` into each case and says "Run before the removal commit (the old .py files must exist)".
+So the proof gate of these rows does not hold yet (FR-007: the code stays as a named exemption):
+
+| Row | What still loads it at 7395f3fc7 | Unblocked by |
+|---|---|---|
+| smf.py (T007) | tests/r6/e02/test_e02.py and tests/r6/e64/test_e64.py (OLD_HARNESS, mutation old side), tests/r6/e02/test_e02_entry.py (`import smf`, registered `research.r7_equiv_e02`), tests/r6/e01/test_e01_entry.py (T031 old-behaviour print) | the MG-976/977/978 T030-class deletions after the old-side mutation runs; then test_e02_entry.py's one `smf.read` moves to `studio smf dump` or the wave-2 oracle export |
+| validity.py sections (T008) | the registered `governance.r6_theory_definitions_frozen`, `r6_theory_fixtures_manifest`, `r6_theory_definitions_v2`, `r6_critique_validation_set`, `r6_paraphrase_set`, `r6_paraphrase_targets`, `r6_paraphrase_typology`, `r6_brief_robustness_selftest` (all `python -I validity.py ... --self-test`), e51/e52 analysis (named exemptions) and the kept old harnesses of e41, e43, e44 | converting those registrations to the `studio theory fixtures`/critique/paraphrase commands with the same names and pass lines, and the MG-978/982 old-side mutation runs |
+| freeze.py (T009) | a protected file of FR-011 (hash below, must not change), imported by run_experiment.py, studio.py, evidence.py, corpus.py (byte-identical E48 pin) and about 35 test files, and the subprocess script of the converted runner harness (MG-972, lead rule T4) | a lead decision: the protected-file hash and the slimming cannot both hold |
+
+`governance.r7_thin_wrappers` names freeze.py, validity.py, run_experiment.py and studio.py as residuals with these
+reasons (tests/governance/r7/thin_wrappers_retained.txt); smf.py has no logic site of that check's categories.
+
+## Protected files after the MG-965 changes (T015, FR-011, FR-012)
+
+Recomputed at 00bc5ba85 (feat/mg-965-remove-python): every git blob id and working-copy sha256 of the T002 table is
+equal, except docs/lab/paper/deviations.md (blob bd6cb0970e2e, sha256
+db9316cc973f3f6202bf95a47d22f553cc80ff5d412b2c652bc7f73448f9286a), which main changed in eb617db13 (research, X38
+funding source, owner-approved) after 89c029fc1; MG-965's diff against main touches 0 bytes of it or of any other
+protected file. e48 `load_stored` (the def through the next top-level def, LF line ends) still hashes to
+59ec20b4b72cb700058b43a21595467aa0d98ea3d942de45cc8d0ad5382d4a55. `mg_evidence freeze check --root .` (Release build of
+this branch): exit 0, `frozen: OK`.

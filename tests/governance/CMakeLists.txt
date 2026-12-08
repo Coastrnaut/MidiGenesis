@@ -612,10 +612,10 @@ foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags e
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
 # MG-961 (Round 7 OD): the Python under scripts/experiments outside the retained set only parses arguments and calls
-# the executables; report-only (-DMODE=report) until the removal feature MG-965 switches the registration to enforce.
+# the executables; enforced (-DMODE=enforce) from the removal feature MG-965 on, with the named residuals of thin_wrappers_retained.txt.
 add_test(NAME governance.r7_thin_wrappers
          COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_thin_wrappers"
-                 -DMODE=report -P "${CMAKE_CURRENT_LIST_DIR}/r7/thin_wrappers_test.cmake")
+                 -DMODE=enforce -P "${CMAKE_CURRENT_LIST_DIR}/r7/thin_wrappers_test.cmake")
 set_tests_properties(governance.r7_thin_wrappers PROPERTIES TIMEOUT 300 LABELS governance
                      PASS_REGULAR_EXPRESSION "r7_thin_wrappers: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
