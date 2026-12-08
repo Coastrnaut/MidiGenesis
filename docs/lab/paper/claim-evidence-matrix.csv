@@ -71,7 +71,7 @@ C03,C03-R4,arxiv:2002.06305,Dodge2020finetuning,Abstract; Sec 3 'The large impac
 C03,C03-R4,arxiv:2606.20536,Dufour2026the,Abstract and Sec 1 (PDF pp.1-2); Sec 4.1 (PDF p.5); Sec 4.4 (PDF pp.8-9); Sec 5 limitations and outlook (PDF p.11),indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,doi:10.1109/icassp48485.2024.10446663,Gui2024adaptingx,"Sec 1 and Sec 3.3 with Fig. 1, PDF p.1-2",indirect,independent-review-round17-rev02,supports,True
 C03,C03-R4,arxiv:2412.07948,Retkowski2024frechet,"Figs. 2-3, PDF p.3; feature distribution estimation and Figs. 5-6, PDF p.5-6",indirect,independent-review-round17-rev02,supports,True
-C04,C04-R1,doi:10.5281/zenodo.14877425,Deng2024composerxx,"Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6",direct,independent-review-round17-rev02,supports,True
+C04,C04-R1,doi:10.5281/zenodo.14877425,Deng2024composerxx,"Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)",direct,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.18653/v1/2024.acl-long.810,Qian2024chatdev,"Sec 4.2, Table 4 (row Roles) vs Table 1",indirect,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.1145/3672459,Dong2024selfcollaboration,"Sec 4.3 (RQ2), Table 4; Sec 4.6.2 cost",indirect,independent-review-round17-rev02,supports,True
 C04,C04-R1,doi:10.18653/v1/2024.naacl-long.15,Wang2024unleashing,"Sec 3 baselines (p. 260); Sec 3.1 and Table 2 (p. 261); Sec 3.4 and Fig. 6; Sec 4 ""Dynamic personas v.s. fixed personas"", Fig. 7b",direct,independent-review-round17-rev02,supports,True
@@ -389,7 +389,7 @@ C16,C16-R3,doi:10.3389/fdigh.2018.00025,CancinoChacn2018computational,Sec 3.1.2.
 C16,C16-R3,doi:10.1007/s00521-018-3758-9,Oore2020this,"Sec 5.1.2 (Quantization: Timing, Dynamics), arXiv v1 p. 16; Sec 6.2 and Table 1, arXiv v1 p. 18",indirect,independent-review-round17-rev02,supports,True
 C16,C16-R3,doi:10.1038/s42005-022-00995-z,Nelias2022downbeat,"Abstract; Results Fig. 1-2 (p. 3), experiment and Fig. 4, Table 1 (pp. 4-5); Methods (online experiments, 19 semiprofessional and 18 professional musicians)",direct,independent-review-round17-rev02,supports,True
 C16,C16-R4,ismir:2004-151,Gouyon2004dance,"Abstract; Sec 1 and Table 1 (tempo ranges), Fig. 1; Sec 4 (Experiments) and Sec 5",indirect,independent-review-round17-rev02,supports,True
-C16,C16-R4,ismir:2004-165,Dixon2004towards,"Table 1 (metre/tempo per genre, p. 2); Sec 4.1 and Tables 2-3 (rhythmic patterns alone, p. 5); Sec 4.3 and Tables 4-5 (all features, p. 6); Sec 6 Conclusion (p. 7)",indirect,independent-review-round17-rev02,supports,True
+C16,C16-R4,ismir:2004-165,Dixon2004towards,"Table 1 (metre/tempo per genre, p. 2); Sec 4.1 and Tables 2-3 (rhythmic patterns alone, pp. 5-6); Sec 4.3 and Tables 4-5 (all features, pp. 6-7); Sec 6 Conclusion (p. 7)",indirect,independent-review-round17-rev02,supports,True
 C16,C16-R4,doi:10.1007/s00521-018-3849-7,Yang2020on,"Sec 4.1 (Exp. 1), Table 2, Fig. 3",direct,independent-review-round17-rev02,supports,True
 C16,C16-R4,doi:10.1038/s42005-022-00995-z,Nelias2022downbeat,Fig. 1 and Fig. 2 with text (p. 3): downbeat delay and swing ratio as functions of tempo across Weimar Jazz Database pieces,direct,independent-review-round17-rev02,supports,True
 C16,C16-R4,doi:10.3389/fdigh.2017.00020,Srinivasamurthy2017aspects,"Sec 1.3 (tempo classes, p. 5); Sec 2.1 text (p. 6); Tables 4-5 (p. 8)",indirect,independent-review-round17-rev02,supports,True

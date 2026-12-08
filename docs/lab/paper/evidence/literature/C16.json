@@ -1289,8 +1289,8 @@
      "venue": "Frontiers in Digital Humanities 5:25",
      "doi": "10.3389/fdigh.2018.00025",
      "arxiv": "",
-     "locator": "Sec 2 (p. 3, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)",
-     "finding": "The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 3); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).",
+     "locator": "Sec 2 (p. 4, definition and most common descriptors); Sec 3.1.2.1 (p. 6, MIDI velocity); Sec 4.1.2 (articulation and pedalling)",
+     "finding": "The most common expressive descriptors relate to loudness, expressive tempo and timing, and articulation (p. 4); most models encode dynamics as note-wise MIDI velocity (Sec 3.1.2.1); not all generative models model articulation, and no data-driven generative system had modelled pedalling (Sec 4.1.2).",
      "bearing": "Contradicts the wording 'the standard measurable parameters' (verifier: contradicts, direct): velocity and timing are standard, but articulation is listed with them, so C16-R3 is narrowed to 'among the most common', not reversed. Same review as the C16-R3 link (Sec 3.1.2.1) and the earlier contrary entries (Secs 3.1.1, 4.1.3).",
      "limitations": "Review of piano-dominated performance-rendering literature to 2018; descriptive statement.",
      "directness": "direct",
@@ -1445,7 +1445,7 @@
      "url": "https://archives.ismir.net/ismir2004/paper/000165.pdf",
      "version": "published",
      "access": "full_text",
-     "locator": "Table 1 (metre/tempo per genre, p. 2); Sec 4.1 and Tables 2-3 (rhythmic patterns alone, p. 5); Sec 4.3 and Tables 4-5 (all features, p. 6); Sec 6 Conclusion (p. 7)",
+     "locator": "Table 1 (metre/tempo per genre, p. 2); Sec 4.1 and Tables 2-3 (rhythmic patterns alone, pp. 5-6); Sec 4.3 and Tables 4-5 (all features, pp. 6-7); Sec 6 Conclusion (p. 7)",
      "finding": "Bar-length rhythmic patterns alone classified 8 ballroom genres at up to 50% (baseline 16%), and 96% combined with other features, indicating genre-specific rhythm patterns.",
      "entailment": "Bar-length energy patterns carry genre information in one ballroom corpus (50% alone against a 16% baseline), but they are mostly redundant with tempo and the other features.",
      "context": "Same ballroom corpus, audio-derived patterns.",
@@ -1875,7 +1875,11 @@
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; REV-02 objection R1 confirmed: metre tokens do not establish perceived meter): reasons[C16-R1] revised_text was: '(attack, envelope, sample start).'; now: '(attack, envelope, sample start); no counted link measures perceived metre.'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; links 389, 390, 393, 394 indirect; link 389 ranges prescribed, finding overstated): reasons[C16-R4] revised_text was: 'Because tempo and rhythm statistics differ by style and tempo,'; now: 'Because tempo and rhythm statistics differ by style and tempo (four of the six counted links are indirect audio corpora, and one study's style tempo ranges were taken from instructional sources, not measured),'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; REV-02 objection R4 confirmed: hardcoded genre thresholds are design choices): reasons[C16-R4] revised_text was: 'the ranges are hand-set defaults whose'; now: 'the ranges are hand-set design defaults, not validated style norms, whose'",
-  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Toulmin check: MuseGAN's shuffled-pairing check and Salem et al. warrant a reporting rule, not a practice; the manuscript lists onset alignment against shuffled pairings only as a blocked RQ04 measure, so no reported cross-part metric with these references exists.): reasons[C16-R2] revised_text was: 'so each cross-part metric is reported with'; now: 'so each cross-part metric should be reported with'"
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Toulmin check: MuseGAN's shuffled-pairing check and Salem et al. warrant a reporting rule, not a practice; the manuscript lists onset alignment against shuffled pairings only as a blocked RQ04 measure, so no reported cross-part metric with these references exists.): reasons[C16-R2] revised_text was: 'so each cross-part metric is reported with'; now: 'so each cross-part metric should be reported with'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Sec 4.1 and Table 2 are on PDF p.5 but Table 3 is on PDF p.6 (ismir2004-165.pdf).): reasons[id=C16-R4].links[work_key=ismir:2004-165].locator was: '(rhythmic patterns alone, p. 5)'; now: '(rhythmic patterns alone, pp. 5-6)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Sec 4.3 and Table 4 are on PDF p.6 but Table 5 (95.1% to 96.0%, cited in limitations) is on PDF p.7.): reasons[id=C16-R4].links[work_key=ismir:2004-165].locator was: '(all features, p. 6)'; now: '(all features, pp. 6-7)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; most-common-descriptors statement is on printed and PDF p.4 (cancino2018.pdf)): reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].locator was: 'Sec 2 (p. 3, definition'; now: 'Sec 2 (p. 4, definition'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same page correction in the finding): reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].finding was: 'and articulation (p. 3);'; now: 'and articulation (p. 4);'"
  ],
  "redteam_response": [
   {

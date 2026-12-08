@@ -1375,7 +1375,7 @@
     {
      "work_key": "doi:10.1609/aies.v8i1.36528",
      "title": "Sound Check: Auditing Recent Audio Dataset Practices",
-     "locator": "Table 1 (p. 28); Sec 4.3",
+     "locator": "Table 1 (p. 29); Sec 4.3 (p. 31)",
      "finding": "A conservative 33% of 61 music datasets were judged likely copyright-infringing, and licence terms were often inherited from upstream sources or mixed per item.",
      "bearing": "Licensing metadata documents origins only when present and verified; many music datasets lack documentation adequate to establish lawful origin.",
      "revision": 3,
@@ -2247,7 +2247,8 @@
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; REV-02 objection R3: no source addresses AI-involvement marking): reasons[C19-R3] revised_text was: 'would survive import into other tools is untested.'; now: 'would survive import into other tools is untested, and no counted source addresses AI-involvement marking.'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; links 460, 461 inverted U; 459 indirect chart longevity, only reference-set link; 458 monotonic, indirect; 461 computed IC null): reasons[C19-R4] revised_text was: 'and relates to judged value only non-monotonically,'; now: 'and relates to judged value non-monotonically in some studies (rated predictability, single notes in an artificial grammar, chart runs among hits), monotonically in one (familiarity) and not at all for one computed predictability score, with only the chart study measuring novelty against a reference set,'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link 442 (Miles et al.) is a requirements analysis that REV-02 narrowed to 'a requirement, not evidence that recorded provenance achieves it'; only 443 and 445 show querying or differencing, so 'three studies, which show' claims more than the warrant carries.): reasons[C19-R1] revised_text was: 'three indirect scientific-workflow studies, which show lineage can be queried or differenced under conditions such as similar traces;'; now: 'three indirect scientific-workflow sources, a requirements analysis and two system studies showing that lineage can be queried or differenced under conditions such as similar traces;'",
-  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The general claim that synthetic controls overstate real-case performance rests on one uncounted preprint (MelodySim, contrary #8); the edit keeps the point and its number but scopes it to the single study.): reasons[C19-R2] revised_text was: 'not only synthetic controls, which overstate real-case performance'; now: 'not only synthetic controls, which overstated real-case performance in one preprint'"
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The general claim that synthetic controls overstate real-case performance rests on one uncounted preprint (MelodySim, contrary #8); the edit keeps the point and its number but scopes it to the single study.): reasons[C19-R2] revised_text was: 'not only synthetic controls, which overstate real-case performance'; now: 'not only synthetic controls, which overstated real-case performance in one preprint'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 1 is on proceedings p.29 (PDF p.4), Sec 4.3 on p.31; the matching link locator was already corrected by RP-176 (agnew2025-soundcheck-aies.pdf)): reasons[id=C19-R3].contrary[work_key=doi:10.1609/aies.v8i1.36528].locator was: 'Table 1 (p. 28); Sec 4.3'; now: 'Table 1 (p. 29); Sec 4.3 (p. 31)'"
  ],
  "redteam_response": [
   {

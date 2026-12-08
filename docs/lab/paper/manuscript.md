@@ -1201,7 +1201,7 @@ not cover. Consent records the person's agreement to send; it does not record th
 material sent. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared output by
 construction; the money bound is an estimate, and overruns are recorded after the call. They expose detectable incompleteness through stop reasons. They cost completion, throughput and interactive latency (unmeasured: the pinned audit records
 no latency) and miss
-runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; Yang et
+runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; W. Yang et
 al. 2026), and no gain in overall predictability was measured. The
 common task contract, capability checks and per-call records can make comparisons of stated configurations (model
 version, precision, runtime, hardware, provider) more interpretable. They do not make comparisons of local against
@@ -2530,7 +2530,7 @@ Authors, affiliations, repository URL and the venue-required statement on AI ass
   `evidence/literature/C06.json`, removed as a C04-R3 link by red team RP-141 (`evidence/literature/C04.json`, `evidence/literature/review-round4-C04.json`), cited in
   Section 2.2 and Appendix D.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
   contrary entry in `evidence/literature/C10.json` (`evidence/literature/review-round12-C10.json`), cited in Appendices C.3 and E.4; Smyth et al. (2026)
-  and Yang et al. (2026), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Appendix
+  and W. Yang et al. (2026), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Appendix
   C.3. Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `evidence/literature/C03.json`,
   `evidence/literature/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
