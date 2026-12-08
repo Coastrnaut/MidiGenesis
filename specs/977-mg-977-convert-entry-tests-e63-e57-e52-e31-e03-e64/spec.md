@@ -18,6 +18,20 @@ MG-975 (planted-fixture kit, residual template, fixture registry `tests/r6/r7/re
 (`specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43`); each is restated here as a requirement of this
 feature. Entry commands: MG-936 (E63, E57), MG-937 (E52, E31), MG-938 (E03, E64).
 
+## Divergence note (lead decision 2026-12-08, reversible)
+
+MG-970 (bundle, clean-room, self-check and reproduce harnesses) is not passed yet. Its shared helpers (`mg_test_harness`,
+`hb_test_support`) are on main, so this feature is implemented on them now; if a task needs something only MG-970 adds,
+that task is parked with a note. Implementation choices recorded here:
+
+- Planted run folders (steps.json, recorded/index.jsonl, recorded/call-NNNN.json and the run files a studio call wrote)
+  are built at test time by the product-free header `tests/harness/entry_run.h`, the C++ form of the MG-975 kit.
+- Registered constants are checked from the C++ test through `mg_evidence entry describe` (the single source, B1), so a
+  residual Python file is written only for a site that cannot be expressed that way; every other baseline site is an
+  `unneeded` row of the assertion map naming its mechanism.
+- An old test file that a `research.r7_equiv_eNN` harness imports (its Sim class) is unregistered from its CTest name but
+  kept on disk until those equivalence harnesses retire; the CTest name runs only the converted program.
+
 ## Clarifications
 
 ### Session 2026-12-07
