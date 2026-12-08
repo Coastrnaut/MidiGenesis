@@ -30,10 +30,8 @@ def plant_times(d: Path):
 
 def preset_checks():
     """Chore C43 planted cases against the repository's CMakePresets.json."""
-    import importlib.util
-    spec = importlib.util.spec_from_file_location("evidence_c43", C.EVIDENCE)
-    ev = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(ev)
+    import oracle_evidence  # tests/r6/runner, on the path through pipeline_plant (MG-964: the pre-MG-964 evidence.py)
+    ev = oracle_evidence.load()
     presets = json.loads((C.REPO / "CMakePresets.json").read_text(encoding="utf-8"))
     record = {"preset": "windows-msvc", "named_as": "windows-msvc-release"}  # what config_record writes
     f = []

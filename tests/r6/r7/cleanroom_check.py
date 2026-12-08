@@ -25,6 +25,7 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "pipeline" / "cleanroom"))
 import cleanroom_common as C  # noqa: E402
 sys.path.insert(0, str(REPO / "tests" / "r6" / "runner"))
 from tmpclean import cleanup_temp  # noqa: E402
+import oracle_evidence  # noqa: E402
 
 FAIL, COUNT = [], [0]
 STAMP = re.compile(r"cleanroom-\d{8}T\d{6}Z-")
@@ -117,7 +118,9 @@ def main(argv):
         dev = C.PP.dev_bin(bins)
         with C.PP.Pipeline(["E81"], bins=bins, git=False) as p:
             root = p.root
-            for py in (REPO / "scripts" / "experiments").glob("*.py"):
+            # MG-964: the pre-MG-964 scripts/experiments (tests/r6/runner/oracle_evidence.py), so the python pass runs
+            # the old evidence.py rather than the forwarding one
+            for py in oracle_evidence.library().glob("*.py"):
                 shutil.copyfile(py, root / "scripts" / "experiments" / py.name)
             p.pl.commit()
             refrun = tmp / "life" / "run"

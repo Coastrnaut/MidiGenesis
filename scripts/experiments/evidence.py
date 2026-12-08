@@ -76,6 +76,11 @@ FORWARD = {"check": (["registry", "check"], True), "run-all": (["run-all"], True
            "build-freeze": (["build", "freeze"], True), "build-check": (["build", "check"], True)}
 VALIDITY = {"write": ["cards", "fold"], "check": ["cards", "check"], "summary-check": ["cards", "check", "--summary-only"]}
 RENAMED = {"--test-probe-cmd": "--probe-cmd"}  # selfcheck: the test-only probe option has its plain name in mg_evidence
+RUNNER_FORMS = ("run-all", "reproduce", "release")  # the old forms ran the run_experiment.py beside this file
+
+
+def given(rest, name) -> bool:
+    return any(a == name or a.startswith(name + "=") for a in rest)
 
 
 def forward(words, rest, root) -> int:
@@ -84,8 +89,10 @@ def forward(words, rest, root) -> int:
     if tool is None:
         print(f"error: mg_evidence not found (looked in: {', '.join(looked) or 'nothing'})", file=sys.stderr)
         return EXIT_IO
-    if root and not any(a == "--root" or a.startswith("--root=") for a in rest):
+    if root and not given(rest, "--root"):
         rest = rest + ["--root", str(Path(__file__).resolve().parents[2])]
+    if words[0] in RUNNER_FORMS and not given(rest, "--runner"):
+        rest = rest + ["--runner", str(Path(__file__).resolve().parent / "run_experiment.py")]
     env = dict(os.environ)
     env.setdefault("MG_EVIDENCE_PYTHON", sys.executable)
     sys.stdout.flush()

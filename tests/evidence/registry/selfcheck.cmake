@@ -16,7 +16,13 @@ endforeach()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 set(ORACLE "${CMAKE_CURRENT_LIST_DIR}/oracle.py")
-set(EVIDENCE "${REPO}/scripts/experiments/evidence.py")
+# MG-964: the Python side is the pre-MG-964 evidence.py (tests/r6/runner/oracle_evidence.py prints its launcher); the
+# repository's evidence.py forwards to mg_evidence
+execute_process(COMMAND "${PYTHON}" -I "${REPO}/tests/r6/runner/oracle_evidence.py" RESULT_VARIABLE _rc
+                OUTPUT_VARIABLE EVIDENCE ERROR_VARIABLE _err OUTPUT_STRIP_TRAILING_WHITESPACE)
+if(NOT _rc EQUAL 0 OR NOT EXISTS "${EVIDENCE}")
+    message(FATAL_ERROR "r7_selfcheck: the oracle evidence.py could not be placed (${_rc}): ${_err}")
+endif()
 if(WIN32)
     set(X ".exe")
 endif()
