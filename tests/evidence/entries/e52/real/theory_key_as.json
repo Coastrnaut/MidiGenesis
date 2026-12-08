@@ -1,0 +1,13 @@
+{
+ "command": "theory key",
+ "content_hash": "f9dc969570a1b7d04ebc8d4685d8af167dc2fcf8aa1208e5e965782b2b858bbf",
+ "dry_run": false,
+ "error": {
+  "code": "key.unknown_option",
+  "message": "profile: unknown value (kk or temperley; as is not implemented, MG-876)"
+ },
+ "ok": false,
+ "revision": "rev_01a25289-ad8c-7cc1-b291-30fae1a2d99a",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -6,7 +6,7 @@
   {
    "id": "C15-R1",
    "text": "Because chord context defines measurable pitch relations.",
-   "revised_text": "Because explicit chord context defines chord-relative pitch measures (chord-tone, consonance and tonal-distance ratios) that can be computed and steered; their validity depends on the chord labels, and they are not monotone in merit (in one study, DeepChoir, pushing the harmonicity control past a moderate setting slightly lowered listener ratings, without a significance test), so they are checkable against human-referenced target bands per style, not quantities to maximise.",
+   "revised_text": "Because explicit chord context defines chord-relative pitch measures (chord-tone, consonance and tonal-distance ratios) that can be computed and steered; their validity depends on the chord labels (the cited studies use external human labels; whether labels from the generator itself make the measures circular is untested), and they are not monotone in merit (in one study, DeepChoir, pushing the harmonicity control past a moderate setting slightly lowered listener ratings, without a significance test), so they are checkable against human-referenced target bands per style, not quantities to maximise.",
    "status": "supported",
    "links": [
     {
@@ -465,7 +465,7 @@
   {
    "id": "C15-R2",
    "text": "Because motif transformations encode continuity.",
-   "revised_text": "Because explicit motif/theme conditioning produces recurrence of the planned material that can be verified against the known plan (theme consistency, form-control accuracy); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark), so such counts must carry their detection error and a chance base rate: without any motif prompt, 36.8% of pieces from one learned model already contained the motif at least once, against 92.3% with the prompt (MotiGen, pooled over 24 common, mid-frequency and rare motifs).",
+   "revised_text": "Because explicit motif/theme conditioning can produce recurrence of the planned material (in Theme Transformer through its attention design; a plain theme-conditioned seq2seq model did worse than the unconditioned baseline) that can be verified against the known plan (theme consistency, form-control accuracy of MeloForm's rule-based plus neural hybrid); recurrence is not development, and automatic discovery of transformed occurrences without the plan remains error-prone (occurrence F1 below 0.5 in a 2025 polyphonic benchmark, a contrary entry, not a counted link; the counted, indirect SIARCT study shows varied occurrences only qualitatively, in two pieces), so such counts must carry their detection error and a chance base rate: without any motif prompt, 36.8% of pieces from one learned model already contained the motif at least once, against 92.3% with the prompt (MotiGen, pooled over 24 common, mid-frequency and rare motifs).",
    "status": "narrowed",
    "links": [
     {
@@ -597,7 +597,9 @@
      "counterevidence": "Naive prompting of pretrained models ignored untrained prompt lines (Sec 1), so conditioning must be trained or enforced.",
      "music_domain": true,
      "review": "review-round15-mir (supports, direct)",
-     "redteam_note": "RP-179 mir-06"
+     "redteam_note": "RP-179 mir-06",
+     "cache_sha256": "1a8bb5a0b952fddc9f08fdb547e13ead2ac440a3d738b5509cbe55ef49fff45c",
+     "cache_file": "docs/lab/pdf/arxiv-2609.32788.pdf"
     }
    ],
    "contrary": [
@@ -1009,7 +1011,9 @@
      "counterevidence": "none found",
      "music_domain": true,
      "review": "review-round15-mir (supports, indirect)",
-     "redteam_note": "RP-179 mir-07"
+     "redteam_note": "RP-179 mir-07",
+     "cache_sha256": "824ecbbbd36beeb53afafeefff21f9afc9d55613490d9c0b0c63aa4214c3c408",
+     "cache_file": "docs/lab/pdf/arxiv-2610.02837.pdf"
     }
    ],
    "contrary": [
@@ -1217,7 +1221,7 @@
   {
    "id": "C15-R4",
    "text": "Because register constraints mitigate collisions.",
-   "revised_text": "Because explicit per-part pitch ranges are an enforceable constraint, and pitch separation and part crossing are score-computable quantities that partly predict perceived segregation alongside timbre (small effects in orchestral studies); no cited work shows that enforcing ranges reduces collisions (here: pitch-range overlaps and part crossings in the score) in generated music or secures segregation under single-timbre playback. Tuning of pitched drum sounds against the bass and spectral masking after rendering are outside these measures.",
+   "revised_text": "Because explicit per-part pitch ranges are an enforceable constraint (shown by design in one system, DeepBach, whose overlapping voice ranges do not by themselves prevent crossing), and pitch separation and part crossing are score-computable quantities that partly predict perceived segregation alongside timbre (small effects in orchestral studies from one lab); no cited work shows that enforcing ranges reduces collisions (here: pitch-range overlaps and part crossings in the score) in generated music or secures segregation under single-timbre playback. Tuning of pitched drum sounds against the bass and spectral masking after rendering are outside these measures.",
    "status": "narrowed",
    "links": [
     {
@@ -1599,7 +1603,15 @@
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 372): reasons[C15-R4] doi:10.1525/mp.2021.38.5.473 entailment was: 'Registral separation and crossing are operationally definable from notation and relate to whether parts are heard as distinct, which is the rationale for per-part range bounds.'; now: 'In rated orchestral recordings, score-computed pitch separation and part crossing were small significant predictors of perceived segregation next to larger onset-synchrony and timbre effects; nothing about collisions in generated music.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 372): reasons[C15-R4] doi:10.1525/mp.2021.38.5.473 limitations was: 'Perception of segregation in recorded orchestral music, not generated MIDI; timbre and onset synchrony were stronger factors; ratings are human perception and say nothing about MidiGenesis quality.'; now: 'Perception of segregation in recorded orchestral music, not generated MIDI; timbre and onset synchrony were stronger factors; ratings are human perception and say nothing about MidiGenesis quality. REV-02 source audit: Standardized betas are small (interval .17/.12, crossing -.07/-.12) against onset synchrony (-.29/-.22); the authors note register covaries with timbre, so pitch separation is not isolated; the Exp. 3 model pools original and reorchestrated excerpts (F(1,2714)); 40 listeners.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 373): reasons[C15-R4] doi:10.30535/mto.28.3.6 entailment was: 'Gives the perceptual rationale for keeping parts in separate registers when they share or resemble timbres, i.e. for range bounds as a design constraint.'; now: 'A treatise-based taxonomy restates the pitch-proximity and timbre-difference grouping principles; it supplies rationale, not evidence that range bounds help.'",
-  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 373): reasons[C15-R4] doi:10.30535/mto.28.3.6 limitations was: 'Conceptual synthesis citing experiments, no new measurement of collisions; same lab as Fischer et al. 2021, so not fully independent; orchestral not pop/MIDI.'; now: 'Conceptual synthesis citing experiments, no new measurement of collisions; same lab as Fischer et al. 2021, so not fully independent; orchestral not pop/MIDI. REV-02 source audit: Note 19 only summarizes Fischer et al. 2021, so it adds no independent evidence beyond that link; the registral-gap statement is a quoted Koechlin treatise assertion, not a measurement.'"
+  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 373): reasons[C15-R4] doi:10.30535/mto.28.3.6 limitations was: 'Conceptual synthesis citing experiments, no new measurement of collisions; same lab as Fischer et al. 2021, so not fully independent; orchestral not pop/MIDI.'; now: 'Conceptual synthesis citing experiments, no new measurement of collisions; same lab as Fischer et al. 2021, so not fully independent; orchestral not pop/MIDI. REV-02 source audit: Note 19 only summarizes Fischer et al. 2021, so it adds no independent evidence beyond that link; the registral-gap statement is a quoted Koechlin treatise assertion, not a measurement.'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 362): reasons[C15-R2] arxiv:2609.32788 cache_sha256 was: 'None'; now: '1a8bb5a0b952fddc9f08fdb547e13ead2ac440a3d738b5509cbe55ef49fff45c' (MG-doc pdf/arxiv-2609.32788.pdf); cache_file now: 'docs/lab/pdf/arxiv-2609.32788.pdf'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 370): reasons[C15-R3] arxiv:2610.02837 cache_sha256 was: 'None'; now: '824ecbbbd36beeb53afafeefff21f9afc9d55613490d9c0b0c63aa4214c3c408' (MG-doc pdf/arxiv-2610.02837.pdf); cache_file now: 'docs/lab/pdf/arxiv-2610.02837.pdf'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; objection R1 partly confirmed: circularity is a MidiGenesis issue the sources neither show nor test): reasons[C15-R1] revised_text was: 'their validity depends on the chord labels,'; now: 'their validity depends on the chord labels (the cited studies use external human labels; whether labels from the generator itself make the measures circular is untested),'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 358: plain seq2seq conditioning had worse melody inconsistency than the prompt baseline (entailment)): reasons[C15-R2] revised_text was: 'Because explicit motif/theme conditioning produces recurrence of the planned material'; now: 'Because explicit motif/theme conditioning can produce recurrence of the planned material (in Theme Transformer through its attention design; a plain theme-conditioned seq2seq model did worse than the unconditioned baseline)'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 359: 97.79% belongs to the hybrid system, not the expert system alone): reasons[C15-R2] revised_text was: 'form-control accuracy)'; now: 'form-control accuracy of MeloForm's rule-based plus neural hybrid)'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 360 overstated and indirect; F1 figure is from contrary entry tismir.250, uncounted): reasons[C15-R2] revised_text was: '(occurrence F1 below 0.5 in a 2025 polyphonic benchmark)'; now: '(occurrence F1 below 0.5 in a 2025 polyphonic benchmark, a contrary entry, not a counted link; the counted, indirect SIARCT study shows varied occurrences only qualitatively, in two pieces)'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 371: enforceability rests on DeepBach alone; its voice ranges overlap): reasons[C15-R4] revised_text was: 'Because explicit per-part pitch ranges are an enforceable constraint,'; now: 'Because explicit per-part pitch ranges are an enforceable constraint (shown by design in one system, DeepBach, whose overlapping voice ranges do not by themselves prevent crossing),'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; links 372-373: same lab; 373 only summarizes 372): reasons[C15-R4] revised_text was: '(small effects in orchestral studies)'; now: '(small effects in orchestral studies from one lab)'"
  ],
  "redteam_response": {
   "rp": "RP-152",
