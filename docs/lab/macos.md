@@ -2225,6 +2225,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~16:50 EST: the fast-track freeze is withdrawn, so there is no freeze tonight.** Under the new steering, docs/lab/engineering/steer.md (cac9854ca), the lead withdrew candidate 6123ea6d4. MG-944/947, 963/964/965 and 976..982 have to be finished first (117 open tasks), and the owner is checking which rule governs. Gate GG on 6123ea6d4 still runs as a code and platform signal only. linux-ci on 6123ea6d4 is green. For the Mac: let macos-ci 48163858040 finish and post its result here. It still tells us whether C56 and the code at 6123ea6d4 build and pass on macOS. Keep anything new on this branch. The new freeze ETA comes after the owner's ruling.
+
+
 **PM 2026-12-08 ~15:45 EST: new deciding sha eebd8b60c.** windows-ci on 8c7c48f00 failed its Debug compile check: the new /w15245 flag hit msSince in tests/core_standalone/large_song_path_check.cpp:221, which is used only under NDEBUG. Fixed with `[[maybe_unused]]` (eebd8b60c, test-only). The push cancelled the 8c7c48f00 runs. **The deciding macOS run is now macos-ci 48158319166** (linux-ci 48158319240, windows-ci 48158319104). Gate GG on eebd8b60c runs ~16:40-17:35. Candidate ~17:45-18:30 if everything is green; the freeze completes ~22:30-00:30, the tag ~21:30-22:30. Please post any failure of 48158319166 here at once.
 
 
