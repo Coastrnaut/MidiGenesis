@@ -36,7 +36,8 @@ def with_out(studio):
     def respond(config, program, args, **_):
         code, env = studio(config, program, args)
         if "--out" in args and env and "result" in env:
-            Path(args[args.index("--out") + 1]).write_text(json.dumps(env["result"], sort_keys=True), encoding="utf-8")
+            at = len(args) - 1 - args[::-1].index("--out")  # the run-manifest --out comes after the song's --out
+            Path(args[at + 1]).write_text(json.dumps(env["result"], sort_keys=True), encoding="utf-8")
             if code != 0:
                 env = {"ok": False, "error": {"code": env["result"].get("error_code")}}
         return code, env

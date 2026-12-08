@@ -40,9 +40,10 @@ std::int64_t pyMod(std::int64_t a, std::int64_t b) {
 
 Json exitJson(const m4::Call& c) { return c.timeout ? Json() : Json(c.code); }
 
-void refuseWithoutListing(const EntryInput& in) {
-    const bool noBinaries = in.steps["no_binaries"].isBool() && in.steps["no_binaries"].asBool();
-    if (!noBinaries && !in.recorded->hasListing())
+bool callNamed(const EntryInput& in, const char* key) { return in.steps[key].isInt(); }
+
+void refuseWithoutListing(const EntryInput& in, bool callsNamed) {
+    if (callsNamed && !in.recorded->hasListing())
         throw EvidenceError(kExitRefused, "entry.refused.recorded.no_manifest",
                             "the run folder has no recorded-call listing");
 }

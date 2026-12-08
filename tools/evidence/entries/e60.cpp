@@ -246,7 +246,11 @@ Json coverageRow(const char* k1, const Json& v1, const char* k2, const Json& v2)
 }
 
 EntryOutput analyze(const EntryInput& in) {
-    m7::refuseWithoutListing(in);
+    bool anyCase = false;
+    if (in.steps["workspaces"].isArray())
+        for (const auto& w : in.steps["workspaces"].asArray())
+            anyCase = anyCase || (w.isObject() && w["cases"].isArray() && !w["cases"].asArray().empty());
+    m7::refuseWithoutListing(in, anyCase);
     EntryOutput out;
     m4::Reader rd{in, out};
     Json& res = out.result;

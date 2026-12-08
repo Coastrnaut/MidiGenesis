@@ -370,7 +370,7 @@ Json gridStep(const EntryInput& in) {
 }
 
 EntryOutput analyze(const EntryInput& in) {
-    m7::refuseWithoutListing(in);
+    m7::refuseWithoutListing(in, m7::callNamed(in, "help_call"));
     EntryOutput out;
     m4::Reader rd{in, out};
     const Grid g = gridOf(in);

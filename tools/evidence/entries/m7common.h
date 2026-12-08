@@ -25,9 +25,11 @@ std::int64_t pyMod(std::int64_t a, std::int64_t b);
 // A recorded call's exit as the old scripts held it: Python None for a timeout, else the integer.
 mg::Json exitJson(const m4::Call& c);
 
-// The MG-909 refusal of a run folder without a recorded-call listing whose steps.json names studio calls (every run
-// except a no-binaries one): exit 7 `entry.refused.recorded.no_manifest`, as the M1-M4 entries refuse it.
-void refuseWithoutListing(const EntryInput& in);
+// The MG-909 refusal of a run folder without a recorded-call listing whose steps.json names studio calls
+// (callsNamed): exit 7 `entry.refused.recorded.no_manifest`, as the M1-M4 entries refuse it.
+void refuseWithoutListing(const EntryInput& in, bool callsNamed);
+// True when steps.json names the studio call `key` (a call number, not null).
+bool callNamed(const EntryInput& in, const char* key);
 
 // Reads a repository file under steps.json `root` (a frozen input the old script read from the tree).
 std::optional<std::string> rootFile(const EntryInput& in, const std::string& rel);
