@@ -79,3 +79,18 @@ RUNNER `mg_core_tests` (no Qt), keeping the old CTest name; fixtures live beside
 |---|---|---|
 | Residual Python files | 6.4 condition 3: assertions on internal calls or non-overridable constants | dropping them would lose T3 assertions |
 | Separate dry-run CTests | core gate build lacks midigenesis_ws | keeping the dry run inside research.r6_eNN would need Qt in the core build |
+
+## Update 2026-12-08 (implement on the merged helpers; spec divergence note and Session 2026-12-08)
+
+- `tests/harness/entry_run.h` (header only, product-free, standard library and tests/harness only): `RunFolder` builds a
+  planted run folder (recorded calls with sha256 index lines in the runner's MG-909 form, run files, steps.json) and the
+  MG-975 mutations (drop a listing line, change a recorded file after listing, remove a file or the listing, other run
+  id); `analyze`, `step` and `describe` run `mg_evidence entry ...` as a subprocess and parse its JSON with the HA reader;
+  `at(doc, "a.b[0].c")` path access and number/text helpers.
+- Each converted program links `mg_test_harness` only (ALLOW_LINKS empty, ALLOW_INCLUDES empty: entry_run.h is a
+  tests/harness header) and is registered from a per-entry fragment `tests/r6/eNN/eNN.cmake` included by
+  tests/r6/experiments.cmake, which keeps the old add_test name, labels, timeout and pass pattern.
+- Residual Python only for a site that `entry describe` checks or a shaped planted input cannot express; the
+  assertion map row says which.
+- Dry runs (`research.r6_eNN_dry_run`) run the repository runner on a planted root as a subprocess (T4), registered only
+  `if(TARGET midigenesis_ws)`.

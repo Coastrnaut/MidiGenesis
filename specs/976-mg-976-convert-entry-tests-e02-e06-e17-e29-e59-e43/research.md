@@ -58,3 +58,10 @@
 - E29 "ties reported" pin: the result writes no tie count (research G4/L9); the converted test copies the old check.
 - Keys never emitted on real output (E06 lock id/lock_id, promote semantic; E17 voice_separation, transition_counts;
   E29 evaluation.seams) are kept as optional with the old default and exercised only by planted fixtures.
+
+## Decision 2026-12-08: planted run folders built at test time
+
+- Decision: build each planted run folder in the C++ test (tests/harness/entry_run.h) rather than committing captured
+  run folders. Rationale: the expected values stay hand-written beside the inputs that give them, no large fixture trees,
+  and nothing is captured through the code under test. Alternative rejected: capturing the old Sim through
+  tests/r6/runner/entry_sim.py into committed bundles (opaque provenance, thousands of files for E02).

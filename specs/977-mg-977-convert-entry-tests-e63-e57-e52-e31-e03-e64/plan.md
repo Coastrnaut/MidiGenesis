@@ -73,3 +73,18 @@ tests/r6/experiments.cmake, tests/r6/r7/recorded-fixtures.json, tests/honesty-re
 |---|---|---|
 | residual_e52.py | BAR_P0 is not overridable; describe check keeps the T3-adjacent constant visible | dropping it would lose the old BAR_P0 assertion |
 | Six dry-run CTests | core gate build lacks midigenesis_ws | keeping them inside the fixture-fed test needs Qt there |
+
+## Update 2026-12-08 (implement on the merged helpers; spec divergence note and Session 2026-12-08)
+
+- `tests/harness/entry_run.h` (header only, product-free, standard library and tests/harness only): `RunFolder` builds a
+  planted run folder (recorded calls with sha256 index lines in the runner's MG-909 form, run files, steps.json) and the
+  MG-975 mutations (drop a listing line, change a recorded file after listing, remove a file or the listing, other run
+  id); `analyze`, `step` and `describe` run `mg_evidence entry ...` as a subprocess and parse its JSON with the HA reader;
+  `at(doc, "a.b[0].c")` path access and number/text helpers.
+- Each converted program links `mg_test_harness` only (ALLOW_LINKS empty, ALLOW_INCLUDES empty: entry_run.h is a
+  tests/harness header) and is registered from a per-entry fragment `tests/r6/eNN/eNN.cmake` included by
+  tests/r6/experiments.cmake, which keeps the old add_test name, labels, timeout and pass pattern.
+- Residual Python only for a site that `entry describe` checks or a shaped planted input cannot express; the
+  assertion map row says which.
+- Dry runs (`research.r6_eNN_dry_run`) run the repository runner on a planted root as a subprocess (T4), registered only
+  `if(TARGET midigenesis_ws)`.

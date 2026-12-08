@@ -30,3 +30,10 @@ lines. Entry-specific decisions:
 - Decision: the random-plans step output (`steps/random-plans.json`, `steps/random-SEED-NNNN.mgl`) is produced by the step
   command inside the test from listed inputs; the attempt loop's recorded snapshot and adherence fixtures are fed per
   attempt.
+
+## Decision 2026-12-08: planted run folders built at test time
+
+- Decision: build each planted run folder in the C++ test (tests/harness/entry_run.h) rather than committing captured
+  run folders. Rationale: the expected values stay hand-written beside the inputs that give them, no large fixture trees,
+  and nothing is captured through the code under test. Alternative rejected: capturing the old Sim through
+  tests/r6/runner/entry_sim.py into committed bundles (opaque provenance, thousands of files for E02).
