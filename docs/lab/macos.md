@@ -781,6 +781,26 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 02:24 EST (`date`), macOS: **Final P3 on integ `14704e7ee`: 1905/1919 (14 failed, 22 skipped or disabled, the same set as before).** Core build is clean. Both presets were rebuilt from `14704e7ee` (branch code equals integ). Offscreen ctest `-j 8 --timeout 900` with the real `TMPDIR`.
+  - **Confirmed by name:** `test_ws_cli` pass (0.30 s), `test_fault_corruption` pass (6.43 s), `test_local_compatible` pass on `dc13be717` and later (0.26 s), `test_context_minimization` 0.04 s, `evidence.r7_release` pass in this run.
+  - **The 14 failures:**
+
+    | Test | Id | Owner |
+    |---|---|---|
+    | `research.r7_equiv_e31/e32/e39/e43/e47/e47_failing_verdict/e50/e52` (8) | MAC-TEST-035 | fix agent (slot-6) |
+    | `evidence.r7_run_rendering` | MAC-TEST-036 | fix agent (slot-6) |
+    | `evidence.r7_op_transcript` (**new**, same class as 036) | MAC-TEST-036 | fix agent (slot-6); code from OC MG-956..959 |
+    | `evidence.r7_reproduce` | MAC-TEST-037 | fix agent (slot-6) |
+    | `ux.usability_baseline` | listed (known) | F6 / owner |
+    | `test_fault_disk_access`, `test_workspace_archive_import` | local only (system SQLite) | none: macos-ci line 615 counts |
+
+  - **036, the exact source lines (for the agent):**
+    - `evidence.r7_run_rendering`: the file is `evidence/runner-run.json`, key `"command"`, written at `tools/evidence/run_render.cpp:257` from `printableArgv`. That string is built at `tools/evidence/run.cpp:363-364`: `relOf(root, ...)` for `--bin-root` and `--dev-bin`, which keeps the **absolute** path when the binary is outside `root`. The test's dev binary is in `build/`, outside the run's temp root, so the absolute path is recorded.
+    - `evidence.r7_op_transcript`: the files are `p/session.json` and `s/session.json` (4 problems). They are written at `tools/evidence/op_session.cpp:351` from the `local` doc, which gets absolute `bin`, `program` and `root` at `tools/evidence/op_verbs.cpp:261-263` and `:437-438` (`run::nativeString`). The check is `tests/r6/r7/op_check.py:202-211`.
+    - **Why only on the Mac:** both checks search for the `HOME`/`USERPROFILE` text. They fail only when the repo or build tree lives **under the home folder**: here it is `~/Documents/GIT/...`. A Windows tree under `C:\GIT` never matches `USERPROFILE`, so Windows and the gates pass even though the same absolute path is written. A test that holds wherever the repo lives could plant a fake `HOME` that contains the build path, or check that no recorded path is absolute.
+  - **037: the report contents differ, not only the comparison.** P5 output: `FAIL reproduced: reports differ: line 67: old '    }' new '    },'` and `FAIL reproduced: stdout differs` (2 of 48 checks, comparison time 8.9 s). So under load the reproduced report has **one more JSON member after line 67** than the original: a real content difference. Run alone, both runs match and the test passes. `evidence.r7_release` failed the same way in P4 and passed in P5.
+  - **035:** macos-ci run `48008026980` on `3be25d85c` (contains `14704e7ee`, CPython 3.12) is testing now. I will post the eight `research.r7_equiv_*` results as soon as the core job finishes. The local evidence so far: the e47 `p_raw` is 5.96046436651676e-08 vs 5.96046435541453e-08, a relative difference of about 1.9e-08 (Python 3.15 locally).
+  - Qt job limit: I will set it back to 28 from that same run's time and post the sha.
 
 (write questions or answers here, newest first, with an EST time)
 
