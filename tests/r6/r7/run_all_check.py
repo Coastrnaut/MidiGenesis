@@ -44,6 +44,23 @@ def expect(cond, what):
     return cond
 
 
+def first_diff(x: str, y: str) -> str:
+    lx, ly = x.splitlines(), y.splitlines()
+    for i in range(max(len(lx), len(ly))):
+        u, v = (lx[i] if i < len(lx) else "<none>"), (ly[i] if i < len(ly) else "<none>")
+        if u != v:
+            return f"line {i + 1}: old {u[:300]!r} new {v[:300]!r}"
+    return "same lines"
+
+
+def no_manifest_sha(text: str) -> str:
+    """summary entries' manifest_sha256 blanked: the studio CLI prints fresh workspace, branch and revision ids (uuid v7)
+    on every call, so a manifest's recorded-input index hash differs between any two runs, of either tool (volatile;
+    the bundle's canonical content, compared below, covers the manifests)."""
+    return "\n".join('      "manifest_sha256": "volatile",' if ln.startswith('      "manifest_sha256": "') else ln
+                     for ln in text.split("\n"))
+
+
 def content(run: Path) -> dict:
     z = run / "bundle.zip"
     if not z.is_file():
@@ -68,10 +85,12 @@ def both(p, name, args, ev):
         res[tool] = (keep, r)
     (a, ra), (b, rb) = res["python"], res["evidence"]
     expect(ra.returncode == rb.returncode, f"{name}: exit old {ra.returncode} new {rb.returncode} {rb.stderr[-400:]}")
-    expect(ra.stdout == rb.stdout, f"{name}: stdout documents differ:\n{ra.stdout[-600:]}\n---\n{rb.stdout[-600:]}")
+    sa, sb = no_manifest_sha(ra.stdout), no_manifest_sha(rb.stdout)
+    expect(sa == sb, f"{name}: stdout documents differ: {first_diff(sa, sb)}")
     for f in ("plan.json", "summary.json"):
-        expect((a / f).is_file() and (a / f).read_bytes() == (b / f).read_bytes() if (a / f).is_file() else
-               not (b / f).exists(), f"{name}: {f} differs")
+        if expect((a / f).is_file() == (b / f).is_file(), f"{name}: {f} present in one tool only") and (a / f).is_file():
+            x, y = (no_manifest_sha((d / f).read_text(encoding="utf-8")) for d in (a, b))
+            expect(x == y, f"{name}: {f} differs: {first_diff(x, y)}")
     ca, cb = content(a), content(b)
     diff = sorted(set(ca) ^ set(cb)) + sorted(k for k in set(ca) & set(cb) if ca[k] != cb[k])
     expect(not diff, f"{name}: bundle content differs: {diff[:8]}")
@@ -95,7 +114,9 @@ def main(argv):
     new = subprocess.run([ev, "run-all", "--dry-run", "--root", str(REPO)], capture_output=True, timeout=600)
     expect(old.returncode == new.returncode == 0, f"O1: exit old {old.returncode} new {new.returncode} "
                                                   f"{new.stderr[-300:]!r}")
-    expect(old.stdout == new.stdout and old.stdout, "O1: dry-run plan of the repository registry differs")
+    # declared: evidence.py prints through text-mode stdout (CRLF on Windows), mg_evidence writes LF
+    o1a, o1b = old.stdout.replace(b"\r\n", b"\n").decode("utf-8"), new.stdout.decode("utf-8")
+    expect(o1a == o1b and o1a, f"O1: dry-run plan of the repository registry differs: {first_diff(o1a, o1b)}")
     for args, want in ((["--jobs", "9"], 2), (["--only", "E999"], 2), (["--bin-root", "x", "--dev-bin", "y"], 2)):
         o = subprocess.run([sys.executable, "-I", str(PP.EVIDENCE), "run-all", *args, "--root", str(REPO)],
                            capture_output=True, timeout=600)
