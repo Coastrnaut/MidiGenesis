@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-release-check.schema.json",
+  "title": "mg_evidence release check (MG-955, Round 7)",
+  "description": "evidence.py release check in C++: the defects of an assembled release in evidence.py's order and the findings block. With --json the mg.evidence.cli/1 envelope's result is this document. Exit 0 when the check ran (the verdict is the outcome).",
+  "type": "object",
+  "required": ["schema", "outcome", "defects", "of_record", "findings"],
+  "properties": {
+    "schema": {"const": "midigenesis.r6.release_check.v1"},
+    "outcome": {"enum": ["verified", "defects"]},
+    "defects": {
+      "type": "array",
+      "items": {"type": "object", "required": ["code", "detail"],
+                "properties": {"code": {"enum": ["incomplete", "hash_mismatch", "selfcheck_failed", "claim_status_mismatch",
+                                                 "holm_mismatch", "reproduce_differs", "no_source_commit", "stale_input"]},
+                               "detail": {"type": "string"}}}
+    },
+    "of_record": {},
+    "findings": {"type": "object", "required": ["drift", "citations", "e26", "claim_statuses"]}
+  }
+}

@@ -51,6 +51,10 @@ add_library(mg_evidence_lib STATIC
     run_prereg.cpp
     journal.cpp
     runall.cpp
+    # Round 7 OB: clean room (MG-953)
+    cleanroom.cpp
+    reproduce.cpp
+    release.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
