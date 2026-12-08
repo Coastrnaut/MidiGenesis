@@ -21,6 +21,26 @@ from tmpclean import cleanup_temp  # noqa: E402  (chore C11: temp folders remove
 
 bins_from_args = P.bins_from_args
 report = P.report
+RUNNER = REPO / "scripts" / "experiments" / "run_experiment.py"
+# MG-950: `run-all` goes to evidence.py (TOOL "python") or to `mg_evidence run-all` (TOOL "evidence", the --evidence EXE
+# argument); every other command stays evidence.py.
+TOOL = {"name": "python", "exe": None}
+
+
+def tools_from_args(argv=None):
+    """["python"], plus "evidence" when --evidence EXE is given (the exe is kept in TOOL)."""
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--evidence")
+    a, _ = ap.parse_known_args(argv)
+    TOOL["exe"] = a.evidence
+    return ["python"] + (["evidence"] if a.evidence else [])
+
+
+def tool_cmd(*args):
+    if TOOL["name"] == "evidence" and args and args[0] == "run-all":
+        return [TOOL["exe"], *args, "--python", sys.executable, "--runner", str(RUNNER)]
+    return [sys.executable, "-I", str(EVIDENCE), *args]
 
 
 def entries_subset(ids) -> str:
@@ -75,7 +95,7 @@ class Pipeline:
         return p
 
     def run(self, *args, cwd=None):
-        cmd = [sys.executable, "-I", str(EVIDENCE), *args, "--root", str(self.root)]
+        cmd = tool_cmd(*args, "--root", str(self.root))
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=cwd or str(self.tmp))
         try:
             r.doc = json.loads(r.stdout) if r.stdout.strip() else None

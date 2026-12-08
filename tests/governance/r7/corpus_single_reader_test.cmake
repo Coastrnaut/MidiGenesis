@@ -36,10 +36,11 @@ set(_allowed
     tests/r6/e56/test_e56.py
     tests/r6/e57/test_e57.py
     tests/r6/e58/test_e58.py
-    # Round 7 entry harnesses (MG-930/933) that copy the source list into a planted fixture repository; they never
-    # read the recorded sources.
+    # Round 7 entry harnesses (MG-930/933, MG-936) that copy the source list into a planted fixture repository; they
+    # never read the recorded sources.
     tests/r6/e02/test_e02_entry.py
     tests/r6/e29/test_e29_entry.py
+    tests/r6/e57/test_e57_entry.py
     # Round 7 M3 harnesses (MG-939 E07 and E44) that copy the source list into a planted fixture repository in the same
     # way; they never read the recorded sources.
     tests/r6/e07/test_e07_entry.py

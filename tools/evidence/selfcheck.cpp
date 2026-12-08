@@ -309,11 +309,11 @@ std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const
     return lines;
 }
 
-std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run) {
+std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run, const mg::Json* given = nullptr) {
     std::vector<std::string> incomplete, logs, devs;
     std::set<std::string> folders;
-    const auto summary = readJson(run / "summary.json");
-    const mg::Json* entriesP = summary ? member(*summary, "entries") : nullptr;
+    const auto summary = given ? std::nullopt : readJson(run / "summary.json");
+    const mg::Json* entriesP = given ? given : summary ? member(*summary, "entries") : nullptr;
     std::vector<mg::Json> entries;
     if (!entriesP || !entriesP->isArray()) {
         incomplete.push_back("no summary.json");
@@ -429,6 +429,15 @@ std::vector<mg::Json> postflight(const fs::path& root, const fs::path& run) {
 }
 
 }  // namespace
+
+std::vector<mg::Json> selfcheckPreflight(const fs::path& root, const mg::Json& reg, const SelfcheckOptions& o,
+                                         const fs::path& run) {
+    return preflight(root, reg, o, run);
+}
+
+std::vector<mg::Json> selfcheckPostflight(const fs::path& root, const fs::path& run, const mg::Json& entries) {
+    return postflight(root, run, &entries);
+}
 
 mg::Json selfcheck(const fs::path& root, const mg::Json& reg, const fs::path& run, const SelfcheckOptions& o) {
     std::vector<mg::Json> lines;

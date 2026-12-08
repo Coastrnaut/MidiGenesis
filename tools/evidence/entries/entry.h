@@ -72,6 +72,17 @@ EntryDef e02Entry();  // MG-930
 EntryDef e17Entry();  // MG-932
 EntryDef e29Entry();  // MG-933
 EntryDef e59Entry();  // MG-934
+// Round 7 M2 (MG-935..937, wave 2)
+EntryDef e43Entry();  // MG-935
+EntryDef e63Entry();  // MG-936
+EntryDef e57Entry();  // MG-936
+EntryDef e52Entry();  // MG-937
+EntryDef e31Entry();  // MG-937
+EntryDef e51Entry();  // MG-940 (M4)
+EntryDef e48Entry();  // MG-940 (M4)
+EntryDef e49Entry();  // MG-940 (M4)
+EntryDef e42Entry();  // MG-941 (M4)
+EntryDef e47Entry();  // MG-941 (M4)
 EntryDef e03Entry();  // MG-938 (M3)
 EntryDef e64Entry();  // MG-938 (M3)
 EntryDef e01Entry();  // MG-939 (M3)

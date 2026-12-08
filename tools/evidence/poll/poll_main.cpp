@@ -9,6 +9,14 @@
 //
 //   mg_evidence_poll run [--timeout S] -- <command...>   report JSON on stdout; exit 0, 2 usage, 3 command not started
 //   mg_evidence_poll self-test                           loopback listener and bound-only children; exit 0 or 5
+//   mg_evidence_poll run --spec FILE                     MG-951: the command, environment, folder, stdin file, stdout
+//                                                        file and timeout from a launch spec (a studio call with poll)
+//   mg_evidence_poll exec --spec FILE                    MG-951: the same launch without polling; report
+//                                                        {"schema": "mg.evidence.exec/1", "exit_code": n | null}
+// A launch spec (JSON) is {"argv": [...], "env_set": {name: value} | null, "path_append": dir | null, "cwd": dir | null,
+// "stdin": file | null, "stdout": file, "stderr": file (exec, optional, MG-950), "timeout": seconds}: mg_evidence starts studio, MCP and legacy children through
+// it because its own process helper has no timeout, environment or argument quoting for JSON values (MG-951 lead
+// decision, reversible). exit_code null means the timeout ended the command (it was killed).
 #include "offline_probe_os.h"
 
 #include "midigenesis/analysis/py_json.h"
@@ -16,6 +24,8 @@
 #include "midigenesis/core/platform.h"
 
 #include <atomic>
+#include <fstream>
+#include <sstream>
 #include <chrono>
 #include <cmath>
 #include <condition_variable>
@@ -129,12 +139,69 @@ Sweep boundRows(unsigned long pid, int tries, double waitS, std::vector<std::str
     return s;
 }
 
+// MG-951 launch spec (see the header comment); nullopt fields keep the plain run behaviour
+struct Launch {
+    std::optional<off::Env> env;
+    std::filesystem::path cwd, stdinFile, stdoutFile, stderrFile;  // stderrFile: exec only, optional (MG-950)
+};
+
+bool writeFile(const std::filesystem::path& p, const std::string& data) {
+    std::ofstream f(p, std::ios::binary | std::ios::trunc);
+    f.write(data.data(), static_cast<std::streamsize>(data.size()));
+    return static_cast<bool>(f);
+}
+
+std::filesystem::path u8path(const std::string& s) {
+    return std::filesystem::path(std::u8string(reinterpret_cast<const char8_t*>(s.data()), s.size()));
+}
+
+// reads a launch spec; false on any malformed field
+bool readSpec(const std::string& file, std::vector<std::string>& argv, double& timeout, Launch& l) {
+    std::ifstream in(u8path(file), std::ios::binary);
+    if (!in) return false;
+    std::stringstream ss;
+    ss << in.rdbuf();
+    auto parsed = Json::parse(ss.str());
+    if (!parsed.ok()) return false;
+    const Json spec = parsed.value();
+    if (!spec["argv"].isArray() || spec["argv"].size() == 0 || !spec["stdout"].isString()) return false;
+    for (const auto& a : spec["argv"].asArray()) {
+        if (!a.isString()) return false;
+        argv.push_back(a.asString());
+    }
+    if (spec["timeout"].isNumber()) timeout = spec["timeout"].asDouble();
+    if (spec["cwd"].isString()) l.cwd = u8path(spec["cwd"].asString());
+    if (spec["stdin"].isString()) l.stdinFile = u8path(spec["stdin"].asString());
+    l.stdoutFile = u8path(spec["stdout"].asString());
+    if (spec["stderr"].isString()) l.stderrFile = u8path(spec["stderr"].asString());
+    const bool setEnv = spec["env_set"].isObject() && spec["env_set"].size() > 0;
+    if (setEnv || spec["path_append"].isString()) {
+        off::Env env = off::currentEnvironment();
+        auto put = [&](std::string k, const std::string& v, bool append) {
+            if (mg::platform::kWindows)
+                for (char& c : k)
+                    if (c >= 'a' && c <= 'z') c = static_cast<char>(c - 'a' + 'A');
+            for (auto& [n, val] : env)
+                if (n == k) {
+                    val = append ? val + off::pathSeparator() + v : v;
+                    return;
+                }
+            env.push_back({k, append ? std::string(1, off::pathSeparator()) + v : v});
+        };
+        if (spec["path_append"].isString()) put("PATH", spec["path_append"].asString(), true);
+        if (setEnv)
+            for (const auto& [k, v] : spec["env_set"].asObject()) put(k, v.isString() ? v.asString() : v.dump(), false);
+        l.env = env;
+    }
+    return true;
+}
+
 struct PollResult {
     int exit = 0;  // 0 report made, 3 command not started
     Json report;
 };
 
-PollResult poll(const std::vector<std::string>& cmd, double timeoutS) {
+PollResult poll(const std::vector<std::string>& cmd, double timeoutS, const Launch& launch = {}) {
     Json r = Json::object();
     r["schema"] = Json("mg.evidence.poll/1");
     r["method"] = Json(kMethod);
@@ -143,9 +210,10 @@ PollResult poll(const std::vector<std::string>& cmd, double timeoutS) {
     r["bound_interval_ms"] = Json(kBoundIntervalMs);
     if (!mg::platform::kWindows) {  // the owner-pid tables and the Bound query are Windows interfaces
         try {
-            off::Child c(cmd, std::nullopt, {});
+            off::Child c(cmd, launch.env, launch.cwd, launch.stdinFile);
             const bool done = c.wait(timeoutS);
             if (!done) c.kill();
+            if (!launch.stdoutFile.empty()) writeFile(launch.stdoutFile, done ? c.out() : std::string());
             r["exit_code"] = done ? Json(static_cast<std::int64_t>(c.exitCode())) : Json();
         } catch (const std::exception& e) {
             std::cerr << "error: cannot start the command: " << e.what() << "\n";
@@ -169,7 +237,7 @@ PollResult poll(const std::vector<std::string>& cmd, double timeoutS) {
     }
     std::unique_ptr<off::Child> child;
     try {
-        child = std::make_unique<off::Child>(cmd, std::nullopt, std::filesystem::path());
+        child = std::make_unique<off::Child>(cmd, launch.env, launch.cwd, launch.stdinFile);
     } catch (const std::exception& e) {
         std::cerr << "error: cannot start the command: " << e.what() << "\n";
         return {3, Json()};
@@ -227,6 +295,7 @@ PollResult poll(const std::vector<std::string>& cmd, double timeoutS) {
     });
     const bool done = child->wait(timeoutS);
     if (!done) child->kill();
+    if (!launch.stdoutFile.empty()) writeFile(launch.stdoutFile, done ? child->out() : std::string());
     {
         std::lock_guard<std::mutex> lk(cvMu);
         stop = true;
@@ -318,6 +387,41 @@ int main(int argc, char** argv) {
     if (args[0] == "child-listen") return off::childSeeded();
     if (args[0] == "child-bound") return off::childBound(2.5);
     if (args[0] == "self-test") return args.size() == 1 ? selfTest(off::selfPath()) : usage();
+    if ((args[0] == "run" || args[0] == "exec") && args.size() == 3 && args[1] == "--spec") {
+        std::vector<std::string> cmd;
+        double timeout = 3600;
+        Launch launch;
+        if (!readSpec(args[2], cmd, timeout, launch)) {
+            std::cerr << "error: unreadable launch spec\n";
+            return 2;
+        }
+        if (args[0] == "run") {
+            PollResult p = poll(cmd, timeout, launch);
+            if (p.exit != 0) return p.exit;
+            std::cout << mg::analysis::pyjson::dumps(p.report, 2) << "\n";
+            return 0;
+        }
+        Json r = Json::object();
+        r["schema"] = Json("mg.evidence.exec/1");
+        try {
+            off::Child c(cmd, launch.env, launch.cwd, launch.stdinFile);
+            const bool done = c.wait(timeout);
+            if (!done) c.kill();
+            const std::string out = done ? c.out() : std::string();
+            if (!writeFile(launch.stdoutFile, out) ||
+                (!launch.stderrFile.empty() && !writeFile(launch.stderrFile, done ? c.err() : std::string()))) {
+                std::cerr << "error: cannot write the stdout file\n";
+                return 3;
+            }
+            r["exit_code"] = done ? Json(static_cast<std::int64_t>(c.exitCode())) : Json();
+            r["stderr_bytes"] = Json(static_cast<std::int64_t>(done ? c.err().size() : 0));
+        } catch (const std::exception& e) {
+            std::cerr << "error: cannot start the command: " << e.what() << "\n";
+            return 3;
+        }
+        std::cout << mg::analysis::pyjson::dumps(r, 2) << "\n";
+        return 0;
+    }
     if (args[0] != "run") return usage();
     double timeout = 3600;
     std::size_t i = 1;
