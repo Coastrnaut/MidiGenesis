@@ -140,6 +140,12 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                      --standin "$<TARGET_FILE:mg_evidence_standin_cli>")
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
+    add_test(NAME evidence.r7_run_rendering
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_rendering_check.py"
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
+                         FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
 endif()
 
 # MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).

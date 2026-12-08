@@ -1,0 +1,141 @@
+"""MG-952 evidence.r7_run_rendering: the `mg_evidence run` finish (result.md, the wording guard, deviations.md,
+manifest.json, the --evidence-dir copy, the outcome line) against run_experiment.py (the oracle).
+
+A stand-in analysis on a planted root returns planted result documents through every render_md branch (support with
+interval, TOST and units, null with the quoted consequence, contrary with float edge values, not_estimable with a
+table and with a list, a census without primary, a missing outcome), planted banned sentences for the wording guard
+(CRLF inside), and one run with --evidence-dir. Both runners run on the same root (run_entry_check.Case); every byte
+under out/ must match. New-only: a non-finite number (declared: exit 5) and an unwritable evidence dir (exit 3).
+Row O5: the wording guard of `mg_evidence result wording` against run_experiment.wording_problems over the committed
+result.md files as text (git ls-files; out/ never walked). Prints `r7_run_rendering: OK` only when all held."""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import run_entry_check as E  # noqa: E402
+
+P = E.P
+REPO = E.REPO
+sys.path.insert(0, str(REPO / "scripts" / "experiments"))
+import run_experiment as R  # noqa: E402
+
+STANDIN = '''import json
+
+
+def analyze(ctx):
+    for note in json.loads((ctx.root / "planted_notes.json").read_text(encoding="utf-8")):
+        ctx.log(note)
+    return json.loads((ctx.root / "planted_result.json").read_text(encoding="utf-8"))
+'''
+PRIMARY = {"metric": "planted metric", "estimate": 0.123456789, "interval": [-0.1, 0.35], "interval_method": "bca",
+           "p_raw": 0.01, "test": "wilcoxon_signed_rank_exact", "sided": "two-sided", "mde": 0.5, "mde_unit": "points",
+           "n": 12}
+CASES = [
+    ("support", {"outcome": "support", "primary": PRIMARY, "margin": 0.2,
+                 "equivalence": {"outcome": "not_equivalent", "interval90": [-0.05, 0.3], "p_tost": 0.2,
+                                 "method": "tost"}}),
+    ("null-quoted", {"outcome": "null", "primary": dict(PRIMARY, p_raw=0.4, interval=None),
+                     "paper_consequence": "no effect at the stated MDE; same as the baseline"}),
+    ("contrary-edges", {"outcome": "contrary", "primary": dict(PRIMARY, estimate=-1e-05, interval=[-0.0, 123456789.0],
+                                                               p_raw=1e-05, mde=0.1)}),
+    ("not-estimable-table", {"outcome": "not_estimable", "reason": "data gate not met",
+                             "coverage": [{"arm": "A", "recorded": 5, "required": 1},
+                                          {"arm": "B", "recorded": 0.5, "note": None}]}),
+    ("not-estimable-list", {"outcome": "not_estimable", "reason": "line one\r\nline two",
+                            "coverage": ["arm A: 5", 3, 0.1, None, True]}),
+    ("census", {"outcome": "support"}),
+    ("missing-outcome", {"primary": PRIMARY}),
+    ("wording", {"outcome": "not_estimable", "reason": "planted wording",
+                 "coverage": ["there was no effect here", "no difference between the arms", "the tempo did not change",
+                              "it sounds the same as before", "a significant shift", "a non-significant shift",
+                              "significantly louder"]}),
+    ("null-no-margin", {"outcome": "null", "primary": dict(PRIMARY, p_raw=0.6, interval=[-0.2, 0.2], mde=None)}),
+]
+
+
+def plant(pl, result, notes=()):
+    (pl.root / "scripts/experiments/e90/analysis.py").write_text(STANDIN, encoding="utf-8")
+    (pl.root / "planted_result.json").write_text(json.dumps(result), encoding="utf-8")
+    (pl.root / "planted_notes.json").write_text(json.dumps(list(notes)), encoding="utf-8")
+
+
+def home_paths(folder: Path) -> list:
+    home = str(Path.home())
+    needles = {home.encode("utf-8"), home.replace("\\", "/").encode("utf-8"),
+               home.replace("\\", "\\\\").encode("utf-8")}
+    return [f.name for f in folder.rglob("*") if f.is_file() and any(n in f.read_bytes() for n in needles)]
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--mg-evidence", required=True)
+    ap.add_argument("--dev-bin", required=True)
+    a = ap.parse_args(argv)
+    c = E.Case(a)
+    dev = ["--dev-bin", a.dev_bin, "--dry-run", "--clock", E.CLOCK]
+    with P.Planted() as pl:
+        for name, result in CASES:
+            plant(pl, result, notes=[f"planted note of {name}"])
+            t0 = time.monotonic()
+            t_old, t_new, _, _ = c.pair(name, pl, ["E90", *dev])
+            print(f"{name}: both runs {time.monotonic() - t0:.2f} s")
+            if name == "wording":
+                dev_md = t_new.get("r6-dry/E-90/deviations.md", b"").decode("utf-8")
+                E.expect(dev_md.count("wording guard: result.md line") >= 5, f"wording: guard lines {dev_md!r}")
+        plant(pl, CASES[0][1])
+        ev = ["--evidence-dir", str(pl.root / "out" / "evidence")]
+        t_old, t_new, _, _ = c.pair("evidence-dir", pl, ["E90", *dev, *ev], want_exit=0)
+        E.expect(any(k.endswith("runner-run.json") for k in t_new), "evidence-dir: runner-run.json not written")
+        bad = [k for k in t_new if k.endswith("runner-run.json") and t_new[k] != t_old.get(k)]
+        E.expect(not bad, f"evidence-dir: runner-run.json differs {bad}")
+        E.expect(not home_paths(pl.tmp / "new-evidence-dir"), "a written file holds the home-directory path")
+        # new only: non-finite number (declared allow_nan difference) and an unwritable evidence dir
+        (pl.root / "planted_result.json").write_text('{"outcome": "support", "primary": {"estimate": Infinity}}',
+                                                     encoding="utf-8")
+        r = c.new(pl.root, ["E90", *dev], pl.tmp)
+        E.expect(r.returncode == 5, f"non-finite: exit {r.returncode} {r.stderr[-300:]!r}")
+        if (pl.root / "out").exists():
+            import shutil
+            shutil.rmtree(pl.root / "out")
+        plant(pl, CASES[0][1])
+        blocker = pl.tmp / "a-file"
+        blocker.write_text("x", encoding="utf-8")
+        r = c.new(pl.root, ["E90", *dev, "--evidence-dir", str(blocker / "sub")], pl.tmp)
+        E.expect(r.returncode == 3, f"unwritable evidence dir: exit {r.returncode} {r.stderr[-300:]!r}")
+
+    # row O5: the committed result.md files as text only
+    files = subprocess.run(["git", "-C", str(REPO), "ls-files", "*result.md"], capture_output=True, text=True,
+                           timeout=60).stdout.split()
+    E.expect(len(files) > 0, "O5: no committed result.md files")
+    for rel in files:
+        if rel.startswith("out/"):
+            continue
+        text = (REPO / rel).read_text(encoding="utf-8")
+        old = [(p["line"], p["rule"], p["text"]) for p in R.wording_problems(text)]
+        r = subprocess.run([a.mg_evidence, "result", "wording", str(REPO / rel), "--root", str(REPO), "--json"],
+                           capture_output=True, timeout=120)
+        try:
+            doc = json.loads(r.stdout.decode("utf-8"))
+            res = doc.get("result") or {}
+            found = [f for x in (res.get("files") or [res]) for f in (x.get("problems") or x.get("findings") or [])]
+            new = [(p["line"], p["rule"], p["text"]) for p in found]
+        except (ValueError, KeyError, AttributeError, TypeError):
+            new = None
+        E.expect(old == new, f"O5 {rel}: old {old[:3]} new {new if new is None else new[:3]}")
+
+    if E.FAIL:
+        print(f"r7_run_rendering: FAIL ({len(E.FAIL)} of {E.COUNT[0]} checks)")
+        return 1
+    print(f"r7_run_rendering: OK ({E.COUNT[0]} checks)")
+    return 0
+
+
+if __name__ == "__main__":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    sys.exit(main(sys.argv[1:]))
