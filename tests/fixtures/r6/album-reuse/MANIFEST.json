@@ -1,0 +1,166 @@
+{
+  "check": "mg_evidence fixtures e32 --root <repository root> --check (CTest research.r6_e32_fixtures)",
+  "chore": "C59 (owner option A 2026-12-08): E32 (MG-792, R6-105) registered input fixtures",
+  "counts": {
+    "briefs": 24,
+    "pairs": {
+      "A": {
+        "distinct_song_pairs": 65,
+        "reuse": 100,
+        "reuse_repeated_song_pairs": 35,
+        "songs": 12,
+        "unrelated": 20
+      },
+      "B": {
+        "distinct_song_pairs": 65,
+        "reuse": 100,
+        "reuse_repeated_song_pairs": 35,
+        "songs": 12,
+        "unrelated": 20
+      }
+    }
+  },
+  "files": [
+    {
+      "bytes": 9206,
+      "path": "tests/fixtures/r6/album-briefs/album-01.json",
+      "sha256": "184d55f1c295129263dfbe35b6fcf1b066f5027d5f0132a2b896be627b96e6a9"
+    },
+    {
+      "bytes": 9006,
+      "path": "tests/fixtures/r6/album-briefs/album-02.json",
+      "sha256": "c98bbf97e479ca2f9ec393054ccde3e31f764b2eee289db95300d4ac47cd2a4f"
+    },
+    {
+      "bytes": 8729,
+      "path": "tests/fixtures/r6/album-briefs/album-03.json",
+      "sha256": "c4afe7f544505281836826a491b7e5323c87704cbb9bb93c7ca8e328b75d08d1"
+    },
+    {
+      "bytes": 8585,
+      "path": "tests/fixtures/r6/album-briefs/album-04.json",
+      "sha256": "8afc0a1b377cddb89602a43e37dd47581967ba37046a38662b9b84c4d87402ef"
+    },
+    {
+      "bytes": 8554,
+      "path": "tests/fixtures/r6/album-briefs/album-05.json",
+      "sha256": "bf1d0ce7fa86d40c98d071142f44532aa34c5dd15385b1b41b5658cc09194525"
+    },
+    {
+      "bytes": 8178,
+      "path": "tests/fixtures/r6/album-briefs/album-06.json",
+      "sha256": "83e14d5a2ceb02132fd902a8e8c1dc2b4769b9eb20d4b43426b85acc4d15bfd8"
+    },
+    {
+      "bytes": 8048,
+      "path": "tests/fixtures/r6/album-briefs/album-07.json",
+      "sha256": "ad56fef3586cb77d16b87f30030de606224e5e91a463ac930734241738d7b3b1"
+    },
+    {
+      "bytes": 7908,
+      "path": "tests/fixtures/r6/album-briefs/album-08.json",
+      "sha256": "6ad7c62c04625dd99ee90ef8b466a35804b5c3439c5c938a96b1988933298c5a"
+    },
+    {
+      "bytes": 7664,
+      "path": "tests/fixtures/r6/album-briefs/album-09.json",
+      "sha256": "fca5db33edef599eb409d6d3e48c3a33461d7313f7546f474ed32a93ea4f1bb5"
+    },
+    {
+      "bytes": 7330,
+      "path": "tests/fixtures/r6/album-briefs/album-10.json",
+      "sha256": "cd37e8a48d3f799774b4dd86fc48add63feaa22abce5f908ff5e525f5dd0778c"
+    },
+    {
+      "bytes": 7254,
+      "path": "tests/fixtures/r6/album-briefs/album-11.json",
+      "sha256": "16bcb12ddde4a1a2156c8a59735c4ea52520163cdc533c9acbdcf7b102fd9ce8"
+    },
+    {
+      "bytes": 7212,
+      "path": "tests/fixtures/r6/album-briefs/album-12.json",
+      "sha256": "cf13ad4bab649f7ab9e744dbcef18e7df7b54f94492b46db2f0b4701c2b3761a"
+    },
+    {
+      "bytes": 7116,
+      "path": "tests/fixtures/r6/album-briefs/album-13.json",
+      "sha256": "f3cdf3879e96dea3f8ee28219b00a487633878fa0da83bd76ebef6db52c128b2"
+    },
+    {
+      "bytes": 7201,
+      "path": "tests/fixtures/r6/album-briefs/album-14.json",
+      "sha256": "ef39a71566f30720bcb119c59cf6deca294348fd79f42fa53dcf2aa086a27637"
+    },
+    {
+      "bytes": 7390,
+      "path": "tests/fixtures/r6/album-briefs/album-15.json",
+      "sha256": "857c7a78044e7dedd30a85d41f90faa0539a10a71e2a02365f52d406536eccfb"
+    },
+    {
+      "bytes": 7676,
+      "path": "tests/fixtures/r6/album-briefs/album-16.json",
+      "sha256": "a564e2ff64de6eb6321503004c4523d1401cf35f87796e91ac2914822a70bc56"
+    },
+    {
+      "bytes": 7588,
+      "path": "tests/fixtures/r6/album-briefs/album-17.json",
+      "sha256": "b0d2c4f76a72a4913323cfa66c70d027034907d7572798ac936024687ae65072"
+    },
+    {
+      "bytes": 7514,
+      "path": "tests/fixtures/r6/album-briefs/album-18.json",
+      "sha256": "04ab0dd83f7366f7449ecbbf1c3779a86b6c8c38ae9d6d606cd8566b53568ef0"
+    },
+    {
+      "bytes": 7607,
+      "path": "tests/fixtures/r6/album-briefs/album-19.json",
+      "sha256": "481eb0ae0545c2871092b960bb44e590a3271f2695e7d51c69c26b3012092cfd"
+    },
+    {
+      "bytes": 7901,
+      "path": "tests/fixtures/r6/album-briefs/album-20.json",
+      "sha256": "1b7d65e00633ba2fe4c3d3404914a8c7a3e835a96c7d616d3d93117083081a5c"
+    },
+    {
+      "bytes": 8214,
+      "path": "tests/fixtures/r6/album-briefs/album-21.json",
+      "sha256": "a6c25e3b49142cd703612ab9ca98023789048e6434fab88717c6e7babfdedd4a"
+    },
+    {
+      "bytes": 8405,
+      "path": "tests/fixtures/r6/album-briefs/album-22.json",
+      "sha256": "f624bd3759d3bf411d85b636876d1143919cad0fb74f5e4a5230873fa85b518e"
+    },
+    {
+      "bytes": 8582,
+      "path": "tests/fixtures/r6/album-briefs/album-23.json",
+      "sha256": "59d6b1551ce1fd0cd8e748857cac728aa39424a77185cc9da6182c470e7cb954"
+    },
+    {
+      "bytes": 9073,
+      "path": "tests/fixtures/r6/album-briefs/album-24.json",
+      "sha256": "5a547a897e76955f925b4590ec6459bd81ddd1b84a27a1abfbda48eef5b8dd7e"
+    },
+    {
+      "bytes": 636,
+      "path": "tests/fixtures/r6/album-reuse/bible.json",
+      "sha256": "4290a68b294fe69b691da8752e621856a1fe801472c3dfc9e6c20fcb8e0d3115"
+    },
+    {
+      "bytes": 412,
+      "path": "tests/fixtures/r6/album-reuse/none.json",
+      "sha256": "5de2512299173df1b35875d4286db32ccd813a192328cfd5cddb543ad7ae3e00"
+    },
+    {
+      "bytes": 61253,
+      "path": "tests/fixtures/r6/album-reuse/pairs.json",
+      "sha256": "4d58dfc4a8a1c0a76bf2f71c1c9c0f6ceb1ca129a01e1f367da426e221144a2c"
+    }
+  ],
+  "generator": "mg_evidence fixtures e32 --root <repository root>",
+  "schema": "mg.r6.e32.fixtures/1",
+  "seeds": {
+    "folds": 20261203,
+    "pairs": 20261206
+  }
+}

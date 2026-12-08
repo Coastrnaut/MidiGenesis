@@ -176,3 +176,7 @@ tests/r6/e[0-9][0-9]/recorded/** -text
 # MG-980..982 converted entry tests: recorded fixture folders and their MANIFEST.json are pinned by sha256 over the exact bytes
 tests/r6/*/fixtures/recorded/** -text
 tests/r6/*/fixtures/MANIFEST.json -text
+# Chore C59 E32 album fixtures: tests/fixtures/r6/album-reuse/MANIFEST.json pins the sha256 of the exact LF bytes and
+# `mg_evidence fixtures e32 --check` (research.r6_e32_fixtures) compares them byte for byte with their regeneration
+tests/fixtures/r6/album-reuse/** -text
+tests/fixtures/r6/album-briefs/** -text

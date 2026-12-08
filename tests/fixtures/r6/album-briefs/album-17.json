@@ -1,0 +1,77 @@
+{
+  "album": {
+    "arc_template": "classic-v1",
+    "bible": {
+      "harmonic_signature": "",
+      "keys": [
+        "Bb major",
+        "C minor",
+        "D minor",
+        "F# minor"
+      ],
+      "motifs": [],
+      "palette": [],
+      "tempo_band": {
+        "max": 180,
+        "min": 60
+      }
+    },
+    "concept": "E31 derived album brief",
+    "margin": 0.05,
+    "schema": "mg.album/1",
+    "title": "E31 album 17",
+    "tracks": [
+      {
+        "energy": 0.5,
+        "id": "t1",
+        "key": "D minor",
+        "tempo": 120,
+        "title": "main-17"
+      },
+      {
+        "energy": 0.5,
+        "id": "t2",
+        "key": "D minor",
+        "tempo": 122,
+        "title": "main-18"
+      },
+      {
+        "energy": 0.5,
+        "id": "t3",
+        "key": "D minor",
+        "tempo": 95,
+        "title": "main-19"
+      },
+      {
+        "energy": 0.5,
+        "id": "t4",
+        "key": "C minor",
+        "tempo": 92,
+        "title": "main-20"
+      },
+      {
+        "energy": 0.5,
+        "id": "t5",
+        "key": "F# minor",
+        "tempo": 77,
+        "title": "main-21"
+      },
+      {
+        "energy": 0.5,
+        "id": "t6",
+        "key": "Bb major",
+        "tempo": 79,
+        "title": "main-22"
+      }
+    ]
+  },
+  "plans": {
+    "t1": "// main-17: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-17. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Deep Room\"\nKEY D_MINOR\nTEMPO 120\nMETER 4/4\nSECTION INTRO 8 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }\nSECTION GROOVE_1 16 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION BREAK 8 BARS { TYPE BRIDGE; ENERGY 0.65 }\nSECTION GROOVE_2 16 BARS { TYPE CHORUS; ENERGY 0.8 }\nHARMONY main { Dm | Gm | Bb | A }\nTHEME LINE { MOTIF A4 R A4 C5 D5 R; RHYTHM 1/4 1/8 1/8 1/2 1/2 1/2 }\nTRACK DRUMS { ENGINE drums_four_on_floor; ROLE DRUMS }\nTRACK BASS { ENGINE bass_syncopated; ROLE BASS; REGISTER D2..D3; IN INTRO { MUTE } }\nTRACK CHORDS { ENGINE pad_voice_led; ROLE PAD; REGISTER D3..A4 }\nTRACK LEAD { ROLE LEAD; PROGRAM 81; REGISTER A4..D5; THEME LINE; FOLLOW HARMONY; SECTIONS GROOVE_2 }\n",
+    "t2": "// main-18: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-18. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Kick Drop\"\nKEY D_MINOR\nTEMPO 122\nMETER 4/4\nSECTION INTRO 8 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }\nSECTION GROOVE_1 16 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION BREAK 8 BARS { TYPE BRIDGE; ENERGY 0.65 }\nSECTION GROOVE_2 16 BARS { TYPE CHORUS; ENERGY 0.8 }\nHARMONY main { Dm | Bb | F | C }\nTHEME RUN { MOTIF D5 F5 A5 F5 E5 D5 C5 A4; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8 }\nTRACK DRUMS { ENGINE drums_four_on_floor; ROLE DRUMS; PARAM energy = 0.7; IN BREAK { MUTE } }\nTRACK BASS { ENGINE bass_syncopated; ROLE BASS; REGISTER D2..D3; IN INTRO { MUTE } }\nTRACK CHORDS { ENGINE comp_block; ROLE PIANO; REGISTER D3..D4; IN INTRO { MUTE } }\nTRACK LEAD { ROLE LEAD; PROGRAM 81; REGISTER A4..A5; THEME RUN; FOLLOW HARMONY; SECTIONS GROOVE_2 }\n",
+    "t3": "// main-19: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-19. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Dust Loop\"\nKEY D_MINOR\nTEMPO 95\nMETER 4/4\nSECTION VERSE_1 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_1 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION VERSE_2 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_2 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.5 TO 0.25 }\nHARMONY main { Dm7 | Bbmaj7 | Gm7 | A7 }\nTHEME MOTIF_A { MOTIF F4 A4 G4 F4 D4; RHYTHM 1/4 1/8 1/8 1/4 1/4 }\nTRACK DRUMS { ENGINE drums_half_time; ROLE DRUMS }\nTRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER D2..D3 }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; PROGRAM 4; REGISTER D3..D4 }\nTRACK LEAD { ROLE LEAD; PROGRAM 4; REGISTER D4..A4; THEME MOTIF_A; FOLLOW HARMONY; SECTIONS HOOK_1, HOOK_2 }\n",
+    "t4": "// main-20: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-20. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Low Lamp\"\nKEY C_MINOR\nTEMPO 92\nMETER 4/4\nSECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }\nSECTION VERSE_1 16 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_1 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION VERSE_2 16 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_2 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nHARMONY main { Cm | Ab | Fm | G }\nTHEME FIGURE { MOTIF C4 Eb4 G4 Eb4 D4 Eb4 G3; RHYTHM 1/4 1/4 1/4 1/4 1/4 1/4 1/2 }\nTRACK DRUMS { ENGINE drums_breakbeat; ROLE DRUMS; IN INTRO { MUTE } }\nTRACK SUB { ENGINE bass_octave; ROLE BASS; REGISTER C2..C3 }\nTRACK PIANO { ROLE PIANO; REGISTER G3..G4; THEME FIGURE; FOLLOW HARMONY }\nTRACK LEAD { ENGINE contour_descending; ROLE LEAD; PROGRAM 80; REGISTER C5..C6; SECTIONS HOOK_1, HOOK_2 }\n",
+    "t5": "// main-21: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-21. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Fade Corner\"\nKEY F#_MINOR\nTEMPO 77\nMETER 4/4\nSECTION VERSE_1 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_1 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION VERSE_2 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION HOOK_2 8 BARS { TYPE CHORUS; ENERGY 0.8 }\nSECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.5 TO 0.25 }\nHARMONY main { F#m | D | Bm | C# }\nTHEME HOOK_LINE { MOTIF C#5 A4 B4 C#5 E5 C#5; RHYTHM 1/8 1/8 1/4 1/2 1/2 1/2 }\nTRACK DRUMS { ENGINE drums_half_time; ROLE DRUMS; DENSITY 0.6; IN VERSE_2 { DENSITY 1 }; IN OUTRO { MUTE } }\nTRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER F#1..F#2; IN OUTRO { MUTE } }\nTRACK KEYS { ENGINE comp_block; ROLE PIANO; PROGRAM 4; REGISTER F#3..F#4 }\nTRACK LEAD { ROLE LEAD; PROGRAM 80; REGISTER A4..E5; THEME HOOK_LINE; FOLLOW HARMONY; SECTIONS HOOK_1, HOOK_2 }\n",
+    "t6": "// main-22: written for MidiGenesis by a Claude Code agent session (model claude-opus-5-5) on 2026-12-04, MG-659 (R6-004).\n// Realises brief main-22. Made by hand in MGL: original themes plus the product's offline engines; no copied music, no artist imitation.\nMGL 1\nCOMPOSITION \"Passing Motif\"\nKEY Bb_MAJOR\nTEMPO 79\nMETER 4/4\nSECTION EXPOSITION 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION EPISODE 8 BARS { TYPE BRIDGE; ENERGY 0.65 }\nSECTION RETURN 8 BARS { TYPE VERSE; ENERGY 0.5 }\nSECTION CODA 4 BARS { TYPE OUTRO; ENERGY 0.5 TO 0.25 }\nHARMONY main { Bb | Eb | F | Bb }\nTHEME MOTIF_A { MOTIF Bb4 C5 D5 Bb4 F5; RHYTHM 1/8 1/8 1/4 1/4 1/4 }\nTHEME ANSWER FROM MOTIF_A { TRANSFORM TRANSPOSE -7 }\nTRACK VIOLIN { ROLE LEAD; PROGRAM 40; REGISTER Bb4..F5; THEME MOTIF_A; FOLLOW HARMONY }\nTRACK VIOLA { ROLE LEAD; PROGRAM 41; REGISTER Eb4..Bb4; THEME ANSWER; FOLLOW HARMONY; SECTIONS EPISODE, RETURN }\nTRACK CELLO { ENGINE bass_root_fifth; ROLE BASS; PROGRAM 42; REGISTER Bb1..Bb2 }\nTRACK PIANO { ENGINE comp_alberti; ROLE PIANO; REGISTER F3..F4 }\n"
+  },
+  "schema": "mg.auto.album_brief/1"
+}

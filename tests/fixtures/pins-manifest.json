@@ -505,6 +505,11 @@
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
     },
     {
+      "glob": "tests/fixtures/r6/album-reuse/MANIFEST.json",
+      "class": "input",
+      "why": "chore C59 (owner option A 2026-12-08): sha256 and size of every E32 album fixture written by mg_evidence fixtures e32 (album-reuse pairs and albums, album-briefs), input file integrity like the R6-004 manifest; research.r6_e32_fixtures regenerates the files and compares them byte for byte"
+    },
+    {
       "glob": "tests/fixtures/records/*",
       "class": "input",
       "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
@@ -2794,6 +2799,12 @@
       "class": "input",
       "count": 6,
       "why": "planted placeholder output hashes in performance baseline fixtures"
+    },
+    {
+      "path": "tests/fixtures/r6/album-reuse/MANIFEST.json",
+      "class": "input",
+      "count": 27,
+      "why": "chore C59 (owner option A 2026-12-08): sha256 and size of every E32 album fixture written by mg_evidence fixtures e32 (album-reuse pairs and albums, album-briefs), input file integrity like the R6-004 manifest; research.r6_e32_fixtures regenerates the files and compares them byte for byte"
     },
     {
       "path": "tests/fixtures/r6/archive/expected.json",
@@ -25326,6 +25337,18 @@
         "what": "the test hashes the current load_stored source block and compares it with this pin, beside the fixture-fed checks of the E48 step list"
       },
       "why": "MG-980 E48 converted test: kLoadStoredSha256 pins the source of load_stored (from `def load_stored(` to the next top-level def, LF) that stays Python in the step list; a change of that function must be reviewed and the pin updated"
+    },
+    {
+      "path": "tests/r6/e49/fixtures/MANIFEST.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "path": "tests/r6/e49/fixtures/recorded/real-1/call-0001.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
       "path": "tests/r6/e49/recorded/cases/ablation-unsanitized.json",

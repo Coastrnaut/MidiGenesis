@@ -1539,6 +1539,17 @@ set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXP
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 endif()
 
+# Chore C59 (owner option A 2026-12-08): E32's registered album fixtures (tests/fixtures/r6/album-reuse, album-briefs)
+# equal their regeneration by `mg_evidence fixtures e32` byte for byte; two runs are byte-identical; planted changes
+# (one byte in pairs.json, one byte in a brief, an extra brief, a missing manifest) are caught.
+if(TARGET mg_evidence)
+add_test(NAME research.r6_e32_fixtures
+         COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${PROJECT_SOURCE_DIR}"
+                 "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_e32_fixtures" -P "${CMAKE_CURRENT_LIST_DIR}/e32_fixtures/fixtures_e32.cmake")
+# No PASS_REGULAR_EXPRESSION: the script's exit code decides (it ends with FATAL_ERROR on any failed check).
+set_tests_properties(research.r6_e32_fixtures PROPERTIES LABELS research TIMEOUT 300 FAIL_REGULAR_EXPRESSION "FAIL: ")
+endif()
+
 # MG-909 (Round 7 G1): the shared run_experiment.py helpers against the old e02/e43 copies on the stats.py oracle,
 # through the real `studio stats paired|proportion` (research.r7_helpers), and the row O10 recording step on a planted
 # dry run, its five refusals, the call-log check and the E35 dev baseline through `mg_evidence equiv run`
