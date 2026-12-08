@@ -174,8 +174,12 @@ def main(argv):
             rr = pl.tmp / "new-evidence-dir-home" / "evidence" / "runner-run.json"
             cmd = json.loads(rr.read_text(encoding="utf-8")) if rr.is_file() else {}
             E.expect(" --dev-bin <dev-bin> " in cmd.get("command", "") + " ", f"home: runner-run.json command {cmd}")
+            # The oracle (pinned old revision, before the ~/<rest> rewrite) writes the dev-bin into runner-run.json
+            # `command`, a declared 5.3 difference; every other old file and every new file must hold neither path.
             for side in ("old", "new"):
                 held = home_paths(pl.tmp / f"{side}-evidence-dir-home", dev_bin)
+                if side == "old":
+                    held = [f for f in held if f != "runner-run.json"]
                 E.expect(not held, f"home ({side}): written files hold the home or dev-bin path: {held}")
             held = absolute_paths(pl.tmp / "new-evidence-dir-home")
             E.expect(not held, f"home: written files hold absolute paths: {held[:6]}")
