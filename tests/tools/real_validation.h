@@ -14,7 +14,7 @@ int run(const QStringList& args);
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop
-// 2026-12-12 23:59 EST) and one spending party's share: `--share research` (500 USD, Evidence) or `--share engineering`
+// 2026-12-16 23:59 EST) and one spending party's share: `--share research` (500 USD, Evidence) or `--share engineering`
 // (400 USD, MIDI). The 100 USD reserve (buffer) is owner-only and no flag selects it. --cap is clamped to the share. Each
 // share's durable spend is a spend file beside the key-ring ledger (r6-share-<share>.jsonl, same dispatch/result format
 // as --spend-file).

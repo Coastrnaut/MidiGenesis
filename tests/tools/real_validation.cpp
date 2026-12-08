@@ -35,7 +35,7 @@
 // Round 6 (chore C15): a real Claude run needs --share research|engineering (exit 3 without it; the Round 5 route is
 // closed) and then charges the MG-871 key ring: the studio's key-ring ledger and Credential Manager keys (labels only;
 // --key-file is not read), the combined cap 1000 USD over the ring's spent + reserved amounts (the recorded opening
-// balance is outside it; owner 2026-12-07, chore C32), the hard stop 2026-12-12 23:59 EST, the share's sub-cap
+// balance is outside it; owner 2026-12-07, chore C32), the hard stop 2026-12-16 23:59 EST, the share's sub-cap
 // (research 500, engineering 400; --cap is clamped to it; the 100 USD reserve is owner-only and never selectable) and an
 // announced rollover (a key_ring line in the wire log and on stdout before the first call on the next key). A request
 // whose worst case does not fit the share or the combined cap is refused before sending. `spend-total` prints the
