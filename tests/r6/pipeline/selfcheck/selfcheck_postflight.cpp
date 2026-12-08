@@ -36,7 +36,7 @@ void postflight(mgh::Report& rep, const Bins& bins) {
     if (!rep.check(p->ok(), "SPO-000", "planted root: " + p->error())) return;
     const auto [out, r] = selfcheck::cleanRun(*p);
     rep.check(r.code() == 0 && r.str("outcome") == "complete" && r.str("selfcheck") == "pass", "SPO-001",
-              "clean run: " + r.str("outcome") + " " + r.str("selfcheck") + " " + r.brief());
+              "clean run: " + r.str("outcome") + " " + r.str("selfcheck") + " " + selfcheck::failedDetails(r.doc) + r.brief());
     auto all = selfcheck::kPre;
     all.insert(all.end(), selfcheck::kPost.begin(), selfcheck::kPost.end());
     const auto inside = selfcheck::checkNames(readJson(out / "selfcheck.json"), false);

@@ -42,7 +42,7 @@ void preflight(mgh::Report& rep, const Bins& bins) {
     const auto r = selfcheck::run(*p, run, "pre");
     const bool clean = r.code() == 0 && r.str("outcome") == "pass" && selfcheck::checkNames(r.doc, false) == selfcheck::kPre;
     if (rep.check(clean, "SPR-001",
-                  "clean preflight: outcome " + r.str("outcome") + " " + selfcheck::list(selfcheck::failed(r.doc)) + " " +
+                  "clean preflight: outcome " + r.str("outcome") + " " + selfcheck::failedDetails(r.doc) + " " +
                       r.brief())) {
         const std::string fm = lf(hb::readText(p->root() / "tests/fixtures/r6/manifest.json"));
         rep.check(canon(observed(r.doc, "entry_hashes")) == R"({"problems":0,"stale":[]})", "SPR-002",
@@ -60,12 +60,18 @@ void preflight(mgh::Report& rep, const Bins& bins) {
         rep.check(canon(observed(r.doc, "outbound_probe")) == R"({"violations":0})", "SPR-005",
                   "outbound_probe observed " + canon(observed(r.doc, "outbound_probe")));
     }
-    std::string interval;
+    // selfcheck-probe.json holds the probe samples. The old subject's endpoint poller recorded interval_ms 100; the
+    // migrated subject records the observer's watch record instead (MG-908 FR-006): samples taken, no observer error.
+    mgh::JsonValue probe;
     try {
-        interval = hb::text(mgh::parseJson(hb::readText(run / "selfcheck-probe.json")).find("interval_ms"));
+        probe = mgh::parseJson(hb::readText(run / "selfcheck-probe.json"));
     } catch (const std::exception&) {
     }
-    rep.check(interval == "100", "SPR-006", "selfcheck-probe.json missing or without the 100 ms interval");
+    const std::string samples = hb::text(probe.find("samples"));
+    const auto* oerr = probe.find("observer_error");
+    rep.check(!samples.empty() && samples != "0" && (!oerr || oerr->kind == mgh::JsonValue::Kind::Null) &&
+                  probe.find("endpoints"),
+              "SPR-006", "selfcheck-probe.json missing or without probe samples: " + canon(&probe));
     rep.check(fs::is_regular_file(run / "selfcheck.json", ec), "SPR-007", "selfcheck.json not written");
     const std::string text = hb::readText(run / "selfcheck.json");
     rep.check(text.find("Users") == std::string::npos && text.find("duration") == std::string::npos, "SPR-008",

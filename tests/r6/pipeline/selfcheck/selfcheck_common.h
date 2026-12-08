@@ -85,4 +85,13 @@ inline std::string list(const std::vector<std::string>& v) {
     return "[" + s + "]";
 }
 
+// "check: detail; ..." of the failed checks, for FAIL messages.
+inline std::string failedDetails(const mgh::JsonValue& doc) {
+    std::string s;
+    if (const auto* cs = doc.find("checks"))
+        for (const auto& c : cs->items)
+            if (hb::text(c.find("status")) == "fail") s += hb::text(c.find("check")) + ": " + hb::text(c.find("detail")) + "; ";
+    return s;
+}
+
 }  // namespace selfcheck

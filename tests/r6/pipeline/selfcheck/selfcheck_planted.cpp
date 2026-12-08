@@ -74,7 +74,7 @@ void plantedCases(mgh::Report& rep, const Bins& bins) {
     if (!rep.check(p->ok(), "SPL-003", "planted root: " + p->error())) return;
     const auto [clean, r] = selfcheck::cleanRun(*p);
     if (!rep.check(r.code() == 0 && r.str("selfcheck") == "pass", "SPL-004",
-                   "clean run: " + r.str("selfcheck") + " " + r.brief()))
+                   "clean run: " + r.str("selfcheck") + " " + selfcheck::failedDetails(r.doc) + r.brief()))
         return;
     const fs::path experiments = p->root() / "docs/lab/round6/experiments-r6.md";
     const fs::path fixtures = p->root() / "tests/fixtures/r6/manifest.json";
