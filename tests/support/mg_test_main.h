@@ -64,6 +64,16 @@ struct Registration {
 #include <QtCore/QStandardPaths>
 #endif
 
+// MAC-TEST-026 cause B (fix round F5, 2026-12-07; reversible lead decision): off Windows, the GUI test programs use a
+// fixed application font that reproduces the Windows offscreen metrics the layout tests were written against
+// (tests/support/mg_test_font.h). Windows defines nothing here: its test runs keep the platform default, byte-identical.
+#if defined(QT_GUI_LIB) && !defined(_WIN32)
+#include "mg_test_font.h"
+#define MG_QTEST_FONT_SETUP ::mg::test::applyFixedTestFont();
+#else
+#define MG_QTEST_FONT_SETUP
+#endif
+
 #define MG_QTEST_MAIN_WRAPPER(name, TestObject, ...)                                                                 \
     MG_TEST_MAIN_ARGS(name, int argc, char** argv) {                                                                 \
         QT_PREPEND_NAMESPACE(QStandardPaths)::setTestModeEnabled(true);                                              \
@@ -74,6 +84,7 @@ struct Registration {
         return QTest::qExec(&tc, argc, argv);                                                                        \
     }
 
-#define MG_QTEST_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(MG_QTEST_APP_CLASS))
+#define MG_QTEST_MAIN(name, TestObject) \
+    MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(MG_QTEST_APP_CLASS) MG_QTEST_FONT_SETUP)
 #define MG_QTEST_GUILESS_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject, MG_QTEST_APP_SETUP(QCoreApplication))
 #define MG_QTEST_APPLESS_MAIN(name, TestObject) MG_QTEST_MAIN_WRAPPER(name, TestObject)

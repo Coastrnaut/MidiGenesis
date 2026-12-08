@@ -105,6 +105,27 @@ void exposeLabelTextTree(QWidget* root) {
 
 QString spokenName(QWidget* w) {
     if (!w) return {};
+#if defined(Q_OS_UNIX)
+    // MAC-TEST-023 (fix round F5, 2026-12-07): on Q_OS_UNIX builds Qt's QAccessibleComboBox::text(Name) returns the
+    // combo's current text even when an accessible name or a buddy label exists (Qt exposes the label through
+    // relations there). Read what Windows' Name gives instead, QAccessibleWidget's rule: the accessibleName property,
+    // else the buddy label's text, else the group box title, with the access-key '&' removed. A combo with neither
+    // still reads empty here, so the scan keeps reporting it. Windows compiles none of this and is unchanged.
+    if (auto* combo = qobject_cast<QComboBox*>(w)) {
+        QString name = combo->accessibleName();
+        if (name.isEmpty()) {
+            if (QWidget* parent = combo->parentWidget()) {
+                for (QObject* o : parent->children())
+                    if (auto* l = qobject_cast<QLabel*>(o); l && l->buddy() == combo) { name = l->text(); break; }
+                if (name.isEmpty())
+                    if (auto* g = qobject_cast<QGroupBox*>(parent)) name = g->title();
+            }
+            static const QRegularExpression accessKey(QStringLiteral("&(.)"));
+            name.replace(accessKey, QStringLiteral("\\1"));
+        }
+        return name.simplified();
+    }
+#endif
     QAccessibleInterface* i = QAccessible::queryAccessibleInterface(w);
     return i ? i->text(QAccessible::Name).simplified() : QString();
 }

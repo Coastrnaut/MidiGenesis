@@ -260,17 +260,39 @@ BOUND_METHOD = ("Get-NetTCPConnection -State Bound -OwningProcess <pid>, once a 
                 "at its end: bound-only TCP sockets, which the owner-pid tables above do not list")
 BOUND_PS = ("@(Get-NetTCPConnection -State Bound -OwningProcess {pid} -ErrorAction SilentlyContinue | "
             "ForEach-Object {{ \"$($_.LocalAddress)|$($_.LocalPort)\" }}) -join \"`n\"")
-LSOF = ["lsof", "-nP", "-FptPnT"]  # MAC-TEST-009: field output (pid, file, type, protocol, name, TCP state)
+# MAC-TEST-009: field output (pid, file, type, protocol, name, TCP state). The file field `f` is named because Linux
+# lsof (4.95) prints it only when asked, and every endpoint row starts at an `f` line (fix round F2).
+LSOF = ["lsof", "-nP", "-FpftPnT"]
+LINUX = sys.platform.startswith("linux")
 if os.name != "nt":
     BOUND_METHOD = ("lsof -nP -a -iTCP -p <pid>, once a second while the process runs and once at its end: TCP sockets "
                     "with no peer and no state (bound-only)")
+if LINUX:  # fix round F2: Linux keeps a bound-only TCP socket out of the Internet tables lsof -i reads
+    BOUND_METHOD = ("lsof -nP -a -p <pid>, once a second while the process runs and once at its end: TCP sockets with "
+                    "no peer and no state, and TCP sockets lsof lists only as `sock` (bound-only on Linux; their "
+                    "address is not readable without privileges, so they are reported with an empty local address)")
 
 
 def bound_command(pid):
     """The Bound sweep for `pid`: the cmdlet on Windows, lsof on macOS and Linux (the pid is the last argument)."""
     if os.name == "nt":
         return ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", BOUND_PS.format(pid=pid)]
+    if LINUX:  # every file of the process: a bound-only TCP socket is a `sock` file there, outside -iTCP
+        return LSOF + ["-a", "-p", str(pid)]
     return LSOF + ["-a", "-iTCP", "-p", str(pid)]
+
+
+def lsof_unnamed_tcp(r):
+    """Linux: one bound endpoint with an empty local address for each TCP socket lsof lists only as a `sock` file
+    (name `protocol: TCP` or `TCPv6`), which is how a bound-only socket appears there (fix round F2)."""
+    files = []
+    for line in r.stdout.splitlines():
+        if line[:1] == "f":
+            files.append({})
+        elif files and line[:1] in ("t", "n"):
+            files[-1][line[:1]] = line[1:]
+    return [{"local": "", "remote": "", "proto": "tcp", "family": 0, "state": "bound"}
+            for f in files if f.get("t") == "sock" and f.get("n") in ("protocol: TCP", "protocol: TCPv6")]
 
 
 def lsof_rows(r):
@@ -328,8 +350,9 @@ def bound_rows(pid, tries=2, wait_s=0, retries=None):
             retries.append(f"try {attempt}: {failure}")
         time.sleep(wait_s)
     if os.name != "nt":
-        return [dict(ep, remote="", state="bound") for _, ep in lsof_rows(r)
-                if not ep["remote"] and ep["state"] in ("", "closed", "bound")]
+        rows = [dict(ep, remote="", state="bound") for _, ep in lsof_rows(r)
+                if ep["proto"] == "tcp" and not ep["remote"] and ep["state"] in ("", "closed", "bound")]
+        return rows + (lsof_unnamed_tcp(r) if LINUX else [])
     out = []
     for line in r.stdout.splitlines():
         addr, _, port = line.strip().rpartition("|")

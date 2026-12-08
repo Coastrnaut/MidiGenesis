@@ -1,0 +1,3 @@
+exit 0
+ledger changed: 149004 diff lines, sha256 783590bbdd3e6709eab79e844f71bfa9255c977ab0e4154104b0e052d148c9dd
+--- stdout

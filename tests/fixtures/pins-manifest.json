@@ -3402,7 +3402,27 @@
       "why": "MG-683 (R6-059): step summaries of the Round 6 command-line and MCP journeys (content, score, MIDI and mgproj hashes of brief main-01 and of the seed-7 offline draft); regenerated with -DUPDATE_GOLDENS=ON of the test script after review"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/first_bind_wins.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/first_bind_wins.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/ledger_hit.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -3422,7 +3442,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/nonascii_name.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/nonascii_name.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_emdash.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -3442,7 +3482,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/plan_fallback_hyphen.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_bad_json.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -3462,7 +3522,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/started_empty_value.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/started_empty_value.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_from_record.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -3482,7 +3562,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/started_kept.posix.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/started_kept.txt",
+      "class": "behaviour",
+      "count": 6,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/started_not_object.posix.txt",
       "class": "behaviour",
       "count": 6,
       "property_check": {
@@ -3502,7 +3602,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.posix.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/bind/unknown_archived_only.txt",
+      "class": "behaviour",
+      "count": 5,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/bind/unknown_id.posix.txt",
       "class": "behaviour",
       "count": 5,
       "property_check": {
@@ -3522,7 +3642,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/commands/01-current.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/commands/01-current.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/commands/03-real-evidence-replaces.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3542,7 +3682,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/commands/06-real-note.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/commands/06-real-note.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/extend/01-r4-append.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3562,7 +3722,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/extend/21-r5-append.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/extend/21-r5-append.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/extend/61-amend-cpptools.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3582,7 +3762,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/01-record-pending.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/01-record-pending.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/02-record-again-tests.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3602,7 +3802,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/03-record-replace.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/03-record-replace.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/04-record-started.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3622,6 +3842,16 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/05-record-bom.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/05-record-bom.txt",
       "class": "behaviour",
       "count": 1,
@@ -3632,7 +3862,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/record/13-extend-write-manifest.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/record/13-extend-write-manifest.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/record/17-extend-append.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3772,7 +4022,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/01-in-progress.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/01-in-progress.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/set/02-blocked-options.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {
@@ -3792,6 +4062,16 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/06-reopen-owner.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/06-reopen-owner.txt",
       "class": "behaviour",
       "count": 1,
@@ -3802,7 +4082,27 @@
       "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
     },
     {
+      "path": "tests/ledger_cpp/expected/set/07-pass-note.posix.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
       "path": "tests/ledger_cpp/expected/set/07-pass-note.txt",
+      "class": "behaviour",
+      "count": 1,
+      "property_check": {
+        "test": "governance.r6_ledger_cpp_validate_diff",
+        "what": "every case's exit code, normalized stdout, ledger change and page hashes equal the fixture; the harness negative test (governance.r6_ledger_cpp_negative) proves a perturbed case and a missing fixture fail"
+      },
+      "why": "MG-870: mg_ledger expected-output fixtures (SHA-256 of the ledger change and of the generated pages per case), recorded on the pinned ledger after a differential run with the retired Python tools; changed only with -DRECORD=ON in a commit that states the reason (parity record specs/870-*/parity.md)"
+    },
+    {
+      "path": "tests/ledger_cpp/expected/set/10-wording-ok.posix.txt",
       "class": "behaviour",
       "count": 1,
       "property_check": {

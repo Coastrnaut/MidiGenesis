@@ -22,9 +22,15 @@
 # the shared fixture; Windows always uses the shared fixture, so every Windows fixture stays byte-identical. Variants
 # exist only for cases whose output really differs on POSIX (native path separators that mg_ledger prints on purpose,
 # the console encoding of non-ASCII stdout, Windows-style input paths); each is listed with its cause in
-# tests/ledger_cpp/fixture-changes.md. A COMPARE_FILES output is written with platform newlines, so off Windows its
-# SHA-256 is taken over the bytes with CRLF line ends (the Windows form of the same text): the shared hash holds on
-# both platforms and the Windows fingerprint is unchanged.
+# tests/ledger_cpp/fixture-changes.md. A COMPARE_FILES output is hashed as written on every platform: mg_ledger writes
+# it with LF line ends everywhere (fix round F2: the Linux ledger-append.json is byte-identical to the Windows one, so
+# the C47b-7 CRLF re-encoding off Windows made its hash differ).
+#
+# Ledger change off Windows (fix round F2, MAC-TEST-004): on Windows CMake's file(WRITE) writes text mode, so the
+# platform-newline copy of the record, set, commands and extend sets (CRLF in the string) reaches the disk with CR CR LF
+# line ends; mg_ledger normalizes them and every line counts as changed. Off Windows the copy has LF and only the real
+# change is counted. The Windows fixtures keep their recorded fingerprint; the cases whose ledger changes have POSIX
+# variants recorded on Linux (fixture-changes.md).
 #
 # With LEDGER_REV every case also runs with MG_LEDGER_FROZEN_REV=<rev> (lint's frozen-spec part reads that commit,
 # not HEAD) and lint case 02 uses it as --base, so no case depends on commits after the pin (MG-870 follow-up).
@@ -287,13 +293,7 @@ function(_mg_run_case case_file)
         string(APPEND fp "ledger changed: ${dlines} diff lines, sha256 ${dsha}\n")
     endif()
     foreach(f IN LISTS COMPARE_FILES)
-        if(EXISTS "${side}/${f}" AND NOT CMAKE_HOST_WIN32)
-            file(READ "${side}/${f}" ftext)
-            string(REPLACE "\r\n" "\n" ftext "${ftext}")
-            string(REPLACE "\n" "\r\n" ftext "${ftext}")
-            string(SHA256 fh "${ftext}")
-            string(APPEND fp "file ${f}: sha256 ${fh}\n")
-        elseif(EXISTS "${side}/${f}")
+        if(EXISTS "${side}/${f}")
             file(SHA256 "${side}/${f}" fh)
             string(APPEND fp "file ${f}: sha256 ${fh}\n")
         else()
