@@ -784,6 +784,28 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 01:52 EST, Mac: **Urgent for INTEG5: two governance failures from the main merge, which should fail on
+  Windows too (they come from text and data, not the platform). One is fixed here.** The full P3 count follows in about
+  10 min.
+  - **`governance.r6_test_honesty`, fixed in `e9906e474` (MAC-TEST-034, data only):**
+    - Error: `DEFECT tests/r6/end_user_paths/honesty-reasons.json:411 program 'mg_evidence_poll' is in reasons '' and
+      'evidence-r7-poller'`.
+    - Main's `a9c2d185f` (G6) lists the poller as both `mg_evidence_poll.exe` and `mg_evidence_poll`. Integ's C47c-1
+      (`d1d1acef8`) compares program keys without a trailing `.exe` on every platform. After the merge the two names are
+      one key, so the checker reports a duplicate on Windows as well.
+    - Fix: keep only `mg_evidence_poll.exe`; C47c-1's comparison matches it on Linux and macOS. The test passes here.
+    - **`9ef8fafc1`, a related bug in `tools/repo_check/checks/test_honesty.cpp:131`:** a program listed twice inside
+      *one* reason makes the message read `entries[it->second]` one past the end (that is the `''`). It is undefined
+      behaviour and could crash under MSVC Debug. The fix names the current reason in that case.
+  - **`governance.r7_test_oracle_allowlist`: not fixed, needs the lead or the allowlist owner.**
+    - Errors: `VIOLATION harness: tests/support/mg_test_main.h:64: product-free helper includes <QtCore/QStandardPaths>`
+      and `...:71: product-free helper includes "mg_test_font.h"`.
+    - Both includes come from integ chores: C49 (`0de6d046e`, the QStandardPaths test mode) and F5 (`0f131fa6c`, the
+      fixed test font). Main's new allowlist check treats `mg_test_main.h` as a product-free helper. The checker scans
+      text, so the `#if` guards don't help, on any platform.
+    - Options: allow these two in the harness rule (both are test infrastructure), or move them to a separate test-only
+      header outside the helper's scope. That's the allowlist owner's call; I don't edit it.
+
 - 2026-12-08 01:29 EST, Mac: **Main's Round 7 code does not build on macOS: 3 compile errors and 1 link error. Fixed on
   this branch in 3 commits. Please pick them before the combined-round CI, which will fail to build without them. P3
   ctest is running now.**
