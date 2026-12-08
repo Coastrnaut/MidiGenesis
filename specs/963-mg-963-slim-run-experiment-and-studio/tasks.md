@@ -1,0 +1,68 @@
+# Tasks: Slim run_experiment.py and studio.py over mg_evidence run and op (MG-963)
+
+**Input**: specs/963-mg-963-slim-run-experiment-and-studio/ (spec.md, plan.md, research.md, data-model.md,
+contracts/slim-wrappers.md, quickstart.md)
+**Tests**: required by the spec (FR-005, FR-012, FR-013): `research.r7_runner_slim`, `governance.r7_no_duplicate_checks`.
+**Split**: Phases 1-4 are part 1 (run_experiment.py) and can merge alone; Phase 5 is part 2 (studio.py).
+
+## Phase 1: Setup (gate and inventory)
+
+- [ ] T001 Confirm the removal gate: docs/lab/engineering/rounds/round7/equivalence-report.md shows `Report status: complete` and a `Path-map commit: <hex>` line, and MG-950..952 and MG-956..959 are merged; stop the removal tasks (T008 onward) if not (FR-004)
+- [ ] T002 Record the old wall times and the old outputs: write the old revision (last commit with the logic in the two files) to tests/r6/runner/slim/old_rev.txt (one 40-hex line, read by the driver) and record it in docs/lab/engineering/rounds/round7/equivalence/runner-slim.md and list every command form of scripts/experiments/run_experiment.py and scripts/experiments/studio.py from plan.md's table there (FR-001, FR-003)
+- [ ] T003 Decide the deviations subcommands: check whether `mg_evidence run deviations` and `run deviation-summary` exist on main and write the outcome (forward or keep as exemptions) into runner-slim.md (spec clarification)
+
+## Phase 2: Foundational (checks and data files)
+
+- [ ] T004 [P] Write tests/governance/r7/no_duplicate_checks/moved.txt with lines `<file>|<name>|<owner MG id>|<mg_evidence command>[|stub]` for every moved name of the spec clarification (run_experiment.py rows now; studio.py rows added in T017), dropping the deviation names if T003 kept them; only names with a passing report row and a path-map row (FR-004, FR-012)
+- [ ] T005 [P] Write tests/governance/r7/no_duplicate_checks_test.cmake: read moved.txt, scan each file for `^def <name>\b` / `^class <name>\b`, allow a `stub` row only when the body is one return of the forwarding call, print `FAIL <file>: <name> still defined (owner <MG id>, <command>)` per hit, run the same scan on tests/governance/r7/no_duplicate_checks/planted_runner.py.txt (defines `validate`) and require it to fail, print `r7_no_duplicate_checks: OK (<n> names)` only on a clean pass with the planted copy failing; no git, Python or network (FR-012, FR-016)
+- [ ] T006 Register `governance.r7_no_duplicate_checks` in tests/governance/CMakeLists.txt through the r7 foreach (PASS `r7_no_duplicate_checks: OK`, FAIL `(^|\n)FAIL `), no target dependency (FR-012, FR-016)
+- [ ] T007 [P] Write tests/r6/runner/slim/cases.txt with lines `<id>|<file>|<argv>|<exit>|<error code or ->` covering every form in contracts/slim-wrappers.md with one case per exit 0, 2, 3, 5, 7 (exit 1 as a comment line with its reason) plus one planted case with a deliberately wrong expected exit (FR-005); rows for the MG-951 secret-like refusal carry `new-only` and are checked against the MG-951 contract only (declared addition, spec edge case); argv uses only `--dev-bin`, `--dry-run`, `--mock` and synthetic experiments, never `--bin-root`, registered inputs or a path under out/ (FR-014)
+
+## Phase 3: User Story 1 - A researcher still runs an entry the same way (P1)
+
+**Goal**: run_experiment.py keeps its forms and Context and hands the work to mg_evidence run.
+**Independent test**: `research.r7_runner_slim` and every `research.r7_equiv_*` / `research.r6_e*` test pass.
+
+- [ ] T008 [US1] Write tests/r6/runner/slim/runner_slim.cmake: export the old run_experiment.py and studio.py at the revision in tests/r6/runner/slim/old_rev.txt with `mg_evidence equiv export --old-rev <rev>`, run every cases.txt row old and new (MG_EVIDENCE set explicitly), compare exit, error code and output form; run one dev dry run of E02, E06, E17, E29, E59 old and new and compare with `mg_evidence equiv compare` (5.3 fields `scripts_r6_sha256`, `driving_clean`, runner-run.json `command` and the MG-961 `skills[].sha256` allowed only); log wall times and fail above 2x when the old run took at least 60 s; print `r7_runner_slim: OK` only when every comparison is identical and the planted case failed (FR-005, FR-006, FR-007, FR-013, SC-006)
+- [ ] T009 [US1] Register `research.r7_runner_slim` in tests/r6/experiments.cmake only `if(TARGET midigenesis_ws AND TARGET mg_evidence)`, TIMEOUT 900, PASS `r7_runner_slim: OK`, FAIL `(^|\n)FAIL ` (FR-016)
+- [ ] T010 [US1] Add mg_evidence location to scripts/experiments/run_experiment.py: `--evidence-bin DIR`, else `MG_EVIDENCE`, else the `--dev-bin`/`--bin-root`/`--bin` folder, else the build trees in the runner's order; absent: exit 3 `error: mg_evidence not found (looked in: <list>)` (contract)
+- [ ] T011 [US1] Replace the entry and prereg forms in scripts/experiments/run_experiment.py with argv building for `mg_evidence run --entry ...`, passing stdout, stderr and exit through; keep RUNNER_VERSION imported from freeze.py and freeze.py untouched (FR-001, FR-015)
+- [ ] T012 [US1] Rewrite the Context methods in scripts/experiments/run_experiment.py (`studio`, `keep_song`, `song_path`, `recorded`, `exclude`, `note`, `declare`, `S`, `paired_test`, `one_sample_test`, `proportion_test` and the row readers) so each builds an argv for `mg_evidence run step <verb> --run RUN_OUT --call FILE` and returns the parsed answer with the same names and return shapes; required keys `stdout`, `stderr`, `exit` fail with exit 5 naming the key and the answer file; optional `poll` defaults to `None`; a recorded-input refusal raises RecordedRefusal again (FR-002, FR-008, FR-009)
+- [ ] T013 [US1] Keep the `analysis-step --state FILE` loader in scripts/experiments/run_experiment.py and forward or keep `deviations` / `deviation-summary` per T003 (FR-001)
+- [ ] T014 [US1] Remove the moved names (validate, wording_problems, render_md, check_evidence_build, version_json, read_recorded, call_log_difference, Run, and the deviation names if forwarded) from scripts/experiments/run_experiment.py; anything without a C++ home (poll_process, endpoint_rows, bound_rows if kept) goes to tests/governance/r7/thin_wrappers_retained.txt with reason and owner (FR-004, FR-011)
+- [ ] T015 [US1] Dispose of every in-process importer in the same commit per plan.md's table: tests/r6/eNN/test_eNN.py, tests/r6/r7/test_helpers.py, test_recording_step.py, planted_e93.py, tests/r6/runner/*, tests/r6/stats/test_multiplicity.py, test_null_wording.py, tests/r6/pipeline/orchestrator/test_pipeline_reuse.py, tests/r6/evidence_build/*; scripts/experiments/evidence.py lines 139-140 keep working (names kept as exemptions until MG-964); no test deleted or weakened (FR-010)
+- [ ] T016 [US1] Fill docs/lab/engineering/rounds/round7/equivalence/runner-slim.md: condition 10 table with tools/evidence/<file>.cpp:line for each key read, every old silent default (`.get(..., d)`, `(x or {})`) of the removed code with its class, the condition 5 raise map from plan.md, the 5.3 declarations, the timings and the importer dispositions (FR-007, FR-008, FR-009)
+
+## Phase 4: User Story 3 - No check lives in two places (P2), part 1
+
+**Goal**: the duplicate check and the thin-wrapper report are clean for run_experiment.py.
+**Independent test**: `governance.r7_no_duplicate_checks` OK; `governance.r7_thin_wrappers` report lists no run_experiment.py logic site outside the exemptions.
+
+- [ ] T017 [US3] Run the two governance checks through the build token and fix any remaining definition or logic site in scripts/experiments/run_experiment.py (FR-011, FR-012, SC-003, SC-004)
+
+## Phase 5: User Story 2 - The operator wrapper forwards to the executable (P1), part 2
+
+**Goal**: studio.py forwards every `op <verb>` and keeps the client region.
+**Independent test**: the op cases of cases.txt and every tests/r6/operator/** test pass.
+
+- [ ] T018 [US2] Replace the `op` dispatch in scripts/experiments/studio.py with a forward to `mg_evidence op <verb> <args>` (same argv, `MG_OP_PYTHON=sys.executable`, stdout, stderr and exit passed through, nothing parsed); absent mg_evidence: exit 3 `op.io.evidence_missing` in the same envelope; keep the region from `# --- client (MG-752)` through `# END generated studio api` and `client-api write|check` byte-identical (FR-003)
+- [ ] T019 [US2] Remove Session, verify_v0, schema_problem, value_problem, Normalizer, replay_step, the op_plan..op_freeze bodies, secret_like, lint_experiment and lint_file from scripts/experiments/studio.py; append their rows to tests/governance/r7/no_duplicate_checks/moved.txt and the op rows (nine verbs, unknown verb, secret-like refusal exit 5, mg_evidence absent) to tests/r6/runner/slim/cases.txt (FR-005, FR-006, FR-012)
+- [ ] T020 [US2] Extend runner_slim.cmake with op verify and op replay on a dev session and its planted copies (flipped byte, reordered, dropped, appended line) old vs new, and the transcript identity of a dev session; studio.py's own bytes enter the transcript header only through declared 5.3 fields, otherwise declare them in the path-map proposal before merge (FR-006, FR-007)
+
+## Phase 6: Polish
+
+- [ ] T021 Run through the build token: `governance.r7_no_duplicate_checks`, `governance.r7_thin_wrappers`, `research.r7_runner_slim`, `^research\.r7_equiv_`, `^research\.r6_e`, `^governance\.r6_operator`, then the full Release ctest after the final `git merge main` (SC-001..SC-004, SC-006)
+- [ ] T022 Show `git diff <old rev> -- scripts/experiments/frozen.json docs/lab/experiments scripts/experiments/freeze.py scripts/experiments/stats.py scripts/experiments/citations.py` is empty and the deviation-log registration rows are unchanged; record in runner-slim.md (FR-015, SC-005)
+
+## Dependencies
+
+T001 gates T008 onward. T004-T007 before T008. US1 (T008-T016) before US3 part 1 (T017). US2 (T018-T020) after T017 and
+may be a separate feature (part 2). T021-T022 last.
+
+## Parallel examples
+
+T004, T005 and T007 touch different files. Within US1, T015 importer conversions split by folder once T012 lands.
+
+## Implementation strategy
+
+MVP is part 1 (Phases 1-4): run_experiment.py slim with both new tests. Part 2 adds studio.py forwarding.
