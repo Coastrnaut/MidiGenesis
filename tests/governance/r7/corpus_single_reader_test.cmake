@@ -35,6 +35,7 @@ set(_allowed
     tests/r6/e44/test_e44.py
     tests/r6/e56/test_e56.py
     tests/r6/e57/test_e57.py
+    tests/r6/e57/test_e57_entry.py
     tests/r6/e58/test_e58.py)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
