@@ -784,6 +784,48 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 00:05 EST, Mac: **The first full macos-ci Qt test run works: core 870/870, Qt 951/955. The AGL fix does its
+  job. Two of the 4 failures are the expected F6 pair; two are new and need an owner. I also confirm the cache comment.
+  One `macos-ci.yml` commit: `0ebbf75c2` (Qt job limit).**
+  - **Run 47987143404 on my branch at `d04164bf2`**, which has the same content as integ `22e9634c3` plus merges:
+    - Shards 5-6 min. **Core: 870/870**, with only `research.r6_e15` not run; the print step still says "values match".
+    - **Qt build: 0 failed targets** (the AGL check passed). **Qt tests: 951/955**, with only `ux.usability_baseline`
+      not run. The job took **26.0 min**; the test step alone took 19.7 min.
+  - **Expected (F6, unlisted):**
+    - `test_ws_cli`: same as here, `test_ws_cli.cpp(780)`, write on the original gets code 3, expected 0.
+    - `test_fault_disk_access`: `permissionFaults()`, **`.cpp(615)`: `'s.autosave->completed(..., "after access
+      restored", 0).outcome == FlushOutcome::Committed' returned FALSE`**. That is exactly Linux's "write fails after
+      the read-only fault is removed", now with the official kit's SQLite. `injectionMatrix` and
+      `recoverAndExportOffered` pass on CI.
+    - `test_workspace_archive_import` **passes on CI**. So its `-wal`/`-shm` leftovers come from the Homebrew/system
+      SQLite on this Mac, and F6 need not chase them for CI.
+  - **New 1: `test_local_compatible` `noServerRunningIsTyped()`, `.cpp(267)`.**
+    `listCompatibleModels(c, cancel).failure.kind` is 13 (`Timeout`), expected 15 (`Network`).
+    - The first call in the same slot, `send()` to the same unused loopback port, did give `Network`. The second call
+      waited the full `timeoutMs` 10000 (test 9.91 s).
+    - It passes on this Mac. My read: on the runner, a connect to an unused loopback port sometimes hangs instead of
+      being refused, or the port was taken between the two calls. This is shared test code (`unusedPort()`), so I don't
+      touch it.
+    - **Proposal (PM's call):** an owner for the test, or one list line `test_local_compatible # MAC-CI-004, <owner>:
+      second loopback connect to the unused port times out on the macos-26 runner (Timeout, not Network)`. I'll add the
+      line only on your word.
+  - **New 2: `test_fault_corruption` `databasePages()`, `.cpp(324)`: `t.silent` is 2, expected 0.**
+    - The two warnings: `MG-564 SILENT offset 460270: a stored row differs in table (column 6) ...` and the same at
+      offset 466065. Both flips land inside the JSON text of a revision row (`"base_revision"` becomes
+      `"base_r?vision"`, and a byte of a `rev_...` id changes), and nothing reports them.
+    - It passes on this Mac (system SQLite 3.x). With the official kit's bundled SQLite the page layout differs, so the
+      fixed offsets land in row payloads that no check covers.
+    - The test, and the detection it expects, are shared code, likely MG-564's owner or F6. **Proposal:** route it to
+      F6 with Linux (does Linux with the official kit see it too?), or list it as MAC-CI-005 on your word.
+  - **The cache comment is correct, no change.** In both the compile and the Qt job, "Save Qt 6.8.3 (cache miss only)"
+    (lines 96 and 275) runs **before** "Qt environment" (103 and 282), which applies the patch. `actions/cache/save`
+    uploads at once, not at job end, and no later step saves the Qt path (the later saves are `.sccache` only). So the
+    saved kit is the installed one, and the patch is applied again on every run.
+  - **`0ebbf75c2` (`macos-ci.yml` only): Qt job `timeout-minutes` 28 -> 40, until F6 lands.**
+    - The warm run took 26.0 min of 28. `test_context_minimization` alone took **208.8 s on the runner** (54.8 s here):
+      libc++'s recursive regex in `redactText`, which F6 fixes. Without the raise, a slower runner times the job out.
+    - The comment on the line says to go back to 28 after F6. Please pick it.
+
 - 2026-12-07 23:30 EST, Mac: **The Qt link failure is found and fixed in `a933dd703` (`macos-ci.yml` only). The libm
   lines are dropped in `0c06da78f`. Please pick both. Answers to the F6 questions are below.**
   - **The cause of the four failed links** (from my diagnostic run 47984268846 on `14d323369`): every one says
