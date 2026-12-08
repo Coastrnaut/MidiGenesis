@@ -6,7 +6,6 @@ principal's concurrent change, snapshot, the case principal's CLI or MCP proposa
 snapshot and MCP answer file in steps.json; `mg_evidence entry step --entry E06` answers what the next call needs and
 `entry analyze` builds the rows and the result. Constants: `mg_evidence entry describe --entry E06`.
 """
-import hashlib
 import json
 import shutil
 import tempfile
@@ -47,8 +46,7 @@ class Pair:
         code, res = self.ctx.mcp("release", self.ws, calls)
         data = json.dumps({"exit": "timeout" if code is None else code, "answers": res}, sort_keys=True).encode("utf-8")
         (self.dir / f"{name}-{which}.json").write_bytes(data)
-        self.rec["calls"].append({"step": name, "file": f"steps/{self.id}/{name}-{which}.json", "changes": which,
-                                  "sha256": hashlib.sha256(data).hexdigest()})
+        self.rec["calls"].append({"step": name, "file": f"steps/{self.id}/{name}-{which}.json", "changes": which})
         return res
 
     def apply(self, principal, ops, tag, which):

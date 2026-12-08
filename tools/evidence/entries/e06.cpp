@@ -17,9 +17,11 @@
 //   row      the pair row as analyze builds it (for tests; the step list does not need it).
 // `entry analyze` walks each pair's listed calls as run_pair did and is the only source of the rows and the result.
 // Reversible lead decisions (MG-931, slot-4, 2026-12-08): the current pair of a step is steps.json `current` (the
-// shared `entry step` command takes no --case); a snapshot file is checked against its reply's `output.sha256` and an
-// MCP answer file against the sha256 the step list listed (recorded.hash_mismatch, recorded.missing,
-// recorded.unlisted); a refused read is a technical-failure record and the pair is `excluded: recorded input`.
+// shared `entry step` command takes no --case); a snapshot file is checked against its reply's `output.sha256`
+// (recorded.hash_mismatch) and every listed file for presence and listing (recorded.missing, recorded.unlisted); an MCP
+// answer file carries no step-list sha256 (a step list never hashes; the run bundle hashes every run file) and is
+// checked against one only when a listing names it. A refused read is a technical-failure record and the pair is
+// `excluded: recorded input`.
 #include "entry.h"
 #include "m6common.h"
 #include "pyfmt.h"
@@ -605,7 +607,7 @@ struct PairReader {
     };
     Batch mcp(const std::string& step, std::size_t calls) {
         const Json& e = next(step);
-        const auto bytes = stepFile(e, e["sha256"].isString() ? e["sha256"].asString() : std::string("-"), true);
+        const auto bytes = stepFile(e, e["sha256"].isString() ? e["sha256"].asString() : std::string(), true);
         std::string why;
         const auto doc = parseJson(*bytes, &why);
         if (!doc || !doc->isObject()) throw EvidenceError(kExitValidation, "entry.validation.mcp", "MCP answer " + e["file"].asString() + ": " + why);
@@ -947,7 +949,7 @@ Json stepPropose(const EntryInput& in) {
     PairReader pr(in, scratch, pair);
     std::optional<std::string> bytes;
     try {
-        bytes = pr.stepFile(read, read["sha256"].isString() ? read["sha256"].asString() : "-", true);
+        bytes = pr.stepFile(read, read["sha256"].isString() ? read["sha256"].asString() : std::string(), true);
     } catch (const PairReader::Refused&) {
         throw EvidenceError(kExitRefused, "entry.refused." + pr.refused, "the song.read answer of " + pr.id + ": " + pr.refused);
     }

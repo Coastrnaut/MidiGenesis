@@ -13,6 +13,7 @@
     {"folder": "tests/evidence/entries/e59/real", "not_regenerated": "control captures with shortened temporary paths; tests/r6/e59/test_e59_entry.py rebuilds and checks it"},
     {"folder": "tests/evidence/entries/e63/real", "not_regenerated": "derangement captures with shortened temporary paths; tests/r6/e63/test_e63_entry.py rebuilds and checks it"},
     {"folder": "tests/evidence/entries/m3/real", "not_regenerated": "M3 wave captures; tests/r6/runner/entry_m3.py rebuilds and checks them"},
-    {"folder": "tests/evidence/entries/m6/real", "not_regenerated": "M6 wave captures (legacy help, workspace calls); tests/r6/r7/equiv_m6.py rebuilds and checks them"}
+    {"folder": "tests/evidence/entries/m6/real", "not_regenerated": "M6 wave captures (legacy help, workspace calls); tests/r6/r7/equiv_m6.py rebuilds and checks them"},
+    {"folder": "tests/evidence/entries/m9/real", "not_regenerated": "E06 captures of a multi-call pair (workspace import, region locks, edit apply and MCP read/propose/promote batches); tests/r6/r7/equiv_e06.py --capture rebuilds them and research.r7_equiv_e06 checks their pins"}
   ]
 }
