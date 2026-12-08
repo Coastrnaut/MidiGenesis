@@ -73,12 +73,12 @@ card-results file citing no.such_metric), not through a planted fold of real res
 
 **Independent Test**: allow-list, holdout-name and honesty checks pass; props-compare shows zero differences for the thirteen converted names and only the FAIL pattern for the three re-pointed ones.
 
-- [ ] T024 [US4] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the thirteen converted names, only the added FAIL pattern for the three re-pointed names (SC-004)
-- [ ] T025 [US4] Record the "after" fixture hashes; identical to "before"
+- [x] T024 [US4] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the thirteen converted names, only the added FAIL pattern for the three re-pointed names (SC-004)
+- [x] T025 [US4] Record the "after" fixture hashes; identical to "before"
 - [ ] T026 [US4] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass; map total at least 159 and the four T3 maps 100% exact
 ## Phase 7: Polish
 
-- [ ] T027 Grep the new sources for subject includes, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
+- [x] T027 Grep the new sources for subject includes, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
 - [ ] T028 Run the full Release ctest through the build token after the final `git merge main`; report per feature
 
 ## Dependencies
@@ -93,3 +93,13 @@ card-results file citing no.such_metric), not through a planted fold of real res
 ## Implementation strategy
 
 MVP = US1 (the T3 claim-table tests). US3 can land early because its subject (MG-912) passed before MG-955.
+
+Closing notes (2026-12-08, slot-3):
+- T024: props-main.txt held only the thirteen converted names, so props-compare runs with
+  `-DADDED=docs.r6_validity_summary;governance.r6_results_registry;governance.r6_validity_cards_cite_results`:
+  `properties: OK tests=13`. Against their old registrations (git diff origin/main -- tests/governance/CMakeLists.txt)
+  the three re-pointed names keep their labels, PASS_REGULAR_EXPRESSION and timeouts; they gain the
+  FAIL_REGULAR_EXPRESSION `(^|[\r\n])FAIL ` (validity_cards narrows its old bare `FAIL`) and an `if(TARGET mg_evidence)`
+  guard (SC-004).
+- T025: all twenty-one "before" fixtures re-hashed after the merge; identical (evidence/fixtures-sha256.txt).
+- T027: grep clean (no subject includes, holdout folder names or home paths in the new sources).

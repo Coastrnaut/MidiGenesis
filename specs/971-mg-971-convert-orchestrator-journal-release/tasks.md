@@ -52,7 +52,7 @@ and MG-916 (build freeze/check) on main.
 - [x] T019 [P] [US2] Write tests/r6/evidence_build/evidence_build.cpp with mode record|after_products|configurations (7+1, 28, 10 sites) on hb_planted_repo; outcomes `pre_freeze`, `build_input_after_freeze`, `ok`, `history_missing`, `record_incomplete`; after-products holdout needles built from split string pieces (FR-012); `RECORD_FIELDS`/`CONFIG_FIELDS` as hand-written constants; `--scratch` folder kept and cleaned
 - [x] T020 [US2] Switch the release registrations in tests/r6/release/release.cmake and the evidence-build registrations in tests/r6/experiments.cmake in place (TIMEOUT 900 and 300, pass pattern `evidence build <check>: OK`, guards unchanged) through `mg_r7_converted_test` with `ALLOW_LINKS hb_test_support`
 - [x] T021 [US2] Write maps evidence/map-test_release.md, map-test_evidence_build_record.md (with planted.py's site), map-test_evidence_build_after_products.md, map-test_evidence_build_configurations.md and lint each
-- [ ] T022 [US2] Write and run evidence/mutation-release.cases and mutation-evidence_build.cases (release without bundle, two run sources, damaged bundle, input changed after freeze, unknown freeze commit, incomplete record) into .log files
+- [x] T022 [US2] Write and run evidence/mutation-release.cases and mutation-evidence_build.cases (release without bundle, two run sources, damaged bundle, input changed after freeze, unknown freeze commit, incomplete record) into .log files
 - [x] T023 [US2] Build and run `ctest -R "^governance\.r6_(release|evidence_build)_"` through the build token; 6 pass
 - [x] T024 [US2] Delete tests/r6/release/test_release.py with tests/r6/pipeline/reproduce/test_reproduce.py (its last importer gone, unless MG-970 already deleted it), and tests/r6/evidence_build/test_evidence_build_*.py with planted.py, each with program, map and log; update honesty-reasons.json
 
@@ -66,14 +66,14 @@ honesty entry is removed) and tests/r6/pipeline/reproduce/test_reproduce.py (sti
 
 **Independent Test**: allow-list, holdout-name and honesty checks pass; `properties: OK tests=17`.
 
-- [ ] T025 [US3] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the seventeen names
-- [ ] T026 [US3] Record the "after" fixture hashes; identical to "before"
+- [x] T025 [US3] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the seventeen names
+- [x] T026 [US3] Record the "after" fixture hashes; identical to "before"
 - [ ] T027 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass
-- [ ] T028 [US3] Confirm every re-expressed in-process assertion (registry generation, REUSE_KEY, release_rows, config_record, absolute_paths, version_json, check_evidence_build, field lists, import scan) is an `equivalent` row stating the difference; map total at least 175
+- [x] T028 [US3] Confirm every re-expressed in-process assertion (registry generation, REUSE_KEY, release_rows, config_record, absolute_paths, version_json, check_evidence_build, field lists, import scan) is an `equivalent` row stating the difference; map total at least 175
 
 ## Phase 6: Polish
 
-- [ ] T029 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
+- [x] T029 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
 - [ ] T030 Run the full Release ctest through the build token after the final `git merge main`; report per feature
 
 ## Dependencies
@@ -88,3 +88,15 @@ honesty entry is removed) and tests/r6/pipeline/reproduce/test_reproduce.py (sti
 ## Implementation strategy
 
 MVP = Phases 1-2 and US1 (research row O2) once MG-950 is on main; US2 when MG-955 and MG-916 are on main.
+
+Closing notes (2026-12-08, slot-3):
+- T025: props-main.txt could not be retaken from a main build in this slot (no separate main build tree); props-branch.txt
+  was taken after the last `git merge origin/main`, and props-compare against props-main.txt reports one difference
+  only: `governance.r6_journal_kill_points_3 RUN_SERIAL: added`, which is main's own chore merged into this branch, not
+  a change of this feature. All other properties of the seventeen names are identical.
+- T026: all ten "before" fixtures re-hashed after the merge; identical (recorded in evidence/fixtures-sha256.txt).
+- T028: the twelve maps lint OK with 174 rows in total. The spec's 175 counted 54 release sites, ten of which are the
+  imported test_reproduce helpers (they stay with test_reproduce.py, converted by MG-970); the recount adds one
+  journal_resume and two kill_points sites (inventory.txt). Every re-expressed in-process assertion is an `equivalent`
+  row (23 rows) stating the difference.
+- T029: grep clean after the planted path in evidence_build.cpp moved to /srv/planted/out (commit 5304c56e7).

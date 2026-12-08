@@ -21,3 +21,4 @@ fef6ceb5c0c8b7dbfbb6ffeeb4fc327e677727edd23615c65f55a504f6584567  tests/r6/paper
 5522e8612cc0b8e1a0dea48a8aec783206cbfcbd99416e27a5b9d97dc7657d44  tests/r6/paper/lineage/golden-lineage.json
 1161fa7b4de1e0154ae474d102fb69c08ccf8c32ea547927afa3c75e264f54c4  tests/r6/paper/tables/fixtures/scenario.json
 c37380b44717b9b63746735312a7360c5f4c09e9716074be4731d235b12466b5  tests/r6/paper/tables/golden/results-summary.md
+## after (5304c56e7, 2026-12-08): every fixture above re-hashed, all identical (no fixture changed)
