@@ -25,8 +25,7 @@ bool has(const std::string& s, const std::string& what) { return s.find(what) !=
 const auto kStart = std::chrono::steady_clock::now();
 void progress(int n) {
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - kStart).count();
-    std::fprintf(stderr, "redaction_long_input_check: case %d starts at %lld ms
-", n, static_cast<long long>(ms));
+    std::fprintf(stderr, "redaction_long_input_check: case %d starts at %lld ms\n", n, static_cast<long long>(ms));
     std::fflush(stderr);
 }
 
