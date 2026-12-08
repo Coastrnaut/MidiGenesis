@@ -121,7 +121,7 @@ class Sim:
 
 
 def has_commands(dev_bin) -> bool:
-    exe = Path(dev_bin) / "midigenesis_ws.exe"
+    exe = EP.exe(dev_bin, "midigenesis_ws")
     if not exe.is_file():
         return False
     r = subprocess.run([str(exe), "studio", "--help", "--json"], capture_output=True, text=True, timeout=120)

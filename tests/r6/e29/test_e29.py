@@ -266,7 +266,7 @@ BOUNDS = [('SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]', 'SONG_IDS = ["m
 
 def dry(a) -> int:
     c = EP.Checks("r6_e29_dry_run")
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):  # Qt-free core build: no studio CLI
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):  # Qt-free core build: no studio CLI
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     text = ANALYSIS.read_text(encoding="utf-8")

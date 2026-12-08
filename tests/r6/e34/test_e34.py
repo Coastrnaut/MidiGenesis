@@ -160,7 +160,7 @@ def main(argv=None) -> int:
     c.expect(not names & {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "multiprocessing",
                           "concurrent"}, f"no network or process module imported: {sorted(n for n in names if n)}")
 
-    if not (a.dev_bin and (Path(a.dev_bin) / "midigenesis_ws.exe").is_file()):
+    if not (a.dev_bin and EP.exe(a.dev_bin, "midigenesis_ws").is_file()):
         print("skip: the real-entry dry run needs midigenesis_ws, which this build (Qt-free core) does not have")
         return c.done()
     with EP.EntryRoot("E34", {"tests/fixtures/r6/injection/manifest.json": None}) as p:  # T008, never of record

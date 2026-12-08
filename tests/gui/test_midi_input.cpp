@@ -302,6 +302,9 @@ private slots:
     }
 
     void winmmEnumerationSmoke() {  // API-ENUMERATION: real WinMM list only; nothing is opened, no count is asserted
+#ifndef _WIN32
+        QSKIP("WinMM is the Windows MIDI API; off Windows the native port is the 'none' stand-in (fix round F1)");
+#endif
         auto port = qt::makeWinMmInputPort();
         QCOMPARE(port->apiName(), QString("WinMM"));
         const QStringList names = port->deviceNames();
