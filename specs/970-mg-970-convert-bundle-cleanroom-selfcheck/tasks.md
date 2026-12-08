@@ -12,22 +12,31 @@ in the same commit that deletes the old file. Never delete an old file before it
 
 **Gating**: US1 needs MG-966 on the branch and MG-908, MG-910 on main. US2 also needs MG-953 and MG-954 on main.
 
+**Status note (2026-12-08, slot 3, group HB branch feat/mg-970-971-973-harnesses)**: the shared Phase 2 code landed with
+MG-971/MG-973 on this branch: tests/r6/hb/hb_evidence.{h,cpp} (T005), hb_pipeline_root.{h,cpp} (T006), the
+`hb_test_support` library in tests/r6/hb/hb.cmake (T008), built and used by 25 converted programs (T009); T001 is the
+merge of main at 7c86ae47c (MG-954 part 2, cfa92d174, now on the branch). Open: T002-T004 (fixture hashes, props,
+recount), T007 (hb_zip), US1 T010-T018 (bundle and self-check, six programs), US2 T019-T025 (clean-room and reproduce;
+MG-954's reproduce --track, reproduce_track.h and equiv_classes.h are now on main, so nothing in US2 is gated any
+more), US3 T026-T029 and Polish. tests/r6/pipeline/reproduce/test_reproduce.py stays (its importer test_release.py is
+removed by MG-971 on this branch, so T025's keep condition is met once reproduce.cpp lands).
+
 ## Format: `[ID] [P?] [Story] Description`
 
 ## Phase 1: Setup
 
-- [ ] T001 Run `git merge main`, commit the merge, and confirm MG-966 is present: tests/harness/harness.cmake (`mg_r7_converted_test`, `mg_test_harness`), tests/harness/mutation_driver.cmake, tests/governance/r7/test_oracle_allowlist.cmake
+- [x] T001 Run `git merge main`, commit the merge, and confirm MG-966 is present: tests/harness/harness.cmake (`mg_r7_converted_test`, `mg_test_harness`), tests/harness/mutation_driver.cmake, tests/governance/r7/test_oracle_allowlist.cmake
 - [ ] T002 Record the sha256 of every pinned fixture (tests/r6/pipeline/bundle/golden-manifest.json, tests/r6/pipeline/cleanroom/compare-golden.json, tests/r6/pipeline/selfcheck/planted-report.json, tests/r6/pipeline/bundle/fixture-run/**) with `cmake -E sha256sum` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/fixtures-sha256.txt (section "before")
 - [ ] T003 Take the main property snapshot of the twelve names with `cmake -DMODE=props-snapshot -DREGEX="^governance\.r6_(bundle|cleanroom|selfcheck|reproduce)_" -P tests/harness/mutation_driver.cmake` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/props-main.txt (chore C31: retake after every later `git merge main`)
 - [ ] T004 Recount the assertion sites of the nine old files with the MG-970 counting rule and write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/inventory.txt; each map later declares max(recount, spec inventory)
 
 ## Phase 2: Foundational (HB shared test code, blocks every story and MG-971..973)
 
-- [ ] T005 Create tests/r6/hb/hb_evidence.h and tests/r6/hb/hb_evidence.cpp: `Bins parseBins(argc, argv)` and `EvidenceRun runEvidence(bins, args, root, cwd, timeout = 900 s)` running `mg_evidence <args> --root <root>` through `mgh::run`, parsing stdout with the HA JSON reader (`doc` empty when stdout is not JSON), and `contentRoot(runFolder)` per contracts/hb-common.md
-- [ ] T006 Create tests/r6/hb/hb_pipeline_root.h and tests/r6/hb/hb_pipeline_root.cpp: class `PipelineRoot(ids, deps, const Bins*, evidenceBuild, git)` building the planted root as pipeline_plant.py and runner/plant.py do (entries subset of fixtures/entries.md, fixture analyses, slot binaries under bin/release with the planted evidence-build record, registry, scratch git), frozen with the `mg_evidence freeze write` subprocess as setup only; destructor removes read-only files as tmpclean.py
+- [x] T005 Create tests/r6/hb/hb_evidence.h and tests/r6/hb/hb_evidence.cpp: `Bins parseBins(argc, argv)` and `EvidenceRun runEvidence(bins, args, root, cwd, timeout = 900 s)` running `mg_evidence <args> --root <root>` through `mgh::run`, parsing stdout with the HA JSON reader (`doc` empty when stdout is not JSON), and `contentRoot(runFolder)` per contracts/hb-common.md
+- [x] T006 Create tests/r6/hb/hb_pipeline_root.h and tests/r6/hb/hb_pipeline_root.cpp: class `PipelineRoot(ids, deps, const Bins*, evidenceBuild, git)` building the planted root as pipeline_plant.py and runner/plant.py do (entries subset of fixtures/entries.md, fixture analyses, slot binaries under bin/release with the planted evidence-build record, registry, scratch git), frozen with the `mg_evidence freeze write` subprocess as setup only; destructor removes read-only files as tmpclean.py
 - [ ] T007 [P] Create tests/r6/hb/hb_zip.h and tests/r6/hb/hb_zip.cpp: test-only reader of stored zip entries (name bytes, flag bits incl. UTF-8, method, DOS date/time, external attributes, bytes; non-stored entries reported unsupported); no product zip code
-- [ ] T008 Add the `hb_test_support` static library (tests/r6/hb/*.cpp, linking only `mg_test_harness`, include path tests/harness and tests/r6/hb, no product target) in tests/r6/hb/hb.cmake included from tests/r6/experiments.cmake; converted programs link it only through `ALLOW_LINKS hb_test_support` so `governance.r7_test_oracle_allowlist` sees it
-- [ ] T009 Configure and build the Release slot through the build token (`cmake -P cmake/build_token.cmake -- ... cmake --build --preset agent-ninja-release`) and fix compile errors in tests/r6/hb/
+- [x] T008 Add the `hb_test_support` static library (tests/r6/hb/*.cpp, linking only `mg_test_harness`, include path tests/harness and tests/r6/hb, no product target) in tests/r6/hb/hb.cmake included from tests/r6/experiments.cmake; converted programs link it only through `ALLOW_LINKS hb_test_support` so `governance.r7_test_oracle_allowlist` sees it
+- [x] T009 Configure and build the Release slot through the build token (`cmake -P cmake/build_token.cmake -- ... cmake --build --preset agent-ninja-release`) and fix compile errors in tests/r6/hb/
 
 **Checkpoint**: HB shared code builds; nothing registered yet.
 
