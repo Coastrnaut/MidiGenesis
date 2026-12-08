@@ -130,7 +130,7 @@ Outcome runEntryCommand(const Args& a) {
     const bool dryRun = a.flag("dry-run"), mock = a.flag("mock"), useFallback = a.flag("use-fallback");
     const std::string mode = (binRootArg && !binRootArg->empty() && !dryRun && !mock) ? "registered" : "dry";
     const bool registered = mode == "registered";
-    const FreezeLoad loaded = loadEntries(root);
+    const FreezeLoad loaded = loadFreezeEntries(root);
     const FreezeEntry* e = loaded.find(eid);
     if (!e)
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + std::string(kExperimentsFile));

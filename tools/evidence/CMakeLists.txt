@@ -55,6 +55,12 @@ add_library(mg_evidence_lib STATIC
     cleanroom.cpp
     reproduce.cpp
     release.cpp
+    # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
+    op_session.cpp
+    op_child.cpp
+    op_verbs.cpp
+    op_replay.cpp
+    op_experiment.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
