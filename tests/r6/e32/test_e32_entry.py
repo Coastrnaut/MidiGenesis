@@ -382,6 +382,21 @@ def raising_cases(c, old, dev_bin):
         cleanup_temp(tmp)
 
 
+def dev_brief(genres):
+    """The D album brief (chore C58): clean-4's album shape with four development songs as its plans. clean-4 itself
+    embeds the R6-004 song texts, and since C58 `auto album` really runs (and guards) on D, so D never uses it."""
+    by = {g.name: g for g in genres}
+    picks = [("t1", "pop.mgl", "C major", 112), ("t2", "rock.mgl", "E major", 120), ("t3", "trap.mgl", "C# minor", 140),
+             ("t4", "lofi_hiphop.mgl", "F major", 74)]
+    b = json.loads((EP.REPO / "tests/r6/autonomy/album/albums/clean-4.json").read_text(encoding="utf-8"))
+    b["description"] = b["album"]["concept"] = "E32 D brief: four development songs (tests/fixtures/mgl/genres)"
+    b["album"]["title"] = "Development Four"
+    b["album"]["bible"]["keys"] = [k for _, _, k, _ in picks]
+    b["album"]["tracks"] = [{"id": t, "title": f"Track {t}", "key": k, "tempo": bpm, "energy": 0.5} for t, _, k, bpm in picks]
+    b["plans"] = {t: by[f].read_text(encoding="utf-8") for t, f, _, _ in picks}
+    return b
+
+
 def d_root_files():
     """The planted D root: development songs as main-01..24, two reuse copies, a two-pair fixture, the album brief."""
     genres = sorted((EP.REPO / "tests/fixtures/mgl/genres").glob("*.mgl"))
@@ -396,8 +411,7 @@ def d_root_files():
          "b": "tests/fixtures/r6/main/songs/main-06.mgl"}]}
     files = dict(songs, **reuse, **{album: None, "scripts/experiments/validated_methods.json": None,
                                     "tests/fixtures/r6/album-reuse/pairs.json": json.dumps(pairs),
-                                    "tests/fixtures/r6/album-briefs/clean-4.json":
-                                        (EP.REPO / "tests/r6/autonomy/album/albums/clean-4.json").read_bytes(),
+                                    "tests/fixtures/r6/album-briefs/dev-4.json": json.dumps(dev_brief(genres)),
                                     "scripts/experiments/e32/test-overrides.json": json.dumps({"RESAMPLES": 200})})
     return files, genres, album
 
