@@ -21,11 +21,11 @@ contracts merged). Build and ctest only through the build token, `-j 8`, below n
 **Goal**: every skill and runbook command line names mg_evidence; outcomes unchanged.
 **Independent test**: dry paths old vs new equal (T013).
 
-- [ ] T007 [US1] Rewrite the command blocks of .claude/skills/r6-plan-experiment/SKILL.md and .claude/skills/r6-replay-verify/SKILL.md per plan.md command mapping (`<evidence>` placeholder defined in the text; no interpreter prefix, drift 2026-12-08)
-- [ ] T008 [US1] Rewrite .claude/skills/r6-new-experiment/SKILL.md steps 1, 5, 6, 7 (op new-experiment, op freeze, `mg_evidence run --entry docs/lab/experiments/<name>/prereg.md --bin <bin>`, op verify and replay); keep step 4's client import from studio.py
-- [ ] T009 [US1] Rewrite the command blocks of the seven runbooks in .claude/skills/r6-run-experiment/families/*.md and their expected-exit text against the MG-956..MG-958 contracts
-- [ ] T010 [US1] Update .claude/skills/r6-run-experiment/SKILL.md (operator wording, stop rules unchanged) and its runbook sha256 table from the new LF bytes
-- [ ] T011 [US1] Teach the embedded check in tests/r6/operator/skills/skills_common.cmake the `mg_evidence op <verb>` and `mg_evidence run` forms (verb and option tables from the MG-951/956..959 contracts; `mg_evidence --help --json` when built; a leftover studio.py op or run_experiment.py line is a finding); adapt the three planted cases in tests/r6/operator/skills/skills_commands.cmake to the new form without changing their count or meaning
+- [x] T007 [US1] Rewrite the command blocks of .claude/skills/r6-plan-experiment/SKILL.md and .claude/skills/r6-replay-verify/SKILL.md per plan.md command mapping (`<evidence>` placeholder defined in the text; no interpreter prefix, drift 2026-12-08) — done: both skills use `<evidence>/mg_evidence op ...`
+- [x] T008 [US1] Rewrite .claude/skills/r6-new-experiment/SKILL.md steps 1, 5, 6, 7 (op new-experiment, op freeze, `mg_evidence run --entry docs/lab/experiments/<name>/prereg.md --bin <bin>`, op verify and replay); keep step 4's client import from studio.py — done: fenced block new-experiment, freeze, run --entry, verify/replay exp-<name>; client import kept
+- [x] T009 [US1] Rewrite the command blocks of the seven runbooks in .claude/skills/r6-run-experiment/families/*.md and their expected-exit text against the MG-956..MG-958 contracts — done: seven runbooks on `<evidence>/mg_evidence op`
+- [x] T010 [US1] Update .claude/skills/r6-run-experiment/SKILL.md (operator wording, stop rules unchanged) and its runbook sha256 table from the new LF bytes — done: operator wording, sha256 table refreshed
+- [x] T011 [US1] Teach the embedded check in tests/r6/operator/skills/skills_common.cmake the `mg_evidence op <verb>` and `mg_evidence run` forms (verb and option tables from the MG-951/956..959 contracts; `mg_evidence --help --json` when built; a leftover studio.py op or run_experiment.py line is a finding); adapt the three planted cases in tests/r6/operator/skills/skills_commands.cmake to the new form without changing their count or meaning — done: OP/RUN forms and OLD_FORMS finding `old_form` in skills_common.cmake, planted `oldform` case
 
 ## Phase 4: User Story 2 - row O9 contracts (P1)
 
@@ -34,18 +34,18 @@ contracts merged). Build and ctest only through the build token, `-j 8`, below n
 
 - [ ] T012 [US2] Write tests/r6/operator/skills/skills_executables.cmake: (a) dry paths of r6-plan-experiment and r6-run-experiment on the planted runner root's E93 (drift: E01 dry runs take about 4.5 min each) (fresh sessions, `--clock 2026-01-01T00:00:00Z`, never `--bin-root`), r6-replay-verify on the produced session, r6-new-experiment on a synthetic experiment in WORK, old text with studio.py and new text with mg_evidence, comparing plan table, plan_sha256, outcomes, chain head, replay outcome, first_mismatch and report runner outcome, files via `mg_evidence equiv compare`; (b) the O9 cases of contracts/skill-commands.md comparing exit, error code and output form; (c) one planted unknown-verb line that must fail in both; OK line `r7_skills_executables: OK` only when all match and the planted case failed
 - [ ] T013 [US2] Register `governance.r7_skills_executables` in tests/r6/operator/skills/skills.cmake only `if(TARGET midigenesis_ws AND TARGET mg_evidence)` (TIMEOUT 900, LABELS governance, PASS `r7_skills_executables: OK`, FAIL `(^|\n)FAIL `, MG_EVIDENCE_PYTHON in ENVIRONMENT)
-- [ ] T014 [US2] Write the condition 10 key table (envelope `result`, `error.code`, plan_sha256, chain head, first_mismatch, outcome; class, emitter file:line, old default) and the condition 5 raise map (studio.py OpError sites on skill paths to mg_evidence exit and error code) into row O9 of docs/lab/engineering/rounds/round7/equivalence/orchestration.md
+- [x] T014 [US2] Write the condition 10 key table (envelope `result`, `error.code`, plan_sha256, chain head, first_mismatch, outcome; class, emitter file:line, old default) and the condition 5 raise map (studio.py OpError sites on skill paths to mg_evidence exit and error code) into row O9 of docs/lab/engineering/rounds/round7/equivalence/orchestration.md — done: O9 condition 10 key table and condition 5 raise map (13 rows) in orchestration.md
 
 ## Phase 5: User Story 3 - thin-wrapper report (P1)
 
 **Goal**: the remaining logic sites are listed.
 **Independent test**: `governance.r7_thin_wrappers` output.
 
-- [ ] T015 [US3] Run the check through the build token; copy the site count per file into row O9's notes in docs/lab/engineering/rounds/round7/equivalence/orchestration.md as MG-963..MG-965's target list
+- [x] T015 [US3] Run the check through the build token; copy the site count per file into row O9's notes in docs/lab/engineering/rounds/round7/equivalence/orchestration.md as MG-963..MG-965's target list — done: report-only 246 sites in 7 files (corpus 8, evidence 86, freeze 12, run_experiment 53, studio 34, validity 53) in O9
 
 ## Phase 6: Polish
 
-- [ ] T016 Add the path-map proposals (skill command lines old to new; transcript `skills[].sha256` declared 5.3) to docs/lab/engineering/rounds/round7/equivalence/orchestration.md
+- [x] T016 Add the path-map proposals (skill command lines old to new; transcript `skills[].sha256` declared 5.3) to docs/lab/engineering/rounds/round7/equivalence/orchestration.md — done: two skill path-map rows; skills[].sha256 declared under rule 5.3
 - [ ] T017 Confirm `git diff main -- scripts/experiments docs/lab/paper/v2/deviation-log.md docs/lab/engineering/rounds/round6/claim-table-rules.md` is empty
 - [ ] T018 Build Release (agent-ninja-release) and run `ctest -R "^(governance\.r7_thin_wrappers|governance\.r7_skills_executables|governance\.r6_operator_skills_.*)$"` then the full Release ctest after the final `git merge main`, through the build token
 

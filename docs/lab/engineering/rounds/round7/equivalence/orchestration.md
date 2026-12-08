@@ -193,27 +193,70 @@ traceback; regular-expression classes are ASCII.
 | a manuscript number that differs from its fragment (MG-911 `-->0.123` to `-->0.321`) | the same drift item | same stdout | yes |
 
 ### O9 thin wrappers
-- **Features**: MG-961 (skills and runbooks call mg_evidence; governance.r7_thin_wrappers report-only), MG-963 and MG-964 (the wrappers themselves, group R)
-- **Inputs**: development entry E01 dry path and one synthetic experiment in the test's work folder (D, S); planted error cases per exit code (P)
-- **Compared**: command-line arguments, exit codes, error codes and the stdout/stderr form of every path the runbooks and the r6-* skills call, old (studio.py op, run_experiment.py) against new (mg_evidence op, mg_evidence run)
-- **Revisions**: old the skill text and studio.py at the pre-MG-961 revision, new pending
-- **Fields**: pending
-- **Required cases**: 37 (the exit-code table below: one case per listed code per path)
-- **Verdict**: pending (MG-961 adds the skills dry paths and the per-code cases; MG-963/964 add the wrapper proof)
+- **Features**: MG-961 (skills and runbooks call mg_evidence; governance.r7_thin_wrappers report-only; governance.r7_skills_executables), MG-963 and MG-964 (the wrappers themselves, group R)
+- **Inputs**: the runner plant.py root's development entry E93 for the runbook, plan and replay dry paths (P; an E01 dry run takes about 4.5 minutes, MG-961 spec drift note) and one synthetic experiment `demo` in the test's work folder (S); one planted error case per exit code per command path and a planted skill line with an unknown verb (P)
+- **Compared**: per skill step the exit code, stdout and stderr (CRLF read as LF; stderr not compared on exit 1), then the out/r6-operator session trees and the docs/lab/experiments folder by sha256, old (the skill text at 20f04eb27 run with studio.py op and run_experiment.py) against new (the skill text run with mg_evidence op and mg_evidence run), at the same paths one after the other
+- **Revisions**: old skill text and scripts/experiments at 20f04eb27 (captured in tests/r6/operator/skills/old_commands.txt), new this branch (feat/mg-960-961-orch-report); wrappers pending (MG-963/964)
+- **Fields**: identical exit, stdout, stderr and trees on every runbook, r6-plan-experiment, r6-replay-verify and r6-new-experiment step and on all 39 exit-code cases, within tolerance 0, different 0; the skills[].sha256 of new transcript headers is declared (rule 5.3); the wrapper part is pending
+- **Required cases**: 39 (the exit-code table below: one case per listed code per path)
+- **Verdict**: pending (MG-961's skill paths and per-code cases match; MG-963/964 add the wrapper proof)
+- **Tests**: governance.r7_skills_executables, governance.r6_operator_skills_commands, governance.r7_thin_wrappers (report-only)
 
-Exit-code contract per command path (`-` means no path to that code; exit 1 is the catch-all `op.internal` with no
-command-line path to reach it):
+Exit-code contract per command path (specs/961-mg-961-skills-call-executables-and-thin-wrapper-check/contracts/
+skill-commands.md; `-` means no path to that code; exit 1 is the catch-all `op.internal` with no command-line path to
+reach it). Every listed case gives the same exit, stdout and stderr in both tools in governance.r7_skills_executables:
 
-| Path | 0 | 2 | 3 | 5 | 7 |
-|---|---|---|---|---|---|
-| op plan | dev entry planned | missing --dev-bin | MG_OP_PYTHON unset or no runner | bad --clock | session exists |
-| op run | dry run done | unknown option | no such session | secret-like argument | run without a plan |
-| op status | status of session | unknown option | no such session | bad session name | - |
-| op verify | verified dev transcript | unknown option | no such session | secret-like argument | - |
-| op replay | replayed | unknown option | no such session | secret-like argument | unverified session |
-| op report | report | unknown option | no such session | secret-like argument | - |
-| op new-experiment / freeze | written | unknown option | no prereg (freeze) | secret-like argument | name exists / frozen |
-| run (prereg form) | run.py exit 0 | bad path | unreadable entries | run.py non-zero | not frozen |
+| Path | 0 | 2 | 3 | 5 | 7 | Match |
+|---|---|---|---|---|---|---|
+| op plan | dev entry planned | missing --dev-bin | - | bad --clock | session exists | yes |
+| op run | dry run done | unknown option | no such session | secret-like argument | run without a plan | yes |
+| op status | status of session | unknown option | no such session | bad session name | - | yes |
+| op verify | verified dev transcript | unknown option | no such session | secret-like argument | - | yes |
+| op replay | replayed | unknown option | no such session | secret-like argument | non-empty --fresh folder | yes |
+| op report | report | unknown option | no such session | secret-like argument | - | yes |
+| op new-experiment | written | unknown option | - | secret-like argument | name exists | yes |
+| op freeze | frozen | unknown option | no such experiment | secret-like argument | already frozen | yes |
+| run (prereg form) | run.py exit 0 | bad entry path | - | run.py non-zero | not frozen | yes |
+
+Finding (both tools, not a difference): `op replay` of the runbook and r6-replay-verify sessions on E93 ends
+`replay_mismatch`, field `files` of the runner manifest, because replaying a runner step in the same root writes its
+songs under a new run id (`<run_id>-3`, the songs folder already exists). The r6-new-experiment session replays
+`replayed`. The check requires old = new on these steps; the runbooks' "replay ends replayed" wording for runner
+sessions is proposed as a follow-up (lead).
+
+Condition 10 (studio and operator keys the skills read):
+
+| Key | Class | Emitter (new) | Old default |
+|---|---|---|---|
+| envelope `ok`, `result` | required | tools/evidence/op_verbs.cpp (envelope writer of every verb) | studio.py indexed it (no default) |
+| `error.code`, `error.message` | required on a failure envelope | tools/evidence/op_session.cpp:55, 260, 273-274; op_verbs.cpp:183, 247, 395-396, 458 | none (OpError always sets them) |
+| `plan_sha256` | required after `op plan`, null in a run-only header | tools/evidence/op_verbs.cpp:258, 434; op_replay.cpp:571 | studio.py wrote null for no plan |
+| chain head (`head`, report `chain_head`) | required when verified | tools/evidence/transcript.cpp:283; op_replay.cpp:516 | none |
+| `first_mismatch` | optional (null when replayed) | tools/evidence/op_replay.cpp:529 | null |
+| `outcome` (verify, replay, run) | required | tools/evidence/transcript.cpp:107, 202, 263, 280; op_replay.cpp:528; op_verbs.cpp:324, 448 | none |
+
+Condition 5 (studio.py OpError sites on the skill paths, mapped to mg_evidence; EXIT = usage 2, io 3, validation 5,
+refused 7, internal 1):
+
+| studio.py site | Code | mg_evidence site | Exit |
+|---|---|---|---|
+| studio.py:110 | op.usage.unknown_option | op_session.cpp:55 | 2 |
+| studio.py:142 | op.validation.session | op_session.cpp:260 | 5 |
+| studio.py:151 | op.refused.session_exists | op_session.cpp:273 | 7 |
+| studio.py:153 | op.io.no_session | op_session.cpp:274 | 3 |
+| studio.py:600 | op.validation.clock | op_verbs.cpp:183 | 5 |
+| studio.py:609, 611 | op.usage.entry, op.usage.missing_bin | op_verbs.cpp:395, 396 | 2 |
+| studio.py:642 | op.refused.no_plan | op_verbs.cpp:458 | 7 |
+| studio.py:810 | op.replay.fresh_not_empty | op_replay.cpp:444 | 7 |
+| studio.py:1192, 2171 | op.validation.secret_like | op_verbs.cpp:571 | 5 |
+| studio.py:2034, 2042 | op.scaffold.name | op_experiment.cpp:67, 93 | 7 |
+| studio.py:2066 | op.io.no_experiment | op_experiment.cpp:118 | 3 |
+| studio.py:2068 | op.freeze.frozen | op_experiment.cpp:121 | 7 |
+| run_experiment.py:1662 (usage), 1666 (not_frozen), 1670 (freeze_mismatch) | stderr `error: ...` | run_prereg.cpp:52, 56, 66 (evidence.usage.entry, evidence.refused.not_frozen, evidence.refused.freeze_mismatch) | 2, 7, 7 |
+
+Thin-wrapper target list for MG-963..MG-965 (governance.r7_thin_wrappers, report-only at this revision: 246 sites in 7
+files outside the retained set): corpus.py 8, evidence.py 86, freeze.py 12, run_experiment.py 53, studio.py 34 (outside
+the generated client region), validity.py 53. MODE=enforce (MG-965) passes only at 0.
 
 ## Record identity (rule 5.3)
 
@@ -338,6 +381,8 @@ cleanroom, reproduce, release) are already in the map and are not repeated.
 | studio.py `Session.append/create`, `run_child` records, `op verify` | `mg_evidence op ...` writer, `mg_evidence op verify` | a4448821a | evidence.r7_op_transcript |
 | `studio.py op replay\|report`, `studio.py replay <transcript>` | `mg_evidence op replay\|report`, `mg_evidence op replay` with `--session/--sessions` | a4448821a | evidence.r7_op_replay |
 | `studio.py op new-experiment\|freeze` | `mg_evidence op new-experiment\|freeze` | a4448821a | evidence.r7_op_new_experiment |
+| .claude/skills/r6-run-experiment/families/*.md, r6-plan-experiment, r6-replay-verify: `python -I scripts/experiments/studio.py op plan\|status\|run\|verify\|replay\|report ...` | `<evidence>/mg_evidence op plan\|status\|run\|verify\|replay\|report ...` (same options) | this branch (MG-961) | governance.r7_skills_executables, governance.r6_operator_skills_commands |
+| .claude/skills/r6-new-experiment: `studio.py op new-experiment\|freeze`, `run_experiment.py --entry docs/lab/experiments/<name>/prereg.md --bin <bin>`, `studio.py op verify\|replay --session exp-<name>` | `<evidence>/mg_evidence op new-experiment\|freeze`, `<evidence>/mg_evidence run --entry ... --bin <bin>`, `<evidence>/mg_evidence op verify\|replay --session exp-<name>` | this branch (MG-961) | governance.r7_skills_executables |
 
 Open items for research at merge:
 
@@ -349,7 +394,7 @@ Open items for research at merge:
   way round (selfcheck is O6, transcript O4); the rows above use the spec's mapping (header fix proposed as a chore).
 - MG-958's replay harness plants one tamper kind; the four O4 tamper kinds are covered by op verify (MG-957) and
   transcript verify (MG-908), so O4 passes; replay refuses any unverified session before running (op.replay.unverified).
-- The skill command rows (old to new) come with MG-961 and are listed under O9 when it merges.
+- The skill command rows (old to new, MG-961) are in the table above; research confirms them at merge.
 - MG-954 Part 2 and MG-959b: path-map row for `--track` landed with c8caa4c34; the lint scanner is inside `mg_evidence op freeze` (studio.py op freeze lint, already in the op freeze row).
 
 ## Research checks at merge
