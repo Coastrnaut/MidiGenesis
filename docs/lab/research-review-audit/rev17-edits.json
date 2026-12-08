@@ -1,0 +1,470 @@
+[
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C03.json",
+  "path": "reasons[id=C03-R2].links[work_key=doi:10.3389/fpsyg.2023.1158172].limitations",
+  "old": "Sec 4: authors note the limited sample size",
+  "new": "Sec 3.2: authors note the limited sample size",
+  "why": "The limited-sample-size remarks are in Sec 3.2 (opening and 3.2.2); Sec 4 General discussion does not mention sample size."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C03.json",
+  "path": "reasons[id=C03-R2].links[work_key=doi:10.3389/fpsyg.2023.1158172].limitations",
+  "old": "excerpts often do not reach a cadence",
+  "new": "excerpts do not always reach a full cadence",
+  "why": "Sec 3.1.2 says the music does not always reach a full cadence; 'often' is not stated."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C04.json",
+  "path": "reasons[id=C04-R1].links[work_key=doi:10.5281/zenodo.14877425].limitations",
+  "old": "No listener count, number of pairs or significance test is reported for Fig. 4.",
+  "new": "No listener count or significance test is reported for Fig. 4 (arXiv v2); the ISMIR copy (PDF p.5) states 50 pairs drawn from a pool of 200.",
+  "why": "The ISMIR copy named by the work_key reports 50 pairs from 200 sample pairs; only the arXiv v2 omits the number of pairs."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C04.json",
+  "path": "reasons[id=C04-R1].links[work_key=doi:10.5281/zenodo.14877425].locator",
+  "old": "Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6",
+  "new": "Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)",
+  "why": "work_key is the ISMIR (zenodo) copy but cache_sha256 and the Fig. 4/Table 6 numbering are the arXiv v2 file; in the ISMIR copy the listening result is Figure 2 and Table 6 is a prompt table."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C05.json",
+  "path": "reasons[id=C05-R1].links[work_key=arxiv:2305.11738].entailment",
+  "old": "in math the tool vs no-tool gap was 1.2-3.9 points and no-tool critique still beat PoT for ChatGPT",
+  "new": "in math the tool vs no-tool gap was 0-3.9 points and no-tool critique still matched or beat PoT for ChatGPT",
+  "why": "Table 2: text-davinci-003 SVAMP is 80.7 with and without the tool (gap 0, as the link's own counterevidence says); ChatGPT no-tool SVAMP equals PoT (82.0, +0.0)."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C09.json",
+  "path": "reasons[id=C09-R3].links[work_key=doi:10.14778/2947618.2947619].limitations",
+  "old": "(Secs 2.2.3, 3.2, pp.627-628)",
+  "new": "(Sec 2.2.3, p.627)",
+  "why": "The merge-precedence and 'conflict resolution ... we plan to explore' statements are all in Sec 2.2.3 on printed p.627 (PDF p.4); PDF p.5 (p.628) has no merge or conflict text."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C17.json",
+  "path": "reasons[id=C17-R1].links[work_key=arxiv:2612.00553].entailment",
+  "old": "beyond the 2018-2021 models",
+  "new": "beyond the 2018-2022 models",
+  "why": "C17-R1 was narrowed to 'the 2018-2022 models tested' (REV-02 reason narrowing, wording_log 102); the entailment kept the old span."
+ },
+ {
+  "kind": "reason",
+  "reason": "C20-R1",
+  "old": "(Melis et al.)",
+  "new": "(Melis et al., counted under C20-R3)",
+  "why": "No C20-R1 link or contrary entry is by Melis; the statement is Melis, Dyer and Blunsom (arxiv:1707.05589, counted under C20-R3), Sec 7.2, 1707.05589.pdf PDF p.6."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C20.json",
+  "path": "reasons[id=C20-R1].links[work_key=doi:10.1093/gigascience/giad113].limitations",
+  "old": "Full text read as arXiv 2308.07333v1 (preprint of the GigaScience article)",
+  "new": "Full text cached as the PMC XML of the GigaScience article (cache_sha256 9455c1e6...; the arXiv 2308.07333v1 preprint gives the same figures)",
+  "why": "The link's cache_sha256 is PMC10783158.xml (the published GigaScience article), not the arXiv preprint; all cited figures (15,817; 34.32%; 10,388; 1,203; 879; 6,588/41.65%; first error only; no Docker) are in that XML."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C16.json",
+  "path": "reasons[id=C16-R4].links[work_key=ismir:2004-165].locator",
+  "old": "(rhythmic patterns alone, p. 5)",
+  "new": "(rhythmic patterns alone, pp. 5-6)",
+  "why": "Sec 4.1 and Table 2 are on PDF p.5 but Table 3 is on PDF p.6 (ismir2004-165.pdf)."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C16.json",
+  "path": "reasons[id=C16-R4].links[work_key=ismir:2004-165].locator",
+  "old": "(all features, p. 6)",
+  "new": "(all features, pp. 6-7)",
+  "why": "Sec 4.3 and Table 4 are on PDF p.6 but Table 5 (95.1% to 96.0%, cited in limitations) is on PDF p.7."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C15.json",
+  "path": "reasons[id=C15-R1].links[work_key=doi:10.1080/09298215.2021.1873392].finding",
+  "old": "202-participant listening test on 100 melodies",
+  "new": "202-participant listening test on 100 melodies (Sec 5.1, p. 15)",
+  "why": "The 202 participants and 100 melodies are on PDF p.15 (Sec 5.1 user study); the (p. 18) locator covers only the quoted sentence."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C14.json",
+  "path": "reasons[id=C14-R2].links[work_key=arxiv:2405.01480].limitations",
+  "old": "lists Chebyshev and epsilon-constraint scalarizations that overcome the weighted-sum limit (p. 7)",
+  "new": "lists the epsilon-constraint method among scalarizations that try to overcome the weighted-sum limit, and Chebyshev among further scalarizations (p. 7)",
+  "why": "PDF p.7 names epsilon-constraint among methods 'trying to overcome the limitation of WS' and lists Chebyshev separately as a further method, without saying it overcomes the limit."
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R1].contrary[work_key=doi:10.48550/arxiv.2407.04331].finding",
+  "old": "the attribute-conditioned base often ignores new bar-level controls",
+  "new": "plain bar-level fine-tuning often fails to respond adequately to new bar-level controls (Abstract), and chord accuracies use K = 15 sampling attempts (Table 2)",
+  "why": "REV-08 overstated: the abstract says the fine-tuned model (not the base) often fails to respond to new bar-level controls; Table 2 caption and p.6 state K = 15 sampling (2407.04331.pdf PDF pp.1,6,8)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R1].contrary[work_key=doi:10.48550/arxiv.2211.10435].locator",
+  "old": "Table 1 (p.6, mean of 3 runs)",
+  "new": "Table 1 (p.5, mean of 3 runs)",
+  "why": "Table 1 and its caption (3 runs averaged) are on PDF p.5 (arxiv-2211.10435.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R2].contrary[work_key=acl:2024.findings-acl.373].locator",
+  "old": "Sec 5.2.3, Table 6 (PDF p.9)",
+  "new": "Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)",
+  "why": "parse rates 99.6/94.6/65.4 are in Sec 5.2.2 and Table 5; Table 6 is MMLU, Sec 5.2.3 is compression ratio (acl-2024.findings-acl.373.pdf PDF pp.8-9)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].finding",
+  "old": "0.13 for OpenAI",
+  "new": "0.09 for OpenAI",
+  "why": "Table 4 text layout shifts dataset labels by one block (a trailing unlabelled OpenAI row; Gemini rows match Table 12 only with the shift): OpenAI GitHub Hard declared coverage is 0.09; 0.13 is Washington Post (arxiv-2501.10868.pdf PDF pp.9,19)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].locator",
+  "old": "Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9",
+  "new": "Table 4 p.9; Sec 5.3.1 and Table 5 p.10",
+  "why": "Table 4 is on PDF p.9; Sec 5.3.1 and Table 5 on PDF p.10 of arXiv v3"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C01.json",
+  "path": "reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding",
+  "old": "Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.",
+  "new": "Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.",
+  "why": "REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C03.json",
+  "path": "reasons[id=C03-R1].contrary[work_key=doi:10.1613/jair.3908].locator",
+  "old": "Sec 4.2 (journal p.560)",
+  "new": "Sec 4.2 (journal p.561)",
+  "why": "Sec 4.2 starts on journal p.560 but the on-a-par statement is on journal p.561 (arxiv-1402.0585.pdf PDF p.49)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C04.json",
+  "path": "reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].locator",
+  "old": "Abstract; Sec 5",
+  "new": "Abstract; Sec 4.2.1",
+  "why": "47%/11% are in Sec 4.2.1 Overall takeaways (PDF p.5); Sec 5 is the Discussion (arxiv-2502.05227.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C04.json",
+  "path": "reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding",
+  "old": "(Abstract; Sec 5)",
+  "new": "(Abstract; Sec 4.2.1)",
+  "why": "same locator correction inside the finding"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C05.json",
+  "path": "reasons[id=C05-R1].contrary[work_key=arxiv:2302.00093].locator",
+  "old": "Sec 4 results (p5)",
+  "new": "Sec 5.1 main results (pp.5-6), Table 3 (p6)",
+  "why": "results are Sec 5.1 (Sec 4 is Investigated Solutions); Table 3 is on PDF p.6 (2302.00093.pdf v3)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C05.json",
+  "path": "reasons[id=C05-R2].contrary[work_key=arxiv:2402.01030].locator",
+  "old": "Sec 2.3",
+  "new": "Sec 2.2 (p.4), Table 2 (p.5)",
+  "why": "the JSON-weaker statement is in Sec 2.2 atomic API calls (PDF p.4), Table 2 on p.5; Sec 2.3 is multi-turn (arxiv-2402.01030.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C05.json",
+  "path": "reasons[id=C05-R2].contrary[work_key=arxiv:2609.05779].finding",
+  "old": "For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.",
+  "new": "For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.",
+  "why": "REV-08 overstated: the authors call the second model a mid-size pretrained model; \"every metric ... except\" was self-contradictory (arxiv-2609.05779.pdf PDF pp.1-3)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C06.json",
+  "path": "reasons[id=C06-R4].contrary[work_key=arxiv:2304.05128].finding",
+  "old": "only Codex MBPP Simple fell below baseline, and the authors conclude models can still improve with self-generated feedback.",
+  "new": "GPT-3.5 on TransCoder was unchanged (89.1) and Codex MBPP Simple fell below baseline (57.6 vs 61.4); the authors conclude code execution plays an important role, though models can sometimes still improve with self-generated feedback.",
+  "why": "REV-08 overstated: GPT-3.5 TransCoder flat in all three formats; authors hedge with \"sometimes\" (arxiv-2304.05128.pdf PDF p.10, Table 3)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C07.json",
+  "path": "reasons[id=C07-R1].contrary[work_key=doi:10.48550/arxiv.2310.04269].finding",
+  "old": "33 of the 99 units had semantic interference that textual merge did not report;",
+  "new": "By manual analysis, 33 of the 99 experimental units (from 54 merge scenarios) had semantic interference;",
+  "why": "REV-08 overstated: the paper does not say textual merge reported no conflict for those units; 99 units from 54 merge scenarios, manual ground truth (2310.04269.pdf PDF pp.4,6)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C07.json",
+  "path": "reasons[id=C07-R3].contrary[work_key=doi:10.1145/192844.193011][0].finding",
+  "old": "so computer-mediated concurrency control may be largely unnecessary.",
+  "new": "so when concurrency control is used it becomes a way of avoiding or recovering from rare conflicts, and some control is still needed where data integrity must be maintained.",
+  "why": "REV-08 overstated: the paper says control then serves rare conflicts and is needed when integrity matters (greenberg1994.pdf PDF pp.5-6)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C08.json",
+  "path": "reasons[id=C08-R4].contrary[work_key=doi:10.5281/zenodo.1418160].finding",
+  "old": "agreed poorly with human judgements of correction cost.",
+  "new": "had the lowest agreement with human judgements of correction cost on Spearman (0.33) and Pearson (0.25) but tied TED and TEDn on Kendall tau (0.40).",
+  "why": "REV-08 overstated: Table 1 (printed p.161) c14n is lowest on two of three measures, tied on Kendall (hajic2016-ismir.pdf PDF p.5)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C08.json",
+  "path": "reasons[id=C08-R4].contrary[work_key=doi:10.48550/arxiv.2506.10488].finding",
+  "old": "and MusicDiff needs parseable scores.",
+  "new": "and the original MusicDiff needed parseable scores (their improved version compares non-parseable predicted **kern).",
+  "why": "REV-08 overstated: Sec 3 says the improved MusicDiff can compare non-parseable predictions (arxiv-2506.10488.pdf PDF p.4)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C08.json",
+  "path": "reasons[id=C08-R4].contrary[work_key=doi:10.48550/arxiv.2506.10488].locator",
+  "old": "MusicDiff needs parseable scores",
+  "new": "original MusicDiff needed parseable scores, the improved one does not",
+  "why": "same correction in the locator note"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C09.json",
+  "path": "reasons[id=C09-R4].contrary[work_key=doi:10.3233/DS-210053].locator",
+  "old": "Sec 5.2",
+  "new": "Sec 5.3 'Packaging Workflows' (PDF p.26)",
+  "why": "Sec 5.2 is FAIR Digital Objects (p.24); the six-month expiry and small-metadata statements are in Sec 5.3, PDF p.26 (rocrate.pdf, MG-doc work_key doi:10.3233/ds-210053)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C12.json",
+  "path": "reasons[id=C12-R2].contrary[work_key=arxiv:2609.18112].finding",
+  "old": "only per-token deadlines isolated them.",
+  "new": "per-token deadlines isolated them without the high-demand throughput loss of a static KV-cache partition (Sec 7.1, Tables 2-4).",
+  "why": "REV-08 overstated: the static-partition baseline also held the well-behaved client latency, at a cost to high-demand throughput (2609.18112.pdf PDF pp.10-12)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C12.json",
+  "path": "reasons[id=C12-R2].contrary[work_key=arxiv:2609.18112].locator",
+  "old": "Sec 1; Table 1 (p. 2)",
+  "new": "Sec 1; Table 1 (p. 1); Sec 7.1, Tables 2-4 (static-partition baseline)",
+  "why": "Table 1 is on PDF p.1 in both archived copies; adds the baseline locator for the corrected finding"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C13.json",
+  "path": "reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator",
+  "old": "Appendix D.21 (variety and degeneration)",
+  "new": "Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)",
+  "why": "the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C14.json",
+  "path": "reasons[id=C14-R1].contrary[work_key=paper X7 (repository experiment, not literature)].locator",
+  "old": "manuscript Sec 5.7",
+  "new": "manuscript Sec 5.7 and Appendix G.7",
+  "why": "the -0.22 pair, its post hoc interval and the 5-10 range are in Appendix G.7 (manuscript.md lines 1957-1973), not Sec 5.7"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C15.json",
+  "path": "reasons[id=C15-R1].contrary[work_key=doi:10.1080/09298215.2021.1873392].finding",
+  "old": "were judged too conservative",
+  "new": "scored high in PCS and low in MCTD, which the authors read as harmonization that may be too conservative",
+  "why": "REV-08 overstated: the authors hedge (\"may be too conservative\") (ax-2001.02360.pdf PDF p.18)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C15.json",
+  "path": "reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].finding",
+  "old": "so tighter harmonic coupling overshot the human reference.",
+  "new": "which the authors read as stronger harmonic relations (Table 2: smaller values are better); reading it as overshooting the human reference is this record's inference.",
+  "why": "REV-08 overstated: Table 2 caption says smaller TD is better; larger TD means weaker relations (ax-1709.06298.pdf PDF pp.5-6)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C15.json",
+  "path": "reasons[id=C15-R1].contrary[work_key=doi:10.1609/aaai.v32i1.11312].locator",
+  "old": "Tables 1-2",
+  "new": "Table 2 and its discussion (p. 6)",
+  "why": "inter-track TD is Table 2 only (Table 1 is intra-track), PDF p.6"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C16.json",
+  "path": "reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].locator",
+  "old": "Sec 2 (p. 3, definition",
+  "new": "Sec 2 (p. 4, definition",
+  "why": "most-common-descriptors statement is on printed and PDF p.4 (cancino2018.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C16.json",
+  "path": "reasons[id=C16-R3].contrary[work_key=doi:10.3389/fdigh.2018.00025][2].finding",
+  "old": "and articulation (p. 3);",
+  "new": "and articulation (p. 4);",
+  "why": "same page correction in the finding"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C17.json",
+  "path": "reasons[id=C17-R2].contrary[work_key=doi:10.52202/075280-3187].locator",
+  "old": "Sec 3 findings and Fig. 2 (arXiv v1 PDF p.4)",
+  "new": "Fig. 2 (arXiv v1 PDF p.4); Sec 3 findings on amplification, OPT-66B and instruction-tuned LLMs (PDF p.5)",
+  "why": "more-than-10-times, OPT-66B and ChatGPT statements are on PDF p.5 (arxiv-2310.10226.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C17.json",
+  "path": "reasons[id=C17-R4].contrary[work_key=arxiv:2007.15474].finding",
+  "old": "reached only moderate consistency (about 0.35-0.51) and arousal clusters were tied to density levels.",
+  "new": "reached only moderate consistency (about 0.35-0.51; restrictiveness about 0.65, linearity 0.76-0.83), and arousal clusters lined up with density levels, as designed (arousal is learned from these density features).",
+  "why": "REV-08 overstated: Table 1 linearity omitted; the arousal-density link is the intended model design (arxiv-2007.15474.pdf PDF pp.1,5)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C17.json",
+  "path": "reasons[id=C17-R4].contrary[work_key=arxiv:2007.15474].bearing",
+  "old": "Energy-related attributes are entangled with density in learned models, so separability is not guaranteed.",
+  "new": "In a learned model, density 'faders' reached only moderate consistency, so separable attribute control is not guaranteed.",
+  "why": "bearing restated the unsupported entanglement reading"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C17.json",
+  "path": "reasons[id=C17-R4].argument_note",
+  "old": "FaderNets entangled",
+  "new": "FaderNets density faders only moderately consistent, about 0.35-0.51",
+  "why": "argument_note repeated the unsupported entanglement reading (arxiv-2007.15474.pdf Table 1, PDF p.5)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C18.json",
+  "path": "reasons[id=C18-R1].contrary[work_key=doi:10.3389/fpsyg.2017.00639].finding",
+  "old": "(best sparse model R2 0.14 on novel data after 0.29 in training, up to 0.16)",
+  "new": "(combined full model R2 0.29 in training and 0.14 on novel data; sparse models up to 0.16 on novel data)",
+  "why": "0.29/0.14 belong to the full TT+MFCC N4 model (Sec 4.1, PDF p.7); sparse models up to 0.16 on a new dataset (Discussion, PDF p.10) (siedenburg2017-fpsyg-timbre-similarity.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C18.json",
+  "path": "reasons[id=C18-R1].contrary[work_key=doi:10.3389/fpsyg.2017.00639].locator",
+  "old": "Sec 4.1 and Table 1 (full models); Sec 4.2 and Table 2 (sparse models: R2 0.29 training, 0.14 novel; up to 0.16)",
+  "new": "Sec 4.1 and Table 1 (full models: R2 0.29 training, 0.14 novel); Sec 4.2 and Table 2 (sparse models: up to 0.16 novel)",
+  "why": "same attribution correction in the locator"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C18.json",
+  "path": "reasons[id=C18-R1].argument_note",
+  "old": "in similarity sortings of sub-second clips",
+  "new": "in similarity sortings of new sub-second clips",
+  "why": "14-16% is the novel-data R2 (0.14 full, 0.16 sparse); in-sample fits are higher, so name the held-out condition (siedenburg2017 PDF pp.7,9-10)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C19.json",
+  "path": "reasons[id=C19-R3].contrary[work_key=doi:10.1609/aies.v8i1.36528].locator",
+  "old": "Table 1 (p. 28); Sec 4.3",
+  "new": "Table 1 (p. 29); Sec 4.3 (p. 31)",
+  "why": "Table 1 is on proceedings p.29 (PDF p.4), Sec 4.3 on p.31; the matching link locator was already corrected by RP-176 (agnew2025-soundcheck-aies.pdf)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C20.json",
+  "path": "reasons[id=C20-R1].contrary[work_key=doi:10.1145/3510003.3510163].finding",
+  "old": "Two training runs of the same model with identical code and preset seeds gave different results",
+  "new": "In the paper's running example, two training runs of the same model gave different results",
+  "why": "REV-08 overstated: the running example does not state preset seeds (arxiv-2202.02326.pdf PDF p.5)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C20.json",
+  "path": "reasons[id=C20-R2].contrary[work_key=doi:10.48550/arxiv.2103.03098].locator",
+  "old": "Sec 2.1, Fig. 1 (p. 4)",
+  "new": "Sec 2.1, Fig. 1 (p. 4); Fig. 6 (p. 9, detection rates)",
+  "why": "misdetection is supported by Fig. 6 detection rates on PDF p.9 (2103.03098.pdf; MG-doc work_key arxiv:2103.03098)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C20.json",
+  "path": "reasons[id=C20-R4].contrary[work_key=doi:10.1038/s42256-024-00857-z].finding",
+  "old": "the sections an auditor needs most were the least filled:",
+  "new": "the least-filled sections were",
+  "why": "REV-08 overstated: the authors report lowest fill-out rates without ranking audit need (ax-2402.05160.pdf PDF p.3)"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C12.json",
+  "path": "reasons[id=C12-R3].argument_note",
+  "old": "when the callee gives no idempotency guarantee;",
+  "new": "when the callee gives no idempotency guarantee (that the LLM provider gives none rests on its documentation, not on a counted source);",
+  "why": "no counted C12-R3 link shows that the provider lacks an idempotency key; state the limit"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C06.json",
+  "path": "reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations",
+  "old": "two attempts; not music.",
+  "new": "two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.",
+  "why": "SCoRe (arXiv 2409.12917) absent from MG-doc index.csv and pdf/ by id and title"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C11.json",
+  "path": "reasons[id=C11-R1].contrary[work_key=openalex:W7242029918].limitations",
+  "old": "so it does not meet the counting rule.",
+  "new": "so it does not meet the counting rule. No copy in the private archive (MG-doc), so the finding and locator are unchecked there.",
+  "why": "Tan et al. (arXiv 2612.00693) absent from MG-doc index.csv and pdf/ by id and title"
+ },
+ {
+  "kind": "field",
+  "file": "docs/lab/paper/evidence/literature/C11.json",
+  "path": "reasons[id=C11-R2].contrary[work_key=arxiv:2510.25506].limitations",
+  "old": "one team's reproduction attempts.",
+  "new": "one team's reproduction attempts. No copy in the private archive (MG-doc), so the finding and locator are unchecked there.",
+  "why": "Angermeir et al. (arXiv 2510.25506) absent from MG-doc index.csv and pdf/ by id and title"
+ },
+ {
+  "kind": "reason",
+  "reason": "C12-R3",
+  "old": "and the provider offers no idempotency key,",
+  "new": "and the provider documents no idempotency key (no counted source checks this),",
+  "why": "no counted C12-R3 link (Birrell-Nelson, Elnozahy, Ramalingam-Vaswani, Li 2026, Exactly-Once, Mansoor) states the provider API lacks idempotency keys"
+ },
+ {
+  "kind": "manuscript",
+  "line": 1204,
+  "old": "(Smyth et al. 2026; Yang et\nal. 2026)",
+  "new": "(Smyth et al. 2026; W. Yang et\nal. 2026)",
+  "why": "Two reference entries are Yang et al. (2026); this cites the C12-R4 contrary entry by Wenhao Yang et al. (unfaithful work reports), as Appendix J.3 states; line 135 already writes C.-H. Yang."
+ },
+ {
+  "kind": "manuscript",
+  "line": 2533,
+  "old": "and Yang et al. (2026), C12-R4",
+  "new": "and W. Yang et al. (2026), C12-R4",
+  "why": "Disambiguates the two Yang et al. (2026) reference entries (Wenhao Yang; Chih-Hsuan Yang)."
+ }
+]

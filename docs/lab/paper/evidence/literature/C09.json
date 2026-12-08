@@ -826,7 +826,7 @@
      "finding": "A branch is a working copy whose history is the path to the root; after a branch point, tuples added to the parent are isolated from the child branch and vice versa.",
      "entailment": "Directly shows branches keeping alternative states separate.",
      "context": "Relational dataset branching engine",
-     "limitations": "Datasets, not musical scores; Merges auto-merge non-overlapping field updates and resolve conflicting fields by branch precedence by default; conflict-resolution policies are left unexplored (Secs 2.2.3, 3.2, pp.627-628)",
+     "limitations": "Datasets, not musical scores; Merges auto-merge non-overlapping field updates and resolve conflicting fields by branch precedence by default; conflict-resolution policies are left unexplored (Sec 2.2.3, p.627)",
      "directness": "indirect",
      "counterevidence": "none found",
      "cache_sha256": "57d4282549ded8a8323513591cf4c79ba1e5c20075f836018a3cddf509badc0e",
@@ -1291,7 +1291,7 @@
     {
      "work_key": "doi:10.3233/DS-210053",
      "title": "Packaging research artefacts with RO-Crate",
-     "locator": "Sec 5.2",
+     "locator": "Sec 5.3 'Packaging Workflows' (PDF p.26)",
      "finding": "Containers capture little metadata and public images can be deleted after six months.",
      "bearing": "Archives must be self-contained and documented, not references to external registries."
     },
@@ -1768,6 +1768,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Link [195] crash points are trace reorderings in a simulator that honours flushes by construction.): reasons[C09-R1] revised_text was: 'in one study's crash-point tests of SQLite'; now: 'in one study's simulated crash-point tests of SQLite'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Decibel [198] supports checkout of explicitly committed versions only, not every intermediate state.): reasons[C09-R2] revised_text was: 'keeps every earlier stored state addressable'; now: 'keeps every earlier committed state addressable'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; No counted link measures transfer and the reason itself says second-machine transfer is untested; state it as a design property.): reasons[C09-R4] revised_text was: 'can be copied to and read on another machine;'; now: 'is designed to be copied to and read on another machine;'",
-  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Of the counted links only RO-Crate (external references) supports a caution; CDE is favourable to re-execution, and the failure rates are contrary entries.): reasons[C09-R4] revised_text was: 'The counted sources support the caution about re-executing code and external references;'; now: 'The caution about re-executing code comes from the contrary studies, not the counted sources (the counted, author-run CDE evaluation re-executed packages in 107 of 108 configurations), and RO-Crate supports the caution about external references;'"
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Of the counted links only RO-Crate (external references) supports a caution; CDE is favourable to re-execution, and the failure rates are contrary entries.): reasons[C09-R4] revised_text was: 'The counted sources support the caution about re-executing code and external references;'; now: 'The caution about re-executing code comes from the contrary studies, not the counted sources (the counted, author-run CDE evaluation re-executed packages in 107 of 108 configurations), and RO-Crate supports the caution about external references;'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; The merge-precedence and 'conflict resolution ... we plan to explore' statements are all in Sec 2.2.3 on printed p.627 (PDF p.4); PDF p.5 (p.628) has no merge or conflict text.): reasons[id=C09-R3].links[work_key=doi:10.14778/2947618.2947619].limitations was: '(Secs 2.2.3, 3.2, pp.627-628)'; now: '(Sec 2.2.3, p.627)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Sec 5.2 is FAIR Digital Objects (p.24); the six-month expiry and small-metadata statements are in Sec 5.3, PDF p.26 (rocrate.pdf, MG-doc work_key doi:10.3233/ds-210053)): reasons[id=C09-R4].contrary[work_key=doi:10.3233/DS-210053].locator was: 'Sec 5.2'; now: 'Sec 5.3 'Packaging Workflows' (PDF p.26)'"
  ]
 }

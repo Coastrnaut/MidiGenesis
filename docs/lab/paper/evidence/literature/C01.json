@@ -285,7 +285,7 @@
      "version": "preprint",
      "access": "full_text",
      "locator": "Abstract (PDF p.1); Sec 5.2 and Table 1 (PDF p.7); Sec 5.3.1 and Table 2 (PDF pp.7-8)",
-     "finding": "On top of MuseCoco, bar-level chord control is followed only partially: bar-level fine-tuning reaches 65.27% chord accuracy and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); the attribute-conditioned base often ignores new bar-level controls; global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
+     "finding": "On top of MuseCoco, bar-level chord control is followed only partially: bar-level fine-tuning reaches 65.27% chord accuracy and the proposed pre-training plus counterfactual loss 78.33% (Table 1, p.7); plain bar-level fine-tuning often fails to respond adequately to new bar-level controls (Abstract), and chord accuracies use K = 15 sampling attempts (Table 2); global attribute accuracy 78.14% (MuseCoco), 81.54%, 82.55%.",
      "entailment": "contrary: Explicit attributes given to a learned attribute-conditioned generator are followed targets only in part, so the FIGARO/Dai warrant that explicit attributes are followed does not transfer to new, fine-grained controls without retraining.",
      "bearing": "Explicit attributes given to a learned attribute-conditioned generator are followed targets only in part, so the FIGARO/Dai warrant that explicit attributes are followed does not transfer to new, fine-grained controls without retraining.",
      "context": "Symbolic music; text/attribute-to-MIDI with bar-level chord control (MuseCoco lineage).",
@@ -316,7 +316,7 @@
      "authors": "Luyu Gao; Aman Madaan; Shuyan Zhou; Uri Alon; Pengfei Liu; Yiming Yang; Jamie Callan; Graham Neubig",
      "year": 2023,
      "venue": "ICML 2023 (PMLR 202)",
-     "locator": "Abstract; Sec 1 (p.2); Table 1 (p.6, mean of 3 runs)",
+     "locator": "Abstract; Sec 1 (p.2); Table 1 (p.5, mean of 3 runs)",
      "finding": "With Codex, PAL (the LLM writes a Python program, an interpreter computes the answer) beat PaLM-540B chain-of-thought on GSM8K by 15.1 points and Codex chain-of-thought on GSM-HARD by 38.1 points, over 13 arithmetic, symbolic and algorithmic tasks.",
      "bearing": "Context (verifier: partial, indirect): delegating execution to a deterministic program is an established pattern outside music, so the pattern is prior work; it does not test R1's music premise (checkable musical attributes, stacked constraints), and the GSM8K headline crosses models.",
      "revision": 4,
@@ -582,7 +582,7 @@
     {
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
-     "locator": "Sec 5.2.3, Table 6 (PDF p.9)",
+     "locator": "Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)",
      "finding": "A fine-tuned end-to-end LLM produced parseable ABC 99.6% of the time.",
      "bearing": "Invalid-output rates can be driven down by domain training without a typed intermediate layer (out of MidiGenesis scope, but a competing explanation).",
      "music_domain": true
@@ -785,8 +785,8 @@
     {
      "work_key": "arxiv:2501.10868",
      "title": "JSONSchemaBench: A Rigorous Benchmark of Structured Outputs for Language Models",
-     "locator": "Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9 (arXiv v3)",
-     "finding": "Constrained-decoding frameworks support only part of JSON Schema: on GitHub Hard declared coverage was 0.13 for OpenAI and 0.47-0.69 for the open engines; in the test suite Guidance fully covered 13 categories, Llamacpp and XGrammar one each, Outlines none. Open engines were run with Llama 3.2-1B. Preprint.",
+     "locator": "Table 4 p.9; Sec 5.3.1 and Table 5 p.10 (arXiv v3)",
+     "finding": "Constrained-decoding frameworks support only part of JSON Schema: on GitHub Hard declared coverage was 0.09 for OpenAI and 0.47-0.69 for the open engines; in the test suite Guidance fully covered 13 categories, Llamacpp and XGrammar one each, Outlines none. Open engines were run with Llama 3.2-1B. Preprint.",
      "bearing": "Partial (verifier): bears on the practicality of a schema-constrained arm for a complex schema (the MGL schema at the pin has 82 $ref uses and 2 lookahead patterns), not on whether supported constraints prevent malformed output.",
      "revision": 5,
      "redteam_note": "RP-180 pl-02",
@@ -1249,7 +1249,7 @@
      "work_key": "doi:10.52202/079017-0774",
      "title": "Grammar-Aligned Decoding",
      "locator": "Sec 1 (PDF pp.1-2)",
-     "finding": "Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.",
+     "finding": "Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.",
      "bearing": "Repair after a failed check has a distribution cost; rejection has a retry cost.",
      "music_domain": false,
      "directness": "indirect"
@@ -2617,7 +2617,13 @@
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 22 indirect; objection confirmed: header copies are not note-level adherence; no source tests a compiler): reasons[C01-R4] revised_text was: 'removes the gap by construction for the fields it encodes'; now: 'removes the gap by design for the fields it encodes (no counted link tests a compiler; the one code-enforced pipeline, a twelve-tone harness, enforces row properties and is indirect; a correct header field is not note-level adherence)'",
   "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 3 audit note: Fig. 1 slices pool different suites (354/614/512/700 items)): reasons[C01-R1] revised_text was: 'worse as constraints stack (MusicConstraintBench: 0.630 at one, 0.044 at four constraints);'; now: 'worse as constraints stack (MusicConstraintBench: 0.630 at one, 0.044 at four constraints, though each count pools a different item suite, so this is not a controlled stacking effect);'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; Counted link [6] (Synchromesh) reports SQL validity rising from 43% to 66% with CSD alone and link [7] (PICARD) leaves 2% unusable; only Geng et al. [9] guarantees structural validity, so 'prevent them' claims more than the warrant carries.): reasons[C01-R2] revised_text was: 'whereas decoding-time grammar constraints prevent them in code'; now: 'whereas decoding-time grammar constraints prevent most of them in code'",
-  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The design half rests on compiler correctness, which no counted link tests and which has not been checked by independent event arithmetic (review R4); the claim already states the compiler's advantage is untested.): reasons[C01-R4] revised_text was: 'removes the gap by design for the fields it encodes'; now: 'removes the gap by design for the fields it encodes, if the compiler itself is correct (not independently checked)'"
+  "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The design half rests on compiler correctness, which no counted link tests and which has not been checked by independent event arithmetic (review R4); the claim already states the compiler's advantage is untested.): reasons[C01-R4] revised_text was: 'removes the gap by design for the fields it encodes'; now: 'removes the gap by design for the fields it encodes, if the compiler itself is correct (not independently checked)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the abstract says the fine-tuned model (not the base) often fails to respond to new bar-level controls; Table 2 caption and p.6 state K = 15 sampling (2407.04331.pdf PDF pp.1,6,8)): reasons[id=C01-R1].contrary[work_key=doi:10.48550/arxiv.2407.04331].finding was: 'the attribute-conditioned base often ignores new bar-level controls'; now: 'plain bar-level fine-tuning often fails to respond adequately to new bar-level controls (Abstract), and chord accuracies use K = 15 sampling attempts (Table 2)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 1 and its caption (3 runs averaged) are on PDF p.5 (arxiv-2211.10435.pdf)): reasons[id=C01-R1].contrary[work_key=doi:10.48550/arxiv.2211.10435].locator was: 'Table 1 (p.6, mean of 3 runs)'; now: 'Table 1 (p.5, mean of 3 runs)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; parse rates 99.6/94.6/65.4 are in Sec 5.2.2 and Table 5; Table 6 is MMLU, Sec 5.2.3 is compression ratio (acl-2024.findings-acl.373.pdf PDF pp.8-9)): reasons[id=C01-R2].contrary[work_key=acl:2024.findings-acl.373].locator was: 'Sec 5.2.3, Table 6 (PDF p.9)'; now: 'Sec 5.2.2 Format Correctness Evaluation (PDF p.8), Table 5 (PDF p.9)'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 text layout shifts dataset labels by one block (a trailing unlabelled OpenAI row; Gemini rows match Table 12 only with the shift): OpenAI GitHub Hard declared coverage is 0.09; 0.13 is Washington Post (arxiv-2501.10868.pdf PDF pp.9,19)): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].finding was: '0.13 for OpenAI'; now: '0.09 for OpenAI'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 4 is on PDF p.9; Sec 5.3.1 and Table 5 on PDF p.10 of arXiv v3): reasons[id=C01-R2].contrary[work_key=arxiv:2501.10868].locator was: 'Table 4 pp.8-9; Sec 5.3.1 and Table 5 p.9'; now: 'Table 4 p.9; Sec 5.3.1 and Table 5 p.10'",
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: Sec 1 covers rejection sampling vs constrained decoding only; nothing on repair or feedback (2405.21047.pdf PDF pp.1-2)): reasons[id=C01-R3].contrary[work_key=doi:10.52202/079017-0774].finding was: 'Only blind reject-and-resample keeps the model distribution; repair or feedback shifts it.'; now: 'Grammar-constrained decoding, and structured decoding in general, distorts the LLM's distribution; rejection sampling keeps it but is often intractable; repair or feedback loops are not studied.'"
  ],
  "displaced_reasons": [
   {
