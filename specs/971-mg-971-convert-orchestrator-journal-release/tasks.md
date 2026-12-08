@@ -41,7 +41,7 @@ and MG-916 (build freeze/check) on main.
 - [x] T014 [US1] Write maps evidence/map-test_pipeline_plan.md, map-test_pipeline_order.md, map-test_pipeline_not_run.md, map-test_pipeline_reuse.md, map-test_journal_atomic.md, map-test_journal_resume.md, map-test_journal_torn_record.md, map-test_journal_kill_points.md in specs/971-mg-971-convert-orchestrator-journal-release/ and lint each
 - [x] T015 [US1] Write and run evidence/mutation-pipeline.cases and mutation-journal.cases (torn record, missing stage, changed reuse key, a wrong pyrandom constant, plus one inverted condition per group) into .log files; every case fails on both sides
 - [x] T016 [US1] Build and run `ctest -R "^governance\.r6_(pipeline|journal)_"` through the build token; 8 pass
-- [ ] T017 [US1] Delete tests/r6/pipeline/orchestrator/test_pipeline_*.py and tests/r6/pipeline/resume/test_journal_*.py with resume_common.py (last journal file) in per-area commits with their programs, maps and logs; keep pipeline_plant.py while `grep -rl pipeline_plant tests/` finds an importer; update tests/r6/end_user_paths/honesty-reasons.json
+- [x] T017 [US1] Delete tests/r6/pipeline/orchestrator/test_pipeline_*.py and tests/r6/pipeline/resume/test_journal_*.py with resume_common.py (last journal file) in per-area commits with their programs, maps and logs; keep pipeline_plant.py while `grep -rl pipeline_plant tests/` finds an importer; update tests/r6/end_user_paths/honesty-reasons.json
 
 ## Phase 4: User Story 2 - evidence pack and evidence-build guards keep their verdicts (P1)
 
@@ -54,7 +54,13 @@ and MG-916 (build freeze/check) on main.
 - [x] T021 [US2] Write maps evidence/map-test_release.md, map-test_evidence_build_record.md (with planted.py's site), map-test_evidence_build_after_products.md, map-test_evidence_build_configurations.md and lint each
 - [ ] T022 [US2] Write and run evidence/mutation-release.cases and mutation-evidence_build.cases (release without bundle, two run sources, damaged bundle, input changed after freeze, unknown freeze commit, incomplete record) into .log files
 - [x] T023 [US2] Build and run `ctest -R "^governance\.r6_(release|evidence_build)_"` through the build token; 6 pass
-- [ ] T024 [US2] Delete tests/r6/release/test_release.py with tests/r6/pipeline/reproduce/test_reproduce.py (its last importer gone, unless MG-970 already deleted it), and tests/r6/evidence_build/test_evidence_build_*.py with planted.py, each with program, map and log; update honesty-reasons.json
+- [x] T024 [US2] Delete tests/r6/release/test_release.py with tests/r6/pipeline/reproduce/test_reproduce.py (its last importer gone, unless MG-970 already deleted it), and tests/r6/evidence_build/test_evidence_build_*.py with planted.py, each with program, map and log; update honesty-reasons.json
+
+Drift note (2026-12-08, T017/T024): deleted the four pipeline, four journal and three evidence-build files with
+resume_common.py and tests/r6/evidence_build/planted.py (no importer left). Kept: pipeline_plant.py (imported by the
+MG-970 bundle/clean-room/self-check/reproduce harnesses and tests/r6/r7/run_all_check.py), tests/r6/release/test_release.py
+(imported as a module by tests/r6/r7/release_check.py, the MG-955 equivalence check; no CTest runs it any more, its
+honesty entry is removed) and tests/r6/pipeline/reproduce/test_reproduce.py (still MG-970's governance.r6_reproduce_*).
 
 ## Phase 5: User Story 3 - provably equivalent, no gap (P1)
 
