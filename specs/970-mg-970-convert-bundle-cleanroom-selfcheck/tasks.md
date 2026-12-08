@@ -51,9 +51,9 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 - [x] T013 [P] [US1] Write tests/r6/pipeline/selfcheck/selfcheck_planted.cpp (2 sites, loop over every defect of planted-report.json), selfcheck_postflight.cpp (6 sites) and selfcheck_preflight.cpp (11 sites; the outbound probe child stays the Python fixture run as a subprocess, T4)
 - [x] T014 [US1] Switch the six registrations in tests/r6/experiments.cmake in place inside the same `if(Python3_FOUND)` block: `mg_r7_converted_test(...)` with subject, `ALLOW_INCLUDES` tests/harness and tests/r6/hb, `ALLOW_LINKS hb_test_support`, `OLD_HARNESS`, `FIXTURES`; `add_test` name and `set_tests_properties` copied from props-main.txt; command per contracts/converted-tests.md
 - [x] T015 [US1] Write the six assertion maps specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/map-test_bundle_canonical.md, map-test_bundle_verify.md, map-test_bundle_volatile_split.md, map-test_selfcheck_planted.md, map-test_selfcheck_postflight.md, map-test_selfcheck_preflight.md (HA format, one row per site, kind exact|equivalent) and run `-DMODE=map-lint` on each
-- [ ] T016 [US1] Write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/mutation-bundle.cases and mutation-selfcheck.cases (every planted case plus one inverted condition per assertion group, reached through inputs, a mirrored subtree in the work folder or a stand-in subject; research R7) and run `-DMODE=run` with old and new side into mutation-bundle.log and mutation-selfcheck.log; every case fails on both sides, baselines pass
+- [x] T016 [US1] Write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/mutation-bundle.cases and mutation-selfcheck.cases (every planted case plus one inverted condition per assertion group, reached through inputs, a mirrored subtree in the work folder or a stand-in subject; research R7) and run `-DMODE=run` with old and new side into mutation-bundle.log and mutation-selfcheck.log; every case fails on both sides, baselines pass
 - [x] T017 [US1] Build and run `ctest -R "^governance\.r6_(bundle|selfcheck)_"` through the build token; 6 pass
-- [ ] T018 [US1] In one commit per area delete tests/r6/pipeline/bundle/test_bundle_*.py and tests/r6/pipeline/selfcheck/test_selfcheck_*.py with their programs, maps and logs; keep selfcheck_common.py (imported by tests/evidence/registry/oracle.py); update tests/r6/end_user_paths/honesty-reasons.json (add the new program names, drop the deleted file names)
+- [x] T018 [US1] In one commit per area delete tests/r6/pipeline/bundle/test_bundle_*.py and tests/r6/pipeline/selfcheck/test_selfcheck_*.py with their programs, maps and logs; keep selfcheck_common.py (imported by tests/evidence/registry/oracle.py); update tests/r6/end_user_paths/honesty-reasons.json (add the new program names, drop the deleted file names)
 
 **Checkpoint**: US1 complete and independently green.
 
@@ -66,9 +66,9 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 - [x] T020 [P] [US2] Write tests/r6/pipeline/reproduce/reproduce.cpp (30 sites shared) with mode argument rebuilds|planted_difference|timing_tolerated|wrong_build; the rebuilds mode uses a stand-in reproduce printing `differs` as its planted failing case
 - [x] T021 [US2] Switch the six registrations in tests/r6/experiments.cmake in place (same block, properties from props-main.txt, mode as first program argument for reproduce)
 - [x] T022 [US2] Write evidence/map-test_cleanroom_compare.md, map-test_cleanroom_planted_diff.md, map-test_reproduce.md in specs/970-mg-970-convert-bundle-cleanroom-selfcheck/ and lint each
-- [ ] T023 [US2] Write and run evidence/mutation-cleanroom.cases and mutation-reproduce.cases into the matching .log files; every case fails on both sides
-- [ ] T024 [US2] Build and run `ctest -R "^governance\.r6_(cleanroom|reproduce)_"` through the build token; 6 pass
-- [ ] T025 [US2] Delete tests/r6/pipeline/cleanroom/test_cleanroom_*.py and cleanroom_common.py with the last clean-room program in one commit; keep tests/r6/pipeline/reproduce/test_reproduce.py until MG-971 converts test_release.py (its last importer) and record that in the map header; update honesty-reasons.json
+- [x] T023 [US2] Write and run evidence/mutation-cleanroom.cases and mutation-reproduce.cases into the matching .log files; every case fails on both sides
+- [x] T024 [US2] Build and run `ctest -R "^governance\.r6_(cleanroom|reproduce)_"` through the build token; 6 pass
+- [x] T025 [US2] Delete tests/r6/pipeline/cleanroom/test_cleanroom_*.py and cleanroom_common.py with the last clean-room program in one commit; keep tests/r6/pipeline/reproduce/test_reproduce.py until MG-971 converts test_release.py (its last importer) and record that in the map header; update honesty-reasons.json
 
 ## Phase 5: User Story 3 - provably equivalent, no gap (P1)
 
@@ -76,13 +76,13 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 **Independent Test**: `governance.r7_test_oracle_allowlist`, `governance.r7_tests_no_holdout_names`, `governance.r6_test_honesty` pass; props-compare reports `properties: OK tests=12`.
 
 - [ ] T026 [US3] After the last `git merge main`, retake evidence/props-main.txt from main (C31), take evidence/props-branch.txt on the branch and run `-DMODE=props-compare`; zero differences for the twelve names
-- [ ] T027 [US3] Record the "after" fixture hashes in evidence/fixtures-sha256.txt; identical to "before"
+- [x] T027 [US3] Record the "after" fixture hashes in evidence/fixtures-sha256.txt; identical to "before"
 - [ ] T028 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r7_harness_mutation_driver|r6_test_honesty)$"` through the build token; all pass
-- [ ] T029 [US3] Confirm every map declares max(recount, inventory) sites and the total is at least 100 (SC-002); list it in evidence/inventory.txt
+- [x] T029 [US3] Confirm every map declares max(recount, inventory) sites and the total is at least 100 (SC-002); list it in evidence/inventory.txt
 
 ## Phase 6: Polish
 
-- [ ] T030 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, holdout folder names and user home paths (prune out/r6-holdout first); none found
+- [x] T030 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, holdout folder names and user home paths (prune out/r6-holdout first); none found
 - [ ] T031 Run the full Release ctest through the build token after the final `git merge main` and keep the log under the slot (not committed); report per feature
 
 ## Dependencies
@@ -117,3 +117,7 @@ Implementation notes (2026-12-08, slot-3, branch feat/mg-970-harnesses-2):
   tests/r6/r7/reproduce_check.py imports test_reproduce.py and tests/evidence/registry/oracle.py imports
   selfcheck_common.py, so those four files stay (no longer registered as CTests, dropped from honesty-reasons.json);
   the deleted harnesses are the three bundle, the three self-check and test_cleanroom_compare.py.
+
+- T016/T023 (2026-12-08): logs are written as `mutation-<area>-log.txt` because `*.log` is gitignored; bundle 15, selfcheck 16, cleanroom 12, reproduce 14 cases, all agree.
+- T018/T025 (2026-12-08): files kept because importers remain, removed when the last importer goes: selfcheck_common.py (tests/evidence/registry/oracle.py), cleanroom_common.py and test_cleanroom_planted_diff.py (tests/r6/r7/cleanroom_check.py), test_reproduce.py (tests/r6/r7/reproduce_check.py), test_release.py (tests/r6/r7/release_check.py), pipeline_plant.py (the kept files).
+- T027: twelve fixtures re-hashed, identical. T029: total 108 (floor 100). T030: git grep of the new sources finds none of the banned literals.
