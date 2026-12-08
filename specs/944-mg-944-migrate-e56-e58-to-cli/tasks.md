@@ -162,3 +162,8 @@ MVP: E58 (T006, T009, T019; fewer calls, no statistics method) then E56. Commit 
   corpus census|read`, not a studio subcommand) and record the command name in contracts and the amendment notes, as
   part of T001's merge, per plan: MG-913 dependency (partial)
   Note (2026-12-07): correction: the MG-913 corpus commands are studio commands (`studio corpus census|read`, src/cli/studio_corpus.cpp, addCorpusCommands), not mg_evidence commands; both step lists record `corpus read --root R --kind cell` through ctx.studio; contracts updated.
+
+## Phase 8: Convergence
+
+- [X] T025 Record the step lists' `corpus.missing_local_sources` use (no `corpus census` call; census names only the first absent path) as an amendment in specs/944-mg-944-migrate-e56-e58-to-cli/amendments/001.md named in the ledger notes, so FR-004 and SC-001 match the implemented M2/E04 pattern, per FR-004 / SC-001 (contradicts)
+  Note (2026-12-07): amendments/001.md written; the lead names it in the ledger notes at record time.
