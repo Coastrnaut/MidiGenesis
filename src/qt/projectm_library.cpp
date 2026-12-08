@@ -97,7 +97,8 @@ Result<std::unique_ptr<ProjectMLibrary>> ProjectMLibrary::load(const std::string
     }
     return lib;
 #else
-    // MG-990: Linux. Library name and ELF x86-64 shared-object image checked before dlopen (RTLD_NOW | RTLD_LOCAL).
+    // MG-990: Linux (macOS: the same path with the Mach-O arm64 .dylib format of kHostLibraryFormat). Library name and
+    // image checked before dlopen (RTLD_NOW | RTLD_LOCAL).
     namespace nl = native;
     auto bytes = midi::readFileBytes(absolutePath, 512u * 1024u * 1024u);
     if (!bytes) return R::fail("projectm.not_found", "cannot read " + absolutePath + ": " + bytes.error().message);
@@ -105,7 +106,11 @@ Result<std::unique_ptr<ProjectMLibrary>> ProjectMLibrary::load(const std::string
     const QByteArray head(reinterpret_cast<const char*>(b.data()), static_cast<qsizetype>(std::min<std::size_t>(b.size(), 4096)));
     const QString fileName = QString::fromStdString(pathToUtf8(p.filename()));
     if (!nl::hasLibraryFileName(fileName, nl::kHostLibraryFormat) || !nl::libraryImageProblem(head, nl::kHostLibraryFormat).isEmpty())
+#ifdef __APPLE__
+        return R::fail("projectm.not_a_library", absolutePath + " is not a macOS dynamic library (Mach-O arm64 image with a .dylib name)");
+#else
         return R::fail("projectm.not_a_library", absolutePath + " is not a Linux shared library (ELF x86-64 image with a .so name)");
+#endif
     QString err;
     void* m = nl::openLibrary(QString::fromStdString(absolutePath), &err);
     if (!m) return R::fail("projectm.load_failed", "cannot load " + absolutePath + " (" + err.toStdString() + ")");
