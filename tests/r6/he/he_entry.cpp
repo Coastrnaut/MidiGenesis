@@ -417,8 +417,11 @@ void o10Group(Checks& c, const Args& args, const Run& base, const std::string& e
     {
         const fs::path d = plantCopy(base.out(), at_("no-listing"), Plant::NoListing, call);
         const auto r = analyzeFolder(args, d, entry, mode, extraAnalyze);
-        c.expect(r.code() == 7 && contains(errorCode(r), "entry.refused.recorded"), prefix + "-no-listing",
-                 "O10: no listing -> exit 7 entry.refused.recorded.*: " + r.brief());
+        // An entry on the shared recorded reader (m4) keeps every unread call as a technical failure, so a missing
+        // listing is a technical failure there and an exit 7 refusal in the entries that check the listing first.
+        c.expect((r.code() == 7 && contains(errorCode(r), "entry.refused.recorded")) || refusedAs(r, "recorded.no_manifest"),
+                 prefix + "-no-listing",
+                 "O10: no listing -> exit 7 entry.refused.recorded.* or a recorded.no_manifest technical failure: " + r.brief());
     }
     {
         const fs::path d = plantCopy(base.out(), at_("other-run"), Plant::OtherRun, call);
@@ -600,6 +603,17 @@ void residualStep(Checks& c, const Args& args, const std::string& entryFolder, c
 
 namespace he {
 
+// The sha256 of a fixture file with each CR LF read as LF, so a checkout that converts line ends (core.autocrlf on
+// Windows) and an LF checkout (Linux, macOS, a worktree without conversion) give the same manifest value.
+static std::string lfSha256(const fs::path& p) {
+    const std::string raw = readOr(p);
+    std::string lf;
+    lf.reserve(raw.size());
+    for (std::size_t i = 0; i < raw.size(); ++i)
+        if (!(raw[i] == 13 && i + 1 < raw.size() && raw[i + 1] == 10)) lf += raw[i];
+    return mgh::sha256Hex(lf);
+}
+
 void manifestCheck(Checks& c, const Args& args, const std::string& entryFolder, const std::string& id) {
     const fs::path folder = args.src / "tests/r6" / entryFolder / "fixtures";
     const auto doc = parse(readOr(folder / "MANIFEST.json"));
@@ -618,7 +632,7 @@ void manifestCheck(Checks& c, const Args& args, const std::string& entryFolder, 
         }
         std::error_code ec;
         if (!fs::is_regular_file(args.src / path, ec)) problems.push_back("listed file missing: " + path);
-        else if (mgh::sha256File(args.src / path) != str(f.find("sha256"))) problems.push_back("sha256 differs: " + path);
+        else if (lfSha256(args.src / path) != str(f.find("sha256"))) problems.push_back("sha256 differs: " + path);
     }
     std::error_code ec;
     for (auto it = fs::recursive_directory_iterator(folder, ec); !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {

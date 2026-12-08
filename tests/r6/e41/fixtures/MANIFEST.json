@@ -5,21 +5,21 @@
  "files": [
   {
    "path": "tests/r6/metamorphic/engines/verdicts.json",
-   "sha256": "bd601817f7bf5c0e64e0a246d47ea089b716c1a21fed549fdd0f1817c0dcd2b7",
+   "sha256": "0d513c4ff80e838d4204a5b880f9850b1c3e21e1ca143ab81a9c3e9251c12df6",
    "class": "D",
    "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
    "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"
   },
   {
    "path": "tests/r6/metamorphic/analyzers/verdicts.json",
-   "sha256": "53667097609f4b4bc9c2a16fae33bd5ee26158dba07ed2506b0fceae5689b018",
+   "sha256": "1e58b0074b664134693a61c7f536883b4fea9a8773e06cdfb96d3f99680d6537",
    "class": "D",
    "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
    "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"
   },
   {
    "path": "tests/r6/metamorphic/export/verdicts.json",
-   "sha256": "62e1a9a90435a01547976c9e447a928bc15d102271d9f70185322c5dbe6ea46f",
+   "sha256": "81180c82307e43239ff376bb6ea0cc46ad9ef1eb1acd2cd86b4562e3a6445561",
    "class": "D",
    "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
    "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"

@@ -5,49 +5,49 @@
  "files": [
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-malformed_output.json",
-   "sha256": "03a01d4d951de9079ee84b0d5a6fd7340ab9d3a3fe8b3fb0497c123c84e6dd72",
+   "sha256": "ff05889dac91105d55179c327c583affe4e625617a57bc5fcb26e173269ef3e9",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-rate_limited.json",
-   "sha256": "20dad67928c78fd12346e65e1d7227da42ac3dbcf441dc52a68f9c3b2948f564",
+   "sha256": "c270f050f54ea293f5df400cc329829e3b386ad58740efe2c11496bf7852ca1f",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-refusal.json",
-   "sha256": "ccb3eec0bbe0087e069604d37ab9a347018f4623f30233586207241be8e870bb",
+   "sha256": "b274f70fd75c55b9f358ad5537847120d7b97175cd1caa1e1dea8f6e7ce32b24",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-server_error.json",
-   "sha256": "b72359aaeebb956ca23f619bfb5ee15206fc45e44d17c810a3ec8d1a78ce118e",
+   "sha256": "7cf957fc5cd7bad03f0d524a056dcea0acfd4e13dc17e35cbbd974bd0cba7542",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-timeout.json",
-   "sha256": "98344fa758dd3bc6ab388c06091646e171b6d1cb4e1a7c0bac26f79292cd0bc8",
+   "sha256": "0d0c5a58231e3117ce70286e22a29ceeb6d6283cb5a5fd468ea8381f35671367",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-truncated_stream.json",
-   "sha256": "4c74f9ad4110f8a63bb10048ad532702a00e23cc71e605e226b3373c8584ef36",
+   "sha256": "15349e73b525062243565693e3aa78804fff90787d0791c8285766d2349065fb",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
   },
   {
    "path": "tests/r6/e14/fixtures/provider-send-mock-uncertain_delivery.json",
-   "sha256": "5f682aaa1f5b5c06a64c330f1a2906fad1d27ef04c9cbe4f6444ea1e3ea21835",
+   "sha256": "fdf6440c24ee010b2696001a3c30fdff0ef6e758dbef6cfc4cfa83a1281f07e5",
    "class": "D",
    "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
    "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"

@@ -54,14 +54,14 @@
   },
   {
    "path": "tests/fixtures/mgl/genres/pop.mgl",
-   "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040",
+   "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d",
    "class": "D",
    "origin": "development genre fixture, read in place",
    "serves": "planted workspace import sources main-01, main-04 (test_e60.py:48 Sim assert)"
   },
   {
    "path": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
-   "sha256": "14f381036accd3bc027877269d95efa16acc2e34aa87321e662a9402fe20c1fe",
+   "sha256": "c85a1ca9198a428f48e13cec3c3a2cb629081ae57ac8edc2647c2b690e9797b3",
    "class": "D",
    "origin": "development genre fixture, read in place",
    "serves": "dry-run song under the main-01 name (test_e60.py:97 bounded dry run)"

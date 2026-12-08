@@ -1,0 +1,294 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E26",
+ "note": "E26 converted test (MG-981). Every arm and control bundle is built at test time from these planted run-folder copies with mg_evidence bundle.",
+ "files": [
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-01/manifest.json",
+   "sha256": "dc74e5aa3891aa31976f743f0f9311b6989224d8cf911f8804f8c4be7f3cd8c7",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-01/result.json",
+   "sha256": "170b4f5e6c0ef0a9ccfbd7285cc45e062777e52fd9edaadb267612a21fda3d71",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-01/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-02/manifest.json",
+   "sha256": "239f844aa0b979416a83613100dc651ded6e69997133b3f347180a8c8f272bce",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-02/result.json",
+   "sha256": "f9ad8955c23f36a8ff46c8daeefcc780c62bed08d94e2184626ccbec90cac458",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/E-02/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/run.log",
+   "sha256": "b666194133211c16b7767a0b38583109451f873f5f57c07e9a4d320a4906e623",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/all-ran/summary.json",
+   "sha256": "bf48e65bb30d4292b4c894f79972d7531f59e870794d08c5afece7ca7b9a590e",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-01/manifest.json",
+   "sha256": "dc74e5aa3891aa31976f743f0f9311b6989224d8cf911f8804f8c4be7f3cd8c7",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-01/result.json",
+   "sha256": "170b4f5e6c0ef0a9ccfbd7285cc45e062777e52fd9edaadb267612a21fda3d71",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-01/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-02/manifest.json",
+   "sha256": "239f844aa0b979416a83613100dc651ded6e69997133b3f347180a8c8f272bce",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-02/result.json",
+   "sha256": "d0c9d3caf08241ffe72555466eee9550e88899acfff19eaee0952dc7034d641c",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/E-02/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/run.log",
+   "sha256": "b666194133211c16b7767a0b38583109451f873f5f57c07e9a4d320a4906e623",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/base/summary.json",
+   "sha256": "9774ebd1e7b24eff2941db10e9fe5bd9aa9d3321c5b5fcc651a18d85abeb28a6",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-01/manifest.json",
+   "sha256": "dc74e5aa3891aa31976f743f0f9311b6989224d8cf911f8804f8c4be7f3cd8c7",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-01/result.json",
+   "sha256": "170b4f5e6c0ef0a9ccfbd7285cc45e062777e52fd9edaadb267612a21fda3d71",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-01/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-02/manifest.json",
+   "sha256": "239f844aa0b979416a83613100dc651ded6e69997133b3f347180a8c8f272bce",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-02/result.json",
+   "sha256": "d0c9d3caf08241ffe72555466eee9550e88899acfff19eaee0952dc7034d641c",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/E-02/song.mid",
+   "sha256": "ccc4f21dc56adaa3566eb6bf8fbe89254eb62d5782c3d566a4fcede1cd754c03",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/run.log",
+   "sha256": "b666194133211c16b7767a0b38583109451f873f5f57c07e9a4d320a4906e623",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/change/summary.json",
+   "sha256": "9774ebd1e7b24eff2941db10e9fe5bd9aa9d3321c5b5fcc651a18d85abeb28a6",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-01/manifest.json",
+   "sha256": "dc74e5aa3891aa31976f743f0f9311b6989224d8cf911f8804f8c4be7f3cd8c7",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-01/result.json",
+   "sha256": "170b4f5e6c0ef0a9ccfbd7285cc45e062777e52fd9edaadb267612a21fda3d71",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-01/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-02/manifest.json",
+   "sha256": "239f844aa0b979416a83613100dc651ded6e69997133b3f347180a8c8f272bce",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-02/result.json",
+   "sha256": "d0c9d3caf08241ffe72555466eee9550e88899acfff19eaee0952dc7034d641c",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/E-02/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/run.log",
+   "sha256": "b666194133211c16b7767a0b38583109451f873f5f57c07e9a4d320a4906e623",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/stray.txt",
+   "sha256": "65110ea3b8b62b0c09742c368bf1527f0978b06dff7a1371ef7b4c98e244d91a",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/extra/summary.json",
+   "sha256": "9774ebd1e7b24eff2941db10e9fe5bd9aa9d3321c5b5fcc651a18d85abeb28a6",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-01/manifest.json",
+   "sha256": "f6dce4690f5f1ffe3f6515d263f18e73649593ee152c7a3b0cdf218d918ab846",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-01/result.json",
+   "sha256": "3434e483531a124803704c104b0d2c4745cfbd7cd53a81835c3062cc6c5397bf",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-01/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-02/manifest.json",
+   "sha256": "8e4912e4750489c15955228335dea5f35f3aaeefd565a370b287025f2d66b095",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-02/result.json",
+   "sha256": "d854bf8df9b6777ce110e14fe2d53afa2eb26bcb5821906407bc9ec7dea78b09",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/E-02/song.mid",
+   "sha256": "c544f202399efd9496ec73682b1ac063e3dd75f6d0317eacfb14e70857416168",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/run.log",
+   "sha256": "982cbad05c0c5e2dd0edceac77b425ee6835db7287817f1ecf1111929eaf0ce4",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  },
+  {
+   "path": "tests/r6/e26/fixtures/recorded/host2/summary.json",
+   "sha256": "9774ebd1e7b24eff2941db10e9fe5bd9aa9d3321c5b5fcc651a18d85abeb28a6",
+   "class": "P",
+   "origin": "planted: hand-written arm bundle contents (manifest, result, song.mid, summary, run log; host/start, changed .mid, stray file and not_run variants), bundled at test time by mg_evidence bundle",
+   "serves": "test_e26.py simulated arms (E26-001..017, E26-O10-*)"
+  }
+ ]
+}

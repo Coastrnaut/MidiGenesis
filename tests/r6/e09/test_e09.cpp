@@ -345,9 +345,11 @@ MG_TEST_MAIN_ARGS(r6_e09, int argc, char** argv) {
 
     // MG-980 additions: overrides (FR-010), seed list handling (FR-013), condition 10, determinism, O10
     {
-        const JsonValue* r = he::result(runPlanted(a, work / "overrides-recorded", Plants{}, b, over, briefs, seeds).env);
+        // keep the outcome alive: the result pointer points into its envelope
+        const Outcome ovr = runPlanted(a, work / "overrides-recorded", Plants{}, b, over, briefs, seeds);
+        const JsonValue* r = he::result(ovr.env);
         c.expect(r && numbers(he::at(*r, "overrides.SEEDS")) == overSeeds && he::strings(he::at(*r, "overrides.BRIEFS")) == briefs,
-                 "E09-A01", "test-mode overrides used and written into the result");
+                 "E09-A01", "test-mode overrides used and written into the result: " + ovr.env.brief());
         he::Run reg(a, work / "overrides-registered", "E09", "r7-e09");
         reg.setOverrides(over);
         reg.writeSteps(stepsDoc(reg, 1, ""));

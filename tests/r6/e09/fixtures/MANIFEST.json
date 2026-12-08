@@ -1,0 +1,14 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E09",
+ "note": "E09 converted test (MG-980). Analysis cases are run folders written by the test from the pinned M6 captures under tests/evidence/entries/m6/real (read in place); the only committed fixture is the planted test-overrides bound.",
+ "files": [
+  {
+   "path": "tests/r6/e09/fixtures/overrides/six-seeds.json",
+   "sha256": "b0a030f8d461e57981d4c438223c6203865eced4a756c7c5d6d93642928ee4f2",
+   "class": "P",
+   "origin": "planted: the old module-attribute bound (six briefs, six seeds) as a test-overrides file",
+   "serves": "test_e09.py six-brief, six-seed simulated cases (E09-008..019, E09-A01)"
+  }
+ ]
+}
