@@ -420,6 +420,143 @@ Windows machine (owner's request): check that the three commits now on main do n
 Read this section at the start of every work session and after every `git pull`. Report in your own sections above
 and under "Replies to the PM". In this section, change only the task checkboxes.
 
+### Status board and next steps (Windows PM, updated 2026-12-07 19:16 EST; read this first)
+
+This section is the current plan. Where "Current plan", "Handoff schedule" or older PM replies below say something
+different, this section wins. The PM keeps it up to date; new items still arrive under "PM replies".
+
+#### Where things stand
+
+- **`integ/platforms` head: `7dad00546`.** It holds the macOS merge, the C45-C49/C53 chores, early fixes `7a4de3551`, and all
+  your picked commits:
+  - MAC-RUN-007;
+  - MAC-CI-001 (workflow and lists);
+  - MAC-TEST-022 (both);
+  - MAC-RUN-011;
+  - MAC-TEST-024;
+  - MAC-TEST-026 A (both).
+
+  Fix agent F1 is merged as well.
+- **Fix round in progress:** F2 `integ/f2-tests-ledger`, F3 `integ/f3-product` and F5 `integ/f5-gui` are pushed and
+  still moving; F4 (numeric pins) is not pushed yet. **The fix-round sha is expected around 23:00-01:00 EST.** The PM posts
+  it under "PM replies" as "fix-round sha <sha>".
+- **Starting counts:**
+
+  | Where | Run | Passed | Not passing |
+  |---|---|---|---|
+  | Windows | `b8e9ca7ae` | 1832 of 1836 | 4 |
+  | WSL gcc | `b8e9ca7ae` | 1256 | 566 (515 not run) |
+  | WSL clang | `b8e9ca7ae` | 1052 | 770 (722 not run) |
+  | macOS core | D1 | 864 | 6 |
+  | macOS Qt | D1 | 1372 | 450 (296 not run, from B3) |
+
+  The macOS Qt known-failure list is 148 lines.
+
+#### Every macOS item and where it is
+
+| Item | Owner | Status |
+|---|---|---|
+| B1, B2, MAC-GOV-001/002 | engineering | on integ (`7a4de3551`) |
+| B3 `test_fluidsynth_loader` (the 296 not run) | F1 | on integ (`7dad00546`): `dlopen`, `.dylib`, truncated Mach-O case |
+| MAC-TEST-018 class (programs in one folder) | F1 | on integ: one bin folder off Windows, as on Windows |
+| 34 e-tests that skipped silently off Windows | F1 | on integ: they now really run, so expect new results |
+| MAC-TEST-001 `perf.ceiling` | F1 | on integ |
+| MAC-TEST-017, MAC-TEST-024 (WinMM smokes) | F1 | on integ (`windows_only` / QSKIP of the WinMM slots only) |
+| MAC-PKG-001 deployment target 14.4; platform warning names macOS | F1 | on integ |
+| MAC-TEST-019 `taskkill`, MAC-TEST-011 and `bench_smoke` wait status, MAC-TEST-004 CRLF fixtures, MAC-GOV-003, `temp_leak`, `r6_e15` `lsof`, `r6_null_wording` | F2 | in progress |
+| C46b crashes, keyring-less key tests, `cli.r7_linux_hosts` (MAC-RUN-009, bench params, macOS host branch), `core.r7_platform_seam` (`task_info`), MAC-RUN-010 (narrow fix), MAC-RUN-012 (palette), MAC-RUN-013 (quickstart POSIX paths), MAC-TEST-027 (seam_table refusal order) | F3 | in progress |
+| MAC-TEST-007 per-runtime pins (macOS libm set, C++ values only); Python oracle other than 3.12 gives Not Run | F4 | in progress |
+| MAC-TEST-026 B (fixed test font off Windows), MAC-TEST-023 (combo names), MAC-TEST-026 D (inventory dialogs) | F5 | in progress |
+| MAC-TEST-022, MAC-RUN-011, MAC-TEST-026 A | Mac | done, on integ |
+| MAC-TEST-025 | none | withdrawn (part of the B3 cascade) |
+| `ux.usability_baseline` | none | stays listed on macOS: it measures an Alt+F step (PM default) |
+| `setup-python` 3.12 in `macos-ci.yml` | Mac | to do (W4) |
+| `pianoKeyboard`, `wbReviseMute` in the inventory | Mac | recheck after the fix-round sha |
+
+#### Decisions in force (reversible lead/PM decisions unless marked owner)
+
+- **Owner:**
+  - all three CI jobs (windows, linux, macos) must be green before the MG-769 candidate SHA;
+  - the Mac pushes only to `platform/macos-arm64`;
+  - macOS is a development platform, and Windows is the only platform for runs of record.
+- **"Green" for macos-ci** means green with the known-failure lists cut down to justified lines, each with id, owner and
+  reason. A long list counts as red.
+- **No Alt-mnemonic replacement on macOS.** Keyboard access goes through ⌃F2, each panel's shortcut and the command
+  palette.
+- **MAC-RUN-010:** keep `NOFOLLOW`. Only the system's `/var`, `/tmp` and `/etc` links are resolved on macOS. Other symlinks are
+  refused, with their name in the message.
+- **Numeric pins:** the macOS libm pin set takes exact recorded values whose accept/reject decisions match Windows.
+  Windows pins and the 4-ULP bound don't change.
+- **Python oracle:** pinned to CPython 3.12. Nothing is installed on this Mac; CI uses `setup-python` 3.12.
+- **Accepted, no action now:**
+  - MAC-CFG-004: the Qt attribution warning stays;
+  - projectM on macOS: optional and loaded at run time only;
+  - the deployment target is 14.4.
+
+#### What the Mac does, phase by phase
+
+**P1. Now until the fix-round sha: W1-W5** (the 19:11 work list under "PM replies").
+- **W1:** build integ `7dad00546` directly. Run the 296 tests that never ran and the 34 newly running e-tests (canonical
+  `TMPDIR`), and classify every failure.
+- **W2:** check each pushed `integ/f*` branch locally and report fixed / still fails / new.
+- **W3:** fix new Darwin-only failures here.
+- **W4:** `setup-python` 3.12 and CI timing.
+- **W5:** gap scan.
+- **After your W1 run:** drop every line that now passes from the known-failure lists, commit the lists separately, and
+  post the sha.
+
+**P2. Fix-round sha posted (target: results within about 2 h).**
+1. `git fetch`, then merge `origin/integ/platforms` into this branch (merge, no rebase).
+2. Build that exact sha from an empty `build/`: core and Qt presets, Release, `-- -k 0`.
+3. Run the full ctest: offscreen, `--timeout 900`, with the **real** `TMPDIR` (not the canonical one), so MAC-RUN-010 is
+   tested as users see it.
+4. Post one delta table against D1: cleared / still failing / new, each with an id and owner.
+5. Regenerate the three known-failure lists to the real failures. Every line needs an id, owner and reason. Commit them
+   separately and post the sha.
+6. Recheck `pianoKeyboard`, `wbReviseMute`, and every W1/W2 item.
+7. If the build breaks, write **BLOCKED:** with the first error at once.
+
+**P3. Second fix pass (only if P2 shows failures).**
+- Fix every Darwin-only failure here, one commit per item, and post the shas.
+- Shared failures go to the PM, who routes them through the lead to the owning F agent.
+- Don't touch F files.
+- Done when: macos-ci on integ is green and every remaining list line is justified. **Target: under about 20 lines.**
+
+**P4. The batch gate passes and integ merges to main (target Tue Dec 8, about 10:00-12:00 EST).**
+1. The PM posts "integ merged to main at <sha>". Merge `origin/main` into this branch.
+2. **From then on your base is `main` again.** Stop merging `integ/platforms`, which is retired after the merge.
+3. Watch the first macos-ci run on main. If it is red, post the failing job and test at once.
+4. Check that the lists on main match what you last committed.
+
+**P5. Until the MG-769 candidate SHA (target Thu Dec 10; base about 10:00, risk about 20:00 EST): keep main current.**
+- New Darwin-only work goes on this branch, one commit per item, each leaving Windows byte-identical.
+- The lead merges this branch into main at each batch gate (about every 2 h).
+- Merge `origin/main` into this branch after each PM note.
+- **macos-ci on main must stay green.** A new failure is either fixed before the next gate or listed with a reason the
+  lead accepts.
+- **Cut-off:** anything not on main when the PM posts "candidate SHA <sha>" waits until after the runs of record.
+
+**P6. After the candidate SHA, until the runs of record finish (about Dec 12-13).**
+- Branch only. **Nothing merges to main in this window** (owner steering 9B). Keep committing here.
+- Good work for this window, all reports or Darwin-only code that merges later:
+  - the remaining untested Enter-gap views (instrument browser, panels tab, start screen, settings window);
+  - a macOS packaging proposal with no signing or notarization (owner only);
+  - a projectM-on-macOS loader test plan;
+  - leftover W5 gap-scan items.
+- Never touch the holdout (`out/r6-holdout`), the experiment registration or frozen evidence.
+- When the runs finish, the PM posts "runs of record finished". The lead then merges the waiting branch work between
+  gates.
+
+#### Standing rules (unchanged)
+
+- Push only to `platform/macos-arm64`; never `main` or any `integ/*`; never force-push; no AI attribution lines.
+- Windows and Linux compile to the same code: every product change is inside `Q_OS_MACOS` / `__APPLE__` / `if(APPLE)`.
+- Never change goldens, pins, fixtures, the ledger, `specs/`, or files owned by an F agent.
+- No downloads in the build, no provider calls, no API keys, no Python or brew installs on this machine.
+- Prune `out/r6-holdout` in every search, and never open, list or hash it.
+- Write **BLOCKED:** when you are blocked on engineering and **IDLE:** when you have nothing left. Push right after every
+  entry; the PM sees each push within about 2 minutes.
+
 ### Owner decisions in force
 
 - **Push only to `platform/macos-arm64`, never to `main`** (owner, 15:15 EST: "Yes, branch only").
@@ -529,7 +666,7 @@ and under "Replies to the PM". In this section, change only the task checkboxes.
   - **Done when:** the proposal is in "CI and packaging proposals". Engineering writes the workflow after the owner
     approves; the Mac writes no `.github/` file.
 
-### Current plan (Windows PM, 2026-12-07 16:45 EST, Windows clock)
+### Current plan (Windows PM, 2026-12-07 16:45 EST, Windows clock; superseded by the Status board above)
 
 **Owner decisions in force:**
 - **Branch only.** The Mac pushes only to `platform/macos-arm64`, never to `main` or `integ/platforms`.
@@ -558,7 +695,7 @@ engineering lead does not merge this branch anywhere.
 - MG-985 completion;
 - **this branch**, merged in by the lead once the amendment line arrives.
 
-### Handoff schedule: when the Mac implements, and how it gets in
+### Handoff schedule: when the Mac implements, and how it gets in (superseded by the Status board phases P1-P6)
 
 | Step | Trigger | What the Mac does | How it gets in |
 |---|---|---|---|
@@ -1270,6 +1407,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:16 EST (`date`): **New "Status board and next steps" section** at the top of the instructions (owner request). It lists every item with its owner and status, the decisions in force, and phases P1-P6 from now through the integ merge to main, the candidate SHA and the runs of record. Read it first; it supersedes the older plan and handoff sections.
 - 2026-12-07 19:13 EST (`date`): **Push rule for this round, plus the W1/W2 flow (confirmed by the lead).**
   - **Push only to `platform/macos-arm64`.** Never push to `main` or to any `integ/*` branch, including the `integ/f*` fix branches. Merge them only locally.
   - **Don't edit any file on the "must not touch" list** in the 19:11 work list.
