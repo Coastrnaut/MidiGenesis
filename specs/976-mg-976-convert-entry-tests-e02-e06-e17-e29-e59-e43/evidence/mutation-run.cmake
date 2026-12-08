@@ -5,7 +5,7 @@
 # (MG_R7_ORACLE, no binaries: the old dry run skips), new = `mg_core_tests r6_eNN ... --mutate NAME` (the same planted
 # change in the converted test). Both must pass the baseline and fail every mutation. Planted inputs only.
 #   cmake -DROOT=<repo> -DBIN=<build output folder> -DORACLE=<build>/evidence/r7-oracle -DPYTHON=<python> -DWORK=<scratch>
-#         -DMUTANTS=<mutants file> -DLOG=<log file> -P specs/976-.../evidence/mutation-run.cmake
+#         -DMUTANTS=<mutants file> -DLOG=<log file> [-DCORE_TESTS=<runner exe>] -P specs/976-.../evidence/mutation-run.cmake
 # MUTANTS lines: <entry>|<mutation name>|<oracle subfolder>|<from literal>|<to literal>[|dry]  ('#' comments; '<BAR>' for
 # '|'). `dry` marks a mutation of the bounded dry run: the old test then gets the studio binaries (its dry run runs) and
 # the new side is the separate program r6_<entry>_dry_run; the first such line adds a `<entry>-dry-base` baseline.
@@ -16,6 +16,9 @@ foreach(_v ROOT BIN ORACLE PYTHON WORK MUTANTS LOG)
         message(FATAL_ERROR "mutation-run: pass -D${_v}=")
     endif()
 endforeach()
+if(NOT CORE_TESTS)  # optional: a standalone runner built outside the build tree (same `<exe> <program> args` form)
+    set(CORE_TESTS "${BIN}/mg_core_tests.exe")
+endif()
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
 
@@ -88,7 +91,7 @@ foreach(_l IN LISTS _lines)
 endforeach()
 file(WRITE "${WORK}/cases.txt" "${_cases}")
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${WORK}/cases.txt" "-DLOG=${LOG}" "-DWORK=${WORK}/driver"
-                        "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${BIN}/mg_core_tests.exe" "-DSRC=${ROOT}" "-DBIN=${BIN}" -DTIMEOUT=900
+                        "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" "-DSRC=${ROOT}" "-DBIN=${BIN}" -DTIMEOUT=900
                         -P "${ROOT}/tests/harness/mutation_driver.cmake"
                 RESULT_VARIABLE _rc)
 file(READ "${LOG}" _log)
