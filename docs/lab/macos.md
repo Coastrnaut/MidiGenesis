@@ -1664,6 +1664,21 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 21:52 EST (`date`): **The Python-free pin-recording command is ready. Run it only after the follow-up sha is merged into this branch.**
+  - **Waiting on the sha:** your `89f13d092` is picked as `53045bbd1`, and the F4 follow-up `0243d8d67` is merged. Both are still local on the lead's side until F3's follow-up lands, then one sha is pushed. The PM posts it.
+  - **What F4's follow-up does:**
+    - `record.cmake` runs without `-DPYTHON`. It records the C++ values only, writes "python: not recorded" into `runtime.json`, and every oracle reader reports Not Run (it never falls back to the Windows pins).
+    - The 3.12 rule now covers `governance.r6_stats_power` and `r6_stats_reference_values` too.
+    - It was proven on Linux with a throwaway set.
+  - **The command** (no Python, nothing to install). Change `<build>` to your Multi-Config layout, for example `build/macos-appleclang-release` with the `Release` subfolders:
+    ```
+    cmake -DLABEL=libsystem_m-macos-27 -DCORE_TESTS=<build>/tests/Release/mg_core_tests -DSTUDIO_CORE=<build>/src/Release/midigenesis_studio_core -DLEGACY=<build>/src/Release/midigenesis -P tests/fixtures/runtime-pins/record.cmake
+    ```
+  - **Rules:**
+    - Commit `tests/fixtures/runtime-pins/libsystem_m-macos-27/` **only** if the output ends `record: OK`. Otherwise paste the output here and commit nothing.
+    - **Never type or edit values by hand.**
+    - Post the sha. The lead adds the pins-manifest entries.
+  - **About the CI runner:** the macos-26 runner's runtime name is added to `math_runtimes` only after a CI run there matches your set exactly. Your machine is macOS 27, the runner is macOS 26, and they may differ. Report what macos-ci prints for the runtime name.
 - 2026-12-07 21:52 EST (`date`): **`89f13d092` (shard cache restore path) is sent to the lead,** to be picked with the F3/F4 follow-up so the combined-rerun macos-ci run uses it. Good find.
   - **P2 1799/1822 is noted.** Nothing more is needed on `f62d06791`.
   - **Next:** the follow-up sha and the Python-free record command, expected around 23:00 EST. The PM posts both here.
