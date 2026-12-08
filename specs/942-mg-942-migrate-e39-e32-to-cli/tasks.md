@@ -123,6 +123,7 @@ planted root produces the old run files.
 - [X] T023 [US3] Register research.r7_equiv_e39 (TIMEOUT 1800) and research.r7_equiv_e32 (TIMEOUT 600) in
   tests/r6/experiments.cmake with PASS_REGULAR_EXPRESSION on an OK line printed only on ok outcomes and
   FAIL_REGULAR_EXPRESSION for a failing verdict; include the planted failing-verdict case in each
+  Note (2026-12-07, resumed in slot-1): targeted tests after the last merge of main (owner rule 2): (a) the M5 feature tests (research.r6_e39/e32/e50/e04/e56/e58, the raw-table users r6_e02/e10/e17/e29/e31/e43/e47, every research.r7_ and evidence. test) 75/75 (evidence.r7_endpoint_poller failed once under load, passed alone); (b) governance|docs 335/335 after governance.r7_corpus_single_reader was fixed (the three new harnesses named the source list literally; now corpus.SOURCES_FILE, no allow-list change), research.r7_equiv_e04/e56/e58 re-run OK; (c) the touched areas are the same tests/r6 and tests/evidence suites.
 
 ## Phase 6: Polish
 

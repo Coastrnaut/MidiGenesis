@@ -381,7 +381,7 @@ def bounded_dry_runs(c, old_path, dev_bin):
                          "claim_table_rules": {"path": freeze.RULES, "sha256": None}}, indent=2)
     base = {f"tests/fixtures/r6/main/songs/main-{i + 1:02d}.mgl":
             (EP.REPO / "tests/fixtures/mgl/genres" / DEV_SONGS[i % 3]).read_bytes() for i in range(24)}
-    base.update({rel: None for rel in ("scripts/experiments/validated_methods.json", "scripts/experiments/corpus_sources.json",
+    base.update({rel: None for rel in ("scripts/experiments/validated_methods.json", corpus.SOURCES_FILE,
                                        "tests/fixtures/r6/main/planted-transform-seeds.json")})
     base.update({f"tests/fixtures/mgl/genres/{p.name}": None for p in (EP.REPO / "tests/fixtures/mgl/genres").glob("*.mgl")})
     base[freeze.FROZEN] = frozen

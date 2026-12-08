@@ -193,8 +193,8 @@ def p_cases(c, old, dev_bin):
     c.expect(rn.get("outcome") == "not_estimable", f"P crash: not_estimable {rn.get('reason')}")
     rn = same(c, "crashed A4 refinement", *pair_run(old, dev_bin, a4_crash={"claude-direct-mgl_P001_2026"}))
     c.expect(rn.get("outcome") == "not_estimable" and "1 cell(s)" in rn.get("reason", ""), f"P A4 crash: {rn.get('reason')}")
-    src = {"scripts/experiments/corpus_sources.json":
-           OLDTEST.corpus_files(OLDTEST.default_cells())["scripts/experiments/corpus_sources.json"]}
+    src = {corpus.SOURCES_FILE:
+           OLDTEST.corpus_files(OLDTEST.default_cells())[corpus.SOURCES_FILE]}
     o, n = pair_run(old, dev_bin, files=src)
     rn = same(c, "recorded sources absent", o, n)
     c.expect(rn.get("outcome") == "not_estimable" and not n[2].argv, "P absent sources: not_estimable, no studio call")

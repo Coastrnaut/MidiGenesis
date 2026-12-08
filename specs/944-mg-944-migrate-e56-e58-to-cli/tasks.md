@@ -142,9 +142,11 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
 
 ## Phase 6: Polish
 
-- [ ] T022 `freeze --check` OK; frozen entry text, registry and pre-run rows byte-unchanged; mg_core Qt-free; secret and
+- [X] T022 `freeze --check` OK; frozen entry text, registry and pre-run rows byte-unchanged; mg_core Qt-free; secret and
   home-path scan of new files clean (temp folder only as file names)
-- [ ] T023 Full Release ctest after the final `git merge main` (through the build token); record counts in this file
+  Note (2026-12-07): freeze --check: frozen: OK; no registration file touched; mg_core untouched (all code under tools/evidence); home-path scan of the branch's 72 changed files clean.
+- [X] T023 Full Release ctest after the final `git merge main` (through the build token); record counts in this file
+  Note (2026-12-07): targeted tests after the last merge of main (owner rule 2): (a) the M5 feature tests (research.r6_e39/e32/e50/e04/e56/e58, the raw-table users r6_e02/e10/e17/e29/e31/e43/e47, every research.r7_ and evidence. test) 75/75 (evidence.r7_endpoint_poller failed once under load, passed alone); (b) governance|docs 335/335 after governance.r7_corpus_single_reader was fixed (the three new harnesses named the source list literally; now corpus.SOURCES_FILE, no allow-list change), research.r7_equiv_e04/e56/e58 re-run OK; (c) the touched areas are the same tests/r6 and tests/evidence suites.
 
 ## Dependencies
 

@@ -184,7 +184,7 @@ def p_cases(c, old, dev_bin):
     same(c, "ENERGY drift", *pair_run(old, dev_bin, drift={"claude-direct-mgl_P002_2026"}))
     rn = same(c, "unexplained drift", *pair_run(old, dev_bin, drift={"claude-tools_P001_7"}))
     c.expect(rn.get("outcome") == "contrary", f"P unexplained: contrary {rn.get('reason')}")
-    src = {"scripts/experiments/corpus_sources.json": OLDTEST.corpus_files()["scripts/experiments/corpus_sources.json"]}
+    src = {corpus.SOURCES_FILE: OLDTEST.corpus_files()[corpus.SOURCES_FILE]}
     o, n = pair_run(old, dev_bin, files=src)
     rn = same(c, "recorded sources absent", o, n)
     c.expect(rn.get("outcome") == "not_estimable" and not n[2].argv, "P absent sources: not_estimable, no studio call")
