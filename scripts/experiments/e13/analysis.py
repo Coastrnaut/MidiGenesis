@@ -2,8 +2,8 @@
 
 A census of the recorded provider calls. Round 7 MG-947 moved the analysis to C++ (tools/evidence/entries/e13.cpp).
 This file only makes the studio calls of the registered analysis and lists them in steps.json:
-1. `entry step --step sources` names the recorded sources absent from this checkout (recorded evidence is local only,
-   owner 2026-12-05); with any absent the census is not made;
+1. corpus.missing_local_sources names the recorded sources absent from this checkout (recorded evidence is local only,
+   owner 2026-12-05; corpus.py is the one reader of the source list); with any absent the census is not made;
 2. otherwise the R6-220 loader through the studio CLI (MG-913, the loader ported byte for byte):
    `midigenesis_studio_core studio corpus census --root ROOT` and `studio corpus read --root ROOT`;
 3. `studio audit export` on the committed mock audit (dry run: nothing written).
@@ -13,6 +13,8 @@ calls, cap stops, refusals, malformed replies, stop reasons and usage completene
 verdict, per-source parity with the loader's census and the audit export completeness. Counts and proportions only.
 Constants: `mg_evidence entry describe --entry E13`.
 """
+
+import corpus
 
 EVIDENCE_ENTRY = "E13"
 
@@ -42,7 +44,7 @@ def analyze(ctx):
     k = ctx.entry_constants(EVIDENCE_ENTRY)
     steps = {"root": str(ctx.root), "no_binaries": not ctx.bin_dirs.get("release"), "figures": FIGURES,
              "census_call": None, "read_call": None, "audit_call": None}
-    absent = ctx.entry_step(EVIDENCE_ENTRY, "sources", steps)["absent"]
+    absent = steps["absent"] = corpus.missing_local_sources(ctx.root)
     if absent:
         ctx.check("recorded_sources", "missing", f"{len(absent)} listed source(s) absent from this checkout")
         audit_export(ctx, steps, k["AUDIT_FIXTURE"])

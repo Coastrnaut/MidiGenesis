@@ -12,8 +12,8 @@ The shared M1 design D1-D9 (specs/930-mg-930-migrate-e02-to-cli/research.md) app
 
 ## Y2. E13 loader through `studio corpus`
 
-- Decision: `entry step --step sources` reads `<root>/scripts/experiments/corpus_sources.json` and returns the absent
-  source paths in list order (corpus.missing_local_sources). With none absent the step list makes two declared calls,
+- Decision: the step list calls corpus.missing_local_sources (corpus.py stays the one reader of the source list,
+  governance.r7_corpus_single_reader) and writes the absent source paths in list order into steps.json `absent`. With none absent the step list makes two declared calls,
   `studio corpus census --root ROOT` and `studio corpus read --root ROOT` (midigenesis_studio_core), recorded by MG-909;
   the analysis takes `records` and the census from them. The call log of old vs new differs by exactly these two calls
   (the harness passes them as declared extra calls). The path map gets its own row: scripts/r6/corpus/loader.py as named

@@ -27,9 +27,11 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   stdout recordings? → A: the step list keeps a copy in the run folder (inputs/) and names it in the steps file with
   its sha256; the analysis reads it only when the hash matches (else `kept_file.hash_mismatch`, a technical-failure
   record), as E17 does with its kept SMF.
-- Q: How does E13 learn which recorded sources are absent, given the old script asked the in-process loader? → A: `entry
-  step --step sources` reads the root's source list and reports the absent paths in list order (the loader's
-  `missing_local_sources`); with any absent the step list makes no corpus call.
+- Q: How does E13 learn which recorded sources are absent, given the old script asked the in-process loader? → A: the
+  step list calls corpus.py `missing_local_sources` (the one reader of the source list,
+  governance.r7_corpus_single_reader) and writes the absent paths in list order into steps.json `absent`; with any
+  absent it makes no corpus call (lead revision 2026-12-08: first an `entry step --step sources`, removed because it made
+  mg_evidence a second reader of the source list).
 - Q: What are the not_run and no-binaries cases, given the new step list needs `mg_evidence` from the binaries? → A:
   not_run is the runner's record for the entry on a planted root with a missing predecessor, compared old and new; the
   old no-binaries branches (dry run without `--dev-bin`) cannot occur in the new path, which needs the release folder

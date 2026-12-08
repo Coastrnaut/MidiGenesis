@@ -8,7 +8,7 @@
 E13 (196 lines), E60 (162) and E14 (279) become Python step lists over the old studio calls; each writes steps.json
 (shared design D2) and calls `mg_evidence entry analyze --entry Exx`. E13 reads the loader's census and records through
 two declared `studio corpus census|read` calls (the loader moved to the studio, MG-913) instead of the in-process
-corpus.py, after an `entry step --step sources` answer listing absent sources. E60 keeps its per-case loop; `entry step
+corpus.py, after corpus.missing_local_sources lists the absent sources (steps.json `absent`). E60 keeps its per-case loop; `entry step
 --step cases` checks the frozen case set with the core generator of `studio lab lock-cases` (MG-922) and `entry step
 --step plan` answers each case's edit ops from the recorded `info` reply and the kept snapshot. E14 keeps its cell
 loop; `entry step --step grid` answers the adapter, the mock scripts and the cell arguments. The C++ analyses (e13.cpp,

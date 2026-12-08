@@ -4,9 +4,9 @@
 //
 // The old script read the recorded corpus through the R6-220 loader (corpus.load); the records and the source census
 // now come from two declared studio calls the step list makes, `studio corpus census --root ROOT` and `studio corpus
-// read --root ROOT` (midigenesis_studio_core, MG-913, a byte-for-byte port of the loader), recorded by MG-909. The step
-// `sources` lists the absent recorded sources (corpus.missing_local_sources) so the step list knows whether to make
-// them. The paper figures (paper_figures.py beside the step list, or null) come in steps.json `figures`.
+// read --root ROOT` (midigenesis_studio_core, MG-913, a byte-for-byte port of the loader), recorded by MG-909. The step list
+// names the absent recorded sources in steps.json `absent` (corpus.missing_local_sources, the one reader of the source
+// list, governance.r7_corpus_single_reader) and makes the corpus calls only when none is absent. The paper figures (paper_figures.py beside the step list, or null) come in steps.json `figures`.
 //
 // Reversible decisions (slot-3, 2026-12-07; specs/947 research Y2/Y3): a census or read call that failed or that the
 // MG-909 reader refuses ends the analysis with exit 5 (the old loader raised, so the run ended not_run as before, with
@@ -30,7 +30,6 @@ using mg::Json;
 
 namespace {
 
-const char* const kSources = "scripts/experiments/corpus_sources.json";
 
 std::vector<Constant> constants() {
     return {
@@ -289,29 +288,6 @@ Json paperComparison(const EntryInput& in, const std::map<Key, Row>& rows) {
     return p;
 }
 
-// The absent recorded sources in list order (corpus.missing_local_sources).
-Json absentSources(const EntryInput& in) {
-    const auto text = m7::rootFile(in, kSources);
-    if (!text) throw EvidenceError(kExitValidation, "entry.validation.sources", std::string(kSources) + " is absent");
-    std::string why;
-    const auto doc = parseJson(*text, &why);
-    if (!doc) throw EvidenceError(kExitValidation, "entry.validation.sources", std::string(kSources) + ": " + why);
-    const std::filesystem::path root = pathFromUtf8(in.steps["root"].asString());
-    Json absent = Json::array();
-    if (doc->isObject() && (*doc)["sources"].isArray())
-        for (const auto& s : (*doc)["sources"].asArray()) {
-            std::error_code ec;
-            if (!std::filesystem::exists(root / pathFromUtf8(s["path"].asString()), ec)) absent.push(s["path"]);
-        }
-    return absent;
-}
-
-Json sourcesStep(const EntryInput& in) {
-    Json r = Json::object();
-    r["absent"] = absentSources(in);
-    return r;
-}
-
 Json studioResult(const m4::Reader& rd, const Json& number, const std::string& what) {
     const m4::Call c = rd.call(number);
     if (!c.ok() || c.timeout || c.code != 0)
@@ -326,7 +302,7 @@ EntryOutput analyze(const EntryInput& in) {
     EntryOutput out;
     m4::Reader rd{in, out};
     Json& res = out.result;
-    const Json absent = absentSources(in);
+    const Json absent = needArray(in.steps, "absent", "steps", "steps.json");
     if (!absent.asArray().empty()) {
         const Json audit = auditExport(in, rd);
         res["outcome"] = "not_estimable";
@@ -459,7 +435,6 @@ EntryDef e13Entry() {
     e.summary = "telemetry and stored-attempt mining (MG-778, R6-046; migrated by MG-947)";
     e.constants = constants();
     e.analyze = analyze;
-    e.steps = {{"sources", sourcesStep}};
     return e;
 }
 
