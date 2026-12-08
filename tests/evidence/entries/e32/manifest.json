@@ -1,0 +1,17 @@
+{
+ "files": {
+  "album-duplicates-add-t1.json": "295fd2f3a48fdd52b4922e56a22fd7147f8bafce764887e12ce10298a0f6959b",
+  "album-duplicates-add-t2.json": "97c2b1f1510aad0b19f7da86aee4f637ed8f730d780a433450c885a7906deb51",
+  "album-duplicates-add-t3.json": "5a40bfff0e1abf1d9e02a42d7efc617dd65b52fb2275ff30f54665f21bc2f8e7",
+  "album-duplicates-clear-add-t1.json": "e2685975fabb03ce79cf0f49d226fffc7c98f4de4f4a1f9d64850393b1cd6cf2",
+  "album-duplicates-clear-add-t2.json": "c2318c6838edbddad0c3ba412a5b9f907fdbbf505d5e473b0a95280b6a2cfa52",
+  "album-duplicates-clear-create.json": "1511dcaac7d005e6472b8da9f73211b43899306814504870471d3cbc24d32969",
+  "album-duplicates-clear.json": "bc836d3bf43a8156e55e2474660874f06fd441217e7d05e3d7a46d701101a4b3",
+  "album-duplicates-create.json": "c97010e5fadeb81a3a0248fa74df1742665193b3d198d46f362af7e3065c3a65",
+  "album-duplicates.json": "663c7c9d7b9a441e97c7bdf49adea0379ee65fbc54aa48c2ed11d5648a2eb73e",
+  "calls.json": "1b36da967b34b7b46e49f1526ed20794a0b97f9d724109f5581ce62757302115",
+  "help.json": "c961b295d9082b7969240bdfeb357642d312f13c27dab353708c76d5c52b3d20"
+ },
+ "note": "real studio recordings on development inputs (slot Release build, offline): the E32 step list through the runner (dry, RESAMPLES 200) on a planted root with the development songs tests/fixtures/mgl/genres as main-01..main-24, a planted two-pair fixture and the development album brief clean-4 (test_e32_entry.py --capture; the run ends at the route check, not_run route_missing, as this build lacks the routes E32 needs), plus direct `album create/add-track/duplicates` calls on development songs (flagged and clear albums); per command the replies that add key paths; absolute folders replaced by <capture>; help reduced to command ids and the parameter schemas of the commands E32 needs; calls.json names each file's argv and exit",
+ "schema": "mg.r7.captures/1"
+}

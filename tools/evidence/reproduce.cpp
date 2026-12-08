@@ -15,6 +15,8 @@
 #include "proc.h"
 #include "pyfmt.h"
 #include "refusals.h"
+#include "reproduce.h"
+#include "reproduce_track.h"
 #include "runner_checks.h"
 #include "tables.h"
 
@@ -31,7 +33,7 @@ using mg::Json;
 constexpr const char* kSchema = "midigenesis.r6.reproduce.v1";
 constexpr const char* kOut = "out/reproduce";
 constexpr const char* kEvidenceBuild = "docs/lab/engineering/rounds/round6/evidence-build.json";
-constexpr const char* kResults = "docs/lab/engineering/rounds/round6/results";
+constexpr const char* kResults = kReproduceResults;
 constexpr const char* kInventory = "docs/lab/round6/inventory.md";
 constexpr const char* kRelease = "docs/lab/engineering/rounds/round6/evidence-release";
 constexpr const char* kTableSpecs = "docs/lab/engineering/rounds/round6/evidence-release/table-specs";
@@ -156,25 +158,6 @@ struct Compare {
     }
 };
 
-// the entry ids in the experiments file's order (freeze.load's dict order: first appearance)
-std::vector<std::string> entryOrder(const fs::path& root) {
-    std::vector<std::string> ids;
-    const auto text = readTextLf(root / "docs/lab/round6/experiments-r6.md");
-    if (!text) return ids;
-    static const std::regex head("## (E[0-9]+)[ \t\r\f\v]*");
-    const auto texts = entryTexts(*text);
-    std::size_t start = 0;
-    while (start <= text->size()) {
-        std::size_t nl = text->find('\n', start);
-        if (nl == std::string::npos) nl = text->size();
-        const std::string line = text->substr(start, nl - start);
-        std::smatch m;
-        if (std::regex_match(line, m, head) && texts.count(m[1].str()) && !contains(ids, m[1].str())) ids.push_back(m[1].str());
-        start = nl + 1;
-    }
-    return ids;
-}
-
 void copyIfFile(const fs::path& from, const fs::path& to) {
     std::error_code ec;
     if (!fs::is_regular_file(from, ec)) return;
@@ -201,6 +184,30 @@ void shadowRoot(const fs::path& root, const fs::path& run, const fs::path& shado
 std::string tail(const std::string& s, std::size_t n) { return s.size() > n ? s.substr(s.size() - n) : s; }
 
 }  // namespace
+
+std::vector<std::string> reproduceEntryOrder(const fs::path& root) {
+    std::vector<std::string> ids;
+    const auto text = readTextLf(root / "docs/lab/round6/experiments-r6.md");
+    if (!text) return ids;
+    static const std::regex head("## (E[0-9]+)[ \t\r\f\v]*");
+    const auto texts = entryTexts(*text);
+    std::size_t start = 0;
+    while (start <= text->size()) {
+        std::size_t nl = text->find('\n', start);
+        if (nl == std::string::npos) nl = text->size();
+        const std::string line = text->substr(start, nl - start);
+        std::smatch m;
+        if (std::regex_match(line, m, head) && texts.count(m[1].str()) && !contains(ids, m[1].str())) ids.push_back(m[1].str());
+        start = nl + 1;
+    }
+    return ids;
+}
+
+Json reproduceJsonDiffs(const std::string& where, const Json& committed, const Json& rebuilt) {
+    Compare cmp;
+    cmp.json(where, committed, rebuilt);
+    return cmp.diffs;
+}
 
 // evidence.py reproduce
 Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& out, const std::vector<std::string>& passThrough) {
@@ -250,7 +257,7 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
                             "run-all could not re-run the entries (exit " + std::to_string(child.rc) + "): " + tail(child.err, 400));
     if (!summary->contains("outcome"))
         throw EvidenceError(kExitValidation, "evidence.validation.missing_key", "missing_key: outcome in the run-all summary");
-    const std::vector<std::string> ids = entryOrder(root);
+    const std::vector<std::string> ids = reproduceEntryOrder(root);
     Compare cmp;
     std::int64_t entries = 0, files = 0;
     Json notCommitted = Json::array();
@@ -340,13 +347,19 @@ Command reproduceCommand() {
     c.name = "reproduce";
     c.summary = "re-run every registered entry on the evidence build and compare every reported value (evidence.py reproduce)";
     c.schema = kSchema;
-    c.usage = "--build-dir DIR [--root DIR] [--out DIR] [--python EXE] [--runner FILE]";
-    c.valueOptions = {"build-dir", "root", "out", "python", "runner"};
+    c.usage = "--build-dir DIR [--root DIR] [--out DIR] [--track A|B|C [--causes FILE]] [--python EXE] [--runner FILE]";
+    c.valueOptions = {"build-dir", "root", "out", "track", "causes", "python", "runner"};
     c.run = [](const Args& a) {
         if (!a.value("build-dir"))
             throw EvidenceError(kExitUsage, "evidence.usage.argument", "the following arguments are required: --build-dir");
+        // MG-954 Part 2: --track A|B|C, --causes only with --track (usage, exit 2)
+        const std::string track = a.value("track").value_or("");
+        if (a.value("track") && track != "A" && track != "B" && track != "C")
+            throw EvidenceError(kExitUsage, "evidence.usage.track", "--track takes A, B or C");
+        if (a.value("causes") && !a.value("track"))
+            throw EvidenceError(kExitUsage, "evidence.usage.causes", "--causes needs --track");
         const fs::path root = fs::absolute(pathFromUtf8(a.value("root").value_or("."))).lexically_normal();
-        for (const char* opt : {"build-dir", "out"})  // the root itself holds the fixtures (run-all reads it)
+        for (const char* opt : {"build-dir", "out", "causes"})  // the root itself holds the fixtures (run-all reads it)
             if (auto v = a.value(opt))
                 if (auto r = refusedPath(fs::absolute(pathFromUtf8(*v)).lexically_normal(), root, std::string("--") + opt))
                     throw EvidenceError(kExitRefused, r->code, r->message);
@@ -375,11 +388,20 @@ Command reproduceCommand() {
         std::error_code ec;
         if (fs::is_directory(out, ec) && !atomicWrite(out / "reproduce-report.json", text))
             throw EvidenceError(kExitIo, "evidence.io.write", "cannot write reproduce-report.json");
-        Json wrapped = Json::object();  // --json: the envelope's result holds `report` (Part 2 adds `track`)
+        Json wrapped = Json::object();  // --json: the envelope's result holds `report` and, with --track, `track`
         wrapped["report"] = doc;
+        int exit = doc["outcome"].asString() == "reproduced" ? kExitOk : kExitValidation;
+        if (!track.empty()) {  // stdout and reproduce-report.json stay the report; the track verdict sets the exit
+            const fs::path causes = a.value("causes") ? fs::absolute(pathFromUtf8(*a.value("causes"))).lexically_normal() : fs::path();
+            const Json trackDoc = reproduceTrack(root, out, doc, text, track, causes);
+            if (fs::is_directory(out, ec) && !atomicWrite(out / "reproduce-track.json", dumps(trackDoc, Form::Pretty)))
+                throw EvidenceError(kExitIo, "evidence.io.write", "cannot write reproduce-track.json");
+            wrapped["track"] = trackDoc;
+            exit = reproduceTrackPasses(trackDoc) ? kExitOk : kExitValidation;
+        }
         Outcome o = Outcome::ok(wrapped);
         o.text = text;
-        o.exit = doc["outcome"].asString() == "reproduced" ? kExitOk : kExitValidation;
+        o.exit = exit;
         return o;
     };
     return c;

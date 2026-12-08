@@ -83,11 +83,12 @@ planted root produces the old run files.
 - [X] T014 [P] [US2] Build E39 S inputs under tests/evidence/entries/e39/: the old test's planted root (planted registry
   members, source folders including no-raw-table, hash-differs, not-representable and sign-zero cases, the two controls,
   planted family table) plus generated planted tables from non-registered seeds, with a sha256 manifest (generated deterministically inside tests/r6/e39/test_e39_entry.py from the old test's planted_root, so no committed fixture files or manifest; reversible lead decision)
-- [ ] T015 [P] [US2] Build E32 inputs under tests/evidence/entries/e32/: D = real studio recordings on dev songs
+- [X] T015 [P] [US2] Build E32 inputs under tests/evidence/entries/e32/: D = real studio recordings on dev songs
   (tests/fixtures/mgl/genres) placed as main-NN on a planted root with a planted pair fixture and briefs (D9 captures,
   sha256 manifest); P = recordings of the old test's simulated cases (planted scores, refused plantings, missing
   fixture, fold without reuse negatives) under one test run id
   Note (2026-12-07): P done inside research.r7_equiv_e32 (the old simulated cases recorded as MG-909 files per run, no checked-in folder); D not built (see T027): open with this deviation note.
+  Note (2026-12-08, slot-1): D built: d_root_files() in tests/r6/e32/test_e32_entry.py plants the development songs tests/fixtures/mgl/genres as main-01..24, two reuse copies, a two-pair fixture (one reuse, one unrelated pair) and the development album brief clean-4; `--capture` (never ctest) records the real studio replies under tests/evidence/entries/e32/ with a sha256 manifest. Finding: this build's real catalog lacks the routes E32 needs (lab plant has no transform enum, album add-track takes --mgl not --song, auto album has no --guard), so the real D run ends not_run route_missing; d_route() runs old and new on that root in research.r7_equiv_e32 and checks identical results and calls, and an ABSENT check keeps the capture showing the missing routes. The guard reply keys come from direct real `album create/add-track/duplicates` calls on development songs (flagged and clear albums), checked by CAP.check with a planted missing key (reversible lead decision, amendments/001.md).
 - [X] T016 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E39 (S) and E32 (D, P): old export vs
   new via `mg_evidence equiv run --dev-bin`, per-field verdicts; the step prints its OK line only when the comparator
   verdict is ok, and FAIL_REGULAR_EXPRESSION catches a different verdict; one planted differing case must fail

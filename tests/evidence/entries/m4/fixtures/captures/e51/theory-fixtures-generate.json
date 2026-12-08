@@ -1,0 +1,140 @@
+{
+ "command": "theory fixtures generate",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+  "files": 1605,
+  "groups": {
+   "contradiction/fifth": {
+    "files": 24,
+    "sha256": "d098b100b567bd372168c5626dc1b432f06a6246794868163ef44a114a6f866a"
+   },
+   "contradiction/parallel": {
+    "files": 24,
+    "sha256": "870b48eab57756a340bf6a7676276b9aed82f3f49392b057665e948f3d7c5d3e"
+   },
+   "contradiction/relative": {
+    "files": 24,
+    "sha256": "75d751bbf981ee0f71778345ddb2de507a9043a21e72eba1ade5fb7cb86aa49b"
+   },
+   "contradiction/step": {
+    "files": 24,
+    "sha256": "2f03561ecb13ff715eaf475d13915dfe684e204ee39e95167be717946623c91f"
+   },
+   "key/K1/4": {
+    "files": 96,
+    "sha256": "3b34ac7802a49c6833a8b01836156bbf95fcc780e1d21ce1d3e9c1a185103494"
+   },
+   "key/K2/4": {
+    "files": 96,
+    "sha256": "5d7bee78dfce1c20b9079997e69b24587ae93059469bf2bdd930a1b3f5fe451f"
+   },
+   "key/K3/4": {
+    "files": 96,
+    "sha256": "329b66a63a16c3bb0c26f5e22dc8c04bcd6d3e139675a9036254a04656b9df50"
+   },
+   "key/K4/4": {
+    "files": 96,
+    "sha256": "2f4ca36aed86b4af381a43c61b50df58a8fe1a089a6f2800766ec539e99cc4b9"
+   },
+   "key/K5/4": {
+    "files": 96,
+    "sha256": "48628fa9691d16ce52835204f42c5fedb6f8c2b843288879eff18aa36d1b26f4"
+   },
+   "key/K6/4": {
+    "files": 72,
+    "sha256": "9203b851309b9e3bf6ed538bfe89c6fc24ade982c8c884c7d018f75ff515e7f6"
+   },
+   "rule/cad.type/neg": {
+    "files": 48,
+    "sha256": "ba4c152f92c5fb6fed2203cf946e58702feb90f901b8a63c9db939b6b6456c7d"
+   },
+   "rule/cad.type/pos": {
+    "files": 48,
+    "sha256": "addbbae6296f905e4bd76d409fee1b62c774902576ac75bf2a2c38f79b7f2272"
+   },
+   "rule/vl.hidden_outer/neg": {
+    "files": 48,
+    "sha256": "aacc81308cf0d5c0fb44c31f0e39eac5df71724c82859fae7b5d36da931baf6b"
+   },
+   "rule/vl.hidden_outer/pos": {
+    "files": 48,
+    "sha256": "149e012afd5895448dcfe2017176717d9f657993e536c0f1ff96fad1e10988b2"
+   },
+   "rule/vl.parallel_fifths/neg": {
+    "files": 48,
+    "sha256": "9e2718b19966a19e0a44d06a77688baf940acdd4ce3227a7da478b7cd66d66ed"
+   },
+   "rule/vl.parallel_fifths/pos": {
+    "files": 48,
+    "sha256": "b51aa26ad225358b94e6693f50b04ee9fdc63415c2d79c0ecfccee558d2765e5"
+   },
+   "rule/vl.parallel_octaves_unisons/neg": {
+    "files": 48,
+    "sha256": "ea5cb1c0db3a341573823197b5071764b62ddd33dbf915021cbbf9b3e77a1a66"
+   },
+   "rule/vl.parallel_octaves_unisons/pos": {
+    "files": 48,
+    "sha256": "6a2e480689f4d92df38f04d15184bae542b67c473c446ba933b0b8f8398b8910"
+   },
+   "rule/vl.range/neg": {
+    "files": 48,
+    "sha256": "d6de655d49f7fac61ea7ff0f783e5fb681d4f0265d6263e468c81a418779b132"
+   },
+   "rule/vl.range/pos": {
+    "files": 48,
+    "sha256": "35c9f19c8bd1cf58902138c11b0b7f3b86bf21d89e556e35d3dd01d3bbc0764d"
+   },
+   "rule/vl.spacing_upper/neg": {
+    "files": 48,
+    "sha256": "af19e613210683be0c176b28e79944e2dea145223eb81a0ff02f9322dccfcd53"
+   },
+   "rule/vl.spacing_upper/pos": {
+    "files": 48,
+    "sha256": "7ff03f10ca7e2b343efbad7ec0401a089895a80f27ba3da422ba79573030df71"
+   },
+   "rule/vl.unresolved_leading_tone/neg": {
+    "files": 48,
+    "sha256": "88e994310ecd55753cd477d7d4afede41c26aa783e5d4fa4a2f6b7c0edd714a2"
+   },
+   "rule/vl.unresolved_leading_tone/pos": {
+    "files": 48,
+    "sha256": "211a5c7814d9f81abc77a977d649d8646ae1c2d4c9ff765fc7708e25541c1362"
+   },
+   "rule/vl.unresolved_seventh/neg": {
+    "files": 48,
+    "sha256": "f8ad25ac5a288b54efbf358c1fe2dcdd2aada1f4754f9fc0117c500f93824e77"
+   },
+   "rule/vl.unresolved_seventh/pos": {
+    "files": 48,
+    "sha256": "ba3976c3b4acb99449479092e2e725a60cf09cd4e802b00e0b1d74eaf0085d90"
+   },
+   "rule/vl.voice_crossing/neg": {
+    "files": 48,
+    "sha256": "a0c896f54bbee954f87d535465aa96654d943ce4720cc4196fc671b267d8196d"
+   },
+   "rule/vl.voice_crossing/pos": {
+    "files": 48,
+    "sha256": "2d70a034780a576d21cffa65abad1e972d82e38d855dba6cbfdd85c632b7a5ba"
+   },
+   "worked_example": {
+    "files": 93,
+    "sha256": "0cdc28d1ca582eb151addfdd41bec78f5fecd7975fb0799c0f44a4b457b7955b"
+   }
+  },
+  "outcome": "generated",
+  "output": {
+   "files": 1605,
+   "written": true
+  },
+  "schema": "mg.studio.theory_fixtures_generate/1",
+  "set_sha256": "61e52317dcfd850d8a33cc810c4432455f67d97066928f13f321324e7494a285",
+  "split": "dev",
+  "version": 1
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -1,0 +1,63 @@
+{
+ "command": "critique check",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "basis": "support of statements by measured facts; not musical judgement",
+  "counts": {
+   "contradicted": 0,
+   "not_checkable": 1,
+   "supported": 0,
+   "total": 1,
+   "unsupported": 0
+  },
+  "facts_source": "file",
+  "marked": "main-24 sounds most heartfelt in the return.\r\n",
+  "matches": [
+   {
+    "fact_id": null,
+    "label": "not_checkable",
+    "locator": "RETURN",
+    "measured": null,
+    "reason": "taste",
+    "schema": "mg.critique.match/1",
+    "stated": null,
+    "statement": 0
+   }
+  ],
+  "outcome": "all_supported",
+  "schema": "mg.critique.check/1",
+  "statements": [
+   {
+    "begin": 0,
+    "checkable": false,
+    "direction": null,
+    "end": 44,
+    "fact_ids": [],
+    "hedge": false,
+    "index": 0,
+    "locator": {
+     "bars": null,
+     "note": null,
+     "ordinal_section": null,
+     "section": "RETURN",
+     "track": null
+    },
+    "metric": null,
+    "metric_phrase": null,
+    "number": null,
+    "number_text": null,
+    "other_metrics": [],
+    "percent": false,
+    "precision": null,
+    "reason": "taste",
+    "schema": "mg.critique.statement/1",
+    "text": "main-24 sounds most heartfelt in the return."
+   }
+  ]
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
