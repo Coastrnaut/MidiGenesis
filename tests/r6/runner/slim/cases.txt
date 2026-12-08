@@ -1,0 +1,15 @@
+# MG-963 research.r7_runner_slim: command forms of scripts/experiments/run_experiment.py, old (the pre-MG-963 runner of
+# the oracle export) against new (the forwarding runner). One line per case: <id>|<argv, ';'-separated>|<exit>|<kind>
+# kind: same (both sides exit <exit>), planted (a deliberately wrong expected exit: the driver must report it).
+# `{ROOT}` is the repository, `{WORK}` the test's work folder. Dev and synthetic inputs only: never --bin-root, never a
+# registered input, never a path under out/.
+# exit 1 is not a runner exit code (R6-061); no case.
+no-args||2|same
+help|-h|0|same
+unknown-entry|E99;--dry-run;--root;{ROOT}|2|same
+unknown-option|E02;--bogus;--root;{ROOT}|2|same
+deviations-missing|deviations;{WORK}/nowhere;--root;{ROOT}|3|same
+deviation-summary-empty|deviation-summary;--root;{ROOT}|2|same
+prereg-bad-path|--entry;docs/lab/experiments/none/prereg.md;--root;{ROOT}|2|same
+prereg-not-found|--entry;docs/lab/experiments/r7-slim-absent/prereg.md;--root;{ROOT}|2|same
+planted-wrong-exit|-h|5|planted

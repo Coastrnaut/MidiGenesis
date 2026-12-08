@@ -745,3 +745,19 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     endif()
 endif()
+# MG-963 (Round 7) research.r7_runner_slim: the forwarding run_experiment.py against the pre-MG-963 runner (export of
+# tests/r6/runner/slim/old_rev.txt): command forms (tests/r6/runner/slim/cases.txt, planted wrong exit reported), an
+# E02 development dry run on a subset root (identical through `mg_evidence equiv compare`, wall time logged), planted
+# freeze mismatch (7) and invalid result (5). Dev and synthetic inputs only.
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET mg_evidence AND TARGET midigenesis_studio_core)
+    find_package(Git QUIET)
+    add_test(NAME research.r7_runner_slim
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DGIT=${GIT_EXECUTABLE}" "-DREPO=${PROJECT_SOURCE_DIR}"
+                     "-DDEV_BIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_slim"
+                     -P "${PROJECT_SOURCE_DIR}/tests/r6/runner/slim/runner_slim.cmake")
+    set_tests_properties(research.r7_runner_slim PROPERTIES LABELS research TIMEOUT 3600 PROCESSORS 2
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+                         PASS_REGULAR_EXPRESSION "r7_runner_slim: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endif()
