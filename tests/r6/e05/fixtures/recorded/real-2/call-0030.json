@@ -1,0 +1,45 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.parse.mgl",
+  "message": "the plan unbalanced_brace-00.mgl does not parse (1 error(s), see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.parse.unclosed_block",
+    "column": 12,
+    "fixes": [
+     {
+      "edits": [
+       {
+        "end": 1275,
+        "replacement": "}\n",
+        "start": 1275
+       }
+      ],
+      "rationale": "close the block opened at line 20 with '}' at the end"
+     }
+    ],
+    "hint": "add the matching '}'",
+    "line": 20,
+    "message": "block is not closed",
+    "path": "",
+    "severity": "error",
+    "source": "parse"
+   }
+  ],
+  "errors": 1,
+  "file": "unbalanced_brace-00.mgl",
+  "lint_rules_run": [],
+  "lint_rules_skipped": [],
+  "sha256": "b8f812227a3749dd6359682494da85035b443994de7bea41028b7cb5f783c854",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

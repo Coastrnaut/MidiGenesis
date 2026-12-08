@@ -1,0 +1,83 @@
+{
+ "cases": [
+  {
+   "case": "main-01#01",
+   "class": "stale_conflict",
+   "note_rank": 0,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#02",
+   "class": "stale_disjoint",
+   "note_rank": 3,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#03",
+   "class": "stale_disjoint",
+   "note_rank": 6,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#04",
+   "class": "control",
+   "note_rank": 9,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#05",
+   "class": "stale_conflict",
+   "note_rank": 12,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#06",
+   "class": "control",
+   "note_rank": 15,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-04#01",
+   "class": "stale_disjoint",
+   "note_rank": 0,
+   "workspace": "main-04"
+  },
+  {
+   "case": "main-04#02",
+   "class": "stale_conflict",
+   "note_rank": 3,
+   "workspace": "main-04"
+  },
+  {
+   "case": "main-04#03",
+   "class": "control",
+   "note_rank": 6,
+   "workspace": "main-04"
+  },
+  {
+   "case": "main-04#04",
+   "class": "stale_disjoint",
+   "note_rank": 9,
+   "workspace": "main-04"
+  },
+  {
+   "case": "main-04#05",
+   "class": "stale_conflict",
+   "note_rank": 12,
+   "workspace": "main-04"
+  },
+  {
+   "case": "main-04#06",
+   "class": "control",
+   "note_rank": 15,
+   "workspace": "main-04"
+  }
+ ],
+ "classes": [
+  "control",
+  "stale_disjoint",
+  "stale_conflict"
+ ],
+ "schema": "midigenesis.r6.e60_cases.v1",
+ "seed": 20261203
+}

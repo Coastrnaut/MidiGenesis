@@ -1,0 +1,28 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E41",
+ "note": "E41 converted test (MG-982). Every analysis case is a planted run folder written by the test itself (the old fake studio's catalog, metric census and canary replies, P) with planted MG-715 verdict tables under a planted root; no capture is committed. The dry run (with --dev-bin) copies the repository's three MG-715 recorded verdict tables (read in place, listed below) into the planted root and bounds CASES with a test-overrides file.",
+ "files": [
+  {
+   "path": "tests/r6/metamorphic/engines/verdicts.json",
+   "sha256": "bd601817f7bf5c0e64e0a246d47ea089b716c1a21fed549fdd0f1817c0dcd2b7",
+   "class": "D",
+   "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
+   "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"
+  },
+  {
+   "path": "tests/r6/metamorphic/analyzers/verdicts.json",
+   "sha256": "53667097609f4b4bc9c2a16fae33bd5ee26158dba07ed2506b0fceae5689b018",
+   "class": "D",
+   "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
+   "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"
+  },
+  {
+   "path": "tests/r6/metamorphic/export/verdicts.json",
+   "sha256": "62e1a9a90435a01547976c9e447a928bc15d102271d9f70185322c5dbe6ea46f",
+   "class": "D",
+   "origin": "repository: the MG-715 suite's recorded verdict table (read in place, never copied into fixtures)",
+   "serves": "test_e41.py:105-107 bounded dry run SUITES files (E41-019..023)"
+  }
+ ]
+}
