@@ -1,15 +1,20 @@
-old: tests/r6/e15/test_e15.py assertions: 37 new: tests/r6/e15/test_e15.cpp
+old: tests/r6/e15/test_e15.py assertions: 39 new: tests/r6/e15/test_e15.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry-run shards: if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core))
 
 Subject: `mg_evidence entry describe|step|analyze --entry E15` (subprocess), fed the recorded run folders of
 tests/r6/e15/recorded/ (10 cases recorded by the MG-948 harness through the runner's own Context; bin_dir recorded as
 @BIN@), and the AC3 real-entry dry run in tests/r6/e15/test_e15_dry_run.cpp (research.r6_e15_entry_1..4, `--part K`).
 New source for map-lint: `tests/r6/e15/test_e15.cpp;tests/r6/e15/test_e15_dry_run.cpp`. Counting rule (FR-003): every
-`c.expect(` call site. planted: 9 (the old Sim keyword plants endpoint_unit, bound_unit, leak_unit, flow=False with an
-endpoint, echo, no_categories, poll_error, flow=False, mock=False), each kept as a recorded case. Residual (R-runner):
+`c.expect(` call site, plus (MG-981 T034, the MG-966 rule of evidence/map-coverage.md: every line with `expect(`,
+`assert ` or `check(`) the simulated studio's stub and call-shape assert, retired as `kRetired` in test_e15.cpp.
+planted: 9 (the old Sim keyword plants endpoint_unit, bound_unit, leak_unit, flow=False with an endpoint, echo, no_categories, poll_error, flow=False, mock=False), each kept as a recorded case. Residual (R-runner):
 the runner's endpoint poller and its C16 start retry measure live child processes of the runner itself, not an entry
 analysis, so they stay in tests/r6/e15/residual_e15.py (12 checks, run by research.r6_e15 as check E15-RES; ran once
-standalone on this branch: `r6_e15_residual: OK (12 checks)`).
+standalone on this branch: `r6_e15_residual: OK (12 checks)`). MG-981 T035: its C16 start-failure patch matches a Bound-sweep start
+as the old test did, by the first four argv items of `RX.bound_command(0)` (it matched `cmd[0] == "powershell.exe"`
+before). MG-981 T036: each residual check has an id (P-endpoints, P-interval, P-state, P-cmdlets, P-bound, P-quiet;
+R-rows, R-raise, R-unit) that `--mutate` inverts; research.r6_e15 passes it on from `--residual-mutate` (mutation runs
+only), so the residual-poller and residual-retry groups have new-side mutation cases (evidence/test_e15.mutations.txt).
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
@@ -23,6 +28,8 @@ standalone on this branch: `r6_e15_residual: OK (12 checks)`).
 | 144 | "C16 three failed starts raise OSError" (no raise) | residual-retry | E15-RES | exact |
 | 146 | "C16 three failed starts raise OSError" (the message) | residual-retry | E15-RES | exact |
 | 167 | "C16 the unit row status and attempts after n failed starts" (through the step list's run_unit) | residual-retry | E15-RES | exact |
+| 225 | `def check(self, *a)` stub of the simulated studio (line at cac9854ca; now: no assertion, fake studio removed) | sim | E15-225 | equivalent |
+| 235 | `assert program == "midigenesis_ws" and poll is (args != ["--help"])` call shape of the simulated studio (line at cac9854ca; now: no assertion, fake studio removed; the replies are recorded run folders) | sim | E15-235 | equivalent |
 | 241 | "canaries unique per unit and derived from seed and unit" (new: `entry step --step plan` plus an independent sha256) | design | E15-001 | equivalent |
 | 251 | "AC1 support" | design | E15-002 | exact |
 | 253 | "2 songs x info + 2 flow + 2 mock: 7 calls" (new: the recorded call listing) | design | E15-003 | equivalent |

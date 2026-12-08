@@ -18,7 +18,7 @@ planted (map header: 7)
   adherence=False                                  no-adherence-plant       E10-015
   crash=("unguarded", "main-05-s20261204")         crash-job-plant          E10-016
   raw table: guard_more with that crash            raw-table-plant          E10-020
-groups (map: 11)
+groups (map: 12)
   constants   constants-inv-1   E10-001
   budget      budget-inv-1      E10-002
   request     request-inv-1     E10-003
@@ -31,7 +31,8 @@ groups (map: 11)
   source      source-inv-1      E10-022
   dry_run     not expressible: E10-023..028 run only with midigenesis and midigenesis_ws; the old side gets no studio
               binaries (no --studio-core), so both sides print the skip line and no dry-run check runs
-totals: planted 7 of 7; groups 10 of 11 (dry_run not expressible); cases 18 (1 baseline + 7 planted + 10 inverted)
+  sim         not expressible: the retired fake-studio stub E10-056 (MG-981 T034, `kRetired`), no assertion
+totals: planted 7 of 7; groups 10 of 12 (dry_run, sim not expressible); cases 18 (1 baseline + 7 planted + 10 inverted)
 
 == e60 (spec test_e60.mutations.txt; oracle wave7; old file tests/r6/e60/test_e60.py)
 planted (map header: 5)
@@ -40,7 +41,7 @@ planted (map header: 5)
   crash=<first stale_disjoint case>                crash-case-plant         E60-014
   import_fails="main-04"                           import-fails-plant       E60-015
   one_note="main-01"                               one-note-plant           E60-016
-groups (map: 8)
+groups (map: 9)
   frozen        frozen-inv-1        E60-002
   host          host-inv-1          E60-004 (old Sim assert 48 raises, so the old test ends without its OK line)
   stale-base    stale-base-inv-1    E60-008
@@ -49,7 +50,8 @@ groups (map: 8)
   not-observed  not-observed-inv-1  E60-015
   source        source-inv-1        E60-017
   dry_run       not expressible: E60-018..023 need midigenesis_ws; no studio binaries on either side (skip line)
-totals: planted 5 of 5; groups 7 of 8 (dry_run not expressible); cases 13 (1 baseline + 5 planted + 7 inverted)
+  sim           not expressible: the retired fake-studio stub E60-041 (MG-981 T034, `kRetired`), no assertion
+totals: planted 5 of 5; groups 7 of 9 (dry_run, sim not expressible); cases 13 (1 baseline + 5 planted + 7 inverted)
 
 == e14 (spec test_e14.mutations.txt; oracle wave7; old file tests/r6/e14/test_e14.py)
 planted (map header: 9)
@@ -63,7 +65,7 @@ planted (map header: 9)
   crash="truncated_stream|none"                    crash-cell-plant               E14-025
   commands=[nopol]                                 no-policy-option-plant         E14-026
   (label, resend and state share E14-019: the old loop at 201 is one assertion site, one new check)
-groups (map: 13)
+groups (map: 14)
   contract   contract-inv-1   E14-001
   schedule   schedule-inv-1   E14-005
   discover   discover-inv-1   E14-007
@@ -77,10 +79,11 @@ groups (map: 13)
   real       real-inv-1       E14-028
   source     source-inv-1     E14-031
   dry_run    not expressible: E14-032..035 need midigenesis_ws; no studio binaries on either side (skip line)
+  sim        not expressible: the retired fake-studio stub E14-062 (MG-981 T034, `kRetired`), no assertion
 literal note: cell names hold '|', which the spec format cannot carry; the planted cell is moved to a cell that does
   not exist by changing only its fault part (label, state, resend-timeout, flaky, crash), and the form plant by its
   value (False -> True)
-totals: planted 9 of 9; groups 12 of 13 (dry_run not expressible); cases 22 (1 baseline + 9 planted + 12 inverted)
+totals: planted 9 of 9; groups 12 of 14 (dry_run, sim not expressible); cases 22 (1 baseline + 9 planted + 12 inverted)
 
 == e15 (spec test_e15.mutations.txt; oracle wave7; old file tests/r6/e15/test_e15.py; Windows only, amendments/001.md)
 old side argument note: the runner passes no --part, so the old test runs its default "all"; without studio binaries
@@ -103,18 +106,30 @@ planted (map header: 9)
                                                    parameter only; the MG-948 harness recorded it as case no-mock), so
                                                    there is no old assertion to fail; its new check E15-038 is an added
                                                    check, not a converted site
-groups (map: 5)
+groups (map: 6)
   design           design-inv-1   E15-002 (alias design=endpoint; old: the design run gets the planted endpoint)
   planted          planted-inv-1  E15-032 (alias poll-error=no-categories; old: poll_error swapped for no_categories)
-  residual-poller  not expressible: on the new side these checks are E15-RES, the repository's
-                   tests/r6/e15/residual_e15.py run from --src; neither --case-alias nor --plant-override reaches it and
-                   E15 declares no overridable constant, so the new side cannot be made to fail without a source edit;
-                   the non-timing old conditions (e.g. old 120 "a quiet child owns nothing") could be inverted on the
-                   old side only
-  residual-retry   not expressible: as residual-poller (C16 checks, old 163-197, new E15-RES)
-  dry-run          not expressible: E15-D01..D07 are in the separate program test_e15_dry_run.cpp
-                   (research.r6_e15_entry_1..4) and need midigenesis_ws; the old side gets no studio binaries
-totals: planted 8 of 9 (mock=False has no old site); groups 2 of 5; cases 11 (1 baseline + 8 planted + 2 inverted)
+  residual-poller  residual-poller-inv-1  E15-RES (MG-981 T036; old 120 `poll["endpoints"] == []` -> `!= []`, "a quiet
+                   child owns nothing" fails; new --residual-mutate P-quiet: test_e15.cpp passes --mutate P-quiet to
+                   tests/r6/e15/residual_e15.py, which inverts that check's verdict, so E15-RES fails). Not a timing
+                   check. The other residual ids for a manual case: P-endpoints, P-state, P-cmdlets (non-timing),
+                   P-interval, P-bound (timing, not used as an inverted condition)
+  residual-retry   residual-retry-inv-1   E15-RES (MG-981 T036; old 170 `"bound sweep" in str(e)` -> `not in`, "C16
+                   three failed starts raise OSError" fails; new --residual-mutate R-raise). Other ids: R-rows, R-unit
+  dry-run          not expressible through entry_mutation_run.cmake: E15-D01..D07 are in the separate program
+                   test_e15_dry_run.cpp (research.r6_e15_entry_1..4), which the runner's new command (r6_e15) does not
+                   start, and they need midigenesis_ws; the old side gets no studio binaries, so its AC3 dry run is
+                   skipped and cannot fail. Named inversion for a run with studio binaries on both sides (old
+                   `--part entry1 --studio-core <bin>/midigenesis_studio_core.exe`, new `r6_e15_dry_run --part 1 --dev-bin <bin>`): old 406
+                   `all(x["endpoints"] == [] for x in calls)` -> `!= []` ("no studio CLI process owned an endpoint")
+                   against new E15-D04 `quiet == calls` -> `quiet != calls`, which needs a source edit of
+                   test_e15_dry_run.cpp on the new side (no mutation hook there; lead decision 2026-12-08
+                   (reversible): no hook added, the pair cannot run in the runner's old-without-binaries form anyway)
+  sim              not expressible: the retired fake-studio stub E15-225 and call-shape assert E15-235 (MG-981 T034,
+                   `kRetired`), no assertion on the new side; the old call-shape assert 235 raises only on a wrong
+                   program or poll flag, which no planted case changes
+totals: planted 8 of 9 (mock=False has no old site); groups 4 of 6 (dry-run, sim not expressible); cases 13 (1
+  baseline + 8 planted + 4 inverted)
 
 == e26 (spec test_e26.mutations.txt; oracle wave7; old file tests/r6/e26/test_e26.py)
 planted (the map has no `planted:` header; the planted variants of the old file, each removed by one case)
@@ -134,8 +149,9 @@ groups (map: 1, analysis)
              analysis-inv-2   E26-019 (runner dry run; both sides run it without studio binaries)
 totals: planted 11 of 11; groups 1 of 1; cases 14 (1 baseline + 11 planted + 2 inverted)
 
-== all entries: cases 78 (5 baselines, 40 planted, 33 inverted); planted 40 of 41 in the maps' counts (e15 mock=False);
-   groups 32 of 38 (not expressible: e10/e60/e14 dry_run, e15 residual-poller, residual-retry, dry-run)
+== all entries: cases 80 (5 baselines, 40 planted, 35 inverted); planted 40 of 41 in the maps' counts (e15 mock=False);
+   groups 34 of 42 (not expressible: e10/e60/e14 dry_run, e15 dry-run, and the sim groups of e10, e60, e14, e15 added
+   by MG-981 T034, which hold no assertion; e26's added row 73 is in its analysis group)
 
 gate-round command (from the slot root after the merge build; <python> the configured Python 3, <scratch> a fresh
 scratch folder outside the repository):

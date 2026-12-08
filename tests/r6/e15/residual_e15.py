@@ -3,7 +3,15 @@ because the code they test is the runner's own Python (scripts/experiments/run_e
 bound_rows) and the step list's run_unit, which stay Python (R-runner, contracts/residual-dispositions.md). Every other
 old assertion of tests/r6/e15/test_e15.py is in tests/r6/e15/test_e15.cpp. The only sockets opened are a planted
 child's loopback ones; nothing connects anywhere.
-  python -I tests/r6/e15/residual_e15.py [--evidence MG_EVIDENCE]
+  python -I tests/r6/e15/residual_e15.py [--evidence MG_EVIDENCE] [--mutate <check id>[,<id>...]]
+--mutate (MG-981 T036, mutation runs only, never in CTest; test_e15.cpp passes it on from --residual-mutate) inverts
+the verdict of the named checks, so the mutation run can show a residual check is live. Check ids: P-endpoints,
+P-interval, P-state, P-cmdlets, P-bound, P-quiet (poller); R-rows, R-raise, R-unit (chore C16 start retry).
+The R-* rows of specs/981-mg-981-convert-entry-tests-e10-e60-e14-e15-e26/contracts/residual-dispositions.md kept here
+(old tests/r6/e15/test_e15.py lines at cac9854ca; none is a docs/lab/round7/residual-python-baseline.md site):
+  RX.poll_process 91, 109, 119, 179 (poller_checks, Ctx.studio); RX.LINUX 66 (Windows form only, amendments/001.md);
+  RX.subprocess.run 131, 134, 138 and RX.bound_command 141 (FailingStarts); RX.POLLER_START_TRIES,
+  RX.POLLER_RETRY_WAIT_S 153 and RX.bound_rows 158, 162, 167 (start_retry_checks); run_unit 189 (the step list's).
 """
 import importlib.util
 import os
@@ -36,12 +44,15 @@ HOLDS = (3.0, 8.0, 20.0)
 PS = ("$p={pid}; (@(Get-NetTCPConnection -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')"
       " + ';' + (@(Get-NetUDPEndpoint -OwningProcess $p -ErrorAction SilentlyContinue | % LocalPort) -join ',')")
 failures, checks = [], [0]
+MUTATE = set()  # --mutate ids (mutation runs only)
 
 
-def expect(ok, msg):
+def expect(ok, msg, cid):
     checks[0] += 1
+    if cid in MUTATE:
+        ok, msg = not ok, f"{msg} (mutated: --mutate {cid})"
     if not ok:
-        failures.append(msg)
+        failures.append(f"{cid}: {msg}")
 
 
 def poller_checks():
@@ -67,13 +78,15 @@ def poller_checks():
     tcp_port, udp_port = (int(x) for x in out.decode().split())
     eps = {(e["proto"], e["local"]) for e in poll["endpoints"]}
     expect(code == 0 and ("tcp", f"127.0.0.1:{tcp_port}") in eps and ("udp", f"127.0.0.1:{udp_port}") in eps,
-           f"SC-001 the poller sees the planted TCP and UDP endpoints: {sorted(eps)} {poll.get('error')}")
+           f"SC-001 the poller sees the planted TCP and UDP endpoints: {sorted(eps)} {poll.get('error')}",
+           "P-endpoints")
     expect(poll["interval_ms"] == 100 and poll["samples"] >= 5 and (poll["achieved_interval_ms"] or 0) < 250,
-           f"100 ms polling holds: samples {poll['samples']}, achieved {poll['achieved_interval_ms']} ms")
-    expect(any(e["proto"] == "tcp" and e.get("state") == "listen" for e in poll["endpoints"]), "TCP state recorded")
+           f"100 ms polling holds: samples {poll['samples']}, achieved {poll['achieved_interval_ms']} ms", "P-interval")
+    expect(any(e["proto"] == "tcp" and e.get("state") == "listen" for e in poll["endpoints"]), "TCP state recorded",
+           "P-state")
     tcp, _, udp = cmdlets.get("out", "").partition(";")
     expect(str(tcp_port) in tcp.split(",") and str(udp_port) in udp.split(","),
-           f"the cmdlets list the same ports: {cmdlets.get('out')!r} vs {tcp_port} {udp_port}")
+           f"the cmdlets list the same ports: {cmdlets.get('out')!r} vs {tcp_port} {udp_port}", "P-cmdlets")
     # A bound-only TCP socket is not in the owner-pid tables; the 1 s -State Bound sweep must report it.
     for hold in HOLDS:
         code, out, poll = RX.poll_process([sys.executable, "-I", "-c", BOUND_CHILD.format(hold=hold)], None, 120, None)
@@ -85,14 +98,17 @@ def poller_checks():
     expect(code == 0 and any(e["local"] == f"127.0.0.1:{port}" for e in bound) and poll["bound_sweeps"] >= 2
            and poll["bound_interval_ms"] == 1000,
            f"the Bound sweep sees the planted bound-only socket: {bound} sweeps {poll.get('bound_sweeps')} "
-           f"{poll.get('error')}")
+           f"{poll.get('error')}", "P-bound")
     code, _, poll = RX.poll_process([sys.executable, "-I", "-c", "import time; time.sleep(0.5)"], None, 60, None)
-    expect(code == 0 and poll["endpoints"] == [] and poll["samples"] >= 2, f"a quiet child owns nothing: {poll}")
+    expect(code == 0 and poll["endpoints"] == [] and poll["samples"] >= 2, f"a quiet child owns nothing: {poll}",
+           "P-quiet")
 
 
 class FailingStarts:
-    """Chore C16: the next `fails` PowerShell starts fail (alternately a start OSError and exit 0xC0000142); every
-    other process call goes through unchanged. `failed` keeps the -Command text of each failed start."""
+    """Chore C16: the next `fails` Bound-sweep starts fail (alternately a start OSError and exit 0xC0000142); every
+    other process call goes through unchanged. A Bound-sweep start is matched as the old test matched it: the first
+    four argv items of RX.bound_command(0) (powershell.exe -NoProfile -NonInteractive -Command on Windows; MG-981
+    T035). `failed` keeps the -Command text of each failed start."""
 
     def __init__(self, fails):
         self.fails, self.real, self.failed = fails, RX.subprocess.run, []
@@ -105,7 +121,7 @@ class FailingStarts:
         RX.subprocess.run = self.real
 
     def run(self, cmd, *a, **kw):
-        if cmd and cmd[0] == "powershell.exe" and self.fails > 0:
+        if cmd and cmd[:4] == RX.bound_command(0)[:4] and self.fails > 0:
             self.fails -= 1
             self.failed.append(cmd[-1])
             if self.fails % 2:
@@ -136,13 +152,13 @@ def start_retry_checks():
             with FailingStarts(fails):
                 rows = RX.bound_rows(child.pid, tries, wait, retries)
             expect(rows == clean and len(retries) == fails and any(e["local"] == f"127.0.0.1:{port}" for e in rows),
-                   f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}")
+                   f"C16 {fails} failed start(s) then success: same rows {rows == clean}, retries {retries}", "R-rows")
         with FailingStarts(3):
             try:
                 RX.bound_rows(child.pid, tries, wait)
-                expect(False, "C16 three failed starts raise OSError")
+                expect(False, "C16 three failed starts raise OSError", "R-raise")
             except OSError as e:
-                expect("bound sweep" in str(e), f"C16 three failed starts raise OSError: {e}")
+                expect("bound sweep" in str(e), f"C16 three failed starts raise OSError: {e}", "R-raise")
     finally:
         child.kill()
         child.wait()
@@ -170,10 +186,13 @@ def start_retry_checks():
                    and st["ready_at"] <= st["launched_at"]
                    and (fails == 3) == poll.get("error", "").startswith("poller start"),
                    f"C16 {fails} failed start(s): attempts {st['attempts']}, the failed starts were the start check "
-                   f"before launch, poller ready before the CLI launch ({st['ready_at']:.3f} <= {st['launched_at']:.3f})")
+                   f"before launch, poller ready before the CLI launch ({st['ready_at']:.3f} <= {st['launched_at']:.3f})",
+                   "R-unit")
 
 
-def main() -> int:
+def main(argv) -> int:
+    if "--mutate" in argv[:-1]:
+        MUTATE.update(x for x in argv[argv.index("--mutate") + 1].split(",") if x)
     if os.name != "nt":  # the poller reads the Windows TCP/UDP owner tables; off Windows mg_evidence_poll is not_supported
         print(f"{NAME}: OK (0 checks; skipped off Windows: the endpoint poller is a Windows owner-table facility)")
         return 0
@@ -186,4 +205,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

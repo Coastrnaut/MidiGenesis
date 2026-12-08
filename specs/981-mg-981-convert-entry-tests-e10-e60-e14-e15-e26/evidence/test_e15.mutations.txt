@@ -5,7 +5,9 @@
 # old side runs without --part (default "all") and without studio binaries: the poller, C16 and simulated-analysis
 # checks run and the AC3 dry run is skipped, the same check set as `--part checks`. Both sides also run the poller
 # timing checks (old 100, residual_e15.py), which can fail under load: run this entry on a quiet machine and read the
-# FAIL line of each mutation's log. Groups residual-poller, residual-retry and dry-run have no case (mutation-cases.txt).
+# FAIL line of each mutation's log. Groups residual-poller and residual-retry (MG-981 T036): the new side passes
+# --residual-mutate <residual check id>, which test_e15.cpp passes on to tests/r6/e15/residual_e15.py as --mutate (the
+# named residual check's verdict inverted; E15-RES then fails). Group dry-run has no case (mutation-cases.txt).
 copy: tests/r6/e15,tests/r6/runner,scripts/experiments
 e15-base|baseline||||
 # the design run gets the planted catalog endpoint: old 275 fails (contrary, not support); new E15-002 fails (the
@@ -31,3 +33,9 @@ missing-category-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(no_categor
 poll-error-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(poll_error=True)|res, _ = run()|--case-alias poll-error=design
 # planted flow=False removed: old 315 fails (support, no missing-command rows); new E15-034 fails on the design run
 no-flow-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(flow=False)  # AC3|res, _ = run()  # AC3|--case-alias no-flow=design
+# residual-poller: the quiet child's check inverted: old 120 fails (a quiet child owns endpoints); new: residual check
+# P-quiet inverted, E15-RES fails (not a timing check)
+residual-poller-inv-1|mutation|tests/r6/e15/test_e15.py|poll["endpoints"] == [] and poll["samples"] >= 2|poll["endpoints"] != [] and poll["samples"] >= 2|--residual-mutate P-quiet
+# residual-retry: the C16 three-failure message check inverted: old 170 fails (the OSError names the bound sweep); new:
+# residual check R-raise inverted, E15-RES fails (not a timing check)
+residual-retry-inv-1|mutation|tests/r6/e15/test_e15.py|c.expect("bound sweep" in str(e)|c.expect("bound sweep" not in str(e)|--residual-mutate R-raise
