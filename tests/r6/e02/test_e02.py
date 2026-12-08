@@ -7,6 +7,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import sys
 import tempfile
@@ -15,7 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e02" / "analysis.py"
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e02" / "analysis.py"  # MG-930 B2: the oracle export
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 import freeze  # noqa: E402

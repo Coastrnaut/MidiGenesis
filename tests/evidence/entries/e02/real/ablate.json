@@ -1,0 +1,25 @@
+{
+ "command": "mgl ablate",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 751,
+  "input": {
+   "name": "pop.mgl",
+   "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+  },
+  "kind": "flat",
+  "out": "flat.mgl",
+  "outcome": "ablated",
+  "schema": "mg.mgl.ablate/1",
+  "sections_after": 1,
+  "sections_before": 10,
+  "sha256": "12512fc8ff3d8c5bde3bfc6e3aa3d9fc37885899099bc836e66cb9aec6705448",
+  "status": "ablated",
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

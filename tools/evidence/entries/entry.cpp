@@ -4,7 +4,15 @@
 #include "canonjson.h"
 #include "pyjson.h"
 
+#include "midigenesis/analysis/experiment_stats.h"
+
+#include <algorithm>
+#include <cmath>
+#include <optional>
+
 namespace mgevidence::entries {
+
+using mg::Json;
 
 namespace {
 
@@ -84,6 +92,42 @@ Command describeCommand() {
     return c;
 }
 
+// The input of `entry analyze` and `entry step`: mode, run folder, overrides (refused in registered mode), steps.json
+// (schema, run id, entry) and the MG-909 listing of the same run.
+const EntryDef& loadInput(const Args& a, EntryInput& in, std::optional<RecordedInputs>& recorded) {
+    const EntryDef& e = findEntry(requireValue(a, "entry"));
+    const std::string mode = requireValue(a, "mode");
+    if (mode != "dry" && mode != "registered")
+        throw EvidenceError(kExitUsage, "entry.usage.argument", "--mode must be dry or registered");
+    const fs::path run = fs::absolute(pathFromUtf8(requireValue(a, "run"))).lexically_normal();
+    std::error_code ec;
+    if (!fs::is_directory(run, ec))
+        throw EvidenceError(kExitIo, "entry.io.missing_folder", "run folder " + pathToUtf8(run.filename()) + " missing");
+    if (a.value("test-overrides") && mode == "registered")
+        throw EvidenceError(kExitRefused, "entry.refused.overrides_registered",
+                            "test overrides are refused in registered mode");
+    in.runDir = run;
+    in.constants = constantsWith(e, a, in.overrides);
+    const auto bytes = readBytes(run / "steps.json");
+    if (!bytes) throw EvidenceError(kExitRefused, "entry.refused.recorded.missing", "steps.json missing in the run folder");
+    std::string why;
+    const auto steps = parseJson(*bytes, &why);
+    if (!steps || !steps->isObject() || !(*steps)["schema"].isString() ||
+        (*steps)["schema"].asString() != kStepsSchema || !(*steps)["run_id"].isString() ||
+        !(*steps)["entry"].isString() || (*steps)["entry"].asString() != e.id)
+        throw EvidenceError(kExitValidation, "entry.validation.steps",
+                            std::string("steps.json is not an ") + kStepsSchema + " document of " + e.id);
+    in.steps = *steps;
+    const std::string runId = (*steps)["run_id"].asString();
+    recorded.emplace(run, runId);
+    for (const auto& ln : recorded->lines())
+        if (!ln.isObject() || !ln["run_id"].isString() || ln["run_id"].asString() != runId)
+            throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run",
+                                "the recorded listing belongs to another run than steps.json");
+    in.recorded = &*recorded;
+    return e;
+}
+
 Command analyzeCommand() {
     Command c;
     c.name = "entry analyze";
@@ -92,37 +136,9 @@ Command analyzeCommand() {
     c.usage = "--entry Exx --run DIR --mode dry|registered [--test-overrides FILE]";
     c.valueOptions = {"entry", "run", "mode", "test-overrides"};
     c.run = [](const Args& a) {
-        const EntryDef& e = findEntry(requireValue(a, "entry"));
-        const std::string mode = requireValue(a, "mode");
-        if (mode != "dry" && mode != "registered")
-            throw EvidenceError(kExitUsage, "entry.usage.argument", "--mode must be dry or registered");
-        const fs::path run = fs::absolute(pathFromUtf8(requireValue(a, "run"))).lexically_normal();
-        std::error_code ec;
-        if (!fs::is_directory(run, ec))
-            throw EvidenceError(kExitIo, "entry.io.missing_folder", "run folder " + pathToUtf8(run.filename()) + " missing");
-        if (a.value("test-overrides") && mode == "registered")
-            throw EvidenceError(kExitRefused, "entry.refused.overrides_registered",
-                                "test overrides are refused in registered mode");
         EntryInput in;
-        in.runDir = run;
-        in.constants = constantsWith(e, a, in.overrides);
-        const auto bytes = readBytes(run / "steps.json");
-        if (!bytes) throw EvidenceError(kExitRefused, "entry.refused.recorded.missing", "steps.json missing in the run folder");
-        std::string why;
-        const auto steps = parseJson(*bytes, &why);
-        if (!steps || !steps->isObject() || !(*steps)["schema"].isString() ||
-            (*steps)["schema"].asString() != kStepsSchema || !(*steps)["run_id"].isString() ||
-            !(*steps)["entry"].isString() || (*steps)["entry"].asString() != e.id)
-            throw EvidenceError(kExitValidation, "entry.validation.steps",
-                                std::string("steps.json is not an ") + kStepsSchema + " document of " + e.id);
-        in.steps = *steps;
-        const std::string runId = (*steps)["run_id"].asString();
-        RecordedInputs recorded(run, runId);
-        for (const auto& ln : recorded.lines())
-            if (!ln.isObject() || !ln["run_id"].isString() || ln["run_id"].asString() != runId)
-                throw EvidenceError(kExitRefused, "entry.refused.recorded.other_run",
-                                    "the recorded listing belongs to another run than steps.json");
-        in.recorded = &recorded;
+        std::optional<RecordedInputs> recorded;
+        const EntryDef& e = loadInput(a, in, recorded);
         EntryOutput out = e.analyze(in);
         if (!in.overrides.isNull()) out.result["overrides"] = in.overrides;
         mg::Json r = mg::Json::object();
@@ -133,6 +149,39 @@ Command analyzeCommand() {
         r["technical_failures"] = out.technicalFailures;
         r["cluster_bootstraps"] = out.clusterBootstraps;
         r["written"] = out.written;
+        r["stats_calls"] = out.statsCalls;
+        r["overrides"] = in.overrides;
+        return Outcome::ok(r);
+    };
+    return c;
+}
+
+// MG-931 T002/T003 (shared step mode): a question the step list's call plan depends on (E17 route and scored, E06 the
+// next MCP step), answered from the recorded inputs so far. A step is a pure read: it writes no run file and reports no
+// exclusion; `entry analyze` recomputes what it needs and is the only source of the result.
+Command stepCommand() {
+    Command c;
+    c.name = "entry step";
+    c.summary = "answer one call-plan question of an entry from the recorded inputs so far (no run file, no result)";
+    c.schema = kStepSchema;
+    c.usage = "--entry Exx --step NAME --run DIR --mode dry|registered [--test-overrides FILE]"
+              " | --entry E64|E44 --step NAME --run DIR --run-id ID [--call N]... [--test-overrides FILE]";
+    c.valueOptions = {"entry", "step", "run", "mode", "run-id", "test-overrides"};
+    c.listOptions = {"call"};  // M3 (MG-938, MG-939): E64 and E44 steps over the recorded calls named by --call
+    c.run = [](const Args& a) {
+        if (const auto id = a.value("entry"); id && m3HasSteps(findEntry(*id).id)) return runM3Step(a);  // m3step.cpp
+        EntryInput in;
+        std::optional<RecordedInputs> recorded;
+        const EntryDef& e = loadInput(a, in, recorded);
+        const std::string name = requireValue(a, "step");
+        const auto it = e.steps.find(name);
+        if (it == e.steps.end())
+            throw EvidenceError(kExitUsage, "entry.usage.step", "--step " + name + ": no step of that name for " + e.id);
+        mg::Json r = mg::Json::object();
+        r["schema"] = mg::Json(kStepSchema);
+        r["entry"] = mg::Json(e.id);
+        r["step"] = mg::Json(name);
+        r["result"] = it->second(in);
         r["overrides"] = in.overrides;
         return Outcome::ok(r);
     };
@@ -178,6 +227,9 @@ const mg::Json& EntryInput::c(const std::string& name) const {
 
 const std::vector<EntryDef>& allEntries() {
     static const std::vector<EntryDef> all = {
+        e02Entry(),
+        e17Entry(),
+        e29Entry(),
         e59Entry(),
         e03Entry(),  // M3
         e64Entry(),  // M3
@@ -234,6 +286,76 @@ void writeRunJson(const EntryInput& in, EntryOutput& out, const std::string& nam
     out.written[name] = mg::Json(*fileSha256(in.runDir / pathFromUtf8(name)));
 }
 
-std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), checkResultCommand(), entryStepCommand()}; }
+Json rawRow(const std::string& unit, const std::string& reference, std::optional<double> value, const Json& seed, bool ok) {
+    Json row = Json::object();
+    row["unit"] = Json(unit);
+    row["status"] = Json(ok ? "ok" : "technical_failure");
+    Json vals = Json::object();
+    vals[reference] = ok && value && std::isfinite(*value) ? Json(*value) : Json();
+    row["values"] = vals;
+    if (!seed.isNull()) row["seed"] = seed;
+    return row;
+}
+
+std::vector<Json> rawArmRows(const std::string& unit, const std::string& reference, const std::vector<std::int64_t>& seeds,
+                             const SeedValues& a, const SeedValues& b) {
+    auto has = [](const SeedValues& s, std::int64_t k) {
+        return std::any_of(s.begin(), s.end(), [&](const auto& x) { return x.first == k; });
+    };
+    std::map<std::int64_t, double> va, vb;
+    std::vector<double> la, lb;  // dict values in insertion order (the seeds in run order)
+    for (const auto& [s, v] : a)
+        if (v) {
+            if (!va.count(s)) la.push_back(*v);
+            va[s] = *v;
+        }
+    for (const auto& [s, v] : b)
+        if (v) {
+            if (!vb.count(s)) lb.push_back(*v);
+            vb[s] = *v;
+        }
+    std::optional<double> unitValue;
+    if (!va.empty() && !vb.empty()) unitValue = mg::xstats::mean(la) - mg::xstats::mean(lb);
+    std::vector<std::int64_t> carry;
+    for (auto s : seeds)
+        if (va.count(s) && vb.count(s) && std::find(carry.begin(), carry.end(), s) == carry.end()) carry.push_back(s);
+    if (carry.empty() && unitValue)
+        for (auto s : seeds)
+            if (va.count(s) || vb.count(s)) {
+                carry.push_back(s);
+                break;
+            }
+    bool same = va.size() == vb.size();
+    for (const auto& kv : va) same = same && vb.count(kv.first);
+    std::vector<Json> rows;
+    for (auto s : seeds) {
+        if (std::find(carry.begin(), carry.end(), s) != carry.end())
+            rows.push_back(rawRow(unit, reference, same ? std::optional<double>(va[s] - vb[s]) : unitValue, Json(s), true));
+        else
+            rows.push_back(rawRow(unit, reference, std::nullopt, Json(s), has(a, s) && has(b, s)));
+    }
+    return rows;
+}
+
+void writeRawTable(const EntryInput& in, EntryOutput& out, const std::vector<Json>& rows, const std::string& reference) {
+    Json doc = Json::object();
+    doc["schema"] = Json("mg.multiverse.raw/1");
+    Json pre = Json::object();  // stats.RAW_LEVELS_HL
+    for (const auto& [k, v] : std::vector<std::pair<const char*, const char*>>{
+             {"aggregation", "seed_mean"}, {"zeros", "pratt"}, {"exclusions", "as_registered"}, {"unknown", "exclude"},
+             {"test", "wilcoxon"}, {"interval", "percentile"}})
+        pre[k] = Json(v);
+    doc["preregistered"] = pre;
+    doc["skipped"] = Json::array();
+    doc["reference"] = Json(reference);
+    Json rr = Json::array();
+    for (const auto& r : rows) rr.push(r);
+    doc["rows"] = rr;
+    if (!writeBytes(in.runDir / "raw.json", pyDumps(doc, 1) + "\n"))  // write_bytes: LF kept on every platform
+        throw EvidenceError(kExitIo, "entry.io.write", "cannot write raw.json");
+    out.written["raw.json"] = Json(*fileSha256(in.runDir / "raw.json"));
+}
+
+std::vector<Command> entryCommands() { return {describeCommand(), analyzeCommand(), stepCommand(), checkResultCommand()}; }
 
 }  // namespace mgevidence::entries

@@ -17,6 +17,8 @@ std::string pyDumps(const mg::Json& v, int indent);
 std::string pyDumpsLine(const mg::Json& v);
 // round(x, digits): the correctly rounded decimal of the binary value, read back as a double.
 double pyRound(double x, int digits);
+// The text of a nested json.dumps(indent=1) value placed one level deeper: a space after every newline.
+std::string indentTail(const std::string& text);
 // Path(p).write_text(text, encoding="utf-8").
 bool writeText(const fs::path& p, const std::string& text);
 

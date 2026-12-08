@@ -13,9 +13,9 @@
       "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
     },
     {
-      "glob": "tests/evidence/entries/e59/real/*.json",
+      "glob": "tests/evidence/entries/*/real/*.json",
       "class": "input",
-      "why": "MG-934 (research condition 9): real `studio snapshot`, `lab control`, `analyze --all --composite --input` and `metrics card --all` output on a development song, pinned by manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_e59 (key presence, MG-895 parity), not output pins"
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
       "glob": "tests/r6/stats/r7/captures/multiverse-*.json",
@@ -235,9 +235,9 @@
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
     {
-      "glob": "tests/scripts/test_workspace_schema.py",
+      "glob": "tests/scripts/test_workspace_schema.cpp",
       "class": "determinism",
-      "why": "workspace schema migration digests (independent Python oracle): immutable migrations"
+      "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
     },
     {
       "glob": "tests/unit/test_project.cpp",
@@ -1140,6 +1140,42 @@
       "class": "input",
       "count": 10,
       "why": "MG-916 planted evidence-build record template: placeholder fixture, hash-file and binary digests (1111..., 3333..., 0000...); test input"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/ablate.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/adherence.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/form_score.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/manifest.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/metrics.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e02/real/perturb.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
       "path": "tests/evidence/entries/e59/real/analyze_composite.json",
@@ -4218,6 +4254,17 @@
         "fe9d9051702afa9ef55fa28506197a2b89045ec3b357a99b54116cc02b6be1db"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/harness/selftest/harness_selftest.cpp",
+      "class": "determinism",
+      "count": 4,
+      "values": [
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "MG-966: FIPS 180-2 SHA-256 known-answer vectors of the test-only mgh::sha256Hex (empty, abc, the 448-bit message): never change in place"
     },
     {
       "path": "tests/journeys/r6/goldens/cli.txt",
@@ -12355,7 +12402,7 @@
       "why": "MG-856: frozen copy of docs/licenses/dependencies.json used as the SBOM source of the install-without-python fixture (input)"
     },
     {
-      "path": "tests/scripts/test_workspace_schema.py",
+      "path": "tests/scripts/test_workspace_schema.cpp",
       "class": "determinism",
       "count": 3,
       "values": [
@@ -12363,7 +12410,7 @@
         "6706ef98b7844d57cd31a75254febf5a2344b06051caeb210bef46cede570e89",
         "6f45545a3a5176c0101f5c9083a0e4a8046c6b16442ab16ef5e3b20514184bc9"
       ],
-      "why": "workspace schema migration digests (independent Python oracle): immutable migrations"
+      "why": "workspace schema migration digests (independent schema oracle, converted to C++ by MG-967): immutable migrations"
     },
     {
       "path": "tests/unit/test_mcp_role_tools.cpp",
