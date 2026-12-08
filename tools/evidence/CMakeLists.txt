@@ -49,6 +49,8 @@ add_library(mg_evidence_lib STATIC
     run_steps.cpp
     run_render.cpp
     run_prereg.cpp
+    journal.cpp
+    runall.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
