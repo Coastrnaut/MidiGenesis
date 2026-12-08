@@ -52,12 +52,12 @@ until merged. Doc-only slot: no native build; the check runs through the build t
 **Independent test**: the CTest output.
 
 - [x] T016 [US4] Write `Inputs and registration` (5.1 inputs only; never registered mode, the holdout, its backup or the sealed briefs; no estimate on S inputs; frozen.json, its pinned files and the deviation-log registration rows byte-unchanged) and `Research checks at merge`, in the same file
-- [ ] T017 [US4] Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` through the build token at below-normal priority after configuring; `governance.r7_equivalence_report` prints its OK line; record the log path in the commit
+- [x] T017 [US4] Run `ctest --preset windows-msvc-release -R "^(governance|docs)\." -j 8` through the build token at below-normal priority after configuring; `governance.r7_equivalence_report` prints its OK line; record the log path in the commit — done: governance 296 run on the merged head, r7_equivalence_report passed; only failure r6_test_honesty fixed by 349fe2a32 and rerun 1/1; docs 48/48; logs in the slot report
 
 ## Phase 7: Polish
 
 - [x] T018 Confirm `git diff main -- scripts/experiments/frozen.json scripts/experiments/multiplicity_registry.json docs/lab/engineering/rounds/round6/claim-table-rules.md docs/lab/paper/v2/deviation-log.md` is empty and that no file in the change contains the joined holdout path text
-- [ ] T019 Hand the proposed path-map rows to research (in the slot report to the lead) and name the request in the section's open items
+- [x] T019 Hand the proposed path-map rows to research (in the slot report to the lead) and name the request in the section's open items — done: path-map rows handed to the lead in the slot report for research; named in the section's open items
 
 ## Dependencies
 
