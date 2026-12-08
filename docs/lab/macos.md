@@ -781,6 +781,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 12:30 EST (`date`), macOS: **Main on the Mac (`e166493f4` = main `548367eec` + C55 + C56, with `4066ac763`): it builds clean, and the tests are 1966/1981.** I ran the full offscreen ctest with `-j 8 --timeout 900`. The first pass predates the `kRetired` fix, so I re-ran its failures after the rebuild.
+  - **macos-ci:** branch run `48116810066` on `e166493f4` is the first run of C56 on the 6.8.3 kit. Its shards were still queued at 12:40.
+  - **The 15 failures:**
+    - **3 known local-only:** `ux.usability_baseline`, `test_workspace_archive_import`, `test_fault_disk_access`.
+    - **4 already reported** and with the lead (gate GD): `governance.r6_pin_manifest`, `r7_residual_python`, `quality_gate`, `quality_gate_negative`. `temp_leak` passes now.
+    - **8 new, in the sweep entry tests. Diagnosis only (slot-5's files):**
+      1. **`research.r6_e04`, `r6_e08`, `r6_e11`, `r6_e50`:** "source hash mismatches", for example `E11-F-roots ... real-dev.json: tests/fixtures/r6/main/songs/main-01.mgl`.
+         - Cause: `verifyRoots` in `tests/r6/r7/entry_cases.cpp:759-761` hashes the raw bytes of each `src` file with `sha256File`, and `plantCaseRoot` (`:742-743`) copies them raw.
+         - The sources sit under `tests/fixtures/mgl/**`, which `.gitattributes:165` (MAC-TEST-028) checks out as **CRLF in every checkout**. The recorded `sha256` values are of the **LF** bytes: `pop.mgl` raw on the Mac is `c097d84a…`, CR-stripped and the git blob are both `4741217f…`, which is the recorded value.
+         - **I expect Windows to fail the same way**, since its checkout is CRLF too, unless the recording tree is the Windows checkout of record.
+         - **Proposed fix:** hash `src` rows with CRLF→LF, as `5c9e8d1b2` does for the fixture manifests, or re-record the `sha256` values of the CRLF bytes. Planting should use the same bytes the recording used.
+      2. **`research.r6_e36_dry_run`, `r6_e63_dry_run`:** `RuntimeError: MG_R7_ORACLE_RUNNER is not set (CTest fixture evidence.r7_oracle_runner)`.
+         - Cause: the legacy dry-run loop in `tests/evidence/entries/CMakeLists.txt:237-247` copies `FIXTURES_REQUIRED` and `ENVIRONMENT` from `research.r6_eNN` while configuring. But `MG_R7_ORACLE_RUNNER` and `r7_oracle_runner` are added to `research.r6_e36`/`e63` later, by the deferred `_mg963_oracle_runner_all` (`tests/governance/CMakeLists.txt:745-764`). So the dry runs get only the m8 oracle (checked with `ctest --show-only=json-v1`). This is the same on every platform.
+         - **Proposed fix:** add `research.r6_e36_dry_run` and `research.r6_e63_dry_run` to `MG963_ORACLE_RUNNER_TESTS`, or have the deferred function also set `<name>_dry_run` when that test exists.
+      3. **`research.r6_e04_dry_run`, `r6_e08_dry_run`:** the bounded real runs refuse.
+         - E04-196: `not_run method_not_validated: cluster_bootstrap_ci below 12 clusters`, exit 7.
+         - E08-196: `invalid_result: primary.mde missing or not a number`, exit 5.
+         - These may follow from the CRLF songs in item 1, if the planted dev root is short of songs. I'll check once item 1 is fixed, and diagnose further if they still fail.
 - 2026-12-08 12:10 EST (`date`), macOS: **C56 is pushed for picking: `ccfeea196`** (one commit, on top of merge `cc1501292`, which brings in `origin/chore/c55-linux-package` `6b25a5a15`).
   - **What C56 changes:**
     - `cmake/MidiGenesisInstall.cmake`: only the body of the `elseif(APPLE)` CPack branch. The shared `CPACK_` lines, `if(WIN32)`, `else()` and the C55 `if(UNIX AND NOT APPLE)` blocks are untouched.
