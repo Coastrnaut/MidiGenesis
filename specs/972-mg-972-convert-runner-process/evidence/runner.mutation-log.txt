@@ -1,0 +1,20 @@
+case runner-base kind=baseline old=pass new=pass agree=yes
+case runner-inv-1 kind=mutation old=fail new=fail agree=yes
+case method_gate-base kind=baseline old=pass new=pass agree=yes
+case method_gate-inv-1 kind=mutation old=fail new=fail agree=yes
+case raw_p_only-base kind=baseline old=pass new=pass agree=yes
+case raw_p_only-inv-1 kind=mutation old=fail new=fail agree=yes
+case wrong_build-base kind=baseline old=pass new=pass agree=yes
+case wrong_build-inv-1 kind=mutation old=fail new=fail agree=yes
+case bin_root-base kind=baseline old=pass new=pass agree=yes
+case bin_root-inv-1 kind=mutation old=fail new=fail agree=yes
+case claim_table-base kind=baseline old=pass new=pass agree=yes
+case claim_table-inv-1 kind=mutation old=fail new=fail agree=yes
+case changed_hash-base kind=baseline old=pass new=pass agree=yes
+case changed_hash-inv-1 kind=mutation old=fail new=fail agree=yes
+case null_report-base kind=baseline old=pass new=pass agree=yes
+case null_report-inv-1 kind=mutation old=fail new=fail agree=yes
+case lists-base kind=baseline old=pass new=pass agree=yes
+case lists-inv-1 kind=mutation old=fail new=fail agree=yes
+case lists-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=19

@@ -3,9 +3,10 @@
 # on runner.mutation-cases.txt and writes runner.mutation-log.txt. The old Python harnesses locate the runner from their
 # own path, so each side runs from the same copy: old `python -I <copy>/tests/r6/runner/test_<x>.py`, new
 # `mg_core_tests r6_runner_harness <case> --repo <copy>`.
-#   cmake -DROOT=<repo> -DBIN=<copied binaries: midigenesis, midigenesis_studio_core, mg_evidence, mg_core_tests, DLLs>
+#   cmake -DROOT=<repo> -DBIN=<build output folder: midigenesis, midigenesis_studio_core, mg_evidence, mg_core_tests>
 #         -DPYTHON=<python> -DWORK=<scratch> -P specs/972-mg-972-convert-runner-process/evidence/mutation-run.cmake
-# Run with the old .py files still present (before the removal commit). Planted inputs only.
+# Run with the old .py files still present (before the removal commit). Planted inputs only. WORK and BIN must lie outside the
+# user profile (as the repository does), or the home-directory path check of governance.r6_runner fails on both sides.
 cmake_minimum_required(VERSION 3.25)
 foreach(_v ROOT BIN PYTHON WORK)
     if(NOT ${_v})
@@ -26,7 +27,7 @@ function(copy_tree dest)
     file(COPY "${ROOT}/docs/lab/engineering/rounds/round6/claim-table-rules.md"
          DESTINATION "${dest}/docs/lab/engineering/rounds/round6")
     file(COPY "${ROOT}/tests/CMakeLists.txt" DESTINATION "${dest}/tests")
-    file(GLOB _areas RELATIVE "${ROOT}/tests" "${ROOT}/tests/*/CMakeLists.txt" "${ROOT}/tests/*.cmake" "${ROOT}/tests/*/*.cmake")
+    file(GLOB_RECURSE _areas RELATIVE "${ROOT}/tests" "${ROOT}/tests/*CMakeLists.txt" "${ROOT}/tests/*.cmake")
     foreach(_a IN LISTS _areas)
         get_filename_component(_d "${_a}" DIRECTORY)
         file(COPY "${ROOT}/tests/${_a}" DESTINATION "${dest}/tests/${_d}")
@@ -48,7 +49,7 @@ copy_tree("${WORK}/base")
 set(RX scripts/experiments/run_experiment.py)
 mutant(m_informational ${RX} "informational" "info")
 mutant(m_fallback ${RX} "\"fallback_used\"" "\"fallback_taken\"")
-mutant(m_adjusted scripts/experiments/freeze.py "r\"holm|adjust|fdr|q_value\"" "r\"xholm|xadjust|fdr|q_value\"")
+mutant(m_adjusted ${RX} "out = freeze.result_p_problems(res, entry, reg)" "out = []")
 mutant(m_wrong_build ${RX} "wrong_build" "wrong_bld")
 mutant(m_dirty ${RX} "dirty_tree" "dirty_tre")
 mutant(m_rules ${RX} "rules_not_frozen" "rules_unfrozen")
