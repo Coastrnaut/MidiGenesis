@@ -15,6 +15,27 @@ fixture; the residual check fails on a planted baseline site in neither place; T
 `ctest -R "^(evidence\.r7_runner_failure_standins|governance\.r7_recorded_inputs_no_peek|governance\.r7_fixture_regeneration|governance\.r7_residual_python)$"`
 passes."
 
+## Clarifications
+
+### Session 2026-12-08
+
+- Q: When does `governance.r7_residual_python` treat an entry as converted (and so require all its baseline sites)? → A:
+  When tests/r6/eNN/residual_eNN.py or an assertion map specs/*/evidence/test_eNN.assertion-map.md exists; until then the
+  entry is pending (counted, never failed). Lead decision, reversible.
+- Q: May a committed file equal a recorded source of a past run? → A: Only through a reviewed allow-list row whose
+  `equals` names the corpus-census path registering the same sha256 (a committed record of that run, e.g. the MG-642
+  record fixture); sealed matches are never allowed. Four rows were reviewed at introduction (the MG-642 record and three
+  byte copies of the R6-004 development songs main-01/02). Lead decision, reversible.
+- Q: Which capture folders does the regeneration test rebuild? → A: Those whose output is a plain studio command on a
+  development input (E43's validity_levels.json today, with volatile source commit and revision); the others (e02, e31,
+  e52, e57, e59, e63, m3, m6) are listed as not_regenerated with the reason (multi-step realisation, recorded MCP
+  sessions or seeded runs the runner drives). Lead decision, reversible.
+- Q: How does the test pick a failure mode, and which modes run on which platform? → A: The stand-in reads one
+  environment value (crash, hang, startfail) that the test sets for the runner; crash and timeout run everywhere, the
+  0xC0000142 start failure only on Windows.
+- Q: What are the hash floors of the no-peek lists? → A: The list sizes at the branch base (72 sealed, 74 manifest, 22
+  recorded-source); a list below its floor fails closed.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A failing studio leaves the same records as today (Priority: P1)
@@ -125,7 +146,7 @@ fails.
   registry, regenerate each `regenerate` row with the current build and compare after blanking declared volatile keys,
   require a reason for each `not_regenerated` row, and catch a planted stale copy and a planted stale pin.
 - **FR-006**: `governance.r7_residual_python` MUST read docs/lab/round7/residual-python-baseline.md and, for each
-  converted entry, find every baseline site either in tests/r6/eNN/residual_eNN.py or marked unneeded in the entry's
+  converted entry (a residual file or an assertion map exists), find every baseline site either in tests/r6/eNN/residual_eNN.py or marked unneeded in the entry's
   assertion map; a site in neither fails; unconverted entries are reported as pending.
 - **FR-007**: The kit MUST provide the residual template (tests/r6/r7/residual_template.py) and the planted-callable to
   planted-fixture mapping (malformed output, wrong hash, missing fields, wrong count, other run, no manifest) with each
