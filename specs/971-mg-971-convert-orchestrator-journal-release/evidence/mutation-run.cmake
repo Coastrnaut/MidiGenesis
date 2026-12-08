@@ -7,7 +7,7 @@
 #   m_e86off  fixture entries.md gives E86 the offline cost class (inverts the not_run decisions)
 #   m_reg     committed evidence_registry.json changed (inverts the repository registry checks)
 #   m_golden  plan-golden.json changed (inverts the golden plan)
-#   cmake -DAREA=pipeline|journal -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DWORK=<scratch>
+#   cmake -DAREA=pipeline|journal|release|evidence_build -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DWORK=<scratch>
 #         -DCORE_TESTS=<mg_core_tests> -P specs/971-mg-971-convert-orchestrator-journal-release/evidence/mutation-run.cmake
 cmake_minimum_required(VERSION 3.25)
 foreach(_v AREA ROOT WORK PYTHON BIN CORE_TESTS)
@@ -31,6 +31,22 @@ function(mirror name)
     file(COPY "${ROOT}/docs/lab/engineering/rounds/round6/claim-table-rules.md"
          DESTINATION "${_m}/docs/lab/engineering/rounds/round6")
     file(COPY "${ROOT}/docs/lab/round6/experiments-r6.md" DESTINATION "${_m}/docs/lab/round6")
+    foreach(_d release evidence_build pipeline/reproduce hb)
+        if(EXISTS "${ROOT}/tests/r6/${_d}")
+            get_filename_component(_parent "${_m}/tests/r6/${_d}" DIRECTORY)
+            file(COPY "${ROOT}/tests/r6/${_d}" DESTINATION "${_parent}" PATTERN "__pycache__" EXCLUDE)
+        endif()
+    endforeach()
+endfunction()
+
+function(git_commit dir)
+    foreach(_a "init;-q;-b;main" "config;user.name;planted" "config;user.email;planted@example.invalid"
+               "config;core.autocrlf;false" "add;-A" "commit;-q;-m;planted mirror")
+        execute_process(COMMAND git -C "${dir}" ${_a} RESULT_VARIABLE _g OUTPUT_QUIET ERROR_QUIET)
+        if(NOT _g EQUAL 0)
+            message(FATAL_ERROR "mutation-run: git ${_a} failed in ${dir}")
+        endif()
+    endforeach()
 endfunction()
 
 function(replace_in file from to)
@@ -44,14 +60,52 @@ function(replace_in file from to)
 endfunction()
 
 set(_fix "tests/r6/pipeline/orchestrator/fixtures")
-foreach(_n m_fail81 m_cost81 m_e86off m_reg m_golden)
-    mirror(${_n})
-endforeach()
-file(WRITE "${WORK}/m_fail81/${_fix}/analyses/e81.py" "def analyze(ctx):\n    raise RuntimeError(\"planted failure\")\n")
-replace_in("${WORK}/m_cost81/${_fix}/entries.md" "R6-076 | offline | `{E81}`" "R6-076 | paid | `{E81}`")
-replace_in("${WORK}/m_e86off/${_fix}/entries.md" "R6-076 | paid | `{E86}`" "R6-076 | offline | `{E86}`")
-replace_in("${WORK}/m_reg/scripts/experiments/evidence_registry.json" "\"schema\"" "\"planted\": true,\n  \"schema\"")
-replace_in("${WORK}/m_golden/tests/r6/pipeline/orchestrator/plan-golden.json" "\"rerun_all\": false" "\"rerun_all\": true")
+if(AREA MATCHES "^(pipeline|journal|release)$")
+    foreach(_n m_fail81 m_cost81 m_e86off m_reg m_golden)
+        mirror(${_n})
+    endforeach()
+    file(WRITE "${WORK}/m_fail81/${_fix}/analyses/e81.py" "def analyze(ctx):
+    raise RuntimeError(\"planted failure\")
+")
+    replace_in("${WORK}/m_cost81/${_fix}/entries.md" "R6-076 | offline | `{E81}`" "R6-076 | paid | `{E81}`")
+    replace_in("${WORK}/m_e86off/${_fix}/entries.md" "R6-076 | paid | `{E86}`" "R6-076 | offline | `{E86}`")
+    replace_in("${WORK}/m_reg/scripts/experiments/evidence_registry.json" "\"schema\"" "\"planted\": true,
+  \"schema\"")
+    replace_in("${WORK}/m_golden/tests/r6/pipeline/orchestrator/plan-golden.json" "\"rerun_all\": false" "\"rerun_all\": true")
+endif()
+# US2 mirrors (release, evidence_build):
+#   r_ok / e_ok  unchanged copies (e_ok a git checkout: the live checks answer pre_freeze there)
+#   e_nogit      unchanged copy that is no git checkout (the live checks cannot read the history)
+#   x_ok0        evidence.py replaced by a stand-in exiting 0 with no output (git checkout)
+#   x_fail5      evidence.py replaced by a stand-in exiting 5 (git checkout)
+#   e_scan       evidence.py carrying a sealed-holdout folder name in a comment (git checkout)
+if(AREA STREQUAL "release")
+    mirror(r_ok)
+    mirror(x_ok0)
+    file(WRITE "${WORK}/x_ok0/scripts/experiments/evidence.py" "import sys
+sys.exit(0)
+")
+endif()
+if(AREA STREQUAL "evidence_build")
+    foreach(_n e_ok e_nogit x_ok0 x_fail5 e_scan)
+        mirror(${_n})
+    endforeach()
+    file(WRITE "${WORK}/x_ok0/scripts/experiments/evidence.py" "import sys
+sys.exit(0)
+")
+    file(WRITE "${WORK}/x_fail5/scripts/experiments/evidence.py" "import sys
+print(\"planted subject failure\", file=sys.stderr)
+sys.exit(5)
+")
+    set(_needle "r6-")
+    string(APPEND _needle "holdout")
+    file(APPEND "${WORK}/e_scan/scripts/experiments/evidence.py" "
+# planted: ${_needle}
+")
+    foreach(_n e_ok x_ok0 x_fail5 e_scan)
+        git_commit("${WORK}/${_n}")
+    endforeach()
+endif()
 
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/mutation-${AREA}.cases"
                         "-DLOG=${EVIDENCE}/mutation-${AREA}.log" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
