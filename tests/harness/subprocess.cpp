@@ -374,7 +374,12 @@ bool start(Session::Impl& im, const RunSpec& spec) {
     posix_spawn_file_actions_adddup2(&fa, in[0], 0);
     posix_spawn_file_actions_adddup2(&fa, out[1], 1);
     posix_spawn_file_actions_adddup2(&fa, err[1], 2);
-#if defined(__GLIBC__) || defined(__APPLE__)
+#if defined(__APPLE__)
+    // macOS 26 (the deployment target) has the POSIX 2024 name and deprecates the _np one (-Werror).
+    if (!spec.workingDir.empty()) {
+        posix_spawn_file_actions_addchdir(&fa, spec.workingDir.c_str());
+    }
+#elif defined(__GLIBC__)
     if (!spec.workingDir.empty()) {
         posix_spawn_file_actions_addchdir_np(&fa, spec.workingDir.c_str());
     }
