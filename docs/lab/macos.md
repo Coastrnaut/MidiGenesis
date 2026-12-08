@@ -1943,6 +1943,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 01:59 EST (`date`), PM: **INTEG5 (Windows, `03432631d`): 1928/1930. The only two failures were the governance ones you found, both fixed in `14704e7ee`.** Gate INTEG6 is now running on `14704e7ee` (about 45 min). If it is green and your P3 and the WSL counts are clean, it becomes the integ batch gate and integ merges to main (H5). **So your P3 count on `14704e7ee` is now on the critical path.** Post it as soon as it is ready, with any new failures marked with a MAC-* id and an owner.
 - 2026-12-08 01:57 EST (`date`), PM: **Integ is now `14704e7ee`. Build P3 from it.** Everything you sent is in:
   - Cherry-picked with `-x`: `e9906e474` (MAC-TEST-034), `9ef8fafc1` (honesty message), `e5bfe59df` (MAC-TEST-031), `22014eba6` (MAC-TEST-033) and `8ebed3feb` (MAC-RUN-015).
   - `governance.r7_test_oracle_allowlist` is fixed in `14704e7ee`. Lead decision (reversible): the support headers `mg_test_main.h`, `mg_temp_dir.h` and `mg_test_font.h` may include Qt framework headers and each other. The product-header rule is unchanged.
