@@ -89,3 +89,8 @@ per logical unit, with the WIP committed after each task.
   test-only `--test-runner`. See equivalence.md.
 - T014: tests/r6/runner/plant.py commits planted git roots with fixed dates, so both tools' planted roots share one
   driving commit and their content roots can be compared.
+
+## Phase 7: Convergence
+
+- [ ] T020 Start each entry runner through `mg_evidence_poll exec --spec` with a 7200 s timeout (the launch spec gains an optional `stderr` file so runner.log keeps evidence.py's stdout/stderr layout); a timeout gives runner_exit null and `runner timeout`; add a planted timeout case (test-only `--test-entry-timeout`) to evidence.r7_run_all per FR-004 (contradicts)
+- [ ] T021 Bring SC-002 in line with the recorded O2 decision (the MG-786 planted root E81..E87 covering every status and decision, with the 42-entry registry covered by the O1 plan comparison) and record it in the implementation notes per SC-002 (partial)
