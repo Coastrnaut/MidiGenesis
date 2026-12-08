@@ -271,7 +271,9 @@ additions (see FR-016).
   moved logic's own C++ test, or "speed only, registered value used" for a set that only shortened the run).
 - **FR-013**: The old Python tests MUST stay as the oracle until old and new verdicts are identical on the same inputs: the
   mutation run (MG-966 driver) runs old and new on every planted case and the baseline; the old file is deleted only in
-  the change that adds the replacement with this proof.
+  the change that adds the replacement with this proof. An old file that a `research.r7_equiv_eNN` harness imports
+  (its Sim class) is instead unregistered from its CTest name in that change and kept on disk until that harness
+  retires (divergence note); it is never run as the CTest of that name again.
 - **FR-014 (registration freeze)**: The change MUST NOT modify `scripts/experiments/frozen.json`, any file it pins,
   `scripts/experiments/multiplicity_registry.json`, the deviation-log registration rows or the pinned fixture JSONs
   (`tests/r6/e17/fixtures/seams-01_ignition.json` stays byte-identical); `freeze --check` prints OK before and after, and

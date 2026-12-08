@@ -67,3 +67,11 @@ E17 VARIANT_SET_SHA256, E43 control_value and the E02 brief_order site had condi
 planted input, the committed D variant set, or a residual describe check), CHK026 (the deviation-log registration rows
 were named but had no check; quickstart step 7 and FR-014 now name it), and a table cell in contracts/converted-tests.md
 that contained pipes. 31/31 met.
+
+## Review 2026-12-08 (implement on merged helpers)
+
+- [x] CHK032 Is the source of every planted run folder (built at test time, not captured) defined, including call order and run files? [Completeness, Spec Clarifications 2026-12-08, Plan Update 2026-12-08]
+- [x] CHK033 Is the expected-value rule for a constant the test cannot override stated, with the map row kind that records it? [Clarity, Spec Clarifications 2026-12-08]
+- [x] CHK034 Is the disposition of old checks on step-list behaviour (call order, keep_song, argv) defined with a named replacing mechanism? [Coverage, Spec Clarifications 2026-12-08]
+- [x] CHK035 Is the handling of old test files imported by research.r7_equiv_eNN harnesses stated without contradicting FR-013's deletion rule? [Consistency, Spec Divergence note]
+- [x] CHK036 Is the dependency on the pending MG-970 recorded with a park rule for any task that needs it? [Dependency, Spec Divergence note]

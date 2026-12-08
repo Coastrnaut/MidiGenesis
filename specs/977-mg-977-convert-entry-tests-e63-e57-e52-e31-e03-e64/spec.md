@@ -238,7 +238,9 @@ under its inverted condition in old and new.
   Every baseline and extra site of the annex is in the residual file or in an `unneeded` row naming the mechanism (override
   file, planted input, the moved logic's own C++ test, or "speed only, registered value used").
 - **FR-013**: The old tests stay as the oracle until old and new verdicts are identical on the same inputs (mutation run);
-  each old file is deleted only in the change that adds the replacement with the proof.
+  each old file is deleted only in the change that adds the replacement with the proof. An old file that a `research.r7_equiv_eNN` harness imports
+  (its Sim class) is instead unregistered from its CTest name in that change and kept on disk until that harness
+  retires (divergence note); it is never run as the CTest of that name again.
 - **FR-014 (registration freeze)**: No change to `scripts/experiments/frozen.json`, the files it pins,
   `scripts/experiments/multiplicity_registry.json`, the prompt files and sidecars E63 and E57 read
   (`scripts/experiments/prompt_attributes.json`, `scripts/experiments/holdout_attributes.json`, the protocol prompt files

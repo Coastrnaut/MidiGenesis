@@ -70,3 +70,11 @@ mechanisms), CHK027 (contract check block 5 did not require the missing-optional
 CHK028 (FR-014 named "the protocol prompt files" without paths and quickstart step 7 did not diff them; both now name
 docs/lab/engineering/protocol/prompts/tuning.json and holdout.json). Timeouts and PROCESSORS checked against
 tests/r6/experiments.cmake on main (CHK017). 33/33 met.
+
+## Review 2026-12-08 (implement on merged helpers)
+
+- [x] CHK034 Is the source of every planted run folder (built at test time, not captured) defined, including call order and run files? [Completeness, Spec Clarifications 2026-12-08, Plan Update 2026-12-08]
+- [x] CHK035 Is the expected-value rule for a constant the test cannot override stated, with the map row kind that records it? [Clarity, Spec Clarifications 2026-12-08]
+- [x] CHK036 Is the disposition of old checks on step-list behaviour (call order, keep_song, argv) defined with a named replacing mechanism? [Coverage, Spec Clarifications 2026-12-08]
+- [x] CHK037 Is the handling of old test files imported by research.r7_equiv_eNN harnesses stated without contradicting FR-013's deletion rule? [Consistency, Spec Divergence note]
+- [x] CHK038 Is the dependency on the pending MG-970 recorded with a park rule for any task that needs it? [Dependency, Spec Divergence note]
