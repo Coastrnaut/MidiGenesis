@@ -114,8 +114,6 @@ Json mockScript(const Grid& g, const std::string& fault) {
                                  {"replies", reply}})}});
 }
 
-const Json& orEmpty(const Json& v, const Json& empty) { return v.isNull() ? empty : v; }
-
 bool has(const Json& arr, const std::string& s) {
     if (!arr.isArray()) return false;
     for (const auto& x : arr.asArray())
