@@ -158,6 +158,13 @@ oracle without proof.
   the report is committed with every entry row, the path-map rows are committed and the check passes; `complete` (after
   research's confirmation and deviation-log rows) is required before the group is recorded `pass`. Recorded in the
   report's `Removal gate` line.
+- Q: A log quotes values computed on S inputs (E50's hand-run contrast). Does the report copy them? -> A: No. The row
+  says only that the extra run was identical and that its values stay in the log as not of record (condition 4).
+- Q: What does the Realise cell say for an entry with no `realise` helper? -> A: `n/a`; entries with a helper say
+  `identical` (with the comparison that showed it) or `differs` (then MG-965 keeps that entry's variant).
+- Q: How is the Failure paths cell written so the check can read it? -> A: the comma-separated record kinds the log
+  proves old = new, from `technical_failure`, `not_run`, `not_estimable`, `refused`; `not_estimable` only where the entry
+  defines one. A `pass` row must list at least `technical_failure` and `not_run`.
 
 ## Requirements *(mandatory)*
 
