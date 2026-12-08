@@ -12,8 +12,8 @@
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add e01.cpp, e07.cpp and e44.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp
-- [ ] T004 Capture real studio outputs on D inputs for condition 9: `snapshot --out .mid` (output.sha256), `smf diff --what events` (identical and different), `reproduce` (build), `metrics --seeds`, `export --format package`, `smf diff --what notes --drop-report`, `validity matrix --engine-family` (each family) and without the option, with a sha256 manifest in tests/evidence/entries/m3/captures/
+- [X] T003 Add e01.cpp, e07.cpp and e44.cpp to tools/evidence/CMakeLists.txt and one registration line each in tools/evidence/entries/entry.cpp
+- [X] T004 Capture real studio outputs on D inputs for condition 9: `snapshot --out .mid` (output.sha256), `smf diff --what events` (identical and different), `reproduce` (build), `metrics --seeds`, `export --format package`, `smf diff --what notes --drop-report`, `validity matrix --engine-family` (each family) and without the option, with a sha256 manifest in tests/evidence/entries/m3/captures/
 
 ## Phase 3: User Story 1 - E01 (P1)
 
@@ -41,21 +41,21 @@
 
 **Independent test**: `research.r7_equiv_e44`.
 
-- [ ] T017 [US3] Implement E44 constants and `describe` (SONGS, SEEDS, FAMILIES, FAMILY_COUNTS, COLLAPSED, DEDUP_LABEL, SEED, RESAMPLES, NULL_SHUFFLES, PLAN_SEED, CONTROL, TIMEOUT, DEVIATIONS; overridable SEEDS, RESAMPLES, NULL_SHUFFLES) in tools/evidence/entries/e44.cpp
-- [ ] T018 [US3] Implement E44 analysis: realisation rows, realisations.json, matrix.json, control and void branch, fast_ratio (summation order kept), cluster bootstrap, block (eigen profile, components 80/90 with 1e-12 slack, Kaiser, clusters, partners), shuffle null with RandomStream Fisher-Yates, stability and rand_index, recorded-plan stratum, family report, C19 census, dedup sensitivity, primary and outcome in tools/evidence/entries/e44.cpp
-- [ ] T019 [US3] Rewrite scripts/experiments/e44/analysis.py as a step list (binaries, catalog, per song/seed/family `validity matrix` with timeout 300, recorded plans per K5, steps.json, `entry analyze --entry E44`)
-- [ ] T020 [US3] Point tests/r6/e44/test_e44.py at the exported oracle (load path only)
-- [ ] T021 [P] [US3] Tests (T3 exact): four MG-897 families give 480 rows in 24 clusters on dev songs; default family byte-identical without the option; kept-declared cells counted; fast ratio equals the toolkit; describe, refusals, call-log extra and reordered call cases, overrides, key presence in tests/evidence/entries/m3/test_m3.cpp
-- [ ] T022 [US3] Equivalence step for E44: D (dev songs under the 24 names, RESAMPLES 200, NULL_SHUFFLES 50), P (void control, fewer than 2 songs, crash), class I (realisation hashes), not_run; register `research.r7_equiv_e44`
+- [X] T017 [US3] Implement E44 constants and `describe` (SONGS, SEEDS, FAMILIES, FAMILY_COUNTS, COLLAPSED, DEDUP_LABEL, SEED, RESAMPLES, NULL_SHUFFLES, PLAN_SEED, CONTROL, TIMEOUT, DEVIATIONS; overridable SEEDS, RESAMPLES, NULL_SHUFFLES) in tools/evidence/entries/e44.cpp
+- [X] T018 [US3] Implement E44 analysis: realisation rows, realisations.json, matrix.json, control and void branch, fast_ratio (summation order kept), cluster bootstrap, block (eigen profile, components 80/90 with 1e-12 slack, Kaiser, clusters, partners), shuffle null with RandomStream Fisher-Yates, stability and rand_index, recorded-plan stratum, family report, C19 census, dedup sensitivity, primary and outcome in tools/evidence/entries/e44.cpp
+- [X] T019 [US3] Rewrite scripts/experiments/e44/analysis.py as a step list (binaries, catalog, per song/seed/family `validity matrix` with timeout 300, recorded plans per K5, steps.json, `entry analyze --entry E44`)
+- [X] T020 [US3] Point tests/r6/e44/test_e44.py at the exported oracle (load path only)
+- [X] T021 [P] [US3] Tests (T3 exact): four MG-897 families give 480 rows in 24 clusters on dev songs; default family byte-identical without the option; kept-declared cells counted; fast ratio equals the toolkit; describe, refusals, call-log extra and reordered call cases, overrides, key presence in tests/evidence/entries/m3/test_m3.cpp
+- [X] T022 [US3] Equivalence step for E44: D (dev songs under the 24 names, RESAMPLES 200, NULL_SHUFFLES 50), P (void control, fewer than 2 songs, crash), class I (realisation hashes), not_run; register `research.r7_equiv_e44`
 
 ## Phase 6: User Story 4 - Evidence (P2)
 
-- [ ] T023 [US4] Write docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md, e44.md (oracle sha, inputs/classes, per-field verdicts, failure paths, constants census, code-identity fields, proposed path-map rows)
+- [X] T023 [US4] Write docs/lab/engineering/rounds/round7/equivalence/e01.md, e07.md, e44.md (oracle sha, inputs/classes, per-field verdicts, failure paths, constants census, code-identity fields, proposed path-map rows)
 - [X] T024 [US4] `freeze --check` OK and frozen texts byte-unchanged
 
 ## Phase 7: Polish
 
-- [ ] T025 Source check: three scripts 50-120 lines with no SMF/statistics/census functions (planted case fails)
+- [X] T025 Source check: three scripts 50-120 lines with no SMF/statistics/census functions (planted case fails)
 - [ ] T026 Final merge of main, one full Release ctest through the token, governance/docs ctest, checklists 0 unchecked (shared with MG-938 T026)
 
 ## Dependencies
@@ -78,21 +78,21 @@
 
 ## Added 2026-12-07 (lead rule, no silent defaults)
 
-- [ ] T027 Every studio key read in the entry .cpp files and step lists is required (no defaults, no dropped rows); a
+- [X] T027 Every studio key read in the entry .cpp files and step lists is required (no defaults, no dropped rows); a
   missing required key gives a technical failure with exit 5 naming key and file (fix-and-rerun in a run of record, never an
   exclusion); optional keys keep the old default exactly; one planted missing-key case per entry in
   tests/evidence/entries/m3/test_m3.cpp (FR-018)
-- [ ] T028 [US3] Port the C29-fixed E44 census and label behaviour once C29 is on main (FR-019), named in equivalence/e44.md
-- [ ] T029 Inventory every silent default in the old scripts of this feature (`.get(..., default)`, `or {}`, `or []`,
+- [X] T028 [US3] Port the C29-fixed E44 census and label behaviour once C29 is on main (FR-019), named in equivalence/e44.md
+- [X] T029 Inventory every silent default in the old scripts of this feature (`.get(..., default)`, `or {}`, `or []`,
   `or None`); class each key from the product emitter (required: written on every path; optional: src file:line of the
   omitting path and condition); add optional keys with citations to the contract and list every default with its class
   in the equivalence reports (condition 10, FR-018)
-- [ ] T030 [US2] Reader parity for E07 (FR-020): run old smf.py and `studio smf dump` / `smf diff --what notes` on studio
+- [X] T030 [US2] Reader parity for E07 (FR-020): run old smf.py and `studio smf dump` / `smf diff --what notes` on studio
   exports of D/S inputs and on planted malformed files (truncated track, bad running status, unmatched note-off, wrong
   chunk length) in tests/evidence/entries/m3/; table per file: old accepted?, old lost notes, new exit, new lost notes;
   equal counts required, any exit-5 refusal of an old-accepted file listed in equivalence/e07.md as a rule-driven
   difference awaiting research sign-off; a test fails if a counted-loss unit becomes unobserved without that listing
-- [ ] T031 Raise parity (FR-020, condition 5): for each old raise path of E07 (and E01/E44 where the old code raised),
+- [X] T031 Raise parity (FR-020, condition 5): for each old raise path of E07 (and E01/E44 where the old code raised),
   plant the input and compare the old record with the new exit-5 technical_failure record (crash stays crash, excluded
   stays excluded) in tests/evidence/entries/m3/; list the cases in the equivalence reports
 
@@ -118,10 +118,25 @@
 ## Phase 8: Convergence
 
 - [X] T032 Add the fifth recorded-input refusal case (`recorded.unlisted`) to the shared planted cases in tests/evidence/entries/m3/equiv_m3.py for E01 and E07 per SC-003 (partial)
-- [ ] T033 Implement E44 (e44.cpp constants/describe/analysis, the step list, oracle pointer for tests/r6/e44, captures of `validity matrix`, `research.r7_equiv_e44`, equivalence/e44.md) per FR-001, FR-006, FR-007, FR-014, FR-017, US3 (missing; open tasks T003, T004, T017-T023, T025, T027)
-- [ ] T034 Port the C29-fixed E44 census and labels once C29 is on main per FR-019 (missing; T028)
-- [ ] T035 Add E07 reader parity on planted malformed SMFs (truncated track, bad running status, unmatched note-off, wrong chunk length) with the per-file table in equivalence/e07.md per FR-020 (missing; T030)
-- [ ] T036 Add raise parity cases for E07 and E01 (old raise path vs new exit-5 technical-failure record) listed in the equivalence reports per FR-020 / condition 5 (missing; T031)
+- [X] T033 Implement E44 (e44.cpp constants/describe/analysis, the step list, oracle pointer for tests/r6/e44, captures of `validity matrix`, `research.r7_equiv_e44`, equivalence/e44.md) per FR-001, FR-006, FR-007, FR-014, FR-017, US3 (missing; open tasks T003, T004, T017-T023, T025, T027)
+- [X] T034 Port the C29-fixed E44 census and labels once C29 is on main per FR-019 (missing; T028)
+- [X] T035 Add E07 reader parity on planted malformed SMFs (truncated track, bad running status, unmatched note-off, wrong chunk length) with the per-file table in equivalence/e07.md per FR-020 (missing; T030)
+- [X] T036 Add raise parity cases for E07 and E01 (old raise path vs new exit-5 technical-failure record) listed in the equivalence reports per FR-020 / condition 5 (missing; T031)
 - [ ] T037 Run the final targeted tests after `git merge main` per T026 and the lead's targeted-test rule (partial)
 
 - Converge follow-up (2026-12-07): `recorded.unlisted` case added; harness runs on the slot build: r7_equiv_e03 OK (91 checks), r7_equiv_e64 OK (83), r7_equiv_e01 OK (82), r7_equiv_e07 OK (80).
+
+## Implementation notes, second pass (2026-12-07, lead decision: no split)
+
+- E44 done: tools/evidence/entries/e44.cpp (constants, describe, analysis, the `gate` step in m3step.cpp), the step list
+  scripts/experiments/e44/analysis.py (88 lines), tests/r6/e44/test_e44.py on the oracle export, captures
+  tests/evidence/entries/m3/real/validity_matrix*.json (the plain capture from the slot build, the four family
+  captures from tests/r6/e44/fixtures), `research.r7_equiv_e44` OK (148 checks) on the slot build, equivalence/e44.md.
+- T028: the oracle (dfef02cdb) already holds chore C29 (strict keys, "kept declared (no own-engine pick)"), so the port
+  carries it; planted missing own_engine/fallbacks/notes_sha256 give exit 5 (old: KeyError, not_run).
+- T030/T031: reader parity on four planted malformed SMFs and raise parity cases in equiv_m3.py (`e07_reader_parity`),
+  tables in equivalence/e07.md; two rule-driven differences (wrong chunk length, bad running status: old accepted, new
+  exit 5) are listed there for research sign-off. `r7_equiv_e07: OK (151 checks)`.
+- T029: the silent-default inventories are in equivalence/e01.md, e07.md and e44.md.
+- Divergence: E44's void-control branch is reachable only with a broken control path; it is ported and kept as the old
+  test's assertion on the oracle, not planted in the new harness.
