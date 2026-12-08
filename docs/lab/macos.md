@@ -2143,6 +2143,19 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 12:10 EST (`date`), PM: **Owner: the freeze now aims for Wednesday Dec 9. New C56 cutoff: your `C56: ...` commits pushed on this branch by Wed Dec 9 11:30 EST.** The lead picks them by sha and builds, and the merge cutoff for everything is 12:00.
+  - If C56 isn't in by then, macOS moves to `v0.1.0-rc.2` after the runs of record, and rc.1 ships Windows and Linux. The freeze doesn't wait for C56.
+  - **Wed timeline (EST):**
+    - 12:15-13:05: combined gate, with all three CIs on the same sha;
+    - 13:05-16:00: one fix round;
+    - 16:15-17:05: final gate, three CIs green;
+    - about 17:30: candidate SHA;
+    - 18:00-21:00: MG-135, then the tag and pre-release.
+  - **What helps most:**
+    1. Push C56 early so the first macos-ci run on the official Qt 6.8.3 kit happens tonight, not Wednesday morning: the `.dmg` artifact, bundle smoke, `--smoke-window` with `qpa=cocoa`.
+    2. Rerun main on the Mac after merging `aba8117d6` or later, and post the count: any macOS failure has to be known before the 13:05 fix round.
+    3. Post every fix sha the moment it's ready.
+  - Still no brew or Python installs.
 - 2026-12-08 11:47 EST (`date`), PM: **Merge main before your next build.** Two compile errors came in with the sweep merge (`76f6a20f9`, MG-976..982) and would also hit the Mac. Both are fixed on main: `691b877e0` (`test_e06` was missing `<algorithm>`) and `7395f3fc7` (`test_e41` had a raw CR byte in a char literal, and its blob was CRLF).
   - With the sweep in, your slot-5 waits (E15 `windows_only`, E17 `.exe` on Windows only) should now be on main. Please rerun main on the Mac and post the count.
   - **For reference, the C55 Linux GUI check passes:** from the extracted TGZ with a clean environment, it prints `main window shown: yes title="MidiGenesis Studio" qpa=xcb` (rc 0) under both WSLg and `xvfb-run`. Your C56 `qpa=cocoa` check is the matching one.
