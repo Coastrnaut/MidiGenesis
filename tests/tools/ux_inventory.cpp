@@ -476,7 +476,12 @@ MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
                 QWidget* m = QApplication::activeModalWidget();
                 if (!m) return;
                 if (!handled.contains(m)) {
+                    // MAC-TEST-026 D (fix round F5): forget a handled dialog once it is destroyed. The static QFileDialog
+                    // getters delete their dialog after exec(), and the allocator may hand the next dialog the same
+                    // address (seen on macOS: "Export production MIDI into" right after "Export production bundle
+                    // into" was taken for the old pointer and never recorded). Windows recorded both; unchanged there.
                     handled.insert(m);
+                    QObject::connect(m, &QObject::destroyed, &poll, [&handled, m] { handled.remove(m); });
                     dialogs.append(dialogRecord(m, currentEntry));
                 }
                 if (auto* dlg = qobject_cast<QDialog*>(m)) dlg->done(QDialog::Rejected);
@@ -504,6 +509,7 @@ MG_TEST_MAIN_ARGS(ux_inventory, int argc, char** argv) {
                 for (auto* w : QApplication::topLevelWidgets()) {
                     if (before.contains(w) || handled.contains(w) || !w->isVisible() || !qobject_cast<QDialog*>(w)) continue;
                     handled.insert(w);
+                    QObject::connect(w, &QObject::destroyed, &poll, [&handled, w] { handled.remove(w); });
                     dialogs.append(dialogRecord(w, currentEntry));
                     w->close();
                 }
