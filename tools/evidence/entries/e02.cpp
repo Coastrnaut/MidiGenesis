@@ -124,7 +124,7 @@ Json clean(const Json& x) {
     return x;
 }
 
-Json dbl(double x) { return Json(x); }
+[[maybe_unused]] Json dbl(double x) { return Json(x); }
 
 Json dblArray(const std::vector<double>& v) {
     Json a = Json::array();
