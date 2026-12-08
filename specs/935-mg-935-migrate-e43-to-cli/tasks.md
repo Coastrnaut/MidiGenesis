@@ -66,3 +66,9 @@ Setup -> Foundational (T003-T005) -> US1 (T006-T011) -> US2 (T012-T015) and US3 
 
 MVP = US1 (the step list and the analysis command on a planted root); then the equivalence proof (US2) and the
 pinned/constants safety (US3); the old script is never deleted here (removal group R).
+
+## Phase 7: Convergence
+
+- [ ] T023 Run `research.r7_equiv_e43`, `research.r6_e43` and `freeze --check` green after the final main merge per SC-005 (partial)
+- [ ] T024 Confirm docs/lab/engineering/rounds/round7/equivalence/e43.md verdicts against the green run and commit it per FR-012 (partial)
+- [ ] T025 Align FR-009's refusal name with the shared `entry.validation.override_fixed` (plan revision 4) per FR-009 (contradicts)
