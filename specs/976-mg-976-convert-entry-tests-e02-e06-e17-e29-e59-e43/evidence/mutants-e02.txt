@@ -1,0 +1,7 @@
+# MG-976 mutation run for E02 (mutation-run.cmake): one inverted planted input per assertion-map group, the same change
+# made in a scratch copy of the old test and through `--mutate <name>` in the converted test. Both sides must fail.
+e02|e02_primary-inv-1|e02|"theme": arm in ("flat", "looped", "theme")|"theme": arm in ("flat", "looped")
+e02|e02_rewrites-inv-1|e02|[0, 1], [0, 1], [0, 1], [0, 1], [1, 0], [1, 0], [1, 0], [1, 0]|[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]
+e02|e02_strata-inv-1|e02|(CLA, "claude-tools", "P002", 2026, True)|(CLA, "claude-tools", "P002", 2026, False)
+e02|e02_offline-inv-1|e02|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}
+e02|e02_dry_run-inv-1|e02|.replace("N_SEEDS = 5 ", "N_SEEDS = 1 ")|.replace("N_SEEDS = 5 ", "N_SEEDS = 2 ")|dry
