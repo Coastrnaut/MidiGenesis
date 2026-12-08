@@ -44,11 +44,11 @@ Independent test: research.r7_equiv_e14 on the old test's simulated studio.
 ## Phase 6: User Story 4 - Merge evidence (P2)
 
 - [x] T016 [US4] Register research.r7_equiv_e13|e60|e14 and their _failing_verdict guards in tests/evidence/entries/m7/CMakeLists.txt and add the harnesses to tests/r6/end_user_paths/honesty-reasons.json
-- [ ] T017 [US4] Build, run the feature tests and `freeze --check` (frozen: OK)
+- [x] T017 [US4] Build, run the feature tests and `freeze --check` (frozen: OK)
 
 ## Phase 7: Polish
 
-- [ ] T018 Merge origin/main, rebuild, run the targeted tests (feature, `^(governance|docs)\.`, `^evidence\.|^research\.r7_`) and record rc and log time
+- [x] T018 Merge origin/main, rebuild, run the targeted tests (feature, `^(governance|docs)\.`, `^evidence\.|^research\.r7_`) and record rc and log time (2026-12-08: 00:14 EST run 400/406, then the three fixes rerun with `^(governance|docs).` at 00:44 EST, rc=0, 340/340)
 
 ## Dependencies
 

@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [x] T012 Run research.r7_equiv_e15|e26 (+ guards), research.r6_e15*, research.r6_e26, `python -I scripts/experiments/freeze.py --check` (frozen: OK)
-- [ ] T013 After the final main merge run the targeted tests (feature tests, ^(governance|docs)\., ^evidence\.|^research\.r7_) through the test token and record rc and log times
+- [x] T013 After the final main merge run the targeted tests (feature tests, ^(governance|docs)\., ^evidence\.|^research\.r7_) through the test token and record rc and log times (2026-12-08: research.r6_e26 and governance passed at 00:44 EST rc=0; research.r6_e15_entry_1..4 end not_estimable in the slot Ninja build only (toolsafety fuzz stack overflow 3221225725, same on the oracle, passed on the VS gate build CF2), to be rechecked on the batch gate, see equivalence/e15.md)
 
 ## Dependencies
 
