@@ -59,6 +59,16 @@ is done. `/speckit-implement` reads these markers and does not change them.
 - [x] CHK026 Are the predecessor features and the possible earlier importer conversions (HA-HC) named? [Dependency, Spec §Assumptions]
 - [x] CHK027 Is the split proposal and its part boundary stated? [Assumption, Spec §Clarifications]
 
+## Refinement 2026-12-08
+
+- [x] CHK028 Is the removal gate restated consistently in Clarifications, FR-004 and the plan summary (MG-962 removal gate for removal, `complete` for recording)? [Consistency, Spec §FR-004, Plan]
+- [x] CHK029 Is the deviations forwarding target named with its arguments, and is the moved list consistent with it? [Consistency, Spec §Clarifications 2026-12-08, §FR-012]
+- [x] CHK030 Is the importer disposition order (oracle export for old tests, Context kept, exemption otherwise) stated with the rule that a name leaves only with all its importers? [Completeness, Spec §FR-010, Clarifications 2026-12-08]
+- [x] CHK031 Is the absent-mg_evidence contract of the entry form given with its exit code and message? [Clarity, Spec §Clarifications 2026-12-08]
+
 ## Notes
 
 - Evaluated right after generation; fixes applied to spec/plan before ticking.
+- Review 2026-12-08 (slot-1 group agent): 31/31 met. CHK007 re-read: the gate is now MG-962's removal gate (rows,
+  hex path-map commit, passing check), still a checkable fact; CHK011 re-read: the deviation names stay on the moved
+  list because the commands exist. tasks.md T001 is rewritten in the tasks step to the new gate.
