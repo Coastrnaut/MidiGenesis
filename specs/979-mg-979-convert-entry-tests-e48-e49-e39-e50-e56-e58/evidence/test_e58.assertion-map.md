@@ -1,4 +1,4 @@
-old: tests/r6/e58/test_e58.py assertions: 24 new: tests/r6/e58/test_e58.cpp
+old: tests/r6/e58/test_e58.py assertions: 25 new: tests/r6/e58/test_e58.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry run: if(TARGET midigenesis_ws))
 
 Subject: `mg_evidence entry describe|analyze --entry E58` (subprocess), fed the recorded run folders of
@@ -10,6 +10,7 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 81 | `def check(self, *a)` stub of the simulated studio (now: no assertion, fake studio removed) | analysis | E58-081 | equivalent |
 | 88 | "midigenesis_ws (new: retired: simulated studio assert, fake studio removed)" | analysis | E58-088 | equivalent |
 | 111 | "bounded dry run: the planted analysis has the line to bound (new: N_SEEDS is fixed; the bound is the one-seed runner list)" | analysis | E58-111 | equivalent |
 | 120 | "(multi-line condition)" | analysis | E58-120 | exact |

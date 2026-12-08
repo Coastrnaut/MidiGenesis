@@ -1,4 +1,4 @@
-old: tests/r6/e56/test_e56.py assertions: 26 new: tests/r6/e56/test_e56.cpp
+old: tests/r6/e56/test_e56.py assertions: 27 new: tests/r6/e56/test_e56.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry run: if(TARGET midigenesis_ws))
 
 Subject: `mg_evidence entry describe|analyze --entry E56` (subprocess), fed the recorded run folders of
@@ -10,6 +10,7 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 107 | `def check(self, *a)` stub of the simulated studio (now: no assertion, fake studio removed) | analysis | E56-107 | equivalent |
 | 114 | "midigenesis_ws (new: retired: simulated studio assert, fake studio removed)" | analysis | E56-114 | equivalent |
 | 139 | "a1 (new: retired: simulated studio call-shape assert)" | analysis | E56-139 | equivalent |
 | 140 | "--seed (new: retired: simulated studio call-shape assert)" | analysis | E56-140 | equivalent |

@@ -17,3 +17,5 @@ Map rows (map-lint.txt) vs sites: see map-lint.txt and the line above (second fi
 - e48, e49, e50: every site mapped (rows = sites).
 - e39: 29 rows for 29 sites; the 21 listed lines are line drift (C29/C35 moved the old file after the map's revision).
 - e56 (26 rows, 27 sites) and e58 (24 rows, 25 sites): the one unmapped site of each is the fake studio's `def check(self, *a)` stub (e56 old 107, e58 old 81), which the rule counts and e48 maps as `equivalent (fake studio removed)`. Open: add that one row to each map (a gap of one stub row each, no assertion lost); left for the lead's decision because it lowers no count of real assertions.
+
+Follow-up 2026-12-08 (T036): the stub rows are added. e56 map 27 rows (declared 27, row old 107 -> E56-107) and e58 map 25 rows (declared 25, row old 81 -> E58-081), kind equivalent (fake studio removed); both ids were already in the programs' kRetired arrays (test_e56.cpp:261, test_e58.cpp:244), once each. Rows now equal the MG-966 site count for all six entries. map-lint.txt is not re-run in this no-run sweep; the combined gate round re-runs it.
