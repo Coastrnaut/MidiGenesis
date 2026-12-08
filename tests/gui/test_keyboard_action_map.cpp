@@ -82,7 +82,7 @@ void driveAccessPath(QMainWindow& w, const QString& path) {
         // (Fusion); wait for it before the next key. Where it opened at once (Windows) the wait returns immediately.
         if (auto* m = qobject_cast<QMenu*>(popup); m && QApplication::activePopupWidget() == m && m->activeAction() &&
                                                     m->activeAction()->menu())
-            QTest::qWaitFor([m] { return QApplication::activePopupWidget() != m; }, 2000);
+            (void)QTest::qWaitFor([m] { return QApplication::activePopupWidget() != m; }, 2000);  // the next step checks it
     }
     QVERIFY2(!QApplication::activePopupWidget(), qPrintable("menu still open after " + path));
 }
