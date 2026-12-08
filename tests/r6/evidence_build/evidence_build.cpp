@@ -314,16 +314,17 @@ void afterProducts(const Ctx& c, const fs::path& scratch) {
         const Strings needles = {std::string("r6-") + "holdout", std::string("holdout-") + "backup"};
         std::vector<fs::path> files = {c.bins.source / "scripts/experiments/evidence.py"};
         std::error_code ec;
-        for (const char* dir : {"tools/evidence", "tests/r6/evidence_build", "tests/r6/hb"})
-            for (const auto& de : fs::directory_iterator(c.bins.source / dir, ec))
-                if (de.is_regular_file()) {
-                    const auto ext = de.path().extension().string();
-                    if ((std::string(dir) == "tools/evidence" && (de.path().filename() == "freeze.cpp" ||
-                                                                 de.path().filename() == "build_record.cpp" ||
-                                                                 de.path().filename() == "build_commands.cpp")) ||
-                        (std::string(dir) != "tools/evidence" && (ext == ".cpp" || ext == ".h" || ext == ".py")))
-                        files.push_back(de.path());
-                }
+        const fs::path toolDir = c.bins.source / "tools" / "evidence";  // the migrated freeze and build-check code
+        for (const fs::path& dir : {toolDir, c.bins.source / "tests/r6/evidence_build", c.bins.source / "tests/r6/hb"}) {
+            ec.clear();
+            for (auto it = fs::directory_iterator(dir, ec); !ec && it != fs::directory_iterator(); it.increment(ec)) {
+                if (!it->is_regular_file()) continue;
+                const auto name = it->path().filename().string(), ext = it->path().extension().string();
+                if (dir == toolDir ? (name == "freeze.cpp" || name == "build_record.cpp" || name == "build_commands.cpp")
+                                   : (ext == ".cpp" || ext == ".h" || ext == ".py"))
+                    files.push_back(it->path());
+            }
+        }
         std::string hits;
         for (const auto& f : files) {
             const std::string t = hb::readText(f);
