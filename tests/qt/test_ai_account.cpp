@@ -58,6 +58,10 @@ void TestAiAccount::cleanupTestCase() {
 }
 
 void TestAiAccount::removalDeletesTheCredentialManagerEntry() {
+#if !defined(_WIN32)
+    QSKIP("Windows Credential Manager only: off Windows no test writes to a real Keychain or Secret Service; the other "
+          "slots cover the service with an in-memory store");
+#endif
     auto store = std::make_shared<WindowsCredentialStore>();
     const QString target = fakeTarget();
     targets_ << target;
