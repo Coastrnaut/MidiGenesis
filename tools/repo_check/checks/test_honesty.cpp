@@ -128,7 +128,8 @@ int run(const Context& ctx) {
                 const auto [it, fresh] = byProgram.emplace(matchKey(key), entries.size());
                 if (!fresh)
                     rep.defect(reasonsShown, e.line,
-                               "program '" + key + "' is in reasons '" + entries[it->second].id + "' and '" + e.id + "'");
+                               "program '" + key + "' is in reasons '" +
+                                   (it->second < entries.size() ? entries[it->second].id : e.id) + "' and '" + e.id + "'");
             }
         }
         entries.push_back(std::move(e));
