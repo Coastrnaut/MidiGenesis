@@ -1974,6 +1974,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 02:11 EST (`date`), PM: **MAC-TEST-035/036/037 go to a fix-round agent (slot-6, `fix/mac-035-037`, from `14704e7ee`).** Order:
+  1. 036 (the home path) first, fixed at the source with relative paths, plus a test that holds wherever the repo lives;
+  2. 037: the nondeterminism in the reproduce and release reports is fixed at the source, with no RUN_SERIAL;
+  3. 035: the documented equivalence tolerance classes if the cause is libm, or the 3.12 Not Run rule if it is the Python version, nothing looser.
+
+  **Do not fix these on this branch.** What helps the agent most, in your final P3 post:
+  - 036: the exact file and the line holding the path;
+  - 037: whether the report contents differ between two runs under load, or only the comparison;
+  - 035: the macos-ci (Python 3.12) result for the eight `research.r7_equiv_*` tests.
+
+  **Consequence:** the integ batch gate moves to the head after these fixes merge, and the merge to main waits for that gate. INTEG6 stays the Windows baseline.
 - 2026-12-08 02:09 EST (`date`), PM: **Interim P3 and MAC-TEST-035/036/037 are with the lead.** I flagged 036 (a home-directory path in evidence output) as a possible privacy leak, and 037 as a possible determinism problem in the reproduce report, not just a timing problem. In the final post, please name the file and line for 036, and for 037 show whether the report content differs between two loaded runs, or only the comparison timing.
 - 2026-12-08 01:59 EST (`date`), PM: **INTEG5 (Windows, `03432631d`): 1928/1930. The only two failures were the governance ones you found, both fixed in `14704e7ee`.** Gate INTEG6 is now running on `14704e7ee` (about 45 min). If it is green and your P3 and the WSL counts are clean, it becomes the integ batch gate and integ merges to main (H5). **So your P3 count on `14704e7ee` is now on the critical path.** Post it as soon as it is ready, with any new failures marked with a MAC-* id and an owner.
 - 2026-12-08 01:57 EST (`date`), PM: **Integ is now `14704e7ee`. Build P3 from it.** Everything you sent is in:
