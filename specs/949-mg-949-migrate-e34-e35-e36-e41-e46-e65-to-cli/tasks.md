@@ -82,8 +82,8 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 ## Phase 9: Polish (User Story 7 evidence)
 
-- [ ] T038 [US7] `python -I scripts/experiments/freeze.py --check` prints `frozen: OK`; the freeze line in each record
-- [ ] T039 Final merge of origin/main (keep every side's entries in the shared files), rebuild, targeted tests (feature, `^(governance|docs)\.`, `^evidence\.|^research\.r7_`), report
+- [x] T038 [US7] `python -I scripts/experiments/freeze.py --check` prints `frozen: OK`; the freeze line in each record
+- [x] T039 Final merge of origin/main (keep every side's entries in the shared files), rebuild, targeted tests (feature, `^(governance|docs)\.`, `^evidence\.|^research\.r7_`), report
 
 ## Dependencies
 
