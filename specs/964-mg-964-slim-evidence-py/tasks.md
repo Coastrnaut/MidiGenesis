@@ -75,3 +75,11 @@ MVP is US1 (forwarding plus the driver); US2 and US3 complete the importer conve
 - T013: left to the lead's batch gate. The expected exits of tests/r6/evidence_slim/cases.txt were derived from the old
   code (Fail sites) and two hand-run forms, not from a driver run (the driver run was not allowed in the agent slot):
   read the gate log of research.r7_evidence_slim first if it fails.
+
+## Phase 7: Convergence
+
+- [ ] T015 Move evidence.py's `import hashlib` and `import zipfile` lines (hash and zip sites of governance.r7_thin_wrappers) into the `# BEGIN kept evidence.py` region, or name them in thin_wrappers_retained.txt, so no logic site stays outside the named exemptions per FR-011 (partial)
+- [ ] T016 Record MG-964 `pass` only once equivalence-report.md says `Report status: complete`: the removal ran under the report's `Removal gate:` line while the status was `in-progress`, which FR-004 words as "only after complete"; if research's completion changes a path-map row of a removed name, restore that name as a named exemption per FR-004 (contradicts)
+- [ ] T017 Read research.r7_evidence_slim's batch-gate log and correct any tests/r6/evidence_slim/cases.txt expected exit (derived from the old code's Fail sites, not from a driver run) per SC-002, FR-005 (partial)
+- [ ] T018 Check each of the 125 silent-default rows of evidence-slim.md against the line of its C++ port (the table names the ported function, not the line) and correct any class other than 1 per FR-007 (partial)
+- [ ] T019 Add tests/governance/r7/no_duplicate_checks/moved.txt rows for the 141 names removed from evidence.py that have a path-map row, as MG-963 did for run_experiment.py and studio.py, per FR-004 (missing)
