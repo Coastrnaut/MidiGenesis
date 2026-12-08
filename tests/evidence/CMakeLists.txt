@@ -130,6 +130,18 @@ if(Python3_EXECUTABLE)
                          PASS_REGULAR_EXPRESSION "r7_build_record_parity: OK")
 endif()
 
+# MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
+# the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
+if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core
+   AND TARGET midigenesis)
+    add_test(NAME evidence.r7_run_entry
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_entry_check.py"
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>")
+    set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
+endif()
+
 # MG-912: results write/check and cards fold/check against evidence.py on planted roots (oracle.py per folder).
 if(Python3_EXECUTABLE)
     add_test(NAME evidence.r7_results
