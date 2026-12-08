@@ -176,7 +176,10 @@ MG_TEST_MAIN_ARGS(r6_e46, int argc, char** argv) {
         zero.plants[1].zero = {8, 1, "critic"};
         e = analyze(exe, "E46", build(work, zero));
         c.check(str(at(e.result(), "outcome")) == "support" &&
-                    same(at(e.result(), "secondary.stage_slopes.critic.left_out"), "[{\"census\":1,\"notes\":64,\"median_ms\":0.0}]"),
+                    size(at(e.result(), "secondary.stage_slopes.critic.left_out")) == 1 &&
+                    same(at(e.result(), "secondary.stage_slopes.critic.left_out[0].census"), "1") &&
+                    same(at(e.result(), "secondary.stage_slopes.critic.left_out[0].notes"), "64") &&
+                    near(at(e.result(), "secondary.stage_slopes.critic.left_out[0].median_ms"), 0.0),
                 "E46-15", "a zero median left out of the fit and listed: " + str(at(e.result(), "secondary.stage_slopes.critic.left_out")));
         Case drop{"drop"};
         drop.plants[2].drop = {64, 4, "critic"};
