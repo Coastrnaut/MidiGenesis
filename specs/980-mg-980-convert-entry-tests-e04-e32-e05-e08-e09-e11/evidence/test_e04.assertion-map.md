@@ -38,3 +38,17 @@ Refusal cases are graded by stage (the catalog stage for a build without lab det
 | 243 | "bounded real run: primary over 2 songs" | analysis | E04-196 | exact |
 | 258 | "planted dry run -> not_run: method_not_validated" | analysis | E04-206 | exact |
 | 264 | "every entry method is validated in validated_methods.json (or MG-721 not merged):  ->" | analysis | E04-208 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e04)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 123: RESAMPLES unneeded: the RESAMPLES test override (200) is passed to `entry analyze` (E04-R02 shows it refused in registered mode)
+site 128: folds unneeded: the folds are describe constants and the recorded cases; E04-021 checks 12 + 12 disjoint, reproducible folds
+site 129: folds unneeded: as site 128: E04-021 checks the folds through the result
+site 131: negative_targets unneeded: retired pure-function check (kRetired E04-negative-targets): E04-013 checks the source (a) and (c) negatives on the recorded cases
+site 184: auc_row unneeded: the AUC rows are the C++ analysis (e04.cpp), read through the result of the crash case (E04-036)
+site 191: mg286_plans unneeded: the MG-286 plans of the chore C36 cases are recorded in the run folders (recorded/cases), so no loader is patched (E04-040, E04-042)
+site 193: mg286_plans unneeded: restores the patch of site 191; nothing to restore with recorded run folders
+site 208: BRIEFS, USE_TRANSFORMS, LEVELS unneeded: the bound of the chore C36 case is in its recorded run folder (E04-017)
+site 220: BRIEFS, USE_TRANSFORMS, LEVELS unneeded: restores the registered sizes after site 208; E04-001 reads them from `entry describe` and E04-050 runs the loader case on its recorded folder

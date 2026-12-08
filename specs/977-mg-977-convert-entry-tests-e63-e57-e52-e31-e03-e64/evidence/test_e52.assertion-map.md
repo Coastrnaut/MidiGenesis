@@ -49,3 +49,22 @@ port (governance.r6_stats_parity covers the methods); here they are read through
 | 232 | "(multi-line condition)" | analysis | E52-258 | exact |
 | 240 | "bounded dry run: a valid result" | analysis | E52-268 | exact |
 | 244 | "bounded dry run: passages estimated:  calls" | analysis | E52-271 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e52)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 92: upper_tail unneeded: moved to the stats port; E52-118 reads the power note of the result
+site 94: mde_binomial unneeded: moved to the stats port; E52-118 reads the MDE note of the result
+site 99: SPLIT, PRIMARY_BARS, RESAMPLES, FOLLOW_BAR unneeded: passed as test overrides to `entry analyze` (E52-146)
+site 134: BAR_P0 unneeded: the support case is a recorded case with BAR_P0 0.80 (E52-133, E52-138)
+site 136: BAR_P0 unneeded: restores site 134; nothing to restore (E52-001 reads 0.90 from `entry describe`)
+site 172: SPLIT unneeded: the registered SPLIT test is read from `entry describe` (E52-001)
+site 175: materialise unneeded: the materialised fixtures and their frozen hashes are the recorded run folders (E52-B00)
+site 182: scored_result unneeded: the scored result is the analysis result of the changed-hash case (E52-185)
+site 188: kappa unneeded: retired (kappa helper, now in e52.cpp), read through the result (E52-192)
+site 190: kappa unneeded: retired, read through the result (E52-194)
+site 192: relation unneeded: retired (partial-credit relation helper), read through the result (E52-196)
+site 193: relation unneeded: as site 192 (E52-196)
+site 194: correct unneeded: retired (correct helper, section 12 ties and null), read through the result (E52-196)
+site 195: correct unneeded: as site 194 (E52-196)

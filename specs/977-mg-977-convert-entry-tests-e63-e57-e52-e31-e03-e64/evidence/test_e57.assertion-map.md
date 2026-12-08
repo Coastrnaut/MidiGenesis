@@ -35,3 +35,10 @@ calls are the step list's plan), E57-191 for the step list's derangement (Python
 | 243 | "a crashed stand-in is excluded and leaves the census incomplete" | analysis | E57-243 | exact |
 | 247 | "US1-4 sources absent -> not_estimable, no studio call" | analysis | E57-247 | exact |
 | 252 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E57-252 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e57)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 188: derangement unneeded: retired: the derangement is step-list Python, checked by research.r7_equiv_e57 (E57-191)
+site 189: derangement unneeded: as site 188 (E57-191)

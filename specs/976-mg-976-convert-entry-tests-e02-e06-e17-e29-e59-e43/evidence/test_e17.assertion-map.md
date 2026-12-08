@@ -91,3 +91,13 @@ Notes: E17-001/002 read the constants through `entry describe` (the old file imp
 result check` in place of the runner's Python validation; E17-180 reads the step list's import lines as text; E17-093 is
 the planted form described above (the old raised KeyError, the new exit 5 entry.missing_key naming the key and file).
 New checks beyond the old file: E17-B00, E17-060 (C13 raw.json with the failed unit kept), E17-K01, E17-R01/R02, E17-F.
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e17)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 274: realise unneeded: the realisations are recorded studio replies in tests/r6/e17/recorded; E17-031 and E17-032 read them
+site 380: VARIANT_SET_SHA256 unneeded: the variant-set check runs on recorded cases without the planted variants (E17-073)
+site 383: VARIANT_SET_SHA256 unneeded: the planted variant set is a recorded case (E17-074)
+site 396: VARIANT_SET_SHA256 unneeded: the tampered variant set is a recorded case; E17-R02 checks the VARIANT_SET_SHA256 override is refused in registered mode
+site 400: VARIANT_SET_SHA256 unneeded: restores site 396; nothing to restore

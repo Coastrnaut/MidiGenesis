@@ -51,3 +51,12 @@ refusals are graded by stage (`--stage route`, E32-010-<n>, one check per droppe
 | 342 | "C35 the stripped copy has no declaration (new: retired: no Python module left to strip)" | analysis | E32-c35-stripped-module | equivalent |
 | 348 | "C35 result.json byte-identical (new: retired: no Python module left to strip)" | analysis | E32-c35-stripped-module | equivalent |
 | 350 | "C35 manifest raw_tables carries the reason (new: the declared raw-table reason)" | analysis | E32-002 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e32)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 168: folds unneeded: the folds are describe constants (E32-001 checks the E04 fold seed)
+site 199: RESAMPLES unneeded: the RESAMPLES test override (200) is passed to `entry analyze` (E32-R02 shows it refused in registered mode)
+site 213: folds unneeded: retired (E32-folds-e04-module): the folds are describe constants; E32-001 checks the E04 fold seed
+site 216: folds unneeded: as site 213

@@ -26,3 +26,9 @@ old file is kept on disk and registered):
 | 165 | "crash excluded and listed" | analysis | E65-11 | exact |
 | 167 | "no song create -> not_estimable after the catalog" | analysis | E65-12 | exact |
 | 172 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E65-OFFLINE | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e65)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 119: BRIEFS unneeded: the BRIEFS test override (main-01, main-02, kOverrides) is passed to `entry analyze`

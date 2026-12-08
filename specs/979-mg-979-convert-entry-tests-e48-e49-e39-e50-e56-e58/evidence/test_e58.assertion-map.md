@@ -34,3 +34,9 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 | 195 | "US1-4 recorded sources absent -> not_estimable with the sources, no studio call" | analysis | E58-195 | exact |
 | 198 | "crash excluded, listed, incomplete census" | analysis | E58-198 | exact |
 | 204 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E58-204 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e58)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 177: variance_split unneeded: the default run with a metric planted null reads variance.json (varianceBlock, E58-177, E58-179)

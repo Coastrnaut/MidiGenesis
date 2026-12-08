@@ -53,3 +53,19 @@ C++ analysis graded by the cases.
 | 261 | "bounded dry run: 5 parameters x 2 songs" | analysis | E03-200 | exact |
 | 262 | "bounded dry run: swing, velocity and density follow the set value on this build" | analysis | E03-202 | exact |
 | 265 | "bounded dry run: 128 realisations" | analysis | E03-204 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e03)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 138: edit_plan unneeded: retired pure-function check (kRetired E03-edit-energy): the plan edits are `studio plan set`, covered by the studio plan suites; the recorded cases grade the edited plans
+site 141: edit_plan unneeded: retired pure-function check (kRetired E03-edit-tension): the plan edit is `studio plan set`, covered by the studio plan suites
+site 143: edit_plan unneeded: retired pure-function check (kRetired E03-edit-density): the plan edit is `studio plan set`, covered by the studio plan suites
+site 146: edit_plan unneeded: retired pure-function check (kRetired E03-edit-velocity): the plan edit is `studio plan set`, covered by the studio plan suites
+site 149: edit_plan unneeded: retired pure-function check (kRetired E03-probe-drums): the probe drum track is part of `studio plan set`; E03-018 counts the probe tracks of the recorded cases
+site 152: edit_plan unneeded: retired pure-function check (kRetired E03-probe-swing): the swing probe track is part of `studio plan set`; E03-018 counts it on the recorded cases
+site 154: edit_plan unneeded: retired pure-function check (kRetired E03-edit-cross): the interaction arm is two `studio plan set` edits, graded by the recorded cases
+site 157: measure unneeded: retired pure-function check (kRetired E03-measure-swing): the swing measure is the C++ analysis, graded by the recorded cases (E03-003)
+site 159: measure unneeded: retired pure-function check (kRetired E03-measure-velocity): the drum-channel velocity measure is the C++ analysis, graded by the recorded cases (E03-018)
+site 160: tension_index unneeded: retired pure-function check (kRetired E03-tension-index): the tension index is the C++ analysis, graded by the recorded cases
+site 192: SONGS unneeded: the SONGS test override (six recorded songs, kSongs) replaces the module edit; E03-020 and the US1/US2 rows run on it

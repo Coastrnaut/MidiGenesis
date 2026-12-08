@@ -44,7 +44,7 @@ void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir)
     const auto doc = r7e::parse(mgh::readBytes(a.recorded / "roots" / (name + ".json")));
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
-        if (const auto* s = f.find("src")) bytes = mgh::readBytes(a.src / s->text);
+        if (const auto* s = f.find("src")) bytes = r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")));
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / r7e::text(f.find("blob"))), "@WORK@",
                                           dir.generic_string()),
@@ -60,7 +60,8 @@ void rootRows(mgh::Report& r, const r7e::Args& a, const std::string& id) {
         const auto doc = r7e::parse(mgh::readBytes(de.path()));
         for (const auto& f : doc.find("files")->items) {
             ++rows;
-            const bool ok = f.find("src") ? mgh::sha256File(a.src / f.find("src")->text) == r7e::text(f.find("sha256"))
+            const bool ok = f.find("src") ? mgh::sha256Hex(r7e::recordedSource(a.src / f.find("src")->text,
+                                                                       r7e::text(f.find("sha256")))) == r7e::text(f.find("sha256"))
                                           : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / r7e::text(f.find("blob"))) ==
                                                                   r7e::text(f.find("sha256"));
             r.check(ok, id, de.path().filename().string() + ": " + r7e::text(f.find("path")) + " source");

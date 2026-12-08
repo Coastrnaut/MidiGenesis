@@ -28,3 +28,22 @@ planted root. Counting rule (FR-003): every `c.expect(` and `assert` site. Every
 | 163 | "runner dry run: arms not run" | analysis | E26-019 | exact |
 | 167 | "deviations D1-D4 written to deviations.md" | analysis | E26-020 | exact |
 | 168 | "no studio call in the dry run" | analysis | E26-021 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e26)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 71: control_check unneeded: the control pair is two planted copies of arm A's run folder with their own tokens; the analysis's own control check is read from the result (E26-001)
+site 74: release_problems unneeded: planted arm bundles; the analysis's census (census.json) shows no control file in them (E26-002)
+site 75: judge unneeded: `entry analyze --entry E26 --mode dry` on planted arms judges them (E26-003)
+site 90: judge unneeded: as site 75 on the changed-file case (E26-008)
+site 100: judge unneeded: as site 75 with lineage records planted (E26-009)
+site 106: judge unneeded: as site 75 on the A_repeat case (E26-010)
+site 110: judge unneeded: as site 75 on the not_run case (E26-011)
+site 116: judge unneeded: as site 75 on the impure control (E26-012)
+site 119: judge unneeded: as site 75 on the missed control (E26-013)
+site 122: plant_control unneeded: the control token is planted by the test into the arm folder (E26-014)
+site 124: judge unneeded: as site 75 (E26-014)
+site 131: judge unneeded: as site 75 on the failed arm (E26-015)
+site 137: judge unneeded: as site 75 on the clean-room case (E26-016)
+site 143: judge unneeded: as site 75 on the damaged bundle (E26-017)
