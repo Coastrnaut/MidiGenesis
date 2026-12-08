@@ -204,7 +204,6 @@ def case_transcript(a, work):
     shutil.rmtree(tam, ignore_errors=True)
     for name in ("s", "p"):
         lines = (old / name / "transcript.jsonl").read_bytes().split(b"\n")[:-1]
-        flipped = lines[1].replace(b'"stdout_sha256":"', b'"stdout_sha256":"f', 1).replace(b'"stdout_sha256":"f', b'"stdout_sha256":"', 0)
         k = lines[1].index(b'"stdout_sha256":"') + 17
         flipped = lines[1][:k] + (b"0" if lines[1][k:k + 1] != b"0" else b"1") + lines[1][k + 1:]
         copies = {"untouched": lines, "flipped": [lines[0], flipped] + lines[2:],
@@ -220,7 +219,7 @@ def case_transcript(a, work):
                 v = json.loads(run("new", args, a)[1])
                 if v.get("result", {}).get("outcome") != "verified":
                     problems.append(f"untouched copy {d.name} does not verify: {v}")
-            elif kind != "untouched":
+            else:
                 v = json.loads(run("new", args, a)[1])
                 planted(f"tampered copy {d.name}", v.get("result", {}).get("outcome") == "chain_broken")
     planted("a changed transcript byte", tree_diff({"t": b"a"}, {"t": b"b"}) == ["t"])
@@ -290,7 +289,6 @@ def case_replay(a, work):
 
 def case_new_experiment(a, work):
     root = work / "exp-root"
-    fields = None
 
     def fill(folder: Path, cost: str):
         text = (folder / "prereg.md").read_text(encoding="utf-8")
@@ -351,7 +349,6 @@ def case_new_experiment(a, work):
         if not lock.is_file():
             problems.append(f"{tool}: no lock for the valid draft")
     planted("a changed scaffold byte", tree_diff({"prereg.md": b"a\r\n"}, {"prereg.md": b"a\n"}) == ["prereg.md"])
-    del fields
 
 
 def main():
