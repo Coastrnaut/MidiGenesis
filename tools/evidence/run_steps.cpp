@@ -60,7 +60,7 @@ std::string stemOf(const fs::path& p) {
     return name.substr(0, name.size() - suf.size());
 }
 
-bool exists(const fs::path& p) {
+bool pathExists(const fs::path& p) {
     std::error_code ec;
     return fs::exists(p, ec);
 }
@@ -131,12 +131,12 @@ std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg
                                  const mg::Json& seed, const mg::Json& model, const mg::Json& command,
                                  const std::vector<std::string>& sources) {
     const fs::path path = resolvePath(pathFromUtf8(pathText));
-    if (isKept(s, path) || !exists(path)) return std::nullopt;
+    if (isKept(s, path) || !pathExists(path)) return std::nullopt;
     fs::path dest = songPath(s, arm, unit, seed, lowerAscii(suffixOf(path)));
     if (!samePath(resolvePath(dest), path)) {
         const fs::path base = dest;
         int n = 2;
-        while (exists(dest)) {
+        while (pathExists(dest)) {
             dest = base.parent_path() / pathFromUtf8(stemOf(base) + "_" + std::to_string(n) + suffixOf(base));
             ++n;
         }
@@ -147,17 +147,17 @@ std::optional<fs::path> keepSong(State& s, const std::string& pathText, const mg
     std::vector<std::pair<fs::path, std::string>> kept = {{dest, midi ? "midi" : "source"}};
     for (const auto& srcText : sources) {
         const fs::path src = pathFromUtf8(srcText);
-        if (!exists(src) || samePath(resolvePath(src), path)) continue;
+        if (!pathExists(src) || samePath(resolvePath(src), path)) continue;
         const std::string tail = isDir(src) ? ".project" : (suffixOf(src) == ".json" ? ".plan.json" : suffixOf(src));
         const fs::path to = dest.parent_path() / pathFromUtf8(stemOf(dest) + tail);
-        if (!exists(to)) {
+        if (!pathExists(to)) {
             copyAny(src, to);
             kept.push_back({to, "source"});
         }
     }
     const fs::path index = s.songsDir / "index.csv";
     std::string text;
-    if (!exists(index))
+    if (!pathExists(index))
         text += csvRow({mg::Json("file"), mg::Json("kind"), mg::Json("experiment"), mg::Json("arm"), mg::Json("unit"),
                         mg::Json("seed"), mg::Json("model"), mg::Json("sha256"), mg::Json("command")});
     for (const auto& [p, kind] : kept) {
