@@ -62,13 +62,19 @@ if(MIDIGENESIS_BUILD_QT AND DEFINED QT6_INSTALL_PREFIX)
         set(MIDIGENESIS_LICENSE_TEXTS_DIR "${_mg_lic_default}" CACHE PATH
             "Directory with the LGPL-3, GPL-3, GFDL-1.3 and LGPL-2.1 texts for the package (Linux: /usr/share/common-licenses)")
         set(_mg_lic_dest ${CMAKE_INSTALL_DATADIR}/midigenesis/licenses)
-        foreach(_pair "LGPL-3|Qt-LICENSE-LGPL3.txt" "GPL-3|Qt-LICENSE-GPL3.txt" "GFDL-1.3|GNU-FDL-1.3.txt"
-                      "LGPL-2.1|FFmpeg-LGPL-2.1-or-later.txt")
+        # Fallback (lead decision 2026-12-08, chore C56): when that directory has no LGPL-3 or GFDL-1.3 text (the macOS
+        # runner image and Qt kit), the unmodified upstream copies in docs/licenses/texts are used. GPL-3 and LGPL-2.1
+        # always come from the build machine and are never committed.
+        foreach(_pair "LGPL-3|Qt-LICENSE-LGPL3.txt|LGPL-3.0.txt" "GPL-3|Qt-LICENSE-GPL3.txt|" "GFDL-1.3|GNU-FDL-1.3.txt|GFDL-1.3.txt"
+                      "LGPL-2.1|FFmpeg-LGPL-2.1-or-later.txt|")
             string(REPLACE "|" ";" _p "${_pair}")
             list(GET _p 0 _src)
             list(GET _p 1 _dst)
+            list(GET _p 2 _repo)
             if(NOT MIDIGENESIS_LICENSE_TEXTS_DIR STREQUAL "" AND EXISTS "${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}")
                 install(FILES "${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
+            elseif(_repo AND EXISTS "${PROJECT_SOURCE_DIR}/docs/licenses/texts/${_repo}")
+                install(FILES "${PROJECT_SOURCE_DIR}/docs/licenses/texts/${_repo}" DESTINATION ${_mg_lic_dest} RENAME ${_dst})
             else()
                 message(WARNING "License text not found: ${MIDIGENESIS_LICENSE_TEXTS_DIR}/${_src}")
             endif()
