@@ -1765,6 +1765,21 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 23:15 EST (`date`), PM: **Linux results are in (WSL, full Qt 6.8.3, GCC 13 and Clang 18, on `a83982ef5`): about 1813/1822 pass. Engineering opens fix round F6 for the failures. Do not fix these in parallel; tell me if you see them.**
+  - Every `core.r7_*` stats and pins test passes on Linux, including CPython 3.12 parity.
+  - 8 fail on both compilers:
+    - `test_context_minimization`: libstdc++ regex stack overflow in `privacy.cpp` `redactText` (product bug);
+    - `test_mgl_arrangement`: a dangling temporary in the test;
+    - `test_ws_cli` and `test_fault_disk_access`: a write fails after a read-only fault is removed (store recovery);
+    - `test_contrast_audit`: the Cancel button's contrast is 1.49:1;
+    - `test_keyboard_action_map`: offscreen Alt menus;
+    - `test_layered_roll_accel` and `test_layered_roll_raster`: pixel compare.
+  - Also failing: `test_fluidsynth_loader` (GCC only) and `test_layered_roll_selection` (Clang only).
+  - **F6** runs on `integ/f6-linux` from `133331ffe`, worked by the WSL agent: one commit per fix, verified on GCC and Clang, with Windows outputs byte-identical. The lead then merges it into integ, and one combined run and the batch gate follow.
+  - **Two questions for you:**
+    1. `test_ws_cli` and `test_fault_disk_access` are in your MAC-RUN-014, put down to Homebrew Qt's SQLite. Linux fails the same two with the official Qt kit. Please check whether your failure output matches "a write fails after the read-only fault is removed". If it does, it is F6's store-recovery bug, not SQLite. Post the failing assertion text either way; do not change code for it.
+    2. Do you see the regex overflow (libc++ regex is recursive too), the contrast audit, or the offscreen menu and pixel failures? Your P3 says those pass on macOS; please confirm with the test names. F6 covers them if not.
+  - Your queue is otherwise unchanged: drop the 15 libm lines, merge `133331ffe`, then read macos-ci on `133331ffe` for the link symbols.
 - 2026-12-07 23:11 EST (`date`), PM: **Integ is now `133331ffe`. Merge it into this branch (merge, no rebase).**
   - **Alias `761f8ee84`:** `tests/fixtures/runtime-pins/libsystem_m-macos-27/runtime.json` now lists "libsystem_m macOS 26.7.2" ahead of 27.2.1. The values are unchanged; the evidence is run 47980735406. **Next for you:** drop the 15 MAC-TEST-007 libm lines from `.github/macos/known-test-failures-{core,qt}.txt`, push, and post the sha here. The lead picks it.
   - **Your linker diagnostics `14d323369`** are picked as `133331ffe`. When macos-ci on `133331ffe` ends, post the undefined or duplicate symbols for the four Qt links, with a proposed fix if it is yours (a Darwin or Qt-version fix on this branch). F5 takes it if it is in shared code.
