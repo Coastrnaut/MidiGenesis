@@ -1,0 +1,19 @@
+{
+ "command": "budget set",
+ "content_hash": "76c416a92ab7ca1c987796be53367360d09dcee38baa40a692d958e299d5ecb7",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "limits": {
+   "max_cost_usd": 0.0,
+   "max_input_tokens": 0,
+   "max_output_tokens": 0,
+   "max_requests": 6
+  },
+  "outcome": "opened",
+  "session": "studio"
+ },
+ "revision": "rev_01a25445-4b9e-7c98-b2c9-f42042d6c703",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

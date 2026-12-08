@@ -19,6 +19,8 @@ set(_failures 0)
 macro(fail msg)
     message(STATUS "FAIL: ${msg}")
     math(EXPR _failures "${_failures} + 1")
+    # Also counted globally: a fail() called inside a function only changes that function's _failures.
+    set_property(GLOBAL APPEND PROPERTY test_fail_log "+")
 endmacro()
 
 function(studio exe out_var rc_var)
@@ -215,11 +217,19 @@ function(expect_refusal label code err)
 endfunction()
 expect_refusal("no input" 2 studio.usage.input lab seam-table --seeds 1 --mode default)
 expect_refusal("mid input" 2 studio.usage.input_format lab seam-table --input "${WORK}/snap-11.mid" --seeds 1 --mode default)
-expect_refusal("no seeds" 2 studio.usage.seeds lab seam-table --input "${_p0}" --mode default)
+# A missing --seeds and an unknown --mode are refused by the catalog's parameter check first (studio.usage.params,
+# exit 2). These two checks were never counted before the fail() counting fix (2026-12-08); lead decision: the
+# catalog stays (Windows bytes) and the MG-921 contract wording gets an amendment note.
+expect_refusal("no seeds" 2 studio.usage.params lab seam-table --input "${_p0}" --mode default)
 expect_refusal("bad seeds" 2 studio.usage.seeds lab seam-table --input "${_p0}" --seeds "1,,2" --mode default)
 expect_refusal("repeated seed" 2 studio.usage.seeds lab seam-table --input "${_p0}" --seeds "3,3" --mode default)
-expect_refusal("bad mode" 2 studio.usage.mode lab seam-table --input "${_p0}" --seeds 1 --mode melody-only)
+expect_refusal("bad mode" 2 studio.usage.params lab seam-table --input "${_p0}" --seeds 1 --mode melody-only)
 
+get_property(_fail_log GLOBAL PROPERTY test_fail_log)
+list(LENGTH _fail_log _fail_count)
+if(_fail_count GREATER _failures)
+    set(_failures ${_fail_count})
+endif()
 if(_failures GREATER 0)
     message(FATAL_ERROR "r7_seam_table_cli: ${_failures} failure(s)")
 endif()

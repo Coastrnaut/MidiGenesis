@@ -5,6 +5,7 @@ record). Scripted mocks only, offline, 0 USD."""
 import ast
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -12,7 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e34" / "analysis.py"
+# MG-949 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m8/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e34" / "analysis.py"
 MANIFEST = EP.REPO / "tests" / "fixtures" / "r6" / "injection" / "manifest.json"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import run_experiment as RE  # noqa: E402

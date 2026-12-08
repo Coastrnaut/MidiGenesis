@@ -1,0 +1,147 @@
+{
+ "command": "album duplicates",
+ "content_hash": "00d604296c4ce0c3a0b975cfcd69258c20772bede333adac2410473dc86f718e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "album": {
+   "hash": "4fd14da7e367bd8d5f7f5e41a91d38a915ff234aae6c91787bf8b7727b69a968",
+   "number": 3,
+   "token": "a3-4fd14da7e367bd8d5f7f5e41a91d38a915ff234aae6c91787bf8b7727b69a968",
+   "tracks": 2
+  },
+  "note": "a similarity measurement with declared motif uses masked, not a judgement of originality or merit",
+  "order": [
+   "t1",
+   "t2"
+  ],
+  "outcome": "clear",
+  "report": {
+   "detector": {
+    "guard_version": "mg-746/1",
+    "library": "shared detector library",
+    "mask": "whole uses (every type except fragmented) of each declared bible motif, located by mg.album.motif_map/1",
+    "representations_version": "mg-743/1",
+    "spans": "one pitched track inside one declared section, else inside consecutive 8-bar spans",
+    "voices": "all"
+   },
+   "masked": [],
+   "min_span_set": 8,
+   "motifs": [
+    {
+     "name": "RIFF",
+     "status": "searched"
+    }
+   ],
+   "not_measured": [],
+   "pairs": [
+    {
+     "a": "t1",
+     "b": "t2",
+     "flags": [],
+     "reference": {
+      "a_vs_b": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "b_vs_a": {
+       "hit_tracks": [],
+       "max_overlap": 0.0,
+       "outcome": "clear"
+      },
+      "detector": "near_literal_ngram",
+      "role": "reference only; never part of the verdict",
+      "threshold": 0.35,
+      "version": "mg-085/1"
+     },
+     "span_max": {
+      "contour": 0.25,
+      "interval": 0.0,
+      "onset": 0.875
+     },
+     "spans_compared": 768,
+     "spans_too_small": 672,
+     "verdict": "clear",
+     "whole": [
+      {
+       "containment_a_in_b": 0.0,
+       "containment_b_in_a": 0.0,
+       "known": true,
+       "n": 6,
+       "representation": "interval",
+       "resemblance": 0.0,
+       "shared": 0,
+       "size_a": 425,
+       "size_b": 317,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.15841584158415842,
+       "containment_b_in_a": 0.11347517730496454,
+       "known": true,
+       "n": 6,
+       "representation": "contour",
+       "resemblance": 0.07079646017699115,
+       "shared": 16,
+       "size_a": 101,
+       "size_b": 141,
+       "unit": "steps",
+       "version": "mg-743/1"
+      },
+      {
+       "containment_a_in_b": 0.06048387096774194,
+       "containment_b_in_a": 0.25862068965517243,
+       "known": true,
+       "n": 2,
+       "representation": "onset",
+       "resemblance": 0.05154639175257732,
+       "shared": 15,
+       "size_a": 248,
+       "size_b": 58,
+       "unit": "bars",
+       "version": "mg-743/1"
+      }
+     ]
+    }
+   ],
+   "schema": "mg.album.duplicates/1",
+   "statement": "A similarity measurement over the shared detector library, with declared bible-motif uses masked. Not a judgement of originality, copyright or merit.",
+   "thresholds": [
+    {
+     "n": 6,
+     "representation": "interval",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": 0.75,
+     "status": "provisional",
+     "unit": "steps",
+     "whole": 0.55
+    },
+    {
+     "n": 6,
+     "representation": "contour",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": 0.55,
+     "status": "provisional",
+     "unit": "steps",
+     "whole": 0.55
+    },
+    {
+     "n": 2,
+     "representation": "onset",
+     "rule": "flag when a whole-song resemblance or a track-span containment is at least the threshold",
+     "span": null,
+     "span_note": "onset spans are measured, never flagged: accompaniment rhythms of unrelated frozen songs reach 1.0",
+     "status": "provisional",
+     "unit": "bars",
+     "whole": 0.65
+    }
+   ],
+   "verdict": "clear"
+  }
+ },
+ "revision": "rev_01a2544f-0823-7cb2-8c0a-e2a3197b5b54",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

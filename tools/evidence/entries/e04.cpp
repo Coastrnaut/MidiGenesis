@@ -609,7 +609,7 @@ struct E04 {
                     continue;
                 }
                 const std::string lp = "cases/" + c.id + "/labels.json";
-                const auto bytes = readBytes(work / pathFromUtf8(c.id) / "labels.json");
+                const auto bytes = readRunInput(in, out, lp);  // MG-943 T003: listed in inputs_read
                 if (!bytes) throw AnalysisError("FileNotFoundError", "[Errno 2] No such file or directory: '" + lp + "'");
                 const auto doc = parseJson(*bytes);
                 if (!doc) throw AnalysisError("JSONDecodeError", lp + " is not JSON");

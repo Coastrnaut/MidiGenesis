@@ -1,0 +1,445 @@
+{
+ "command": "critique consistency",
+ "content_hash": "79488cf34eb2f8a9b6e8a4353bd25811e691a539e4d0b335b135b34f582c8d4e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "basis": "stability of located findings when their local facts do not change; not musical judgement",
+  "metrics": [
+   "melody.stepwise_ratio",
+   "melody.leap_recovery",
+   "interval.gap_fill",
+   "harmony.dissonance_rate",
+   "harmony.chord_tone_ratio",
+   "rhythm.accent_alignment"
+  ],
+  "mock": {
+   "cost_usd": 0.0,
+   "label": "mock",
+   "maps_differing": 0,
+   "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "note": "a flip is a property of the typicality design (findings are flagged by deviation from the song median), not a defect",
+  "outcome": "measured",
+  "pairs": [
+   {
+    "flips": 2,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 48
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 48
+     },
+     {
+      "flips": 1,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 27
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 10
+     }
+    ],
+    "rate": 0.01105,
+    "seed_a": 20261203,
+    "seed_b": 20261204,
+    "unchanged": 181
+   },
+   {
+    "flips": 0,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 47
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 48
+     },
+     {
+      "flips": 0,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 35
+     },
+     {
+      "flips": 0,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 11
+     }
+    ],
+    "rate": 0.0,
+    "seed_a": 20261203,
+    "seed_b": 20261205,
+    "unchanged": 189
+   },
+   {
+    "flips": 1,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 48
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 47
+     },
+     {
+      "flips": 0,
+      "metric": "interval.gap_fill",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 26
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 11
+     }
+    ],
+    "rate": 0.005435,
+    "seed_a": 20261203,
+    "seed_b": 20261206,
+    "unchanged": 184
+   },
+   {
+    "flips": 19,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 51
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 49
+     },
+     {
+      "flips": 18,
+      "metric": "interval.gap_fill",
+      "unchanged": 23
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 27
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 12
+     }
+    ],
+    "rate": 0.101064,
+    "seed_a": 20261203,
+    "seed_b": 20261207,
+    "unchanged": 188
+   },
+   {
+    "flips": 2,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 46
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 47
+     },
+     {
+      "flips": 1,
+      "metric": "interval.gap_fill",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 28
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 8
+     }
+    ],
+    "rate": 0.01105,
+    "seed_a": 20261204,
+    "seed_b": 20261205,
+    "unchanged": 181
+   },
+   {
+    "flips": 1,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 51
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 48
+     },
+     {
+      "flips": 1,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 14
+     }
+    ],
+    "rate": 0.005348,
+    "seed_a": 20261204,
+    "seed_b": 20261206,
+    "unchanged": 187
+   },
+   {
+    "flips": 16,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 52
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 49
+     },
+     {
+      "flips": 15,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 27
+     },
+     {
+      "flips": 0,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 1,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 11
+     }
+    ],
+    "rate": 0.085561,
+    "seed_a": 20261204,
+    "seed_b": 20261207,
+    "unchanged": 187
+   },
+   {
+    "flips": 1,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 46
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 46
+     },
+     {
+      "flips": 0,
+      "metric": "interval.gap_fill",
+      "unchanged": 27
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 26
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 14
+     }
+    ],
+    "rate": 0.005405,
+    "seed_a": 20261205,
+    "seed_b": 20261206,
+    "unchanged": 185
+   },
+   {
+    "flips": 17,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 47
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 45
+     },
+     {
+      "flips": 16,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 29
+     },
+     {
+      "flips": 1,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 9
+     }
+    ],
+    "rate": 0.095506,
+    "seed_a": 20261205,
+    "seed_b": 20261207,
+    "unchanged": 178
+   },
+   {
+    "flips": 17,
+    "per_metric": [
+     {
+      "flips": 0,
+      "metric": "harmony.chord_tone_ratio",
+      "unchanged": 51
+     },
+     {
+      "flips": 0,
+      "metric": "harmony.dissonance_rate",
+      "unchanged": 46
+     },
+     {
+      "flips": 17,
+      "metric": "interval.gap_fill",
+      "unchanged": 22
+     },
+     {
+      "flips": 0,
+      "metric": "melody.leap_recovery",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "melody.stepwise_ratio",
+      "unchanged": 26
+     },
+     {
+      "flips": 0,
+      "metric": "rhythm.accent_alignment",
+      "unchanged": 12
+     }
+    ],
+    "rate": 0.092896,
+    "seed_a": 20261206,
+    "seed_b": 20261207,
+    "unchanged": 183
+   }
+  ],
+  "precision": 0.005,
+  "repeat_identity": {
+   "first_difference": null,
+   "identical": true
+  },
+  "schema": "mg.critique.consistency/1",
+  "seeds": [
+   20261203,
+   20261204,
+   20261205,
+   20261206,
+   20261207
+  ],
+  "threshold": 0.15,
+  "totals": {
+   "flips": 76,
+   "rate": 0.041237,
+   "unchanged": 1843
+  }
+ },
+ "revision": "rev_01a25440-ead5-7e67-b6cb-acff5dafb2f9",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

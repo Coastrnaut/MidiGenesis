@@ -1,0 +1,21 @@
+{
+ "command": "mgl fuzz",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "cases": 50,
+  "cases_requested": 50,
+  "compiled": 0,
+  "finding_list": [],
+  "findings": 0,
+  "mode": "bytes",
+  "outcome": "clean",
+  "parsed": 1,
+  "refused": 1,
+  "seed": 20261204
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

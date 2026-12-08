@@ -4,6 +4,7 @@ repository's runner on a planted root with the slot's binaries (a dry run, never
 import ast
 import importlib.util
 import json
+import os
 import re
 import sys
 import tempfile
@@ -12,7 +13,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e14" / "analysis.py"
+# MG-947 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m7/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e14" / "analysis.py"
 CONTRACT = EP.REPO / "specs" / "777-mg-777-e14-mocked-provider-fault-grid" / "contracts" / "e14-grid.md"
 # MG-656 data model: the keys a schedule entry may carry per fault class (call, fault, latency_ms, cost_usd always)
 CLASS_KEYS = {"rate_limited": {"http_status", "retry_after_ms"}, "server_error": {"http_status"},
