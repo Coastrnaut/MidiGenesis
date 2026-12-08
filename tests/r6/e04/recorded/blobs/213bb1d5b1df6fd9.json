@@ -1,0 +1,38 @@
+{
+ "groups": [
+  {
+   "cases": [
+    {
+     "id": "main-01-transpose-L1",
+     "level": 1,
+     "seed": 20262204
+    },
+    {
+     "id": "main-01-transpose-L2",
+     "level": 2,
+     "seed": 20262204
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-02",
+     "file": "tests/fixtures/r6/main/songs/main-02.mgl",
+     "id": "a-main-01-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "rnb",
+     "file": "tests/fixtures/mgl/genres/rnb.mgl",
+     "id": "b-main-01-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-01",
+   "song_file": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "transform": "transpose"
+  }
+ ],
+ "mg286": "MG-286 evidence absent from this checkout: .autonomy/evidence/mg286/claude, .autonomy/evidence/mg286/qwen"
+}

@@ -1,0 +1,1 @@
+{"ok": true, "result": {"schema": "mg.corpus.records/1", "count": 2, "records": [{"id": "rec-x", "source": "p1-claude", "plan_file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl", "plan_sha256_ok": true}, {"id": "rec-y", "source": "mg286-qwen", "plan_file": "tests/fixtures/mgl/genres/lofi_hiphop.mgl", "plan_sha256_ok": false}]}}

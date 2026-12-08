@@ -56,6 +56,7 @@ set(_allowed
     # MG-976..982 (Round 7 HD/HE) converted dry runs: they copy a synthetic source list into a planted root; they never
     # read the recorded sources.
     tests/r6/e02/test_e02_dry_run.cpp
+    tests/r6/e04/test_e04_dry_run.cpp
     tests/r6/e07/test_e07_dry_run.cpp
     tests/r6/e29/test_e29_dry_run.cpp
     tests/r6/e44/test_e44_dry_run.cpp
