@@ -36,7 +36,7 @@
 ## Phase 6: Polish
 
 - [ ] T013 Property snapshot after the change and `props-compare` against T001 in specs/972-mg-972-convert-runner-process/evidence/properties-branch.txt
-- [ ] T014 Run `^(governance\.r6_runner_.*|governance\.r6_test_lists_per_area|governance\.r6_runner|governance\.r6_claim_table_rules_frozen)$`, `^(governance|docs)\.` and governance.r7_test_oracle_allowlist; update docs/lab/engineering/rounds/round8/round8-inventory-draft.md only if it names a deleted file as pending (no other doc edits)
+- [ ] T014 Confirm `git diff main -- tests/r6/runner/fixtures tests/r6/process/test-names-before-split.txt` is empty (FR-007); run `^(governance\.r6_runner_.*|governance\.r6_test_lists_per_area|governance\.r6_runner|governance\.r6_claim_table_rules_frozen)$`, `^(governance|docs)\.` and governance.r7_test_oracle_allowlist; update docs/lab/engineering/rounds/round8/round8-inventory-draft.md only if it names a deleted file as pending (no other doc edits)
 
 ## Dependencies
 
