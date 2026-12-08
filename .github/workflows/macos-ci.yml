@@ -107,6 +107,12 @@ jobs:
           { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
             echo "QT_PLUGIN_PATH=$qt/plugins"; } >> "$GITHUB_ENV"
           echo "$qt/bin" >> "$GITHUB_PATH"
+          # MAC-CI-003: the macOS 26 SDK has no AGL framework, but Qt 6.8.3's FindWrapOpenGL.cmake still links
+          # "-framework AGL" (newer Qt dropped it), so every program linking Qt Gui failed: "ld: framework 'AGL' not found".
+          # Drop that link line in the CI kit (each run; the cached kit is left as installed).
+          f="$qt/lib/cmake/Qt6/FindWrapOpenGL.cmake"
+          sed -i '' -E '/target_link_libraries\(.*[Aa][Gg][Ll]/d' "$f"
+          if grep -nE 'target_link_libraries\(.*[Aa][Gg][Ll]' "$f"; then echo "::warning::AGL still named in $f"; fi
       - name: Restore compiler cache (newest merged cache, else this shard's newest)
         uses: actions/cache/restore@v4
         with:
@@ -280,6 +286,12 @@ jobs:
           { echo "QT_ROOT_DIR=$qt"; echo "Qt6_DIR=$qt/lib/cmake/Qt6"; echo "CMAKE_PREFIX_PATH=$qt";
             echo "QT_PLUGIN_PATH=$qt/plugins"; } >> "$GITHUB_ENV"
           echo "$qt/bin" >> "$GITHUB_PATH"
+          # MAC-CI-003: the macOS 26 SDK has no AGL framework, but Qt 6.8.3's FindWrapOpenGL.cmake still links
+          # "-framework AGL" (newer Qt dropped it), so every program linking Qt Gui failed: "ld: framework 'AGL' not found".
+          # Drop that link line in the CI kit (each run; the cached kit is left as installed).
+          f="$qt/lib/cmake/Qt6/FindWrapOpenGL.cmake"
+          sed -i '' -E '/target_link_libraries\(.*[Aa][Gg][Ll]/d' "$f"
+          if grep -nE 'target_link_libraries\(.*[Aa][Gg][Ll]' "$f"; then echo "::warning::AGL still named in $f"; fi
       # actions/cache matches an entry by key AND path, so every shard cache is restored at the path it was saved from
       # (.sccache) and moved aside before the next one; the merge step then joins them.
       - name: Restore shard cache 0
@@ -325,6 +337,9 @@ jobs:
       # Every target is built (-k 0); only the targets listed in .github/macos/known-build-failures.txt may fail.
       - name: Build Release (known macOS gaps may fail, nothing else)
         run: |
+          if grep -l -- '-framework AGL' build/ci/*.ninja; then
+            echo "::error::The configured build still links -framework AGL (MAC-CI-003 patch of the Qt kit did not apply)"; exit 1
+          fi
           set +e
           cmake --build build/ci --config Release -- -k 0 > "$RUNNER_TEMP/build.log" 2>&1
           status=$?
