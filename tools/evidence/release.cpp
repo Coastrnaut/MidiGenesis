@@ -952,6 +952,9 @@ Command releaseCommand() {
         a.bundle = args.value("bundle");
         a.python = args.value("python");
         a.runner = args.value("runner");
+        // usage before refusals, as evidence.py (argument checks precede any path check)
+        if (action == "assemble" && (a.binRoot ? 1 : 0) + (a.devBin ? 1 : 0) + (a.run ? 1 : 0) != 1)
+            throw EvidenceError(kExitUsage, "evidence.usage.release", "assemble needs exactly one of --bin-root, --dev-bin, --run");
         // not --root: the repository itself holds the fixture sets
         for (const char* opt : {"out", "registry", "bin-root", "dev-bin", "run", "reproduce-build", "manuscript", "studio",
                                 "release", "bundle", "runner"})
@@ -960,8 +963,6 @@ Command releaseCommand() {
                     throw EvidenceError(kExitRefused, r->code, r->message);
         Json doc;
         if (action == "assemble") {
-            if ((a.binRoot ? 1 : 0) + (a.devBin ? 1 : 0) + (a.run ? 1 : 0) != 1)
-                throw EvidenceError(kExitUsage, "evidence.usage.release", "assemble needs exactly one of --bin-root, --dev-bin, --run");
             doc = releaseAssemble(a);
         } else {
             doc = releaseCheck(a);
