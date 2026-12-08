@@ -29,13 +29,15 @@ provider only (0 USD, never resent); no attribution lines or home paths in commi
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add the `inputs_read` envelope list (studio-written files read from inside the run folder, with sha256;
+- [X] T003 Add the `inputs_read` envelope list (studio-written files read from inside the run folder, with sha256;
   outside the run folder refused exit 7 `entry.refused.outside_run`) to tools/evidence/entries/entry.h/entry.cpp and
   list it in the runner manifest in scripts/experiments/run_experiment.py, unless M1 already provides it
   Note (2026-12-07, resumed in slot-1): not added (reversible lead decision, e04.md): E04 reads labels.json only from the run folder's cases/<id>/ path that the analysis builds itself, and E56/E58 need none; open.
-- [ ] T004 Unit tests for T003 in tests/evidence/entries/test_entries.cpp (inside path accepted and listed, outside path
+  Note (2026-12-08, slot-1): done: EntryOutput::inputsRead and readRunInput() in tools/evidence/entries/entry.h/.cpp (lexically normalised path inside the run folder, listed with its sha256; absolute, root-named, empty, '.' or escaping paths refused exit 7 entry.refused.outside_run; an absent file is not listed); `entry analyze` returns `inputs_read`; e04.cpp reads labels.json through it; scripts/experiments/run_experiment.py lists inputs_read in the manifest when non-empty. research.r7_equiv_e04 checks the listed paths and hashes equal the run's cases/*/labels.json. The C++ runner (mg_evidence run) does not list it yet (follow-up, amendments/001.md).
+- [X] T004 Unit tests for T003 in tests/evidence/entries/test_entries.cpp (inside path accepted and listed, outside path
   refused)
   Note (2026-12-07, resumed in slot-1): open with T003.
+  Note (2026-12-08, slot-1): done: tests/evidence/entries/test_entries.cpp (evidence.r7_entries_unit): inside path read and listed with sha256, normalised form listed, absent file nullopt and unlisted, '../', escaping, empty, '.' and absolute paths refused exit 7 and never listed.
 
 ## Phase 3: User Story 1 - E50 and E04 as short step lists (P1)
 
@@ -93,10 +95,11 @@ provider only (0 USD, never resent); no attribution lines or home paths in commi
   fail; registered method seeds handled per MG-942 R12
   Note (2026-12-07): E50 part done as research.r7_equiv_e50 (OK only when every check holds; FAIL: lines fail the test; planted differing case detected); E04 open.
   Note (2026-12-07, resumed in slot-1): E04 part done as research.r7_equiv_e04 (OK only when every check holds; planted differing case detected).
-- [ ] T015 [US2] Failure paths per entry (technical failure, not_estimable, not_run) old vs new, same records and unit
+- [X] T015 [US2] Failure paths per entry (technical failure, not_estimable, not_run) old vs new, same records and unit
   class; a planted raising statistic gives "analysis_error: <type>"; E50 freeze sizing still not_sized (freeze --check)
   Note (2026-12-07): E50 failure paths done (validate/repair exclusions, missing-key exit 5, MG-909 exit 7, extra/reordered calls); planted raising statistic and E04 open.
   Note (2026-12-07, resumed in slot-1): E04 failure paths compared (plant timeout/crash, refused plantings, no occurrence, broken detect pairing, missing command, single song); a raising statistic is unreachable on these inputs (e04.md); the runner end of R8 is checked in research.r7_equiv_e32. Open only for a planted raising case.
+  Note (2026-12-08, slot-1): done: the R8 test-mode throw hook (`__raise` test override, entry.cpp; refused in registered mode like every override) gives exit 1 entry.analysis_error "<type>: planted raise"; raising_case in tests/r6/e50/test_e50_entry.py (stats.cluster_mean_t raises on the old side) and tests/r6/e04/test_e04_entry.py (old.stats.cluster_mean_t) compare the old raise with the hook through the real runner Context: same exception type, same not_run "analysis_error: <type>" record. Freeze sizing unchanged (freeze --check).
 - [X] T016 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e50.md and e04.md: inputs and classes, per-field
   verdicts (no S estimates), constants census, silent-default census with citations, failure-path records, code-identity
   fields (plan.json addition), path-map proposals, the E04 pre-run-row gap (research S8); unproven items as deviations
@@ -145,8 +148,10 @@ MVP: E50 (fewer adaptive branches once the stages exist), then E04. Commit per t
 
 ## Phase 7: Convergence
 
-- [ ] T024 Run E50's S class with the full code registry and RESAMPLES 200 on the three dev songs (old vs new through
+- [X] T024 Run E50's S class with the full code registry and RESAMPLES 200 on the three dev songs (old vs new through
   the runner, contrasts compared) and record the verdict in docs/lab/engineering/rounds/round7/equivalence/e50.md per
   plan: inputs S (partial)
-- [ ] T025 Check in research.r7_equiv_e50's bounded dry run that the new run's manifest lists raw.json in raw_tables
+  Note (2026-12-08, slot-1): done: `test_e50_entry.py --full-s` (manual, never in ctest) runs S with the full code registry and RESAMPLES 200 on the three dev songs, old vs new through the runner; verdict recorded in docs/lab/engineering/rounds/round7/equivalence/e50.md.
+- [X] T025 Check in research.r7_equiv_e50's bounded dry run that the new run's manifest lists raw.json in raw_tables
   with its sha256, as the old run's does, per T018 / FR pinned raw table (partial)
+  Note (2026-12-08, slot-1): done: bounded_dry_runs in tests/r6/e50/test_e50_entry.py checks old and new manifests' raw_tables are equal and name raw.json with its sha256 when the run writes it.

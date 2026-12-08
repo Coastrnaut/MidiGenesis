@@ -43,8 +43,14 @@ stdout byte for byte on reproduced, timing-only, a planted value, a planted tabl
 missing build folder and no `--build-dir`; the run-of-record guard; committed hashes unchanged) and the four
 governance.r6_reproduce_* cases run once per tool. Declared: the re-run is `mg_evidence run-all` (with `--python` and
 `--runner` passed through), the output folder name is volatile, a run-all summary without `outcome` exits 5, an
-`--out` at or under a run of record is refused (exit 2), `--root` defaults to the current folder. Part 2 (tracks and
-causes, FR-009..FR-013) is the proposed MG-954b. Report: specs/954-mg-954-mg-evidence-reproduce/equivalence.md.
+`--out` at or under a run of record is refused (exit 2), `--root` defaults to the current folder. Report:
+specs/954-mg-954-mg-evidence-reproduce/equivalence.md.
+
+Part 2 (tracks and causes, FR-009..FR-013): `mg_evidence reproduce --track A|B|C [--causes FILE]` writes
+reproduce-track.json (midigenesis.r7.reproduce_track.v1) and leaves reproduce-report.json and stdout byte-equal to the
+run without `--track`; classes through MG-907's equiv_classes.h. Proof: `evidence.r7_reproduce_tracks` (six planted
+track cases against reproduction-rules.md, the report unchanged by `--track` under A, B and C, refusals, one planted
+failing verdict). Record: specs/954-mg-954-mg-evidence-reproduce/amendments/001.md.
 
 ## Release (MG-955)
 

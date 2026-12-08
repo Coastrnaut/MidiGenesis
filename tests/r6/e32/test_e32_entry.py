@@ -28,6 +28,26 @@ from tmpclean import cleanup_temp  # noqa: E402
 import run_experiment as RX  # noqa: E402
 
 NEW = EP.REPO / "scripts" / "experiments" / "e32" / "analysis.py"
+# T015 (D9 captures, condition 9): real studio recordings of the step list on a planted root (development songs
+# tests/fixtures/mgl/genres placed as main-01..main-24, a planted pair fixture and one development album brief), dry,
+# slot build, offline, under tests/evidence/entries/e32/ with a sha256 manifest; written with --capture (never by
+# ctest). Every studio key e32.cpp reads is checked against them (EP.Captures); `fingerprint` is not listed: this build
+# never emits it (e32.cpp keeps the old None).
+CAP = EP.Captures(HERE.parents[1] / "evidence" / "entries" / "e32",
+                  {"lab plant", "album create", "album add-track", "album duplicates", "auto album"}, keep=("params_schema",))
+CAPTURE = "--capture" in sys.argv
+# `transform.enum` and `guard` are read optionally (get) by the route check; this build's real catalog has neither, which
+# is why the D run ends not_run route_missing; ABSENT checks that the capture still shows that.
+ABSENT = [("help", "commands.*.params_schema.properties.transform.enum"), ("help", "commands.*.params_schema.properties.guard")]
+KEYS = [("help", "commands.*.id"),
+        ("help", "commands.*.params_schema.properties.file"), ("help", "commands.*.params_schema.properties.song"),
+        ("album-duplicates", "report.pairs.*.a"), ("album-duplicates", "report.pairs.*.b"),
+        ("album-duplicates", "report.not_measured"), ("album-duplicates", "report.thresholds.*.whole"),
+        ("album-duplicates", "report.thresholds.*.span"), ("album-duplicates", "report.thresholds.*.representation"),
+        ("album-duplicates", "report.pairs.*.verdict"), ("album-duplicates", "report.pairs.*.whole.*.representation"),
+        ("album-duplicates", "report.pairs.*.whole.*.resemblance"), ("album-duplicates", "report.pairs.*.span_max"),
+        ("album-duplicates", "report.pairs.*.reference.a_vs_b.outcome"),
+        ("album-duplicates", "report.pairs.*.reference.b_vs_a.outcome")]
 
 
 def load(path, name):
@@ -346,17 +366,108 @@ def raising_cases(c, old, dev_bin):
         cleanup_temp(tmp)
 
 
+def d_root_files():
+    """The planted D root: development songs as main-01..24, two reuse copies, a two-pair fixture, the album brief."""
+    genres = sorted((EP.REPO / "tests/fixtures/mgl/genres").glob("*.mgl"))
+    songs = {f"tests/fixtures/r6/main/songs/main-{n:02d}.mgl": genres[(n - 1) % len(genres)].read_bytes()
+             for n in range(1, 25)}
+    album = "tests/r6/autonomy/album_duplicates/fixtures/album-dup.json"
+    reuse = {f"tests/fixtures/r6/album-reuse/main-{n:02d}.reuse.mgl": genres[n % len(genres)].read_bytes() for n in (1, 4)}
+    pairs = {"pairs": [
+        {"id": "reuse-d-001", "kind": "reuse", "album": album, "a": "tests/fixtures/r6/album-reuse/main-01.reuse.mgl",
+         "b": "tests/fixtures/r6/album-reuse/main-04.reuse.mgl"},
+        {"id": "unrel-d-001", "kind": "unrelated", "album": album, "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+         "b": "tests/fixtures/r6/main/songs/main-06.mgl"}]}
+    files = dict(songs, **reuse, **{album: None, "scripts/experiments/validated_methods.json": None,
+                                    "tests/fixtures/r6/album-reuse/pairs.json": json.dumps(pairs),
+                                    "tests/fixtures/r6/album-briefs/clean-4.json":
+                                        (EP.REPO / "tests/r6/autonomy/album/albums/clean-4.json").read_bytes(),
+                                    "scripts/experiments/e32/test-overrides.json": json.dumps({"RESAMPLES": 200})})
+    return files, genres, album
+
+
+def d_route(c, old_path, dev_bin):
+    """D, old vs new through the runner on the planted root with the slot's real studio: this build's catalog lacks the
+    routes E32 needs, so both sides must end with the same not_run route_missing result and the same calls."""
+    files, _, _ = d_root_files()
+    old_text = old_path.read_text(encoding="utf-8").replace("RESAMPLES = stats.BOOTSTRAP_RESAMPLES", "RESAMPLES = 200")
+    runs = {}
+    for side, extra in (("old", {"scripts/experiments/e32/analysis.py": old_text}), ("new", {})):
+        with EP.EntryRoot("E32", dict(files, **extra), recorded=True) as p:
+            r, res = p.run(dev_bin=dev_bin, timeout=1500)
+            runs[side] = (res, [x["args"] for x in p.attempts() if x.get("kind") == "call"])
+    (ro, co), (rn, cn) = runs["old"], runs["new"]
+    c.expect(ro is not None and strip(ro) == strip(rn), f"D: old and new results identical: {ro} {rn}")
+    c.expect((rn or {}).get("outcome") == "not_run" and (rn or {}).get("reason", "").startswith("route_missing: "),
+             f"D: this build ends at the route check: {rn}")
+    c.expect(co == cn and len(cn) >= 1, f"D: same studio calls ({len(co)} vs {len(cn)})")
+
+
+def capture(dev_bin):
+    """T015: the new step list through the runner (dry) on the planted D root; its recorded replies are harvested."""
+    files, genres, album = d_root_files()
+    if CAP.folder.exists():
+        shutil.rmtree(CAP.folder)
+    with EP.EntryRoot("E32", files, recorded=True) as p:  # recorded before MG-708: its hash is never re-judged
+        r, res = p.run(dev_bin=dev_bin, timeout=5400)
+        print(f"capture: E32 D run outcome {(res or {}).get('outcome')} {(res or {}).get('reason', '')[:200]}")
+        if not (p.out / RX.RECORDED_INDEX).is_file():
+            print(f"FAIL: no recorded calls {r.stdout[-500:]} {r.stderr[-800:]}")
+            return 1
+        CAP.harvest("", p.out, [p.root, p.tmp, Path(dev_bin), EP.REPO, Path(tempfile.gettempdir())])
+    # This build's catalog lacks the routes E32 needs (lab plant transform enum, add-track --song, auto album --guard),
+    # so the D run ends at the route check (not_run route_missing, old and new alike). The guard's reply keys come from
+    # direct real calls as the guard's own test makes them (r6_album_duplicates.cmake), on development songs only:
+    # one album with a copied song (flagged pairs) and one with two different songs (clear pairs).
+    work = Path(tempfile.mkdtemp(prefix="r7_e32_cap_"))
+    try:
+        ws, env = str(Path(dev_bin) / ("midigenesis_ws.exe" if os.name == "nt" else "midigenesis_ws")), RX.qt_path_env(Path(dev_bin))
+        paths = [work, Path(dev_bin), EP.REPO, Path(tempfile.gettempdir())]
+        for name, picks in (("album-duplicates", (0, 1, 0)), ("album-duplicates-clear", (0, 1))):
+            proj = work / name
+            r = subprocess.run([ws, "import", str(genres[2]), "--into", str(proj), "--json"], capture_output=True,
+                               timeout=300, env=env)
+            assert r.returncode == 0, r.stdout[-500:]
+            code, _ = CAP.direct("", dev_bin, name + "-create", ["album", "create", "--project", proj, "--file",
+                                                                  EP.REPO / album], paths)
+            assert code == 0, name
+            for i, g in enumerate(picks, 1):
+                code, _ = CAP.direct("", dev_bin, f"{name}-add-t{i}", ["album", "add-track", "--project", proj, "--mgl",
+                                                                       genres[g], "--id", f"t{i}"], paths)
+                assert code == 0, (name, i)
+            code, _ = CAP.direct("", dev_bin, name, ["album", "duplicates", "--project", proj], paths)
+            assert code == 0, name
+    finally:
+        cleanup_temp(work)
+    CAP.write_manifest("real studio recordings on development inputs (slot Release build, offline): the E32 step list "
+                       "through the runner (dry, RESAMPLES 200) on a planted root with the development songs "
+                       "tests/fixtures/mgl/genres as main-01..main-24, a planted two-pair fixture and the development "
+                       "album brief clean-4 (test_e32_entry.py --capture; the run ends at the route check, not_run route_missing, as this build lacks the routes E32 needs), plus direct `album create/add-track/duplicates` calls on development songs (flagged and clear albums); per command the replies that add key paths; "
+                       "absolute folders replaced by <capture>; help reduced to command ids and the parameter schemas "
+                       "of the commands E32 needs; calls.json names each file's argv and exit")
+    return 0
+
+
 def main(argv=None) -> int:
     if EP.oracle_python_not_run("r7_equiv_e32"):  # chore C48-2 rule: the stats.py oracle is pinned to 3.12
         return 0
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e32")
+    if CAPTURE:
+        return capture(a.dev_bin)
+    CAP.check(c, "E32", "", KEYS)
+    CAP.check_planted(c, "E32", "", KEYS)
+    helpdoc = json.loads((CAP.folder / "help.json").read_text(encoding="utf-8"))
+    for _, key in ABSENT:
+        c.expect(EP.has_path(helpdoc, ["result", "commands"]) and not EP.has_path(helpdoc["result"], key.split(".")),
+                 f"E32 route check: {key} absent from this build's real catalog")
     old = load(Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py", "e32_oracle")
     old.RESAMPLES = 200  # as the old test bounds it; the new side gets the same value as a test override
     text = NEW.read_text(encoding="utf-8")
     c.expect(source_problems(text) == [], f"step list 50-120 lines, no statistics: {source_problems(text)}")
     c.expect(source_problems(text + "\ndef grade(x):\n    pass\n") == ["def grade"], "source scan catches a planted function")
     describe_cases(c, old, a.dev_bin)
+    d_route(c, Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e32" / "analysis.py", a.dev_bin)
     pos = p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin, pos)
     raising_cases(c, old, a.dev_bin)

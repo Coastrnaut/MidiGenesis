@@ -1,0 +1,18 @@
+# MG-974 governance.r6_corpus_loader: old = test_corpus_loader.py (corpus.py in process), new = mg_core_tests
+# corpus_loader_check (`studio corpus read|census|attributes` and the single-reader scan as subprocesses). Both run on
+# mirrors planted by mutation-run.cmake (@WORK@/ld-<case>, the repository root of both sides). Where the subject differs
+# the same defect is planted twice: in the mirror's corpus.py (old) and through mg_cli_mutant standing in for
+# midigenesis_studio_core (new); a defect in a committed file reaches both through the mirror.
+# id|kind|old command|old condition|new command|new condition
+# Clean mirror.
+base-1|baseline|@PYTHON@ -I @WORK@/ld-base/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CORE_TESTS@ corpus_loader_check @BIN@/midigenesis_studio_core.exe @CMAKE@ @WORK@/ld-base @WORK@/n-ld-base|pass=corpus loader: OK
+# The stand-in with a no-op replacement passes too.
+base-2|baseline|@PYTHON@ -I @WORK@/ld-base/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace=@@never@@=>x' @CORE_TESTS@ corpus_loader_check @BIN@/mg_cli_mutant.exe @CMAKE@ @WORK@/ld-base @WORK@/n-ld-base|pass=corpus loader: OK
+# The record label loses its date.
+clean-inv-1|mutation|@PYTHON@ -I @WORK@/ld-clean/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace="recorded claude-opus-5-5 2026-12-01"=>"recorded claude-opus-5-5"' MG_MUTANT_WHEN=read @CORE_TESTS@ corpus_loader_check @BIN@/mg_cli_mutant.exe @CMAKE@ @WORK@/ld-clean @WORK@/n-ld-clean|pass=corpus loader: OK
+# A plan whose sha256 differs is no longer marked mgl_sha256_mismatch.
+planted-inv-1|mutation|@PYTHON@ -I @WORK@/ld-planted/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace="mgl_sha256_mismatch"=>"bindable"' MG_MUTANT_WHEN=read @CORE_TESTS@ corpus_loader_check @BIN@/mg_cli_mutant.exe @CMAKE@ @WORK@/ld-planted @WORK@/n-ld-planted|pass=corpus loader: OK
+# The committed tuning sidecar is hand-edited (6/8 -> 3/4) in the mirror.
+sidecars-inv-1|mutation|@PYTHON@ -I @WORK@/ld-sidecars/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CORE_TESTS@ corpus_loader_check @BIN@/midigenesis_studio_core.exe @CMAKE@ @WORK@/ld-sidecars @WORK@/n-ld-sidecars|pass=corpus loader: OK
+# A second reader of the recorded evidence under scripts/experiments (mirror).
+reader-inv-1|mutation|@PYTHON@ -I @WORK@/ld-reader/tests/r6/corpus/test_corpus_loader.py|pass=corpus loader: OK|@CORE_TESTS@ corpus_loader_check @BIN@/midigenesis_studio_core.exe @CMAKE@ @WORK@/ld-reader @WORK@/n-ld-reader|pass=corpus loader: OK

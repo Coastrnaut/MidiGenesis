@@ -1,5 +1,5 @@
 // The operator's experiment verbs (MG-959; port of scripts/experiments/studio.py experiment_dir, op_new_experiment,
-// prereg_fields and op_freeze). The reproducibility lint is behind the op_lint.h seam (MG-959b ports the scanner).
+// prereg_fields and op_freeze). The reproducibility lint is op_lint.h/op_lint.cpp (MG-959b, studio.py lint_experiment).
 // See op.h.
 #include "op.h"
 

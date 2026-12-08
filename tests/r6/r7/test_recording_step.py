@@ -182,8 +182,10 @@ def check_baseline(evidence, release, tmp):
     expect(verdict.startswith("identical") if verdict else False, f"baseline equivalence verdict {verdict}")
     old, new = (work / side / "run" / "attempts.jsonl" for side in ("old", "new"))
     if old.is_file() and new.is_file():
-        o = [a for a in lines(old) if a.get("kind") == "call"]
-        n = [a for a in lines(new) if a.get("kind") == "call"]
+        # MG-949: E35 is a step list now; its `entry describe` and `entry analyze` rows (kind "analysis") shift the
+        # attempt numbers, so the studio call lines are compared without `seq` (program, argv, exit, envelope hash).
+        o = [{k: v for k, v in a.items() if k != "seq"} for a in lines(old) if a.get("kind") == "call"]
+        n = [{k: v for k, v in a.items() if k != "seq"} for a in lines(new) if a.get("kind") == "call"]
         expect(o == n and len(n) >= 1, f"call lines differ: old {len(o)} new {len(n)}")
         expect((work / "new" / "run" / R.RECORDED_INDEX).is_file()
                and len(lines(work / "new" / "run" / R.RECORDED_INDEX)) == len(n), "new side recorded every call")

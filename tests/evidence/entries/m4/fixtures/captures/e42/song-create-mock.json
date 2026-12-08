@@ -1,0 +1,121 @@
+{
+ "command": "song create",
+ "content_hash": "76c416a92ab7ca1c987796be53367360d09dcee38baa40a692d958e299d5ecb7",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "abandoned": [],
+  "brief_file": {
+   "file": "brief.json",
+   "sha256": "b7c6db11d7798b51d7d757c2b2df0f5c76b3f7c1dc01cf89023802d98b3f0786",
+   "source": "brief"
+  },
+  "brief_sha256": "944ca2bf18d195f665385c947ef1ceca86f471517dc5a1d8390748c09a2194d8",
+  "calls": 1,
+  "draft": "song-944ca2bf18d1",
+  "fallback": {
+   "reason": null,
+   "used": false
+  },
+  "generation_plan_sha256": "1869abd3c9fc33b7999f0f76558a5f17a75ccfa1f7b5fffd481a6534c278ff42",
+  "genre": {
+   "available": [
+    "progressive_trance",
+    "techno",
+    "ambient",
+    "synthwave",
+    "classical",
+    "cinematic",
+    "jazz",
+    "progressive_rock",
+    "piano_solo",
+    "experimental",
+    "house",
+    "deep_house",
+    "drum_and_bass",
+    "halftime_bass",
+    "breakbeat",
+    "uk_two_step",
+    "electro",
+    "downtempo",
+    "trip_hop",
+    "chiptune",
+    "folk_waltz",
+    "bluegrass_breakdown",
+    "celtic_jig",
+    "slip_jig",
+    "singer_songwriter",
+    "country_shuffle",
+    "bebop",
+    "cool_jazz",
+    "bossa_nova",
+    "jazz_waltz",
+    "jazz_blues",
+    "modal_jazz",
+    "latin_jazz",
+    "chorale",
+    "baroque_fugue",
+    "minuet",
+    "nocturne",
+    "sonata_allegro",
+    "march",
+    "renaissance_polyphony",
+    "dark_ambient",
+    "drone_meditation",
+    "ambient_piano",
+    "generative_ambient",
+    "serial_twelve_tone",
+    "minimalist_process",
+    "stochastic_sieve",
+    "fractal_lsystem",
+    "polymetric_additive",
+    "spectral_drift",
+    "funk",
+    "boom_bap",
+    "pop",
+    "rock",
+    "lofi_hiphop",
+    "rnb",
+    "trap"
+   ],
+   "default": "synthwave",
+   "fallback_announced": false,
+   "requested": "",
+   "used": "synthwave"
+  },
+  "outcome": "reached",
+  "plan": {
+   "attempt": "evt_01a25445-4c7a-7e6f-a0a1-dc8e6b15d763",
+   "divergences": [],
+   "source": "model",
+   "status": "proposed",
+   "text_sha256": "1869abd3c9fc33b7999f0f76558a5f17a75ccfa1f7b5fffd481a6534c278ff42"
+  },
+  "plan_output": {
+   "bytes": 949,
+   "format": "mgl",
+   "sha256": "1869abd3c9fc33b7999f0f76558a5f17a75ccfa1f7b5fffd481a6534c278ff42",
+   "written": true
+  },
+  "provider": {
+   "class": "mock",
+   "is_mock": true,
+   "name": "e42-capture"
+  },
+  "resumed": false,
+  "review": {
+   "not_restored": [],
+   "restored": []
+  },
+  "revision": {
+   "branch": "song-944ca2bf18d1",
+   "content_hash": "93806091d289811ec30201e12a2c6dbb1a7a8f06e5021f891343138e0e433073",
+   "id": "rev_01a25445-4caa-7924-8697-73a48ff107b3"
+  },
+  "seed": 20261203,
+  "step": "generate"
+ },
+ "revision": "rev_01a25445-4b9e-7c98-b2c9-f42042d6c703",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

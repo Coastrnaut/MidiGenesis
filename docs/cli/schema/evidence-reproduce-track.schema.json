@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-reproduce-track.schema.json",
+  "title": "mg_evidence reproduce track document (MG-954 Part 2, Round 7)",
+  "description": "The docs/lab/paper/v2/reproduction-rules.md layer of `mg_evidence reproduce --track A|B|C [--causes FILE]`, written as <out>/reproduce-track.json beside the unchanged reproduce-report.json; with --json the mg.evidence.cli/1 envelope's result is {\"report\": ..., \"track\": <this document>}. Per entry one label of section 4; per mismatch its artifact row (section 1), value class and tolerance (section 2; Track A and C: 0 for every class) and exactly one cause of the closed list (section 3). Exit 0 only when the report is not wrong_build and every label is reproduced or reproduced_within_tolerance, else 5.",
+  "type": "object",
+  "required": ["schema", "track", "rules", "report_sha256", "report_outcome", "entries", "counts"],
+  "properties": {
+    "schema": {"const": "midigenesis.r7.reproduce_track.v1"},
+    "track": {"enum": ["A", "B", "C"]},
+    "rules": {"type": "object", "required": ["path", "sha256"],
+              "properties": {"path": {"const": "docs/lab/paper/v2/reproduction-rules.md"},
+                             "sha256": {"type": ["string", "null"], "description": "null when the root holds no rules file"}}},
+    "report_sha256": {"type": "string", "description": "sha256 of reproduce-report.json as written"},
+    "report_outcome": {"enum": ["reproduced", "differs", "wrong_build"]},
+    "entries": {"type": "array", "items": {"$ref": "#/$defs/entry"}},
+    "counts": {"type": "object", "required": ["reproduced", "reproduced_within_tolerance", "failed", "not_reproduced"],
+               "additionalProperties": {"type": "integer"}}
+  },
+  "$defs": {
+    "label": {"enum": ["reproduced", "reproduced_within_tolerance", "failed", "not_reproduced"]},
+    "cause": {"enum": ["float_order", "library_unspecified", "toolchain_version", "input_drift", "unexplained"]},
+    "entry": {
+      "type": "object",
+      "required": ["id", "label", "causes", "notes", "mismatches", "findings", "out_of_scope"],
+      "properties": {
+        "id": {"type": "string", "description": "Exx, or `rendered` for a rendered line that names no entry"},
+        "label": {"$ref": "#/$defs/label"},
+        "causes": {"type": "array", "items": {"$ref": "#/$defs/cause"}},
+        "notes": {"type": "array", "items": {"type": "string"}},
+        "mismatches": {"type": "array", "items": {"$ref": "#/$defs/mismatch"}},
+        "findings": {"type": "array", "description": "Track B: stored SMF differences, reported only"},
+        "out_of_scope": {"type": "array", "items": {"type": "string"}, "description": "Track B: audio.* values, not compared"}
+      }
+    },
+    "mismatch": {
+      "type": "object",
+      "required": ["where", "path", "artifact", "value_class", "tolerance", "delta", "committed", "rebuilt", "cause", "note"],
+      "properties": {
+        "where": {"type": "string"},
+        "path": {"type": "string"},
+        "artifact": {"enum": ["notes", "smf", "raw", "result_category", "result_number", "manifest_input"]},
+        "value_class": {"type": "string"},
+        "tolerance": {"type": "number"},
+        "delta": {"type": ["number", "null"]},
+        "committed": {},
+        "rebuilt": {},
+        "cause": {"$ref": "#/$defs/cause"},
+        "note": {"type": "string"}
+      }
+    }
+  }
+}

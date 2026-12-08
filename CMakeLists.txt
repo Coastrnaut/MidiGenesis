@@ -43,6 +43,19 @@ if(NOT WIN32 AND CMAKE_VERSION VERSION_LESS 3.29)
                         "scripts use cmake_language(EXIT)). Ubuntu 24.04's apt CMake is 3.28: install a newer CMake "
                         "yourself (Kitware APT repository or the official release).")
 endif()
+# Chore 2026-12-08: a build cache with empty default MSVC flags (first configured outside the developer environment)
+# builds an unoptimised "Release": research.r6_e15_entry_1..4 then overflowed the stack (0xC00000FD) in the toolsafety
+# fuzz oracle's 2000-level nesting case in two slot Ninja trees while every correctly configured tree passed. The same
+# check as cmake/msvc_flags_guard.cmake, here at every configure, so a plain `cmake --preset ...` re-run refuses such a
+# cache too (agent_slot.cmake and gate.cmake check only the configures they run).
+if(MSVC AND (CMAKE_BUILD_TYPE STREQUAL "Release" OR "Release" IN_LIST CMAKE_CONFIGURATION_TYPES))
+    if(NOT " ${CMAKE_CXX_FLAGS_RELEASE} " MATCHES "[ \t][/-]O2[ \t]" OR NOT " ${CMAKE_CXX_FLAGS} " MATCHES "[ \t][/-]EHsc[ \t]")
+        message(FATAL_ERROR "The build cache in ${CMAKE_BINARY_DIR} has empty or incomplete default MSVC flags "
+                            "(CMAKE_CXX_FLAGS_RELEASE '${CMAKE_CXX_FLAGS_RELEASE}', CMAKE_CXX_FLAGS '${CMAKE_CXX_FLAGS}'): "
+                            "the Release build would be unoptimised. Delete ${CMAKE_BINARY_DIR}/CMakeCache.txt and configure "
+                            "again through `cmake -P cmake/msvc_env.cmake -- cmake --preset <preset>`.")
+    endif()
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

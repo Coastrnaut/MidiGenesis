@@ -1,0 +1,23 @@
+{
+ "command": "album add-track",
+ "content_hash": "00d604296c4ce0c3a0b975cfcd69258c20772bede333adac2410473dc86f718e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "album": {
+   "author": "user",
+   "hash": "3b1949e39542cb6547f431278fde1837854e7bdeca6f961c3974fcf000e36890",
+   "number": 2,
+   "reason": "add track t1 from lofi_hiphop.mgl",
+   "token": "a2-3b1949e39542cb6547f431278fde1837854e7bdeca6f961c3974fcf000e36890",
+   "tracks": 1
+  },
+  "branch": "album-t1",
+  "branch_id": "brn_01a2544f-05e9-750f-92f5-12399b3c10f0",
+  "outcome": "added",
+  "song_revision": "rev_01a2544f-05fa-7594-bd66-ab486d2970f4"
+ },
+ "revision": "rev_01a2544f-0553-7028-8e76-eb55c4359016",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

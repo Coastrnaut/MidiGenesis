@@ -33,10 +33,11 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
 
 ## Phase 2: Foundational
 
-- [ ] T003 Add a Python-compatible 9-place rounding helper (stats port pyRound with places, or the shared entry utilities in
+- [X] T003 Add a Python-compatible 9-place rounding helper (stats port pyRound with places, or the shared entry utilities in
   tools/evidence/entries/entry.cpp if the port lacks it) with boundary-value unit tests in
   tests/evidence/entries/test_entries.cpp
   Note (2026-12-07): no new helper: the shared pyRound(x, digits) of tools/evidence/entries/pyjson.h does the 9-place total; its use is proven by variance.json byte identity in research.r7_equiv_e58 (P and D). The boundary-value unit test is not written (no test_entries.cpp exists); open.
+  Note (2026-12-08, slot-1): done: the boundary-value unit tests are in tests/evidence/entries/test_entries.cpp (evidence.r7_entries_unit): pyRound(x, 9) and (x, 2) bit-identical to CPython 3.12 round() on exact ties, values just under and over a half, negative zero, nan, inf and large magnitudes; no new helper (pyjson.h pyRound is the shared one).
 - [X] T004 Confirm the condition-7 validation of `xstats::hodgesLehmann` on the MG-721 fixtures is on main (G7a); if not,
   record the gap in quickstart.md before US1
   Note (2026-12-07): hodges_lehmann is in the R7 stats parity reference (tests/r6/stats/r7/r7_stats_check.cpp, r7_stats_paired) on main.
@@ -106,10 +107,11 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
   FAIL_REGULAR_EXPRESSION catches any other verdict; one planted differing case must fail; X8_SEED and the
   Hodges-Lehmann seed are method constants never overridden (MG-942 R12)
   Note (2026-12-07): done as research.r7_equiv_e56 and research.r7_equiv_e58 (the M1-M4 harness layout; OK only when every check holds, FAIL: lines fail the test); each has a planted differing case (a changed realised key for E56, a changed SMF sha256 for E58). X8_SEED and the Hodges-Lehmann seed are not overridable.
-- [ ] T015 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
+- [X] T015 [US2] Failure paths per entry (one technical failure, one not_estimable, one not_run) old vs new with the same
   records and unit class, plus one planted raising case per entry (P input or the R8 test-mode throw hook) giving
   "analysis_error: <type>"
   Note (2026-12-07): crash/timeout exclusions, refused realisations and not_estimable (absent sources, crash, A4 crash) are compared old vs new; not_run and a planted raising case are not added: no E56/E58 statistic can raise on these inputs (E58 has none; HL needs one difference). Open.
+  Note (2026-12-08, slot-1): done: one planted raising case per entry through the R8 test-mode throw hook: tests/r6/e58/test_e58_entry.py (old pvar divides by zero) and tests/r6/e56/test_e56_entry.py (stats.hodges_lehmann raises) compare the old raise with `__raise` through the real runner Context: same type, same not_run "analysis_error: <type>" record (the not_run path of the runner).
 - [X] T016 [US2] Write docs/lab/engineering/rounds/round7/equivalence/e56.md and e58.md: inputs and classes, per-field
   verdicts (no statistic or outcome on I inputs), constants census, silent-default census with citations, failure-path
   records, code-identity fields (plan-stage file), path-map row proposals; any unproven field reported as a deviation
@@ -119,22 +121,24 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
 
 **Goal**: B1, pinned tests, conditions 9/10. **Independent test**: `ctest -R "^research\.r7_equiv_e5(6|8)$"`.
 
-- [ ] T017 [P] [US3] Describe tests: every constant of both entries with the old value; no overridable constant;
+- [X] T017 [P] [US3] Describe tests: every constant of both entries with the old value; no overridable constant;
   `--test-overrides` in registered mode exits 7 entry.refused.overrides_registered; `entry check-result` rejects a
   registered result with overrides (2 of 2 planted cases)
   Note (2026-12-07): describe checked (every constant with the old value, none overridable, the three notes); an override is refused. The registered-mode overrides exit 7 and the `entry check-result` cases are not added for these two entries; open.
+  Note (2026-12-08, slot-1): done: registered_cases in test_e58_entry.py and test_e56_entry.py: --test-overrides in registered mode exits 7 entry.refused.overrides_registered; entry check-result rejects both planted results (registered with overrides, of_record with overrides) and accepts the dry control.
 - [X] T018 [P] [US3] E56 pinned test (descriptive only): result carries no test and no p; Claude and local tables never
   pooled; X8 mismatch gives contrary naming each count
   Note (2026-12-07): P support asserts no p_raw; the contrary case names the count (X8 30, observed 29); local pairing in its own table (research.r6_e56 on the oracle, identical results in research.r7_equiv_e56).
 - [X] T019 [P] [US3] E58 pinned test (funnel counts): per-arm funnel counts every cell, failed ones included (cells,
   requests, repairs, status counts, accepted, repairs_per_cell)
   Note (2026-12-07): research.r7_equiv_e58: funnel counts every cell, failed ones included.
-- [ ] T020 [US3] Condition 9/10 tests: key-presence test over committed real D captures (studio runs on dev plans under
+- [X] T020 [US3] Condition 9/10 tests: key-presence test over committed real D captures (studio runs on dev plans under
   tests/evidence/entries/e56/ and e58/) for every key e56.cpp and e58.cpp read; I captures are checked in place under
   out/ only and never committed (hashes only); planted missing required key (e.g. snapshot `result.sha256`, adherence `result.realised_key.key`) exits 5
   naming key and file; optional keys keep old defaults; O10 refusals (unlisted, other run, missing, hash mismatch, extra
   or reordered call) give the MG-909 records in the MG-909 order
   Note (2026-12-07): planted missing keys exit 5 naming key and file (E56: snapshot output.written, plan_vs_brief, tempo pass, realised_key.key, declared_key, refinement; E58: output.sha256, output.written, metrics values, score_vs_plan); MG-909 refusals and extra/reordered calls checked. Key presence on real captures is checked live by the D runs (no committed captures); open for the committed-capture part.
+  Note (2026-12-08, slot-1): done for D: tests/evidence/entries/e56/ and e58/ hold real replies (slot Release studio, offline) of the bounded dry runs on development plans plus a direct `lab critique-loop --mode a1` on a development song (E56), with a sha256 manifest; CAP.check verifies every key e56.cpp and e58.cpp read is in a capture and check_planted catches one removed key. I captures are not made: the MG-286 corpus is not read in this slot (brief limit); T013 stays open for I.
 - [X] T021 [US3] Register research.r7_equiv_e56 (TIMEOUT 900) and research.r7_equiv_e58 (TIMEOUT 600) in
   tests/r6/experiments.cmake with PASS_REGULAR_EXPRESSION on an OK line printed only on ok and FAIL_REGULAR_EXPRESSION for
   a failing verdict; include the planted failing-verdict case in each

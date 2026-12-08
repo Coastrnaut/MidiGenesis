@@ -2653,13 +2653,16 @@ def used_studio_commands(root: Path, reg: dict) -> dict:
             if not isinstance(arg, ast.List):
                 catalog_driven.append(where)
                 continue
-            words = []
+            words, prefix = [], False
             for el in arg.elts:
-                if not (isinstance(el, ast.Constant) and isinstance(el.value, str)) or el.value.startswith("-"):
+                if not (isinstance(el, ast.Constant) and isinstance(el.value, str)):
+                    prefix = True  # a variable subcommand: the literal words are a command group prefix
+                    break
+                if el.value.startswith("-"):
                     break
                 words.append(el.value)
             if words:
-                used.append({"words": words, "source": where})
+                used.append({"words": words, "source": where, "prefix": prefix})
             else:
                 help_only.append(where)
     return {"used": used, "catalog_driven": catalog_driven, "help_only": help_only}
@@ -2680,6 +2683,9 @@ def cli_reference_defects(ref_ids: list, table_ids, used: list) -> list:
     defects = []
     for u in used:
         cid = match_command(u["words"], known)
+        if not cid and u.get("prefix"):  # `studio corpus <command>`: some documented command must start with the group
+            group = [c for c in sorted(known) if c.split()[:len(u["words"])] == u["words"]]
+            cid = next((c for c in group if c in ref_ids), group[0] if group else "")
         if not cid and table_ids is None:  # without the program the reference is the only list: not documented
             defects.append({"kind": "undocumented", "detail": f"`studio {' '.join(u['words'])}` ({u['source']}) is not in the reference"})
         elif not cid:

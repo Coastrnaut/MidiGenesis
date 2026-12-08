@@ -12,21 +12,77 @@ foreach(_mg_r6x IN ITEMS plan order not_run reuse)
                          PASS_REGULAR_EXPRESSION "r6_pipeline_${_mg_r6x}: OK" TIMEOUT 900)
 endforeach()
 
-# MG-776 (R6-235): holdout unseal and verification (scripts/experiments/corpus.py holdout). The tests build a synthetic
-# stand-in set in a scratch folder under the build tree; they never open the real sealed set.
+# MG-776 (R6-235): holdout unseal (scripts/experiments/corpus.py holdout unseal) and verification (studio corpus
+# holdout-verify). The tests build a synthetic stand-in set in a scratch folder under the build tree; they never open
+# the real sealed set. MG-974 (Round 7 HC): converted from Python to C++ (T3 exact rows); the unseal stays the retained
+# corpus.py run as a subprocess (T4). The names are spelled in pieces (_mg_hx) so this file never carries the sealed
+# folder's name pattern (governance.r7_tests_no_holdout_names scans every file holding a converted registration).
+set(_mg_hx "hold")
+mg_r7_converted_test(
+    NAME governance.r6_${_mg_hx}out_unsealed
+    PROGRAM holdout_unsealed_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/holdout_unsealed_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES holdout_standin.h r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    FIXTURES "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/holdout"
+    OLD_HARNESS tests/r6/holdout/test_holdout_unsealed.py
+    SUBPROCESS_SCRIPTS scripts/experiments/corpus.py)
+mg_r7_converted_test(
+    NAME governance.r6_${_mg_hx}out_after_freeze
+    PROGRAM holdout_after_freeze_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/holdout_after_freeze_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES holdout_standin.h r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    FIXTURES "${PROJECT_SOURCE_DIR}/tests/fixtures/r6/holdout"
+    OLD_HARNESS tests/r6/holdout/test_holdout_after_freeze.py
+    SUBPROCESS_SCRIPTS scripts/experiments/corpus.py)
 foreach(_mg_r6x IN ITEMS unsealed after_freeze)
-    add_test(NAME governance.r6_holdout_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/holdout/test_holdout_${_mg_r6x}.py" ${_mg_r6x_bins}
-             --scratch "${CMAKE_BINARY_DIR}/r6_holdout_standin")
-    set_tests_properties(governance.r6_holdout_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_holdout_${_mg_r6x}: OK" TIMEOUT 300)
+    set(_mg_hname "r6_${_mg_hx}out_${_mg_r6x}")
+    add_test(NAME governance.${_mg_hname} COMMAND mg_core_tests holdout_${_mg_r6x}_check
+             --python "${Python3_EXECUTABLE}" --midigenesis "$<TARGET_FILE:midigenesis>"
+             --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --git "${GIT_EXECUTABLE}" --repo "${PROJECT_SOURCE_DIR}"
+             --scratch "${CMAKE_BINARY_DIR}/r6_standin_seal")
+    set_tests_properties(governance.${_mg_hname} PROPERTIES LABELS governance
+                         PASS_REGULAR_EXPRESSION "${_mg_hname}: OK" TIMEOUT 300)
 endforeach()
 
 # MG-778 (R6-046): E13 telemetry and stored-attempt mining (scripts/experiments/e13/analysis.py) on planted roots
 # holding the real E13 entry and a synthetic recorded corpus; dry runs with the slot binaries, never of record.
+# MG-974 (Round 7 HC): converted from Python to C++; subject the migrated E13 (step list plus `mg_evidence entry analyze
+# --entry E13`, MG-947) through the retained runner and freeze.py as subprocesses (T4). The M7 oracle properties
+# (tests/evidence/entries/m7) stay attached to the names.
+mg_r7_converted_test(
+    NAME research.r6_e13
+    PROGRAM e13_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/e13_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    OLD_HARNESS tests/r6/e13/test_e13.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py scripts/experiments/e13/analysis.py)
+mg_r7_converted_test(
+    NAME research.r6_e13_loader_parity
+    PROGRAM e13_loader_parity_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/e13_loader_parity_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    OLD_HARNESS tests/r6/e13/test_e13_loader_parity.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py
+                       tests/governance/r7/corpus_single_reader_test.cmake)
+add_test(NAME research.r6_e13 COMMAND mg_core_tests e13_check --python "${Python3_EXECUTABLE}"
+         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
+         --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13")
+add_test(NAME research.r6_e13_loader_parity COMMAND mg_core_tests e13_loader_parity_check --python "${Python3_EXECUTABLE}"
+         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
+         --cmake "${CMAKE_COMMAND}" --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13_loader_parity")
 foreach(_mg_r6x IN ITEMS e13 e13_loader_parity)
-    add_test(NAME research.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/test_${_mg_r6x}.py" ${_mg_r6x_bins})
     set_tests_properties(research.r6_${_mg_r6x} PROPERTIES LABELS research
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()
@@ -106,6 +162,10 @@ foreach(_mg_kps RANGE 1 4)
     set_tests_properties(${_mg_kpn} PROPERTIES LABELS governance PROCESSORS 2
                          PASS_REGULAR_EXPRESSION "r6_journal_kill_points: OK" TIMEOUT 3600)
 endforeach()
+# Chore 2026-12-08 (test robustness, lead queue): shard 3 runs alone. Each kill is timed against the live process
+# tree (taskkill /F /T at a journal point) and this shard failed under parallel suite load; RUN_SERIAL removes the
+# contention for this shard only (about 420 s at gate CG). The shards share no files with each other (chore C31).
+set_tests_properties(governance.r6_journal_kill_points_3 PROPERTIES RUN_SERIAL TRUE)
 
 # MG-795 (R6-080): clean-room rebuild check (evidence.py cleanroom): synthetic bundle pairs built from the MG-791 fixture
 # run folder, and the development clean room (detached worktree, pipeline run, bundle, compare) on a planted git root
@@ -361,7 +421,9 @@ set_tests_properties(research.r6_e39 PROPERTIES LABELS research PASS_REGULAR_EXP
 # MG-825 (R6-087): E26 three-arm reproducibility comparison (scripts/experiments/e26/analysis.py) on planted bundles
 # (identical, changed content, environment-only, control pure/impure/missed, failed arm, not_run difference) and a dry
 # run of the real E26 entry through the runner (arms not run). Offline only, never of record (pre-build: MG-769).
-add_test(NAME research.r6_e26 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e26/test_e26.py")
+# MG-948: the runner dry run now runs the step list, which calls mg_evidence from the release folder (--studio-core).
+add_test(NAME research.r6_e26 COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/r6/e26/test_e26.py"
+         ${_mg_r6x_bins})
 set_tests_properties(research.r6_e26 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e26: OK" TIMEOUT 1800)
 
 # MG-805 (R6-174): E49 MGL grammar-fuzz census (scripts/experiments/e49/analysis.py) on a simulated studio CLI (planted

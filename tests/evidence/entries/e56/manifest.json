@@ -1,0 +1,11 @@
+{
+ "files": {
+  "adherence.json": "d82f583c8217cb7630fcf49c3989f8222d468bb2208553d7ba8ab9b4766e0b11",
+  "calls.json": "2b90aa1fd92d3793616c5ac9903e0d233a155a62ea0d8ebf19c4131b1de66c69",
+  "corpus-read.json": "e9cc11f8a927ab65cce84f11bac3d585dac3b20d9d63c09aba3043dbec26eb80",
+  "lab-critique-loop.json": "be764e0c1fbfa4a4bc1ffc9ab25717f26c7b76e25e06a8566ec2f0a92cafbcab",
+  "snapshot.json": "73c414600a158f78420d919784bc3d707647efe572ef59a7b512b7412765275a"
+ },
+ "note": "real studio outputs on development inputs (slot Release build, offline): the replies of the E56 dry run on the old test's planted corpus with a development plan (test_e56_entry.py --capture) plus `lab critique-loop --mode a1` on a development song; absolute folders replaced by <capture>; calls.json names each file's argv and exit",
+ "schema": "mg.r7.captures/1"
+}

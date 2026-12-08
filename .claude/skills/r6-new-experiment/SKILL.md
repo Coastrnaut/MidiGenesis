@@ -22,8 +22,7 @@ Reference: docs/lab/engineering/rounds/round6/operator/studio-client.md.
    call raises `StudioError` (`exit`, `code`, `field`) and is never retried. Avoid the lint hazards: unseeded random,
    wall-clock reads, reads not in fixtures.json, subprocess or socket use, output in set order.
 5. Freeze: `build/windows-msvc/Release/mg_evidence.exe op freeze <name>` (oracle: `python -I
-   scripts/experiments/studio.py op freeze <name>`). Until the lint scanner (MG-959b) is merged the executable
-   records an empty lint list, so freeze with the oracle when the findings matter. It refuses an empty field, a non-offline cost
+   scripts/experiments/studio.py op freeze <name>`). It refuses an empty field, a non-offline cost
    class or a fixture whose sha256 differs (exit 7), records the lint findings in `prereg.lock.json` (findings never
    refuse) and fixes the sha256 of prereg.md, run.py and fixtures.json. Do not edit those files afterwards.
 6. Run: `python -I scripts/experiments/run_experiment.py --entry docs/lab/experiments/<name>/prereg.md --bin <folder of

@@ -1,0 +1,65 @@
+evidence.r7_oracle_wave7	(name)	
+evidence.r7_oracle_wave7	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+evidence.r7_oracle_wave7	FIXTURES_SETUP	r7_oracle_wave7
+evidence.r7_oracle_wave7	LABELS	evidence
+evidence.r7_oracle_wave7	PASS_REGULAR_EXPRESSION	r7_oracle_wave7: OK
+evidence.r7_oracle_wave7	TIMEOUT	120.0
+evidence.r7_oracle_wave7	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_corpus_census	(name)	
+governance.r6_corpus_census	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_corpus_census	LABELS	governance
+governance.r6_corpus_census	PASS_REGULAR_EXPRESSION	corpus census: OK
+governance.r6_corpus_census	SKIP_REGULAR_EXPRESSION	corpus census: SKIPPED /(local evidence not available
+governance.r6_corpus_census	TIMEOUT	300.0
+governance.r6_corpus_census	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_corpus_loader	(name)	
+governance.r6_corpus_loader	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_corpus_loader	LABELS	governance
+governance.r6_corpus_loader	PASS_REGULAR_EXPRESSION	corpus loader: OK
+governance.r6_corpus_loader	TIMEOUT	300.0
+governance.r6_corpus_loader	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_critique_stored_corpus	(name)	
+governance.r6_critique_stored_corpus	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_critique_stored_corpus	LABELS	governance
+governance.r6_critique_stored_corpus	PASS_REGULAR_EXPRESSION	critique stored corpus: OK
+governance.r6_critique_stored_corpus	SKIP_REGULAR_EXPRESSION	critique stored corpus: SKIPPED /(local evidence not available
+governance.r6_critique_stored_corpus	TIMEOUT	300.0
+governance.r6_critique_stored_corpus	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_holdout_after_freeze	(name)	
+governance.r6_holdout_after_freeze	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_holdout_after_freeze	LABELS	governance
+governance.r6_holdout_after_freeze	PASS_REGULAR_EXPRESSION	r6_holdout_after_freeze: OK
+governance.r6_holdout_after_freeze	TIMEOUT	300.0
+governance.r6_holdout_after_freeze	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_holdout_unsealed	(name)	
+governance.r6_holdout_unsealed	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_holdout_unsealed	LABELS	governance
+governance.r6_holdout_unsealed	PASS_REGULAR_EXPRESSION	r6_holdout_unsealed: OK
+governance.r6_holdout_unsealed	TIMEOUT	300.0
+governance.r6_holdout_unsealed	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_mgl_mine_diagnostics	(name)	
+governance.r6_mgl_mine_diagnostics	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_mgl_mine_diagnostics	LABELS	governance
+governance.r6_mgl_mine_diagnostics	TIMEOUT	300.0
+governance.r6_mgl_mine_diagnostics	WORKING_DIRECTORY	@BIN@/tests
+governance.r6_mgl_mine_diagnostics_redaction	(name)	
+governance.r6_mgl_mine_diagnostics_redaction	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.r6_mgl_mine_diagnostics_redaction	LABELS	governance
+governance.r6_mgl_mine_diagnostics_redaction	TIMEOUT	300.0
+governance.r6_mgl_mine_diagnostics_redaction	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e13	(name)	
+research.r6_e13	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e13	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+research.r6_e13	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e13	LABELS	research
+research.r6_e13	PASS_REGULAR_EXPRESSION	r6_e13: OK
+research.r6_e13	TIMEOUT	300.0
+research.r6_e13	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e13_loader_parity	(name)	
+research.r6_e13_loader_parity	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e13_loader_parity	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+research.r6_e13_loader_parity	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e13_loader_parity	LABELS	research
+research.r6_e13_loader_parity	PASS_REGULAR_EXPRESSION	r6_e13_loader_parity: OK
+research.r6_e13_loader_parity	TIMEOUT	300.0
+research.r6_e13_loader_parity	WORKING_DIRECTORY	@BIN@/tests
