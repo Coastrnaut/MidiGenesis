@@ -60,3 +60,7 @@ Setup -> T003/T004 -> T005 -> T006/T007/T008 -> T009 -> US2; US3 after T005-T008
 ## Implementation strategy
 
 MVP: T004-T009 with the D equivalence of T013; then failure paths, pins, constants, report.
+
+## Phase 8: Convergence
+
+- [x] T022 Update docs/lab/engineering/rounds/round7/equivalence/e17.md: decision 1 and the open item now name the test-only `entry step --step records` and the T015 cross-check in tests/r6/e17/test_e17_entry.py per T015 (partial)
