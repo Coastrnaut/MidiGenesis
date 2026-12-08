@@ -3,6 +3,7 @@
 
 #include "entries/entry.h"
 #include "journal.h"
+#include "op.h"
 #include "run.h"
 
 namespace mgevidence {
@@ -20,6 +21,7 @@ std::vector<Command> builtinCommands() {
     for (auto& c : entries::entryCommands()) all.push_back(std::move(c));  // MG-930..934 (entries/entry.h)
     for (auto& c : run::runCommands()) all.push_back(std::move(c));        // MG-951/952 (run.h)
     all.push_back(runall::runAllCommand());                                 // MG-950 (journal.h)
+    all.push_back(op::opCommand());                                         // MG-956..959 (op.h)
     return all;
 }
 

@@ -19,9 +19,8 @@
 
 namespace mgevidence::run {
 
-namespace {
-
-// `python` (no folder) looked up on PATH as subprocess does; the poller's child start takes a program path
+// `python` (no folder) looked up on PATH as subprocess does; the poller's child start takes a program path (run.h;
+// shared with the operator, MG-956)
 std::string onPath(const std::string& program) {
     if (pathFromUtf8(program).has_parent_path()) return program;
     const auto path = mg::platform::getEnv("PATH");
@@ -42,8 +41,6 @@ std::string onPath(const std::string& program) {
     }
     return program;
 }
-
-}  // namespace
 
 Outcome runPreregCommand(const Args& a, const std::string& entry) {
     const fs::path root = resolvePath(pathFromUtf8(a.value("root").value_or(".")));
