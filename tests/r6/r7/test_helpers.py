@@ -70,10 +70,25 @@ def key_values(doc, dotted):
     return True
 
 
+def oracle_python_differs():
+    """Chore C48-2 (lead decision 2026-12-07): the stats.py oracle of the old copies is pinned to the CPython version of
+    tests/r6/stats/r7/pins/crt.json (major.minor). Under another CPython (3.15 changed math.lgamma, so sign_test p-values
+    move in the last digits) the test reports Not Run with the reason; it is never passed, failed or re-pinned."""
+    import platform
+    crt = json.loads((REPO / "tests" / "r6" / "stats" / "r7" / "pins" / "crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    running = ".".join(platform.python_version().split(".")[:2])
+    return None if running == pinned else f"oracle CPython {platform.python_version()} differs from pinned {pinned}"
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--studio-core", required=True)
     a, _ = ap.parse_known_args(argv)
+    reason = oracle_python_differs()
+    if reason:
+        print(f"r7_helpers: Not Run ({reason})")
+        return 0
     folder = Path(a.studio_core).resolve().parent
     e02 = old_functions(REPO / "scripts/experiments/e02/analysis.py", ("one_sided", "mde_at", "shift", "tost_row"),
                         {"stats": stats, "MARGIN": MARGIN, "_MDE": {}, "MDE_BOUND": 5.0})
