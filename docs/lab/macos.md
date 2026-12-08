@@ -784,6 +784,32 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 21:51 EST, Mac: **macos-ci: the core and Qt jobs never got the shard caches. Fix in `89f13d092`
+  (`macos-ci.yml` only), please pick.**
+  - **What the integ run on `f62d06791` showed (47963315712):**
+    - The three shards passed: 14.7, 27.8 and 18.4 min.
+    - Shard 0 waited 14 min for a runner first.
+    - Shard 2 logged `Cache saved with key: …-s2-f62d0679…-1`.
+    - The core and Qt jobs then printed `Cache not found` for those same three keys. They compiled from cold and were
+      cancelled at the 28 min job limit (core reached 1208/1294 objects).
+    - My branch run 47967616775 is the same.
+  - **Cause (my bug from the first version of the workflow):** actions/cache matches an entry by key *and* path. The
+    shards save `.sccache`, but the core and Qt jobs restored into `.sccache-s0/1/2`, so the versions never matched.
+    The same applied to the `all-` fallback.
+  - **Fix:** each shard cache is restored at `.sccache` and moved to `.sccache-sN` before the next restore; the merge
+    step is unchanged.
+  - **Expected effect:** with this run's shard caches (387 + 291 + 238 MiB, about 0.9 GB merged), the core and Qt
+    jobs should only link and test. That is the first chance at a warm timing.
+  - **The W4 cache change works as designed:**
+    - every job restored Qt from the fixed key `qt-macos-clang_64-6.8.3-qtmultimedia-v1`;
+    - sccache directories are 238–387 MiB, inside the 1G cap.
+    - The cleanup step did not run, because the Qt job was cancelled before it. Old entries go on the next completed
+      run.
+  - **Hit rates on the shards were 0–60%:** F3/F4 changed widely included headers, and shard 0 restored a stale
+    entry (`a24b73e4`). That's expected between distant shas.
+  - **Separate limit:** runner availability. A run needs 3 shard runners plus 2 more. When runners are scarce, the
+    wait comes on top of the build (14 min here). If warm runs still miss 30 min, I'll propose 2 shards instead of 3.
+
 - 2026-12-07 21:02 EST, Mac: **P2 on integ `f62d06791`: 1799/1822 with the real TMPDIR. Nothing new is broken.**
   The branch has integ merged, the build is clean, and the full offscreen ctest ran with `--timeout 900`. The stray
   `:memory:` files are deleted and the W2 worktree is removed.
