@@ -116,8 +116,6 @@ struct Rows {
     }
 };
 
-Json strs(const std::set<std::string>& s) { return m4::strArray({s.begin(), s.end()}); }
-
 EntryOutput analyze(const EntryInput& in) {
     EntryOutput out;
     Reader rd{in, out};

@@ -1819,6 +1819,66 @@
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
+      "path": "tests/evidence/entries/m9/real/edit_apply.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/edit_apply_refused.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/info.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/lock_add.json",
+      "class": "input",
+      "count": 4,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/manifest.json",
+      "class": "input",
+      "count": 10,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/mcp_promote.json",
+      "class": "input",
+      "count": 14,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/mcp_propose.json",
+      "class": "input",
+      "count": 4,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/mcp_read.json",
+      "class": "input",
+      "count": 4,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/snapshot.json",
+      "class": "input",
+      "count": 4,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m9/real/song.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-931 (research condition 9): real studio and MCP output on development songs and synthetic plans (E06: `--help`, `info`, `snapshot`, `lock add`, `edit apply` committed and refused, MCP song.read, song.propose, song.promote), slot Release build, offline, mock provider only, pinned by the folder's manifest.json; file, score, candidate and revision hashes are recorded output read as test input by research.r7_equiv_e06 (key presence), not output pins"
+    },
+    {
       "path": "tests/evidence/equiv/compare.cmake",
       "class": "input",
       "count": 4,
@@ -7392,6 +7452,12 @@
         "what": "the committed synthetic run folder tests/r6/pipeline/bundle/fixture-run/ is bundled and its content rows and content root equal the golden; two bundles are byte-identical"
       },
       "why": "MG-791: content part (per-file sha256 and content root) of the bundle of a committed synthetic run folder; re-recorded with the test's --write-golden in a commit that states the reason (canonical form or fixture change)"
+    },
+    {
+      "path": "tests/r6/runner/fixture_regeneration.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-975 governance.r7_fixture_regeneration self-test: 64 zeros is the planted wrong manifest hash the check must catch (an input), not a pinned hash"
     },
     {
       "path": "tests/r6/stats/r7/captures/multiverse-robust-param.json",
