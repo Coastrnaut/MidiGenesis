@@ -505,7 +505,15 @@ JOB_PRIVATE = re.compile(r"mg_job_run: (?:using a |on a )?private desktop")
 
 def math_runtime() -> str:
     """The C runtime behind erfc/exp/log on this machine, as mg::platform::mathRuntime() prints it:
-    "ucrtbase <file version>" on Windows, "glibc <version>" on Linux, "<library> unknown" when unreadable."""
+    "ucrtbase <file version>" on Windows, "glibc <version>" on Linux, "libsystem_m macOS <product version>" on macOS
+    (chore C48-2; sysctl kern.osproductversion, as the C++ seam), "<library> unknown" when unreadable."""
+    if sys.platform == "darwin":
+        import ctypes
+        libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+        buf, size = ctypes.create_string_buffer(64), ctypes.c_size_t(63)
+        if libc.sysctlbyname(b"kern.osproductversion", buf, ctypes.byref(size), None, ctypes.c_size_t(0)) == 0 and buf.value:
+            return "libsystem_m macOS " + buf.value.decode("ascii", "replace")
+        return "libsystem_m unknown"
     if sys.platform != "win32":
         lib, version = platform.libc_ver()
         return f"{lib} {version}" if lib else "libc unknown"

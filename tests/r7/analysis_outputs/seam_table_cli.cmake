@@ -12,8 +12,13 @@
 #  - C14: every boundary-aware record has mg766_differs null with the reason, transition_counts null;
 #  - midigenesis_ws twice and midigenesis_studio_core give identical results for the first case;
 #  - refusals: no --input (2), a .mid input (2), no --seeds, a bad list or a repeated seed (2), a bad --mode (2).
-# Inputs: -DWS= -DCORE= -DFIXTURES=<tests/fixtures> -DWORK=
+# Inputs: -DWS= -DCORE= -DFIXTURES=<tests/fixtures> -DWORK= [-DCORE_TESTS=<mg_core_tests>] [-DRECORD_SET=<set folder>]
+# Chore C48-2: the records' `metrics` (velocity_arc and the other std::sin/cos/pow and FFT metrics) carry the C runtime's
+# rounding. With CORE_TESTS a runtime pin set's goldens/tests/fixtures/r7/seam_table/oracle.json (the oracle with each
+# record's metrics as recorded on that runtime, every other field unchanged) is read on the runtime it was recorded on;
+# RECORD_SET records it. core.r7_stats_runtime_pins checks that every decision in it equals the Windows oracle.
 cmake_minimum_required(VERSION 3.25)
+include("${CMAKE_CURRENT_LIST_DIR}/../../fixtures/runtime-pins/runtime_pins.cmake")
 
 set(_failures 0)
 macro(fail msg)
@@ -40,7 +45,10 @@ endfunction()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}")
-file(READ "${FIXTURES}/r7/seam_table/oracle.json" _oracle)
+mg_runtime_golden("${CORE_TESTS}" tests/fixtures/r7/seam_table/oracle.json _oracle_path)
+file(READ "${_oracle_path}" _oracle)
+set(_recorded "${_oracle}")
+set(_record_changed 0)
 string(JSON _n LENGTH "${_oracle}" cases)
 if(_n LESS 6)
     fail("the oracle holds ${_n} cases; at least 6 expected (3 plans x 2 modes)")
@@ -122,6 +130,15 @@ foreach(_i RANGE ${_last})
     foreach(_k RANGE ${_sl})
         string(JSON _exp GET "${_oracle}" cases ${_i} records ${_k})
         string(JSON _got GET "${_a}" result records ${_k})
+        if(RECORD_SET)
+            string(JSON _gm GET "${_got}" metrics)
+            string(JSON _em GET "${_exp}" metrics)
+            string(JSON _same_m EQUAL "${_gm}" "${_em}")
+            if(NOT _same_m)
+                string(JSON _recorded SET "${_recorded}" cases ${_i} records ${_k} metrics "${_gm}")
+                set(_record_changed 1)
+            endif()
+        endif()
         string(JSON _members LENGTH "${_exp}")
         math(EXPR _ml "${_members} - 1")
         foreach(_m RANGE ${_ml})
@@ -200,6 +217,10 @@ foreach(_i RANGE ${_last})
         endif()
     endforeach()
 endforeach()
+
+if(_record_changed)
+    mg_runtime_record("${RECORD_SET}" tests/fixtures/r7/seam_table/oracle.json "${_recorded}\n")
+endif()
 
 # ---- refusals ----
 # fail() is a macro: inside this function it counts in the function's scope, so the count is handed back to the

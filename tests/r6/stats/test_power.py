@@ -40,11 +40,26 @@ def close(got, want, tol, what):
     check(abs(got - want) <= tol, f"{what}: {got:.5f} vs reference {want:.5f} (tolerance {tol:.5f})")
 
 
+def pinned_reference():
+    """Chore C48-2: power_reference.py calls math.erf and math.exp, whose last bits come from the C runtime. A runtime
+    with a runtime pin set (tests/fixtures/runtime-pins/<label>/runtime.json lists it) that holds power_reference.json
+    regenerates byte-identically to that file (recorded there; core.r7_stats_runtime_pins checks its decisions equal
+    the Windows file); every other runtime to the file beside this script. The cases below always come from that file."""
+    import evidence
+    runtime = evidence.math_runtime()
+    for f in sorted((ROOT / "tests" / "fixtures" / "runtime-pins").glob("*/runtime.json")):
+        if runtime in json.loads(f.read_text(encoding="utf-8")).get("math_runtimes", []) and (f.parent / "power_reference.json").is_file():
+            print(f"math runtime {runtime}: runtime pin set {f.parent.name} (chore C48-2)")
+            return f.parent / "power_reference.json"
+    return HERE / "power_reference.json"
+
+
 def reference_cases():
     ref = json.loads((HERE / "power_reference.json").read_text(encoding="utf-8"))
     regenerated = json.dumps(power_reference.table(), indent=2, sort_keys=True) + "\n"
-    check((HERE / "power_reference.json").read_bytes().decode("utf-8").replace("\r\n", "\n") == regenerated,
-          "power_reference.json regenerates byte-identically from power_reference.py")
+    pinned = pinned_reference()
+    check(pinned.read_bytes().decode("utf-8").replace("\r\n", "\n") == regenerated,
+          f"{pinned.name} regenerates byte-identically from power_reference.py")
     results = []
     for c in ref["cases"]:
         k = c["kind"]

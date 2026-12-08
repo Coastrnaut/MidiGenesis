@@ -6,7 +6,13 @@
 # one real capture of that command. Cases come from cases/<GROUP>.txt: one case per line,
 #   <capture name or -> <expected exit> <command words and options ...> [expect: <refusal text>]   (fields separated by " | ")
 # where {here} is replaced by this folder and {work} by WORK (outputs a case writes); words are split as a POSIX shell would (single quotes keep JSON). Exit code and the OK line decide.
-#   cmake -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DGROUP=<describe|paired|...> -DWORK=<dir> [-DWRITE=ON] -P stats_cli.cmake
+#   cmake -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DGROUP=<describe|paired|...> -DWORK=<dir> [-DWRITE=ON]
+#         [-DCORE_TESTS=<mg_core_tests>] [-DRECORD_SET=<runtime pin set folder>] -P stats_cli.cmake
+# Chore C48-2 (per-runtime pins): with CORE_TESTS the math runtime is read (`r7_stats_check math_runtime`); when a runtime
+# pin set (tests/fixtures/runtime-pins/<label>/runtime.json) lists it and holds stats-captures/<name>.json, the result is
+# compared with that capture instead (recorded on that runtime; core.r7_stats_runtime_pins checks that its decisions
+# equal the Windows capture). RECORD_SET writes the core host's result there for every capture whose result differs from
+# the Windows capture (recording a set; the Windows captures are never written by it).
 cmake_minimum_required(VERSION 3.25)
 
 foreach(_v WS CORE GROUP WORK)
@@ -23,6 +29,31 @@ macro(fail msg)
     message("FAIL ${msg}")
     math(EXPR _failures "${_failures} + 1")
 endmacro()
+
+set(_set "")
+if(CORE_TESTS)
+    execute_process(COMMAND "${CORE_TESTS}" r7_stats_check math_runtime OUTPUT_VARIABLE _runtime RESULT_VARIABLE _rrc OUTPUT_STRIP_TRAILING_WHITESPACE)
+    get_filename_component(_root "${HERE}/../../../.." ABSOLUTE)
+    file(GLOB _sets "${_root}/tests/fixtures/runtime-pins/*/runtime.json")
+    foreach(_rj IN LISTS _sets)
+        file(READ "${_rj}" _rjt)
+        string(JSON _nr ERROR_VARIABLE _e LENGTH "${_rjt}" math_runtimes)
+        if(_e OR _nr EQUAL 0)
+            continue()
+        endif()
+        math(EXPR _last "${_nr} - 1")
+        foreach(_i RANGE 0 ${_last})
+            string(JSON _r GET "${_rjt}" math_runtimes ${_i})
+            if(_rrc EQUAL 0 AND _r STREQUAL _runtime)
+                get_filename_component(_set "${_rj}" DIRECTORY)
+            endif()
+        endforeach()
+    endforeach()
+    if(_set)
+        get_filename_component(_label "${_set}" NAME)
+        message("math runtime ${_runtime}: runtime pin set ${_label} (chore C48-2)")
+    endif()
+endif()
 
 # MG-902 FR-004: the input files (data/*.json, the hand-built registries among them) are read, never written; their
 # bytes are hashed before and compared after every run of the group.
@@ -102,6 +133,17 @@ foreach(_line IN LISTS _lines)
         if(NOT EXISTS "${_cap}")
             fail("capture ${_capture}.json missing (write it with -DWRITE=ON from the real host)")
             continue()
+        endif()
+        if(RECORD_SET AND _host STREQUAL "midigenesis_studio_core")
+            file(READ "${_cap}" _want)
+            string(JSON _same EQUAL "${_want}" "${_result}")
+            if(NOT _same)
+                file(WRITE "${RECORD_SET}/stats-captures/${_capture}.json" "${_result}\n")
+                message("recorded ${RECORD_SET}/stats-captures/${_capture}.json")
+            endif()
+        endif()
+        if(_set AND EXISTS "${_set}/stats-captures/${_capture}.json")
+            set(_cap "${_set}/stats-captures/${_capture}.json")
         endif()
         file(READ "${_cap}" _want)
         string(JSON _same EQUAL "${_want}" "${_result}")
