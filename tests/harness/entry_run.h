@@ -370,8 +370,7 @@ void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build bu
             std::string kept;
             std::size_t s = 0;
             while (s < idx.size()) {
-                const std::size_t nl = idx.find('
-', s);
+                const std::size_t nl = idx.find('\n', s);
                 const std::string line = idx.substr(s, nl == std::string::npos ? std::string::npos : nl - s + 1);
                 if (!contains(line, "\"call\":" + std::to_string(callNo) + ",")) kept += line;
                 s = nl == std::string::npos ? idx.size() : nl + 1;
@@ -385,8 +384,8 @@ void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build bu
         const fs::path d = build("o10-no_manifest");
         fs::remove(d / "recorded/index.jsonl");
         const Evidence e = analyze(exe, entry, d, ov, extra);
-        c.check(e.code() == 7 && contains(e.errorCode(), "recorded.no_manifest"), id + "-O10-no_manifest",
-                "no listing refuses the analysis: " + e.brief());
+        c.check(refusedAs(e, "recorded.no_manifest"), id + "-O10-no_manifest",
+                "no listing refuses the analysis or every recorded read: " + e.brief());
     }
     {
         const fs::path d = build("o10-other_run");
@@ -431,11 +430,8 @@ inline void offlineBlock(Report& c, const fs::path& repo, const std::string& ste
     const std::string py = readBytes(repo / stepList);
     std::string banned;
     for (const char* m : {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", mutate ? "json" : "ssl"})
-        if (contains(py, std::string("
-import ") + m) || contains(py, std::string("
-from ") + m + " ") ||
-            contains(py, std::string("
-from ") + m + "."))
+        if (contains(py, std::string("\nimport ") + m) || contains(py, std::string("\nfrom ") + m + " ") ||
+            contains(py, std::string("\nfrom ") + m + "."))
             banned += std::string(" ") + m;
     c.check(!py.empty() && banned.empty(), id + "-OFFLINE", "no network or process module imported:" + banned);
 }

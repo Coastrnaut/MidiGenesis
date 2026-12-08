@@ -20,6 +20,8 @@
 namespace fs = std::filesystem;
 using namespace mgh::entry;
 using mgh::JsonValue;
+using mgh::readBytes;
+using mgh::writeBytes;
 
 namespace {
 
