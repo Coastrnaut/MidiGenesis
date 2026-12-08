@@ -25,7 +25,8 @@ rule 5.3.
 ### User Story 1 - Replay a recorded session without an agent (Priority: P1)
 
 A reviewer (or the evidence pipeline) replays a recorded operator session with `mg_evidence op replay --session NAME
-[--bin DIR] [--fresh DIR] [--cross-build]` (or the alias `replay <session>/transcript.jsonl`). The tool verifies the
+[--bin DIR] [--fresh DIR] [--cross-build]` (studio.py's alias `replay <session>/transcript.jsonl` maps to
+`mg_evidence op replay --session <session> --sessions <its parent folder>`; the evidence tool has no separate alias). The tool verifies the
 chain first, checks that the replaying build matches the recorded one, rebuilds the scratch folder from the recorded
 inputs, re-runs every recorded child once through its template (only offline, mock or replay providers), and compares
 each step field by field after the frozen normaliser (volatile keys removed, absolute paths replaced by anchors,
@@ -49,7 +50,8 @@ folders; the replay reports are equal after the normaliser's own anchoring (the 
 3. **Given** a tampered transcript (flipped byte, reordered, dropped or appended line), **When** a replay is asked,
    **Then** both tools refuse with exit 7 `op.replay.unverified` and run nothing.
 4. **Given** a recorded child whose argv no longer fits its template, or whose provider is not offline, mock or
-   replay, **When** it is replayed, **Then** both tools mark that step refused with the same code.
+   replay, **When** it is replayed, **Then** both tools mark that step refused with the same code
+   (`op.replay.template` or `op.replay.provider_refused`).
 
 ---
 
@@ -81,21 +83,35 @@ template, exit, stdout sha256), every verdict and the runner result (sha256 and 
 
 ### Functional Requirements
 
-- **FR-001**: `op replay` MUST verify the chain (refusing anything but verified), check the build fields source_commit,
-  preset, compiler and build_type per recorded program, rebuild the fresh scratch from inputs.jsonl (or, for an older
-  session, from the scratch files no child wrote), and re-run each recorded child that is not a version or replay child,
-  in recording order, placing each input before the child it preceded.
+- **FR-001**: `op replay` MUST run in this order, as studio.py: verify the chain (refusing anything but verified,
+  before any child starts); check `--fresh` (a new or empty folder; the default `<session>/replay-scratch` is emptied
+  first); run the `version` children of the replaying build and compare source_commit, preset, compiler and build_type
+  per recorded program (refusing a difference without `--cross-build`, before any re-run child starts and with nothing
+  appended); rebuild the fresh scratch from inputs.jsonl (or, for an older session, from the scratch files no child
+  wrote); re-run each recorded child that is not a version or replay child, in recording order, placing each input
+  before the child it preceded (inputs placed after the last child go last); re-validate the rejections; write the
+  report; then append the version records, the re-run child records and the replay verdict.
 - **FR-002**: Each step MUST compare exit, stdout_sha256, envelope_revision, envelope_content_hash, files and
   runner_result_sha256; a stdout or result that differs only after the normaliser, and a file that differs only after
-  the normaliser or is presence-only, MUST be listed as volatile-only, not a mismatch.
+  the normaliser or is presence-only (a file named in presence_only_files, whose existence is compared and whose bytes
+  are not), MUST be listed as volatile-only, not a mismatch. The first step whose verdict is not identical, else the
+  first rejection with verdict mismatch, is first_mismatch; the outcome is replayed only when there is none.
 - **FR-003**: The normaliser MUST read scripts/experiments/studio_volatile.json (frozen mg.r6.volatile/1) and apply its
-  json_keys at every depth and its path anchors (case-insensitive, both slash forms, longest first) before a content
-  comparison.
+  json_keys at every depth and its path anchors (the session's anchor folders and the fresh folder as `{scratch}`,
+  matched as plain text, ASCII case-insensitively, in both the forward-slash and the backslash form, longest form
+  first) to every string before a content comparison; after the replacement, a string holding `{` MUST have its
+  backslashes turned into forward slashes. Bytes that are not JSON are never content-equal.
 - **FR-004**: The replay report (schema mg.r6.operator.replay/1, written to `<fresh>/replay-report.json`) and the
   printed result MUST equal studio.py's, as MUST the records appended to the session.
-- **FR-005**: Rejected requests MUST be re-validated in-process (no child) and compared on their code.
-- **FR-006**: `op report` MUST print the same fields as studio.py.
-- **FR-007**: The replay MUST run only offline, mock or replay providers; any other provider is a refused step.
+- **FR-005**: Rejected requests MUST be re-validated in-process (no child) and compared on their code: verdict
+  identical or mismatch for usage and validation codes with a rejected.jsonl entry; otherwise verdict withheld with
+  reason secret_like (a secret-like request), no_argv (no sidecar entry) or session_state (any other code).
+- **FR-006**: `op report` MUST print the same fields as studio.py: session, plan_sha256, build, children (seq, verb,
+  template, exit, stdout_sha256), verdicts (seq, verb, outcome, step) and runner_result (sha256 and outcome of
+  `scratch/run/result.json`, or null when that file does not exist).
+- **FR-007**: The replay MUST run only offline, mock or replay providers; any other provider is a refused step
+  (field provider, code `op.replay.provider_refused`), and a recorded child whose argv no longer fits its template is
+  a refused step (field template, code `op.replay.template`); a refused step starts no child.
 - **FR-008**: Equivalence MUST be shown only on allowed inputs (checklist 5.1): dev sessions recorded by the test and
   their planted copies; never registered mode, the holdout, its backup or the sealed briefs. The comparison MUST be
   mechanical; no field is declared as code identity for MG-958.
