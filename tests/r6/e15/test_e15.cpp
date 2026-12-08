@@ -25,6 +25,10 @@ namespace {
 
 using r7e::Envelope;
 
+// E15-015: the studio CLI whose import table the diagnostic must list (--imports-exe; tests/r6/experiments.cmake
+// passes midigenesis_studio_core.exe when the build has no Qt programs, as the Qt-free core build).
+std::string gImportsExe = "midigenesis_ws.exe";
+
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
 
@@ -106,7 +110,7 @@ void designBlock(mgh::Report& r, const r7e::Args& a) {
             "E15-014", "Bound sweep and import diagnostic reported");
     // The diagnostic reads PE import tables (.exe/.dll); off Windows the build has none, so the table is empty.
 #ifdef _WIN32
-    const bool imports = res.has(s + "diagnostic_imports/binaries/midigenesis_ws.exe");
+    const bool imports = res.has(s + "diagnostic_imports/binaries/" + gImportsExe);
 #else
     const bool imports = res.has(s + "diagnostic_imports/binaries");
 #endif
@@ -194,6 +198,8 @@ void residualBlock(mgh::Report& r, const r7e::Args& a) {
 
 MG_TEST_MAIN_ARGS(r6_e15, int argc, char** argv) {
     const r7e::Args a = r7e::parseArgs(argc, argv, "e15");
+    for (int i = 1; i + 1 < argc; ++i)
+        if (std::string(argv[i]) == "--imports-exe") gImportsExe = argv[i + 1];
     mgh::Report r("r6_e15");
     if (!r.check(a.error.empty(), "E15-ARGS", a.error)) return r.finish();
     r7e::Work work(a.work);
