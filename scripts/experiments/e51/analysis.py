@@ -72,8 +72,12 @@ def songs(ctx, ref, steps, k):
             row = {"unit": f"{song}|s{seed}", "export_call": ctx.calls, "check_call": None, "reference": None,
                    "notes": out.relative_to(ctx.out_dir).as_posix()}
             if code is not None and env is not None and out.is_file():
-                row["check_call"] = check(ctx, ["--notes", str(out), "--rules", ",".join(k["VOICE_RULES"])])
-                row["reference"] = write_reference(ctx, ref, out, f"songs/{song}_s{seed}.json")
+                code, env = ctx.studio("release", "midigenesis_ws", ["theory", "check", "--notes", str(out), "--rules",
+                                                                     ",".join(k["VOICE_RULES"]), "--json"])
+                row["check_call"] = ctx.calls
+                voice = (((env or {}).get("result") or {}).get("families") or {}).get("voice")
+                if isinstance(voice, dict) and "error" not in voice:  # a refused check skips the reference (old order)
+                    row["reference"] = write_reference(ctx, ref, out, f"songs/{song}_s{seed}.json")
             steps["songs"].append(row)
 
 
