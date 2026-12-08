@@ -37,7 +37,7 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 - [x] T013 [US2] Old test load path in tests/r6/e35/test_e35.py
 - [x] T014 [US2] Harness (planted cases, failure paths, describe, S real fuzz at seed 11 PER_TOOL 5) in tests/r6/e35/test_e35_entry.py
 - [x] T015 [US2] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e35.md
-- [ ] T016 Slice 1: merge origin/main, run the E34/E35 tests and `^(governance|docs)\.`, progress note to the lead
+- [x] T016 Slice 1: merge origin/main, run the E34/E35 tests and `^(governance|docs)\.`, progress note to the lead
 
 ## Phase 5: User Story 3 - E36 tool-safety census (P1)
 
@@ -58,7 +58,7 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 - [x] T024 [US4] Old test load path in tests/r6/e41/test_e41.py
 - [x] T025 [US4] Harness (planted cases, failure paths, describe, S real census at seed 11 with 20 cases) in tests/r6/e41/test_e41_entry.py
 - [x] T026 [US4] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e41.md
-- [ ] T027 Slice 2: merge origin/main, run the E36/E41 tests and `^(governance|docs)\.`, progress note to the lead
+- [x] T027 Slice 2: merge origin/main, run the E36/E41 tests and `^(governance|docs)\.`, progress note to the lead
 
 ## Phase 7: User Story 5 - E65 preset check (P1)
 
