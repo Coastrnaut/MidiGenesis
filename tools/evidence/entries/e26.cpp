@@ -126,7 +126,7 @@ Json writers(const fs::path& lineage, const std::string& path) {
     std::vector<std::pair<std::string, fs::path>> recs;
     for (const auto& de : fs::directory_iterator(lineage, ec)) {
         std::string name = pathToUtf8(de.path().filename()), low = name;
-        std::transform(low.begin(), low.end(), low.begin(), [](unsigned char ch) { return std::tolower(ch); });
+        std::transform(low.begin(), low.end(), low.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
         if (low.size() >= 5 && low.compare(low.size() - 5, 5, ".json") == 0) recs.emplace_back(low, de.path());
     }
     std::sort(recs.begin(), recs.end());
@@ -423,9 +423,9 @@ EntryOutput analyze(const EntryInput& in) {
         notRun[n] = notRunOf(*arms[n].bundle);
         stages[n] = stageTimes(*arms[n].bundle);
     }
-    roots["A"] = pairs["A-B"]["content_roots"][0];
-    roots["B"] = pairs["A-B"]["content_roots"][1];
-    roots["A_repeat"] = pairs["A-A_repeat"]["content_roots"][1];
+    roots["A"] = pairs["A-B"]["content_roots"].asArray()[0];
+    roots["B"] = pairs["A-B"]["content_roots"].asArray()[1];
+    roots["A_repeat"] = pairs["A-A_repeat"]["content_roots"].asArray()[1];
     Json census = Json::object();
     census["schema"] = Json(kCensusSchema);
     census["pairs"] = pairs;
