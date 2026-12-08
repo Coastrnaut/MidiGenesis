@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e13_fixture as F  # noqa: E402
 
 EP = F.EP
-ANALYSIS_DIR = EP.REPO / "scripts" / "experiments" / "e13"
+ANALYSIS_DIR = F.ORACLE  # MG-947 (B2): the pre-migration analysis from the oracle export
 FILE_CALLS = {"open", "read_text", "read_bytes", "write_text", "write_bytes", "glob", "rglob", "iterdir", "listdir",
               "walk", "scandir", "load", "loads_file"}
 

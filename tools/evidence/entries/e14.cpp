@@ -133,7 +133,7 @@ Json discover(const Json& catalog) {
         const Json& ps = cmd["params_schema"];
         const Json& props = (ps.isObject() && ps["properties"].isObject()) ? ps["properties"] : empty;
         std::vector<Json> examples;
-        for (const auto& e : cmd.contains("examples") ? cmd["examples"].asArray() : JsonArray{})
+        for (const auto& e : cmd.contains("examples") ? cmd["examples"].asArray() : mg::JsonArray{})
             examples.push_back(e.contains("args") ? e["args"] : Json::array());
         std::vector<Json> withProvider;
         for (const auto& a : examples)

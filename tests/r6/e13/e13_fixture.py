@@ -2,6 +2,7 @@
 stage schemas the R6-220 loader reads. Every count the tests expect is planted here and listed in EXPECTED."""
 import hashlib
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -92,8 +93,14 @@ def corpus_files(with_results=True) -> dict:
     return files
 
 
+# MG-947 (B2): the old tests run the pre-migration analysis from the oracle export (tests/evidence/entries/m7)
+ORACLE = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e13" if os.environ.get("MG_R7_ORACLE") else None
+
+
 def plant(with_corpus=True, with_results=True, paper_figures=None) -> "EP.EntryRoot":
     files = {AUDIT: None}
+    if ORACLE is not None:
+        files["scripts/experiments/e13/analysis.py"] = (ORACLE / "analysis.py").read_text(encoding="utf-8")
     if with_corpus:
         files.update(corpus_files(with_results))
     else:  # the sources list without the recorded folders (a checkout without local evidence)
