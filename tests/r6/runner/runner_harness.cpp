@@ -44,7 +44,7 @@ namespace {
 
 struct Env {
     fs::path repo, python, git;
-    std::string midigenesis, studio;
+    std::string midigenesis, studio, standin;
 };
 
 std::string exeName(const std::string& n) {
@@ -307,9 +307,10 @@ public:
     Planted(const Planted&) = delete;
     Planted& operator=(const Planted&) = delete;
 
-    mgh::RunResult python(std::vector<std::string> args, const fs::path& cwd = {}) const {
+    mgh::RunResult python(std::vector<std::string> args, const fs::path& cwd = {},
+                          std::vector<std::pair<std::string, std::string>> extraEnv = {}) const {
         args.insert(args.begin(), "-I");
-        return runProc(env_.python.string(), std::move(args), cwd.empty() ? tmp : cwd);
+        return runProc(env_.python.string(), std::move(args), cwd.empty() ? tmp : cwd, std::move(extraEnv));
     }
     mgh::RunResult git(std::vector<std::string> args) const {
         std::vector<std::string> a = {"-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c",
@@ -329,11 +330,12 @@ public:
         git({"commit", "-q", "-m", "planted"});
     }
     // The repository's runner on this root (plant.py Planted.run).
-    mgh::RunResult run(std::vector<std::string> args, const fs::path& cwd = {}) const {
+    mgh::RunResult run(std::vector<std::string> args, const fs::path& cwd = {},
+                       std::vector<std::pair<std::string, std::string>> extraEnv = {}) const {
         args.insert(args.begin(), (env_.repo / "scripts/experiments/run_experiment.py").string());
         args.push_back("--root");
         args.push_back(root.string());
-        return python(std::move(args), cwd);
+        return python(std::move(args), cwd, std::move(extraEnv));
     }
     fs::path dryDir(const std::string& eid) const { return root / "out/r6-dry" / ("E-" + eid.substr(1)); }
     fs::path resultDir(const std::string& eid) const {
@@ -935,6 +937,65 @@ int caseNullReport(const Env& env) {
     return rep.finish();
 }
 
+// ---- evidence.r7_runner_failure_standins (MG-975) -----------------------------------------------------------------
+// A planted E93 analysis makes one studio call with a 5 s timeout; the studio CLI of the planted --dev-bin folder is the
+// stand-in mg_studio_failure_standin. Each failure gives the records the runner writes today (hand-written below):
+// the attempt call line (exit, ok null, error_code null, envelope_sha256 null), the MG-909 listing line (same exit, the
+// sha256 of the empty output, the recorded file empty) and an unchanged run (exit 0, the analysis's own outcome).
+const char* const kStandinAnalysis =
+    "def analyze(ctx):\n"
+    "    code, env = ctx.studio(\"release\", \"midigenesis_studio_core\", [\"info\", \"--input\", str(ctx.root / \"song.json\")],\n"
+    "                           timeout=5)\n"
+    "    return {\"outcome\": \"contrary\", \"primary\": {\"metric\": \"stand-in call\", \"estimate\": 0.0, \"interval\": None,\n"
+    "            \"p_raw\": None, \"mde\": \"not_applicable (stand-in)\", \"n\": 1},\n"
+    "            \"secondaries\": [{\"exit\": \"timeout\" if code is None else code, \"envelope\": env is not None}]}\n";
+
+int caseFailureStandins(const Env& env) {
+    mgh::Report rep("r7_runner_failure_standins");
+    struct Mode {
+        const char* name;
+        const char* exitJson;  // the attempt line's exit as the runner writes it
+        const char* id;
+    };
+    std::vector<Mode> modes = {{"hang", "\"timeout\"", "FS-002"}};
+#ifdef _WIN32
+    modes.insert(modes.begin(), {"crash", "3221225477", "FS-001"});
+    modes.push_back({"startfail", "3221225794", "FS-003"});
+#else
+    modes.insert(modes.begin(), {"crash", "-6", "FS-001"});
+#endif
+    const std::string empty = mgh::sha256Hex("");
+    for (const auto& m : modes) {
+        Planted pl(env, {});
+        mgh::writeBytes(pl.root / "scripts/experiments/e93/analysis.py", kStandinAnalysis);
+        const fs::path dev = pl.tmp / "devbin";
+        fs::create_directories(dev);
+        fs::copy_file(env.standin, dev / exeName("midigenesis_studio_core"));
+        const auto r = pl.run({"E93", "--dev-bin", dev.string()}, {}, {{"MG_STUDIO_STANDIN", m.name}});
+        const fs::path d = pl.dryDir("E93");
+        const std::string label = std::string(m.name) + ": ";
+        std::vector<JsonValue> calls;
+        for (const auto& x : jsonLines(readOr(d / "attempts.jsonl"))) if (isStr(x.find("kind"), "call")) calls.push_back(x);
+        const JsonValue* c = calls.size() == 1 ? &calls[0] : nullptr;
+        rep.check(r.exitCode == 0 && c && canon(c->find("exit")) == m.exitJson && isNull(c->find("ok")) &&
+                      isNull(c->find("error_code")) && isNull(c->find("envelope_sha256")) &&
+                      isStr(c->find("program"), "midigenesis_studio_core"),
+                  m.id, label + "attempt call line: " + rc(r) + " " + canon(c) + " " + tail(r.err, 300));
+        const auto idx = jsonLines(readOr(d / "recorded/index.jsonl"));
+        const JsonValue* ln = idx.size() == 1 ? &idx[0] : nullptr;
+        rep.check(ln && canon(ln->find("exit")) == m.exitJson && isStr(ln->find("sha256"), empty) &&
+                      isStr(ln->find("path"), "recorded/call-0001.json") && readOr(d / "recorded/call-0001.json").empty() &&
+                      fs::is_regular_file(d / "recorded/call-0001.json"),
+                  "FS-004", label + "listing line: " + canon(ln));
+        const JsonValue res = readJson(d / "result.json");
+        const JsonValue* sec = at(res, {"secondaries"});
+        rep.check(isStr(res.find("outcome"), "contrary") && sec && sec->items.size() == 1 &&
+                      canon(sec->items[0].find("exit")) == m.exitJson && isFalse(sec->items[0].find("envelope")),
+                  "FS-005", label + "result: " + mgh::canonical(res));
+    }
+    return rep.finish();
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r6_runner_harness, int argc, char** argv) {
@@ -952,11 +1013,13 @@ MG_TEST_MAIN_ARGS(r6_runner_harness, int argc, char** argv) {
         else if (k == "--git") env.git = fs::path(v);
         else if (k == "--midigenesis") env.midigenesis = v;
         else if (k == "--studio-core") env.studio = v;
+        else if (k == "--standin") env.standin = v;
     }
     const std::map<std::string, std::function<int(const Env&)>> cases = {
         {"runner", caseRunner}, {"method_gate", caseMethodGate}, {"raw_p_only", caseRawPOnly},
         {"wrong_build", caseWrongBuild}, {"bin_root", caseBinRoot}, {"claim_table_rules_frozen", caseClaimTableRules},
-        {"refuses_changed_hash", caseRefusesChangedHash}, {"null_report", caseNullReport}};
+        {"refuses_changed_hash", caseRefusesChangedHash}, {"null_report", caseNullReport},
+        {"failure_standins", caseFailureStandins}};
     const auto it = cases.find(which);
     if (it == cases.end() || env.repo.empty() || env.python.empty() || env.git.empty()) {
         std::fprintf(stderr, "r6_runner_harness: unknown case or missing --repo/--python/--git\n");

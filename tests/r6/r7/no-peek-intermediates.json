@@ -1,0 +1,5 @@
+{
+  "schema": "mg.r7.no_peek_intermediates/1",
+  "note": "Committed byte copies of development fixtures that governance.r7_recorded_inputs_no_peek may accept (equivalence-checklist 6.4a ruling 4). Each row: path, entry, reason, equals (the tests/fixtures/r6 manifest path it equals). Starts empty; each addition is its own reviewed commit.",
+  "files": []
+}

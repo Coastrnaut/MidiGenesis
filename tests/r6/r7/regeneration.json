@@ -1,0 +1,18 @@
+{
+  "schema": "mg.r7.regeneration/1",
+  "note": "MG-975 governance.r7_fixture_regeneration: every non-planted capture folder tests/evidence/entries/*/real is listed. A `regenerate` row rebuilds one pinned file from the current build on its development input and compares it with the committed file after blanking the declared volatile keys; a `not_regenerated` row names why (its equivalence harness rebuilds it).",
+  "captures": [
+    {"folder": "tests/evidence/entries/e43/real", "regenerate": [
+      {"file": "validity_levels.json", "program": "midigenesis_studio_core",
+       "args": ["studio", "validity", "levels", "--input", "@SRC@/tests/fixtures/mgl/genres/pop.mgl", "--seed", "11", "--construct", "repetition", "--json"],
+       "volatile": ["sourceCommit", "revision"]}]},
+    {"folder": "tests/evidence/entries/e02/real", "not_regenerated": "several commands with shortened temporary paths and a planted brief; tests/r6/e02/test_e02_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/e31/real", "not_regenerated": "album workflow captures across several calls; tests/r6/e31/test_e31_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/e52/real", "not_regenerated": "captures with planted help text; tests/r6/e52/test_e52_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/e57/real", "not_regenerated": "realisation captures with shortened temporary paths; tests/r6/e57/test_e57_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/e59/real", "not_regenerated": "control captures with shortened temporary paths; tests/r6/e59/test_e59_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/e63/real", "not_regenerated": "derangement captures with shortened temporary paths; tests/r6/e63/test_e63_entry.py rebuilds and checks it"},
+    {"folder": "tests/evidence/entries/m3/real", "not_regenerated": "M3 wave captures; tests/r6/runner/entry_m3.py rebuilds and checks them"},
+    {"folder": "tests/evidence/entries/m6/real", "not_regenerated": "M6 wave captures (legacy help, workspace calls); tests/r6/r7/equiv_m6.py rebuilds and checks them"}
+  ]
+}
