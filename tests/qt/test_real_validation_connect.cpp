@@ -520,7 +520,7 @@ void TestRealValidationConnect::spendTotalShowsOpeningBalanceOutsideTheCombinedC
     const double ring = t["key_ring"]["spent_usd"].asDouble() + t["key_ring"]["reserved_usd"].asDouble();
     QVERIFY(ring > 0.0);
     QCOMPARE(t["combined"]["total_usd"].asDouble(), ring);  // the opening balance is not added
-    QCOMPARE(t["combined"]["hard_stop"].asString(), std::string("2026-12-12 23:59 EST"));
+    QCOMPARE(t["combined"]["hard_stop"].asString(), std::string("2026-12-16 23:59 EST"));
     QVERIFY(t["shares"]["research"]["spent_usd"].asDouble() > 0.0);
     QCOMPARE(t["shares"]["research"]["reserved_usd"].asDouble(), 0.0);
     QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 500.0);
@@ -621,7 +621,7 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     const QString out = path("preflight");
     const QStringList base{"aisong", "--preflight", "yes", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes",
                            "--vault-prefix", prefix};
-    const int code = run(base + QStringList{"--out", out, "--now-utc", "2026-12-13T04:58:59.999Z"});
+    const int code = run(base + QStringList{"--out", out, "--now-utc", "2026-12-17T04:58:59.999Z"});
     QVERIFY(code == 0 || code == 3);
     QCOMPARE(code, 0);
     Json r = readJson(QDir(out).filePath("result.json"));
@@ -635,7 +635,7 @@ void TestRealValidationConnect::preflightProbeStopsBeforeDispatch() {
     QVERIFY(QFileInfo::exists(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl")));  // seeded
     // Just after the hard stop: blocked with the named diagnostic, still nothing sent.
     const QString late = path("preflight-late");
-    QCOMPARE(run(base + QStringList{"--out", late, "--now-utc", "2026-12-13T04:59:00.000Z"}), 3);
+    QCOMPARE(run(base + QStringList{"--out", late, "--now-utc", "2026-12-17T04:59:00.000Z"}), 3);
     const Json rl = readJson(QDir(late).filePath("result.json"));
     QCOMPARE(rl["hard_stop_reached"].asBool(), true);
     QVERIFY2(rl.dump().find("keyring.hard_stop") != std::string::npos, rl.dump().c_str());
