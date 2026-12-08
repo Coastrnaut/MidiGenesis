@@ -93,5 +93,5 @@ Python step lists stay 50-120 lines; builds and ctest only through the build tok
 
 ## Phase 8: Convergence
 
-- [ ] T032 Record in docs/lab/engineering/rounds/round7/equivalence/e10.md the FR-012 divergence: the runner does not list legacy calls in MG-909, E10 keeps the legacy help text and the campaign exits in steps.json, and it reads job result.json files from the run folder without a listed sha256 per FR-012 (partial)
-- [ ] T033 State in e09.md, e11.md and e10.md that the old side is the oracle text bounded by line replacement (the oracle file unedited, no separate shim) per FR-015 (partial)
+- [X] T032 Record in docs/lab/engineering/rounds/round7/equivalence/e10.md the FR-012 divergence: the runner does not list legacy calls in MG-909, E10 keeps the legacy help text and the campaign exits in steps.json, and it reads job result.json files from the run folder without a listed sha256 per FR-012 (partial)
+- [X] T033 State in e09.md, e11.md and e10.md that the old side is the oracle text bounded by line replacement (the oracle file unedited, no separate shim) per FR-015 (partial)
