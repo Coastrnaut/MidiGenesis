@@ -26,7 +26,7 @@
 
 - [ ] T007 [US2] Port E26 to tools/evidence/entries/e26.cpp: constants (CONTROL, ARMS, PAIRS, CENSUS_SCHEMA, ARM_TIMEOUT, DEVIATIONS), dry-run record, bundle refs with sha256 (`kept_file.hash_mismatch`), control verdict from two control bundles, compare_pair with lineage writers, release_problems, not_run_of, stage_times, census.json (LF bytes), judge texts
 - [ ] T008 [US2] Rewrite scripts/experiments/e26/analysis.py as a 50-120 line step list keeping the arm orchestration through evidence.py (run-all, clean-room worktree and build, bundle, control copies with random tokens) and naming bundles with sha256
-- [ ] T009 [US2] Write tests/r6/e26/test_e26_entry.py: every old planted case old judge vs new analysis (result and census.json), changed bundle hash, dry run through the runner old vs new, describe and override refusal, source check, --plant-difference guard; register research.r7_equiv_e26 and _failing_verdict
+- [ ] T009 [US2] Write tests/r6/e26/test_e26_entry.py: every old planted case old judge vs new analysis (result and census.json), changed bundle hash, dry run through the runner old vs new, the runner not_run record (entry text planted after the freeze) old vs new (analyze C1), describe and override refusal, source check, --plant-difference guard; register research.r7_equiv_e26 and _failing_verdict
 
 ## Phase 5: User Story 3 - Evidence (P2)
 
