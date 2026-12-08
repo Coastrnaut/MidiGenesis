@@ -1,131 +1,114 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Operator agent-free replay with its normaliser, and op report (MG-958)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `feat/mg-956-959-orchestration-3`
 
-**Created**: [DATE]
+**Created**: 2026-12-08
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: Round 7 plan entry MG-958 (docs/lab/engineering/rounds/round7/round7-plan.md, group OC): port `op replay`
+(agent-free replay with the normaliser and scripts/experiments/studio_volatile.json) and `op report` to the evidence
+tool's operator. Acceptance is research's docs/lab/paper/v2/equivalence-checklist.md section 5, row O4, inputs 5.1,
+rule 5.3.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Replay a recorded session without an agent (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A reviewer (or the evidence pipeline) replays a recorded operator session with `mg_evidence op replay --session NAME
+[--bin DIR] [--fresh DIR] [--cross-build]` (or the alias `replay <session>/transcript.jsonl`). The tool verifies the
+chain first, checks that the replaying build matches the recorded one, rebuilds the scratch folder from the recorded
+inputs, re-runs every recorded child once through its template (only offline, mock or replay providers), and compares
+each step field by field after the frozen normaliser (volatile keys removed, absolute paths replaced by anchors,
+presence-only files). It writes replay-report.json and returns replayed or replay_mismatch with the first mismatching
+record.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: the agent-free replay is the identity evidence of a recorded run (row O4: the same normalised
+replay output).
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: each dev session recorded by the test (studio info, snapshot, failing step, refused request,
+an operator-placed input; an E93 plan and run) is replayed by studio.py and by the evidence tool into separate fresh
+folders; the replay reports are equal after the normaliser's own anchoring (the fresh folder is anchored as
+`{scratch}`).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** an untouched dev session, **When** it is replayed by both tools, **Then** both say replayed and the
+   reports (steps, verdicts, volatile-only fields, inputs, rejections, counts, identity_evidence) are equal.
+2. **Given** a session whose kept blob of one output file was changed (a planted divergence), **When** it is replayed,
+   **Then** both tools say replay_mismatch at the same record, field and file.
+3. **Given** a tampered transcript (flipped byte, reordered, dropped or appended line), **When** a replay is asked,
+   **Then** both tools refuse with exit 7 `op.replay.unverified` and run nothing.
+4. **Given** a recorded child whose argv no longer fits its template, or whose provider is not offline, mock or
+   replay, **When** it is replayed, **Then** both tools mark that step refused with the same code.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Summarise a session (Priority: P2)
 
-[Describe this user journey in plain language]
+The operator prints `mg_evidence op report --session NAME`: the plan hash, the build identity, every child (seq, verb,
+template, exit, stdout sha256), every verdict and the runner result (sha256 and outcome) when the session ran.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: the runbooks and skills read this summary; it must keep its fields.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: on each dev session the report document is equal through both tools.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a run session, **When** the report is printed by both tools, **Then** the documents are equal.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- `--fresh` naming a non-empty folder or a file: refused, exit 7 `op.replay.fresh_not_empty`.
+- A replaying build that differs in source commit, preset, compiler or build type: refused, exit 7
+  `op.replay.build_mismatch`, unless `--cross-build` (then identity_evidence is false).
+- A recorded input whose bytes are no longer available: io exit 3 `op.io.input`.
+- A rejected request: re-validated without starting a child; secret-like ones are withheld, older sessions without the
+  sidecar report no_argv, refusals on session state report session_state.
+- A `studio run --transcript T` step is also checked with `studio replay` on the kept transcript.
+- Replay appends its version and child records and a replay verdict to the session (the chain keeps growing).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: `op replay` MUST verify the chain (refusing anything but verified), check the build fields source_commit,
+  preset, compiler and build_type per recorded program, rebuild the fresh scratch from inputs.jsonl (or, for an older
+  session, from the scratch files no child wrote), and re-run each recorded child that is not a version or replay child,
+  in recording order, placing each input before the child it preceded.
+- **FR-002**: Each step MUST compare exit, stdout_sha256, envelope_revision, envelope_content_hash, files and
+  runner_result_sha256; a stdout or result that differs only after the normaliser, and a file that differs only after
+  the normaliser or is presence-only, MUST be listed as volatile-only, not a mismatch.
+- **FR-003**: The normaliser MUST read scripts/experiments/studio_volatile.json (frozen mg.r6.volatile/1) and apply its
+  json_keys at every depth and its path anchors (case-insensitive, both slash forms, longest first) before a content
+  comparison.
+- **FR-004**: The replay report (schema mg.r6.operator.replay/1, written to `<fresh>/replay-report.json`) and the
+  printed result MUST equal studio.py's, as MUST the records appended to the session.
+- **FR-005**: Rejected requests MUST be re-validated in-process (no child) and compared on their code.
+- **FR-006**: `op report` MUST print the same fields as studio.py.
+- **FR-007**: The replay MUST run only offline, mock or replay providers; any other provider is a refused step.
+- **FR-008**: Equivalence MUST be shown only on allowed inputs (checklist 5.1): dev sessions recorded by the test and
+  their planted copies; never registered mode, the holdout, its backup or the sealed briefs. The comparison MUST be
+  mechanical; no field is declared as code identity for MG-958.
+- **FR-009**: The verdict test MUST print its OK line only on a passing outcome and include a planted failing case.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Replay report**: schema, session, chain_head, build {recorded, replaying, differs, cross_build}, volatile_version,
+  fresh, inputs, steps [{seq, template, command, verdict, field, code, recorded, replayed, volatile_only,
+  script_replay}], rejections, outcome, first_mismatch, counts, identity_evidence.
+- **Volatile list**: record_fields, json_keys, presence_only_files, path_anchors.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On 100% of the dev sessions the replay outcome and report are equal through both tools.
+- **SC-002**: The planted divergence is reported at the same record and field by both tools.
+- **SC-003**: Every tampered copy is refused by both tools before any child starts.
+- **SC-004**: `ctest -R "^(evidence\.r7_op_replay)$"` passes.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Depends on MG-957 (sessions written by the evidence tool) and MG-956 (template table, request checks).
+- The volatile list is read, never edited (a change is a new version and a new MG id).
