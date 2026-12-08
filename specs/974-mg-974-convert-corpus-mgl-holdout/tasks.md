@@ -19,7 +19,7 @@ MG-947 (M7) is on main. Sources may be written earlier against dev fixtures.
 
 ## Phase 1: Setup
 
-- [ ] T001 `git merge main` into feat/mg-974-975-corpus-harnesses and confirm MG-966's tests/harness/harness.cmake, mutation_driver.cmake and the `mgh` helpers are present on the branch
+- [ ] T001 `git merge main` into feat/mg-974-corpus-harnesses and confirm MG-966's tests/harness/harness.cmake, mutation_driver.cmake and the `mgh` helpers are present on the branch
 - [ ] T002 Take the main property snapshot of the nine names with `cmake -DMODE=props-snapshot ... -P tests/harness/mutation_driver.cmake` into specs/974-mg-974-convert-corpus-mgl-holdout/evidence/properties-main.txt (regex in quickstart.md step 1; retake after every later `git merge main`, chore C31)
 
 ## Phase 2: Foundational
@@ -48,9 +48,9 @@ MG-947 (M7) is on main. Sources may be written earlier against dev fixtures.
 - [ ] T012 [US2] Write tests/r6/corpus/corpus_loader_check.cpp (49 rows): records and census through `studio corpus read/census` subprocesses, refusals (exit, empty stdout, message fragment), sidecar counts from the committed sidecar files, attributes check and planted hand edit through `studio corpus attributes`, the holdout prompt hash through the attributes outcome, single reader through the MG-913 scan subprocess (repository and planted root); OK line `corpus loader: OK`
 - [ ] T013 [P] [US2] Write tests/r6/corpus/corpus_census_check.cpp (27 rows): test-side missing_local_sources rule with the byte-identical skip line, regenerated census through `studio corpus census --out` equal to the committed census (CRLF-normalised), X8 counts, A4 and output caps, privacy fields, planted evidence change on a temporary source copy; OK line `corpus census: OK`
 - [ ] T014 [P] [US2] Write the test-only builder tests/r6/corpus/critique_stored/stored_builder.h/.cpp (port of stored_subset.py over `studio corpus read` output and the committed source files; no product include) and tests/r6/corpus/critique_stored/critique_stored_check.cpp (29 rows; network scan of the builder sources with a planted network include; same skip line); OK line `critique stored corpus: OK`
-- [ ] T015 [US2] Write the three maps and case files under specs/974-mg-974-convert-corpus-mgl-holdout/evidence/ (census and critique cases on planted copies only), run `-DMODE=run` and `-DMODE=map-lint`
+- [ ] T015 [US2] Write the three maps and case files under specs/974-mg-974-convert-corpus-mgl-holdout/evidence/ (census and critique cases on planted copies only; their baseline is the skip on both sides while the recorded corpus is absent, plan drift note), run `-DMODE=run` and `-DMODE=map-lint`
 - [ ] T016 [US2] Swap the three COMMANDs in tests/governance/CMakeLists.txt (same names, labels, pass and skip expressions, TIMEOUT 300) and add `mg_r7_converted_test()` for each; keep governance.r6_corpus_loader in the temp_leak list
-- [ ] T017 [US2] Props-compare; in ONE commit add the programs and evidence, delete test_corpus_loader.py, test_corpus_census.py, critique_stored/test_critique_stored_corpus.py and stored_subset.py, remove their `python-checks` keys, update no_python_tooling.cpp entries for tests/r6/corpus/ (drop the entry when the folder holds no Python)
+- [ ] T017 [US2] Props-compare; in ONE commit add the programs and evidence, delete test_corpus_loader.py, test_corpus_census.py and critique_stored/test_critique_stored_corpus.py (stored_subset.py stays: scripts/experiments/e48/analysis.py imports it), remove their `python-checks` keys, update no_python_tooling.cpp entries for tests/r6/corpus/ (keep the entry while stored_subset.py remains), and update the allow-list of tests/governance/r7/corpus_single_reader_test.cmake for the new sources that name the source list
 
 ## Phase 5: User Story 3 - MGL taxonomy and redaction guard (Priority: P2) — waits on MG-913
 
@@ -67,12 +67,12 @@ MG-947 (M7) is on main. Sources may be written earlier against dev fixtures.
 **Goal**: research.r6_e13 and research.r6_e13_loader_parity in C++ over the migrated E13.
 **Independent Test**: both pass with their OK lines; 20 and 10 mapped rows; no real recorded source read.
 
-- [ ] T022 [US4] After MG-947 is on main, `git merge main`, retake the property snapshot, and confirm the re-pointed old tests (MG-947 FR-014) pass as the old side
-- [ ] T023 [P] [US4] Write tests/r6/e13/e13_corpus_fixture.h/.cpp (port of e13_fixture.py: sources fx-claude, fx-local, fx-song under ev/MG-286/real-claude-fixture, ev/MG-375/real-local-fixture, ev/MG-642/real-song-fixture; EXPECTED rows; CALL_CAP 3, CALL_WITH_RESULT 7; paper-figure variants) and the planted root through MG-970's helper or tests/r6/e13/e13_root.h/.cpp (research R4)
+- [ ] T022 [US4] MG-947 is on main: confirm the re-pointed old tests (MG-947 FR-014, oracle export r7_oracle_wave7 with MG_R7_ORACLE) pass as the old side; the FIXTURES_REQUIRED and ENVIRONMENT properties added by tests/evidence/entries/m7/CMakeLists.txt stay on the converted names
+- [ ] T023 [P] [US4] Write tests/r6/e13/e13_corpus_fixture.h/.cpp (port of e13_fixture.py: sources fx-claude, fx-local, fx-song under ev/MG-286/real-claude-fixture, ev/MG-375/real-local-fixture, ev/MG-642/real-song-fixture; EXPECTED rows; CALL_CAP 3, CALL_WITH_RESULT 7; paper-figure variants) and the planted root through tests/r6/e13/e13_root.h/.cpp (no MG-970 helper on main; the real entry and Index row written by the test, frozen with `python -I scripts/experiments/freeze.py` as a subprocess, T4)
 - [ ] T024 [US4] Write tests/r6/e13/e13_check.cpp (20 rows; runner dry runs with and without binaries; outcome branches; audit export; privacy) with OK line `r6_e13: OK`
 - [ ] T025 [US4] Write tests/r6/e13/e13_loader_parity_check.cpp (10 rows; parity block; planted recorded `corpus read` copy dropping the first cap-hit call record with its listing sha256 updated, analysed by `mg_evidence entry analyze --entry E13`; source scan of scripts/experiments/e13/*.py for direct file reads and evidence paths with two planted reads; single-reader scan on the planted copy) with OK line `r6_e13_loader_parity: OK`
 - [ ] T026 [US4] Write the two maps and case files, run `-DMODE=run` and `-DMODE=map-lint`
-- [ ] T027 [US4] Swap the foreach COMMAND in tests/r6/experiments.cmake (same names, LABELS research, pass expressions, TIMEOUT 300) and add `mg_r7_converted_test()`; props-compare; in ONE commit add programs and evidence, delete test_e13.py, test_e13_loader_parity.py and e13_fixture.py, remove their `python-checks` keys, update no_python_tooling.cpp for tests/r6/e13/
+- [ ] T027 [US4] Swap the foreach COMMAND in tests/r6/experiments.cmake (same names, LABELS research, pass expressions, TIMEOUT 300) and add `mg_r7_converted_test()`; props-compare; in ONE commit add programs and evidence, delete test_e13.py and test_e13_loader_parity.py (e13_fixture.py stays: MG-947's test_e13_entry.py imports it), remove their `python-checks` keys, keep the no_python_tooling.cpp entry for tests/r6/e13/ (test_e13_entry.py and e13_fixture.py remain), and add the new E13 fixture sources to the single-reader allow-list
 
 ## Phase 7: Polish & Cross-Cutting
 

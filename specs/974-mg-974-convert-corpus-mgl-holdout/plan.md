@@ -1,6 +1,6 @@
 # Implementation Plan: Convert the corpus, MGL taxonomy, holdout and e13 harnesses to C++/CTest
 
-**Branch**: `feat/mg-974-975-corpus-harnesses` (group HC) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-974-corpus-harnesses` (group HC; MG-975 moved to its own slot) | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
@@ -94,6 +94,31 @@ tools/repo_check/checks/no_python_tooling.cpp                  # entries follow 
 corpus and taxonomy, tests/r6/experiments.cmake for holdout and e13), so the T2 property text stays reviewable line by
 line; only the COMMAND changes and an `mg_r7_converted_test()` call is added beside each `add_test`. The programs live
 beside the old harnesses they replace. No new registration file is added.
+
+## Drift against main (2026-12-08, re-check before implement)
+
+- MG-913 (G6), MG-947 (M7) and MG-966 (HA) are on main: all four families are unblocked; the waves collapse into one
+  implement pass on this branch (one replacement commit per family still holds).
+- Helpers that stay (another importer on main): `stored_subset.py` (imported by scripts/experiments/e48/analysis.py),
+  `e13_fixture.py` and `tests/r6/runner/entry_plant.py` (imported by MG-947's tests/r6/e13/test_e13_entry.py),
+  `standin.py` (e43/e63), `tmpclean.py`. Only the nine old test files and the taxonomy `fixture.py` (no other importer)
+  are deleted. The C++ stored-subset builder is still written (FR-008d); the Python one stays for E48.
+- The recorded corpus (MG-286, MG-375, MG-642 sources) is absent on every checkout since 2026-12-07 (owner: regenerate):
+  `governance.r6_corpus_census` and `governance.r6_critique_stored_corpus` skip on both sides today. Their baseline
+  case is the skip on both sides; their bodies are compared on mirrored planted roots (synthetic sources), where old
+  and new both fail on the recorded constants; a body that cannot reach the old side is logged with its reason.
+- The E13 old side: M7 (B2) points research.r6_e13 and research.r6_e13_loader_parity at the pre-migration analysis in
+  the oracle export (fixture `r7_oracle_wave7`, ENVIRONMENT MG_R7_ORACLE, tests/evidence/entries/m7/CMakeLists.txt).
+  Those properties stay attached to the same names (T2); the converted programs run the migrated entry (step script
+  plus `mg_evidence entry analyze --entry E13`) through the runner and ignore MG_R7_ORACLE.
+- No HB planted-root helper (MG-970) exists on main: the E13 planted root is a test-local planter
+  (tests/r6/e13/e13_root.h/.cpp) that writes the real entry and Index row and freezes it with
+  `python -I scripts/experiments/freeze.py` as a subprocess (retained Python, T4).
+- `governance.r7_corpus_single_reader` (tests/governance/r7/corpus_single_reader_test.cmake) allow-lists the files
+  that name the source list: the new C++ sources that apply the skip rule or plant the E13 sources list are added to
+  it in the same commit (and the deleted Python files removed), or the check fails.
+- The single-reader assertions of the loader and critique tests run that cmake -P script as a subprocess on the
+  repository and on the planted root (its `FAIL <file>` lines are the violation list).
 
 ## Dependencies and ordering
 

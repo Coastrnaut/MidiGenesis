@@ -1,6 +1,6 @@
 # Feature Specification: Convert the corpus, MGL taxonomy, holdout and e13 harnesses to C++/CTest
 
-**Feature Branch**: `feat/mg-974-975-corpus-harnesses` (group HC; spec directory `specs/974-mg-974-convert-corpus-mgl-holdout`)
+**Feature Branch**: `feat/mg-974-corpus-harnesses` (group HC; spec directory `specs/974-mg-974-convert-corpus-mgl-holdout`)
 
 **Created**: 2026-12-07
 
@@ -273,7 +273,7 @@ maps list 20 and 10 rows.
 | tests/r6/holdout/test_holdout_after_freeze.py | 15 (T3) | governance.r6_holdout_after_freeze | corpus.py holdout unseal; `studio corpus holdout-verify` |
 | tests/r6/e13/test_e13.py | 20 | research.r6_e13 | migrated E13 through the runner |
 | tests/r6/e13/test_e13_loader_parity.py | 10 | research.r6_e13_loader_parity | migrated E13 analysis and step script |
-| helpers: stored_subset.py, fixture.py, e13_fixture.py (removed with their last importer); standin.py (stays) | - | - | - |
+| helpers: fixture.py (removed with its last importer); stored_subset.py (stays for E48), e13_fixture.py and entry_plant.py (stay for MG-947's test_e13_entry.py), standin.py (stays for e43/e63) | - | - | - |
 
 Total: 228 assertion sites.
 
