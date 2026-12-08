@@ -52,9 +52,37 @@ endforeach()
 
 # MG-778 (R6-046): E13 telemetry and stored-attempt mining (scripts/experiments/e13/analysis.py) on planted roots
 # holding the real E13 entry and a synthetic recorded corpus; dry runs with the slot binaries, never of record.
+# MG-974 (Round 7 HC): converted from Python to C++; subject the migrated E13 (step list plus `mg_evidence entry analyze
+# --entry E13`, MG-947) through the retained runner and freeze.py as subprocesses (T4). The M7 oracle properties
+# (tests/evidence/entries/m7) stay attached to the names.
+mg_r7_converted_test(
+    NAME research.r6_e13
+    PROGRAM e13_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/e13_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    OLD_HARNESS tests/r6/e13/test_e13.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py scripts/experiments/e13/analysis.py)
+mg_r7_converted_test(
+    NAME research.r6_e13_loader_parity
+    PROGRAM e13_loader_parity_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/e13_loader_parity_check.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES r6_test_util.h
+    ALLOW_LINKS mg_r6_testkit
+    OLD_HARNESS tests/r6/e13/test_e13_loader_parity.py
+    SUBPROCESS_SCRIPTS scripts/experiments/run_experiment.py scripts/experiments/freeze.py
+                       tests/governance/r7/corpus_single_reader_test.cmake)
+add_test(NAME research.r6_e13 COMMAND mg_core_tests e13_check --python "${Python3_EXECUTABLE}"
+         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
+         --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13")
+add_test(NAME research.r6_e13_loader_parity COMMAND mg_core_tests e13_loader_parity_check --python "${Python3_EXECUTABLE}"
+         --midigenesis "$<TARGET_FILE:midigenesis>" --studio-core "$<TARGET_FILE:midigenesis_studio_core>"
+         --cmake "${CMAKE_COMMAND}" --repo "${PROJECT_SOURCE_DIR}" --work "${CMAKE_BINARY_DIR}/r6_e13_loader_parity")
 foreach(_mg_r6x IN ITEMS e13 e13_loader_parity)
-    add_test(NAME research.r6_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/e13/test_${_mg_r6x}.py" ${_mg_r6x_bins})
     set_tests_properties(research.r6_${_mg_r6x} PROPERTIES LABELS research
                          PASS_REGULAR_EXPRESSION "r6_${_mg_r6x}: OK" TIMEOUT 300)
 endforeach()

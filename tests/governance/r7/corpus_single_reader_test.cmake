@@ -51,7 +51,8 @@ set(_allowed
     tests/r6/corpus/r6_test_util.h
     tests/r6/corpus/r6_test_util.cpp
     tests/r6/corpus/corpus_loader_check.cpp
-    tests/r6/corpus/corpus_census_check.cpp)
+    tests/r6/corpus/corpus_census_check.cpp
+    tests/r6/e13/e13_corpus_fixture.cpp)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
 function(scan root out)
