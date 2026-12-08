@@ -14,7 +14,9 @@
 #   - a library linked to the program (ALLOW_LINKS or any target_link_libraries(<program> ...) under tests/) is a
 #     subject library or not on ALLOW_LINKS;
 #   - a script-form test include()s a CMake module that is not on ALLOW_INCLUDES (tests/harness/ modules pass);
-#   - tests/harness/ (planted/ excluded) or the two support headers include a product header.
+#   - tests/harness/ (planted/ excluded) or the support headers include a product header. The support headers
+#     (mg_test_main.h, mg_temp_dir.h, mg_test_font.h) may include Qt framework headers (<QtCore/...>, <QtGui/...>,
+#     <QtTest/...>) and each other: test infrastructure, not a product (integ fix round, C49/F5; reversible lead decision).
 # Self-tests: each planted registration under tests/harness/planted/allowlist/ must be reported with its expected kind.
 # Prints `r7_test_oracle_allowlist: OK tests=<n>` only when the real scan is clean and every planting was reported.
 # Usage: cmake -DROOT=<repo root> [-DWORK=<scratch dir>] -P tests/governance/r7/test_oracle_allowlist.cmake
@@ -24,7 +26,8 @@ if(NOT ROOT)
 endif()
 get_filename_component(ROOT "${ROOT}" ABSOLUTE)
 set(HARNESS "${ROOT}/tests/harness")
-set(SUPPORT_FREE "${ROOT}/tests/support/mg_test_main.h" "${ROOT}/tests/support/mg_temp_dir.h")
+set(SUPPORT_FREE "${ROOT}/tests/support/mg_test_main.h" "${ROOT}/tests/support/mg_temp_dir.h"
+    "${ROOT}/tests/support/mg_test_font.h")
 
 # ---- text helpers -------------------------------------------------------------------------------------------------
 # CMake list syntax treats ';' and '[' ']' specially; file texts are protected before list or regex work.
@@ -402,6 +405,9 @@ foreach(_f IN LISTS _harness_files SUPPORT_FREE)
         set(_ok FALSE)
         if(_raw MATCHES "^<")
             angle_is_system(_ok "${_name}")
+            if(_f IN_LIST SUPPORT_FREE AND _name MATCHES "^Qt(Core|Gui|Test)/")
+                set(_ok TRUE)
+            endif()
         else()
             foreach(_c "${_fdir}/${_name}" "${HARNESS}/${_name}")
                 if(EXISTS "${_c}")
@@ -413,7 +419,7 @@ foreach(_f IN LISTS _harness_files SUPPORT_FREE)
                 endif()
             endforeach()
             get_filename_component(_bn "${_name}" NAME)
-            if(_bn STREQUAL "mg_test_main.h" OR _bn STREQUAL "mg_temp_dir.h")
+            if(_bn STREQUAL "mg_test_main.h" OR _bn STREQUAL "mg_temp_dir.h" OR _bn STREQUAL "mg_test_font.h")
                 set(_ok TRUE)
             endif()
         endif()
