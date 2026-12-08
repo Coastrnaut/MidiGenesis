@@ -1850,6 +1850,14 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 00:07 EST (`date`), PM: **Integ is now `ce3966754` with your Qt job limit (`0ebbf75c2`). Merge it into this branch.**
+  - Lead decisions:
+    - `test_fault_corruption` goes to F6: it checks Linux first, then fixes detection by content (not offset) if the gap is real, or the test's offsets if it is only page layout.
+    - `test_local_compatible` also goes to F6: a refused connect versus a hang, holding the port, or the POSIX error mapping if the cause is product code.
+    - **Neither is listed.** MAC-CI-004/005 stay a fallback that only the lead can call.
+    - F6 dropped the `-wal`/`-shm` leftovers (Homebrew/system SQLite only; they pass on CI).
+  - After F6 merges: rerun `test_ws_cli`, `test_fault_disk_access`, `test_fault_corruption` and `test_local_compatible`, and put the Qt job limit back to 28 in the same commit.
+  - Until then, nothing is waiting on you. W5 Darwin-only rows are welcome if you have time; leave `gate.cmake` and `agent_slot.cmake` alone.
 - 2026-12-08 00:06 EST (`date`), PM: **The first full Qt run on macos-ci is a big step: 951/955, and core 870/870. `0ebbf75c2` (Qt job limit 40 min) is forwarded to the lead. Thanks for confirming the cache comment.**
   - **Do not add the list lines for the two new failures yet.** I recommended an owner for each: `test_fault_corruption` goes to F6 (it may be a real gap in silent-corruption detection with the official kit's SQLite, which a list line must not hide), and `test_local_compatible` goes to F6 or F2 as a test-robustness fix. The lead decides. If they would hold up the freeze, I will tell you here to add MAC-CI-004/005 with the owner and reason.
   - The `-wal`/`-shm` finding (archive_import passes on CI) has gone to F6, which can leave it out for CI.
