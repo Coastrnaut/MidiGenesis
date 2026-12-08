@@ -1,0 +1,25 @@
+# MG-977 T028 mutation cases (specs/976-.../evidence/entry-mutation-run.cmake): per entry one baseline, one inverted
+# planted input per assertion-map group (`<group>-inv-<n>`) and further planted cases. Old side: a copy of the old test
+# with one planted input literal changed; new side: the same change through --mutate (976 form) or --case-alias (the
+# recorded run of the matching planted scenario). Both sides must pass the baselines and fail every mutation.
+# entry|case id|kind|target|old file|from|to|new arguments
+e63|e63-base|baseline|test||||
+e63|analysis-inv-1|mutation|test|test|res, sim, outs = run(mod)|res, sim, outs = run(mod, miss=["brief-04", "brief-05", "brief-06", "brief-07"])|--mutate e63_primary-inv-1
+e63|analysis-inv-2|mutation|test|test|"observed": 30}]}}|"observed": 29}]}}|--mutate e63_e57-inv-1
+e63|analysis-inv-3|mutation|test|test|"requests", "ssl"},|"requests", "ssl", "json"},|--mutate e63_offline-inv-1
+e63|e63-dry-base|baseline|dry||||
+e63|dry-run-inv-1|mutation|dry|test|"MAX_PROMPTS = None": "MAX_PROMPTS = 2"|"MAX_PROMPTS = None": "MAX_PROMPTS = 3"|--mutate e63_dry_run-inv-1
+e57|e57-base|baseline|test||||
+e57|analysis-inv-1|mutation|test|test|run(hint_key={"P004"})  # US1-3|run(wrong_key={"claude-direct-mgl_P001_2026"})  # US1-3|--case-alias hint-key=support
+e52|e52-base|baseline|test||||
+e52|analysis-inv-1|mutation|test|test|res, sim, lines = run()  # US1-1: a perfect product|res, sim, lines = run(miss=12)  # US1-1: a perfect product|--case-alias perfect=miss
+e52|analysis-inv-2|mutation|test|test|res, _, _ = run(miss=12)  # US1-2|res, _, _ = run()  # US1-2|--case-alias miss=perfect
+e31|e31-base|baseline|test||||
+e31|analysis-inv-1|mutation|test|test|simulate(mod, "A_better")  # US1 AS1|simulate(mod, "A_worse")  # US1 AS1|--case-alias support=contrary
+e31|analysis-inv-2|mutation|test|test|simulate(mod, "tie")  # US1 AS2|simulate(mod, "A_better")  # US1 AS2|--case-alias tie=support
+e03|e03-base|baseline|test||||
+e03|analysis-inv-1|mutation|test|test|run(k=8.0)  # US1-1|run(refuse="cross<BAR>main-02-t1-e0<BAR>20261203")  # US1-1|--case-alias support=refuse
+e03|analysis-inv-2|mutation|test|test|run(crash="velocity<BAR>main-05-0.5<BAR>20261204")  # US1-5|run(k=8.0)  # US1-5|--case-alias crash=support
+e64|e64-base|baseline|test||||
+e64|analysis-inv-1|mutation|test|test|res, sim, rec = run()|res, sim, rec = run(crash="main-01/displace-2")|--case-alias support=crash
+e64|analysis-inv-2|mutation|test|test|run(null_move=("main-02", "sim.flat"))  # US1-2|run(writer_move=True)  # US1-2|--case-alias null-move=writer-move

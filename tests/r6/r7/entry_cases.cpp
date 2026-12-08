@@ -243,6 +243,7 @@ Args parseArgs(int argc, char** argv, const std::string& entryFolder) {
     take("--python", a.python, false);
     take("--recorded", a.recorded, false);
     take("--dev-bin", a.devBin, false);
+    if (auto v = option(argc, argv, "--mutate")) a.mutate = *v;
     for (int i = 1; i + 1 < argc; ++i) {
         const std::string opt = argv[i];
         if (opt != "--plant-override" && opt != "--case-alias") continue;
@@ -682,7 +683,17 @@ DryRun dryRun(const Args& a, const std::string& entry, const std::vector<std::st
             copy("scripts/experiments/e" + nn + "/" + de.path().filename().string());
     for (const auto& rel : copies) copy(rel);
     for (const auto& [rel, bytes] : writes) mgh::writeBytes(d.root / rel, bytes);
-    if (overridesJson) mgh::writeBytes(d.root / "scripts" / "experiments" / ("e" + nn) / "test-overrides.json", *overridesJson);
+    // --plant-override (mutation runs only): one bound changed through the test overrides, as the old side's mutated
+    // bound line changes it (merged over the dry run's own overrides).
+    std::optional<std::string> ov = overridesJson;
+    if (!a.plants.empty()) {
+        mgh::JsonValue o;
+        o.kind = mgh::JsonValue::Kind::Object;
+        if (ov) o = mgh::parseJson(*ov);
+        for (const auto& [k, v] : a.plants) o.members[k] = mgh::parseJson(v);
+        ov = mgh::canonical(o);
+    }
+    if (ov) mgh::writeBytes(d.root / "scripts" / "experiments" / ("e" + nn) / "test-overrides.json", *ov);
     mgh::RunSpec fz;
     fz.program = a.evidence.string();
     fz.args = {"freeze", "write", "--root", d.root.string()};
