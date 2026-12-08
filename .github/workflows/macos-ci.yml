@@ -144,8 +144,19 @@ jobs:
           mkdir -p .sccache
           for d in .sccache-s*; do if [ -d "$d" ]; then rsync -a "$d/" .sccache/; rm -rf "$d"; fi; done
           du -sh .sccache
+      # Python oracle pinned to CPython 3.12, the version the parity pins were recorded with (lead decision 2026-12-07).
+      # FindPython prefers frameworks on macOS, so the interpreter is passed to CMake explicitly and checked.
+      - name: Python 3.12 for the test oracles
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Configure (macos-appleclang-core into build/ci)
-        run: cmake --preset macos-appleclang-core -B build/ci
+        run: cmake --preset macos-appleclang-core -B build/ci -DPython3_EXECUTABLE="$pythonLocation/bin/python3"
+      - name: Check CMake uses Python 3.12
+        run: |
+          py=$(sed -n 's/^_\{0,1\}Python3_EXECUTABLE:[A-Z]*=//p' build/ci/CMakeCache.txt | head -1)
+          echo "CMake Python3: $py"
+          "$py" -c 'import sys; v=sys.version_info[:2]; print(sys.version); sys.exit(0 if v==(3,12) else 1)'
       - name: Build Release
         run: cmake --build build/ci --config Release
       - name: Compiler cache statistics
@@ -212,8 +223,19 @@ jobs:
           mkdir -p .sccache
           for d in .sccache-s*; do if [ -d "$d" ]; then rsync -a "$d/" .sccache/; rm -rf "$d"; fi; done
           du -sh .sccache
+      # Python oracle pinned to CPython 3.12, the version the parity pins were recorded with (lead decision 2026-12-07).
+      # FindPython prefers frameworks on macOS, so the interpreter is passed to CMake explicitly and checked.
+      - name: Python 3.12 for the test oracles
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Configure (macos-appleclang into build/ci)
-        run: cmake --preset macos-appleclang -B build/ci
+        run: cmake --preset macos-appleclang -B build/ci -DPython3_EXECUTABLE="$pythonLocation/bin/python3"
+      - name: Check CMake uses Python 3.12
+        run: |
+          py=$(sed -n 's/^_\{0,1\}Python3_EXECUTABLE:[A-Z]*=//p' build/ci/CMakeCache.txt | head -1)
+          echo "CMake Python3: $py"
+          "$py" -c 'import sys; v=sys.version_info[:2]; print(sys.version); sys.exit(0 if v==(3,12) else 1)'
       # Every target is built (-k 0); only the targets listed in .github/macos/known-build-failures.txt may fail.
       - name: Build Release (known macOS gaps may fail, nothing else)
         run: |
