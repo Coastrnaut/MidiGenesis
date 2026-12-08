@@ -563,8 +563,8 @@ def d_class(c, eid, dev_bin, work):
     if not c.expect(runs["old"].get("outcome") == runs["new"].get("outcome"),
                     f"{eid} D: same outcome category ({runs['old'].get('outcome')} vs {runs['new'].get('outcome')})"):
         for d in (old_dir, new_dir):  # the failing side's manifest names its error (diagnostic only)
-            m = d / "manifest.json"
-            print(f"{eid} D {d.name} manifest: {m.read_text(encoding='utf-8')[-1500:] if m.is_file() else '<none>'}")
+            m = d / "deviations.md"
+            print(f"{eid} D {d.name} deviations: {m.read_text(encoding='utf-8')[:1500] if m.is_file() else '<none>'}")
     args = ["equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "overrides", "--exclude",
             "scripts_r6_sha256", "--out", work / "d-comparison.json"]
     for pat in DECLARED.get(eid, []):
