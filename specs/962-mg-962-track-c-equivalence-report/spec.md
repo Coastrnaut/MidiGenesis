@@ -1,6 +1,7 @@
 # Feature Specification: Track C equivalence report and the experiments-path-map rows, committed before any removal
 
-**Feature Branch**: `feat/mg-960-965-equivalence-removal` (groups OD and R, MG-960..MG-965, one chain group)
+**Feature Branch**: `feat/mg-962-965-equiv-removal` (group R, MG-962..MG-965, one slot group; specs pre-written on
+`feat/mg-960-965-equivalence-removal`)
 
 **Created**: 2026-12-07
 
@@ -106,6 +107,12 @@ oracle without proof.
   MG-965 may merge the variants).
 - A per-entry log names an input under the holdout: the row is `deviation` and the check fails (the report never
   repeats the path).
+- An entry whose migration feature is still in flight (its log is not yet on main, for example E06 of MG-931 on
+  2026-12-08): its row is `pending`, names the feature, and the report cannot be `complete`; the row is filled in when
+  the log reaches main (at the latest at this group's final merge of main).
+- A log that lists coverage not yet run (a "Not yet proven" or "Open" section: bounded D instead of the full D set, an
+  I comparison waiting on the regenerated corpus, an unexposed record): the row is `deviation` naming that item, never
+  `pass`, because condition 8 says unproven means deviation.
 
 ## Clarifications
 
@@ -130,18 +137,42 @@ oracle without proof.
 - Q: Is the orchestration section copied into the report? -> A: Linked and summarised per row (O1-O10 verdicts and
   links); the section file stays the source.
 
+### Session 2026-12-08 (slot-1 group agent, reversible lead decisions)
+
+- Q: The predecessors MG-940/942/948/949/960 are merged on main but not recorded, and MG-931 (E06) is not merged. Is
+  that a blocker? -> A: No (lead brief): a divergence note in the report and the ledger notes; rows are copied from the
+  logs on main; E06 stays `pending` until its log lands.
+- Q: Who commits the path-map rows to docs/lab/round6/experiments-path-map.md? -> A: Engineering commits the
+  consolidated rows in this feature, as MG-950..MG-955 already did on main (commits 7636b606e, 3f4ab6f77, 7af8f9592,
+  943f1dfdd, c8caa4c34), under a section headed with MG-962; research confirms them at merge (checklist section 4) and
+  may move or reword rows. The `Path-map commit:` line names that commit. Reversible: if research prefers to commit
+  the rows itself, the line is re-pointed to research's commit.
+- Q: May a row be `pending`? -> A: Yes, only while `Report status: in-progress` and only for an entry whose log is not
+  on main; `complete` refuses any pending entry or orchestration row.
+- Q: Who writes the deviation-log rows for `deviation` entries? -> A: Research (registration file, byte-frozen for
+  engineering). The report proposes the row text under `Open items` and the row's verdict cell names it as
+  `deviation (deviation-log: proposed, Open items Dn)`; `complete` requires every deviation row to name a committed
+  deviation-log row (`deviation-log: <date> row`), so `complete` waits for research.
+- Q: Does the removal in MG-963..MG-965 wait for `complete`? -> A: Each removal keeps its oracle as a git export
+  (`mg_evidence equiv export --old-rev <rev>`), so removing a file from the head loses no proof. Removal may start once
+  the report is committed with every entry row, the path-map rows are committed and the check passes; `complete` (after
+  research's confirmation and deviation-log rows) is required before the group is recorded `pass`. Recorded in the
+  report's `Removal gate` line.
+
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: The report MUST be docs/lab/engineering/rounds/round7/equivalence-report.md and start with `Report
-  status: in-progress` or `Report status: complete`.
+  status: in-progress` or `Report status: complete`, followed by a `Path-map commit:` line (a hex commit id, or
+  `none` while in-progress) and a `Removal gate:` line stating the rule of the 2026-12-08 clarification.
 - **FR-002**: The report MUST have one row per entry of equivalence-checklist.md section 2 (42 rows: E01-E11, E13-E15,
   E17, E26, E29, E31, E32, E34-E36, E39, E41-E44, E46-E52, E56-E60, E63-E65), each with: migration feature(s), log
   path (docs/lab/engineering/rounds/round7/equivalence/eNN.md), inputs and classes, compared files, field verdict
   counts (identical, within tolerance, different), float_order fields with their proof, failure-path results
   (technical_failure, not_run, not_estimable where defined), pinned-behaviour tests (CTest names), old and new
-  revisions, and verdict (`pass` or `deviation` with the deviation-log row).
+  revisions, and verdict (`pass`, `deviation` with the deviation-log row or its proposal, or `pending` for an entry
+  whose log is not yet on main, allowed only while in-progress).
 - **FR-003**: A row MUST NOT be `pass` if its log has any `different` field, an input outside D, S, P or
   I-intermediate, a missing failure-path case, a missing pinned test from section 2, no path-map row, a missing
   condition 10 silent-defaults list (FR-007), or an unmapped old raise (FR-008).
@@ -160,8 +191,9 @@ oracle without proof.
 - **FR-008 (condition 5)**: The report MUST carry, per entry, the map of old raises to new technical_failure records
   from the log; an unmapped raise makes the row `deviation`.
 - **FR-009**: The report MUST consolidate the proposed path-map rows of every log (old path, new command, commit, test
-  names) into one table, list conflicting proposals as open items, and name research's commit to
-  docs/lab/round6/experiments-path-map.md on a `Path-map commit:` line; `complete` requires that line.
+  names) into one table, list conflicting proposals as open items, and name the commit that adds them to
+  docs/lab/round6/experiments-path-map.md on a `Path-map commit:` line; `complete` requires a hex id there and
+  research's confirmation recorded under `Research checks at merge`.
 - **FR-010**: The report MUST state the inputs rule (D, S, P, I-intermediate only; never registered evaluation inputs,
   the holdout, its backup or the sealed briefs), contain no estimate, interval, p or outcome computed on S or I inputs,
   and never name the holdout path.
@@ -169,9 +201,10 @@ oracle without proof.
   rules, multiplicity registry, entry texts) and the deviation-log registration rows byte-unchanged; `freeze --check`
   OK at the report's revision is listed among research's checks.
 - **FR-012**: `governance.r7_equivalence_report` MUST be extended with the per-entry rules: every scripts/experiments/eNN
-  folder has a row; every row's log exists; every row carries its copied field counts, inputs with classes,
-  failure-path results and log commit; a `pass` row has 0 `different` in those counts; the
-  status `complete` requires the path-map commit line and no `deviation` row without a deviation-log reference; plus
+  folder has a row; every non-pending row's log exists; every non-pending row carries its copied field counts, inputs
+  with classes, failure-path results and log commit; a `pass` row has 0 `different` in those counts; a `pending` row is
+  refused when the report is `complete`; the status `complete` requires a hex path-map commit, no pending entry or
+  orchestration row and no `deviation` row whose deviation-log reference is only a proposal; plus
   three planted copies (missing row, `pass` with a `different` log, `complete` without the path-map commit); MG-960's
   holdout-text rule applies to the report file too.
 - **FR-013 (OK-line rule)**: The extended check MUST print `r7_equivalence_report: OK` only when the repository report,
@@ -191,7 +224,8 @@ oracle without proof.
 
 ### Measurable Outcomes
 
-- **SC-001**: 42 of 42 entries have a row with a verdict of `pass` or `deviation`; 0 rows `pending` when complete.
+- **SC-001**: 42 of 42 entries have a row; every row whose log is on main has a verdict of `pass` or `deviation`;
+  0 rows `pending` when complete.
 - **SC-002**: 100% of `pass` rows have 0 different fields, all failure-path cases and every pinned test of section 2.
 - **SC-003**: Every moved function has exactly one path-map row, and the report names research's path-map commit
   before MG-963 starts.
@@ -201,8 +235,9 @@ oracle without proof.
 ## Assumptions
 
 - MG-930..MG-949 each deliver a per-entry log in the agreed form; MG-960 delivers the orchestration section and the
-  first version of the check. Implementation waits until all of them are reported done (the plan's predecessor list
-  names one feature per wave; the report needs every wave's logs).
-- docs/lab/round6/experiments-path-map.md and docs/lab/paper/v2/deviation-log.md are research-owned; engineering
-  proposes, research commits.
+  first version of the check. On 2026-12-08 41 of 42 logs are on main (E06, MG-931, in flight); several predecessors
+  are merged but not recorded (divergence note, not a blocker).
+- docs/lab/paper/v2/deviation-log.md is research-owned and a registration file: engineering only proposes rows.
+  docs/lab/round6/experiments-path-map.md is research-owned; engineering appends its MG-962 section as MG-950..955 did
+  and research confirms at merge.
 - No comparison is rerun here; MG-962 consolidates committed logs.
