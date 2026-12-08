@@ -1,101 +1,21 @@
-# Full-tree tests that do not pass on macOS today: the W1 run on integ 4db4719dd (1788/1821 with a canonical TMPDIR; docs/lab/macos.md,
-# 2026-12-07 W1 table). One exact ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the
-# comment. Lines without a reason count as failures. Tests whose program is not built (ctest reports no command; only a
-# target in known-build-failures.txt can be missing, the build step checks that) are skipped by the workflow itself and
-# are not listed here. Tests the core job runs are not listed either. Regenerate after every run; remove a line when its
-# fix lands.
-research.r7_helpers  # MAC-TEST-007 Python part, F4: sign_test helper vs the old values differs in the last digits under Python 3.15 (lgamma); the Python 3.12 rule covers it
-cli.r6_studio_analyze_composite  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r6_studio_analyze_seeds  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_seam_table  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_stats_bootstrap  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_stats_multiverse  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_stats_power  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_stats_proportion  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-governance.r6_stats_parity  # MAC-TEST-007, C48-2 pin set pending: macOS libm (erfc, lgamma) differs from the ucrt pins
-cli.r7_linux_hosts  # MAC-RUN-009, engineering fix round: drive-letter-only MCP host paths, bench params below 2, macOS host branch
-governance.r6_stats_power  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
-governance.r6_stats_reference_values  # MAC-TEST-007, C48-2 pin set pending; also Python 3.15 says 'division by zero' where the pin has 'float division by zero'
-gui.r6_composer_respects_session_limits  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-gui.r6_cost_panel_shows_spend  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-gui.r6_end_user_failure_paths  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-perf.interaction_latency_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-perf.memory_budget_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-perf.startup_resume_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-perf.studio_baseline_smoke  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_accessible_alerts  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_accessible_arrangement  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_agent_overlay_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_ai_connection_e2e  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_arrangement_integration  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_arrangement_template_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_async_jobs  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_aux_windows  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_command_palette  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_composer_journey  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_composer_resume_run  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_context_inspector  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_cost_token_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_crash_during_manual_edit  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_document_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_layered_roll_gate  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_mgl_advanced_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_mgl_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_next_action_card  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_notifications  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_offline_fallback_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_open_progress  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_plan_card_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_progress_map_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_project_header  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_prompt_history_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_provider_handoff_dialog  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_refused_plan_view  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_region_lock_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_review_hub  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_role_catalog_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_role_views_dock  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_roll_commit_rebind  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_run_policy_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_session_controls_bar  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_session_view_restore  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_session_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_shell_parity  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_shell_presentation  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_simple_mode  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_autosave  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_backup  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_branch_switch  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_checkpoint  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_disk_fault  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_history_search  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_merge  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_promotion  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_recovery  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_restore  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_shutdown  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_studio_storage  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_task_event_strip  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_template_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_timeline_compare_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_variant_generation_panel  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_visualization_integration  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_workbench_workspace  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-ux.screenshot_inventory_plan  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-ux.studio2_first_song  # MAC-RUN-010, engineering: workspace store opens with QSQLITE_OPEN_NOFOLLOW, refused under the /var -> /private/var temp folder
-test_ai_activity_view  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
-test_role_task_cards_panel  # MAC-RUN-010, engineering fix round: opens a workspace under the /var temp folder (Enter activation fixed, MAC-RUN-011)
-test_quick_start_wizard  # MAC-RUN-013, F3: quickstart checkLocation refuses POSIX folders ("Choose a full folder location (a drive such as C:\ or a network share)")
-test_first_run_accessibility  # MAC-RUN-010, engineering fix round: keyboardJourneyAttachedWorkspace opens a workspace under the /var temp folder (native key text fixed, MAC-TEST-022)
-test_keyboard_action_map  # MAC-RUN-012, engineering: the command palette refuses a Settings entry that carries a command (Models, Provider studio)
-test_provider_panel  # MAC-TEST-024, engineering (windows_only candidate): apiKeyWindowsCredentialManagerRoundTrip uses qt::WindowsCredentialStore, a refusing stub off Windows; no Keychain access
-usability.task_success_smoke  # MAC-TEST-026 cause C, MAC-RUN-013 engineering: quickstart checkLocation refuses POSIX paths (drive or UNC only)
-ux.inventory_drift  # MAC-TEST-026 D, F5: after F5 two dialog titles still drift (QFileDialog "Export production MIDI into", QMessageBox "About MidiGenesis")
+# Full-tree tests that do not pass on macos-ci today: the P3 run on integ a83982ef5 + pin set 1c2c17d91 (1817/1822 with
+# the real TMPDIR; docs/lab/macos.md, 2026-12-07 P3 delta table), plus what only the macos-26 runner shows. One exact
+# ctest name per line, then "# <id>, <owner>: <reason>"; macos-ci.yml strips the comment. Lines without a reason count
+# as failures. Tests whose program is not built (ctest reports no command; only a target in known-build-failures.txt can
+# be missing, the build step checks that) are skipped by the workflow itself and are not listed here. Tests the core job
+# runs are not listed either. Regenerate after every run; remove a line when its fix lands.
+# Not listed on purpose: test_ws_cli, test_workspace_archive_import, test_fault_disk_access (MAC-RUN-014: they fail only
+# with Homebrew Qt's system SQLite; CI uses the official kit, lead decision) and governance.r6_pin_manifest (fails only
+# until the lead adds the pins-manifest entries for libsystem_m-macos-27).
+cli.r6_studio_analyze_composite  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r6_studio_analyze_seeds  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r7_seam_table  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r7_stats_bootstrap  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r7_stats_multiverse  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r7_stats_power  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+cli.r7_stats_proportion  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+test_metric_registry  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set
+governance.r6_stats_parity  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set (CPython 3.12 oracle runs on CI only; Not Run on this Mac)
+governance.r6_stats_power  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set (CPython 3.12 oracle runs on CI only; Not Run on this Mac)
+governance.r6_stats_reference_values  # MAC-TEST-007, F4/lead: the macos-26 runner runtime "libsystem_m macOS 26.7.2" has no pin set (libsystem_m-macos-27, 1c2c17d91, lists 27.2.1 only), so the test reads the Windows file; passes on this Mac with the set (P3); the runner name is added once a CI run matches the set (CPython 3.12 oracle runs on CI only; Not Run on this Mac)
 ux.usability_baseline  # MAC-TEST-026 A, PM decision: the recorded expert path E1 opens File with Alt+F, which macOS lacks; measurement tool left unchanged
-governance.r6_multikey_redaction  # MAC-TEST-024 class, F3 (keyring-less key tests): builds WindowsCredentialStore, a refusing stub off Windows; do not switch it to the platform factory (on macOS that writes to the real login Keychain)
-test_ai_account  # MAC-TEST-024 class, F3 (keyring-less key tests): removalDeletesTheCredentialManagerEntry uses WindowsCredentialStore, a refusing stub off Windows
-test_audit_replay  # MAC-TEST-029 (new, shared, Linux too): aborts on an uncaught Result::value of audit.encrypt_failed; encrypted audits need DPAPI, the test should refuse cleanly off Windows
-test_fault_archive_portability  # MAC-TEST-029 class (shared): saving needs ws.transcript.encrypt, and the transcript cipher is unavailable off Windows
-test_metric_registry  # MAC-TEST-007, F4: baseline snapshot expression.velocity_arc 1 ULP from the frozen fixture (std::sin, analysis.cpp:532), as core.metric_baseline
-test_mgl_robustness  # MAC-TEST-028 (new, shared, Linux too): LF fixture seeds reach legacy JSON case 428 (meter -1/4, bars 2^32); the migration in src/mgl/format.cpp:345-362 accepts them and formatText output does not re-parse
-test_workspace_lock  # MAC-TEST-030 (new, shared test fix, Linux too): USERNAME is not in the POSIX environment, so contains(qgetenv("USERNAME")) checks an empty string
