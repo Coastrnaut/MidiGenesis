@@ -411,8 +411,7 @@
     {
       "id": "evidence-r7-poller",
       "programs": [
-        "mg_evidence_poll.exe",
-        "mg_evidence_poll"
+        "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
     }
