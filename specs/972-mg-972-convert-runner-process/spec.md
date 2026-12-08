@@ -118,7 +118,7 @@ expected problems.
 - **FR-007**: Pinned fixture files (tests/r6/runner/fixtures, tests/r6/process/test-names-before-split.txt) MUST stay
   byte-unchanged.
 - **FR-008**: The converted tests MUST open no network connection and spend nothing: runner calls are dry runs or
-  registered runs on planted roots with planted binaries copies, and no provider other than the mock is ever reached.
+  registered runs on planted roots with copies of the built binaries, and no provider other than the mock is ever reached.
 
 ### Key Entities
 
