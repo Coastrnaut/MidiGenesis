@@ -1,0 +1,4 @@
+exit=7
+E03: claim family C04-R1 on a check entry (no inferential p); not frozen
+frozen=unchanged
+registry=unchanged

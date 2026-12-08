@@ -1,0 +1,34 @@
+# Deviations E12
+
+- an earlier note
+
+<!-- mg-deviation-report:begin -->
+## Generated deviation report
+
+Registry: internal. Entry E12 sha256 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is frozen in scripts/experiments/frozen.json of this repository (driving commit cccccccccccccccccccccccccccccccccccccccc, run started 2026-12-07T00:00:00Z); no third-party registry was used.
+
+- D1 (major) comparison_not_run: arm b declared n 4, achieved 0
+- D2 (minor) truncated_diagnostics: diagnostics shown 3 of 7
+- D3 (major) promised_interval_missing: interval promised for s1, none reported
+- D3 (major) promised_interval_missing: interval promised for s2, none reported
+- D4 (major) unit_mismatch: unit of analysis cluster:brief, interval computed at case
+- D5 (major) fault_class_shift: class f1: 1 generated case(s) fail x < 5
+- D5 (major) fault_class_shift: class f2: 1 generated case(s) fail x > 1
+- D5 (major) fault_class_shift: class zz: 1 generated case(s) of an undeclared class
+- D7 (major) unlogged_analysis_run: attempts.jsonl sequence is not 1..n (a logged line is missing or out of order)
+- D7 (major) unlogged_analysis_run: manifest counts 5 studio calls, attempts.jsonl logs 1
+- D8 (major) impossible_direction: m predicted to increase under seed, declared invariant under it
+- D9 (minor) set_vs_effective: parameter k set 1, effective 2
+- D9 (minor) set_vs_effective: parameter missing set 'v', effective value not reported
+- D10 (minor) registration_unrecorded: registration kind 'osf' without a record
+- X1 (minor) n_short: arm a planned n 10, achieved 5
+- X1 (minor) n_short: arm c planned n 3, achieved 2.5
+- X2 (major) undeclared_exclusion: 1 exclusion(s) with reason 'metric too low' not among the declared rules
+- X3 (major) undeclared_method: statistics method None called, entry declares m_ok (fallback sign_test)
+- X3 (major) undeclared_method: statistics method bootstrap called, entry declares m_ok (fallback sign_test)
+- X4 (major) metric_not_computed: primary metric 'm' declared, result reports 'other'
+- X4 (major) metric_not_computed: secondary metric 's9' declared, not computed
+- X5 (major) stopping_rule_exceeded: 7.5 units run, stopping rule allows 5
+- X6 (minor) seeds_differ: declared seeds [1, 2], run used [1, 3]
+<!-- mg-deviation-report:end -->
+trailing text kept

@@ -1,0 +1,3 @@
+exit=0
+frozen=5c46c75316b05bfce8208880a0c78671c0a3c781b7b086447a0d07ccbc37f2cc
+registry=unchanged

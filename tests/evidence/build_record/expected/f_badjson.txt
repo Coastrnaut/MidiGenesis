@@ -1,0 +1,2 @@
+exit=5
+error: .autonomy/ledger.json at <D:12> is not valid JSON

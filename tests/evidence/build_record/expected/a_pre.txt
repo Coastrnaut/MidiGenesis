@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "after-products",
+  "outcome": "pre_freeze",
+  "problems": []
+}
+evidence build after-products: OK

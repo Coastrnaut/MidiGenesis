@@ -331,7 +331,7 @@ Result<LabReport> runLabCycle(const LabBrief& b, const GeneratorRegistry& reg) {
                 ++rep.combinations;
                 if (rep.evaluated >= static_cast<std::size_t>(b.budget)) continue;
                 LabCandidate c;
-                char idbuf[16];
+                char idbuf[32];  // room for any size_t
                 std::snprintf(idbuf, sizeof idbuf, "%03zu", rep.evaluated);
                 c.id = b.id + "-" + idbuf;
                 c.strategy = pick.strategy;

@@ -370,6 +370,31 @@
         "lab_cli.cmake"
       ],
       "reason": "MG-917..919 CLI equivalence scripts (tests/r7/smf, plan, lab): every case counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_<name>_cli: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "r7-corpus",
+      "programs": [
+        "corpus_cli.cmake",
+        "corpus_single_reader_test.cmake"
+      ],
+      "reason": "MG-913 corpus scripts (tests/r7/corpus/corpus_cli.cmake and tests/governance/r7/corpus_single_reader_test.cmake): every case or planted self-test counts a failure, the script stops with message(FATAL_ERROR) when any failure was counted or a mode is unknown, and prints its `r7_corpus_cli: OK` or `r7_corpus_single_reader: OK` line only as the last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-runner-build",
+      "programs": [
+        "freeze.cmake",
+        "runner.cmake",
+        "build_record.cmake"
+      ],
+      "reason": "MG-914..MG-916 equivalence scripts under tests/evidence (freeze, runner, build_record): every case compares exit code, stdout, stderr and each written file of the Python tool and mg_evidence (live mode) or of mg_evidence and the pinned expected files (pinned mode) and counts a failure on any difference; the script ends with message(FATAL_ERROR \"<tag>: FAILED\") when any failure was counted or a case is unknown, and prints `<tag>: OK` only as its last step after every case passed, so the pattern cannot match a failing run."
+    },
+    {
+      "id": "evidence-r7-poller",
+      "programs": [
+        "mg_evidence_poll.exe",
+        "mg_evidence_poll"
+      ],
+      "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
     }
   ]
 }

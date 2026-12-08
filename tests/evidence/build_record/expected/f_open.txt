@@ -1,0 +1,10 @@
+exit=0
+{
+  "commit": "<D>",
+  "outcome": "refused_preconditions",
+  "problems": [
+    "MG-001: source_revision 0123456789abcdef0123456789abcdef01234567 not in the history",
+    "MG-002: state in_progress"
+  ],
+  "schema": "midigenesis.r6.evidence_build_freeze.v1"
+}

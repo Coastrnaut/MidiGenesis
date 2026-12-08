@@ -1,0 +1,49 @@
+{
+  "entries": {
+    "E01": {
+      "fallback": "descriptive",
+      "family": null,
+      "keys": [],
+      "methods": [],
+      "moves": [],
+      "support_rule": "identity_rate(arm1, arm2) == 1.0",
+      "weight": "check"
+    },
+    "E02": {
+      "fallback": "sign_test",
+      "family": "C02-R1",
+      "keys": [
+        "E02.primary"
+      ],
+      "methods": [
+        "wilcoxon_signed_rank_exact",
+        "hodges_lehmann",
+        "holm"
+      ],
+      "moves": [
+        "C02-R1",
+        "C03-R2"
+      ],
+      "support_rule": "holm_p < 0.05 and hl_shift(full - flat) > 0 (synthetic \u2265 text)",
+      "weight": "contrast"
+    }
+  },
+  "families": {
+    "C02-R1": {
+      "alpha": 0.05,
+      "correction": "holm",
+      "kind": "confirmatory",
+      "members": [
+        "E02.primary"
+      ]
+    },
+    "E02:exploratory": {
+      "correction": "bh",
+      "kind": "exploratory",
+      "member_prefix": "E02.secondary.",
+      "q": 0.05
+    }
+  },
+  "schema": "midigenesis.r6.multiplicity_registry.v1",
+  "source": "docs/lab/round6/experiments-r6.md"
+}

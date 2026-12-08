@@ -1,0 +1,10 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E01",
+  "outcome": "invalid",
+  "problems": [
+    "primary.mde missing (a number or a 'not_applicable ...' statement)"
+  ],
+  "schema": "mg.evidence.result_check/1"
+}

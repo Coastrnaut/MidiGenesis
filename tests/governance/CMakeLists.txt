@@ -468,6 +468,12 @@ foreach(_r7t repo_check_portable cmake_scripts_portable linux_presets fp_flags)
     set_tests_properties(governance.r7_${_r7t} PROPERTIES TIMEOUT 300 LABELS governance
                          PASS_REGULAR_EXPRESSION "r7_${_r7t}: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endforeach()
+# MG-913 (Round 7 G6): the recorded LLM data has one reader (corpus.py and the mg_core corpus module); planted self-test.
+add_test(NAME governance.r7_corpus_single_reader
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_corpus_single_reader"
+                 -P "${CMAKE_CURRENT_LIST_DIR}/r7/corpus_single_reader_test.cmake")
+set_tests_properties(governance.r7_corpus_single_reader PROPERTIES TIMEOUT 300 LABELS governance
+                     PASS_REGULAR_EXPRESSION "r7_corpus_single_reader: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 # MG-992 (Round 7 L4): Windows-only tests carry the windows_only label and a named reason (MG_SKIP_REASON), run
 # unchanged on Windows and are disabled elsewhere (tests/windows_only.cmake); planted listings in the check's self-test.
 if(TARGET mg_repo_check)

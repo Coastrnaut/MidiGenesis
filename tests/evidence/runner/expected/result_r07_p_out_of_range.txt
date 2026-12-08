@@ -1,0 +1,11 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E02",
+  "outcome": "invalid",
+  "problems": [
+    "primary.interval missing (two numbers required for a contrast entry)",
+    "primary.p_raw missing or outside [0, 1]"
+  ],
+  "schema": "mg.evidence.result_check/1"
+}

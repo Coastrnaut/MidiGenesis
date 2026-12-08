@@ -1,0 +1,4 @@
+exit=7
+E03: support predicate names 2 p-values (holm_p, p_value); the primary has exactly one; not frozen
+frozen=unchanged
+registry=unchanged

@@ -1,0 +1,1 @@
+{"claude_model": "claude-opus-5-5", "qwen_model": "qwen/qwen3.8-27b", "stages": [{"key": "S1", "lane": "claude"}, {"key": "S2", "lane": "claude"}, {"key": "S6", "lane": "qwen"}]}
