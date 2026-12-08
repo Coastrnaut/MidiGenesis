@@ -81,7 +81,7 @@ fs::path sibling(const std::string& name) {
 std::string pythonOf(const Args& a) {
     if (auto p = a.value("python")) return *p;
     if (auto e = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); e && !e->empty()) return *e;
-    return "python";
+    return mg::platform::kWindows ? "python" : "python3";  // PEP 394: POSIX systems name the interpreter python3
 }
 
 std::string nn2(const std::string& number) {
