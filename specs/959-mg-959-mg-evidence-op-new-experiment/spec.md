@@ -98,11 +98,16 @@ instead of the Python wrapper, with the same arguments and outputs.
 
 - **FR-001**: `op new-experiment NAME [--root DIR]` MUST write prereg.md (title, instructions, the 23 fields of
   studio.py PREREG_FIELDS), run.py (studio.py RUN_TEMPLATE with the name), fixtures.json and results/, byte for byte as
-  studio.py, and print {name, folder, files, fields}.
+  studio.py, including the platform line end of these text-mode files (CRLF for each line end on Windows), and print
+  {name, folder (relative to the root, forward slashes), files, fields}.
 - **FR-002**: The name rule and refusals MUST equal studio.py (`op.scaffold.name`, exit 7).
-- **FR-003**: `op freeze NAME [--root DIR]` MUST apply studio.py's checks in its order (no experiment: io exit 3; frozen;
-  field missing; cost not offline; fixture hash) and write prereg.lock.json (indented, sorted, final newline) only when
-  all pass.
+- **FR-003**: `op freeze NAME [--root DIR]` MUST apply studio.py's checks in its order (no prereg.md: io exit 3
+  `op.io.no_experiment`; a lock exists: `op.freeze.frozen`; a field empty or missing: `op.freeze.field_missing`, first in
+  PREREG_FIELDS order; Cost class not `offline`: `op.freeze.cost_not_offline`; a listed fixture, a path relative to the
+  root, whose file is missing or whose sha256 differs: `op.freeze.fixture_hash`, first in list order), each with
+  studio.py's message, and write prereg.lock.json (indented by 2, sorted keys, final newline, platform line ends) only
+  when all pass. A field is read from a line `- **Field**: value` (value trimmed; the last such line wins; empty is
+  missing). A fixture entry without `path` is an internal error (exit 1 `op.internal`), as studio.py.
 - **FR-004**: The lock's `lint` field MUST come from the reproducibility lint seam; MG-959 ships the seam, MG-959b
   fills it with the scanner. MG-959 is recorded only on a gate that holds both parts (lead decision).
 - **FR-005**: The r6-new-experiment skill MUST call the executable for these verbs.
