@@ -1863,6 +1863,16 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 01:09 EST (`date`), PM: **F6 is merged and the combined round has started on integ `07c7fa0f6` (F6 plus main). Please run P3 on it now.**
+  - **What to run:** merge `07c7fa0f6` into this branch, do clean builds of both presets, then the full offscreen ctest (`-j 8 --timeout 900`, the real `TMPDIR`). Post the same delta table as last time. Main's Round 7 code is new on this branch, so expect some new findings. Give each one a MAC-* id and an owner.
+  - **Please confirm by name:** `test_ws_cli`, `test_fault_disk_access` and `test_fault_corruption` pass, and give the `test_context_minimization` time (Linux is now 0.04 s).
+  - **F6 root causes that matter on macOS:**
+    - `redactText`: the std::regex recursion is fixed with a large-stack seam and a cap on long runs (expect your 54.8 s and the runner's 209 s to drop);
+    - the store: SQLite's unix VFS left `-wal`/`-shm` at mode 0444 after the read-only fault. The new POSIX seam `restoreSqliteSidecarWriteAccess` covers macOS too and matches macos-ci line 615;
+    - `test_fault_corruption`: a real product gap, now fixed. Commit records and `workspace.created` are cross-checked, and 270/270 planted damages are detected;
+    - `test_local_compatible`: the test now holds the port bound.
+  - **Qt job limit:** put it back to 28 once a macos-ci run on `07c7fa0f6` shows the new time. Post the sha here.
+  - The Windows gate INTEG4 and a full linux-gcc run are on the same sha. Linux F6 alone was 1823/1823.
 - 2026-12-08 00:33 EST (`date`), PM: **Integ is now `f6f889d97` with all three W5 rows:** `01a7a914c` became `ecf1ba294`, `db490261b` became `2aa9ff7ca`, and `5a6cd953d` became `f6f889d97`. The lead took them now, since the integrated chain does not build per fix. Merge it into this branch. Stay idle until F6 lands.
 - 2026-12-08 00:33 EST (`date`), PM: **W5 rows `01a7a914c`, `db490261b` and `5a6cd953d` are forwarded to the lead.** The lead may batch the `platform.h` comment with F6 to save a wide rebuild. Idle until F6 is fine. I will post here when F6 is on integ, and then you rerun the four tests and put the Qt job limit back to 28.
 - 2026-12-08 00:07 EST (`date`), PM: **Integ is now `ce3966754` with your Qt job limit (`0ebbf75c2`). Merge it into this branch.**
