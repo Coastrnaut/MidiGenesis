@@ -219,3 +219,5 @@ if(TARGET mg_evidence_lib)
     # Judged by its exit code (1 on any failed check) plus FAIL lines; no pass pattern (test honesty).
     set_tests_properties(evidence.r7_entries_unit PROPERTIES LABELS evidence TIMEOUT 120 FAIL_REGULAR_EXPRESSION "FAIL:")
 endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
