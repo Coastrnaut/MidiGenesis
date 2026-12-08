@@ -36,7 +36,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_studio_core AND TARGET midigenesis)
                     set(_args --planted-failure)
                 endif()
                 add_test(NAME research.r7_equiv_${_e}${_v}
-                         COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_LIST_DIR}/equiv_m6.py" --entry ${_id} ${_args}
+                         COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/equiv_m6.py" --entry ${_id} ${_args}
                                  --midigenesis "$<TARGET_FILE:midigenesis>"
                                  --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
                 set_tests_properties(research.r7_equiv_${_e}${_v} PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2

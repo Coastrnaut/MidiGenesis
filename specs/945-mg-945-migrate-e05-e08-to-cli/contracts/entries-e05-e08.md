@@ -73,7 +73,7 @@ the implementation is as below.
   call row carries `clock` (the index of its first reading); a recovery carries `recover_clock` and `reopen_clock`.
   `import_exit` replaces the `import` list (the workspace import is a runner setup, not a recorded studio call). There
   is no `sleeps` count. RETRY_WAIT is overridable (test use only, the old test set it to 0).
-- The equivalence harness is Python (tests/evidence/entries/m6/equiv_m6.py, like M3's equiv_m3.py) instead of
+- The equivalence harness is Python (tests/r6/r7/equiv_m6.py, like M3's equiv_m3.py) instead of
   test_m6_entries.cpp, equiv.cmake and shims/. Both sides run through the runner's own Context in one process, with
   planted studios (the old tests' simulated stores), the slot's real binaries and the E08 replay of a recorded real
   run. The cases are those of T013, T014, T020 and T021.

@@ -77,7 +77,7 @@ the implementation is as below.
   then id). The real build prints `id` and `values` only (tests/evidence/entries/m6/real/lab_rank_*.json).
 - An unknown sense or another old KeyError gives exit 1 `entry.analysis_error` (a run technical failure, as before).
   A missing required key gives exit 5.
-- The equivalence harness is Python (tests/evidence/entries/m6/equiv_m6.py, shared with MG-945), like M3.
+- The equivalence harness is Python (tests/r6/r7/equiv_m6.py, shared with MG-945), like M3.
 - Key table lines confirmed at the merge-base (T005; it already contains C28 and C29). lab_commands.cpp:470-473
   (objectives, ranking, missing_objectives) and ranking.cpp:560-568 (order id, score, values) are unchanged.
   studio_album_export.cpp:434 (values) and campaign.cpp:48-50 are unchanged. brief_adherence.cpp writes

@@ -17,7 +17,7 @@ builds and ctest only through the build token at below-normal priority with `-j 
 
 - [X] T001 Wait for M1's shared entry files on main (check `git ls-tree origin/main tools/evidence/entries/entry.h`); then `git merge main`, commit the merge at once, re-run `cmake --preset windows-msvc-ninja` in the slot
 - [X] T002 Record the oracle: the merge-base sha before the first script rewrite commit; export it with `mg_evidence equiv export --old-rev <sha> --out <build>/oracle --path scripts/experiments`; write the sha into the headers of docs/lab/engineering/rounds/round7/equivalence/e05.md and e08.md (shared with MG-946 T002) (done: oracle e1684be90 exported per entry folder by the CTest fixtures evidence.r7_oracle_e05/e08; sha in e05.md and e08.md)
-- [X] T003 Create tests/evidence/entries/m6/ (CMakeLists.txt include, test_m6_entries.cpp skeleton, equiv.cmake, shims/ for the old-side Python shims, fixtures/e05, e08) and the one include line in the tests CMake list (if MG-946 has not already) (done: lead decision: Python harness tests/evidence/entries/m6/equiv_m6.py plus m6/CMakeLists.txt and real/ captures instead of test_m6_entries.cpp, equiv.cmake and shims/ (contract wording note))
+- [X] T003 Create tests/evidence/entries/m6/ (CMakeLists.txt include, test_m6_entries.cpp skeleton, equiv.cmake, shims/ for the old-side Python shims, fixtures/e05, e08) and the one include line in the tests CMake list (if MG-946 has not already) (done: lead decision: Python harness tests/r6/r7/equiv_m6.py plus m6/CMakeLists.txt and real/ captures instead of test_m6_entries.cpp, equiv.cmake and shims/ (contract wording note))
 
 ## Phase 2: Foundational
 
