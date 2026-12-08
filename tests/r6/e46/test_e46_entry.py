@@ -6,10 +6,10 @@ P: every simulated-studio case of the old test (research.r6_e46: planted mg.benc
 the superlinear stage in both censuses and in one, a zero median left out, a missing stage, a failed stage, a bench
 stage_failed outcome, an absent cell, no `bench run`, a timed-out census) plus a census crashed with exit 1, a refused
 census (exit 2 with an envelope), an exit-0 reply without a result, a timed-out first census and an extra cell without
-`notes` (the old KeyError: both sides fail the run); cells.tsv and both bench-census files byte for byte. S: the bounded
+`notes` (the old KeyError: both sides fail the run); cells.tsv and both bench-census files byte for byte. D: the bounded
 entry (the old test's four line edits: the smoke grid, 2 iterations, bars 8 and 16, tracks 1 and 2; never the 86400 s
 census) through the runner with the slot's binaries (offline, 0 USD; never registered). Timings differ run to run, so
-the S check compares the call log, the outcome and the structure of the result and run files with every number masked,
+the D check compares the call log, the outcome and the structure of the result and run files with every number masked,
 never a timing value. R: MG-909 refusals, a missing required key (a catalog entry without `id`), override refusals, the
 result check, the describe census and the source check. Never the holdout.
 """
@@ -91,7 +91,7 @@ def shape(x, key=None):
 
 
 def real_check(c, old_dir, new_dir, runs):
-    """S for E46: the same files, the same structure of the result and bench reports with numbers masked, and the
+    """D for E46 (row E46: D and P; the bench reads no input file): the same files, the same structure of the result and bench reports with numbers masked, and the
     same cells.tsv rows apart from the timing columns. No timing value is compared."""
     old, new = dict(runs["old"]), dict(runs["new"])
     new.pop("overrides", None)
@@ -99,20 +99,20 @@ def real_check(c, old_dir, new_dir, runs):
         old.pop(k, None)
         new.pop(k, None)
     c.expect(M8.canon(shape(old)) == M8.canon(shape(new)),
-             f"E46 S: result structure identical with numbers masked: {M8.first_difference(shape(old), shape(new))}")
+             f"E46 D: result structure identical with numbers masked: {M8.first_difference(shape(old), shape(new))}")
     for name in FILES:
         a, b = old_dir / name, new_dir / name
-        c.expect(a.is_file() == b.is_file(), f"E46 S: {name} written on both sides or neither")
+        c.expect(a.is_file() == b.is_file(), f"E46 D: {name} written on both sides or neither")
         if not (a.is_file() and b.is_file()):
             continue
         if name.endswith(".json"):
             ja, jb = json.loads(a.read_text(encoding="utf-8")), json.loads(b.read_text(encoding="utf-8"))
             c.expect(M8.canon(shape(ja)) == M8.canon(shape(jb)),
-                     f"E46 S: {name} structure identical: {M8.first_difference(shape(ja), shape(jb))}")
+                     f"E46 D: {name} structure identical: {M8.first_difference(shape(ja), shape(jb))}")
             continue
         ra, rb = a.read_text(encoding="utf-8").splitlines(), b.read_text(encoding="utf-8").splitlines()
         c.expect(ra[:2] == rb[:2] and [x.split("\t")[:5] for x in ra[2:]] == [x.split("\t")[:5] for x in rb[2:]],
-                 f"E46 S: cells.tsv header and cell columns identical ({len(ra)} vs {len(rb)} lines)")
+                 f"E46 D: cells.tsv header and cell columns identical ({len(ra)} vs {len(rb)} lines)")
 
 
 E46 = M8.Entry("E46", OLD, scenarios, files=FILES, banned=("slope", "void_reasons"), frozen="TIMEOUT",
@@ -120,4 +120,4 @@ E46 = M8.Entry("E46", OLD, scenarios, files=FILES, banned=("slope", "void_reason
                real_check=real_check)
 
 if __name__ == "__main__":
-    sys.exit(M8.entry_main(E46, klass="S", missing_key=missing_id))
+    sys.exit(M8.entry_main(E46, klass="D", missing_key=missing_id))

@@ -98,3 +98,7 @@ one branch.
 ## Implementation strategy
 
 MVP is US1 (E34) with the shared setup; each further story is an independent increment committed on its own.
+
+## Phase 10: Convergence
+
+- [x] T040 Label the E46 bounded real run as class D (row E46: D and P) in tests/r6/e46/test_e46_entry.py and docs/lab/engineering/rounds/round7/equivalence/e46.md per FR-012 (partial)
