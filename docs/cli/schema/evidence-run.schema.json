@@ -9,6 +9,26 @@
     {"$ref": "#/$defs/step"}
   ],
   "$defs": {
+    "runner_run": {
+      "description": "MG-952: runner-run.json beside the five run files in --evidence-dir (command is the declared 5.3 field).",
+      "type": "object",
+      "required": ["command", "exit_code", "outcome", "files_sha256"],
+      "properties": {
+        "command": {"type": "string", "pattern": "^mg_evidence run --entry "},
+        "exit_code": {"type": "integer"},
+        "outcome": {"type": "string"},
+        "files_sha256": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[0-9a-f]{64}$"}},
+        "revision": {"type": ["string", "null"]}
+      }
+    },
+    "raw_tables": {
+      "description": "MG-952: the manifest field raw_tables.",
+      "oneOf": [
+        {"type": "object", "required": ["raw.json"], "properties": {"raw.json": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["not_representable"], "properties": {"not_representable": {"type": "string"}}, "additionalProperties": false},
+        {"type": "null"}
+      ]
+    },
     "run": {
       "type": "object",
       "required": ["schema", "entry", "exit", "out"],

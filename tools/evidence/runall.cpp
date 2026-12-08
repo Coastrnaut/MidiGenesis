@@ -12,9 +12,13 @@
 #include "journal.h"
 #include "proc.h"
 #include "registry.h"
+#include "midigenesis/core/platform.h"
 #include "selfcheck.h"
 
 #include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
 #include <chrono>
 #include <ctime>
 #include <fstream>
@@ -566,7 +570,7 @@ Command runAllCommand() {
         a.probeCmd = args.value("test-probe-cmd");
         a.python = args.value("python");
         if (!a.python)
-            if (const char* env = std::getenv("MG_EVIDENCE_PYTHON"); env && *env) a.python = std::string(env);
+            if (auto env = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); env && !env->empty()) a.python = *env;
         a.runner = args.value("runner");
         if (auto t = args.value("test-runner")) {
             const auto doc = parseJson(*t);
