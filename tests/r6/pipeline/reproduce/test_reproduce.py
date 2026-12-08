@@ -1,6 +1,10 @@
 """MG-823 (R6-243) `evidence.py reproduce` on a planted pipeline root (never of record).
 
   test_reproduce.py rebuilds|planted_difference|timing_tolerated|wrong_build --midigenesis EXE --studio-core EXE
+                    [--evidence EXE]
+
+MG-954: with --evidence the case runs twice, once with `evidence.py reproduce` and once with `mg_evidence reproduce`
+(each on its own planted root), and the OK line is printed only when both passes held.
 
 The planted root holds entries E81 and E82 (MG-786 fixtures), the slot binaries under bin/release recorded as the
 planted evidence build, the results of one clean run committed as results of record, a planted inventory and table spec,
@@ -9,6 +13,7 @@ and the claim table and tables rendered from those results; everything is commit
 import hashlib
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -73,8 +78,22 @@ def tree_hashes(root: Path) -> dict:
             for f in sorted(root.rglob("*")) if f.is_file() and ".git" not in f.parts and "out" not in f.parts}
 
 
+def run_reproduce(p, *args):
+    """`reproduce` through the tool of this pass (PP.TOOL): evidence.py or mg_evidence."""
+    if PP.TOOL["name"] != "evidence":
+        return p.run("reproduce", *args)
+    cmd = [PP.TOOL["exe"], "reproduce", *args, "--root", str(p.root), "--python", sys.executable, "--runner",
+           str(PP.RUNNER)]
+    r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=str(p.tmp))
+    try:
+        r.doc = json.loads(r.stdout) if r.stdout.strip() else None
+    except ValueError:
+        r.doc = None
+    return r
+
+
 def reproduce(p, out_name, build=None):
-    return p.run("reproduce", "--build-dir", str(build or p.pl.bin_root), "--out", str(p.tmp / out_name))
+    return run_reproduce(p, "--build-dir", str(build or p.pl.bin_root), "--out", str(p.tmp / out_name))
 
 
 def edit_json(path: Path, change):
@@ -172,7 +191,7 @@ def case_wrong_build(p, ck):
     ck.expect(r.returncode == 3, f"no record: exit {r.returncode}")
     rec.write_bytes(saved)
     p.pl.commit()
-    r = p.run("reproduce")
+    r = run_reproduce(p)
     ck.expect(r.returncode == 2, f"no --build-dir: exit {r.returncode}")
     r = reproduce(p, "repro-3", build=p.tmp / "no-such-build")
     ck.expect(r.returncode == 3, f"missing build folder: exit {r.returncode}")
@@ -189,14 +208,22 @@ def main():
         return 2
     ck = Checks(name)
     bins = PP.bins_from_args(sys.argv[2:])
+    tools = PP.tools_from_args(sys.argv[2:])
     if not bins["midigenesis"] or not bins["midigenesis_studio_core"]:
         ck.expect(False, "the slot binaries are required (--midigenesis, --studio-core)")
         return ck.done()
-    with PP.Pipeline(["E81", "E82"], bins=bins, evidence=True) as p:
-        try:
-            CASES[name](p, ck)
-        except Exception as e:  # a crash is a failure, never an OK
-            ck.expect(False, f"crash: {type(e).__name__}: {e}")
+    for tool in tools:
+        PP.TOOL["name"] = tool
+        with PP.Pipeline(["E81", "E82"], bins=bins, evidence=True) as p:
+            if p.root.resolve() == PP.REPO.resolve():  # never the repository checkout
+                ck.expect(False, f"{tool}: the planted root is the repository checkout")
+                continue
+            before = len(ck.fails)
+            try:
+                CASES[name](p, ck)
+            except Exception as e:  # a crash is a failure, never an OK
+                ck.expect(False, f"crash: {type(e).__name__}: {e}")
+            ck.fails[before:] = [f"{tool}: {f}" for f in ck.fails[before:]]
     return ck.done()
 
 

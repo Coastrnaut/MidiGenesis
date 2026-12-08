@@ -8,6 +8,7 @@
 namespace mgevidence {
 
 Command cleanroomCommand();  // cleanroom.cpp (MG-953)
+Command reproduceCommand();  // reproduce.cpp (MG-954)
 
 std::vector<Command> builtinCommands() {
     std::vector<Command> all = {canonCommand()};
@@ -23,6 +24,7 @@ std::vector<Command> builtinCommands() {
     for (auto& c : run::runCommands()) all.push_back(std::move(c));        // MG-951/952 (run.h)
     all.push_back(runall::runAllCommand());                                 // MG-950 (journal.h)
     all.push_back(cleanroomCommand());                                      // MG-953 (cleanroom.cpp)
+    all.push_back(reproduceCommand());                                      // MG-954 (reproduce.cpp)
     return all;
 }
 
