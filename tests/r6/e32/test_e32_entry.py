@@ -312,6 +312,45 @@ def source_problems(text):
     return ([] if 50 <= lines <= 120 else [f"{lines} lines"]) + [b for b in banned if b in text]
 
 
+def raising_cases(c, old, dev_bin):
+    """T017/T026 (FR-012): no E32 input reaches a raising statistic (the primary needs two songs, so t_interval never
+    divides by n - 1 = 0; the McNemar rows count at most 24 songs x 10 copies = 240 discordant pairs, far below the
+    1,030 where 2 ** n overflows a float). The raising path is therefore checked at its two ends: the oracle's and the
+    C++ port's McNemar both raise OverflowError past that size, and the runner turns an `entry analyze` exit 1
+    `entry.analysis_error` "OverflowError: ..." into that Python exception, so Run records not_run
+    "analysis_error: OverflowError" exactly as when the old analysis raised."""
+    import stats
+    try:
+        stats.mcnemar_exact(1100, 0)
+        raised = None
+    except OverflowError:
+        raised = "OverflowError"
+    c.expect(raised == "OverflowError", "raising: the oracle's exact McNemar raises OverflowError past 1,030 pairs")
+    c.expect(len(old.SONGS) * len(old.TYPES) * len(old.PLANT_SEEDS) < 1030,
+             "raising: E32's McNemar rows stay below the overflow size (no registered input raises)")
+    env = {"schema": "mg.evidence.cli/1", "ok": False,
+           "error": {"code": "entry.analysis_error", "message": "OverflowError: integer division result too large"}}
+
+    class Proc:
+        returncode, stdout = 1, json.dumps(env).encode("utf-8")
+    tmp = Path(tempfile.mkdtemp(prefix="r7_e32_raise_"))
+    saved = RX.subprocess.run
+    try:
+        import entry_sim
+        ctx = entry_sim.SimCtx(tmp, "E32", None, dev_bin)
+        RX.subprocess.run = lambda *a, **k: Proc()
+        try:
+            ctx.evidence(["entry", "analyze", "--entry", "E32", "--run", str(tmp), "--mode", "dry"])
+            got = None
+        except OverflowError as e:
+            got = ("OverflowError", str(e))
+        c.expect(got == ("OverflowError", "integer division result too large"),
+                 f"raising: the runner raises the analysis_error type for Run's not_run record: {got}")
+    finally:
+        RX.subprocess.run = saved
+        cleanup_temp(tmp)
+
+
 def main(argv=None) -> int:
     a = EP.args(argv)
     c = EP.Checks("r7_equiv_e32")
@@ -323,6 +362,7 @@ def main(argv=None) -> int:
     describe_cases(c, old, a.dev_bin)
     pos = p_cases(c, old, a.dev_bin)
     condition_cases(c, old, a.dev_bin, pos)
+    raising_cases(c, old, a.dev_bin)
     return c.done()
 
 
