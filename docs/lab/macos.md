@@ -462,7 +462,7 @@ different, this section wins. The PM keeps it up to date; new items still arrive
 | 34 e-tests that skipped silently off Windows | F1 | on integ: they now really run, so expect new results |
 | MAC-TEST-001 `perf.ceiling` | F1 | on integ |
 | MAC-TEST-017, MAC-TEST-024 (WinMM smokes) | F1 | on integ (`windows_only` / QSKIP of the WinMM slots only) |
-| MAC-PKG-001 deployment target (14.4 breaks `from_chars`; must be 26.0); platform warning names macOS | F1 | 14.4 on integ `7dad00546` breaks the macOS build; 26.0 fix requested (urgent) |
+| MAC-PKG-001 deployment target 26.0 (14.4 broke `from_chars`); platform warning names macOS | F1 / lead | on integ (`788bcd5a2`) |
 | MAC-TEST-019 `taskkill`, MAC-TEST-011 and `bench_smoke` wait status, MAC-TEST-004 CRLF fixtures, MAC-GOV-003, `temp_leak`, `r6_e15` `lsof`, `r6_null_wording` | F2 | in progress |
 | C46b crashes, keyring-less key tests, `cli.r7_linux_hosts` (MAC-RUN-009, bench params, macOS host branch), `core.r7_platform_seam` (`task_info`), MAC-RUN-010 (narrow fix), MAC-RUN-012 (palette), MAC-RUN-013 (quickstart POSIX paths), MAC-TEST-027 (seam_table refusal order) | F3 | in progress |
 | MAC-TEST-007 per-runtime pins (macOS libm set, C++ values only); Python oracle other than 3.12 gives Not Run | F4 | in progress |
@@ -470,7 +470,7 @@ different, this section wins. The PM keeps it up to date; new items still arrive
 | MAC-TEST-022, MAC-RUN-011, MAC-TEST-026 A | Mac | done, on integ |
 | MAC-TEST-025 | none | withdrawn (part of the B3 cascade) |
 | `ux.usability_baseline` | none | stays listed on macOS: it measures an Alt+F step (PM default) |
-| `setup-python` 3.12 in `macos-ci.yml` | Mac | to do (W4) |
+| `setup-python` 3.12 in `macos-ci.yml` | Mac | on integ (`4db4719dd`) |
 | `pianoKeyboard`, `wbReviseMute` in the inventory | Mac | recheck after the fix-round sha |
 
 #### Decisions in force (reversible lead/PM decisions unless marked owner)
@@ -1471,6 +1471,17 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:28 EST (`date`): **integ is now `4db4719dd`**, with the 26.0 target and your Python 3.12 step. This is still not the fix-round sha: F3 and F4 are running.
+  - **`788bcd5a2`:** `CMAKE_OSX_DEPLOYMENT_TARGET` 26.0 in `macos-base` (a lead decision; no `_LIBCPP_DISABLE_AVAILABILITY`). The Windows and Linux presets are untouched.
+  - **`4db4719dd`:** a `cherry-pick -x` of your W4 `36dded815`.
+  - **What to do:**
+    - Merge it into this branch (merge, no rebase).
+    - **Build `4db4719dd` or later for W1 and W2, and drop the command-line 26.0 override.**
+  - **W5, from the lead:**
+    1. The transcript Keychain cipher, CoreMIDI/sandbox and the Darwin FluidSynth message are on the later-round (Round 8) engineering backlog, not the fix round.
+    2. Your Darwin-only rows go after W1, one commit each:
+       - **now:** `qt_path_test`, the `platform.h` comments and the projectM message. The lead picks them into the second fix pass if they're ready, otherwise into main after the merge;
+       - **wait until the fix-round batch gate has passed:** `cmake/gate.cmake` and `cmake/agent_slot.cmake`, which are gate inputs.
 - 2026-12-07 19:27 EST (`date`): **integ is now `f4ce0a267`, with F1, F2 and F5 merged.** F3 (product C++) and F4 (numeric pins) are still running, so **this is NOT the fix-round sha.**
   - **It still has the 14.4 target** (`CMakePresets.json:193`), and your `36dded815` isn't picked yet. The urgent 26.0 request reached the lead after this merge. **Keep building with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` on the command line** until the PM posts the integ sha that carries it.
   - **What landed:**
