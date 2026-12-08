@@ -610,6 +610,8 @@ def main(argv=None):
     dev = EP.args(rest)
     eid, nn = a.entry, a.entry[1:]
     tag = f"r7_equiv_{eid.lower()}" + ("_failing_verdict" if a.plant_difference else "")
+    if eid == "E47" and EP.oracle_python_not_run(tag):  # chore C48-2 rule: E47's sign and binomial tests need 3.12
+        return 0
     c = EP.Checks(tag)
     if ORACLE is None or not dev.dev_bin:
         print(f"{tag}: FAIL needs MG_R7_ORACLE and --studio-core")

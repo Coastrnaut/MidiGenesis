@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,8 @@ CLOCK = ["--clock", "2026-01-01T00:00:00Z", "--seed", "7"]
 SESSION_FILES = ("transcript.jsonl", "chain-head.txt", "session.json", "plan.json", "catalog.json", "inputs.jsonl",
                  "scratch-state.json", "rejected.jsonl")
 problems = []
+# An absolute path (drive letter, or a rooted or UNC path at the start of a token), as tests/r6/r7/run_rendering_check.py
+ABSOLUTE = re.compile(rb'(?<![A-Za-z0-9])[A-Za-z]:[\\/]|(?:^|[\s"\'=(\[,])(?:/|\\\\)[A-Za-z0-9._~$-]', re.M)
 
 
 def run(tool, args, a):
@@ -199,16 +202,37 @@ def case_transcript(a, work):
         nb = sorted(k for k in n if k.startswith("blobs/"))
         if ob != nb:
             problems.append(f"session {name}: blob names differ ({len(ob)} vs {len(nb)})")
-    # No home-directory path or credential text in any file the evidence tool recorded.
+    # No credential text, and no absolute local path (home folder, repository, build, work folder) in any file the
+    # evidence tool recorded, wherever the repository lives (MAC-TEST-036: on macOS the repository is under the home
+    # folder, on Windows not, so a home-only check passed there by accident). session.json is the declared exception:
+    # the local paths of this machine (specs/957 spec.md "session.json (local paths, never part of the chain)";
+    # studio.py Session writes the same bytes). Resume and replay read them back as real paths (op_verbs.cpp
+    # studioSession `bin`, Session::anchors, op_replay.cpp root and bin), it enters no record hash (Session::create
+    # writes it before the header; the chain covers transcript.jsonl lines only) and no bundle, release, reproduce or
+    # clean-room output reads the session folder. So its keys are checked here, and every other file is held to
+    # the no-absolute-path rule.
     home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
-    needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
+    needles = [b"sk-ant-"]
+    for path in (home, str(REPO), a.bin, str(work)):
+        if path and len(path) > 3:
+            needles += [path.lower().encode(), path.lower().replace("\\", "/").encode(),
+                        path.lower().replace("\\", "\\\\").encode()]
     for f, data in tree(new).items():
-        if f.split("/")[-1] not in SESSION_FILES:
+        base = f.split("/")[-1]
+        if base not in SESSION_FILES:
+            continue
+        if base == "session.json":
+            keys = set(json.loads(data.decode("utf-8")))
+            if not keys <= {"bin", "program", "root", "entry"}:
+                problems.append(f"{f}: keys beyond the declared local paths: {sorted(keys)}")
             continue
         low = data.lower()
         for n in needles:
             if n in low:
                 problems.append(f"recorded file {f} holds {n!r}")
+        hits = [m.group(0) for m in ABSOLUTE.finditer(data)]
+        if hits:
+            problems.append(f"recorded file {f} holds absolute paths: {hits[:4]}")
     # Tampered copies of each recorded session: both tools give the same verdict.
     tam = work / "tamper"
     shutil.rmtree(tam, ignore_errors=True)
