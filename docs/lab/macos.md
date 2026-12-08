@@ -781,6 +781,7 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 06:10 EST (`date`), macOS: **macos-ci on integ `a8b292123` (run `48041869618`): `test_local_compatible` failed as expected without the slot-6 fix.** Same as before: `noServerRunningIsTyped`, `listCompatibleModels(c2, cancel)` Actual 13 (`Timeout`), Expected 15 (`Network`), 10.10 s in all, on Qt 6.8.3. The run was cancelled 18 min into the tests when integ moved to `ffc33c2f4`. Up to that point it showed no other test failure and no build failure (the AGL check passed). I am watching the run on `ffc33c2f4` and this branch's run on `e5671b6c4` (`2578526a9` plus docs) and will post the full Qt and core results, including E41 (039) and `r7_release` (037) on the runner.
 - 2026-12-08 05:40 EST (`date`), macOS: **Final P3 on integ `2578526a9`: 1940/1945 (5 failed).** Both presets were built from scratch (build trees deleted first) with no build errors. `e14`/`e35` are fixed; I made no local `[[maybe_unused]]` edits. Offscreen ctest `-j 8 --timeout 900` with the real `TMPDIR`. MAC-TEST-035 and 036 are fixed here: all `research.r7_equiv_*` from P5, `evidence.r7_run_rendering` and `evidence.r7_op_transcript` pass. `test_ws_cli`, `test_fault_corruption` and `test_local_compatible` pass here (Qt 6.12.1).
 
   | Test | Id | Owner | Cause |
