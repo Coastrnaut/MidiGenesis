@@ -6,11 +6,14 @@
 // Qt's box font engine (QFontEngineBox): every glyph is a square of the pixel size, ascent = pixel size, descent and
 // leading 0. With the 96-dpi attribute the default "Sans Serif" 9 pt is 12 px, so each character is 12x12 px. The layout
 // tests (minimum window size, dock widths, the dock fold of StudioShell::fitToWindow) were written against those
-// metrics. On macOS and Linux the offscreen platform uses the real font database ("Sans Serif" resolves to
+// metrics. The box engine draws each glyph as a hollow square, a 1-px outline from pixel 2 to pixel size-3 (its
+// alpha map), not a filled one; the font draws the same outline (chore F6-4), so pixel-reading tests such as
+// test_contrast_audit see thin glyph strokes on the control face, as on Windows, instead of solid blocks. On macOS and Linux the offscreen platform uses the real font database ("Sans Serif" resolves to
 // .AppleSystemUIFont on macOS, DejaVu or Ubuntu on stock Linux), so heights and widths differ and the right docks fold
-// by design. The same box metrics are reproduced here with a TrueType font built in memory: unitsPerEm 1000, every
-// glyph a filled 1000x1000 square with advance 1000, ascender 1000, descender 0, line gap 167 (the box engine's
-// 2 px leading at 12 px), covering U+0020..U+2FFF
+// by design. The same box metrics are reproduced here with a TrueType font built in memory: unitsPerEm 1200 (100 units
+// are 1 px at 12 px), advance 1200, ascender 1200, descender 0, line gap 200 (the box engine's 2 px leading at 12 px);
+// every glyph is the box engine's outline, an outer square 200..1000 minus an inner square 300..900 (pixels 2..9 at
+// 12 px, 1 px wide), covering U+0020..U+2FFF
 // (Latin, Greek, Cyrillic, punctuation, arrows, math, shapes, symbols, dingbats). It is registered as an application
 // font (process-local, never installed) and set as the application font at 12 px. If the platform refuses it, a fixed
 // family list (Arial on macOS; Liberation Sans or Arimo, metric-compatible with it, on Linux) is used at 12 px, and when
@@ -60,21 +63,26 @@ inline std::uint32_t tableChecksum(const std::string& t) {
 
 // The box font as TrueType bytes (see the file comment).
 inline QByteArray boxFontData() {
-    constexpr unsigned kEm = 1000, kFirst = 0x20, kLast = 0x2FFF;
-    constexpr int kGap = 167;  // leading 2 px at 12 px, as the box engine reports (line spacing 14)
+    constexpr unsigned kEm = 1200, kFirst = 0x20, kLast = 0x2FFF;
+    constexpr int kGap = 200;  // leading 2 px at 12 px, as the box engine reports (line spacing 14)
+    constexpr int kIn = 200, kOut = 1000, kLine = 100;       // outline 200..1000, 1 px (100 units) wide at 12 px
     constexpr unsigned kGlyphs = 1 + (kLast - kFirst + 1);  // .notdef + one glyph per mapped code point
-    constexpr unsigned kGlyphBytes = 36;                     // one filled square, padded to 4 bytes
+    constexpr unsigned kGlyphBytes = 56;                     // two contours of 4 points, a multiple of 4 bytes
 
-    FontWriter glyf;  // the same square for every glyph (the box engine draws a box for every glyph too)
+    FontWriter glyf;  // the same outline for every glyph (the box engine draws a box for every glyph too)
     for (unsigned g = 0; g < kGlyphs; ++g) {
-        glyf.s16(1);                                  // numberOfContours
-        glyf.s16(0); glyf.s16(0); glyf.s16(kEm); glyf.s16(kEm);  // xMin yMin xMax yMax
-        glyf.u16(3);                                  // endPtsOfContours[0]
-        glyf.u16(0);                                  // instructionLength
-        for (int p = 0; p < 4; ++p) glyf.u8(0x01);    // on-curve, 16-bit deltas
-        glyf.s16(0); glyf.s16(0); glyf.s16(kEm); glyf.s16(0);    // x deltas: (0,0) (0,1000) (1000,1000) (1000,0)
-        glyf.s16(0); glyf.s16(kEm); glyf.s16(0); glyf.s16(-static_cast<int>(kEm));  // y deltas
-        glyf.zeros(2);
+        glyf.s16(2);                                              // numberOfContours
+        glyf.s16(kIn); glyf.s16(kIn); glyf.s16(kOut); glyf.s16(kOut);  // xMin yMin xMax yMax
+        glyf.u16(3); glyf.u16(7);                                 // endPtsOfContours
+        glyf.u16(0);                                              // instructionLength
+        for (int p = 0; p < 8; ++p) glyf.u8(0x01);                // on-curve, 16-bit deltas
+        // Outer square clockwise (200,200) (200,1000) (1000,1000) (1000,200); inner square counter-clockwise
+        // (300,300) (900,300) (900,900) (300,900), so the inside is left empty.
+        constexpr int kSide = kOut - kIn, kInner = kSide - 2 * kLine;
+        glyf.s16(kIn); glyf.s16(0); glyf.s16(kSide); glyf.s16(0);                                   // x deltas, outer
+        glyf.s16(kLine - kSide); glyf.s16(kInner); glyf.s16(0); glyf.s16(-kInner);                  // x deltas, inner
+        glyf.s16(kIn); glyf.s16(kSide); glyf.s16(0); glyf.s16(-kSide);                              // y deltas, outer
+        glyf.s16(kLine); glyf.s16(0); glyf.s16(kInner); glyf.s16(0);                                // y deltas, inner
     }
     FontWriter loca;  // long offsets
     for (unsigned g = 0; g <= kGlyphs; ++g) loca.u32(g * kGlyphBytes);
@@ -83,29 +91,29 @@ inline QByteArray boxFontData() {
     head.u32(0x00010000); head.u32(0x00010000); head.u32(0);  // version, fontRevision, checkSumAdjustment (set below)
     head.u32(0x5F0F3CF5); head.u16(0x000B); head.u16(kEm);   // magic, flags, unitsPerEm
     head.zeros(16);                                           // created, modified
-    head.s16(0); head.s16(0); head.s16(kEm); head.s16(kEm);   // bounding box
+    head.s16(kIn); head.s16(kIn); head.s16(kOut); head.s16(kOut);  // bounding box
     head.u16(0); head.u16(6); head.s16(2); head.s16(1); head.s16(0);  // macStyle, lowestRecPPEM, direction, long loca, 0
 
     FontWriter hhea;
-    hhea.u32(0x00010000); hhea.s16(kEm); hhea.s16(0); hhea.s16(kGap);  // ascender 1000, descender 0, lineGap
-    hhea.u16(kEm); hhea.s16(0); hhea.s16(0); hhea.s16(kEm);         // advanceWidthMax, minLSB, minRSB, xMaxExtent
+    hhea.u32(0x00010000); hhea.s16(kEm); hhea.s16(0); hhea.s16(kGap);  // ascender 1200, descender 0, lineGap
+    hhea.u16(kEm); hhea.s16(kIn); hhea.s16(kEm - kOut); hhea.s16(kOut);  // advanceWidthMax, minLSB, minRSB, xMaxExtent
     hhea.s16(1); hhea.s16(0); hhea.s16(0); hhea.zeros(8);           // caret rise/run/offset, reserved
     hhea.s16(0); hhea.u16(1);                                       // metricDataFormat, numberOfHMetrics
 
-    FontWriter hmtx;  // one long metric (advance 1000), then the left side bearings of the other glyphs
-    hmtx.u16(kEm); hmtx.s16(0);
-    hmtx.zeros(2 * (kGlyphs - 1));
+    FontWriter hmtx;  // one long metric (advance 1200), then the left side bearings (200, = xMin) of the other glyphs
+    hmtx.u16(kEm); hmtx.s16(kIn);
+    for (unsigned g = 1; g < kGlyphs; ++g) hmtx.s16(kIn);
 
     FontWriter maxp;
-    maxp.u32(0x00010000); maxp.u16(kGlyphs); maxp.u16(4); maxp.u16(1);  // version 1.0, numGlyphs, points, contours
+    maxp.u32(0x00010000); maxp.u16(kGlyphs); maxp.u16(8); maxp.u16(2);  // version 1.0, numGlyphs, points, contours
     maxp.u16(0); maxp.u16(0); maxp.u16(2);                              // composite points/contours, zones
     maxp.zeros(16);                                                     // twilight .. component depth
 
     FontWriter os2;  // version 4
     os2.u16(4); os2.s16(kEm); os2.u16(400); os2.u16(5); os2.u16(0);  // version, xAvgCharWidth, weight, width, fsType
-    os2.s16(500); os2.s16(500); os2.s16(0); os2.s16(100);            // subscript
-    os2.s16(500); os2.s16(500); os2.s16(0); os2.s16(500);            // superscript
-    os2.s16(50); os2.s16(300); os2.s16(0);                           // strikeout size/position, family class
+    os2.s16(600); os2.s16(600); os2.s16(0); os2.s16(120);            // subscript
+    os2.s16(600); os2.s16(600); os2.s16(0); os2.s16(600);            // superscript
+    os2.s16(60); os2.s16(360); os2.s16(0);                           // strikeout size/position, family class
     os2.zeros(10);                                                   // panose
     os2.u32(0x8000000Fu);  // Basic Latin, Latin-1, Latin Extended-A/B, General Punctuation
     os2.u32((1u << 5) | (1u << 6) | (1u << 11) | (1u << 13) | (1u << 14) | (1u << 15));  // arrows .. dingbats
@@ -114,7 +122,7 @@ inline QByteArray boxFontData() {
     os2.s16(kEm); os2.s16(0); os2.s16(kGap);                            // typo ascender, descender, line gap
     os2.u16(kEm); os2.u16(0);                                           // win ascent, win descent
     os2.u32(1); os2.u32(0);                                             // code pages: Latin 1
-    os2.s16(500); os2.s16(kEm); os2.u16(0); os2.u16(0x20); os2.u16(1);  // xHeight, capHeight, default, break, context
+    os2.s16(600); os2.s16(kEm); os2.u16(0); os2.u16(0x20); os2.u16(1);  // xHeight, capHeight, default, break, context
 
     FontWriter cmap;  // format 4, one range plus the 0xFFFF end segment; same subtable for Unicode and Windows BMP
     cmap.u16(0); cmap.u16(2);
@@ -146,7 +154,7 @@ inline QByteArray boxFontData() {
     name.bytes += storage.bytes;
 
     FontWriter post;  // version 3: no glyph names
-    post.u32(0x00030000); post.u32(0); post.s16(-100); post.s16(50); post.u32(1); post.zeros(16);
+    post.u32(0x00030000); post.u32(0); post.s16(-120); post.s16(60); post.u32(1); post.zeros(16);
 
     struct Table { const char* tag; std::string data; };
     std::vector<Table> tables{{"OS/2", os2.bytes}, {"cmap", cmap.bytes}, {"glyf", glyf.bytes}, {"head", head.bytes},
