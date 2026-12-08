@@ -213,3 +213,13 @@ methods: kendall_tau_b; deviations: 0
   module copy (C35); E05 and E08 stats patches; E11 `FIGURES`. All are covered by a converted check, a recorded case or
   the C++ statistics module; none has a residual file, and none is left uncovered except as noted in rescan.md (the E32
   C35 comparison is retired, covered only by research.r7_equiv_e32).
+
+## Update 2026-12-08 (T038, T039)
+
+- E08 step `history-scripts` is now called by test_e08.cpp (E08-011); E11 step `pools` by test_e11.cpp (E11-005). E04
+  stage `plan` stays unused (its property is checked on the result, rescan.md e04 135).
+- E32 FLAG (C35 stripped module): lead decision 2026-12-08 (reversible), covered by research.r7_equiv_e32 (RESAMPLES 200
+  on both sides, results compared on every planted case, RAW_TABLE_NOT_REPRESENTABLE in its describe census); live check
+  E32-C35 in test_e32.cpp. No residual file.
+- E04: residual file tests/r6/e04/residual_e04.py (R-oracle, E04-RES); it reads E04 constants only through `entry
+  describe` and the statistic only through scripts/experiments/stats.py.

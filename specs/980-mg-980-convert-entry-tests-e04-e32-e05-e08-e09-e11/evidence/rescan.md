@@ -197,3 +197,24 @@ Not justified:
 
 Kind not met but the property is checked: e04 135 (U-step on the plan stage, checked on the result instead), e05 101
 (R-describe on a setup read).
+
+## Resolution 2026-12-08 (T038; lead's ruling, conservative where an oracle is involved)
+
+Each not-justified site now has a check (prepared by reading, not yet built or run: owner rule 2026-12-08, the
+post-merge combined gate round runs them):
+- e04 212/214 `auc_row`, `stats.auc_mann_whitney`: residual oracle check E04-RES, tests/r6/e04/residual_e04.py
+  (`# site 184: auc_row`): the motif AUC rows of the recorded found-noisy run (both views) against
+  stats.auc_mann_whitney on the scores of its cases.json, ties present; run by test_e04.cpp as `python -I`. Map row 214
+  -> E04-RES; `E04-auc-helper` leaves kRetired.
+- e32 216/219 `folds`: E32-003 (test_e32.cpp foldsBlock): the E32 result's folds A/B equal the calibration/test folds of
+  an E04 result (E04's recorded all-found case, tests/r6/e04/recorded), both from `entry analyze`. Map row 216 -> E32-003;
+  `E32-folds-e04-module` leaves kRetired.
+- e08 149/150 `script`: E08-011 (test_e08.cpp scriptBlock): `entry step --step history-scripts` twice on the no-loss run
+  folder (its non-registered seeds, N_HISTORIES 200 as in the old test): byte-identical, ops in describe OPS, a merge only
+  after a draft commit. Map row 151 -> E08-011.
+- e11 159 `pools`: E11-005 (test_e11.cpp censusBlock): `entry step --step pools` with the registered constants (no
+  overrides): 48 pools of 32, main-01's two pools 64 distinct seeds. Map row 160 -> E11-005.
+- e32 336-342 (C35, T039): recorded as covered by research.r7_equiv_e32 (tests/r6/e32/test_e32_entry.py: `old.RESAMPLES =
+  200` on the oracle, RESAMPLES 200 as the new side's test override, results compared minus `overrides` on every planted
+  case; describe census of RAW_TABLE_NOT_REPRESENTABLE), with the live check E32-C35 (the declared reason never enters
+  result.json) for old line 348; old line 342 stays retired (`E32-c35-stripped-module`).
