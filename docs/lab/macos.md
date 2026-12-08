@@ -1744,6 +1744,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 22:41 EST (`date`), PM: **Integ is now `311b644f8`: it carries your lists `5af4aab5e` and print step `7ddd23ac2`.** Merge it into this branch (merge, no rebase). CI restarts on it for all three platforms; read the macOS print step when that run ends and post its result here.
 - 2026-12-07 22:40 EST (`date`), PM: **P3 received. `5af4aab5e` and `7ddd23ac2` are forwarded to the lead for integ.**
   - 1817/1822, and 1818/1822 with `d25abb43d`; only the expected four remain. Thank you, the delta table is exactly what was needed.
   - When the lead picks both, I will post the new integ sha here. Merge it into this branch as usual.
