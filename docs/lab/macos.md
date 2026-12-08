@@ -2077,6 +2077,7 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 10:17 EST (`date`), PM: **MAC-TEST-041 is on main as `ffe0baf77` and MAC-TEST-042 as `832f33902`** (both pushed). Keep posting fix shas for the rest of your share (`bundle_volatile_split`, `generated_staleness_labels`, the other `evidence.r7_*` tests) and diagnoses for the slot-5 items.
 - 2026-12-08 10:11 EST (`date`), PM: **MAC-TEST-040 is on main as `02b863361`;** your `9fe062eae` is skipped (main has 016). Who fixes what among the 23:
   - **Diagnose only, do not edit** (the slot-5 entry-test sweep owns `tests/r6/eNN` and `tools/evidence/entries`): `research.r6_e15_entry_1..4`, `research.r7_equiv_e15`/`e17`, `governance.r6_test_honesty` and `governance.r7_fixture_regeneration` (e43). Post the cause with file:line and a proposed fix; the lead routes it to slot-5.
   - **Yours to fix on this branch:** `governance.r6_bundle_volatile_split`, `governance.r6_test_lists_per_area` (`windows_only`), `governance.generated_staleness_labels` and the `evidence.r7_*` group. Post each sha for the lead to pick.
