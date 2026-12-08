@@ -187,6 +187,25 @@ if(STEM STREQUAL "loader")
     file(WRITE "${WORK}/ld-reader/scripts/experiments/e99/mine.py" "p = 'C:/GIT/MidiGenesis/.autonomy/evidence/MG-286/x/cells.jsonl'\n")
 endif()
 
+if(STEM STREQUAL "census")
+    # The census bodies need the recorded sources, lost on 2026-12-07: on the repository both sides skip with the same
+    # line. Mirror cs-regen: every listed source present but synthetic (one MG-642 song), the committed census, the X8
+    # table and the tuning prompts copied: the regenerated census differs from the committed one on both sides. The other
+    # groups cannot be reached without the recorded data (census-unreachable.md).
+    set(_r "${WORK}/cs-regen")
+    mirror_files("${_r}" tests/r6/corpus/test_corpus_census.py tests/r6/runner/tmpclean.py
+                 docs/lab/engineering/rounds/round6/results/corpus-census.json docs/lab/paper/exp/x8-results.md
+                 docs/lab/engineering/protocol/prompts/tuning.json docs/lab/engineering/protocol/prompts/holdout.json
+                 docs/lab/engineering/protocol/preregistration-v1.json scripts/experiments/prompt_attributes.json
+                 scripts/experiments/holdout_attributes.json)
+    mirror_experiments("${_r}")
+    file(WRITE "${_r}/scripts/experiments/corpus_sources.json"
+         "{\n \"schema\": \"midigenesis.r6.corpus_sources.v1\",\n \"sources\": [\n  {\"id\": \"fx-song\", \"kind\": \"mg642_song\", \"path\": \"ev/MG-642/fx-song\", \"date\": \"2026-12-03\"}\n ],\n \"scan_roots\": [],\n \"default_output_caps\": {}\n}\n")
+    file(WRITE "${_r}/ev/MG-642/fx-song/preflight.json" "{\"stages\": [{\"key\": \"S1\", \"lane\": \"claude\"}], \"claude_model\": \"claude-fixture-model\"}\n")
+    file(WRITE "${_r}/ev/MG-642/fx-song/summary.json" "{\"campaign_id\": \"fx-campaign\"}\n")
+    file(WRITE "${_r}/ev/MG-642/fx-song/stages/S1.json" "MGL 1\nTEMPO 90\n")
+endif()
+
 execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/${STEM}.mutation-cases.txt"
                         "-DLOG=${EVIDENCE}/${STEM}.mutation-log.txt" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
                         "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=900
