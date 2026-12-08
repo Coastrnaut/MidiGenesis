@@ -9,7 +9,9 @@ mg_evidence op status --session NAME [--sessions DIR] [--root DIR]
 
 Arguments, outputs and codes equal `python -I scripts/experiments/studio.py op <verb> ...`. stdout: one
 mg.r6.operator/0 document (sorted keys, ", " and ": " separators, ASCII escapes, LF). stderr: `error: <message>` on a
-refusal, `internal error: <type>: <text>` on an internal error.
+refusal, `internal error: <type>: <text>` on an internal error. Declared differences (research.md R7): studio.py
+prints CRLF line ends on Windows, the internal-error type name differs, and `op client-api` is not ported
+(op.usage.unknown_verb).
 
 | Exit | Key | Codes (examples) |
 |---|---|---|

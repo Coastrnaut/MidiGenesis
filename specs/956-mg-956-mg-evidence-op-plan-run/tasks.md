@@ -82,4 +82,4 @@ MVP: Setup, Foundational and US1 (plan and run on E93). Then US2, US3, US4 as in
 
 ## Phase 8: Convergence
 
-- [ ] T025 List the further declared differences in specs/956-mg-956-mg-evidence-op-plan-run/research.md and contracts/op-cli.md: studio.py stdout/stderr are text mode (CRLF on Windows) while mg_evidence writes LF (the harness reads CRLF as LF); the internal-error stderr type name differs (stderr not compared on exit 1); `op client-api` (the Python client generator, stays with studio.py) is not ported and answers op.usage.unknown_verb, per plan: Constitution VI (partial)
+- [x] T025 List the further declared differences in specs/956-mg-956-mg-evidence-op-plan-run/research.md and contracts/op-cli.md: studio.py stdout/stderr are text mode (CRLF on Windows) while mg_evidence writes LF (the harness reads CRLF as LF); the internal-error stderr type name differs (stderr not compared on exit 1); `op client-api` (the Python client generator, stays with studio.py) is not ported and answers op.usage.unknown_verb, per plan: Constitution VI (partial)

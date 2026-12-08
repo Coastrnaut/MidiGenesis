@@ -46,3 +46,13 @@
   on: the MG-666 planted runner root (tests/r6/runner/plant.py, entry E93) with `--clock` pinned, and dev sessions
   recorded against the studio host built in the tree from the reference_plan MGL fixture; plus planted refusals.
 - Rationale: inputs 5.1 only; the harness itself is not checked (checklist 5.4).
+
+## R7 Further declared differences (converge)
+
+- Line ends of the printed output: studio.py prints stdout and stderr in text mode (CRLF on Windows); mg_evidence
+  writes LF. The documents are otherwise byte-identical; the harness reads CRLF as LF on both streams.
+- Internal errors (exit 1, op.internal): the stdout document is equal; the stderr `internal error: <type>: <text>`
+  names a Python exception type in studio.py and a C++ one here, so stderr is not compared on exit 1.
+- `op client-api` (and its `studio.py client-api` alias) regenerates or checks the Python client block inside
+  studio.py; it belongs to the Python client, stays with studio.py and is not ported. mg_evidence answers it as an
+  unknown verb (op.usage.unknown_verb, exit 2).
