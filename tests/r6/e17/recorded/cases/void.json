@@ -1,0 +1,41 @@
+{
+ "schema": "mg.r7.entry_case/1",
+ "entry": "E17",
+ "case": "void",
+ "origin": "tests/r6/e17/test_e17.py planted cases through the MG-932 harness recorder (tests/r6/e17/test_e17_entry.py Rec) and the step list (scratch driver; no product binary for seam values) scenario 0009",
+ "args": [
+  "--mode",
+  "dry"
+ ],
+ "overrides": {},
+ "captured_exit": 0,
+ "base": "base",
+ "files": [
+  {
+   "path": "recorded/call-0244.json",
+   "blob": "2ec9e6237e9e60f0.json",
+   "sha256": "2ec9e6237e9e60f0d35253d5de217d909ca48d1c0b6fafc88ff331359dbb4387"
+  },
+  {
+   "path": "recorded/call-0250.json",
+   "blob": "aa8fe00bae595057.json",
+   "sha256": "aa8fe00bae595057eadb7cc1d7be7bd82e6846433dca0fb73b7c084082af8d4c"
+  },
+  {
+   "path": "recorded/call-0256.json",
+   "blob": "878e95db96de477b.json",
+   "sha256": "878e95db96de477be40971784b43f4e56ba97be108eee688709d986980fcfdca"
+  },
+  {
+   "path": "recorded/call-0262.json",
+   "blob": "69c2070c2d5049b6.json",
+   "sha256": "69c2070c2d5049b681d8ae2bdb3cf37e3ac7b45e252d57bc9ba300aabd7535a9"
+  },
+  {
+   "path": "recorded/call-0268.json",
+   "blob": "de417086d148f262.json",
+   "sha256": "de417086d148f2620e5a49cad840e2ef14749159d46ce9d75e23cf7ed23da6db"
+  }
+ ],
+ "root": "default"
+}

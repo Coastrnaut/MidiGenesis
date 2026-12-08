@@ -1,0 +1,3164 @@
+{
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203,
+   20261204,
+   20261205,
+   20261206,
+   20261207,
+   20261208
+  ]
+ },
+ "entry": "E17",
+ "help_call": 1,
+ "plans": {
+  "main-01": "tests/fixtures/r6/main/songs/main-01.mgl",
+  "main-02": "tests/fixtures/r6/main/songs/main-02.mgl",
+  "main-03": "tests/fixtures/r6/main/songs/main-03.mgl",
+  "main-04": "tests/fixtures/r6/main/songs/main-04.mgl",
+  "main-05": "tests/fixtures/r6/main/songs/main-05.mgl",
+  "main-06": "tests/fixtures/r6/main/songs/main-06.mgl",
+  "main-07": "tests/fixtures/r6/main/songs/main-07.mgl",
+  "main-08": "tests/fixtures/r6/main/songs/main-08.mgl",
+  "main-09": "tests/fixtures/r6/main/songs/main-09.mgl",
+  "main-10": "tests/fixtures/r6/main/songs/main-10.mgl",
+  "main-11": "tests/fixtures/r6/main/songs/main-11.mgl",
+  "main-12": "tests/fixtures/r6/main/songs/main-12.mgl",
+  "main-13": "tests/fixtures/r6/main/songs/main-13.mgl",
+  "main-14": "tests/fixtures/r6/main/songs/main-14.mgl",
+  "main-15": "tests/fixtures/r6/main/songs/main-15.mgl",
+  "main-16": "tests/fixtures/r6/main/songs/main-16.mgl",
+  "main-17": "tests/fixtures/r6/main/songs/main-17.mgl",
+  "main-18": "tests/fixtures/r6/main/songs/main-18.mgl",
+  "main-19": "tests/fixtures/r6/main/songs/main-19.mgl",
+  "main-20": "tests/fixtures/r6/main/songs/main-20.mgl",
+  "main-21": "tests/fixtures/r6/main/songs/main-21.mgl",
+  "main-22": "tests/fixtures/r6/main/songs/main-22.mgl",
+  "main-23": "tests/fixtures/r6/main/songs/main-23.mgl",
+  "main-24": "tests/fixtures/r6/main/songs/main-24.mgl"
+ },
+ "records": [
+  {
+   "calls": [
+    2,
+    3,
+    4
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-01_default_s20261203.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    5,
+    6,
+    7
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-01_boundary-aware_s20261203.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    8,
+    9,
+    10
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-01_default_s20261204.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    11,
+    12,
+    13
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-01_boundary-aware_s20261204.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    14,
+    15,
+    16
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-01_default_s20261205.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    17,
+    18,
+    19
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-01_boundary-aware_s20261205.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    20,
+    21,
+    22
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-01_default_s20261206.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    23,
+    24,
+    25
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-01_boundary-aware_s20261206.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    26,
+    27,
+    28
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-01_default_s20261207.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    29,
+    30,
+    31
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-01_boundary-aware_s20261207.mid",
+   "song": "main-01"
+  },
+  {
+   "calls": [
+    32,
+    33,
+    34
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-02_default_s20261203.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    35,
+    36,
+    37
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-02_boundary-aware_s20261203.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    38,
+    39,
+    40
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-02_default_s20261204.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    41,
+    42,
+    43
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-02_boundary-aware_s20261204.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    44,
+    45,
+    46
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-02_default_s20261205.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    47,
+    48,
+    49
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-02_boundary-aware_s20261205.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    50,
+    51,
+    52
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-02_default_s20261206.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    53,
+    54,
+    55
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-02_boundary-aware_s20261206.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    56,
+    57,
+    58
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-02_default_s20261207.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    59,
+    60,
+    61
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-02_boundary-aware_s20261207.mid",
+   "song": "main-02"
+  },
+  {
+   "calls": [
+    62,
+    63,
+    64
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-03_default_s20261203.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    65,
+    66,
+    67
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-03_boundary-aware_s20261203.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    68,
+    69,
+    70
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-03_default_s20261204.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    71,
+    72,
+    73
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-03_boundary-aware_s20261204.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    74,
+    75,
+    76
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-03_default_s20261205.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    77,
+    78,
+    79
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-03_boundary-aware_s20261205.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    80,
+    81,
+    82
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-03_default_s20261206.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    83,
+    84,
+    85
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-03_boundary-aware_s20261206.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    86,
+    87,
+    88
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-03_default_s20261207.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    89,
+    90,
+    91
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-03_boundary-aware_s20261207.mid",
+   "song": "main-03"
+  },
+  {
+   "calls": [
+    92,
+    93,
+    94
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-04_default_s20261203.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    95,
+    96,
+    97
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-04_boundary-aware_s20261203.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    98,
+    99,
+    100
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-04_default_s20261204.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    101,
+    102,
+    103
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-04_boundary-aware_s20261204.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    104,
+    105,
+    106
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-04_default_s20261205.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    107,
+    108,
+    109
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-04_boundary-aware_s20261205.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    110,
+    111,
+    112
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-04_default_s20261206.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    113,
+    114,
+    115
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-04_boundary-aware_s20261206.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    116,
+    117,
+    118
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-04_default_s20261207.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    119,
+    120,
+    121
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-04_boundary-aware_s20261207.mid",
+   "song": "main-04"
+  },
+  {
+   "calls": [
+    122,
+    123,
+    124
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-05_default_s20261203.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    125,
+    126,
+    127
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-05_boundary-aware_s20261203.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    128,
+    129,
+    130
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-05_default_s20261204.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    131,
+    132,
+    133
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-05_boundary-aware_s20261204.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    134,
+    135,
+    136
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-05_default_s20261205.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    137,
+    138,
+    139
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-05_boundary-aware_s20261205.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    140,
+    141,
+    142
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-05_default_s20261206.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    143,
+    144,
+    145
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-05_boundary-aware_s20261206.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    146,
+    147,
+    148
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-05_default_s20261207.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    149,
+    150,
+    151
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-05_boundary-aware_s20261207.mid",
+   "song": "main-05"
+  },
+  {
+   "calls": [
+    152,
+    153,
+    154
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-06_default_s20261203.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    155,
+    156,
+    157
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-06_boundary-aware_s20261203.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    158,
+    159,
+    160
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-06_default_s20261204.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    161,
+    162,
+    163
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-06_boundary-aware_s20261204.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    164,
+    165,
+    166
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-06_default_s20261205.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    167,
+    168,
+    169
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-06_boundary-aware_s20261205.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    170,
+    171,
+    172
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-06_default_s20261206.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    173,
+    174,
+    175
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-06_boundary-aware_s20261206.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    176,
+    177,
+    178
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-06_default_s20261207.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    179,
+    180,
+    181
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-06_boundary-aware_s20261207.mid",
+   "song": "main-06"
+  },
+  {
+   "calls": [
+    182,
+    183,
+    184
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-07_default_s20261203.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    185,
+    186,
+    187
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-07_boundary-aware_s20261203.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    188,
+    189,
+    190
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-07_default_s20261204.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    191,
+    192,
+    193
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-07_boundary-aware_s20261204.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    194,
+    195,
+    196
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-07_default_s20261205.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    197,
+    198,
+    199
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-07_boundary-aware_s20261205.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    200,
+    201,
+    202
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-07_default_s20261206.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    203,
+    204,
+    205
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-07_boundary-aware_s20261206.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    206,
+    207,
+    208
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-07_default_s20261207.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    209,
+    210,
+    211
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-07_boundary-aware_s20261207.mid",
+   "song": "main-07"
+  },
+  {
+   "calls": [
+    212,
+    213,
+    214
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-08_default_s20261203.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    215,
+    216,
+    217
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-08_boundary-aware_s20261203.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    218,
+    219,
+    220
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-08_default_s20261204.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    221,
+    222,
+    223
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-08_boundary-aware_s20261204.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    224,
+    225,
+    226
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-08_default_s20261205.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    227,
+    228,
+    229
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-08_boundary-aware_s20261205.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    230,
+    231,
+    232
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-08_default_s20261206.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    233,
+    234,
+    235
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-08_boundary-aware_s20261206.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    236,
+    237,
+    238
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-08_default_s20261207.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    239,
+    240,
+    241
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-08_boundary-aware_s20261207.mid",
+   "song": "main-08"
+  },
+  {
+   "calls": [
+    242,
+    243,
+    244
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-09_default_s20261203.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    245,
+    246,
+    247
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-09_boundary-aware_s20261203.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    248,
+    249,
+    250
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-09_default_s20261204.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    251,
+    252,
+    253
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-09_boundary-aware_s20261204.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    254,
+    255,
+    256
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-09_default_s20261205.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    257,
+    258,
+    259
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-09_boundary-aware_s20261205.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    260,
+    261,
+    262
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-09_default_s20261206.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    263,
+    264,
+    265
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-09_boundary-aware_s20261206.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    266,
+    267,
+    268
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-09_default_s20261207.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    269,
+    270,
+    271
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-09_boundary-aware_s20261207.mid",
+   "song": "main-09"
+  },
+  {
+   "calls": [
+    272,
+    273,
+    274
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-10_default_s20261203.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    275,
+    276,
+    277
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-10_boundary-aware_s20261203.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    278,
+    279,
+    280
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-10_default_s20261204.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    281,
+    282,
+    283
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-10_boundary-aware_s20261204.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    284,
+    285,
+    286
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-10_default_s20261205.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    287,
+    288,
+    289
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-10_boundary-aware_s20261205.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    290,
+    291,
+    292
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-10_default_s20261206.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    293,
+    294,
+    295
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-10_boundary-aware_s20261206.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    296,
+    297,
+    298
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-10_default_s20261207.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    299,
+    300,
+    301
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-10_boundary-aware_s20261207.mid",
+   "song": "main-10"
+  },
+  {
+   "calls": [
+    302,
+    303,
+    304
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-11_default_s20261203.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": null,
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-11_boundary-aware_s20261203.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    307,
+    308,
+    309
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-11_default_s20261204.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    310,
+    311,
+    312
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-11_boundary-aware_s20261204.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    313,
+    314,
+    315
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-11_default_s20261205.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    316,
+    317,
+    318
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-11_boundary-aware_s20261205.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    319,
+    320,
+    321
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-11_default_s20261206.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    322,
+    323,
+    324
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-11_boundary-aware_s20261206.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    325,
+    326,
+    327
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-11_default_s20261207.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    328,
+    329,
+    330
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-11_boundary-aware_s20261207.mid",
+   "song": "main-11"
+  },
+  {
+   "calls": [
+    331,
+    332,
+    333
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-12_default_s20261203.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    334,
+    335,
+    336
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-12_boundary-aware_s20261203.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    337,
+    338,
+    339
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-12_default_s20261204.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    340,
+    341,
+    342
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-12_boundary-aware_s20261204.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    343,
+    344,
+    345
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-12_default_s20261205.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    346,
+    347,
+    348
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-12_boundary-aware_s20261205.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    349,
+    350,
+    351
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-12_default_s20261206.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    352,
+    353,
+    354
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-12_boundary-aware_s20261206.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    355,
+    356,
+    357
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-12_default_s20261207.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    358,
+    359,
+    360
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-12_boundary-aware_s20261207.mid",
+   "song": "main-12"
+  },
+  {
+   "calls": [
+    361,
+    362,
+    363
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-13_default_s20261203.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    364,
+    365,
+    366
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-13_boundary-aware_s20261203.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    367,
+    368,
+    369
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-13_default_s20261204.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    370,
+    371,
+    372
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-13_boundary-aware_s20261204.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    373,
+    374,
+    375
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-13_default_s20261205.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    376,
+    377,
+    378
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-13_boundary-aware_s20261205.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    379,
+    380,
+    381
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-13_default_s20261206.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    382,
+    383,
+    384
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-13_boundary-aware_s20261206.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    385,
+    386,
+    387
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-13_default_s20261207.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    388,
+    389,
+    390
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-13_boundary-aware_s20261207.mid",
+   "song": "main-13"
+  },
+  {
+   "calls": [
+    391,
+    392,
+    393
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-14_default_s20261203.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    394,
+    395,
+    396
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-14_boundary-aware_s20261203.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    397,
+    398,
+    399
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-14_default_s20261204.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    400,
+    401,
+    402
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-14_boundary-aware_s20261204.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    403,
+    404,
+    405
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-14_default_s20261205.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    406,
+    407,
+    408
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-14_boundary-aware_s20261205.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    409,
+    410,
+    411
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-14_default_s20261206.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    412,
+    413,
+    414
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-14_boundary-aware_s20261206.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    415,
+    416,
+    417
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-14_default_s20261207.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    418,
+    419,
+    420
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-14_boundary-aware_s20261207.mid",
+   "song": "main-14"
+  },
+  {
+   "calls": [
+    421,
+    422,
+    423
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-15_default_s20261203.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    424,
+    425,
+    426
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-15_boundary-aware_s20261203.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    427,
+    428,
+    429
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-15_default_s20261204.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    430,
+    431,
+    432
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-15_boundary-aware_s20261204.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    433,
+    434,
+    435
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-15_default_s20261205.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    436,
+    437,
+    438
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-15_boundary-aware_s20261205.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    439,
+    440,
+    441
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-15_default_s20261206.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    442,
+    443,
+    444
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-15_boundary-aware_s20261206.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    445,
+    446,
+    447
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-15_default_s20261207.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    448,
+    449,
+    450
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-15_boundary-aware_s20261207.mid",
+   "song": "main-15"
+  },
+  {
+   "calls": [
+    451,
+    452,
+    453
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-16_default_s20261203.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    454,
+    455,
+    456
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-16_boundary-aware_s20261203.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    457,
+    458,
+    459
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-16_default_s20261204.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    460,
+    461,
+    462
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-16_boundary-aware_s20261204.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    463,
+    464,
+    465
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-16_default_s20261205.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    466,
+    467,
+    468
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-16_boundary-aware_s20261205.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    469,
+    470,
+    471
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-16_default_s20261206.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    472,
+    473,
+    474
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-16_boundary-aware_s20261206.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    475,
+    476,
+    477
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-16_default_s20261207.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    478,
+    479,
+    480
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-16_boundary-aware_s20261207.mid",
+   "song": "main-16"
+  },
+  {
+   "calls": [
+    481,
+    482,
+    483
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-17_default_s20261203.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    484,
+    485,
+    486
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-17_boundary-aware_s20261203.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    487,
+    488,
+    489
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-17_default_s20261204.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    490,
+    491,
+    492
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-17_boundary-aware_s20261204.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    493,
+    494,
+    495
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-17_default_s20261205.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    496,
+    497,
+    498
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-17_boundary-aware_s20261205.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    499,
+    500,
+    501
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-17_default_s20261206.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    502,
+    503,
+    504
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-17_boundary-aware_s20261206.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    505,
+    506,
+    507
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-17_default_s20261207.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    508,
+    509,
+    510
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-17_boundary-aware_s20261207.mid",
+   "song": "main-17"
+  },
+  {
+   "calls": [
+    511,
+    512,
+    513
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-18_default_s20261203.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    514,
+    515,
+    516
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-18_boundary-aware_s20261203.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    517,
+    518,
+    519
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-18_default_s20261204.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    520,
+    521,
+    522
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-18_boundary-aware_s20261204.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    523,
+    524,
+    525
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-18_default_s20261205.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    526,
+    527,
+    528
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-18_boundary-aware_s20261205.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    529,
+    530,
+    531
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-18_default_s20261206.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    532,
+    533,
+    534
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-18_boundary-aware_s20261206.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    535,
+    536,
+    537
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-18_default_s20261207.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    538,
+    539,
+    540
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-18_boundary-aware_s20261207.mid",
+   "song": "main-18"
+  },
+  {
+   "calls": [
+    541,
+    542,
+    543
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-19_default_s20261203.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    544,
+    545,
+    546
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-19_boundary-aware_s20261203.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    547,
+    548,
+    549
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-19_default_s20261204.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    550,
+    551,
+    552
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-19_boundary-aware_s20261204.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    553,
+    554,
+    555
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-19_default_s20261205.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    556,
+    557,
+    558
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-19_boundary-aware_s20261205.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    559,
+    560,
+    561
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-19_default_s20261206.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    562,
+    563,
+    564
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-19_boundary-aware_s20261206.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    565,
+    566,
+    567
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-19_default_s20261207.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    568,
+    569,
+    570
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-19_boundary-aware_s20261207.mid",
+   "song": "main-19"
+  },
+  {
+   "calls": [
+    571,
+    572,
+    573
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-20_default_s20261203.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    574,
+    575,
+    576
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-20_boundary-aware_s20261203.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    577,
+    578,
+    579
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-20_default_s20261204.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    580,
+    581,
+    582
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-20_boundary-aware_s20261204.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    583,
+    584,
+    585
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-20_default_s20261205.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    586,
+    587,
+    588
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-20_boundary-aware_s20261205.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    589,
+    590,
+    591
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-20_default_s20261206.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    592,
+    593,
+    594
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-20_boundary-aware_s20261206.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    595,
+    596,
+    597
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-20_default_s20261207.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    598,
+    599,
+    600
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-20_boundary-aware_s20261207.mid",
+   "song": "main-20"
+  },
+  {
+   "calls": [
+    601,
+    602,
+    603
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-21_default_s20261203.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    604,
+    605,
+    606
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-21_boundary-aware_s20261203.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    607,
+    608,
+    609
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-21_default_s20261204.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    610,
+    611,
+    612
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-21_boundary-aware_s20261204.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    613,
+    614,
+    615
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-21_default_s20261205.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    616,
+    617,
+    618
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-21_boundary-aware_s20261205.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    619,
+    620,
+    621
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-21_default_s20261206.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    622,
+    623,
+    624
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-21_boundary-aware_s20261206.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    625,
+    626,
+    627
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-21_default_s20261207.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    628,
+    629,
+    630
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-21_boundary-aware_s20261207.mid",
+   "song": "main-21"
+  },
+  {
+   "calls": [
+    631,
+    632,
+    633
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-22_default_s20261203.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    634,
+    635,
+    636
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-22_boundary-aware_s20261203.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    637,
+    638,
+    639
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-22_default_s20261204.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    640,
+    641,
+    642
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-22_boundary-aware_s20261204.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    643,
+    644,
+    645
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-22_default_s20261205.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    646,
+    647,
+    648
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-22_boundary-aware_s20261205.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    649,
+    650,
+    651
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-22_default_s20261206.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    652,
+    653,
+    654
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-22_boundary-aware_s20261206.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    655,
+    656,
+    657
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-22_default_s20261207.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    658,
+    659,
+    660
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-22_boundary-aware_s20261207.mid",
+   "song": "main-22"
+  },
+  {
+   "calls": [
+    661,
+    662,
+    663
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-23_default_s20261203.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    664,
+    665,
+    666
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-23_boundary-aware_s20261203.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    667,
+    668,
+    669
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-23_default_s20261204.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    670,
+    671,
+    672
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-23_boundary-aware_s20261204.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    673,
+    674,
+    675
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-23_default_s20261205.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    676,
+    677,
+    678
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-23_boundary-aware_s20261205.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    679,
+    680,
+    681
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-23_default_s20261206.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    682,
+    683,
+    684
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-23_boundary-aware_s20261206.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    685,
+    686,
+    687
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-23_default_s20261207.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    688,
+    689,
+    690
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-23_boundary-aware_s20261207.mid",
+   "song": "main-23"
+  },
+  {
+   "calls": [
+    691,
+    692,
+    693
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-24_default_s20261203.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    694,
+    695,
+    696
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261203,
+   "set": "original",
+   "smf": "realised/original/main-24_boundary-aware_s20261203.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    697,
+    698,
+    699
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-24_default_s20261204.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    700,
+    701,
+    702
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261204,
+   "set": "original",
+   "smf": "realised/original/main-24_boundary-aware_s20261204.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    703,
+    704,
+    705
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-24_default_s20261205.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    706,
+    707,
+    708
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261205,
+   "set": "original",
+   "smf": "realised/original/main-24_boundary-aware_s20261205.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    709,
+    710,
+    711
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-24_default_s20261206.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    712,
+    713,
+    714
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261206,
+   "set": "original",
+   "smf": "realised/original/main-24_boundary-aware_s20261206.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    715,
+    716,
+    717
+   ],
+   "mode": "default",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-24_default_s20261207.mid",
+   "song": "main-24"
+  },
+  {
+   "calls": [
+    718,
+    719,
+    720
+   ],
+   "mode": "boundary-aware",
+   "off": null,
+   "seed": 20261207,
+   "set": "original",
+   "smf": "realised/original/main-24_boundary-aware_s20261207.mid",
+   "song": "main-24"
+  }
+ ],
+ "root": "@WORK@",
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "variants": []
+}

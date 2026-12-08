@@ -1,0 +1,17 @@
+{
+ "schema": "mg.r7.entry_case/1",
+ "entry": "E17",
+ "case": "explo-tampered",
+ "origin": "tests/r6/e17/test_e17.py planted cases through the MG-932 harness recorder (tests/r6/e17/test_e17_entry.py Rec) and the step list (scratch driver; no product binary for seam values) scenario 0029",
+ "args": [
+  "--mode",
+  "dry"
+ ],
+ "overrides": {
+  "VARIANT_SET_SHA256": "7b8ca0af01b3b7be300235d2026246e4d832754c533664698d8b6b9c1e1c40bd"
+ },
+ "captured_exit": 0,
+ "base": "base",
+ "files": [],
+ "root": "tampered"
+}
