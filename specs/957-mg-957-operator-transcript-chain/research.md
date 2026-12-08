@@ -3,7 +3,10 @@
 ## R1 Byte identity
 - Decision: records use canonjson CompactAscii (studio.py `canonical`: sort_keys, (",", ":"), ensure_ascii); session.json
   uses Pretty without its final newline; catalog.json and scratch-state.json use Spaced; chain-head.txt is ASCII with no
-  newline.
+  newline. Files studio.py writes with Path.write_text (session.json, catalog.json, scratch-state.json) get the platform
+  line end for every "
+" (CRLF on Windows: session.json is multi-line); write_bytes files (transcript, plan.json,
+  blobs, inputs.jsonl, rejected.jsonl) stay LF.
 - Rationale: the head hash and every link depend on exact bytes.
 
 ## R2 Changed-file detection

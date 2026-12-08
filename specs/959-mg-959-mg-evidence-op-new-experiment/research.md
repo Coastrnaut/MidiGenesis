@@ -1,10 +1,11 @@
 # Research: op new-experiment/freeze (MG-959)
 
 ## R1 Text files
-- Decision: prereg.md, run.py and fixtures.json are written with LF line ends and UTF-8 (Python write_text on Windows
-  would write CRLF? No: studio.py uses Path.write_text, which translates "\n" to os.linesep on Windows). Therefore the
-  port writes CRLF on Windows and LF elsewhere, exactly as Python's text mode, so the hashes in the lock agree.
-- Rationale: byte identity with the oracle on each platform.
+- Decision: studio.py writes prereg.md, run.py and fixtures.json with Path.write_text, which turns "
+" into the
+  platform line end (CRLF on Windows, LF elsewhere). The port writes the same text with the same translation, so the
+  files and the hashes in the lock agree with the oracle on each platform.
+- Alternatives: always LF (rejected: the Windows locks would differ from studio.py's).
 
 ## R2 Lock
 - Decision: `json.dumps(lock, indent=2, sort_keys=True) + "\n"` through Path.write_text: canonjson Pretty with the
