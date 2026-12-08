@@ -475,6 +475,23 @@ def runtime_set(runtime):
     return None
 
 
+def oracle_not_run():
+    """Chore C48-2 (lead decisions 2026-12-07): why the stats.py oracle checks cannot run here, or None. The oracle is
+    pinned to the CPython of pins/crt.json (major.minor; 3.15 changed math.lgamma), and a runtime pin set recorded
+    without that CPython (record.cmake without -DPYTHON) holds no stats.py oracle files (no stats-pins folder) for its
+    runtime. Either way the oracle checks report Not Run with this reason: never passed, failed or re-pinned."""
+    import platform
+    crt = json.loads((PINS / "crt.json").read_text(encoding="utf-8"))
+    pinned = ".".join(crt["python"].split(".")[:2])
+    if ".".join(platform.python_version().split(".")[:2]) != pinned:
+        return f"oracle CPython {platform.python_version()} differs from pinned {pinned}"
+    actual = math_runtime()
+    rset = runtime_set(actual) if actual != crt["math_runtime"] else None
+    if rset is not None and not (rset / "stats-pins").is_dir():
+        return f"runtime pin set {rset.name} for {actual} was recorded without CPython {pinned}: no stats.py oracle files"
+    return None
+
+
 def compare_cross(name, got, want, notes):
     bad = []
     if name == "rng.json":
@@ -582,6 +599,10 @@ def main(argv):
         for name, doc in {**pins, "crt.json": crt_pins()}.items():
             (out / name).write_bytes(text(doc).encode("utf-8"))
         print("make_pins: wrote %d files to %s" % (len(pins) + 1, out))
+        return 0
+    reason = oracle_not_run()
+    if reason:
+        print("make_pins: Not Run (%s)" % reason)
         return 0
     crt_file = PINS / "crt.json"
     base = json.loads(crt_file.read_text(encoding="utf-8"))["math_runtime"] if crt_file.is_file() else "unrecorded"

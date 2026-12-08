@@ -14,6 +14,8 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <map>
+#include <optional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -41,6 +43,30 @@ std::string readAll(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
     return std::string((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
 }
+
+#if !defined(_WIN32)
+// Off Windows (docs/lab/macos.md, F3 follow-up): no test may write to a real Keychain or Secret Service, so the planted
+// keys go to this in-process test store instead of the platform store. The vault, ring, journal and every scan are the
+// same; only the Windows run exercises the real Credential Manager.
+class TestMemoryCredentialStore : public mg::qt::CredentialStore {
+public:
+    std::optional<QString> read(const QString& target) const override {
+        const auto it = items_.find(target);
+        return it == items_.end() ? std::nullopt : std::optional<QString>(it->second);
+    }
+    mg::Result<bool> write(const QString& target, const QString& secret) override {
+        auto ok = mg::qt::validateApiKey(secret);
+        if (!ok.ok()) return ok.error();
+        items_[target] = secret;
+        return true;
+    }
+    mg::Result<bool> remove(const QString& target) override { return items_.erase(target) > 0; }
+    QString backendName() const override { return "memory (test)"; }
+
+private:
+    std::map<QString, QString> items_;
+};
+#endif
 
 // Hits of every planted key and every 8-character run of one in `text`.
 int hits(const std::string& text, const std::vector<std::string>& keys) {
@@ -92,7 +118,11 @@ MG_TEST_MAIN_ARGS(r6_multikey_redaction_check, int argc, char** argv) {
     std::vector<std::string> keys;
     for (int i = 0; i < 3; ++i) keys.push_back("sk-ant-test-" + QUuid::createUuid().toString(QUuid::Id128).toStdString() + "-plant" + std::to_string(i));
     const QString prefix = "MidiGenesis/test/" + QUuid::createUuid().toString(QUuid::Id128) + "/ring/";
+#if defined(_WIN32)
     auto store = std::make_shared<mg::qt::WindowsCredentialStore>();
+#else
+    auto store = std::make_shared<TestMemoryCredentialStore>();
+#endif
     auto vault = std::make_shared<mg::qt::CredentialKeyVault>(store, prefix);
     int rc = 0;
     {

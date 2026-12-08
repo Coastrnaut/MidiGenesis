@@ -195,6 +195,15 @@ def cli_and_freeze():
 
 def main(argv):
     evidence = Path(argv[argv.index("--evidence") + 1]) if "--evidence" in argv else None
+    # chore C48-2: stats.py and power_reference.py are pinned to the CPython of tests/r6/stats/r7/pins/crt.json (3.15
+    # changed math.lgamma, so power_reference.json no longer regenerates byte-identically), and a runtime pin set made
+    # without that CPython holds no power_reference.json for its runtime: Not Run with the reason, never pass or fail
+    sys.path.insert(0, str(HERE / "r7"))
+    import make_pins  # noqa: E402  (imports only stats.py)
+    reason = make_pins.oracle_not_run()
+    if reason:
+        print(f"r6_stats_power: Not Run ({reason})")
+        return 0
     results = reference_cases()
     no_second_tests()
     cli = cli_and_freeze()

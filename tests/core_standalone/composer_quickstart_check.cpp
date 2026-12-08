@@ -120,16 +120,16 @@ MG_TEST_MAIN(composer_quickstart_check) {
         // docs/lab/macos.md MAC-RUN-013: POSIX absolute parents are full locations off Windows (joined with '/'); on
         // Windows they stay relative. POSIX relative and dotted parents are refused everywhere.
         if constexpr (mg::platform::kWindows) {
-            CHECK(hasCode(checkLocation("/Users/me/Music", "Song", none).problems, "composer.location.relative"));
+            CHECK(hasCode(checkLocation("/Volumes/Music", "Song", none).problems, "composer.location.relative"));
         } else {
-            auto posix = checkLocation("/Users/me/Music", "Song", none);
-            CHECK(posix.ok() && posix.path == "/Users/me/Music/Song");
-            CHECK(checkLocation("/home/me/Music/", "Song", none).path == "/home/me/Music/Song");
+            auto posix = checkLocation("/Volumes/Music", "Song", none);
+            CHECK(posix.ok() && posix.path == "/Volumes/Music/Song");
+            CHECK(checkLocation("/srv/music/", "Song", none).path == "/srv/music/Song");
             CHECK(checkLocation("/", "Song", none).ok() && checkLocation("/", "Song", none).path == "/Song");
         }
         CHECK(hasCode(checkLocation("Music/songs", "Song", none).problems, "composer.location.relative"));
         CHECK(hasCode(checkLocation("./Music", "Song", none).problems, "composer.location.relative"));
-        CHECK(hasCode(checkLocation("/home/me/../x", "Song", none).problems, "composer.location.relative"));
+        CHECK(hasCode(checkLocation("/srv/music/../x", "Song", none).problems, "composer.location.relative"));
         auto unc = checkLocation("\\\\server\\share\\music", "Song", none);
         CHECK(unc.ok() && hasCode(unc.warnings, "composer.location.network_share"));
         for (const char* p : {"C:\\Users\\me\\OneDrive\\Music", "C:\\Users\\me\\OneDrive - Contoso\\Music", "D:\\Dropbox\\x",
