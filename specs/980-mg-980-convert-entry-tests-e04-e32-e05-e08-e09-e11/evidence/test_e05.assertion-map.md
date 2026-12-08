@@ -10,8 +10,8 @@ a planted run folder with the same plants.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
-| 94 | "E05 sizes: 12 invalid and 6 valid classes, 50 items each, p0 0.05" | sizes | E05-001 | equivalent: the constants read through `entry describe` (CLASSES, PER_CLASS, P0) instead of module attributes |
-| 99 | "SC-001 items identical on rerun" | generator | E05-002 | equivalent: `entry step items` twice instead of make_items twice |
+| 94 | "E05 sizes: 12 invalid and 6 valid classes, 50 items each, p0 0.05" (new: the constants read through `entry describe` (CLASSES, PER_CLASS, P0) instead of module attributes) | sizes | E05-001 | equivalent |
+| 99 | "SC-001 items identical on rerun" (new: `entry step items` twice instead of make_items twice) | generator | E05-002 | equivalent |
 | 100 | "900 items, 600 invalid" | generator | E05-003 | exact |
 | 102 | "every item differs from its song" | generator | E05-004 | exact |
 | 103 | "items of a class vary" | generator | E05-005 | exact |
@@ -21,15 +21,15 @@ a planted run folder with the same plants.
 | 122 | "per-class.json: 18 classes" | secondary | E05-009 | exact |
 | 125 | "US1-2 planted false passes -> contrary" | primary | E05-010 | exact |
 | 128 | "two false passes listed; still support" | primary | E05-011 | exact |
-| 131 | "US1-3 no plan lint -> not_estimable" | catalog | E05-012 | equivalent: one recorded studio call (the listing) instead of one Sim call |
+| 131 | "US1-3 no plan lint -> not_estimable" (new: one recorded studio call (the listing) instead of one Sim call) | catalog | E05-012 | equivalent |
 | 134 | "US2-1 planted false reject counted in its class" | secondary | E05-013 | exact |
 | 136 | "US2-2 invisible patch listed" | secondary | E05-014 | exact |
 | 137 | "US2-3 internal error is a reject, listed" | secondary | E05-015 | exact |
 | 139 | "crash excluded from the primary and listed" | exclusion | E05-016 | exact |
 | 141 | "raw p only (no adjusted value)" | primary | E05-017 | exact |
-| 145 | "no network or process module imported" | source | E05-018 | equivalent: the import lines of the step list read as text (the analysis moved to C++, MG-945) |
-| 161 | "bounded real run: 36 items, none excluded" | real | E05-019 | equivalent: the pinned real-2 capture of the same bounded run (tests/r6/e05/fixtures/recorded/real-2) |
-| 162 | "bounded real run: the primary is computed over 24 invalid items" | real | E05-020 | equivalent: on the pinned real-2 capture |
+| 145 | "no network or process module imported" (new: the import lines of the step list read as text (the analysis moved to C++, MG-945)) | source | E05-018 | equivalent |
+| 161 | "bounded real run: 36 items, none excluded" (new: the pinned real-2 capture of the same bounded run (tests/r6/e05/fixtures/recorded/real-2)) | real | E05-019 | equivalent |
+| 162 | "bounded real run: the primary is computed over 24 invalid items" (new: on the pinned real-2 capture) | real | E05-020 | equivalent |
 | 171 | "planted dry run -> not_run: method_not_validated" | dry_run | E05-021 | exact |
 | 177 | "every entry method is validated in validated_methods.json (or MG-721 not merged)" | dry_run | E05-022 | exact |
 

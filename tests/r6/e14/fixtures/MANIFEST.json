@@ -1,0 +1,56 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E14",
+ "note": "E14 converted test (MG-981). The seven provider-send-mock-<fault>.json are the chore C21 captures of `studio provider send --provider mock:<script> --out m.json` (real envelope, exit and --out run manifest per fault), byte-unchanged from the old test. They are read in place: as the real reply of each fault|none cell (with and without its kept run manifest) and, with only the planted fields changed (provider_class, provider_calls, delivery, outcome, error_code, attempt.state, form_check, a dropped key), as the planted studio's reply body for every other request. The contract table is read from specs/777-mg-777-e14-mocked-provider-fault-grid/contracts/e14-grid.md in place (pinned by the spec, not a fixture).",
+ "files": [
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-malformed_output.json",
+   "sha256": "03a01d4d951de9079ee84b0d5a6fd7340ab9d3a3fe8b3fb0497c123c84e6dd72",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-rate_limited.json",
+   "sha256": "20dad67928c78fd12346e65e1d7227da42ac3dbcf441dc52a68f9c3b2948f564",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-refusal.json",
+   "sha256": "ccb3eec0bbe0087e069604d37ab9a347018f4623f30233586207241be8e870bb",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-server_error.json",
+   "sha256": "b72359aaeebb956ca23f619bfb5ee15206fc45e44d17c810a3ec8d1a78ce118e",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-timeout.json",
+   "sha256": "98344fa758dd3bc6ab388c06091646e171b6d1cb4e1a7c0bac26f79292cd0bc8",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-truncated_stream.json",
+   "sha256": "4c74f9ad4110f8a63bb10048ad532702a00e23cc71e605e226b3373c8584ef36",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  },
+  {
+   "path": "tests/r6/e14/fixtures/provider-send-mock-uncertain_delivery.json",
+   "sha256": "5f682aaa1f5b5c06a64c330f1a2906fad1d27ef04c9cbe4f6444ea1e3ea21835",
+   "class": "D",
+   "origin": "chore C21 capture of real `studio provider send` output (mock provider, policy none), byte-unchanged",
+   "serves": "test_e14.py:105-122 real_fixtures (condition 9) and the reply body shape of the old Sim (test_e14.py:84-102)"
+  }
+ ]
+}

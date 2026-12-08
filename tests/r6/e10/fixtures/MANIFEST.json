@@ -1,0 +1,49 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E10",
+ "note": "E10 converted test (MG-981). D only (lead ruling): no R6-004 file is read. The planted studio's reply and job bodies are the M6 captures under tests/evidence/entries/m6/real (pinned by their own manifest), read in place and changed only in the planted fields (adherence pass flags, bestScore, generationsRun, flagged, id, evolutionSeed); the planted sidecars are written by the test on a planted root. The dry run uses two development songs under the main-01 and main-07 names.",
+ "files": [
+  {
+   "path": "tests/evidence/entries/m6/real/help.json",
+   "sha256": "bc42f86e8d5cb0d721d152c8ed57d62ecefe4af1a66d55819d8e8fedf1394f4a",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "studio --help catalog with adherence (test_e10.py:90 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/legacy_help.txt",
+   "sha256": "4c9f4f6fb9078df3e7a0525a462e08883540e7e76493c9c396752b3e7cb842b2",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "legacy midigenesis --help with campaign --guard (test_e10.py:23 HELP, 69 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/adherence_score.json",
+   "sha256": "e998a16875a29d80de65c1c0f89c828638af5300cc9e1036e1be49633d33bf70",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "studio adherence reply body, planted pass flags (test_e10.py:92-95 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/campaign_job_result.json",
+   "sha256": "c4583f386fa78f6429319043021408cf4eaeef114888e3d98d21a915db4a7644",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "campaign job result.json body, planted bestScore/generationsRun/flagged (test_e10.py:82 Sim)"
+  },
+  {
+   "path": "tests/fixtures/mgl/genres/pop.mgl",
+   "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040",
+   "class": "D",
+   "origin": "development genre fixture, read in place",
+   "serves": "dry-run song under the main-01 name (test_e10.py:203 bounded dry run)"
+  },
+  {
+   "path": "tests/fixtures/mgl/genres/rock.mgl",
+   "sha256": "abff1db18feea4d54df883b1d070a6b41c70ef3241d2b19c894b8c27118cd1f7",
+   "class": "D",
+   "origin": "development genre fixture, read in place",
+   "serves": "dry-run song under the main-07 name (test_e10.py:203 bounded dry run)"
+  }
+ ]
+}

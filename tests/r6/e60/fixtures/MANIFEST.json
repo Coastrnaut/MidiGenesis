@@ -1,0 +1,70 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E60",
+ "note": "E60 converted test (MG-981). root-small and root-dry hold the old make_cases([\"main-01\", \"main-04\"], 2) and make_cases([\"main-01\"], 1) outputs (json.dumps(indent=1, sort_keys=True) + newline), generated once with the pre-migration analysis of the M7 oracle export (scripts/experiments/e60/analysis.py at 99dda71f1); the registered scripts/experiments/e60/cases.json is only read. The planted host's reply bodies are the M9 captures under tests/evidence/entries/m9/real (pinned by their own manifest), read in place and changed only in the planted revision, error code and tracks. The dry run uses a development song under the main-01 name.",
+ "files": [
+  {
+   "path": "tests/r6/e60/fixtures/root-small/scripts/experiments/e60/cases.json",
+   "sha256": "895590e859c5f7207502d1f74802c4e61d265d7a8d879b639602c0845932b088",
+   "class": "P",
+   "origin": "generated: make_cases([\"main-01\", \"main-04\"], 2) of the M7 oracle export (99dda71f1)",
+   "serves": "test_e60.py:129-139 small case set (planted root, SONG_IDS and PER_CLASS overridden)"
+  },
+  {
+   "path": "tests/r6/e60/fixtures/root-dry/scripts/experiments/e60/cases.json",
+   "sha256": "cdd1b62f78ed32309c958cf0c18660cf92cacb2027537e0f0860aece988fa648",
+   "class": "P",
+   "origin": "generated: make_cases([\"main-01\"], 1) of the M7 oracle export (99dda71f1)",
+   "serves": "test_e60.py:95 bounded dry run case set"
+  },
+  {
+   "path": "tests/evidence/entries/m9/real/info.json",
+   "sha256": "66b97a117aaf41ac980e3540234478c683faea1204ef0a0db4f692d59906ce0c",
+   "class": "D",
+   "origin": "M9 capture, read in place",
+   "serves": "studio info reply body, planted head revision (test_e60.py:61 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m9/real/snapshot.json",
+   "sha256": "eaba78ee47c063d653c791d592b41e23145160238c75906a2a8742f45e96c218",
+   "class": "D",
+   "origin": "M9 capture, read in place",
+   "serves": "studio snapshot reply body (test_e60.py:63 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m9/real/song.json",
+   "sha256": "0ba8ab511a6b88f31bed9c5a63293a1bcc4904330729243edba2e9c2adbdb7d5",
+   "class": "D",
+   "origin": "M9 capture, read in place",
+   "serves": "kept snapshot document, planted tracks (test_e60.py:64-66 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m9/real/edit_apply.json",
+   "sha256": "2bb6fac7d8c9d1c8462c1a2a95a6fa9f3d1aae63be41a59d26a1a3c4f35c8532",
+   "class": "D",
+   "origin": "M9 capture, read in place",
+   "serves": "studio edit apply committed reply, planted revision (test_e60.py:83 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m9/real/edit_apply_refused.json",
+   "sha256": "f1bcf394066c8ba944094e144f9ef82b5e6c5791cf6fdbefeed6f5dc635fa48e",
+   "class": "D",
+   "origin": "M9 capture, read in place",
+   "serves": "studio edit apply refused reply, planted error code ws.service.stale|locked (test_e60.py:79-81 Sim)"
+  },
+  {
+   "path": "tests/fixtures/mgl/genres/pop.mgl",
+   "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040",
+   "class": "D",
+   "origin": "development genre fixture, read in place",
+   "serves": "planted workspace import sources main-01, main-04 (test_e60.py:48 Sim assert)"
+  },
+  {
+   "path": "tests/fixtures/mgl/genres/lofi_hiphop.mgl",
+   "sha256": "14f381036accd3bc027877269d95efa16acc2e34aa87321e662a9402fe20c1fe",
+   "class": "D",
+   "origin": "development genre fixture, read in place",
+   "serves": "dry-run song under the main-01 name (test_e60.py:97 bounded dry run)"
+  }
+ ]
+}
