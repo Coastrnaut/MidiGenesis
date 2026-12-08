@@ -19,6 +19,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -43,6 +44,11 @@ struct EntryInput {
     const RecordedInputs* recorded = nullptr;
     std::map<std::string, mg::Json> constants;
     mg::Json overrides;                     // the applied overrides object, or null
+    // Round 7 M5 (MG-942 R1): `--root DIR`, the repository root an entry reads frozen files from (read-only; empty when
+    // not given), `--stage NAME` (default "full") and `--code C` (E50's per-code stages).
+    fs::path root;
+    std::string stage = "full";
+    std::string code;
     const mg::Json& c(const std::string& name) const;  // a constant (throws on an unknown name: a programming error)
 };
 
@@ -66,6 +72,16 @@ struct EntryDef {
     std::function<EntryOutput(const EntryInput&)> analyze;
     // `entry step --step NAME` (MG-931 shared step mode): call-plan questions answered from the recorded inputs so far.
     std::map<std::string, std::function<mg::Json(const EntryInput&)>> steps;
+    bool needsRoot = false;            // MG-942 R1: exit 2 entry.usage.root_required without --root
+    std::vector<std::string> stages;   // MG-942 R1: the stages besides "full" (an unknown stage is exit 2)
+};
+
+// MG-942 R8 (condition 5): what an exception escaping a statistic maps to. The analysis ends with exit 1
+// `entry.analysis_error` and the message "<Python type>: <text>"; the runner raises that Python type, so the run is
+// recorded not_run "analysis_error: <type>" as when the old analysis raised.
+struct AnalysisError : std::runtime_error {
+    AnalysisError(std::string pyType, const std::string& message) : std::runtime_error(message), type(std::move(pyType)) {}
+    std::string type;
 };
 
 EntryDef e02Entry();  // MG-930
@@ -94,6 +110,13 @@ EntryDef e08Entry();
 EntryDef e09Entry();
 EntryDef e11Entry();
 EntryDef e10Entry();
+// Round 7 M5 (MG-942..944, wave 5)
+EntryDef e39Entry();  // MG-942
+EntryDef e32Entry();  // MG-942
+EntryDef e50Entry();  // MG-943
+EntryDef e04Entry();  // MG-943
+EntryDef e58Entry();  // MG-944
+EntryDef e56Entry();  // MG-944
 
 const std::vector<EntryDef>& allEntries();
 const EntryDef& findEntry(const std::string& id);  // EvidenceError exit 2 for an unknown entry
