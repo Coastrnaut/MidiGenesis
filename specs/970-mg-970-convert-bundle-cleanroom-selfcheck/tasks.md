@@ -26,9 +26,9 @@ removed by MG-971 on this branch, so T025's keep condition is met once reproduce
 ## Phase 1: Setup
 
 - [x] T001 Run `git merge main`, commit the merge, and confirm MG-966 is present: tests/harness/harness.cmake (`mg_r7_converted_test`, `mg_test_harness`), tests/harness/mutation_driver.cmake, tests/governance/r7/test_oracle_allowlist.cmake
-- [ ] T002 Record the sha256 of every pinned fixture (tests/r6/pipeline/bundle/golden-manifest.json, tests/r6/pipeline/cleanroom/compare-golden.json, tests/r6/pipeline/selfcheck/planted-report.json, tests/r6/pipeline/bundle/fixture-run/**) with `cmake -E sha256sum` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/fixtures-sha256.txt (section "before")
+- [x] T002 Record the sha256 of every pinned fixture (tests/r6/pipeline/bundle/golden-manifest.json, tests/r6/pipeline/cleanroom/compare-golden.json, tests/r6/pipeline/selfcheck/planted-report.json, tests/r6/pipeline/bundle/fixture-run/**) with `cmake -E sha256sum` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/fixtures-sha256.txt (section "before")
 - [ ] T003 Take the main property snapshot of the twelve names with `cmake -DMODE=props-snapshot -DREGEX="^governance\.r6_(bundle|cleanroom|selfcheck|reproduce)_" -P tests/harness/mutation_driver.cmake` into specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/props-main.txt (chore C31: retake after every later `git merge main`)
-- [ ] T004 Recount the assertion sites of the nine old files with the MG-970 counting rule and write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/inventory.txt; each map later declares max(recount, spec inventory)
+- [x] T004 Recount the assertion sites of the nine old files with the MG-970 counting rule and write specs/970-mg-970-convert-bundle-cleanroom-selfcheck/evidence/inventory.txt; each map later declares max(recount, spec inventory)
 
 ## Phase 2: Foundational (HB shared test code, blocks every story and MG-971..973)
 
