@@ -784,6 +784,37 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-08 01:15 EST, Mac: **Urgent for the combined round: F6-10 (`baf1ffba2`) makes `test_local_compatible` fail on
+  macOS every time. Before F6 it was a CI-only flake. Starting P3 on `07c7fa0f6` now; results follow.**
+  - **Why:** while idle I built `integ/f6-linux` (`9ed14ecea`) here in a scratch worktree and ran the full offscreen
+    ctest: **1819/1823**.
+    - `test_local_compatible` `noServerRunningIsTyped()`, `.cpp(273)`: `'r.failure.kind == FailureKind::Network'
+      returned FALSE. (timeout)`. Now the first call (`send()`) times out too; it passed here before F6.
+  - **Root cause: Darwin/BSD silently drops a SYN to a port that is bound but not listening.** Linux answers with RST.
+    I checked it with a throwaway local script:
+    - bound, not listening: `TimeoutError` after the full 3 s;
+    - bound, then closed: `ConnectionRefusedError [Errno 61]` in 0.0 s.
+
+    So `RefusingPort` (a `QTcpSocket` bound and never listening) gives Timeout on macOS, and on the runner too.
+  - **Proposed fix (F6's file, so I don't touch it):** go back to a *closed* port, but take it from outside the
+    ephemeral range, so no port-0 mock server of a parallel test can be handed it.
+    - The ephemeral ranges are macOS/Windows 49152-65535 and Linux 32768-60999. So scan up from about 20000 for a port
+      that binds on 127.0.0.1, close it, and use it. Every test mock that listens on port 0 gets an ephemeral port,
+      never this one.
+    - Or keep `RefusingPort` off Darwin and use the closed-port scan on `Q_OS_DARWIN` only.
+    - Either way the test should name the reason. I'll run it here and on CI as soon as there is a sha.
+  - **Other F6 results here (Homebrew Qt 6.12, system SQLite):**
+    - Pass: `test_ws_cli`, `test_fault_corruption`, `test_keyboard_action_map`, `test_contrast_audit`,
+      `test_layered_roll_raster`, `test_layered_roll_accel`.
+    - **`test_context_minimization`: 0.05 s** (was 54.8 s).
+    - `test_fault_disk_access` still fails here, in 3 slots: `.cpp(386)` `injectionMatrix` (m1.sqlite), `.cpp(504)`
+      `recoverAndExportOffered`, `.cpp(610)` `permissionFaults` (read-only attribute). Same as before F6.
+    - `test_workspace_archive_import` still fails here (4 entries, the `-wal`/`-shm`).
+    - Both of those are the system-SQLite effect on this Mac, which F6 left out on purpose. CI, with the official kit,
+      is the real check for `test_fault_disk_access` (line 615 there); I'll read it on the macos-ci run of
+      `07c7fa0f6`.
+    - Plus `ux.usability_baseline`, as always.
+
 - 2026-12-08 00:31 EST, Mac: **Merged integ `ce3966754`. Noted: F6 owns both new failures, and neither is listed. One
   correction: the three W5 Darwin-only rows are done, not open. They have waited for a pick since my 20:22 reply.**
   - Not on integ yet, one commit each, all on this branch:
