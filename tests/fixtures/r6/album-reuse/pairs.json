@@ -1,0 +1,1986 @@
+{
+  "counts": {
+    "A": {
+      "distinct_song_pairs": 65,
+      "reuse": 100,
+      "reuse_repeated_song_pairs": 35,
+      "songs": 12,
+      "unrelated": 20
+    },
+    "B": {
+      "distinct_song_pairs": 65,
+      "reuse": 100,
+      "reuse_repeated_song_pairs": 35,
+      "songs": 12,
+      "unrelated": 20
+    }
+  },
+  "folds": {
+    "A": [
+      "main-01",
+      "main-04",
+      "main-07",
+      "main-08",
+      "main-13",
+      "main-15",
+      "main-16",
+      "main-17",
+      "main-18",
+      "main-19",
+      "main-20",
+      "main-22"
+    ],
+    "B": [
+      "main-02",
+      "main-03",
+      "main-05",
+      "main-06",
+      "main-09",
+      "main-10",
+      "main-11",
+      "main-12",
+      "main-14",
+      "main-21",
+      "main-23",
+      "main-24"
+    ]
+  },
+  "generator": "mg_evidence fixtures e32 (chore C59; rules in tests/fixtures/r6/album-reuse/README.md)",
+  "pairs": [
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-000",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-001",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-002",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-003",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-004",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-005",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-006",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-007",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-008",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-009",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-010",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-011",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-012",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-013",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-014",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-015",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-016",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-017",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-018",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-019",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-020",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-021",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-022",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-023",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-024",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-025",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-026",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-027",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-028",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-029",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-030",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-031",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-032",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-033",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-034",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-035",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-036",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-037",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-038",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-039",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-040",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-041",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-042",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-043",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-044",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-045",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-046",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-047",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-048",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-049",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-050",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-051",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-052",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-053",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-054",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-055",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-056",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-057",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-058",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-059",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-060",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-061",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-062",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-063",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "reuse-A-064",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-065",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-066",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-067",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-068",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-069",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "fold": "A",
+      "id": "reuse-A-070",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-071",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-072",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-073",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-074",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-075",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "reuse-A-076",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-077",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-078",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-079",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "reuse-A-080",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-081",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-082",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-083",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "reuse-A-084",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-085",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-086",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-087",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "reuse-A-088",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-089",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "reuse-A-090",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-091",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "reuse-A-092",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-093",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "reuse-A-094",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-095",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "reuse-A-096",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-097",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "reuse-A-098",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "reuse-A-099",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "fold": "A",
+      "id": "unrel-A-000",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-01.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "unrel-A-001",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-07.mgl",
+      "fold": "A",
+      "id": "unrel-A-002",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "fold": "A",
+      "id": "unrel-A-003",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "fold": "A",
+      "id": "unrel-A-004",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "unrel-A-005",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-04.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "unrel-A-006",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "fold": "A",
+      "id": "unrel-A-007",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "fold": "A",
+      "id": "unrel-A-008",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "unrel-A-009",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "unrel-A-010",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-08.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "unrel-A-011",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "unrel-A-012",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-13.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-19.mgl",
+      "fold": "A",
+      "id": "unrel-A-013",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-17.mgl",
+      "fold": "A",
+      "id": "unrel-A-014",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-18.mgl",
+      "fold": "A",
+      "id": "unrel-A-015",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-15.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "unrel-A-016",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "fold": "A",
+      "id": "unrel-A-017",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-16.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "unrel-A-018",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-20.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-22.mgl",
+      "fold": "A",
+      "id": "unrel-A-019",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-000",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-001",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-002",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-003",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-004",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-005",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-006",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-007",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-008",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-009",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-010",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-011",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-012",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-013",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-014",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-015",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-016",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-017",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-018",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-019",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-020",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-021",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-022",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-023",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-024",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-025",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-026",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-027",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-028",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-029",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-030",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-031",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-032",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-033",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-034",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-035",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-036",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-037",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-038",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-039",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-040",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-041",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-042",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-043",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-044",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-045",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-046",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-047",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-048",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-049",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-050",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-051",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-052",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-053",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-054",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-055",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-056",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-057",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-058",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-059",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-060",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-061",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-062",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-063",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "reuse-B-064",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-065",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-066",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-067",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-068",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-069",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-070",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "fold": "B",
+      "id": "reuse-B-071",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "fold": "B",
+      "id": "reuse-B-072",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "fold": "B",
+      "id": "reuse-B-073",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "fold": "B",
+      "id": "reuse-B-074",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "fold": "B",
+      "id": "reuse-B-075",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-076",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-077",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-078",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-079",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-080",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "reuse-B-081",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-082",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-083",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-084",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-06.mgl",
+      "fold": "B",
+      "id": "reuse-B-085",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-086",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "fold": "B",
+      "id": "reuse-B-087",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-088",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-089",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-090",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "reuse-B-091",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-092",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-093",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "reuse-B-094",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "reuse-B-095",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "reuse-B-096",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-097",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "reuse-B-098",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "album": "tests/fixtures/r6/album-reuse/bible.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "reuse-B-099",
+      "kind": "reuse"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "fold": "B",
+      "id": "unrel-B-000",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "fold": "B",
+      "id": "unrel-B-001",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "unrel-B-002",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "unrel-B-003",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "unrel-B-004",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-02.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "unrel-B-005",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "unrel-B-006",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "unrel-B-007",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-03.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "unrel-B-008",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "unrel-B-009",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "unrel-B-010",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-05.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "unrel-B-011",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "fold": "B",
+      "id": "unrel-B-012",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "fold": "B",
+      "id": "unrel-B-013",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-14.mgl",
+      "fold": "B",
+      "id": "unrel-B-014",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-09.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "unrel-B-015",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-10.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-23.mgl",
+      "fold": "B",
+      "id": "unrel-B-016",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-21.mgl",
+      "fold": "B",
+      "id": "unrel-B-017",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-11.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "unrel-B-018",
+      "kind": "unrelated"
+    },
+    {
+      "a": "tests/fixtures/r6/main/songs/main-12.mgl",
+      "album": "tests/fixtures/r6/album-reuse/none.json",
+      "b": "tests/fixtures/r6/main/songs/main-24.mgl",
+      "fold": "B",
+      "id": "unrel-B-019",
+      "kind": "unrelated"
+    }
+  ],
+  "related_by_construction": [
+    [
+      "main-02",
+      "main-03"
+    ],
+    [
+      "main-13",
+      "main-15"
+    ]
+  ],
+  "schema": "mg.r6.e32.reuse_pairs/1",
+  "seeds": {
+    "folds": 20261203,
+    "pairs": 20261206
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "arc_template": "classic-v1",
+  "bible": {
+    "harmonic_signature": "",
+    "keys": [
+      "C major",
+      "G major"
+    ],
+    "motifs": [],
+    "palette": [],
+    "tempo_band": {
+      "max": 180,
+      "min": 60
+    }
+  },
+  "concept": "C59 E32 fixture: an unrelated negative pair, no bible motif declared",
+  "margin": 0.05,
+  "schema": "mg.album/1",
+  "title": "E32 unrelated pair",
+  "tracks": []
+}
