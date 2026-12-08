@@ -598,8 +598,9 @@ class E08Store:
         branch = opt.get("--branch", "main")
         if timeout < 100 and hid not in self.miss:
             ws["stopped"] = True
-            if hid in self.lose:
-                del ws["revs"][sorted(ws["revs"], key=lambda r: int(r[3:]))[1]]
+            if hid in self.lose:  # the first accepted revision after the import (the import's own when none)
+                revs = sorted(ws["revs"], key=lambda r: int(r[3:]))
+                del ws["revs"][revs[1] if len(revs) > 1 else revs[0]]
             if hid in self.half:
                 self.new(ws, branch, ["elsewhere"])
             if hid in self.refuse:
@@ -618,6 +619,13 @@ class NoImport(RX.Context):
     @property
     def workspace_import(self):
         raise AttributeError("workspace_import")
+
+
+class ImportRaises(RX.Context):
+    """A runner whose workspace_import raises (no binaries for the configuration): a run technical failure."""
+
+    def workspace_import(self, config, source, into, seed):
+        raise RuntimeError(f"no binaries for configuration {config}")
 
 
 def e08(c, dev_bin, oracle, oracle_text, oracle_path, work):
@@ -677,6 +685,12 @@ def e08(c, dev_bin, oracle, oracle_text, oracle_path, work):
     old, new = sides(c, dev_bin, "E08", old_text, oracle_path, root, w, lambda: E08Store(), ctx_cls=NoImport,
                      clock=FakeTime)
     compare(c, dev_bin, "P E08 runner without workspace_import", old, new, files)
+    w = work / "import-raises"
+    root = make_root(w, "E08", songs, overrides=ovr)
+    old, new = sides(c, dev_bin, "E08", old_text, oracle_path, root, w, lambda: E08Store(), ctx_cls=ImportRaises,
+                     clock=FakeTime)
+    compare(c, dev_bin, "P E08 workspace import raising", old, new, files)
+    c.expect(bool(old.err) and bool(new.err), f"E08: a raising workspace import fails both runs ({old.err}, {new.err})")
     common_p(c, dev_bin, "E08", first, ovr, call=4)
     lst = RX.read_listing(first.out / RX.RECORDED_INDEX)
     show = next(x["call"] for x in lst if x["argv"][2:5] == ["revision", "show", "--revision"])
@@ -818,8 +832,21 @@ def e09(c, dev_bin, oracle, oracle_text, oracle_path, work):
         old, new = sides(c, dev_bin, "E09", old_text, oracle_path, root, w, lambda: e09_sim(**kw))
         compare(c, dev_bin, f"P E09 {name}", old, new, files)
         first = first or new
+    lst = RX.read_listing(first.out / RX.RECORDED_INDEX)
+    want = [["--help"]] + [a for s in seeds for a in [["lab", "rank", str(s)]] + [["metrics", b, str(s)] for b in briefs]]
+    got = [["--help"] if x["argv"][2:] == ["--help"] else
+           ["lab", "rank", x["argv"][-1]] if x["argv"][2:4] == ["lab", "rank"] else
+           ["metrics", Path(x["argv"][x["argv"].index("--input") + 1]).stem, x["argv"][-1]] for x in lst]
+    c.expect(got == want, "E09 seed list: one composite rank call per seed in SEEDS order, then one metrics call per "
+                          "brief with that seed")
     common_p(c, dev_bin, "E09", first, ovr, call=3)
     missing_key(c, dev_bin, "E09", first, 2, ("result", "ranking", "order", 0, "score"), ovr)
+    missing_key(c, dev_bin, "E09", first, 3, ("result", "values"), ovr)
+    w = work / "unreadable-song"
+    root = make_root(w, "E09", {k: v for k, v in songs.items() if k != "main-13"}, overrides=ovr)
+    old, new = sides(c, dev_bin, "E09", old_text, oracle_path, root, w, lambda: e09_sim())
+    compare(c, dev_bin, "P E09 unreadable source song", old, new, files)
+    c.expect(bool(old.err) and bool(new.err), f"E09: an unreadable song fails both runs ({old.err}, {new.err})")
     w = work / "s-real"
     s_briefs = ["main-01", "main-02", "main-03"]
     root = make_root(w, "E09", {k: v for k, v in dev_songs().items() if k in s_briefs},
@@ -894,7 +921,17 @@ def e11(c, dev_bin, oracle, oracle_text, oracle_path, work):
         old, new = sides(c, dev_bin, "E11", old_text, oracle_path, root, w, lambda: e11_sim(**kw), figures=figures)
         compare(c, dev_bin, f"P E11 {name}", old, new, files)
         first = first or new
+    lst = RX.read_listing(first.out / RX.RECORDED_INDEX)
+    per_pool = [[x["argv"][x["argv"].index("--ranker") + 1] for x in lst[2 + 5 * i:6 + 5 * i]] for i in range(4)]
+    c.expect([x["argv"][2] for x in lst[1::5]] == ["adherence"] * 4 and
+             per_pool == [list(oracle.RANKERS)] * 4, f"E11: per pool one adherence call, then exactly four rank calls "
+                                                     f"in RANKERS order {per_pool}")
+    step_text = (EP.REPO / "scripts/experiments/e11/analysis.py").read_text(encoding="utf-8")
+    c.expect("prompt_attributes" not in step_text and not any("prompt_attributes" in " ".join(x["argv"]) for x in lst)
+             and "prompt_attributes" not in (first.out / "steps.json").read_text(encoding="utf-8"),
+             "E11: the step list, steps.json and the call argv never name prompt_attributes")
     common_p(c, dev_bin, "E11", first, ovr, call=3)
+    missing_key(c, dev_bin, "E11", first, 3, ("result", "ranking"), ovr)
     missing_key(c, dev_bin, "E11", first, 4, ("result", "ranking", "order", 0, "values"), ovr)
     w = work / "s-real"
     root = make_root(w, "E11", songs, side, overrides={"SONGS": songs_ids, "POOL_SIZE": 3, "SEED_BASE": 11000000})
@@ -983,6 +1020,29 @@ def e10(c, dev_bin, oracle, oracle_text, oracle_path, work):
         first = first or new
     common_p(c, dev_bin, "E10", first, ovr, call=3)
     missing_key(c, dev_bin, "E10", first, 2, ("result", "score_vs_plan"), ovr)
+    budgets = {}
+    for arm in oracle.ARMS:
+        ev = json.loads((first.out / "campaigns" / f"{arm}.json").read_text(encoding="utf-8"))["evolution"]
+        budgets[arm] = (ev["population"] + ev["generations"] * (ev["population"] - ev["survivors"]),
+                        k["ARMS"][arm]["evaluations"])
+    c.expect(budgets == {"start": (1, 1), "random": (24, 24), "unguarded": (24, 24), "guarded": (24, 24)},
+             f"E10: evaluations = population + generations x (population - survivors) from each written configuration "
+             f"and from describe: {budgets}")
+    d = copy_run(first, "no-best-score")
+    jobs = sorted((d / "runs").rglob("result.json"))
+    job = jobs[0] if jobs else None
+    doc = json.loads(jobs[0].read_text(encoding="utf-8"))
+    del doc["bestScore"]
+    jobs[0].write_text(json.dumps(doc), encoding="utf-8")
+    code, e = analyze_run(dev_bin, d, "E10", ovr)
+    c.expect(job is not None and code == 5 and e["error"]["code"] == "entry.validation.missing_key" and
+             "bestScore" in e["error"]["message"], f"P E10: a job result.json without bestScore -> exit 5 {e}")
+    w = work / "sidecar-no-key"
+    bad = dict(side, **{"main-02": {x: v for x, v in side["main-02"].items() if x != "key"}})
+    root = make_root(w, "E10", songs, bad, overrides=ovr)
+    old, new = sides(c, dev_bin, "E10", old_text, oracle_path, root, w, lambda: e10_sim())
+    compare(c, dev_bin, "P E10 sidecar without key", old, new, files)
+    c.expect(bool(old.err) and bool(new.err), f"E10: a sidecar without key fails both runs ({old.err}, {new.err})")
     w = work / "s-real"
     s_ids = ["main-01", "main-02"]
     root = make_root(w, "E10", {x: songs[x] for x in s_ids}, {x: side[x] for x in s_ids},
@@ -1015,8 +1075,8 @@ def main(argv=None) -> int:
     oracle = module(oracle_text, f"m6_oracle_{eid}", oracle_path)
     step_list = (EP.REPO / rel).read_text(encoding="utf-8")
     c.expect(source_problems(step_list, eid) == [], f"source: step list checks {source_problems(step_list, eid)}")
-    c.expect(source_problems(step_list + f"\ndef {BANNED[eid][0]}(x):\n    return 0\n", eid) == [f"def {BANNED[eid][0]}"],
-             "source: a planted analysis function is found")
+    planted = source_problems(step_list + f"\ndef {BANNED[eid][0]}(x):\n    return 0\n", eid)
+    c.expect(f"def {BANNED[eid][0]}" in planted, f"source: a planted analysis function is found {planted}")
     manifest = json.loads((REAL / "manifest.json").read_text(encoding="utf-8"))
     c.expect(all(RX.sha256((REAL / n).read_bytes()) == h for n, h in manifest["files"].items()), "real: capture manifest")
     for name, paths in KEYS[eid].items():
