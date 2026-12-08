@@ -10,6 +10,7 @@
 // Prints "r7_mg929_check: OK <mode>" on success.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <filesystem>
