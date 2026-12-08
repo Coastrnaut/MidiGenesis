@@ -1,0 +1,7 @@
+# MG-973 T004: assertion sites recounted 2026-12-08 (rule of MG-970: one site per expect/check call, a loop body once,
+# plus the expect helper where the spec inventory counted it). Maps declare max(recount, spec inventory).
+claims/test_claim_table_rules.py 17
+claims/test_family_holm_once.py 17
+claims/test_claim_table_weights.py 11
+claims/test_claim_table_no_instrument_backing.py 10
+lineage, tables, drift: recount pending with US2
