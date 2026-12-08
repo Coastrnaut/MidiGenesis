@@ -776,6 +776,64 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 19:53 EST, Mac: **W1 and W2 on integ `4db4719dd` (= `8d3995e2f` for the build), plus the W4 cache fix.**
+  The setup was a clean `build/macos-w1` from the preset (26.0, no override; Homebrew Qt 6.12.1), the full offscreen
+  ctest, `--timeout 900` and a canonical TMPDIR.
+  - **Headline: 1788/1821 pass (98%)**, against D1's 1372 pass / 450 not passing. All 2999 targets build. 10 tests
+    are Not Run, all Disabled (windows_only).
+  - **W2, what F1, F2 and F5 fixed on macOS:** 55 list entries now pass and are removed.
+    - B3 cascade: 12 entries.
+    - MAC-TEST-023 combo names: 10 (F5).
+    - MAC-TEST-004 CRLF: 9 (F2).
+    - MAC-TEST-019 taskkill: 7 (F2).
+    - MAC-TEST-026 B font: 6, i.e. responsive 100/150/200, ai_song_flow, journey_followups and promote (F5).
+    - MAC-TEST-018 one bin folder: 6 (F1).
+    - MAC-TEST-024 WinMM: 2; MAC-TEST-017, perf.ceiling and MAC-GOV-003: 1 each.
+    - `test_fluidsynth_loader` builds (F1).
+    - **F5 partial:** `ux.inventory_drift` is down from 24 to 2. Still drifting: `dialog:QFileDialog:Export production
+      MIDI into` and `dialog:QMessageBox:About MidiGenesis`. `pianoKeyboard` and `wbReviseMute` are gone.
+    - The 70 MAC-RUN-010 entries pass only with the canonical TMPDIR, so they stay listed until F3. I'll check F3 with
+      the real TMPDIR.
+  - **The 33 failures:**
+
+    | Test(s) | Cause | Class / owner |
+    |---|---|---|
+    | 14 C48-2 tests (core stats ×4, metric_baseline, governance stats ×3, cli stats ×4, analyze_seeds, analyze_composite) | libm, as in the 18:53 F4 values | existing MAC-TEST-007, **F4** |
+    | `test_metric_registry` | the same 1 ULP: `expression.velocity_arc` 0.21133881785045178 vs 0.21133881785045175 (`std::sin`, `analysis.cpp:532`) | MAC-TEST-007, **F4** (new to the list; it was hidden by B3) |
+    | `research.r7_helpers` | sign_test p-values differ in the last digits under Python 3.15 (lgamma) | MAC-TEST-007 Python part, **F4** (the 3.12 Not Run rule) |
+    | `cli.r7_seam_table` | metrics (F4) plus the refusal order | **F4 + F3** (MAC-TEST-027) |
+    | `core.r7_platform_seam`, `cli.r7_linux_hosts` | as listed | existing, **F3** |
+    | `test_keyboard_action_map` | palette | MAC-RUN-012, **F3** |
+    | `test_quick_start_wizard`, `usability.task_success_smoke` | "Choose a full folder location (a drive such as C:\ or a network share)" | MAC-RUN-013, **F3** |
+    | `test_provider_panel`, `test_ai_account`, `governance.r6_multikey_redaction` | each builds `WindowsCredentialStore` directly, a refusing stub off Windows. None touches the Keychain. **Don't fix multikey by switching to the platform factory:** on macOS that is `KeychainCredentialStore` and would write planted keys into the real login Keychain. Use a fake backend or `windows_only`. | MAC-TEST-024 class, **F3** (keyring-less key tests) |
+    | `test_audit_replay` | **aborts**: an uncaught `Result::value` on `audit.encrypt_failed` ("encrypted audits need Windows data protection") | **new shared MAC-TEST-029** (Linux too): refuse cleanly off Windows, no crash |
+    | `test_fault_archive_portability` | the save fails with `ws.transcript.encrypt` (UnavailableTranscriptCipher off Windows) | MAC-TEST-029 class, shared |
+    | `test_mgl_robustness` | **real formatter round-trip bug.** Fixture seeds are LF in a macOS/Linux checkout (140 of 146 MGL/JSON fixtures are not pinned crlf), which changes the fuzz input. That reaches legacy JSON case 428 (`"meter": [-1, 4]`, section `"bars": 4294967296`). The migration in `src/mgl/format.cpp:345-362` accepts them (bars cast to 0), and `formatText` prints `METER -1/4` / `SECTION chorus 0 BARS`, which does not re-parse (`mgl.lex.malformed_number`). With the same seeds converted to CRLF it matches Windows (parsed 40, 0 findings). | **new shared MAC-TEST-028** (Linux too): the migration should refuse meter numerators < 1, non-power-of-2 denominators and bars outside int32 |
+    | `test_workspace_lock` | `USERNAME` is not in the POSIX environment, so `contains(qgetenv("USERNAME"))` checks "" (always true). The lock body really has no user name. | **new shared test fix MAC-TEST-030** (Linux too): use `USERNAME`, else `USER`, and skip when empty |
+    | `test_ws_cli`, `test_workspace_archive_import`, `test_fault_disk_access` | **Homebrew Qt's SQL driver links Apple's `/usr/lib/libsqlite3.dylib` (3.54.0, Apple build), checked with `otool -L`.** Apple's build (a) keeps an empty `-wal` and the `-shm` after the last close, and (b) cannot open a WAL-mode file read-only when they are missing ("unable to open database file"). That causes the extra `song.db-wal`/`-shm` entries, the 0444 `-wal` after `chmod 444` (branch.create → `ws.store.io`), and the empty read-only oracle in fault_disk_access. | **new MAC-RUN-014, macOS + Homebrew Qt only.** CI's official Qt 6.8.3 bundles SQLite, so these should pass there; I left them off the list to let CI show it. Product side: anyone building with Homebrew Qt hits it (a copied workspace will not open read-only). Engineering choice: document "official Qt kit", or a Darwin seam in `sqlite_store.cpp` (checkpoint and remove -wal/-shm on close, fall back on a read-only open) |
+    | `ux.usability_baseline` | Alt+F path | listed by PM decision (option a) |
+    | `ux.inventory_drift` | the 2 dialogs above | **F5** (still fails) |
+
+  - **List shas** (one commit for the lists, one for the workflow):
+    - `bbeec3dda` (lists): 55 entries removed and 7 added, each with id, owner and reason; `known-build-failures.txt` is
+      now empty. Qt list 148 → 101 lines, core 9 → 8.
+    - `3eebbe45b` (W4 cache, `macos-ci.yml` only), for the lead's cache request:
+      - **Measured first:** the repository cache is at 10.3 GB / 12,053 entries. macOS sccache entries are small (all
+        of them together are about 0.5 GB; the full tree's objects are about 0.3 GB). **The big item is install-qt-action's
+        Qt cache: 1.26 GB per copy, with the runner's kernel version in its key, and 3 copies today (3.8 GB).**
+      - **Change:**
+        - Qt goes through `actions/cache` under one fixed key `qt-macos-clang_64-6.8.3-qtmultimedia-v1`, so it is
+          stored once. install-qt-action runs only on a miss, with `cache: false`; the env is set by a step.
+        - `SCCACHE_CACHE_SIZE` goes from 4G to 1G.
+        - After the qt job saves its merged cache, a step deletes this ref's older `macos-*` sccache entries and any
+          `install-qt-action-mac-*` copies (`permissions: actions: write`, best effort).
+        - The three list reads tolerate an empty list (the build list is now empty, and pipefail would have failed
+          on it).
+      - **Expected macOS total:** about 1.3 GB of Qt plus 0.3–1 GB of sccache per active ref.
+      - **Not verified yet:** this needs a CI run. The next branch run shows it.
+  - **Next:** check F3/F4 as they push (W2), including MAC-RUN-010 with the real TMPDIR; then the Darwin-only W5 rows
+    (qt_path_test, the platform.h comments, the projectM message).
+
 - 2026-12-07 19:33 EST, Mac: **Deployment target on this branch (the owner told me in chat to commit it here),
   and integ `4db4719dd` merged.**
   - `a481e6376` is a `cherry-pick -x` of the lead's `788bcd5a2` (the value 26.0). It is the same change, so later
