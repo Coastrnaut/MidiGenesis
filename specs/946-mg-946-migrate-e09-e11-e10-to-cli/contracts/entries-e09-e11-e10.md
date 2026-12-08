@@ -57,3 +57,24 @@ in the report. R = required (exit 5 when missing), O = optional (old default kep
   SIDECARS, GENRE_PRESET, TONIC, CAMPAIGN, ARMS with expected evaluations and generations, SEARCH_ARMS, MDE_D 0.55,
   MDE_N 24, DEVIATIONS (verbatim); `methods`: wilcoxon_signed_rank_exact, hodges_lehmann, percentile_bootstrap_ci,
   exact_mcnemar.
+
+## Implementation wording notes (implement, 2026-12-07; no FR or SC id changes)
+
+Reversible lead decisions taken while implementing. The FRs are unchanged; where a row above names a different shape,
+the implementation is as below.
+
+- `entry step` uses M1's shared step mode: `--entry --step --run --mode [--test-overrides]`. It loads steps.json
+  first; the root is steps.json `root` (the path from the run folder to the repository root), not an argument.
+- E09 steps.json holds `seeds` [{seed, rank_call, metrics: {brief: call}}]; the pool copies are the BRIEFS songs (no
+  `pool` sha256 list).
+- E11 `step pools` returns the pools in its result (no pools-plan.json file). steps.json holds `pools` [{id,
+  adherence_call, rank_calls: {ranker: call}}] and `figures`.
+- E10 steps.json holds `root`, `legacy_help` {exit, text} (the runner does not record `ctx.legacy`, so the help text
+  sits in steps.json) and `arms` {arm: {exit, cells: {"<song>-s<seed>": adherence_call or null}}}. The job
+  result.json files are read from the run folder (runs/<arm>/jobs/...); there is no sidecar sha256 list. The analysis
+  reads the sidecars for the requests from the root.
+- E11 `ranking.order[].candidate` and `.seed`: optional, read with the old `cand_id` fallback (candidate, then seed,
+  then id). The real build prints `id` and `values` only (tests/evidence/entries/m6/real/lab_rank_*.json).
+- An unknown sense or another old KeyError gives exit 1 `entry.analysis_error` (a run technical failure, as before).
+  A missing required key gives exit 5.
+- The equivalence harness is Python (tests/evidence/entries/m6/equiv_m6.py, shared with MG-945), like M3.

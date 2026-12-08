@@ -55,3 +55,27 @@ The implementing agent confirms each src file:line at the merge-base and fills t
   STEPS 4, P0 0.01, SEED 20261203 (overridable), CAL_SEED 20262203 (overridable), RETRIES 3, RETRY_WAIT 1.0,
   CALL_TIMEOUT 120, NEEDED (5 commands), NOT_SCRIPTED (2 lines verbatim), RAW_TABLE_NOT_REPRESENTABLE (verbatim);
   `methods`: wilson, exact_binomial, binomial_mde, rule_of_three.
+
+## Implementation wording notes (implement, 2026-12-07; no FR or SC id changes)
+
+Reversible lead decisions taken while implementing. The FRs are unchanged; where a row above names a different shape,
+the implementation is as below.
+
+- `entry step` uses M1's shared step mode (copied verbatim from feat/mg-930-934-migration-wave1): `--entry --step
+  --run --mode [--test-overrides]`, loading steps.json first, so each step list writes a preliminary steps.json
+  before its first step. The root is not an argument: steps.json `root` holds the path from the run folder to the
+  repository root (posix, relative).
+- E05 `step items` writes `<run>/items/*.mgl` and returns the item plan ({id, class, label, song, seed, sha256, file})
+  in its result; no items-plan.json file. `entry analyze` regenerates the items from the songs and checks every item
+  file's sha256 instead of reading `inputs.items_plan_sha256`.
+- E08 steps return their plans in the result (no calibration-scripts.json or history-scripts.json file).
+  `history-scripts` replays the recorded calibration to get the medians. steps.json holds a flat `clock` list. Each
+  call row carries `clock` (the index of its first reading); a recovery carries `recover_clock` and `reopen_clock`.
+  `import_exit` replaces the `import` list (the workspace import is a runner setup, not a recorded studio call). There
+  is no `sleeps` count. RETRY_WAIT is overridable (test use only, the old test set it to 0).
+- The equivalence harness is Python (tests/evidence/entries/m6/equiv_m6.py, like M3's equiv_m3.py) instead of
+  test_m6_entries.cpp, equiv.cmake and shims/. Both sides run through the runner's own Context in one process, with
+  planted studios (the old tests' simulated stores), the slot's real binaries and the E08 replay of a recorded real
+  run. The cases are those of T013, T014, T020 and T021.
+- An unknown or malformed value the old code met with a KeyError gives exit 1 `entry.analysis_error` (a run technical
+  failure, as before).
