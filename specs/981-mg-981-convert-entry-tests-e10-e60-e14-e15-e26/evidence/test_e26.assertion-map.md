@@ -1,12 +1,14 @@
-old: tests/r6/e26/test_e26.py assertions: 21 new: tests/r6/e26/test_e26.cpp
+old: tests/r6/e26/test_e26.py assertions: 22 new: tests/r6/e26/test_e26.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
 
 Subject: `mg_evidence entry describe|analyze --entry E26` (subprocess), fed planted run folders whose arm and control
 bundles are made by `mg_evidence` from tests/r6/e26/fixtures/, and the runner dry run of the repository's runner on a
-planted root. Counting rule (FR-003): every `c.expect(` and `assert` site. Every old site maps in order (E26-001..021).
+planted root. Counting rule (FR-003): every `c.expect(` and `assert` site. Every old site maps in order (E26-001..021); old line 73 (the control_check call, MG-981 T034) shares E26-001 with
+the assertion on line 74.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 73 | `control = mod.control_check(a["A"]["run"], base / "control")` (MG-981 T034: a residual call the MG-966 `check(` rule counts as a site, evidence/map-coverage.md; baseline site 71; now the analysis's own control check, read from the result) | analysis | E26-001 | equivalent |
 | 74 | "US2/AC1 the planted token is the only difference of the control pair" | analysis | E26-001 | exact |
 | 76 | "US2/AC3 no control file in an arm bundle" | analysis | E26-002 | exact |
 | 79 | "US1/AC1 three identical arms -> support, rate 1.0, one content root" | analysis | E26-003 | exact |

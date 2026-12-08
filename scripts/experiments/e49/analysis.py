@@ -29,6 +29,7 @@ class Loop:
 
     def __init__(self, ctx, k):
         self.ctx, self.k, self.sequence = ctx, k, []
+        self.seed0 = k["SEED0"] + k["SEED_SHIFT"]  # D16: SEED_SHIFT 0 when registered, off-list in tests
 
     def fuzz(self, arm, mode, seed, cases, doc=None):
         args = ["mgl", "fuzz", "--mode", mode, "--cases", str(cases), "--seed", str(seed)]
@@ -41,7 +42,7 @@ class Loop:
     def successive(self, arm, mode):
         total = k = 0
         while total < self.k["TARGET"] and k < self.k["MAX_CALLS"]:
-            res = self.fuzz(arm, mode, self.k["SEED0"] + k, min(self.k["MAX_CASES_PER_CALL"], self.k["TARGET"] - total))
+            res = self.fuzz(arm, mode, self.seed0 + k, min(self.k["MAX_CASES_PER_CALL"], self.k["TARGET"] - total))
             k += 1
             if res is None:
                 return
@@ -57,7 +58,7 @@ class Loop:
             left, k = base + (i < extra), 0
             while left > 0:
                 n = min(self.k["MAX_CASES_PER_CALL"], left)
-                if self.fuzz("bytes", "bytes", self.k["SEED0"] + k, n, doc) is None:
+                if self.fuzz("bytes", "bytes", self.seed0 + k, n, doc) is None:
                     return
                 left, k = left - n, k + 1
 

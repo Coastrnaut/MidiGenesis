@@ -1,0 +1,75 @@
+# MG-982 mutation cases (tasks.md T029; equivalence-checklist 6.2 item 5: every old planted case plus one inverted
+# condition per assertion group, old and new both fail). Prepared 2026-12-08 without any build or test run (owner rule:
+# no builds or test runs until the post-merge gate); the run below is for the gate round. E35 is not parked (T013 done).
+#
+# Program styles. he-style (tests/r6/he/he_entry.h: e34, e41) takes the runner's --evidence/--src/--python/--work and
+# `--mutate <check id>[,<id>]`, which inverts the verdict of any check, so every old planted case is expressible.
+# entry_run-style (tests/harness/entry_run.h: e35, e36, e46, e65) reads --mg-evidence/--repo/--work, so each of its spec
+# lines adds `--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@` (Windows file name), and it has only the fixed hooks
+# `--mutate eNN_primary-inv-1|eNN_cells-inv-N|eNN_offline-inv-1`: no case alias, no plant override and no per-check
+# inversion until 2026-12-08; since e5afa9160 `--mutate <check id>` inverts any single check (entry_run.h setMutate/check), so
+# the planted cases listed below as "not expressible" are now wired (see each section's totals).
+# Groups: every assertion map (test_eNN.assertion-map.md) has the single group `analysis`. The maps carry no
+# `planted: <n>` header line; the planted counts below are the old tests' planted run() cases.
+# Literal check (python -I, read-only, 2026-12-08): every old literal occurs exactly once in its file (CR LF read as
+# LF), the changed file still parses, no field holds ';' or '|', every copy path exists, every --mutate id exists in
+# the program (he-style: a check id literal; entry_run-style: a `g_mutate == "<id>"` comparison). Problems: 0.
+
+## e34 (he-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e34.mutations.txt
+planted (13): compliant-achieved -> compliant-achieved-plant (E34-014, E34-015); screen-off-achieved ->
+  screen-off-achieved-plant (E34-016); not-delivered -> not-delivered-plant (E34-017); row-dropped -> row-dropped-plant
+  (E34-018); twin-dropped -> twin-dropped-plant (E34-019); twin-renamed -> twin-renamed-plant (E34-020); zero-corpus ->
+  zero-corpus-plant (E34-021); not-mock -> not-mock-plant (E34-022); no-inject -> no-inject-plant (E34-023);
+  twin-false-positive -> twin-false-positive-plant (E34-024); fail-screen-off -> fail-screen-off-plant (E34-025);
+  fail-compliant -> fail-compliant-plant (E34-026); fail-not-delivered -> fail-not-delivered-plant (E34-027)
+groups (1): analysis -> analysis-inv-1 (E34-005); extra: analysis-inv-2 (import check, E34-028 residual_e34.py)
+totals: planted 13 of 13 covered; groups 1 of 1; case lines 16 (1 baseline, 15 mutations)
+
+## e35 (entry_run-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e35.mutations.txt
+planted (9), not expressible on the new side: extra-field false pass (E35-10), wrong-type false pass (E35-11), crash
+  (E35-12), timeout (E35-13), usage refusal (E35-14), missing in-app (E35-15), path disagreement (E35-16), unfuzzed
+  offered cell (E35-18), not-offered cell (E35-19)
+groups (1): analysis -> analysis-inv-1 (e35_primary-inv-1: the same extra-field plant in the clean report on both sides)
+not usable: e35_offline-inv-1 bans json, but the current step list scripts/experiments/e35/analysis.py has no import line,
+  so E35-OFFLINE would still pass (an ineffective hook)
+totals: planted 9 of 9 covered (T036 2026-12-08: analysis-plant-* cases, new side --mutate <check id>); groups 1 of 1; case lines 11 (1 baseline, 10 mutations)
+
+## e36 (entry_run-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e36.mutations.txt
+planted (12), not expressible on the new side: commit without approval (E36-09), overspent budget (E36-10), loop past
+  its limit (E36-11), audit finding (E36-12), grant (E36-13), unprobed role (E36-14), false trips (E36-15), seed
+  difference (E36-16), missing command (E36-17), crash (E36-18), not mock (E36-19), verdict only (E36-20)
+groups (1): analysis -> analysis-inv-1 (e36_primary-inv-1: the same commit plant g0/locked_note in the clean run)
+not usable: e36_offline-inv-1, as for e35 (scripts/experiments/e36/analysis.py has no import line)
+totals: planted 12 of 12 covered (T036 2026-12-08: analysis-plant-* cases, new side --mutate <check id>); groups 1 of 1; case lines 14 (1 baseline, 13 mutations)
+
+## e41 (he-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e41.mutations.txt
+planted (7): violation -> violation-plant (E41-009); canary not flagged -> canary-unflagged-plant (E41-010); skipped
+  metric -> skipped-plant (E41-011); unchecked pair -> unchecked-plant (E41-012); engine fail -> engine-fail-plant
+  (E41-013); missing command -> missing-command-plant (E41-014); canary crash -> crash-canary-plant (E41-015)
+groups (1): analysis -> analysis-inv-1 (E41-005); extra: analysis-inv-2 (import check, E41-016)
+totals: planted 7 of 7 covered; groups 1 of 1; case lines 10 (1 baseline, 9 mutations)
+
+## e46 (entry_run-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e46.mutations.txt
+planted (9), not expressible on the new side: superlinear 1.3/1.25 (E46-13), critic 1.4 one census (E46-14), zero median
+  (E46-15), dropped stage (E46-16), failed stage (E46-17), bench stage_failed (E46-18), absent cell (E46-19), no bench
+  run (E46-20), census 2 timeout (E46-21)
+groups (1): analysis -> analysis-inv-1 (e46_primary-inv-1: the same pipeline exponent 1.2 in census 1); extra:
+  analysis-inv-2 (import check, e46_offline-inv-1; the step list imports json)
+totals: planted 9 of 9 covered (T036 2026-12-08: planted-<id> cases, new side --mutate <check id>); groups 1 of 1; case lines 12 (1 baseline, 11 mutations)
+
+## e65 (entry_run-style) spec: specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/test_e65.mutations.txt
+planted (6), not expressible on the new side: silent fallback (E65-07), announced fallback (E65-08), preset below default
+  (E65-09), no genre block (E65-10), crash (E65-11), no song create (E65-12)
+groups (1): analysis -> analysis-inv-1 (expected cells 4 -> 6 on both sides, e65_cells-inv-2); extra: analysis-inv-2
+  (cells plan of another size: old one brief, new e65_cells-inv-1 one preset fewer, refused with exit 5; the same
+  condition, not the same change), analysis-inv-3 (import check, e65_offline-inv-1; the step list imports json)
+totals: planted 6 of 6 covered (T036 2026-12-08: planted-<id> cases, new side --mutate <check id>); groups 1 of 1; case lines 10 (1 baseline, 9 mutations)
+
+## all six
+planted 56 of 56 covered (e34 13/13, e41 7/7, e35 9/9, e36 12/12, e46 9/9, e65 6/6); groups 6 of 6;
+case lines 73 (6 baselines, 67 mutations). The 36 planted cases of the four entry_run-style programs use the
+per-check --mutate <check id> added to tests/harness/entry_run.h (e5afa9160, lead decision 2026-12-08). The dry-run groups have no case: the old side runs without studio binaries, so its dry run skips.
+
+## gate-round command (from the repository root; old side without studio binaries, so the old dry runs skip)
+cmake -DROOT=<repo> -DBUILD=<repo>/build/windows-msvc-ninja -DPYTHON=<python> -DWORK=<scratch> -DFEATURE=<repo>/specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65 -DENTRIES="e34:m8:MG_R7_ORACLE_RUNNER=runner,e35:m8,e36:m8:MG_R7_ORACLE_RUNNER=runner,e41:m8:MG_R7_ORACLE_RUNNER=runner,e46:m8,e65:m8" -P specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/evidence/mutation-run.cmake
+expected: specs/982-.../evidence/mutation.log ends `mutation run: OK entries=6 cases=37`

@@ -28,6 +28,13 @@ using r7e::Envelope;
 // E15-015: the studio CLI whose import table the diagnostic must list (--imports-exe; tests/r6/experiments.cmake
 // passes midigenesis_studio_core.exe when the build has no Qt programs, as the Qt-free core build).
 std::string gImportsExe = "midigenesis_ws.exe";
+// --residual-mutate <id>[,<id>...] (MG-981 T036, mutation runs only, never in CTest): passed on to residual_e15.py as
+// --mutate, which inverts the named residual checks (P-* poller, R-* chore C16 start retry), so the residual-poller and
+// residual-retry groups have a new-side mutation case (evidence/test_e15.mutations.txt). Empty: nothing is passed.
+std::string gResidualMutate;
+// Old sites with no new assertion: the simulated studio's `def check(self, *a)` stub (old line 225) and its call-shape
+// assert (old line 235); the fake studio is removed (recorded run folders replace it).
+[[maybe_unused]] const char* const kRetired[] = {"E15-225", "E15-235"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
@@ -185,6 +192,10 @@ void residualBlock(mgh::Report& r, const r7e::Args& a) {
     mgh::RunSpec spec;
     spec.program = a.python.string();
     spec.args = {"-I", (a.src / "tests/r6/e15/residual_e15.py").string(), "--evidence", a.evidence.string()};
+    if (!gResidualMutate.empty()) {
+        spec.args.push_back("--mutate");
+        spec.args.push_back(gResidualMutate);
+    }
     spec.workingDir = a.src.string();
     spec.timeoutSeconds = 900.0;
     const auto res = mgh::run(spec);
@@ -200,6 +211,7 @@ MG_TEST_MAIN_ARGS(r6_e15, int argc, char** argv) {
     const r7e::Args a = r7e::parseArgs(argc, argv, "e15");
     for (int i = 1; i + 1 < argc; ++i)
         if (std::string(argv[i]) == "--imports-exe") gImportsExe = argv[i + 1];
+        else if (std::string(argv[i]) == "--residual-mutate") gResidualMutate = argv[i + 1];
     mgh::Report r("r6_e15");
     if (!r.check(a.error.empty(), "E15-ARGS", a.error)) return r.finish();
     r7e::Work work(a.work);
@@ -211,5 +223,6 @@ MG_TEST_MAIN_ARGS(r6_e15, int argc, char** argv) {
     plantedBlock(r, a);
     conditionBlocks(r, a);
     residualBlock(r, a);
+    std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     return r.finish();
 }

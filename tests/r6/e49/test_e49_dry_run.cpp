@@ -25,7 +25,7 @@ MG_TEST_MAIN_ARGS(r6_e49_dry_run, int argc, char** argv) {
             "bounded dry run: TARGET is an overridable constant: " + d.brief());
     const auto run = r7e::dryRun(a, "E49",
                                  {"tests/fixtures/r6/main/songs/main-01.mgl", "tests/fixtures/r6/main/songs/main-02.mgl"},
-                                 {}, std::string("{\"TARGET\":40}"));
+                                 {}, std::string("{\"TARGET\":40,\"SEED_SHIFT\":10000000}"));
     const auto* res = run.result ? &*run.result : nullptr;
     const std::string outcome = res ? r7e::text(r7e::pointer(*res, "/outcome")) : std::string();
     const bool good = outcome == "support" || outcome == "contrary";
@@ -51,6 +51,25 @@ MG_TEST_MAIN_ARGS(r6_e49_dry_run, int argc, char** argv) {
     } catch (const std::exception&) {
     }
     r.check(mode == "dry", "E49-119", "never of record: mode " + mode);
+    // D16 (research ruling 2026-12-08): the dry run's fuzz seeds are off every registered seed list (SEED_SHIFT 10000000
+    // in test mode); the override is written into result.json and the run manifest.
+    std::string shiftManifest;
+    try {
+        shiftManifest = r7e::text(r7e::pointer(mgh::parseJson(mgh::readBytes(run.outDir / "manifest.json")),
+                                               "/overrides/SEED_SHIFT"));
+    } catch (const std::exception&) {
+    }
+    r.check(num("/overrides/SEED_SHIFT") == "10000000" && shiftManifest == "10000000", "E49-D16",
+            "bounded dry run: SEED_SHIFT 10000000 recorded in result.json (" + num("/overrides/SEED_SHIFT") +
+                ") and manifest.json (" + shiftManifest + ")");
+    bool offList = true;
+    for (const auto& argv : run.callArgs())
+        for (std::size_t i = 0; i + 1 < argv.size(); ++i)
+            if (argv[i] == "--seed") {
+                const long long s = std::stoll("0" + argv[i + 1]);
+                offList = offList && s >= 30261203;  // SEED0 20261203 + SEED_SHIFT 10000000; run_seeds end at 20261212
+            }
+    r.check(offList, "E49-D16b", "bounded dry run: every mgl fuzz --seed is SEED0 + SEED_SHIFT + k (>= 30261203)");
     std::printf("dry run (not of record): outcome %s\n", outcome.c_str());
     return r.finish();
 }

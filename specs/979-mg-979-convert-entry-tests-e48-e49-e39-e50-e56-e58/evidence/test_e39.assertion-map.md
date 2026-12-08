@@ -42,10 +42,17 @@ module attribute set; new: each case's test overrides).
 | 254 | deviations D1-D5 written to deviations.md | runner | E39-254 | exact |
 | 255 | control curves written; no studio call | runner | E39-255 | exact |
 
-New checks without an old site: E39-F (fixture manifest), E39-F.root (root rows), E39-S01 (only RESAMPLES overridable),
+New checks without an old site: E39-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029), E39-F (fixture manifest), E39-F.root (root rows), E39-S01 (only RESAMPLES overridable),
 E39-B00, E39-228b, E39-228c, E39-OV1 (test-mode overrides recorded in result.json), E39-O10 (no recorded call log),
 E39-R01 (condition 5: a control without frozen_estimate, exit 1 TypeError), E39-R02 (registered mode refuses test
 overrides), E39-R03 (a fixed constant is not overridable), E39-R04 (--root required).
 
 Residual baseline (docs/lab/round7/residual-python-baseline.md, e39, lines at the baseline's revision):
 site 101: RESAMPLES unneeded: override file (each case's test overrides set RESAMPLES 99; the runner block keeps 1,999)
+
+Annex extras and post-baseline sites (not in the residual baseline; listed so every helper call of the old test has a
+disposition, evidence/residual-census.md E39):
+site 166: mod.declaration unneeded: chore C29 module call replaced by the planted case c29-median.json (E39-167, test_e39.cpp:268-269)
+site 167: mod.zero_differences unneeded: chore C29 module call replaced by the planted case c29-median.json (E39-167, test_e39.cpp:268-269)
+site 172: freeze.result_p_problems unneeded: replaced by the C++ result check `mg_evidence freeze result-p` (E39-174, test_e39.cpp:223-230)
+site 204: run_experiment.Run.raw_tables unneeded: runner block with planted manifests (E39-205 test_e39.cpp:275-277, E39-228a 251, E39-228b 287-288, E39-228c 337-340; old 223-227 the same calls)

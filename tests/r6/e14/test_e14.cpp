@@ -29,6 +29,9 @@ namespace {
 
 namespace fs = std::filesystem;
 using he::JsonValue;
+// Old site with no new assertion (MG-981 T034): the simulated studio's `def check(self, *a)` stub (old line 62);
+// the fake studio is removed (planted run folders replace it).
+[[maybe_unused]] const char* const kRetired[] = {"E14-062"};
 
 const char* const kFixtures = "tests/r6/e14/fixtures";
 const char* const kContract = "specs/777-mg-777-e14-mocked-provider-fault-grid/contracts/e14-grid.md";
@@ -323,6 +326,7 @@ MG_TEST_MAIN_ARGS(r6_e14, int argc, char** argv) {
         return 2;
     }
     he::Checks c("r6_e14", a.mutate);
+    std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     he::Scratch tmp(a, "r7-e14");
     const fs::path work = tmp.path();
     const he::Describe d = he::describe(a, "E14");
@@ -352,6 +356,22 @@ MG_TEST_MAIN_ARGS(r6_e14, int argc, char** argv) {
                                  : 0;
     c.expect(table.size() == 21 && grid == 21, "E14-001",
              "SC-001 21 cells: " + std::to_string(table.size()) + " " + std::to_string(grid));
+    {
+        // E14-A07 (MG-981 T024, residual rows R-describe S 108/158): FAULTS and POLICIES through `entry describe`
+        // against the hand-written names (the seven pinned capture names kFaults and the policies of the old test's
+        // cell literals, e.g. "timeout|none", "rate_limited|resilient", "server_error|rate_limit_only")
+        const std::vector<std::string> faults =
+            d.constants.count("FAULTS") ? he::strings(&d.constants.at("FAULTS")) : std::vector<std::string>();
+        const std::vector<std::string> policies =
+            d.constants.count("POLICIES") ? he::strings(&d.constants.at("POLICIES")) : std::vector<std::string>();
+        std::set<std::string> wantFaults;
+        for (const char* f : kFaults) wantFaults.insert(f);
+        c.expect(faults.size() == 7 && std::set<std::string>(faults.begin(), faults.end()) == wantFaults &&
+                     policies.size() == 3 &&
+                     std::set<std::string>(policies.begin(), policies.end()) ==
+                         std::set<std::string>{"none", "rate_limit_only", "resilient"},
+                 "E14-A07", "the fault and policy names (describe): " + he::list(faults) + " / " + he::list(policies));
+    }
     {
         bool same = he::size(byCell) == 21;
         for (const auto& [k, v] : table) {

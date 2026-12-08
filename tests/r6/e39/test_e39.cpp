@@ -273,7 +273,7 @@ void casesBlock(mgh::Report& r, const r7e::Entry& e) {
     x = analyze(e, "c35-declared");
     const auto man = r7e::parse(mgh::readBytes(x.root / kResults / "E-32" / "manifest.json"));
     r.check(why.size() > 20 && r7e::text(r7e::pointer(man, "/raw_tables/not_representable")) == why &&
-                man.find("raw_tables")->members.size() == 1,
+                man.find("raw_tables") && man.find("raw_tables")->members.size() == 1,
             "E39-205", "C35 E32 manifest raw_tables declares the reason: " + why.substr(0, 60));
     auto nr = notRun(x.env);
     auto cov = notCovered(x.env);
@@ -284,7 +284,8 @@ void casesBlock(mgh::Report& r, const r7e::Entry& e) {
     cov = notCovered(x.env);
     r.check(nr["E32"] == "no raw table" && !cov.count("E32"), "E39-217",
             "C35 a planted E32 manifest without the reason is not_run (no raw table): " + nr["E32"]);
-    r.check(!man.find("raw_tables")->find("raw.json"), "E39-228b",
+    const auto* rawTables = man.find("raw_tables");
+    r.check(rawTables && !rawTables->find("raw.json"), "E39-228b",
             "C13 manifest raw_tables: a declared reason and no listing");
 }
 
@@ -357,5 +358,11 @@ MG_TEST_MAIN_ARGS(r6_e39, int argc, char** argv) {
     conditionBlocks(r, e);
     sourceBlock(r, a);
     runnerBlock(r, a);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E39-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

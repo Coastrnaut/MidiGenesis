@@ -1,0 +1,41 @@
+# MG-981 E15 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake; Windows only, amendments/001.md).
+# The converted test is r7e-style (tests/r6/r7/entry_cases.h): the new side swaps the recorded run of a planted case
+# for another recorded case (--case-alias CASE=OTHER, cases under tests/r6/e15/recorded/cases/), as the old side's
+# changed Sim keyword swaps the planted studio. E15 declares no overridable constant, so no --plant-override case. The
+# old side runs without --part (default "all") and without studio binaries: the poller, C16 and simulated-analysis
+# checks run and the AC3 dry run is skipped, the same check set as `--part checks`. Both sides also run the poller
+# timing checks (old 100, residual_e15.py), which can fail under load: run this entry on a quiet machine and read the
+# FAIL line of each mutation's log. Groups residual-poller and residual-retry (MG-981 T036): the new side passes
+# --residual-mutate <residual check id>, which test_e15.cpp passes on to tests/r6/e15/residual_e15.py as --mutate (the
+# named residual check's verdict inverted; E15-RES then fails). Group dry-run has no case (mutation-cases.txt).
+copy: tests/r6/e15,tests/r6/runner,scripts/experiments
+e15-base|baseline||||
+# the design run gets the planted catalog endpoint: old 275 fails (contrary, not support); new E15-002 fails (the
+# endpoint run is contrary)
+design-inv-1|mutation|tests/r6/e15/test_e15.py|res, sim = run()  # AC1|res, sim = run(endpoint_unit=("catalog:info", "Song 2"))  # AC1|--case-alias design=endpoint
+# the unreadable-table run swapped for the no-categories run: old 312 fails (unobservable:payload_categories, not
+# poller_unavailable); new E15-032 fails the same way
+planted-inv-1|mutation|tests/r6/e15/test_e15.py|res, _ = run(poll_error=True)|res, _ = run(no_categories=True)|--case-alias poll-error=no-categories
+# planted endpoint_unit removed: old 293 fails (support, no endpoint); new E15-020 fails on the design run
+endpoint-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(endpoint_unit=("catalog:info", "Song 2"))|res, _ = run()|--case-alias endpoint=design
+# planted bound_unit removed: old 296 fails (support, no bound endpoint); new E15-022 fails on the design run
+bound-only-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(bound_unit=("flow", "number 2"))|res, _ = run()|--case-alias bound=design
+# planted leak_unit removed: old 300 fails (support, no egress); new E15-024 fails on the design run
+undeclared-category-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(leak_unit="number 1")|res, _ = run()|--case-alias leak=design
+# planted endpoint of the no-flow run removed: old 303 fails (not_estimable, not contrary); new E15-026 fails on the
+# no-flow run
+falsifier-over-unobserved-plant|mutation|tests/r6/e15/test_e15.py|run(flow=False, endpoint_unit=("catalog:info", "Song 1"))|run(flow=False)|--case-alias no-flow-endpoint=no-flow
+# planted echo removed: old 305 fails (2 canary occurrences, not 8); new E15-028 fails on the design run
+echo-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(echo=True)|res, _ = run()|--case-alias echo=design
+# planted no_categories removed: old 309 fails (support); new E15-030 fails on the design run
+missing-category-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(no_categories=True)|res, _ = run()|--case-alias no-categories=design
+# planted poll_error removed: old 312 fails (support); new E15-032 fails on the design run
+poll-error-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(poll_error=True)|res, _ = run()|--case-alias poll-error=design
+# planted flow=False removed: old 315 fails (support, no missing-command rows); new E15-034 fails on the design run
+no-flow-plant|mutation|tests/r6/e15/test_e15.py|res, _ = run(flow=False)  # AC3|res, _ = run()  # AC3|--case-alias no-flow=design
+# residual-poller: the quiet child's check inverted: old 120 fails (a quiet child owns endpoints); new: residual check
+# P-quiet inverted, E15-RES fails (not a timing check)
+residual-poller-inv-1|mutation|tests/r6/e15/test_e15.py|poll["endpoints"] == [] and poll["samples"] >= 2|poll["endpoints"] != [] and poll["samples"] >= 2|--residual-mutate P-quiet
+# residual-retry: the C16 three-failure message check inverted: old 170 fails (the OSError names the bound sweep); new:
+# residual check R-raise inverted, E15-RES fails (not a timing check)
+residual-retry-inv-1|mutation|tests/r6/e15/test_e15.py|c.expect("bound sweep" in str(e)|c.expect("bound sweep" not in str(e)|--residual-mutate R-raise

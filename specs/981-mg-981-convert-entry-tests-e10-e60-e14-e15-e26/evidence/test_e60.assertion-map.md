@@ -1,4 +1,4 @@
-old: tests/r6/e60/test_e60.py assertions: 23 new: tests/r6/e60/test_e60.cpp
+old: tests/r6/e60/test_e60.py assertions: 24 new: tests/r6/e60/test_e60.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
 
 Subject: `mg_evidence entry describe|step|analyze --entry E60` (subprocess), fed recorded run folders written call by
@@ -17,6 +17,7 @@ each kept as a planted run folder with the same plants.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 41 | `def check(self, *a)` stub of the simulated studio (MG-981 T034, the MG-966 site rule of evidence/map-coverage.md; now: no assertion, fake studio removed, retired as `kRetired` in test_e60.cpp) | sim | E60-041 | equivalent |
 | 122 | "cases.json is the frozen output of make_cases()" | frozen | E60-001 | equivalent |
 | 124 | "120 cases: 8 workspaces x 3 classes x 5" | frozen | E60-002 | equivalent |
 | 128 | "class order randomised per workspace" | frozen | E60-003 | exact |
@@ -61,6 +62,10 @@ without result.head keeping the old default (case not observed; E60 reads no req
 E60-A05 a planted differing case set gives the old not_estimable record and no studio call, E60-A06 a changed kept
 snapshot is a kept_file.hash_mismatch technical failure, E60-A07 fixture manifest,
 E60-O10-unlisted/-hash/-missing/-no-listing/-other-run/-call-log (on recorded call 1, the info of case main-01#01).
+MG-981 T024 additions: E60-A08 SONG_IDS and CLASSES through `entry describe` against the old test's literals (the BOUNDS
+line's eight workspaces, the three class names of the refusal-code check); E60-A09 the committed dry-run case set
+tests/r6/e60/fixtures/root-dry is make_cases(["main-01"], 1) (`entry step --step cases` with SONG_IDS ["main-01"] and
+PER_CLASS 1 as test overrides), the check of the residual row S 93 done as a planted fixture.
 
 Residual baseline sites (docs/lab/round7/residual-python-baseline.md, e60) and the fresh scan of the old file:
 

@@ -25,7 +25,10 @@ namespace {
 
 using r7e::Envelope;
 
-[[maybe_unused]] const char* const kRetired[] = {"E08-script-reproducible-pure"};  // script() itself: now asserted on steps.json
+// Old sites with no new assertion: script() as a pure Python function (its reproducibility and op rules are E08-011 on
+// `entry step --step history-scripts`, MG-980 T038) and the check() stubs of the old simulated store and real context
+// (no assertion of their own, fake studio removed; MG-980 T037).
+[[maybe_unused]] const char* const kRetired[] = {"E08-script-reproducible-pure", "E08-sim-052", "E08-sim-119"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
@@ -99,6 +102,39 @@ void scriptBlock(mgh::Report& r, const r7e::Args& a) {
             "history scripts: known ops; a merge only after a draft commit: " + std::to_string(histories));
     r.check(histories == 30 && noResend && !after.empty(), "E08-012",
             "no resend: after each stop only info and revision show");
+
+    // U-step (old lines 149-151, "history script: reproducible; a merge only after a draft commit"): `entry step --step
+    // history-scripts` twice on the no-loss run folder (its own non-registered seeds) with 200 histories, the old
+    // test's count: byte-identical answers, every op one of describe OPS, a merge only after a draft commit.
+    const mgh::JsonValue noLoss = e.caseDoc("no-loss");
+    mgh::JsonValue ov = noLoss.find("overrides") ? *noLoss.find("overrides") : r7e::parse("{}");
+    r7e::set(ov, "/N_HISTORIES", r7e::jnum("200"));
+    const auto ovFile = run.parent_path() / "history-scripts-overrides.json";
+    mgh::writeBytes(ovFile, r7e::dump(ov));
+    const auto step = [&]() {
+        return e.evidence({"entry", "step", "--entry", "E08", "--step", "history-scripts", "--run", run.string(), "--mode",
+                           "dry", "--test-overrides", ovFile.string()});
+    };
+    const Envelope s1 = step();
+    const Envelope s2 = step();
+    const auto* h1 = s1.at("/result/result");
+    const auto* h2 = s2.at("/result/result");
+    const bool same = h1 && h2 && r7e::dump(*h1) == r7e::dump(*h2);
+    const std::size_t n = s1.count("/result/result/histories");
+    bool stepKnown = !ops.empty(), stepMerge = true;
+    for (std::size_t i = 0; i < n; ++i) {
+        const std::string sp = "/result/result/histories/" + std::to_string(i) + "/steps";
+        bool draft = false;
+        for (std::size_t j = 0; j < s1.count(sp); ++j) {
+            const std::string op = s1.str(sp + "/" + std::to_string(j) + "/0");
+            stepKnown = stepKnown && ops.count(op) != 0;
+            if (op == "merge") stepMerge = stepMerge && draft;
+            draft = draft || op == "branch_commit";
+        }
+    }
+    r.check(s1.exit == 0 && s2.exit == 0 && same && n == 200 && stepKnown && stepMerge, "E08-011",
+            "history scripts (entry step history-scripts): reproducible, known ops, a merge only after a draft commit, " +
+                std::to_string(n) + " histories: " + s1.brief());
 }
 
 void primaryBlock(mgh::Report& r, const r7e::Args& a) {

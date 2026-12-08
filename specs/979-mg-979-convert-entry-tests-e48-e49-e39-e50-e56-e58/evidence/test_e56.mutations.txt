@@ -1,0 +1,30 @@
+# MG-979 E56 mutation cases (planted inputs and one group inversion; tests/r6/r7/entry_mutation_run.cmake). Old side: a
+# copy of the old test (its simulated studio over the synthetic 30-prompt corpus) with one literal changed. New side: the
+# converted test with the matching change through --case-alias (the planted root and recorded run of another case;
+# E56 has no overridable constant, so no --plant-override). Both sides must fail every mutation.
+copy: tests/r6/e56,tests/r6/runner,scripts/experiments
+e56-base|baseline||||
+# default-plant (planted case: default corpus): old line 198 runs the corpus with the claude-tools P010 crash planted,
+# so the not_estimable result fails the default block (old line 199 reads arms.json, line 200 wants support); new: the
+# default case is the crash recording, so E56-200 fails.
+default-plant|mutation|tests/r6/e56/test_e56.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(crash={"claude-tools_P010_2026"})  # US1-1|--case-alias default=crash
+# wrong-key-plant: old line 226 plants no wrong realised key, so old line 228 (claude-tools ITT 29/30, key verdict
+# false) fails; new: the wrong-key run is the default recording, so E56-228 fails.
+wrong-key-plant|mutation|tests/r6/e56/test_e56.py|res, _, outs = run(wrong_key={"claude-tools_P001_2026"})|res, _, outs = run()|--case-alias wrong-key=default
+# count-differs-plant (P005 failed): old line 231 fails a prompt that does not exist, so the corpus is the default one
+# and old line 233 (contrary, X8 30 observed 29) fails; new: the count-differs case is the default recording, so
+# E56-233 fails.
+count-differs-plant|mutation|tests/r6/e56/test_e56.py|("claude-tools", "P005")|("claude-tools", "P999")|--case-alias count-differs=default
+# refuse-plant: old line 235 plants no refusal, so old line 237 (row refused, ITT and pp 0) fails; new: the refuse run
+# is the default recording, so E56-237 fails.
+refuse-plant|mutation|tests/r6/e56/test_e56.py|res, _, outs = run(refuse={"local-llm-tools_P002_99"})|res, _, outs = run()|--case-alias refuse=default
+# crash-plant: old line 239 plants no crash, so old line 240 (not_estimable, P010 excluded) fails; new: the crash run is
+# the default recording, so E56-240 fails.
+crash-plant|mutation|tests/r6/e56/test_e56.py|res, sim, _ = run(crash={"claude-tools_P010_2026"})|res, sim, _ = run()|--case-alias crash=default
+# sources-absent-plant: old line 242 passes files=None (the default corpus with its sources), so old line 244
+# (not_estimable, two coverage rows, no studio call) fails; new: the sources-absent case is the default recording, so
+# E56-244 fails (no stop result, calls listed).
+sources-absent-plant|mutation|tests/r6/e56/test_e56.py|run(files={"scripts|run(files=None and {"scripts|--case-alias sources-absent=default
+# analysis-inv-1 (group analysis, the only group of the map): old line 200 is inverted (outcome != support), so it fails
+# on the default corpus; new: the default case is the count-differs recording (outcome contrary), so E56-200 fails.
+analysis-inv-1|mutation|tests/r6/e56/test_e56.py|c.expect(res["outcome"] == "support" and all(x["agrees"]|c.expect(res["outcome"] != "support" and all(x["agrees"]|--case-alias default=count-differs

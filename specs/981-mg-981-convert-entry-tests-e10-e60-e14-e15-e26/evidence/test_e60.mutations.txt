@@ -1,0 +1,31 @@
+# MG-981 E60 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). The converted test is he-style
+# (tests/r6/he/he_entry.h): no case alias or plant override, so the new side inverts the verdict of the check that
+# covers the same old assertion (--mutate ID). Old side: a copy of the old test with one planted input or one expected
+# literal changed (the old Sim reads the development songs of the scratch tree). No studio binaries on either side: the
+# bounded dry run (group dry_run, E60-018..023) is skipped on both and has no case.
+copy: tests/r6/e60,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/songs
+e60-base|baseline||||
+# old 124 fails (121 cases expected); new E60-002 inverted
+frozen-inv-1|mutation|tests/r6/e60/test_e60.py|c.expect(len(cs) == 120|c.expect(len(cs) == 121|--mutate E60-002
+# old Sim assert 48 fails (seed 20261204 expected, AssertionError ends the test); new E60-004 inverted
+host-inv-1|mutation|tests/r6/e60/test_e60.py|seed == 20261203 and Path(source).is_file()|seed == 20261204 and Path(source).is_file()|--mutate E60-004
+# old 148 fails (5 units expected); new E60-008 inverted
+stale-base-inv-1|mutation|tests/r6/e60/test_e60.py|res["primary"]["n_units"] == 4|res["primary"]["n_units"] == 5|--mutate E60-008
+# old 163 fails (a refused control expected to keep rate 1.0); new E60-013 inverted
+control-inv-1|mutation|tests/r6/e60/test_e60.py|["control_commit"]["rate"] < 1.0|["control_commit"]["rate"] >= 1.0|--mutate E60-013
+# old 167 fails (another exit code expected in the exclusion); new E60-014 inverted
+exclusion-inv-1|mutation|tests/r6/e60/test_e60.py|sim.excluded == [(case, "crash exit 3221225477")]|sim.excluded == [(case, "crash exit 3221225478")]|--mutate E60-014
+# old 170 fails (7 cases not observed expected); new E60-015 inverted
+not-observed-inv-1|mutation|tests/r6/e60/test_e60.py|sum(r["status"] != "observed" for r in res["coverage"]) == 6,|sum(r["status"] != "observed" for r in res["coverage"]) == 7,|--mutate E60-015
+# old 181 fails (the condition asks for a network import the analysis does not have); new E60-017 inverted
+source-inv-1|mutation|tests/r6/e60/test_e60.py|c.expect(not names & {|c.expect(names & {|--mutate E60-017
+# planted stale_commits=True removed: old 159 fails (support, not contrary); new E60-012 inverted
+stale-commits-plant|mutation|tests/r6/e60/test_e60.py|res, _, _ = run(stale_commits=True)  # US1-2|res, _, _ = run()  # US1-2|--mutate E60-012
+# planted refuse_control=1 removed: old 163 fails (control rate 1.0, support); new E60-013 inverted
+refuse-control-plant|mutation|tests/r6/e60/test_e60.py|res, _, _ = run(refuse_control=1)|res, _, _ = run()|--mutate E60-013
+# planted crash removed: old 167 fails (support, nothing excluded); new E60-014 inverted
+crash-case-plant|mutation|tests/r6/e60/test_e60.py|res, sim, _ = run(crash=case)  # US1-3|res, sim, _ = run()  # US1-3|--mutate E60-014
+# planted import_fails="main-04" removed: old 170 fails (support, every case observed); new E60-015 inverted
+import-fails-plant|mutation|tests/r6/e60/test_e60.py|res, _, rows = run(import_fails="main-04")|res, _, rows = run()|--mutate E60-015
+# planted one_note="main-01" removed: old 173 fails (support, main-01 edited); new E60-016 inverted
+one-note-plant|mutation|tests/r6/e60/test_e60.py|res, sim, _ = run(one_note="main-01")|res, sim, _ = run()|--mutate E60-016

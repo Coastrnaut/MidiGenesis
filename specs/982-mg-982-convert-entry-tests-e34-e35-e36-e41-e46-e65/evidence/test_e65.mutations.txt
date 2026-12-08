@@ -1,0 +1,34 @@
+# MG-982 E65 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy
+# of the old test (no studio binaries, so its dry runs skip) with one literal changed. New side: the entry_run-style
+# program (tests/harness/entry_run.h) reads --mg-evidence and --repo (not --evidence and --src), so every line passes
+# them (Windows file name of mg_evidence), and its group mutation hooks are --mutate e65_cells-inv-1, e65_cells-inv-2 and
+# e65_offline-inv-1. Both sides must fail every mutation. Groups (test_e65.assertion-map.md): one, analysis.
+# Formerly not expressible on the new side (no per-check --mutate; wired at the end of this file by T036): the six planted cases
+# silent fallback (old 152, E65-07), announced fallback (155, E65-08), preset below default (158, E65-09), no genre block
+# (161, E65-10), crash (163, E65-11), no song create (166, E65-12).
+copy: tests/r6/e65,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/sidecars
+e65-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: old 132 (US1-1 2 x 2 cells) expects 6 cells; new E65-02 expects 6 through e65_cells-inv-2 (the same change)
+analysis-inv-1|mutation|tests/r6/e65/test_e65.py|pr.get("n_cells") == 4|pr.get("n_cells") == 6|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_cells-inv-2
+# group analysis: the cells plan has another size than the 2 x 2 the checks expect. Old: one brief, so 3 cells and old
+# 132 fails. New: e65_cells-inv-1 drops one preset from the steps.json plan, entry analyze refuses the plan (exit 5) and
+# E65-02 fails. Not the same change on both sides (the old analysis builds its own plan), the same condition.
+analysis-inv-2|mutation|tests/r6/e65/test_e65.py|mod.BRIEFS = ["main-01", "main-02"]|mod.BRIEFS = ["main-01"]|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_cells-inv-1
+# group analysis (import check): json added to the banned modules; old 172 (the oracle analysis imports json) and new
+# E65-OFFLINE (through e65_offline-inv-1; the step list scripts/experiments/e65/analysis.py imports json) both fail
+analysis-inv-3|mutation|tests/r6/e65/test_e65.py|"asyncio", "ssl"},|"asyncio", "ssl", "json"},|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_offline-inv-1
+# MG-982 T036 (per-check --mutate, tests/harness/entry_run.h setMutate/check, lead decision 2026-12-08): the 6
+# old planted cases listed above as not expressible are now wired: old side, the planted literal changed so the
+# old check fails; new side, `--mutate <check id>` inverts the converted check. Both must fail.
+# planted case old 152 (check old 153, new E65-07): the silent cell is progressive_trance/main-02: silent_cells differs
+planted-E65-07|mutation|tests/r6/e65/test_e65.py|run(silent="lofi|run(silent="progressive_trance|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-07
+# planted case old 155 (check old 157, new E65-08): the lofi fallback is silent: contrary, not support
+planted-E65-08|mutation|tests/r6/e65/test_e65.py|run(announced="lofi|run(silent="lofi|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-08
+# planted case old 159 (check old 160, new E65-09): the default fails instead: below_default is []
+planted-E65-09|mutation|tests/r6/e65/test_e65.py|run(fail="progressive_trance|run(fail="pop|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-09
+# planted case old 161 (check old 162, new E65-10): with the genre block: support, not not_estimable
+planted-E65-10|mutation|tests/r6/e65/test_e65.py|run(no_block=True)|run(no_block=False)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-10
+# planted case old 163 (check old 165, new E65-11): no crash (a silent cell instead): nothing excluded, contrary
+planted-E65-11|mutation|tests/r6/e65/test_e65.py|run(crash="lofi|run(silent="lofi|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-11
+# planted case old 166 (check old 167, new E65-12): the catalog lists song create: more calls than the catalog, not not_estimable
+planted-E65-12|mutation|tests/r6/e65/test_e65.py|run(create=False)|run(create=True)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E65-12
