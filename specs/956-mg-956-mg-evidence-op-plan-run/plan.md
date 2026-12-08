@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: `mg_evidence op plan/run/studio/status` (MG-956)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-956-959-orchestration-3` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/956-mg-956-mg-evidence-op-plan-run/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Port studio.py's operator dispatcher, argv template table, option parsing, session paths and anchors, child start,
+version records, catalog lookup and parameter checks, and the verbs plan, run, studio and status into the evidence
+tool as `mg_evidence op <verb> ...`. The `op` command takes its words raw (a new raw hook in the command table), runs
+its own secret-like check first, and prints studio.py's mg.r6.operator/0 document byte for byte (a new Python default
+JSON form: sorted keys, separators ", " and ": ", ASCII escapes). Children start through `mg_evidence_poll exec` (the
+OA launch helper: timeout, environment, working folder) with the Qt bin folder first on PATH. The transcript writer is
+MG-957's and lives in the same op files (pipelined). Equivalence: tests/r6/r7/op_check.py runs studio.py and the
+evidence tool side by side on the planted runner root and dev sessions (CTest evidence.r7_op_plan).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang on the Linux and macOS development platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (mg::Json, sha256 through files.h), mg_ledger_lib (process helper), the existing
+mg_evidence helpers (canonjson, files, secret, proc, transcript, run_state resolvePath/samePath/nativeString) and
+mg_evidence_poll (`exec --spec`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: session folders on disk (`<sessions>/<name>/`), see data-model.md
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `evidence.r7_op_plan` (Python test harness tests/r6/r7/op_check.py, the oracle studio.py)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (runs of record), Linux and macOS (development)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line repository tooling
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none beyond studio.py's (one child at a time, 900 s child timeout)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free, network-free (mg_evidence link guard); argv lists only, no shell; byte-identical output and
+records to studio.py; no home-directory paths in records; warnings as errors (no C4127/C4702)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 900 lines of C++ for MG-956 (dispatcher, session, child, verbs), shared with MG-957..959
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I. Native toolchains (Windows of record) | Pass: CMake target in tools/evidence; Windows binary behaviour identical to studio.py; Linux/macOS through std::filesystem and the poller's platform layer. |
+| II. Local-first, offline, deterministic core | Pass: no network; mg_core stays Qt-free; the tool is outside mg_core and guarded by mg_assert_qt_free. |
+| III. Modular engines, safe integrations | Pass: no provider is selected; the operator starts only the studio programs and the runner. |
+| V. Test-first, evidence-backed | Pass: CTest compares against the oracle on allowed inputs only; planted failing case included. |
+| VI. Honest, measurable quality | Pass: declared differences (timeout bytes) are listed, not hidden. |
+| VII. Provenance, privacy, license | Pass: anchors keep home paths out; secret-like arguments refused before any child and never recorded. |
 
-[Gates determined based on constitution file]
+No violations.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/956-mg-956-mg-evidence-op-plan-run/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/op-cli.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/
+├── op.h              # OpError, Session, templates, child start, transcript writer API (shared by MG-956..959)
+├── op_session.cpp    # options, Session (paths, anchors, expand), repo root, Python interpreter, files helpers
+├── op_child.cpp      # qt_env, fill, runChild (poller exec), blobs/inputs/scratch state, version records, presets
+├── op_verbs.cpp      # dispatcher (runOp), secret check, rejection recording, catalog checks, plan/run/studio/status
+├── cli.h / cli.cpp   # Command::raw hook: words passed unparsed, before the general secret check (2 small edits)
+├── canonjson.*       # Form::Spaced (Python json.dumps(sort_keys=True) default separators)
+├── commands.cpp      # registers op::opCommand()
+└── CMakeLists.txt    # the op sources
+tests/r6/r7/op_check.py           # old-vs-new harness (cases plan, transcript, replay, new-experiment)
+tests/evidence/CMakeLists.txt     # evidence.r7_op_plan (registered where midigenesis_ws and Python exist)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one op module in tools/evidence, split by concern, reusing the OA launch helper rather than
+copying it; one Python harness for the four OC tests, following OA's tests/r6/r7 checks.
+
+## Research condition 10: keys the operator reads from other programs
+
+| Source | Key | Class | Default kept | Emitter |
+|---|---|---|---|---|
+| studio `studio --help --json` | `result` (object) | required | refusal `op.io.catalog` (exit 3) | src/cli/studio_core.cpp:997 |
+| catalog entry | `commands[].words`, `id` | required (lookup) | absent `commands`: no command matches (`op.usage.unknown_request`) | src/cli/studio_catalog.cpp:96-99 |
+| catalog entry | `params_schema` (`properties`, `required`, `additionalProperties`, `type`, `enum`, `pattern`, `minLength`, `maxLength`) | optional | absent: no check | src/cli/studio_catalog.cpp:102 |
+| `--version --json` (last line) | `sourceCommit`, `buildType`, `compiler` | optional | null | src/core/build_provenance.cpp:54-58 |
+| studio envelope | `revision`, `content_hash` | optional (string only) | null | src/cli/studio_core.cpp:999-1005, 484-485 |
+| runner attempts.jsonl `kind: call` | `program`, `config`, `args`, `exit` | required | KeyError: internal exit 1 (`op.internal`), as studio.py | scripts/experiments/run_experiment.py:526 |
+| runner result.json | `outcome` | optional | null | scripts/experiments/run_experiment.py (Run.finish) |
+| CMakeCache.txt | `Qt6_DIR` | optional | PATH unchanged | CMake |
+| CMakePresets.json | `configurePresets[].binaryDir`, `name` | optional | preset null | CMakePresets.json |
+
+## Research condition 5: raises on the ported paths
+
+Every studio.py `OpError` keeps its EXIT key and code (contracts/op-cli.md). An unexpected exception is exit 1
+`op.internal` with the exception text, as studio.py's catch-all. A child that cannot start is `op.io.no_binary` (exit
+3). A child timeout is exit null in the record (declared difference: empty stdout/stderr bytes).
+
+## Path map (rule 5.3)
+
+| Old path | New command | Tests | Code-identity fields |
+|---|---|---|---|
+| `python -I scripts/experiments/studio.py op plan\|run\|studio\|status` | `mg_evidence op plan\|run\|studio\|status` | evidence.r7_op_plan | none (wrapper_version unchanged) |
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
