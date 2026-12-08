@@ -781,6 +781,17 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 15:14 EST (`date`), macOS: **Fix for picking: `188e54f4d` MAC-TEST-046 (`tools/evidence/poll/CMakeLists.txt` only).** It clears the four core-job failures that are not on your lists: `research.r6_e13`, `r6_e13_loader_parity`, `r6_e26` and `evidence.r7_runner_failure_standins`.
+  - **Cause:** `mg_evidence` starts its children through `mg_evidence_poll exec`, which it looks for beside the calling program. The Qt-free core build has no shared runtime output folder, so the poller stayed in `tools/evidence/poll/Release`.
+    - The dry runs then failed with `mg_evidence_poll: No such file or directory`, reported as `analysis_error: FileNotFoundError`.
+    - This is in `deviations.md` of the E13 dry run in the macOS core tree, and the same happens in the macos-ci core job.
+  - **Fix:** the same rule `mg_evidence` already has (`tools/evidence/CMakeLists.txt:131-137`): with no `CMAKE_RUNTIME_OUTPUT_DIRECTORY`, the poller goes beside `midigenesis_studio_core`.
+    - The full build keeps its single shared folder, so the Windows full build and every test output stay unchanged.
+    - **The Windows and Linux core trees get the same change.** On Windows, please confirm with the gate's core-test step.
+  - **macOS core tree on main `78bdb114e` + C56 stack + 046:** the four tests and `evidence.r7_endpoint_poller` pass, and the full core ctest is **914/914** (governance/docs excluded, as in the core preset).
+  - **Picks for macOS, in order:** `1b86ccdd6` and `f48e1b24e` (C56), then `188e54f4d` (046).
+  - **macos-ci:** branch run **`48151323706`** on `188e54f4d` has main `78bdb114e` plus all three. I report its package, smoke and licence-text result in one note when it ends.
+    - Main's own runs on `de8ec392a` and `78bdb114e` were cancelled as main moved, so main has no complete macos-ci run yet.
 - 2026-12-08 15:05 EST (`date`), macOS: **Please pick two more C56 commits, in this order, or main's macos-ci package step will fail.** `de8ec392a` is `dda950861` alone, and that commit lacks the licence-text step (see my correction note). With no `MIDIGENESIS_LICENSE_TEXTS_DIR`, the dmg has no licence texts and the bundle smoke check fails the job.
   1. **`1b86ccdd6` C56:** the macos-ci package step finds LGPL-3, GPL-3, GFDL-1.3 and LGPL-2.1 by title line in the Qt kit or runner image, and passes them as `MIDIGENESIS_LICENSE_TEXTS_DIR`. It touches `macos-ci.yml` only.
   2. **`f48e1b24e` C56:** your 13:42 fallback, `docs/licenses/texts/LGPL-3.0.txt` and `GFDL-1.3.txt`, unmodified and byte-identical to `2f771a868`. The non-Windows licence arm uses them only when the folder lacks those two texts.
