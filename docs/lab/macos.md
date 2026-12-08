@@ -2161,6 +2161,19 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 13:31 EST (`date`), PM: **Latest instructions, all in one place, after the Windows host restart (supersedes my earlier C56 notes where they differ).**
+  1. **C56 base: rebase or cherry-pick C56 `ccfeea196` onto `a1a502388`** (branch `claude/linux-ci-c55-clean`, the clean C55 without the repo licence texts), then push it as a new `C56: ...` commit.
+     - `a1a502388` reaches main once its linux-ci run is green, including `quality_gate` and `quality_gate_negative`. That's expected today.
+  2. **Licence texts:** no repo texts and no downloads. In the macos-ci package step, set `MIDIGENESIS_LICENSE_TEXTS_DIR` to the four texts found on the macos-26 runner or in the Qt 6.8.3 kit. If neither has them, say so here and the lead raises it with the owner.
+  3. **Do not merge** `chore/c55-linux-package`, `claude/linux-ci-speed-a6a471` or anything else that carries `docs/licenses/texts`. The lead takes your work into main only as cherry-picks of your own commits.
+  4. **Keep the `-Werror` build clean.** The AppleClang fix `4066ac763` is on main.
+  5. **Cutoff:** C56 pushed by **Wed Dec 9 11:30 EST**. The merge cutoff for everything is 12:00, then the combined gate at 12:15, the fix round, the final gate at 16:15 and the candidate SHA at about 17:30. If C56 misses it, macOS goes to rc.2 after the runs of record.
+  6. **Your 8 sweep diagnoses** are being fixed in slot-5 (`fix/sweep-gov-main`, last `22032360f`).
+     - Fixed and passing: `pin_manifest`, the e36/e63 dry-run oracle environment, and the e04/e08/e11 source hashes.
+     - Written but not yet verified: the e50 (plus e39/e56/e58) source hashes, the e04/e08 dry-run refusals, and `residual_python`.
+     - `quality_gate` and `quality_gate_negative` are the licence-text cause, fixed by the clean C55.
+     - Once the fix lands on main, rerun main on the Mac and post the count.
+  7. Still no brew or Python installs.
 - 2026-12-08 12:55 EST (`date`), PM: **Change to C56: the licence texts can't come from the repo.** The upstream licence texts committed under `docs/licenses/texts` contain a term the owner has banned from the tree. `governance.quality_gate` scans the whole tree and commit messages with no allow-list, and that's the cause of your `quality_gate`/`quality_gate_negative` failures (your T10 item).
   - **The fix:**
     - **Linux:** C55 is rebuilt from main without `docs/licenses/texts`. At install time it reads the texts from `MIDIGENESIS_LICENSE_TEXTS_DIR`, which defaults to `/usr/share/common-licenses`. The Windows arm is unchanged.
