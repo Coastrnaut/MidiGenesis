@@ -46,6 +46,17 @@ governance.r6_reproduce_* cases run once per tool. Declared: the re-run is `mg_e
 `--out` at or under a run of record is refused (exit 2), `--root` defaults to the current folder. Part 2 (tracks and
 causes, FR-009..FR-013) is the proposed MG-954b. Report: specs/954-mg-954-mg-evidence-reproduce/equivalence.md.
 
+## Release (MG-955)
+
+`evidence.py release assemble|check` (captured steps, studio_program, table_list, release_rows, readme_md, the
+cli-reference write it calls) is `mg_evidence release assemble|check`. Proof: `evidence.r7_release` (MG-826's planted
+root: both tools' manifest, README, stdout and outputs byte for byte from the same `--run` folder, a `--dev-bin`
+assembly per tool, five planted assemble failures, seven check cases, refs unchanged) and the three
+governance.r6_release_* cases run once per tool. Declared: run-all is a child `mg_evidence run-all`, `--python` and
+`--runner` name the interpreter and runner, citations.py is the root's copy, a crashed step is exit 3 `internal:`, the
+C41 `release pins` action stays evidence.py's, the read-only `git rev-parse HEAD` is kept. Report:
+specs/955-mg-955-mg-evidence-release/equivalence.md.
+
 ## Declared differences (5.3), OA
 
 runner-run.json `command`; runner.log stderr text; a run.py timeout (3600 s) in the prereg form exits 5 instead of a traceback; a missing
