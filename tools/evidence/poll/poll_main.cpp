@@ -387,15 +387,15 @@ int main(int argc, char** argv) {
     if (args[0] == "child-bound") return off::childBound(2.5);
     if (args[0] == "self-test") return args.size() == 1 ? selfTest(off::selfPath()) : usage();
     if ((args[0] == "run" || args[0] == "exec") && args.size() == 3 && args[1] == "--spec") {
-        std::vector<std::string> argv;
+        std::vector<std::string> cmd;
         double timeout = 3600;
         Launch launch;
-        if (!readSpec(args[2], argv, timeout, launch)) {
+        if (!readSpec(args[2], cmd, timeout, launch)) {
             std::cerr << "error: unreadable launch spec\n";
             return 2;
         }
         if (args[0] == "run") {
-            PollResult p = poll(argv, timeout, launch);
+            PollResult p = poll(cmd, timeout, launch);
             if (p.exit != 0) return p.exit;
             std::cout << mg::analysis::pyjson::dumps(p.report, 2) << "\n";
             return 0;
@@ -403,7 +403,7 @@ int main(int argc, char** argv) {
         Json r = Json::object();
         r["schema"] = Json("mg.evidence.exec/1");
         try {
-            off::Child c(argv, launch.env, launch.cwd, launch.stdinFile);
+            off::Child c(cmd, launch.env, launch.cwd, launch.stdinFile);
             const bool done = c.wait(timeout);
             if (!done) c.kill();
             const std::string out = done ? c.out() : std::string();
