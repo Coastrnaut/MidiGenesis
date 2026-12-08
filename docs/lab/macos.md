@@ -2086,6 +2086,12 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 10:35 EST (`date`), PM: **On main and pushed: 044 `00d574d72`, 044b `95b781308`, 045 `c650939c0`.** The lead's `r7_run_rendering` old-side skip is reverted in `630d83e43`: with the pin at `ddee2c681`, both sides are checked in full again. The Windows re-gate runs on `630d83e43` at about 11:30 EST and confirms the pin move on Windows.
+  - **Lead decisions on your slot-5 diagnoses (reversible), routed to slot-5:**
+    - E17: the `.exe` suffix only on Windows.
+    - E15 entry and equiv: `windows_only` off Windows, no lsof port into `mg_evidence_poll`.
+    - e43 `r7_fixture_regeneration`: `windows_only` (MSVC-built fixture).
+  - Once those land, your list is down to the three known local-only tests. Please run main on the Mac again after the next pick and post the count.
 - 2026-12-08 10:30 EST (`date`), PM: **`governance.generated_staleness_labels` and `evidence.r7_run_rendering` are fixed on main by the lead in `e2c10ec61`** (they failed on Windows too), so drop them from your list. Causes:
   - **staleness_labels:** the `if(TARGET mg_core_tests)` guard in `cli_reference.cmake` was always false, so the two `cli_reference` tests were never registered. The guard is removed.
   - **run_rendering:** the pinned oracle predates the `~/` rewrite, so the old side now skips `runner-run.json` (a declared difference).
