@@ -1,0 +1,62 @@
+evidence.r7_oracle_e10	(name)	
+evidence.r7_oracle_e10	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+evidence.r7_oracle_e10	FIXTURES_SETUP	r7_oracle_e10
+evidence.r7_oracle_e10	LABELS	evidence
+evidence.r7_oracle_e10	PASS_REGULAR_EXPRESSION	r7_oracle_e10: OK
+evidence.r7_oracle_e10	TIMEOUT	120.0
+evidence.r7_oracle_e10	WORKING_DIRECTORY	@BIN@/tests
+evidence.r7_oracle_e39	(name)	
+evidence.r7_oracle_e39	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+evidence.r7_oracle_e39	FIXTURES_SETUP	r7_oracle_e39
+evidence.r7_oracle_e39	LABELS	evidence
+evidence.r7_oracle_e39	PASS_REGULAR_EXPRESSION	r7_oracle_e39: OK
+evidence.r7_oracle_e39	TIMEOUT	120.0
+evidence.r7_oracle_e39	WORKING_DIRECTORY	@BIN@/tests
+evidence.r7_oracle_wave7	(name)	
+evidence.r7_oracle_wave7	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+evidence.r7_oracle_wave7	FIXTURES_SETUP	r7_oracle_wave7
+evidence.r7_oracle_wave7	LABELS	evidence
+evidence.r7_oracle_wave7	PASS_REGULAR_EXPRESSION	r7_oracle_wave7: OK
+evidence.r7_oracle_wave7	TIMEOUT	120.0
+evidence.r7_oracle_wave7	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e10	(name)	
+research.r6_e10	DEPENDS	evidence.r7_oracle_e10,evidence.r7_oracle_e39
+research.r6_e10	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e10,MG_R7_ORACLE_E39=@BIN@/evidence/r7-oracle/e39,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+research.r6_e10	FIXTURES_REQUIRED	r7_oracle_e10,r7_oracle_e39
+research.r6_e10	LABELS	research
+research.r6_e10	PASS_REGULAR_EXPRESSION	r6_e10: OK
+research.r6_e10	TIMEOUT	900.0
+research.r6_e10	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e14	(name)	
+research.r6_e14	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e14	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+research.r6_e14	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e14	LABELS	research
+research.r6_e14	PASS_REGULAR_EXPRESSION	r6_e14: OK
+research.r6_e14	TIMEOUT	300.0
+research.r6_e14	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e15	(name)	
+research.r6_e15	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e15	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+research.r6_e15	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e15	LABELS	research
+research.r6_e15	PASS_REGULAR_EXPRESSION	r6_e15: OK
+research.r6_e15	PROCESSORS	2
+research.r6_e15	TIMEOUT	3600.0
+research.r6_e15	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e26	(name)	
+research.r6_e26	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e26	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+research.r6_e26	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e26	LABELS	research
+research.r6_e26	PASS_REGULAR_EXPRESSION	r6_e26: OK
+research.r6_e26	TIMEOUT	1800.0
+research.r6_e26	WORKING_DIRECTORY	@BIN@/tests
+research.r6_e60	(name)	
+research.r6_e60	DEPENDS	evidence.r7_oracle_wave7
+research.r6_e60	ENVIRONMENT	MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave7,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+research.r6_e60	FIXTURES_REQUIRED	r7_oracle_wave7
+research.r6_e60	LABELS	research
+research.r6_e60	PASS_REGULAR_EXPRESSION	r6_e60: OK
+research.r6_e60	TIMEOUT	600.0
+research.r6_e60	WORKING_DIRECTORY	@BIN@/tests

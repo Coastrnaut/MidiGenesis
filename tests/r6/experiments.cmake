@@ -579,7 +579,7 @@ mg_r7_converted_test(
     FIXTURES tests/r6/e11/recorded tests/r6/e11/fixtures
     OLD_HARNESS tests/r6/e11/test_e11.py)
 add_test(NAME research.r6_e11 COMMAND mg_core_tests r6_e11 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e11")
-set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e11: OK" TIMEOUT 900
+set_tests_properties(research.r6_e11 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e11: OK" TIMEOUT 300
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 endif()
 
@@ -674,7 +674,7 @@ mg_r7_converted_test(
     FIXTURES tests/r6/e08/recorded
     OLD_HARNESS tests/r6/e08/test_e08.py)
 add_test(NAME research.r6_e08 COMMAND mg_core_tests r6_e08 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e08")
-set_tests_properties(research.r6_e08 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e08: OK" TIMEOUT 1800
+set_tests_properties(research.r6_e08 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e08: OK" TIMEOUT 600
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
 mg_r7_converted_test(
@@ -707,7 +707,7 @@ mg_r7_converted_test(
     FIXTURES tests/r6/e04/recorded
     OLD_HARNESS tests/r6/e04/test_e04.py)
 add_test(NAME research.r6_e04 COMMAND mg_core_tests r6_e04 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e04")
-set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 1800
+set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 600
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
 mg_r7_converted_test(

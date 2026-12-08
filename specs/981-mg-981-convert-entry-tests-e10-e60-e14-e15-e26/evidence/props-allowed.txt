@@ -1,0 +1,2 @@
+# MG-981 T2 property differences allowed (FR-016 / contracts registration): the declared FAIL_REGULAR_EXPRESSION 'FAIL [A-Za-z0-9_.-]+:' on the converted programs that print FAIL lines, and (MG-979 only) the five added dry-run names. The command line is not part of the snapshot. Nothing else may differ.
+DIFF research.r6_e15 FAIL_REGULAR_EXPRESSION: added

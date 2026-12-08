@@ -58,3 +58,16 @@ worktree base). The list may grow at implement, never shrink.
 | `plant_control` call | B 122 | U-fixture (planted control file in the B arm folder) |
 
 Baseline totals covered: e10 1, e60 7, e14 5, e15 4, e26 14 (31 sites); none is in neither place.
+
+## Added by the T002 re-scan at cac9854ca
+
+Rows added by the T002 re-scan at cac9854ca (`evidence/rescan.md`). R = scan line at cac9854ca (section 8.5 rule plus
+the `mod2`, `self.mod` and `RX` aliases).
+
+| Site | Line | Kind |
+|---|---|---|
+| e14: `RX.exe` in `has_ws` (added by the T002 re-scan at cac9854ca) | R 131 | U-fixture (path helper for the dry run; the C++ test locates the binaries from `--dev-bin`, test_e14.cpp:689) |
+| e14: `RX.exe` in `build_catalog` (added by the T002 re-scan at cac9854ca) | R 141 | U-fixture (as above; the dry run's catalog call is recorded) |
+| e14: `RX.qt_path_env` in `build_catalog` (added by the T002 re-scan at cac9854ca) | R 143 | U-fixture (as above) |
+| e15: `RX.LINUX` read in `bound_seen` (added by the T002 re-scan at cac9854ca) | R 66 | R-surface (R13; residual_e15.py checks the Windows form only, Windows-only per amendments/001.md) |
+| e15: `RX.bound_command` call in the start-failure patch (added by the T002 re-scan at cac9854ca) | R 141 | R-surface (R13; residual_e15.py:108 matches `powershell.exe`) |

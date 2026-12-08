@@ -81,3 +81,18 @@ C++ statistics module provides the method (MG-899, MG-901).
 | `FIGURES` restore (B) | S 169 (B 83) | U-restore |
 
 Baseline totals covered: e04 9, e32 4, e05 4, e08 6, e09 1, e11 7 (31 sites); none is in neither place.
+
+## Added by the T002 re-scan at cac9854ca
+
+Rows added by the T002 re-scan at cac9854ca (`evidence/rescan.md`). R = scan line at cac9854ca (the section 8.5 rule,
+plus `getattr`/`hasattr` on an alias and a module loaded under another name). **U-retired** (new kind, used only here): an
+old check that compared the old Python module with an edited copy of itself; it has no module left to edit, the map names
+the retired id and the reason.
+
+| Site | Line | Kind |
+|---|---|---|
+| e04: read `GENRES` in the planted `mg286_plans` loader (added by the T002 re-scan at cac9854ca) | R 219 | U-fixture (`source-c` recorded case: the loader's corpus is recorded in the run folder) |
+| e32: `getattr(mod, "RAW_TABLE_NOT_REPRESENTABLE")` (added by the T002 re-scan at cac9854ca) | R 332 | R-describe (E32-002 reads it through `entry describe`) |
+| e32: `analysis.py` text read with the declaration stripped, loaded as `old`; `old.RESAMPLES` set; `hasattr(old, ...)` read (added by the T002 re-scan at cac9854ca) | R 336-342 | U-retired (`E32-c35-stripped-module`: the C++ constant is used only by the describe table, e32.cpp:43, :69; old and new result bytes compared by research.r7_equiv_e32) |
+| e11: read `RANKERS` in the C28 pool fixture (added by the T002 re-scan at cac9854ca) | R 122 | R-describe (E11-003) |
+| e11: `rank_cell` call in the C28 pool fixture (added by the T002 re-scan at cac9854ca) | R 139 | U-fixture (C28 captures planted per ranker; E11-C28-keys, E11-C28-observed) |
