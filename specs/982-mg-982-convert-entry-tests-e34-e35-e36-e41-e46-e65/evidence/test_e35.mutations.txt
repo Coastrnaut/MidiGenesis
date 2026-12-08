@@ -1,0 +1,17 @@
+# MG-982 E35 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). E35 is not parked
+# (tasks.md T013 done: C37 is on main). Old side: a copy of the old test (no studio binaries, so its bounded dry run
+# skips) with one literal changed. New side: the entry_run-style program (tests/harness/entry_run.h) reads
+# --mg-evidence and --repo (not --evidence and --src), so every line passes them (Windows file name of mg_evidence),
+# and its only mutation hooks are --mutate e35_primary-inv-1 and e35_offline-inv-1. Both sides must fail every mutation.
+# Groups (test_e35.assertion-map.md): one, analysis.
+# Not expressible on the new side (no case alias, no plant override, no per-check --mutate): the nine planted cases
+# extra-field false pass (old 144-149, E35-10), wrong-type false pass (153-155, E35-11), crash (158, E35-12), timeout
+# (162, E35-13), usage refusal (166, E35-14), missing in-app (169-170, E35-15), path disagreement (175-176, E35-16),
+# unfuzzed offered cell (191-192, E35-18), not-offered cell (198-201, E35-19). e35_offline-inv-1 is not usable either:
+# it bans json, and the current step list scripts/experiments/e35/analysis.py has no import line, so E35-OFFLINE
+# still passes.
+copy: tests/r6/e35,tests/r6/runner,scripts/experiments
+e35-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: the clean report gets one extra-field false pass on song.notes/mcp (tools[3]); old 124 (US1-1 support)
+# sees contrary; new E35-02 sees contrary through e35_primary-inv-1 (the same plant)
+analysis-inv-1|mutation|tests/r6/e35/test_e35.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(rep=(lambda r: r["tools"][3]["classes"].update(extra_field=cls(4, 0, fp=1)) or r)(report()))  # US1-1|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e35_primary-inv-1

@@ -1,0 +1,17 @@
+# MG-982 E46 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy
+# of the old test (no studio binaries, so its bounded dry run skips) with one literal changed. New side: the
+# entry_run-style program (tests/harness/entry_run.h) reads --mg-evidence and --repo (not --evidence and --src), so
+# every line passes them (Windows file name of mg_evidence), and its only mutation hooks are --mutate e46_primary-inv-1
+# and e46_offline-inv-1. Both sides must fail every mutation. Groups (test_e46.assertion-map.md): one, analysis.
+# Not expressible on the new side (no case alias, no plant override, no per-check --mutate): the nine planted cases
+# superlinear 1.3/1.25 (old 153, E46-13), critic 1.4 in one census (157, E46-14), zero median (159, E46-15), dropped stage
+# (164, E46-16), failed stage (167, E46-17), bench stage_failed (169, E46-18), absent cell (171, E46-19), no bench run
+# (173, E46-20), census 2 timeout (176, E46-21).
+copy: tests/r6/e46,tests/r6/runner,scripts/experiments
+e46-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: census 1 gets a pipeline exponent of 1.2; old 130 (US1-1 slope 0.95 over both censuses) and new E46-03
+# (through e46_primary-inv-1, the same plant) see another slope and range
+analysis-inv-1|mutation|tests/r6/e46/test_e46.py|res, sim, files, tsv = run()  # US1-1|res, sim, files, tsv = run(plants={1: {"exp": {"pipeline": 1.2}}})  # US1-1|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e46_primary-inv-1
+# group analysis (import check): json added to the banned modules; old 183 (the oracle analysis imports json) and new
+# E46-OFFLINE (through e46_offline-inv-1; the step list scripts/experiments/e46/analysis.py imports json) both fail
+analysis-inv-2|mutation|tests/r6/e46/test_e46.py|"asyncio", "ssl"},|"asyncio", "ssl", "json"},|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e46_offline-inv-1

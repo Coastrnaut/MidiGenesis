@@ -1,0 +1,19 @@
+# MG-982 E65 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy
+# of the old test (no studio binaries, so its dry runs skip) with one literal changed. New side: the entry_run-style
+# program (tests/harness/entry_run.h) reads --mg-evidence and --repo (not --evidence and --src), so every line passes
+# them (Windows file name of mg_evidence), and its only mutation hooks are --mutate e65_cells-inv-1, e65_cells-inv-2 and
+# e65_offline-inv-1. Both sides must fail every mutation. Groups (test_e65.assertion-map.md): one, analysis.
+# Not expressible on the new side (no case alias, no plant override, no per-check --mutate): the six planted cases
+# silent fallback (old 152, E65-07), announced fallback (155, E65-08), preset below default (158, E65-09), no genre block
+# (161, E65-10), crash (163, E65-11), no song create (166, E65-12).
+copy: tests/r6/e65,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/sidecars
+e65-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: old 132 (US1-1 2 x 2 cells) expects 6 cells; new E65-02 expects 6 through e65_cells-inv-2 (the same change)
+analysis-inv-1|mutation|tests/r6/e65/test_e65.py|pr.get("n_cells") == 4|pr.get("n_cells") == 6|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_cells-inv-2
+# group analysis: the cells plan has another size than the 2 x 2 the checks expect. Old: one brief, so 3 cells and old
+# 132 fails. New: e65_cells-inv-1 drops one preset from the steps.json plan, entry analyze refuses the plan (exit 5) and
+# E65-02 fails. Not the same change on both sides (the old analysis builds its own plan), the same condition.
+analysis-inv-2|mutation|tests/r6/e65/test_e65.py|mod.BRIEFS = ["main-01", "main-02"]|mod.BRIEFS = ["main-01"]|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_cells-inv-1
+# group analysis (import check): json added to the banned modules; old 172 (the oracle analysis imports json) and new
+# E65-OFFLINE (through e65_offline-inv-1; the step list scripts/experiments/e65/analysis.py imports json) both fail
+analysis-inv-3|mutation|tests/r6/e65/test_e65.py|"asyncio", "ssl"},|"asyncio", "ssl", "json"},|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e65_offline-inv-1

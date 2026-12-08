@@ -10,3 +10,25 @@ planted-inv-1|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("gr
 planted-inv-2|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(plants={("uniform", 3): [finding("unsanitized", "format")]})|res, _, _ = run()|--case-alias ablation-unsanitized=clean
 planted-inv-3|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(catalog=("mgl fuzz",))|res, _, _ = run()|--case-alias no-roundtrip-command=clean
 planted-inv-4|mutation|tests/r6/e49/test_e49.py|res, _, files = run(rt={first: "P2"})  # US2-2|res, _, files = run()  # US2-2|--case-alias roundtrip-P2=clean
+# --- appended (MG-979 T030, equivalence-checklist 6.2 item 5): one case per planted kind and the remaining plants ---
+# plant-<kind>-plant: old line 162 plants nothing for that one kind (the other five stay planted), so old lines 164/168/
+# 170 fail for it; new: that kind's recorded run is the clean recording, so E49-164 (and E49-168/170) fail.
+plant-exception-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "exception" else {})|--case-alias plant-exception=clean
+plant-timeout-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "timeout" else {})|--case-alias plant-timeout=clean
+plant-unbounded-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "unbounded" else {})|--case-alias plant-unbounded=clean
+plant-disagreement-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "disagreement" else {})|--case-alias plant-disagreement=clean
+plant-roundtrip-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "roundtrip" else {})|--case-alias plant-roundtrip=clean
+plant-weird-plant|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]} if kind != "weird" else {})|--case-alias plant-weird=clean
+# expectation-misses-plant: old line 176 plants no expectation misses, so old line 178 (2 misses) fails; new: the
+# expectation-misses run is the clean recording, so E49-178 fails.
+expectation-misses-plant|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(plants={("grammar", 2): [finding("expectation", "label"), finding("expectation", "label", 4)]})|res, _, _ = run()|--case-alias expectation-misses=clean
+# bytes-timeout-plant / bytes-crash-plant: old line 182 plants nothing for that failure word, so old line 183 (one
+# exclusion naming it, incomplete) fails; new: that run is the clean recording, so E49-183 fails.
+bytes-timeout-plant|mutation|tests/r6/e49/test_e49.py|run(plants={("bytes", 2): plant})|run(plants={("bytes", 2): plant} if plant != "timeout" else {})|--case-alias bytes-timeout=clean
+bytes-crash-plant|mutation|tests/r6/e49/test_e49.py|run(plants={("bytes", 2): plant})|run(plants={("bytes", 2): plant} if plant != "crash" else {})|--case-alias bytes-crash=clean
+# short-arm-plant (zero-case arm): old line 185 runs the default simulation, so old line 186 (not_estimable naming
+# grammar) fails; new: the short-arm run is the clean recording, so E49-186 fails.
+short-arm-plant|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(per_call={"grammar": 0}, plants={("grammar", 1): "zero"})|res, _, _ = run()|--case-alias short-arm=clean
+# roundtrip-not-loadable-plant (roundtrip exit 4): old line 195 lets every document load, so old line 196 (the first
+# document listed as not loadable) fails; new: that run is the clean recording, so E49-196 fails.
+roundtrip-not-loadable-plant|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(rt={first: 4})|res, _, _ = run()|--case-alias roundtrip-not-loadable=clean

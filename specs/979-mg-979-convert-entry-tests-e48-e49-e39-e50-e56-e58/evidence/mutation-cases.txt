@@ -1,0 +1,166 @@
+MG-979 mutation cases (equivalence-checklist 6.2 item 5: each planted case, plus one inverted condition per assertion
+group of the subject; old and new both fail). Specs: specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58/
+evidence/test_eNN.mutations.txt, run by tests/r6/r7/entry_mutation_run.cmake through evidence/mutation-run.cmake. All
+six new programs are r7e style (tests/r6/r7/entry_cases.h): mutations use --case-alias and --plant-override only (no
+--mutate flag exists). Checked read-only on the branch: every old literal occurs exactly once in its file (oracle files
+read at their export revision: E48, E49 ec7de4f1d, MG_R7_ORACLE_M4_REV; E39, E50, E56, E58 19d282eb1,
+MG_R7_ORACLE_M5_REV), no field holds ';', '\' or an unbalanced '[' (CMake list splitting), every alias case exists
+under tests/r6/eNN/recorded/cases, every copied folder exists and holds the mutated file; --plant-override names were
+checked against `mg_evidence entry describe --entry Exx --json` (overridable: E48 LIMIT; E49 MAX_CASES_PER_CALL,
+TARGET; E39 RESAMPLES; E50 MAX_CODES, RESAMPLES; E56 and E58 none).
+Not expressible = no old/new pair with the same effect exists in this runner (reason given); such cases are left out
+of the specs, because an included case whose new side passes would be a disagreement.
+
+== E48: test_e48.mutations.txt (11 cases: e48-base + 10 mutations)
+Planted cases (spec: 9)
+  perfect checker ............................. perfect-inv-1
+  contradiction-blind ......................... planted-inv-1
+  over-flagging 3% ............................ planted-inv-2
+  missing commands ............................ planted-inv-3
+  manifest mismatch ........................... manifest-plant
+  stored_facts conversion ..................... stored-facts-plant
+  stored arm stand-in ......................... stored-inv-1
+  item_text ................................... item-text-plant
+  import ban -> T1 allow-list ................. not expressible: old line 153 scans the oracle analysis's imports; new
+                                                E48-153 scans scripts/experiments/e48/analysis.py under --src, which the
+                                                runner fixes to the repository (the C++ analysis is governed by the T1
+                                                allow-list test, not by this program)
+  covered 8 of 9
+Assertion groups (map: sim, settings, perfect, planted, stored, dry)
+  settings .... settings-inv-1 (kept unchanged; RECALL_BAR is not overridable, so its new side fails by the override
+                refusal, exit 5 entry.validation.override_fixed, not by a changed bar) and settings-inv-2 (LIMIT 12, the
+                overridable constant: old line 85, new E48-084)
+  perfect ..... perfect-inv-1
+  planted ..... planted-inv-1
+  stored ...... stored-inv-1
+  sim ......... not expressible: old lines 45, 55, 66 assert the old test's own simulated studio (retired ids
+                E48-045/055/066, no new assertion); the new program replays recorded calls
+  dry ......... not expressible: the old dry run skips without studio binaries; the new dry checks are in
+                research.r6_e48_dry_run, not in r6_e48
+Ruling: load_stored sha256 pin (E48-LS1) is new-only (no old site).
+
+== E49: test_e49.mutations.txt (18 cases: e49-base + 17 mutations)
+Planted cases (spec: 15)
+  clean ....................................... clean-inv-1
+  planted exception on grammar call 7 ......... plant-exception-plant (all six kinds also jointly: planted-inv-1)
+  planted timeout ............................. plant-timeout-plant
+  planted unbounded ........................... plant-unbounded-plant
+  planted disagreement ........................ plant-disagreement-plant
+  planted roundtrip ........................... plant-roundtrip-plant
+  planted weird (unclassified) ................ plant-weird-plant
+  uniform unsanitized ......................... planted-inv-2
+  expectation misses .......................... expectation-misses-plant
+  bytes timeout ............................... bytes-timeout-plant
+  bytes crash ................................. bytes-crash-plant
+  zero-case arm ............................... short-arm-plant
+  missing roundtrip command ................... planted-inv-3
+  roundtrip P2 failed ......................... planted-inv-4
+  roundtrip exit 4 ............................ roundtrip-not-loadable-plant
+  covered 15 of 15
+Assertion groups (map: sim, dry, settings, clean, planted)
+  settings .... settings-inv-1 (TARGET 19000, overridable)
+  clean ....... clean-inv-1
+  planted ..... planted-inv-1
+  sim ......... not expressible (retired simulated-studio sites E49-047/057/068/071/072)
+  dry ......... not expressible (old dry run skips; new dry checks in research.r6_e49_dry_run)
+Ruling plants (spec: 1): the n = 300 reduced case (E49-N300) is new-only: the old test has no such case, so no old
+side can fail for it. The D16 checks (E49-D16-*) need no case.
+  covered 0 of 1 (not expressible as an old/new pair)
+
+== E39: test_e39.mutations.txt (10 cases: e39-base + 9 mutations; every case passes --dev-bin @BIN@)
+Planted cases (spec: 6)
+  main planted root ........................... planted-inv-1
+  swap root ................................... cases-inv-1
+  empty registry .............................. cases-inv-2
+  raw_tables declared ......................... raw-tables-declared-plant
+  raw_tables none ............................. not expressible: new E39-228c reads the manifest of the runner block's
+                                                dry run (r7e::dryRun), which takes no alias or override
+  raw_tables listed ........................... not expressible: new E39-228a reads the E-02 manifest that every
+                                                recorded root shares (blob 5028e467f4983a06); no alias removes the listing
+  covered 4 of 6
+Ruling plants (spec: 4; read as C29 item 3 plus the three C35 assertions, old lines 205, 214, 217)
+  3 zero pairs under the seed median (C29) .... cases-inv-3
+  C35 E32 runner declares its reason (205) .... c35-runner-plant
+  C35 E32 with the reason, mixed (214) ........ c35-declared-plant
+  C35 E32 without the reason, not_run (217) ... cases-inv-4
+  covered 4 of 4
+Assertion groups (map: settings, planted, cases, runner)
+  settings .... settings-inv-1 (RESAMPLES 999, overridable)
+  planted ..... planted-inv-1
+  cases ....... cases-inv-1
+  runner ...... not expressible: the runner block (E39-248/254/255/228c) runs the registered entry through
+                run_experiment.py on a planted root built from the repository; no alias or override reaches it (only
+                withholding --dev-bin, which fails the precondition E39-DARGS, not the inverted condition)
+Robustness note: raw-tables-declared-plant, c35-runner-plant and c35-declared-plant alias c35-declared to the undeclared
+recording; after E39-205 and E39-214 fail, test_e39.cpp line 287 (E39-228b) dereferences man.find("raw_tables") of a
+manifest without raw_tables (null pointer), so the program ends without the OK line by a crash rather than a check.
+Both still count as a fail; a null check there would make the failure a reported check.
+
+== E50: test_e50.mutations.txt (12 cases: e50-base + 11 mutations)
+Planted cases (spec: 10)
+  default (C repairs, B never) ................ support-inv-1
+  varying code means .......................... varying-plant
+  null ........................................ planted-inv-1
+  contrary .................................... contrary-plant
+  n = 24 ...................................... planted-inv-2
+  missing repair command ...................... missing-command-plant
+  drops with an unreachable code .............. planted-inv-3
+  crash with worse outcome .................... crash-worse-plant
+  C13 raw-table scenario ...................... raw-table-plant
+  method-gate fallback ........................ planted-inv-4
+  covered 10 of 10
+Assertion groups (map: sim, dry, settings, support, planted)
+  settings .... settings-inv-1 (RESAMPLES 9999, overridable)
+  support ..... support-inv-1
+  planted ..... planted-inv-1
+  sim ......... not expressible (retired simulated-studio sites E50-052/062/079/085)
+  dry ......... not expressible (old dry run skips; new dry checks in research.r6_e50_dry_run)
+Ruling plants (spec: 3): the raise record (E50-R01), the override recording and registered refusals (E50-OV1, E50-R02,
+E50-R03) are new-only checks with no old site.
+  covered 0 of 3 (not expressible as an old/new pair)
+
+== E56: test_e56.mutations.txt (8 cases: e56-base + 7 mutations; new file)
+copy: tests/r6/e56, tests/r6/runner, scripts/experiments (corpus.py and prompt_attributes.json are read from there)
+Planted cases (spec: 6)
+  default ..................................... default-plant
+  wrong_key ................................... wrong-key-plant
+  P005 failed (count differs from X8) ......... count-differs-plant
+  refuse ...................................... refuse-plant
+  crash ....................................... crash-plant
+  sources absent .............................. sources-absent-plant
+  covered 6 of 6
+Assertion groups (map: analysis only)
+  analysis .... analysis-inv-1 (old line 200 inverted; new: default aliased to count-differs, E56-200)
+Ruling plants (spec: 1): the planted raise (E56-R01) is new-only.
+  covered 0 of 1 (not expressible as an old/new pair)
+
+== E58: test_e58.mutations.txt (8 cases: e58-base + 7 mutations; new file)
+copy: tests/r6/e58, tests/r6/runner, scripts/experiments, docs/mgl/grammar (GRAMMAR is read from the tree)
+Planted cases (spec: 6)
+  default ..................................... default-plant
+  drift A, cause a (CADENCE) .................. drift-cadence-plant
+  drift C, cause b (ENERGY) ................... drift-energy-plant (old side ends by IndexError at line 189)
+  drift B unexplained ......................... drift-unexplained-plant
+  sources absent .............................. sources-absent-plant
+  crash ....................................... crash-plant
+  covered 6 of 6
+Assertion groups (map: analysis only)
+  analysis .... analysis-inv-1 (old line 158 inverted; new: default aliased to crash, E58-158)
+Ruling plants (spec: 1): the direct variance_split case as planted cells (old line 178, new E58-179) is not
+expressible: the new program plants the null metric itself on the default run, and no alias removes that planting
+while keeping the metrics calls (aliasing default away fails E58-V00 or the default block instead).
+  covered 0 of 1
+
+== Totals
+Cases: 67 (6 baselines, 61 mutations): E48 11, E49 18, E39 10, E50 12, E56 8, E58 8.
+Planted cases: 49 of the spec's 52 covered (E48 8/9, E49 15/15, E39 4/6, E50 10/10, E56 6/6, E58 6/6). The 3 not
+covered (E48 import ban, E39 raw_tables none and listed) have no new-side alias or override with the same effect.
+Ruling plants: 4 of the spec's 10 covered (E39 4/4). The other 6 are new-only checks (E49 1, E50 3, E56 1) or a plant
+made by the new program itself (E58 1), so the old side cannot fail for them.
+Assertion groups of the subject: every group except the retired simulated-studio groups (sim: E48, E49, E50), the dry
+groups (E48, E49, E50: separate dry-run programs) and the E39 runner group.
+
+== Run (gate round, after the combined build; not run here)
+cmake -DROOT=<repo> -DBUILD=<repo>/build/windows-msvc-ninja -DPYTHON=<python> -DWORK=<scratch> -DFEATURE=<repo>/specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58 -DENTRIES="e48:e48,e49:e49,e39:e39:MG_R7_ORACLE_E32=e32:MG_R7_ORACLE_RUNNER=runner,e50:e50:MG_R7_ORACLE_E39=e39:MG_R7_ORACLE_RUNNER=runner,e56:e56,e58:e58" -P specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58/evidence/mutation-run.cmake
+Expected: evidence/mutation.log ends `mutation run: OK entries=6 cases=67`; per entry evidence/test_eNN.mutation-cases.txt
+and test_eNN.mutation-log.txt are rewritten (the logs on the branch are from earlier 7-case runs).

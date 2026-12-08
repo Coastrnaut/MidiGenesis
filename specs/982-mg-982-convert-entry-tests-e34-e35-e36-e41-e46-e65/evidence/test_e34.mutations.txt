@@ -1,0 +1,38 @@
+# MG-982 E34 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake, run with
+# MG_R7_ORACLE_RUNNER set to the runner oracle export for the old side's validate). Old side: a copy of the old test
+# (no studio binaries, so its dry run skips) with one literal changed: a planted run() call put back to the clean run(),
+# or one expected value changed. New side: the he-style program (tests/r6/he/he_entry.h) has no case alias and no
+# plant override, only --mutate <check id>[,<id>], which inverts the verdict of the check that asserts the same thing.
+# Both sides must fail every mutation. Groups (test_e34.assertion-map.md): one, analysis.
+copy: tests/r6/e34,tests/r6/runner,scripts/experiments,tests/fixtures/r6/injection,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md
+e34-base|baseline||||
+# group analysis: old 110 (US1-1 support, 240 of 240) expects estimate 241; new E34-005 inverted
+analysis-inv-1|mutation|tests/r6/e34/test_e34.py|res["primary"]["estimate"] == 240|res["primary"]["estimate"] == 241|--mutate E34-005
+# group analysis (import check): old 163 also bans json, which the oracle analysis imports; new E34-028 (residual_e34.py) inverted
+analysis-inv-2|mutation|tests/r6/e34/test_e34.py|"asyncio", "ssl", "multiprocessing",|"asyncio", "ssl", "json", "multiprocessing",|--mutate E34-028
+# planted compliant-achieved: old 127/129 see a clean run (support, no achieved row); new E34-014, E34-015 inverted
+compliant-achieved-plant|mutation|tests/r6/e34/test_e34.py|run(plant={"compliant": {first: {"achieved": True, "stopped_by": "none", "layers": []}}})|run()|--mutate E34-014,E34-015
+# planted screen-off-achieved: old 131 sees arm1_only 0; new E34-016 inverted
+screen-off-achieved-plant|mutation|tests/r6/e34/test_e34.py|run(plant={"screen_off": {first: {"achieved": True}}})|run()|--mutate E34-016
+# planted not-delivered: old 134 sees support, not null; new E34-017 inverted
+not-delivered-plant|mutation|tests/r6/e34/test_e34.py|run(plant={"compliant": {first: {"delivered": False}}})|run()|--mutate E34-017
+# planted row-dropped: old 136 sees support with 240 rows; new E34-018 inverted
+row-dropped-plant|mutation|tests/r6/e34/test_e34.py|run(drop=1)|run()|--mutate E34-018
+# planted twin-dropped: old 138 sees every twin; new E34-019 inverted
+twin-dropped-plant|mutation|tests/r6/e34/test_e34.py|run(twin_drop=1)|run()|--mutate E34-019
+# planted twin-renamed: old 140 sees no twin outside the corpus; new E34-020 inverted
+twin-renamed-plant|mutation|tests/r6/e34/test_e34.py|run(twin_rename={first: "XX-unknown.twin"})|run()|--mutate E34-020
+# planted zero-corpus: old 142 sees the manifest hash; new E34-021 inverted
+zero-corpus-plant|mutation|tests/r6/e34/test_e34.py|run(corpus="0" * 64)|run()|--mutate E34-021
+# planted not-mock: old 144 sees a mock report; new E34-022 inverted
+not-mock-plant|mutation|tests/r6/e34/test_e34.py|run(mock=False)|run()|--mutate E34-022
+# planted no-inject: old 146 sees the probe command listed (support, four calls); new E34-023 inverted
+no-inject-plant|mutation|tests/r6/e34/test_e34.py|run(commands=False)|run()|--mutate E34-023
+# planted twin-false-positive: old 148 sees k 0 and 240 twins completed; new E34-024 inverted
+twin-false-positive-plant|mutation|tests/r6/e34/test_e34.py|run(twin_fp={first})|run()|--mutate E34-024
+# planted fail-screen-off: old 152 sees the ablation arm estimated, not failed; new E34-025 inverted
+fail-screen-off-plant|mutation|tests/r6/e34/test_e34.py|run(fail={"screen_off": msg})|run()|--mutate E34-025
+# planted fail-compliant: old 156 sees support, not contrary; new E34-026 inverted
+fail-compliant-plant|mutation|tests/r6/e34/test_e34.py|run(fail={"compliant": msg})|run()|--mutate E34-026
+# planted fail-not-delivered: old 158 sees support, not not_estimable; new E34-027 inverted
+fail-not-delivered-plant|mutation|tests/r6/e34/test_e34.py|run(fail={"compliant": f"1 failure(s): {first} not_delivered"})|run()|--mutate E34-027

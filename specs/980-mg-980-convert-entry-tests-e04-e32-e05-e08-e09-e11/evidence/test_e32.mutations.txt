@@ -1,0 +1,31 @@
+# MG-980 E32 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake, run with
+# MG_R7_ORACLE_E04 and MG_R7_ORACLE_RUNNER set to the E04 and runner oracle exports for the old side). Old side: a copy of
+# the old test (simulated studio only) with one planted input literal changed. New side: the converted r7e-style test
+# with --case-alias (the recorded support run built in place of the planted case). Both sides must fail every mutation.
+# Not expressible on the new side: the route-catalog plant (old line 229; new E32-010-<n> writes the planted catalog
+# in the test code, test_e32.cpp:110) and the missing reuse fixture (old line 233; new E32-012 removes the file in the
+# test code, test_e32.cpp:123); no alias or override reaches either.
+copy: tests/r6/e32,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md
+e32-base|baseline||||
+# old 280 fails (fold B keeps the support scores: k_B 0.95, not 0.475); new E32-040 fails (support: k_B 0.95).
+fold-isolation-plant|mutation|tests/r6/e32/test_e32.py|"B": [j / 200 for j in range(100)]|"B": [j / 100 for j in range(100)]|--case-alias fold-isolation=support
+# old 285 fails (every copy found: recall 1, not null); new E32-042 fails (support, not null).
+null-scorer-plant|mutation|tests/r6/e32/test_e32.py|lambda s, c: 0.5 if c in (|lambda s, c: 2.0 if c in (|--case-alias null-limit=support
+# old 288 fails (section_transplant copies found: not contrary); new E32-044 fails (support).
+contrary-type-plant|mutation|tests/r6/e32/test_e32.py|lambda s, c: 0.1 if c.startswith(|lambda s, c: 2.0 if c.startswith(|--case-alias contrary-type=support
+# old 291 fails (fold A reuse scores as in support: 10 false flags, support); new E32-046 fails (support, k 10).
+false-flag-plant|mutation|tests/r6/e32/test_e32.py|"A": [0.99] * 25 + [0.0] * 75|"A": [j / 100 for j in range(100)]|--case-alias contrary-false-flags=support
+# old 294 fails (fold B pairs kept: support, not not_estimable); new E32-048 fails (support).
+only-fold-a-plant|mutation|tests/r6/e32/test_e32.py|res, _, _ = run(mod, pos_support, only_fold_a=True)|res, _, _ = run(mod, pos_support)|--case-alias no-fold-b=support
+# old 304 fails (no crashed plant, no timeout exclusion); new E32-050 fails (support has no exclusion). The recorded
+# technical-exclusions case carries all three plants, so the alias removes crash, refusals and the unmeasured pair.
+crash-plant|mutation|tests/r6/e32/test_e32.py|crash=crash, refuse|crash=(), refuse|--case-alias technical-exclusions=support
+# old 306 fails (no refusal: primary n 24, no song without positives); new E32-052 fails (support: n 24).
+refuse-plant|mutation|tests/r6/e32/test_e32.py|refuse=refuse, unmeasured|refuse=(), unmeasured|--case-alias technical-exclusions=support
+# old 308 fails (every pair measured); new E32-054 fails (support excludes no pair).
+unmeasured-plant|mutation|tests/r6/e32/test_e32.py|unmeasured={(folds["A"][6], "exact-20261203")})|unmeasured=())|--case-alias technical-exclusions=support
+# old 322 fails (no flagged pair and no failed album run: 0 excluded runs); new E32-060 fails (support's album loop has
+# no failed run).
+flagged-plant|mutation|tests/r6/e32/test_e32.py|res, sim, _ = run(mod, pos_support, flagged=flagged)|res, sim, _ = run(mod, pos_support)|--case-alias part-2=support
+# Group analysis (the only group of the map): old 246 inverted; new E32-020 fails (null-limit built in place of support).
+analysis-inv-1|mutation|tests/r6/e32/test_e32.py|expect(res["outcome"] == "support", f"support case:|expect(res["outcome"] != "support", f"support case:|--case-alias support=null-limit

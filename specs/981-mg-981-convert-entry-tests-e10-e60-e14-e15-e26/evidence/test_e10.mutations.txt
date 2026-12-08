@@ -1,0 +1,42 @@
+# MG-981 E10 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake, run with MG_R7_ORACLE_E39 set to
+# the E39 oracle export for the old side's C13 raw-table block). The converted test is he-style (tests/r6/he/he_entry.h):
+# it has no case alias or plant override, so the new side inverts the verdict of the check that covers the same old
+# assertion (--mutate ID). Old side: a copy of the old test with one planted input or one expected literal changed. No
+# studio binaries on either side: the bounded dry run (group dry_run, E10-023..028) is skipped on both and has no case.
+copy: tests/r6/e10,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/sidecars
+e10-base|baseline||||
+# old 102 fails (SEEDS no longer equal the hand-written list); new E10-001 inverted
+constants-inv-1|mutation|tests/r6/e10/test_e10.py|mod.SEEDS == [20261203, 20261204, 20261205]|mod.SEEDS == [20261203, 20261204]|--mutate E10-001
+# old 106 fails (random arm expected with 25 evaluations); new E10-002 inverted
+budget-inv-1|mutation|tests/r6/e10/test_e10.py|evals == {"start": 1, "random": 24,|evals == {"start": 1, "random": 25,|--mutate E10-002
+# old 114 fails (main-07 expected as rock); new E10-003 inverted
+request-inv-1|mutation|tests/r6/e10/test_e10.py|reqs[7]["preset"] == "jazz"|reqs[7]["preset"] == "rock"|--mutate E10-003
+# old 129 fails (primary n expected 25); new E10-004 inverted
+primary-inv-1|mutation|tests/r6/e10/test_e10.py|pr.get("n") == 24|pr.get("n") == 25|--mutate E10-004
+# old 134 fails (287 adherence calls expected); new E10-006 inverted
+calls-inv-1|mutation|tests/r6/e10/test_e10.py|len(sim.calls) == 1 + 288|len(sim.calls) == 1 + 287|--mutate E10-006
+# old 140 fails (McNemar unguarded_only expected 71); new E10-008 inverted
+secondary-inv-1|mutation|tests/r6/e10/test_e10.py|{"unguarded_only": 72, "guarded_only": 0}|{"unguarded_only": 71, "guarded_only": 0}|--mutate E10-008
+# old 160 fails (two legacy calls expected before the refusal); new E10-014 inverted
+catalog-inv-1|mutation|tests/r6/e10/test_e10.py|len(sim.legacy_calls) == 1,|len(sim.legacy_calls) == 2,|--mutate E10-014
+# old 165 fails (288 observed cells expected with a crashed job); new E10-016 inverted
+exclusion-inv-1|mutation|tests/r6/e10/test_e10.py|res["coverage"]["observed"] == 287|res["coverage"]["observed"] == 288|--mutate E10-016
+# old entry_plant.py:183 fails (an unknown unit main-99 that has no row); new E10-021 inverted
+raw-table-inv-1|mutation|tests/r6/e10/test_e10.py|failed=["main-05"])|failed=["main-05"], unknown=["main-99"])|--mutate E10-021
+# old 182 fails (the condition asks for a network import the analysis does not have); new E10-022 inverted
+source-inv-1|mutation|tests/r6/e10/test_e10.py|c.expect(not names & {|c.expect(names & {|--mutate E10-022
+# planted mode="equal" removed: old 151 fails (the exploit arms give support, not null); new E10-011 inverted
+equal-plant|mutation|tests/r6/e10/test_e10.py|res, _, _ = run(mode="equal")|res, _, _ = run()|--mutate E10-011
+# planted mode="random_more" removed: old 154 fails (support, not contrary); new E10-012 inverted
+random-more-plant|mutation|tests/r6/e10/test_e10.py|res, _, _ = run(mode="random_more")|res, _, _ = run()|--mutate E10-012
+# planted mode="guard_more" removed: old 157 fails (support, no guards note); new E10-013 inverted
+guard-more-plant|mutation|tests/r6/e10/test_e10.py|res, _, _ = run(mode="guard_more")|res, _, _ = run()|--mutate E10-013
+# planted guard_switch=False removed: old 160 fails (campaigns run, support); new E10-014 inverted
+no-guard-switch-plant|mutation|tests/r6/e10/test_e10.py|res, sim, _ = run(guard_switch=False)|res, sim, _ = run()|--mutate E10-014
+# planted adherence=False removed: old 163 fails (support, not not_estimable); new E10-015 inverted
+no-adherence-plant|mutation|tests/r6/e10/test_e10.py|res, _, _ = run(adherence=False)|res, _, _ = run()|--mutate E10-015
+# planted crash removed: old 165 fails (nothing excluded, n 24); new E10-016 inverted
+crash-job-plant|mutation|tests/r6/e10/test_e10.py|res, sim, cells = run(crash=("unguarded", "main-05-s20261204"))|res, sim, cells = run()|--mutate E10-016
+# planted crash of the raw-table scenario removed: old entry_plant.py:180 fails (main-05 has no technical_failure row);
+# new E10-020 inverted
+raw-table-plant|mutation|tests/r6/e10/test_e10.py|lambda: with_raw(mode="guard_more", crash=("unguarded", "main-05-s20261204"))|lambda: with_raw(mode="guard_more")|--mutate E10-020

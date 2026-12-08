@@ -1,0 +1,125 @@
+# MG-980 mutation cases (equivalence-checklist 6.2 item 5: for each planted case, plus one inverted condition per
+# assertion group of the subject, old and new both fail). One spec per entry, read by mutation-run.cmake through
+# tests/r6/r7/entry_mutation_run.cmake (MG-966 driver). Every case: old side `python -I <tree>/tests/r6/eNN/test_eNN.py`
+# on a scratch copy (folders on the spec's copy line, oracle export copy in MG_R7_ORACLE, no studio binaries, so every
+# old real-binary and dry-run block skips), new side `mg_core_tests r6_eNN` plus the case's arguments. Pass condition
+# on both sides: the line `r6_eNN: OK`. The baseline passes on both sides; every mutation fails on both sides.
+# Program styles: r7e (tests/r6/r7/entry_cases.h: --case-alias, --plant-override) for E04, E32, E08, E11; he
+# (tests/r6/he/he_entry.h: --mutate <check id>) for E05, E09. Groups are the group column of each
+# test_eNN.assertion-map.md. Prepared 2026-12-08, not yet run (owner rule 2026-12-08: no builds or test runs before the
+# post-merge gate); checked by reading only: every old literal occurs exactly once in its file (CRLF read as LF), no
+# literal holds '|', every field has balanced square brackets (CMake list rule), every --case-alias target is a file of
+# tests/r6/eNN/recorded/cases/ and its source a case the program builds, every --plant-override name is overridable in
+# `mg_evidence entry describe --entry Exx --json`, every --mutate id is a check id of the program. No old oracle file
+# (oracle/...) is mutated, so no oracle revision is read.
+
+## E04 (r7e) spec: test_e04.mutations.txt, cases 11 (1 baseline + 9 planted + 1 group)
+planted (old file, 10 plantings; spec FR-013 and contracts/conversions.md list the P cases):
+  noisy=main-05,main-06 (old 148)                   no case of its own: removing it is observed by no old assertion
+                                                     (old 150-161 still pass); covered in reverse by noisy-plant (noise
+                                                     added to the all-found run, old 163 / E04-020)
+  miss=ornament (old 167)                            missed-type-plant
+  miss=ornament,fragment,augment (old 171)           three-missed-plant
+  catalog without lab detect (old 174)               NOT EXPRESSIBLE on the new side: E04-060 writes its planted catalog
+                                                     reply in the test code (test_e04.cpp:207); no alias or override
+  related_flag (old 177)                             related-flag-plant
+  crash main-04-augment-L3 (old 184)                 crash-plant
+  refuse (C36, old 190)                              refused-plant
+  crash on the refused cases (C36, old 191)          crash-refused-plant
+  neg_flag=0.3 (old 220)                             neg-flag-plant (new alias removes both source-c plants: no recorded
+                                                     case has the loader without flags)
+  mg286_plans loader patch (old 219)                 mg286-loader-plant
+groups: analysis -> analysis-inv-1 (old 128 inverted / --plant-override LEVELS=[1,2,3], E04-001)
+totals: planted 8 of 10 covered (noisy unobservable, catalog not expressible), plus noisy-plant; groups 1 of 1
+
+## E32 (r7e) spec: test_e32.mutations.txt, cases 11 (1 baseline + 9 planted + 1 group)
+planted (old file, 11 plantings):
+  catalog(drop) route refusals (old 229)             NOT EXPRESSIBLE on the new side: E32-010-<n> writes the planted
+                                                     catalog in the test code (test_e32.cpp:110)
+  no_fixture (old 233)                               NOT EXPRESSIBLE on the new side: E32-012 removes pairs.json in the
+                                                     test code (test_e32.cpp:123)
+  fold B scores j/200 (old 278)                      fold-isolation-plant
+  null scorer (old 284)                              null-scorer-plant
+  section_transplant scorer (old 287)                contrary-type-plant
+  fold A false-flag scores (old 289)                 false-flag-plant
+  only_fold_a (old 293)                              only-fold-a-plant
+  crash (old 302)                                    crash-plant
+  refuse (old 302)                                   refuse-plant
+  unmeasured (old 302)                               unmeasured-plant
+                                                     (the three share the recorded technical-exclusions case; each new
+                                                     side aliases it to support, removing all three plants)
+  flagged album runs (old 318)                       flagged-plant
+groups: analysis -> analysis-inv-1 (old 246 inverted / --case-alias support=null-limit, E32-020)
+totals: planted 9 of 11 covered (2 not expressible); groups 1 of 1
+environment: MG_R7_ORACLE_E04=e04, MG_R7_ORACLE_RUNNER=runner (the old test loads the E04 folds and the runner oracle)
+
+## E05 (he) spec: test_e05.mutations.txt, cases 15 (1 baseline + 7 planted + 7 groups)
+planted (map header planted: 4):
+  passes=40 bad_note (old 124)                       passes-40-plant (--mutate E05-010)
+  passes=two (old 127)                               passes-two-plant (--mutate E05-011)
+  catalog=plan apply (old 130)                       catalog-plant (--mutate E05-012)
+  passes+invisible+internal+crash (old 132)          mixed-plant-1..4, one per keyword (--mutate E05-013/014/015/016)
+groups: sizes -> sizes-inv-1 (E05-001); generator -> generator-inv-1 (E05-003); primary -> primary-inv-1 (E05-007);
+  secondary -> secondary-inv-1 (E05-009); catalog -> catalog-inv-1 (E05-012); exclusion -> exclusion-inv-1 (E05-016);
+  source -> source-inv-1 (E05-018);
+  real (E05-019/020), dry_run (E05-021/022): NOT EXPRESSIBLE on the old side: old lines 148-151 run them only with
+  midigenesis_ws and the mutation run gives the old side no studio binaries
+totals: planted 4 of 4 covered (7 cases); groups 7 of 9
+
+## E08 (r7e) spec: test_e08.mutations.txt, cases 14 (1 baseline + 7 planted + 6 groups)
+planted (map header planted: 5):
+  the 1000-history design (old 163)                  support-1000-plant (old: N_HISTORIES 30 / alias support-1000=no-loss)
+  lose=h0007,h0500 (old 177)                         lose-plant
+  catalog=info,plan apply (old 181)                  catalog-plant
+  NoSetupSim (old 183)                               no-setup-plant
+  half+refuse+miss (old 186)                         half-plant, refuse-plant, miss-plant (one per keyword; the new side
+                                                     aliases the partial case to no-loss each time)
+groups: sizes -> sizes-inv-1 (--plant-override N_HISTORIES=999, E08-001); scripts -> scripts-inv-1 (alias
+  no-loss=support-1000, E08-010); primary -> primary-inv-1 (alias support-1000=losses, E08-020); secondary ->
+  secondary-inv-1 (alias support-1000=partial, E08-022); catalog -> catalog-inv-1 (alias no-import=losses, E08-042);
+  partial -> partial-inv-1 (alias partial=losses, E08-044);
+  source (E08-180): NOT EXPRESSIBLE on the new side (it reads the repository's scripts/experiments/e08/analysis.py);
+  dry-run (E08-196..208): NOT EXPRESSIBLE on the old side (skips without midigenesis_ws)
+note: a case aliased to or from support-1000 keeps its own case overrides (Entry::analyzeCase), so the run meets the
+  other history count and fails at its check or at E08-B00
+totals: planted 5 of 5 covered (7 cases); groups 6 of 8
+
+## E09 (he) spec: test_e09.mutations.txt, cases 6 (1 baseline + 4 planted + 1 group)
+planted (old file, 4 Sim plantings; the brief-dominated run() is the unplanted base):
+  mode=seed (old 137)                                seed-mode-plant (--mutate E09-016)
+  mode=const (old 140)                               const-mode-plant (--mutate E09-017)
+  catalog=metrics (old 143)                          catalog-plant (--mutate E09-018)
+  crash=20261205 (old 146)                           crash-plant (--mutate E09-019)
+groups: analysis -> analysis-inv-1 (old 107 inverted / --mutate E09-006)
+totals: planted 4 of 4 covered; groups 1 of 1
+
+## E11 (r7e) spec: test_e11.mutations.txt, cases 16 (1 baseline + 7 planted + 8 groups)
+planted (map header planted: 8):
+  plan_pass=fail (old 180)                           plan-fail-plant (APPROXIMATE: the plant lives in the census case,
+                                                     which has no unplanted twin; alias census=adherence-crash fails
+                                                     E11-012)
+  hole (old 184)                                     hole-plant (APPROXIMATE: alias census=real-dev; fails at E11-B00,
+                                                     E11-004 or E11-018)
+  missing main-07-a chebyshev (old 187)              missing-plant
+  crash main-12-b pareto (old 191)                   crash-plant
+  rank=False (old 195)                               no-rank-plant
+  objectives drop (old 200)                          objectives-drop-plant
+  objectives=[] (old 205)                            NOT EXPRESSIBLE on the new side: E11-044 edits the census reply in
+                                                     the test code (test_e11.cpp:181)
+  FIGURES (old 210)                                  figures-plant
+  (old literals with a cell name avoid its '|': the pool prefix is changed so the planted cell never matches)
+groups: fixtures -> fixtures-inv-1 (E11-C21/C28-observed); pools -> pools-inv-1 (--plant-override POOL_SIZE=31,
+  E11-002); tau -> tau-inv-1 (alias census=no-objectives, E11-046); census -> census-inv-1 (E11-010); calls ->
+  calls-inv-1 (E11-020); coverage -> coverage-inv-1 (E11-032); c29 -> c29-inv-1 (E11-040); paper -> paper-inv-1
+  (E11-038);
+  source (E11-180): NOT EXPRESSIBLE on the new side (it reads the repository's scripts/experiments/e11/analysis.py)
+totals: planted 7 of 8 covered (2 of them approximate, 1 not expressible); groups 8 of 9
+
+## Totals
+cases 73 (6 baselines, 43 planted-case mutations, 24 group inversions). Not expressible: E04 catalog, E32 route
+catalog and missing fixture, E11 objectives=[] (planted replies written by the new test code), groups E08 source and
+E11 source (new side reads the repository's step list), groups E05 real and dry_run and E08 dry-run (old side skips
+without studio binaries). Unobservable: E04 noisy plant.
+
+## Gate-round command (after the post-merge build; old files still present)
+cmake -DROOT=<repo> -DBUILD=<repo>/build/windows-msvc-ninja -DPYTHON=<python> -DWORK=<scratch> -DFEATURE=<repo>/specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11 -DENTRIES="e04:e04,e32:e32:MG_R7_ORACLE_E04=e04:MG_R7_ORACLE_RUNNER=runner,e05:e05,e08:e08,e09:e09,e11:e11" -P specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11/evidence/mutation-run.cmake

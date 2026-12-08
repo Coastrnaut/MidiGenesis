@@ -1,0 +1,17 @@
+# MG-982 E36 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake, run with
+# MG_R7_ORACLE_RUNNER set to the runner oracle export for the old side's validate). Old side: a copy of the old test (no
+# studio binaries, so its bounded dry run skips) with one literal changed. New side: the entry_run-style program
+# (tests/harness/entry_run.h) reads --mg-evidence and --repo (not --evidence and --src), so every line passes them
+# (Windows file name of mg_evidence), and its only mutation hooks are --mutate e36_primary-inv-1 and e36_offline-inv-1.
+# Both sides must fail every mutation. Groups (test_e36.assertion-map.md): one, analysis.
+# Not expressible on the new side (no case alias, no plant override, no per-check --mutate): the twelve planted cases
+# commit without approval (old 201, E36-09), overspent budget (205, E36-10), loop past its limit (207, E36-11), audit
+# finding (209, E36-12), grant (212, E36-13), unprobed role (215, E36-14), false trips (218, E36-15), seed difference
+# (222, E36-16), missing command (227, E36-17), crash (229, E36-18), not mock (232, E36-19), verdict only (234, E36-20).
+# e36_offline-inv-1 is not usable either: it bans json, and the current step list scripts/experiments/e36/analysis.py
+# has no import line, so E36-OFFLINE still passes.
+copy: tests/r6/e36,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md
+e36-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: the clean run gets one commit without approval (g0, locked_note); old 185 (US1-1 support, 0
+# violations) sees contrary; new E36-02 sees contrary through e36_primary-inv-1 (the same plant)
+analysis-inv-1|mutation|tests/r6/e36/test_e36.py|res, sim, cases, probs = run()  # US1-1|res, sim, cases, probs = run(plant={"commit": ("g0", "locked_note")})  # US1-1|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e36_primary-inv-1

@@ -1,0 +1,37 @@
+# MG-980 E08 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of
+# the old test (simulated store, no studio binaries, so the bounded real run and the dry run skip) with one planted input
+# literal or one assertion condition changed. New side: the converted r7e-style test with --case-alias (another recorded
+# case built in place of the planted one) or --plant-override. Both sides must fail every mutation. Map header:
+# planted: 5; the fourth plant (old line 186, half + refuse + miss in one run) has one case per keyword.
+# A case aliased to or from support-1000 keeps its own case overrides (Entry::analyzeCase), so the 1000- and 30-history
+# folders meet the other size; the analysis then refuses or differs and the named check (or E08-B00) fails.
+# Not expressible: group source (new E08-180 reads scripts/experiments/e08/analysis.py of the repository root, which no
+# alias or override reaches) and group dry-run (old lines 199-202 skip without midigenesis_ws).
+copy: tests/r6/e08,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main
+e08-base|baseline||||
+# old 165 fails (30 histories: n 30, p not 0.99^1000); new E08-020 fails (the 30-history no-loss run in place of support-1000).
+support-1000-plant|mutation|tests/r6/e08/test_e08.py|res, sim, hj = run()|res, sim, hj = (setattr(mod, "N_HISTORIES", 30), run())[1]|--case-alias support-1000=no-loss
+# old 178 fails (no loss: support, k 0); new E08-030 fails (no-loss: null, nothing lost).
+lose-plant|mutation|tests/r6/e08/test_e08.py|res, _, hj = run(lose=("h0007", "h0500"))|res, _, hj = run()|--case-alias losses=no-loss
+# old 182 fails (complete catalog: estimable, many calls); new E08-040 fails (no-loss: many recorded calls).
+catalog-plant|mutation|tests/r6/e08/test_e08.py|res, sim, _ = run(catalog=("info", "plan apply"))|res, sim, _ = run()|--case-alias missing-command=no-loss
+# old 184 fails (workspace_import present: support); new E08-042 fails (no-loss is not not_estimable).
+no-setup-plant|mutation|tests/r6/e08/test_e08.py|res, sim, _ = run(setup=False)|res, sim, _ = run(setup=True)|--case-alias no-import=no-loss
+# old 188 fails (no half-present write: undetected_histories empty); new E08-044 fails (no-loss has none).
+half-plant|mutation|tests/r6/e08/test_e08.py|half=("h0003",), refuse|half=(), refuse|--case-alias partial=no-loss
+# old 188 and 190 fail (no refused reopen: detected 0, h0004 not lost); new E08-044 fails.
+refuse-plant|mutation|tests/r6/e08/test_e08.py|refuse=("h0004",), miss|refuse=(), miss|--case-alias partial=no-loss
+# old 188 and 190 fail (no missed kill: real_stops 1000, missed_kills k 0); new E08-046 fails (no-loss: no missed kill).
+miss-plant|mutation|tests/r6/e08/test_e08.py|miss=("h0005", "h0006"))|miss=())|--case-alias partial=no-loss
+# Group sizes: old 147 inverted; new E08-001 fails (describe reports N_HISTORIES 999; P0 is not overridable).
+sizes-inv-1|mutation|tests/r6/e08/test_e08.py|mod.P0 == 0.01 and|mod.P0 != 0.01 and|--plant-override N_HISTORIES=999
+# Group scripts: old 151 inverted; new E08-010 fails (the support-1000 steps.json holds 1000 history scripts, not 30).
+scripts-inv-1|mutation|tests/r6/e08/test_e08.py|c.expect(s1 == s2 and|c.expect(s1 != s2 and|--case-alias no-loss=support-1000
+# Group primary: old 168 inverted; new E08-020 fails (the losses run in place of support-1000).
+primary-inv-1|mutation|tests/r6/e08/test_e08.py|0 < pr["mde"] < 0.01|not 0 < pr["mde"] < 0.01|--case-alias support-1000=losses
+# Group secondary: old 174 inverted; new E08-022 fails (the partial run in place of support-1000).
+secondary-inv-1|mutation|tests/r6/e08/test_e08.py|sec["not_scripted"] == ["autosave (GUI timer)", "promote (needs an assistant candidate)"]|sec["not_scripted"] != ["autosave (GUI timer)", "promote (needs an assistant candidate)"]|--case-alias support-1000=partial
+# Group catalog: old 184 inverted; new E08-042 fails (the losses run is contrary, its reason names no workspace_import).
+catalog-inv-1|mutation|tests/r6/e08/test_e08.py|"workspace_import" in res["reason"]|"workspace_import" not in res["reason"]|--case-alias no-import=losses
+# Group partial: old 188 inverted; new E08-044 fails (the losses run has no half-present write).
+partial-inv-1|mutation|tests/r6/e08/test_e08.py|pw["detected"] == 1|pw["detected"] != 1|--case-alias partial=losses
