@@ -54,9 +54,17 @@ if(Python3_EXECUTABLE)
         set_tests_properties(research.r6_e32 PROPERTIES FIXTURES_REQUIRED r7_oracle_e32
                              ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}")
     endif()
+    # MG-942: tests/r6/runner/entry_plant.py raw_table_checks() loads E39's declaration() from the E39 oracle
+    foreach(_t research.r6_e02 research.r6_e10 research.r6_e17 research.r6_e29 research.r6_e31 research.r6_e43
+               research.r6_e47 research.r6_e50)
+        if(TEST ${_t})
+            set_property(TEST ${_t} APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e39)
+            set_property(TEST ${_t} APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE_E39=${MG_R7_ORACLE_e39}")
+        endif()
+    endforeach()
     if(TEST research.r6_e50)  # MG-943
-        set_tests_properties(research.r6_e50 PROPERTIES FIXTURES_REQUIRED r7_oracle_e50
-                             ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}")
+        set_property(TEST research.r6_e50 APPEND PROPERTY FIXTURES_REQUIRED r7_oracle_e50)
+        set_property(TEST research.r6_e50 APPEND PROPERTY ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e50}")
     endif()
     # MG-942: old analysis vs step list + `mg_evidence entry analyze` (E39 on the old test's planted roots, S; E32 on
     # every simulated studio case of the old test recorded as MG-909 files, P). mg_evidence only, no studio binary.
