@@ -56,6 +56,25 @@ is involved).
   R6-004 songs appear only as I intermediates (note hashes, plan-set records) and in the dry-run tests, which run the real
   entry on a planted root as today.
 
+### Session 2026-12-08
+
+Autonomous implement-time clarifications (recommended reversible lead defaults, no question to the owner).
+
+- Q: How does a planted Sim case of the old test become a fixture-fed run folder? → A: The C++ test builds, at test time
+  with `tests/harness/entry_run.h`, the run folder the current step list would record for that Sim case (steps.json,
+  recorded/index.jsonl, recorded/call-NNNN.json with the Sim's envelope bytes and exits in step-list call order, and the
+  run files the studio call would have written), then runs `mg_evidence entry analyze --mode dry` (with
+  `--test-overrides` for the overridable constants the old test set) and checks the old test's expected values.
+- Q: What expected value applies where the old test set a constant the C++ command does not let a test override (for
+  example E59 HEADLINE)? → A: The planted input is shaped to the registered value instead (E59: the planted metric ids
+  are the registered headline ids, the third headline id absent from the report as `absent.metric` was), and the
+  assertion map row is kind `adapted` naming that mechanism; the registered values themselves are checked through
+  `entry describe` against hand-written constants.
+- Q: What happens to old checks that verified step-list behaviour (call order, keep_song, argv, `--input` scoring,
+  controls before scores) rather than the analysis? → A: They are not analysis assertions; each becomes an `unneeded`
+  row naming its replacement (the call-log comparison of `research.r7_equiv_eNN`, the bounded dry run, or the studio
+  command's own C++ test). Where the dry run keeps the check, the dry-run test asserts it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each entry is tested against its C++ analysis with recorded files, not a fake studio (Priority: P1)

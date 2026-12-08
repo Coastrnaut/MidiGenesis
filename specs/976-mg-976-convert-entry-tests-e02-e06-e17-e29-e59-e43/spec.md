@@ -59,6 +59,25 @@ registration rule is involved), recorded here and in the commit.
   intermediates (note hashes, per-unit metric tables, parse and compile records), and no statistic or outcome is computed
   from a fixture that holds them.
 
+### Session 2026-12-08
+
+Autonomous implement-time clarifications (recommended reversible lead defaults, no question to the owner).
+
+- Q: How does a planted Sim case of the old test become a fixture-fed run folder? → A: The C++ test builds, at test time
+  with `tests/harness/entry_run.h`, the run folder the current step list would record for that Sim case (steps.json,
+  recorded/index.jsonl, recorded/call-NNNN.json with the Sim's envelope bytes and exits in step-list call order, and the
+  run files the studio call would have written), then runs `mg_evidence entry analyze --mode dry` (with
+  `--test-overrides` for the overridable constants the old test set) and checks the old test's expected values.
+- Q: What expected value applies where the old test set a constant the C++ command does not let a test override (for
+  example E59 HEADLINE)? → A: The planted input is shaped to the registered value instead (E59: the planted metric ids
+  are the registered headline ids, the third headline id absent from the report as `absent.metric` was), and the
+  assertion map row is kind `adapted` naming that mechanism; the registered values themselves are checked through
+  `entry describe` against hand-written constants.
+- Q: What happens to old checks that verified step-list behaviour (call order, keep_song, argv, `--input` scoring,
+  controls before scores) rather than the analysis? → A: They are not analysis assertions; each becomes an `unneeded`
+  row naming its replacement (the call-log comparison of `research.r7_equiv_eNN`, the bounded dry run, or the studio
+  command's own C++ test). Where the dry run keeps the check, the dry-run test asserts it.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The "users" are the research reviewer who checks the converted tests at merge (T1, T2, T3, O10, 5.5), the lead who gates
