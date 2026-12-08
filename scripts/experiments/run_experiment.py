@@ -1850,74 +1850,98 @@ def analysis_step(argv) -> int:
     return EXIT_OK
 
 
+# ------------------------------------------------------------------------------- forwarding (MG-963 step 1a, Round 7)
+# The command forms are unchanged; the work is done by `mg_evidence run` (entry and prereg forms, MG-951/952) and
+# `mg_evidence deviations|deviation-summary` (MG-915). stdout, stderr and the exit code pass through unchanged. The
+# analysis itself stays Python: mg_evidence starts `run_experiment.py analysis-step` (below) with --python/--runner.
+def find_evidence(argv) -> tuple:
+    """mg_evidence location (O9 contract): --evidence-bin DIR, else MG_EVIDENCE (a file or a folder), else the
+    --dev-bin / --bin-root/<configuration> / --bin folder, else the repository build trees. Returns (path or None,
+    the places looked in) and argv without --evidence-bin."""
+    looked, rest, given = [], [], None
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--evidence-bin" and i + 1 < len(argv):
+            given = argv[i + 1]
+            i += 2
+            continue
+        if argv[i].startswith("--evidence-bin="):
+            given = argv[i].split("=", 1)[1]
+            i += 1
+            continue
+        rest.append(argv[i])
+        i += 1
+
+    def opt(name):
+        for j, a in enumerate(rest):
+            if a == name and j + 1 < len(rest):
+                return rest[j + 1]
+            if a.startswith(name + "="):
+                return a.split("=", 1)[1]
+        return None
+
+    candidates = []
+    if given:
+        candidates.append(Path(given))
+    elif os.environ.get("MG_EVIDENCE"):
+        candidates.append(Path(os.environ["MG_EVIDENCE"]))
+    else:
+        if opt("--dev-bin"):
+            candidates.append(Path(opt("--dev-bin")))
+        if opt("--bin-root"):
+            candidates += [Path(opt("--bin-root")) / cfg for cfg in CONFIGURATIONS]
+        if opt("--bin"):
+            candidates.append(Path(opt("--bin")))
+        root = Path(__file__).resolve().parents[2]
+        for preset in ("windows-msvc-ninja", "windows-msvc", "linux-gcc", "linux-clang", "macos-clang"):
+            candidates += [root / "build" / preset / "Release", root / "build" / preset / "bin" / "Release"]
+    for c in candidates:
+        f = c if c.is_file() else exe(c, "mg_evidence")
+        looked.append(str(c))
+        if f.is_file():
+            return f, looked, rest
+    return None, looked, rest
+
+
+def forward(argv, head) -> int:
+    """Start `mg_evidence <head> <argv>` with this interpreter and this file as the analysis-step runner."""
+    tool, looked, rest = find_evidence(argv)
+    if tool is None:
+        print(f"error: mg_evidence not found (looked in: {', '.join(looked) or 'nothing'})", file=sys.stderr)
+        return EXIT_IO
+    extra = [] if any(a == "--root" or a.startswith("--root=") for a in rest) else         ["--root", str(Path(__file__).resolve().parents[2])]  # the old default root: this file's repository
+    if head[:1] == ["run"]:
+        extra += ["--python", sys.executable] + ([] if "--runner" in rest else ["--runner", str(Path(__file__).resolve())])
+    sys.stdout.flush()
+    return subprocess.run([str(tool), *head, *rest, *extra]).returncode
+
+
 def main(argv) -> int:
     sys.modules.setdefault("run_experiment", sys.modules[__name__])  # MG-909: analyses import the running module
     if argv and argv[0] == "analysis-step":
         return analysis_step(argv[1:])
     if argv and argv[0] in ("deviations", "deviation-summary"):
-        return deviation_main(argv[0], argv[1:])
+        return forward(argv[1:], [argv[0]])
+    if argv and argv[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return EXIT_OK
     if "--entry" in argv:
-        return entry_main(argv)
-    ap = argparse.ArgumentParser(prog="run_experiment.py")
-    ap.add_argument("entry")
-    for opt in ("--bin-root", "--dev-bin", "--dry-run", "--mock", "--use-fallback", "--seeds", "--out",
-                "--evidence-dir", "--root", "--clock"):
-        if opt in ("--dry-run", "--mock", "--use-fallback"):
-            ap.add_argument(opt, action="store_true")
+        return forward(argv, ["run"])
+    valued = ("--bin-root", "--dev-bin", "--seeds", "--out", "--evidence-dir", "--root", "--clock", "--evidence-bin",
+              "--python", "--runner")
+    rest, entry, i = [], None, 0
+    while i < len(argv):  # the entry id may stand anywhere, as with the old argparse form
+        a = argv[i]
+        if a in valued and i + 1 < len(argv):
+            rest += [a, argv[i + 1]]
+            i += 2
+            continue
+        if entry is None and not a.startswith("-"):
+            entry = a.upper() if re.fullmatch(r"[eE][0-9]+", a) else a
         else:
-            ap.add_argument(opt)
-    try:
-        a = ap.parse_args(argv)
-    except SystemExit as e:
-        return EXIT_OK if e.code == 0 else EXIT_USAGE
-    root = Path(a.root).resolve() if a.root else Path(__file__).resolve().parents[2]
-    eid = a.entry.upper()
-    if not freeze.ENTRY_ID.match(eid):
-        print(f"error: entry id {a.entry!r} is not of the form Exx", file=sys.stderr)
-        return EXIT_USAGE
-    if a.bin_root and a.dev_bin:
-        print("error: --bin-root and --dev-bin exclude each other", file=sys.stderr)
-        return EXIT_USAGE
-    seeds = None
-    if a.seeds:
-        try:
-            seeds = [int(s) for s in a.seeds.split(",") if s.strip()]
-        except ValueError:
-            print("error: --seeds takes a comma-separated list of integers", file=sys.stderr)
-            return EXIT_USAGE
-    mode = "registered" if (a.bin_root and not a.dry_run and not a.mock) else "dry"
-    try:
-        entries, _ = freeze.load(root)
-    except OSError as e:
-        print(f"error: cannot read {EXPERIMENTS}: {e}", file=sys.stderr)
-        return EXIT_IO
-    entry = entries.get(eid)
-    if entry is None:
-        print(f"error: entry {eid} is not registered in {EXPERIMENTS}", file=sys.stderr)
-        return EXIT_USAGE
-    nn = entry.number.zfill(2)
-    # read the driving tree's state before writing anything (a registered result folder lives in it)
-    head, status = git(root, "rev-parse", "HEAD"), git(root, "status", "--porcelain")
-    tree = (head.strip() if head else None, status is not None and status.strip() == "",
-            "not a git tree" if status is None else ("uncommitted changes" if status.strip() else "clean"))
-    if mode == "registered":
-        # MG-786: a pipeline re-run names its own --out folder, so a committed result is never overwritten
-        out_dir = Path(a.out).resolve() if a.out else root / RESULTS / f"E-{nn}"
-        if (out_dir / "result.json").is_file():
-            print(f"error: a recorded result exists in {ctx_rel(root, out_dir)}; a recorded outcome is never re-run",
-                  file=sys.stderr)
-            return EXIT_REFUSED
-    else:
-        out_dir = Path(a.out).resolve() if a.out else root / DRY_RESULTS / f"E-{nn}"
-    try:
-        out_dir.mkdir(parents=True, exist_ok=True)
-        for name in RUN_FILES:
-            if (out_dir / name).exists():
-                (out_dir / name).unlink()
-    except OSError as e:
-        print(f"error: output folder not writable: {e}", file=sys.stderr)
-        return EXIT_IO
-    return Run(a, root, entry, mode, out_dir, seeds, tree).execute()
+            rest.append(a)
+        i += 1
+    return forward(["--entry", entry, *rest] if entry is not None else rest, ["run"])
 
 
 if __name__ == "__main__":
