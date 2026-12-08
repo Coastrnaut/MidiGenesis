@@ -1,6 +1,6 @@
 # run_experiment.py and studio.py slimming: equivalence log (MG-963)
 
-Status: in-progress. Step 1a (the command forms forward to mg_evidence) is applied again on feat/mg-963-965-wrappers
+Status: part 1 and part 2 applied (T001-T020). Step 1a (the command forms forward to mg_evidence) is applied again on feat/mg-963-965-wrappers
 after the mg_evidence run fix (chore 6209330d5); the old side of evidence.r7_run_entry is now run_experiment.py of the
 `evidence.r7_oracle_runner` export (T015 fixture). Step 1b (removal of the moved names with their importers) and part 2
 (studio.py) follow.
@@ -93,3 +93,50 @@ MG-952.
 
 Logged by `research.r7_runner_slim` (E02 dev dry run old and new; see the run log of the test). Under a full slot
 load a manual E02 dev dry run through the forwarding runner took about 7 minutes on 2026-12-08.
+
+## Part 2: studio.py (T018-T020)
+
+Forms: every `studio.py op <verb> ...` and the alias `studio.py replay <session>/transcript.jsonl` forward to
+`mg_evidence op <verb> ...` (same argv, `MG_OP_PYTHON` set, stdout, stderr and exit passed through; mg_evidence
+located through `MG_EVIDENCE` or the build trees; absent: exit 3 `op.io.evidence_missing` in the operator envelope).
+`studio.py client-api write|check --bin DIR` and the client region stay Python.
+
+Removed (T019; rows in tests/governance/r7/no_duplicate_checks/moved.txt): op_plan, op_run, op_studio, op_status,
+plan_steps, clock_args (MG-956); op_verify, broken, verify_v0, schema_problem, value_problem, record_rejection (MG-957);
+op_replay, op_report, Normalizer, blob, same_content, replay_inputs, place_input, template_ok, provider_of,
+replay_step, files_problem, script_check, replay_rejections, revalidate (MG-958); op_new_experiment, op_freeze,
+experiment_dir, prereg_fields, lint_experiment, lint_file, dotted (MG-959); 33 names; studio.py goes from 2,221 to 1,465 lines.
+
+Kept, with a reason (lead decision, reversible): Session, secret_like and the helpers the client calls in process
+(run_child, keep_blob, scratch_state, note_inputs, studio_session, studio_child, studio_request, validate, check_value,
+find_command, place_words, parse_options, split_op_options, verdict, version_records, fetch_catalog, qt_env, fill,
+TEMPLATES, json_out, canonical, sha256). The spec listed Session and secret_like for removal, but `Client.call`
+(the region FR-003 keeps unchanged) validates, starts and records every call through them; they move only when the
+client itself forwards to `mg_evidence op studio` (a later change). The retained region in
+tests/governance/r7/thin_wrappers_retained.txt runs from the `options` section through `# END generated studio api`.
+`VERBS` is now the tuple of verb names (the skill and walkthrough line checks read it).
+
+Importers (no test weakened):
+
+| Importer | Old use | Now |
+|---|---|---|
+| tests/r6/operator/replay/replay_detects.cmake (d) | `studio.Normalizer` in process | `mg_evidence op-normalize` (new command, tools/evidence/op_tools.cpp over op_replay.cpp's Normalizer); the same four assertions |
+| tests/r6/operator/client/client_parity.cmake | `studio.Normalizer` | `Normalizer` helper of client_common.cmake over `op-normalize`; same comparisons |
+| tests/r6/operator/client/client_smoke.cmake, client_schema.cmake | `studio.op_verify`, `studio.op_replay` | `op('verify', ...)` and `op('replay', ...)`: `studio.py op` as a subprocess (forwarded) |
+| tests/r6/operator/driver/authored_replay.cmake | `studio.lint_experiment`, `studio.op_replay` | `lint_findings` over `mg_evidence op-lint` (op_lint.h lintExperiment, as `op freeze` records it); `op('replay', ...)` |
+| tests/r6/operator/skills, walkthrough checks | `parse_options`, `split_op_options`, `studio_request`, `VERBS`, option tables | unchanged (kept names) |
+| tests/r6/r7/op_check.py (evidence.r7_op_plan, _transcript, _replay, _new_experiment) | the repository's studio.py as the oracle | studio.py of the `evidence.r7_oracle_runner` export (old_rev.txt), run from a launcher whose REPO line and import path are re-pointed (path lines only), so the comparison stays old against new |
+
+T020 (op verify and replay old against new on a development session and planted copies, transcript identity): the
+cases of evidence.r7_op_transcript (every session file byte-compared, verify verdicts on tampered copies: flipped
+byte, reordered, dropped, appended line) and evidence.r7_op_replay (identity replay, planted divergences) now run the
+pre-MG-963 studio.py of the export against `mg_evidence op`; research.r7_runner_slim adds the 14 `studio.py op`
+command-form rows of tests/r6/runner/slim/cases.txt (nine verbs, unknown verb, secret-like exit 5, bad session name,
+mg_evidence absent as a new-only row), comparing exit and stdout old against new. studio.py's own bytes enter no
+transcript field (the header records the operator guide, skills and build identity, not studio.py), so no 5.3
+declaration is added. Lead decision, reversible: T020's comparison lives in the op_check.py cases instead of a copy in
+runner_slim.cmake.
+
+Known residue: evidence.r7_transcript (tests/evidence/registry/transcript.cmake) compares `mg_evidence transcript
+verify` with `studio.py op verify`, which now forwards to `mg_evidence op verify`; both are C++ (the MG-908 verifier
+and the op verifier are separate code), so the check still compares two implementations but no longer the Python one.
