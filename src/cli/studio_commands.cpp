@@ -248,6 +248,7 @@ void addBuiltinCommands(Registry& r) {
     addLabSeamTableCommand(r);  // MG-921
     addLabLockCasesCommand(r);  // MG-922
     addMusicInputCommands(r);  // MG-917..919
+    addCorpusCommands(r);    // MG-913
     addStatsCommands(r);     // MG-898..MG-902
 }
 

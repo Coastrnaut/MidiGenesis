@@ -23,11 +23,12 @@ set_tests_properties(governance.offline_probe_negative PROPERTIES TIMEOUT 300
 set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "governance.offline_probe_negative\toffline-probe")
 if(Python3_FOUND AND MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio AND TARGET midigenesis_mcp)
     # Offline smoke of the built (unpackaged) CLI, MCP server and studio under the endpoint observer; the MCP step runs
-    # tests/scripts/mcp_end_to_end.py with this Python.
+    # `mg_core_tests mcp_end_to_end` (converted from tests/scripts/mcp_end_to_end.py by MG-968; the Python3_FOUND
+    # condition is kept so the test list stays as before).
     mg_add_repo_check(NAME release.offline_smoke CHECK offline-probe
         ARGS smoke --origin build-tree --cli $<TARGET_FILE:midigenesis> --mcp $<TARGET_FILE:midigenesis_mcp>
-             --studio $<TARGET_FILE:midigenesis_studio> --qt-bin "${MG_QT_BIN_DIR}"
-             --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json" --python "${Python3_EXECUTABLE}"
+             --studio $<TARGET_FILE:midigenesis_studio> --core-tests $<TARGET_FILE:mg_core_tests>
+             --qt-bin "${MG_QT_BIN_DIR}" --out "${CMAKE_CURRENT_BINARY_DIR}/offline_smoke_$<CONFIG>.json"
         PASS_REGULAR_EXPRESSION "offline smoke: OFFLINE")
 endif()
 if(MIDIGENESIS_BUILD_QT AND Python3_FOUND AND TARGET midigenesis_studio)

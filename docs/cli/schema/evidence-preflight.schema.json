@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-preflight.schema.json",
+  "title": "mg_evidence preflight report (MG-915, Round 7)",
+  "description": "The runner checks of run_experiment.py for one entry, in its order (entry_hash .. method_gate), stopping at the first failure with run_experiment.py's refusal code and reason; provenance holds each checked or described CLI's --version --json report (binary sha256 informational only).",
+  "type": "object",
+  "required": [
+    "schema",
+    "entry",
+    "mode",
+    "steps",
+    "outcome",
+    "refusal",
+    "deviations",
+    "provenance",
+    "method_gate",
+    "methods_refused",
+    "fallback_used"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "mg.evidence.preflight/1"
+    },
+    "entry": {
+      "type": "string",
+      "pattern": "^E[0-9]+$"
+    },
+    "mode": {
+      "enum": [
+        "dry",
+        "registered"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "status",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "step": {
+            "enum": [
+              "entry_hash",
+              "multiplicity_registry",
+              "analysis_module",
+              "claim_table_rules",
+              "evidence_build",
+              "fixture_manifest",
+              "clean_tree",
+              "method_gate"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pass",
+              "fail",
+              "skipped"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "pass",
+        "refused"
+      ]
+    },
+    "refusal": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [
+            "code",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "freeze_mismatch",
+                "analysis_missing",
+                "rules_not_frozen",
+                "wrong_build",
+                "fixture_mismatch",
+                "dirty_tree",
+                "method_not_validated"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "method_gate": {
+      "enum": [
+        "checked",
+        "skipped"
+      ]
+    },
+    "methods_refused": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fallback_used": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

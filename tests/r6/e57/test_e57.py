@@ -8,6 +8,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -15,7 +16,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e57" / "analysis.py"
+# MG-936 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e57" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 import corpus  # noqa: E402
 

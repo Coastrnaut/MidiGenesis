@@ -1,0 +1,8 @@
+exit=0
+{
+  "check": "after-products",
+  "outcome": "predecessor_open",
+  "problems": [
+    "MG-001: source_revision 0123456789abcdef0123456789abcdef01234567 not in the history"
+  ]
+}

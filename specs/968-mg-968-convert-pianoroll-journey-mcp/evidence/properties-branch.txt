@@ -1,0 +1,40 @@
+core.pianoroll_drums_oracle	(name)	
+core.pianoroll_drums_oracle	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+core.pianoroll_drums_oracle	PASS_REGULAR_EXPRESSION	drums oracle: 384 values compared, 0 mismatches
+core.pianoroll_drums_oracle	TIMEOUT	300.0
+core.pianoroll_drums_oracle	WORKING_DIRECTORY	@BIN@/tests
+core.pianoroll_keyboard_oracle	(name)	
+core.pianoroll_keyboard_oracle	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+core.pianoroll_keyboard_oracle	PASS_REGULAR_EXPRESSION	keyboard oracle: 768 values compared, 0 mismatches
+core.pianoroll_keyboard_oracle	TIMEOUT	300.0
+core.pianoroll_keyboard_oracle	WORKING_DIRECTORY	@BIN@/tests
+docs.round5_journey_oracles	(name)	
+docs.round5_journey_oracles	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+docs.round5_journey_oracles	PASS_REGULAR_EXPRESSION	round5 journey oracles: OK journeys=6 stages=8
+docs.round5_journey_oracles	TIMEOUT	120.0
+docs.round5_journey_oracles	WORKING_DIRECTORY	@BIN@/tests
+docs.round5_journey_oracles_negative	(name)	
+docs.round5_journey_oracles_negative	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+docs.round5_journey_oracles_negative	PASS_REGULAR_EXPRESSION	round5 journey oracles selftest: all [0-9]+ defects detected
+docs.round5_journey_oracles_negative	TIMEOUT	120.0
+docs.round5_journey_oracles_negative	WORKING_DIRECTORY	@BIN@/tests
+mcp.adversarial_fixture_fresh	(name)	
+mcp.adversarial_fixture_fresh	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+mcp.adversarial_fixture_fresh	PASS_REGULAR_EXPRESSION	adversarial fixture fresh: OK lines=28
+mcp.adversarial_fixture_fresh	TIMEOUT	60.0
+mcp.adversarial_fixture_fresh	WORKING_DIRECTORY	@BIN@/tests
+mcp.end_to_end	(name)	
+mcp.end_to_end	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+mcp.end_to_end	PASS_REGULAR_EXPRESSION	mcp_end_to_end: OK
+mcp.end_to_end	TIMEOUT	300.0
+mcp.end_to_end	WORKING_DIRECTORY	@BIN@/tests
+mcp.stdio_interactive	(name)	
+mcp.stdio_interactive	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+mcp.stdio_interactive	PASS_REGULAR_EXPRESSION	mcp_interactive: OK
+mcp.stdio_interactive	WORKING_DIRECTORY	@BIN@/tests
+workspace.round5_cli_journey	(name)	
+workspace.round5_cli_journey	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.round5_cli_journey	PASS_REGULAR_EXPRESSION	round5_cli_journey: OK
+workspace.round5_cli_journey	RUN_SERIAL	ON
+workspace.round5_cli_journey	TIMEOUT	300.0
+workspace.round5_cli_journey	WORKING_DIRECTORY	@BIN@/tests

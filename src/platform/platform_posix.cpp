@@ -3,6 +3,7 @@
 #include "midigenesis/core/platform.h"
 
 #include <cerrno>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -18,6 +19,7 @@
 #include <sys/sysctl.h>
 #endif
 #include <sys/resource.h>
+#include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -124,6 +126,52 @@ std::optional<std::int64_t> physicalMemoryBytes() {
     const long pageSize = ::sysconf(_SC_PAGESIZE);
     if (pages <= 0 || pageSize <= 0) return std::nullopt;
     return static_cast<std::int64_t>(pages) * static_cast<std::int64_t>(pageSize);
+}
+
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database) {
+    // Chore F6-3: only sidecars this user may change (chmod fails otherwise) and only when the database itself is
+    // writable again; the bits copied are the database's, exactly what SQLite gives a sidecar it creates now.
+    std::vector<std::filesystem::path> changed;
+    struct stat db {};
+    if (::stat(database.c_str(), &db) != 0 || !S_ISREG(db.st_mode) || ::access(database.c_str(), W_OK) != 0) return changed;
+    for (const char* suffix : {"-wal", "-shm"}) {
+        std::filesystem::path side = database;
+        side += suffix;
+        struct stat st {};
+        if (::lstat(side.c_str(), &st) != 0 || !S_ISREG(st.st_mode)) continue;
+        if (::access(side.c_str(), W_OK) == 0) continue;
+        if (::chmod(side.c_str(), db.st_mode & 07777) == 0) changed.push_back(side);
+    }
+    return changed;
+}
+
+namespace {
+struct StackCall {
+    void (*fn)(void*);
+    void* context;
+};
+void* runStackCall(void* arg) {
+    auto* call = static_cast<StackCall*>(arg);
+    call->fn(call->context);
+    return nullptr;
+}
+}  // namespace
+
+bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context) {
+    // Chore F6-1: libstdc++/libc++ std::regex recurses once per matched character; the caller sizes the stack from the
+    // input length. The stack is reserved address space (mmap), committed only as the recursion touches it.
+    const long page = ::sysconf(_SC_PAGESIZE);
+    const std::size_t pageSize = page > 0 ? static_cast<std::size_t>(page) : 4096;
+    std::size_t size = stackBytes < static_cast<std::size_t>(PTHREAD_STACK_MIN) ? static_cast<std::size_t>(PTHREAD_STACK_MIN) : stackBytes;
+    size = (size + pageSize - 1) / pageSize * pageSize;
+    pthread_attr_t attr;
+    if (::pthread_attr_init(&attr) != 0) return false;
+    StackCall call{fn, context};
+    pthread_t thread;
+    const bool started = ::pthread_attr_setstacksize(&attr, size) == 0 && ::pthread_create(&thread, &attr, &runStackCall, &call) == 0;
+    ::pthread_attr_destroy(&attr);
+    if (!started) return false;
+    return ::pthread_join(thread, nullptr) == 0;
 }
 
 struct NamedProcessLock::Impl {

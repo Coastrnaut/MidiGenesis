@@ -7,6 +7,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QTcpServer>
+#include <QTcpSocket>
 #include <QtTest>
 
 #include <map>
@@ -62,13 +63,19 @@ public:
     QString backendName() const override { return "memory (test)"; }
 };
 
-quint16 unusedPort() {
-    QTcpServer s;
-    s.listen(QHostAddress::LocalHost, 0);
-    const quint16 p = s.serverPort();
-    s.close();
-    return p;
-}
+// A loopback port bound for the whole test and never listening: a connection to it is refused, and no other process
+// can take it meanwhile. A port freed after QTcpServer::listen could be reused at once by a mock server of a test running
+// in parallel, which accepted the request and never answered (macos-ci: listCompatibleModels gave Timeout after 10 s).
+class RefusingPort {
+public:
+    RefusingPort() { bound_ = socket_.bind(QHostAddress::LocalHost, 0, QAbstractSocket::DontShareAddress); }
+    bool bound() const { return bound_ && socket_.localPort() != 0; }
+    quint16 port() const { return socket_.localPort(); }
+
+private:
+    QTcpSocket socket_;
+    bool bound_ = false;
+};
 }  // namespace
 
 class TestLocalCompatible : public QObject {
@@ -251,8 +258,10 @@ void TestLocalCompatible::offlineMakesZeroConnections() {
 }
 
 void TestLocalCompatible::noServerRunningIsTyped() {
+    const RefusingPort closed;
+    QVERIFY(closed.bound());
     LlmEndpointConfig c;
-    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(unusedPort());
+    c.baseUrl = QString("http://127.0.0.1:%1/v1").arg(closed.port());
     c.model = "test-model-b";
     // Windows retries a refused loopback connection for about 2 s before reporting it; the timeout leaves room for
     // that so the result is the typed "connection failed" rather than a timeout.

@@ -455,7 +455,8 @@ struct Child::Impl {
     }
 };
 
-Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd)
+Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd,
+             const std::filesystem::path& stdinFile)
     : impl_(std::make_unique<Impl>()) {
     if (argv.empty()) throw std::runtime_error("cannot start an empty command");
     // Everything the child needs is prepared before fork.
@@ -471,6 +472,7 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
         envp.push_back(nullptr);
     }
     const std::string dir = cwd.empty() ? std::string() : cwd.string();
+    const std::string inPath = stdinFile.empty() ? std::string("/dev/null") : stdinFile.string();
 
     int outPipe[2], errPipe[2], failPipe[2];
     if (cloexecPipe(outPipe) != 0) throw std::runtime_error("cannot create pipes");
@@ -490,7 +492,7 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
     }
     if (pid == 0) {
         // child: only async-signal-safe calls until exec
-        const int nul = open("/dev/null", O_RDONLY);
+        const int nul = open(inPath.c_str(), O_RDONLY);
         if (nul >= 0) dup2(nul, 0);
         dup2(outPipe[1], 1);
         dup2(errPipe[1], 2);
@@ -663,6 +665,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     (void)recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     close(c);
     return true;
+}
+
+int childBound(double seconds) {
+    const auto s = loopbackSocket();
+    sockaddr_in a = loopbackAddr(0);
+    if (bind(s, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0) return 1;
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    close(s);
+    return 0;
 }
 
 }  // namespace mg::repo_check::offline

@@ -1,0 +1,29 @@
+{
+ "command": "revision show",
+ "content_hash": "9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "author": "user",
+  "author_type": "user",
+  "branch": "brn_01a25312-6af4-7d49-b13b-998ae272882c",
+  "branch_name": "main",
+  "content_hash": "9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+  "created_at": "2026-12-08T00:34:06.256Z",
+  "notes": 1729,
+  "operation": "mgl_compile",
+  "parents": [
+   "rev_01a25312-6af9-7743-ba06-3dec595f9d31"
+  ],
+  "reason": "plan apply --mgl rock.mgl (studio cli)",
+  "revision": "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+  "role": "",
+  "score_hash": "c9e00ca1f7429a67902e3497482b479028a106eba33d9f2ca68eff3b63343ab3",
+  "sequence": 3,
+  "token": "w1-3-9a490dcc9bb24561655610d2062a6938e623ef40f8a0c499ec5008f00ec43b21",
+  "tracks": 5
+ },
+ "revision": "rev_01a25312-6d27-7562-87a7-384fa9abf771",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

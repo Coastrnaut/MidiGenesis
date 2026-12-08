@@ -290,7 +290,8 @@ struct Child::Impl {
     }
 };
 
-Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd)
+Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd,
+             const std::filesystem::path& stdinFile)
     : impl_(std::make_unique<Impl>()) {
     SECURITY_ATTRIBUTES sa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
     HANDLE outWrite = nullptr, errWrite = nullptr;
@@ -298,7 +299,13 @@ Child::Child(const std::vector<std::string>& argv, const std::optional<Env>& env
         throw std::runtime_error("cannot create pipes");
     SetHandleInformation(impl_->outRead, HANDLE_FLAG_INHERIT, 0);
     SetHandleInformation(impl_->errRead, HANDLE_FLAG_INHERIT, 0);
-    HANDLE nul = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+    HANDLE nul = CreateFileW(stdinFile.empty() ? L"NUL" : stdinFile.wstring().c_str(), GENERIC_READ,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
+    if (!stdinFile.empty() && nul == INVALID_HANDLE_VALUE) {
+        CloseHandle(outWrite);
+        CloseHandle(errWrite);
+        throw std::runtime_error("cannot open the stdin file");
+    }
     STARTUPINFOW si{};
     si.cb = sizeof si;
     si.dwFlags = STARTF_USESTDHANDLES;
@@ -467,6 +474,15 @@ bool connectOnce(int p, double timeoutSeconds) {
     recv(c, &b, 1, 0);  // the sink closes at once; a reset or a timeout ends the read as well
     closesocket(c);
     return true;
+}
+
+int childBound(double seconds) {
+    const auto s = loopbackSocket();
+    sockaddr_in a = loopbackAddr(0);
+    if (bind(s, reinterpret_cast<sockaddr*>(&a), sizeof a) != 0) return 1;
+    std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<long long>(seconds * 1000.0)));
+    closesocket(s);
+    return 0;
 }
 
 }  // namespace mg::repo_check::offline

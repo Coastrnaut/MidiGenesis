@@ -1,0 +1,55 @@
+{
+ "command": "lab arm",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "arm": "P-text",
+  "bars": 160,
+  "constraint_set": {
+   "conflicts": [],
+   "duration_seconds": null,
+   "genre": null,
+   "instruments": [
+    "piano"
+   ],
+   "key": "D minor",
+   "meter": null,
+   "mood": null,
+   "tempo": null
+  },
+  "defaulted": [
+   "genre",
+   "tempo",
+   "meter"
+  ],
+  "manifest": {
+   "arm": "P-text",
+   "engine_version": "midigenesis 0.1.0",
+   "generate_preset": null,
+   "generate_tempo": null,
+   "genre_hint": null,
+   "grammar": "current",
+   "prompt": "A slow piano reverie in D minor that rises to one hopeful climax and fades out",
+   "prompt_id": "P001",
+   "provider_calls": 0,
+   "seed": 2026,
+   "tempo_hint": null
+  },
+  "midi_hash_basis": "smf_v3 (midigenesis generate)",
+  "midi_sha256": "69a8f085ca6c6f7540d3402cf7598de686713fa72edc4474bed1f318bc73e582",
+  "notes": 4954,
+  "out": {
+   "bytes": 42791,
+   "file": "arm.mid",
+   "format": "midi",
+   "sha256": "69a8f085ca6c6f7540d3402cf7598de686713fa72edc4474bed1f318bc73e582",
+   "written": true
+  },
+  "smf_sha256": "69a8f085ca6c6f7540d3402cf7598de686713fa72edc4474bed1f318bc73e582",
+  "tracks": 5
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -10,6 +10,7 @@ with the slot's binaries (a dry run, never of record; skipped without midigenesi
 import ast
 import importlib.util
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -17,7 +18,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "runner"))
 import entry_plant as EP  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e31" / "analysis.py"
+# MG-937 (B2, Round 7 M2): the pre-migration analysis from the oracle export (tests/evidence/entries/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e31" / "analysis.py"
 sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))
 RATES = {"A_better": {"A": 0.30, "B": 0.10, "C": 0.05}, "tie": {"A": 0.10, "B": 0.10, "C": 0.05},
          "A_worse": {"A": 0.00, "B": 0.20, "C": 0.05}}

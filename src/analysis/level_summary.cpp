@@ -196,7 +196,7 @@ struct Row {
 // cluster_bootstrap_ci: clusters with replacement, then units inside each drawn cluster.
 template <class T>
 Row clusterBootstrap(const std::vector<std::vector<T>>& clusters, const std::function<double(const std::vector<T>&)>& stat,
-                     int resamples, std::uint64_t seed) {
+                     int resamples, std::uint64_t seed, std::vector<std::int64_t>* counts = nullptr) {
     std::vector<std::vector<T>> cl;
     std::vector<T> units;
     for (const auto& c : clusters)
@@ -206,6 +206,7 @@ Row clusterBootstrap(const std::vector<std::vector<T>>& clusters, const std::fun
         }
     Row row;
     if (units.empty()) return row;
+    if (counts) counts->push_back(static_cast<std::int64_t>(cl.size()));  // stats.CLUSTER_BOOTSTRAPS (MG-721)
     RandomStream rng(seed);
     std::vector<double> vals;
     for (int r = 0; r < resamples; ++r) {
@@ -400,14 +401,14 @@ Result<Records> plantLevelSet(const std::vector<std::pair<std::string, Compositi
     return recs;
 }
 
-Json levelManifest(const Records& recs) {
+Json levelManifest(const Records& recs, const Options& opt) {
     Json entries = Json::array();
     for (const auto& [name, rec] : recs) {
         if (rec.status != "ok") continue;
         for (const auto& [c, hs] : rec.hashes) {
             std::string outs;
             for (int lvl = 0; lvl < kLevels; ++lvl)
-                for (std::uint64_t s : kSeeds) {
+                for (std::uint64_t s : opt.seeds) {
                     std::optional<std::string> h;
                     auto si = hs.find(s);
                     if (si != hs.end()) {
@@ -420,7 +421,7 @@ Json levelManifest(const Records& recs) {
             const auto pc = rec.planted.find(c);
             for (int lvl = 0; lvl < kLevels; ++lvl) {
                 Json row = Json::array();
-                for (std::uint64_t s : kSeeds) {
+                for (std::uint64_t s : opt.seeds) {
                     Json v;
                     if (pc != rec.planted.end()) {
                         auto li = pc->second.find(lvl);
@@ -444,7 +445,7 @@ Json levelManifest(const Records& recs) {
         }
     }
     Json seeds = Json::array();
-    for (auto s : kSeeds) seeds.push(std::to_string(s));
+    for (auto s : opt.seeds) seeds.push(std::to_string(s));
     Json m = Json::object();
     m["schema"] = "midigenesis.r6.construct_levels.v1";
     m["seeds"] = seeds;
@@ -522,10 +523,10 @@ struct Verdict {
     double lo = kNan, hi = kNan;
 };
 
-Verdict verdictOf(const std::vector<double>& perSong) {
+Verdict verdictOf(const std::vector<double>& perSong, int resamples) {
     if (perSong.size() < 2)
         return {"not_estimable", perSong.empty() ? std::nullopt : std::optional<double>(stats::median(perSong)), kNan, kNan};
-    const auto [lo, hi] = stats::percentileBootstrapMedian(perSong, kResamples, kBootstrapSeed);
+    const auto [lo, hi] = stats::percentileBootstrapMedian(perSong, resamples, kBootstrapSeed);
     const double med = stats::median(perSong);
     if (med >= kThreshold && lo > 0) return {"holds", med, lo, hi};
     if (lo <= kThreshold && kThreshold <= hi) return {"undetermined", med, lo, hi};
@@ -562,7 +563,8 @@ std::vector<double> valuesAt(const LevelSeries* s, int lvl) {
 }
 
 // cluster_rows: monotonicity and known-groups rows of one metric (intervals only from minClusters songs on).
-ClusterRows clusterRows(const std::map<std::string, const SongRecord*>& ok, const std::string& c, const std::string& m, int d, int minClusters) {
+ClusterRows clusterRows(const std::map<std::string, const SongRecord*>& ok, const std::string& c, const std::string& m, int d, int minClusters, const Options& opt) {
+    const int resamples = opt.resamples;
     std::vector<std::pair<std::string, const LevelSeries*>> series;
     for (const auto& [n, r] : ok) {
         if (contains(r->dropped, c)) continue;
@@ -599,7 +601,7 @@ ClusterRows clusterRows(const std::map<std::string, const SongRecord*>& ok, cons
                 for (double x : xs) cl.push_back({static_cast<double>(lvl), x});
             clusters.push_back(cl);
         }
-        out.rho = stats::clusterBootstrap<LvPair>(clusters, pairsRho, kResamples, kBootstrapSeed);
+        out.rho = stats::clusterBootstrap<LvPair>(clusters, pairsRho, resamples, kBootstrapSeed, opt.clusterCounts);
         if (!std::isnan(out.rho.estimate) && clusters.size() < 2) out.rho.lo = out.rho.hi = kNan;
         for (const auto& [song, s] : bySong) {
             std::vector<int> lv;
@@ -634,8 +636,8 @@ ClusterRows clusterRows(const std::map<std::string, const SongRecord*>& ok, cons
             for (double v : stats::finite(lo)) cl.push_back({false, v});
             if (!cl.empty()) kg.push_back(cl);
         }
-        out.auc = stats::clusterBootstrap<Tagged>(kg, [](const std::vector<Tagged>& u) { return groupedAuc(u, false); }, kResamples, kBootstrapSeed);
-        out.delta = stats::clusterBootstrap<Tagged>(kg, [](const std::vector<Tagged>& u) { return groupedAuc(u, true); }, kResamples, kBootstrapSeed);
+        out.auc = stats::clusterBootstrap<Tagged>(kg, [](const std::vector<Tagged>& u) { return groupedAuc(u, false); }, resamples, kBootstrapSeed, opt.clusterCounts);
+        out.delta = stats::clusterBootstrap<Tagged>(kg, [](const std::vector<Tagged>& u) { return groupedAuc(u, true); }, resamples, kBootstrapSeed, opt.clusterCounts);
         if (kg.size() < 2) out.auc.lo = out.auc.hi = out.delta.lo = out.delta.hi = kNan;
         return out;
     }
@@ -703,7 +705,7 @@ Json songRows(const std::string& stratum, const Records& recs) {
     return rows;
 }
 
-Json metricRows(const std::string& stratum, const Records& recs, int minClusters) {
+Json metricRows(const std::string& stratum, const Records& recs, int minClusters, const Options& opt) {
     const auto ok = okRecords(recs);
     struct P {
         std::string c, m;
@@ -723,8 +725,8 @@ Json metricRows(const std::string& stratum, const Records& recs, int minClusters
         std::vector<double> perSong;
         for (const auto& [n, r] : ok)
             if (auto x = signedRho(*r, p.c, p.m, p.d)) perSong.push_back(*x);
-        const Verdict v = verdictOf(perSong);
-        const ClusterRows cr = clusterRows(ok, p.c, p.m, p.d, minClusters);
+        const Verdict v = verdictOf(perSong, opt.resamples);
+        const ClusterRows cr = clusterRows(ok, p.c, p.m, p.d, minClusters, opt);
         Json leak = Json::object();
         std::optional<double> leakMax;
         for (const auto& other : constructs) {
@@ -772,8 +774,8 @@ Json metricRows(const std::string& stratum, const Records& recs, int minClusters
     return out;
 }
 
-Json summary(const std::string& stratum, const Records& recs, int minClusters) {
-    const Json metrics = metricRows(stratum, recs, minClusters);
+Json summary(const std::string& stratum, const Records& recs, int minClusters, const Options& opt) {
+    const Json metrics = metricRows(stratum, recs, minClusters, opt);
     Json controls = Json::array(), held = Json::array();
     std::map<std::string, std::int64_t> counts = {{"holds", 0}, {"fails", 0}, {"undetermined", 0}, {"not_estimable", 0}};
     for (const auto& r : metrics.asArray()) {

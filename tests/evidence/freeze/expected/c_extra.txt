@@ -1,0 +1,5 @@
+exit=7
+error: E10: entry sha256 2a4ab41a119649c9baeb339972426d2b096899c090b3f2f18131b5417ade613d != Index None
+error: E10: entry sha256 2a4ab41a119649c9baeb339972426d2b096899c090b3f2f18131b5417ade613d != frozen None
+error: scripts/experiments/multiplicity_registry.json: differs from the registry regenerated from the entries (never hand-edited)
+error: scripts/experiments/multiplicity_registry.json: sha256 74de9e0a0f476d8878712e830734a78d5a7c89588b25f6821c97f8e77d3af15e != frozen d1a0613a8a30ebed016d077a3045cd5e87223fa92149240d53df3b7492afc54c and no deviation entry names it

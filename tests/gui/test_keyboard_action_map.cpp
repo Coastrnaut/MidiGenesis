@@ -65,11 +65,24 @@ void driveAccessPath(QMainWindow& w, const QString& path) {
     QVERIFY2(parts.size() >= 2 && parts.front().startsWith("Alt+"), qPrintable(path));
     const QKeySequence first = QKeySequence::fromString(parts.front(), QKeySequence::PortableText);
     QTest::keyClick(w.menuBar(), static_cast<Qt::Key>(first[0].key()), Qt::AltModifier);
+    settle();
+    // F6-5: under Linux offscreen (Fusion) Alt+<access key> only highlights the menu title and opens no menu; the
+    // keyboard then opens the highlighted menu with Down, as on a desktop menu bar. Where the access key already opened
+    // the menu (Windows) this step does not run, so the Windows path is unchanged.
+    if (!QApplication::activePopupWidget() && w.menuBar()->activeAction()) {
+        QTest::keyClick(w.menuBar(), Qt::Key_Down);
+        settle();
+    }
     for (int i = 1; i < parts.size(); ++i) {
         QWidget* popup = QApplication::activePopupWidget();
         QVERIFY2(popup, qPrintable(QString("no open menu at step %1 of %2").arg(i).arg(path)));
         QTest::keyClick(popup, static_cast<Qt::Key>(QKeySequence::fromString(parts[i])[0].key()));
         settle();
+        // F6-5: a submenu reached by its access key opens after the style's submenu delay under Linux offscreen
+        // (Fusion); wait for it before the next key. Where it opened at once (Windows) the wait returns immediately.
+        if (auto* m = qobject_cast<QMenu*>(popup); m && QApplication::activePopupWidget() == m && m->activeAction() &&
+                                                    m->activeAction()->menu())
+            QTest::qWaitFor([m] { return QApplication::activePopupWidget() != m; }, 2000);
     }
     QVERIFY2(!QApplication::activePopupWidget(), qPrintable("menu still open after " + path));
 }

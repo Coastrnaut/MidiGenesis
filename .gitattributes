@@ -142,6 +142,12 @@ tests/evidence/** -text
 # MG-929: the synthetic frozen level set is hashed byte for byte (E43 freeze_check reads raw bytes)
 tests/r7/validity_sets/fixtures/mg929/** -text
 tests/fixtures/r7/** -text
+# MG-913 planted corpus roots: census files_sha256 values are taken over the exact bytes
+tests/fixtures/r7/corpus/** -text
+# MG-914 freeze fixtures: entry, frozen.json and registry hashes are taken over the exact LF bytes
+tests/evidence/freeze/** -text
+tests/evidence/runner/** -text
+tests/evidence/build_record/** -text
 # MG-934 real studio captures (condition 9): manifest.json pins the SHA-256 of the exact LF bytes
 tests/evidence/entries/e59/real/*.json -text
 # Chore C42/CRLF finding (WSL trial 2026-12-07): the R7 plan/lab/smf oracles and the pin manifest pin the SHA-256 of the
@@ -159,3 +165,4 @@ tests/fixtures/mgl/harmony/pickup_compound.mgl text eol=crlf
 tests/fixtures/mgl/**/*.mgl text eol=crlf
 tests/fixtures/mgl/**/*.json text eol=crlf
 tests/fixtures/mgl/corpus/songs/** !text !eol
+tests/evidence/entries/m3/real/*.json -text

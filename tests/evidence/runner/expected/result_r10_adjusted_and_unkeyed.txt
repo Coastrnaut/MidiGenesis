@@ -1,0 +1,11 @@
+exit=0
+{
+  "cluster_reason": null,
+  "entry": "E02",
+  "outcome": "invalid",
+  "problems": [
+    "primary.holm_p: adjusted value is not recorded by the runner (raw p only; adjustment runs in R6-090)",
+    "secondaries.0.p_raw: secondary p-value without an id"
+  ],
+  "schema": "mg.evidence.result_check/1"
+}

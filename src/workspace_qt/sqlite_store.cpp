@@ -1861,6 +1861,9 @@ Result<std::unique_ptr<SqliteWorkspaceStore>> SqliteWorkspaceStore::open(const s
     impl->owner = std::this_thread::get_id();
     impl->readOnly = options.readOnly;
     impl->path = qpath;
+    // Chore F6-3: -wal/-shm left read-only by a read-only period (POSIX SQLite copies the database's mode bits to the
+    // sidecars it creates) get the database's bits back before a writable open; Windows: nothing to do (the seam).
+    if (!options.readOnly) (void)mg::platform::restoreSqliteSidecarWriteAccess(pathFromUtf8(qpath.toUtf8().toStdString()));
     {
         QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), impl->conn);
         db.setDatabaseName(qpath);

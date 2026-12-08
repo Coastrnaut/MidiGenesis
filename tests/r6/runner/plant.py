@@ -108,8 +108,11 @@ class Planted:
         return p
 
     def git(self, *args):
+        # MG-950: fixed commit dates, so two plantings of the same tree get the same commit (the two tools' resume
+        # runs then share driving_commit and can compare content roots)
+        env = dict(os.environ, GIT_AUTHOR_DATE="2026-12-01T00:00:00Z", GIT_COMMITTER_DATE="2026-12-01T00:00:00Z")
         return subprocess.run(["git", *GIT_ID, "-C", str(self.root), *args], capture_output=True, text=True,
-                              timeout=120)
+                              timeout=120, env=env)
 
     def commit(self):
         if not (self.root / ".git").is_dir():

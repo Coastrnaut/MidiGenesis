@@ -5,6 +5,7 @@ repository's runner on a planted root with the slot's binaries (a dry run, never
 import ast
 import importlib.util
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -18,7 +19,8 @@ sys.path.insert(0, str(EP.REPO / "scripts" / "experiments"))  # stats.py, smf.py
 import freeze  # noqa: E402
 import run_experiment as RE  # noqa: E402
 
-ANALYSIS = EP.REPO / "scripts" / "experiments" / "e03" / "analysis.py"
+# MG-938 (B2): the pre-migration analysis from the oracle export (tests/evidence/entries/m3/CMakeLists.txt)
+ANALYSIS = Path(os.environ["MG_R7_ORACLE"]) / "scripts" / "experiments" / "e03" / "analysis.py"
 SONG_DIR = "tests/fixtures/r6/main/songs"
 
 

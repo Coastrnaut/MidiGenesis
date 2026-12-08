@@ -84,6 +84,14 @@ std::filesystem::path noFollowTempDirectory(std::error_code& ec);
 // and other POSIX targets: `path` unchanged and `refusedLink` empty (src/platform/nofollow_passthrough.cpp).
 std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::string& refusedLink);
 
+// SQLite sidecars after a read-only period (chore F6-3). SQLite's unix VFS (Linux, macOS) creates "<db>-wal" and
+// "<db>-shm" with the permission bits of the database file and leaves them after the last connection closes, so
+// sidecars made while the database was read-only (mode 0444) stay read-only after its write bits come back, and every
+// later write fails (ws.store.io). Gives each existing sidecar the database file's permission bits when the database
+// is writable by this process and the sidecar is not; returns the sidecars changed (empty when nothing was needed or
+// possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
+std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
+
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely
 // (NUL, CR, LF anywhere; on Windows also `"` and `%`).
@@ -153,6 +161,19 @@ ProcessMemory processMemory();
 // Installed physical memory in bytes; nullopt when unknown. Windows: GlobalMemoryStatusEx ullTotalPhys. POSIX:
 // sysconf(_SC_PHYS_PAGES) * sysconf(_SC_PAGESIZE).
 std::optional<std::int64_t> physicalMemoryBytes();
+
+// ---- deep recursion (chore F6-1) ---------------------------------------------------------------------------------
+// True when the platform's std::regex bounds its own work: the MSVC library throws regex_error (error_complexity or
+// error_stack) instead of recursing without limit. libstdc++ and libc++ (POSIX) recurse once per matched character
+// and overflow the thread stack on long input (about 10,000 characters per 8 MiB), so callers that match untrusted
+// text bound the input and run the match through runWithStack.
+inline constexpr bool kRegexBoundsItsComplexity = kWindows;
+
+// Runs `fn` on a new thread whose stack holds at least `stackBytes`, waits for it and returns true; false (fn not run)
+// when such a thread cannot be started. Windows: runs `fn` on the calling thread and returns true (the regex callers
+// use it only when kRegexBoundsItsComplexity is false). POSIX: pthread_attr_setstacksize (page-rounded) and join;
+// the stack is reserved address space, committed only as it is used. `fn` must not throw.
+bool runWithStack(std::size_t stackBytes, void (*fn)(void*), void* context);
 
 // The compiler that built the platform library, for report metadata: "MSVC <_MSC_FULL_VER>" (as the benches wrote it,
 // also under clang-cl), "Clang <major.minor.patch>", "GCC <major.minor.patch>", otherwise "unknown".

@@ -1,0 +1,23 @@
+# MG-967 test_workspace_schema (D1): old = Python unittest on Python's sqlite3, new = C++ program on Qt's SQLite
+# engine (@QT_TESTS@). Planted roots @WORK@/sch_<group> (mutation-run.cmake): one text change per group in the DDL or
+# the fixtures; each holds a copy of the old harness, which finds its root from its own path.
+# id|kind|old command|old condition|new command|new condition
+base-1|baseline|@PYTHON@ -I @SRC@/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @SRC@|pass=workspace_schema_oracle: OK
+base-2|baseline|@PYTHON@ -I @WORK@/sch_ok/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_ok|pass=workspace_schema_oracle: OK
+tables-inv-1|mutation|@PYTHON@ -I @WORK@/sch_tables/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_tables|pass=workspace_schema_oracle: OK
+fkindex-inv-1|mutation|@PYTHON@ -I @WORK@/sch_fkindex/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_fkindex|pass=workspace_schema_oracle: OK
+seed-inv-1|mutation|@PYTHON@ -I @WORK@/sch_seed/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_seed|pass=workspace_schema_oracle: OK
+negative-inv-1|mutation|@PYTHON@ -I @WORK@/sch_negative/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_negative|pass=workspace_schema_oracle: OK
+fixtures-inv-1|mutation|@PYTHON@ -I @WORK@/sch_fixtures/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_fixtures|pass=workspace_schema_oracle: OK
+m0005-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0005/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0005|pass=workspace_schema_oracle: OK
+m0006-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0006/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0006|pass=workspace_schema_oracle: OK
+m0007-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0007/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0007|pass=workspace_schema_oracle: OK
+m0008-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0008/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0008|pass=workspace_schema_oracle: OK
+m0010-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0010/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0010|pass=workspace_schema_oracle: OK
+m0009-inv-1|mutation|@PYTHON@ -I @WORK@/sch_m0009/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_m0009|pass=workspace_schema_oracle: OK
+pinned-inv-1|mutation|@PYTHON@ -I @WORK@/sch_pinned/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_pinned|pass=workspace_schema_oracle: OK
+v1v2-inv-1|mutation|@PYTHON@ -I @WORK@/sch_v1v2/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_v1v2|pass=workspace_schema_oracle: OK
+v2v3-inv-1|mutation|@PYTHON@ -I @WORK@/sch_v2v3/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_v2v3|pass=workspace_schema_oracle: OK
+transcript-inv-1|mutation|@PYTHON@ -I @WORK@/sch_transcript/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_transcript|pass=workspace_schema_oracle: OK
+audit-inv-1|mutation|@PYTHON@ -I @WORK@/sch_audit/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_audit|pass=workspace_schema_oracle: OK
+budget-inv-1|mutation|@PYTHON@ -I @WORK@/sch_budget/tests/scripts/test_workspace_schema.py|pass=workspace_schema_oracle: OK|@QT_TESTS@ workspace_schema_oracle --root @WORK@/sch_budget|pass=workspace_schema_oracle: OK

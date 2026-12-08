@@ -1,0 +1,62 @@
+{
+ "command": "auto album",
+ "ok": true,
+ "result": {
+  "checks": [
+   {
+    "faults": [
+     {
+      "code": "auto.album.duplicate",
+      "raw_code": "album.duplicate:t1",
+      "repair_target": "track",
+      "source": "album:duplicates",
+      "where": {
+       "kind": "album_track",
+       "track": "t6"
+      }
+     },
+     {
+      "code": "auto.album.duplicate",
+      "raw_code": "album.duplicate:t2",
+      "repair_target": "track",
+      "source": "album:duplicates",
+      "where": {
+       "kind": "album_track",
+       "track": "t3"
+      }
+     }
+    ],
+    "items": {
+     "duplicate:t1:t2": true,
+     "duplicate:t1:t3": true,
+     "duplicate:t1:t4": true,
+     "duplicate:t1:t5": true,
+     "duplicate:t1:t6": false,
+     "duplicate:t2:t3": false,
+     "duplicate:t2:t4": true,
+     "duplicate:t2:t5": true,
+     "duplicate:t2:t6": true,
+     "duplicate:t3:t4": true,
+     "duplicate:t3:t5": true,
+     "duplicate:t3:t6": true,
+     "duplicate:t4:t5": true,
+     "duplicate:t4:t6": true,
+     "duplicate:t5:t6": true
+    },
+    "round": 0,
+    "satisfied": 13
+   }
+  ],
+  "evaluations": 7,
+  "log_run": 1,
+  "outcome": "patience",
+  "track_branches": [
+   "auto-album/run-1/t1",
+   "auto-album/run-1/t2",
+   "auto-album/run-1/t3",
+   "auto-album/run-1/t4",
+   "auto-album/run-1/t5",
+   "auto-album/run-1/t6"
+  ]
+ }
+}

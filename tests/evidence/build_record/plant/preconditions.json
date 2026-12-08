@@ -1,0 +1,9 @@
+{
+  "ids": [
+    {
+      "id": "MG-003",
+      "why": "planted later precondition"
+    }
+  ],
+  "schema": "midigenesis.r6.evidence_build_preconditions.v1"
+}

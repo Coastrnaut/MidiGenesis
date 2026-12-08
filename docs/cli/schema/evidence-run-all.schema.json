@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://midigenesis.local/schema/evidence-run-all.schema.json",
+  "title": "mg_evidence run-all documents (MG-950, Round 7)",
+  "description": "evidence.py run-all in C++: the --dry-run plan, the run summary (also for a failed registry check, with entries_run 0), the stale_journal summary, and resume.json written beside a resumed run.",
+  "oneOf": [
+    {"$ref": "#/$defs/plan"},
+    {"$ref": "#/$defs/summary"},
+    {"$ref": "#/$defs/resume"}
+  ],
+  "$defs": {
+    "plan": {
+      "type": "object",
+      "required": ["schema", "registry_entries", "order", "only", "rerun_all", "entries"],
+      "properties": {
+        "schema": {"const": "midigenesis.r6.evidence_plan.v1"},
+        "registry_entries": {"type": "integer"},
+        "order": {"type": "array", "items": {"type": "string"}},
+        "only": {"type": ["string", "null"]},
+        "rerun_all": {"type": "boolean"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "depends_on", "cost", "decision", "reason"],
+            "properties": {
+              "decision": {"enum": ["entry_hash_mismatch", "not_run", "blocked", "reuse", "run"]}
+            }
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["schema", "outcome"],
+      "properties": {
+        "schema": {"const": "midigenesis.r6.evidence_summary.v1"},
+        "run_id": {"type": "string"},
+        "out": {"type": "string"},
+        "outcome": {"enum": ["complete", "run_failed", "entry_hash_mismatch", "selfcheck_failed", "stale_journal"]},
+        "reason": {"type": "string"},
+        "mode": {"enum": ["dev", "registered"]},
+        "entries_run": {"const": 0},
+        "counts": {"type": "object"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "status"],
+            "properties": {
+              "status": {"enum": ["ran", "reused", "not_run", "failed", "blocked_by", "entry_hash_mismatch"]}
+            }
+          }
+        }
+      }
+    },
+    "resume": {
+      "type": "object",
+      "required": ["schema", "records", "torn", "reused", "rerun", "first_rerun", "removed", "verify", "deviations"],
+      "properties": {
+        "schema": {"const": "midigenesis.r6.resume.v1"},
+        "records": {"type": "integer"},
+        "torn": {"type": ["object", "null"]},
+        "reused": {"type": "array", "items": {"type": "string"}},
+        "rerun": {"type": "array", "items": {"type": "string"}},
+        "first_rerun": {"type": ["object", "null"]},
+        "removed": {"type": "array", "items": {"type": "string"}},
+        "verify": {"type": "boolean"},
+        "deviations": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

@@ -42,7 +42,7 @@ MG-930 (its T003-T006), then `git merge main` and reconfigure `cmake --preset wi
 
 ## Phase 6: Polish
 
-- [ ] T020 `freeze --check` OK with entry text, claim-table rules, multiplicity registry, decision-rules.md and pre-run rows byte-unchanged; final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
+- [X] T020 `freeze --check` OK with entry text, claim-table rules, multiplicity registry, decision-rules.md and pre-run rows byte-unchanged; final `git merge main`, one full Release ctest through the token (`-j 8 --timeout 900`), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked; evidence notes in quickstart.md
 
 ## Phase 7: Lead and research rulings of 2026-12-07 (new tasks; relayed by the lead)
 

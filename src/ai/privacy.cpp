@@ -7,10 +7,12 @@
 #include <cstdio>
 #include <map>
 #include <mutex>
+#include <optional>
 #include <regex>
 #include <sstream>
 
 #include "midigenesis/ai/context_scope.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/theory/theory.h"
 
 namespace mg::ai {
@@ -121,6 +123,25 @@ void clearSessionSecrets() {
 
 namespace {
 constexpr std::size_t kMaxRedactableRun = 256;  // MG-488: longer unbroken runs are replaced when a pattern fails
+// F6-1 (POSIX only, see redactText): the stack for one regex attempt. Measured on glibc 2.39 (GCC 13, Clang 18): a
+// match costs under 840 bytes of stack per character; 2 KiB per character plus a base leaves a wide margin. Text over
+// kMaxDeepRegexText characters (a 2 GiB stack reservation) is treated as a failed pass.
+constexpr std::size_t kDeepRegexBaseStack = std::size_t(16) << 20;
+constexpr std::size_t kDeepRegexStackPerChar = 2048;
+constexpr std::size_t kMaxDeepRegexText = std::size_t(1) << 20;
+
+// The characters that end a run (MG-488 shortening).
+bool runSeparator(unsigned char ch) {
+    return std::isspace(ch) || ch == '"' || ch == '\'' || ch == '<' || ch == '>' || ch == '|' || ch == ',' || ch == ';';
+}
+[[maybe_unused]] std::size_t longestRun(const std::string& t) {  // used only where kRegexBoundsItsComplexity is false
+    std::size_t best = 0, run = 0;
+    for (const char c : t) {
+        run = runSeparator(static_cast<unsigned char>(c)) ? 0 : run + 1;
+        if (run > best) best = run;
+    }
+    return best;
+}
 }  // namespace
 
 std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionReport* report) {
@@ -176,10 +197,43 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
         t = replaceAll(t, absUnix, "[path]", &r.paths, 1);
         return t;
     };
+    // F6-1: one attempt of the passes; nullopt where the Windows library throws regex_error. libstdc++ and libc++ do
+    // not throw: they recurse once per matched character and overflow the stack on long input (a crash, found on
+    // Linux). There the long-run rule decides what an error_complexity decides on Windows, and the passes run on a
+    // thread whose stack is sized from the text (platform::runWithStack); text too long for that is a failed pass.
+    auto attempt = [&regexPasses](const std::string& t) -> std::optional<std::string> {
+        if constexpr (platform::kRegexBoundsItsComplexity) {
+            try {
+                return regexPasses(t);
+            } catch (const std::regex_error&) {
+                return std::nullopt;
+            }
+        } else {
+            if (longestRun(t) > kMaxRedactableRun || t.size() > kMaxDeepRegexText) return std::nullopt;
+            struct Call {
+                decltype(regexPasses)* passes;
+                const std::string* in;
+                std::optional<std::string> out;
+            } call{&regexPasses, &t, std::nullopt};
+            const bool ran = platform::runWithStack(
+                kDeepRegexBaseStack + t.size() * kDeepRegexStackPerChar,
+                [](void* c) {
+                    auto* x = static_cast<Call*>(c);
+                    try {
+                        x->out = (*x->passes)(*x->in);
+                    } catch (...) {  // regex_error, bad_alloc: a failed pass, never an escape
+                        x->out.reset();
+                    }
+                },
+                &call);
+            if (!ran) return std::nullopt;
+            return std::move(call.out);
+        }
+    };
     const RedactionReport beforeRegex = r;
-    try {
-        s = regexPasses(s);
-    } catch (const std::regex_error&) {
+    if (auto first = attempt(s)) {
+        s = std::move(*first);
+    } else {
         r = beforeRegex;  // counts from the failed pass are discarded
         std::string shortened;
         std::size_t run = 0, runStart = 0;
@@ -193,7 +247,7 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
         };
         for (std::size_t i = 0; i < s.size(); ++i) {
             const unsigned char ch = static_cast<unsigned char>(s[i]);
-            if (std::isspace(ch) || ch == '"' || ch == '\'' || ch == '<' || ch == '>' || ch == '|' || ch == ',' || ch == ';') {
+            if (runSeparator(ch)) {
                 if (run) flush();
                 run = 0;
                 shortened += s[i];
@@ -203,9 +257,9 @@ std::string redactText(std::string_view text, const PrivacyPolicy& p, RedactionR
             }
         }
         if (run) flush();
-        try {
-            s = regexPasses(shortened);
-        } catch (const std::regex_error&) {
+        if (auto second = attempt(shortened)) {
+            s = std::move(*second);
+        } else {
             r = beforeRegex;
             s = "[text withheld: it could not be checked for private data]";
             ++r.secrets;

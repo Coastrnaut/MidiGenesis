@@ -1,0 +1,7 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "ok",
+  "problems": []
+}
+evidence build record: OK

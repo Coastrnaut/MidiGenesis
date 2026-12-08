@@ -74,7 +74,8 @@ endfunction()
 
 # Windows start failures under machine load (chore C8, 2026-12-06): a child that ends with 0xC0000142
 # (STATUS_DLL_INIT_FAILED) or 0xC000012D (STATUS_COMMITMENT_LIMIT) and printed nothing never ran its own code, so it
-# is started again, at most 3 starts in all (as tests/scripts/mg_unittest_parallel.py does). cli.r6_journeys failed
+# is started again, at most 3 starts in all (as the MG-966 subprocess helper tests/harness/subprocess.cpp does).
+# cli.r6_journeys failed
 # under parallel ctest and build load and passed alone. Any other exit, or a start failure after output, is kept.
 set(_JR_START_FAILURE "^Exit code 0[xX][cC]000(0142|012[dD])$")
 

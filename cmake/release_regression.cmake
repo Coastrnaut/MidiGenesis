@@ -18,7 +18,8 @@
 # proves the programs do not either). Release stays on HOLD: no tag, release or publication step.
 #
 # Internal sub-mode (the offline-smoke step): -DMG_RR_MODE=offline-smoke -DMG_RR_ZIP=<zip> -DMG_RR_EXE=<mg_repo_check>
-# -DMG_RR_MCP=<build-tree server> -DMG_RR_QT_BIN=<dir> -DMG_RR_OUT=<json> -DMG_RR_PYTHON=<python> -DMG_RR_ROOT=<repo>
+# -DMG_RR_MCP=<build-tree server> -DMG_RR_QT_BIN=<dir> -DMG_RR_OUT=<json> -DMG_RR_CORE_TESTS=<build-tree mg_core_tests>
+# -DMG_RR_ROOT=<repo> (the MCP step runs `mg_core_tests mcp_end_to_end`, MG-968)
 # extracts the CPack ZIP (unsafe paths and anything but one top-level directory refused, as before) and runs
 # `mg_repo_check offline-probe smoke --origin package` on its programs.
 cmake_minimum_required(VERSION 3.29)
@@ -79,9 +80,7 @@ if(MG_RR_MODE STREQUAL "offline-smoke")
     if(MG_RR_QT_BIN)
         list(APPEND cmd --qt-bin "${MG_RR_QT_BIN}")
     endif()
-    if(MG_RR_PYTHON)
-        list(APPEND cmd --python "${MG_RR_PYTHON}")
-    endif()
+    list(APPEND cmd --core-tests "${MG_RR_CORE_TESTS}")
     execute_process(COMMAND ${cmd} RESULT_VARIABLE rc)
     file(REMOVE_RECURSE "${extract}")
     if(NOT rc MATCHES "^[0-9]+$")
@@ -219,7 +218,8 @@ macro(step_command name)
         cache_value(qt_bin MG_QT_BIN_DIR)
         set(step_cmd "${CMAKE_COMMAND}" -DMG_RR_MODE=offline-smoke "-DMG_RR_ZIP=${zip}"
             "-DMG_RR_EXE=${build_dir}/Release/mg_repo_check.exe" "-DMG_RR_MCP=${mcp}" "-DMG_RR_QT_BIN=${qt_bin}"
-            "-DMG_RR_OUT=${OUT_DIR}/offline-smoke.json" "-DMG_RR_PYTHON=${MG_RR_PY}" "-DMG_RR_ROOT=${repo}"
+            "-DMG_RR_OUT=${OUT_DIR}/offline-smoke.json"
+            "-DMG_RR_CORE_TESTS=${build_dir}/Release/mg_core_tests.exe" "-DMG_RR_ROOT=${repo}"
             -P "${CMAKE_CURRENT_LIST_FILE}")
     endif()
     set(step_display "")

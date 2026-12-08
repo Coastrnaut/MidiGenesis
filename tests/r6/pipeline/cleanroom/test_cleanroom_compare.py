@@ -49,9 +49,10 @@ def preset_checks():
     return f
 
 
-def main():
-    f, got = preset_checks(), {}
-    write = "--write-golden" in sys.argv
+def one(tool):
+    """One pass with C.TOOL set; returns (failures, report texts by label)."""
+    f, got, texts = (preset_checks() if tool == "python" else []), {}, {}
+    write = "--write-golden" in sys.argv and tool == "python"
     tmp = Path(tempfile.mkdtemp(prefix="mg795c-"))
     try:
         for label, plant in (("identical", None), ("binary_hash", plant_binary), ("timestamps", plant_times)):
@@ -70,6 +71,7 @@ def main():
             if doc["mode"] != "compare" or doc["schema"] != "midigenesis.r6.cleanroom_report.v1":
                 f.append(f"{label}: mode/schema {doc['mode']} {doc['schema']}")
             js = (rep / "cleanroom-report.json").read_text(encoding="utf-8")
+            texts[label] = (rep / "cleanroom-report.json").read_bytes() + (rep / "cleanroom-report.md").read_bytes()
             if json.loads(js) != doc:
                 f.append(f"{label}: cleanroom-report.json differs from stdout")
             md = (rep / "cleanroom-report.md").read_text(encoding="utf-8")
@@ -92,6 +94,21 @@ def main():
             f.append("summaries differ from compare-golden.json")
     finally:
         cleanup_temp(tmp)
+    return f, texts
+
+
+def main():
+    """MG-953: every pass runs once per tool (evidence.py, and mg_evidence when --evidence is given); the two tools'
+    report files must be byte-identical. The OK line is printed only when both passes held."""
+    f, texts = [], {}
+    for tool in C.tools_from_args():
+        C.TOOL["name"] = tool
+        ft, texts[tool] = one(tool)
+        f += [f"{tool}: {x}" for x in ft]
+    if "evidence" in texts:
+        for label in sorted(set(texts["python"]) | set(texts["evidence"])):
+            if texts["python"].get(label) != texts["evidence"].get(label):
+                f.append(f"{label}: report files differ between evidence.py and mg_evidence")
     return C.PP.report(NAME, f, "identical, binary-hash-only and timestamp-only pairs; golden summaries; record presets resolve (C43)")
 
 

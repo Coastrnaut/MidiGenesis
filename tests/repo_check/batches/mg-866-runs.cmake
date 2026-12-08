@@ -28,7 +28,8 @@ endfunction()
 
 # MG-658 (R6-251): direct test of MG-641 FR-006 (no time stamp, absolute path or UUID-shaped id in journey records) and
 # SC-005 (two oracle regenerations byte-identical); regenerates into its own scratch folders (no shared files), the
-# process journey (MG-869c harness tests/scripts/round5_cli_journey.py) only where midigenesis_ws and Python are found.
+# process journey (`mg_core_tests round5_cli_journey`, converted from the Python harness by MG-968) only where
+# midigenesis_ws is built.
 # The Qt bin folder reaches the process journey through the PATH prepend every test gets (ENVIRONMENT_MODIFICATION),
 # where the former script added it for its child.
 # Offline: scripted mock providers only.
@@ -36,9 +37,6 @@ endfunction()
 set(_mg_866_journey_args --core-tests "$<TARGET_FILE:mg_core_tests>")
 if(TARGET midigenesis_ws)
     list(APPEND _mg_866_journey_args --ws "$<TARGET_FILE:midigenesis_ws>")
-endif()
-if(Python3_EXECUTABLE)
-    list(APPEND _mg_866_journey_args --python "${Python3_EXECUTABLE}")
 endif()
 if(MG_QT_BIN_DIR)
     list(APPEND _mg_866_journey_args --qt-bin "${MG_QT_BIN_DIR}")
