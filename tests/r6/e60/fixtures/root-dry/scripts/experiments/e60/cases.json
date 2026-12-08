@@ -1,0 +1,29 @@
+{
+ "cases": [
+  {
+   "case": "main-01#01",
+   "class": "stale_disjoint",
+   "note_rank": 0,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#02",
+   "class": "stale_conflict",
+   "note_rank": 3,
+   "workspace": "main-01"
+  },
+  {
+   "case": "main-01#03",
+   "class": "control",
+   "note_rank": 6,
+   "workspace": "main-01"
+  }
+ ],
+ "classes": [
+  "control",
+  "stale_disjoint",
+  "stale_conflict"
+ ],
+ "schema": "midigenesis.r6.e60_cases.v1",
+ "seed": 20261203
+}

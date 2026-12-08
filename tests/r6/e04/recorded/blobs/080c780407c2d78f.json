@@ -1,0 +1,137 @@
+{
+ "groups": [
+  {
+   "cases": [
+    {
+     "id": "main-02-transpose-L1",
+     "level": 1,
+     "seed": 20262205
+    },
+    {
+     "id": "main-02-transpose-L2",
+     "level": 2,
+     "seed": 20262205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-03",
+     "file": "tests/fixtures/r6/main/songs/main-03.mgl",
+     "id": "a-main-02-transpose",
+     "related": true,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-02-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-02-fragment-L1",
+     "level": 1,
+     "seed": 20267205
+    },
+    {
+     "id": "main-02-fragment-L2",
+     "level": 2,
+     "seed": 20267205
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-08",
+     "file": "tests/fixtures/r6/main/songs/main-08.mgl",
+     "id": "a-main-02-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "trap",
+     "file": "tests/fixtures/mgl/genres/trap.mgl",
+     "id": "b-main-02-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-02",
+   "song_file": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "transform": "fragment"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-transpose-L1",
+     "level": 1,
+     "seed": 20262216
+    },
+    {
+     "id": "main-13-transpose-L2",
+     "level": 2,
+     "seed": 20262216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-14",
+     "file": "tests/fixtures/r6/main/songs/main-14.mgl",
+     "id": "a-main-13-transpose",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-13-transpose",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "transpose"
+  },
+  {
+   "cases": [
+    {
+     "id": "main-13-fragment-L1",
+     "level": 1,
+     "seed": 20267216
+    },
+    {
+     "id": "main-13-fragment-L2",
+     "level": 2,
+     "seed": 20267216
+    }
+   ],
+   "negatives": [
+    {
+     "against": "main-19",
+     "file": "tests/fixtures/r6/main/songs/main-19.mgl",
+     "id": "a-main-13-fragment",
+     "related": false,
+     "source": "a"
+    },
+    {
+     "against": "pop",
+     "file": "tests/fixtures/mgl/genres/pop.mgl",
+     "id": "b-main-13-fragment",
+     "related": false,
+     "source": "b"
+    }
+   ],
+   "song": "main-13",
+   "song_file": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "transform": "fragment"
+  }
+ ],
+ "mg286": "no accepted MG-286 plan"
+}

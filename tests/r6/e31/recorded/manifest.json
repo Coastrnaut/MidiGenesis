@@ -1,0 +1,253 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E31",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-976..982): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/05f2e4e353c0f0d9.json",
+   "sha256": "05f2e4e353c0f0d93faf7dfbf8d0bd43d9a545b4fcae7e78cd56d46c2ab1b74d",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0fa6d675460d813c.json",
+   "sha256": "0fa6d675460d813c6dfc88cd01a6b527e1acd951e3ae88a965d70ec0e88369e9",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1a5f7c8a7edefde2.json",
+   "sha256": "1a5f7c8a7edefde2efc25c787473fdad6ed47d6d83668f76e44a2cc8c46024d9",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1c8c5e9948dd8029.jsonl",
+   "sha256": "1c8c5e9948dd802969295516965e78742382c03c289d0869f06626d38bf0b3ea",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/252dfed80caa381d.json",
+   "sha256": "252dfed80caa381d4070c3047db937b94b8904549fcbb646eb556cb91953d012",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/26b5c522720c258e.json",
+   "sha256": "26b5c522720c258ef5d47c55c07d22baf0207bb3431265ecde5aa5e916c9c108",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2f956259e4af061b.json",
+   "sha256": "2f956259e4af061bfc2f9cf0927d7ae45946277c668c1ae32d8c22ad1f370716",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/33968e5a88886aa9.json",
+   "sha256": "33968e5a88886aa93b2e2e8fdb796bdee6c43cb78e81c1dcf7c7aaa3de649fea",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3f97b721fb67c44e.json",
+   "sha256": "3f97b721fb67c44e31331be9dcbd9478527319049de85de95b62c1d302a2efc8",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/40842ab5483d07b1.jsonl",
+   "sha256": "40842ab5483d07b1f7c976d79a708a889732ad23b013989974e2ecbc3489a238",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/541cab3752288f13.jsonl",
+   "sha256": "541cab3752288f1349bbe15e1650bc2753a8e771a3053881c5874e1f2446a43d",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/542584337e37591c.json",
+   "sha256": "542584337e37591cb91ed2492a55c8812bfb583a6a0652599cef857b45858eab",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/55bdedf05e7c9cea.json",
+   "sha256": "55bdedf05e7c9cea2713115db7b43184c3350b2f4fa963bddacc28cf173cf9f0",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/55d48a64c7ee6976.json",
+   "sha256": "55d48a64c7ee69763d056d0b075293d2e090cc14d31d453f0297bed65ae741d4",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/59f388671bc6d208.json",
+   "sha256": "59f388671bc6d208e718024d3e65ad524c098bed7569ca70ba2ac98066fe4dca",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/65a6eec0c561d117.json",
+   "sha256": "65a6eec0c561d117b71e975e698054758d3cbb015314f59f3c6dc1244c969e80",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/68faa30f342e8aa6.jsonl",
+   "sha256": "68faa30f342e8aa64c50a368e9e649eccf3316c6be7ff33c4f1eadb2abf1e7b9",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6968db25b7d49d7a.json",
+   "sha256": "6968db25b7d49d7ae1118ee202521724cd791521902aa1a8440af7ea33ed5e07",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8ec53932c44e5b7b.json",
+   "sha256": "8ec53932c44e5b7b16be4400af3f65e7cf8efbaff84f4a8d44d34ef08098af4f",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/986115f1752826ca.json",
+   "sha256": "986115f1752826cae85ae18dc31fae1ce5d595ded171a3bd155df5afd7b061ec",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9d0e1c22392708f4.jsonl",
+   "sha256": "9d0e1c22392708f47b2283b34f4bf7ef4568a00e502ffb282afb757f7e802ad3",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a81262e061cca836.json",
+   "sha256": "a81262e061cca83689c7164592b344d17755cc850931c942f2e978d1558762ef",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/af11c5447c29aa31.json",
+   "sha256": "af11c5447c29aa31a0de2c17bab406b38b6835f028d46d46284c3893e28014b5",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b4b2149f3a378871.json",
+   "sha256": "b4b2149f3a378871da356d86b316b04390ebf4839da7f6577a56c0c94a1112d8",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/be6c5de2c7d38774.json",
+   "sha256": "be6c5de2c7d38774e86a929e377c12ec030eacdb151282a816fc7c1626631ee7",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bf48b74c2c046d36.json",
+   "sha256": "bf48b74c2c046d369c687c8ccbd92345f047190af522ed7701be85955a48ac2e",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c5d8b2ace3ba2d5b.json",
+   "sha256": "c5d8b2ace3ba2d5be83488bccd6d8fec589f03cd55e46953cdd6a1e15ee44fec",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cb82e215c3c37c54.json",
+   "sha256": "cb82e215c3c37c548b70934e0587db595bff3c99825efe0f8c457746e5edbf88",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2313ac632edc67c.json",
+   "sha256": "d2313ac632edc67c4c3ba27a89c182702caabbb9d6608bfa0b0e52c8b76e9a2e",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/de697e3ec0b7c486.json",
+   "sha256": "de697e3ec0b7c4863b9cd82499602811366876ec19b800824431ba1c8d457458",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/df7bea1ab5f93094.json",
+   "sha256": "df7bea1ab5f93094569463ec16cb50661d3281cde3d6282e532069b357e56c8d",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3a71dab0616ee6b.json",
+   "sha256": "e3a71dab0616ee6bea3bb5b6f7ddfb7e229e5e36b80869bba769c443972c6904",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f32553ed6e5f58a3.json",
+   "sha256": "f32553ed6e5f58a320b7ff39fa83ecae801a18aa0a17e9dcb08c2af4c2c97756",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/contrary.json",
+   "sha256": "b59b07c3e71af083013bc3ace790081863782d23ab941934d77baa1b3ae8358b",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/crash-add.json",
+   "sha256": "414e2d94898dd1728660d96f327154a8b721cfa38587914e2d62e468157d3fd9",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/crash-auto.json",
+   "sha256": "70845d34e35e10ab2f16146e52046944a1df172363d408b61b74ad23925f75f0",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/fallback.json",
+   "sha256": "f9a70876694267918b926d01f125629f2540d5891ab61bc210aa407613a74e95",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/no-auto.json",
+   "sha256": "e4fc26e04fefb9dbfdc6b2a2ab5315b13fedc6aaa73b3f6967fbffc818edcb3a",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/no-links.json",
+   "sha256": "d9d3a49237e0b98e49df65392973977be61cf122443bce6cb8109cbfd474358b",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/support.json",
+   "sha256": "8254f989e2180200bf50b0e13b13f9e0fdf775cec4817589cfe4015ce5ba6797",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/tie.json",
+   "sha256": "e812af157b3d1d96cd6ef30a122437c7c9d3f6097f09c1180fa430ce1c70345e",
+   "class": "P",
+   "origin": "tests/r6/e31/test_e31_entry.py scenario (case file)"
+  }
+ ]
+}

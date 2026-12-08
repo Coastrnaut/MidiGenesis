@@ -1,0 +1,11 @@
+# MG-978 E07 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted scenario) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e07,tests/r6/runner,tests/fixtures/mgl,scripts/experiments
+e07-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e07/analysis.py|SEED = 20261203|SEED = 20261204|--plant-override SEED=20261204
+identical-inv-1|mutation|tests/r6/e07/test_e07.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(crash=("snapshot", "pop"))  # US1-1|--case-alias identical=snapshot-crash
+planted-inv-1|mutation|tests/r6/e07/test_e07.py|res, _, _ = run(plant={"pop": lost})|res, _, _ = run()|--case-alias lost-reported=identical
+planted-inv-2|mutation|tests/r6/e07/test_e07.py|res, _, _ = run(plant={"main-01": bad})|res, _, _ = run()|--case-alias unreported=identical
+recorded-inv-1|mutation|tests/r6/e07/test_e07.py|run(corpus_files=recorded_corpus(), plant=|run(plant=|--case-alias recorded-corpus=identical

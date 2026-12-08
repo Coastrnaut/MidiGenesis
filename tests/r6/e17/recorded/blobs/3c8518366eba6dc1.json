@@ -1,0 +1,1 @@
+{"ok": true, "result": {"commands": [{"id": "snapshot", "params_schema": {"properties": {"out": {}, "humanize": {}, "groove": {}, "engine_mode": {"enum": ["default", "boundary-aware"]}}}}, {"id": "analyze", "params_schema": {"properties": {"all": {}, "seeds": {}, "humanize": {}, "groove": {}}}}]}}

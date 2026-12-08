@@ -1,0 +1,547 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E11",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-976..982): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/01f927ef22b54c9c.jsonl",
+   "sha256": "01f927ef22b54c9c7460a47b1b742691aa399f74d6c3d10024f8065e9ca2416f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/07c188d42fc148bd.json",
+   "sha256": "07c188d42fc148bdf46753e4a8e17b53def87c0ad87f947b83c0f25abfe81ce0",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/07f0256dd63a1a3e.json",
+   "sha256": "07f0256dd63a1a3e2f23b567f11a1bfe998a8c7cf5484cc1057c944909c6fecc",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/13e6b54c8335905d.json",
+   "sha256": "13e6b54c8335905d1fe9ac8892ebb23a3c97b0948b67df50501e9d2d45d6cfdf",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/15b3336416daaf9a.jsonl",
+   "sha256": "15b3336416daaf9a49a7110cd5ebec9b6981352011fb5c0e6feb34923efc8cf0",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/16b2a23e50d206b4.json",
+   "sha256": "16b2a23e50d206b4dc94a069785916981d45916756a9534a219591208fb2eb2b",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/17e1ec31ef7715f6.json",
+   "sha256": "17e1ec31ef7715f6ad1ac4624ee2d0d863ab17d19d22c34cbd159f3af73db2d9",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1aaad49dfd42a4bf.json",
+   "sha256": "1aaad49dfd42a4bfe501228054575a85d92ece84c20ff2b4c0b5f89d5fe47e1c",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2b76235f41b7ec7d.json",
+   "sha256": "2b76235f41b7ec7d6dd47c49a117268a1db083e1b90a5b7f2ca70feefd0f826e",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2cc57ad45974f6fb.json",
+   "sha256": "2cc57ad45974f6fb9a3eae3c7854376ceaaae7418bfb620aaa17edf1873ec96a",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2ce81b1df99c2448.jsonl",
+   "sha256": "2ce81b1df99c2448daba195d1de54e454e3829413c81f9e6840f6a859d9c6505",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/355e872724ec1c99.json",
+   "sha256": "355e872724ec1c99b0fcd4a965f1465b64fbee6549d2c96cd689040f9a2f329f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3a5f552f63b26a5e.json",
+   "sha256": "3a5f552f63b26a5e6e928f3f8bea942af801adbf950db6dda0742864a9cf41d4",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4011805bfbf5d740.json",
+   "sha256": "4011805bfbf5d74085b883cfb7f59a512522e53939b6d4a20d68d4cd4daac884",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4088d1a04b075c21.json",
+   "sha256": "4088d1a04b075c219660ebf149ad48892dfc184927b684ef207032a33fe26ef3",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/433b59626bdf5205.jsonl",
+   "sha256": "433b59626bdf5205174a4085dc56e96b2bc06dbfe77d2cdcb28abbd4a023a318",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/461045128862a3f7.json",
+   "sha256": "461045128862a3f7bc94da6832f6c8e19b6f6682b02bcbe8f44211e400cb914f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/466f081e68aeaf90.json",
+   "sha256": "466f081e68aeaf907bd627bef01b74610af2504a8184da3fc0b3c371e1b50634",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/46d7fd7bd8d9b305.json",
+   "sha256": "46d7fd7bd8d9b305ac5b6f24542857858616c158272fd772d26349853dcef8d1",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/493332ff21fe09c2.json",
+   "sha256": "493332ff21fe09c2fbf64fecf11f7dd75b7165f49b764aae24929c3a096435ba",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4a616a7bab4cff3f.json",
+   "sha256": "4a616a7bab4cff3fb84ca2a2416048c49313e5ee4d770b87c6bc7f6dfcaa061f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5a07f45db81db82b.jsonl",
+   "sha256": "5a07f45db81db82b61bf7c7b53bf3a177f9aa9602ac38d502d1c971d93efd6e4",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5d01008ae034a1e7.json",
+   "sha256": "5d01008ae034a1e7bc6b13e3f7aa6e65691d3ec7eba4dc30b53c3418bbc8ea03",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/64411e0a93a75953.json",
+   "sha256": "64411e0a93a759533e485cd2481ca76c3a5be9b9084bc298f3e7ba9bcbfb30cf",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/646c6ee49de8f502.json",
+   "sha256": "646c6ee49de8f5020d283efa67bc1505d41cf61a9657d2cc5d8ca8451f79a96a",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/672817a9eae5da3f.json",
+   "sha256": "672817a9eae5da3f420330507b37dab33157382c061383a0f57b514109d61ca3",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6c624e951148d89c.json",
+   "sha256": "6c624e951148d89c3e66fc9bc84bc499df1b28530ba50ccadc6b4f40f6210c6c",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/754230afd1d875d6.json",
+   "sha256": "754230afd1d875d64a48e73648425757e77c889ea432e2160bf2be359bdec6ea",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/76edaa90bb0a7a19.json",
+   "sha256": "76edaa90bb0a7a19ca8bf6a025a9e937f438b03071aef9919fd0f5e2f7240e3c",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7dfb51ef56537100.jsonl",
+   "sha256": "7dfb51ef565371006403047a45896017e53b0cf9bbbb14a4e59fb37b7619347f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/86752cce2b0a942f.json",
+   "sha256": "86752cce2b0a942fefeb302c1c3b27a747289d75a5a458a32011972cab1f7382",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/87c0eb3388daccdd.json",
+   "sha256": "87c0eb3388daccdd1a03f16ac1d1f36ec0eb5a0c864e34a9b2dced9abf70255c",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/87d2def9b76c8836.jsonl",
+   "sha256": "87d2def9b76c8836e138b1da78c668f364d577ebdfcc01533a0d456bff4a7c7b",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8a3f6a3d96823275.json",
+   "sha256": "8a3f6a3d9682327571baaf540b9f8b04f0e609893b22a68877f01530ebe2a7d5",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9037b1c431204a89.json",
+   "sha256": "9037b1c431204a892231784080801c03b7038ad68cd58d5cf0031b2ac57313c0",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/93cfeefde7070f06.json",
+   "sha256": "93cfeefde7070f06ceeccc0a980e871417f23a6ba03a8f5df702a1fc2b522db8",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9dcd5e965ce4eb3b.json",
+   "sha256": "9dcd5e965ce4eb3ba313b62ab7afa70a79daa4f71ede39a48fc080248591055f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f700d1c2c5f8267.json",
+   "sha256": "9f700d1c2c5f82671b4baf4c5a4f2c49fb9e8302f52c4a1eaf68dea19ffa20fb",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f768f56c45388f3.jsonl",
+   "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a08ddf72884b901a.json",
+   "sha256": "a08ddf72884b901a9d2595688df5ad5f0c6fc6725c26899d6650d7dad0c145fa",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a2e18e6a87daa76b.json",
+   "sha256": "a2e18e6a87daa76bd9ef1d805632f8e691fbb9d00f5eb12253636d143dd346b7",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a4b9aa6739acd6a7.json",
+   "sha256": "a4b9aa6739acd6a7e5fb89f3bdf1afd8841a8527786f7f584ef7abf235e36df5",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a77a196938d437ea.json",
+   "sha256": "a77a196938d437eabad1024bc13ea0f8688f296ae256698db3b819bcb4c6e030",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aed416371e704524.jsonl",
+   "sha256": "aed416371e704524c3e1a3432288e9272a3f7539bff3fdcadf5864eaeb0278c0",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b1871e809a27aecc.json",
+   "sha256": "b1871e809a27aecc57f33e130b1b7483e38a8a000135684584cd143c0eb48120",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b1aee6aa4fda8e14.json",
+   "sha256": "b1aee6aa4fda8e14f7067a66900949a188916637e4be7e83fcbb7470528a8c38",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b50a81bbb5e23c3a.json",
+   "sha256": "b50a81bbb5e23c3acdf863229824182d84a39850f56767b213ef57812f19ac6d",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b699947029edc506.json",
+   "sha256": "b699947029edc50604b1c391702be3699de750fe0d48f19515a51c3618c1c11a",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b7daf6d082061a09.json",
+   "sha256": "b7daf6d082061a09f5804f809e4e5c55ceefeaba94df6c748e03686051bd1204",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd96f77985f43af2.json",
+   "sha256": "bd96f77985f43af29d5cd8db578485759fa6bfba9baeb5a7e3a8830565b3c20f",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c3b0766ed27cb97a.json",
+   "sha256": "c3b0766ed27cb97a0032f97e8618fd73675832b8f76dcc99231d7f724eaef5cf",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c47aae3270d868a7.json",
+   "sha256": "c47aae3270d868a7656e6bc74850afd93b1de43fb3234d1a6ec3c275f61d0708",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c4c94062ed25bdf5.json",
+   "sha256": "c4c94062ed25bdf5c5515d0d81d720310dfc1db04d8afbbf5704552f6d769681",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c5179322630cdf36.json",
+   "sha256": "c5179322630cdf36f4a7e40f8da2d18f4561ea928aac849cc9f14b0c5b481436",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c58bdf07d3fce16f.json",
+   "sha256": "c58bdf07d3fce16ff45212d0ffc11f5753e26263048255c637c0b6cbfe7a5251",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c6639ac57ca8dcd8.jsonl",
+   "sha256": "c6639ac57ca8dcd8a84418b42c2cba734349496b036e5178964129479b9b22b3",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c6f651b5433f5f40.json",
+   "sha256": "c6f651b5433f5f40c76611ec63db647c11bfcb655e082cc0dc540671658f157e",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c7f0900dbe71af53.jsonl",
+   "sha256": "c7f0900dbe71af535ea897cef4d64b178dd264c40ccbef9e2fbbb77448922cba",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c9bd1fcbd6e89923.json",
+   "sha256": "c9bd1fcbd6e899230be53c6791550c692b0fd159ecced97972efa66c805455e0",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cede57b29842bee9.json",
+   "sha256": "cede57b29842bee9b9e2e3f16a42dcf2ea2c364e81e0a1d8713b5eaefa9e2da1",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d04cd8f1182d8943.json",
+   "sha256": "d04cd8f1182d8943847ab9856c22d178b47f8dd42a3c1dce452682d260a08c74",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d0cb23780452aed1.jsonl",
+   "sha256": "d0cb23780452aed15b2ca4dac948384b251fbe3e98242e0c4731d57870de9dc9",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2b45e5977a03279.json",
+   "sha256": "d2b45e5977a0327914c817cc37efc9f551b307c7bfd2e4b853546ade104e0b54",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d335b95fac5a97e7.jsonl",
+   "sha256": "d335b95fac5a97e7e42ee1c40e8008b724f4a4693763c4563ffb9dbb4395a3cd",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/da791faf25eb4003.json",
+   "sha256": "da791faf25eb4003d1924b7ad81b769eee132b2cba39e0310ca787e5f6b6400e",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dba04a92666b3e06.json",
+   "sha256": "dba04a92666b3e0615ed2a5120484f1f0732ec51dafb63b4975a481dfec274c5",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3b0c44298fc1c14.json",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e53803a248f700c4.json",
+   "sha256": "e53803a248f700c45eec50fb427e60be46a07c9cfeafa5d25a236e9aa71c8ca1",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e7aa88f34a01d55d.json",
+   "sha256": "e7aa88f34a01d55d6d7e94336b1676a5288ee8be8e2bf80a209928e169d4ea0b",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ed58ee2023b8f8d4.json",
+   "sha256": "ed58ee2023b8f8d44f2dffe75fcc53d415b602b69e536bfe309dc1eebe6fba6c",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef44281f33460ae4.json",
+   "sha256": "ef44281f33460ae41e7053f18528674d09a6a186c1435709820dd1d8d69d6ca9",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f0a2d3e820aed9e8.json",
+   "sha256": "f0a2d3e820aed9e8941b5ba969385f33a65535759e8813c273a24130c74cc5f1",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f46496da9a03d567.jsonl",
+   "sha256": "f46496da9a03d5672a4984b0cd17351d45ff90517ad6315ac0b4cac6bb629ba1",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f489c60857e150e6.json",
+   "sha256": "f489c60857e150e6ea282178694b013ad3b0383a0f4cbc25b2b97f89bbf607d7",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f4fe9e55d6d08a1a.json",
+   "sha256": "f4fe9e55d6d08a1a872837bab6b729752d12e5674588856d2f42ec5e8a6bb458",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f99050d1027ff90f.json",
+   "sha256": "f99050d1027ff90fb193fed5c8fd9efb4c53fb808ff4268c33c3c2551870ab44",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff63df1b69f6465c.json",
+   "sha256": "ff63df1b69f6465c28eb510b5b6e395beccefb54da13eb895bcc6922f60aeefd",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/adherence-crash.json",
+   "sha256": "9cadcc9680f730540fb158a9c3612337b52d5b78137c6ae660bee659cffa1467",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/census.json",
+   "sha256": "cfcc200ed18a8f4876c188989fc407deca289872e9cb625dc0dba8e2436ee9f7",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/crash-cell.json",
+   "sha256": "7206be2e653967e556d84936f140e1b8db27bab92799566ecc246739f418ca23",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/empty-order.json",
+   "sha256": "8382dd0ebca6bf183db331c7b24f49b4418525c28e44a3d3f502fa6ca2abed22",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/no-missing-objectives.json",
+   "sha256": "90098b576c340b45b19f0ae7e72273fc74a1b0a6e2eaf5a03b77279b19c4158a",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/no-objectives.json",
+   "sha256": "e7b2de72808e7c249ba9e0aacfacb7b9444e368c51d4ba8642e5646da0300b5d",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/no-rank.json",
+   "sha256": "ef5bf56505575741d5212923eca3a749b52e813b296cd793ccf36d72d2629385",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/paper-agrees.json",
+   "sha256": "6606e924c98ae233310acf790e531086e25822c9197f6f7a4eb56cc1cd698f5b",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/paper-differs.json",
+   "sha256": "bc31f1e99ebc86b11d8518ad7290ca04e3ace7e0dee31b495062ba2cd376b34d",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/real-dev.json",
+   "sha256": "eeaaf074c9aa198caba6766981068d3632fdab87b58db2c4c96f5055d0a860c5",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "cases/unknown-sense.json",
+   "sha256": "25d8a757ec193874b514836c127b7580b4ee47f38803de95bac30204f3e28433",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "roots/default.json",
+   "sha256": "31487351b04b8e79cab597a92893ced3f1ad6844b4234a847b966a723499dd9d",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  },
+  {
+   "path": "roots/real-dev.json",
+   "sha256": "c3ac168aaee788d937810f3f8ddcf382f6c5195608ff6c11cf9e776472cebd63",
+   "class": "P",
+   "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario (case file)"
+  }
+ ]
+}

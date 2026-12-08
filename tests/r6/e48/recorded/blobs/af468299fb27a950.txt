@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-19 is 1.204. The harmony.chord_tone_ratio of main-19 is 1.231. The harmony.dissonance_rate of main-19 is 0.441. The harmony.cadence_strength of main-19 is 0.250. The harmony.harmonic_rhythm_regularity of main-19 is 1.250.

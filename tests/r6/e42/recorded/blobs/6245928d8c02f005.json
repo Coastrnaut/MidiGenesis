@@ -1,0 +1,690 @@
+{
+ "brief_id": "main-10",
+ "generator_version": 3,
+ "original": "A plain folk tune in A minor, 4/4, 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-10-p01",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "A plain folk tune in A minor, 4/4, 90 beats per minute. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 2,
+   "id": "main-10-p02",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "A plain folk tune in A minor, four-four time, 90 beats per minute. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 3,
+   "id": "main-10-p03",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "A plain folk tune in A minor, four-four time, a tempo of 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 6,
+   "id": "main-10-p04",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in the key of A minor, 4/4, ninety beats per minute. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 9,
+   "id": "main-10-p05",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in A minor, four-four time, a tempo of 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 10,
+   "id": "main-10-p06",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in A minor, 4/4, ninety beats per minute. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 12,
+   "id": "main-10-p07",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in A minor, 4/4, a tempo of 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 13,
+   "id": "main-10-p08",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in A minor, 4/4, 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 14,
+   "id": "main-10-p09",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_lex_melody"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in the key of A minor, 4/4, 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the tune stepwise, the kind of thing that sounds old even though it is new."
+  },
+  {
+   "draw": 15,
+   "id": "main-10-p10",
+   "targets": {
+    "brief_id": "main-10",
+    "hints": {
+     "genre": "folk"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "A minor"
+    },
+    "length_bars": {
+     "stated_in_text": false,
+     "value": 36
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 2,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Refrain 2"
+      },
+      {
+       "bars": 2,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 90
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "fw_key_of"
+    }
+   ],
+   "text": "Here is my brief. A plain folk tune in the key of A minor, 4/4, a tempo of 90 BPM. Picture acoustic guitar, a simple bass, perhaps a fiddle-like lead. Keep the harmony modest and the melody stepwise, the kind of thing that sounds old even though it is new."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203010,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-10.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-10.md",
+ "source_sha256": "1a37b533241a64915adb746de12e2fc2eb966fb4dc53827331969b658b6d4cc0"
+}

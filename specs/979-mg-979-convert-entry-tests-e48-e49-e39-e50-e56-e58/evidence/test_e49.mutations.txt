@@ -1,0 +1,12 @@
+# MG-979 E49 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted case) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e49,tests/r6/runner,tests/fixtures/r6,tests/fixtures/round5,scripts/experiments
+e49-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e49/analysis.py|TARGET = 20000|TARGET = 19000|--plant-override TARGET=19000
+clean-inv-1|mutation|tests/r6/e49/test_e49.py|res, sim, files = run()  # US1-1|res, sim, files = run(catalog=("mgl fuzz",))  # US1-1|--case-alias clean=no-roundtrip-command
+planted-inv-1|mutation|tests/r6/e49/test_e49.py|res, _, files = run(plants={("grammar", 7): [finding(kind, index=11)]})|res, _, files = run()|--case-alias plant-exception=clean --case-alias plant-timeout=clean --case-alias plant-unbounded=clean --case-alias plant-disagreement=clean --case-alias plant-roundtrip=clean --case-alias plant-weird=clean
+planted-inv-2|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(plants={("uniform", 3): [finding("unsanitized", "format")]})|res, _, _ = run()|--case-alias ablation-unsanitized=clean
+planted-inv-3|mutation|tests/r6/e49/test_e49.py|res, _, _ = run(catalog=("mgl fuzz",))|res, _, _ = run()|--case-alias no-roundtrip-command=clean
+planted-inv-4|mutation|tests/r6/e49/test_e49.py|res, _, files = run(rt={first: "P2"})  # US2-2|res, _, files = run()  # US2-2|--case-alias roundtrip-P2=clean

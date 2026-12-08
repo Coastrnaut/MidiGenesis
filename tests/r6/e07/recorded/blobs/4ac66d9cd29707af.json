@@ -1,0 +1,50 @@
+{
+ "catalog_call": 1,
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203
+  ]
+ },
+ "entry": "E07",
+ "recorded": {
+  "missing_sources": [
+   "ev/MG-286/absent"
+  ],
+  "reason": "recorded sources absent from this checkout (1); no cell is synthesised",
+  "status": "not_estimable"
+ },
+ "recorded_units": [],
+ "release": true,
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "units": [
+  {
+   "a_file": true,
+   "b_file": false,
+   "calls": {
+    "diff": null,
+    "export": 2,
+    "reimport": 3
+   },
+   "kind": "engine_fixture",
+   "label": null,
+   "seed": 20261203,
+   "unit": "pop"
+  },
+  {
+   "a_file": true,
+   "b_file": true,
+   "calls": {
+    "diff": 6,
+    "export": 4,
+    "reimport": 5
+   },
+   "kind": "r6_song",
+   "label": null,
+   "seed": 20261203,
+   "unit": "main-01"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1205,
+  "changed": [
+   {
+    "after": "SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.8 }",
+    "before": "SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.3 TO 0.5 }",
+    "line": 8
+   },
+   {
+    "after": "SECTION VERSE_1 8 BARS { TYPE VERSE; ENERGY 0.8 }",
+    "before": "SECTION VERSE_1 8 BARS { TYPE VERSE; ENERGY 0.5 }",
+    "line": 9
+   },
+   {
+    "after": "SECTION VERSE_2 8 BARS { TYPE VERSE; ENERGY 0.8 }",
+    "before": "SECTION VERSE_2 8 BARS { TYPE VERSE; ENERGY 0.5 }",
+    "line": 11
+   },
+   {
+    "after": "SECTION SOLO 8 BARS { TYPE BRIDGE; ENERGY 0.8 }",
+    "before": "SECTION SOLO 8 BARS { TYPE BRIDGE; ENERGY 0.65 }",
+    "line": 13
+   }
+  ],
+  "energy": null,
+  "input": {
+   "name": "main-04.mgl",
+   "sha256": "6d8a3176d64c9b9bd5eceb0151ee45177f868c7099a3365d7ee93789f1a6fb28"
+  },
+  "out": "edit.mgl",
+  "param": "energy",
+  "probe": true,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "5da98b37e0414995721093ec154e286235140f9090f8c1466d522e9103cb3238",
+  "value": 0.8,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

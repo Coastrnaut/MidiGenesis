@@ -1,0 +1,1 @@
+It looks like 0.013 for energy-curve fit, in DRIFT_2 of main-15.

@@ -1,0 +1,113 @@
+{
+ "consistency": [
+  {
+   "call": 22,
+   "song": "main-01"
+  },
+  {
+   "call": 23,
+   "song": "main-02"
+  }
+ ],
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203
+  ]
+ },
+ "critic": [
+  {
+   "check_call": 19,
+   "run_call": 18,
+   "song": "main-01"
+  },
+  {
+   "check_call": 21,
+   "run_call": 20,
+   "song": "main-02"
+  }
+ ],
+ "entry": "E48",
+ "help_call": 1,
+ "mock": [
+  {
+   "arm": "faithful",
+   "call": 14,
+   "song": "main-01"
+  },
+  {
+   "arm": "planted",
+   "call": 15,
+   "song": "main-01"
+  },
+  {
+   "arm": "faithful",
+   "call": 16,
+   "song": "main-02"
+  },
+  {
+   "arm": "planted",
+   "call": 17,
+   "song": "main-02"
+  }
+ ],
+ "root": "@SRC@",
+ "run_id": "m4-equiv",
+ "schema": "mg.entry.steps/1",
+ "statements": [
+  {
+   "call": 2,
+   "id": "S-0001"
+  },
+  {
+   "call": 3,
+   "id": "S-0002"
+  },
+  {
+   "call": 4,
+   "id": "S-0003"
+  },
+  {
+   "call": 5,
+   "id": "S-0004"
+  },
+  {
+   "call": 6,
+   "id": "S-0005"
+  },
+  {
+   "call": 7,
+   "id": "S-0006"
+  },
+  {
+   "call": 8,
+   "id": "S-0007"
+  },
+  {
+   "call": 9,
+   "id": "S-0008"
+  },
+  {
+   "call": 10,
+   "id": "S-0009"
+  },
+  {
+   "call": 11,
+   "id": "S-0010"
+  },
+  {
+   "call": 12,
+   "id": "S-0011"
+  },
+  {
+   "call": 13,
+   "id": "S-0012"
+  }
+ ],
+ "stored": {
+  "calls": [],
+  "items": null,
+  "reason": "stored critiques unavailable: ModuleNotFoundError: No module named 'stored_subset'"
+ }
+}

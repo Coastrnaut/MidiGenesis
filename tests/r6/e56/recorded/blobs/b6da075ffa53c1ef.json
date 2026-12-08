@@ -1,0 +1,659 @@
+{
+ "calls": [
+  {
+   "call": 1,
+   "step": "corpus",
+   "unit": "corpus"
+  },
+  {
+   "call": 2,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026"
+  },
+  {
+   "call": 3,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P001:2026"
+  },
+  {
+   "call": 4,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026"
+  },
+  {
+   "call": 5,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P002:2026"
+  },
+  {
+   "call": 6,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P003:2026"
+  },
+  {
+   "call": 7,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P003:2026"
+  },
+  {
+   "call": 8,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P004:2026"
+  },
+  {
+   "call": 9,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P004:2026"
+  },
+  {
+   "call": 10,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P005:2026"
+  },
+  {
+   "call": 11,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P005:2026"
+  },
+  {
+   "call": 12,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P006:2026"
+  },
+  {
+   "call": 13,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P006:2026"
+  },
+  {
+   "call": 14,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P007:2026"
+  },
+  {
+   "call": 15,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P007:2026"
+  },
+  {
+   "call": 16,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P008:2026"
+  },
+  {
+   "call": 17,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P008:2026"
+  },
+  {
+   "call": 18,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P009:2026"
+  },
+  {
+   "call": 19,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P009:2026"
+  },
+  {
+   "call": 20,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P010:2026"
+  },
+  {
+   "call": 21,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P010:2026"
+  },
+  {
+   "call": 22,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P011:2026"
+  },
+  {
+   "call": 23,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P011:2026"
+  },
+  {
+   "call": 24,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P012:2026"
+  },
+  {
+   "call": 25,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P012:2026"
+  },
+  {
+   "call": 26,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P013:2026"
+  },
+  {
+   "call": 27,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P013:2026"
+  },
+  {
+   "call": 28,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P014:2026"
+  },
+  {
+   "call": 29,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P014:2026"
+  },
+  {
+   "call": 30,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P015:2026"
+  },
+  {
+   "call": 31,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P015:2026"
+  },
+  {
+   "call": 32,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P016:2026"
+  },
+  {
+   "call": 33,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P016:2026"
+  },
+  {
+   "call": 34,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P017:2026"
+  },
+  {
+   "call": 35,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P017:2026"
+  },
+  {
+   "call": 36,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P018:2026"
+  },
+  {
+   "call": 37,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P018:2026"
+  },
+  {
+   "call": 38,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P019:2026"
+  },
+  {
+   "call": 39,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P019:2026"
+  },
+  {
+   "call": 40,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P020:2026"
+  },
+  {
+   "call": 41,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P020:2026"
+  },
+  {
+   "call": 42,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P021:2026"
+  },
+  {
+   "call": 43,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P021:2026"
+  },
+  {
+   "call": 44,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P022:2026"
+  },
+  {
+   "call": 45,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P022:2026"
+  },
+  {
+   "call": 46,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P023:2026"
+  },
+  {
+   "call": 47,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P023:2026"
+  },
+  {
+   "call": 48,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P024:2026"
+  },
+  {
+   "call": 49,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P024:2026"
+  },
+  {
+   "call": 50,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P025:2026"
+  },
+  {
+   "call": 51,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P025:2026"
+  },
+  {
+   "call": 52,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P026:2026"
+  },
+  {
+   "call": 53,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P026:2026"
+  },
+  {
+   "call": 54,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P027:2026"
+  },
+  {
+   "call": 55,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P027:2026"
+  },
+  {
+   "call": 56,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-direct-mgl:P028:2026"
+  },
+  {
+   "call": 57,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-direct-mgl:P028:2026"
+  },
+  {
+   "call": 58,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P001:2026"
+  },
+  {
+   "call": 59,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P001:2026"
+  },
+  {
+   "call": 60,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P002:2026"
+  },
+  {
+   "call": 61,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P002:2026"
+  },
+  {
+   "call": 62,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P003:2026"
+  },
+  {
+   "call": 63,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P003:2026"
+  },
+  {
+   "call": 64,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P004:2026"
+  },
+  {
+   "call": 65,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P004:2026"
+  },
+  {
+   "call": 66,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P005:2026"
+  },
+  {
+   "call": 67,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P005:2026"
+  },
+  {
+   "call": 68,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P006:2026"
+  },
+  {
+   "call": 69,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P006:2026"
+  },
+  {
+   "call": 70,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P007:2026"
+  },
+  {
+   "call": 71,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P007:2026"
+  },
+  {
+   "call": 72,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P008:2026"
+  },
+  {
+   "call": 73,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P008:2026"
+  },
+  {
+   "call": 74,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P009:2026"
+  },
+  {
+   "call": 75,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P009:2026"
+  },
+  {
+   "call": 76,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P010:2026"
+  },
+  {
+   "call": 77,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P010:2026"
+  },
+  {
+   "call": 78,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P011:2026"
+  },
+  {
+   "call": 79,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P011:2026"
+  },
+  {
+   "call": 80,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P012:2026"
+  },
+  {
+   "call": 81,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P012:2026"
+  },
+  {
+   "call": 82,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P013:2026"
+  },
+  {
+   "call": 83,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P013:2026"
+  },
+  {
+   "call": 84,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P014:2026"
+  },
+  {
+   "call": 85,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P014:2026"
+  },
+  {
+   "call": 86,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P015:2026"
+  },
+  {
+   "call": 87,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P015:2026"
+  },
+  {
+   "call": 88,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P016:2026"
+  },
+  {
+   "call": 89,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P016:2026"
+  },
+  {
+   "call": 90,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P017:2026"
+  },
+  {
+   "call": 91,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P017:2026"
+  },
+  {
+   "call": 92,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P018:2026"
+  },
+  {
+   "call": 93,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P018:2026"
+  },
+  {
+   "call": 94,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P019:2026"
+  },
+  {
+   "call": 95,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P019:2026"
+  },
+  {
+   "call": 96,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P020:2026"
+  },
+  {
+   "call": 97,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P020:2026"
+  },
+  {
+   "call": 98,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P021:2026"
+  },
+  {
+   "call": 99,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P021:2026"
+  },
+  {
+   "call": 100,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P022:2026"
+  },
+  {
+   "call": 101,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P022:2026"
+  },
+  {
+   "call": 102,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P023:2026"
+  },
+  {
+   "call": 103,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P023:2026"
+  },
+  {
+   "call": 104,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P024:2026"
+  },
+  {
+   "call": 105,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P024:2026"
+  },
+  {
+   "call": 106,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P025:2026"
+  },
+  {
+   "call": 107,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P025:2026"
+  },
+  {
+   "call": 108,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P026:2026"
+  },
+  {
+   "call": 109,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P026:2026"
+  },
+  {
+   "call": 110,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P027:2026"
+  },
+  {
+   "call": 111,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P027:2026"
+  },
+  {
+   "call": 112,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P028:2026"
+  },
+  {
+   "call": 113,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P028:2026"
+  },
+  {
+   "call": 114,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P029:2026"
+  },
+  {
+   "call": 115,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P029:2026"
+  },
+  {
+   "call": 116,
+   "step": "snapshot",
+   "unit": "cell:MG-286:claude-tools:P030:2026"
+  },
+  {
+   "call": 117,
+   "step": "adherence",
+   "unit": "cell:MG-286:claude-tools:P030:2026"
+  },
+  {
+   "call": 118,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P001:2026"
+  },
+  {
+   "call": 119,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P001:2026"
+  },
+  {
+   "call": 120,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm-tools:P002:99"
+  },
+  {
+   "call": 121,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm-tools:P002:99"
+  },
+  {
+   "call": 122,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm:P001:2026"
+  },
+  {
+   "call": 123,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm:P001:2026"
+  },
+  {
+   "call": 124,
+   "step": "snapshot",
+   "unit": "cell:MG-286:local-llm:P002:99"
+  },
+  {
+   "call": 125,
+   "step": "adherence",
+   "unit": "cell:MG-286:local-llm:P002:99"
+  },
+  {
+   "call": 126,
+   "step": "a4",
+   "unit": "cell:MG-286:A4:P001:2026"
+  },
+  {
+   "call": 127,
+   "step": "a4",
+   "unit": "cell:MG-286:A4:P002:2026"
+  }
+ ],
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203,
+   20261204,
+   20261205,
+   20261206,
+   20261207,
+   20261208,
+   20261209,
+   20261210,
+   20261211,
+   20261212
+  ]
+ },
+ "entry": "E56",
+ "missing": [],
+ "run_id": "r7-e56",
+ "schema": "mg.entry.steps/1"
+}

@@ -456,7 +456,7 @@ def seam_table_cross_check(c, dev_bin, run_dir, work):
     orig = [r for r in recs if r["set"] == "original" and r["record"] is not None]
     c.expect(code == 0 and len(orig) == len(DEV) * len(DEV_SEEDS) * 2,
              f"T015: step records lists every original realisation ({len(orig)}): exit {code} {str(env)[:300]}")
-    core = Path(dev_bin) / "midigenesis_studio_core.exe"
+    core = Path(dev_bin) / ("midigenesis_studio_core.exe" if os.name == "nt" else "midigenesis_studio_core")
     bad, compared = [], 0
     for r in orig:
         plan = EP.REPO / f"tests/fixtures/mgl/genres/{DEV[r['song']]}.mgl"

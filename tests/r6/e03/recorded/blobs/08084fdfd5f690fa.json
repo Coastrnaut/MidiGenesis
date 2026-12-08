@@ -1,0 +1,48 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1359,
+  "changed": [
+   {
+    "after": "TRACK KEYS { DENSITY 0; ENGINE pad_voice_led; ROLE PAD }",
+    "before": "TRACK KEYS { ENGINE pad_voice_led; ROLE PAD }",
+    "line": 17
+   },
+   {
+    "after": "TRACK DRUMS { DENSITY 0; ENGINE drums_half_time; ROLE DRUMS; SECTIONS VERSE_2, CHORUS_1, CHORUS_2, OUTRO }",
+    "before": "TRACK DRUMS { ENGINE drums_half_time; ROLE DRUMS; SECTIONS VERSE_2, CHORUS_1, CHORUS_2, OUTRO }",
+    "line": 18
+   },
+   {
+    "after": "TRACK BASS { DENSITY 0; ENGINE bass_root_fifth; ROLE BASS; REGISTER D2..D3; IN INTRO { MUTE } }",
+    "before": "TRACK BASS { ENGINE bass_root_fifth; ROLE BASS; REGISTER D2..D3; IN INTRO { MUTE } }",
+    "line": 19
+   },
+   {
+    "after": "TRACK ARP { DENSITY 0; ENGINE arp_updown; ROLE ARPEGGIO; SECTIONS CHORUS_1, CHORUS_2 }",
+    "before": "TRACK ARP { ENGINE arp_updown; ROLE ARPEGGIO; SECTIONS CHORUS_1, CHORUS_2 }",
+    "line": 20
+   }
+  ],
+  "energy": null,
+  "input": {
+   "name": "main-02.mgl",
+   "sha256": "049ce3f83de8fc3436054c1e6b4b2077bfde8c51e27116a0b509c6edd02bdb10"
+  },
+  "out": "edit.mgl",
+  "param": "density",
+  "probe": true,
+  "probe_track": null,
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "7c1ddf9f80f491d6f1a9c4891e7470124cb205ea6188d461e0d28e457cd7f8be",
+  "value": 0.0,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

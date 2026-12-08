@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E31", "case": "no-auto", "origin": "tests/r6/e31/test_e31_entry.py scenario no_auto", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "8ec53932c44e5b7b.json", "sha256": "8ec53932c44e5b7b16be4400af3f65e7cf8efbaff84f4a8d44d34ef08098af4f"},
+  {"path": "recorded/index.jsonl", "index": "541cab3752288f13.jsonl", "sha256": "541cab3752288f1349bbe15e1650bc2753a8e771a3053881c5874e1f2446a43d"},
+  {"path": "steps.json", "blob": "bf48b74c2c046d36.json", "sha256": "bf48b74c2c046d369c687c8ccbd92345f047190af522ed7701be85955a48ac2e"}
+ ]}

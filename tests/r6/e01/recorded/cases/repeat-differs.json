@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "repeat-differs", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario repeat-differs", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
+ "files": [
+  {"path": "recorded/call-0010.json", "blob": "cd1db3387eda1bcc.json", "sha256": "cd1db3387eda1bcc7764ef768af72f65e9396d4bfafc49f88c832a42b6dc1d19"},
+  {"path": "recorded/call-0011.json", "blob": "1810d5fd6b817834.json", "sha256": "1810d5fd6b817834cb8453ec7e4a1d6b16301dc6e0c3f05537464ddd67fa26de"}
+ ]}

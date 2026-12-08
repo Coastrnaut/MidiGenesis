@@ -1,0 +1,10 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E44", "case": "recorded-corpus", "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) scenario recorded-corpus", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 300, "NULL_SHUFFLES": 40}, "captured_exit": 0, "base": "planted",
+ "files": [
+  {"path": "recorded/call-0482.json", "blob": "5fd3fd77848f1f65.json", "sha256": "5fd3fd77848f1f65e94aebf222f3ddd4bd16c72d0b6e767ce70e22ad841afa6a"},
+  {"path": "recorded/call-0483.json", "blob": "837f61aba486468a.json", "sha256": "837f61aba486468ad70f6ce41c28ce649648e5a63cccb28bc36c8143b10d7f0a"},
+  {"path": "recorded/call-0484.json", "blob": "55a6450a36c6b31c.json", "sha256": "55a6450a36c6b31c2e3050ae02583e687ba5cf6fe465cdd887ef43a010495f47"},
+  {"path": "recorded/call-0485.json", "blob": "25fecd2a6dec3619.json", "sha256": "25fecd2a6dec3619e3f8d774fbea6dcc0b3a49b3181c7c0f2c847200b8cb535e"},
+  {"path": "recorded/call-0486.json", "blob": "54c12fb11d9129a2.json", "sha256": "54c12fb11d9129a2c00f1cb6239e97819d851d5e1a6512ae3aadce8a298143e2"},
+  {"path": "recorded/index.jsonl", "index": "583f953db6cddfb5.jsonl", "sha256": "583f953db6cddfb5afa6b86232ba8e7e5a96d3bf97a4f6060786c3875fbd7612"},
+  {"path": "steps.json", "blob": "cd74af393105a9e9.json", "sha256": "cd74af393105a9e98957a396a1fa7fa77207ae715ba30d9179ec58bc1506b557"}
+ ]}

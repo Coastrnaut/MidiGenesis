@@ -1,0 +1,1 @@
+In main-02, the song.hook_distinctiveness figure of 1.00 is located in VERSE_2.

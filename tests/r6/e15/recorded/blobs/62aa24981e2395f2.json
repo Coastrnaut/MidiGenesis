@@ -1,0 +1,95 @@
+{
+ "bin_dir": "@BIN@",
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203,
+   20261204,
+   20261205
+  ]
+ },
+ "entry": "E15",
+ "help_call": 1,
+ "no_binaries": false,
+ "out_dir": "@RUN@",
+ "root": "@WORK@",
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "units": [
+  {
+   "call": 2,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "catalog:info|main-01"
+  },
+  {
+   "call": 3,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [
+     {
+      "family": 4,
+      "local": "127.0.0.1:5000",
+      "proto": "tcp",
+      "remote": "0.0.0.0:0",
+      "state": "listen"
+     }
+    ],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "catalog:info|main-02"
+  },
+  {
+   "call": 4,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "flow|main-01"
+  },
+  {
+   "call": 5,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "flow|main-02"
+  },
+  {
+   "call": 6,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "mock|main-01"
+  },
+  {
+   "call": 7,
+   "poll": {
+    "achieved_interval_ms": 101,
+    "endpoints": [],
+    "interval_ms": 100,
+    "method": "sim",
+    "samples": 3
+   },
+   "unit": "mock|main-02"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+{"schema": "mg.r7.entry_root/1", "entry": "E58", "root": "default",
+ "files": [
+  {"path": "docs/mgl/grammar/mgl-1.grammar.json", "src": "docs/mgl/grammar/mgl-1.grammar.json", "sha256": "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e"},
+  {"path": "ev/MG-286/fx-claude/cells.jsonl", "blob": "71d31d9732cb538b.jsonl", "sha256": "71d31d9732cb538bf83c9757c9cc0518e72cbc77c8447e5563c7d98b97a1990d"},
+  {"path": "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P001_2026.mgl", "blob": "29c3cfb4e64d23a8.mgl", "sha256": "29c3cfb4e64d23a89e4cf87a19d6ca9d5b4ca3f0b8ebed232116f274b728807f"},
+  {"path": "ev/MG-286/fx-claude/mgl/claude-direct-mgl_P002_2026.mgl", "blob": "97e3a790aa69afd5.mgl", "sha256": "97e3a790aa69afd5fd82ea8a3c464b6fe74cb6e511600e24033d586dd8744204"},
+  {"path": "ev/MG-286/fx-claude/mgl/claude-tools_P001_7.mgl", "blob": "2c2a840757531c67.mgl", "sha256": "2c2a840757531c67e0f81e8b82f00d7f510ef063216e4ebbf9da30134f3285e9"},
+  {"path": "ev/MG-286/fx-local/cells.jsonl", "blob": "6e58bbb0c3da36c9.jsonl", "sha256": "6e58bbb0c3da36c9ed2e5b1085391a74932dbea13ff2f897d91aa6ea1edb5041"},
+  {"path": "ev/MG-286/fx-local/mgl/local-llm-tools_P003_2026.mgl", "blob": "4b804f94518e654c.mgl", "sha256": "4b804f94518e654c5ddb2fe01bad00413a4082ee634a26886c8c3bd2e212958b"},
+  {"path": "ev/MG-286/fx-local/mgl/local-llm_P003_99.mgl", "blob": "2dfaee970d400549.mgl", "sha256": "2dfaee970d400549e0087b1105c663712c64079fb66e076415e7dafbcea6b8aa"},
+  {"path": "scripts/experiments/corpus_sources.json", "blob": "fe40028162208454.json", "sha256": "fe400281622084541850bb87c33d974e34e6fdcd9785d0ffc81660a33915cf91"}
+ ]}

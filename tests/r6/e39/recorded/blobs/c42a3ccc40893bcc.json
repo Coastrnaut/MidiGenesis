@@ -1,0 +1,7 @@
+{
+ "entry": "E32",
+ "outcome": "null",
+ "raw_tables": {
+  "not_representable": "the registered primary (mean per-song recall against 0.8, one-sided cluster-level t test) is a level against a fixed value, not a signed paired difference, and no single reference reproduces it"
+ }
+}

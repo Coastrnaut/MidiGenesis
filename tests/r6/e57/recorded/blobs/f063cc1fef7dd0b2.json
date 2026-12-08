@@ -1,0 +1,13 @@
+{
+ "context": {
+  "dry_run": true,
+  "root": ".."
+ },
+ "entry": "E57",
+ "missing": [
+  "ev/MG-286/fx-claude",
+  "ev/MG-286/fx-local"
+ ],
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1"
+}

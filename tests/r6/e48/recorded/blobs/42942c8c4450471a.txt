@@ -1,0 +1,1 @@
+In VERSE_1, main-05 shows a song.hook_distinctiveness value of 0.28.
