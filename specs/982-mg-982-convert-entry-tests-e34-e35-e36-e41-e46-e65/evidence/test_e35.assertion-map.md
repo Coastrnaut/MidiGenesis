@@ -1,16 +1,28 @@
-old: tests/r6/e35/test_e35.py assertions: 22 new: tests/r6/e35/test_e35.cpp
-guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
+old: tests/r6/e35/test_e35.py assertions: 28 new: tests/r6/e35/test_e35.cpp
+guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence); dry run if(TARGET midigenesis_ws)
 
 Subject: `mg_evidence entry describe|analyze --entry E35` (subprocess), fed planted run folders written by the test
 (RunFolder: steps.json and real-shaped recorded replies with the old simulation's planted values). Counting rule
-(FR-003): every `c.expect(` and `assert` site of the old file: 28. This map covers 22. Not converted on this branch:
-lines 85, 90, 97, 99, 104 and 106, the bounded dry run, which stays in the old file (kept on disk, registered as research.r6_e35_dry_run under
-`if(TARGET midigenesis_ws)`, MG_R7_LEGACY_DRY_RUNS); the old file therefore cannot be deleted (T030 stays open).
+(FR-003): every `c.expect(` and `assert` site of the old file: 28; this map covers all 28. New sources:
+tests/r6/e35/test_e35.cpp (fixture-fed, ids E35-*) and tests/r6/e35/test_e35_dry_run.cpp (the bounded dry run of the
+real entry through the repository's runner with `--dev-bin`, ids E35D-*, research.r6_e35_dry_run under
+`if(TARGET midigenesis_ws)`; lint with NEW_SOURCE naming both files). Old line 85 checked that the planted analysis copy
+had the line `PER_TOOL = 200` to edit to 2; the step list now reads PER_TOOL from `entry describe` (declared
+overridable), so the bound is the planted `scripts/experiments/e35/test-overrides.json` `{"PER_TOOL":2}`, read back by
+describe (lead decision 2026-12-08, reversible: the override is planted inline by the program, as the E02/E43 dry runs
+do, instead of a tests/r6/e35/overrides/bounded.json file). Old lines 97 and 99 are the two branches of one verdict
+(not_estimable with gap rows, or support); exactly one runs per dry run, as in the old file.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
 | 72 | "midigenesis_ws (new: simulated studio assert; the planted run records only release midigenesis_ws calls)" | analysis | E35-02 | equivalent |
 | 77 | "20261203 (new: describe: 200 inputs per tool, seed 20261203)" | analysis | E35-01 | equivalent |
+| 85 | "bounded dry run: the planted analysis has the line to bound" (new: the planted test override PER_TOOL 2, read back by describe) | dry-run | E35D-01 | equivalent |
+| 90 | "bounded dry run: a verdict" | dry-run | E35D-02 | exact |
+| 97 | "bounded dry run: gap rows listed" | dry-run | E35D-03 | exact |
+| 99 | "bounded dry run: the shipped validator rejects every oracle-invalid input" | dry-run | E35D-04 | exact |
+| 104 | "bounded dry run: {name} written" (per-class.json, counterexamples.json, coverage.json) | dry-run | E35D-05 | exact |
+| 106 | "never of record: mode" | dry-run | E35D-06 | exact |
 | 113 | "E35 sizes: 200 inputs per tool, both paths (new: describe)" | analysis | E35-01 | equivalent |
 | 124 | "US1-1 clean report -> support, rate 0, Wilson bound" | analysis | E35-02 | exact |
 | 127 | "evidence files" | analysis | E35-03 | exact |
