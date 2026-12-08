@@ -30,6 +30,9 @@ if(Python3_FOUND)
                          -P "${_mg752}/${_script}.cmake")
         set_tests_properties(${_name} PROPERTIES LABELS ${_label} TIMEOUT ${_timeout} PASS_REGULAR_EXPRESSION "${_pass}"
             ENVIRONMENT "PATH=${MG_QT_BIN_DIR}\;$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins;QT_QPA_PLATFORM=offscreen")
+        if(TARGET mg_evidence)  # MG-963: studio.py op forwards to mg_evidence; op-normalize and op-lint run there too
+            set_property(TEST ${_name} APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
+        endif()
         if(_name STREQUAL "cli.r6_operator_authored_replay" OR _name STREQUAL "cli.r6_studio_client_cli_parity")
             # Heavy multi-process runs that timed out under gate load (CE, CF, INTEG2): run them alone.
             set_property(TEST ${_name} PROPERTY RUN_SERIAL TRUE)
