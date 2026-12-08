@@ -1,7 +1,7 @@
 # Chore C48-2: record a runtime pin set on the runtime it is for (Linux glibc, macOS libsystem_m), then verify it.
 #
-#   cmake -DLABEL=<folder name> -DCORE_TESTS=<mg_core_tests> -DSTUDIO_CORE=<midigenesis_studio_core> [-DPYTHON=python3]
-#         -P tests/fixtures/runtime-pins/record.cmake
+#   cmake -DLABEL=<folder name> -DCORE_TESTS=<mg_core_tests> -DSTUDIO_CORE=<midigenesis_studio_core>
+#         -DLEGACY=<midigenesis> [-DPYTHON=<CPython 3.12>] -P tests/fixtures/runtime-pins/record.cmake
 #
 # Writes tests/fixtures/runtime-pins/<LABEL>/ (refused when it exists, or when this is the Windows pins' runtime):
 #   runtime.json        the runtime name as mathRuntime() prints it (C++ and Python must agree), Python and OS
@@ -9,13 +9,15 @@
 #   power_reference.json  power_reference.py on this runtime, only when it differs from tests/r6/stats/power_reference.json
 #   metrics/baseline_v1.txt  metric_tool freeze, only when it differs from tests/fixtures/metrics/baseline_v1.txt
 #   stats-captures/     the `studio stats` results (midigenesis_studio_core) that differ from tests/r6/stats/r7/captures
+#   goldens/<path>      the outputs of cli.r6_studio_analyze_seeds, cli.r6_studio_analyze_composite and cli.r7_seam_table
+#                       that differ from the Windows file <path> (runtime_pins.cmake; midigenesis_studio_core for both hosts)
 # then runs the checks that read the set (make_pins check, r7_stats_check python_math/python_rng/power/multiverse,
 # metric_tool check, stats_cli for every group) and core.r7_stats_runtime_pins (every decision identical to the Windows
 # files). A set is committed only when every check passes; a decision that differs is never pinned. Values come only
 # from programs run here; nothing is typed in. Development and synthetic inputs only; offline.
 cmake_minimum_required(VERSION 3.25)
 
-foreach(_v LABEL CORE_TESTS STUDIO_CORE)
+foreach(_v LABEL CORE_TESTS STUDIO_CORE LEGACY)
     if(NOT ${_v})
         message(FATAL_ERROR "record: pass -D${_v}=...")
     endif()
@@ -102,7 +104,23 @@ foreach(_g IN LISTS _groups)
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DWS=${STUDIO_CORE}" "-DCORE=${STUDIO_CORE}" -DGROUP=${_g} "-DRECORD_SET=${SET}"
                             "-DWORK=${SET}/../.record-work/${_g}" -P "${R7}/stats_cli.cmake" OUTPUT_QUIET ERROR_QUIET)
 endforeach()
+set(_fx "${ROOT}/tests/fixtures")
+set(_golden_scripts
+    "seeds|${ROOT}/tests/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake"
+    "composite|${ROOT}/tests/cli/studio/album_export/r6_studio_analyze_composite.cmake"
+    "seam|${ROOT}/tests/r7/analysis_outputs/seam_table_cli.cmake")
+foreach(_gs IN LISTS _golden_scripts)
+    string(REPLACE "|" ";" _gs "${_gs}")
+    list(GET _gs 0 _gn)
+    list(GET _gs 1 _gp)
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DWS=${STUDIO_CORE}" "-DCORE=${STUDIO_CORE}" "-DLEGACY=${LEGACY}" "-DFIXTURES=${_fx}"
+                            "-DGOLDEN_DIR=${_fx}/r6_registry_report" "-DRECORD_SET=${SET}" "-DWORK=${SET}/../.record-work/${_gn}" -P "${_gp}"
+                            OUTPUT_QUIET ERROR_QUIET)
+endforeach()
 file(REMOVE_RECURSE "${SET}/../.record-work")
+file(GLOB_RECURSE _golds "${SET}/goldens/*")
+list(LENGTH _golds _ngolds)
+message("record: ${_ngolds} cmake-test goldens differ on this runtime: recorded")
 file(GLOB _caps "${SET}/stats-captures/*.json")
 list(LENGTH _caps _ncaps)
 message("record: ${_ncaps} studio stats captures differ on this runtime: recorded")
@@ -118,6 +136,13 @@ step("metric_tool check" "${CORE_TESTS}" metric_tool check "${ROOT}")
 foreach(_g IN LISTS _groups)
     step("stats_cli ${_g}" "${CMAKE_COMMAND}" "-DWS=${STUDIO_CORE}" "-DCORE=${STUDIO_CORE}" -DGROUP=${_g} "-DCORE_TESTS=${CORE_TESTS}"
          "-DWORK=${SET}/../.record-work/${_g}" -P "${R7}/stats_cli.cmake")
+endforeach()
+foreach(_gs IN LISTS _golden_scripts)
+    string(REPLACE "|" ";" _gs "${_gs}")
+    list(GET _gs 0 _gn)
+    list(GET _gs 1 _gp)
+    step("${_gn} goldens" "${CMAKE_COMMAND}" "-DWS=${STUDIO_CORE}" "-DCORE=${STUDIO_CORE}" "-DLEGACY=${LEGACY}" "-DFIXTURES=${_fx}"
+         "-DGOLDEN_DIR=${_fx}/r6_registry_report" "-DCORE_TESTS=${CORE_TESTS}" "-DWORK=${SET}/../.record-work/${_gn}" -P "${_gp}")
 endforeach()
 file(REMOVE_RECURSE "${SET}/../.record-work")
 step("decisions identical to the Windows files (core.r7_stats_runtime_pins)" "${CORE_TESTS}" r7_stats_check runtime_pins "${ROOT}")

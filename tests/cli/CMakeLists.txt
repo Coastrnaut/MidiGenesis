@@ -276,7 +276,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     add_test(NAME cli.r6_studio_analyze_seeds
         COMMAND ${CMAKE_COMMAND} "-DWS=$<TARGET_FILE:midigenesis_ws>" "-DCORE=$<TARGET_FILE:midigenesis_studio_core>"
                 "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DFIXTURES=${MG_FIXTURE_DIR}" "-DGOLDEN_DIR=${MG_FIXTURE_DIR}/r6_registry_report"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_seeds"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_seeds" "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_seeds/r6_studio_analyze_seeds.cmake")
     set_tests_properties(cli.r6_studio_analyze_seeds PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_seeds: OK" TIMEOUT 600
         ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")
@@ -429,7 +429,7 @@ if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core AND TARGET midigenes
     add_test(NAME cli.r6_studio_analyze_composite
         COMMAND ${CMAKE_COMMAND} "-DLEGACY=$<TARGET_FILE:midigenesis>" "-DWS=$<TARGET_FILE:midigenesis_ws>"
                 "-DCORE=$<TARGET_FILE:midigenesis_studio_core>" "-DFIXTURES=${MG_FIXTURE_DIR}"
-                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_composite"
+                "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r6_studio_analyze_composite" "-DCORE_TESTS=$<TARGET_FILE:mg_core_tests>"
                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/album_export/r6_studio_analyze_composite.cmake")
     set_tests_properties(cli.r6_studio_analyze_composite PROPERTIES PASS_REGULAR_EXPRESSION "r6_studio_analyze_composite: OK"
         TIMEOUT 900 ENVIRONMENT "PATH=${MG_QT_BIN_DIR}${MG_TEST_PATH_SEP}$ENV{PATH};QT_PLUGIN_PATH=${MG_QT_BIN_DIR}/../plugins")

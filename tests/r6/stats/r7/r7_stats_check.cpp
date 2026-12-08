@@ -846,14 +846,14 @@ int validateChecks(const std::string& refDir, const std::string& recordPath, con
 // ---------------------------------------------------------------- chore C48-2: decisions under each runtime pin set
 // Every runtime pin set (tests/fixtures/runtime-pins/<label>) is compared with the Windows pins and expected files it
 // stands in for: stats-pins/*.json with tests/r6/stats/r7/pins, stats-captures/*.json with tests/r6/stats/r7/captures,
-// metrics/baseline_v1.txt with tests/fixtures/metrics/baseline_v1.txt and power_reference.json with
-// tests/r6/stats/power_reference.json. Every decision must be identical: integers, booleans, nulls, keys, lengths,
+// metrics/baseline_v1.txt with tests/fixtures/metrics/baseline_v1.txt, power_reference.json with
+// tests/r6/stats/power_reference.json and goldens/<path> with the repository file <path>. Every decision must be identical: integers, booleans, nulls, keys, lengths,
 // strings (labels, categories, verdicts, the per-specification codes of multiverse_decisions.json, refusal texts; the
 // two CPython wordings of a float ZeroDivisionError count as one). Floating values (doubles, 16-digit hex bits and
 // decimal strings) may differ, within 4 ULP or 1e-12 relative (the section 2a bound for derived values); the largest
 // ULP distance is reported. A sha256 may differ only where the pinned content is not a decision and its decisions are
-// compared elsewhere: curve_sha256 and svg_sha256 (multiverse_decisions.json) and the sequence hashes of gauss and
-// betavariate draws (their first draws). Committed files only, so it runs on every platform. Planted: a flipped
+// compared elsewhere: curve_sha256 and svg_sha256 (multiverse_decisions.json), the sequence hashes of gauss and
+// betavariate draws (their first draws) and a report's content_hash (the report itself). Committed files only, so it runs on every platform. Planted: a flipped
 // boolean, a changed specification code and a changed integer must be reported; a 1 ULP change must pass.
 struct PinCompare {
     long long leaves = 0, floats = 0, hashes = 0;
@@ -873,7 +873,7 @@ bool decimalText(const std::string& t, double& out) {
 }
 bool hashMayDiffer(const std::string& path) {
     auto ends = [&](const char* suf) { const std::string x(suf); return path.size() >= x.size() && path.compare(path.size() - x.size(), x.size(), x) == 0; };
-    return ends(".curve_sha256") || ends(".svg_sha256") || ((path.find(".gauss.") != std::string::npos || path.find("betavariate[") != std::string::npos) && ends(".sha256"));
+    return ends(".curve_sha256") || ends(".svg_sha256") || ends(".content_hash") || ((path.find(".gauss.") != std::string::npos || path.find("betavariate[") != std::string::npos) && ends(".sha256"));
 }
 void compareFloat(double got, double want, const std::string& path, PinCompare& r) {
     ++r.leaves;
@@ -1010,6 +1010,19 @@ int runtimePinsCheck(const std::string& rootArg) {
         if (fs::is_regular_file(set / "metrics" / "baseline_v1.txt")) {
             compareBaseline(readAll((set / "metrics" / "baseline_v1.txt").string()), readAll(baseBaseline.string()), "metrics/baseline_v1.txt", r);
             ++files;
+        }
+        if (fs::is_directory(set / "goldens", ec)) {  // goldens/<repository-relative path>: JSON expected files of cmake tests
+            for (const auto& e : fs::recursive_directory_iterator(set / "goldens", ec)) {
+                if (!e.is_regular_file()) continue;
+                const std::string rel = fs::relative(e.path(), set / "goldens").generic_string();
+                mg::Json got, want;
+                if (!loadJson(e.path().string(), got) || !loadJson((root / rel).string(), want)) {
+                    r.problems.push_back("goldens/" + rel + ": not JSON or no Windows file at " + rel);
+                    continue;
+                }
+                comparePinJson(got, want, "goldens/" + rel, r);
+                ++files;
+            }
         }
         if (fs::is_regular_file(set / "power_reference.json")) {
             mg::Json got, want;
