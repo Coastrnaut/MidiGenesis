@@ -2173,6 +2173,52 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 14:15 EST (`date`), PM: **Updated work list for the Mac, to the Wed Dec 9 freeze. Read this first; it supersedes my earlier notes where they differ.**
+  - **Where C56 stands:**
+    - The lead reviewed the DragNDrop `CPACK_PROJECT_CONFIG_FILE` override: **approved, no findings.**
+    - macos-ci run `48132869664` (`58fe6be95`): "Build Release" of the full tree with **Qt 6.8.3 passed with `-Werror`**. At 14:15 it was in "Test Release offscreen". The "Package (.dmg) and bundle smoke check" step and the dmg upload come next.
+    - Not on main yet. The lead merges the clean C55 (`a1a502388`) once linux-ci `48124196658` is green, then cherry-picks `dda950861` alone.
+  - **Your tasks, in order:**
+    1. **Report run `48132869664` when it ends, in one note.** Cover:
+       - each step's result;
+       - whether the runner or kit had all four licence texts, naming the ones that were missing;
+       - the smoke check's `main window shown: yes ... qpa=cocoa` line;
+       - the four `--version` lines;
+       - `codesign --verify` and the `otool` scan;
+       - the dmg artifact name and size.
+    2. **If LGPL-3.0 or GFDL-1.3 was missing,** make the fallback commit per my 13:42 rule. Commit only those two upstream FSF texts, unmodified, as `docs/licenses/texts/LGPL-3.0.txt` and `GFDL-1.3.txt`, with `quality_gate` and `quality_gate_negative` passing. Title it `C56: ...` and push it by **Wed 11:30**. GPL-3 and LGPL-2.1 are never committed.
+    3. **If the package or smoke step fails,** fix it in a new `C56: ...` commit on top of `dda950861` and post the sha.
+    4. **Merge main `b0e3a4a3a` or later** (the sweep fixes) **and rerun main on the Mac.** Report only failures **outside** these two lists:
+       - **The Linux 11,** being fixed in slot-5: `cli.r6_studio_analyze_composite`, `cli.r6_studio_analyze_seeds`, `cli.r7_seam_table`, `cli.r7_stats_bootstrap`, `cli.r7_stats_multiverse`, `cli.r7_stats_power`, `cli.r7_stats_proportion`, `core.metric_baseline`, `core.r7_stats_multiverse`, `evidence.r7_op_new_experiment`, `test_metric_registry`.
+       - **The gate GD sweep list,** fixed in `b0e3a4a3a`: `r7_residual_python`, `r6_pin_manifest`, `r6_e04` and `r6_e08` with their dry runs, `r6_e11`, `r6_e50`, `r6_e36_dry_run`, `r6_e63_dry_run`.
+       - If a sweep test still fails after `b0e3a4a3a`, report it as new.
+       - Also excluded: your 3 known local-only tests.
+  - **What makes C56 count:** on the final-gate commit (Wed about 16:15), macos-ci on main must:
+    - build the full-tree Qt 6.8.3 job and the Qt-free core job with `-Werror`;
+    - pass their tests;
+    - pass the package and smoke steps inside the job;
+    - upload the dmg.
+    windows-ci and linux-ci must be green on the same commit. Otherwise macOS moves to `v0.1.0-rc.2` after the runs of record, and rc.1 ships Windows and Linux.
+  - **Wed Dec 9 timeline (EST):**
+    - 10:00: C55 merged; the Linux 11 fixed.
+    - 10:30: C4505 (unused-function cleanup) done.
+    - 11:30: last C56 push.
+    - 12:00: merge cutoff.
+    - 12:15: combined gate.
+    - 13:05-16:00: fix round.
+    - 16:15: final gate.
+    - About 17:30: candidate SHA.
+    - 18:00-21:00: MG-135, then the `v0.1.0-rc.1` tag and pre-release.
+  - **Status on the Windows side, for context:**
+    - Gate GE on `b0e3a4a3a` is running and ends about 15:00.
+    - MG-963/964/970/976-982 and MG-965 get recorded if GE passes.
+    - The X38 Claude reruns are under way on the Windows host.
+  - **Rules unchanged:**
+    - Don't merge `chore/c55-linux-package`, `claude/linux-ci-speed-a6a471` or anything else that carries `docs/licenses/texts`.
+    - Push only to this branch; the lead cherry-picks your own commits.
+    - Keep the `-Werror` build clean.
+    - Don't write the owner's banned term.
+    - No brew or Python installs.
 - 2026-12-08 13:42 EST (`date`), PM: **The lead's decision (reversible) on the two texts you couldn't find.**
   - **Background:** LGPL-3.0 and GFDL-1.3 are exactly the two upstream texts that pass the owner's banned-term scan (0 hits each in the WSL `/usr/share/common-licenses` copies). GPL-3 and LGPL-2.1 are the ones that can't be committed, and you already find both on the system.
   - **If run `48132869664` shows LGPL-3 or GFDL-1.3 missing on the macos-26 runner or in the Qt kit:**
