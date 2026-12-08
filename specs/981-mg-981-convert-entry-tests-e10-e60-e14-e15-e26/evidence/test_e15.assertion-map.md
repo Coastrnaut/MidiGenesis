@@ -54,3 +54,11 @@ standalone on this branch: `r6_e15_residual: OK (12 checks)`).
 New checks beyond the old file: E15-015 (the import diagnostic reads the build's binaries), E15-038 (a catalog without
 the provider flag), E15-180 (no network or process module in the step list), E15-O10, E15-K01, E15-R01/R02, E15-F,
 E15-D00 (four dev songs and briefs to plant).
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e15)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 162: canary unneeded: the test recomputes the canary independently (canaryOf in test_e15.cpp) and checks the plans' briefs carry it
+site 163: canary unneeded: as site 162: distinct per unit, reproducible, MGCANARY prefix, 24 characters
+site 258: discover unneeded: the arms come from the recorded run folders; the payload census runs on them (E15-007); the poller residuals stay in residual_e15.py

@@ -27,3 +27,9 @@ studio binaries are given (`--dev-bin`, from _mg_he_args). Counting rule (FR-003
 | 144 | "US1-3 no lab rank -> not_estimable after the catalog only" | analysis | E09-018 | exact |
 | 148 | "crash excluded and listed" | analysis | E09-019 | exact |
 | 154 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E09-020 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e09)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 108: BRIEFS, SEEDS unneeded: the old bound is the planted test-overrides file tests/r6/e09/fixtures/overrides/six-seeds.json (E09-A01)

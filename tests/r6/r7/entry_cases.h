@@ -136,6 +136,9 @@ private:
 // every root row's source hash; rootedEntry plants the case's root under the work folder and returns the entry seen
 // from it (source root and work folder = the planted root, so run folders sit inside it as recorded).
 void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& dir);
+// A `src` row's bytes as the recording read them: the file's bytes when they match sha256, else their CRLF->LF form when
+// that matches (eol=crlf checkouts of tests/fixtures/mgl/** against LF-recorded hashes), else the file's bytes.
+std::string recordedSource(const fs::path& file, const std::string& sha256);
 void verifyRoots(mgh::Report& r, const Args& a, const std::string& idPrefix);
 Entry rootedEntry(const Args& a, const std::string& entry, const std::string& caseName);
 

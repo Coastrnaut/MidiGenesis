@@ -34,3 +34,9 @@ Retired id (kRetired in test_e47.cpp): E47-050, the simulated studio's own progr
 | 199 | "bounded dry run: a valid result" | analysis | E47-196 | exact |
 | 204 | "bounded dry run: two songs" | analysis | E47-200 | exact |
 | 205 | "the product's mapping equals the pin" | analysis | E47-202 | exact |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e47)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 82: RESAMPLES unneeded: the RESAMPLES test override (400) is passed to `entry analyze` (E47-R02 shows it refused in registered mode)

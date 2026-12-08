@@ -15,6 +15,7 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <optional>
 #include <string>
 #include <system_error>
 #include <utility>
@@ -48,14 +49,35 @@ MG_TEST_MAIN_ARGS(r6_e04_dry_run, int argc, char** argv) {
     const auto field = [](const r7e::DryRun& run, const std::string& p) {
         return run.result ? r7e::text(r7e::pointer(*run.result, p)) : std::string();
     };
+    // The analysis's own result, before the runner's result checks: what the old in-process `mod.analyze(RealCtx)` call
+    // returned. The runner keeps the run folder (steps.json and the files the step list wrote) but drops its state, so
+    // `mg_evidence entry analyze --entry E04 --mode dry` runs again on that folder with the planted root and bounds.
+    std::optional<r7e::Envelope> own;
+    const auto analyseOwn = [&](const r7e::DryRun& run) {
+        r7e::Args b = a;
+        b.src = run.root;
+        own = r7e::Entry(b, "E04").analyze(run.outDir, {"--mode", "dry"}, ov);
+    };
+    const auto analysisField = [&](const r7e::DryRun&, const std::string& p) {
+        return own ? own->str("/result/result" + p) : std::string();
+    };
 
     // Old T007: the bounded real run (2 songs x 2 transforms x 2 levels) on the real studio commands.
     std::vector<std::string> withReg = copies;
     withReg.push_back("scripts/experiments/validated_methods.json");
     auto run = r7e::dryRun(a, "E04", withReg, writes, ov);
-    const std::string outcome = field(run, "/outcome");
-    r.check((outcome == "support" || outcome == "contrary" || outcome == "null") && field(run, "/primary/n") == "2",
-            "E04-196", "bounded real run: primary over 2 songs: " + outcome + " " + field(run, "/reason") + " " + run.brief());
+    analyseOwn(run);
+    if (analysisField(run, "/outcome").empty()) std::printf("entry analyze on the run folder: %s\n", own ? own->brief().c_str() : "");
+    // Two songs are two clusters: the runner's cluster-count check (validated_methods.json cluster_bootstrap_ci
+    // min_clusters 12, MG-721) refuses the bounded result, which the old in-process call never passed through. The
+    // analysis result is checked as the old test did, and the runner's verdict is that result or exactly that refusal.
+    const std::string outcome = analysisField(run, "/outcome");
+    const std::string verdict = field(run, "/outcome"), runWhy = field(run, "/reason");
+    const bool boundRefusal = verdict == "not_run" && runWhy.rfind("method_not_validated: cluster_bootstrap_ci below", 0) == 0;
+    r.check((outcome == "support" || outcome == "contrary" || outcome == "null") &&
+                analysisField(run, "/primary/n") == "2" && (verdict == outcome || boundRefusal),
+            "E04-196", "bounded real run: primary over 2 songs: analysis " + outcome + ", runner " + verdict + " " + runWhy +
+                           " " + run.brief());
     std::size_t cases = 0;
     try {
         const auto cj = mgh::parseJson(mgh::readBytes(run.outDir / "cases.json"));
@@ -78,7 +100,7 @@ MG_TEST_MAIN_ARGS(r6_e04_dry_run, int argc, char** argv) {
     }
     r.check(mode == "dry", "E04-202", "never of record: mode " + mode);
     std::printf("bounded real run (dev, never of record): outcome %s, motif recall %s\n", outcome.c_str(),
-                field(run, "/secondary/recall/motif/estimate").c_str());
+                analysisField(run, "/secondary/recall/motif/estimate").c_str());
 
     // Old planted-root dry run: without validated_methods.json the run is refused at the method gate, and every method
     // it names is validated in the repository's registry (MG-721), so the run of record passes the gate.

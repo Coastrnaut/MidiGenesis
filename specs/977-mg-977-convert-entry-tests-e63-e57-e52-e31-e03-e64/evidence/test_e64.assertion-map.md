@@ -44,3 +44,10 @@ rebuild with unchanged notes), which the C++ analysis no longer has; the SMF wri
 | 265 | "crash excluded and listed" | analysis | E64-063 | exact |
 | 267 | "no analyze/export -> not_estimable after the catalog, coverage for every cell" | analysis | E64-066 | exact |
 | 273 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E64-180 | equivalent |
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e64)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 186: rebuild unneeded: retired pure-function check (E64-rebuild-identity): the rebuild is `studio lab perturb` (MG-919), covered by its C++ tests
+site 188: SONGS unneeded: the SONGS test override (main-01, main-02) is passed to `entry analyze`

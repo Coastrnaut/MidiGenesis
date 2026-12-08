@@ -37,3 +37,11 @@ are not converted on this branch and stay in the old file, which is kept on disk
 
 New checks beyond the old file: E43-18 (C13 raw.json of a run of record), E43-C10 (missing `song` key, exit 5), the O10
 block (E43-O10-*), the C5 raise (E43-C5), the freeze check (E43-FRZ).
+
+## Residual sites (docs/lab/round7/residual-python-baseline.md, e43)
+
+Each baseline site of the old test and why it needs no residual Python (governance.r7_residual_python):
+
+site 33: RESAMPLES unneeded: the RESAMPLES test override (200, kOverrides) is passed to `entry analyze`
+site 156: control_value unneeded: the control values come from the `validity levels` replies of the run folders the test builds in the step list's call order; E43-07 checks the controls from the result
+site 160: control_value unneeded: restores site 156; nothing to restore
