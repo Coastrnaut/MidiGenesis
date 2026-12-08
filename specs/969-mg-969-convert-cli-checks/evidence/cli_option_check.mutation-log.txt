@@ -1,0 +1,17 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case base-3 kind=baseline old=pass new=pass agree=yes
+case base-4 kind=baseline old=pass new=pass agree=yes
+case base-5 kind=baseline old=pass new=pass agree=yes
+case base-6 kind=baseline old=pass new=pass agree=yes
+case exit-inv-1 kind=mutation old=fail new=fail agree=yes
+case named-inv-1 kind=mutation old=fail new=fail agree=yes
+case named-inv-2 kind=mutation old=fail new=fail agree=yes
+case hint-inv-1 kind=mutation old=fail new=fail agree=yes
+case hint-inv-2 kind=mutation old=fail new=fail agree=yes
+case nothing-inv-1 kind=mutation old=fail new=fail agree=yes
+case nothing-inv-2 kind=mutation old=fail new=fail agree=yes
+case nothing-inv-3 kind=mutation old=fail new=fail agree=yes
+case ok-inv-1 kind=mutation old=fail new=fail agree=yes
+case ok-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=16

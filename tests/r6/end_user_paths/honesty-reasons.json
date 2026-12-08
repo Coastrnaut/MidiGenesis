@@ -38,10 +38,8 @@
     },
     {
       "id": "midi-info",
-      "programs": [
-        "midi_info.py"
-      ],
-      "reason": "tests/scripts/midi_info.py is a read-only information printer used as a second look at a generated file: it parses every track before printing, so a malformed file raises before the `timesig=` line that the pattern reads."
+      "match": "cli\\.generate_profile_metre_.*_check",
+      "reason": "tests/scripts/midi_info.cpp (program midi_info on mg_core_tests) is a read-only information printer used as a second look at a generated file: its test-only SMF reader parses every track before printing, so a malformed file prints an `error:` line and exits 1 before the `timesig=` line that the pattern reads."
     },
     {
       "id": "cmake-scripts",
@@ -53,7 +51,12 @@
         "levels_summary_cli.cmake",
         "paraphrase_audit_cli.cmake",
         "r7_generator_independence.cmake",
+        "test_oracle_allowlist.cmake",
+        "tests_no_holdout_names.cmake",
+        "harness_mutation_driver_test.cmake",
+        "timeline_readonly_check.cmake",
         "auto_album_cli.cmake",
+        "mcp_adversarial_fixture.cmake",
         "auto_cli.cmake",
         "auto_trace_cli.cmake",
         "autogen_guard_test.cmake",
@@ -62,6 +65,7 @@
         "bind_diff.cmake",
         "bind_start_failure.cmake",
         "build_token_test.cmake",
+        "regen_generated.cmake",
         "no_std_distributions.cmake",
         "stats_cli.cmake",
         "binding.cmake",
@@ -211,20 +215,7 @@
     {
       "id": "python-checks",
       "programs": [
-        "adherence_cli_check.py",
-        "album_cli_check.py",
-        "analyze_all_check.py",
-        "cli_option_check.py",
-        "compose_cli_check.py",
         "evidence.py",
-        "mcp_end_to_end.py",
-        "mcp_interactive_check.py",
-        "pianoroll_drums_oracle.py",
-        "pianoroll_keyboard_oracle.py",
-        "r6_export_report_check.py",
-        "r6_version_json_check.py",
-        "round5_cli_journey.py",
-        "round5_journey_oracles.py",
         "test_bin_root.py",
         "test_bundle_canonical.py",
         "test_bundle_verify.py",
@@ -312,7 +303,6 @@
         "test_recording_step.py",
         "test_release.py",
         "test_raw_p_only.py",
-        "test_reconcile_no_side_effects.py",
         "test_refuses_changed_hash.py",
         "test_reproduce.py",
         "test_runner.py",
@@ -325,15 +315,14 @@
         "test_tost.py",
         "test_unvalidated_method.py",
         "test_validation.py",
-        "test_workspace_envelope.py",
         "test_workspace_fault_oracle.py",
-        "test_workspace_schema.py",
         "test_workspace_sqlite_oracle.py",
         "test_wrong_build.py",
-        "timeline_readonly_check.py",
         "validity.py",
-        "ws_cli_check.py",
-        "test_e59_entry.py"
+        "test_e59_entry.py",
+        "test_e02_entry.py",
+        "test_e29_entry.py",
+        "test_e17_entry.py"
       ],
       "reason": "The check prints its OK line last, after every check, and only when no check failed; a failing check prints FAIL and exits non-zero or raises before it (RP-178 audit L7-04 reviewed these scripts and found none that prints OK before a later failing check; scripts added later were reviewed when they were listed here)."
     },
