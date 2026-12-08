@@ -497,7 +497,7 @@ BOUNDS = {
     "E49": ([("TARGET = 20000", "TARGET = 300"), ("MAX_CASES_PER_CALL = 5000", "MAX_CASES_PER_CALL = 100")],
             {"TARGET": 300, "MAX_CASES_PER_CALL": 100}),
     "E47": ([('SONGS = [f"main-{n:02d}" for n in range(1, 25)]', 'SONGS = ["main-01", "main-02"]'),
-             ("RESAMPLES = 10000", "RESAMPLES = 400")], {"SONGS": ["main-01", "main-02"], "RESAMPLES": 400}),
+             ("RESAMPLES, BOOT_SEED = 10000, 20261203", "RESAMPLES, BOOT_SEED = 400, 20261203")], {"SONGS": ["main-01", "main-02"], "RESAMPLES": 400}),
     "E48": ([("LIMIT = None", "LIMIT = 12")], {"LIMIT": 12}),
     "E51": ([('SPLIT = "test"', 'SPLIT = "dev"'), ("LIMIT = None", "LIMIT = 2"),
              ('SONGS = [f"main-{n:02d}" for n in range(1, 25)]', 'SONGS = ["main-01", "main-02"]'),
@@ -560,8 +560,11 @@ def d_class(c, eid, dev_bin, work):
         if (new_dir / "attempts.jsonl").is_file() else []
     missing = [a for a in att if a.get("kind") == "technical_failure" and a.get("source") == "studio_output"]
     c.expect(att and not missing, f"{eid} D: every required key present in the real replies: {missing[:2]}")
-    c.expect(runs["old"].get("outcome") == runs["new"].get("outcome"),
-             f"{eid} D: same outcome category ({runs['old'].get('outcome')} vs {runs['new'].get('outcome')})")
+    if not c.expect(runs["old"].get("outcome") == runs["new"].get("outcome"),
+                    f"{eid} D: same outcome category ({runs['old'].get('outcome')} vs {runs['new'].get('outcome')})"):
+        for d in (old_dir, new_dir):  # the failing side's manifest names its error (diagnostic only)
+            m = d / "manifest.json"
+            print(f"{eid} D {d.name} manifest: {m.read_text(encoding='utf-8')[-1500:] if m.is_file() else '<none>'}")
     args = ["equiv", "compare", old_dir, new_dir, "--class", "S", "--exclude", "overrides", "--exclude",
             "scripts_r6_sha256", "--out", work / "d-comparison.json"]
     for pat in DECLARED.get(eid, []):
