@@ -412,9 +412,16 @@ def s_equivalence(c, dev_bin, oracle_text, work):
         # value (mg_evidence exit 1) and the runner records not_run. Same unit class: the run (condition 5).
         att = [json.loads(ln) for ln in (new_dir / "attempts.jsonl").read_text(encoding="utf-8").splitlines()]
         last = [a for a in att if a.get("kind") == "analysis"][-1]
-        c.expect("Out of range float values" in r_old.stderr and rn.get("outcome") == "not_run" and
+        # The old side's wording depends on the oracle runner revision: Python's json error ("Out of range float values")
+        # before the runner's non-finite guard, "a non-finite number in the analysis result" after it (pin ddee2c681).
+        old_nonfinite = ("Out of range float values" in r_old.stderr or
+                         "a non-finite number in the analysis result" in r_old.stderr)
+        c.expect(old_nonfinite and rn.get("outcome") == "not_run" and
                  last["args"][:2] == ["entry", "analyze"] and last["exit"] == 1,
-                 f"S: the old non-finite raise and the new stop on the same value both end the run: {rn.get('reason')}")
+                 f"S: the old non-finite raise and the new stop on the same value both end the run: {rn.get('reason')} "
+                 f"(new outcome {rn.get('outcome')}, last analysis attempt {last.get('args', [])[:2]} exit {last.get('exit')}, "
+                 f"old stderr names the non-finite value: {old_nonfinite}; old stderr tail "
+                 f"{r_old.stderr[-300:]!r})")
         names = ["raw.json"]
     else:
         c.expect(ro.get("outcome") == rn.get("outcome") and ro.get("reason") == rn.get("reason"),
