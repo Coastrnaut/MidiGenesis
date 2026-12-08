@@ -24,7 +24,9 @@ Autonomous run: each answer is the recommended default, recorded as a reversible
   `mg_evidence equiv export` (the old scripts import `stats.py` beside them), as the wave-2 registration does.
 - Q: Which bounds do the real dry runs use, identical on both sides? → A: E34 none (the built-in planted corpus, mock
   arms); E35 seed 11 and PER_TOOL 5; E36 SEEDS 11, 12, 13; E41 SEED 11 and CASES 20; E65 BRIEFS main-01 and main-02
-  with development songs and their sidecars as stand-ins under those names on a planted root; E46 the smoke grid
+  with development songs (the genre fixtures) and constructed sidecars (brief id and schema only) as stand-ins under
+  those names on a planted root, and PRESET_LIMIT 1 (the default preset plus the first non-default one, the old test's
+  bound); E46 the smoke grid
   (GRID smoke, BARS 8 and 16, TRACKS 1 and 2, WARMUP 1, ITERATIONS 2). The old side gets the bounds by a line edit of
   the oracle text (old scripts unedited in git), the new side by test overrides; none of these seeds is on a
   registered seed list.
@@ -195,11 +197,14 @@ check.
 ### Functional Requirements
 
 - **FR-001**: Each of the six step lists MUST make the same studio calls as the old script (program, configuration,
-  argv, order and count per unit) and record each through the MG-909 recording step.
+  argv, order and count per unit) and record each through the MG-909 recording step. Where the next call depends on
+  an earlier reply (E65's probe, cells and adherence-after-realisation) that choice stays in the step list.
 - **FR-002**: Each step list MUST read top to bottom in 50-120 lines, hold no analysis function and import no stats,
   process or network module.
 - **FR-003**: `mg_evidence entry analyze --entry Enn` MUST return, for every allowed input, a result object byte-equal
-  (after canonical JSON) to the old script's, and write the same run files byte for byte: E34 cases.jsonl; E35
+  (after canonical JSON) to the old script's, and write the same run files byte for byte (the reproduction-rules.md
+  Track B tolerance applies only where floating-point summation order differs, and each such field is named in the
+  record): E34 cases.jsonl; E35
   per-class.json, counterexamples.json, coverage.json; E36 cases.json; E41 pairs.json; E46 bench-census-N.json and
   cells.tsv; E65 per-preset.json and the re-targeted brief files.
 - **FR-004**: The exclusions and checks the runner logs MUST equal the old script's (unit, reason, order).
@@ -207,7 +212,8 @@ check.
   in each equivalence record MUST show old value = new value; only constants named overridable (test mode) can be
   overridden, and overrides MUST be refused in registered mode and written into the result.
 - **FR-006**: The analyses MUST use the R6-127 methods already validated on the MG-721 fixtures (E35 Wilson and rule of
-  three, E41 rule of three; E46 the median) and no other statistic.
+  three, E41 rule of three) and no other statistic; E46 uses only the descriptive median and its own least squares,
+  which are not R6-127 methods.
 - **FR-007**: A studio key the analysis reads MUST be classed required or optional from the emitter (condition 10):
   required keys missing fail the analysis with exit 5 naming the key and file; optional keys keep the old default.
 - **FR-008**: Each entry MUST have an equivalence harness `research.r7_equiv_eNN` comparing old (the oracle export of
@@ -221,8 +227,10 @@ check.
   path-map rows and the freeze check.
 - **FR-011**: E46's real-binary check MUST run only on a reduced test-mode grid or simulated studios, never the frozen
   full census.
-- **FR-012**: No input outside D, S, P and I is used; never registered mode, registered seeds, the holdout or its
-  backup; E34 and E36 use mock arms only and no network.
+- **FR-012**: Each entry is compared only on the input classes of its checklist row: E34 S and P (real captures of the
+  built-in planted corpus allowed), E35 S, E36 S, E41 S and I, E46 D and P, E65 D; never registered mode, registered
+  seeds, the holdout or its backup; E34 and E36 use mock arms only and no network; estimates computed on S inputs are
+  compared by the tool and never written into a record, message or report.
 - **FR-013**: Entry text, claim-table rules, the multiplicity registry, decision-rules.md, frozen.json and the pre-run
   rows MUST stay byte-unchanged and the freeze check MUST print `frozen: OK`.
 
@@ -239,8 +247,9 @@ check.
 ### Measurable Outcomes
 
 - **SC-001**: In 100% of the planted cases of the six old tests, old and new results and run files are identical.
-- **SC-002**: Each bounded real dry run (E34, E35, E36, E41, E65; E46 on the reduced grid) compares identical field by
-  field and has an identical call log.
+- **SC-002**: Each bounded real dry run of E34, E35, E36, E41 and E65 compares identical field by field and has an
+  identical call log; E46's smoke-grid run has an identical call log, grid structure, coverage and outcome (its timing
+  values are never compared).
 - **SC-003**: Each step list is 50-120 lines.
 - **SC-004**: All twelve named tests (`research.r7_equiv_eNN`, `research.r6_eNN` for the six entries) pass, and each
   failing-verdict variant fails as expected.
