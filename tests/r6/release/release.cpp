@@ -473,7 +473,8 @@ void reuse(mgh::Report& rep, const Bins& bins) {
     p.commit();
     const fs::path out = p.tmp() / "rel-bin";
     x.assemble({"--bin-root", p.binRoot().string(), "--out", out.string()});
-    const auto rows = rowsById(x.manifest(out));
+    const auto manifest = x.manifest(out);
+    const auto rows = rowsById(manifest);
     rep.check(field(rows, "E81", "result") == "re-run", "RLU-007",
               "US3/AC3 a binary match without a source-commit match is re-run: " + row(rows, "E81"));
 }

@@ -188,12 +188,49 @@ endforeach()
 # MG-796 (R6-081): per-table lineage records (evidence.py lineage write|query|check) on a committed synthetic run folder
 # (tests/r6/paper/lineage/fixtures/run) bundled in a temporary folder; offline, never of record. Tests:
 # governance.r6_lineage_chain, governance.r6_lineage_check, governance.r6_lineage_prov_schema.
-foreach(_mg_r6x IN ITEMS chain check prov_schema)
-    add_test(NAME governance.r6_lineage_${_mg_r6x} COMMAND ${Python3_EXECUTABLE} -I
-             "${CMAKE_CURRENT_SOURCE_DIR}/r6/paper/lineage/test_lineage_${_mg_r6x}.py")
-    set_tests_properties(governance.r6_lineage_${_mg_r6x} PROPERTIES LABELS governance
-                         PASS_REGULAR_EXPRESSION "r6_lineage_${_mg_r6x}: OK" TIMEOUT 300)
-endforeach()
+# MG-973: converted from tests/r6/paper/lineage/test_lineage_<name>.py; `mg_evidence lineage|bundle` as subprocesses on
+# the bundled fixture run (tests/r6/paper/lineage/lineage_common.h).
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_chain
+    PROGRAM r6_lineage_chain RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_chain.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_claims_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures tests/r6/paper/lineage/golden-lineage.json
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_chain.py)
+add_test(NAME governance.r6_lineage_chain COMMAND mg_core_tests r6_lineage_chain ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_chain PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_chain: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_check
+    PROGRAM r6_lineage_check RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_check.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_check.py)
+add_test(NAME governance.r6_lineage_check COMMAND mg_core_tests r6_lineage_check ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_check PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_check: OK" TIMEOUT 300)
+mg_r7_converted_test(
+    NAME governance.r6_lineage_prov_schema
+    PROGRAM r6_lineage_prov_schema RUNNER mg_core_tests
+    SOURCES "${CMAKE_CURRENT_LIST_DIR}/paper/lineage/lineage_prov_schema.cpp"
+    SUBJECT_HEADERS tools/evidence/lineage.h tools/evidence/bundle.h
+    SUBJECT_LIBS mg_evidence_lib
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/paper/lineage/fixtures
+    OLD_HARNESS tests/r6/paper/lineage/test_lineage_prov_schema.py)
+add_test(NAME governance.r6_lineage_prov_schema COMMAND mg_core_tests r6_lineage_prov_schema ${_mg_hb_args})
+set_tests_properties(governance.r6_lineage_prov_schema PROPERTIES LABELS governance
+                     PASS_REGULAR_EXPRESSION "r6_lineage_prov_schema: OK" TIMEOUT 300)
+endif()
 
 # MG-820 (R6-242): Paper v2 claim table (evidence.py claims holm|table): Holm once per claim family over the
 # preregistered members (stats.holm) and once at round level, statuses by the frozen claim-table rules, on planted roots

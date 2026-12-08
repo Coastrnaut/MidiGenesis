@@ -29,10 +29,26 @@ struct Ctx {
     mgh::Report* rep;
 };
 
+// The JSON document of an output that ends with a line after it (the checks print `evidence build <check>: OK` after
+// the document on ok and pre_freeze, as evidence.py did), as the old harness read it with json.loads of the object.
+void documentPrefix(hb::EvidenceRun& e) {
+    if (e.hasDoc) return;
+    const auto open = e.r.out.find('{');
+    const auto close = e.r.out.rfind('}');
+    if (open == std::string::npos || close == std::string::npos || close < open) return;
+    try {
+        e.doc = mgh::parseJson(e.r.out.substr(open, close - open + 1));
+        e.hasDoc = true;
+    } catch (const std::exception&) {
+    }
+}
+
 // `mg_evidence build <args> --root <root>`.
 hb::EvidenceRun build(const Ctx& c, const fs::path& root, Strings args) {
     args.insert(args.begin(), "build");
-    return hb::runEvidence(c.bins, args, root, root.parent_path(), 300);
+    auto e = hb::runEvidence(c.bins, args, root, root.parent_path(), 300);
+    documentPrefix(e);
+    return e;
 }
 
 // `python -I scripts/experiments/evidence.py build-freeze <args> --root <root>` (not migrated: retained script).
@@ -45,17 +61,7 @@ hb::EvidenceRun pyFreeze(const Ctx& c, const fs::path& root, const Strings& args
     s.args.push_back(root.string());
     s.timeoutSeconds = 300;
     auto e = hb::runJson(s);
-    if (!e.hasDoc) {
-        const auto open = e.r.out.find('{');
-        const auto close = e.r.out.rfind('}');
-        if (open != std::string::npos && close != std::string::npos && close > open) {
-            try {
-                e.doc = mgh::parseJson(e.r.out.substr(open, close - open + 1));
-                e.hasDoc = true;
-            } catch (const std::exception&) {
-            }
-        }
-    }
+    documentPrefix(e);
     return e;
 }
 

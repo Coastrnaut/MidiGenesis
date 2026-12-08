@@ -104,7 +104,7 @@ MG_TEST_MAIN_ARGS(r6_journal_resume, int argc, char** argv) {
         } else {
             rep.check(contains(hb::strings(rec.find("reused")), "E82") && stillAltered, "JRS-011",
                       "--test-no-verify did not reuse the altered output: reused " + hb::text(rec.find("reused")));
-            const auto again = p->run({"bundle", "write", out.string(), "--out", (p->tmp() / "noverify.zip").string()});
+            const auto again = hb::runEvidence(bins, {"bundle", "write", out.string(), "--out", (p->tmp() / "noverify.zip").string()}, {}, p->tmp());  // bundle write takes no --root
             const std::string cr = again.str("content_root");
             rep.check(!cr.empty() && (!ref.root || cr != *ref.root), "JRS-012",
                       "--test-no-verify: re-bundled content root unchanged although an altered output was reused");
