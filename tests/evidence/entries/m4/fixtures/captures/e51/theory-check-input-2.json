@@ -1,0 +1,305 @@
+{
+ "command": "theory check",
+ "content_hash": "37aa9a736c55f9378507ddf1dbfa3c7531d8dfd7abb4c3a8ce9d08d989b51d75",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "families": {
+   "cadence": {
+    "chord_map": {
+     "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+     "findings": [
+      {
+       "bar": 4,
+       "beat": 1.0,
+       "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+       "evidence": {
+        "bass": [
+         49,
+         42
+        ],
+        "composition_tracks": [
+         0,
+         3
+        ],
+        "family": "none",
+        "final": "iv",
+        "iac_reason": [],
+        "key": {
+         "mode": "minor",
+         "tonic_pc": 1
+        },
+        "none_reason": "other",
+        "penultimate": "i",
+        "top": 73
+       },
+       "label_source": "checker",
+       "rule_id": "cad.type",
+       "schema": "mg.theory.finding/1",
+       "severity": "info",
+       "subtype": "none",
+       "tick": 5760,
+       "tracks": [
+        0,
+        3
+       ],
+       "voices": [
+        "S",
+        "B"
+       ]
+      }
+     ],
+     "key": {
+      "mode": "minor",
+      "tonic_pc": 1
+     },
+     "key_scope": "phrase_end",
+     "key_source": "declared",
+     "mode": "chord_map",
+     "not_applicable": [],
+     "off_grid_notes": 0,
+     "phrase_ends": [
+      5760
+     ],
+     "polyphonic_tracks": [],
+     "scope": "monophonic_tracks",
+     "scope_flags": [
+      "monophonic_tracks"
+     ],
+     "voice_order": "mean_pitch",
+     "voices": [
+      "S",
+      "A",
+      "T",
+      "B"
+     ]
+    },
+    "realised_notes": {
+     "coverage_floor": 0.6666666666666666,
+     "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+     "findings": [
+      {
+       "bar": 4,
+       "beat": 1.0,
+       "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+       "evidence": {
+        "bass": [
+         49,
+         42
+        ],
+        "composition_tracks": [
+         0,
+         3
+        ],
+        "family": "none",
+        "final": "iv",
+        "iac_reason": [],
+        "key": {
+         "mode": "minor",
+         "tonic_pc": 1
+        },
+        "key_source": "notes_only",
+        "labels": {
+         "final": {
+          "bass": 42,
+          "coverage": 1.0,
+          "pitch_classes": [
+           1,
+           6,
+           9
+          ],
+          "quality": "min",
+          "reason": null,
+          "roman": "iv",
+          "root": 6,
+          "status": "labelled",
+          "tied": [],
+          "weights": [
+           0,
+           3840,
+           0,
+           0,
+           0,
+           0,
+           1920,
+           0,
+           0,
+           1920,
+           0,
+           0
+          ]
+         },
+         "penultimate": {
+          "bass": 49,
+          "coverage": 1.0,
+          "pitch_classes": [
+           1,
+           4,
+           8
+          ],
+          "quality": "min",
+          "reason": null,
+          "roman": "i",
+          "root": 1,
+          "status": "labelled",
+          "tied": [],
+          "weights": [
+           0,
+           5760,
+           0,
+           0,
+           2880,
+           0,
+           0,
+           0,
+           2880,
+           0,
+           0,
+           0
+          ]
+         }
+        },
+        "none_reason": "other",
+        "penultimate": "i",
+        "spans": {
+         "final": [
+          5760,
+          7680
+         ],
+         "penultimate": [
+          2880,
+          5760
+         ]
+        },
+        "top": 73
+       },
+       "label_source": "checker",
+       "rule_id": "cad.type",
+       "schema": "mg.theory.finding/1",
+       "severity": "info",
+       "subtype": "none",
+       "tick": 5760,
+       "tracks": [
+        0,
+        3
+       ],
+       "voices": [
+        "S",
+        "B"
+       ]
+      }
+     ],
+     "key": {
+      "mode": "minor",
+      "tonic_pc": 1
+     },
+     "key_estimate": {
+      "bass_weight": 2.0,
+      "defined": true,
+      "final_root_boost": null,
+      "final_root_boost_applied": false,
+      "input": "duration",
+      "key": {
+       "mode": "minor",
+       "tonic": 1
+      },
+      "legacy_key": {
+       "mode": "minor",
+       "tonic": 1
+      },
+      "legacy_score": 0.8784577256750759,
+      "margin": 0.0754224957182702,
+      "match": "pearson",
+      "mode": "notes_only",
+      "profile": "kk",
+      "profile_status": "agreed_implementations",
+      "reason": "",
+      "runner_up": {
+       "key": {
+        "mode": "major",
+        "tonic": 1
+       },
+       "score": 0.8030352299568057
+      },
+      "score": 0.8784577256750759,
+      "tied": false,
+      "tied_keys": [
+       {
+        "mode": "minor",
+        "tonic": 1
+       }
+      ]
+     },
+     "key_scope": "song",
+     "key_source": "notes_only",
+     "limitations": [
+      "appoggiatura_at_tc"
+     ],
+     "mode": "realised_notes",
+     "not_applicable": [],
+     "off_grid_notes": 0,
+     "phrase_ends": [
+      5760
+     ],
+     "polyphonic_tracks": [],
+     "scope": "monophonic_tracks",
+     "scope_flags": [
+      "monophonic_tracks"
+     ],
+     "spans": [
+      [
+       0,
+       960,
+       "i"
+      ],
+      [
+       960,
+       2880,
+       "V"
+      ],
+      [
+       2880,
+       5760,
+       "i"
+      ],
+      [
+       5760,
+       7680,
+       "iv"
+      ]
+     ],
+     "voice_order": "mean_pitch",
+     "voices": [
+      "S",
+      "A",
+      "T",
+      "B"
+     ]
+    },
+    "schema": "mg.theory.cadence_result/1"
+   }
+  },
+  "family_outcomes": {
+   "cadence": "classified"
+  },
+  "input": "song",
+  "notes_sha256": "e8dd67cb563df6099d7a7a39f97292e436215322f6eeb3af9ece8156825d21b3",
+  "outcome": "classified",
+  "realisation": {
+   "groove": 0,
+   "humanize": "off",
+   "seed": 1,
+   "source": "mgl_plan"
+  },
+  "rule_outcomes": {
+   "cad.type": "classified"
+  },
+  "rules": [
+   "cad.type"
+  ],
+  "schema": "mg.studio.theory_check/1"
+ },
+ "revision": "rev_01a25444-8281-7d2a-bb20-c06ba3f7f3cd",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

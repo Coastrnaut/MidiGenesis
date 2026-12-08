@@ -54,6 +54,7 @@ add_library(mg_evidence_lib STATIC
     # Round 7 OB: clean room (MG-953)
     cleanroom.cpp
     reproduce.cpp
+    reproduce_track.cpp
     release.cpp
     # Round 7 OC: mg_evidence op (MG-956..959, the studio.py operator)
     op_session.cpp
@@ -61,6 +62,7 @@ add_library(mg_evidence_lib STATIC
     op_verbs.cpp
     op_replay.cpp
     op_experiment.cpp
+    op_lint.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
@@ -101,15 +103,43 @@ add_library(mg_evidence_lib STATIC
     entries/e50.cpp
     entries/e04.cpp
     entries/e58.cpp
-    entries/e56.cpp)
+    entries/e56.cpp
+    # Round 7 M7 (MG-947/948)
+    entries/m7common.cpp
+    entries/e13.cpp
+    entries/e60.cpp
+    entries/e14.cpp
+    entries/e15.cpp
+    entries/e26.cpp
+    # Round 7 M8 (MG-949)
+    entries/m8common.cpp
+    entries/e34.cpp
+    entries/e35.cpp
+    entries/e36.cpp
+    entries/e41.cpp
+    entries/e65.cpp
+    entries/e46.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
 mg_apply_flags(mg_evidence_lib)
+# AppleClang and GCC stop on an unused internal function (-Wunused-function under -Werror); MSVC reports it only as
+# C4505, a level-4 warning that is off by default. Level 1 here, so Windows slot builds of the entry analyses fail the
+# same way (macOS CI build stops from main's migration waves, MAC-BUILD-011 class).
+if(MSVC)
+    target_compile_options(mg_evidence_lib PRIVATE /w14505)
+endif()
 
 add_executable(mg_evidence main.cpp)
 target_link_libraries(mg_evidence PRIVATE mg_evidence_lib)
 mg_apply_flags(mg_evidence)
+# The experiment runner finds mg_evidence beside midigenesis_studio_core (its release folder). The full Windows build
+# gets one shared folder from qt_standard_project_setup(); builds without it (the Qt-free core build, Linux, macOS) put
+# mg_evidence in the studio core's folder, so the runner's dry runs (E26, E32) find it there too (gate CI core failure).
+if(NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY AND TARGET midigenesis_studio_core)
+    get_target_property(_mg_studio_core_dir midigenesis_studio_core BINARY_DIR)
+    set_target_properties(mg_evidence PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${_mg_studio_core_dir}")
+endif()
 
 # MG-915: the E15 endpoint poller is its own program in its own folder (tools/evidence/poll/CMakeLists.txt); mg_evidence
 # links no network library.

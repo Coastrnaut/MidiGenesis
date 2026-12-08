@@ -79,13 +79,12 @@ const std::vector<Entry>& realAllowlist() {
             {"tests/r6/runner/", Kind::Permanent, "", "tests of the Round 6 experiment runner in scripts/experiments/"},
             {"tests/r6/corpus/", Kind::Permanent, "", "tests of the Round 6 corpus loader in scripts/experiments/"},
             {"tests/r6/paper/", Kind::Permanent, "", "tests of the paper citation integrity check in scripts/experiments/"},
-            {"tests/r6/mgl/taxonomy/", Kind::Permanent, "",
-             "tests of the MG-739 diagnostic taxonomy command in scripts/experiments/corpus.py"},
             {"tests/r6/stats/", Kind::Permanent, "", "tests of the power calculator in scripts/experiments/stats.py (MG-705)"},
             // MG-776/777/778/779/786 (2026-12-05): tests of the experiment pipeline in scripts/experiments/ (holdout
             // unseal in corpus.py, the E13/E14/E15 analyses and the evidence orchestrator; their shared planted root
             // is tests/r6/runner/entry_plant.py).
-            {"tests/r6/holdout/", Kind::Permanent, "", "tests of the holdout unseal in scripts/experiments/corpus.py"},
+            // MG-974: the two holdout tests are C++ now; standin.py stays (the E43 and E63 tests import it).
+            {"tests/r6/holdout/", Kind::Permanent, "", "synthetic holdout stand-in (standin.py) imported by the E43 and E63 tests"},
             // MG-769: planted-repository tests of evidence.py build-freeze and build-check.
             {"tests/r6/evidence_build/", Kind::Permanent, "",
              "tests of the evidence build freeze in scripts/experiments/evidence.py"},
@@ -362,6 +361,8 @@ void selfTest(Cases& c, const Context&) {
         {"scripts/speckit_feature.py", "planted-deleted-bind"},    {"scripts/baseline_check.py", "planted-deleted-baseline"},
         // MG-866 ported the Round 6 Python test folders; a Python file there is no longer allowed.
         {"tests/r6/hardening/x.py", "planted-ported-866-folder"}, {"tests/cli/studio/core/studio_cli_check.py", "planted-ported-866-file"},
+        // MG-974 converted the taxonomy tests (and deleted fixture.py); no Python is left there.
+        {"tests/r6/mgl/taxonomy/x.py", "planted-ported-974-folder"},
     };
     for (const auto& [rel, name] : bad) {
         const auto o = runTree({{rel, "x = 1\n"}});

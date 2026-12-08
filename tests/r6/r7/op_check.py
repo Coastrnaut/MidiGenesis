@@ -17,6 +17,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,66 @@ CLOCK = ["--clock", "2026-01-01T00:00:00Z", "--seed", "7"]
 SESSION_FILES = ("transcript.jsonl", "chain-head.txt", "session.json", "plan.json", "catalog.json", "inputs.jsonl",
                  "scratch-state.json", "rejected.jsonl")
 problems = []
+# An absolute path (drive letter, or a rooted or UNC path at the start of a token), as tests/r6/r7/run_rendering_check.py
+ABSOLUTE = re.compile(rb'(?<![A-Za-z0-9])[A-Za-z]:[\\/]|(?:^|[\s"\'=(\[,])(?:/|\\\\)[A-Za-z0-9._~$-]', re.M)
+# MG-959b planted drafts (never run; only read by the lint): every rule, imports of experiment modules, shapes the
+# scanner must read as the ast does (attribute chains, a chain over a call, a call split over lines, f-string fields,
+# keyword arguments, comprehensions, dict displays, the listed fixture four folders up)
+LINT_RUN = '''"""Planted lint draft."""
+import random
+import time, datetime
+import subprocess
+import helper
+from seeded import value
+from socket import socket as sock
+from pathlib import Path
+import pathlib
+
+x = random.random()
+t = time.time()
+n = datetime.datetime.now()
+d = datetime.date.today()
+os.system("x")
+y = os.popen(
+    "y")
+h = hash("a")
+for k in {1, 2}:
+    pass
+for k in {1: 2}:
+    pass
+s = [v for v in set([3, 4])]
+u = {a for a in
+     frozenset((1,))}
+data = open("../../../../fx/a.txt").read()
+other = open("../../../../fx/b.txt")
+inside = Path("results/x.json")
+far = pathlib.Path("/elsewhere/x")
+kw = open(file="../../../../fx/c.txt")
+r = random.Random()
+q = random.Random(4)
+v = (random
+     .choice([1]))
+msg = f"{time.time()} and {x!r:>{len(msg)}}"
+g = foo().time.time()
+w = random.seed(a=1)
+
+
+def later(path="../../../../fx/d.txt"):
+    return open(path), open(("../../../../fx/e.txt"))
+'''
+LINT_HELPER = '''import requests
+import http.client
+from urllib import request
+for x in {1, 2}:
+    print(x)
+'''
+LINT_SEEDED = '''import random
+import time
+random.seed(7)
+value = random.random()
+rng = random.Random()
+stamp = time.time_ns()
+'''
 
 
 def run(tool, args, a):
@@ -199,16 +260,37 @@ def case_transcript(a, work):
         nb = sorted(k for k in n if k.startswith("blobs/"))
         if ob != nb:
             problems.append(f"session {name}: blob names differ ({len(ob)} vs {len(nb)})")
-    # No home-directory path or credential text in any file the evidence tool recorded.
+    # No credential text, and no absolute local path (home folder, repository, build, work folder) in any file the
+    # evidence tool recorded, wherever the repository lives (MAC-TEST-036: on macOS the repository is under the home
+    # folder, on Windows not, so a home-only check passed there by accident). session.json is the declared exception:
+    # the local paths of this machine (specs/957 spec.md "session.json (local paths, never part of the chain)";
+    # studio.py Session writes the same bytes). Resume and replay read them back as real paths (op_verbs.cpp
+    # studioSession `bin`, Session::anchors, op_replay.cpp root and bin), it enters no record hash (Session::create
+    # writes it before the header; the chain covers transcript.jsonl lines only) and no bundle, release, reproduce or
+    # clean-room output reads the session folder. So its keys are checked here, and every other file is held to
+    # the no-absolute-path rule.
     home = os.environ.get("USERPROFILE") or os.environ.get("HOME") or ""
-    needles = [b"sk-ant-"] + ([home.lower().encode(), home.lower().replace("\\", "/").encode()] if len(home) > 3 else [])
+    needles = [b"sk-ant-"]
+    for path in (home, str(REPO), a.bin, str(work)):
+        if path and len(path) > 3:
+            needles += [path.lower().encode(), path.lower().replace("\\", "/").encode(),
+                        path.lower().replace("\\", "\\\\").encode()]
     for f, data in tree(new).items():
-        if f.split("/")[-1] not in SESSION_FILES:
+        base = f.split("/")[-1]
+        if base not in SESSION_FILES:
+            continue
+        if base == "session.json":
+            keys = set(json.loads(data.decode("utf-8")))
+            if not keys <= {"bin", "program", "root", "entry"}:
+                problems.append(f"{f}: keys beyond the declared local paths: {sorted(keys)}")
             continue
         low = data.lower()
         for n in needles:
             if n in low:
                 problems.append(f"recorded file {f} holds {n!r}")
+        hits = [m.group(0) for m in ABSOLUTE.finditer(data)]
+        if hits:
+            problems.append(f"recorded file {f} holds absolute paths: {hits[:4]}")
     # Tampered copies of each recorded session: both tools give the same verdict.
     tam = work / "tamper"
     shutil.rmtree(tam, ignore_errors=True)
@@ -371,6 +453,17 @@ def case_new_experiment(a, work):
         op("freeze demo3", "freeze", "demo3", *R)
         if tree(exp / "demo") != before:
             problems.append(f"{tool}: freezing demo3 changed demo (add-only)")
+        # MG-959b: the reproducibility lint and its repository domain on planted drafts (findings only, never a refusal)
+        op("new-experiment lintdemo", "new-experiment", "lintdemo", *R)
+        fill(exp / "lintdemo", "offline")
+        (exp / "lintdemo" / "run.py").write_text(LINT_RUN, encoding="utf-8")
+        (exp / "lintdemo" / "helper.py").write_text(LINT_HELPER, encoding="utf-8")
+        (exp / "lintdemo" / "seeded.py").write_text(LINT_SEEDED, encoding="utf-8")
+        fixtures(exp / "lintdemo", [{"path": "fx/a.txt", "sha256": good}])
+        op("freeze lintdemo", "freeze", "lintdemo", *R)
+        (exp / "lintdemo" / "prereg.lock.json").unlink()
+        fixtures(exp / "lintdemo", [])
+        op("freeze lintdemo without the listed fixture", "freeze", "lintdemo", *R)
         return res
     res = both(steps, a, root)
     compare_trees("experiment files", tree(res["old"][1]), tree(res["new"][1]))
@@ -379,6 +472,25 @@ def case_new_experiment(a, work):
         if not lock.is_file():
             problems.append(f"{tool}: no lock for the valid draft")
     planted("a changed scaffold byte", tree_diff({"prereg.md": b"a\r\n"}, {"prereg.md": b"a\n"}) == ["prereg.md"])
+    # MG-959b: the planted drafts must give findings of every rule (so equal locks are not equal empty lists), and the
+    # comparison must catch one changed finding
+    lock = res["new"][1] / "docs" / "lab" / "experiments" / "lintdemo" / "prereg.lock.json"
+    lint = json.loads(lock.read_text(encoding="utf-8")).get("lint", []) if lock.is_file() else []
+    rules = {f["rule"] for f in lint}
+    want = {"unseeded-random", "wall-clock", "unlisted-read", "subprocess-or-socket", "hash-order"}
+    if rules != want or {f["file"] for f in lint} != {"run.py", "helper.py", "seeded.py"}:
+        problems.append(f"lint findings: rules {sorted(rules)} files {sorted({f['file'] for f in lint})}")
+    old_res = [o for label, o in res["old"][0] if label.startswith("freeze lintdemo")]
+    new_res = [o for label, o in res["new"][0] if label.startswith("freeze lintdemo")]
+    if len(old_res) != 2 or [o[1] for o in old_res] != [n[1] for n in new_res]:
+        problems.append("lint: the freeze outputs differ between the tools")
+    elif old_res[0][1] == old_res[1][1]:
+        problems.append("lint: listing the fixture did not change the unlisted-read findings (repository domain)")
+    if lint:
+        moved = [dict(f) for f in lint]
+        moved[0]["line"] += 1
+        planted("a changed lint finding", same_outputs("lint", (0, json.dumps(lint).encode(), b""),
+                                                       (0, json.dumps(moved).encode(), b"")) is not None)
 
 
 def main():

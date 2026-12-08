@@ -1,0 +1,215 @@
+{
+ "command": "theory check",
+ "content_hash": "4e227d4887cde634dcdf8ae5071d6fc02391df7e43face3b635b8bbc05e84885",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "families": {
+   "cadence": {
+    "chord_map": {
+     "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+     "findings": [
+      {
+       "bar": 4,
+       "beat": 1.0,
+       "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+       "evidence": {
+        "bass": [
+         52,
+         45
+        ],
+        "composition_tracks": [
+         0,
+         3
+        ],
+        "family": "half",
+        "final": "V",
+        "iac_reason": [],
+        "key": {
+         "mode": "minor",
+         "tonic_pc": 2
+        },
+        "none_reason": null,
+        "penultimate": "iio",
+        "top": 73
+       },
+       "label_source": "checker",
+       "rule_id": "cad.type",
+       "schema": "mg.theory.finding/1",
+       "severity": "info",
+       "subtype": "HC",
+       "tick": 5760,
+       "tracks": [
+        0,
+        3
+       ],
+       "voices": [
+        "S",
+        "B"
+       ]
+      }
+     ],
+     "key": {
+      "mode": "minor",
+      "tonic_pc": 2
+     },
+     "key_scope": "phrase_end",
+     "key_source": "declared",
+     "mode": "chord_map",
+     "not_applicable": [],
+     "off_grid_notes": 0,
+     "phrase_ends": [
+      5760
+     ],
+     "polyphonic_tracks": [],
+     "scope": "monophonic_tracks",
+     "scope_flags": [
+      "monophonic_tracks"
+     ],
+     "voice_order": "mean_pitch",
+     "voices": [
+      "S",
+      "A",
+      "T",
+      "B"
+     ]
+    },
+    "realised_notes": {
+     "coverage_floor": 0.6666666666666666,
+     "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+     "findings": [],
+     "key": {
+      "mode": "major",
+      "tonic_pc": 9
+     },
+     "key_estimate": {
+      "bass_weight": 2.0,
+      "defined": true,
+      "final_root_boost": null,
+      "final_root_boost_applied": false,
+      "input": "duration",
+      "key": {
+       "mode": "major",
+       "tonic": 9
+      },
+      "legacy_key": {
+       "mode": "major",
+       "tonic": 9
+      },
+      "legacy_score": 0.699546319752558,
+      "margin": 0.0829737207377308,
+      "match": "pearson",
+      "mode": "notes_only",
+      "profile": "kk",
+      "profile_status": "agreed_implementations",
+      "reason": "",
+      "runner_up": {
+       "key": {
+        "mode": "minor",
+        "tonic": 2
+       },
+       "score": 0.6165725990148272
+      },
+      "score": 0.699546319752558,
+      "tied": false,
+      "tied_keys": [
+       {
+        "mode": "major",
+        "tonic": 9
+       }
+      ]
+     },
+     "key_scope": "song",
+     "key_source": "notes_only",
+     "limitations": [
+      "appoggiatura_at_tc"
+     ],
+     "mode": "realised_notes",
+     "not_applicable": [
+      {
+       "reason": "unknown_chord",
+       "rule_id": "cad.type",
+       "tick": 5760
+      }
+     ],
+     "off_grid_notes": 0,
+     "phrase_ends": [
+      5760
+     ],
+     "polyphonic_tracks": [],
+     "scope": "monophonic_tracks",
+     "scope_flags": [
+      "monophonic_tracks"
+     ],
+     "spans": [
+      [
+       0,
+       960,
+       "unknown"
+      ],
+      [
+       960,
+       1920,
+       "unknown"
+      ],
+      [
+       1920,
+       2880,
+       "unknown"
+      ],
+      [
+       2880,
+       3840,
+       "I"
+      ],
+      [
+       3840,
+       4800,
+       "unknown"
+      ],
+      [
+       4800,
+       5760,
+       "unknown"
+      ],
+      [
+       5760,
+       7680,
+       "I"
+      ]
+     ],
+     "voice_order": "mean_pitch",
+     "voices": [
+      "S",
+      "A",
+      "T",
+      "B"
+     ]
+    },
+    "schema": "mg.theory.cadence_result/1"
+   }
+  },
+  "family_outcomes": {
+   "cadence": "classified"
+  },
+  "input": "song",
+  "notes_sha256": "7e2685f04f41a22e51af11ff7a0fd59a34620ea96e8e0dc64e84cf8daa78733b",
+  "outcome": "classified",
+  "realisation": {
+   "groove": 0,
+   "humanize": "off",
+   "seed": 1,
+   "source": "mgl_plan"
+  },
+  "rule_outcomes": {
+   "cad.type": "classified"
+  },
+  "rules": [
+   "cad.type"
+  ],
+  "schema": "mg.studio.theory_check/1"
+ },
+ "revision": "rev_01a25444-81d7-7089-b848-71d93a5df1a0",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

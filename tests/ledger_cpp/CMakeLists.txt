@@ -74,6 +74,18 @@ set_tests_properties(governance.ledger_validator governance.ledger_wording gover
     governance.round6_amend_sequence PROPERTIES PASS_REGULAR_EXPRESSION "${_mg_ledger_pass}" TIMEOUT 600
     LABELS "governance;ledger_cpp")
 
+# Chore 2026-12-08 (test robustness): every case-set test above runs mg_ledger with --root <this checkout> and the
+# checkout as working directory, so they all read and rewrite the same git-answer cache file for this checkout in the
+# temporary folder (mg-ledger-cpp-git-<hash>.json, tools/ledger/validate.cpp) and several run the same case files
+# (governance.ledger_validator repeats validate cases of governance.r6_ledger_cpp_validate_diff). One shared
+# RESOURCE_LOCK runs them one at a time with respect to each other only; unlike RUN_SERIAL (about 500 s of serial
+# time at gate CG) the rest of the suite keeps running beside them.
+set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger_cpp_record_diff
+    governance.r6_ledger_cpp_set_diff governance.r6_ledger_cpp_lint_diff governance.r6_mg_ledger_commands
+    governance.ledger_validator governance.ledger_wording governance.round2_audit governance.ledger_extend_negative
+    governance.ledger_extend_round5_negative governance.ledger_extend_round6 governance.round6_amend_sequence
+    PROPERTIES RESOURCE_LOCK mg_ledger_checkout_cases)
+
 # MG-839 (R6-263): generated pages, baseline integrity and CI run evidence on mg_ledger. The first five names are the
 # existing governance checks (moved here from tests/governance/CMakeLists.txt with their names unchanged; the Python
 # harnesses tests/scripts/test_baseline_check.py and test_ci_evidence.py became the cmake -P drivers below). They need

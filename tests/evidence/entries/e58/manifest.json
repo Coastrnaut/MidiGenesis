@@ -1,0 +1,11 @@
+{
+ "files": {
+  "adherence.json": "7a14892a7aef26b2506d004aecf4e52f0742cc82e55049aab84eba7e840f239a",
+  "calls.json": "7acbf61b08319e7d97b9c28ca6048cf2ddc056607d5016119fae43253db758c7",
+  "corpus-read.json": "93e7d7e0d92e7a25834c806ba691ef94dd5614dbcf0eae670ad93ad90850b27e",
+  "metrics.json": "feace4391d1f8871dee9be0d8343a493792f7b5334a114df518bb01793ab81ee",
+  "snapshot.json": "facc67fbcf5d6526bf043e4f96a02dc10cee82c607fd48ddd3f377881db891a3"
+ },
+ "note": "real studio outputs on development inputs (slot Release build, offline): the replies of the E58 dry run on the old test's planted corpus with a development plan (test_e58_entry.py --capture); absolute folders replaced by <capture>; calls.json names each file's argv and exit",
+ "schema": "mg.r7.captures/1"
+}

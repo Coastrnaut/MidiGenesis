@@ -1,0 +1,31 @@
+# MG-974 governance.r6_mgl_mine_diagnostics and governance.r6_mgl_mine_diagnostics_redaction (exit-code judged, T2):
+# old = the Python tests (corpus.py taxonomy in process, fixture.py), new = mg_core_tests mine_diagnostics_check /
+# mine_diagnostics_redaction_check (`studio corpus taxonomy` as a subprocess, taxonomy_fixture.cpp). Both run on mirrors
+# planted by mutation-run.cmake (@WORK@/tx-<case>, the repository root of both sides). Where the subject differs (corpus.py
+# vs the studio CLI) the same defect is planted twice: in the mirror's corpus.py for the old side and through
+# mg_cli_mutant standing in for midigenesis_studio_core (MG_MUTANT on the output files t.json/t.md) for the new side.
+# id|kind|old command|old condition|new command|new condition
+# Clean mirror.
+base-1|baseline|@PYTHON@ -I @WORK@/tx-base/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CORE_TESTS@ mine_diagnostics_check @BIN@/midigenesis_studio_core.exe @WORK@/tx-base @WORK@/n-mine_diagnostics-base|exit0
+# Clean mirror.
+base-2|baseline|@PYTHON@ -I @WORK@/tx-base/tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py|exit0|@CORE_TESTS@ mine_diagnostics_redaction_check @BIN@/midigenesis_studio_core.exe @WORK@/tx-base @WORK@/n-mine_diagnostics_redaction-base|exit0
+# The transparent stand-in (MG_MUTANT unset in effect: a no-op replacement) passes too.
+base-3|baseline|@PYTHON@ -I @WORK@/tx-base/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace=@@never@@=>x' MG_MUTANT_WHEN=taxonomy MG_MUTANT_FILE=@WORK@/n-mine_diagnostics-base/t.json @CORE_TESTS@ mine_diagnostics_check @BIN@/mg_cli_mutant.exe @WORK@/tx-base @WORK@/n-mine_diagnostics-base|exit0
+# One uncoded error string too many in the document.
+records-inv-1|mutation|@PYTHON@ -I @WORK@/tx-records/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace="uncoded_error_strings": 1=>"uncoded_error_strings": 2' MG_MUTANT_WHEN=taxonomy MG_MUTANT_FILE=@WORK@/n-mine_diagnostics-records/t.json @CORE_TESTS@ mine_diagnostics_check @BIN@/mg_cli_mutant.exe @WORK@/tx-records @WORK@/n-mine_diagnostics-records|exit0
+# Removed and kept swapped (removal rate 1.0 becomes 0.0 / another value).
+turns-inv-1|mutation|@PYTHON@ -I @WORK@/tx-turns/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace="removal_rate": 1.0=>"removal_rate": 0.5' MG_MUTANT_WHEN=taxonomy MG_MUTANT_FILE=@WORK@/n-mine_diagnostics-turns/t.json @CORE_TESTS@ mine_diagnostics_check @BIN@/mg_cli_mutant.exe @WORK@/tx-turns @WORK@/n-mine_diagnostics-turns|exit0
+# The registry join takes the production from the wrong field.
+registry-inv-1|mutation|@PYTHON@ -I @WORK@/tx-registry/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=replace="production": "track_item"=>"production": "lint"' MG_MUTANT_WHEN=taxonomy MG_MUTANT_FILE=@WORK@/n-mine_diagnostics-registry/t.json @CORE_TESTS@ mine_diagnostics_check @BIN@/mg_cli_mutant.exe @WORK@/tx-registry @WORK@/n-mine_diagnostics-registry|exit0
+# The committed taxonomy.json is stale (one count changed in the mirror).
+determinism-inv-1|mutation|@PYTHON@ -I @WORK@/tx-determinism/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CORE_TESTS@ mine_diagnostics_check @BIN@/midigenesis_studio_core.exe @WORK@/tx-determinism @WORK@/n-mine_diagnostics-determinism|exit0
+# A refused taxonomy (missing source) exits 0.
+refusal-inv-1|mutation|@PYTHON@ -I @WORK@/tx-refusal/tests/r6/mgl/taxonomy/test_mine_diagnostics.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=exit=0' MG_MUTANT_WHEN=taxonomy @CORE_TESTS@ mine_diagnostics_check @BIN@/mg_cli_mutant.exe @WORK@/tx-refusal @WORK@/n-mine_diagnostics-refusal|exit0
+# An unredacted canary is no longer refused.
+canary-inv-1|mutation|@PYTHON@ -I @WORK@/tx-canary/tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=exit=0' MG_MUTANT_WHEN=taxonomy @CORE_TESTS@ mine_diagnostics_redaction_check @BIN@/mg_cli_mutant.exe @WORK@/tx-canary @WORK@/n-mine_diagnostics_redaction-canary|exit0
+# Diagnostic free text reaches the written report.
+freetext-inv-1|mutation|@PYTHON@ -I @WORK@/tx-freetext/tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py|exit0|@CMAKE@ -E env MG_MUTANT_REAL=@BIN@/midigenesis_studio_core.exe 'MG_MUTANT=append=unexpected Identifier' MG_MUTANT_WHEN=taxonomy MG_MUTANT_FILE=@WORK@/n-mine_diagnostics_redaction-freetext/t.md @CORE_TESTS@ mine_diagnostics_redaction_check @BIN@/mg_cli_mutant.exe @WORK@/tx-freetext @WORK@/n-mine_diagnostics_redaction-freetext|exit0
+# The committed report holds diagnostic free text (mirror).
+committed-inv-1|mutation|@PYTHON@ -I @WORK@/tx-committed/tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py|exit0|@CORE_TESTS@ mine_diagnostics_redaction_check @BIN@/midigenesis_studio_core.exe @WORK@/tx-committed @WORK@/n-mine_diagnostics_redaction-committed|exit0
+# corpus.py imports a network module (mirror).
+network-inv-1|mutation|@PYTHON@ -I @WORK@/tx-network/tests/r6/mgl/taxonomy/test_mine_diagnostics_redaction.py|exit0|@CORE_TESTS@ mine_diagnostics_redaction_check @BIN@/midigenesis_studio_core.exe @WORK@/tx-network @WORK@/n-mine_diagnostics_redaction-network|exit0

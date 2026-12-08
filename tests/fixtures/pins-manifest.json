@@ -13,6 +13,31 @@
       "why": "chore C28 real `studio lab rank` captures on a development pool.json pool (condition 9): pool.members[].sha256 is the sha256 of the candidate plan file (tests/fixtures/mgl/genres/pop.mgl), provenance of the input, not an output pin; research.r6_e11 checks the keys"
     },
     {
+      "glob": "tests/evidence/entries/m4/fixtures/captures/*/*.json",
+      "class": "input",
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "glob": "tests/evidence/entries/m4/fixtures/captures/manifest.json",
+      "class": "input",
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "glob": "tests/evidence/entries/e56/*.json",
+      "class": "input",
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "glob": "tests/evidence/entries/e58/*.json",
+      "class": "input",
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "glob": "tests/evidence/entries/e32/*.json",
+      "class": "input",
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
       "glob": "tests/evidence/entries/*/real/*.json",
       "class": "input",
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
@@ -365,6 +390,11 @@
       "glob": "tests/r6/mgl/taxonomy/*.json",
       "class": "input",
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
+      "glob": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
     },
     {
       "glob": "tests/fixtures/musicxml/tempo_key_changes.mgproj",
@@ -1211,6 +1241,66 @@
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
     },
     {
+      "path": "tests/evidence/entries/e32/album-duplicates-add-t1.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-add-t2.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-add-t3.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-clear-add-t1.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-clear-add-t2.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-clear-create.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-clear.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates-create.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/album-duplicates.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e32/manifest.json",
+      "class": "input",
+      "count": 11,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans, E32 route check and album guard calls on development songs), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
       "path": "tests/evidence/entries/e43/real/manifest.json",
       "class": "input",
       "count": 1,
@@ -1239,6 +1329,30 @@
       "class": "input",
       "count": 1,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e56/adherence.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e56/corpus-read.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e56/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e56/snapshot.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
       "path": "tests/evidence/entries/e57/real/adherence.json",
@@ -1275,6 +1389,36 @@
       "class": "input",
       "count": 5,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e58/adherence.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e58/corpus-read.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e58/manifest.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e58/metrics.json",
+      "class": "input",
+      "count": 6,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/e58/snapshot.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
       "path": "tests/evidence/entries/e59/real/analyze_composite.json",
@@ -1437,6 +1581,126 @@
       "class": "input",
       "count": 4,
       "why": "MG-930..934 (research condition 9): real studio output on development songs and plans (E59: `studio snapshot`, `lab control`, `analyze --all --composite --input`, `metrics card --all`; E02 and E29: the commands each step list calls), pinned by each folder's manifest.json; file, note and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence, MG-895 parity), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e42/budget-set.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e42/consent-record.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e42/song-create-fallback.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e42/song-create-mock.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e42/song-create.json",
+      "class": "input",
+      "count": 7,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e47/critique-counterfactual.json",
+      "class": "input",
+      "count": 26,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e48/critique-check-2.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e48/critique-consistency.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e48/critique-run.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e49/mgl-fuzz-mode-grammar.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e49/mgl-fuzz-mode-uniform.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-input-2.json",
+      "class": "input",
+      "count": 6,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-input.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-notes-2.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-notes-3.json",
+      "class": "input",
+      "count": 3,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-notes.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-check-refused.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-export-notes.json",
+      "class": "input",
+      "count": 5,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/e51/theory-fixtures-generate.json",
+      "class": "input",
+      "count": 31,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+      "path": "tests/evidence/entries/m4/fixtures/captures/manifest.json",
+      "class": "input",
+      "count": 31,
+      "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
     },
     {
       "path": "tests/evidence/entries/m6/real/adherence_input.json",
@@ -7417,6 +7681,12 @@
       "class": "input",
       "count": 5,
       "why": "MG-739 fixture-run MGL diagnostic taxonomy: its SHA-256 values are provenance of the planted fixture inputs (per-source files_sha256, registry and P1 file hashes); governance.r6_mgl_mine_diagnostics regenerates the whole file and compares it byte for byte; not output pins"
+    },
+    {
+      "path": "tests/r6/mgl/taxonomy/taxonomy_fixture.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-974: the C++ port of the MG-739 planted fixture root (was fixture.py); its SHA-256 literal is the mgl_sha256 field of a planted MG-286 cell row, test input written into the fixture tree, not an output pin; governance.r6_mgl_mine_diagnostics compares the taxonomy of that tree with taxonomy.json byte for byte"
     },
     {
       "path": "tests/r6/mgl/versions-v2/manifest.json",

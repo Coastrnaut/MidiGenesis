@@ -9,8 +9,17 @@ folder name (`run`, declared volatile) is blanked. The run-of-record guard refus
 record, the evidence release, a run folder holding summary.json) with exit 2 and writes nothing; the committed files'
 hashes are the same before and after. One planted failing verdict (a changed report byte) must be reported. Planted
 roots only (never the repository checkout, never out/r6-holdout). Prints `r7_reproduce: OK` only when everything held.
+
+MG-954 Part 2 (`--tracks`, evidence.r7_reproduce_tracks): `mg_evidence reproduce --track A|B|C [--causes FILE]` on the
+same planted root against docs/lab/paper/v2/reproduction-rules.md (no evidence.py counterpart): the six planted cases
+(a float within its class tolerance under B: reproduced_within_tolerance with float_order; outside it: failed
+unexplained; the same small change under A and C: failed; a changed category: failed; a changed manifest input hash:
+failed input_drift; a library_unspecified cause file entry: not_reproduced, exit 5), reproduce-report.json and stdout
+byte-equal with and without --track, the usage and cause-file refusals, and one planted failing verdict. Prints
+`r7_reproduce_tracks: OK` only when everything held.
 """
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -23,7 +32,7 @@ sys.path.insert(0, str(REPO / "tests" / "r6" / "pipeline" / "reproduce"))
 import test_reproduce as T  # noqa: E402
 PP = T.PP
 
-FAIL, COUNT = [], [0]
+FAIL, COUNT, NAME = [], [0], ["r7_reproduce"]
 RUN = re.compile(rb'"run": "[^"]*"')
 
 
@@ -41,16 +50,28 @@ class Ck:  # the Checks interface committed_root expects
 
 
 def norm(data: bytes) -> bytes:
-    """Blank `run` (the output folder name) and the re-run side of every timing value (each tool re-ran at its own
-    time; timing values are listed, never compared)."""
+    """Blank `run` (the output folder name) and drop the timing list (MAC-TEST-037). Each tool re-runs the entries at its
+    own wall-clock time, and a timing value is listed only when it differs from the committed one: a re-run that starts
+    or ends in the same UTC second as the committed run lists nothing for that key, one a second later lists it. Which
+    keys are listed therefore depends on machine load, not on the code; timing values are listed, never compared
+    (evidence.py TIMING_KEYS). The planted timing edits are checked by timing_listed() instead."""
     data = RUN.sub(b'"run": "RUN"', data.replace(b"\r\n", b"\n"))
     try:
         doc = json.loads(data)
     except ValueError:
         return data
-    for t in doc.get("timing", []):
-        t["rebuilt"] = "TIMING"
+    doc.pop("timing", None)
     return json.dumps(doc, indent=2, sort_keys=True).encode()
+
+
+def timing_listed(res, where, path, committed):
+    """Both tools list the planted timing value: the committed side as planted (the re-run side is
+    the re-run value, null for a key the re-run does not write)."""
+    for tool, (_, rep) in res.items():
+        doc = json.loads(rep or b"{}")
+        hit = [t for t in doc.get("timing", []) if t.get("where") == where and t.get("path") == path]
+        expect(len(hit) == 1 and hit[0].get("committed") == committed and "rebuilt" in hit[0]
+               and hit[0].get("class") == "timing", f"timing ({tool}): {where} {path} not listed as planted: {hit}")
 
 
 def both(p, name, ev, *args, out=True, want=None):
@@ -67,6 +88,10 @@ def both(p, name, ev, *args, out=True, want=None):
     if want is not None:
         expect(rn.returncode == want, f"{name}: exit {rn.returncode}, want {want}: {rn.stderr[-300:]}")
     expect(norm(do) == norm(dn), f"{name}: reports differ: {first_diff(norm(do), norm(dn))}")
+    tl = {t: sorted(f"{x.get('where')} {x.get('path')}" for x in (json.loads(d or b"{}").get("timing") or []))
+          for t, d in (("python", do), ("evidence", dn))}
+    if tl["python"] != tl["evidence"]:  # informational: the wall-clock part norm() leaves out
+        print(f"{name}: timing lists differ (load-dependent, not compared): python {tl['python']} evidence {tl['evidence']}")
     expect(norm(ro.stdout.encode("utf-8")) == norm(rn.stdout.encode("utf-8")), f"{name}: stdout differs")
     if ro.returncode not in (0, 2, 5):
         expect(ro.stderr.strip().splitlines()[-1:] == rn.stderr.strip().splitlines()[-1:],
@@ -88,7 +113,11 @@ def main(argv):
     ap.add_argument("--evidence", required=True)
     ap.add_argument("--midigenesis", required=True)
     ap.add_argument("--studio-core", required=True)
+    ap.add_argument("--tracks", action="store_true")
     a = ap.parse_args(argv)
+    if a.tracks:
+        NAME[0] = "r7_reproduce_tracks"
+        return tracks_main(a)
     ev = a.evidence
     bins = {"midigenesis": a.midigenesis, "midigenesis_studio_core": a.studio_core}
     t0 = time.monotonic()
@@ -112,12 +141,14 @@ def main(argv):
             expect(not (out / "reproduce-report.json").exists() and not (out / "pipeline").exists(),
                    f"guard {label}: something was written")
         expect(T.tree_hashes(p.root) == before, "a committed file changed")
-        # timing and volatile edits only: reproduced, the same timing list
+        # timing and volatile edits only: reproduced, the planted timing values listed by both tools
         T.edit_json(p.root / T.RESULTS / "E-81" / "manifest.json",
                     lambda d: d.update(started_utc="2020-01-01T00:00:00Z", wall_ms=12345))
         T.edit_json(p.root / T.RESULTS / "E-82" / "manifest.json", lambda d: d.update(host="planted-host"))
         p.pl.commit()
-        both(p, "timing", ev, "--build-dir", str(p.pl.bin_root), want=0)
+        res = both(p, "timing", ev, "--build-dir", str(p.pl.bin_root), want=0)
+        timing_listed(res, "E-81/manifest.json", "started_utc", "2020-01-01T00:00:00Z")
+        timing_listed(res, "E-81/manifest.json", "wall_ms", 12345)
         # a planted committed value and a planted table line
         res_file = p.root / T.RESULTS / "E-81" / "result.json"
         T.edit_json(res_file, lambda d: d["primary"].update(estimate=d["primary"]["estimate"] + 2.0))
@@ -150,10 +181,154 @@ def main(argv):
 
 def report():
     if FAIL:
-        print(f"r7_reproduce: FAILED ({len(FAIL)} of {COUNT[0]} checks)")
+        print(f"{NAME[0]}: FAILED ({len(FAIL)} of {COUNT[0]} checks)")
         return 1
-    print(f"r7_reproduce: OK ({COUNT[0]} checks)")
+    print(f"{NAME[0]}: OK ({COUNT[0]} checks)")
     return 0
+
+
+# ------------------------------------------------------------------------------------- MG-954 Part 2: --track
+VOLATILE_MANIFEST = {"manifest_sha256", "envelope_sha256", "binary_sha256_informational"}
+
+
+def track_run(p, ev, name, track=None, causes=None):
+    """`mg_evidence reproduce` with an optional --track; returns (proc, report bytes, track document or None)."""
+    PP.TOOL["name"], PP.TOOL["exe"] = "evidence", ev
+    out = p.tmp / name
+    extra = (["--track", track] if track else []) + (["--causes", str(causes)] if causes else [])
+    r = T.run_reproduce(p, "--build-dir", str(p.pl.bin_root), "--out", str(out), *extra)
+    rep = out / "reproduce-report.json"
+    trk = out / "reproduce-track.json"
+    return r, rep.read_bytes() if rep.is_file() else b"", json.loads(trk.read_text(encoding="utf-8")) if trk.is_file() else None
+
+
+def entry(doc, eid):
+    return next((e for e in (doc or {}).get("entries", []) if e["id"] == eid), {})
+
+
+def small_float(doc, path=()):
+    """The path of the first float in [0, 1] of a result (a ratio-class value), else None."""
+    if isinstance(doc, dict):
+        for k in sorted(doc):
+            got = small_float(doc[k], path + (k,))
+            if got:
+                return got
+    elif isinstance(doc, float) and 0.0 < doc < 1.0 - 1e-6:
+        return path
+    return None
+
+
+def at(doc, path):
+    for k in path[:-1]:
+        doc = doc[k]
+    return doc
+
+
+def label_ok(doc, want_label, want_cause):
+    e = entry(doc, "E81")
+    return e.get("label") == want_label and want_cause in e.get("causes", [])
+
+
+def track_case(p, ev, name, edit, undo, want_label, want_cause, tracks=("B",), causes=None, want_exit=5):
+    edit()
+    p.pl.commit()
+    doc = None
+    for tr in tracks:
+        r, _, doc = track_run(p, ev, f"{name}-{tr}", tr, causes)
+        e = entry(doc, "E81")
+        expect(label_ok(doc, want_label, want_cause),
+               f"{name} (Track {tr}): label {e.get('label')} causes {e.get('causes')}, want {want_label} {want_cause}: "
+               f"{r.stderr[-300:]}")
+        expect(r.returncode == want_exit, f"{name} (Track {tr}): exit {r.returncode}, want {want_exit}")
+        if want_label != "reproduced":
+            expect(entry(doc, "E82").get("label") == "reproduced", f"{name} (Track {tr}): E82 {entry(doc, 'E82')}")
+    undo()
+    p.pl.commit()
+    return doc
+
+
+def tracks_main(a):
+    ev = a.evidence
+    bins = {"midigenesis": a.midigenesis, "midigenesis_studio_core": a.studio_core}
+    with PP.Pipeline(["E81", "E82"], bins=bins, evidence=True) as p:
+        if not expect(p.root.resolve() != REPO.resolve(), "the planted root is the repository checkout"):
+            return report()
+        PP.TOOL["name"] = "python"
+        T.committed_root(p, Ck())
+        res_file = p.root / T.RESULTS / "E-81" / "result.json"
+        man_file = p.root / T.RESULTS / "E-81" / "manifest.json"
+        saved_res, saved_man = res_file.read_bytes(), man_file.read_bytes()
+
+        def restore():
+            res_file.write_bytes(saved_res)
+            man_file.write_bytes(saved_man)
+        # no difference: every entry reproduced under A, B and C; the report byte-equal with and without --track
+        r0, rep0, _ = track_run(p, ev, "plain")
+        for tr in ("A", "B", "C"):
+            r, rep, doc = track_run(p, ev, f"clean-{tr}", tr)
+            expect(r.returncode == 0 and doc and doc.get("counts", {}).get("reproduced") == 2
+                   and doc.get("schema") == "midigenesis.r7.reproduce_track.v1" and doc.get("track") == tr,
+                   f"clean Track {tr}: exit {r.returncode} {doc and doc.get('counts')} {r.stderr[-300:]}")
+            expect(norm(rep) == norm(rep0) and norm(r.stdout.encode()) == norm(r0.stdout.encode()),
+                   f"clean Track {tr}: reproduce-report.json or stdout differs with --track")
+            expect(doc and doc.get("report_sha256") == hashlib.sha256(rep).hexdigest(), f"Track {tr}: report_sha256")
+        res = json.loads(saved_res)
+        fpath = small_float(res) or ("primary", "estimate")
+        base = at(res, fpath)[fpath[-1]]
+
+        def set_float(delta):
+            def f():
+                T.edit_json(res_file, lambda d: at(d, fpath).__setitem__(fpath[-1], base + delta))
+            return f
+        # 1. within the class tolerance under B; 3. the same change under A and C fails
+        track_case(p, ev, "within tolerance", set_float(5e-10), restore, "reproduced_within_tolerance", "float_order",
+                   tracks=("B",), want_exit=0)
+        track_case(p, ev, "within tolerance, identical required", set_float(5e-10), restore, "failed", "unexplained",
+                   tracks=("A", "C"))
+        # 2. outside the tolerance under B
+        track_case(p, ev, "outside tolerance", set_float(0.25), restore, "failed", "unexplained")
+        # 4. a changed category
+        track_case(p, ev, "changed category",
+                   lambda: T.edit_json(res_file, lambda d: d.update(outcome=str(d.get("outcome")) + "-planted")),
+                   restore, "failed", "unexplained", tracks=("A", "B", "C"))
+        # 5. a changed manifest input hash
+        man = json.loads(saved_man)
+        hkey = next((k for k in sorted(man) if k.endswith("_sha256") and k not in VOLATILE_MANIFEST
+                     and isinstance(man[k], str)), "planted_input_sha256")
+        track_case(p, ev, "changed input hash",
+                   lambda: T.edit_json(man_file, lambda d: d.update({hkey: "0" * 64})), restore, "failed",
+                   "input_drift", tracks=("B",))
+        _, _, doc = track_run(p, ev, "input-note", "B")  # (restored: nothing left)
+        expect(entry(doc, "E81").get("label") == "reproduced", "after the input hash case")
+        # 6. library_unspecified named in a cause file: not reproduced, never a pass
+        where = "E-81/result.json"
+        dotted = ".".join(fpath)
+        causes = p.tmp / "causes.json"
+        causes.write_text(json.dumps({"schema": "mg.evidence.equiv.causes/1", "causes": [
+            {"file": where, "path": dotted, "cause": "library_unspecified",
+             "note": "std::sort of equal keys in the planted analysis"}]}), encoding="utf-8")
+        lib_doc = track_case(p, ev, "library_unspecified", set_float(0.25), restore, "not_reproduced",
+                             "library_unspecified", tracks=("A", "B"), causes=causes)
+        # refusals: --track outside A/B/C and --causes without --track (2), cause-file rules (5)
+        PP.TOOL["name"], PP.TOOL["exe"] = "evidence", ev
+        for label, args, want in (("track D", ["--track", "D"], 2), ("causes alone", ["--causes", str(causes)], 2)):
+            r = T.run_reproduce(p, "--build-dir", str(p.pl.bin_root), "--out", str(p.tmp / label.replace(" ", "-")), *args)
+            expect(r.returncode == want, f"{label}: exit {r.returncode}, want {want}: {r.stderr[-200:]}")
+        for label, cause, note, tr in (("toolchain_version under B", "toolchain_version", "x", "B"),
+                                       ("library_unspecified without the call", "library_unspecified", "", "B"),
+                                       ("float_order in a cause file", "float_order", "x", "B")):
+            causes.write_text(json.dumps({"schema": "mg.evidence.equiv.causes/1", "causes": [
+                {"file": where, "path": dotted, "cause": cause, "note": note}]}), encoding="utf-8")
+            r, _, _ = track_run(p, ev, "bad-" + cause + tr, tr, causes)
+            expect(r.returncode == 5 and (dotted in r.stderr or cause == "float_order"), f"{label}: exit {r.returncode} {r.stderr[-200:]}")
+        # planted failing verdict: the real library_unspecified document relabelled as a pass must fail the case's check
+        bad = json.loads(json.dumps(lib_doc or {}))
+        for e in bad.get("entries", []):
+            if e["id"] == "E81":
+                e["label"] = "reproduced"
+        expect(bool(lib_doc) and label_ok(lib_doc, "not_reproduced", "library_unspecified")
+               and not label_ok(bad, "not_reproduced", "library_unspecified"), "planted failing verdict not caught")
+    return report()
 
 
 if __name__ == "__main__":
