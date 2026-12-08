@@ -1,0 +1,63 @@
+# MG-973 evidence runner: builds mirrored source roots in WORK (never in the tree), each with one planted change, then
+# runs the MG-966 mutation driver on evidence/mutation-<AREA>.cases and writes evidence/mutation-<AREA>.log. The old
+# harness of a mirror is the mirror's own copy (it finds its repository from its own path); the new program gets the
+# mirror as --source. Mirrors (claims area):
+#   c_ok       unchanged copy (baseline of the mirror form)
+#   c_rules    repository claim-table-rules.md changed after the freeze (the repository table refuses: repo group)
+#   c_inv      repository inventory's C20-R4 renamed R9 (the 80 ids differ: repo group)
+#   c_holm     evidence.py family_table calls stats.holm once more (the residual count: residual group)
+#   c_fail5    evidence.py replaced by a stand-in exiting 5 on every command (old side of the fail-5 subject cases;
+#              the new side runs mg_tool_standin with MG_STANDIN_MODE=exit=5 as --mg-evidence)
+#   c_ok0      evidence.py replaced by a stand-in exiting 0 with no output (old side of the silent-success cases; the
+#              new side runs mg_tool_standin with MG_STANDIN_MODE unset, which prints its arguments and exits 0)
+#   cmake -DAREA=claims -DROOT=<repo> -DBIN=<Release folder> -DPYTHON=<python> -DWORK=<scratch>
+#         -DCORE_TESTS=<mg_core_tests> -P specs/973-mg-973-convert-paper-claims-lineage/evidence/mutation-run.cmake
+cmake_minimum_required(VERSION 3.25)
+foreach(_v AREA ROOT WORK PYTHON BIN CORE_TESTS)
+    if(NOT ${_v})
+        message(FATAL_ERROR "mutation-run: pass -D${_v}=")
+    endif()
+endforeach()
+set(EVIDENCE "${CMAKE_CURRENT_LIST_DIR}")
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+function(mirror name)
+    set(_m "${WORK}/${name}")
+    file(COPY "${ROOT}/scripts/experiments" DESTINATION "${_m}/scripts" PATTERN "__pycache__" EXCLUDE)
+    file(COPY "${ROOT}/tests/r6/paper/claims" DESTINATION "${_m}/tests/r6/paper" PATTERN "__pycache__" EXCLUDE)
+    file(COPY "${ROOT}/docs/lab/round6" DESTINATION "${_m}/docs/lab")
+    file(COPY "${ROOT}/docs/lab/engineering/rounds/round6" DESTINATION "${_m}/docs/lab/engineering/rounds")
+endfunction()
+
+function(replace_in file from to)
+    file(READ "${file}" _t)
+    string(FIND "${_t}" "${from}" _at)
+    if(_at LESS 0)
+        message(FATAL_ERROR "mutation-run: '${from}' not found in ${file}")
+    endif()
+    string(REPLACE "${from}" "${to}" _t "${_t}")
+    file(WRITE "${file}" "${_t}")
+endfunction()
+
+if(AREA STREQUAL "claims")
+    foreach(_n c_ok c_rules c_inv c_holm c_fail5 c_ok0)
+        mirror(${_n})
+    endforeach()
+    file(APPEND "${WORK}/c_rules/docs/lab/engineering/rounds/round6/claim-table-rules.md" "\nA planted late rule.\n")
+    replace_in("${WORK}/c_inv/docs/lab/round6/inventory.md" "| R4 | **Recorded code, settings and trails"
+               "| R9 | **Recorded code, settings and trails")
+    replace_in("${WORK}/c_holm/scripts/experiments/evidence.py" "def family_table(root: Path) -> dict:"
+               "def family_table(root: Path) -> dict:\n    stats.holm([(\"planted\", 0.5)])")
+    file(WRITE "${WORK}/c_fail5/scripts/experiments/evidence.py" "import sys\nprint(\"planted subject failure\", file=sys.stderr)\nsys.exit(5)\n")
+    file(WRITE "${WORK}/c_ok0/scripts/experiments/evidence.py" "import sys\nsys.exit(0)\n")
+endif()
+
+execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${EVIDENCE}/mutation-${AREA}.cases"
+                        "-DLOG=${EVIDENCE}/mutation-${AREA}.log" "-DWORK=${WORK}" "-DSRC=${ROOT}" "-DBIN=${BIN}"
+                        "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" -DTIMEOUT=1200
+                        -P "${ROOT}/tests/harness/mutation_driver.cmake"
+                RESULT_VARIABLE _rc)
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "mutation-run: the driver reported a failure (rc ${_rc}); see mutation-${AREA}.log")
+endif()
