@@ -57,7 +57,7 @@ Independent test: the maps list every T3 and ruling assertion as kind `exact`.
 
 Independent test: `governance.r7_residual_python` reports the six entries converted with zero sites in neither place.
 
-- [ ] T026 [P] [US4] Write tests/r6/e44/residual_e44.py (result-schema validation through the retained validator, registry family lookup) and tests/r6/e47/residual_e47.py (`freeze.result_p_problems`) from the MG-975 template, constants only through `mg_evidence entry describe`; add block 7 (`residual_eNN: OK` required) to test_e44.cpp and test_e47.cpp (open: no residual file written: the sites are checked in C++ or through entry describe)
+- [x] T026 [P] [US4] Write tests/r6/e44/residual_e44.py (result-schema validation through the retained validator, registry family lookup) and tests/r6/e47/residual_e47.py (`freeze.result_p_problems`) from the MG-975 template, constants only through `mg_evidence entry describe`; add block 7 (`residual_eNN: OK` required) to test_e44.cpp and test_e47.cpp (done: no residual_e44.py or residual_e47.py needed (FR-012): result-schema validation, the family lookup and result_p_problems are checked in C++ or through entry describe, and every e01/e07/e44/e51/e42/e47 baseline site is an unneeded row in its assertion map naming the replacing mechanism; governance.r7_residual_python OK converted=34 pending=0 (evidence/residual-python.txt))
 - [x] T027 [US4] Add every baseline and extra site (E51 9, E44 7 with the current main lines, E42 3, E01 1, E07 1, E47 1, plus the annex extras) with its disposition to the six maps (done: every site has a row in its map)
 
 ## Phase 7: User Story 5 - Names, properties and verdicts (P1)

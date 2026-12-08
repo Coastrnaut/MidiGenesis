@@ -1,0 +1,3 @@
+# governance.r7_residual_python run on slot-5 branch feat/mg-976-978-close at 87af223cb, 2026-12-08T22:53Z
+# command: cmake -DROOT=<slot> -DWORK=<scratch> -P tests/r6/runner/residual_python.cmake
+r7_residual_python: OK checks=4 converted=34 pending=0

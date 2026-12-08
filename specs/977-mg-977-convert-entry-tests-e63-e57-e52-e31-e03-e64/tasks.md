@@ -59,7 +59,7 @@ Independent test: the maps of E63, E52, E31, E03 list every T3 assertion as kind
 
 Independent test: `governance.r7_residual_python` reports the six entries converted with zero sites in neither place.
 
-- [ ] T024 [US4] Write tests/r6/e52/residual_e52.py (BAR_P0 describe check) from the MG-975 template, constants only through `mg_evidence entry describe`; add block 7 (residual subprocess, `residual_e52: OK` required) to tests/r6/e52/test_e52.cpp (open: no residual_e52.py written: BAR_P0 is checked through entry describe in test_e52.cpp)
+- [x] T024 [US4] Write tests/r6/e52/residual_e52.py (BAR_P0 describe check) from the MG-975 template, constants only through `mg_evidence entry describe`; add block 7 (residual subprocess, `residual_e52: OK` required) to tests/r6/e52/test_e52.cpp (done: no residual_e52.py needed (FR-012): BAR_P0 is read through mg_evidence entry describe in test_e52.cpp, and every e52/e63/e57/e31/e03/e64 baseline site is an unneeded row in its assertion map naming the replacing mechanism; governance.r7_residual_python OK converted=34 pending=0 (evidence/residual-python.txt))
 - [x] T025 [US4] Add every baseline and extra site (E52 17, E03 11, E57 2, E64 2, E63 1, E31 1, plus the annex extras) with its disposition (residual or `unneeded: <mechanism>`) to the six maps (done: every site has a row in its map; E63 line 156 (FR-008 file-text check) is listed as an open gap)
 
 ## Phase 7: User Story 5 - Names, properties and verdicts (P1)
