@@ -17,9 +17,9 @@
 - [x] T003 [US1] Cases runner, method_gate, raw_p_only, wrong_build in tests/r6/runner/runner_harness.cpp (assertion ids RN, MGT, RP, WB)
 - [x] T004 [US1] Cases bin_root, claim_table_rules_frozen, refuses_changed_hash, null_report in tests/r6/runner/runner_harness.cpp (BR, CT, RH, NR)
 - [x] T005 [US1] Register the program with mg_r7_converted_test and the eight add_test lines with unchanged properties in tests/governance/CMakeLists.txt
-- [ ] T006 [US1] Assertion maps specs/972-mg-972-convert-runner-process/evidence/<test>.assertion-map.md for the eight old files (one row per old assertion)
-- [ ] T007 [US1] Mutation cases and runner specs/972-mg-972-convert-runner-process/evidence/mutation-run.cmake and runner.mutation-cases.txt (scratch copy of the needed repository parts; old file and new case on the same mutated copy); log in runner.mutation-log.txt
-- [ ] T008 [US1] Delete tests/r6/runner/test_{runner,method_gate,raw_p_only,wrong_build,bin_root,claim_table_rules,refuses_changed_hash,null_report}.py in the commit with T006/T007 evidence
+- [x] T006 [US1] Assertion maps specs/972-mg-972-convert-runner-process/evidence/<test>.assertion-map.md for the eight old files (one row per old assertion)
+- [x] T007 [US1] Mutation cases and runner specs/972-mg-972-convert-runner-process/evidence/mutation-run.cmake and runner.mutation-cases.txt (scratch copy of the needed repository parts; old file and new case on the same mutated copy); log in runner.mutation-log.txt
+- [x] T008 [US1] Delete tests/r6/runner/test_{runner,method_gate,raw_p_only,wrong_build,bin_root,claim_table_rules,refuses_changed_hash,null_report}.py in the commit with T006/T007 evidence
 
 ## Phase 4: User Story 2 - test-list check in CMake (P2)
 
@@ -27,7 +27,7 @@
 
 - [x] T009 [US2] tests/r6/process/test_lists_per_area.cmake (layout rules, three planted problems, snapshot names with the skip conditions)
 - [x] T010 [US2] Registration in tests/governance/CMakeLists.txt (SCRIPT form, same guard, no properties)
-- [ ] T011 [US2] Assertion map and mutation cases for the test-list check in specs/972-mg-972-convert-runner-process/evidence/test_lists_per_area.*; delete tests/r6/process/test_test_lists_per_area.py with them
+- [x] T011 [US2] Assertion map and mutation cases for the test-list check in specs/972-mg-972-convert-runner-process/evidence/test_lists_per_area.*; delete tests/r6/process/test_test_lists_per_area.py with them
 
 ## Phase 5: User Story 3 - retained tests unchanged (P3)
 
@@ -35,7 +35,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T013 Property snapshot after the change and `props-compare` against T001 in specs/972-mg-972-convert-runner-process/evidence/properties-branch.txt
+- [x] T013 Property snapshot after the change and `props-compare` against T001 in specs/972-mg-972-convert-runner-process/evidence/properties-branch.txt
 - [ ] T014 Confirm `git diff main -- tests/r6/runner/fixtures tests/r6/process/test-names-before-split.txt` is empty (FR-007); run `^(governance\.r6_runner_.*|governance\.r6_test_lists_per_area|governance\.r6_runner|governance\.r6_claim_table_rules_frozen)$`, `^(governance|docs)\.` and governance.r7_test_oracle_allowlist; update docs/lab/engineering/rounds/round8/round8-inventory-draft.md only if it names a deleted file as pending (no other doc edits)
 
 ## Dependencies
