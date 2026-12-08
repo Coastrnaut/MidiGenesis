@@ -64,6 +64,9 @@ struct Command {
     std::size_t minPositional = 0;
     std::size_t maxPositional = 0;
     std::function<Outcome(const Args&)> run;
+    // MG-956: a raw command gets the words after its one-word name unparsed, before the --json strip and the general
+    // secret-like check (it runs its own) and prints its own document; returns the exit code. `run` is then unused.
+    std::function<int(const std::vector<std::string>& words, std::string& out, std::string& err)> raw;
 };
 
 std::vector<Command> builtinCommands();  // commands.cpp
