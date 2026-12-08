@@ -41,3 +41,13 @@
 ## R7 Inputs
 - Decision: dev dry and mock runs, dev transcripts made by the test itself, planted copies; never `--bin-root`,
   registered inputs or out/; committed fixtures never name the holdout path (MG-966 check).
+
+## R-2026-12-08a. Deviations subcommands
+- Decision: forward to `mg_evidence deviations` and `mg_evidence deviation-summary` (present on 23a10f5ba).
+- Rationale: same arguments; tests/evidence/runner/runner.cmake already compares the two old and new.
+
+## R-2026-12-08b. Step order inside part 1
+- Decision: 1a forwarding of the command forms first, 1b name removal with importer dispositions.
+- Rationale: 1a changes no imported name, so it can merge alone; 1b touches about 45 test files and needs the oracle
+  runner export fixture.
+- Alternatives: one commit for everything (a half-converted importer would break the batch gate).

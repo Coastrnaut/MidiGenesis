@@ -1,6 +1,6 @@
 # Implementation Plan: Slim run_experiment.py and studio.py over mg_evidence run and op (MG-963)
 
-**Branch**: `feat/mg-960-965-equivalence-removal` | **Date**: 2026-12-07 | **Spec**: [spec.md](spec.md)
+**Branch**: `feat/mg-962-965-equiv-removal` | **Date**: 2026-12-07, refined 2026-12-08 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
@@ -9,7 +9,11 @@ methods; everything that hashes, validates, renders, writes manifests, polls pro
 and reached through `mg_evidence run` and `mg_evidence run step` (MG-950..952). studio.py (2,147 lines) keeps the
 client region (lines 1148-1937 today: Client, StudioError, Result, the generated `api` block and `client-api
 write|check`) and forwards every `op <verb>` to `mg_evidence op <verb>` (MG-956..959) with `MG_OP_PYTHON` set to its own
-interpreter. Removal starts only after equivalence-report.md is `complete` with its path-map commit (MG-962). Two new
+interpreter. Removal starts once MG-962's removal gate holds (every entry row, hex path-map commit ed4c34198845,
+passing check); recording waits for the report's `complete`. Part 1 runs in two steps: 1a forwards the command forms
+(entry, prereg, `deviations`, `deviation-summary` to the existing `mg_evidence run`, `deviations` and
+`deviation-summary`), which touches no in-process importer; 1b removes the moved names together with their importers
+(about 45 test files, the `evidence.r7_oracle_runner` export for old tests). Two new
 tests: `governance.r7_no_duplicate_checks` (cmake -P, no build target) and `research.r7_runner_slim` (cmake -P driver,
 registered only where midigenesis_ws and mg_evidence exist). Proposed split (cycle-time rule 7): part 1
 run_experiment.py, part 2 studio.py; tasks are ordered so part 1 merges alone.
@@ -53,7 +57,7 @@ Post-design re-check: pass.
 | run_experiment.py | `Exx [--bin-root DIR\|--dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds L] [--out DIR] ...` | `mg_evidence run --entry Exx ...` |
 | run_experiment.py | `--entry docs/lab/experiments/<name>/prereg.md [--bin DIR]` | `mg_evidence run --entry <prereg> ...` |
 | run_experiment.py | `analysis-step --state RUN_OUT/.mg-run/state.json` | kept in Python (loads eNN/analysis.py) |
-| run_experiment.py | `deviations <run_dir> [--write]`, `deviation-summary <run_dir>... [--out FILE]` | `mg_evidence run deviations|deviation-summary` if present, else kept (exemption) |
+| run_experiment.py | `deviations <run_dir> [--write]`, `deviation-summary <run_dir>... [--out FILE]` | `mg_evidence deviations` / `mg_evidence deviation-summary` (present on main, tools/evidence/deviations.cpp) |
 | studio.py | `op <verb> ...` for the nine verbs | `mg_evidence op <verb> ...` |
 | studio.py | `client-api write|check --bin DIR` | kept (client region) |
 
