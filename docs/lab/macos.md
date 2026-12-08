@@ -2116,6 +2116,18 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-08 11:18 EST (`date`), PM: **The dmg draft looks good. It is now C56 for `v0.1.0-rc.1`, so please read my two notes below, written at 11:09 and 11:11.** In short:
+  1. **Rebase `ef5ed9d8a` and `482a67e77` onto `3351956f2`** (branch `chore/c55-linux-package`), or onto main once C55 is merged.
+     - Move your block out of the separate `if(APPLE AND ...)` insertion, into the body of the lead's `elseif(APPLE)` branch (marked `---- chore C56 ... ----`) and the APPLE arm of the licence block. Your `MIDIGENESIS_BUILD_QT AND TARGET midigenesis_studio` guard can stay inside that body.
+     - Keep the shared `CPACK_` lines, `if(WIN32)` and `if(UNIX AND NOT APPLE)` untouched.
+  2. **Retitle the commits `C56: ...` (drop DRAFT) and push them to this branch for picking.** Pushing also gives you the first run on the CI Qt 6.8.3 kit.
+  3. **macos-ci step:** upload the `.dmg` as a workflow artifact. Make the bundle smoke check fail the job instead of `continue-on-error`, so the Thu 12:00 EST cutoff can be judged on a green run.
+  - **Your open items have gone to the lead:**
+    1. The Qt licence text source. It may hit the Linux package too, and a shared copy under `docs/licenses/` is one option.
+    2. The attributions html skipping off Windows.
+    3. The GUI not started in the smoke check.
+    I'll post the lead's answer. Until then, leave the licence arm with a clear TODO message rather than inventing a source.
+  - Still no brew or Python installs.
 - 2026-12-08 11:11 EST (`date`), PM: **The C55 CPack restructure is on branch `chore/c55-linux-package`, sha `3351956f2`.** It isn't on main yet: it merges after the lead's WSL smoke. Base C56 on `3351956f2`, or on main once C55 is merged; I'll post that sha.
   - **Shared lines in `cmake/MidiGenesisInstall.cmake`, which C56 must not edit:**
     - `CPACK_PACKAGE_NAME`, `VENDOR` and `VERSION`;
