@@ -349,7 +349,7 @@ Command reproduceCommand() {
         for (const char* opt : {"build-dir", "root", "out"})
             if (auto v = a.value(opt))
                 if (auto r = refusedPath(fs::absolute(pathFromUtf8(*v)).lexically_normal(), root, std::string("--") + opt))
-                    throw EvidenceError(kExitUsage, r->code, r->message);
+                    throw EvidenceError(kExitRefused, r->code, r->message);
         fs::path out;
         if (auto o = a.value("out")) {
             out = fs::absolute(pathFromUtf8(*o)).lexically_normal();
@@ -375,7 +375,9 @@ Command reproduceCommand() {
         std::error_code ec;
         if (fs::is_directory(out, ec) && !atomicWrite(out / "reproduce-report.json", text))
             throw EvidenceError(kExitIo, "evidence.io.write", "cannot write reproduce-report.json");
-        Outcome o = Outcome::ok(doc);
+        Json wrapped = Json::object();  // --json: the envelope's result holds `report` (Part 2 adds `track`)
+        wrapped["report"] = doc;
+        Outcome o = Outcome::ok(wrapped);
         o.text = text;
         o.exit = doc["outcome"].asString() == "reproduced" ? kExitOk : kExitValidation;
         return o;

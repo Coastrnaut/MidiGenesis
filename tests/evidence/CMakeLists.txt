@@ -154,6 +154,15 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     set_tests_properties(evidence.r7_cleanroom PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cleanroom: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
+    # MG-954: `mg_evidence reproduce` against evidence.py reproduce on MG-823's planted root (reports byte for byte,
+    # the run-of-record guard, committed hashes unchanged, planted failures)
+    add_test(NAME evidence.r7_reproduce
+             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/reproduce_check.py"
+                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+    set_tests_properties(evidence.r7_reproduce PROPERTIES LABELS evidence TIMEOUT 900
+                         ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_reproduce: OK"
+                         FAIL_REGULAR_EXPRESSION "FAIL ")
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
     # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all

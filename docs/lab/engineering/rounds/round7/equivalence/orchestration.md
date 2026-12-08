@@ -35,6 +35,17 @@ governance.r6_cleanroom_compare / governance.r6_cleanroom_planted_diff run once 
 is `mg_evidence run-all` (the clean room's own build in registered mode), `mg_evidence` is a build target, the run-id
 timestamp is volatile, `--root` defaults to the current folder. Report: specs/953-mg-953-mg-evidence-cleanroom/equivalence.md.
 
+## Reproduce (MG-954, Part 1)
+
+`evidence.py reproduce` (build check, `run-all --rerun-all`, Compare, shadow root, rendered comparison) is
+`mg_evidence reproduce`. Proof: `evidence.r7_reproduce` (MG-823's planted root: both tools' reproduce-report.json and
+stdout byte for byte on reproduced, timing-only, a planted value, a planted table line, wrong build, no record, a
+missing build folder and no `--build-dir`; the run-of-record guard; committed hashes unchanged) and the four
+governance.r6_reproduce_* cases run once per tool. Declared: the re-run is `mg_evidence run-all` (with `--python` and
+`--runner` passed through), the output folder name is volatile, a run-all summary without `outcome` exits 5, an
+`--out` at or under a run of record is refused (exit 2), `--root` defaults to the current folder. Part 2 (tracks and
+causes, FR-009..FR-013) is the proposed MG-954b. Report: specs/954-mg-954-mg-evidence-reproduce/equivalence.md.
+
 ## Declared differences (5.3), OA
 
 runner-run.json `command`; runner.log stderr text; a run.py timeout (3600 s) in the prereg form exits 5 instead of a traceback; a missing
