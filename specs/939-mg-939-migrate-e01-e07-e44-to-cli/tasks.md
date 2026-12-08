@@ -56,7 +56,7 @@
 ## Phase 7: Polish
 
 - [X] T025 Source check: three scripts 50-120 lines with no SMF/statistics/census functions (planted case fails)
-- [ ] T026 Final merge of main, one full Release ctest through the token, governance/docs ctest, checklists 0 unchecked (shared with MG-938 T026)
+- [X] T026 Final merge of main, one full Release ctest through the token, governance/docs ctest, checklists 0 unchecked (shared with MG-938 T026)
 
 ## Dependencies
 
@@ -122,7 +122,7 @@
 - [X] T034 Port the C29-fixed E44 census and labels once C29 is on main per FR-019 (missing; T028)
 - [X] T035 Add E07 reader parity on planted malformed SMFs (truncated track, bad running status, unmatched note-off, wrong chunk length) with the per-file table in equivalence/e07.md per FR-020 (missing; T030)
 - [X] T036 Add raise parity cases for E07 and E01 (old raise path vs new exit-5 technical-failure record) listed in the equivalence reports per FR-020 / condition 5 (missing; T031)
-- [ ] T037 Run the final targeted tests after `git merge main` per T026 and the lead's targeted-test rule (partial)
+- [X] T037 Run the final targeted tests after `git merge main` per T026 and the lead's targeted-test rule (partial)
 
 - Converge follow-up (2026-12-07): `recorded.unlisted` case added; harness runs on the slot build: r7_equiv_e03 OK (91 checks), r7_equiv_e64 OK (83), r7_equiv_e01 OK (82), r7_equiv_e07 OK (80).
 
@@ -140,3 +140,11 @@
 - T029: the silent-default inventories are in equivalence/e01.md, e07.md and e44.md.
 - Divergence: E44's void-control branch is reachable only with a broken control path; it is ported and kept as the old
   test's assertion on the oracle, not planted in the new harness.
+
+- Final tests (2026-12-07, after the merge of main at 0c9fdf56a and the harness split f0b876384; slot build rc=0, test
+  pool, --timeout 1200): (a) `^(research\.r7_equiv_e(03|64|01|07|44)|evidence\.r7_oracle_e(03|64|01|07|44)|research\.r6_e(03|64|01|07|44))$`
+  15/15 passed; (b) `^(governance|docs)\.` 339/340, the one failure governance.r6_pin_manifest (the m3/real captures are
+  unlisted; the lead regenerates the pins manifest at merge); (c) `^evidence\.|^research\.r7_` 35/35 passed.
+  Checklists 0 unchecked. Lead decision: the harness follows the M1/M2 layout (tests/r6/<entry>/test_<entry>_entry.py,
+  shared helpers in tests/r6/runner/entry_m3.py; equiv_m3.py removed); a full Release ctest is replaced by the targeted
+  tests (cycle-time rule 2). The merge unified `entry step`: the MG-931 shared command hands E64 and E44 to m3step.cpp.

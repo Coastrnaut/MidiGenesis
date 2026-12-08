@@ -52,7 +52,7 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 ## Phase 6: Polish
 
 - [X] T025 Source check: both scripts 50-120 lines, no statistics/MIDI/plan-edit functions (planted case fails the check) in tests/evidence/entries/m3/
-- [ ] T026 `git merge main`, one full Release ctest through the token (-j 8 --timeout 900), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked
+- [X] T026 `git merge main`, one full Release ctest through the token (-j 8 --timeout 900), `ctest -R "^(governance|docs)\."`, checklists 0 unchecked
 
 ## Dependencies
 
@@ -107,6 +107,14 @@ are on main and merged into the branch (`git log main --oneline`, then `git merg
 ## Phase 7: Convergence
 
 - [X] T030 Add the fifth recorded-input refusal case (`recorded.unlisted`: file present, listing row removed) to the shared planted cases in tests/evidence/entries/m3/equiv_m3.py per SC-003 (partial)
-- [ ] T031 Run the final targeted tests after `git merge main` (feature tests, `^(governance|docs)\.`, the touched tests/evidence and tests/r6 areas) per T026 and the lead's targeted-test rule (cycle-time rule 2) (partial)
+- [X] T031 Run the final targeted tests after `git merge main` (feature tests, `^(governance|docs)\.`, the touched tests/evidence and tests/r6 areas) per T026 and the lead's targeted-test rule (cycle-time rule 2) (partial)
 
 - Converge follow-up (2026-12-07): `recorded.unlisted` case added; harness runs on the slot build: r7_equiv_e03 OK (91 checks), r7_equiv_e64 OK (83), r7_equiv_e01 OK (82), r7_equiv_e07 OK (80).
+
+- Final tests (2026-12-07, after the merge of main at 0c9fdf56a and the harness split f0b876384; slot build rc=0, test
+  pool, --timeout 1200): (a) `^(research\.r7_equiv_e(03|64|01|07|44)|evidence\.r7_oracle_e(03|64|01|07|44)|research\.r6_e(03|64|01|07|44))$`
+  15/15 passed; (b) `^(governance|docs)\.` 339/340, the one failure governance.r6_pin_manifest (the m3/real captures are
+  unlisted; the lead regenerates the pins manifest at merge); (c) `^evidence\.|^research\.r7_` 35/35 passed.
+  Checklists 0 unchecked. Lead decision: the harness follows the M1/M2 layout (tests/r6/<entry>/test_<entry>_entry.py,
+  shared helpers in tests/r6/runner/entry_m3.py; equiv_m3.py removed); a full Release ctest is replaced by the targeted
+  tests (cycle-time rule 2). The merge unified `entry step`: the MG-931 shared command hands E64 and E44 to m3step.cpp.
