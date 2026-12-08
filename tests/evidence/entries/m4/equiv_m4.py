@@ -525,7 +525,8 @@ def d_files(eid):
         files["tests/r6/theory/fixtures/manifest.json"] = None
         files.update({f"{dev}/{p.name}": None for p in (REPO / dev).iterdir()})
     if eid == "E47":
-        files["tests/r6/e47/frozen-mapping.json"] = None
+        files.update({"tests/r6/e47/frozen-mapping.json": None, "tests/r6/critique/counterfactual/mapping.json": None,
+                      "scripts/experiments/validated_methods.json": None})
     if eid == "E42":
         sd = "tests/r6/metamorphic/briefs"
         files.update({f"{sd}/{n}": None for n in ["manifest.json", "README.md"] + [f"main-{k:02d}.json" for k in range(1, 25)]})
@@ -548,7 +549,8 @@ def d_class(c, eid, dev_bin, work):
             files[f"scripts/experiments/e{eid[1:]}/analysis.py"] = text
         else:
             files[f"scripts/experiments/e{eid[1:]}/test-overrides.json"] = json.dumps(overrides)
-        with EP.EntryRoot(eid, files) as p:
+        # E47 was recorded before MG-708: the planted root carries its recorded hash (never re-judged), as test_e47 does
+        with EP.EntryRoot(eid, files, recorded=eid == "E47") as p:
             r, res = p.run(dev_bin=dev_bin, timeout=1500)
             c.expect(res is not None, f"{eid} D {side}: result written {r.stdout[-300:]} {r.stderr[-800:]}")
             shutil.copytree(p.out, work / f"d-{side}")
