@@ -1,0 +1,12 @@
+# MG-978 E44 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted scenario) or
+# --plant-override (the same constant through the test overrides, merged into every analysis and `entry describe`).
+# Both sides must fail every mutation.
+copy: tests/r6/e44,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/songs,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md
+e44-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e44/analysis.py|NULL_SHUFFLES = 1000|NULL_SHUFFLES = 999|--plant-override NULL_SHUFFLES=999
+independent-inv-1|mutation|tests/r6/e44/test_e44.py|run(columns=INDEPENDENT)  # US1-1|run()  # US1-1|--case-alias independent=planted
+planted-inv-1|mutation|tests/r6/e44/test_e44.py|res, sim, outs, probs = run()  # US1-2, US1-4, US2|res, sim, outs, probs = run(columns=INDEPENDENT)  # US1-2, US1-4, US2|--case-alias planted=independent
+recorded-inv-1|mutation|tests/r6/e44/test_e44.py|run(corpus_files=recorded_corpus())  # US3|run()  # US3|--case-alias recorded-corpus=planted
+exclusion-inv-1|mutation|tests/r6/e44/test_e44.py|run(crash={("main-02", 20261204), ("main-05", None)})|run()|--case-alias crash-some=planted

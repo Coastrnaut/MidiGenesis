@@ -1,0 +1,13 @@
+# MG-979 E50 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake, run with MG_R7_ORACLE_E39 set to
+# the E39 oracle export for the old side's EP.raw_table_checks). Old side: a copy of the old test (24 R6-004 songs, its
+# simulated studio) with one planted input literal changed, or the oracle analysis copy with one constant changed. New
+# side: the converted test (three dev songs, recorded runs) with the same change through --case-alias or
+# --plant-override. Both sides must fail every mutation.
+copy: tests/r6/e50,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main/songs,tests/r6/mgl/taxonomy,src/mgl/repair_turn.cpp,include/midigenesis/mgl/repair_turn.h,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md,tests/fixtures/r6/manifest.json
+e50-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e50/analysis.py|RESAMPLES = stats.BOOTSTRAP_RESAMPLES|RESAMPLES = 9999|--plant-override RESAMPLES=9999
+support-inv-1|mutation|tests/r6/e50/test_e50.py|res, sim, pc = run()  # US1-1|res, sim, pc = run(succeed=lambda k, o, info: info == "fix")  # US1-1|--case-alias support=null
+planted-inv-1|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(succeed=lambda k, o, info: info == "fix")  # US1-2|res, _, _ = run()  # US1-2|--case-alias null=support
+planted-inv-2|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(n=24)  # US1-4|res, _, _ = run(n=30)  # US1-4|--case-alias too-few-codes=support
+planted-inv-3|mutation|tests/r6/e50/test_e50.py|run(drops={("c.k03", "main-05"), ("c.k07", "example")})|run(drops={("c.k03", "main-05")})|--case-alias drops=support
+planted-inv-4|mutation|tests/r6/e50/test_e50.py|fallback=True)|fallback=False)|--case-alias fallback=varying

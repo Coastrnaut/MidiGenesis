@@ -1,0 +1,678 @@
+{
+ "brief_id": "main-02",
+ "generator_version": 3,
+ "original": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end.",
+ "paraphrases": [
+  {
+   "draw": 1,
+   "id": "main-02-p01",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "Here is my brief. Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 BPM, in D major. The whole thing should be kept to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 2,
+   "id": "main-02-p02",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 BPM, in D major. The whole thing should be kept to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 4,
+   "id": "main-02-p03",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, a tempo of 105 beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 5,
+   "id": "main-02-p04",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 beats per minute, in D major. Keep the whole thing to forty bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 6,
+   "id": "main-02-p05",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "change_of_voice",
+     "id": "voice_passive"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? four-four time, 105 BPM, in D major. The whole thing should be kept to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 8,
+   "id": "main-02-p06",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "filler_insertion",
+     "id": "fw_filler"
+    }
+   ],
+   "text": "Here is my brief. Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 9,
+   "id": "main-02-p07",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_words"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? four-four time, one hundred five beats per minute, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 12,
+   "id": "main-02-p08",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, 105 BPM, in D major. Keep the whole thing to 40 bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 14,
+   "id": "main-02-p09",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "syn_tempo_unit"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_metre"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? four-four time, 105 BPM, in D major. Keep the whole thing to forty bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  },
+  {
+   "draw": 15,
+   "id": "main-02-p10",
+   "targets": {
+    "brief_id": "main-02",
+    "hints": {
+     "genre": "pop"
+    },
+    "key": {
+     "stated_in_text": true,
+     "value": "D major"
+    },
+    "length_bars": {
+     "stated_in_text": true,
+     "value": 40
+    },
+    "metre": {
+     "stated_in_text": true,
+     "value": "4/4"
+    },
+    "schema": "midigenesis.r6.brief_targets.v1",
+    "sections": {
+     "stated_in_text": false,
+     "value": [
+      {
+       "bars": 4,
+       "name": "Intro"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 1"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 1"
+      },
+      {
+       "bars": 8,
+       "name": "Verse 2"
+      },
+      {
+       "bars": 8,
+       "name": "Chorus 2"
+      },
+      {
+       "bars": 4,
+       "name": "Outro"
+      }
+     ]
+    },
+    "tempo_bpm": {
+     "stated_in_text": true,
+     "value": 105
+    }
+   },
+   "templates": [
+    {
+     "class": "synonym_substitution",
+     "id": "fw_tempo_of"
+    },
+    {
+     "class": "synonym_substitution",
+     "id": "syn_bar_numerals"
+    }
+   ],
+   "text": "Could you put together a mid-tempo pop track about the walk home after a late shift? Common time, a tempo of 105 beats per minute, in D major. Keep the whole thing to forty bars. The mood is tired but hopeful: soft keys up front, the groove arriving gradually, and a lead line that rises toward the end."
+  }
+ ],
+ "schema": "midigenesis.r6.paraphrase_set.v1",
+ "seed": 20261203002,
+ "sidecar": "tests/fixtures/r6/main/sidecars/main-02.targets.json",
+ "source": "tests/fixtures/r6/main/briefs/main-02.md",
+ "source_sha256": "8ce08ef827b8769079915a20f6818a59b1d859f5419ba15c1140e2d7d3148df1"
+}

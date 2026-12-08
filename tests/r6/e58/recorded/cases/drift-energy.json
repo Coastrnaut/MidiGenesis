@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E58", "case": "drift-energy", "origin": "tests/r6/e58/test_e58.py capture 6", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
+ "files": [
+  {"path": "recorded/call-0018.json", "blob": "75cc5e1db2a66a30.json", "sha256": "75cc5e1db2a66a3011e1763d259a3ffbda3e28bd0e1ae17d31ccf3bd0bc80466"},
+  {"path": "recorded/index.jsonl", "index": "05ceeec7c7185171.jsonl", "sha256": "05ceeec7c71851710e2d3f26b228cf885d39d0737278956836228d7d9d6a09da"}
+ ]}

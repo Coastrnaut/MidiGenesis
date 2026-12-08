@@ -1,7 +1,7 @@
 {
  "schema": "mg.r7.entry_recorded/1",
  "entry": "E44",
- "note": "Recorded inputs of the fixture-fed entry test (MG-978/979): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-978/979): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them; D development: a real studio capture on a development song).",
  "files": [
   {
    "path": "blobs/00034458b02b4871.json",
@@ -354,8 +354,8 @@
   {
    "path": "blobs/0d9552f7de8e5447.json",
    "sha256": "0d9552f7de8e5447015fe03e9eed8d0f48cb3be9c3c072bcf0a12371ea70cd7d",
-   "class": "P",
-   "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+   "class": "D",
+   "origin": "research.r6_e44 real-fixture scenario: a real `studio validity matrix --engine-family` capture of the development song 01_ignition (seed 20261203, tests/r6/e44/fixtures, chore C19) replayed as main-01"
   },
   {
    "path": "blobs/0d9967bf9424d743.json",
@@ -870,8 +870,8 @@
   {
    "path": "blobs/1ef1132319faada0.json",
    "sha256": "1ef1132319faada0e6d8c628fab2fd2fd7cfeea5a48dd492b6e44a9f0e1815d6",
-   "class": "P",
-   "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+   "class": "D",
+   "origin": "research.r6_e44 real-fixture scenario: a real `studio validity matrix --engine-family` capture of the development song 01_ignition (seed 20261203, tests/r6/e44/fixtures, chore C19) replayed as main-01"
   },
   {
    "path": "blobs/1f2771057e965ff8.json",
@@ -2982,8 +2982,8 @@
   {
    "path": "blobs/739c9a2f2a6cc4ca.json",
    "sha256": "739c9a2f2a6cc4ca36d11b060ad53731fc1e23923e4f12ec5aeb284f2bea9892",
-   "class": "P",
-   "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+   "class": "D",
+   "origin": "research.r6_e44 real-fixture scenario: a real `studio validity matrix --engine-family` capture of the development song 01_ignition (seed 20261203, tests/r6/e44/fixtures, chore C19) replayed as main-01"
   },
   {
    "path": "blobs/73e32de8139ca14f.json",
@@ -6456,8 +6456,8 @@
   {
    "path": "blobs/f8a9893d3990f8cc.json",
    "sha256": "f8a9893d3990f8cc9c2a6f874ed0b53b172d6cbd5ad826fc20ef82d03a72015e",
-   "class": "P",
-   "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+   "class": "D",
+   "origin": "research.r6_e44 real-fixture scenario: a real `studio validity matrix --engine-family` capture of the development song 01_ignition (seed 20261203, tests/r6/e44/fixtures, chore C19) replayed as main-01"
   },
   {
    "path": "blobs/f917a0f97e0474ed.json",

@@ -1,0 +1,22 @@
+// MG-635 fixture for the `trap` genre preset: original material written for this test (no samples, no
+// copied melody or recording). Programmed at a doubled tempo with a half-time snare, a triplet percussion
+// layer, long sub-bass notes and a dark minor ostinato.
+MGL 1
+COMPOSITION "Concrete Orbit"
+KEY C#_MINOR
+TEMPO 140
+METER 4/4
+SECTION INTRO 4 BARS { TYPE INTRO; ENERGY 0.3; HARMONY loop }
+SECTION HOOK1 8 BARS { TYPE CHORUS; ENERGY 0.75; HARMONY loop }
+SECTION VERSE1 8 BARS { TYPE VERSE; ENERGY 0.55; HARMONY loop }
+SECTION HOOK2 8 BARS { TYPE CHORUS; ENERGY 0.8; HARMONY loop }
+SECTION VERSE2 8 BARS { TYPE VERSE; ENERGY 0.6; HARMONY loop }
+SECTION HOOK3 8 BARS { TYPE CHORUS; ENERGY 0.85; HARMONY loop }
+SECTION OUTRO 4 BARS { TYPE OUTRO; ENERGY 0.3; HARMONY loop }
+HARMONY loop { C#m | C#m | A | A | F#m | F#m | G# | G# }
+TRACK DRUMS { ENGINE drums_half_time; ROLE DRUMS; IN INTRO { MUTE } }
+TRACK HATS { ENGINE rg_hemiola; ROLE PERCUSSION; IN INTRO { MUTE } }
+TRACK BASS { ENGINE bass_pedal; ROLE BASS; REGISTER E1..E3; PROGRAM 38 }
+TRACK BELLS { ENGINE comp_ostinato; ROLE CHORDS; REGISTER C#4..C#5 }
+TRACK LEAD { ENGINE contour_inverted_arch; ROLE LEAD; REGISTER G#4..G#5; SECTIONS HOOK1, HOOK2, HOOK3 }
+BAD c.k26

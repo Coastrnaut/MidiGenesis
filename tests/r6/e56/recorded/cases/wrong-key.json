@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E56", "case": "wrong-key", "origin": "tests/r6/e56/test_e56.py capture 4", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
+ "files": [
+  {"path": "recorded/call-0059.json", "blob": "cf7e6dd0682920ac.json", "sha256": "cf7e6dd0682920aca40cf628da0f2213017d182afdbb0e7313e36da23a0a2b29"},
+  {"path": "recorded/index.jsonl", "index": "c4a7543832945d13.jsonl", "sha256": "c4a7543832945d1363cd3626f8ac58d329270cbab4b7180323acec794528fe49"}
+ ]}
