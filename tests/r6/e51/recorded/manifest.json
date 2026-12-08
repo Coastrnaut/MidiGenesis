@@ -1,0 +1,2359 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E51",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-978/979): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/024a75390ba8d90b.json",
+   "sha256": "024a75390ba8d90bac42b52c560c792487b2b58466e946b50b290061b40bc432",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0291fd6f425a05b5.json",
+   "sha256": "0291fd6f425a05b5a8cabfb9e2c285f28111b71fd2cde870ded267229bcf1d5c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/03523275f396c410.json",
+   "sha256": "03523275f396c410fc10505fd22f62b23586cb25c5de8fc397e7cf0a4ce8377f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/052021dab46fc5f5.json",
+   "sha256": "052021dab46fc5f5925c06c36b76df14f09415d25094c95b364c77a556b338cb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/07c25ea85369c9dc.json",
+   "sha256": "07c25ea85369c9dc15976090e2de216e97b19fb89a2f050ead59901949d44b4d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/080903d7e1dd470d.json",
+   "sha256": "080903d7e1dd470d016f6dff8a8396e55dab86c7c8a7ac73c6ab8d7960c9da82",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/087eb9d9d7ae1c3b.json",
+   "sha256": "087eb9d9d7ae1c3b208262fb6629553e4e02652092dbde551a45a322a01dc71c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/08854860fb0cfcfc.json",
+   "sha256": "08854860fb0cfcfcb3820d67065f3d9220a2e0a90a51beb939e954688c95cf61",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/09ff730332dd6b9b.json",
+   "sha256": "09ff730332dd6b9b19b7f81ed73ae63b6e2a1dc0f654305764a61462997363d7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0a825dfb77a702ee.json",
+   "sha256": "0a825dfb77a702ee0f3c1b4bca960816cc8478fdad56c33ee9ba20c329a4a6ca",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b54d9fc94dd8633.json",
+   "sha256": "0b54d9fc94dd86335839ed54764422283160b8e586e74e3266d137ea32664a87",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b660924bfa93c2f.json",
+   "sha256": "0b660924bfa93c2f89b7663324e6b586cd6b76a5b2e79990f59f136b33d34dc8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b78ff857680b328.json",
+   "sha256": "0b78ff857680b3286b835c6e0ccd81b418bb52f8c56348f7bdefa6aaa4670384",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0c9f6ca24b62bc3c.json",
+   "sha256": "0c9f6ca24b62bc3cf7fdd4112e88128e4cbaf10de0b888e94f7dff7d0664a55b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0d39558d6d2a940e.json",
+   "sha256": "0d39558d6d2a940e5c1a170769644eaa0fa52129d1dd2cfddbee1977fe948c85",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0e0d64dcdaaef576.json",
+   "sha256": "0e0d64dcdaaef576129db6eeeae85aa40d4a150ae57da1fcc62dd981b3bd199b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0e5a1cd5e23fbd6f.json",
+   "sha256": "0e5a1cd5e23fbd6f2333bf92f64a1bf33974ad656b8de04666bfa596ab6d963f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0e607b2f04a37873.json",
+   "sha256": "0e607b2f04a3787387c82c1346f14400a59d4b33b02cf881ec0e5bbbb7a37b8e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0e68ed743de0ae46.json",
+   "sha256": "0e68ed743de0ae467994a455629387e4ae255e83078f71c863eff12fb3791560",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0ee2ceb22aa80d3b.json",
+   "sha256": "0ee2ceb22aa80d3b64bbb3946d4a8d6c0d7cc0ad405214774fd565150b67c55c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0f47b5de9f567049.json",
+   "sha256": "0f47b5de9f567049f2de3b5dd488554118d9751dec4eb2a9a41263a4519ddb49",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0f85b4bbdfd3b8c9.json",
+   "sha256": "0f85b4bbdfd3b8c909ee2550f1d47c0689a77c4219ad64de8746274903c778f3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0fd32825e95b2fab.json",
+   "sha256": "0fd32825e95b2fab17cc49966eff307810148d5ec5efdcbf3bf3169d8ccac3bd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/104d80c924c54506.json",
+   "sha256": "104d80c924c54506d24f4d580c7797d350f4206d3e3261119bab7ed91d927981",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/112543642659314a.json",
+   "sha256": "112543642659314a237588032f7a32b88fbd3e9141eedbf4c053c2f485514e6f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/140cafd80fa86174.json",
+   "sha256": "140cafd80fa86174f69dc1c3560b8bd9c25bc9385399e3d8ccf73d2f0661a429",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1565bb5866c850f4.json",
+   "sha256": "1565bb5866c850f410e235f750e3b8f9d23fad21cf4a16076a2eca70dfe285ed",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/159066baa279d037.json",
+   "sha256": "159066baa279d0378d9f5649ad29c2b488f2eb0c1b7683b6b951568f98d6089b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/15be1819f017701c.json",
+   "sha256": "15be1819f017701c491fde2697a9393fe77e0b75dedaf44d29eb398d399a2025",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/164530daf02d4758.json",
+   "sha256": "164530daf02d4758809286fc90f6f00bdeca9c9d815046d562883948db00dbb3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/16addb1c69e7e41b.json",
+   "sha256": "16addb1c69e7e41bc6eb63aceb1be74d5e158742d7b09472c0e7bb8b9c422275",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/16b21333b1483392.json",
+   "sha256": "16b21333b1483392bf27bdddbfc7275d32f690fa8dba9388c0887d6aec942cdc",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/179eb5b405062882.json",
+   "sha256": "179eb5b405062882bc4f16f236004731201b92693bec65dbd366ab87f3b6a3ab",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/18e118bc7df79c7c.json",
+   "sha256": "18e118bc7df79c7c774f25decd787d9ec620ed93753b9f62e2f96b66d1210333",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/191901c2ac2f7c9e.json",
+   "sha256": "191901c2ac2f7c9e978797bd138f42e31d31454868349757d1dc9fa9f3c504cd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/19756c69194da87a.json",
+   "sha256": "19756c69194da87a47d5da05e22923d054c9645a5440fbc89aa41026955d25f2",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/19939ad0fe954466.json",
+   "sha256": "19939ad0fe954466a78411f0bdc5d87033793a125b2cab99fe9bec74959b8548",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1a0627e1177aa9f0.json",
+   "sha256": "1a0627e1177aa9f0f40fc63b4612fb8606b31a00010e763f55d13d9a2219277b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1aff843989554f7e.json",
+   "sha256": "1aff843989554f7e23376d205384f7f9ff0b7960422a10a7164691818b56e5af",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1cae21573b5da0bb.json",
+   "sha256": "1cae21573b5da0bbf0dd5291932b6c6e3ba8a5f762d21b9c0aa5b2bd778d2c92",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1e1a7bcd1c2d88b6.json",
+   "sha256": "1e1a7bcd1c2d88b60c292f4ad1a4d0b7d99ea3813925ef8267c4c8cbbc08c626",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1e6edb967d41b700.json",
+   "sha256": "1e6edb967d41b700372af3563b3e1a324030a8b0c9a27d2cf2944d644c3a96a7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1eecc9cad2d9d331.json",
+   "sha256": "1eecc9cad2d9d331cf811befba3c8d19e2481afb5de299efb98b7a788b853e9b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1f33e669e9a558cb.json",
+   "sha256": "1f33e669e9a558cb079bddcb84345d23eaa8f1977f038c81881c094e28e54303",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/20929ff8e5f51c88.json",
+   "sha256": "20929ff8e5f51c889d67234295a45ce542e589d1980ae1f59e97b68e8843bbf9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/20d2e27b93dee024.json",
+   "sha256": "20d2e27b93dee024010293d742855a8abe211de63ca8d96b1ba4cbb49f88adc7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2116b1fa35829f1b.json",
+   "sha256": "2116b1fa35829f1be5ea839c26c8a8c5c0695a74b065054be4321a8e389327c5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/21cea7dd5069490a.json",
+   "sha256": "21cea7dd5069490a4d2e329f0d59ae785c4eedc611c72fd40f0caad8280b3b7b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/22be70d63432709f.json",
+   "sha256": "22be70d63432709f377099af86e1013ccaa9ddf674ddce39f14ec2b9da3de079",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/22d54ce8826b12bb.json",
+   "sha256": "22d54ce8826b12bbcbafd1fe986c09a41a5a9f5fa15fba23bdd345f6919c69bb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/22f9addc3424eda4.json",
+   "sha256": "22f9addc3424eda45bd83555ae19be497176f96c788f9899f29435292e18681f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/240390035ed20b9e.json",
+   "sha256": "240390035ed20b9e00d153cdaec595e393869a462002298b6ce4b8c46995edb7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/242e7183587d9815.json",
+   "sha256": "242e7183587d9815d50a49c70c4f518289bb7101ea4ad16e94384b699e551403",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2454fb156c94717c.json",
+   "sha256": "2454fb156c94717ce377d7054a0653d6180109aea655f6d2736bab31da5af65c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/246511cc13d8b1a4.json",
+   "sha256": "246511cc13d8b1a4653e3c21bfe165d6f540e75684b105bffdb272c6635e8d74",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2489ec406dcedfa9.json",
+   "sha256": "2489ec406dcedfa9b126bec4d78c5efff5237a0fb34e3b2491a3da116a58b45a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/25028390775d2bd3.json",
+   "sha256": "25028390775d2bd30cc182e404ca78c27dd36bb31eeff2b0cbe07c2952524dbb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/25362b7102e048ab.json",
+   "sha256": "25362b7102e048ab7f9b0c8c27b428e41fdd4e8dd830fa3e98618538be565bdd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/26133ed7efc118ad.json",
+   "sha256": "26133ed7efc118ad329c0556d5566387b5cdc52b425b2b8568b5a88cbb2b4b05",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/28df2b9dfb4fab9c.json",
+   "sha256": "28df2b9dfb4fab9cc599900eba29edb09f7e5697e6b4f214936554fc6181a195",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2a05866d5a7de792.json",
+   "sha256": "2a05866d5a7de792b7681c44b081ffa71456394beb32a3e6930116ac2a517446",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2aa9566835476ba4.json",
+   "sha256": "2aa9566835476ba47272a3e7ca705258bef50061c5acba9a596ac1ee93ab6a4b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2b1e41b469a1cd7d.json",
+   "sha256": "2b1e41b469a1cd7da65ee54836957a0d49cbd68244e9f3a9ce819853d3f1a322",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2c194d6d06c55407.json",
+   "sha256": "2c194d6d06c5540711f7a61283c5cdc9667c13aae0ae46e5d7089d4dacc0de35",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2dc93760c4fe3595.json",
+   "sha256": "2dc93760c4fe3595fe03068fb136b8954b65807603cccbe596b8928581110847",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2e3c7333a35ef604.json",
+   "sha256": "2e3c7333a35ef604b189287d5e8e4e77f4aaf9c663270ffb8d46cab20b0db890",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2f1b08a16d9301be.json",
+   "sha256": "2f1b08a16d9301be5a1933020f23d9be0c4d405623936750240f4f9208db2b1b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2f256f0dec292438.json",
+   "sha256": "2f256f0dec2924386fd4cd1be1c47b04000d557aeb1f637bdb2c90e589122d73",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2f836a0921e72ab4.json",
+   "sha256": "2f836a0921e72ab4d75d28cb412e12c261c4df3aee803c4b179f32bdb0106cf3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2fffc629add52cd3.json",
+   "sha256": "2fffc629add52cd34d1ac16c9e5141c5e3778b98d92edd388d9fee0dd79cfea6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3107b1336234deaa.json",
+   "sha256": "3107b1336234deaa9c1af677835da9a19d7f080b13c41d955dcbbf441732bc18",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/317806bd616dd3c0.json",
+   "sha256": "317806bd616dd3c00be9d0a6920b662b43773b72a2afba6fffca02e8fe2e7a2f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/327b70e5fdd1d3b2.json",
+   "sha256": "327b70e5fdd1d3b2c2993573bbe3fed6e3abc2fc7a3dec95760ac1a77b8246f9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/32b8949d8b994775.json",
+   "sha256": "32b8949d8b994775fe46e914cb30edbb757f1029351e0588be73dc98f5953b0b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3325cbb615996177.json",
+   "sha256": "3325cbb6159961773ac8081c2d9d46defdf15ed21a26593413fb8d13a10bb9af",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/334fcc824dd4cc55.json",
+   "sha256": "334fcc824dd4cc55c5ee7d8bdc66834fb5a385db707e3a385caca26a4cf627bb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/33cb178fd9722635.json",
+   "sha256": "33cb178fd9722635dc72a7828bc188f6283270a744d2357742aef37b2ab219a1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/341f1aa1d9767f46.json",
+   "sha256": "341f1aa1d9767f469eac9f44b9ffdf9847561e2cad35c24d8251d3d7c43079c1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3458793bf5c996d7.json",
+   "sha256": "3458793bf5c996d77a9f068f469f59b14e1003bc80907810188bb4bd9469821b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3519ab3306ede41f.json",
+   "sha256": "3519ab3306ede41fb24c421d8647d09e30f976844c7dc12fc640724f4172fec2",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3535fa146b59db96.json",
+   "sha256": "3535fa146b59db96a85b865b6712732b264edb9282a6d1a6cd4b63aaa4cc8340",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/35bbc42142644ba4.json",
+   "sha256": "35bbc42142644ba4059490a9b035464d7e967aeaae9a68b613e7388f1f0359f6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/36b8477425a30844.json",
+   "sha256": "36b8477425a308449657a390dbd21aa7516e87a00ab4408bd69240245a3c089c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/376c726b92b93c83.json",
+   "sha256": "376c726b92b93c83484b28a2876e8d13130bdfdd86ee91835c0fd94d933a4316",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/37d3f6072d6de472.json",
+   "sha256": "37d3f6072d6de472624b01fb31a85ff81fcc385a7fb0fb9ab4afda4860c4359c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/384485a1b957b6ac.json",
+   "sha256": "384485a1b957b6ac15c0f2d781235e1d5c750bf58f42a17f07441f1cd8bd58c7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/389e037779845c0f.json",
+   "sha256": "389e037779845c0f82ffa583a1bd3b2288d3a434b399a93f3c557fdc11753182",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/38b82bca818d5002.json",
+   "sha256": "38b82bca818d50029e2cf9ad2a79859a0288e0f2330b4a4e0b0f854a540b3582",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/39263624b8dd5341.json",
+   "sha256": "39263624b8dd5341acb76b9aadbcaa0788f2472a5f63046d60d8109d3e16845c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/393a85fbdf12064f.json",
+   "sha256": "393a85fbdf12064fb672d9b6a3f713c806ca13eb10bd7d8c17cecd9dc7e26c96",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/39a813c0022fb134.json",
+   "sha256": "39a813c0022fb134139d3e391ff9558f5091b1bf4717ddcfffbe7ec6ee412daf",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/39af656e03fd0961.json",
+   "sha256": "39af656e03fd0961dc59a9fbe81730aa6583414da01f14f09509b795584d02cb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3a5c99c3238ac092.json",
+   "sha256": "3a5c99c3238ac09235591075dc2c0f9dcdfefc3ee4058d075392a5fb0f69f579",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3af379cc79fd6173.json",
+   "sha256": "3af379cc79fd617348f5e38b4590a44fafa417b0db0ece4d4eccd5ce8f697b06",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b4ac85358d69cd2.json",
+   "sha256": "3b4ac85358d69cd2bfc0aad33c189fa3654753ca81965fce34df27ee17b5db78",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b4fc05cff70ee0f.json",
+   "sha256": "3b4fc05cff70ee0fb5a77e81a71f5c0e8e82447e027929d648d95be8532892f6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b537acd1ce3f8f4.json",
+   "sha256": "3b537acd1ce3f8f4f5ebaa54a0785e0b20b1076cf9161b3ecdf0ec51c2cf0568",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3b606d1d609cd2c3.json",
+   "sha256": "3b606d1d609cd2c369725f7c5fc765f1732ecafd54b795dfe54740503d10fe7a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3c1df9249ac9702b.json",
+   "sha256": "3c1df9249ac9702b08b28c33b9d84e1a9836b69ae712a5cd3d6cf56fe9ba6116",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3c40b036132691a2.json",
+   "sha256": "3c40b036132691a22445b92d497667a6a3d86d80a62f4945c8abd0bbe830a546",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3cd0e25216ad3b30.json",
+   "sha256": "3cd0e25216ad3b30ec0416f4226eaeead6a60e8ca9193b3c84a0377fbb4fd76b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3cdc6ecbec64ac11.json",
+   "sha256": "3cdc6ecbec64ac115d7470b32f13f2f1457c54b227c2e0fdc99e5ac7da54cef5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3cfa068f9cd1118d.json",
+   "sha256": "3cfa068f9cd1118d260cd28d15d0196e38b237b981c17863d10f583d828260ad",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3ecabd7ddb7096a3.json",
+   "sha256": "3ecabd7ddb7096a3ddd5eab9fc5e4eca4e10b274a29600a14406d40d2962b4a7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3fb1260b565fe90c.json",
+   "sha256": "3fb1260b565fe90c7a0be77f407a55b0dc81bb0eacef5dc11ef73060b5f0dfae",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4031655bba0282d7.json",
+   "sha256": "4031655bba0282d738248c67446557771a81aa3f90218094173aaf27e94f8d0b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/405e1d96d4d8e66b.json",
+   "sha256": "405e1d96d4d8e66bc3f026f43c71963df8c880fbf323aea05e11117aaec140a6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/40cd7d4b89da1c9e.json",
+   "sha256": "40cd7d4b89da1c9e28d83e4d93705f0f9bf6054e9f3f6d5477993da4a25f9a4d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4106fd3486563ab9.json",
+   "sha256": "4106fd3486563ab9cd27aec56aac403b3c07277fc62ae2e0755026ac20d7cb67",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/414c8d59a42f0007.json",
+   "sha256": "414c8d59a42f000780968ddca40d2ea3a785bc37b4ed73ca62d67ecc5a597a5a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/41ae7f0b8ffc2b4f.json",
+   "sha256": "41ae7f0b8ffc2b4f28c338f8d36ac083a2cacd4f11e412c03311e8ad2bf20e0e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/41dd05746587a056.json",
+   "sha256": "41dd05746587a056a50ec5b10ec59f3a440b8e29058dbaba6e6abc148c7f6e66",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/430cc948a4265f78.json",
+   "sha256": "430cc948a4265f789d986fdf896533f5aefc1a18a73c2bba8c04e0d233412a70",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/43a81b536d71ac46.json",
+   "sha256": "43a81b536d71ac467e79cd1f4cce42a3738cc4bdc0daea115a07b0aea6b3558b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44b2171808d28321.json",
+   "sha256": "44b2171808d28321f8a6bf27e1a687e0c6b1141a750e272c32a5a88aa5d85747",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44c8f9db28f887f7.json",
+   "sha256": "44c8f9db28f887f78b03ead894e8a61e30a488ed60e6ba544379654d76993eae",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/45c32e35f16ea74f.json",
+   "sha256": "45c32e35f16ea74f479f8446e9359dafe7b16f3dccd64740eed6b65978c6c5f0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4603b17730c14fb2.jsonl",
+   "sha256": "4603b17730c14fb285337f07fa39e31c0ab3af7a64777a99992b9da91b8be971",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/46575b02ba6295a7.json",
+   "sha256": "46575b02ba6295a76702c0b56a27ac97b993efbb02e1e581c380ffc569dd34c5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/49b6416f3b6f6152.json",
+   "sha256": "49b6416f3b6f615278cb8f39add9e3d67f39d1745dcdfa8aefaa5692b41188c3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4c68c6d845cf49f7.json",
+   "sha256": "4c68c6d845cf49f7f9e83a1c5fa29952f6f80bcbef26a765d1e93b4ffa289809",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4cc48fb1a5f0e718.json",
+   "sha256": "4cc48fb1a5f0e7182b938fba01473d87adab166e582df7a19e7f9b0f501c89ec",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4d6a1c614b4f996b.json",
+   "sha256": "4d6a1c614b4f996b4aaae7bd1300a9806382f9b44b35c9d1d92bef8efbdb0d0a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4db3b161b28ba794.json",
+   "sha256": "4db3b161b28ba794a6faea302734c0184196a6c6831d4a40fe85682dab5ba21a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4e39bc16af0d1de4.json",
+   "sha256": "4e39bc16af0d1de42f4b855433cf432674c9fe27aae37719504b0986e5564730",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/50ed9af5024ced3c.json",
+   "sha256": "50ed9af5024ced3c558f1b1062a98038a34dea8a5919200e37d7dda7bbda49af",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/51a066062c245836.json",
+   "sha256": "51a066062c2458363fcd05ad588094a49c3922d411fe68b280b974e5fac31447",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/51d22ac49bdffa8c.json",
+   "sha256": "51d22ac49bdffa8c1cbc04745c87a87664b478402dafc21a8b16b8c5c2864dca",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/51d5fd82410839a1.json",
+   "sha256": "51d5fd82410839a161c2f7ed9fd3fbdf75da4cae2c47401290a4dfd5e082ce0e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/52e96a4fd3442496.json",
+   "sha256": "52e96a4fd34424962205fd7a8b2996b5843786c37a62420da18f464fec9e8c20",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/53ef336b386733ed.json",
+   "sha256": "53ef336b386733edaf690af6375a215966dca5b5056b0d1aa7a8482a6ac5c879",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5428d4eebf43e7b2.json",
+   "sha256": "5428d4eebf43e7b2ea7cb96fefdfdfd837ff91a722ba00caf1ead99211bcc940",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5603696a9f281c77.json",
+   "sha256": "5603696a9f281c77520abbba3b68b278bc02029ecc10f44b7b581366df03fbca",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/565a65f797098445.json",
+   "sha256": "565a65f7970984456d0b84e700c26e0ed9b06adf605bbccf0d993404cd0f2fa4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/569dd48a6cacdb7e.json",
+   "sha256": "569dd48a6cacdb7e0890b83358afbd92972c605b2f3972c9c328be008eeb21fe",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/56f10717a6afc2d1.json",
+   "sha256": "56f10717a6afc2d123d91206624f7f379d37aac548ea3db968b7c21962961836",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5850bbcb733f33d9.json",
+   "sha256": "5850bbcb733f33d954acb1789a00b5d7578d59f37299e1a65aa3cf3554c828ac",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/59928e5e34a53e1f.json",
+   "sha256": "59928e5e34a53e1ffa304add5e02f8f51c3e9b44d057c6c34aefbd20b98ec396",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/59cd3c95c3318b9b.json",
+   "sha256": "59cd3c95c3318b9b91b9903775285b86bfacb961964c4f900434e87f1b074165",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5be5009fe3e7a117.json",
+   "sha256": "5be5009fe3e7a117a40b6ce0b982e35776b6b2aa15b96c8e8c8057c11f1a4460",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5c442ba56961f474.json",
+   "sha256": "5c442ba56961f474400b5221d22c927f0f671553d57235713c332908a9e7897d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5d22982967ba5594.json",
+   "sha256": "5d22982967ba5594987cd0341ef5e63884858b0208735f2295a02edcd7732856",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5d86ee66c01090c3.json",
+   "sha256": "5d86ee66c01090c3b401c13a0a1245d411ba2f417822af04a08087835793ccd7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5dce594c9d1327d3.json",
+   "sha256": "5dce594c9d1327d3b43e914023c3bf02b4276e16c5f6e31355d01553982cddb2",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5e6f17072781c4e1.json",
+   "sha256": "5e6f17072781c4e1d4b1d810694ed88ab19429ed61f45321fc9e29b983fb2133",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/60145314e6a4bbcb.json",
+   "sha256": "60145314e6a4bbcb949ea50cf08b8c270b5474402e2b68ec3087ce9859326ea1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6020768913e30684.json",
+   "sha256": "6020768913e3068481e641907ece27da6f355bf405ebd5062c524ca888d41cf4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/61d36fc262998edc.json",
+   "sha256": "61d36fc262998edce927b1840e6be8caacc14bfd2c10fd976c56be75f7e52f9a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/62dee02846b9c763.json",
+   "sha256": "62dee02846b9c76385c0d433902993aa20a80bd1e02d938564c68d4cdcf52a7a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/62ed2f662e29282f.json",
+   "sha256": "62ed2f662e29282faf66df806c029b8403f8e92426ce9880c3010152749ff08d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/62f3e13b19180471.json",
+   "sha256": "62f3e13b191804716276f3303f94e99e252a3f8f4194eb229c7a09db156844ca",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/63ffdfd7119aa058.json",
+   "sha256": "63ffdfd7119aa05850663e8a6950c638e266627dc197a4b13be3784b447d6844",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/64dfc07a92744f89.json",
+   "sha256": "64dfc07a92744f89c9fee249780f6eaadc8d09e159bd7e09044f77f2ae2e7004",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/64ec2f4324e76b54.json",
+   "sha256": "64ec2f4324e76b546ff83e181a353e6f6dc72e4d1da8459436d7b347e0596fd6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/663fb436f4dd780d.json",
+   "sha256": "663fb436f4dd780d2eee513a0183e78b081a265953f0ac242aba1a98c24d649e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/66c9713221ef88a1.json",
+   "sha256": "66c9713221ef88a187c79c6c65c02063d6d9b4b27f4096153edc11e2b07e9fa3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/66db73e78f10730b.json",
+   "sha256": "66db73e78f10730b34c6278337c61e9e40d6a5147d33218bbfea57663292d514",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/681b1395df6d55e2.json",
+   "sha256": "681b1395df6d55e2bf6255b110d530d55b040c14742c4585ad0658c990e7dc4b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/683cb23f94bd0a90.json",
+   "sha256": "683cb23f94bd0a906767c8447ced540640ece745708b8adbc69dde32e42dd4ea",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/689d64fd92741f40.json",
+   "sha256": "689d64fd92741f4091c6eb4ea09b1c8c1f6c4f362cf92a1b688a8a210041abba",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6a16e4dadfc3383d.json",
+   "sha256": "6a16e4dadfc3383d2e4f9acf57d5d1ab9121d983a108114665e25f95c651d4fe",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6a3a20168af233bb.json",
+   "sha256": "6a3a20168af233bb59ebdd63bdb0a5e380097dfa19682f990da3c958ad96bf66",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6afef51d90ad989a.json",
+   "sha256": "6afef51d90ad989a5f27ffa26aba5f392ebae077c733c0e0d0d58a45df0a678c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6ce549136aa39b1c.json",
+   "sha256": "6ce549136aa39b1cff55521dbdd548d8ae88d3494ced1edc81985c13c3598b6e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6ebfba6766845900.json",
+   "sha256": "6ebfba67668459006ebf5eed1a882a44c63d30502c6b302c2efccaa39f560a09",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6eea6889efc9ac89.json",
+   "sha256": "6eea6889efc9ac898b92ffb9f1b0684c905a7d341cdcb1234192578461d28c46",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f2b0cfbb450b653.json",
+   "sha256": "6f2b0cfbb450b653276ec1881cbc88ab1e45699390dd82ac34b23e9cf3efe9dd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f34e2860162918d.json",
+   "sha256": "6f34e2860162918d63a0a10d986731d8cfef028ea4419d759f05aec0e5222f14",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f627671e973155c.json",
+   "sha256": "6f627671e973155c4ba8613c34b1048058070e5a5723e41c7bc71fbc987663db",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f859dcf13a4c8e6.json",
+   "sha256": "6f859dcf13a4c8e6d7cafab11468566e0f4df1f58a71da62425ef1a436d092b0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/703ad045f72a4428.json",
+   "sha256": "703ad045f72a44283bbd8b16dbe40aeef1ac645eeee0ffb8f7ad944675eb4c64",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/71e14f08cc2c64bb.json",
+   "sha256": "71e14f08cc2c64bbff2c7b0d1c344213b1c4e1b031af32ee5f3ca21cf89a51c7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7326f6d626af4a41.json",
+   "sha256": "7326f6d626af4a41398e715f79626aa5de24377d31e0e6a2aafac16db7d44cad",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7388322cac8a99f4.json",
+   "sha256": "7388322cac8a99f4e39d0471c2737e09ac261626c2a558af2f22b1a30964339a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7409c410aa56d271.json",
+   "sha256": "7409c410aa56d271c808006ea5db700e598847d488cd5e18400a05cb32ff8b3b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/750241f21011f39f.json",
+   "sha256": "750241f21011f39f07b5ae8fdc20aee2b8f6b77fcaede67fb6ebaf6f34239fc4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/758a01ef49963c01.json",
+   "sha256": "758a01ef49963c01e5b99bb77b2c700e93819632f0487cc6f9790b912b09b5b1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/761f7db0fb11accc.json",
+   "sha256": "761f7db0fb11accc3bcbbb58b69d1a999571a40f372c2274704baab400c50eea",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/76312685b9453611.json",
+   "sha256": "76312685b94536117505a94e77443934007909f3b3395a241d65c60d24f220aa",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/764a82ab6c1cc650.json",
+   "sha256": "764a82ab6c1cc650295a52014f0d71fc13c1b16f9c6bed870f6a7caeb4844f54",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/76a4c2d9a5b0632b.json",
+   "sha256": "76a4c2d9a5b0632b1ff72fcdc9b72d194f2373605904924da320fdb0b033802e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/77eb7990b7b1c324.json",
+   "sha256": "77eb7990b7b1c3241e567cbaa43b9921e22a200753e784a38495f4b873d8211b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/78fc238709e8e563.json",
+   "sha256": "78fc238709e8e563666324f9918f2fa887c0f2889197c761d696ef7106a91ce4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/79db0386188d6292.json",
+   "sha256": "79db0386188d629262f14928c83cd0cc2e7de772dcd2a7825e332423b2427b2c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7a15b80e4b5401ad.json",
+   "sha256": "7a15b80e4b5401ad8f1f1c2bb96780b050fdbafbb57811e0a387eeb52dc3592f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7ac7c3e52b903135.json",
+   "sha256": "7ac7c3e52b9031355e6626d2d677a34acdee16117ec7903e5a1b2e34025b31e6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7ac8de8341d1a89d.json",
+   "sha256": "7ac8de8341d1a89dc9e62e45cf48e3d7f152946b7ed7a2f5889bac652f37fb62",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7b1f86c5f8d25de0.json",
+   "sha256": "7b1f86c5f8d25de07c1a971e6292e7c6059f142c2dcb2230976bbbbb245b01d9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7b62995403ceabde.json",
+   "sha256": "7b62995403ceabde20ea3d0885ea128012357f0697b98378b570bf1f8eafb25f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7dc1d50f5ef91697.json",
+   "sha256": "7dc1d50f5ef91697b6a21c078ba80b6492715b45a2da4d017031bf8631725ea9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7e70d9cfba0f9e2e.json",
+   "sha256": "7e70d9cfba0f9e2e3bfcee2848c6f15089ae6d588afa9f99208963c33aa00cbf",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7e998f02a929d874.json",
+   "sha256": "7e998f02a929d87449d5addf3f9c5419d6479b1ff829bcff319cb1347cd6a023",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7ec18fa8d84691b8.json",
+   "sha256": "7ec18fa8d84691b87c8a5dfe9d4702853f89a72264e65549595e8e6ea7f5f8e7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7f134e5bbbe59d99.json",
+   "sha256": "7f134e5bbbe59d994c6e3d681cbc1d8b1697e76a53ce636569ff499c91a84f10",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7f543203d80521e7.json",
+   "sha256": "7f543203d80521e70261ac2d1ed2fb930693b7a97df16dedd31cdecbe457a4c8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7f8ffdb72bdd6700.json",
+   "sha256": "7f8ffdb72bdd67003a592a74b3d34c42080d07212b3b9f3b90d15377ccd7ac0d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7f9d1dbb237c3be7.json",
+   "sha256": "7f9d1dbb237c3be76dffc245c24362c8282d45595264f25c864c6fe5968c622b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7ff4b0d0f081fc9f.json",
+   "sha256": "7ff4b0d0f081fc9f5026c40db1dde4410b81ca9b509320241f916ba544bd8d90",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/809748dc07063866.json",
+   "sha256": "809748dc0706386669435d327a9a86a5ef5c79598219526829aa3eee93a6b4d2",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8151903e3cd6b1d8.json",
+   "sha256": "8151903e3cd6b1d8df55ac5e01f40000fc1a4c1ac5a6cc11223cdede123f72b0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8164fea2274dd446.json",
+   "sha256": "8164fea2274dd446913d89ecfb837b81727ad7b87fbfb3f5fd8e51d07c9d450a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/81692f1f508c7534.json",
+   "sha256": "81692f1f508c75348decb1ee384a4638f20c6925ff0ff40253988bc6d4660f39",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/81b3c39e9b443b1c.json",
+   "sha256": "81b3c39e9b443b1c1318bb184e0ab9372e8f0545ae05ef9b493f00740cbd5ded",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8224cb228114c66c.json",
+   "sha256": "8224cb228114c66c1b5e4bb98af0a73a08c12093e659ee183997db03d9eecd54",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/823cfc5dbffd3dee.json",
+   "sha256": "823cfc5dbffd3dee2a479cea80682f44c0d1f16b739b6cba39077efaa6b675d7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/83ac2914a8547f38.json",
+   "sha256": "83ac2914a8547f3812cf22652e973e9488cb90bbdc4bc3c3d47295175715d02d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/86e634d4c8125578.json",
+   "sha256": "86e634d4c8125578cc7c97815e30d3888ea65782f32e4f5fe6c04f4eab7420d4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/87a71f4f07286a75.json",
+   "sha256": "87a71f4f07286a75e66907defa7572dbc6b7b507040c5b462210d55a010fd7a4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8815da2646b47bb2.json",
+   "sha256": "8815da2646b47bb20235e9354576e6ec4131d1343cb1234bac503424d5875145",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/887aeee2547207a0.json",
+   "sha256": "887aeee2547207a0493e75e59a92c55530ce5da2cf1857ddc9fa632a682bcd7c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/893cdbe434ba4182.json",
+   "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/89c17628de4adbd6.json",
+   "sha256": "89c17628de4adbd620de69603e364e6f59a02dddf0f2600c4bbaa30848ced717",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/89f09ecbc95c83ff.json",
+   "sha256": "89f09ecbc95c83ffc32636c2d9920e6179cd72865ed99a860ba9a6ca6fcf64cf",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8aae542c5a8d7b9a.json",
+   "sha256": "8aae542c5a8d7b9aa45dca849dac07e5318acb2634d83fff491cde88a40c559a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8ad4b7136bdd2f25.json",
+   "sha256": "8ad4b7136bdd2f25d01bed398c95d35140e29def67ffedf4f0137b584d78d252",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8b5c33525e97e9aa.json",
+   "sha256": "8b5c33525e97e9aa5f0cc8bbf00dcdb80fdcd1f8570e51a0fe3621e29b8238c3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8b675e7b0251f5d3.json",
+   "sha256": "8b675e7b0251f5d34b639084563b4c9a8e9dd925387d49cd10a617cb409a4da1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8c3ecd1cdc21de39.jsonl",
+   "sha256": "8c3ecd1cdc21de3904b8e2114643d24e01dabe81b6514ec3056d8195a7d04dc9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8c75b8b1fcedd97a.json",
+   "sha256": "8c75b8b1fcedd97a6567aa73dbf2b9ca6b309df004b35a3e09204f2fa01b1b9e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8d43f4672e79fa3f.json",
+   "sha256": "8d43f4672e79fa3fbd6326ffb98680f52dbf7f9bcfee3484b8af1797c04e16b9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8d6da6e62e2dcfba.jsonl",
+   "sha256": "8d6da6e62e2dcfba36bd9c6dbb5e0defa51fcde69b4e2271893bd19f5ca443df",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8e723082c4785d08.json",
+   "sha256": "8e723082c4785d089c3bdf062e96655d778782b6d04ee00c25bdb89b94bdb14f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8eb66ba74561318e.json",
+   "sha256": "8eb66ba74561318e8ef3192ff7526af1a677ef61385523e800a81e44210b50ee",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/90b904be3760c5fc.json",
+   "sha256": "90b904be3760c5fcec0802b0456914cb67120b8889f03db42ae9d740baafb12d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/91111fcb2288aabe.json",
+   "sha256": "91111fcb2288aabe9bf3f46f8f2c691f50b4c21c4a3d9cf7a7d26bfb694ae582",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/92ccf4e21d57a5e2.json",
+   "sha256": "92ccf4e21d57a5e272785adaa4ea1e8c13c7399a2d9b032889c83763a5f95d9d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/92ebc0a2af25b7e9.json",
+   "sha256": "92ebc0a2af25b7e932d208e983090ed3821961570530a05c96669e037d06dbea",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/933d35d4ff114452.json",
+   "sha256": "933d35d4ff114452a791665c34003e9064ead7f0475b337b7f410c029630d35d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/942a2820a724307a.json",
+   "sha256": "942a2820a724307a896ba92785310906fbd7f8da12a67432d0375fbc363b8cb4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/95c187324694d776.json",
+   "sha256": "95c187324694d7764b861ab0cb7ae9c21078f51f47886dfeaf3bb2cd5f548b6c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/966ffd2c3b3fe029.json",
+   "sha256": "966ffd2c3b3fe02994c28a977480793a122e87d7b8169f41fbf6898a57e4c686",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/97719477b59fde2b.json",
+   "sha256": "97719477b59fde2b5038cd3282fa8c7be015ad835bb2ca0e47a6924b7d83ae43",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9a32edee2e9cd1b4.json",
+   "sha256": "9a32edee2e9cd1b419d3c583399db9f1ae548cd15abb1efa2620f8fe3c72e716",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9a996e243be80367.json",
+   "sha256": "9a996e243be803679422fe9e08ca467870bc356f00d5d79dbe03445434134492",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9b5fe619ecbc936a.json",
+   "sha256": "9b5fe619ecbc936adec2705794ed2cc98de759307d636600ad22af7a4d1ed66e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9b62185fff3dc5e8.json",
+   "sha256": "9b62185fff3dc5e8c0c412c1e5a37327e1be99bd51dad82e791fbace99b54613",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9b76e37a50da952d.json",
+   "sha256": "9b76e37a50da952d7383358ba8a5240a0c21da77d19b99fa280f68d755861cec",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9c43d0f4ac10fa15.json",
+   "sha256": "9c43d0f4ac10fa15e3f643ae0b5b1e87190c3b792db51c97ad6911323554e2ba",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9d6bf5dfe9c02921.json",
+   "sha256": "9d6bf5dfe9c02921efd31a26cd51b0c611770cbcd8023221bb23d9805e03cdbd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9daeea7cea771e4e.json",
+   "sha256": "9daeea7cea771e4e1453706aa80e832d274708b5617279f0395d0fa3edb16fdd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f59e9b776a34756.json",
+   "sha256": "9f59e9b776a347564fed1ebd7a73e6dabcda46602c647b9310380a8b9ec2b455",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f75ce6fff335950.json",
+   "sha256": "9f75ce6fff33595046372503365027ba49033d7b4ff2f7f07230537dbc33ca92",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9fc060b24ba85dc1.json",
+   "sha256": "9fc060b24ba85dc133bf457b56856d42116f9b4a4d158e21abcc43a7423c2232",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a173aa8116ee34b0.json",
+   "sha256": "a173aa8116ee34b0ca9b4a74ccb1551cbf97d44de09e7c16f7ac2d48179d12f5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a1eda774204eb962.json",
+   "sha256": "a1eda774204eb96226fe3a2a43475c4661cea94f4c3b53bdd6abf2d5cf862ccb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a25e1d673dcf3f0f.json",
+   "sha256": "a25e1d673dcf3f0f1102067f6bcae2b9297fa34d934e80aed05fdc84c01d4566",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a2c027a5612e6bbf.json",
+   "sha256": "a2c027a5612e6bbfb198f66328abd548f8aa1bcfa153084deaddebba4fb477d1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a366e1591bd30ee7.json",
+   "sha256": "a366e1591bd30ee7d2000d8a4849d22c2318f0fa8b1b7300140b0d9e88b2f0a5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a37b7c10cbe7961d.json",
+   "sha256": "a37b7c10cbe7961d18bbad247842e2b7ade1090322fe09c68a2aba1ccc1a94f0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a3a351f71f179a6b.json",
+   "sha256": "a3a351f71f179a6b14ad867ab14a9b971ece32e7a1ad90be86ea70ef2b7735be",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a402adc03970ad38.json",
+   "sha256": "a402adc03970ad38f4a154c1f64cd6b55c0e9a9cb7caa3828af8b2b725812b05",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a402f6e938561a89.json",
+   "sha256": "a402f6e938561a8966200b5866efb1c1ceadd4ed28c28c37ddbc4f521051705e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a4d7a1d7d971d29c.json",
+   "sha256": "a4d7a1d7d971d29c94157fe2e848c4719faff008f6e2ed0ced2b0bb82797689a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a5f5d7e762258143.json",
+   "sha256": "a5f5d7e7622581432aa45dfd3eed16c415e874b477e4f7ef65fa4fc94433fd2c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a80cfb2b87e86bfd.json",
+   "sha256": "a80cfb2b87e86bfd83876b5324b17ce429de51abe3661591e8865a8d64d0b12e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a8125b97e4838a2f.json",
+   "sha256": "a8125b97e4838a2fdecea0d2b19b9a62f8009fe98cceb910a2702be6902c6020",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a941bc75eb4274b3.json",
+   "sha256": "a941bc75eb4274b3ab4ae7d53d360318d00e4b38d0e4ca88f4cc829d413c8872",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a9c418051a41b1ed.json",
+   "sha256": "a9c418051a41b1edebb2eed6928b2f0eb3255c9a3c0a3d6a2f07043b9eaab6cb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aa0e18aca5a02452.json",
+   "sha256": "aa0e18aca5a02452f2b0a3aad48a680de80c1e8408043c012f10b2e819b6a33f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aa76f4e1f537125d.json",
+   "sha256": "aa76f4e1f537125db8c99ee45d8abf7f3ecde57d79ce85587f77de7780ab1dd0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ab0eb072badccc3e.json",
+   "sha256": "ab0eb072badccc3e21f3b4dc27643b529549b6de99c1b30a1f21114bab058de8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ab1b9574830164ab.json",
+   "sha256": "ab1b9574830164abea35166c5a718d9c54c95189913cdeb877620650b8755bdb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/acc25b41f4d5d9be.json",
+   "sha256": "acc25b41f4d5d9be5254ccb78ec3e6ce8ea17a832d1966edd80bc3a98baf657a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ad5c2769fd0b5e99.json",
+   "sha256": "ad5c2769fd0b5e9985649664a05509971271bb39481f76c4959e753716c7054c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/add6519e791e5f64.json",
+   "sha256": "add6519e791e5f643b4575927cb44b169c36337a815ae9593ca4cec4bae7a9fd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ae73aba900d912ac.json",
+   "sha256": "ae73aba900d912ac24ce39b93cd38df41cf945a98d3ebd03a9debad901de0647",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ae8f16daa1784f5e.json",
+   "sha256": "ae8f16daa1784f5eaddc9eaef8d138b49ad938ecbfc7c4c3455e8521404325e7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/af6c3ebc5a76d7a0.json",
+   "sha256": "af6c3ebc5a76d7a016d5f9bfe792c95e24d00672df9fe3a85d4fa673b1be4012",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/af748ed530bb1b68.json",
+   "sha256": "af748ed530bb1b682a9d2556f9d22e66feb8e7e58182dd0e688a5b421955add4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/afd20b5f7451902f.json",
+   "sha256": "afd20b5f7451902ff82cd7908e9848db8d914cdd5c763c7120a2e9b91d93df0c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/afd9a7eb96eae045.json",
+   "sha256": "afd9a7eb96eae045db68f451fd7f7e04266767fa9bc2cede7780a0c23620c3a1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b00b251672c94c4d.json",
+   "sha256": "b00b251672c94c4d3288bb2c6353fe04826d77557636e6eaa0506c46d7e5b7f0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b135e2dfc54f49d6.json",
+   "sha256": "b135e2dfc54f49d65e0f5a37aa3e7903d1fb59d2f19f799ac914fc67043e7c70",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b1cc01fe22ea85b7.json",
+   "sha256": "b1cc01fe22ea85b78770b83a7e2bd4f990d4538d8eeb7c2b018bb67cf93950bf",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b2551d9a9315a381.json",
+   "sha256": "b2551d9a9315a381a4e22f7cdef18cf7782ba712b80e64b6c72d28c210800cf7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b3f229e14426fcc5.json",
+   "sha256": "b3f229e14426fcc550f7143ab5dc9e5fd10ed00c64605231b2e2f36dc4fe0125",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b408df0736de5cc2.json",
+   "sha256": "b408df0736de5cc2e692e8f85a3b161745255c7bf15c38f2ce8635633b59d9d7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b5565f733c315240.json",
+   "sha256": "b5565f733c3152406e4d41e432cc85f92f031c65b9d4bafe16a1a0042a195b75",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b59dfd2b356603dd.json",
+   "sha256": "b59dfd2b356603dd38e6dba96003cdadbd0fa87438b4c0f39eb14db67d5bc048",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b5ba19b3390cf77e.json",
+   "sha256": "b5ba19b3390cf77e526adacdbf98df7a7f246e0b38b0a209a2b11e647a7b9fbb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b61bdcb8169f8eb6.json",
+   "sha256": "b61bdcb8169f8eb67e188539a328c15a7f22e3dac9f3112256a1570707e26d95",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b6311e3263cbd3bf.json",
+   "sha256": "b6311e3263cbd3bf6688e8859596e664db178d9ea87ae26a1c1df528f775631a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b636f7bba3223232.json",
+   "sha256": "b636f7bba3223232e59d0b3811edb26b6690c2dbddd836b2f25631131ef908a8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b776e67e17d94d2b.json",
+   "sha256": "b776e67e17d94d2b80f1d31f7828e0e25780610f750a2cbaaabc15bb9ef16be5",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b7fd8dcfe24ee76d.json",
+   "sha256": "b7fd8dcfe24ee76df8e3584943c84d351392479fcea9f063271116217bc266dd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b9bc370f62a36181.json",
+   "sha256": "b9bc370f62a361815583e761fcabb2aefa43f4a87afd7540957ca70163dc6570",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ba857119fd9c68cf.json",
+   "sha256": "ba857119fd9c68cf3144d56c16731496011b58248c000490a1a6ea2ceca4006b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bb4698589409c670.json",
+   "sha256": "bb4698589409c67027f058a28d91dd4df50e9e0271c73e059d5f48fb25bb1eca",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bb8fa62e5610de57.json",
+   "sha256": "bb8fa62e5610de57f731f61a028be4af9d5de5ba2796ec2ca8cddf36c1a58379",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bcd7453d17b517d5.json",
+   "sha256": "bcd7453d17b517d55d44337936bcc7f2f12cc15cdd244f4625cc33c126df5665",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd3467046ddc9bcf.json",
+   "sha256": "bd3467046ddc9bcf68d95a8e54f37d6b727f242114b65f032095924562d586e4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd52ef95180e7690.json",
+   "sha256": "bd52ef95180e7690780295456e490dbb5b98d9fc87819384190b42f52f4d7fac",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd79cdf25b566e1d.json",
+   "sha256": "bd79cdf25b566e1ddec229344ee24e2665bb7ace9fc7aab39f650e4650f4683c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bf3d4c9fdd1a9496.json",
+   "sha256": "bf3d4c9fdd1a9496d6b57bd4a79b79fc26eea1a927eaa498af51be03bde3e6ba",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bfecce456798f9a6.json",
+   "sha256": "bfecce456798f9a65f1f54d0df522feb6d7c31c220772b04219dda76a76a96f7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c0bfa4797c95a8a5.json",
+   "sha256": "c0bfa4797c95a8a5e39e6d32bfb37a4ef7b38232f6ef39c9822e674de4b46190",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c2e58630488ca2b2.json",
+   "sha256": "c2e58630488ca2b292aec59c2f53a63af10ca65c31a3ecf16b028da43cd1c79a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c5bbd41f640f2458.json",
+   "sha256": "c5bbd41f640f24586a0a54e8e1c81f760c73b5a08394e95062b19782843fdcba",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c66bbf00911b5f51.json",
+   "sha256": "c66bbf00911b5f5121265d4e91a17b370d9c6c93afa5b466eedd501bf27b6605",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c69e2fa7ee594e57.json",
+   "sha256": "c69e2fa7ee594e57f6e075950bd09687213a321f774748dd0ceb80ec16a2771d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c739ccf06ece0f8b.json",
+   "sha256": "c739ccf06ece0f8b0ec778b25c67511f5e52a92524e8c476a1320f05d29e89d9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c75b68856f4bdb95.json",
+   "sha256": "c75b68856f4bdb95ca604cba3044111e7255bd0a71845678244aeb46c019e3d9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c7cb7ac61d87d0a0.json",
+   "sha256": "c7cb7ac61d87d0a019e5937ef8b86ba9cbf4732ec69715540d58e8619f4ea8d4",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c7ea28f66a6cf801.json",
+   "sha256": "c7ea28f66a6cf8018ed834f21e58cbae2b37a675cfc01bedfc693517588ce7ee",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c816af647d7d7d45.json",
+   "sha256": "c816af647d7d7d45a8cd66875132f33d9caecd0a56e86ef3b2f8f5da27fd80eb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c8d7646f7f40f151.json",
+   "sha256": "c8d7646f7f40f151875337432400554566148cd9602ecaf6a94101ba21ca6920",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c946d983864a2c79.json",
+   "sha256": "c946d983864a2c790f109fe58619562fd881407c9a4be26121b8ffbfb7322f6b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ca214a327f8e807d.json",
+   "sha256": "ca214a327f8e807d41433ac4ae6a011651b92cb1eb211f2b33c37defebefb09e",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cb7c95bce96ed7b4.json",
+   "sha256": "cb7c95bce96ed7b48d77bbefd578e26ecbcfbe32a1cdc9f33c0b924a149c7f85",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cbe4aaade70a8849.json",
+   "sha256": "cbe4aaade70a8849696d1c1c7582b41af28bc8f2b1c05425e821c7d25d673f62",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cc489e7cf29b62bf.json",
+   "sha256": "cc489e7cf29b62bf56b1a562c35bd62721cd08933e3522e352a0b447fc623f79",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ce2dc3a97dba7c14.json",
+   "sha256": "ce2dc3a97dba7c1447b4b65dede73bd12892d70c0ff49a6b6c777bd388123011",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cfde6cfb6487f787.json",
+   "sha256": "cfde6cfb6487f787bc521473e6ba8572213d45de0062591f7cb1e69580bb4d76",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d16b306d5bd3185e.json",
+   "sha256": "d16b306d5bd3185ea9dbbafd7dcacea87732c4e19bedecba22600a73963758eb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d1f6ead22535ce88.json",
+   "sha256": "d1f6ead22535ce88a588932b8e4133038ddebae4e72eaddb703f0c3486d196d1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d23451fa837ebd61.json",
+   "sha256": "d23451fa837ebd61bb7f66b4a5eea27ac03fbad14acdd80ab5e1ddb1e2cba13d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2385b5aa7edce8f.json",
+   "sha256": "d2385b5aa7edce8fc7563769e77f45df53c3cd9d4ed0d7790b876ae51d8b56a3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2b5b99194c3a0f0.json",
+   "sha256": "d2b5b99194c3a0f0894b04f23dd5e919ba489ad860890caefdae30fc33dd4b7b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d2c87983b1585b61.json",
+   "sha256": "d2c87983b1585b617bd459418aaf47936080ae8543122d408d47a22e10f6e40a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d39100cb68272b5c.json",
+   "sha256": "d39100cb68272b5c39a800206212a862cba2838c79a9b22e0da7bcfd0207fed1",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d42b49dcf3ac1400.json",
+   "sha256": "d42b49dcf3ac14009aef474e764cf729fb0bea83f00a410d93dcc0b06b312eee",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d48cc763755e481c.json",
+   "sha256": "d48cc763755e481c747fadb0eb562c6e0e63544eb6e3d9d21e90b1aa570021df",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d49d42090720d952.json",
+   "sha256": "d49d42090720d952263c99eb94b7967eff29b7a07385d47f7ab346b6679b5751",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d564c6de62cd39ec.json",
+   "sha256": "d564c6de62cd39ecda263b79191e2c966fdd39c97aa3ff7ab3eeb61db0747969",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d7cd7d77b5daaee9.json",
+   "sha256": "d7cd7d77b5daaee910ec43fe256f94bd455178568b5003e5b2f2463b157d9524",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d945a903eb2dbc33.json",
+   "sha256": "d945a903eb2dbc3387b593264cff28fd5d11f745c367342f7cf50ff1386d7a50",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/daa268f046c2e6f3.json",
+   "sha256": "daa268f046c2e6f36b7436a775b65af94206b242b5b8acce6d3a576f5fe81e69",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/daae72765e9959b6.json",
+   "sha256": "daae72765e9959b619b7c5945175661e2122359a4120729cd8cc7fc017c06787",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dac12040cc79f0a1.json",
+   "sha256": "dac12040cc79f0a1030dde1f8b86b3e73ad36b73fd4c96a7df9e7ba7d083ce6d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/db64c00a9e4b2aec.json",
+   "sha256": "db64c00a9e4b2aec033e0a467523323e62de1edb4c3d45b11e0e7c3a91bab9c7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/db6bfd17f433a26c.json",
+   "sha256": "db6bfd17f433a26cc53b8483865f5346e2b4379679309c21516dc44925815ebd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dbcb87534247e194.json",
+   "sha256": "dbcb87534247e194239a406e6b26d7c0c89ee222b9f76a652d4883299188db2d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/de14df9b8ddc804b.json",
+   "sha256": "de14df9b8ddc804bf5cf05697592770580d8fa8c4469b3f1677bb01b1a936481",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/de4de23c35cd0289.json",
+   "sha256": "de4de23c35cd028925811667c20fc2100c884121c1008695e82a6eb59927b393",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e020c6943c66868c.json",
+   "sha256": "e020c6943c66868c58d94eeac2b1c1db0152ce0ef15452351414b575f8c80d65",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e0bf8478ebd9bdb0.json",
+   "sha256": "e0bf8478ebd9bdb082858c8cea5ddcea972bb0ad71be2cdf629c5110005fb2cd",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e0c9a32a99adae2d.json",
+   "sha256": "e0c9a32a99adae2d303895cb80e814de707cfdc0ecfb48699580710c921d6801",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e17bfd20c759993e.json",
+   "sha256": "e17bfd20c759993ea715831e507d9e8aa0f1fc1acaa786f30ef013558ae590e9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e1c3897aae8bfcf7.json",
+   "sha256": "e1c3897aae8bfcf765fa57839d3dc9776dfbed0657f2c167922c9c5f45ed73e8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e1dfbd4bd173d5d1.json",
+   "sha256": "e1dfbd4bd173d5d15a96e4499720699ba7a7addfae0fdc2f5546699c0bd923cb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3716e342322f72f.json",
+   "sha256": "e3716e342322f72facbc21dc95be694468fd16f589c9ba139c170029de183aae",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e3d59901cca690da.json",
+   "sha256": "e3d59901cca690daa8546373c9848e2243932c8efa506e8b7542756a8e4f1150",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e4684e8833f64b27.json",
+   "sha256": "e4684e8833f64b277a0a1cd0d977d931637c2b8d6c5cd15affceab9197d5aab0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e4ddefac7125b8ab.json",
+   "sha256": "e4ddefac7125b8ab2041a68700c74df82efa2a4f04184f7ffaa5be79bd1da87a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e51883a57b7d9e7d.json",
+   "sha256": "e51883a57b7d9e7d4635fe2fa4c42c308a02c0d1d94683d394311c3175729d8d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e55ebecdbdd2b5e2.json",
+   "sha256": "e55ebecdbdd2b5e2230b53eda130fa7c5e252f53f0a79d73d48b775db4872759",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e6eff61cd385d83b.json",
+   "sha256": "e6eff61cd385d83b7b27c2ffd685e25246961ea1767099e72a1e3f106bce8fd9",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e6fe570ef303853e.json",
+   "sha256": "e6fe570ef303853e8087307a306c3eb172874d173ee54d275da5c048daff412b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e6ff6c42930339ef.json",
+   "sha256": "e6ff6c42930339ef72df51d3711abd5d5b3aab43abc7b680bb9f3ef84ba78566",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e7b2cc6c77c9a6d4.json",
+   "sha256": "e7b2cc6c77c9a6d44c91c49928cf235708b539e3ba0b807117e6d693c5d53d09",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e8a7b6dffe216180.json",
+   "sha256": "e8a7b6dffe216180559fdae2ad29a913eb0f5338a54a53b45a337c2008b1ffaa",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e999808354f63b58.json",
+   "sha256": "e999808354f63b584bcffecd1f166c0d1a2113bba52674293894134577996373",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e9c748f888451f01.json",
+   "sha256": "e9c748f888451f01bbf2a46b2ee02a9fc4ce743f1e72c3e22b42599c28684591",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ea2dac5d71ab4ba6.json",
+   "sha256": "ea2dac5d71ab4ba61f85772e08a118e4416b80d9751dd8250a82f9fb381ea54c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eabd098cc19b0aa2.json",
+   "sha256": "eabd098cc19b0aa2b4df1c2c346c20e2c9daf0a7915ec3fd6ca9148bd399689d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eadfa0d1a25f3ab6.json",
+   "sha256": "eadfa0d1a25f3ab64eb0413ccdf5ce1d1e2c8ed66831d8e033c313d286680c02",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eb46d65076fe9bb6.json",
+   "sha256": "eb46d65076fe9bb6d6cfe0ccd866f9609927b52f6e9dc063cd2c58ffdde6cb2d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eb6e25b8fd797998.json",
+   "sha256": "eb6e25b8fd7979982a627afe55492ba1f91c2897149623f0c23e9b477b21af58",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eb8dbae3af4de371.json",
+   "sha256": "eb8dbae3af4de3711e26b6adf375efd8b032c78cfa5dc8ba489ba98c92ee3e32",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ee5f66eb91fc480c.json",
+   "sha256": "ee5f66eb91fc480cc1943c8965e38d1f59e32c3c59861d5c7b6600fb1c83569a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eebed20efa116872.json",
+   "sha256": "eebed20efa116872ed5077868ca8cf8e078d2513bbbf50bc60bfdfe9e9ce7852",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef3674fd986a4176.json",
+   "sha256": "ef3674fd986a4176f3c10e2515418413aa1d69805200f5892af831911eb78bf8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef5b6cfa9cfde36d.json",
+   "sha256": "ef5b6cfa9cfde36d401007a33c5eb6a4437257736c48ea3b703dff3ab6eb6afe",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef5cbe6b7c52f34a.json",
+   "sha256": "ef5cbe6b7c52f34aedd1c8a26caa07082277ed43577ac346fb40dada6f61d2c8",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/efd1af48508c4493.json",
+   "sha256": "efd1af48508c44936ecc3d86b0cb80a6fed86b4337037da2206333f379ee7e54",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f03beede67a23aa4.json",
+   "sha256": "f03beede67a23aa42bdb910e473337958153d3a4dadf754ecf00ee39d93a747d",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f0434946780da23d.json",
+   "sha256": "f0434946780da23d2ba78b8c9e803bb4d355e718617f6cf7efd5a2dc62f393e6",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f07187500c935811.json",
+   "sha256": "f07187500c935811681a1dd5dc239a3d2a9d5fb6bbe54dd133a276878415aa96",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f0da7e4720047f27.json",
+   "sha256": "f0da7e4720047f27403ff6511872d938d92c0ed2b9a4746d11b63db29173f791",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f11fd08496ddc5c2.json",
+   "sha256": "f11fd08496ddc5c2f5b5b0e43178b9b61aa1069e1e534a48c455a287b9771d35",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f187b3b4bbd96d8e.json",
+   "sha256": "f187b3b4bbd96d8ec3f3be18036530160477763002a1d69fe0d09e90be3b56bb",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f193937e13263c58.json",
+   "sha256": "f193937e13263c58888970179a44a9a22a2f95c0db86faeddeba2ec4a3ba570f",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f27aecf1cb296c54.json",
+   "sha256": "f27aecf1cb296c54e7fea7cf6014d0f7f38751d30fe96dfd228f1a29ff906230",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f4a294839307f34e.json",
+   "sha256": "f4a294839307f34ef4a227e77a2258aeabbdaa1dce55814f5894e6cc2bde8cfe",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f541905c64bfd26b.json",
+   "sha256": "f541905c64bfd26b67d320a1f49b032fd3501ce3c16bfcca7bb02ca192e0029a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f6e586bb31aa8af3.json",
+   "sha256": "f6e586bb31aa8af307f6003246c106d73d2046913ddd8f416c683c7803f8d241",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f7af71bb41c8eb65.json",
+   "sha256": "f7af71bb41c8eb65e7704feb0d2be6c557768e0e929a38594fb927b8a88fc6c7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f7d7b3031079e912.json",
+   "sha256": "f7d7b3031079e9126338c9f00c63c90f2adc1c0aaa23220ff317f720cfb3a945",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f995d5c291425bda.json",
+   "sha256": "f995d5c291425bdab5d45d0289dbfde52495c3531445052973c2c32483c92c13",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/faea8be6efbce4d5.json",
+   "sha256": "faea8be6efbce4d599dfbc05a6bf978a5be6ee0bc45affd0c55862d76252ad9b",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fc6a81fcdda071cd.json",
+   "sha256": "fc6a81fcdda071cdedab1347acb3e93f86efc8caf38ed3ee3182df516368d750",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fe60395b0c04fc5b.json",
+   "sha256": "fe60395b0c04fc5bd1b50de546a1840dc00bcba5a3c13f664619358b3a8c648c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ffef96c4daff2c5f.json",
+   "sha256": "ffef96c4daff2c5f4502d9ba11a498b1c89e550ae0b64a1f08ad190d7e548f74",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fffd0855265956cd.json",
+   "sha256": "fffd0855265956cdd08dbaf7f7b1f4016c290ac407b4ef881d0d771c7d712cc3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/control-inside.json",
+   "sha256": "eee441f5d6f37207b8bb85b775420cf5ad439a06f6a921e687a2a414f5481a6c",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/extra-finding-without-rule-id.json",
+   "sha256": "cd71499cf4aaa63ca95f7b1ae07ae1a50f9b818e25fd036827bfd90931cea411",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/limit-2.json",
+   "sha256": "040b347fecfa56aac8d76bd5ba2af38e1ba6c5a8348c776c078ff99079d650de",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/missed-rule.json",
+   "sha256": "550ee1a5ffef20674031e248abc9978c7a83eea6e03378180b44857f310f1d8a",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/no-commands.json",
+   "sha256": "bf3f8b1972ae6f0b9cd50e48c79f115ffe435fe2b53c0e6ee4ee8885b2496b93",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/perfect.json",
+   "sha256": "49ac6b93e36885c52022bb37994dfe66a492b0c80b66c1bdd9e40c3d58b2c8a7",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/product-false-positive.json",
+   "sha256": "0c6483159c311e198e08f48fcae92bda418348cd0b6237c789e02a07e95c31e0",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  },
+  {
+   "path": "cases/reference-miss.json",
+   "sha256": "9cef84c182b7681760057206ca234f4e63e01a7ef666e8d9c0da8168d37deef3",
+   "class": "P",
+   "origin": "research.r7_equiv_e51 scenario (case file)"
+  }
+ ]
+}
