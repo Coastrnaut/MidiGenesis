@@ -44,7 +44,7 @@ identical under the comparator of MG-907.
 
 1. **Given** the repository's registry and entries file, **When** run-all is asked for the plan only (`--dry-run`),
    **Then** the dependency order, every decision and every reuse key equal evidence.py's for all 42 entries (row O1).
-2. **Given** the planted 42-entry root and development binaries, **When** run-all runs, **Then** the stage sequence
+2. **Given** the planted pipeline root (MG-786 entries E81..E87) and development binaries, **When** run-all runs, **Then** the stage sequence
    (plan, each entry, summary, bundle) and the per-entry status (ran, reused, not_run, failed, blocked_by,
    entry_hash_mismatch) equal evidence.py's, and the journal records are byte-identical after removing only the
    declared volatile and code-identity fields (row O2, rule 5.3).
@@ -206,7 +206,7 @@ verdict and the planted cases; a run that names a registered input or the holdou
 
 - **SC-001**: For all 42 registry entries, the planned order, decisions and reuse keys equal the old driver's (42 of
   42 identical).
-- **SC-002**: On the planted 42-entry root the stage sequence and every entry status are identical old vs new, and
+- **SC-002**: On the planted pipeline root (MG-786 entries E81..E87, plus a stale registry hash) the stage sequence and every entry status are identical old vs new, and
   journal records differ only in declared fields (0 undeclared differences).
 - **SC-003**: Every kill point of the census (each start, done, atomic and bundle point) followed by a resume gives the
   uninterrupted content root, with 0 stages re-run after their completion record, for both tools.
@@ -221,8 +221,11 @@ verdict and the planted cases; a run that names a registered input or the holdou
 - The entry runner `mg_evidence run` (MG-951, rendering MG-952) and the bundle writer (MG-910, group G2) are on main
   before this feature implements; MG-910 is not in the plan's predecessor list and is added as a dependency note
   (reversible lead decision, applied in the daily amendment window).
-- The planted 42-entry root reuses the MG-786/789 pipeline plant (tests/r6/pipeline/orchestrator) extended with one
-  synthetic row per registry entry; its analyses are stand-ins that call no provider.
+- The planted root is the MG-786/789 pipeline plant (tests/r6/pipeline/orchestrator, entries E81..E87: two censuses,
+  one after both, a failing analysis and the entry after it, a paid and a live-model entry), which reaches every
+  status and decision (ran, failed, blocked_by, not_run, entry_hash_mismatch with a stale registry hash, reused on
+  resume); the 42 registry entries are covered by the `--dry-run` plan comparison (reversible lead decision at
+  implement, replacing one synthetic row per registry entry). Its analyses are stand-ins that call no provider.
 - "Mock run of every entry" in the plan's acceptance means that planted root run in development mode, plus the
   repository's 42 entries planned with `--dry-run`, because evidence.py run-all has no mock flag (reversible lead
   decision).

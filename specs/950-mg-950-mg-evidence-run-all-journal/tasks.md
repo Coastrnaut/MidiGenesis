@@ -94,3 +94,8 @@ per logical unit, with the WIP committed after each task.
 
 - [ ] T020 Start each entry runner through `mg_evidence_poll exec --spec` with a 7200 s timeout (the launch spec gains an optional `stderr` file so runner.log keeps evidence.py's stdout/stderr layout); a timeout gives runner_exit null and `runner timeout`; add a planted timeout case (test-only `--test-entry-timeout`) to evidence.r7_run_all per FR-004 (contradicts)
 - [ ] T021 Bring SC-002 in line with the recorded O2 decision (the MG-786 planted root E81..E87 covering every status and decision, with the 42-entry registry covered by the O1 plan comparison) and record it in the implementation notes per SC-002 (partial)
+- T020 (convergence): the entry child starts through `mg_evidence_poll exec --spec` (launch spec and output files in a
+  temporary folder outside the run folder); the poller's exec spec gained an optional `stderr` file so runner.log keeps
+  evidence.py's layout. `--test-entry-timeout S` is test only.
+- T021 (convergence): SC-002, US1 scenario 2 and the planted-root assumption now name the MG-786 root E81..E87; a stale
+  registry hash case was added to O2 so entry_hash_mismatch is compared too.

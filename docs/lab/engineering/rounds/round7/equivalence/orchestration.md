@@ -28,6 +28,6 @@ row O5 over the committed result.md files). Report: specs/952-mg-952-mg-evidence
 
 ## Declared differences (5.3), all three
 
-runner-run.json `command`; runner.log stderr text; no runner timeout in run-all and the prereg form; a missing
+runner-run.json `command`; runner.log stderr text; a run.py timeout (3600 s) in the prereg form exits 5 instead of a traceback; a missing
 required key (studio `ok`, result `outcome`, manifest `songs`) stops with exit 5 instead of a silent default; a
 non-finite result number exits 5; an unstartable runner is status failed instead of a traceback.

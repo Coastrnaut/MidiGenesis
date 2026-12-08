@@ -14,7 +14,7 @@
 //   mg_evidence_poll exec --spec FILE                    MG-951: the same launch without polling; report
 //                                                        {"schema": "mg.evidence.exec/1", "exit_code": n | null}
 // A launch spec (JSON) is {"argv": [...], "env_set": {name: value} | null, "path_append": dir | null, "cwd": dir | null,
-// "stdin": file | null, "stdout": file, "timeout": seconds}: mg_evidence starts studio, MCP and legacy children through
+// "stdin": file | null, "stdout": file, "stderr": file (exec, optional, MG-950), "timeout": seconds}: mg_evidence starts studio, MCP and legacy children through
 // it because its own process helper has no timeout, environment or argument quoting for JSON values (MG-951 lead
 // decision, reversible). exit_code null means the timeout ended the command (it was killed).
 #include "offline_probe_os.h"
@@ -142,7 +142,7 @@ Sweep boundRows(unsigned long pid, int tries, double waitS, std::vector<std::str
 // MG-951 launch spec (see the header comment); nullopt fields keep the plain run behaviour
 struct Launch {
     std::optional<off::Env> env;
-    std::filesystem::path cwd, stdinFile, stdoutFile;
+    std::filesystem::path cwd, stdinFile, stdoutFile, stderrFile;  // stderrFile: exec only, optional (MG-950)
 };
 
 bool writeFile(const std::filesystem::path& p, const std::string& data) {
@@ -173,6 +173,7 @@ bool readSpec(const std::string& file, std::vector<std::string>& argv, double& t
     if (spec["cwd"].isString()) l.cwd = u8path(spec["cwd"].asString());
     if (spec["stdin"].isString()) l.stdinFile = u8path(spec["stdin"].asString());
     l.stdoutFile = u8path(spec["stdout"].asString());
+    if (spec["stderr"].isString()) l.stderrFile = u8path(spec["stderr"].asString());
     const bool setEnv = spec["env_set"].isObject() && spec["env_set"].size() > 0;
     if (setEnv || spec["path_append"].isString()) {
         off::Env env = off::currentEnvironment();
@@ -407,7 +408,8 @@ int main(int argc, char** argv) {
             const bool done = c.wait(timeout);
             if (!done) c.kill();
             const std::string out = done ? c.out() : std::string();
-            if (!writeFile(launch.stdoutFile, out)) {
+            if (!writeFile(launch.stdoutFile, out) ||
+                (!launch.stderrFile.empty() && !writeFile(launch.stderrFile, done ? c.err() : std::string()))) {
                 std::cerr << "error: cannot write the stdout file\n";
                 return 3;
             }

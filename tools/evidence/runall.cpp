@@ -1,8 +1,8 @@
 // `mg_evidence run-all` (MG-950, Round 7 OA): scripts/experiments/evidence.py's run-all (plan, run_all, run_entry,
 // summarize_status and the CLI rules of main) in C++, over the MG-908 registry and selfcheck libraries, the MG-910
 // bundle writer and the journal (journal.cpp). Each entry runs through `mg_evidence run --entry Exx` (MG-951) instead of
-// `python -I run_experiment.py`. Declared differences (equivalence.md): no 7200 s runner timeout (the process helper
-// has none); a runner that cannot start is status failed `runner start failed: <detail>` (Python raised); a result.json
+// `python -I run_experiment.py`. The entry child starts through `mg_evidence_poll exec` with evidence.py's 7200 s
+// timeout. Declared differences (equivalence.md): a runner that cannot start is status failed `runner start failed: <detail>` (Python raised); a result.json
 // without `outcome` or a manifest.json without `songs` is status failed `missing_key: <k> in E-NN/<file>` and exit 5
 // after the summary (condition 10; Python defaulted to null). Portable standard C++; no Qt, no network.
 #include "bundle.h"
@@ -16,6 +16,7 @@
 #include "selfcheck.h"
 
 #include <algorithm>
+#include <atomic>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -179,6 +180,7 @@ struct RunAllOptions {
     fs::path root, registryPath;
     std::optional<fs::path> out, resume, binRoot, devBin;
     std::optional<std::string> only, clock, probeCmd, python, runner;
+    double entryTimeout = 7200;  // evidence.py run_entry's subprocess timeout; --test-entry-timeout (test only)
     std::vector<std::string> testRunner;  // test only: a JSON list started instead of mg_evidence (condition 10 case)
     int jobs = 1;
     bool rerunAll = false, noVerify = false;
@@ -189,6 +191,7 @@ namespace {
 struct EntryRun {
     std::optional<int> code;  // nullopt: the runner could not start
     std::string startError;
+    bool timedOut = false;
     std::optional<mg::Json> res, man;
     fs::path folder;
 };
@@ -208,15 +211,42 @@ EntryRun runEntry(const RunAllOptions& a, const std::string& eid, const fs::path
         tool = pathFromUtf8(a.testRunner.front());
         args.insert(args.begin(), a.testRunner.begin() + 1, a.testRunner.end());
     }
-    const ProcResult p = runProgram(pathToUtf8(tool), args, a.root);
+    // the child starts through mg_evidence_poll exec, which gives it evidence.py's 7200 s timeout (FR-004); the launch
+    // spec and the two output files live in a temporary folder outside the run folder (never bundle content)
     std::error_code ec;
-    if (p.rc == -1) {
-        r.startError = pathToUtf8(tool.filename()) + " could not be started";
-    } else {
-        r.code = p.rc;
+    static std::atomic<unsigned> serial{0};
+    const fs::path tmp = fs::temp_directory_path(ec) /
+                         ("mg-run-all-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) +
+                          "-" + std::to_string(serial++) + "-" + eid);
+    fs::create_directories(tmp, ec);
+    mg::Json argv = mg::Json::array();
+    argv.push(mg::Json(pathToUtf8(tool)));
+    for (const auto& x : args) argv.push(mg::Json(x));
+    mg::Json spec = mg::Json::object();
+    spec["argv"] = argv;
+    spec["cwd"] = mg::Json(pathToUtf8(a.root));
+    spec["stdout"] = mg::Json(pathToUtf8(tmp / "stdout.bin"));
+    spec["stderr"] = mg::Json(pathToUtf8(tmp / "stderr.bin"));
+    spec["timeout"] = mg::Json(a.entryTimeout);
+    const fs::path poller = exePath(programDir(), "mg_evidence_poll");
+    const bool specOk = writeBytes(tmp / "launch.json", dumps(spec, Form::Pretty));
+    const ProcResult p = specOk ? runProgram(pathToUtf8(poller), {"exec", "--spec", pathToUtf8(tmp / "launch.json")}, a.root)
+                                : ProcResult{};
+    const auto report = specOk && p.rc == 0 ? parseJson(p.out) : std::nullopt;
+    if (!specOk || p.rc != 0 || !report || !report->isObject()) {
+        r.startError = pathToUtf8(tool.filename()) + " could not be started" +
+                       (specOk && p.rc != -1 ? " (mg_evidence_poll exit " + std::to_string(p.rc) + ")" : "");
+    } else if ((*report)["exit_code"].isNumber()) {
+        r.code = static_cast<int>((*report)["exit_code"].asInt());
         fs::create_directories(r.folder, ec);
-        writeBytes(r.folder / "runner.log", p.out + "\n--- stderr ---\n" + p.err);
+        writeBytes(r.folder / "runner.log", readBytes(tmp / "stdout.bin").value_or("") + "
+--- stderr ---
+" +
+                                                readBytes(tmp / "stderr.bin").value_or(""));
+    } else {
+        r.timedOut = true;  // evidence.py: TimeoutExpired, code None, no runner.log
     }
+    fs::remove_all(tmp, ec);
     r.res = readJson(r.folder / "result.json");
     r.man = readJson(r.folder / "manifest.json");
     return r;
@@ -555,7 +585,8 @@ Command runAllCommand() {
     c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR | --dev-bin DIR] "
               "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
-                      "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner"};
+                      "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner",
+                      "test-entry-timeout"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -572,6 +603,13 @@ Command runAllCommand() {
         if (!a.python)
             if (auto env = mg::platform::getEnv("MG_EVIDENCE_PYTHON"); env && !env->empty()) a.python = *env;
         a.runner = args.value("runner");
+        if (auto t = args.value("test-entry-timeout")) {
+            try {
+                a.entryTimeout = std::stod(*t);
+            } catch (const std::exception&) {
+                throw EvidenceError(kExitUsage, "evidence.usage.argument", "--test-entry-timeout: not a number");
+            }
+        }
         if (auto t = args.value("test-runner")) {
             const auto doc = parseJson(*t);
             if (!doc || !doc->isArray() || doc->asArray().empty())

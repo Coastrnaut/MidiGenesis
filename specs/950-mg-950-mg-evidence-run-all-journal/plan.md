@@ -114,7 +114,7 @@ tools/evidence/
 docs/cli/schema/
 └── evidence-run-all.schema.json    # plan (evidence_plan.v1), summary (evidence_summary.v1), resume.v1 envelopes
 tests/evidence/runall/
-└── run_all.cmake            # evidence.r7_run_all: dry-run plan of the 42 entries, planted 42-entry root, planted cases
+└── run_all.cmake            # evidence.r7_run_all: dry-run plan of the 42 entries, planted E81..E87 root, planted cases
 tests/r6/pipeline/
 ├── orchestrator/pipeline_plant.py   # + mirror-registry plant (synthetic rows for the 42 ids, stand-in analyses)
 └── resume/resume_common.py          # + --tool python|evidence switch (default python; the CTests run both)

@@ -166,6 +166,20 @@ def main(argv):
                 expect(cases["damaged"][1] == "stale_journal", f"damaged journal: {cases['damaged']}")
                 expect((cases["unlisted"][4] or {}).get("reason") == "unlisted file: E-81/extra.txt",
                        f"unlisted file: {cases['unlisted'][4]}")
+        # O2 entry_hash_mismatch: a registry row whose entry_sha256 no longer matches the entry text (committed)
+        reg = p.registry()
+        for e in reg["entries"]:
+            if e["id"] == "E82":
+                e["entry_sha256"] = "0" * 64
+        p.write_registry(reg)
+        p.pl.commit()
+        _, b_hash, _, _ = both(p, "o2-hash", [*dev, "--jobs", "2"], ev)
+        hs = json.loads((b_hash / "summary.json").read_text(encoding="utf-8")) if (b_hash / "summary.json").is_file() else {}
+        plan_rows = json.loads((b_hash / "plan.json").read_text(encoding="utf-8")).get("entries", []) \
+            if (b_hash / "plan.json").is_file() else []
+        expect(any(r.get("id") == "E82" and r.get("decision") == "entry_hash_mismatch" for r in plan_rows)
+               and hs.get("outcome") == "entry_hash_mismatch",
+               f"O2 entry_hash_mismatch: outcome {hs.get('outcome')} plan {[(r.get('id'), r.get('decision')) for r in plan_rows]}")
 
     # new only: condition 10, a runner result without `outcome`
     with PP.Pipeline(["E81"], bins=bins, git=True) as p:
@@ -179,6 +193,18 @@ def main(argv):
         expect(r.returncode == 5 and ent.get("status") == "failed" and
                ent.get("reason") == "missing_key: outcome in E-81/result.json",
                f"missing outcome: exit {r.returncode} {ent}")
+        # FR-004: the entry runner's timeout (evidence.py: 7200 s, TimeoutExpired gives runner_exit null, `runner
+        # timeout` and no runner.log); a sleeping stand-in runner with the test-only --test-entry-timeout 2
+        sleeper = p.tmp / "sleep_runner.py"
+        sleeper.write_text("import time\ntime.sleep(60)\n", encoding="utf-8")
+        r = subprocess.run([ev, "run-all", "--root", str(p.root), "--out", str(p.tmp / "run-timeout"), *dev,
+                            "--test-entry-timeout", "2", "--test-runner", json.dumps([sys.executable, "-I", str(sleeper)])],
+                           capture_output=True, timeout=300)
+        doc = json.loads(r.stdout) if r.stdout.strip() else {}
+        ent = (doc.get("entries") or [{}])[0]
+        expect(ent.get("status") == "failed" and ent.get("runner_exit") is None and ent.get("reason") == "runner timeout"
+               and not (p.tmp / "run-timeout" / "E-81" / "runner.log").exists(),
+               f"entry timeout: exit {r.returncode} {ent} {r.stderr[-300:]!r}")
 
     if FAIL:
         print(f"r7_run_all: FAILED ({len(FAIL)} of {COUNT[0]} checks)")

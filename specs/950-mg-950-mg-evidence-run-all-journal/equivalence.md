@@ -25,7 +25,8 @@ two with `--jobs 2`) at a fraction of the run time.
 - O1: `run-all --dry-run` stdout bytes of both tools on the repository; usage refusals `--jobs 9`, unknown `--only`,
   `--bin-root` with `--dev-bin` exit 2 in both.
 - O2: both tools on the same root, folder `run`, `--clock` fixed: exit, stdout document, plan.json, summary.json, every
-  `content/` entry of bundle.zip and the content root. A planted changed byte is reported.
+  `content/` entry of bundle.zip and the content root. A planted changed byte is reported. The same comparison runs
+  again with E82's registry entry_sha256 made stale (plan decision and summary outcome entry_hash_mismatch).
 - Journal: the three faults resumed by each tool give the same exit, outcome, torn record, deviations, first_rerun,
   reused and rerun lists (stale_journal for the damaged record; `unlisted file: E-81/extra.txt`).
 - Resume and kill points: governance.r6_journal_resume and the four governance.r6_journal_kill_points shards run their
@@ -52,7 +53,7 @@ equal. evidence.py's stdout is text mode (CRLF on Windows); mg_evidence writes L
 | Fail(EXIT_IO) output folder not empty, no journal.jsonl | exit 3, same text |
 | Fail(EXIT_USAGE) option rules | exit 2, same text |
 | OSError when the runner cannot start (traceback) | status failed `runner start failed: <detail>` (declared) |
-| subprocess timeout 7200 s gives `runner timeout` | no timeout (the process helper has none; declared) |
+| subprocess timeout 7200 s gives `runner timeout` | the same: the entry starts through `mg_evidence_poll exec` with 7200 s; a timeout gives runner_exit null, `runner timeout`, no runner.log (planted case with the test-only `--test-entry-timeout 2`) |
 
 ## Declared differences (5.3)
 
@@ -60,3 +61,5 @@ equal. evidence.py's stdout is text mode (CRLF on Windows); mg_evidence writes L
   follow runner.log, whose stderr text can differ when an analysis writes to stderr.
 - Journal appends are flushed, not fsynced.
 - `--test-runner` (test only) replaces the entry runner for the condition 10 case.
+- New only: a sleeping stand-in runner with the test-only `--test-entry-timeout 2` gives runner_exit null, `runner
+  timeout` and no runner.log, as evidence.py's TimeoutExpired path does at 7200 s.
