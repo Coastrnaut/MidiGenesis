@@ -263,3 +263,9 @@ check.
   `mg_evidence equiv export` as a CTest fixture.
 - The shared M1/M4 design (D1-D9, W1-W9) and helpers (entry.h, recorded.h, pyjson.h, m4common.h) are reused; no new
   shared pattern is invented.
+- Lead decision 2026-12-08 (reversible): the "no release binaries" branch of E36, E41 and E46 has no P scenario. The
+  runner starts mg_evidence from a binary folder, so the harness cannot run the step list without one, as for E17 and
+  E29. The branch is ported literally (steps.json `release: false`), and each equivalence record names it as not
+  exercised.
+- Lead decision 2026-12-08 (reversible): the shared harness (tests/r6/runner/entry_m8.py) takes a minimum call count
+  per entry for the R checks (default 3; E35 makes two calls).

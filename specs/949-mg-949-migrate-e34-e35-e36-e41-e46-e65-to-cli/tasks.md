@@ -43,21 +43,21 @@ can be split at an entry boundary. After E34+E35 and after E36+E41: merge origin
 
 **Independent test**: `research.r7_equiv_e36` and `research.r6_e36` pass.
 
-- [ ] T017 [US3] E36 analysis (probes per seed, completeness, roles, cases, false trips, determinism, cases.json) in tools/evidence/entries/e36.cpp
-- [ ] T018 [US3] E36 step list in scripts/experiments/e36/analysis.py
-- [ ] T019 [US3] Old test load path in tests/r6/e36/test_e36.py
-- [ ] T020 [US3] Harness (planted cases, failure paths, describe, S real probes at seeds 11-13) in tests/r6/e36/test_e36_entry.py
-- [ ] T021 [US3] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e36.md
+- [x] T017 [US3] E36 analysis (probes per seed, completeness, roles, cases, false trips, determinism, cases.json) in tools/evidence/entries/e36.cpp
+- [x] T018 [US3] E36 step list in scripts/experiments/e36/analysis.py
+- [x] T019 [US3] Old test load path in tests/r6/e36/test_e36.py
+- [x] T020 [US3] Harness (planted cases, failure paths, describe, S real probes at seeds 11-13) in tests/r6/e36/test_e36_entry.py
+- [x] T021 [US3] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e36.md
 
 ## Phase 6: User Story 4 - E41 metamorphic census (P1)
 
 **Independent test**: `research.r7_equiv_e41` and `research.r6_e41` pass.
 
-- [ ] T022 [US4] E41 analysis (census and canary, states, tallies, verdict tables, rule of three, pairs.json) in tools/evidence/entries/e41.cpp
-- [ ] T023 [US4] E41 step list in scripts/experiments/e41/analysis.py
-- [ ] T024 [US4] Old test load path in tests/r6/e41/test_e41.py
-- [ ] T025 [US4] Harness (planted cases, failure paths, describe, S real census at seed 11 with 20 cases) in tests/r6/e41/test_e41_entry.py
-- [ ] T026 [US4] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e41.md
+- [x] T022 [US4] E41 analysis (census and canary, states, tallies, verdict tables, rule of three, pairs.json) in tools/evidence/entries/e41.cpp
+- [x] T023 [US4] E41 step list in scripts/experiments/e41/analysis.py
+- [x] T024 [US4] Old test load path in tests/r6/e41/test_e41.py
+- [x] T025 [US4] Harness (planted cases, failure paths, describe, S real census at seed 11 with 20 cases) in tests/r6/e41/test_e41_entry.py
+- [x] T026 [US4] Equivalence record docs/lab/engineering/rounds/round7/equivalence/e41.md
 - [ ] T027 Slice 2: merge origin/main, run the E36/E41 tests and `^(governance|docs)\.`, progress note to the lead
 
 ## Phase 7: User Story 5 - E65 preset check (P1)

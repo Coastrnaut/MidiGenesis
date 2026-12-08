@@ -13,7 +13,7 @@ add_test(NAME evidence.r7_oracle_m8
 set_tests_properties(evidence.r7_oracle_m8 PROPERTIES LABELS evidence TIMEOUT 120 FIXTURES_SETUP r7_oracle_m8
                      PASS_REGULAR_EXPRESSION "r7_oracle_m8: OK")
 # The entries migrated so far (one per commit, in the order E34, E35, E36, E41, E65, E46).
-set(MG_R7_M8_ENTRIES 34 35)
+set(MG_R7_M8_ENTRIES 34 35 36 41)
 foreach(_nn ${MG_R7_M8_ENTRIES})
     # The old eNN test (its simulated-studio cases and bounded dry run) runs on the oracle export (load path only).
     if(TEST research.r6_e${_nn})

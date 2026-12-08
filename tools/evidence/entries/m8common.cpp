@@ -18,8 +18,14 @@ bool truthy(const Json& v) {
     }
 }
 
-Json orObject(const Json& v) { return truthy(v) ? v : Json::object(); }
-Json orArray(const Json& v) { return truthy(v) ? v : Json::array(); }
+const Json& orObject(const Json& v) {
+    static const Json empty = Json::object();
+    return truthy(v) ? v : empty;
+}
+const Json& orArray(const Json& v) {
+    static const Json empty = Json::array();
+    return truthy(v) ? v : empty;
+}
 
 bool pyEq(const Json& a, const Json& b) {
     auto num = [](const Json& x) { return x.isNumber() || x.isBool(); };

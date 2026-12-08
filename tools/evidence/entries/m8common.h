@@ -16,9 +16,10 @@ namespace mgevidence::entries::m8 {
 
 // Python `bool(x)` of a JSON value.
 bool truthy(const mg::Json& v);
-// Python `(x or {})` / `(x or [])` of a JSON value: the value when truthy, else an empty object or array.
-mg::Json orObject(const mg::Json& v);
-mg::Json orArray(const mg::Json& v);
+// Python `(x or {})` / `(x or [])` of a JSON value: the value when truthy, else a shared empty object or array. A
+// reference, so `for (x : orArray(v).asArray())` never iterates a destroyed temporary (v must outlive the loop).
+const mg::Json& orObject(const mg::Json& v);
+const mg::Json& orArray(const mg::Json& v);
 // Python `a == b` of two JSON scalars (1 == 1.0 == True; strings and null by value).
 bool pyEq(const mg::Json& a, const mg::Json& b);
 
