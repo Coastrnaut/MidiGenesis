@@ -51,8 +51,9 @@ KEYS = {  # condition 9: the keys e06.cpp reads (required or optional), per real
     "mcp_read": [("answers", 0, "ok"), ("answers", 0, "data", "revision_token"), ("answers", 0, "data", "score")],
     "mcp_propose": [("answers", 0, "ok"), ("answers", 0, "data", "candidate_revision"),
                     ("answers", 0, "data", "candidate_hash")],
+    # `semantic` is optional (old default []): src/workspace/merge_action.cpp:44-48 emits it for merges, never promote
     "mcp_promote": [("answers", 0, "ok"), ("answers", 1, "ok"), ("answers", 1, "data", "applied"),
-                    ("answers", 1, "data", "semantic"), ("answers", 0, "data", "conflicts")],
+                    ("answers", 0, "data", "conflicts")],
 }
 # P cases: every condition and both principals (E06-0001..0150 adjacent on cli, 0151..0300 on mcp, 0301..0600 off,
 # 0601..0900 disjoint, 0901..0960 overlapping, 0961..0990 RT-C07-2)
@@ -174,7 +175,9 @@ class Sim:
     def mcp(self, workspace, tool, a):
         w = self.ws[workspace]
         if tool == "song.read":
-            return {"ok": True, "data": {"revision_token": f"rev-{w['rev']}", "score": json.dumps(w["song"])}}
+            # as the real host emits it: sorted keys, compact separators (tests/evidence/entries/m9/real/mcp_read.json)
+            score = json.dumps(w["song"], sort_keys=True, separators=(",", ":"))
+            return {"ok": True, "data": {"revision_token": f"rev-{w['rev']}", "score": score}}
         if tool == "song.propose":
             w["cand"] = (json.loads(a["score"]), a["reason"].split()[1], a["base_revision"])
             return {"ok": True, "data": {"candidate_revision": "c", "candidate_hash": "h"}}
@@ -284,14 +287,21 @@ def compare(c, dev_bin, label, old, new, recorded_bytes=True):
         c.expect(a == b, f"{label}: same {kind} records ({len(a)}): {[x for x in a if x not in b][:2]} "
                          f"{[x for x in b if x not in a][:2]}")
     lo, ln = listing(old, False), listing(new, True)
+    if not recorded_bytes:  # S: real workspace revision ids are fresh per run, so --base-revision values are blanked
+        lo, ln = ([dict(x, argv=[("<rev>" if i and x["argv"][i - 1] == "--base-revision" else v)
+                                 for i, v in enumerate(x["argv"])]) for x in rows] for rows in (lo, ln))
     c.expect(RX.call_log_difference(lo, ln) is None and [x["exit"] for x in lo] == [x["exit"] for x in ln],
              f"{label}: call log identical apart from the declared lab lock-cases call ({len(lo)} calls): "
              f"{RX.call_log_difference(lo, ln)}")
     c.expect(len(listing(new, False)) == len(ln) + 1 and listing(new, False)[0]["argv"][2:4] == ["lab", "lock-cases"],
              f"{label}: the new side's only extra call is the first, lab lock-cases")
     if recorded_bytes:
-        c.expect(all((old.out / x["path"]).read_bytes() == (new.out / y["path"]).read_bytes() for x, y in zip(lo, ln)),
-                 f"{label}: recorded replies identical")
+        def first_diff(a, b):
+            i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), min(len(a), len(b)))
+            return a[max(0, i - 60):i + 60], b[max(0, i - 60):i + 60]
+        diff = [(x["call"], x["argv"][2:], *first_diff((old.out / x["path"]).read_bytes(), (new.out / y["path"]).read_bytes()))
+                for x, y in zip(lo, ln) if (old.out / x["path"]).read_bytes() != (new.out / y["path"]).read_bytes()]
+        c.expect(not diff, f"{label}: recorded replies identical ({len(diff)} differ; first {diff[:1]})")
 
 
 # --------------------------------------------------------------------------------------------------- P scenarios

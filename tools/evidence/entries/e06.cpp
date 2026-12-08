@@ -404,8 +404,9 @@ Json refusalClass(const EntryInput& in, const Json& code) {
     return Json("other");
 }
 
-// json.dumps(score, separators=(",", ":")) of a parsed song.read score (mg::Json keeps keys sorted; the studio emits
-// them sorted, so the old insertion order is the same).
+// json.dumps(score, separators=(",", ":")) of a parsed song.read score (mg::Json keeps keys sorted; the MCP host emits
+// them sorted, as the real capture tests/evidence/entries/m9/real/mcp_read.json shows, so the old insertion order is
+// the same).
 void compact(std::string& out, const Json& v) {
     switch (v.type()) {
         case Json::Type::Null: out += "null"; break;

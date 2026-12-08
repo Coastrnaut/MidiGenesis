@@ -1,0 +1,29 @@
+{
+ "command": "edit apply",
+ "content_hash": "cab9407a86ed6558369cfb915a5014a6cb91921cecadc61ce8633858603cd771",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "changed": {
+   "added": [],
+   "modified": [
+    1650
+   ],
+   "removed": []
+  },
+  "content_hash": "cab9407a86ed6558369cfb915a5014a6cb91921cecadc61ce8633858603cd771",
+  "file": "ops-E06-0001.json",
+  "ops": 1,
+  "revision": "rev_01a254c9-46cb-7f02-a3c6-5a4c2ec704eb",
+  "score_hash": "094a7f06160cfba52b291643c40f405b3ec45d59c0614ddd4b907eb4781b55ea",
+  "sequence": 6,
+  "sha256": "9bbda3d285ba02d82084d4ed3abc076ce7e675cbfc42da6c62e172896574367d",
+  "summary": [
+   "op 1: Set velocity of 1 note in 1 track: 1 in track 4 PAD"
+  ],
+  "token": "w1-6-cab9407a86ed6558369cfb915a5014a6cb91921cecadc61ce8633858603cd771"
+ },
+ "revision": "rev_01a254c9-46cb-7f02-a3c6-5a4c2ec704eb",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}
