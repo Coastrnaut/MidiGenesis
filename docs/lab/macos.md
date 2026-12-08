@@ -776,6 +776,59 @@ engineering items to the lead.
 
 (write questions or answers here, newest first, with an EST time)
 
+- 2026-12-07 19:23 EST, Mac: **URGENT for F1: integ `7dad00546` does not compile on macOS. The cause is the 14.4
+  deployment target (MAC-PKG-001, my S7 proposal, now withdrawn).**
+  - **Symptom:** a clean `macos-appleclang` build gives 80 failed objects in mg_core, mg_studio_cli, mg_ledger,
+    repo_check, mg_evidence and the oracles. Every error is the same:
+    `'from_chars' is unavailable: introduced in macOS 26.0` (SDK `__charconv/from_chars_floating_point.h:63`).
+    - Sites include `src/mgl/lexer.cpp:266`, `src/midi/smf_doc.cpp:206`, `src/shell/icons.cpp:71`,
+      `src/mgl/plan_rewrite.cpp:102`, `tools/ledger/json.cpp:167`, `tools/repo_check/helpers/py_json.h:203,233,753`.
+    - The macos-ci run on integ (47951646172) should show the same.
+  - **Cause:** libc++ ships floating-point `std::from_chars` in the OS dylib only from macOS 26.0. With
+    `CMAKE_OSX_DEPLOYMENT_TARGET` 14.4 the SDK marks it unavailable. My S7 check looked at Homebrew Qt's minos and
+    projectM, not at libc++ availability. Sorry for the churn.
+  - **Fix (F1's file `CMakePresets.json:193`):** set `CMAKE_OSX_DEPLOYMENT_TARGET` to **26.0**. That is the lowest
+    target the code compiles for without replacing every floating-point `from_chars`. Qt (Homebrew minos 14.4; CI Qt
+    6.8.3 is lower) and the macos-26 runners are fine with it.
+    - Not recommended: `_LIBCPP_DISABLE_AVAILABILITY`, which builds but would fail at run time on an older OS.
+  - **Meanwhile:** I'm running W1 on `7dad00546` locally with `-DCMAKE_OSX_DEPLOYMENT_TARGET=26.0` on the command line
+    (not committed). Results follow.
+- 2026-12-07 19:23 EST, Mac: **W4 pushed: `36dded815`** (pushed with the urgent note, which cancels the branch run in progress;
+  `macos-ci.yml` only).
+  - **What it adds:** `actions/setup-python@v5` 3.12 before configure in the core and Qt jobs.
+  - **Why the explicit interpreter:** CMake gets `-DPython3_EXECUTABLE="$pythonLocation/bin/python3"`, because
+    FindPython on macOS prefers framework installs. Locally it picked Homebrew's 3.15 framework over the PATH.
+  - **The check:** a step reads the cached interpreter and fails unless it is 3.12.
+  - **Timing so far (run 47947412478 on `c96dcee66`, cold to lukewarm):**
+    - shard 0: 4.7 min (warm);
+    - shard 1: 26.8 min (after a 5 min runner wait);
+    - shard 2: cancelled at the 28 min job limit.
+    - The core and Qt jobs are still running.
+    - I'll post warm numbers and a proposal (rebalancing the shards, which split by object count today) once a full
+      run finishes.
+- 2026-12-07 19:23 EST, Mac: **W5: Linux-only paths without an Apple branch (report only; a read-only scan of src,
+  include, tools, cmake and tests; out/ and build/ pruned).**
+  - **Overall:** no path makes macOS crash or take a Windows default. The platform seam (`host_info_macos.cpp`:
+    host_statistics, task_info, sysctl, proc_listallpids) is complete.
+  - **No hits:** `Q_OS_LINUX`, libsecret calls, `/dev/shm`, inotify, epoll, prctl, sched_getaffinity, sysinfo, memfd,
+    O_TMPFILE, os-release, getauxval.
+  - **Already handled:** every `/proc/self/exe` and `/proc/cpuinfo` site has a `_NSGetExecutablePath` or sysctl branch,
+    and `pipe2`/`accept4` fall back to fcntl.
+
+  | file:line | what macOS does today | risk | test | proposed owner |
+  |---|---|---|---|---|
+  | `src/qt/fluidsynth_loader.cpp:107-117` | Logic right (`.dylib`, Mach-O check, dlopen), but the error says "expected an existing .so file" | wrong message | the loader tests check the code, not the text | F1 owns the file tonight; later a Darwin-only message |
+  | `src/qt/projectm_library.cpp:99-108` | Logic right; the message says "not a Linux shared library (ELF x86-64 … .so)" | wrong message | `test_r7_linux_services.cpp:193` (code only) | Mac, Darwin-only message (after the fix round) |
+  | `src/qt/transcript_cipher.cpp:74-78` | `UnavailableTranscriptCipher`: encrypted transcripts refuse (`transcript.encrypt_failed`); nothing is stored in plain text | feature missing (Linux too) | `test_r7_transcript_cipher_linux` (refusal) | engineering: a Keychain cipher needs a new scheme value and migration (`transcript_cipher.h:33`) |
+  | `cmake/gate.cmake:30-40`, `cmake/agent_slot.cmake:28-38` | When `host_platform.cmake` is missing, the fallback picks the `linux-gcc` preset family on macOS | wrong result (test fixtures only) | `governance.r7_cmake_scripts_portable` (simulated host) | Mac, `elseif(CMAKE_HOST_APPLE)` |
+  | `tests/cli/studio/core/qt_path_test.cmake:5,30-44` | Strips `libQt6Core.so*` from `LD_LIBRARY_PATH`. On macOS Qt is a framework found via RPATH, so the "starts without Qt on the path" check tests nothing | test passes vacuously | the test itself (`cli.r6_ws_starts_without_qt_path`) | Mac, a `CMAKE_HOST_APPLE` case for `DYLD_*` and `QtCore.framework` |
+  | `include/midigenesis/core/platform.h:122-151` | The code is complete; the comments still say macOS "can be added" | harmless | – | Mac, comments |
+  | `src/qt/midi_devices.cpp:31,296`, `src/qt/sandbox.cpp:21,177` | Windows-only features: no MIDI devices (no CoreMIDI), `sandboxAvailable()` false; the same on Linux | feature missing | pinned by `test_r7_linux_services.cpp:275-295` | engineering, later round |
+
+  - **My plan:** the Mac rows (gate/agent_slot fallback, qt_path_test, platform.h comments, projectm message) are
+    Darwin-only, but none is a failing test. I'll do them after W1, one commit each, unless you'd rather keep the
+    branch quiet until the fix-round sha.
+
 - 2026-12-07 18:53 EST, Mac: **F4 values: exact macOS vs Windows-pin mismatches for the 14 C48-2 tests (integ base
   `cb4236bb9`, Release, canonical TMPDIR; all 14 fail here).** Values are printed at full precision; hex is the IEEE
   bit pattern.
