@@ -63,10 +63,10 @@ MG_TEST_MAIN_ARGS(r6_e49_dry_run, int argc, char** argv) {
             "bounded dry run: SEED_SHIFT 10000000 recorded in result.json (" + num("/overrides/SEED_SHIFT") +
                 ") and manifest.json (" + shiftManifest + ")");
     bool offList = true;
-    for (const auto& argv : run.callArgs())
-        for (std::size_t i = 0; i + 1 < argv.size(); ++i)
-            if (argv[i] == "--seed") {
-                const long long s = std::stoll("0" + argv[i + 1]);
+    for (const auto& callArgv : run.callArgs())
+        for (std::size_t i = 0; i + 1 < callArgv.size(); ++i)
+            if (callArgv[i] == "--seed") {
+                const long long s = std::stoll("0" + callArgv[i + 1]);
                 offList = offList && s >= 30261203;  // SEED0 20261203 + SEED_SHIFT 10000000; run_seeds end at 20261212
             }
     r.check(offList, "E49-D16b", "bounded dry run: every mgl fuzz --seed is SEED0 + SEED_SHIFT + k (>= 30261203)");
