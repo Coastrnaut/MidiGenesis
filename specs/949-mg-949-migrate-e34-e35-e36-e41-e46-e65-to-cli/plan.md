@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Migrate E34, E35, E36, E41, E46 and E65 to the CLI with equivalence proofs
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `feat/mg-949-migration-wave8` | **Date**: 2026-12-08 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/949-mg-949-migrate-e34-e35-e36-e41-e46-e65-to-cli/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Six near-target entries (E34 156 lines, E35 173, E36 204, E41 154, E46 157, E65 128) become Python step lists over
+the old studio calls (no call added or removed); each writes steps.json (shared design D2) and calls
+`mg_evidence entry analyze --entry Enn`. The C++ analyses (tools/evidence/entries/e34.cpp, e35.cpp, e36.cpp, e41.cpp,
+e46.cpp, e65.cpp) rebuild the result and every run file byte for byte from the recorded replies, with small shared
+helpers in m8common.h/.cpp (a new file beside m4common, so groups edit disjoint files). E35 and E41 use the mg_core
+Wilson and rule-of-three functions (MG-900), E46 the mg_core median. E65's loop (probe, then preset x brief cells,
+adherence only after a realisation) stays in the step list, which also writes the re-targeted brief files the calls
+read. Equivalence per entry on P (the old test's simulated studio, through tests/r6/runner/entry_sim.py) and one bounded
+S or D real dry run; records equivalence/e34.md ... e65.md. Work and commits go entry by entry in the order E34, E35,
+E36, E41, E65, E46 so the group can be split at any entry boundary.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC, Ninja agent preset); Python 3.12 step lists and harnesses
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: M1 entry common code (entry.h, recorded.h, pyjson.h), m4common.h (Call, Reader, pyStr),
+mg_core experiment_stats (wilson, ruleOfThree, median, pyRepr), MG-909 recording step, MG-907 `mg_evidence equiv`
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: run-folder files (steps.json, recorded/, the entry's run files)
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `research.r7_equiv_eNN` and `research.r7_equiv_eNN_failing_verdict` per entry
+(tests/r6/eNN/test_eNN_entry.py, shared helpers in tests/r6/runner/entry_m8.py), `research.r6_eNN` (old tests on the
+oracle export, load path only), oracle fixture `evidence.r7_oracle_m8`
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 runs of record; portable C++
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tooling plus experiment scripts
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: each equivalence test within its 1800 s CTest timeout under gate load
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: byte-identical files; mg_evidence links Qt-free mg_core only; offline (mock arms only for E34, E36);
+no registered statistic; no registered seed; never the holdout or its backup (searches prune out/r6-holdout first); the
+E46 real check only on the smoke grid; no attribution lines or home paths committed; no edit of registration files
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: six step lists of 50-120 lines; six C++ analyses of about 250-450 lines; six harnesses
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|---|---|
+| I Native toolchains (Windows of record) | pass: Windows runs; portable C++, if constexpr for platform constants |
+| II Local-first, offline, deterministic core | pass: no network, mock arms only, no randomness in these analyses |
+| III Modular engines, safe integrations | pass: mg_evidence links Qt-free mg_core only |
+| IV Verified MIDI correctness | pass: no MIDI logic moves (E65 only passes files to the studio) |
+| V Test-first, evidence-backed | pass: P and S/D equivalence, failure paths, refusals, overrides, describe census, failing-verdict guards |
+| VI Honest quality | pass: S estimates never written into reports; timings of real runs never compared as values |
+| VII Provenance, privacy, licence | pass: counterexample paths shortened as before; no user paths |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/949-mg-949-migrate-e34-e35-e36-e41-e46-e65-to-cli/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/entries-m8.md
+└── checklists/requirements.md, review.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/entries/m8common.h, m8common.cpp      # new shared helpers of this group
+tools/evidence/entries/e34.cpp e35.cpp e36.cpp e41.cpp e46.cpp e65.cpp   # new
+tools/evidence/entries/entry.h, entry.cpp            # one declaration and one registration line each
+tools/evidence/CMakeLists.txt                        # adds the sources
+scripts/experiments/e34|e35|e36|e41|e46|e65/analysis.py   # step lists
+tests/evidence/entries/m8/CMakeLists.txt             # oracle export and test registration (included from entries/)
+tests/r6/runner/entry_m8.py                          # shared harness helpers (allow-listed folder)
+tests/r6/eNN/test_eNN_entry.py                       # one harness per entry (allow-listed folders)
+tests/r6/eNN/test_eNN.py                             # load path only (B2)
+tests/r6/end_user_paths/honesty-reasons.json         # one entry for the six harnesses
+docs/lab/engineering/rounds/round7/equivalence/e34.md ... e65.md
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the M1-M4 layout; no new Python allow-list place (tests/r6/eNN/ and tests/r6/runner/ are
+already listed in tools/repo_check/checks/no_python_tooling.cpp).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation.

@@ -20,7 +20,7 @@ the M4 decisions W1-W9 in specs/940-mg-940-migrate-e51-e48-e49-to-cli/research.m
 Autonomous run: each answer is the recommended default, recorded as a reversible lead decision (no question asked).
 
 - Q: Which revision is the oracle for the old side of the comparison? → A: main at the branch point,
-  6e8d4b0bd5 (the full sha in the CMake registration), exported once for the whole `scripts/experiments` tree with
+  6e8d4b0bd (full sha in the CMake registration), exported once for the whole `scripts/experiments` tree with
   `mg_evidence equiv export` (the old scripts import `stats.py` beside them), as the wave-2 registration does.
 - Q: Which bounds do the real dry runs use, identical on both sides? → A: E34 none (the built-in planted corpus, mock
   arms); E35 seed 11 and PER_TOOL 5; E36 SEEDS 11, 12, 13; E41 SEED 11 and CASES 20; E65 BRIEFS main-01 and main-02
