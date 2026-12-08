@@ -380,8 +380,9 @@ MG_TEST_MAIN_ARGS(r6_e05, int argc, char** argv) {
     const JsonValue* tr = classRow(o.perClass, "tempo_range");
     c.expect(res && he::integer(he::at(*res, "primary.n")) == 599 && tr && he::integer(tr->find("excluded")) == 1,
              "E05-016", "crash excluded from the primary and listed");
-    c.expect(o.env.hasDoc && !he::contains(he::lower(he::dump(*he::at(o.env.doc, "result.result"))), "holm"), "E05-017",
-             "raw p only (no adjusted value)");
+    const JsonValue* rr = o.env.hasDoc ? he::at(o.env.doc, "result.result") : nullptr;  // no dereference of a missing result
+    c.expect(rr && !he::contains(he::lower(he::dump(*rr)), "holm"), "E05-017",
+             "raw p only (no adjusted value): " + o.env.brief());
 
     // E05-018: the step list imports no network or process module (read as text, never imported)
     const auto imports = he::pythonImports(hb::readText(a.src / "scripts/experiments/e05/analysis.py"));
@@ -446,8 +447,9 @@ MG_TEST_MAIN_ARGS(r6_e05, int argc, char** argv) {
             {"entry", "analyze", "--entry", "E05", "--run", (work / "base" / "out").string(), "--mode", "dry"});
         const std::string second = hb::readText(work / "base" / "out" / "items.json") +
                                    hb::readText(work / "base" / "out" / "per-class.json");
-        c.expect(again.code() == 0 && base.env.hasDoc && again.hasDoc &&
-                     he::dump(*he::at(again.doc, "result")) == he::dump(*he::at(base.env.doc, "result")) && first == second,
+        const JsonValue* ra = again.hasDoc ? he::at(again.doc, "result") : nullptr;
+        const JsonValue* rb = base.env.hasDoc ? he::at(base.env.doc, "result") : nullptr;
+        c.expect(again.code() == 0 && ra && rb && he::dump(*ra) == he::dump(*rb) && first == second,
                  "E05-A05", "the same recorded folder analysed twice gives identical results and run files");
     }
     {

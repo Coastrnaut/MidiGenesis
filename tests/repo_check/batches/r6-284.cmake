@@ -27,6 +27,9 @@ foreach(_mg859_case IN LISTS _mg859_cases)
         PASS_REGULAR_EXPRESSION "${_mg859_name}: OK" TIMEOUT 600 LABELS "governance;r6")
     set_property(GLOBAL APPEND PROPERTY MG_REPO_CHECK_REGISTRATIONS "${_mg859_name}\t${_mg859_check}")
 endforeach()
+# governance.r6_pin_manifest scans every pin of the repository: about 460 s on the lead machine, over 600 s on a CI
+# runner (windows-ci, 2026-12-08), so it gets the 1500 s macos-ci already gives it.
+set_tests_properties(governance.r6_pin_manifest PROPERTIES TIMEOUT 1500)
 # MG-651 User Story 2: the model reference and schema hashes live only in their headers; planted copies are named.
 mg_add_repo_check(NAME governance.r6_model_ref_single_source CHECK model-ref-single-source ARGS --with-planted
     PASS_REGULAR_EXPRESSION "governance.r6_model_ref_single_source: OK")
