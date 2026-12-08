@@ -1,0 +1,13 @@
+{
+ "command": "plan apply",
+ "content_hash": null,
+ "dry_run": true,
+ "error": {
+  "code": "studio.internal",
+  "message": "unexpected failure: Rational: zero denominator; nothing further was written"
+ },
+ "ok": false,
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

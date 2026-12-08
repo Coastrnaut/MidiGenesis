@@ -1,0 +1,176 @@
+// research.r6_e31 (MG-788, R6-104; MG-977 Round 7 HE): the E31 album coherence analysis, fixture-fed. Converted from
+// tests/r6/e31/test_e31.py (assertion map specs/977-mg-977-convert-entry-tests-e63-e57-e52-e31-e03-e64/evidence/
+// test_e31.assertion-map.md). Each simulated-studio case of the old test (A above, equal to and below B, no `auto
+// album`, no `album links`, a crash in `album add-track` and in `auto album`, the sign-test fallback) is a recorded run
+// folder built from tests/r6/e31/recorded/ (the step list's recording of the old simulated studio in the MG-937
+// equivalence harness, research.r7_equiv_e31) and analysed by `mg_evidence entry analyze --entry E31` as a subprocess.
+// No studio process runs. Expected values are hand-written constants. The bounded real-binary dry run is
+// research.r6_e31_dry_run (test_e31_dry_run.cpp).
+#include "entry_cases.h"
+#include "files.h"
+#include "report.h"
+
+#include "mg_test_main.h"
+
+#include <algorithm>
+#include <cctype>
+#include <cstdio>
+#include <set>
+#include <string>
+#include <vector>
+
+namespace {
+
+using r7e::Envelope;
+
+// The albums holding main-02 with main-03 or main-13 with main-15 (album i = songs i..i+5, wrapping), written out.
+const char* const kRelated[] = {"album-01", "album-02", "album-10", "album-11", "album-12",
+                                "album-13", "album-22", "album-23", "album-24"};
+// Old sites with no new assertion: the simulated studio's own asserts and the step list's brief derivation (album
+// briefs, track key and tempo from the songs: Python step-list code, checked by research.r7_equiv_e31).
+const char* const kRetired[] = {"E31-030", "E31-033", "E31-064"};
+
+bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
+std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
+double rn(const Envelope& e, const std::string& p) { return e.num("/result/result/" + p); }
+
+void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
+    const Envelope d = e.describe();
+    const std::string c = "/result/constants/";
+    r.check(d.exit == 0 && d.integer(c + "ALBUMS/value") == 24 && d.integer(c + "TRACKS/value") == 6 &&
+                d.integer(c + "SEEDS_USED/value") == 3,
+            "E31-010", "registered design: 24 album briefs x 6 tracks x 3 seeds: " + d.brief());
+    const std::string steps = mgh::readBytes(e.args().src / "scripts/experiments/e31/analysis.py");
+    bool clean = !steps.empty();
+    for (const char* m : {"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"})
+        clean = clean && !contains(steps, std::string("\nimport ") + m) && !contains(steps, std::string("\nfrom ") + m);
+    r.check(clean, "E31-200", "SC-003 no network or process module in the step list");
+}
+
+void supportBlock(mgh::Report& r, const r7e::Entry& e) {
+    const Envelope res = e.run("support");  // US1 AS1
+    if (!r.check(res.exit == 0, "E31-B00", "support: analyze exit 0: " + res.brief())) return;
+    // The step list's album briefs (album i = songs i..i+5, wrapping at 24; related pairs) as steps.json holds them.
+    const auto steps = res.file("steps.json");
+    std::vector<std::string> first, last, related;
+    if (steps && steps->find("briefs"))
+        for (const auto& b : steps->find("briefs")->items) {
+            const std::string id = r7e::text(b.find("id"));
+            std::vector<std::string> songs;
+            for (const auto& s : b.find("songs")->items) songs.push_back(s.text);
+            if (id == "album-01") first = songs;
+            if (id == "album-24") last = songs;
+            if (b.find("related") && !b.find("related")->items.empty()) related.push_back(id);
+        }
+    r.check(r7e::join(first) == "main-01,main-02,main-03,main-04,main-05,main-06" && last.size() == 6 && last[1] == "main-01",
+            "E31-031", "album i holds songs i..i+5, wrapping at 24: " + r7e::join(last));
+    r.check(related == std::vector<std::string>(std::begin(kRelated), std::end(kRelated)), "E31-032",
+            "albums with main-02+03 or main-13+15 are related_by_construction: " + r7e::join(related));
+    r.check(rr(res, "outcome") == "support" && rn(res, "primary/estimate") > 0 && rn(res, "primary/p_raw") < 0.05,
+            "E31-040", "US1-1 A above B: support: " + rr(res, "outcome") + " " + rr(res, "primary/estimate"));
+    auto excluded = res.strings("/result/result/primary/excluded_related");
+    std::sort(excluded.begin(), excluded.end());
+    r.check(res.integer("/result/result/primary/n_units") == 15 &&
+                excluded == std::vector<std::string>(std::begin(kRelated), std::end(kRelated)),
+            "E31-043", "US2-2 related albums out of the primary (15 of 24): " + rr(res, "primary/n_units"));
+    r.check(res.integer("/result/result/secondary/sensitivity_with_related/n_units") == 24, "E31-045",
+            "US2-2 sensitivity analysis with the related albums (24)");
+    std::set<std::string> ids;
+    bool allP = res.count("/result/result/secondaries") == 3;
+    for (std::size_t i = 0; i < res.count("/result/result/secondaries"); ++i) {
+        ids.insert(rr(res, "secondaries/" + std::to_string(i) + "/id"));
+        allP = allP && res.has("/result/result/secondaries/" + std::to_string(i) + "/p_raw");
+    }
+    std::string lower = res.out;
+    std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+    r.check(ids == std::set<std::string>{"B-C", "A-C", "A-B.contour"} && allP && !contains(lower, "holm"), "E31-047",
+            "US2-1 B-C, A-C, A-B.contour each with one raw p under an id; no adjusted value");
+    r.check(rn(res, "secondary/order_percentile/B_classic_v1") == 40.0 && rn(res, "secondary/order_percentile/A_chosen") == 10.0,
+            "E31-050", "order percentiles of B (classic-v1) and A");
+    r.check(rn(res, "secondary/conformance/C/relations_pass") == 0.5 && rn(res, "secondary/conformance/B/relations_pass") == 1.0,
+            "E31-052", "conformance per arm");
+    const auto* bc = res.at("/result/result/secondary/b_c_by_construction");
+    r.check(bc && bc->kind == mgh::JsonValue::Kind::Bool && bc->boolean, "E31-054",
+            "B vs C labelled by_construction on these fixtures");
+    r.check(contains(rr(res, "limitation"), "not an independent detector"), "E31-055", "FR-007 limitation stated");
+    r.equal(r7e::join(res.keys("/result/written")), std::string("albums.json,conformance.json,orders.json,raw.json"), "E31-056");
+    const auto raw = res.file("raw.json");
+    std::set<std::string> units;
+    if (raw && raw->find("rows"))
+        for (const auto& row : raw->find("rows")->items) units.insert(r7e::text(row.find("unit")));
+    bool noRelated = true;
+    for (const char* k : kRelated) noRelated = noRelated && !units.count(k);
+    r.check(units.size() == 15 && noRelated, "E31-058",
+            "chore C20: raw.json holds the 15 unrelated albums, no related pair: " + std::to_string(units.size()));
+    // FR-008: every realised song kept; the step list exports one song per track and arm (24 x 3 seeds x 3 arms x 6).
+    int exports = 0;
+    for (const auto& row : r7e::Entry::listing(res.run)) {
+        const auto* argv = row.find("argv");
+        exports += argv && argv->items.size() > 2 && argv->items[2].text == "export";
+    }
+    r.check(exports == 24 * 3 * 3 * 6, "E31-060", "FR-008 every realised song exported and kept: " + std::to_string(exports));
+}
+
+void outcomeBlock(mgh::Report& r, const r7e::Entry& e) {
+    Envelope res = e.run("tie");  // US1 AS2
+    r.check(rr(res, "outcome") == "null" && res.has("/result/result/primary/mde"), "E31-070",
+            "US1-2 equal: null with MDE: " + rr(res, "outcome"));
+    res = e.run("contrary");  // US1 AS3
+    r.check(rr(res, "outcome") == "contrary", "E31-072", "US1-3 A below B: contrary: " + rr(res, "outcome"));
+    res = e.run("no-auto");  // US1 AS4
+    r.check(rr(res, "outcome") == "not_estimable" && contains(rr(res, "reason"), "auto album") &&
+                res.count("/result/result/coverage") > 0,
+            "E31-074", "US1-4 no studio auto album: not_estimable: " + rr(res, "reason"));
+    res = e.run("no-links");  // plan blocker
+    r.check(rr(res, "outcome") == "not_estimable" && contains(rr(res, "reason"), "cross-track link command") &&
+                rn(res, "secondary/order_percentile/B_classic_v1") == 40.0 && !res.has("/result/result/primary"),
+            "E31-077", "blocker: no link command -> not_estimable, secondaries still measured: " + rr(res, "reason"));
+    res = e.run("crash-add");  // US2 AS4
+    bool excluded = false, covered = false;
+    if (const auto* x = res.at("/result/exclusions"))
+        for (const auto& row : x->items) excluded = excluded || r7e::text(row.find("unit")).rfind("album-05|12|B|add", 0) == 0;
+    if (const auto* x = res.at("/result/result/coverage"))
+        for (const auto& row : x->items) covered = covered || r7e::text(row.find("status")) == "excluded";
+    r.check(excluded && covered, "E31-081", "US2-4 crash excluded and listed: " + res.brief());
+    // C13 (old EP.raw_table_checks): the raw table on the crash case keeps album-05 (its arm B failed).
+    const auto raw = res.file("raw.json");
+    bool schema = raw && r7e::text(raw->find("schema")) == "mg.multiverse.raw/1";
+    r.check(schema && res.has("/result/written/raw.json"), "E31-085", "C13 raw.json written on the crash case");
+    res = e.run("crash-auto");
+    excluded = false;
+    if (const auto* x = res.at("/result/exclusions"))
+        for (const auto& row : x->items) excluded = excluded || r7e::text(row.find("unit")) == "album-03|11|A";
+    r.check(excluded && rr(res, "outcome") == "support", "E31-087", "a crash of `auto album` excludes that arm cell: " + res.brief());
+    res = e.run("fallback");
+    r.check(rr(res, "primary/method") == "sign_test" && rr(res, "secondaries/0/method") == "sign_test", "E31-089",
+            "the runner's fallback switches the tests to the sign test: " + rr(res, "primary/method"));
+}
+
+void conditionBlocks(mgh::Report& r, const r7e::Entry& e) {
+    // Condition 10: the first `auto album` reply (call 1) without its required checks.
+    e.missingKey(r, "support", 1, "{\"ok\": true, \"result\": {\"outcome\": \"satisfied\", \"evaluations\": 66}}", "E31-K01");
+    // Condition 5: a planted raise through the test-mode hook.
+    Envelope res = e.analyze(e.build("support", "raise"), {"--mode", "dry"}, std::string("{\"__raise\":\"ZeroDivisionError\"}"));
+    r.check(res.exit == 1 && res.errorCode() == "entry.analysis_error" && res.errorMessage().rfind("ZeroDivisionError", 0) == 0,
+            "E31-R01", "a planted raise is exit 1 entry.analysis_error ZeroDivisionError: " + res.brief());
+    res = e.analyze(e.build("support", "registered"), {"--mode", "registered"}, std::string("{\"ALBUMS\":1}"));
+    r.check(res.exit == 7, "E31-R02", "test overrides are refused in registered mode: " + res.brief());
+}
+
+}  // namespace
+
+MG_TEST_MAIN_ARGS(r6_e31, int argc, char** argv) {
+    const r7e::Args a = r7e::parseArgs(argc, argv, "e31");
+    mgh::Report r("r6_e31");
+    if (!r.check(a.error.empty(), "E31-ARGS", a.error)) return r.finish();
+    r7e::Work work(a.work);
+    const r7e::Entry e(a, "E31");
+    e.verifyFixtures(r, "E31-F");
+    settingsBlock(r, e);
+    supportBlock(r, e);
+    outcomeBlock(r, e);
+    e.o10(r, "support", "E31-O10", 9);  // call 9: an `album links` reply the analysis reads (the last calls are exports)
+    conditionBlocks(r, e);
+    std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    return r.finish();
+}

@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "no-roundtrip-command", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario no-roundtrip-command", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "02a3f8a3b73a6f5f.json", "sha256": "02a3f8a3b73a6f5f9c7d7f285b43792c7777a786edd03a4ea879c8414fba9f11"},
+  {"path": "recorded/index.jsonl", "index": "8c3ecd1cdc21de39.jsonl", "sha256": "8c3ecd1cdc21de3904b8e2114643d24e01dabe81b6514ec3056d8195a7d04dc9"},
+  {"path": "steps.json", "blob": "75738fe61fcfcc91.json", "sha256": "75738fe61fcfcc91d169af607220a25c88a8103ace0eb58b1cc421c8dfded0a1"}
+ ]}

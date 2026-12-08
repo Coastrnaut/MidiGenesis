@@ -1,0 +1,62 @@
+{
+ "command": "plan lint",
+ "content_hash": null,
+ "dry_run": false,
+ "error": {
+  "code": "studio.validation.mgl",
+  "message": "the plan bad_key-00.mgl has 1 validation or lint error(s) (see result.diagnostics); nothing was written"
+ },
+ "ok": false,
+ "result": {
+  "diagnostics": [
+   {
+    "code": "mgl.sem.unknown_scale",
+    "column": 5,
+    "hint": "use a scale from the theory library, e.g. major, minor, dorian, harmonic_minor",
+    "line": 5,
+    "message": "unknown scale 'purple'",
+    "path": "/key/mode",
+    "severity": "error",
+    "source": "validation"
+   }
+  ],
+  "errors": 1,
+  "file": "bad_key-00.mgl",
+  "lint_rules_run": [
+   "lint.names.duplicate",
+   "lint.channels.budget",
+   "lint.range.role_gate",
+   "lint.register.engine_minimum",
+   "lint.register.missing",
+   "lint.theme.bar_sum",
+   "lint.theme.barline_crossing"
+  ],
+  "lint_rules_skipped": [
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.band.sustained_overlap"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.loop_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.section_length"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.theme.strong_beat_chord"
+   },
+   {
+    "reason": "the plan has validation errors (fix them first)",
+    "rule": "lint.directive.no_effect"
+   }
+  ],
+  "sha256": "bedf9d53484e8c399ad9c62cd6cf0f3bc1887e0ba9f7d4941ece18038e561d59",
+  "warnings": 0
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

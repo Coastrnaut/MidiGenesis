@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E47", "case": "no-command", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario no-command", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 400}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "src": "tests/r6/e51/recorded/blobs/893cdbe434ba4182.json", "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1"},
+  {"path": "recorded/index.jsonl", "index": "8c3ecd1cdc21de39.jsonl", "sha256": "8c3ecd1cdc21de3904b8e2114643d24e01dabe81b6514ec3056d8195a7d04dc9"},
+  {"path": "steps.json", "blob": "9fe1504b745e028c.json", "sha256": "9fe1504b745e028c8bf377b77869eaa23ad9312cdfad0c8549d149069e23aafd"}
+ ]}

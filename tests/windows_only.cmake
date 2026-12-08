@@ -33,3 +33,9 @@ mg_windows_only_tests(REASON "Windows PE loader checks (LoadLibraryExW, .dll nam
     TESTS test_projectm_loader)
 mg_windows_only_tests(REASON "Windows agent slot workflow of the lead (slot trees under build/windows-msvc and the windows-msvc-release build hint), MAC-TEST-017, fix round F1"
     TESTS governance.r6_agent_slot_cmake)
+# MG-981 (lead decision (b), 2026-12-08, reversible): the E15 real-entry dry runs and their equivalence harness measure
+# endpoints with the Windows TCP/UDP owner tables (GetExtendedTcpTable, Get-NetTCPConnection -State Bound); off Windows
+# mg_evidence_poll answers not_supported (tools/evidence/poll/poll_main.cpp), so these runs have no endpoint census.
+mg_windows_only_tests(REASON "Windows TCP/UDP owner-table endpoint poller (GetExtendedTcpTable and the Bound sweep) of the E15 canary egress runs, mg_evidence_poll is not_supported off Windows"
+    TESTS research.r6_e15_entry_1 research.r6_e15_entry_2 research.r6_e15_entry_3 research.r6_e15_entry_4
+          research.r7_equiv_e15)

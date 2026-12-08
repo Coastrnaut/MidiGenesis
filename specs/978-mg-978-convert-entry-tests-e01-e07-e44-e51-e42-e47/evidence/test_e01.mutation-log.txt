@@ -1,0 +1,7 @@
+case e01-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case identical-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case planted-inv-3 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6

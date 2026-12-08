@@ -1,0 +1,469 @@
+{
+ "schema": "mg.r7.entry_fixtures/1",
+ "entry": "E05",
+ "note": "E05 converted test (MG-980). real-2: one bounded real-studio run (studio --help reduced to command ids, then plan lint / plan apply on two items per class) captured with `mg_core_tests r6_e05 --capture DIR --dev-bin <slot Release>` on S items (test overrides PER_CLASS 2, SEED_SHIFT 10000000) of tests/fixtures/r6/main/songs; run folder and source root written as <run> and <src>. The M6 captures under tests/evidence/entries/m6/real (pinned by their own manifest) give the real-shaped bodies of the planted replies; they are read in place, never copied.",
+ "files": [
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0001.json",
+   "sha256": "fcb5199478ddc60a8cccb8f072c7aa5deeee552ec6be964f082a4a0364906255",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0002.json",
+   "sha256": "2d83936bfd9b38c330091d842349a6e40ade7aedb89c796c73197319b872237d",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0003.json",
+   "sha256": "eb5dc4aece61b71c01d6fc7ee8e2d6333b0ac3351fd58a31d3987c14227c65b6",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0004.json",
+   "sha256": "1e67a1c03c935a89deaae4bdf2f09ae54e74ed1edbb9a53b68c34994e7b7f8a3",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0005.json",
+   "sha256": "043f33bb09dff7c0dba87992e2adabd5549af92d12976ef6a539ac8eaeee7a3c",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0006.json",
+   "sha256": "ad7328708e491a282e17cb2d01d66fd1d494d1b1271a9df2685e68b7b5c009bf",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0007.json",
+   "sha256": "ad46333fc0b1f8cd76853f4dd6f72e0d93b50dd84446559fd538317fd0478849",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0008.json",
+   "sha256": "ea62849b05042a81caec38b4181d2dee2b82da07f2ad5c8f1ab166d9dbf4b938",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0009.json",
+   "sha256": "25fdb56e77ccec6d3806c8fa246b1692ea70162543f929398cabaccf862c2d7a",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0010.json",
+   "sha256": "b4f701b051b8be6cd726ebeb27299029890a1958a1eee2fdd70996a6d6243c13",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0011.json",
+   "sha256": "9f9e2d5aef9995cdf212503250b1277296577dc8303b05cb2d5f39a85f7f0a88",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0012.json",
+   "sha256": "e2f098c78715e001bf5f79858dd12ff2a480549f984b800e03fd969e52864c24",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0013.json",
+   "sha256": "bcf33a77228ada4f0d284f5436e0b8cc88be3035a0d7b6ffee3059ba3e63ae1c",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0014.json",
+   "sha256": "945629754d27534856d3a2e1c4cf224f55231ac87adb68a3e6542ae571163f9c",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0015.json",
+   "sha256": "67c6fd4ab214f22e9bf9bda29dff9772e69abf6e73de93232848d5bdbfe6ca85",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0016.json",
+   "sha256": "f4e05baeda64848c1e6862dbd5b5a3791bd45197ae3b297a6e24d8f1f3efdde2",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0017.json",
+   "sha256": "ba879006794aacecb8a2686159f36fc7411b0ee2a0d13aca9ac8966ae48cc2be",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0018.json",
+   "sha256": "393845d580b27b79ba413598b10ae9b8dd1ceac26fb3f099b02dbe59882c22d5",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0019.json",
+   "sha256": "8f6b36096c7f75319f40772167f2692864c0816c54d75781c3d36d07f9e149c8",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0020.json",
+   "sha256": "d6161e34dccab23f9d0c91508296eff5d2d4f7cf0964b734e837d3c841fcaf77",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0021.json",
+   "sha256": "6e20ceb8b406ffbc880b84c69673d3872742f249a3b280917170304bcd61d858",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0022.json",
+   "sha256": "3b8665d56afcad68993d70203ba2fe55f779ee59ed7c77e4fcfc534ff09e7f40",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0023.json",
+   "sha256": "9c5852d2c7097acf25624dc37a7925d5b99b33bdbf052727d69c76e77adf1b36",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0024.json",
+   "sha256": "3b8665d56afcad68993d70203ba2fe55f779ee59ed7c77e4fcfc534ff09e7f40",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0025.json",
+   "sha256": "9c5852d2c7097acf25624dc37a7925d5b99b33bdbf052727d69c76e77adf1b36",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0026.json",
+   "sha256": "e89a1811a4d5ebdf5942246878c8209f315d4a06f67eddce1ba25e749ef185e6",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0027.json",
+   "sha256": "8b389d38ac45c9996f84d1b35642112fd30f0c651f5b18b3fe33c87922a28b8d",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0028.json",
+   "sha256": "cef6f3d8bf819be2da2ad5747a31c4b2e30b60ee0216c40d217da86d0514076a",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0029.json",
+   "sha256": "30752b91d51986a04b5b409a1c1c3fb5b5fa7fa6360cd2c7d48e108294e067d7",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0030.json",
+   "sha256": "233f49bdb1dc59694407dbef9b333bb019f22c409f996923f26b915c97d0438d",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0031.json",
+   "sha256": "015358c91eab6b7a5ceae2d5592895b910624d72d6596cefe08db0504a59f1b0",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0032.json",
+   "sha256": "4420b3dd1f76ac9df4af5150995af929e5d25bdb7feb5527f0c64f9fcd67a619",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0033.json",
+   "sha256": "e6681b858973b04d719b99b29059fbc0e0aa9e7afbf2d6c0c76c4a85509b69cd",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0034.json",
+   "sha256": "5ef5b0d47bb08d7de8294fa4c350f9a6746990f016e9ae7f4e878724bd40b0db",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0035.json",
+   "sha256": "0332f63d1409a773a2a78b46fba98ae111919ef5b85dc956431705976c49a981",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0036.json",
+   "sha256": "9ecff8583ed4d748518998c1a26749173077b38a7716d9a9bdbf2b2d145d5d08",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0037.json",
+   "sha256": "57296b8d99236964491cc018a9dd43cf3d1f9bba092620565bddfa00f3032f9d",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0038.json",
+   "sha256": "793632fc32bf92a1a0c7a34d317c6815da1e9af5c0784e2a823e01543b6ae700",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0039.json",
+   "sha256": "527307971a8f0a487861adf495b3cb04d9b7c07f6ac6996402641abb12954216",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0040.json",
+   "sha256": "ebfc078af34c83af6261ee599a569734ac6ab6ad865e0af969f98aa9bffb3790",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0041.json",
+   "sha256": "b0281c16e3f8a1007958227dbad3061e52408ffe67dbd6fd9ba64505e82e0126",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0042.json",
+   "sha256": "55a178ce8d036ca778e89d811fba5d957e617a23422cc92dd84e08333364c136",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0043.json",
+   "sha256": "cc62f1e623cb0c632185c2c937c34b71883b9310375e7b216946b04eb2e88d16",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0044.json",
+   "sha256": "40b79658090b9e719ddab3224a97f0eb9ef8256b206366bff9fe5230c3f2fbb3",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0045.json",
+   "sha256": "2ad7fcade577f70ec200509cc8100e605f53b4e2dc879b39fde4e71a3abe5715",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0046.json",
+   "sha256": "0af0f8bc4b4b62cdbea7c3eca3ae1b1185bf837c80eefd137b8f591c0ae93162",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0047.json",
+   "sha256": "b4286ba5b0049c3fa767f7a56b5762a7159013c9c9cc2baf3d326150b05f4a12",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0048.json",
+   "sha256": "17193266c47bc67a5262b82494b64fbcb319754c052e2c5dfb3d367dab4a564c",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0049.json",
+   "sha256": "d5ffb81fbb289b30cee2a200634b09e12c575435fd20c99412ad9f833a4de2aa",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0050.json",
+   "sha256": "e984b47dd7c138e89d8e1d76d2fedefc4c78f047edf6ea7b1878d4ba42d1fe02",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0051.json",
+   "sha256": "f69f216e4b165f8b39d95d11ab0ccdda560660ae6a6f307b01fee380656c149f",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0052.json",
+   "sha256": "178bfa25a5fd3d9d8e6773823154cc516fd67bd2ada6f296cd597e0401c2ec23",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0053.json",
+   "sha256": "8d8de06c07c5fa979aae614d05bc25e96e8adc0bef0af9a2119fe4458ffa4df2",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0054.json",
+   "sha256": "ae0c487524fbb317ad1bc55db0aa7c278892bd9f887a7e9779f1f8c39067a36d",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0055.json",
+   "sha256": "ee787a632a8baf6e55499145f1b84fd69fe75086bb661dd867fbcc7b25757b15",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0056.json",
+   "sha256": "8a12c6265db5f781dc3c1ad947826c203ca0f7c9841382edc9b39e32e4fe1a52",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0057.json",
+   "sha256": "3268f87ebad6e0eadc082544d78ba0cb6747db62a3a69b8f3fa3c324d5d9f037",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0058.json",
+   "sha256": "fa6a1b031aa64f1e9ed2876cc39688238ded8cec3f3fe8f133a63469f1f8b959",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0059.json",
+   "sha256": "fa4c261f239038716d059edb11a5b0ff531ae19732b1cca5cf913c77b8e76990",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0060.json",
+   "sha256": "b3d9bfc5fd247ee4634bc849173f82e1fd27e27fb8562d35ab1a5efed4dfeeb3",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/call-0061.json",
+   "sha256": "54e48fd98b8d4da3dfee6eaecdc5739c80583686c00849b0f8da07eeb0ceeb3e",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/r6/e05/fixtures/recorded/real-2/calls.json",
+   "sha256": "e095821b45f20521e5299d7bb1e0209148daae144376fd7ea8c61114973f965e",
+   "class": "S",
+   "origin": "regenerated: mg_core_tests r6_e05 --capture (real-2)",
+   "serves": "test_e05.py:151-164 bounded real run (E05-019, E05-020)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/plan_lint_ok.json",
+   "sha256": "0d84e3216d3ebd8365466b9c653802dc1723ed740b33b175adddfac41d1ce7b0",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "planted lint pass body (test_e05.py:73 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/plan_lint_invalid.json",
+   "sha256": "2f34309e357916b008e6ed317bb0cb1f45a45aeb6ebaeabcf4fe1ff7e871ea4e",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "planted lint reject body (test_e05.py:75 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/plan_apply_refused.json",
+   "sha256": "e69fa3569c796c823743f02f80ad72859b84d0ecdc62f81b53affa06a6694d65",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "planted visible patch body (test_e05.py:66 Sim)"
+  },
+  {
+   "path": "tests/evidence/entries/m6/real/plan_apply_accepted.json",
+   "sha256": "d5e1c589fc0c0aa5778c8d067c2d3baa90b6a5bea8b1dd09cf8fc6b712c11646",
+   "class": "D",
+   "origin": "M6 capture (MG-945), read in place",
+   "serves": "planted invisible patch body (test_e05.py:66 Sim)"
+  }
+ ]
+}

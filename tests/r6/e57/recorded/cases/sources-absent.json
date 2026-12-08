@@ -1,0 +1,4 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E57", "case": "sources-absent", "origin": "tests/r6/e57/test_e57_entry.py scenario no_sources", "root": "sources-absent", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0,
+ "files": [
+  {"path": "steps.json", "blob": "f063cc1fef7dd0b2.json", "sha256": "f063cc1fef7dd0b289d93d2cc90c974c62623b6179e2aa2d6c017898451e8b2c"}
+ ]}

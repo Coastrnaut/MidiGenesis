@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E57", "case": "hint-key", "origin": "tests/r6/e57/test_e57_entry.py scenario hint_key", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "support",
+ "files": [
+  {"path": "recorded/call-0002.json", "blob": "b868ed40db28dc6a.json", "sha256": "b868ed40db28dc6ac71a8e298434a2e22e965af21ce6a94c766e50183ccd2be6"},
+  {"path": "recorded/call-0197.json", "blob": "a5add06c1fc6f8a6.json", "sha256": "a5add06c1fc6f8a693ca5231c862f94f65c3f29c4934b4a0a6471e9352a87fa1"},
+  {"path": "recorded/call-0198.json", "blob": "35416b004b3e1e3b.json", "sha256": "35416b004b3e1e3b4f8bc93ae5af78b5525a968a9fe8f5355e0e9e837cb57aa8"}
+ ]}

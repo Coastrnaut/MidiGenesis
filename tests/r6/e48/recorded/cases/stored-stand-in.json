@@ -1,0 +1,15 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E48", "case": "stored-stand-in", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario stored-stand-in", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "perfect",
+ "files": [
+  {"path": "inputs/stored-0-S5a.facts.json", "blob": "4061ce758f877673.json", "sha256": "4061ce758f8776733541d2b8eb7e73b5b714d47f136ea55425615dee74c457f7"},
+  {"path": "inputs/stored-0-S5a.txt", "blob": "f6c3215e57b863f1.txt", "sha256": "f6c3215e57b863f1915f6068ef5a010b720ca0b8db3aff982bd3c4dd4c3820ad"},
+  {"path": "inputs/stored-1-S5a.facts.json", "blob": "4061ce758f877673.json", "sha256": "4061ce758f8776733541d2b8eb7e73b5b714d47f136ea55425615dee74c457f7"},
+  {"path": "inputs/stored-1-S5a.txt", "blob": "1bf6fa654db0078a.txt", "sha256": "1bf6fa654db0078a9cfbb3d89520f471d994a38373c1a742db8c7e5e5b355f92"},
+  {"path": "recorded/call-0650.json", "blob": "e1e729ac98eed6e2.json", "sha256": "e1e729ac98eed6e25fb030520abc965db524c06cf84ed1d7a331d0d753d1ba6e"},
+  {"path": "recorded/call-0651.json", "blob": "e1e729ac98eed6e2.json", "sha256": "e1e729ac98eed6e25fb030520abc965db524c06cf84ed1d7a331d0d753d1ba6e"},
+  {"path": "recorded/call-0698.json", "blob": "62984a437ee13ec5.json", "sha256": "62984a437ee13ec5e3c29bf3996caac7ddcd7f52eb934a1be973a2393371f32c"},
+  {"path": "recorded/call-0699.json", "blob": "fb24d757683e228f.json", "sha256": "fb24d757683e228f05907fda4fa5402b9ada4558c7b94f415c7e2ccfe31e17ef"},
+  {"path": "recorded/call-0722.json", "blob": "6327f75c1b31c56f.json", "sha256": "6327f75c1b31c56fffa2430ad415331729adb1dc676574b08b2bfa52e4118a49"},
+  {"path": "recorded/call-0723.json", "blob": "6327f75c1b31c56f.json", "sha256": "6327f75c1b31c56fffa2430ad415331729adb1dc676574b08b2bfa52e4118a49"},
+  {"path": "recorded/index.jsonl", "index": "88d3f791e69262f4.jsonl", "sha256": "88d3f791e69262f46a9114e58ff8dda60426fe230856d9855448dd53de1ebfed"},
+  {"path": "steps.json", "blob": "5bb0b9d84920faac.json", "sha256": "5bb0b9d84920faacec97b6b2ee43c4407a25120d65f987f2d7327a2221c68c9e"}
+ ]}

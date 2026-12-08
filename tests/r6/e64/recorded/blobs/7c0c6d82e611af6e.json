@@ -1,0 +1,48 @@
+{
+ "cards_call": 2,
+ "catalog_call": 1,
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203
+  ]
+ },
+ "entry": "E64",
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "songs": [
+  {
+   "calls": {
+    "analyze_identity": 12,
+    "analyze_plan": 3,
+    "analyze_project": 7,
+    "analyze_smf1": 8,
+    "analyze_smf2": 9,
+    "dump": 10,
+    "export_project": 4,
+    "export_smf1": 5,
+    "export_smf2": 6,
+    "write_identity": 11
+   },
+   "cells": [],
+   "song": "main-01"
+  },
+  {
+   "calls": {
+    "analyze_identity": 22,
+    "analyze_plan": 13,
+    "analyze_project": 17,
+    "analyze_smf1": 18,
+    "analyze_smf2": 19,
+    "dump": 20,
+    "export_project": 14,
+    "export_smf1": 15,
+    "export_smf2": 16,
+    "write_identity": 21
+   },
+   "cells": [],
+   "song": "main-02"
+  }
+ ]
+}

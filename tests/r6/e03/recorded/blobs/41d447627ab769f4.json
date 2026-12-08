@@ -1,0 +1,27 @@
+{
+ "command": "plan set",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 1432,
+  "changed": [],
+  "energy": null,
+  "input": {
+   "name": "main-05.mgl",
+   "sha256": "4354d7b128953eb2ba1eb223fe2a939dea46862029a20395be8d22dc740b3a4b"
+  },
+  "out": "edit.mgl",
+  "param": "swing",
+  "probe": true,
+  "probe_track": "E03_SWING",
+  "schema": "mg.plan.set/1",
+  "section": null,
+  "sha256": "43e3be5abb725f8380584e33dab0997f9bf0cc147b2ea4c240f4be177555e3bf",
+  "value": 0.9,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

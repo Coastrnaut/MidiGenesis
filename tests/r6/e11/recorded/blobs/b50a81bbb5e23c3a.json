@@ -1,0 +1,397 @@
+{
+ "command": "adherence",
+ "content_hash": "79488cf34eb2f8a9b6e8a4353bd25811e691a539e4d0b335b135b34f582c8d4e",
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "brief_source": "brief_targets",
+  "chord_fit": {
+   "in_outcome": false,
+   "threshold": 0.5,
+   "threshold_status": "uncalibrated",
+   "tracks": [
+    {
+     "chord_tone_time": 1.0,
+     "in_scale_time": 1.0,
+     "margin": 0.5,
+     "notes": 128,
+     "pass": true,
+     "role": "bass",
+     "strong_beat_chord_tones": 1.0,
+     "track": "BASS"
+    },
+    {
+     "chord_tone_time": 1.0,
+     "in_scale_time": 1.0,
+     "margin": 0.5,
+     "notes": 512,
+     "pass": true,
+     "role": "piano",
+     "strong_beat_chord_tones": 1.0,
+     "track": "KEYS"
+    },
+    {
+     "chord_tone_time": 1.0,
+     "in_scale_time": 1.0,
+     "margin": 0.5,
+     "notes": 160,
+     "pass": true,
+     "role": "pad",
+     "strong_beat_chord_tones": 1.0,
+     "track": "PAD"
+    },
+    {
+     "chord_tone_time": 0.494792,
+     "in_scale_time": 1.0,
+     "margin": -0.005208,
+     "notes": 108,
+     "pass": false,
+     "role": "lead",
+     "strong_beat_chord_tones": 0.707317,
+     "track": "LEAD"
+    },
+    {
+     "chord_tone_time": 0.8125,
+     "in_scale_time": 1.0,
+     "margin": 0.3125,
+     "notes": 96,
+     "pass": true,
+     "role": "lead",
+     "strong_beat_chord_tones": 1.0,
+     "track": "HOOK_LINE"
+    }
+   ]
+  },
+  "declared_key": "C major",
+  "failed_fields": [
+   "plan_vs_brief.length",
+   "plan_vs_brief.sections",
+   "plan_vs_brief.tempo"
+  ],
+  "inputs": {
+   "brief": {
+    "file": "main-01.targets.json",
+    "sha256": "86752cce2b0a942fefeb302c1c3b27a747289d75a5a458a32011972cab1f7382"
+   },
+   "plan": {
+    "file": "main-01.mgl",
+    "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"
+   }
+  },
+  "interpretation": "adherence to the plan and brief, field by field; not a judgement of musical quality",
+  "note": "Margins are actual minus requested. The score's key verdict uses only the notes-only realised estimate (realised_key); the shipped estimate and the declared key are shown for reference and decide nothing. Chord fit is descriptive (threshold uncalibrated). Not a judgement of musical quality.",
+  "outcome": "fail",
+  "plan_vs_brief": {
+   "key": {
+    "actual": "C major",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "C major",
+    "stated_in_text": true,
+    "tolerance": "declared tonic and mode family equal",
+    "unit": "semitones"
+   },
+   "length": {
+    "actual": "64",
+    "given": true,
+    "margin": 32.0,
+    "pass": false,
+    "requested": "32",
+    "stated_in_text": false,
+    "tolerance": "abs(margin) <= 1 bar",
+    "unit": "bars"
+   },
+   "metre": {
+    "actual": "4/4",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "4/4",
+    "stated_in_text": true,
+    "tolerance": "exact",
+    "unit": "quarters_per_bar"
+   },
+   "sections": {
+    "actual": "10",
+    "detail": [
+     {
+      "actual_bars": 4,
+      "actual_label": "INTRO",
+      "index": 0,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": 8,
+      "requested_label": "verse"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "VERSE1",
+      "index": 1,
+      "label_match": false,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "chorus"
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "PRE1",
+      "index": 2,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS1",
+      "index": 3,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "VERSE2",
+      "index": 4,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "PRE2",
+      "index": 5,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS2",
+      "index": 6,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "BRIDGE",
+      "index": 7,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS3",
+      "index": 8,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "OUTRO",
+      "index": 9,
+      "label_match": false,
+      "pass": false,
+      "requested_bars": null,
+      "requested_label": null
+     }
+    ],
+    "given": true,
+    "margin": 8.0,
+    "pass": false,
+    "requested": "2",
+    "stated_in_text": true,
+    "tolerance": "count and bars per section equal",
+    "unit": "sections"
+   },
+   "tempo": {
+    "actual": "112",
+    "given": true,
+    "margin": 12.0,
+    "pass": false,
+    "requested": "100",
+    "stated_in_text": true,
+    "tolerance": "abs(margin) <= 0.5 BPM",
+    "unit": "bpm"
+   }
+  },
+  "realised_key": {
+   "confidence": 0.93071,
+   "evidence": "notes_only",
+   "key": "C major",
+   "rule": "tonic_and_mode"
+  },
+  "schema": "midigenesis.adherence_instrument/1",
+  "score_vs_plan": {
+   "chords": {
+    "actual": "64",
+    "detail": [],
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "64",
+    "tolerance": "root and pitch-class set equal per plan chord",
+    "unit": "chords"
+   },
+   "key": {
+    "actual": "C major",
+    "evidence": "notes_only",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "C major",
+    "rule": "tonic_and_mode",
+    "tolerance": "notes-only realised key equals the plan key (rule)",
+    "unit": "semitones"
+   },
+   "length": {
+    "actual": "64",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "64",
+    "tolerance": "abs(margin) <= 1 bar",
+    "unit": "bars"
+   },
+   "metre": {
+    "actual": "4/4",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "4/4",
+    "tolerance": "exact",
+    "unit": "quarters_per_bar"
+   },
+   "sections": {
+    "actual": "10",
+    "detail": [
+     {
+      "actual_bars": 4,
+      "actual_label": "INTRO",
+      "index": 0,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 4,
+      "requested_label": "INTRO"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "VERSE1",
+      "index": 1,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "VERSE1"
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "PRE1",
+      "index": 2,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 4,
+      "requested_label": "PRE1"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS1",
+      "index": 3,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "CHORUS1"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "VERSE2",
+      "index": 4,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "VERSE2"
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "PRE2",
+      "index": 5,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 4,
+      "requested_label": "PRE2"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS2",
+      "index": 6,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "CHORUS2"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "BRIDGE",
+      "index": 7,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "BRIDGE"
+     },
+     {
+      "actual_bars": 8,
+      "actual_label": "CHORUS3",
+      "index": 8,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 8,
+      "requested_label": "CHORUS3"
+     },
+     {
+      "actual_bars": 4,
+      "actual_label": "OUTRO",
+      "index": 9,
+      "label_match": true,
+      "pass": true,
+      "requested_bars": 4,
+      "requested_label": "OUTRO"
+     }
+    ],
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "10",
+    "tolerance": "count and bars per section equal",
+    "unit": "sections"
+   },
+   "tempo": {
+    "actual": "112",
+    "given": true,
+    "margin": 0.0,
+    "pass": true,
+    "requested": "112",
+    "tolerance": "abs(margin) <= 0.5 BPM",
+    "unit": "bpm"
+   }
+  },
+  "shipped": {
+   "confidence": 0.939013,
+   "evidence": "notes_and_final_chord",
+   "key": "C major",
+   "label": "shipped",
+   "note": "the shipped default estimate; it reads the last chord-map root and feeds no verdict"
+  }
+ },
+ "revision": "rev_01a25616-1e58-7d9b-a2bc-3be47b479b2a",
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -1,0 +1,523 @@
+{
+ "calibration": [
+  {
+   "calls": [
+    {
+     "call": 2,
+     "clock": 0,
+     "op": null,
+     "role": "info",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 3,
+     "clock": 2,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 4,
+     "clock": 4,
+     "op": null,
+     "role": "branch_create",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 5,
+     "clock": 6,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 6,
+     "clock": 8,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 7,
+     "clock": 10,
+     "op": "merge",
+     "role": "step",
+     "step": 2,
+     "timeout": 120
+    },
+    {
+     "call": 8,
+     "clock": 12,
+     "op": "commit",
+     "role": "step",
+     "step": 3,
+     "timeout": 120
+    },
+    {
+     "call": 9,
+     "clock": 14,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 10,
+     "clock": 16,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 4,
+     "timeout": 120
+    },
+    {
+     "call": 11,
+     "clock": 18,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    }
+   ],
+   "id": "c00",
+   "import_exit": 0,
+   "seed": 31200000,
+   "song": "main-01",
+   "steps": [
+    [
+     "branch_commit",
+     "main-01"
+    ],
+    [
+     "merge",
+     "main-01"
+    ],
+    [
+     "commit",
+     "main-20"
+    ],
+    [
+     "branch_commit",
+     "main-01"
+    ]
+   ]
+  },
+  {
+   "calls": [
+    {
+     "call": 12,
+     "clock": 20,
+     "op": null,
+     "role": "info",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 13,
+     "clock": 22,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 14,
+     "clock": 24,
+     "op": null,
+     "role": "branch_create",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 15,
+     "clock": 26,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 16,
+     "clock": 28,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 17,
+     "clock": 30,
+     "op": "merge",
+     "role": "step",
+     "step": 2,
+     "timeout": 120
+    },
+    {
+     "call": 18,
+     "clock": 32,
+     "op": "commit",
+     "role": "step",
+     "step": 3,
+     "timeout": 120
+    },
+    {
+     "call": 19,
+     "clock": 34,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 20,
+     "clock": 36,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 4,
+     "timeout": 120
+    },
+    {
+     "call": 21,
+     "clock": 38,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    }
+   ],
+   "id": "c01",
+   "import_exit": 0,
+   "seed": 31200001,
+   "song": "main-02",
+   "steps": [
+    [
+     "branch_commit",
+     "main-02"
+    ],
+    [
+     "merge",
+     "main-02"
+    ],
+    [
+     "commit",
+     "main-09"
+    ],
+    [
+     "branch_commit",
+     "main-02"
+    ]
+   ]
+  },
+  {
+   "calls": [
+    {
+     "call": 22,
+     "clock": 40,
+     "op": null,
+     "role": "info",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 23,
+     "clock": 42,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 24,
+     "clock": 44,
+     "op": null,
+     "role": "branch_create",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 25,
+     "clock": 46,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 26,
+     "clock": 48,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 27,
+     "clock": 50,
+     "op": "merge",
+     "role": "step",
+     "step": 2,
+     "timeout": 120
+    },
+    {
+     "call": 28,
+     "clock": 52,
+     "op": "commit",
+     "role": "step",
+     "step": 3,
+     "timeout": 120
+    },
+    {
+     "call": 29,
+     "clock": 54,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 30,
+     "clock": 56,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 4,
+     "timeout": 120
+    },
+    {
+     "call": 31,
+     "clock": 58,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    }
+   ],
+   "id": "c02",
+   "import_exit": 0,
+   "seed": 31200002,
+   "song": "main-03",
+   "steps": [
+    [
+     "branch_commit",
+     "main-03"
+    ],
+    [
+     "merge",
+     "main-03"
+    ],
+    [
+     "commit",
+     "main-07"
+    ],
+    [
+     "branch_commit",
+     "main-03"
+    ]
+   ]
+  },
+  {
+   "calls": [
+    {
+     "call": 32,
+     "clock": 60,
+     "op": null,
+     "role": "info",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 33,
+     "clock": 62,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 34,
+     "clock": 64,
+     "op": null,
+     "role": "branch_create",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 35,
+     "clock": 66,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 1,
+     "timeout": 120
+    },
+    {
+     "call": 36,
+     "clock": 68,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 37,
+     "clock": 70,
+     "op": "merge",
+     "role": "step",
+     "step": 2,
+     "timeout": 120
+    },
+    {
+     "call": 38,
+     "clock": 72,
+     "op": "commit",
+     "role": "step",
+     "step": 3,
+     "timeout": 120
+    },
+    {
+     "call": 39,
+     "clock": 74,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    },
+    {
+     "call": 40,
+     "clock": 76,
+     "op": "branch_commit",
+     "role": "step",
+     "step": 4,
+     "timeout": 120
+    },
+    {
+     "call": 41,
+     "clock": 78,
+     "op": null,
+     "role": "accept_show",
+     "step": null,
+     "timeout": 120
+    }
+   ],
+   "id": "c03",
+   "import_exit": 0,
+   "seed": 31200003,
+   "song": "main-04",
+   "steps": [
+    [
+     "branch_commit",
+     "main-04"
+    ],
+    [
+     "merge",
+     "main-04"
+    ],
+    [
+     "commit",
+     "main-05"
+    ],
+    [
+     "branch_commit",
+     "main-04"
+    ]
+   ]
+  }
+ ],
+ "catalog_call": 1,
+ "clock": [
+  1000.1746882226596,
+  1000.7539504923685,
+  1000.8734324866265,
+  1001.3110817942058,
+  1001.4079336916337,
+  1001.5940262333447,
+  1002.1935469298842,
+  1002.3587156274231,
+  1002.7617432667128,
+  1003.0642668362376,
+  1003.3634896733636,
+  1003.6857301550026,
+  1003.8414571182361,
+  1004.3482438187342,
+  1004.4475049116265,
+  1004.6263055393458,
+  1004.6873007577691,
+  1004.8840228613209,
+  1005.1582379859494,
+  1005.7043733511758,
+  1005.9628648326387,
+  1006.0754168426432,
+  1006.2675130309608,
+  1006.8628943493499,
+  1006.947593123736,
+  1007.3386855028012,
+  1007.5961483266336,
+  1008.0096120710201,
+  1008.245753293951,
+  1008.6759686083343,
+  1008.9996379025788,
+  1009.4069846536298,
+  1009.9527408816324,
+  1010.3225859813394,
+  1010.450761869801,
+  1010.5361672932697,
+  1011.1064955819486,
+  1011.4252623385726,
+  1011.5818820373617,
+  1012.1522064159949,
+  1012.5206353980511,
+  1012.9715532009617,
+  1013.5060810279774,
+  1013.7131903046038,
+  1013.9593735108958,
+  1014.4923155882968,
+  1014.6165522412006,
+  1015.0869146558491,
+  1015.1906037254666,
+  1015.6202034171898,
+  1016.0563833955632,
+  1016.6288832482217,
+  1017.1428043795796,
+  1017.469796151808,
+  1017.6285026370634,
+  1017.761090564611,
+  1018.1018866717124,
+  1018.432271622882,
+  1018.5215530805034,
+  1019.0683244270665,
+  1019.3974039041992,
+  1019.8331160312121,
+  1020.0040912975294,
+  1020.1882287536436,
+  1020.2447826513719,
+  1020.4835598538953,
+  1020.6803231180485,
+  1020.9631941393053,
+  1021.2205034678025,
+  1021.7293773815225,
+  1022.2696846252817,
+  1022.4160726695764,
+  1022.6840178382201,
+  1022.8254177474996,
+  1023.2401620308975,
+  1023.826327071734,
+  1023.9873216140138,
+  1024.4588827209666,
+  1024.6739073354056,
+  1024.7311770299725
+ ],
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   7
+  ]
+ },
+ "entry": "E08",
+ "has_workspace_import": true,
+ "histories": [],
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1"
+}

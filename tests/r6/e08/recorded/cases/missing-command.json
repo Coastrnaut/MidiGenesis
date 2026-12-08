@@ -1,0 +1,7 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E08", "case": "missing-command", "origin": "tests/r6/r7/equiv_m6.py --entry E08 (M6 harness, fixed clock stream, planted root of development songs) scenario 0005", "root": "default", "args": ["--mode", "dry"], "overrides": {"N_HISTORIES": 30, "N_CALIBRATION": 4, "SEED": 31100000, "CAL_SEED": 31200000, "RETRY_WAIT": 0.0}, "captured_exit": 0,
+ "files": [
+  {"path": "attempts.jsonl", "blob": "feecb455424ed706.jsonl", "sha256": "feecb455424ed706556f7370a15093bf9c8f8991d0365122d175e6aebc1cdc0a"},
+  {"path": "recorded/call-0001.json", "blob": "f2276da4c7f10e9e.json", "sha256": "f2276da4c7f10e9e875f202adcd6eaa8facd8b9e301b1a965e8c6e889d8ef66d"},
+  {"path": "recorded/index.jsonl", "index": "9f768f56c45388f3.jsonl", "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea"},
+  {"path": "steps.json", "blob": "85611d40b6006ae8.json", "sha256": "85611d40b6006ae811125cdfc3dfa81c40ebf4ed6dda22cac7c144267ac56f10"}
+ ]}

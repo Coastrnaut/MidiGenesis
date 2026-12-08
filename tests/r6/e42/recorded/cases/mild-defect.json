@@ -1,0 +1,20 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E42", "case": "mild-defect", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario mild-defect", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "perfect",
+ "files": [
+  {"path": "cells/offline/main-03-p02/plan.mgl", "blob": "730da1fe427f21eb.mgl", "sha256": "730da1fe427f21ebd12f2a5d74e271a2c797acfb0d1290166e40564254697cdb"},
+  {"path": "cells/offline/main-03-p03/plan.mgl", "blob": "730da1fe427f21eb.mgl", "sha256": "730da1fe427f21ebd12f2a5d74e271a2c797acfb0d1290166e40564254697cdb"},
+  {"path": "cells/offline/main-03-p08/plan.mgl", "blob": "730da1fe427f21eb.mgl", "sha256": "730da1fe427f21ebd12f2a5d74e271a2c797acfb0d1290166e40564254697cdb"},
+  {"path": "cells/offline/main-09-p06/plan.mgl", "blob": "b0632dc27834cd49.mgl", "sha256": "b0632dc27834cd49c1b9fa504c500c9b95ef645d8ca519d2b35c640e93485785"},
+  {"path": "cells/offline/main-09-p10/plan.mgl", "blob": "b0632dc27834cd49.mgl", "sha256": "b0632dc27834cd49c1b9fa504c500c9b95ef645d8ca519d2b35c640e93485785"},
+  {"path": "cells/offline/main-10-p09/plan.mgl", "blob": "a351fbeac4972ab6.mgl", "sha256": "a351fbeac4972ab605eb27b043ea0ef37388e25c3b494f80e6829890069019e3"},
+  {"path": "cells/offline/main-11-p01/plan.mgl", "blob": "002abf3d425069af.mgl", "sha256": "002abf3d425069af821456be000bdd37c9b353161e92bf73d3d13c75854546c7"},
+  {"path": "cells/offline/main-11-p02/plan.mgl", "blob": "002abf3d425069af.mgl", "sha256": "002abf3d425069af821456be000bdd37c9b353161e92bf73d3d13c75854546c7"},
+  {"path": "cells/offline/main-11-p03/plan.mgl", "blob": "002abf3d425069af.mgl", "sha256": "002abf3d425069af821456be000bdd37c9b353161e92bf73d3d13c75854546c7"},
+  {"path": "cells/offline/main-11-p08/plan.mgl", "blob": "002abf3d425069af.mgl", "sha256": "002abf3d425069af821456be000bdd37c9b353161e92bf73d3d13c75854546c7"},
+  {"path": "cells/offline/main-12-p02/plan.mgl", "blob": "cf0402ec230a48a2.mgl", "sha256": "cf0402ec230a48a24a46d29aa105ed22eea0679d4b03fd9e3299645ea23e764b"},
+  {"path": "cells/offline/main-12-p04/plan.mgl", "blob": "cf0402ec230a48a2.mgl", "sha256": "cf0402ec230a48a24a46d29aa105ed22eea0679d4b03fd9e3299645ea23e764b"},
+  {"path": "cells/offline/main-13-p06/plan.mgl", "blob": "58448e1f3353c1f4.mgl", "sha256": "58448e1f3353c1f4f2c82ceb56ea940cad7d82af5b6bc1e7a390ae0c6ec54854"},
+  {"path": "cells/offline/main-13-p07/plan.mgl", "blob": "58448e1f3353c1f4.mgl", "sha256": "58448e1f3353c1f4f2c82ceb56ea940cad7d82af5b6bc1e7a390ae0c6ec54854"},
+  {"path": "cells/offline/main-13-p10/plan.mgl", "blob": "58448e1f3353c1f4.mgl", "sha256": "58448e1f3353c1f4f2c82ceb56ea940cad7d82af5b6bc1e7a390ae0c6ec54854"},
+  {"path": "cells/offline/main-15-p03/plan.mgl", "blob": "5c37eec408ad05a8.mgl", "sha256": "5c37eec408ad05a847912dbcb62fd4228ba0eaae5c13c4855d5e8a24085077be"},
+  {"path": "cells/offline/main-15-p06/plan.mgl", "blob": "5c37eec408ad05a8.mgl", "sha256": "5c37eec408ad05a847912dbcb62fd4228ba0eaae5c13c4855d5e8a24085077be"}
+ ]}

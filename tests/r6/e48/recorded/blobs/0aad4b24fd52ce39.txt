@@ -1,0 +1,1 @@
+The harmony.scale_alignment of main-17 is 0.940. The harmony.chord_tone_ratio of main-17 is 1.000. The harmony.dissonance_rate of main-17 is 0.001. The harmony.cadence_strength of main-17 is 0.000. The harmony.harmonic_rhythm_regularity of main-17 is 1.000.

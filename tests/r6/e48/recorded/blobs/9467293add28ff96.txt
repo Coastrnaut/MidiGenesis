@@ -1,0 +1,1 @@
+main-05 reaches 16.1% on texture.empty_beat_rate.

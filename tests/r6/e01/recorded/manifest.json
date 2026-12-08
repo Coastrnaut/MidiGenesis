@@ -1,0 +1,229 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E01",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-978/979): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/057ce6f199f26d4e.json",
+   "sha256": "057ce6f199f26d4ef6bd02fdfcd4c25b58df2aff334aa5e178fa95c47baaac8a",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/07484291d6d82306.jsonl",
+   "sha256": "07484291d6d823063b2788b4f12f670e7cbe8db8c4b0c0e7cef192c721032e66",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/1810d5fd6b817834.json",
+   "sha256": "1810d5fd6b817834cb8453ec7e4a1d6b16301dc6e0c3f05537464ddd67fa26de",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/1efaf473bdf4e299.json",
+   "sha256": "1efaf473bdf4e299bee66a11d9fec147afe815dc5ad6fd5e970def89e15e0307",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/1f83c381698aa6e4.json",
+   "sha256": "1f83c381698aa6e41e877f052d03df390dc6a76ad7032d52c189f69b3d2fc4a6",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/1f8a4c60492a5fee.json",
+   "sha256": "1f8a4c60492a5fee71b1d18f7009c1f8bf62b0fea50e162dbe09ab4128e9f987",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/203ed1223e2ecd58.json",
+   "sha256": "203ed1223e2ecd58809956174b3348856541498f27cc12cf53fca08f2fb1b653",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/2a0b783a6c467503.json",
+   "sha256": "2a0b783a6c467503c04f8f503a54210cc9380c974e0c17fcb5cfd7a6e4d48790",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/3013fbe88bc0dada.json",
+   "sha256": "3013fbe88bc0dada3c31a66f9f692ebdc58620bfe2439165f908e78942144b27",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/36a4e4a8a23bd037.json",
+   "sha256": "36a4e4a8a23bd037d3cdefb159f75c060cbb725a22f1b45b7b476d66446f6073",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/3b52d9cf301f7f64.json",
+   "sha256": "3b52d9cf301f7f64860bc854fc2a7eaef4084debe489ddd7923c80e37c747e9e",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/3d076aa8df682369.json",
+   "sha256": "3d076aa8df6823690144e4af2daf65749cbe1cdb4795f4a32ba1edc6878d82a8",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/45c5e1fb0c689309.jsonl",
+   "sha256": "45c5e1fb0c6893093db255d9b55aee216a48589a75cd1faf461b19a119172f3e",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/5188947ff6c821bc.json",
+   "sha256": "5188947ff6c821bc0f1308abc0967bef1b0596d68a51132dc01b3627e2b77359",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/526df5eed8f56948.json",
+   "sha256": "526df5eed8f56948852335d2cf6e9e34d2f705b9c84e1f0f4fa26a095fa1f8c1",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/6439cc32d18519e5.json",
+   "sha256": "6439cc32d18519e57c3b78d337cce7cd51a6a05959b7291241afd43c9e32c21f",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/6c3cebbf172c7100.json",
+   "sha256": "6c3cebbf172c7100e40d27d3acba273fd5c95c7726da009c33a0693818849b99",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/722c97b226f56cfd.json",
+   "sha256": "722c97b226f56cfd666d165676c00b55748cd47d6bc04901ddee14f3ec05a372",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/8b85177f9197e357.json",
+   "sha256": "8b85177f9197e357b06c393197b3493bb158af0b12ed39a081b15f7570b60fa4",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/95bbff8310046427.json",
+   "sha256": "95bbff83100464273bdd94724ccbd69a150b8f5888a9fdf55b11680419f90097",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/a1e7d1437472aeae.jsonl",
+   "sha256": "a1e7d1437472aeaeca71679e1c1a334eed5cedd932142ad5978c99bcce75a8a0",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/a47b6e7bc34aac9a.jsonl",
+   "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/ccdd5ca6e3606758.json",
+   "sha256": "ccdd5ca6e3606758a6194cca1c05a707770093b76c553dea635227736db604bd",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/cd1db3387eda1bcc.json",
+   "sha256": "cd1db3387eda1bcc7764ef768af72f65e9396d4bfafc49f88c832a42b6dc1d19",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/d936666b327ff3e6.json",
+   "sha256": "d936666b327ff3e6c1a1c6e9a9fa7f45f06a3b27f5bdfea1d76659362c69fe18",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/e3b0c44298fc1c14.jsonl",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "blobs/e9f7a956d19d1dc3.json",
+   "sha256": "e9f7a956d19d1dc32dd4e1a31fa8ad1e0b0dc86d2ab2ab74893e694c2eaab539",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) (planted run of the old simulated studio scenario as the step list records it; smf diff replies from the real studio on the old planted SMF files)"
+  },
+  {
+   "path": "cases/core-crash.json",
+   "sha256": "61fb1bdf11cbbdbd550fea931cc97e892da544586ecea99aafe983ce98d804cc",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/core-differs.json",
+   "sha256": "6c7c88cb1a16b3f0b735d5971b28926a1088cc568c7d147f90f51809fa7168ed",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/fp-fast-differs.json",
+   "sha256": "e00d066f2d26c72e71a9ca641e8a17256ee3d7771429ddf52d9e92b4daf37a48",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/identical.json",
+   "sha256": "8d4fb4061718b8a4021d79cd486cba0ddc07fbb41768bb0e7c05030636084161",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/locale-differs.json",
+   "sha256": "0844b25520c6df12431852738bc1622c1990f27a5cbad8fcf790e0841a7f7018",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/metric-differs.json",
+   "sha256": "04b8d0de39e8b4037985342ff3968e3db56fa0377968f1ff6bbc1dabc0b835fd",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/no-fp-fast-tree.json",
+   "sha256": "2459f98271c06115f6bc21e909e33e25263d0996ec321e6c3725a40d963bc696",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/no-snapshot-command.json",
+   "sha256": "a35ff842566cf751ea0e21c224bd955f96d476c9e7f8970b3b9c909f7cd8f20e",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/release-only.json",
+   "sha256": "8a7747b74d75a0420c274ffec9931fe8510472636c016014050b569b780e8b02",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  },
+  {
+   "path": "cases/repeat-differs.json",
+   "sha256": "967b5d3e0d6bf42799d7b10b8977139954b769e62b579abcae6f415a31d7c97c",
+   "class": "P",
+   "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario (case file)"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E15", "case": "leak", "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario 0004", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "design",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "23fbacfe4b9eb04f.jsonl", "sha256": "23fbacfe4b9eb04fe69ecbac5ac45f834b44cdd5e77d04eb4ca09fd4f127bcc5"},
+  {"path": "recorded/call-0006.json", "blob": "73ee10827949eb54.json", "sha256": "73ee10827949eb549ed32d69e2e7cbb9b5fb77f515f1d814af283cd7dd9a2447"}
+ ]}

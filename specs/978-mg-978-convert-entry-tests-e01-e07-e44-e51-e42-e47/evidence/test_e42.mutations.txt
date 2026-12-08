@@ -1,0 +1,11 @@
+# MG-978 E42 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of the old
+# test with one planted input literal changed, or the oracle analysis copy with one constant changed. New side: the
+# converted test with the same change through --case-alias (the recorded run of the matching planted case) or
+# --plant-override (the same constant through the test overrides). Both sides must fail every mutation.
+copy: tests/r6/e42,tests/r6/runner,tests/r6/metamorphic,scripts/experiments
+e42-base|baseline||||
+settings-inv-1|mutation|oracle/scripts/experiments/e42/analysis.py|THRESHOLD = 0.90|THRESHOLD = 0.95|--plant-override THRESHOLD=0.95
+perfect-inv-1|mutation|tests/r6/e42/test_e42.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(tempo_template="syn_tempo_unit")  # US1-1|--case-alias perfect=tempo-defect
+planted-inv-1|mutation|tests/r6/e42/test_e42.py|res, _, outs = run(tempo_template="syn_tempo_unit")  # US1-2|res, _, outs = run()  # US1-2|--case-alias tempo-defect=perfect
+planted-inv-2|mutation|tests/r6/e42/test_e42.py|res, _, _ = run(drop_template="syn_lex_melody")  # US1-3: a mild defect|res, _, _ = run()  # US1-3: a mild defect|--case-alias mild-defect=perfect
+planted-inv-3|mutation|tests/r6/e42/test_e42.py|res, sim, outs = run(fail={"main-03-p01"}, crash={"main-05-orig"})  # edge cases|res, sim, outs = run()  # edge cases|--case-alias parse-failure-and-crash=perfect

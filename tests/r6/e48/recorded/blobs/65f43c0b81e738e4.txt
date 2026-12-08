@@ -1,0 +1,1 @@
+In main-10, the song.melody_fit_section_min figure of 1.00 is located in bars 3-10.

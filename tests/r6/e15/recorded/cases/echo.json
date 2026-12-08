@@ -1,0 +1,10 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E15", "case": "echo", "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario 0006", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "design",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "ff9a0dded7be7625.jsonl", "sha256": "ff9a0dded7be762596690962a690df4fd2b9ea4ba20a21c0a2d4c931145eff85"},
+  {"path": "recorded/call-0002.json", "blob": "a86a170637affc37.json", "sha256": "a86a170637affc371199efa738d1f44f69bfd90bb2c142aa4a736c614332cd76"},
+  {"path": "recorded/call-0003.json", "blob": "ea31cbad5e3f10eb.json", "sha256": "ea31cbad5e3f10eb76c140727d03de98884c78546cae44207692499a4026a09a"},
+  {"path": "recorded/call-0004.json", "blob": "414769f677aa4e06.json", "sha256": "414769f677aa4e06ecfa2f0ca673fc12b09f51d510a7564e3996a6a8d0021a5b"},
+  {"path": "recorded/call-0005.json", "blob": "fa06aa1f8888606e.json", "sha256": "fa06aa1f8888606e7d500809c64bb70254c57b7782fa81f9e7b6659f2bc781b3"},
+  {"path": "recorded/call-0006.json", "blob": "14f17a62bf24ffe7.json", "sha256": "14f17a62bf24ffe77c33030795af991a2c3b54b51972f5366b1c9ab93cec0909"},
+  {"path": "recorded/call-0007.json", "blob": "fd2c7f1aac740500.json", "sha256": "fd2c7f1aac7405008ab097b6d0faeb7c4ddd78553f82e34ebec0f1e53c173d40"}
+ ]}

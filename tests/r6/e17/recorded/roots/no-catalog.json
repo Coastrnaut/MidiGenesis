@@ -1,0 +1,127 @@
+{
+ "schema": "mg.r7.entry_root/1",
+ "entry": "E17",
+ "root": "no-catalog",
+ "files": [
+  {
+   "path": "tests/fixtures/r6/main/songs/main-01.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-02.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-03.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-04.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-05.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-06.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-07.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-08.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-09.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-10.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-11.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-12.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-13.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-14.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-15.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-16.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-17.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-18.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-19.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-20.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-21.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-22.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-23.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  },
+  {
+   "path": "tests/fixtures/r6/main/songs/main-24.mgl",
+   "blob": "1c35ed011fba4a13.mgl",
+   "sha256": "1c35ed011fba4a135e6f46098f18984fff9607ad2f1c1ef92545225b2b2fb3f6"
+  }
+ ]
+}

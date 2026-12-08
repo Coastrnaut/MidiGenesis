@@ -1,0 +1,1 @@
+It looks like 0.714 for hook distinctiveness, in bars 25-32 of main-13.

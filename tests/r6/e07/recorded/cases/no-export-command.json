@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E07", "case": "no-export-command", "origin": "research.r6_e07 (MG-978 planted scenario of the old simulated studio) scenario no-export-command", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "71a78d16d1cd7fcd.json", "sha256": "71a78d16d1cd7fcde9159a30cbc0c940ca9c3e7f414be9761b463f17f3d036c0"},
+  {"path": "recorded/index.jsonl", "index": "a47b6e7bc34aac9a.jsonl", "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c"},
+  {"path": "steps.json", "blob": "c97bbc57d7f63c76.json", "sha256": "c97bbc57d7f63c76169ddd1002adfe2bf1d2eada0734504687e90e15aedb59ef"}
+ ]}

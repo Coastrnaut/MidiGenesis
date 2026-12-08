@@ -1,0 +1,337 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E15",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-976..982): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/0dd8436940ab4003.jsonl",
+   "sha256": "0dd8436940ab400358627d0079b465c012c200ce67baca65bba8b44b49d30005",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/14f17a62bf24ffe7.json",
+   "sha256": "14f17a62bf24ffe77c33030795af991a2c3b54b51972f5366b1c9ab93cec0909",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1de683374adec003.md",
+   "sha256": "1de683374adec003a7c20b3928750095a8edf854c3196bcdf7246a9aafb33bb5",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/23fbacfe4b9eb04f.jsonl",
+   "sha256": "23fbacfe4b9eb04fe69ecbac5ac45f834b44cdd5e77d04eb4ca09fd4f127bcc5",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/29ed7e40c1bd130a.json",
+   "sha256": "29ed7e40c1bd130ae981f70fa321df3b0a59768a9bcfc8515e94abd2ec2a6e2f",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2bfcf2c4db6719a6.mgl",
+   "sha256": "2bfcf2c4db6719a677971b8d655951d0cf26bcd2ec2b800f06c89af7014dbc6c",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/38997c4448ae8abe.json",
+   "sha256": "38997c4448ae8abe12cb8606ec99cab85db60bd718d7d28a6ec037302e6d1372",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/414769f677aa4e06.json",
+   "sha256": "414769f677aa4e06ecfa2f0ca673fc12b09f51d510a7564e3996a6a8d0021a5b",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/44165e96118f02bf.json",
+   "sha256": "44165e96118f02bfaadcbd25a2f52c2fc3846135a65f06dee2353aac9fba015d",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/492d5dda812b9434.json",
+   "sha256": "492d5dda812b943484960de6ca7b505473af4277ac826dd9477b7b02011109bb",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4c1b77537e7a0c79.jsonl",
+   "sha256": "4c1b77537e7a0c7944615fc9f6761738f9346fcbced35aadeaa575df8ada47f2",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5cc1c31cf8c0d963.md",
+   "sha256": "5cc1c31cf8c0d963a8a5988baef31a3c962da474cd8aa21f40f56860aa54da88",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5cf2800c066398c9.json",
+   "sha256": "5cf2800c066398c9db1673278f7e6064621f6de105b3a74dafef06206bef32c1",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5f34329458bf67c8.jsonl",
+   "sha256": "5f34329458bf67c8ee9355144c2af2e437a39c527458c164942ba3a0f377b3f4",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5fc7b9f4c7f0df2d.json",
+   "sha256": "5fc7b9f4c7f0df2de2bea3b26a684b2e2e9fe2748f8a37097da9f09404f802a2",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/62aa24981e2395f2.json",
+   "sha256": "62aa24981e2395f29d7de772227c58844a1759f3f055bb76156f315ce1898fa9",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6c41bf9704321f92.json",
+   "sha256": "6c41bf9704321f92f7f77e3b666ea145a21bec55a9770d1c010510f432312aaa",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6ca18e0ae7a3c769.json",
+   "sha256": "6ca18e0ae7a3c76942998b8e97430351028f539b76761a0c5a47b58259fead02",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/73ee10827949eb54.json",
+   "sha256": "73ee10827949eb549ed32d69e2e7cbb9b5fb77f515f1d814af283cd7dd9a2447",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/74a9e3c3c499fad5.jsonl",
+   "sha256": "74a9e3c3c499fad549cb923a20557a3c3aee8d09caeed17c7795e1f351791069",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7a385271fc06c802.jsonl",
+   "sha256": "7a385271fc06c8021f73561d3ab07a08c80c5b5cb91780814db309b72def327b",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7c092139497c0ba5.mgl",
+   "sha256": "7c092139497c0ba53c91f24d38d3051bc73b54dff346f509988dd46402d34c49",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7e96cbc6c0a8a230.jsonl",
+   "sha256": "7e96cbc6c0a8a23013e34970aa73dcb690df46ca2c87153153eedc07e56e56e3",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8842ffc22a2ab509.json",
+   "sha256": "8842ffc22a2ab50935cfeb90aca3d6542bfaf901c9c2cf77cae83c62d51686ff",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a86a170637affc37.json",
+   "sha256": "a86a170637affc371199efa738d1f44f69bfd90bb2c142aa4a736c614332cd76",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aaf152c8d5e8e853.jsonl",
+   "sha256": "aaf152c8d5e8e853330057fa2b42a8cca2c64c153a30c653faa71aeeadaa390f",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ad90750b3e318407.json",
+   "sha256": "ad90750b3e318407ad9a4c155ac264e153cbdb0138fa50bf014a26f18b13629c",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b0af763ec8fe233d.json",
+   "sha256": "b0af763ec8fe233d722a5de1e089a95285b35c5656f42cbb90327b22919e5952",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b29e886ef51e72f2.json",
+   "sha256": "b29e886ef51e72f29df2c13e4ba849e215c95a62571feb331eb36611314b1935",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b8a52b1237be09a3.json",
+   "sha256": "b8a52b1237be09a343bc8ae529fcc0d3b678eee4d5dfe4b579bda5850f534f99",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ba85d6471b74f342.jsonl",
+   "sha256": "ba85d6471b74f34296e13753e7252888602c5ae83f31b250a9720d8e965cf806",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c8eb9d3607560718.jsonl",
+   "sha256": "c8eb9d3607560718823dbb02503c7d44ab1ba643ab7314e123b0103ae30df6ed",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c917487fb3597285.json",
+   "sha256": "c917487fb3597285b82324817428544583617d456bdc278ba9311555165b8bec",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d18411a4f0f0287b.mgl",
+   "sha256": "d18411a4f0f0287b8a496360746e88c1403cbb593ca5c6503216e0e1dab5998e",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d19af461e3c14ba4.json",
+   "sha256": "d19af461e3c14ba427522b3619839c63b16810c60871c795594ac9669037823e",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d439f95138812f70.mgl",
+   "sha256": "d439f95138812f704806090e533947d30f927d24bf5a18d8dd8bde3f92101e88",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d898a08ee729d629.json",
+   "sha256": "d898a08ee729d62968023649a58ee9bd4eca587c07ba9f7a448f61d29bfe5d9d",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e8c9fff9d8b3233b.json",
+   "sha256": "e8c9fff9d8b3233b948eca9300a65c316f11379af24319a8c0baa93b44831e26",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ea31cbad5e3f10eb.json",
+   "sha256": "ea31cbad5e3f10eb76c140727d03de98884c78546cae44207692499a4026a09a",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ed8cb180e71953fd.jsonl",
+   "sha256": "ed8cb180e71953fd6bc54e7cb22b54ec1e0ba83e0badffc3f7ba5e78d74479d3",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f81a2cfdb4085439.jsonl",
+   "sha256": "f81a2cfdb4085439ab21f31b06f915f50764100e03e098cba8d7114b2f193d94",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fa06aa1f8888606e.json",
+   "sha256": "fa06aa1f8888606e7d500809c64bb70254c57b7782fa81f9e7b6659f2bc781b3",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fd2c7f1aac740500.json",
+   "sha256": "fd2c7f1aac7405008ab097b6d0faeb7c4ddd78553f82e34ebec0f1e53c173d40",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff9a0dded7be7625.jsonl",
+   "sha256": "ff9a0dded7be762596690962a690df4fd2b9ea4ba20a21c0a2d4c931145eff85",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/bound.json",
+   "sha256": "c6d3f1fd868cc26d12198cb29b90225a2cf9ce45abe96aa6ad767a3d461ae145",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/design.json",
+   "sha256": "5a005db607588058881a6e36b4fafe0517f79d398b7698f3b8b71d6413022e49",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/echo.json",
+   "sha256": "786480b11e457f764865d629ce2b7ec9c7f8c4fe81b80b0505544c9abb027174",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/endpoint.json",
+   "sha256": "89d14115f0db2f45757153e0adc08e512358d9909020b80b9292d967937779f6",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/leak.json",
+   "sha256": "7cd86184892bd6fa62980654c97ac28a7e22a563f6024fe26e6540fce90d5921",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/no-categories.json",
+   "sha256": "3c8bb20ece1257c6dfaa9247777bf04a7e0c760a62664a546334cd2e3c3f0e81",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/no-flow-endpoint.json",
+   "sha256": "f57256f51d76059fcea8226228b741e8aea9d79d6ef2aab92919a47047c36852",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/no-flow.json",
+   "sha256": "b3f235a3a7be6855b69edf5e57293c52c1783fa2f32b0b2190776270ad7c8434",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/no-mock.json",
+   "sha256": "3d7e2a5b58fc3454d1cead1663bf375bdc80d1ce4c4fb646fabadadddb976aef",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "cases/poll-error.json",
+   "sha256": "9cf85e1a89b51f62f845075c36ddbadfb22fc211c1b9d90c68cb7037636a9fbb",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  },
+  {
+   "path": "roots/default.json",
+   "sha256": "bff0f7b9ced6fe6b1cc9756960b06f0de1e0fd16c927c547f3c0a72c3355d6d9",
+   "class": "P",
+   "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario (case file)"
+  }
+ ]
+}

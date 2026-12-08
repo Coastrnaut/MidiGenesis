@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E64", "case": "no-catalog", "origin": "tests/r6/e64/test_e64.py (old simulated studio; plan text, SMF dump/write and lab perturb by the slot Release studio) scenario no-catalog", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"], "KINDS": {"displace": {"expected": ["sim.out_of_scale"], "strengths": [0.05, 0.15, 0.3], "what": "share of pitched non-drum notes moved by -2, -1, +1 or +2 semitones"}, "jitter": {"expected": ["sim.off_grid", "sim.flat"], "strengths": [0.041666666666666664, 0.08333333333333333, 0.16666666666666666], "what": "largest onset shift in quarter notes (uniform, durations kept, never before 0)"}, "transpose": {"expected": ["sim.top_mean"], "strengths": [1, 3, 6], "what": "semitones up for every note of the highest pitched non-drum track"}}}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "893cdbe434ba4182.json", "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1"},
+  {"path": "recorded/index.jsonl", "index": "a47b6e7bc34aac9a.jsonl", "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c"},
+  {"path": "steps.json", "blob": "0d2cd59af45431db.json", "sha256": "0d2cd59af45431dbece7a46997ef5a0098af56e50ae24bc9d4b7353dc64c73ed"}
+ ]}

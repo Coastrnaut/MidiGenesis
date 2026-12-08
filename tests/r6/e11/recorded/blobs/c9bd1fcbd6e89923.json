@@ -1,0 +1,1 @@
+{"ok": true, "result": {"objectives": [{"metric": "m.a", "sense": "more", "weight": 1.0}, {"metric": "m.b", "sense": "less", "weight": 1.0}, {"metric": "m.c", "sense": "target", "weight": 1.0}], "missing_objectives": [], "ranking": {"order": []}}}

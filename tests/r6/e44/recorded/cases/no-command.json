@@ -1,0 +1,6 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E44", "case": "no-command", "origin": "research.r6_e44 (MG-978 planted scenario of the old simulated studio) scenario no-command", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 300, "NULL_SHUFFLES": 40}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "b3bd368426e5671d.json", "sha256": "b3bd368426e5671d6a3cbd2b8386930d9b33e2c0d67e271518572c4d7936cfdf"},
+  {"path": "recorded/index.jsonl", "index": "a47b6e7bc34aac9a.jsonl", "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c"},
+  {"path": "steps.json", "blob": "86760047fae75000.json", "sha256": "86760047fae75000e26f3a495e918c4cfc8c2237a51613f3bc7e87635fb07186"}
+ ]}

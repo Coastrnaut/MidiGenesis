@@ -1,0 +1,75 @@
+{
+ "catalog_call": 1,
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   20261203
+  ]
+ },
+ "entry": "E44",
+ "reals": [
+  {
+   "call": 2,
+   "family": "declared",
+   "seed": 20261203,
+   "unit": "main-01"
+  },
+  {
+   "call": 3,
+   "family": "primary",
+   "seed": 20261203,
+   "unit": "main-01"
+  },
+  {
+   "call": 4,
+   "family": "alternate",
+   "seed": 20261203,
+   "unit": "main-01"
+  },
+  {
+   "call": 5,
+   "family": "contrast",
+   "seed": 20261203,
+   "unit": "main-01"
+  },
+  {
+   "call": 6,
+   "family": "declared",
+   "seed": 20261203,
+   "unit": "main-02"
+  },
+  {
+   "call": 7,
+   "family": "primary",
+   "seed": 20261203,
+   "unit": "main-02"
+  },
+  {
+   "call": 8,
+   "family": "alternate",
+   "seed": 20261203,
+   "unit": "main-02"
+  },
+  {
+   "call": 9,
+   "family": "contrast",
+   "seed": 20261203,
+   "unit": "main-02"
+  }
+ ],
+ "recorded": {
+  "missing_sources": [
+   "ev/MG-286/absent"
+  ],
+  "reason": "recorded sources absent from this checkout (1)",
+  "status": "not_estimable"
+ },
+ "release": true,
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1",
+ "songs": [
+  "main-01",
+  "main-02"
+ ]
+}

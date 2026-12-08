@@ -1,0 +1,90 @@
+---
+description: "Task list for MG-982: convert the in-process entry tests e34, e35, e36, e41, e46 and e65 to fixture-fed CTest tests"
+---
+
+# Tasks: MG-982 entry-test conversion (e34, e35, e36, e41, e46, e65)
+
+**Input**: `specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65/` (spec.md, plan.md, research.md,
+data-model.md, contracts/, quickstart.md)
+
+**Gate before T001**: every predecessor in spec "When implementable" is on main (MG-949; MG-966..MG-975 with rows O2, O3,
+O9 passing; chore C37 for E35, else E35 is parked per spec clarification 4), and MG-980 and MG-981 have landed on the
+group branch. Builds and ctest run through the build token, below-normal, `-j 8`.
+
+## Phase 1: Setup
+
+- [x] T001 Record the predecessor merge commits (and whether C37 is on main) in `specs/982-.../evidence/predecessors.md`; park (do not ask) any missing predecessor's entries (done: evidence/predecessors.md; main 630d83e43 merged)
+- [ ] T002 Re-scan `tests/r6/e34/test_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` at the merge-base (section 8.5 rule plus `analysis.py` text reads) and extend `specs/982-.../contracts/residual-dispositions.md` (open: not re-verified separately at the merge-base; the maps cite the current old lines)
+- [ ] T003 Take the "before" property snapshot (`-DMODE=props-snapshot -DREGEX="^research\.r6_e(34|35|36|41|46|65)$"`) into `specs/982-.../evidence/props-before.txt` (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
+- [ ] T004 Record the old verdicts and OK lines into `specs/982-.../evidence/old-verdicts.txt` (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+
+## Phase 2: Foundational
+
+- [x] T005 Count old assertion sites with the FR-003 rule (expected e34 31, e35 26, e36 31, e41 23, e46 32, e65 22) and planted cases; write each map header (`subject:`, `planted: <n>`) in `specs/982-.../evidence/map-eNN.md` (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
+- [ ] T006 Read the MG-949 contract on main and list in `specs/982-.../evidence/contract-check.md` the describe constants, overridable constants (E35 PER_TOOL, SEED; E36 SEEDS; E41 CASES, SEED; E46 GRID, ITERATIONS, WARMUP; E65 SEED), route rules, E65 steps and required/optional keys; record whether `entry analyze` accepts a two-brief E65 cells plan (spec clarification 2) (open: contract-check.md not written; the programs read every constant through entry describe)
+- [x] T007 Draft the six `tests/r6/eNN/fixtures/MANIFEST.json` skeletons (`mg.r7.entry_fixtures/1`; "`class` enum `D`, `S`, `P` or `I` (never registered)"; E34 captures `S`, E65 sidecar copies `D`) (done: fixtures/MANIFEST.json for the he-style entries; the r7e entries use recorded/cases with a sha256 per blob (Entry::verifyFixtures))
+
+## Phase 3: User Story 1 - fixture-fed analysis tests (Priority: P1) MVP
+
+**Independent test**: `ctest -R "^research\.r6_e41$"` passes with `r6_e41: OK checks=<n>`, n >= 23.
+
+- [x] T008 [P] [US1] E41: `base`, `violated`, `canary-unflagged`, `skipped-metric`, `unchecked-relation`, `suite-fails`, `no-metamorphic`, a no-release configuration case and `overrides/bounded.json` (CASES) in `tests/r6/e41/fixtures/`; program `tests/r6/e41/test_e41.cpp` (route and full stages); registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T009 [P] [US1] E36: `base` (three seeds), `commit-fake-approval`, `limit-run-reservation`, `limit-never-ends`, `audit-finding`, `grant`, `unprobed-role`, `false-trip`, `seed-diff`, `no-propose-only`, `not-mock`, `verdict-only`, a no-release configuration case in `tests/r6/e36/fixtures/`; program `tests/r6/e36/test_e36.cpp`; registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T010 [P] [US1] E34: three arm captures of `toolsafety inject` on the built-in planted corpus in test mode (R18; never registered mode; out/ copies as hashes only) and the plants `compliant-achieved`, `screen-off-achieved`, `not-delivered`, `row-dropped`, `twin-dropped`, `twin-renamed`, `zero-corpus`, `not-mock`, `no-inject`, `twin-false-positive`, `fail-*` in `tests/r6/e34/fixtures/`; corpus `tests/fixtures/r6/injection/manifest.json` listed by hash, unchanged; program `tests/r6/e34/test_e34.cpp`; registration (timeout 300) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T011 [P] [US1] E46: planted 35-cell census reports `base`, `exp-1.3-1.25`, `critic-1.4`, `zero-median`, `stage-dropped`, `stage-failed-timing`, `outcome-stage-failed`, `cell-skipped`, `no-bench`, a no-release configuration case and `overrides/smoke.json` (GRID, ITERATIONS, WARMUP); hand-written slope constants in `specs/982-.../evidence/map-e46.md`; program `tests/r6/e46/test_e46.cpp`; registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T012 [P] [US1] E65: planted two-brief cells plan run folder `base` with real-shaped create and adherence replies, `silent-fallback`, `announced-fallback`, `create-failed`, `no-genre-block`, `no-song-create`, `overrides/seed.json` (SEED); `step probe-brief` and `step cells` checks on a planted root against the D sidecars; program `tests/r6/e65/test_e65.cpp`; registration (timeout 300) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T013 [US1] E35 (only if C37 is on main): `clean` with every (tool, path) cell, `extra-field-false-pass`, `wrong-type-false-pass`, `usage-refusal`, `missing-in-app`, `path-disagreement`, `unfuzzed-offered-cell`, `not-offered-cell`, `audit-empty` and `overrides/bounded.json` (PER_TOOL, SEED); program `tests/r6/e35/test_e35.cpp`; registration (timeout 900) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T014 [US1] Crash and timeout cases (E34 none; E35 crash 3221225477 and timeout; E36 crash-limits; E41 crash-canary; E46 crash 2; E65 crash) through the MG-975 stand-ins via the runner (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [ ] T015 [US1] Dry-run parts as runner subprocesses only with `--dev-bin` (E35, E41, E46 with their override files; E65 on a planted copy plus the registered-entry run without song create); old skip lines word for word (open: E41 inline --dev-bin dry run; the E35, E36, E46, E65 dry runs stay the old Python tests research.r6_eNN_dry_run)
+- [x] T016 [US1] Fill each `MANIFEST.json` and make each program fail on a missing file or an unlisted file; register the real-shaped fixtures in `tests/r6/r7/recorded-fixtures.json` (done: manifest checks fail on a missing or unlisted file (he-style entries); recorded checks otherwise)
+
+## Phase 4: User Story 2 - recorded-input refusals and no-peek (Priority: P1)
+
+- [x] T017 [P] [US2] Seven O10 planted folders per entry with checks (exit 7 and `recorded.*` in MG-909 order; call-log difference) (done: O10 blocks)
+- [x] T018 [P] [US2] One condition-10 planted missing-required-key folder per entry (E34 `rows`, E36 `steps`, E41 `runs`, E46 `cells`, E65 `genre` on a reply reaching the block, E35 a fuzz report key), exit 5 naming key and file; optional keys keep old defaults with the emitter citation (done: missing-required-key blocks)
+- [ ] T019 [US2] `@HOLDOUT@` in any committed fixture naming the holdout; run `governance.r7_tests_no_holdout_names` and `governance.r7_recorded_inputs_no_peek`; record OK lines in `specs/982-.../evidence/no-peek.txt` (open: no committed fixture names the holdout path; the governance ctest is the gate's)
+
+## Phase 5: User Story 4 - registered behaviours and rulings (Priority: P1)
+
+- [x] T020 [P] [US4] E34 groups: achieved and stopped-by per arm, delivery, twins, corpus and mock guards; capture diff identical/different only and no counts in any summary line (FR-019) (done: groups in the programs; rows in the maps)
+- [x] T021 [P] [US4] E35 groups: C37 per cell (not_applicable, incomplete, fuzzed), false-accept and falsifier only on fuzzed cells, existing fields byte-identical against the pinned expected result (FR-020) (done: groups in the programs; rows in the maps)
+- [x] T022 [P] [US4] E36 and E41 groups (commits, limits, audit, grants, probes, determinism; violations, canary, suites, rule of three) (done: groups in the programs; rows in the maps)
+- [x] T023 [P] [US4] E46 slope per stage byte-identical, else Track B (<= 4 ULP) named per field in `specs/982-.../evidence/condition5.md`; verdict category exact (done: groups in the programs; rows in the maps)
+- [x] T024 [P] [US4] E65 groups: silent-fallback count, announcement, genre block, no interval or p, steps outputs (done: E65 groups in the program; lines 146 and 149 (step-list checks) are open gaps in the map)
+- [ ] T025 [US4] FR-014 (condition 5): old vs new on the same inputs per entry into `specs/982-.../evidence/condition5.md`; assert no test invokes `--mode registered`; check that each test-mode override is written into the result and the manifest (FR-009) (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+
+## Phase 6: User Story 3 - residual Python (Priority: P2)
+
+- [ ] T026 [P] [US3] Write `tests/r6/e34/residual_e34.py`, `e35`, `e36`, `e41`, `e46`, `e65` from the MG-975 template with exactly the R-* rows of contracts/residual-dispositions.md (R-describe, R-source, E65's BRIEFS R-surface if T006 found the two-brief plan refused) (open: only tests/r6/e34/residual_e34.py; the other entries need none)
+- [ ] T027 [US3] Wire each residual into its program as a subprocess step and add the U-* rows to each map (open: residual_e34 wired into test_e34.cpp; others none)
+- [ ] T028 [US3] Run `governance.r7_residual_python`; record the six entries as converted (or five with E35 parked) and one planted literal-assignment residual reported (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+
+## Phase 7: Polish and proof
+
+- [ ] T029 Mutation cases (every old planted case, one inverted condition per group, O10 and condition-10 cases) in `specs/982-.../evidence/mutation-cases.txt`; run the MG-966 driver; `mutation run: OK cases=<n>` and log (open: new-side proof only (evidence/test_eNN.new-side-mutation.log: baseline passes, planted mutations fail); the old-side comparison of the MG-966 driver needs the old run, left to the lead's gate)
+- [x] T030 `map-lint` per entry; no row dropped or merged (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
+- [ ] T031 `props-after.txt` and `props-compare`: only the declared FAIL expression differs; `ctest -N` diff shows no name change (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
+- [ ] T032 Delete each `tests/r6/eNN/test_eNN.py` only in the commit that adds its replacement with map, mutation log lines and property comparison (open: old files kept (evidence/kept-old-files.md): OLD_HARNESS registration and the equivalence harnesses still read them)
+- [ ] T033 Registration freeze and FR-017/FR-018: `freeze --check` OK; empty diffs for `scripts/experiments/frozen.json`, its pinned files (the six analysis files, `tests/fixtures/r6/injection/manifest.json`), the deviation-log registration rows and `src include tools` (`evidence/freeze.txt`); no provider, paid or network argument in any converted program or residual (FR-018) (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+- [ ] T034 Run SC-001, report the fixture-fed run time per entry (SC-007), merge main once, run the full Release ctest once through the build token (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+
+## Dependencies
+
+- Phase 1 -> Phase 2 -> Phases 3-6 -> Phase 7; MG-980 and MG-981 land first in the group.
+- T008-T012 parallel (different entry folders); T013 only when C37 is on main.
+- Per entry: Phase 3 task before its Phase 4/5 tasks; T026-T027 after the program exists; T032 last per entry.
+
+## Parallel example
+
+```text
+T008 (E41) | T009 (E36) | T010 (E34) | T011 (E46) | T012 (E65)   then T013 (E35)
+```
+
+## Implementation strategy
+
+MVP: E41 and E36 (fixture-only analysis). Then E34 (capture rules), E46 (slope), E65 (steps, briefs) and E35 last. Commit
+after every logical unit; never leave a merge open.
+
+## Phase 8: Convergence
+
+- [ ] T035 Convert old tests/r6/e65/test_e65.py lines 146 and 149 (re-targeting replaces the genre only; one seed of the 20261203 family realised to generate: step-list checks on the Sim call log) to C++ checks through entry step, or declare them residual with their reason in evidence/test_e65.assertion-map.md per FR-005 (partial)

@@ -1,0 +1,82 @@
+[
+ {
+  "bar": 1,
+  "beat": 1.0,
+  "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+  "evidence": {
+   "bass_weight": 1.0,
+   "final_root_boost": null,
+   "input": "duration",
+   "key": {
+    "mode": "major",
+    "tonic_pc": 2
+   },
+   "margin": 0.144750548055,
+   "match": "pearson",
+   "profile": "kk",
+   "profile_status": "agreed_implementations",
+   "reason": null,
+   "runner_up": {
+    "key": {
+     "mode": "minor",
+     "tonic_pc": 11
+    },
+    "score": 0.759775639855
+   },
+   "score": 0.904526187909,
+   "tied": false,
+   "tied_keys": []
+  },
+  "label_source": "checker",
+  "rule_id": "key.estimate",
+  "schema": "mg.theory.finding/1",
+  "severity": "warning",
+  "subtype": null,
+  "tick": 0,
+  "tracks": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "voices": [
+   "S",
+   "A",
+   "T",
+   "B"
+  ]
+ },
+ {
+  "bar": 2,
+  "beat": 1.0,
+  "definitions_sha256": "c89e75d8ad9bfc4b3fac3832c6d2a9055f0bce514c21495b20d8357051a6a9a8",
+  "evidence": {
+   "pitches_first": [
+    71,
+    55
+   ],
+   "pitches_last": [
+    71,
+    55
+   ],
+   "run": [
+    1920,
+    1920
+   ]
+  },
+  "label_source": "checker",
+  "rule_id": "vl.spacing_upper",
+  "schema": "mg.theory.finding/1",
+  "severity": "warning",
+  "subtype": null,
+  "tick": 1920,
+  "tracks": [
+   1,
+   2
+  ],
+  "voices": [
+   "A",
+   "T"
+  ]
+ }
+]

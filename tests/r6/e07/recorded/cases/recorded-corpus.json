@@ -1,0 +1,18 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E07", "case": "recorded-corpus", "origin": "research.r6_e07 (MG-978 planted scenario of the old simulated studio) scenario recorded-corpus", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0,
+ "files": [
+  {"path": "recorded/call-0001.json", "blob": "196475863fdd9b7c.json", "sha256": "196475863fdd9b7c71ff8a2c6536d010753898f6c662b3f6ee7081b5d58db377"},
+  {"path": "recorded/call-0002.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0003.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0004.json", "blob": "a9016ff1a09d7bb0.json", "sha256": "a9016ff1a09d7bb031fae1a244ac4d3fefab0cb909cbba0b734b43cefbac6cec"},
+  {"path": "recorded/call-0005.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0006.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0007.json", "blob": "a9016ff1a09d7bb0.json", "sha256": "a9016ff1a09d7bb031fae1a244ac4d3fefab0cb909cbba0b734b43cefbac6cec"},
+  {"path": "recorded/call-0008.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0009.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0010.json", "blob": "a9016ff1a09d7bb0.json", "sha256": "a9016ff1a09d7bb031fae1a244ac4d3fefab0cb909cbba0b734b43cefbac6cec"},
+  {"path": "recorded/call-0011.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0012.json", "blob": "63950b7a004c478b.json", "sha256": "63950b7a004c478b096d2f75935f528718979dfd4532600d86a2134d66ffcc88"},
+  {"path": "recorded/call-0013.json", "blob": "35caa15358867af0.json", "sha256": "35caa15358867af0cbc1c50de98ed845641b7ad9a00962dbcc59d1d4f3f70cad"},
+  {"path": "recorded/index.jsonl", "index": "3542260400934228.jsonl", "sha256": "35422604009342288414fb6514fa3273e3b9fa521531b87b48185be20feaee67"},
+  {"path": "steps.json", "blob": "f5815c96efd8342a.json", "sha256": "f5815c96efd8342ac5a2c522d9229f35b30f8d76af84cdfbbed99750b8469ad4"}
+ ]}

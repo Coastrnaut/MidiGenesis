@@ -1,0 +1,13 @@
+{
+ "families": [
+  {
+   "family": "C01-R1",
+   "members": [
+    {
+     "id": "E02",
+     "adjusted_p": 0.03
+    }
+   ]
+  }
+ ]
+}

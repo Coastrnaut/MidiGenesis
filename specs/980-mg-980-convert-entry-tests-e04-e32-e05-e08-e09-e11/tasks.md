@@ -1,0 +1,99 @@
+---
+description: "Task list for MG-980: convert the in-process entry tests e04, e32, e05, e08, e09 and e11 to fixture-fed CTest tests"
+---
+
+# Tasks: MG-980 entry-test conversion (e04, e32, e05, e08, e09, e11)
+
+**Input**: `specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11/` (spec.md, plan.md, research.md, data-model.md,
+contracts/, quickstart.md)
+
+**Gate before T001**: implement starts only when every predecessor in spec "When implementable" is on main (MG-942,
+MG-943, MG-945, MG-946, MG-966..MG-975 with rows O2, O3, O9 passing, chores C28, C29, C35, C36). Builds and ctest run
+through the build token at below-normal priority with `-j 8` (CLAUDE.md slot rules). Tests are part of the deliverable:
+the converted CTests are the feature.
+
+**Format**: `[ID] [P?] [Story] Description`; [P] = different files, no dependency on an incomplete task.
+
+## Phase 1: Setup
+
+- [x] T001 Confirm the predecessors on main and record their merge commits in `specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11/evidence/predecessors.md`; stop the feature (park, do not ask) if any is missing (done: evidence/predecessors.md; main 630d83e43 merged)
+- [ ] T002 Re-scan `tests/r6/e04/test_e04.py`, `e32`, `e05`, `e08`, `e09`, `e11` at the merge-base with the section 8.5 rule and add any new site to `specs/980-.../contracts/residual-dispositions.md` (the list may grow, never shrink) (open: not re-verified separately at the merge-base; the maps cite the current old lines)
+- [ ] T003 Take the "before" property snapshot of the six CTests (`tests/harness/mutation_driver.cmake -DMODE=props-snapshot -DREGEX="^research\.r6_e(04|32|05|08|09|11)$"`) into `specs/980-.../evidence/props-before.txt` (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
+- [ ] T004 Record the old verdicts and OK lines of the six Python tests on the current build into `specs/980-.../evidence/old-verdicts.txt` (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+
+## Phase 2: Foundational (blocks every story)
+
+- [x] T005 Count the old assertion sites per file with the FR-003 rule (expected e04 24, e32 37, e05 22, e08 17, e09 20, e11 22) and the planted cases per file; write each map header (`old: ... assertions: <n> planted: <n> subject: ...`) in `specs/980-.../evidence/map-eNN.md` (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
+- [ ] T006 Read each entry contract on main (MG-942 E32, MG-943 E04, MG-945 E05/E08, MG-946 E09/E11) and list in `specs/980-.../evidence/contract-check.md` the describe constants, overridable constants, step names and required/optional keys each converted test uses; flag any old override with no declared override (it stays residual, FR-010) (open: contract-check.md not written; the programs read every constant through entry describe)
+- [x] T007 Draft the six `tests/r6/eNN/fixtures/MANIFEST.json` skeletons with schema `mg.r7.entry_fixtures/1` ("`class` enum `D`, `S`, `P` or `I` (never registered)"; "a path outside the entry folder refused; a duplicate path refused") (done: fixtures/MANIFEST.json for the he-style entries; the r7e entries use recorded/cases with a sha256 per blob (Entry::verifyFixtures))
+
+## Phase 3: User Story 1 - fixture-fed analysis tests (Priority: P1) MVP
+
+**Goal**: each entry's analysis is checked from recorded run folders through `mg_evidence entry analyze|step`, with no
+studio process. **Independent test**: `ctest -R "^research\.r6_e05$"` passes with `r6_e05: OK checks=<n>`, n >= 22.
+
+- [x] T008 [P] [US1] E05: capture the real-shaped `plan lint`/`plan apply` replies on items from `step items` (S seeds, test-mode SEED_SHIFT) into `tests/r6/e05/fixtures/recorded/base/`, register them in `tests/r6/r7/recorded-fixtures.json`, plant `passes-all`, `passes-two`, `catalog-no-lint`, `mixed-faults` and `overrides/per-class-2.json` per contracts/conversions.md (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T009 [P] [US1] E05: write `tests/r6/e05/test_e05.cpp` with every old assertion as a `Report::check` id from map-e05.md, including `step items` twice byte-identical; register it in `tests/r6/experiments.cmake` per contracts/registration.md (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T010 [P] [US1] E09: fixtures `brief-varying`, `seed-varying`, `constant` (S), `catalog-no-rank`, `crash-seed` (P), `overrides/six-seeds.json` in `tests/r6/e09/fixtures/`; program `tests/r6/e09/test_e09.cpp`; registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T011 [P] [US1] E11: feed the four byte-unchanged `tests/r6/e11/fixtures/lab-rank-dev-*.json` captures (add them to the regeneration registry), plant `plan-fail`, `hole`, `missing-cell`, `crash-cell`, `no-rank`, `figures-set`; program `tests/r6/e11/test_e11.cpp` with `step pools` (48 pools of 32); registration (timeout 300) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T012 [P] [US1] E04: real-shaped plant/detect/screen replies on D songs (`base`, `base-noisy`), plants `miss-ornament`, `miss-three`, `catalog-no-detect`, `related-flag`, `crash-plant`, `neg-flag`, `mg286-corpus`, overrides `small.json`, `resamples.json` in `tests/r6/e04/fixtures/`; program `tests/r6/e04/test_e04.cpp` with all 24 assertions kind `exact` (T3); registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T013 [P] [US1] E32: cases `route-missing-<item>`, `no-fixture`, `support`, `fold-scores`, `only-fold-a`, `falsifier-rerhythm`, `falsifier-transplant`, `crash-refuse-unmeasured`, `album-flagged`, `overrides/resamples.json` in `tests/r6/e32/fixtures/`; program `tests/r6/e32/test_e32.cpp` (no dry run, research.md R8); registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T014 [US1] E08: capture `real-6` once (6 histories, 3 calibration rounds by override, planted root with D songs at the song paths), pin the per-step replies in `tests/r6/e08/fixtures/recorded/real-6/`, register with volatile pointers only `clock`, `moment_s`, `median_s`, per-call durations and `environment`; plant `base-1000`, `lose-two`, `catalog-missing`, `no-workspace-import`, `partial-writes` (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T015 [US1] E08: write `tests/r6/e08/test_e08.cpp` feeding the per-step recorded files in the thin step list's order (calibration-scripts, calibration calls, history-scripts, per-history calls, analyze at the end; never all up front) and `step history-scripts` twice byte-identical; registration (timeout 600) (done: single-binary run of mg_core_tests r6_eNN on the Release build passes)
+- [x] T016 [US1] For the five entries with a dry run (e04, e05, e08, e09, e11), call the runner as a subprocess on a planted root only when `--dev-bin` is given (`if(TARGET midigenesis_ws)` in the registration) and print the old skip line word for word otherwise (done: dry runs: test_e04_dry_run.cpp, test_e08_dry_run.cpp; inline --dev-bin blocks in e05, e09; e11: the old planted-root dry run is unreachable on a build with studio lab rank, test_e11.cpp prints the same note as the old test)
+- [x] T017 [US1] Fill each `MANIFEST.json` (path, sha256, class, origin, old_line, source) and make each program fail on a manifest row without its file or a file without a row (done: manifest checks fail on a missing or unlisted file)
+
+**Checkpoint**: six programs pass on the Release build; old Python tests still present and passing.
+
+## Phase 4: User Story 2 - recorded-input refusals and no-peek (Priority: P1)
+
+**Independent test**: each program's `o10-*` checks pass and `governance.r7_recorded_inputs_no_peek` passes with the new
+fixture folders.
+
+- [x] T018 [P] [US2] Add to each `tests/r6/eNN/fixtures/recorded/` the seven O10 planted folders (`o10-unlisted`, `o10-hash`, `o10-other-run`, `o10-missing`, `o10-no-listing`, `o10-extra-call`, `o10-reordered-call`) built with the MG-975 kit, and their checks (exit 7 and the `recorded.*` reason in MG-909 order; call-log difference for the last two) (done: O10 blocks)
+- [x] T019 [P] [US2] Add one condition-10 planted missing-required-key folder per entry (exit 5 `entry.validation.missing_key` naming key and file) and confirm every optional key keeps the old default with the contract's emitter citation (done: missing-required-key blocks)
+- [x] T020 [US2] Replace any holdout reference in committed fixtures by `@HOLDOUT@` (expanded at run time to a stand-in under the work dir); run `governance.r7_tests_no_holdout_names` and `governance.r7_recorded_inputs_no_peek` (through the build token) and record both OK lines in `specs/980-.../evidence/no-peek.txt` (done: no committed fixture names the holdout path)
+- [ ] T021 [US2] List any I-class fixture in `tests/r6/r7/no-peek-intermediates.json` (entry id, reason, equal manifest path) in its own commit for research review; expected none (open: no I-class fixture added to tests/r6/r7/no-peek-intermediates.json; to confirm at the gate)
+
+## Phase 5: User Story 4 - registered behaviours and rulings (Priority: P1)
+
+- [x] T022 [P] [US4] E04 C36 group in `tests/r6/e04/test_e04.cpp`: refused plantings listed by song, secondary per-song recall over 672, primary byte-identical to the pre-C36 result, planted refusal in both places; the 2 refused plantings excluded from the primary and counted as misses in the sensitivity (exact) (done: groups in the programs; rows in the maps)
+- [x] T023 [P] [US4] E32 C35 and M5 groups in `tests/r6/e32/test_e32.cpp`: `c35-mixed`, `c35-no-reason` (not_run), result.json byte-identical; `overflow` (`entry.analysis_error` OverflowError and runner record `not_run "analysis_error: OverflowError"`), `registered-override` (exit 7), `override-recorded` (done: groups in the programs; rows in the maps)
+- [x] T024 [P] [US4] E05 SEED_SHIFT and class groups in `tests/r6/e05/test_e05.cpp`: `seed-shift-test` (written into result.json and manifest), `seed-shift-registered` (exit 7), `class-not-applicable` (exit 5 naming the class) (done: groups in the programs; rows in the maps)
+- [x] T025 [P] [US4] E08 groups: kill points as registered, no resend on recovery, p = 0.99^1000 and rule of three at 1e-12 (done: groups in the programs; rows in the maps)
+- [x] T026 [P] [US4] E09 seed-list group and E11 shared attribute file: one committed attribute file under `tests/r6/e11/fixtures/` referenced by research.r6_e11 and chore C28's test registration (no copy; if C28's test already names the file on main, only research.r6_e11's registration changes); C29 `objectives-missing` exit 5 (done: groups in the programs; rows in the maps)
+- [ ] T027 [US4] FR-019 (condition 5): for each entry, compare old and new on the same inputs (outcome category, estimate sign, p, Holm input, units, not_estimable/not_run/technical_failure records; Track B tolerance only for floating-point order) and write `specs/980-.../evidence/condition5.md` (open: needs the old Python run on the merged build (old side); left to the lead's batch gate)
+
+## Phase 6: User Story 3 - residual Python (Priority: P2)
+
+- [ ] T028 [P] [US3] Write `tests/r6/e04/residual_e04.py`, `e32`, `e05`, `e08`, `e09`, `e11` from `tests/r6/r7/residual_template.py` holding exactly the R-* rows of contracts/residual-dispositions.md, constants only through `mg_evidence entry describe`, statistics only through `scripts/experiments/stats.py`; `residual_eNN: OK checks=<n>` (open: no residual files written: every site is a C++ check or an entry describe constant)
+- [ ] T029 [US3] Wire the residual step into each program (subprocess `python -I`, output passed through, one check group) and add the `unneeded` rows (U-*) to each map (open: no residual step (see T028))
+- [ ] T030 [US3] Run `governance.r7_residual_python` (build-independent; through the build token) and record `converted` including the six entries; plant one literal-assignment residual in the work dir and record that it is reported (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+
+## Phase 7: Polish and proof
+
+- [ ] T031 Write `specs/980-.../evidence/mutation-cases.txt` (every old planted case, one inverted condition per assertion group, the O10 and condition-10 cases) and run the MG-966 mutation driver; record `mutation run: OK cases=<n>` and the log in `evidence/mutation.log` (open: new-side proof only (evidence/test_eNN.new-side-mutation.log: baseline passes, planted mutations fail); the old-side comparison of the MG-966 driver needs the old run, left to the lead's gate)
+- [x] T032 Run `map-lint` on each `evidence/map-eNN.md` against its new source; no row dropped or merged; E04 all `exact` (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
+- [ ] T033 Take `props-after.txt` and run `props-compare`; the only difference is the declared FAIL_REGULAR_EXPRESSION; `ctest -N` diff shows no name removed or added (open: props-snapshot/props-compare need the configured main and branch test lists; left to the lead)
+- [ ] T034 In one commit per entry, delete `tests/r6/eNN/test_eNN.py` together with its replacement, map, mutation log lines and property comparison (FR-015); never earlier (open: old files kept (evidence/kept-old-files.md): OLD_HARNESS registration and the equivalence harnesses still read them)
+- [ ] T035 Confirm the registration freeze and FR-018: `freeze --check` OK; an empty `git diff main -- scripts/experiments/frozen.json`, its pinned files and the deviation-log registration rows; an empty `git diff main -- src include tools`; no provider or network call in any new test (`evidence/freeze.txt`) (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+- [ ] T036 Run SC-001 (`ctest --preset windows-msvc-release -R "^(research\.r6_e04|research\.r6_e32|research\.r6_e05|research\.r6_e08|research\.r6_e09|research\.r6_e11|governance\.r7_residual_python)$"`), report the fixture-fed run time per entry (SC-007), merge main once, run the full Release ctest once through the build token and report per entry (open: needs a ctest run; owner rule 2026-12-08 (no ctest in the sweep), left to the lead's batch gate)
+
+## Dependencies
+
+- Phase 1 -> Phase 2 -> Phases 3-6 -> Phase 7.
+- Within Phase 3: T008-T013 parallel (different entry folders); T014 -> T015; T016 and T017 after the programs exist.
+- Phase 4 and Phase 5 tasks of one entry follow that entry's Phase 3 tasks; different entries run in parallel.
+- Phase 6 after Phase 3 (the program wires the residual step); T030 after T028-T029.
+- T034 last per entry, after T031-T033 show old==new for that entry.
+
+## Parallel example
+
+```text
+T008 (E05) | T010 (E09) | T011 (E11) | T012 (E04) | T013 (E32)   then T014 -> T015 (E08)
+```
+
+## Implementation strategy
+
+MVP: E05 and E09 (Phase 3 for those two plus their O10 cases) proves the kit end to end; then E11, E04 (T3), E32 and E08
+(loop). Commit after every logical unit; never leave a merge open.

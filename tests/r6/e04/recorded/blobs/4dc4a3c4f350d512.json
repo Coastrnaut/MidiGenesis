@@ -1,0 +1,1 @@
+{"ok": true, "result": {"matches": [{"bar": 3, "score": 0.5, "source": false}], "report": {"occurrences": [{"bar": 3, "track": "LEAD", "start_tick": 0, "end_tick": 960, "source": false}]}}}

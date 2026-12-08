@@ -1,0 +1,20 @@
+{
+ "schema": "mg.r7.entry_case/1",
+ "entry": "E17",
+ "case": "seeds",
+ "origin": "tests/r6/e17/test_e17.py planted cases through the MG-932 harness recorder (tests/r6/e17/test_e17_entry.py Rec) and the step list (scratch driver; no product binary for seam values) scenario 0025",
+ "args": [
+  "--mode",
+  "dry"
+ ],
+ "overrides": {},
+ "captured_exit": 0,
+ "files": [
+  {
+   "path": "steps.json",
+   "blob": "f5e4ea201d572cd9.json",
+   "sha256": "f5e4ea201d572cd96b49f83ffc767b60e6da870d2f74778110de354302b93d0b"
+  }
+ ],
+ "root": "default"
+}

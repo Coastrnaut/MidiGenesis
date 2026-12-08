@@ -1,0 +1,10 @@
+{
+ "families": {
+  "C01-R1": {
+   "kind": "confirmatory",
+   "members": [
+    "E03.primary"
+   ]
+  }
+ }
+}

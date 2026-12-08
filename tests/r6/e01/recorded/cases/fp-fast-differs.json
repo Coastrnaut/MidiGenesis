@@ -1,0 +1,5 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "fp-fast-differs", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario fp-fast-differs", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
+ "files": [
+  {"path": "recorded/call-0052.json", "blob": "6439cc32d18519e5.json", "sha256": "6439cc32d18519e57c3b78d337cce7cd51a6a05959b7291241afd43c9e32c21f"},
+  {"path": "recorded/call-0053.json", "blob": "ccdd5ca6e3606758.json", "sha256": "ccdd5ca6e3606758a6194cca1c05a707770093b76c553dea635227736db604bd"}
+ ]}

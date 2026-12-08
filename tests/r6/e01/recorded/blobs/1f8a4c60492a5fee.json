@@ -1,0 +1,415 @@
+{
+ "schema": "mg.entry.steps/1",
+ "run_id": "r1",
+ "entry": "E01",
+ "context": {
+  "seeds": [
+   20261203,
+   20261204,
+   20261205
+  ],
+  "fallback_active": false,
+  "dry_run": true
+ },
+ "have": [
+  "core-release",
+  "fp-fast-probe",
+  "release"
+ ],
+ "catalogs": [
+  {
+   "cfg": "release",
+   "prog": "midigenesis_ws",
+   "call": 1
+  },
+  {
+   "cfg": "release",
+   "prog": "midigenesis_ws",
+   "call": 2
+  },
+  {
+   "cfg": "core-release",
+   "prog": "midigenesis_studio_core",
+   "call": 3
+  },
+  {
+   "cfg": "fp-fast-probe",
+   "prog": "midigenesis_ws",
+   "call": 4
+  }
+ ],
+ "labels": [
+  {
+   "cfg": "release",
+   "call": 5
+  },
+  {
+   "cfg": "release",
+   "call": 6
+  },
+  {
+   "cfg": "core-release",
+   "call": 7
+  },
+  {
+   "cfg": "fp-fast-probe",
+   "call": 8
+  }
+ ],
+ "units": [
+  {
+   "unit": "pop",
+   "kind": "engine_fixture",
+   "seeds": [
+    {
+     "seed": 20261203,
+     "arms": {
+      "release": {
+       "call": 9,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 10,
+       "file": true
+      },
+      "core-release": {
+       "call": 12,
+       "file": true
+      },
+      "fp-fast-probe": {
+       "call": 14,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 11,
+      "core-release": 13,
+      "fp-fast-probe": 15
+     },
+     "perturbations": [
+      {
+       "call": 16,
+       "file": true,
+       "diff": 17
+      },
+      {
+       "call": 18,
+       "file": true,
+       "diff": 19
+      },
+      {
+       "call": 20,
+       "file": true,
+       "diff": 21
+      },
+      {
+       "call": 22,
+       "file": true,
+       "diff": 23
+      },
+      {
+       "call": 24,
+       "file": true,
+       "diff": 25
+      }
+     ],
+     "metrics": {
+      "release": 26,
+      "core-release": 27
+     }
+    },
+    {
+     "seed": 20261204,
+     "arms": {
+      "release": {
+       "call": 28,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 29,
+       "file": true
+      },
+      "core-release": {
+       "call": 31,
+       "file": true
+      },
+      "fp-fast-probe": {
+       "call": 33,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 30,
+      "core-release": 32,
+      "fp-fast-probe": 34
+     },
+     "perturbations": [
+      {
+       "call": 35,
+       "file": true,
+       "diff": 36
+      },
+      {
+       "call": 37,
+       "file": true,
+       "diff": 38
+      },
+      {
+       "call": 39,
+       "file": true,
+       "diff": 40
+      },
+      {
+       "call": 41,
+       "file": true,
+       "diff": 42
+      },
+      {
+       "call": 43,
+       "file": true,
+       "diff": 44
+      }
+     ],
+     "metrics": {
+      "release": 45,
+      "core-release": 46
+     }
+    },
+    {
+     "seed": 20261205,
+     "arms": {
+      "release": {
+       "call": 47,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 48,
+       "file": true
+      },
+      "core-release": {
+       "call": 50,
+       "file": true
+      },
+      "fp-fast-probe": {
+       "call": 52,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 49,
+      "core-release": 51,
+      "fp-fast-probe": 53
+     },
+     "perturbations": [
+      {
+       "call": 54,
+       "file": true,
+       "diff": 55
+      },
+      {
+       "call": 56,
+       "file": true,
+       "diff": 57
+      },
+      {
+       "call": 58,
+       "file": true,
+       "diff": 59
+      },
+      {
+       "call": 60,
+       "file": true,
+       "diff": 61
+      },
+      {
+       "call": 62,
+       "file": true,
+       "diff": 63
+      }
+     ],
+     "metrics": {
+      "release": 64,
+      "core-release": 65
+     }
+    }
+   ]
+  },
+  {
+   "unit": "main-01",
+   "kind": "r6_song",
+   "seeds": [
+    {
+     "seed": 20261203,
+     "arms": {
+      "release": {
+       "call": 66,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 67,
+       "file": true
+      },
+      "core-release": {
+       "call": 69,
+       "file": false
+      },
+      "fp-fast-probe": {
+       "call": 70,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 68,
+      "core-release": null,
+      "fp-fast-probe": 71
+     },
+     "perturbations": [
+      {
+       "call": 72,
+       "file": true,
+       "diff": 73
+      },
+      {
+       "call": 74,
+       "file": true,
+       "diff": 75
+      },
+      {
+       "call": 76,
+       "file": true,
+       "diff": 77
+      },
+      {
+       "call": 78,
+       "file": true,
+       "diff": 79
+      },
+      {
+       "call": 80,
+       "file": true,
+       "diff": 81
+      }
+     ],
+     "metrics": {
+      "release": 82,
+      "core-release": 83
+     }
+    },
+    {
+     "seed": 20261204,
+     "arms": {
+      "release": {
+       "call": 84,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 85,
+       "file": true
+      },
+      "core-release": {
+       "call": 87,
+       "file": true
+      },
+      "fp-fast-probe": {
+       "call": 89,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 86,
+      "core-release": 88,
+      "fp-fast-probe": 90
+     },
+     "perturbations": [
+      {
+       "call": 91,
+       "file": true,
+       "diff": 92
+      },
+      {
+       "call": 93,
+       "file": true,
+       "diff": 94
+      },
+      {
+       "call": 95,
+       "file": true,
+       "diff": 96
+      },
+      {
+       "call": 97,
+       "file": true,
+       "diff": 98
+      },
+      {
+       "call": 99,
+       "file": true,
+       "diff": 100
+      }
+     ],
+     "metrics": {
+      "release": 101,
+      "core-release": 102
+     }
+    },
+    {
+     "seed": 20261205,
+     "arms": {
+      "release": {
+       "call": 103,
+       "file": true
+      },
+      "release-repeat": {
+       "call": 104,
+       "file": true
+      },
+      "core-release": {
+       "call": 106,
+       "file": true
+      },
+      "fp-fast-probe": {
+       "call": 108,
+       "file": true
+      }
+     },
+     "diffs": {
+      "release-repeat": 105,
+      "core-release": 107,
+      "fp-fast-probe": 109
+     },
+     "perturbations": [
+      {
+       "call": 110,
+       "file": true,
+       "diff": 111
+      },
+      {
+       "call": 112,
+       "file": true,
+       "diff": 113
+      },
+      {
+       "call": 114,
+       "file": true,
+       "diff": 115
+      },
+      {
+       "call": 116,
+       "file": true,
+       "diff": 117
+      },
+      {
+       "call": 118,
+       "file": true,
+       "diff": 119
+      }
+     ],
+     "metrics": {
+      "release": 120,
+      "core-release": 121
+     }
+    }
+   ]
+  }
+ ]
+}

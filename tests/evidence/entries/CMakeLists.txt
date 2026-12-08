@@ -229,3 +229,19 @@ endif()
 
 include("${CMAKE_CURRENT_LIST_DIR}/m8/CMakeLists.txt")  # Round 7 M8 (MG-949)
 include("${CMAKE_CURRENT_LIST_DIR}/m9/CMakeLists.txt")  # Round 7 M9 (MG-931 E06)
+
+# MG-976..982 (Round 7 HD sweep): a converted entry test whose bounded dry run is not converted yet keeps the old
+# Python test (still the oracle, kept on disk) registered as research.r6_eNN_dry_run where the studio CLI exists
+# (fragments tests/r6/eNN/eNN.cmake list it in MG_R7_LEGACY_DRY_RUNS). It takes the oracle fixtures and environment
+# set above on research.r6_eNN, so it loads the same oracle export.
+get_property(_mg_legacy_dry GLOBAL PROPERTY MG_R7_LEGACY_DRY_RUNS)
+foreach(_t IN LISTS _mg_legacy_dry)
+    if(TEST research.r6_${_t}_dry_run AND TEST research.r6_${_t})
+        foreach(_p FIXTURES_REQUIRED ENVIRONMENT)
+            get_test_property(research.r6_${_t} ${_p} _v)
+            if(_v)
+                set_property(TEST research.r6_${_t}_dry_run APPEND PROPERTY ${_p} ${_v})
+            endif()
+        endforeach()
+    endif()
+endforeach()

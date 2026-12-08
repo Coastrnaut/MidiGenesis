@@ -1,0 +1,1 @@
+In main-06, the song.section_contrast figure of 0.53 is located in VERSE_1.

@@ -1,0 +1,3 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E39", "case": "planted", "origin": "tests/r6/e39/test_e39.py capture 4", "root": "planted", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 99}, "captured_exit": 0,
+ "files": [
+ ]}

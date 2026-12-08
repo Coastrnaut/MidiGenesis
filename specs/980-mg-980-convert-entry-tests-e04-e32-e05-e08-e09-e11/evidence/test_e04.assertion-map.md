@@ -1,0 +1,40 @@
+old: tests/r6/e04/test_e04.py assertions: 27 new: tests/r6/e04/test_e04.cpp
+guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry run: if(TARGET midigenesis_ws))
+
+Subject: `mg_evidence entry describe|step|analyze --entry E04` (subprocess), fed the recorded run folders of
+tests/r6/e04/recorded/ (recorded through the runner's own Context on a planted root of development songs, 15 MB), and
+the bounded real runs in tests/r6/e04/test_e04_dry_run.cpp. New source for map-lint:
+`tests/r6/e04/test_e04.cpp;tests/r6/e04/test_e04_dry_run.cpp`. Counting rule (FR-003): every `c.expect(` and `assert` site.
+Retired ids (kRetired in test_e04.cpp): the pure-function checks of the old analysis (negative_targets, the mid-rank
+AUC helper against stats.auc_mann_whitney), now inside tools/evidence/entries/e04.cpp and read through the result.
+Refusal cases are graded by stage (the catalog stage for a build without lab detect, E04-060).
+
+| old line | old assertion (message or condition) | group | new id | kind |
+|---|---|---|---|---|
+| 128 | "E04 sizes: 24 songs x 7 transforms x 4 levels, mu 0.8 (new: describe)" | analysis | E04-001 | equivalent |
+| 130 | "related-by-construction pairs copied with their source commit" | analysis | E04-002 | exact |
+| 133 | "folds: 12 + 12 songs, disjoint, reproducible" | analysis | E04-021 | exact |
+| 136 | "source (a) never the song itself; source (c) absent when missing (new: source (a) never the song itself from the recorded cases; the source (c) absent half of the old negative_targets helper is retired with it (E04-negative-targets))" | analysis | E04-013 | equivalent |
+| 150 | "US1-1 found -> support" | analysis | E04-010 | exact |
+| 152 | "MDE in recall units; raw p only" | analysis | E04-011 | exact |
+| 153 | "cases.json: 672 cases, 336 negatives of sources a and b (MG-286 absent here)" | analysis | E04-012 | exact |
+| 156 | "US2-2 source c not_estimable; source a primary view drops the related pairs" | analysis | E04-014 | exact |
+| 159 | "US2-3 separating scores (14 missed cases tie at 0) -> AUC near 1" | analysis | E04-015 | exact |
+| 161 | "calibrated threshold" | analysis | E04-016 | exact |
+| 164 | "every per-song recall equal (1.0): limit p = 0, support" | analysis | E04-020 | exact |
+| 168 | "US1-2 a missed type is named under the falsifier" | analysis | E04-030 | exact |
+| 172 | "US1-2 contrary" | analysis | E04-032 | exact |
+| 175 | "US1-3 no lab detect -> not_estimable (new: graded at the catalog stage)" | analysis | E04-060 | equivalent |
+| 180 | "US2-1 / SC-003 related flag only in the sensitivity view and named" | analysis | E04-034 | exact |
+| 185 | "a crash excludes that case only and is listed" | analysis | E04-036 | exact |
+| 193 | "chore C36: refused plantings listed by song with transform, size and refusal code" | analysis | E04-040 | exact |
+| 197 | "chore C36: the sensitivity counts the 2 refusals as misses over 672" | analysis | E04-042 | exact |
+| 202 | "cases.json is unchanged in shape" | analysis | E04-044 | exact |
+| 208 | "chore C36: without refusals the sensitivity equals the primary" | analysis | E04-017 | exact |
+| 214 | "mid-rank AUC equals stats.auc_mann_whitney with ties (new: retired pure-function check (the AUC helper is inside e04.cpp))" | analysis | E04-auc-helper | equivalent |
+| 223 | "source (c) through the loader: 168 negatives, flagged rate measured" | analysis | E04-050 | exact |
+| 228 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E04-180 | equivalent |
+| 241 | "bounded real run: 8 cases, no crash or adapter exclusion" | analysis | E04-200 | exact |
+| 243 | "bounded real run: primary over 2 songs" | analysis | E04-196 | exact |
+| 258 | "planted dry run -> not_run: method_not_validated" | analysis | E04-206 | exact |
+| 264 | "every entry method is validated in validated_methods.json (or MG-721 not merged):  ->" | analysis | E04-208 | exact |

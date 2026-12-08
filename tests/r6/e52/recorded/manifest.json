@@ -1,0 +1,1339 @@
+{
+ "schema": "mg.r7.entry_recorded/1",
+ "entry": "E52",
+ "note": "Recorded inputs of the fixture-fed entry test (MG-976..982): every file below is listed with its sha256 and class (P planted: the old test's simulated studio replies as the runner records them).",
+ "files": [
+  {
+   "path": "blobs/01503b2edb211a89.json",
+   "sha256": "01503b2edb211a897ecad3a4701dc2683a804318977207909c668610b0772232",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0238a790af27a4ce.mgl",
+   "sha256": "0238a790af27a4ce73bcdeab1b9befc706e628ce562e0dd93e0129b40e3216e8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0531105e7f115b40.mgl",
+   "sha256": "0531105e7f115b409c0aa6b3b4b27d2b28a88aa09c5abd18e0d4212d77b820b8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/05c1c8607ce7379b.mgl",
+   "sha256": "05c1c8607ce7379bc718540a14663434fc3605b6588469d35a2d3b2c431a4415",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/069ce6cc4566a4b9.json",
+   "sha256": "069ce6cc4566a4b95b4d074a88c049cb829d1506bba3b4385e27af3bdee34ea8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0a760233600b3e3b.mid",
+   "sha256": "0a760233600b3e3bf01d5e20e36042c9fd7dd05ec6c20a9a1df3f296b249fe5a",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0ab23c926ee6d46f.mgl",
+   "sha256": "0ab23c926ee6d46f71da26b7a661c6f391b3e1c48201e16507951eef6dccd6c2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0b62adc308b206dc.mid",
+   "sha256": "0b62adc308b206dc196b5122377befefc133c0dee68be4f7b83f319f1f0bcfe4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/0ed9c0a3719cc7fa.json",
+   "sha256": "0ed9c0a3719cc7fa5274cac733adbb5ea5ae7c9842bae501f57da629045bdd2e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/10f0d3bdae1f7a2e.mgl",
+   "sha256": "10f0d3bdae1f7a2e957c981fb54deeaad91b7ac9cfc4c86fce6a3212fd0db380",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/114f1cddc380c12c.json",
+   "sha256": "114f1cddc380c12caf578ef971ebade1a6fd443bc7d840224787e0a4c08e0e93",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1171562e6f085555.mgl",
+   "sha256": "1171562e6f085555776898522ec257f8d32664be2b7d01110323382e5c9e948e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/142ad0255cc7e280.mgl",
+   "sha256": "142ad0255cc7e2807d0b5e485f4b97c95d903a5af36b6f72e8da074f94cc0f95",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/16555ac15740b552.mgl",
+   "sha256": "16555ac15740b552f96844971222a32418b83398b6fae932b22c3294bdedc6e8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/173b75416c665a60.mgl",
+   "sha256": "173b75416c665a6096b5619e507a3d7d983599065f29107e315c4809e0ecf819",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/17ae9938a7526061.json",
+   "sha256": "17ae9938a7526061c46e42f2e8308d82192df7c0992612d6a2f33a0dddf37cc0",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/183826da1b1c77c2.mid",
+   "sha256": "183826da1b1c77c234745ac4eedb7e9f6721eff0b9991fb08fc9a9f4464898a9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1aed414e6c1e932d.mgl",
+   "sha256": "1aed414e6c1e932ddfab3f1e03431d0799b40227adab5151012fac8e875b957e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1c2259efd5ece29d.mgl",
+   "sha256": "1c2259efd5ece29dc7ffecc644cbe3c7f6953368c0f9d75939ab104240597e73",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1c676a8a41a0d2ad.mgl",
+   "sha256": "1c676a8a41a0d2ad9bdfed22f676974b21529a5b14a181591ef5977854732ce4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1c9f2cca107d548e.mgl",
+   "sha256": "1c9f2cca107d548e187f4a3e0d5849494241f6d240b974802624fe72c9cc6fc0",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/1cb627f0954d15d4.mid",
+   "sha256": "1cb627f0954d15d48a252d7de54373bbd6c159460708cf7c1cccf3ca107f9372",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/20014b478a56ebc2.json",
+   "sha256": "20014b478a56ebc2e2ac9cba18f8d353a3c6078363a2d17da1d4fa2c8001c283",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/21f248ca426d1a60.jsonl",
+   "sha256": "21f248ca426d1a6073542b21d13fb4a35b1db6aeb08042a50f6354c2ced85a52",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/238c44305d6582e5.mid",
+   "sha256": "238c44305d6582e50a46f2fa3ce51c7a6233b0ce278e0c69045cc192858d9438",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/255b593ad248068b.mgl",
+   "sha256": "255b593ad248068b7ec28c23b9d9f57f4f706ad5a7fa1c102ebaaa5b9be80642",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/271ee1a4c249fa32.mgl",
+   "sha256": "271ee1a4c249fa32a572756995c2f1e2b5bb29948eec81fc29dafc30c719881e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/287142605de4ef70.json",
+   "sha256": "287142605de4ef70bfdaf44f0ea87649ded9ae2ae12dbe62948be36d89734f16",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/287d548b8393d71a.mid",
+   "sha256": "287d548b8393d71a11e4114fa931ab2f4e4bc2d648768d1874997b096ff8a678",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/29b04027875a2e3a.mgl",
+   "sha256": "29b04027875a2e3a0bec159ddef8d77521a3c462535f6a13fa28fab4d41172f8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2aba92ba20984df6.mgl",
+   "sha256": "2aba92ba20984df62dfcb1f6853c2b98c2523c876747055b7b2803371c99e656",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2b4559554b2de8af.mgl",
+   "sha256": "2b4559554b2de8af292daa723067a3ee51b9ea3d3b3b8d5264669f1673c1570b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2bb647081e0f1991.mid",
+   "sha256": "2bb647081e0f19910ee99a5a65928a89626bfefc6128fa03931bc503cd080e5c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2d0cc36a698826ec.mgl",
+   "sha256": "2d0cc36a698826ec3c2984b34fb30c5fedf90769868c62a7f2f4b8aff08228a1",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2d49f13f122b4fe1.json",
+   "sha256": "2d49f13f122b4fe161a48c2a05b0b6d077ecfe51de1c1c507a376a9413c1f975",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/2eee2b58e3ebc1ee.mgl",
+   "sha256": "2eee2b58e3ebc1ee990106394ab654e8bbf3e20b4d2f847246412b5f8a4dd12a",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/30c83ded6055ccd2.jsonl",
+   "sha256": "30c83ded6055ccd2ba298a5715abdb4cceb3f4c65e10910f8c10069164664931",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/311dd3bdd91ac740.json",
+   "sha256": "311dd3bdd91ac740ad509f298bfea15470f251cd5cba4889747fb9f9625e073d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/32ea17b7053619ce.mgl",
+   "sha256": "32ea17b7053619ced160574d629f46e55cbf5f4190f9c075e5551107af2ed81c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/341f2899990fbc41.mgl",
+   "sha256": "341f2899990fbc4107b06814a95646716b6bf93b944316f85623c20506bd5b59",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/34de0423890eb2f8.mgl",
+   "sha256": "34de0423890eb2f82eedf29aaf9f4bd845e7375344574dbe4f8cd3374efc9b2b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/34ee7f03981e315b.json",
+   "sha256": "34ee7f03981e315b1b3fb185af9426fd71c6f975db646f2ffd7220db2d6ec983",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3a279cff1d80f27b.mgl",
+   "sha256": "3a279cff1d80f27b5187caf54de56f0ecfbb75b9da94e9bb88003d0a4b9f210e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3c88e66e630015ca.mgl",
+   "sha256": "3c88e66e630015ca258664aa8d3d9183ccaabff395d40aaf5bcbe1755c4b39a2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3d7d9a2624c476cc.mgl",
+   "sha256": "3d7d9a2624c476ccc1f2d428ed6914c651b5b05595d17f2b2c29280887976886",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3e1f3e05c2eafb49.mgl",
+   "sha256": "3e1f3e05c2eafb49c2c238605d82ce3f023922f39fa4aeaa5f712fa46b8f300d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3ebfc526e2763010.mgl",
+   "sha256": "3ebfc526e2763010fee660ef7f729612260aa5c8bcea7d9eb3377ce13693e5fd",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/3f6d67f6a6178844.mgl",
+   "sha256": "3f6d67f6a617884418396d73202d3d747a0cbd0b9f19f0a108646372d481dfab",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/406fedfe95555caf.mgl",
+   "sha256": "406fedfe95555cafa37d2bd61014c4ebde157e3ed8d221ae03cb5ec29b8103bc",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/407ad229d5c00e4c.mgl",
+   "sha256": "407ad229d5c00e4c3e9dbcee79b63b15e4651e2ec427bc68a19f8481e2edc5f9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/41f998828070eb5e.mid",
+   "sha256": "41f998828070eb5e706693d595142649c864769919372e073e7df29819364d8c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/420ad7ae29483d20.mgl",
+   "sha256": "420ad7ae29483d20e2c51b423552921b6b2f524af2739edafef8458805fb60d7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4365bcf4e031de76.mgl",
+   "sha256": "4365bcf4e031de76abe733f1cd813a93fdaefe628efcd89e4df2626173f2a496",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4426a031a9eac077.json",
+   "sha256": "4426a031a9eac077e1033fb1688a52581edef6979bdf709f08813148b675d917",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/445a33d6120dac7b.mgl",
+   "sha256": "445a33d6120dac7b5db5b6ce8ae334387eb638be78edbfb8640c2cced6d39f74",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/450987b31cc01ebc.jsonl",
+   "sha256": "450987b31cc01ebcdb115c28fceaa0b05de367774a77bfd31f8d0186c037c987",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/466d10cd4b998b15.mgl",
+   "sha256": "466d10cd4b998b15227dc582514060e6c5677e631de551ab796e2d66aa299023",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/466fd8673a5e4fda.mgl",
+   "sha256": "466fd8673a5e4fda705133702623462594932cecf9c2edbf0a824655b0b2f3a5",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4738da2403328b0b.mgl",
+   "sha256": "4738da2403328b0b689ce5afe41d6b1f98436018535158ef4ecf9a6bb8a9351b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/47a41cd6d049788e.mgl",
+   "sha256": "47a41cd6d049788e424e143af0974475007eccc7053a3f945f62d82a70d36eb7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4871e9e5bf97bd07.jsonl",
+   "sha256": "4871e9e5bf97bd073a974db74148454db5adc76eb8c6025b979ba3242433a579",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/498489bb68348331.mgl",
+   "sha256": "498489bb68348331f038443c88fbf3b61bd0f1ebb527b7bfda3f9e06cbedcdbe",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4ac2a99d0bd7c55e.mgl",
+   "sha256": "4ac2a99d0bd7c55e4832130dae53b1caf6232291a529fdbc39e3bc919cc7b0a8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4f6c18b4ead7fa00.mgl",
+   "sha256": "4f6c18b4ead7fa008edd8acff769490a6f330f7af6df64547755a29347f64070",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4fc57accf9e4ea56.mgl",
+   "sha256": "4fc57accf9e4ea561dd0bf08f042f8feba597d29ef2eab8f15c80a8629da3182",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/4fce3dbc60bddad5.mgl",
+   "sha256": "4fce3dbc60bddad5757b617833e6c1316958cedba22fd05ccb0af0f1cb8bd239",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/50876d0096934fcb.mgl",
+   "sha256": "50876d0096934fcb44f60a65668a744d6569924ac614b9855f115389a61f415b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/51471fb066435217.mgl",
+   "sha256": "51471fb0664352172d865c018a95bc7aa2c5384b608c1d8d8b7d1acb4b9d9200",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5166d0f62f933e0e.mid",
+   "sha256": "5166d0f62f933e0e3a2dd35f87dcd36828a310f39cb8a90e9588c4be181e8bd4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5464b3e4a8ddcfc0.mgl",
+   "sha256": "5464b3e4a8ddcfc0f3affde1ae6f09442eb5e90f7be5c7f1b7e88a0a01f3b914",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/551c5dce7e9adb5c.mgl",
+   "sha256": "551c5dce7e9adb5c6471335d87c147e115a1339e776514fa9833c5f6ddbb799d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/55e889402b2a6f20.mgl",
+   "sha256": "55e889402b2a6f20c35a259b8d3905ada985e1ec489f83ef562472366f4720f0",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/57e17093c9b7aaf5.mgl",
+   "sha256": "57e17093c9b7aaf554f2b7da991f90894746ca3664e917598de49177c63f50eb",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/586093a1dd965991.mid",
+   "sha256": "586093a1dd965991435b4774a9034b9dad1c20383cedf86678793c927dacc83f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/59492f8b07bf0063.json",
+   "sha256": "59492f8b07bf00635106005c3ae345a00268b364ee98834b97b6a1296e2054c6",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5a4d83c6c9c6f828.mid",
+   "sha256": "5a4d83c6c9c6f828388cde0466949ef58759c3a4bff082b3bd44c7a6c96be194",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5cc369afade63de3.mgl",
+   "sha256": "5cc369afade63de3ea2b4832f870486019d46dabb58d7e61ba9441537206262f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5d6d68eeed0e02c8.mgl",
+   "sha256": "5d6d68eeed0e02c85f3356b63e9845eef268e55aca002c66de686a6e7366df85",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5e6734cca6302be6.mgl",
+   "sha256": "5e6734cca6302be64d78b9b722b440c29f541346af5b41d838a053c95f76718b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5ec42a50e86e9fb0.mgl",
+   "sha256": "5ec42a50e86e9fb0ea83c7cdaf892d5c00b2d95b85ce2aa6a877bacf37a54cf5",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/5fe9ad2ccfa8eae0.mgl",
+   "sha256": "5fe9ad2ccfa8eae01ff5b1115009ceb743412fdcd902c80bff4a5e3be65a26e3",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/657b864b097a80c7.json",
+   "sha256": "657b864b097a80c71c11ad17673a9ab507d24e7f7d4f8cce1eca6218decf3230",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/659b65f437c9e2dc.mgl",
+   "sha256": "659b65f437c9e2dcde904c58c2888dcf9dd293f8e66ac5bfe872821c1fabfb3f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/65bde0c0cb3c6ff3.mgl",
+   "sha256": "65bde0c0cb3c6ff33430e19308ebc5e78bfe4078b733f02d514392e363c8f740",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/660aef63e54c968b.mid",
+   "sha256": "660aef63e54c968b6c016dbdfe3d013fa855a31b265dfdbf38d7df73e357bdef",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/670cca142b1abd7f.json",
+   "sha256": "670cca142b1abd7f1e6dc65fa4532b9670e8ae81f4da023e524e2d10f3591470",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/682cf99a9db5ecfc.mgl",
+   "sha256": "682cf99a9db5ecfca3fd97b90405ab194ee1d4aec8244af2c85c79d652ad2bac",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/683b1c66c1518904.mgl",
+   "sha256": "683b1c66c1518904ca2bdb1bcd5cbd367559c5926f3d61174c8284692586af8a",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/68745da41fd7451b.mgl",
+   "sha256": "68745da41fd7451bc8a75ebf0fe0c4d7f9c0cc1b50f7a86acb3a5c44695902e8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/692fafe522e298ff.mgl",
+   "sha256": "692fafe522e298ffb7284d6fe7e723437cee85da8b241b5559f367e96b384cc2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6c116d8cb03ec75e.json",
+   "sha256": "6c116d8cb03ec75e4318dec07124fd77ae40be2607786feb8c1c57d24c98a6bd",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6cf68be57774ef13.mgl",
+   "sha256": "6cf68be57774ef135133ddfcebdd512e7e701a756b5e06410542db78ca23a005",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f6a95d8a90fb00d.mgl",
+   "sha256": "6f6a95d8a90fb00dcc93dc55f3a5ebfb0b9889ec7ac1d82b559abc4b0c5c4cba",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6f94632853785835.mgl",
+   "sha256": "6f94632853785835a3a594bce7a1e812819d6b0b32e0e89e0b59469b63cf63cf",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6fb4f52574b795b9.mgl",
+   "sha256": "6fb4f52574b795b91115f3cdb8fb2a6d205bad48de9859164a7b3f1a132b3e7f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/6fc46f5849e88a99.mgl",
+   "sha256": "6fc46f5849e88a99b9d00b43e9543dd97cc82a266f4947b67d878b5987d5b72d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/71913fc1b0a9100b.mgl",
+   "sha256": "71913fc1b0a9100bd2ee45cfdd54d1aa81326baee439b23be28cf6c71f1395e7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/742cd99d148d85fe.mid",
+   "sha256": "742cd99d148d85fe105bd7459fe028f43446da208c377354d6b4f3d00cc86a8d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/744ee7b214bd7d65.mgl",
+   "sha256": "744ee7b214bd7d6569b4869df89d1a730b024fb186d51919cbf3691796a7a0a2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/75f026efa9d32e70.mgl",
+   "sha256": "75f026efa9d32e706e36389160f1fac8febd3b8c4735e477763d51ee3941e589",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/768c9c807e9dc0cc.mgl",
+   "sha256": "768c9c807e9dc0cc77d215a6c90bb22e9f09e4d34a55ee56abbd1c5a3b324de3",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/780379ce952dc3f9.mgl",
+   "sha256": "780379ce952dc3f97a6128470983be3300516a692d76458f2e6e20c1744617b7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7af7a21e1486fa25.json",
+   "sha256": "7af7a21e1486fa25bdf9983255d5ada35cb88cb6b4ae20136e7cffb4ee5f1941",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7d41343559b08acd.mgl",
+   "sha256": "7d41343559b08acdb1a9e07e203ede8d467102c44e2b503c192bc958c038c3c9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7e05982c4b7a74df.mgl",
+   "sha256": "7e05982c4b7a74df9eb7f6f1df515c69e69bd1d567b404b3736c620028785384",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/7e09092ff8019f77.mgl",
+   "sha256": "7e09092ff8019f77e0846487660862ed844444d2ae9ca88c0c40cda90bd46d8b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/80df87c89cf93fcd.jsonl",
+   "sha256": "80df87c89cf93fcdf2b4833b71fa46eb4d04337a00f8d290a730bf69cad2a2e4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/82aad6297aac7194.mgl",
+   "sha256": "82aad6297aac719462e36b15ee346a5de1f07f6c489ec16509d07e715e1a8933",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/85ac3842954f4f50.json",
+   "sha256": "85ac3842954f4f504b454549e273c45fb5688ced16ac69518c314d82a52c539d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/87f8163f3de723b4.json",
+   "sha256": "87f8163f3de723b4da74490cfd6610bd0b9dc43369bf7603869ada4bb3cc1c74",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/890f4412824a8d03.jsonl",
+   "sha256": "890f4412824a8d0300a5119efc6df0c13355ad345372eee2291573b470c80eb2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/893cdbe434ba4182.json",
+   "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8ac7b0adc56799e6.mgl",
+   "sha256": "8ac7b0adc56799e606224f612eb485e9e68c773e0f6f75e25ca94adb8be522b6",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8e1c482133b46974.mgl",
+   "sha256": "8e1c482133b46974617826472f7e6eb862a813bd1a047ae2ad63fdec3e8df542",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/8fedce417d7563e7.json",
+   "sha256": "8fedce417d7563e75e8a61bfbf54ed36fa4e09b73da5a20d8a384b130e3f40e9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/93cbca0edfdacefc.json",
+   "sha256": "93cbca0edfdacefcacaea264dbb2dbfdbbbd6a1ee6a6d908d0119624fbc6c851",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/94adafccb2b94ce4.mgl",
+   "sha256": "94adafccb2b94ce47faa0e6a3809324b08c67cfa2e6be88224eca26eec8221d9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/962bb8f124ce9c0a.mgl",
+   "sha256": "962bb8f124ce9c0a52bbf2ac246fefb6b47d2296458c07dde9787684ebe05ee0",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/97c9c6551833b240.mgl",
+   "sha256": "97c9c6551833b240ac2e35fef4ee2a0112e96e02ae985f48aaf7f1821b480f3f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/995ef79fa463564a.mgl",
+   "sha256": "995ef79fa463564a204531b9963b1cd90733cf8daed5824440c43ac615c03d7e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/99700e19c659f717.mgl",
+   "sha256": "99700e19c659f7178470a6583cbf17d92867ea0d34bab6919516212d0cc3c0f8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9a877a2881ff8c26.mgl",
+   "sha256": "9a877a2881ff8c2663ae61bdfdbf77b3dbe7fff39a66579c32e229982efdfb9b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9b0c716981b784eb.mgl",
+   "sha256": "9b0c716981b784eb43dfa23123aebc22deaa75eb417f7d605c1fc5b899eeb5de",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9cc56d8b84f5ed40.mgl",
+   "sha256": "9cc56d8b84f5ed407ea6debbe07a5ebbb6e54bb03f8f6dc3b6eaa203c0b6df52",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9e00c19b4ab4fd6b.json",
+   "sha256": "9e00c19b4ab4fd6bd3ff3d7971054a2fc2c8197d79d25c630b73a32c5d716775",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/9f768f56c45388f3.jsonl",
+   "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a1398162e60598c7.mgl",
+   "sha256": "a1398162e60598c74726c97b991c13a09e2037a74262e71d65f77536c4ae8c26",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a169df32be5485d9.mgl",
+   "sha256": "a169df32be5485d9bcd1d56ab8addb8932b6bc1c218732dc047011637eeb42e3",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a2a75634c8486584.mid",
+   "sha256": "a2a75634c8486584cd24588e9bf62a3fd304230a7a040ea38bd2bea1e8df3290",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a4bbf0bf122de882.mid",
+   "sha256": "a4bbf0bf122de8827974f947514936fc940911e483ecf57473cc97b3358977e8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a4fa1ceb90894e6e.mid",
+   "sha256": "a4fa1ceb90894e6ebf46983b57b93e014fad615f4e06139156c86ac7e3da7e1c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a5967530f4458d2a.mgl",
+   "sha256": "a5967530f4458d2a1eb98efacaed7df737e061accdac89e64ce80f42d1343bf9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a77740e5e5c0be69.mgl",
+   "sha256": "a77740e5e5c0be69e84cbca24ce14764604ac7ac52c8545f287550c3fd1358e7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/a8d518f9c0d3b7a9.json",
+   "sha256": "a8d518f9c0d3b7a90e372fb3a4b08529d917b43f56bce8b5145f6b3f90bd5833",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/aa43eae59e7c8d88.mgl",
+   "sha256": "aa43eae59e7c8d88492365a18dc83403a3466a02d62d30c25a9a590d12b284d9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ab49919667e6cb0f.mgl",
+   "sha256": "ab49919667e6cb0f012071bad6695485d23a53187138db9a881f6c868e9a14c1",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/abb9a20d255bd324.mgl",
+   "sha256": "abb9a20d255bd3248f83c99c7688127b8c448de96fea2468bdd88b372a49e60c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ac50d16bea5cc9e6.mgl",
+   "sha256": "ac50d16bea5cc9e64b7aafaee0f551d3979830b62b57d22b0742fa637f83d492",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ade6c3ca25930fb2.mgl",
+   "sha256": "ade6c3ca25930fb2500b853b04580eb9620b2c5857369434da930f500c249355",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/af762f551e1802aa.mgl",
+   "sha256": "af762f551e1802aae79fd6fb2466d3273959c68e17bea1d831febdcd7b6469e7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b1bf00268cb6d3b1.mgl",
+   "sha256": "b1bf00268cb6d3b1b89173d2d2602d18e97d24b64d8c6d0160c91d2703bbb713",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b351954a2f170c8c.mid",
+   "sha256": "b351954a2f170c8cebf5c16ae6d6289f96e19cd568046b5d3334b5ee3b0e0826",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b63e602ecaf4d8d7.mgl",
+   "sha256": "b63e602ecaf4d8d7a79aadf0d5e0d388296fa4525b740c57c2ff31ca68c4393e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b650897849ff7497.mgl",
+   "sha256": "b650897849ff74973f17db90e2e9b409ebe6b969ad2212234fd8ce9bbc979363",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b7e9431ce0bb462f.mgl",
+   "sha256": "b7e9431ce0bb462f19775612e77624d410ec8547721ce249c7184133dfd65d3e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b87e0e0d1cc2cb5e.mgl",
+   "sha256": "b87e0e0d1cc2cb5e1371260f47d44291bbacd492f1e3fd0c8dc626f06d830c45",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/b9f50d678ddc9ab3.mgl",
+   "sha256": "b9f50d678ddc9ab3e0aad488fa797bf7fd6999a523d4204bd56c9644c4802e76",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/babfb357a802f281.mgl",
+   "sha256": "babfb357a802f28128f959d86cf67ec75f405c15ffbca6f6e88b1626e4c3dab9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bb4959f5f7fbf44f.mgl",
+   "sha256": "bb4959f5f7fbf44f7425cfc38c3eb79615e6d0c61104fb66725aed3a5c6eb2ad",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bb73845c4afb30dd.json",
+   "sha256": "bb73845c4afb30dd6d3e9140f683db9ea6b8755efbe335120f93c702bb42a736",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bc34e5a497aafaa9.json",
+   "sha256": "bc34e5a497aafaa90e00823217475e8bee50df4e89e2983f4431d0ee577de3d5",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd209e8f8f52ce58.mgl",
+   "sha256": "bd209e8f8f52ce588879b17510b759fe7ccbb64e84725942cba73f2a3aa24afa",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/bd76cc27153768b8.json",
+   "sha256": "bd76cc27153768b832c3d3dc86720eaa2f7c53c6e1af0d995692b0043e1b36ff",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/be71fd1e8cc0bce7.mgl",
+   "sha256": "be71fd1e8cc0bce7089552d819d98ea0bb9f613ceabc046d1a1efd5c1071b79d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c24a1ed7f2af2d28.mgl",
+   "sha256": "c24a1ed7f2af2d286ff3bf338aa5d94d92338b4bdc4a69ffaa326f6805557a8d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c32ab4f7ea8db513.mgl",
+   "sha256": "c32ab4f7ea8db513ea69c8f44e588b12899c0f8680601920df0a3d5ef900c89b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c48f5aef8b537be3.mgl",
+   "sha256": "c48f5aef8b537be3f16ad325c7108c96e3adf2d9092ceaa86598b8264e2af623",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c4e1f401535ac445.mgl",
+   "sha256": "c4e1f401535ac4453875d4598aca99eaef680bb5b7bc0feda35b7ae4605b6236",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c6916d249b129793.mgl",
+   "sha256": "c6916d249b129793e8fd315254cda7c67fd7d384f45643aff15d6fe6859299a4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c699007bc4f41f13.mgl",
+   "sha256": "c699007bc4f41f13556653cf14f9f62b47df6fd8d0794c896da4bb94f8c5e08c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/c773134a70c358bb.mgl",
+   "sha256": "c773134a70c358bb8fa5052620c50909fb538c1e0b8b4ac10ccee4f7f7a2003c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/caa9f70b900382cf.mgl",
+   "sha256": "caa9f70b900382cf221a88c6a5a64059f6801768827d303d312a82c28cef6a43",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cb2c87aa8e0ab2e5.mgl",
+   "sha256": "cb2c87aa8e0ab2e5df7c4810489fa7c5a6d9ce86df1e46a3ada836094ad4f924",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/cb43cc20b38a4529.json",
+   "sha256": "cb43cc20b38a45299935acfe204903ea702801c327e2006159f6b387800c454d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d1afac0ecdc8fc0d.mgl",
+   "sha256": "d1afac0ecdc8fc0d094353f8619179c7229875f57703b622a0af7029a7f4455c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d204ea446a0f219e.mgl",
+   "sha256": "d204ea446a0f219e21281bf9acab50f231864ac44a710c0a622b371432ac6ef9",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d4ae1ffa35e06973.mgl",
+   "sha256": "d4ae1ffa35e06973ebf7c0193eee646a6fbcab015425b4ee350ce025cd43169e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d5afc5ebd2042693.json",
+   "sha256": "d5afc5ebd20426937b925284662094b9515d01a8119341fbb43943a251aea374",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d6c353ac48bbb0f1.mgl",
+   "sha256": "d6c353ac48bbb0f176103b36b6fd22f0e775bf62bd33e67dc4cd936c1b1d963e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d7b0a28fcc2918b4.mgl",
+   "sha256": "d7b0a28fcc2918b417208448d7e1c7197dbb9f24620761e936606d65d9914fda",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d8c8f4c3d5a5b9fa.mgl",
+   "sha256": "d8c8f4c3d5a5b9fa53c3ea3ac301f119d6e998c1ef063312a98ad9fcc1df4c24",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d9312627f576ba87.mgl",
+   "sha256": "d9312627f576ba87e2c51a1527bca487c61025469fcff6da750551b36039c2f5",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d997fc2094b3a95b.mgl",
+   "sha256": "d997fc2094b3a95b74def4bee4a29a608047e75c8d5881704289545651107f2d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/d9aa0ec0855119f1.json",
+   "sha256": "d9aa0ec0855119f1c0d6042d25c0e0eded93d60dbec604c42c6f8b5988436915",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/db206f6b112aed83.json",
+   "sha256": "db206f6b112aed8377f5d6ec1df27e1c63dde42986723c0a9ca18da51059ba41",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dcd981ae2ac82123.mgl",
+   "sha256": "dcd981ae2ac821234aa3a8fd6b4b921100fe4c54f9024e4343ad8446472ac088",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/dddf187c68c59d3b.mgl",
+   "sha256": "dddf187c68c59d3bfbac03960b70d966bec5b8e2b042e30aaf29adf290137a85",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/de3224f381431f84.mgl",
+   "sha256": "de3224f381431f84a640ff969b055e6dd390daf0dafcc9eee3814c9bb8471e56",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e0e53c8b5ac68899.mgl",
+   "sha256": "e0e53c8b5ac68899fe06606575e0d4f0be0db2e29f45b4a5bc51829efec3b3c3",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e212c2f1081baffe.mgl",
+   "sha256": "e212c2f1081baffec232577299e4dfabec4e4d107f3c57a767f34dc00dd09753",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e58256ea9a6b9b38.mgl",
+   "sha256": "e58256ea9a6b9b3808a31af53d2ac3989aca83e7b2cf436067464c05a01a64dd",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e5ea320bfaedf5af.mid",
+   "sha256": "e5ea320bfaedf5afd65728fc71347f45c5660e3c0e1eca5d8d1d71e1603e6228",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e6ca52eaaf2f6cd4.mgl",
+   "sha256": "e6ca52eaaf2f6cd4562142556157d729a926b1a5ae606f406e27d8b4bc3e443b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e86e99a0a82a41a1.mgl",
+   "sha256": "e86e99a0a82a41a1b03a9c7393401d0af2b27859ce579a77f7328e889392345e",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e983b8e37fb9cb83.mgl",
+   "sha256": "e983b8e37fb9cb83de4ba992d10b130c61e0594e515e9321cbadaf700d32dce6",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/e9b4807689a8e72a.mgl",
+   "sha256": "e9b4807689a8e72a4a38818e99dab1e1ba9430f73f1e303ab84eb1e928cf644b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eaa12857a8c4d80c.json",
+   "sha256": "eaa12857a8c4d80c9b7f57429ca8e0ffde8ec7077cb649d0e51ff23b97c58891",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ecbc8e27f44ad2f7.mid",
+   "sha256": "ecbc8e27f44ad2f7d537758ea5b2866d0342253c15e20af51ae90694af911f15",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ed3a2d1baa6103ac.mid",
+   "sha256": "ed3a2d1baa6103ac5281195e37559f76415651428d7f3edae40c8101638c1740",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ee5e02eac0be4f2f.mid",
+   "sha256": "ee5e02eac0be4f2f240454e65568e5a59272171ed616c2122f579cd1edc748c0",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/eed57d877051c4f3.mid",
+   "sha256": "eed57d877051c4f3ceb6a15a2ffbb6ae5e2960d38139a036f990c53d866b0950",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef26ade3990a89d3.mgl",
+   "sha256": "ef26ade3990a89d3cc30730cb907c13bc999429f6ee9a0ca03060d5b6e88acc3",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ef986065b0a74b15.json",
+   "sha256": "ef986065b0a74b151988b38b1f46b6a146196baf991f2e7a1950b9a08247ac22",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/efca5e7db0e384b8.json",
+   "sha256": "efca5e7db0e384b89c9bd74c691af1624086915af0916b9c993d13ca1d7521b4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f18f9cf09b3b085e.mgl",
+   "sha256": "f18f9cf09b3b085e9420f047358d61173733cd4f1f5c61be2e5d4ed071376fc4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f3c3866ed0b0bf85.mgl",
+   "sha256": "f3c3866ed0b0bf85f88c9a2ed54202de6c53d9e90f1eacfbd093643a41523378",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f3fdb927521f3432.mid",
+   "sha256": "f3fdb927521f3432c3d38cadaa15bcb9430f54de8759becf7d06994faa98c2e5",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f59cc7468914e9da.mgl",
+   "sha256": "f59cc7468914e9da51495dd0d8c335b4452014440a113a176dcfd520a2e3245c",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f5cdaae7f1a5f402.mgl",
+   "sha256": "f5cdaae7f1a5f402784e3f085933494fe6f5cf04d3bbe21a062ac1f72b037fa6",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f65cd6f192cdcac9.mgl",
+   "sha256": "f65cd6f192cdcac9710e74abbdcd5b2d3f7bc5bb949b6a7ab98221b1aa6cd4e6",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/f81c603626fa2bb9.json",
+   "sha256": "f81c603626fa2bb998755a3ac95457109ae8992b012b514aea1b141935d0d5e7",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fa8daad289ae0e4f.json",
+   "sha256": "fa8daad289ae0e4f5164782ad2748d0736b3c91e88c4fad5661882dffc949edc",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fb5e3f1a11f1fd83.mgl",
+   "sha256": "fb5e3f1a11f1fd839282532309361c2782385ac688aa90934de8f56d6f9ed68f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fc23cdd4227ebc00.mgl",
+   "sha256": "fc23cdd4227ebc00de559e6981162e4d7d72b374da9bbf16cf284081a23a6cf2",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fcc4e8064358fdbf.mgl",
+   "sha256": "fcc4e8064358fdbf8816c481e1a9c679006725d061d7f3c426f9bfe81527d70b",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fd2a64fee7b3bb8c.mgl",
+   "sha256": "fd2a64fee7b3bb8cab4fbb2dceed5b3753e065b990a5e9499cd164c206051011",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/fddf9f8cc5821966.json",
+   "sha256": "fddf9f8cc58219668cd6d2f66bbb6657573f0bdc0a4ff6c13223db06e60d6ff8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff0652578979c91b.mgl",
+   "sha256": "ff0652578979c91b8f227877da5f9cd3909b4b21103d49cf8f0355f302765038",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff633c7f008c1e0c.mgl",
+   "sha256": "ff633c7f008c1e0cc19fd1eae215c601af74e7c6842f50a853fa200d64950c0a",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff74b8b02ab4220e.mid",
+   "sha256": "ff74b8b02ab4220e61000c6aea6a964e4d2d9e689744f8f183ea2a5e438bb4d4",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "blobs/ff9aa320517986a4.mgl",
+   "sha256": "ff9aa320517986a46f604d234a2e27960d8fe37140e99e64c9bda4da8da2799f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py (planted run of the old simulated studio, recorded by the step list)"
+  },
+  {
+   "path": "cases/as-kept.json",
+   "sha256": "879092368fa7fcbe39040e8bbcb095377aa2376e0bda0da3c8e261ff8b4d2595",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/mismatch.json",
+   "sha256": "5ce584e1721ac8d61ca3ec15b942cc1d63d3e7c1735559ae137bb2a12149dffe",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/miss.json",
+   "sha256": "74665fba29f656708da1842171f1b30cc2b635ccf52dac589be7877634bb80e8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/no-theory-key.json",
+   "sha256": "8abbd5eaae3e6ed14f4dcd1a1ad11e849479b68ed4a3cd47ff0bfcf4462cabd8",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/notes-follows.json",
+   "sha256": "106062254f866035e5841918dec142de05c7eef254f8f45263ca0b62b9d6dd2d",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/perfect.json",
+   "sha256": "757fd1518b86f4deef118f0e89df97bb5d1fa6223344c7f958c4fb0d6e5515bd",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/shipped-follows.json",
+   "sha256": "e69ed78a8ca3f58ff99876147786a271f554d75b755f6876df5fe658ba3b6f26",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "cases/support.json",
+   "sha256": "5421d11c5f714d560cc40ad1a2aabc8bf9b44c23e67f431d66e56b1337466078",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "roots/default.json",
+   "sha256": "2b6015aaa1ce404c7d19b6301c77ddf97aac4b7f971e84088f587275051d7e5f",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "roots/mismatch.json",
+   "sha256": "36f9738c2f61d713f9b1382572143ccdaa66507306e8c33370c8462e371792eb",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  },
+  {
+   "path": "roots/support.json",
+   "sha256": "aa7cfc1d687514017c449c81e18194c617c1e34a0488ba14032673d9546b58da",
+   "class": "P",
+   "origin": "tests/r6/e52/test_e52_entry.py scenario (case file)"
+  }
+ ]
+}

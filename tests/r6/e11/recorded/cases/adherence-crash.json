@@ -1,0 +1,7 @@
+{"schema": "mg.r7.entry_case/1", "entry": "E11", "case": "adherence-crash", "origin": "tests/r6/r7/equiv_m6.py --entry E11 (M6 harness: planted studio on 2 development songs, 4 pools of 6; real-dev: the slot's real adherence and lab rank, 4 pools of 3) scenario 0006", "root": "default", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"], "POOL_SIZE": 6, "SEED_BASE": 11000000}, "captured_exit": 0, "base": "census",
+ "files": [
+  {"path": "attempts.jsonl", "blob": "aed416371e704524.jsonl", "sha256": "aed416371e704524c3e1a3432288e9272a3f7539bff3fdcadf5864eaeb0278c0"},
+  {"path": "recorded/call-0002.json", "blob": "e3b0c44298fc1c14.json", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  {"path": "recorded/call-0007.json", "blob": "e3b0c44298fc1c14.json", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+  {"path": "recorded/index.jsonl", "index": "7dfb51ef56537100.jsonl", "sha256": "7dfb51ef565371006403047a45896017e53b0cf9bbbb14a4e59fb37b7619347f"}
+ ]}

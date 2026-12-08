@@ -1,0 +1,61 @@
+{
+ "catalog_call": 1,
+ "context": {
+  "dry_run": true,
+  "fallback_active": false,
+  "seeds": [
+   7
+  ]
+ },
+ "entry": "E11",
+ "figures": {
+  "discordant_pools": 0,
+  "top_pass": {
+   "pareto": 1.0
+  }
+ },
+ "pools": [
+  {
+   "adherence_call": 2,
+   "id": "main-01-a",
+   "rank_calls": {
+    "chebyshev": 5,
+    "composite": 4,
+    "pareto": 3,
+    "sweep": 6
+   }
+  },
+  {
+   "adherence_call": 7,
+   "id": "main-01-b",
+   "rank_calls": {
+    "chebyshev": 10,
+    "composite": 9,
+    "pareto": 8,
+    "sweep": 11
+   }
+  },
+  {
+   "adherence_call": 12,
+   "id": "main-02-a",
+   "rank_calls": {
+    "chebyshev": 15,
+    "composite": 14,
+    "pareto": 13,
+    "sweep": 16
+   }
+  },
+  {
+   "adherence_call": 17,
+   "id": "main-02-b",
+   "rank_calls": {
+    "chebyshev": 20,
+    "composite": 19,
+    "pareto": 18,
+    "sweep": 21
+   }
+  }
+ ],
+ "run_id": "r1",
+ "schema": "mg.entry.steps/1"
+}
