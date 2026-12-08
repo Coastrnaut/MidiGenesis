@@ -63,6 +63,14 @@ Captured 2026-12-07 19:45 UTC. Sanitized: no serial number, no UUID, no account 
 
 Not done, on purpose: no `brew upgrade`, no Qt online installer (it needs an account and a license agreement), no system changes.
 
+**Qt kit and SQLite (MAC-RUN-014, lead decision 2026-12-07):** macOS: use the official Qt kit (bundled SQLite); Homebrew
+Qt's system libsqlite3 keeps -wal/-shm and breaks read-only opens. Homebrew's `libqsqlite.dylib` links Apple's
+`/usr/lib/libsqlite3.dylib` (checked with `otool -L`). That build keeps an empty `-wal` and the `-shm` after the last
+connection closes, and it cannot open a WAL-mode file read-only when they are missing. So on Homebrew Qt,
+`test_ws_cli`, `test_workspace_archive_import` and `test_fault_disk_access` fail, and a copied workspace does not open
+read-only. CI uses the official Qt 6.8.3 kit and is the check for those tests. A Darwin seam in `sqlite_store.cpp` is on
+the later-round backlog.
+
 ## Lessons from VisualCore and projectm-iOS
 
 Read-only survey. VisualCore HEAD `7710346ecc536d107b9914231709dc35ecaee94c`, projectm-ios HEAD `62344e7b06a6599030142e2cd8f1777b23029475`. Neither repo was changed. Lessons that apply to MidiGenesis:
