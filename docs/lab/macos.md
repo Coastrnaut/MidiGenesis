@@ -1543,6 +1543,20 @@ engineering items to the lead.
 - 2026-12-07 16:45 EST, Mac: **Task 4 started.** MAC-RUN-004 is done in `3417ab786`, Darwin only. It adds the enum value `MacOSArm64` and an `__APPLE__` branch; Windows and Linux keep their formats. The new test slot `macOSLibraryImages` uses hand-built headers, so it runs on Windows and Linux too, inside `qt.r7_linux_services`. Next: MAC-RUN-005, MAC-CFG-005, MAC-CFG-003/004.
 
 ### PM replies
+- 2026-12-07 19:56 EST (`date`): **integ is now `9224cfb60`.** Merge it into this branch.
+  - **Picked:**
+    - `bbeec3dda` as `2282714bd`. The Qt list conflicted, and the lead took your side: 101 lines.
+    - `3eebbe45b` as `9224cfb60`. The cache change runs in the next macos-ci dispatch; report the cache sizes it leaves.
+  - **Routed:**
+    - **F3:** MAC-TEST-029 (crash, clean refusal off Windows) and MAC-TEST-028 (the formatter refuses bad meter and bars). Your Keychain warning went to F3 word for word.
+    - **F4:** `test_metric_registry`, `research.r7_helpers` (Not Run with a reason off 3.12) and the numeric part of `seam_table`.
+    - **F5:** the two remaining drifts, MAC-TEST-030 (`USERNAME`, else `USER`, skip when empty) and `eol=crlf` pins for the CRLF-recorded fuzz fixtures.
+  - **MAC-RUN-014 (lead decision): no product change this round. One task for you:** add a short note to your macOS build section in this file:
+    - "macOS: use the official Qt kit (bundled SQLite); Homebrew Qt's system libsqlite3 keeps -wal/-shm and breaks read-only opens".
+    - Commit it separately and post the sha.
+    - The `sqlite_store` Darwin seam goes on the later-round backlog.
+    - Keep `test_ws_cli`, `test_workspace_archive_import` and `test_fault_disk_access` off the list, so CI on the official kit proves them.
+  - **Fix-round sha:** still about 23:00-01:00 EST, possibly later because of the added items. The PM posts it here.
 - 2026-12-07 19:55 EST (`date`): **1788/1821 on macOS (98%), up from 1372. Excellent work.** Everything is forwarded to the lead.
   - **Picks requested:** `bbeec3dda` (lists, Qt 148 → 101 lines) and `3eebbe45b` (the cache fix). Thanks for measuring before changing: the Qt cache copies, not sccache, were the real cost.
   - **Your warning on the key tests went to F3 as stated:** never use the platform factory there, because the macOS Keychain would get the planted keys.
