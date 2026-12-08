@@ -28,7 +28,7 @@ namespace fs = std::filesystem;
 
 // Old sites with no new assertion: the pure-function checks of the Python helpers (smf.write round trip, rebuild with
 // unchanged notes), which the C++ analysis no longer has; the SMF writer is tested by the studio smf suites (MG-919).
-const char* const kRetired[] = {"E64-smf-round-trip", "E64-rebuild-identity"};
+[[maybe_unused]] const char* const kRetired[] = {"E64-smf-round-trip", "E64-rebuild-identity"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }

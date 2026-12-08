@@ -29,7 +29,7 @@ namespace fs = std::filesystem;
 // Old sites with no new assertion: the pure-function checks of the old analysis helpers (edit_plan per parameter, the
 // probe tracks, measure and tension_index), which the step list no longer has: the plan edits are `studio plan set`
 // (tested by the studio plan suites) and the measures are part of the C++ analysis graded by the cases below.
-const char* const kRetired[] = {"E03-edit-energy",  "E03-edit-tension", "E03-edit-density", "E03-edit-velocity",
+[[maybe_unused]] const char* const kRetired[] = {"E03-edit-energy",  "E03-edit-tension", "E03-edit-density", "E03-edit-velocity",
                                 "E03-probe-drums",  "E03-probe-swing",  "E03-edit-cross",   "E03-measure-swing",
                                 "E03-measure-velocity", "E03-tension-index"};
 const char* const kParams[] = {"density", "energy", "swing", "velocity", "tension"};

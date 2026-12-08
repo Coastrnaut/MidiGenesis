@@ -26,7 +26,7 @@ using r7e::Envelope;
 const char* const kFirstDocument = "main-01.mgl";  // the first seed document (the R6-004 songs come first)
 const std::size_t kDocuments = 28;                // 24 R6-004 songs plus the 4 stored Round 5 MGL files
 // Old sites with no new assertion: the simulated studio's own stub and call-shape lines (the fake studio is removed).
-const char* const kRetired[] = {"E49-047", "E49-057", "E49-068", "E49-071", "E49-072"};
+[[maybe_unused]] const char* const kRetired[] = {"E49-047", "E49-057", "E49-068", "E49-071", "E49-072"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 

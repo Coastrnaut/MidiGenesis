@@ -25,7 +25,7 @@ namespace {
 
 using r7e::Envelope;
 
-const char* const kRetired[] = {"E08-script-reproducible-pure"};  // script() itself: now asserted on steps.json
+[[maybe_unused]] const char* const kRetired[] = {"E08-script-reproducible-pure"};  // script() itself: now asserted on steps.json
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
