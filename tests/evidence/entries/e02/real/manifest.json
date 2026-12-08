@@ -1,0 +1,21 @@
+{
+ "schema": "mg.r7.captures/1",
+ "source": "midigenesis_ws studio, slot Release build, development song tests/fixtures/mgl/genres/pop.mgl realised with --seed 11 and a planted brief; temporary paths shortened to TMP; metrics_card.json keeps the first 5 real cards; no R6-004 input, no holdout",
+ "commands": [
+  "studio mgl ablate --input pop.mgl --kind flat --out flat.mgl",
+  "studio analyze form-score --input pop.mid --target 0,1,2,1,2",
+  "studio adherence --plan pop.mgl --brief brief.json --score pop.mid",
+  "studio metrics --mgl pop.mgl --seeds 11,12",
+  "studio lab perturb --input pop.mid --kind swap --plan pop.mgl",
+  "studio metrics card --all"
+ ],
+ "files": {
+  "ablate": "9d5b02f717245c02956ec006272a214952d9d3743e7334e82414fece4ce05a56",
+  "adherence": "7bcc18b49093cfedd131e8c40a6df9fc0aeddf54bff860e57c2540c5d0e019a9",
+  "form_score": "deeca4aa31bcc76e1a48fc8e738cefe3440c87332ea5974b4678e2b18297b6f1",
+  "metrics": "ce621c92e88f98dc6d4f589f8458c481917c35e84d7419723071b19fa44c84c3",
+  "metrics_card": "715281a714360824046fd667dc7ed1dabf74bfe34f9fe05b928b71b37ef90434",
+  "perturb": "69e192f47acd1a80470c5fcaf0f12d22144311f1579648d590b4dca210de4dc2"
+ },
+ "full_metrics_card_sha256": "a66cec1ab2a42b06aa3518fbd7ece307c3f3dda94df57ebe13e3e9b15a70ffab"
+}

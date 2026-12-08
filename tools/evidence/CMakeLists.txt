@@ -43,11 +43,36 @@ add_library(mg_evidence_lib STATIC
     claims.cpp
     tables.cpp
     claims_commands.cpp
+    # Round 7 OA: mg_evidence run (MG-951 runner Context, MG-952 rendering)
+    run_state.cpp
+    run.cpp
+    run_steps.cpp
+    run_render.cpp
+    run_prereg.cpp
+    journal.cpp
+    runall.cpp
     # Round 7 M1-M3 entry analyses (MG-930..934 shared design, specs/930-mg-930-migrate-e02-to-cli/research.md)
     entries/pyjson.cpp
     entries/recorded.cpp
     entries/entry.cpp
+    entries/e02.cpp
+    entries/e17.cpp
+    entries/e29.cpp
     entries/e59.cpp
+    # Round 7 M2 (MG-935..937)
+    entries/e43.cpp
+    entries/e63.cpp
+    entries/e57.cpp
+    entries/e52.cpp
+    entries/e31.cpp
+    # Round 7 M4 (MG-940/941)
+    entries/m4common.cpp
+    entries/e51.cpp
+    entries/e48.cpp
+    entries/e49.cpp
+    entries/e42.cpp
+    entries/e47.cpp
+    # Round 7 M5 (MG-942..944)
     entries/e39.cpp
     entries/e32.cpp
     entries/e50.cpp)

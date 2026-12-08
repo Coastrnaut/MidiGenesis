@@ -1,0 +1,55 @@
+{
+ "command": "album duplicates",
+ "ok": true,
+ "result": {
+  "report": {
+   "pairs": [
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "flagged"
+    },
+    {
+     "verdict": "flagged"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "flagged"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    },
+    {
+     "verdict": "clear"
+    }
+   ]
+  }
+ }
+}

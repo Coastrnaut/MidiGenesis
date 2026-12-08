@@ -1,0 +1,46 @@
+{
+ "command": "lab perturb",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "bytes": 16332,
+  "input": {
+   "name": "pop.mid",
+   "sha256": "0cc3023f7b180cb1f04af3d6eee23b06dd245ab8961244ec35c92395ec21ae8a"
+  },
+  "kind": "swap",
+  "level": null,
+  "moved": 152,
+  "out": "swap.mid",
+  "outcome": "perturbed",
+  "pair": {
+   "a": {
+    "bars": 4,
+    "name": "INTRO",
+    "start": 0,
+    "type": "INTRO"
+   },
+   "b": {
+    "bars": 4,
+    "name": "PRE1",
+    "start": 12,
+    "type": "BUILD"
+   },
+   "bar_ticks": 1920
+  },
+  "plan": {
+   "name": "pop.mgl",
+   "sha256": "c097d84a620adf5aa21c0842a5c2ae8bdcd52fee3c84c2e6eb05d1bdaad16040"
+  },
+  "schema": "mg.lab.perturb/1",
+  "seed": null,
+  "sha256": "b1f58e8277870cd47ee5cf37f44d1e15448df56e6f6f15fd53ab5621ad7b49db",
+  "status": "perturbed",
+  "strength": null,
+  "written": true
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

@@ -1,0 +1,10 @@
+gov.alpha	(name)	
+gov.alpha	LABELS	governance
+gov.alpha	PASS_REGULAR_EXPRESSION	alpha: OK [0-9]+
+gov.alpha	TIMEOUT	120
+gov.beta	(name)	
+gov.beta	LABELS	governance
+gov.beta	RUN_SERIAL	ON
+gov.beta	TIMEOUT	60
+gov.gamma	(name)	
+gov.gamma	LABELS	governance

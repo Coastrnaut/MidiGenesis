@@ -8,9 +8,20 @@ mg_test_program(mg_core_tests baseline_tool tools/baseline_tool.cpp)
 target_link_libraries(baseline_tool PRIVATE mg_core)
 mg_apply_flags(baseline_tool)
 add_test(NAME benchmark.round1_baseline COMMAND mg_core_tests baseline_tool check "${PROJECT_SOURCE_DIR}")
+# MG-967 (Round 7 HA): converted from test_baseline_tool.py to cmake -P (no Python needed; the Python3_FOUND guard
+# is gone, Python is found in every preset that registered it before).
+mg_r7_converted_test(
+    NAME benchmark.round1_tool_mutation
+    SCRIPT tests/scripts/test_baseline_tool.cmake
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES
+    ALLOW_LINKS
+    OLD_HARNESS tests/scripts/test_baseline_tool.py)
+add_test(NAME benchmark.round1_tool_mutation
+         COMMAND "${CMAKE_COMMAND}" "-DROOT=${PROJECT_SOURCE_DIR}" -P "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_tool.cmake")
+set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:mg_core_tests>;MG_BASELINE_TOOL_PROGRAM=baseline_tool")
 if(Python3_FOUND)
-    add_test(NAME benchmark.round1_tool_mutation COMMAND ${Python3_EXECUTABLE} -I "${CMAKE_CURRENT_SOURCE_DIR}/scripts/test_baseline_tool.py")
-    set_tests_properties(benchmark.round1_tool_mutation PROPERTIES ENVIRONMENT "MG_BASELINE_TOOL=$<TARGET_FILE:mg_core_tests>;MG_BASELINE_TOOL_PROGRAM=baseline_tool")
     # MG-867 (R6-291): the round-1 benchmark audit is retired; last verdicts in docs/lab/engineering/rounds/round6/retired-checks.md.
 endif()
 mg_test_program(mg_core_tests catalog_tool tools/catalog_tool.cpp)

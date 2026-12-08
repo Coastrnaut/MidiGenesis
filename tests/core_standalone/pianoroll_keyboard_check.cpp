@@ -1,7 +1,7 @@
 // Qt-free layered piano roll keyboard check (MG-416): links only mg_core; runs in every preset.
 // Acceptance: pitch labels correct; audio note-off on cancel/focus loss.
 // - labels and black/white classification: fixed anchors here; the full 128 x 3 table is dumped with --dump and
-//   recomputed by the independent oracle tests/scripts/pianoroll_keyboard_oracle.py;
+//   recomputed by the independent oracle tests/scripts/pianoroll_keyboard_oracle.cpp (MG-968, was Python);
 // - label policy thresholds; layout rows equal the roll's pitch rows at row heights 1..64 x 24 scroll positions (only
 //   visible rows, pitch descending, octave starts); keyAtY is the exact inverse;
 // - KeyAudition: pairing, slide off-before-on, cancel/release/out-of-range/second press/output swap/destruction, and a

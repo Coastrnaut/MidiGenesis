@@ -10,8 +10,9 @@
 namespace mgevidence {
 
 // run_inputs + deviation_report for one run folder; throws EvidenceError(kExitIo) when the folder has no readable
-// manifest ("<folder>: manifest.json missing or not JSON").
-mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root);
+// manifest ("<folder>: manifest.json missing or not JSON"). MG-952: `manifest` replaces the file read, as
+// run_inputs(run_dir, root, manifest) does in run_experiment.py's finish (the in-memory manifest, not yet written).
+mg::Json deviationReportOf(const fs::path& runDir, const fs::path& root, const mg::Json* manifest = nullptr);
 std::string renderDeviationSection(const mg::Json& report);
 std::string mergeDeviationSection(const std::string& text, const std::string& section);
 std::string renderDeviationSummary(const std::vector<mg::Json>& reports);

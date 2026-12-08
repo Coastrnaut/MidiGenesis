@@ -224,7 +224,9 @@
      "counterevidence": "none found",
      "music_domain": true,
      "review": "review-round15-mir (supports, indirect; locator fixed to Table 1 p.4)",
-     "redteam_note": "RP-179 mir-02"
+     "redteam_note": "RP-179 mir-02",
+     "cache_sha256": "548e30b3ac651ddabaf5420ee14efd4fe794caf143246a817b9785d42f03ab23",
+     "cache_file": "docs/lab/pdf/arxiv-2510.05881.pdf"
     },
     {
      "work_key": "arxiv:2612.00553",
@@ -270,7 +272,9 @@
      "counterevidence": "none found",
      "music_domain": true,
      "review": "review-round15-stats (supports, indirect)",
-     "redteam_note": "RP-179 stats-02"
+     "redteam_note": "RP-179 stats-02",
+     "cache_sha256": "d6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852",
+     "cache_file": "docs/lab/pdf/arxiv-2509.00051.pdf"
     }
    ],
    "contrary": [
@@ -1788,7 +1792,7 @@
   {
    "id": "C13-R4",
    "text": "Because uncertainty and missingness change interpretation.",
-   "revised_text": "Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation of about 1-2%, benchmark seed SDs of 1-2 points), so gaps of a few percent can be seed artefacts, and distribution metrics at typical sample sizes miss some real differences (shown on symbolic music embeddings), so values must be reported with intervals and sample budgets; missing values can bias complete-case comparisons (shown outside music).",
+   "revised_text": "Because metric values carry sampling and seed uncertainty of a measurable size (seed-to-seed FID variation of about 1-2%, benchmark seed SDs up to about 2 points on small benchmarks, mostly under 1), so gaps of about 1-2% can be seed artefacts, and distribution metrics at typical sample sizes miss some real differences (shown on symbolic music embeddings with default kernel settings), so values must be reported with intervals and sample budgets; missing values can bias complete-case comparisons (shown outside music).",
    "status": "narrowed",
    "links": [
     {
@@ -2372,7 +2376,12 @@
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 324): reasons[C13-R4] arxiv:2406.10229 entailment was: 'Quantifies how large evaluation variance can be relative to typical score differences, so differences cannot be interpreted without variance estimates.'; now: 'Seed variance of LLM benchmark scores is mostly under 1 point but reaches about 2 points on small benchmarks, with wider bootstrap intervals, so small score differences cannot be interpreted without variance estimates.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 324): reasons[C13-R4] arxiv:2406.10229 limitations was: 'LLM benchmarks, not music; seed variance of trained models is not the same as variance of metrics over generated pieces; preprint. Red team RP-150: the 8.3-point CI is the extreme of the range; the typical seed SD (about 1-2 points) is cited first.'; now: 'LLM benchmarks, not music; seed variance of trained models is not the same as variance of metrics over generated pieces; preprint. Red team RP-150: the 8.3-point CI is the extreme of the range; the typical seed SD (about 1-2 points) is cited first. REV-02 source audit: Table 1 seed SDs are below 1 point on 12 of 14 benchmarks (median about 0.56), so 1-2 points is the upper end, not the typical seed SD; the CI column averages 210 per-checkpoint bootstrap CI sizes; seed SD is averaged over all 21 checkpoints, including early ones.'",
   "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 325): reasons[C13-R4] arxiv:2610.34477 limitations was: 'Synthetic perturbations of real embeddings, not generated music; kernel (embedding) metrics, not the hand-crafted per-piece features MidiGenesis uses; framed as a test of configurations and sample budgets, not perceptual quality; preprint.'; now: 'Synthetic perturbations of real embeddings, not generated music; kernel (embedding) metrics, not the hand-crafted per-piece features MidiGenesis uses; framed as a test of configurations and sample budgets, not perceptual quality; preprint. REV-02 source audit: The authors note that narrower Gaussian bandwidths, the window kernel and MMDAgg restore sensitivity (e.g. CLaMP 2 mean-matched mode drop 34/50 and 24/50), so the failure is of the default kernel configurations, not of kernel metrics as such.'",
-  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 327): reasons[C13-R4] arxiv:2606.20536 entailment was: 'Supports R4 with a size: seed uncertainty is small but real, so gaps of a few percent can be seed artefacts and single-run point comparisons need intervals.'; now: 'Supports R4 with a size: seed uncertainty is small but real (median CoV 1.30%), so gaps below about 1.3-2% can be seed artefacts and single-run point comparisons need intervals.'"
+  "2026-12-07 REV-02 source audit (research-review-audit/rev02-link-verdicts.csv, link 327): reasons[C13-R4] arxiv:2606.20536 entailment was: 'Supports R4 with a size: seed uncertainty is small but real, so gaps of a few percent can be seed artefacts and single-run point comparisons need intervals.'; now: 'Supports R4 with a size: seed uncertainty is small but real (median CoV 1.30%), so gaps below about 1.3-2% can be seed artefacts and single-run point comparisons need intervals.'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 304): reasons[C13-R1] arxiv:2510.05881 cache_sha256 was: 'None'; now: '548e30b3ac651ddabaf5420ee14efd4fe794caf143246a817b9785d42f03ab23' (MG-doc pdf/arxiv-2510.05881.pdf); cache_file now: 'docs/lab/pdf/arxiv-2510.05881.pdf'",
+  "2026-12-07 REV-01 follow-up (research-review-audit/rev01-archive-reconciliation.md, link 306): reasons[C13-R1] arxiv:2509.00051 cache_sha256 was: 'None'; now: 'd6925938d2b9b7147dbe0fb810adb61c58bb3515de99b150d0f04a5420b69852' (MG-doc pdf/arxiv-2509.00051.pdf); cache_file now: 'docs/lab/pdf/arxiv-2509.00051.pdf'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 324: 1-2 points is the maximum; seed SD under 1 point on 12 of 14 benchmarks (finding)): reasons[C13-R4] revised_text was: 'benchmark seed SDs of 1-2 points'; now: 'benchmark seed SDs up to about 2 points on small benchmarks, mostly under 1'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 325: narrower kernels restore sensitivity, so the failure is of the default configurations): reasons[C13-R4] revised_text was: 'miss some real differences (shown on symbolic music embeddings)'; now: 'miss some real differences (shown on symbolic music embeddings with default kernel settings)'",
+  "2026-12-07 REV-02 reason narrowing (research-review-audit/rev02-source-audit.md; link 327: authors treat gaps below about 1.3% as inconclusive): reasons[C13-R4] revised_text was: 'so gaps of a few percent can be seed artefacts,'; now: 'so gaps of about 1-2% can be seed artefacts,'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",

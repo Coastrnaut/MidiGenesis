@@ -564,6 +564,7 @@ Json bundleWrite(const fs::path& run, const fs::path& out) {
     ZipEntries zipped;
     for (const auto& n : sortedNames(entries)) zipped.emplace_back(n, entries[n]);
     const auto zip = zipStore(zipped);
+    killPoint("bundle:mid");  // MG-950: evidence.py:625 fires it while zipping, before the zip's atomic write
     if (!zip) throw EvidenceError(kExitIo, "evidence.io.zip64", "bundle of " + runName + " would need zip64");
     if (!atomicWrite(out, *zip) || !atomicWrite(out.parent_path() / "bundle-manifest.json", entries["bundle-manifest.json"]))
         throw EvidenceError(kExitIo, "evidence.io.write", "cannot write bundle " + bundleName(out));

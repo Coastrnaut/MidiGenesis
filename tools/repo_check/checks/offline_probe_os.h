@@ -51,9 +51,11 @@ using Env = std::vector<std::pair<std::string, std::string>>;
 class Child {
 public:
     // Starts argv (argv[0] resolved like the C runtime / Python's subprocess: the parent's PATH); env nullopt
-    // inherits the environment, an empty cwd inherits the folder. stdin is the null device. Throws std::runtime_error
+    // inherits the environment, an empty cwd inherits the folder. stdin is the null device, or the file stdinFile when
+    // one is named (MG-951: the request of a studio call started by mg_evidence_poll exec). Throws std::runtime_error
     // when the program cannot be started.
-    Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd);
+    Child(const std::vector<std::string>& argv, const std::optional<Env>& env, const std::filesystem::path& cwd,
+          const std::filesystem::path& stdinFile = {});
     ~Child();
     Child(const Child&) = delete;
     Child& operator=(const Child&) = delete;

@@ -11,7 +11,8 @@
 //   2. scan every committed oracle under tests/fixtures/round5_journeys/oracles;
 //   3. regenerate the oracles twice into empty scratch folders (the five in-process journeys through
 //      `mg_core_tests round5_journeys_check`; the process journey through the MG-869c harness
-//      tests/scripts/round5_cli_journey.py, run with --python, when both --ws and --python are given);
+//      program `mg_core_tests round5_cli_journey` (converted from the Python harness by MG-968), when --ws is given;
+//      --python is still accepted and ignored);
 //   4. every file of run 1 is byte-identical to the same file of run 2 and to the committed oracle (the committed file
 //      is compared with line endings normalised to LF, because a Windows checkout may convert them);
 //   5. scan the regenerated files as in step 2.
@@ -210,7 +211,8 @@ int run(const Context& ctx) {
         usage();
         return kExitError;
     }
-    const bool process = !ws.empty() && !python.empty();
+    (void)python;  // accepted for old command lines; the process journey no longer needs Python (MG-968)
+    const bool process = !ws.empty();
     const auto st = selfTestClasses();
     if (st.detected != 4) {
         if (jobs.pending()) return jobs.flush();
@@ -223,7 +225,6 @@ int run(const Context& ctx) {
         return kExitError;
     }
     const fs::path fixtures = ctx.root / "tests" / "fixtures" / "round5_journeys";
-    const fs::path cliJourney = ctx.root / "tests" / "scripts" / "round5_cli_journey.py";
     const Files committed = readJsonFiles(fixtures / "oracles");
     vector<string> findings;
     for (const auto& [name, data] : committed) {
@@ -246,7 +247,7 @@ int run(const Context& ctx) {
         if (process) {
             const string procId = string(runName) + "-process";
             jobs.get(procId, jobs.work(),
-                     {python, "-I", utf8(cliJourney), ws, utf8(fixtures), utf8(work), "--write-oracles", utf8(out)}, 300);
+                     {coreTests, "round5_cli_journey", ws, utf8(fixtures), utf8(work), "--write-oracles", utf8(out)}, 300);
             steps.push_back({procId, "process journey"});
         }
         runs.emplace_back(out, steps);

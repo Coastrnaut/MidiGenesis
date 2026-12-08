@@ -1,0 +1,9 @@
+{
+ "command": null,
+ "error": {
+  "code": "studio.usage.unknown_command",
+  "message": "unknown studio command 'album'"
+ },
+ "ok": false,
+ "schema": "mg.studio.cli/1"
+}

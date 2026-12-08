@@ -19,6 +19,10 @@ std::optional<std::string> readBytes(const fs::path& p);
 bool writeBytes(const fs::path& p, std::string_view data);
 // Writes <dir>/.<name>.tmp, then renames it over the target (Python atomic_write without the fsync hook).
 bool atomicWrite(const fs::path& p, std::string_view data);
+// MG-950: evidence.py's test-only kill point hook (point()), inert until set. atomicWrite fires `atomic:<name>` after
+// the temporary file is written and before the replace; run-all and the bundle writer fire their own labels.
+void setKillPointHook(void (*hook)(const std::string& label));
+void killPoint(const std::string& label);
 
 std::string sha256(std::string_view data);           // lowercase hex
 std::string crlfToLf(std::string_view data);

@@ -1,0 +1,14 @@
+case base-1 kind=baseline old=pass new=pass agree=yes
+case base-2 kind=baseline old=pass new=pass agree=yes
+case run-inv-1 kind=mutation old=fail new=fail agree=yes
+case run-inv-2 kind=mutation old=fail new=fail agree=yes
+case registry-inv-1 kind=mutation old=fail new=fail agree=yes
+case registry-inv-2 kind=mutation old=fail new=fail agree=yes
+case default-inv-1 kind=mutation old=fail new=fail agree=yes
+case default-inv-2 kind=mutation old=fail new=fail agree=yes
+case all-inv-1 kind=mutation old=fail new=fail agree=yes
+case all-inv-2 kind=mutation old=fail new=fail agree=yes
+case all-inv-3 kind=mutation old=fail new=fail agree=yes
+case all-inv-4 kind=mutation old=fail new=fail agree=yes
+case repeat-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=13

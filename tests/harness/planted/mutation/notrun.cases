@@ -1,0 +1,1 @@
+value-inv-1|mutation|@WORK@/no_such_old_harness_program|exit0|@CMAKE@ -DINPUT=@SRC@/tests/harness/planted/mutation/inputs/bad_value.txt -P @SRC@/tests/harness/planted/mutation/new_standin.cmake|pass=new_standin: OK

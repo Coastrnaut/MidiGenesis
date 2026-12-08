@@ -1,0 +1,34 @@
+benchmark.round1_tool_mutation	(name)	
+benchmark.round1_tool_mutation	ENVIRONMENT	MG_BASELINE_TOOL=@BIN@/Release/mg_core_tests.exe,MG_BASELINE_TOOL_PROGRAM=baseline_tool,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+benchmark.round1_tool_mutation	WORKING_DIRECTORY	@BIN@/tests
+core.timeline_readonly	(name)	
+core.timeline_readonly	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+core.timeline_readonly	PASS_REGULAR_EXPRESSION	timeline readonly: OK
+core.timeline_readonly	TIMEOUT	60.0
+core.timeline_readonly	WORKING_DIRECTORY	@BIN@/tests
+governance.reconcile_no_side_effects	(name)	
+governance.reconcile_no_side_effects	ENVIRONMENT	MG_REPO_CHECK_EXE=@BIN@/Release/mg_repo_check.exe,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.reconcile_no_side_effects	PASS_REGULAR_EXPRESSION	reconcile no side effects: OK
+governance.reconcile_no_side_effects	TIMEOUT	600.0
+governance.reconcile_no_side_effects	WORKING_DIRECTORY	@BIN@/tests
+governance.workspace_envelope_oracle	(name)	
+governance.workspace_envelope_oracle	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.workspace_envelope_oracle	PASS_REGULAR_EXPRESSION	workspace_envelope_oracle: OK
+governance.workspace_envelope_oracle	WORKING_DIRECTORY	@BIN@/tests
+governance.workspace_fault_oracle	(name)	
+governance.workspace_fault_oracle	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.workspace_fault_oracle	PASS_REGULAR_EXPRESSION	workspace_fault_oracle: OK
+governance.workspace_fault_oracle	WORKING_DIRECTORY	@BIN@/tests
+governance.workspace_schema_oracle	(name)	
+governance.workspace_schema_oracle	ENVIRONMENT	MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.workspace_schema_oracle	PASS_REGULAR_EXPRESSION	workspace_schema_oracle: OK
+governance.workspace_schema_oracle	WORKING_DIRECTORY	@BIN@/tests
+governance.workspace_sqlite_oracle	(name)	
+governance.workspace_sqlite_oracle	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+governance.workspace_sqlite_oracle	PASS_REGULAR_EXPRESSION	workspace_sqlite_oracle: OK
+governance.workspace_sqlite_oracle	WORKING_DIRECTORY	@BIN@/tests
+workspace.ws_cli_process	(name)	
+workspace.ws_cli_process	ENVIRONMENT	PATH=<abs-path>,QT_PLUGIN_PATH=<abs-path>,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+workspace.ws_cli_process	PASS_REGULAR_EXPRESSION	ws_cli_check: OK
+workspace.ws_cli_process	RUN_SERIAL	ON
+workspace.ws_cli_process	WORKING_DIRECTORY	@BIN@/tests

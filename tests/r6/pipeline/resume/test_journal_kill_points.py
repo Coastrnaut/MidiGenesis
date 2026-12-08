@@ -33,15 +33,13 @@ def shard():
     return int(k), int(n)
 
 
-def main():
-    bins = PP.bins_from_args()
-    k_shard, n_shard = shard()
-    f = []
+def one(bins, k_shard, n_shard, f):
+    """The unchanged census for the tool in PP.TOOL; returns (reference content root, detail)."""
     with PP.three(bins) as p:
         _, root, labels = RC.reference(p, bins, "ref")
         if any(not any(lab.startswith(k) for lab in labels) for k in RC.KINDS):
             f.append(f"reference run lacks a kill point kind: {labels}")
-            return PP.report(NAME, f)
+            return root, "no census"
         points = chosen(labels)
         ok = 0
         mine = [(k, at) for k, at in enumerate(points) if k % n_shard == k_shard - 1]
@@ -58,8 +56,25 @@ def main():
             else:
                 ok += 1
     kinds = {k: sum(1 for _, at in mine if labels[at - 1].startswith(k)) for k in RC.KINDS}
-    return PP.report(NAME, f, f"shard {k_shard}/{n_shard}: {ok}/{len(mine)} of the {len(points)} kill points of "
-                              f"{len(labels)} resumed to the reference root; {kinds}")
+    return root, (f"shard {k_shard}/{n_shard}: {ok}/{len(mine)} of the {len(points)} kill points of "
+                  f"{len(labels)} resumed to the reference root; {kinds}")
+
+
+def main():
+    """MG-950: once per tool (evidence.py, and `mg_evidence run-all` when --evidence is given); the two tools' reference
+    content roots must also agree."""
+    bins = PP.bins_from_args()
+    k_shard, n_shard = shard()
+    f, roots, details = [], {}, []
+    for tool in PP.tools_from_args():
+        PP.TOOL["name"] = tool
+        g = []
+        roots[tool], detail = one(bins, k_shard, n_shard, g)
+        f += [f"{tool}: {x}" for x in g]
+        details.append(f"{tool} {detail}")
+    if len(set(roots.values())) > 1:
+        f.append(f"reference content roots differ between the tools: {roots}")
+    return PP.report(NAME, f, "; ".join(details))
 
 
 if __name__ == "__main__":
