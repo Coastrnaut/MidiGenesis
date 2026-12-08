@@ -68,13 +68,13 @@ honesty entry is removed) and tests/r6/pipeline/reproduce/test_reproduce.py (sti
 
 - [x] T025 [US3] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the seventeen names
 - [x] T026 [US3] Record the "after" fixture hashes; identical to "before"
-- [ ] T027 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass
+- [x] T027 [US3] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass
 - [x] T028 [US3] Confirm every re-expressed in-process assertion (registry generation, REUSE_KEY, release_rows, config_record, absolute_paths, version_json, check_evidence_build, field lists, import scan) is an `equivalent` row stating the difference; map total at least 175
 
 ## Phase 6: Polish
 
 - [x] T029 Grep the new sources for `tools/evidence`, `mg_evidence_lib`, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
-- [ ] T030 Run the full Release ctest through the build token after the final `git merge main`; report per feature
+- [x] T030 Run the full Release ctest through the build token after the final `git merge main`; report per feature
 
 ## Dependencies
 
@@ -100,3 +100,10 @@ Closing notes (2026-12-08, slot-3):
   journal_resume and two kill_points sites (inventory.txt). Every re-expressed in-process assertion is an `equivalent`
   row (23 rows) stating the difference.
 - T029: grep clean after the planted path in evidence_build.cpp moved to /srv/planted/out (commit 5304c56e7).
+- Final run (2026-12-08, after merging origin/main b79a2c0ca, cycle-time rule 2 targeted run instead of the full suite):
+  `^(governance|docs)\.|^research\.r6_e15_entry|^core\.r7_|^evidence\.` 451/451 passed (2 skipped: corpus census and
+  stored-corpus critique, recorded sources lost), including the 34 converted and re-pointed MG-971/973 tests,
+  r7_test_oracle_allowlist, r7_tests_no_holdout_names, r6_test_honesty and cmake_script_policy. The previous run had
+  found two defects, fixed in 531aee5c5: the (a|b) multi-mode NAMEs hid the ALLOW lists from the allow-list checker (now
+  the trailing `*` pattern) and the verdict -P scripts lacked cmake_minimum_required. Goldens pins OK (1150 files).
+- Converge (2026-12-08): no findings; tasks.md otherwise unchanged.

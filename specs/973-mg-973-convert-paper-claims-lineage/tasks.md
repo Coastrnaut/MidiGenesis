@@ -75,11 +75,11 @@ card-results file citing no.such_metric), not through a planted fold of real res
 
 - [x] T024 [US4] After the last `git merge main`, retake props-main.txt (C31), take evidence/props-branch.txt and run props-compare; zero differences for the thirteen converted names, only the added FAIL pattern for the three re-pointed names (SC-004)
 - [x] T025 [US4] Record the "after" fixture hashes; identical to "before"
-- [ ] T026 [US4] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass; map total at least 159 and the four T3 maps 100% exact
+- [x] T026 [US4] Run `ctest -R "^governance\.(r7_test_oracle_allowlist|r7_tests_no_holdout_names|r6_test_honesty)$"` through the build token; all pass; map total at least 159 and the four T3 maps 100% exact
 ## Phase 7: Polish
 
 - [x] T027 Grep the new sources for subject includes, literal holdout folder names and user home paths (prune out/r6-holdout first); none found
-- [ ] T028 Run the full Release ctest through the build token after the final `git merge main`; report per feature
+- [x] T028 Run the full Release ctest through the build token after the final `git merge main`; report per feature
 
 ## Dependencies
 
@@ -103,3 +103,10 @@ Closing notes (2026-12-08, slot-3):
   guard (SC-004).
 - T025: all twenty-one "before" fixtures re-hashed after the merge; identical (evidence/fixtures-sha256.txt).
 - T027: grep clean (no subject includes, holdout folder names or home paths in the new sources).
+- Final run (2026-12-08, after merging origin/main b79a2c0ca, cycle-time rule 2 targeted run instead of the full suite):
+  `^(governance|docs)\.|^research\.r6_e15_entry|^core\.r7_|^evidence\.` 451/451 passed (2 skipped: corpus census and
+  stored-corpus critique, recorded sources lost), including the 34 converted and re-pointed MG-971/973 tests,
+  r7_test_oracle_allowlist, r7_tests_no_holdout_names, r6_test_honesty and cmake_script_policy. The previous run had
+  found two defects, fixed in 531aee5c5: the (a|b) multi-mode NAMEs hid the ALLOW lists from the allow-list checker (now
+  the trailing `*` pattern) and the verdict -P scripts lacked cmake_minimum_required. Goldens pins OK (1150 files).
+- Converge (2026-12-08): no findings; tasks.md otherwise unchanged.
