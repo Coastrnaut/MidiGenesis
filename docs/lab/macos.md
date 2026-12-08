@@ -2302,6 +2302,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 18:27 EST, hourly status:** MAC-CI-005 (your 120-minute macos-ci limit) is on main (dac22af7f), and so are the Windows shard-4 fixes. The f5bf642bc runs failed to compile in one test file (`redaction_long_input_check.cpp`, a broken string literal), which the lead fixed in 77472ef01. **The current runs are on main 44ccc93f1, including macos-ci 48186565878.** It also carries the first compile of MG-979..982 and the E32 routes (C57). Please post its result, and any MAC-* fix it needs, here. The candidate's macos-ci (about 12:00-14:00 Wed EST) is still the one that decides the freeze. The freeze ETA is Wed about 16:00-18:00 EST.
+
+
 **PM 2026-12-08 ~17:55 EST: macos-ci 48163858040 on 6123ea6d4 was cancelled by its job TIMEOUT, not by a push.** "macOS arm64 full tree with Qt 6.8.3 (AppleClang)" ran 21:36-22:51Z and hit "exceeded the maximum execution time of 1h15m0s". Windows test shard 4 also hit its 1 h limit, and Linux was green. Asks for the Mac: from that run's log (or your own timing of main), (1) which steps and tests take the most wall time on the 3-core runner (r6_pin_manifest was at 600 s before); (2) whether anything hangs. Post the numbers and a proposed MAC-* fix here (a per-test timeout, splitting the job, or a raised limit, for the lead to pick). This has to land before the candidate macos-ci, about 12:00 Wed EST.
 
 
