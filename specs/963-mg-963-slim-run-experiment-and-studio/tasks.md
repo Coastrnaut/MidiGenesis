@@ -97,3 +97,9 @@ MVP is part 1 (Phases 1-4): run_experiment.py slim with both new tests. Part 2 a
   source rows name the C++ producer), governance.r6_operator_wrapper_table (VERBS tuple). cli.r6_operator_wrapper_smoke
   and governance.r6_operator_clock failed under ctest but pass when run alone (to be read from the gate log); the run
   was stopped at 149/196, so research.r7_runner_slim and the rest are left to the batch gate.
+
+## Phase 7: Convergence
+
+- [ ] T023 Add the studio.py part to docs/lab/engineering/rounds/round7/equivalence/runner-slim.md: every old silent default (`.get(..., d)`, `(x or {})`) of the removed op_* bodies, verify_v0, Normalizer and replay helpers with its class and the tools/evidence/op_*.cpp line that now owns it, and the OpError/ValueError map to the mg_evidence op exit codes per FR-008, FR-009 (partial)
+- [ ] T024 Move Client.call's in-process session, child and secret-like path (Session, secret_like, run_child, studio_request and their helpers kept outside the client region) behind `mg_evidence op studio`, or record them as the named exemption in the path-map proposal, per FR-003, SC-003 (partial)
+- [ ] T025 Add the E06, E17, E29 and E59 development dry runs old and new to tests/r6/runner/slim/runner_slim.cmake when the gate time allows (lead decision T008), per SC-006 (partial)
