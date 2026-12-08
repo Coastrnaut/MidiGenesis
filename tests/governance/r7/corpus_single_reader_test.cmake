@@ -60,6 +60,7 @@ set(_allowed
     tests/r6/e29/test_e29_dry_run.cpp
     tests/r6/e44/test_e44_dry_run.cpp
     tests/r6/e56/test_e56_dry_run.cpp
+    tests/r6/e57/test_e57_dry_run.cpp
     tests/r6/e58/test_e58_dry_run.cpp)
 
 # scan(<root> <out var>): the repository-relative files that break the rule.
