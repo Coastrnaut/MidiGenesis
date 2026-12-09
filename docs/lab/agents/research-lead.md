@@ -56,7 +56,8 @@ no-peek scanner, `nopeek-summary.md`, and the cac9854ca archive used for `freeze
 - Earlier rulings still in force: E17 grades all 24 songs (MG-890 sep/1 landed) and reports note identity as "holds
   by construction"; the E17 transition variants stay exploratory ("Add exploratory test"); MG-876 is deferred past
   Round 6, so E52 runs without the `as` arm; E64's format-loss rule and card inputs are written to
-  `perturbations.json` before its first cell; E31's primary is not_estimable by construction; E29 and E43 carry their
+  `perturbations.json` before its first cell; E31's primary is not_estimable (no `album links` in the build, deferral e), and its B-C secondary is
+  degenerate because B and C are identical by construction; E29 and E43 carry their
   registered power limitations.
 - Your equivalence review 7528259ff (docs/lab/round7/equivalence-review-2026-12-08.md) is applied: 14 rows pass; D3
   accepted, D21 declined, D16 (E49 seed base) gets a test-mode-only seed off the registered lists; the lead runs the
