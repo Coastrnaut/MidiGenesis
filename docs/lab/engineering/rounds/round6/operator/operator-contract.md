@@ -122,6 +122,22 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
    the temporary folder C:/GIT/MidiGenesis-tmp. A cleanup or recursive scan of TEMP is rooted at the TEMP folder
    itself, never at its parent. Code that forms the TEMP path from the checkout's parent joins the fixed name only and
    never lists or walks the parent. Keep pruning out/r6-holdout as before.
+9. Same-machine environment check, after each run of record (beside the FZ-06 argv check; operator step, no tool):
+   the run's pinned fields must equal the freeze's. Stop and report on any mismatch.
+   - compiler: the run manifest's `compiler` equals evidence-build.json `configurations.release.compiler`;
+   - CMAKE_MAKE_PROGRAM: evidence-build.json `configurations.release.make_program` is the Visual Studio/MSVC ninja or
+     MSBuild (the freeze refuses others), and the run's bin_root is the record's (checked by the runner);
+   - Python and -I: `run_environment.python_version` and `run_environment.python_interpreter_sha256` equal the values
+     noted for the freeze machine before the first run of record (the freeze record holds no Python pin, so the
+     first run of record's notes hold them), and `run_environment.python_isolated` is true;
+   - ucrtbase: the run bundle's `environment/environment.json` `runtime.ucrtbase` equals evidence-build.json
+     `runtime.ucrtbase`;
+   - PYTHONDONTWRITEBYTECODE: `run_environment.env_PYTHONDONTWRITEBYTECODE` is "1".
+
+   Reported but not required to match: `env_TEMP`, `env_TMP`, `drives`, `env_QT_QPA_PLATFORM` and the MG_* and
+   MIDIGENESIS_* `variables`. A TEMP inside a repository is still refused by the runner (item 7, safeguard 5).
+   `mg_evidence reproduce` lists every run_environment field that differs between the committed and the re-run
+   manifests in its report's `run_environment` block (informational, never a failure).
 
 ## Commands this guide names
 
