@@ -178,7 +178,7 @@ the evidence to keep.
 
 - **SC-001**: 100% of planted out-of-scope files, restricted ancestors and unauthorized picks block the integration
   with the offending path or commit named.
-- **SC-002**: 0 refs, objects-in-use or working-tree files change during any review run in the tests.
+- **SC-002**: 0 changes to refs, HEAD, the index or working-tree files during any review run in the tests.
 - **SC-003**: A base that moved since the pin is reported with the exact commit count, and the merged candidate is
   confirmed to contain 100% of the base commits.
 - **SC-004**: The three operator-conduct cases each have one runbook section.
