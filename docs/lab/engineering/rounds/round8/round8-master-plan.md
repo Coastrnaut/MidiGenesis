@@ -10,7 +10,7 @@
 
 This is one master plan, not a new documentation hierarchy. Sections 1–7 establish the operative planning policy, decisions and evidence rules. Section 8 defines the proposed consolidated engineering contracts; section 9 specifies a candidate musical development corpus; section 10 defines experiment methods and the ongoing research loop. Section 11 provides independent verification, product qualification and final documentation handoff. Section 12 maps previous planning inventories to successor contracts so none disappear silently. Section 13 contains the copy-ready review-only prompt for Claude and the future implementation prompt to use only upon approval. All detailed examples are proposed designs and hypothetical fixtures, not measured results. Case IDs are planning IDs, not active test names. The agent implementing a contract must confirm existing names and capabilities first; do not manufacture command-line interfaces merely because pseudo-commands or artifact names appear here. Paths and schema names proposed here are illustrative until approved in the corresponding Spec Kit contract.
 
-A reader deciding whether to approve should start with §§1–3 and the decision review in §13. Engineering uses §8 as its initial contract inventory and the relevant §9/§10 cases. Research uses §§4, 9, 10 and the holdout boundary. The PM uses §§2, 6, 8, 11–13. A future reader should eventually need only the final Markdown library; this large plan is temporary and will be merged into or pruned from the active tree during final documentation cleanup. Its history remains reachable in Git.
+**Review and owner selections of 2026-12-09 are in §14; they govern conflicting text below (decision H).** A reader deciding whether to approve should start with §§1–3 and the decision review in §13. Engineering uses §8 as its initial contract inventory and the relevant §9/§10 cases. Research uses §§4, 9, 10 and the holdout boundary. The PM uses §§2, 6, 8, 11–13. A future reader should eventually need only the final Markdown library; this large plan is temporary and will be merged into or pruned from the active tree during final documentation cleanup. Its history remains reachable in Git.
 
 ## 1. Snapshot, authority and scope
 
@@ -150,7 +150,7 @@ Phase numbers are responsibilities, not a requirement to wait for every unrelate
 
 ### 2.4 Branches and collaboration
 
-Use round8/refactor only as the integration branch; scoped feature branches use real allocated MG IDs. One writer per path and worktree. Reconcile current main again after X06 via non-destructive merge; no force-push, no direct main edits, no old macOS branch wholesale merge, no research branch merge simply to read its decisions. Existing platform/macos-arm64 history contains owner-restricted material; only authorized cherry-picks, verify unpicked changes, take approved docs-only record and cut fresh branch from main if authorized. Remote deletion requires separate owner approval. Preserve ordinary ancestry of all cited spec commits. Use distinct worktrees, binaries, CMake caches, output/temp dirs, credentials and ports; no shared build token, resource cap, no timing contamination. Run operator owns live resources. Windows MSVC primary, Linux GCC/Clang and macOS AppleClang verified as applicable; actual DAW availability separately documented. No unsupported platform guarantee.
+Use round8/refactor only as the integration branch; scoped feature branches use real allocated MG IDs. One writer per path and worktree. Reconcile current main again after X06 via non-destructive merge; no force-push, no direct main edits, no old macOS branch wholesale merge, no research branch merge simply to read its decisions. Existing platform/macos-arm64 history contains owner-restricted material; only authorized cherry-picks, verify unpicked changes, take approved docs-only record and cut fresh branch from main if authorized. Remote deletion requires separate owner approval. Preserve ordinary ancestry of all cited spec commits. Use distinct worktrees, binaries, CMake caches, output/temp dirs, credentials and ports; no timing contamination (**REWRITE NOTE §14.8:** keep the current build/test token pools until a Round 8 amendment changes them; isolation means separate worktrees, caches and outputs). Run operator owns live resources. Windows MSVC primary, Linux GCC/Clang and macOS AppleClang verified as applicable; actual DAW availability separately documented. No unsupported platform guarantee.
 
 PM is scheduler and authority reconciler. Engineering lead owns integration and technical review. Research lead owns scientific interpretation, protocol, withheld boundary and independent oracle review; do not force research to implement product code or engineers to certify their own metrics. QA independently owns expected results, mutation and release evidence. Musical review is a real human activity (owner and volunteers), not delegated to an AI claiming to have listened. Documentation lead owns final editorial library; all feature agents provide facts and examples but do not create permanent parallel steering. Security review sees sanitized manifests, never secrets. On every reset: fetch refs, identify exact worktree and dirty state, read latest authority/ledger, verify current task predecessors and evidence, reconcile conflicts through PM; don't infer completion from context, commit count, or agent claims. Stop on unresolved authority, nontrivial changes, invalid outcomes, security or cost issue.
 
@@ -263,7 +263,7 @@ Final release-candidate gate: X06 accounted; MG-769 correct pass/successor; curr
 
 ## 8. Consolidated proposed engineering contracts
 
-These 45 planning contracts are an allocation estimate, not MG IDs or a mandate to implement every proposed idea. Each has a single coherent acceptance boundary; split after measured census if necessary. Every case below is a proposed acceptance design, not an existing test or measured pass. The contract owner selects actual commands and fixture locations from the repository; independent reviewer ratifies expected values before implementation. Cases marked by a proposed I–R refinement are conditional on approval. Preserve the approved five product capabilities and all applicable historic obligations. Use §12 for old-ID traceability. The detailed cases support implementation planning; do not commit separate permanent prose per case.
+**REWRITE NOTE (§14.3):** owner chose "~34, merge true duplicates"; merged contracts are listed in §14.3 and the hybrid experiment rule in §14.4 re-scopes F29–F31, F35, F36. These 45 planning contracts are an allocation estimate, not MG IDs or a mandate to implement every proposed idea. Each has a single coherent acceptance boundary; split after measured census if necessary. Every case below is a proposed acceptance design, not an existing test or measured pass. The contract owner selects actual commands and fixture locations from the repository; independent reviewer ratifies expected values before implementation. Cases marked by a proposed I–R refinement are conditional on approval. Preserve the approved five product capabilities and all applicable historic obligations. Use §12 for old-ID traceability. The detailed cases support implementation planning; do not commit separate permanent prose per case.
 
 **Common acceptance protocol for every R8F case:** use a small versioned synthetic or authorized development fixture, record exact inputs and environment, and ratify independent expected behavior before running the actual isolated candidate. No sealed material. Exercise the real boundary when it is the subject; no mock substitute for an actual host or participant. Record exact candidate SHA, actual command/manual method, observed outcome/denominator, artifact and reviewer, including failures and limitations. Negative cases must demonstrably catch the relevant fault; do not retry to manufacture green. A proposed case is not a test result. The same evidence contract applies to all 270 cases, whether the individual reviewer-evidence field is concise or detailed.
 
@@ -1779,7 +1779,7 @@ These 45 planning contracts are an allocation estimate, not MG IDs or a mandate 
 
 **Implementation sequence:**
 
-1. Inventory owner-accessible licensed hosts: Windows Ableton/FL/REAPER, macOS Logic/Ableton/REAPER where available.
+1. Inventory owner-accessible licensed hosts. **Owner 2026-12-09 (§14.2): Ableton Live (Windows) and REAPER**; Logic Pro and FL Studio not owned, unverified.
 2. Read official docs for actual method.
 3. Test same synthetic pack, record tempo choice, track mapping, playback instrument, edit, re-export and independent canonical comparison.
 4. Record unsupported host metadata.
@@ -3467,6 +3467,8 @@ For hand arithmetic in the candidate fixtures, use an illustrative 480 PPQ timeb
 
 ### 9.2 Detailed brief and scenario catalog
 
+**REWRITE NOTE (§14.5):** owner chose "Keep 26, de-template": replace the 208 templated sub-scenarios below with one table and one shared template, keeping each brief's unique text; DEV-21 timing must state the beat unit (dotted-quarter = 72 gives 13.333 s for 8 bars); add DEV-27..29 (pop, R&B, rock) from the MIDI-for-Ableton genres.
+
 **Common review record:** Before running any selected brief, ratify actual recipe/brief version, exact source note durations and chord spans, selected roles and editable scope, independent expected timeline, seed panel, baseline version, host availability and rights. After running, record attempt IDs, accepted/failed/refused/skipped/duplicate status, artifact paths and hashes, independent diagnostics, actual listener/operator observation or not evaluated, limitations, proposed fix or promotion decision and relevant feature. Never fill results from this plan. Every change to a development brief increments its version; do not reuse these cases as fresh withheld publication evidence.
 
 #### DEV-01 — Progressive trance
@@ -5095,5 +5097,137 @@ Final stabilization exact candidate: full native required platform gates, docs a
 
 After qualified engineering/documentation and separately approved release, research selects focused new study from RC1 rationale, not favorable outcomes, within hard $400 paid-call cap including pilots/retries. Use approved F and any approved M refinement only, prospective fresh protected set, brief-level paired design, independent technical outcome, actual real listening/task scope, all attempts/costs, analysis/uncertainty and independent reproduction. No paid participants, no old holdout access, no synthetic human evidence. Internal RC1 never public. New paper bounded to real evidence and separate publication approval. Continue native dev regression/promotion loop on later approved releases; never tune against withheld results. Hand back exact candidate, reachable spec refs, actual commands/results/artifacts and reviewer, unresolved blockers, intentional changes and rollback at each feature. The product is the objective; the paper is evidence, not the purpose of making music.
 ```
+
+## 14. Independent PM/engineering review and owner selections (2026-12-09)
+
+**Status.** This is the review that §13.2 asks for. It was done in the PM session on 2026-12-09 against this plan at 30d0e0b96 and the code at main d477a5040, read-only. The owner then chose among consolidation options in the PM session, and this section records those choices. They govern any earlier text in this plan that conflicts with them (decision H). The rewrites they require are marked **REWRITE NOTE** where they apply, so that no idea is lost before its redundant text is removed. This section does not authorize implementation, spend, new MG IDs or any change to main.
+
+### 14.1 Verdict
+
+**REVISE, then approve.** The direction is right and every earlier owner decision is preserved correctly:
+- OD-R8-1..9, A–H, the $1,000 and $400 figures, MG-769's lineage, the sealed holdout, Spec Kit on branches, no specs/ on main, plain Markdown and at most 39 documents;
+- music first in purpose, no universal score, real listening only, the brief as the unit of analysis, readers migrated before deletion, and the squash-merge negative control.
+
+What needs revision is size and redundancy, not direction:
+- §9 is 369 KB (53% of the plan). It is 26 briefs, each followed by the same eight machine-generated sub-scenarios (208 in total). Five template sentences each occur exactly 26 times.
+- The 270 acceptance cases are 45 × 6 of one form, and several test agent conduct rather than product behavior.
+- The release checks are specified four times: §7, §11.1, F41/F42/F45 and §10.7 T1–T6.
+
+The plan was read in full. Every contract and every non-§9 section was read line by line. In §9, DEV-01 was read in full, the unique intent paragraph of every brief was read, and the brief-specific substitutions were spot-checked.
+
+### 14.2 Owner selections (PM session, 2026-12-09, the owner's chosen options)
+
+| Topic | Owner's choice | Effect on this plan |
+|---|---|---|
+| Contracts | "~34, merge true duplicates" | 45 → 34 contracts (§14.3). Each contract may become as many Spec Kit features as its work needs, hundreds in total if quality requires. Only true duplicates are merged; every idea is kept. |
+| Experiments | "Hybrid" | Port to clean native C++ only what the development corpus and the next study reuse. Retire the other exploratory-run (RC1) entries with Git references and a one-line reason each (§14.4). |
+| Corpus | "Keep 26, de-template" | Keep all 26 styles and their unique musical content in one table. Write the eight scenarios once as a shared template, fix the generated arithmetic, and add the MIDI-for-Ableton genres as baseline sources (§14.5). |
+| Sequencing | "Refactor first, as written" | Keep §2.3 and §12.9 order: authority, census and baseline, resources, utilities, layout and parsers, then the musical slices. The review's music-first alternative is not adopted. |
+| $400 study | "B vs C native + planner" | The recommended design in §14.6. It still needs the owner's separate approval before any spend. |
+| Acceptance cases | "Keep all, dedupe" | Keep every case's idea. Merge cases that repeat across contracts and the release checks. Move agent-conduct cases to the runbook (§14.7). |
+| Drag-to-DAW (P) and network client (F38) | "Keep both, late" | Both stay as contracts, scheduled after product qualification (F41). Drag is a feasibility slice with ordinary file export as the fallback. The network client is opt-in and isolated. |
+| DAW hosts | "Ableton Live (Windows)", "REAPER" | The declared real-host matrix is Ableton Live on Windows plus REAPER. Logic Pro and FL Studio are not owned and stay unverified. Nothing is purchased. |
+
+### 14.3 Contract consolidation: 45 → 34
+
+| Successor | Merged from | Reason |
+|---|---|---|
+| R8F01 Authority, ledger IDs and integration hygiene | F01 + F04 | Both are phase 0 authority and branch/resource rules for the same PM and ledger owner |
+| R8F11 SMF event contract and producer export pack | F11 + F12 | One event model and its export; an export pack can't be accepted without the SMF contract |
+| R8F13 Actual-note intent validation and inspector | F13 + F21 | The inspector is the user-facing view of the same note-based checks |
+| R8F24 Test taxonomy, consolidation and minimal fixtures | F24 + F25 | Same assertion and mutation map. With the hybrid, many packed fixtures are retired rather than shrunk |
+| R8F27 Build graph, CI, test tiers and feedback performance | F26 folded into F27 and F28 | Test tiers are a build/CI concern. No separate test-selection cache engine: the full gate stays mandatory and targeted runs fail closed (F26's acceptance cases are kept) |
+| R8F29 Typed study definitions and native run context | F29 + F30 | One typed driver API. Explicit modes, run context and process simplification share callers |
+| R8F32 Development-corpus runner and provenance | F32 + F37 | One small runner over existing commands, with attempt, artifact and review records |
+| R8F41 Product qualification, stabilization and integration readiness | F41 + F42 + F45 | One exact-candidate qualification. §11.1 is its single checklist; §7 and §10.7 reference it instead of restating it |
+| R8F43 Final documentation and count/link acceptance | F43 + F44 | The ≤39 count and link check is a small test inside the documentation contract |
+
+The other 25 contracts stay separate:
+- F02, F03, F05–F10, F14–F20, F22, F23 and F28 (performance measurement; may later fold into R8F27 if the census shows little work);
+- F31 (re-scoped by §14.4), F33 and F34 (separate for oracle independence), F35 and F36 (re-scoped by §14.4), F38, F39 and F40.
+
+Merged acceptance cases keep their original IDs (for example R8F12-AC03 stays citable) so §12's crosswalk remains valid.
+
+**REWRITE NOTE (§8):** when this plan is next edited, rewrite the merged contracts as single entries under the successor IDs above, keep every original AC ID and idea, and delete the duplicated wording. Until then the 45 entries remain readable and §14.3 governs.
+
+### 14.4 Experiments: hybrid disposition (F29–F31, F35, F36)
+
+The exploratory study (RC1) stays permanently internal (OD-R8-7). The frozen MG-769 build plus Git already reproduce it, so its 42 entries do not all need native drivers. The rule:
+
+1. **Port to native C++** only behavior that the development corpus (R8F32) or the next prospective study reuses:
+   - per-attempt status and retry lineage;
+   - artifact provenance and SHA-256 index;
+   - kill/restart recovery (E08 boundary);
+   - recorded-call config/program checks (E17/E43, W12);
+   - pair-field refusal (E42, W14);
+   - the separately seeded environment check (W17);
+   - the consumers of the independent theory and statistics oracles (E51/E52, F33/F34).
+2. **Retire** every other entry after X06. Record one line per entry in the ledger: the entry ID, the last commit and manifest that hold it, and why it is not reused. Delete its driver, packed fixture and Python only after the readers are migrated (F02/F03) and research signs off.
+3. Remove the Python-imitation layer (pyfmt/pyvalue, the step interpreter, per-step subprocess/JSON glue) instead of translating it.
+4. **F33/F34 scope:** the oracles implement every method that the next study's protocol or a ported consumer uses, plus parity for the MG-721 and theory fixtures. Methods that no remaining consumer calls are listed as retired with their stats.py reference commit, not ported.
+5. F35 becomes the closing census: every remaining script is native, an approved exception, or retired.
+6. F36 keeps only the offline citation and source check that the two remaining research documents need.
+
+### 14.5 Corpus: de-template §9 and correct it
+
+- **One table, 26 rows.** Each row holds a brief's unique content: style, meter, tempo and beat unit, key or mode, source and full bars, harmony, motif seed, bass range, roles, form, rhythm and expression, development, and diagnostic risk.
+- **The eight sub-scenarios written once** (sketch, develop own source, full arrangement, rhythm and expression, export and DAW, style diagnostic, promotion, boundary fixture), with the per-brief values as parameters.
+- **Corrections:**
+  - DEV-21 (6/8 ballad, 72): the generated timeline assumes quarter-note BPM (20.000 s for 8 bars), while the brief's own named risk is quarter vs dotted-quarter. State the beat unit explicitly; with dotted-quarter = 72 the 8 bars last 13.333 s. Recheck every computed timeline with an independent tool before using it as an expected value, because the generated values are not independent.
+  - DEV-25 (percussion only) and DEV-26 (atonal): sub-scenarios that assume a motif, harmony or bass range must be marked "not applicable" in the table, not left as template text.
+- **New baseline sources:**
+  - The $400 engineering MIDI-for-Ableton runs (Dec 10–12, plan docs/lab/engineering/rounds/round6/midi-for-ableton-plan.md) produce real songs in the five fixture genres in tests/fixtures/mgl/genres (lo-fi, pop, R&B, rock, trap). They feed R8F06's musical baseline and the owner's blind listening.
+  - Lo-fi and trap overlap DEV-12 and DEV-14; pop, R&B and rock become DEV-27..29 in the table.
+  - RC1 failures (X03) select which briefs run first.
+
+**REWRITE NOTE (§9.2):** replace the 208 templated sub-scenarios with the table and the single template above, keeping every brief's unique text. Delete the repetitions in the same edit.
+
+### 14.6 Recommended $400 study design (owner-preferred; needs separate approval before any spend)
+
+Facts checked in the code at d477a5040:
+- "Regenerate selection" (Ctrl+R, src/gui/mainwindow.cpp:839/1668) already calls `edit::regenerateRegion` (src/generators/edit.cpp). This is arm B, the basic lock-and-replace. Its generator context carries only the time map, key and chords: no neighbouring notes, motif or other tracks.
+- `regenerateRegion` keeps notes that start before the region and sustain into it, and keeps locked notes inside it. It then adds new notes with no same-pitch or overlap check, and cuts every new note off at the region's end. The likely results are clashes and abrupt cut-offs exactly at the joins a listener hears. This is read from the code, not yet tested. F14 should treat it as its first defect.
+
+Design:
+- **Arms.**
+  - B: the existing `regenerateRegion`, with the edge defect fixed in both arms.
+  - C: B plus read-only context, meaning the neighbouring phrase, motif and the onsets of other tracks. The same mechanism serves Q04, role coordination.
+  - A: whole-song regeneration, as a technical control only.
+  - D: optional AI-planner arm.
+- **Primary outcome.** Paired success of the requested scoped edit, judged by an independent verifier on about 30 fresh briefs, with the brief as the unit and an exact McNemar or sign test. Lock violations are a hard gate expected to be zero, reported with an exact upper bound (about 3/30 by the rule of three).
+- **Secondary outcomes.** Prespecified boundary requirements (for example a target pickup accent or cadence) and algorithmic repair distance, under a Holm family defined in advance.
+- **Cost.** The native arms cost almost nothing. The $400 funds arm D and its pilot (OD-R8-8), sized from the actual RC1 cost per attempt.
+- **Listening.** Blind listening by the owner and volunteers on matched pairs, with the key held outside the listening folder.
+
+### 14.7 Acceptance cases: keep all, deduplicate
+
+- Keep every case's idea and ID.
+- Where the same check appears in several places (release checks in §7, §11.1, F41/F42/F45 and §10.7 T1–T6; DAW checks in F12, F22 and DEV-xx-05), §11.1 and the owning contract hold it and the others reference it.
+- R8F04-AC02 (build isolation), AC04 (build token) and AC06 (context reset) test agent or operator conduct rather than product behavior. They move to the runbook (CLAUDE.md and the role instructions) and stay citable by ID.
+- R8F01-AC05 (concurrent ledger allocation) stays a test, because it exercises the ledger tool.
+- The human-task cases in R8F23 and R8F12-AC06 stay, labelled as human tasks rather than automated tests.
+- Each Spec Kit spec may add cases. None are removed without a note naming the case that now covers them.
+
+### 14.8 Contradictions and corrections
+
+| Where | Problem | Correction |
+|---|---|---|
+| §2.4 | "no shared build token, resource cap" conflicts with the current slot and token rules in CLAUDE.md (4 build and 3 test tokens; the gate holds gate.lock) | Keep the token pools until a Round 8 amendment changes them; isolation means separate worktrees, caches and output folders, not separate tokens |
+| F22, §3.4 | Host list includes FL Studio and Logic Pro, which are not owned | Declared matrix: Ableton Live (Windows) and REAPER; others "unverified" |
+| §5, F35 | The Ableton Python exception's script is docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (a Live control-surface script, also cmake/owner/ableton_import.cmake) | Move it out of docs/ (e.g. tools/daw/ableton/) in F07, so it neither counts as a document nor depends on docs/ |
+| F39 | Missing the paid-run lessons of 2026-12-09 | Add: `op run`/`op plan` bound the whole entry at 900 s (op.h:38); share caps are compile-time constants (tests/tools/real_validation.h:21-23), so moving money needs a code change and should become data with an owner-only setting; the per-request timeout (300 s default, 600 s max) is thin against 8192 output tokens; one key-ring run per machine (named mutex) means research and engineering share one lane; `fullsong --dry-run` is not a no-send probe |
+| F14, F15 | Written as if scoped regeneration were new | Start from `regenerateRegion` and the existing locks, branches and alternatives; F14's first task is the region-edge defect in §14.6 |
+| F12 | Written as if per-track export were new | Stems export with stems.json and a DAW import checklist already exists (docs/guides/professional.md:205); F12 closes gaps (common origin, clip trimming, naming) |
+| F13 | Written as if intent checks were new | src/analysis/brief_adherence.cpp already checks per-section roles, energy, motif return and key; extend it to note-based evidence rather than duplicating it |
+| F19 | Phase 2/5 waits on F37 (now R8F32) | Recipe interface in phase 2; promotion decisions use R8F32 evidence when available |
+| §10.2 | Nine record types plus F32's manifest plus existing mg_evidence manifests and real_validation's index.csv | Reuse existing manifests; add only the fields a consumer reads (attempt, artifact, review, promotion) |
+
+### 14.9 Risks
+
+1. **Spec-history deletion (F02).** A squash merge or deleted branch could orphan cited commits. Mitigation: ordinary merges, the AC02 negative control, and verification in an independent clone before any deletion.
+2. **Refactor-first delays audible improvement (owner's choice).** Mitigation: R8F06 records the musical baseline early, using the RC1 and MIDI-for-Ableton songs; each later slice reports paired MIDI against it.
+3. **Oracle independence erodes during porting.** Mitigation: separate author sessions, a planted include/link guard, and parity plus mutation checks before any retirement.
+4. **Scope growth from hundreds of Spec Kit features.** Mitigation: each feature cites one of the 34 contracts and an AC ID; PM refuses features without a contract.
+5. **The study primary becomes trivial.** Mitigation: B and C share identical lock guarantees, and the primary is edit success, not lock preservation.
 
 End of replacement plan. This document is a planning and review artifact; no execution, spending, deletion, integration or publication has been authorized by its text.
