@@ -100,7 +100,7 @@ to confirm before the GO.
   margin (an engineering item).
 - The Windows rerun, 48393647012 attempt 2: SUCCESS (checked with gh).
 - macos-ci 48393646856, attempt 2: the Qt-free core passed, the full tree was in progress, and compile shard 1 was
-  cancelled for capacity, which is infrastructure. The final result: (to be added).
+  cancelled for capacity, which is infrastructure. Final (checked with gh): both test jobs passed (full tree Qt 6.8.3 AppleClang, Qt-free core), compile shards 0/3 and 2/3 passed, and shard 1/3 was cancelled (capacity, infrastructure, the same pattern as on d477a5040). All three CIs have concluded.
 
 ## Addendum 2: the freeze is recorded; C1-C3 confirmed (2026-12-09, research)
 
