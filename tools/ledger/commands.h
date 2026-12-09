@@ -85,4 +85,10 @@ roundIdMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const 
 // read_text(encoding="utf-8") + json.loads; nullopt plus Python's error text (OSError/ValueError)
 std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, std::string& err);
 
+// MG-1001: the number of a canonical MG id (mgid.h), -1 for anything else (leading zero, five digits, no digits).
+long long ledgerIdNumber(const std::string& id);
+// MG-1001: the later-id ordering predecessors named in a plan entry's scope text, in order: the ids after
+// "Later-id ordering (kept out of the Dependency line):" (Round 8 plan entries whose draft predecessor has a later id).
+std::vector<std::string> laterIdOrdering(const std::string& scope);
+
 }  // namespace mgledger

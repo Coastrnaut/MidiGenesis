@@ -157,15 +157,12 @@ void fillStarted(Value& f, const fs::path& root) {
     }
 }
 
-// _fnum / premerge num: int of MG-(\d+), -1 otherwise
+// _fnum / premerge num: the number of a canonical MG id (tools/ledger/mgid.h), -1 otherwise. MG-1001 (four-digit
+// chore QA note b): a leading zero or five or more digits is not an id (it was read as a number before).
 long long fnum(const Value* fid) {
     if (!truthyOpt(fid)) return -1;
     if (!fid->isString()) throw PythonError("TypeError: expected string");
-    const std::string& s = fid->text;
-    if (s.size() < 4 || s.compare(0, 3, "MG-") != 0) return -1;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return -1;
-    return pyIntOfString(s.substr(3));
+    return ledgerIdNumber(fid->text);
 }
 
 std::string mg(long long n) {
@@ -882,12 +879,8 @@ idMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths
     return {by, errs};
 }
 
-bool mgIdAtLeast3(const std::string& s) {
-    if (s.size() < 6 || s.compare(0, 3, "MG-") != 0) return false;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return false;
-    return true;
-}
+// MG-1001 (four-digit chore QA note b): canonical MG ids only (mgid.h), no leading zero, at most four digits.
+bool mgIdAtLeast3(const std::string& s) { return mgid::isCanonical(s); }
 
 // round_records(plan, prior_ids, cfg)
 std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::vector<PlanFeature>& plan,
@@ -1353,6 +1346,35 @@ int cmdSummary(const Paths& P) {
     printArgs({"states:", countsJson(counts)});
     printArgs({"real-validation:", countsJson(real)});
     return 0;
+}
+
+
+// ------------------------------------------------------------------------------------------- MG-1001 id helpers
+
+long long ledgerIdNumber(const std::string& id) {
+    const auto n = mgid::number(id);
+    return n ? *n : -1;
+}
+
+std::vector<std::string> laterIdOrdering(const std::string& scope) {
+    static const std::string kMarker = "Later-id ordering (kept out of the Dependency line):";
+    std::vector<std::string> out;
+    const size_t at = scope.find(kMarker);
+    if (at == std::string::npos) return out;
+    size_t i = at + kMarker.size();
+    // a list of ids separated by ", " (or " and "), ended by the first other text
+    while (true) {
+        while (i < scope.size() && (scope[i] == ' ' || scope[i] == ',')) ++i;
+        if (scope.compare(i, 4, "and ") == 0) i += 4;
+        if (scope.compare(i, 3, "MG-") != 0) break;
+        size_t e = i + 3;
+        while (e < scope.size() && scope[e] >= '0' && scope[e] <= '9') ++e;
+        const std::string id = scope.substr(i, e - i);
+        if (!mgid::isCanonical(id)) break;
+        out.push_back(id);
+        i = e;
+    }
+    return out;
 }
 
 }  // namespace mgledger
