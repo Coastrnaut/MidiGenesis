@@ -8,7 +8,7 @@ Owner rulings, relayed by the PM (Wed 2026-12-09, 12:05 and 12:19 EST):
 
 This note checks research's run minimums 1-4 and 7 on the candidate. No result of these runs is confirmatory.
 
-Candidate SHA: `d477a50408c34717d60576c90b9ffc6bac817763`. Written 2026-12-09, about 15:40 EST. Every check was
+Candidate SHA: `d477a50408c34717d60576c90b9ffc6bac817763`. Written 2026-12-09, committed 14:54 EST (c66e0ef6a); time corrected in a follow-up commit. Every check was
 read-only, from git objects at the candidate and origin/main (18fe781d2 and later) and from the gate logs. Nothing was
 built or run, and out/r6-holdout and its backup were not touched.
 
