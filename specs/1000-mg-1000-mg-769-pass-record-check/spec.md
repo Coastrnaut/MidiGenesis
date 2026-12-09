@@ -11,6 +11,23 @@
 A-H), §2.1, §6 R8F01 and acceptance R8F01-AC03 and R8F01-AC04. Planning note: `F01-authority-integration-hygiene.md`
 on `round8/plan-g1-census` (folded in here; not copied to permanent docs).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible lead default (no blocking questions).
+
+- Q: Does "committed freeze evidence" mean the files exist in the checked revision, or must the check read the gated
+  commit's tree through Git? → A: The checked revision's tracked file list (the CTest driver's `git ls-files` list;
+  without a list, presence on disk). The check starts no process. Reading a cited commit's tree is the reachable spec
+  history API of MG-1003 and is not duplicated here.
+- Q: Where is MG-769's successor named, given the ledger has no successor field? → A: In the authority matrix field
+  `mg769_successor` (empty now). No ledger schema change in this feature; F01-b/F02 may add a ledger field later and
+  this check then reads both.
+- Q: Which phase does the authority check use when `--phase` is not given? → A: Both phases are evaluated and printed;
+  the matrix also records `x06_closed` (false now), and the check refuses `x06_closed: true` without an `x06_record`
+  source, so nobody can flip the phase by editing one boolean.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only a fully evidenced original MG-769 pass is accepted (Priority: P1)
@@ -109,7 +126,8 @@ after-X06 rule reported as live before X06).
   `none`, and is never listed as applying; any other content is a defect.
 - **FR-008**: Rows with a missing or malformed field, an unknown scope or status, or a duplicate id MUST be refused
   with the row id and the field (exit 1).
-- **FR-009**: The matrix MUST carry a `pm_signoff` field; empty means pending and is reported, not failed.
+- **FR-009**: The matrix MUST carry a `pm_signoff` field; empty means pending and is reported, not failed. It MUST
+  carry `x06_closed` (boolean) and `x06_record`; `x06_closed: true` with an empty `x06_record` is a defect.
 - **FR-010**: Both checks MUST have planted self-tests covering every refusal of FR-002, FR-004, FR-007 and FR-008 and
   every acceptance scenario, registered as CTest tests `governance.r8_freeze_pass`, `governance.r8_freeze_pass_selftest`,
   `governance.r8_authority_matrix` and `governance.r8_authority_matrix_selftest`.
