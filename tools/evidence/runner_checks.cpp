@@ -280,6 +280,32 @@ IgnoredStatus ignoredTreeStatus(const fs::path& root) {
     return {r.rc, r.out};
 }
 
+std::optional<std::string> tempInsideRepository(const fs::path& root) {
+    const char* names[] = {"TEMP", "TMP", "TMPDIR"};
+    for (const char* name : names) {
+        const auto v = mg::platform::getEnv(name);
+        if (!v || v->empty()) continue;
+        const fs::path temp = resolved(pathFromUtf8(*v));
+        const fs::path r = resolved(root);
+        const std::string t = pathToUtf8(temp), rr = pathToUtf8(r);
+        auto under = [](std::string a, std::string b) {  // a is b or below it (case-insensitive on Windows)
+            for (auto* s : {&a, &b})
+                for (char& c : *s) {
+                    if (c == '\\') c = '/';
+                    if (mg::platform::kWindows && c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                }
+            while (!b.empty() && b.back() == '/') b.pop_back();
+            return a == b || a.rfind(b + "/", 0) == 0;
+        };
+        if (under(t, rr)) return std::string(name) + " lies inside --root";
+        std::error_code ec;
+        if (!fs::is_directory(temp, ec)) continue;
+        const ProcResult top = runGit(temp, {"rev-parse", "--show-toplevel"});
+        if (top.rc == 0 && !strip(top.out).empty()) return std::string(name) + " lies inside a git repository";
+    }
+    return std::nullopt;
+}
+
 PreflightOptions::Tree readRegisteredTree(const fs::path& root) {
     PreflightOptions::Tree t;
     if (const auto why = notOwnGitTree(root)) {  // no git command runs over an enclosing checkout
@@ -470,6 +496,15 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             return refusal("dirty_tree", "ignored or untracked files under the input classes (" + first + ")");
         } else {
             steps.add("clean_tree", "pass", pyOpt(commit));
+        }
+        // MG-769 amendment 001 (FZ-02 safeguard 5, research certificate B): a registered run's TEMP/TMP/TMPDIR lies
+        // outside every git checkout (a folder made there without its own .git must never resolve to a checkout).
+        // Only a refusal adds a step, so the passing step list is unchanged.
+        if (registered) {
+            if (const auto why = tempInsideRepository(root)) {
+                steps.add("temp_folder", "fail", *why);
+                return refusal("dirty_tree", *why + " (the temporary folder must lie outside every git checkout)");
+            }
         }
         // check_methods
         if (!e->confirmatory) {

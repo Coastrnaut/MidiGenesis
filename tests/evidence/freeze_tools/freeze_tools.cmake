@@ -270,6 +270,28 @@ foreach(form preflight run)
     check("nran EQUAL 0" "safeguard 2 nested root (${form}): only rev-parse --show-toplevel runs, never a command over the enclosing repository: ${shownran}")
 endforeach()
 
+# ---- safeguard 5: a registered run refuses a TEMP that lies inside --root or inside any git repository ----
+set(R4 "${WORK}/s5/root")
+set(B4 "${WORK}/s5/bin")
+plant("${R4}" "${B4}")
+file(MAKE_DIRECTORY "${PN}/tmp-in-repo")  # inside the s2n parent repository (its own .git)
+foreach(tcase "under-root|${R4}/out/tmp|inside --root" "in-repo|${PN}/tmp-in-repo|inside a git repository")
+    string(REPLACE "|" ";" parts "${tcase}")
+    list(GET parts 0 label)
+    list(GET parts 1 tdir)
+    list(GET parts 2 want)
+    file(MAKE_DIRECTORY "${tdir}")
+    execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=MG_EVIDENCE "TEMP=${tdir}" "TMP=${tdir}" "TMPDIR=${tdir}"
+                            "${B4}/release/mg_evidence${EXT}" preflight --root "${R4}" --entry E03 --bin-root "${B4}"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+    string(FIND "${so}${se}" "${want}" at)
+    check("rc EQUAL 7 AND NOT at EQUAL -1" "safeguard 5 TEMP ${label} refused: ${rc} ${so} ${se}")
+endforeach()
+file(REMOVE_RECURSE "${R4}/out")
+execute_process(COMMAND ${NOENV} "${B4}/release/mg_evidence${EXT}" preflight --root "${R4}" --entry E03 --bin-root "${B4}"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+check("rc EQUAL 0" "safeguard 5 the same root passes with the test's own TEMP (outside every checkout): ${rc} ${so} ${se}")
+
 # ---- research ruling (b): E26 arm B's clean-room bin-root, accepted only through the parent's record (argv) ----
 file(WRITE "${WORK}/cleanroom_record.py" [=[
 import hashlib, json, sys

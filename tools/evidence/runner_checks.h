@@ -47,6 +47,9 @@ struct IgnoredStatus {
 IgnoredStatus ignoredTreeStatus(const fs::path& root);  // rc -2 and the reason when --root is not its own repository
 // nullopt when `git rev-parse --show-toplevel` in root names root itself; else the reason ("not a git tree ...")
 std::optional<std::string> notOwnGitTree(const fs::path& root);
+// The reason when TEMP, TMP or TMPDIR lies under root or inside a git repository (`git rev-parse --show-toplevel` in
+// it succeeds); nullopt when every one set lies outside (safeguard 5, registered runs)
+std::optional<std::string> tempInsideRepository(const fs::path& root);
 // A registered run's driving tree: HEAD, status and the safeguard 2 listing, read only when root is its own
 // repository (otherwise no git command runs: rc -1 / -2 and the reason, refused as dirty_tree)
 PreflightOptions::Tree readRegisteredTree(const fs::path& root);
