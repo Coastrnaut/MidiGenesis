@@ -13,6 +13,24 @@ items a and b); the research QA of round8/integ c4b46f8aa relayed by the lead (r
 evidence row footnote, later-id ordering refusal with a planted 1004-before-1005 case); the 17 later-id predecessors of
 round8-plan.md that the validator cannot express. Planning note `F01-authority-integration-hygiene.md` §5.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible lead default.
+
+- Q: Should the 17 later-id predecessors be allowed as prose only, or encoded so the tools enforce them? → A: Encoded,
+  in MG-1001 (not MG-1004): the tools read them from the feature's scope text, which the plan entries already carry
+  verbatim; no new ledger field and no ledger rewrite, so the 102 allocated records stay as they are.
+- Q: How does a writer name the ledger hash it planned against? → A: The environment variable
+  `MG_LEDGER_EXPECT_SHA256` (one rule for every writing command, no new option on each); the hash is the SHA-256 of the
+  ledger file bytes (`cmake -E sha256sum`). The load-to-save change check runs always.
+- Q: Should a round7 block be added for the evidence page? → A: No. The lead's QA item 2 replaces it with the Round 6
+  row note; no round7 ledger block now.
+- Q: Does `premerge check` also report ordinary (earlier-id) predecessors that have not passed? → A: No. Ordinary
+  predecessors stay enforced at record by the existing validator rule; premerge adds only the later-id ordering
+  finding, so existing premerge outputs do not change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Old ledgers survive a load and save unchanged (Priority: P1)
