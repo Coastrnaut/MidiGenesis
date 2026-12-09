@@ -150,3 +150,7 @@ to confirm before the GO.
   - The bin-root release folder, the record and freeze-env.json go to the private MidiGenesis-out repository with the
     run outputs, so that a later reproduction can use the same bytes.
   - Byte-reproducible builds (/Brepro, path mapping) are a Round 8 engineering item.
+- Addition (PM, lead): `<bin-root>/release` holds 10 programs, the 8 recorded tools plus mg_core_tests and
+  sample_extension, and also DLLs (Qt6Core, Qt6Sql, the projectm stubs) that the record does not hash. Research's
+  condition: write a sha256 manifest of every file in that folder before the first run, compare it before each window
+  as for C3, and check the custody copy against it at the end. Byte-reproducible builds are tracked as MG-1015.
