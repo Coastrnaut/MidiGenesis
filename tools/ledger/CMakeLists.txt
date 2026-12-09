@@ -32,7 +32,9 @@ add_library(mg_ledger_lib STATIC
     round_amend6.cpp
     round.cpp
     # chore C39 (2026-12-07): repath (recorded path substitutions accepted by the frozen-spec checks)
-    repath.cpp)
+    repath.cpp
+    # MG-1003 (Round 8 F02-a): reachable spec history read API (spec-history map, show, verify, audit)
+    spec_history.cpp)
 target_include_directories(mg_ledger_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_ledger_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_ledger_lib PUBLIC mg_platform)
