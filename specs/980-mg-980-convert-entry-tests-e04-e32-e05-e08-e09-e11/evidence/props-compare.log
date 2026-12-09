@@ -1,0 +1,6 @@
+allowed DIFF research.r6_e04 TIMEOUT: 600.0 -> 1200.0
+allowed DIFF research.r6_e04 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e08 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e11 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e32 FAIL_REGULAR_EXPRESSION: added
+props-allowed: OK differences=5 allowed-lines=5

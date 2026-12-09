@@ -1,0 +1,4 @@
+# MG-980 T033 ctest -N name check: the full CTest name list of the slot build before the four T034 deletions (after 67b7c3a52) and after them (b4bb40397, reconfigured with cmake --preset windows-msvc-ninja)
+before: 2002 names; after: 2002 names
+diff: 0 lines (no name removed or added)
+props-snapshot after the deletions equals evidence/props-after.txt (props-compare.log unchanged: props-allowed: OK differences=5 allowed-lines=5)
