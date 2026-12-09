@@ -2340,6 +2340,11 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 22:35 EST, MAC-CI-007 clarification from the lead:**
+- KEEP libqsqlite.dylib. The workspace CLI and studio use Qt Sql with the SQLite driver (cmake/MidiGenesisInstall.cmake:121, owner decision 2026-12-01). Remove only mimer, odbc, psql and any other non-SQLite driver.
+- The lead merges tonight's sweep around 00:00-01:00 EST. If MAC-CI-007 isn't on this branch by then, the lead adds a packaging-only fallback in cmake/MidiGenesisInstall.cmake's if(APPLE) bundle block: after macdeployqt and before the rpath loop and re-sign, delete every Contents/PlugIns/sqldrivers/*.dylib except libqsqlite.dylib. Your fix wins if it lands; please post its commit here.
+
+
 **PM 2026-12-08 22:25 EST: macos-ci 48207764555 on b24c1713e FAILED in "Package (.dmg) and bundle smoke check" only.** tests/macos/bundle_smoke.cmake:19/153 reports "6 check(s) failed". The bundled Qt SQL driver plugins load non-system libraries from absolute paths:
 - Contents/PlugIns/sqldrivers/libqsqlmimer.dylib -> /usr/local/lib/libmimerapi.dylib
 - libqsqlodbc.dylib -> /usr/local/opt/libiodbc/lib/libiodbc.2.dylib
