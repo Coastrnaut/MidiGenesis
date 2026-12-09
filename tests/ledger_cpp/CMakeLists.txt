@@ -169,6 +169,18 @@ add_test(NAME governance.r8_mgid_unit
     COMMAND mg_mgid_test "${CMAKE_BINARY_DIR}/ledger_cpp/mgid_unit")
 set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION "mgid_test: all [0-9]+ cases pass"
     TIMEOUT 120 LABELS "governance;ledger_cpp")
+# MG-1001 (R8F01-AC01/AC05/AC06, research QA items 1-3): ledger roundtrip, stale writes, status accounting and later-id
+# ordering, each on copies under the build tree (the repository ledger is never written)
+foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
+        "later_id_ordering;later_id")
+    list(GET _r8 0 _r8_test)
+    list(GET _r8 1 _r8_driver)
+    add_test(NAME governance.r8_${_r8_test}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DREPO=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_${_r8_test}" -P "${_mg_ledger_dir}/r8/${_r8_driver}.cmake")
+    set_tests_properties(governance.r8_${_r8_test} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
+endforeach()
 add_test(NAME governance.r8_ledger_four_digit
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"
