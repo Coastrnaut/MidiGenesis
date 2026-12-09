@@ -216,7 +216,11 @@ Engineering plans, round folders, release, security, research register and repor
   execution through your existing PM session." The PM session is the single coordinator until evidence closeout: it
   sends scoped briefs (owner, input SHA, scope, prohibitions, evidence, acceptance) and the other sessions act on them
   without separate owner prompts. No new features, Round 8 or prep branches before the paid window closes and the runs
-  of record exist. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  of record exist. Owner amendment 2026-12-09 (~16:25 EST, PM session, OD-R8-16; confirmed in the lead session, "Yes,
+  amend it"): "i want to begin executing this plan immediate after the freeze, i want the runs to go on in parralell".
+  Round 8 therefore starts once MG-769 is recorded pass, in parallel with the paid runs. Until Sat Dec 12 23:59 EST:
+  at most 3 Round 8 build agents, runs first, Round 8 on round8/* branches only with no merge into main, no full gates,
+  and quiet windows for E46/E41/E49. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
