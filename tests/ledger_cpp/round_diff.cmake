@@ -79,7 +79,19 @@ file(COPY_FILE "${REPO}/docs/lab/round6/experiments-r6.md" "${IN}/experiments-r6
 file(COPY_FILE "${REPO}/${_idmap_rel}" "${IN}/id-map-current.json")
 file(COPY_FILE "${REPO}/${_r6plan_rel}" "${IN}/round6-plan-current.md")
 file(COPY_FILE "${REPO}/${_act_rel}" "${IN}/autocreator-current.md")
-_mg_native("${REPO}/.autonomy/ledger.json" "${IN}/ledger-current.json")
+# Round 8 allocation 2026-12-09: once the ledger declares round8, the Round 6 amendments are frozen, so the "current"
+# Round 6 ledger of these cases is the last one before the Round 8 append (round8.baseline_revision); the real ledger
+# is kept as ledger-round8.json for the frozen-amendment case.
+file(READ "${REPO}/.autonomy/ledger.json" _cur_ledger)
+string(JSON _r8_base ERROR_VARIABLE _r8_err GET "${_cur_ledger}" round8 baseline_revision)
+if(_r8_err)
+    _mg_native("${REPO}/.autonomy/ledger.json" "${IN}/ledger-current.json")
+else()
+    _mg_native("${REPO}/.autonomy/ledger.json" "${IN}/ledger-round8.json")
+    _mg_show("${_r8_base}" ".autonomy/ledger.json" "${IN}/ledger-pre-round8.json")
+    _mg_native("${IN}/ledger-pre-round8.json" "${IN}/ledger-current.json")
+endif()
+unset(_cur_ledger)
 
 _mg_before("\"name\": \"cpptools\"" "${_idmap_rel}" REV_PRE_CPPTOOLS)
 _mg_before("\"amendments\"" "${_idmap_rel}" REV_PRE_RP178)
@@ -487,6 +499,10 @@ _mg_case(NAME amend_round6_unknown_refused TOOL ledger SETUP "ledger-current.jso
     STEPS "amend-round6^--amendment^nope" EXITS 1 EXPECT "Round 6 amendment nope is not in the id map")
 _mg_case(NAME amend_round6_current_refused TOOL ledger SETUP "ledger-current.json=ledger.json" ENV ${LENV}
     STEPS "amend-round6" EXITS 1 EXPECT "every amendment of the id map is in the ledger")
+if(NOT _r8_err)
+    _mg_case(NAME amend_round6_round8_frozen_refused TOOL ledger SETUP "ledger-round8.json=ledger.json" ENV ${LENV}
+        STEPS "amend-round6" EXITS 1 EXPECT "round8 is declared; the Round 6 amendments are frozen")
+endif()
 _mg_case(NAME amend_round6_old_id_map TOOL ledger SETUP "ledger-pre-cpptools.json=ledger.json"
     "id-map-pre-cpptools.json=id-map.json" ENV ${LENV} STEPS "amend-round6^--id-map^@SIDE@/id-map.json" EXITS 1
     EXPECT "amend refused")

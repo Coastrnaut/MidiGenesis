@@ -11,6 +11,7 @@
 // The evidence mode reads the HEAD revision from the .git folder or file (worktrees) and its refs or packed-refs, since
 // mg_repo_check starts no process; durations come from std::chrono::steady_clock.
 #include <algorithm>
+#include <iterator>
 #include <cctype>
 #include <chrono>
 #include <cmath>
@@ -151,8 +152,13 @@ Expectation ledgerExpectation(const py::Value& ledger) {
         e.breakdown[1] = e.records;
         return e;
     }
+    // Round 8 allocation 2026-12-09: a round with no ledger block (Round 7 ran as the Round 6 amendment round7pre1206)
+    // counts with the round before it; a declared block without baseline_count is still RS5.
+    std::sort(rounds.begin(), rounds.end());
+    rounds.erase(std::unique(rounds.begin(), rounds.end()), rounds.end());
     std::map<int, long long> base;
-    for (int k = 2; k <= e.latest; ++k) {
+    for (int k : rounds) {
+        if (k < 2) continue;
         const py::Value* sec = ledger.find("round" + std::to_string(k));
         const py::Value* bc = sec && sec->isObj() ? sec->find("baseline_count") : nullptr;
         if (!bc || !bc->isInt()) {
@@ -163,9 +169,16 @@ Expectation ledgerExpectation(const py::Value& ledger) {
         }
         base[k] = bc->integer();
     }
-    e.breakdown[1] = base[2];
-    for (int k = 2; k < e.latest; ++k) e.breakdown[k] = base[k + 1] - base[k];
-    e.breakdown[e.latest] = e.records - base[e.latest];
+    if (base.empty() || base.begin()->first != 2) {
+        e.errs.push_back("ERROR RS5: ledger round2 has no baseline_count; the per-round breakdown cannot be derived");
+        e.breakdown.clear();
+        return e;
+    }
+    e.breakdown[1] = base.begin()->second;
+    for (auto it = base.begin(); it != base.end(); ++it) {
+        auto next = std::next(it);
+        e.breakdown[it->first] = (next == base.end() ? e.records : next->second) - it->second;
+    }
     return e;
 }
 

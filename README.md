@@ -37,8 +37,8 @@ AI generation and choose an explicitly allowlisted HTTPS provider such as the Cl
 
 **Research preview**, version 0.1.0, native Windows x64. **No release has been published: distribution is on hold**;
 nothing is tagged or uploaded. Development is tracked in [`.autonomy/ledger.json`](.autonomy/ledger.json): the latest
-round is <!--status:round-->Round 6 and the ledger holds <!--status:records-->993 records (136 Round 1, 165 Round 2,
-280 Round 3, 30 Round 4, 32 Round 5 and 350 Round 6). Package and readiness records:
+round is <!--status:round-->Round 8 and the ledger holds <!--status:records-->1095 records (136 Round 1, 165 Round 2,
+280 Round 3, 30 Round 4, 32 Round 5, 350 Round 6 with the Round 7 amendment and 102 Round 8). Package and readiness records:
 [release and packaging](docs/lab/engineering/release/packaging.md),
 [release readiness](docs/lab/engineering/release/release-readiness.md). Metrics are explained estimates, not
 judgements of quality; no listening study was run. What is not done or not verified is listed in the

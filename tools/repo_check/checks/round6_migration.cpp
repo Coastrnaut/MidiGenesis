@@ -1117,7 +1117,18 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                    const std::map<string, vector<Value>>& amf, const Scope& S, const fs::path& root, Ancestry& anc) {
     const Value& ledger = x.ledger;
     const auto& ams = S.amendments;
-    const vector<Value> feats = items(get(ledger, "features"));
+    // Round 8 allocation 2026-12-09: the records after round8.baseline_count are Round 8's (MG-1000 and up, checked
+    // by mg_ledger validate); the Round 6 migration covers the records before them.
+    const vector<Value> feats = [&] {
+        vector<Value> all = items(get(ledger, "features"));
+        const Value* r8 = ledger.isObject() ? ledger.find("round8") : nullptr;
+        const Value* bc = r8 && r8->isObject() ? r8->find("baseline_count") : nullptr;
+        if (bc && bc->kind == Value::Kind::Int && bc->text.find('-') == string::npos) {
+            const size_t n = static_cast<size_t>(std::stoull(bc->text));
+            if (n < all.size()) all.resize(n);
+        }
+        return all;
+    }();
     vector<Value> ids;
     std::set<string> idSet;
     for (const auto& f : feats) {
@@ -1745,7 +1756,20 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("live repository passes", live.exit == kExitOk, live.lines.empty() ? "" : live.lines.back());
 
     Fixture F;
-    const Value repo = L.x.ledger;
+    // Round 8 allocation 2026-12-09: the fixtures are Round 6 ledgers, so the live ledger's round8 block and its
+    // records (MG-1000 and up) are left out.
+    const Value repo = [&] {
+        Value o{Value::Kind::Object};
+        for (const auto& m : L.x.ledger.obj)
+            if (m.key != "round8") o.obj.push_back(m);
+        if (const Value* fs = L.x.ledger.find("features")) {
+            Value fv{Value::Kind::Array};
+            for (const auto& f : items(*fs))
+                if (numV(get(f, "id")) < 1000) fv.arr.push_back(f);
+            o.set("features", fv);
+        }
+        return o;
+    }();
     F.pre = cutLedger(repo, HIST, false, false);
     if (F.pre.find("current") && numV(get(F.pre, "current")) > HIST) F.pre.set("current", S_("MG-643"));
     Value prior{Value::Kind::Array};

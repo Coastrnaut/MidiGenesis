@@ -67,9 +67,24 @@ function(_fd_run dir plan)
     set(out "${out}" PARENT_SCOPE)
 endfunction()
 
+# The cases start from a ledger without Round 8: this checkout's ledger, or, once it declares round8 (the Round 8
+# allocation on round8/integ, 2026-12-09), the ledger at round8.baseline_revision (git history; CI clones with
+# fetch-depth 0).
+set(_base_ledger "${REPO}/.autonomy/ledger.json")
+file(READ "${_base_ledger}" _cur)
+string(JSON _r8rev ERROR_VARIABLE _r8err GET "${_cur}" round8 baseline_revision)
+unset(_cur)
+if(NOT _r8err)
+    set(_base_ledger "${SCRATCH}/pre-round8-ledger.json")
+    execute_process(COMMAND git -C "${REPO}" show "${_r8rev}:.autonomy/ledger.json" OUTPUT_FILE "${_base_ledger}"
+        RESULT_VARIABLE _grc ERROR_VARIABLE _gerr)
+    if(NOT _grc EQUAL 0)
+        message(FATAL_ERROR "four_digit.cmake: git show ${_r8rev}:.autonomy/ledger.json failed: ${_gerr}")
+    endif()
+endif()
 function(_fd_copy dir)
     file(MAKE_DIRECTORY "${dir}")
-    file(COPY_FILE "${REPO}/.autonomy/ledger.json" "${dir}/ledger.json")
+    file(COPY_FILE "${_base_ledger}" "${dir}/ledger.json")
 endfunction()
 
 macro(_fd_has name text)
