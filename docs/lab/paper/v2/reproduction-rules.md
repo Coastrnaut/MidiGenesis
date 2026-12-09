@@ -59,3 +59,16 @@ An entry with any `unexplained` mismatch fails reproduction for that track. An e
 - Per entry: reproduced / reproduced within tolerance / failed (with causes) / not reproduced (with reason, for example holdout custody or audio scope).
 - The paper's reproducibility text uses only these labels, per track. Track B is "same commit, alternate OS and toolchain". Track C is "equivalence of the simplified experiment code on development inputs, before the freeze"; it is not a reproduction of any result. Neither is called an independent-host reproduction.
 - The run of record is never overwritten or re-graded because of a reproduction outcome.
+
+## Record pins (added 2026-12-09, after the MG-769 freeze and before any reproduction output)
+
+- Freeze commit: `3190b5597e03c27e7654af6060f7b9c455e4675c`. Freeze record commit: `3b30d4a9b`. Bin-root:
+  `out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/`.
+- Release-folder identity: the sha256 and size manifest of all 46 files in `<bin-root>/release` at commit `cddd8b152`
+  (`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, blob sha256 f3557d99...). The build is not
+  byte-reproducible: the T017 rebuild matched every version field, but 7 of 8 binary hashes differed. These bytes are
+  therefore the only exact identity of what ran.
+- Environment: `freeze-env.json` (sha256 0e65b221...) and the Qt listing `qt-listing.txt` (sha256 3aa654f4...), as
+  recorded at the freeze.
+- The RC1 runs are exploratory (owner, 2026-12-09). The labels above are unchanged. A same-host recomputation is not
+  Track A as defined here; using it needs a dated, owner-approved deviation before any reproduction output.
