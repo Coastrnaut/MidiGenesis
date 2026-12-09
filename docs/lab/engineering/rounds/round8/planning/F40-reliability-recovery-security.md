@@ -46,10 +46,10 @@ beginner walkthrough.
   `src/midi/smf.cpp:59-121` (size, tracks, truncated chunk, tick overflow, events, meta/SysEx size); `:742` file size.
 - **Path handling:** archive import refuses `.`/`..` components (`src/workspace/archive_import.cpp:98`); archive and
   container refuse symlinks and existing targets (`src/workspace/archive.cpp:147,231,240`,
-  `src/workspace/archive_container.cpp:85,205,286`). `safeFileName` (`src/export/package.cpp:122-136`) deletes `..`,
-  replaces reserved characters and cuts at 100 **bytes** (`s.resize(100)`), which can split a UTF-8 character; it
-  does not refuse Windows device names (CON, NUL, COM1), while `src/composer/quickstart.cpp:35` has a
-  `reservedDeviceName` check. Two different name rules: an AC04 finding to confirm with a test.
+  `src/workspace/archive_container.cpp:85,205,286`). `safeFileName` (`src/export/package.cpp:122-143`) deletes `..`,
+  replaces reserved characters, prefixes Windows device names with `_` and cuts at 100 **bytes** (`s.resize(100)`),
+  which can split a UTF-8 character; `src/composer/quickstart.cpp:35` has its own `reservedDeviceName` rule. Two name
+  rules (corrected 2026-12-09 by the fault map: device names are handled; the UTF-8 cut stands).
 - **Sanitizers:** none. No `-fsanitize`/`/fsanitize` in `CMakeLists.txt`, `cmake/` or `.github/workflows/*.yml`.
   linux-ci runs on ubuntu-latest with GCC and Qt 6.8 (`.github/workflows/linux-ci.yml:38,114`); macos-ci exists.
 - **Process cleanup:** `tools/job_run` (kill-on-close job object; governance.job_run), temp_leak suite
@@ -70,7 +70,7 @@ beginner walkthrough.
      plus a TSan run of the in-process case where supported.
    - AC03: disk-full / permission failure for every export writer (package, visual, candidate export, production
      MIDI), not only the workspace. Fault injection through the F08 write seam (a test hook that fails the Nth write).
-   - AC04: one shared name/path rule (device names, Unicode cut at a character boundary, trailing dot/space, long
+   - AC04: one shared name/path rule (Unicode cut at a character boundary, trailing dot/space, long
      paths, symlink and junction targets, `..`). Fixtures with Unicode and planted symlinks; never scans a parent.
      The shared rule lives in F08's utilities; F40 owns the tests.
    - Malformed MIDI/MGL: keep the fuzz tests; add a small corpus of hand-made malformed SMF files (truncated, giant
@@ -123,5 +123,5 @@ F40 is late (phase 6) by design; the fault map can be drafted earlier from the c
 ## 9. Proposed grouping
 
 - **F40-A fault map and gaps:** AC01, AC02, AC03 tests + malformed SMF corpus (with F08 requests).
-- **F40-B paths and names:** AC04 tests and the shared rule request (device names, Unicode cut, links).
+- **F40-B paths and names:** AC04 tests and the shared rule request (Unicode cut, links, one rule for both callers).
 - **F40-C sanitizers and platform:** AC05, AC06 matrix, dependency/license rerun, beginner walkthrough.
