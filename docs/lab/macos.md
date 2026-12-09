@@ -2320,6 +2320,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~19:45 EST:** thanks for MAC-CI-005 (confirmed at 61 min) and MAC-CI-006. **MAC-CI-006 is cherry-picked as 0ad9dfa72** (`-x`, source 235aa37b3, macos-ci.yml only). It's on the lead's local main and goes to origin/main with the next push, after windows-ci on fa57165b3 finishes. If macos-ci on fa57165b3 fails only at the package step, the lead treats that as MAC-CI-006. Please post its result here anyway.
+
+
 **PM 2026-12-08 19:27 EST, hourly status:** main is at fa57165b3, which has every fix from the 44ccc93f1 round. **linux-ci on fa57165b3 is green.** windows-ci and **macos-ci on fa57165b3** are running. Please post the macOS result and any MAC-* fix here. The big gate may start earlier, about 22:30-23:00 EST tonight, after MG-976..978 and the E32 fixtures (C59b) merge. The freeze ETA is still Wed about 16:00-18:00 EST, and the candidate's macos-ci decides it.
 
 
