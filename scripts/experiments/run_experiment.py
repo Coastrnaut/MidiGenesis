@@ -19,6 +19,10 @@ mg_evidence is found by --evidence-bin DIR, MG_EVIDENCE, the --dev-bin / --bin-r
 trees; absent: exit 3. Contracts: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md and
 specs/963-mg-963-slim-run-experiment-and-studio/contracts/slim-wrappers.md.
 """
+import sys
+
+sys.dont_write_bytecode = True  # MG-769 amendment 001: no __pycache__ in a run-of-record worktree (FZ-02 safeguard 2)
+
 import argparse
 import builtins
 import csv
@@ -30,7 +34,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import traceback
 from pathlib import Path
 
@@ -1188,10 +1191,16 @@ def analysis_step(argv) -> int:
 # The command forms are unchanged; the work is done by `mg_evidence run` (entry and prereg forms, MG-951/952) and
 # `mg_evidence deviations|deviation-summary` (MG-915). stdout, stderr and the exit code pass through unchanged. The
 # analysis itself stays Python: mg_evidence starts `run_experiment.py analysis-step` (below) with --python/--runner.
+class EvidenceRefused(Exception):
+    """A registered run (--bin-root without --dry-run/--mock) whose mg_evidence would not be the frozen one."""
+
+
 def find_evidence(argv) -> tuple:
     """mg_evidence location (O9 contract): --evidence-bin DIR, else MG_EVIDENCE (a file or a folder), else the
     --dev-bin / --bin-root/<configuration> / --bin folder, else the repository build trees. Returns (path or None,
-    the places looked in) and argv without --evidence-bin."""
+    the places looked in) and argv without --evidence-bin. A registered run (MG-769 amendment 001, FZ-01 F2) takes
+    only <--bin-root>/release/mg_evidence and raises EvidenceRefused before anything runs when it is missing, when
+    --dev-bin is given, or when --evidence-bin or MG_EVIDENCE names a binary with other bytes."""
     looked, rest, given = [], [], None
     i = 0
     while i < len(argv):
@@ -1214,6 +1223,8 @@ def find_evidence(argv) -> tuple:
                 return a.split("=", 1)[1]
         return None
 
+    if opt("--bin-root") and not any(a in ("--dry-run", "--mock") for a in rest):
+        return frozen_evidence(Path(opt("--bin-root")), given, opt("--dev-bin"), rest)
     candidates = []
     if given:
         candidates.append(Path(given))
@@ -1237,9 +1248,31 @@ def find_evidence(argv) -> tuple:
     return None, looked, rest
 
 
+def frozen_evidence(bin_root: Path, given, dev_bin, rest) -> tuple:
+    """find_evidence in a registered run: the frozen <bin-root>/release/mg_evidence only (F2)."""
+    tool = exe(bin_root / "release", "mg_evidence")
+    if not tool.is_file():
+        raise EvidenceRefused(f"wrong_build: {tool} missing (a registered run takes only the frozen "
+                              "<bin-root>/release/mg_evidence)")
+    if dev_bin:
+        raise EvidenceRefused("wrong_build: --dev-bin in a registered run (only <bin-root>/release/mg_evidence runs)")
+    for name, other in (("--evidence-bin", given), ("MG_EVIDENCE", os.environ.get("MG_EVIDENCE"))):
+        if not other:
+            continue
+        f = Path(other) if Path(other).is_file() else exe(Path(other), "mg_evidence")
+        if not f.is_file() or sha256_path(f) != sha256_path(tool):
+            raise EvidenceRefused(f"wrong_build: {name} {other} is not the frozen {tool} (a registered run takes only "
+                                  "<bin-root>/release/mg_evidence; unset it or give the frozen binary)")
+    return tool, [str(bin_root / "release")], rest
+
+
 def forward(argv, head) -> int:
     """Start `mg_evidence <head> <argv>` with this interpreter and this file as the analysis-step runner."""
-    tool, looked, rest = find_evidence(argv)
+    try:
+        tool, looked, rest = find_evidence(argv)
+    except EvidenceRefused as r:
+        print(f"error: refused: {r}", file=sys.stderr)
+        return EXIT_REFUSED
     if tool is None:
         print(f"error: mg_evidence not found (looked in: {', '.join(looked) or 'nothing'})", file=sys.stderr)
         return EXIT_IO

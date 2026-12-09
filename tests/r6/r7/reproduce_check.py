@@ -84,6 +84,7 @@ def both(p, name, ev, *args, out=True, want=None):
         rep = p.tmp / f"{name}-{tool}" / "reproduce-report.json"
         res[tool] = (r, rep.read_bytes() if rep.is_file() else b"")
     (ro, do), (rn, dn) = res["python"], res["evidence"]
+    dn = declared(dn, p.tmp / f"{name}-evidence")
     expect(ro.returncode == rn.returncode, f"{name}: exit old {ro.returncode} new {rn.returncode}: {rn.stderr[-300:]}")
     if want is not None:
         expect(rn.returncode == want, f"{name}: exit {rn.returncode}, want {want}: {rn.stderr[-300:]}")
@@ -92,11 +93,29 @@ def both(p, name, ev, *args, out=True, want=None):
           for t, d in (("python", do), ("evidence", dn))}
     if tl["python"] != tl["evidence"]:  # informational: the wall-clock part norm() leaves out
         print(f"{name}: timing lists differ (load-dependent, not compared): python {tl['python']} evidence {tl['evidence']}")
-    expect(norm(ro.stdout.encode("utf-8")) == norm(rn.stdout.encode("utf-8")), f"{name}: stdout differs")
+    expect(norm(ro.stdout.encode("utf-8")) == norm(declared(rn.stdout.encode("utf-8"), p.tmp / f"{name}-evidence")),
+           f"{name}: stdout differs")
     if ro.returncode not in (0, 2, 5):
         expect(ro.stderr.strip().splitlines()[-1:] == rn.stderr.strip().splitlines()[-1:],
                f"{name}: error line old {ro.stderr.strip()[-200:]!r} new {rn.stderr.strip()[-200:]!r}")
     return res
+
+
+def declared(data: bytes, out: Path) -> bytes:
+    """mg_evidence's report with its declared difference from the oracle taken out (MG-769 amendment 001): the re-run
+    manifests carry run_environment, which the pre-MG-964 oracle never wrote. mg_evidence excludes it from the
+    comparison (never counted) and reports it apart: `classes.excluded_keys` and the informational top-level
+    `run_environment` block. Both leave the report before the byte comparison; every other key is compared as before.
+    `out` is kept for the callers (the run folder of this tool)."""
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return data
+    if not isinstance(doc, dict):
+        return data
+    (doc.get("classes") or {}).pop("excluded_keys", None)
+    doc.pop("run_environment", None)
+    return json.dumps(doc, indent=2).encode()
 
 
 def first_diff(a: bytes, b: bytes) -> str:
@@ -149,6 +168,27 @@ def main(argv):
         res = both(p, "timing", ev, "--build-dir", str(p.pl.bin_root), want=0)
         timing_listed(res, "E-81/manifest.json", "started_utc", "2020-01-01T00:00:00Z")
         timing_listed(res, "E-81/manifest.json", "wall_ms", 12345)
+        # run_environment is excluded and reported (MG-769 amendment 001): a committed record with another toolchain
+        # field and another Python version still reproduces (exit 0), and both fields are listed with both values
+        man81 = p.root / T.RESULTS / "E-81" / "manifest.json"
+        saved81 = man81.read_bytes()
+        T.edit_json(man81, lambda d: d.update(run_environment={"compiler": "MSVC 19.40 (planted)",
+                                                                "python_version": "3.11.0"}))
+        p.pl.commit()
+        PP.TOOL["name"], PP.TOOL["exe"] = "evidence", ev
+        r = T.run_reproduce(p, "--build-dir", str(p.pl.bin_root), "--out", str(p.tmp / "environment-evidence"))
+        rep = p.tmp / "environment-evidence" / "reproduce-report.json"
+        env = json.loads(rep.read_bytes()).get("run_environment", {}) if rep.is_file() else {}
+        e81 = next((e for e in env.get("entries", []) if e.get("where") == "E-81/manifest.json"), {})
+        got = {d.get("field"): (d.get("original"), d.get("rerun")) for d in e81.get("differs", [])}
+        rerun_py = (e81.get("rerun") or {}).get("python_version")
+        expect(r.returncode == 0 and env.get("class") == "excluded"
+               and got.get("compiler") == ("MSVC 19.40 (planted)", "<absent>")
+               and got.get("python_version") == ("3.11.0", rerun_py) and rerun_py not in (None, "3.11.0")
+               and (e81.get("original") or {}).get("compiler") == "MSVC 19.40 (planted)",
+               f"environment: exit {r.returncode} {env.get('class')} {got} {r.stderr[-200:]}")
+        man81.write_bytes(saved81)
+        p.pl.commit()
         # a planted committed value and a planted table line
         res_file = p.root / T.RESULTS / "E-81" / "result.json"
         T.edit_json(res_file, lambda d: d["primary"].update(estimate=d["primary"]["estimate"] + 2.0))

@@ -30,7 +30,7 @@ const char* const kBinary[] = {".mid", ".midi", ".zip", ".wav", ".png", ".gz"};
 const std::set<std::string> kVolatileKeys = {
     "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
     "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
-    "achieved_interval_ms", "bound_sweeps", "recorded_inputs"};
+    "achieved_interval_ms", "bound_sweeps", "recorded_inputs", "run_environment"};
 
 struct Text {
     std::vector<std::uint32_t> cps;

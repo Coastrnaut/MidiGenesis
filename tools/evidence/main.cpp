@@ -6,6 +6,7 @@
 //
 // Exit codes (R6-061): 0 done, 1 internal, 2 usage, 3 io, 5 validation, 7 refused. stdout is binary, LF only.
 #include "cli.h"
+#include "midigenesis/core/platform.h"
 #include "proc.h"
 
 #include <cstdio>
@@ -23,6 +24,10 @@ int main(int argc, char** argv) {
     _setmode(_fileno(stderr), _O_BINARY);
 #endif
     if (argc > 0) mgevidence::setProgramPath(argv[0]);
+    // MG-769 amendment 001 (FZ-02 safeguard 2): every child inherits this environment, so no Python child (the runner,
+    // the analysis step, the oracles, E26's nested runs) writes __pycache__ into the worktree. Environment only, in
+    // every mode; argv is unchanged (FZ-06 compares it with the frozen plan listing).
+    mg::platform::setEnv("PYTHONDONTWRITEBYTECODE", "1");
     std::string out, err;
     const int rc = mgevidence::runCli(std::vector<std::string>(argv + 1, argv + argc), out, err);
     std::fwrite(out.data(), 1, out.size(), stdout);

@@ -29,7 +29,7 @@ using hb::Bins;
 const char* const kVolatileKeys[] = {
     "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
     "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
-    "achieved_interval_ms", "bound_sweeps", "recorded_inputs"};
+    "achieved_interval_ms", "bound_sweeps", "recorded_inputs", "run_environment"};
 const std::regex kIso(R"(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d))");
 const std::regex kAbs(R"((?:\b[A-Za-z]:[\\/]|\\\\[^\\\s])[^\s"'<>|*?]*)");
 const std::regex kUnixAbs(R"("/[A-Za-z])");

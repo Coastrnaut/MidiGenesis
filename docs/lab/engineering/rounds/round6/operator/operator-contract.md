@@ -80,6 +80,65 @@ record.
   the hashes, and wait.
 - Read-only checks on known fixtures, such as `studio info` on the scratch project, may be repeated.
 
+## 8. Runs of record (MG-769 amendment 001)
+
+These steps apply to every registered run on the MG-769 evidence build. They come from the FZ-02 safeguards in
+specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the code-enforced ones on its own
+(`wrong_build`, `dirty_tree`). The operator records the others in the run's notes.
+
+1. Run each run of record from its own detached worktree at the freeze SHA. Never merge, build or edit there.
+2. Before and after each run, in that worktree:
+   - `git status --porcelain --untracked-files=all --ignored -- <class paths>` prints nothing. Ignored files count:
+     a `__pycache__` is a leftover, never skipped. Before the run, the runner itself refuses `dirty_tree` on any line
+     under scripts/ or tests/fixtures/;
+   - no bytecode cache: mg_evidence sets PYTHONDONTWRITEBYTECODE=1 for every Python child, in every mode. This applies
+     to every run of record and every dev rehearsal. The run manifest records it as
+     `run_environment.env_PYTHONDONTWRITEBYTECODE`. Never pass -B instead;
+   - `git diff --quiet <freeze SHA> -- <class paths>` passes;
+   - note core.autocrlf and the .gitattributes hash (the run manifest's run_environment block records both);
+   - hash the machine-consumed docs as on-disk bytes, and compare them with the hashes taken at the freeze.
+3. Give `--bin-root` exactly as the evidence-build record's bin_root, and unset MG_EVIDENCE (or set it to the frozen
+   binary). A registered run takes only `<bin-root>/release/mg_evidence` and the mg_evidence_poll beside it. Any
+   other mg_evidence (a dev tree, `--dev-bin`, `--evidence-bin` or MG_EVIDENCE naming other bytes) is refused before
+   anything runs.
+4. Before E13 and E56..E58, verify the X38 regenerated corpus against its MANIFEST.sha256, and stop on a mismatch.
+   Before each run, check the .autonomy evidence-build records against their hashes from the freeze. The holdout is
+   checked only through MG-776's own verification.
+5. The run manifest's run_environment block records the per-run environment:
+   - the Python interpreter (home as `~`, any other absolute path only as a sha256), its executable sha256,
+     version and -I;
+   - TEMP/TMP and the drive layout;
+   - QT_QPA_PLATFORM;
+   - the MG_* and MIDIGENESIS_* names and values, never a key- or token-like one.
+
+   Do not add credentials to those names. The freeze refuses any make program other than the Visual Studio/MSVC ninja
+   or MSBuild.
+6. Research recomputes the class hashes on its own and runs read-only status and diff against the execution
+   worktree. Each side's result is recorded separately.
+7. TEMP, TMP and TMPDIR lie outside every git checkout. cmake/msvc_env.cmake and the gate use `<main checkout>-tmp`
+   (C:/GIT/MidiGenesis-tmp). A registered run refuses a temporary folder inside --root or inside any repository.
+8. Recursive tools: never root grep -r, find, Grep/Glob, robocopy, du, `dir /s` or `Get-ChildItem -Recurse` at C:/GIT,
+   or at the parent of the checkout in general. The holdout backup C:/GIT/MidiGenesis-holdout-backup is a sibling of
+   the temporary folder C:/GIT/MidiGenesis-tmp. A cleanup or recursive scan of TEMP is rooted at the TEMP folder
+   itself, never at its parent. Code that forms the TEMP path from the checkout's parent joins the fixed name only and
+   never lists or walks the parent. Keep pruning out/r6-holdout as before.
+9. Same-machine environment check, after each run of record (beside the FZ-06 argv check; operator step, no tool):
+   the run's pinned fields must equal the freeze's. Stop and report on any mismatch.
+   - compiler: the run manifest's `compiler` equals evidence-build.json `configurations.release.compiler`;
+   - CMAKE_MAKE_PROGRAM: evidence-build.json `configurations.release.make_program` is the Visual Studio/MSVC ninja or
+     MSBuild (the freeze refuses others), and the run's bin_root is the record's (checked by the runner);
+   - Python and -I: `run_environment.python_version` and `run_environment.python_interpreter_sha256` equal the values
+     noted for the freeze machine before the first run of record (the freeze record holds no Python pin, so the
+     first run of record's notes hold them), and `run_environment.python_isolated` is true;
+   - ucrtbase: the run bundle's `environment/environment.json` `runtime.ucrtbase` equals evidence-build.json
+     `runtime.ucrtbase`;
+   - PYTHONDONTWRITEBYTECODE: `run_environment.env_PYTHONDONTWRITEBYTECODE` is "1".
+
+   Reported but not required to match: `env_TEMP`, `env_TMP`, `drives`, `env_QT_QPA_PLATFORM` and the MG_* and
+   MIDIGENESIS_* `variables`. A TEMP inside a repository is still refused by the runner (item 7, safeguard 5).
+   `mg_evidence reproduce` lists every run_environment field that differs between the committed and the re-run
+   manifests in its report's `run_environment` block (informational, never a failure).
+
 ## Commands this guide names
 
 | Kind | Name | Status | Source |

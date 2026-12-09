@@ -8,6 +8,7 @@
 #include "freeze.h"
 #include "proc.h"
 #include "pyvalue.h"
+#include "runner_checks.h"
 
 #include <algorithm>
 #include <cmath>
@@ -396,7 +397,9 @@ mg::Json report(const Inputs& in) {
 
 // git log -1 --format=%cI -- <folder>, without '%' (the process helper refuses it): the CommitDate line of
 // --pretty=fuller --date=iso-strict
+// MG-769 amendment 001: read only from the root's own repository (null otherwise), never an enclosing checkout's log
 mg::Json committedAt(const fs::path& root, const std::string& folder) {
+    if (notOwnGitTree(root)) return mg::Json();
     const ProcResult r = runGit(root, {"log", "-1", "--date=iso-strict", "--pretty=fuller", "--", folder});
     if (r.rc != 0) return mg::Json();
     for (const auto& line : splitLf(crlfToLf(r.out))) {

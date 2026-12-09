@@ -75,13 +75,23 @@ def committed_root(p, ck, with_claims=True):
 
 def tree_hashes(root: Path) -> dict:
     return {f.relative_to(root).as_posix(): hashlib.sha256(f.read_bytes()).hexdigest()
-            for f in sorted(root.rglob("*")) if f.is_file() and ".git" not in f.parts and "out" not in f.parts}
+            for f in sorted(root.rglob("*")) if f.is_file() and ".git" not in f.parts and "out" not in f.parts
+            and "__pycache__" not in f.parts}
+
+
+def drop_bytecode(root: Path):
+    """The oracle side (the pre-MG-964 evidence.py under python -I) leaves __pycache__ in the planted scripts. The
+    registered re-run of mg_evidence refuses ignored files under scripts/ (MG-769 amendment 001, FZ-02 safeguard 2),
+    so that oracle residue is removed before every mg_evidence pass. It is never a committed file."""
+    for d in sorted(root.joinpath("scripts").rglob("__pycache__"), reverse=True):
+        shutil.rmtree(d, ignore_errors=True)
 
 
 def run_reproduce(p, *args):
     """`reproduce` through the tool of this pass (PP.TOOL): evidence.py or mg_evidence."""
     if PP.TOOL["name"] != "evidence":
         return p.run("reproduce", *args)
+    drop_bytecode(p.root)
     cmd = [PP.TOOL["exe"], "reproduce", *args, "--root", str(p.root), "--python", sys.executable, "--runner",
            str(PP.RUNNER)]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=900, cwd=str(p.tmp))
