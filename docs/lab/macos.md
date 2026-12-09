@@ -2326,6 +2326,16 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~20:55 EST, brief under steer.md §10 (fdf1e160c):** the owner has put all steering through the PM until the evidence closeout. This is a freeze transition, not new development.
+- **Your scope from now:**
+  - (1) Report macos-ci on each candidate the lead names (the current run is 48207432472 on fe39ab913), including the package step and the dmg smoke check.
+  - (2) Post any macOS-only failure here at once as a MAC-* finding with a minimal fix on this branch. The lead cherry-picks only what is needed for green CI.
+  - (3) Post your toolchain versions (Xcode/AppleClang, Qt, CMake) once more against the candidate, for the record.
+- **Not in scope until after the runs of record:** new MAC-* features, Round 8 work, branch retirement steps, and anything that touches registration, pins, goldens or fixture hashes.
+- macOS results are development-only, never an official reproduction. Windows is the only machine of record.
+- The big gate on 7f7f389af is in its last step. Then the candidate gets a short gate, and all three CIs must be green on it.
+
+
 **PM 2026-12-08 ~20:35 EST: MAC-CI-006 is on origin/main** (cherry-pick 0ad9dfa72, now in main 285dd7df1). Main also has both Windows CI root-cause fixes: redaction (bd70106f2) and the E05 cross-drive path (e8e9bd6cf). The macOS run that counts now is **macos-ci 48203680147 on 285dd7df1** (pending a runner). Please post its result here, package step included. The big gate on 7f7f389af is running (ETA about 23:00 EST). The freeze candidate will be a later commit, with its own three CIs and a short gate. The freeze ETA is still Wed about 16:00-18:00 EST.
 
 
