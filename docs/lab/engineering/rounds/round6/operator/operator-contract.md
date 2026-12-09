@@ -115,6 +115,13 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
    or MSBuild.
 6. Research recomputes the class hashes on its own and runs read-only status and diff against the execution
    worktree. Each side's result is recorded separately.
+7. TEMP, TMP and TMPDIR lie outside every git checkout. cmake/msvc_env.cmake and the gate use `<main checkout>-tmp`
+   (C:/GIT/MidiGenesis-tmp). A registered run refuses a temporary folder inside --root or inside any repository.
+8. Recursive tools: never root grep -r, find, Grep/Glob, robocopy, du, `dir /s` or `Get-ChildItem -Recurse` at C:/GIT,
+   or at the parent of the checkout in general. The holdout backup C:/GIT/MidiGenesis-holdout-backup is a sibling of
+   the temporary folder C:/GIT/MidiGenesis-tmp. A cleanup or recursive scan of TEMP is rooted at the TEMP folder
+   itself, never at its parent. Code that forms the TEMP path from the checkout's parent joins the fixed name only and
+   never lists or walks the parent. Keep pruning out/r6-holdout as before.
 
 ## Commands this guide names
 
