@@ -8,26 +8,47 @@ Owner rulings, relayed by the PM (Wed 2026-12-09, 12:05 and 12:19 EST):
 
 This note checks research's run minimums 1-4 and 7 on the candidate. No result of these runs is confirmatory.
 
-Candidate SHA: `<sha>`. Written `<date time> EST`.
+Candidate SHA: `d477a50408c34717d60576c90b9ffc6bac817763`. Written 2026-12-09, about 15:40 EST. Every check was
+read-only, from git objects at the candidate and origin/main (18fe781d2 and later) and from the gate logs. Nothing was
+built or run, and out/r6-holdout and its backup were not touched.
 
 | # | Minimum | Evidence on the candidate | Verdict |
 |---|---|---|---|
-| 1 | One recorded build: the candidate built once, in a dedicated detached execution worktree; mg_evidence and the poller recorded by sha256; registered mode uses only `<bin-root>/release/mg_evidence` (F1-F4); a fix mid-window is a new recorded build, and its runs are labelled | | |
-| 2 | Per-run checks: freeze-env (evidence.r6_freeze_env, 41 checks; item 9 compares the pinned fields and refuses on any difference); the clean check before and after each run (`--untracked-files=all --ignored`, show-toplevel equal to the root, TEMP outside any repository, no `__pycache__`), with the GIT_TRACE guards | | |
-| 3 | Call provenance (FZ-06): model id, provider, settings, program and config per recorded call; E01 checked call by call; `reproduce` excludes run_environment but lists the differences | | |
-| 4 | Analyses fixed before looking: registration and analysis files unchanged from the approved baseline (frozen.json recomputation, the 42 entries); deviation logs append-only, rows 26-31 as approved; runner_version r6-runner/1.0.0 | | |
-| 7 | Holdout sealed: the MG-776 holdout entries are excluded from the run list; no test, fixture or log on the candidate touches out/r6-holdout (git grep only) | | |
+| 1 | One recorded build | The candidate is on origin/main. Operator contract §8 (origin/main) item 1: a dedicated detached worktree at the freeze SHA, no merge, build or edit there. Item 3: `--bin-root` equals the record's bin_root, only `<bin-root>/release/mg_evidence` is used, and MG_EVIDENCE is unset or names the frozen binary (F2-F4, MG-769 amendment 001). evidence.r6_fz01_freeze_tools passed in the gate. | pass |
+| 2 | Per-run checks | Clean check: in `mg_evidence run`'s registered preflight (tools/evidence/runner_checks.h: readRegisteredTree, ignoredTreeStatus over scripts/ and tests/fixtures/, notOwnGitTree, tempInsideRepository), so run-all `--only` enforces it as well. Item 2 adds the before/after `git status --ignored` and `git diff --quiet` steps. Item 9: freeze-env written at the freeze and compared field by field before each run, with a refusal on any pinned difference. evidence.r6_freeze_env passed in the gate. | pass |
+| 3 | Call provenance (FZ-06) | The run manifest records argv and run_environment (item 5). Paid calls go through `real_validation`'s wire log (rp031-protocol.md §2), with the model pinned per call, and rows 32 and 33 fix `--timeout 600` and the margin. The per-run check that each recorded call's configuration and program equal the frozen release configuration is not yet written as an operator step (FZ-06 is in steer.md:194; it is not in operator-contract §8). | condition C2 |
+| 4 | Analyses fixed before looking | From cac9854ca to the candidate: frozen.json, multiplicity_registry.json, experiments-r6.md, claim-table-rules.md and freeze.py are unchanged, and runner_version is r6-runner/1.0.0 in frozen.json and kRunnerVersion. The deviation logs are append-only from cac9854ca to the candidate to origin/main, and rows 31-33 match the owner-approved texts byte for byte. studio.py changed once (note N1). | pass, with note N1 |
+| 7 | Holdout sealed | 30 candidate files name out/r6-holdout. All are refusals (tools/evidence/refusals.cpp, the equiv refusal tests), "never read" statements in test headers, pins or authoring records, or the existing MG-866 seal-hash check, which is unchanged in this delta. No test reads holdout content. The run list must exclude the MG-776 holdout entries, and §8 item 4's "checked through MG-776's own verification" does not run in this window. | condition C1 |
 
-## Also checked (informational, not gating)
+## Conditions before the first run of record (not before the freeze)
 
-- The candidate gate manifest (counts, known-flaky) and the three CIs on this SHA.
-- The E06/E29 runner_slim serial comparison result.
-- The MG-976..982 repack: old per-blob files equal the archive contents by (path, sha256).
-- The no-peek audit of the candidate delta; recorded captures hold no real outcome of a registered unit.
-- E15 D7 recheck; E04 first-attempt time; E32 fixtures (14 checks); E49 dry-run seeds of 10000000 or more.
+- **C1, holdout.** The PM's run list for the window names the MG-776 holdout entries as skipped (owner ruling 12:19
+  EST). The run notes say that item 4's MG-776 verification is not run.
+- **C2, call provenance.** Add a per-run operator step in the run notes or checklist. Keep it outside the freeze-hashed
+  docs if the freeze has already happened. The step: after each run, check that every recorded call in the run
+  manifest names the frozen release configuration and program. For the paid entries, check that every wire-log line
+  carries the pinned model id, `--effort medium` and `--timeout 600`. Any mismatch marks that run not_run /
+  provenance_mismatch.
+
+## Notes (informational)
+
+- **N1.** scripts/experiments/studio.py changed at fa57165b3 (2026-12-08 19:03 EST, regen_generated after C57-C59),
+  after MG-965 amendment 003 (17:08 EST) had said it "stays byte-unchanged before MG-769". The change is the
+  generated `api` block only: optional keyword arguments for `album add-track` (compile_seed, song) and `auto album`
+  (guard). The call-and-record runtime that amendment 003 protects (lines 60-503) is unchanged, and so is every
+  existing call. That is acceptable for the exploratory runs. Engineering should add a wording note to MG-965 (the
+  amendment's sentence is literally untrue).
+- **N2.** Gate MG-963/20261209T185826Z: 2007/2007 and core 921/921, with no known-flaky test. The manifest and log
+  sha256 values match the PM's (549ac328..., 3b22274d..., 9f007edc...), recomputed by research.
+- **N3.** CI on d477a5040 passed on Windows and Linux. On macOS both test jobs passed; one compile shard was cancelled
+  for runner capacity, and the owner accepted it as green.
+- **N4.** E06/E29 runner_slim serial comparison: passed, with identical run folders. The new runner is about 2.5x
+  slower, which is a Round 8 item. The longest research test in the gate is r7_equiv_e15 at 991 s.
+- **N5.** The MG-976..982 repack was checked independently: 14,784 recorded files are identical by (entry, path,
+  sha256), and the manifests are byte-unchanged.
 
 ## Verdict
 
-`<READY / READY WITH NOTES / NOT READY: item>`. The remaining run rules (minimums 5, 6, 8 and 9: the attempt ledger,
-hashed outputs pushed to MidiGenesis-out, prompts recorded, existing caps) apply during the window and are checked at
-closeout.
+**READY WITH CONDITIONS.** The freeze may proceed on `d477a50408c34717d60576c90b9ffc6bac817763`. C1 and C2 must hold
+before the first run of record. The other run rules apply during the window and are checked at closeout: the attempt
+ledger, hashed outputs pushed to MidiGenesis-out, recorded prompts, and the existing caps with rows 32 and 33.
