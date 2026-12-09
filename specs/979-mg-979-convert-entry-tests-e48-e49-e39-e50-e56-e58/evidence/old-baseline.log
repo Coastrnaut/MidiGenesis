@@ -1,0 +1,58 @@
+# MG-979 old-side verdicts (T004): each old tests/r6/eNN/test_eNN.py on the slot's Release build of branch feat/mg-979-980-close (main c31358faa merged, no product change) with evidence/old-verdicts.cmake, as the last Python registration at main 7a6d2e0c6 ran it, on the oracle exports of the evidence.r7_oracle_* setup tests (refreshed in the same session: E48, E49 at MG_R7_ORACLE_M4_REV ec7de4f1d; E39, E50, E56, E58 and E32 at MG_R7_ORACLE_M5_REV 19d282eb1; runner). Run 2026-12-08 23:05 EST through the test token. Every old test exits 0 with its OK line and no failing check.
+# ENTRIES=e48:e48,e49:e49,e39:e39:MG_R7_ORACLE_E32=e32:MG_R7_ORACLE_RUNNER=runner:nobins,e50:e50:MG_R7_ORACLE_E39=e39:MG_R7_ORACLE_RUNNER=runner,e56:e56,e58:e58
+e48 verdict=pass exit=0 seconds=10 ok_line="r6_e48: OK (20 checks)"
+e49 verdict=pass exit=0 seconds=2 ok_line="r6_e49: OK (44 checks)"
+e39 verdict=pass exit=0 seconds=10 ok_line="r6_e39: OK (29 checks)"
+e50 verdict=pass exit=0 seconds=28 ok_line="r6_e50: OK (30 checks)"
+e56 verdict=pass exit=0 seconds=7 ok_line="r6_e56: OK (23 checks)"
+e58 verdict=pass exit=0 seconds=2 ok_line="r6_e58: OK (26 checks)"
+
+=== old-e48
+exit: 0
+--- stdout
+dry run (not of record): outcome support: {'k': 5, 'n': 5, 'rate': 1.0}
+r6_e48: OK (20 checks)
+
+--- stderr
+
+
+=== old-e49
+exit: 0
+--- stdout
+r6_e49: OK (44 checks)
+
+--- stderr
+
+
+=== old-e39
+exit: 0
+--- stdout
+dry run (not of record): outcome not_estimable: no primary could be analysed (0 not_run, 0 without a sign); the not_run list names each reason
+r6_e39: OK (29 checks)
+
+--- stderr
+
+
+=== old-e50
+exit: 0
+--- stdout
+r6_e50: OK (30 checks)
+
+--- stderr
+
+
+=== old-e56
+exit: 0
+--- stdout
+r6_e56: OK (23 checks)
+
+--- stderr
+
+
+=== old-e58
+exit: 0
+--- stdout
+r6_e58: OK (26 checks)
+
+--- stderr
+

@@ -15,7 +15,7 @@ E39. Implement does not start before then (pipelined Spec Kit).
 
 ## Phase 2: Foundational (blocking all stories)
 
-- [ ] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log to specs/979-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` (E39 at a revision that includes the C29 and C35 Python changes) (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: evidence/old-verdicts.cmake; a run on the slot build before the owner's direction is in evidence/old-baseline.log, 6 of 6 pass with their OK lines; oracle exports: the evidence.r7_oracle_* setup tests)
+- [x] T004 Record the old verdicts: run each old test_eNN.py on the merged tree and save the case-level log to specs/979-.../evidence/old-baseline.log; export the old oracle with `mg_evidence equiv export --old-rev` (E39 at a revision that includes the C29 and C35 Python changes) (done 2026-12-08 23:05 EST on the merged branch with evidence/old-verdicts.cmake through the test token: evidence/old-baseline.log, 6 of 6 old tests exit 0 with their OK lines (E48 20, E49 44, E39 29, E50 30, E56 23, E58 26 checks); oracle exports from the evidence.r7_oracle_* setup tests, E39 at MG_R7_ORACLE_M5_REV 19d282eb1, after chores C29 and C35)
 - [x] T005 Write the old assertion inventory per file (MG-966 counting rule) as the skeleton of specs/979-.../evidence/assertion-map-eNN.md (E48 23, E49 33, E39 25, E50 30, E56 27, E58 25) (done: evidence/test_eNN.assertion-map.md per entry, map-lint OK)
 
 ## Phase 3: User Story 1 - Fixture-fed tests (P1) MVP

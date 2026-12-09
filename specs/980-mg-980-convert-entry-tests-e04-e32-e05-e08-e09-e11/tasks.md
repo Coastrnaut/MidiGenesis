@@ -19,7 +19,7 @@ the converted CTests are the feature.
 - [x] T001 Confirm the predecessors on main and record their merge commits in `specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11/evidence/predecessors.md`; stop the feature (park, do not ask) if any is missing (done: evidence/predecessors.md; main 630d83e43 merged)
 - [x] T002 Re-scan `tests/r6/e04/test_e04.py`, `e32`, `e05`, `e08`, `e09`, `e11` at the merge-base with the section 8.5 rule and add any new site to `specs/980-.../contracts/residual-dispositions.md` (the list may grow, never shrink) (done 2026-12-08: evidence/rescan.md; 5 rows (6 sites) appended to contracts/residual-dispositions.md)
 - [x] T003 Take the "before" property snapshot of the six CTests (`tests/harness/mutation_driver.cmake -DMODE=props-snapshot -DREGEX="^research\.r6_e(04|32|05|08|09|11)$"`) into `specs/980-.../evidence/props-before.txt` (done 2026-12-08: evidence/props-before.txt from main 7a6d2e0c6 in a clean worktree)
-- [ ] T004 Record the old verdicts and OK lines of the six Python tests on the current build into `specs/980-.../evidence/old-verdicts.txt` (open: runs in the post-merge combined gate round, owner 2026-12-08; prepared: specs/979-.../evidence/old-verdicts.cmake; a run on the slot build before the direction is in evidence/old-verdicts.txt, 6 of 6 pass with their OK lines)
+- [x] T004 Record the old verdicts and OK lines of the six Python tests on the current build into `specs/980-.../evidence/old-verdicts.txt` (done 2026-12-08 23:06 EST on the merged branch with specs/979-.../evidence/old-verdicts.cmake through the test token: evidence/old-verdicts.txt, 6 of 6 old tests exit 0 with their OK lines (E04 27, E32 60, E05 22, E08 17, E09 20, E11 34 checks))
 
 ## Phase 2: Foundational (blocks every story)
 
