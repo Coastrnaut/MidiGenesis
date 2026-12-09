@@ -52,3 +52,40 @@ built or run, and out/r6-holdout and its backup were not touched.
 **READY WITH CONDITIONS.** The freeze may proceed on `d477a50408c34717d60576c90b9ffc6bac817763`. C1 and C2 must hold
 before the first run of record. The other run rules apply during the window and are checked at closeout: the attempt
 ledger, hashed outputs pushed to MidiGenesis-out, recorded prompts, and the existing caps with rows 32 and 33.
+
+## Addendum 1: new candidate 3190b5597e03c27e7654af6060f7b9c455e4675c (2026-12-09, about 16:10 EST)
+
+The freeze on d477a5040 stopped after 38 s, with nothing built, recorded or spent: the Visual Studio generator does
+not cache CMAKE_MAKE_PROGRAM, so safeguard 5 refused. The lead's mock on the candidate also showed that the freeze did
+not build mg_qt_tests, which hosts real_validation. The owner's answer, via the PM: "New candidate with both fixes". This
+addendum moves the note to the new candidate, and every verdict above carries over.
+
+- **Delta d477a5040..3190b5597 (research, from git objects).** The only non-doc paths are scripts/experiments/evidence.py
+  and tests/evidence/freeze_tools/freeze_tools.cmake. evidence.py changes in two ways:
+  - FREEZE_TOOLS["release"] adds mg_qt_tests;
+  - the new tree_make_program() takes CMAKE_MAKE_PROGRAM, or, for a Visual Studio generator,
+    `<CMAKE_GENERATOR_INSTANCE>/MSBuild/Current/Bin/amd64/MSBuild.exe` only if that file exists. Otherwise it returns
+    "", which still refuses. config_record and freeze_build use it.
+
+  No specs changed. freeze.py, studio.py, frozen.json, multiplicity_registry.json, experiments-r6.md and
+  claim-table-rules.md are byte-identical, and both deviation logs are append-only.
+- **Gate MG-963/20261209T200610Z** on 3190b5597 (the manifest names that commit): 2007/2007 and core 921/921, with
+  known-flaky empty. Research recomputed the sha256 values: manifest fc1c9791..., test-release ee46abe2..., core
+  a15ca3b9..., all equal to the PM's. evidence.r6_fz01_freeze_tools, evidence.r6_freeze_env, research.r7_runner_slim
+  and the governance.r6_evidence_build_record checks passed.
+- **CI on 3190b5597**: Linux 48393647073 passed. Windows 48393647012 and macOS 48393646856 (attempt 2) were pending
+  when this was written, and the PM confirms them before the GO.
+- **Paid client.** RV is `<bin-root>/release/mg_qt_tests.exe real_validation`, frozen and hashed with the other
+  release tools.
+- **New pre-run condition C3 (Qt).** The frozen folder holds only Qt6Core and Qt6Sql, so mg_qt_tests loads the other
+  Qt DLLs, including the TLS plugin of the paid calls, from C:/Qt/6.11.1/msvc2022_64 on PATH. At the freeze, write one
+  Qt listing next to freeze-env.json: the relative path and sha256 of every Qt6*.dll in bin/ and every plugin DLL
+  under plugins/, plus the Qt version, which must equal the evidence-build record's "qt" field. Before each paid
+  window, recompute the listing and compare it. Any difference means not_run / provenance_mismatch. The run notes
+  record the PATH, QT_QPA_PLATFORM=offscreen and TEMP/TMP outside every repository.
+- **Still to record after the freeze:** the generator (CMAKE_GENERATOR from the release cache) and the MSBuild version
+  from the freeze build log, the freeze-env.json sha256 and the Qt listing sha256.
+
+**Verdict on 3190b5597: READY WITH CONDITIONS.** C1 and C2 stand (the lead's drafts verified, with C2 edits (a) and
+(b) applied), and C3 is added. All three hold before the first run of record. The remaining CI results are for the PM
+to confirm before the GO.
