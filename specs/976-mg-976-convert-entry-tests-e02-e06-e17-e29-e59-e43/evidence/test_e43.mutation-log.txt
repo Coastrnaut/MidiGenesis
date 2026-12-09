@@ -1,0 +1,13 @@
+case e43-base kind=baseline old=pass new=pass agree=yes
+case primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case calls-inv-1 kind=mutation old=fail new=pass agree=no
+case levels-inv-1 kind=mutation old=fail new=fail agree=yes
+case outcomes-inv-1 kind=mutation old=fail new=fail agree=yes
+case holdout-inv-1 kind=mutation old=fail new=fail agree=yes
+case void-inv-1 kind=mutation old=fail new=fail agree=yes
+case raw-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+case sizes-inv-1 kind=mutation old=fail new=fail agree=yes
+case e43-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=pass new=fail agree=no
+mutation run: FAILED 2 of 12

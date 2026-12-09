@@ -1,0 +1,8 @@
+case e02-base kind=baseline old=pass new=pass agree=yes
+case e02_primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_rewrites-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_strata-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_offline-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02-dry-base kind=baseline old=pass new=pass agree=yes
+case e02_dry_run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7

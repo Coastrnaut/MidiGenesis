@@ -81,18 +81,18 @@ MG_TEST_MAIN_ARGS(r6_e43_dry_run, int argc, char** argv) {
         std::fprintf(stderr, "usage: r6_e43_dry_run --repo DIR --python EXE --dev-bin DIR --git EXE --work DIR\n");
         return 2;
     }
-    // Mutation run: `--mutate e43_dry_run-inv-1` bounds the run to three stand-in songs (the old test's mutated
-    // MAX_SONGS bound), so the two-song check fails as the old side does.
+    // Mutation run: `--mutate e43_dry_run-inv-1` bounds MAX_SONGS to 1 (the old test's mutated MAX_SONGS bound), so one
+    // holdout song is analysed and the two-song check (E43D-03) fails as the old side does.
     const bool mutate = option(argc, argv, "--mutate") == "e43_dry_run-inv-1";
     mgh::Report c("r6_e43_dry_run");
     try {
         // Old line 208: the old test bounded the planted analysis copy by four line edits (CONSTRUCTS, MAX_SONGS, SEEDS,
         // RESAMPLES); the step list takes the same four bounds from the planted test overrides.
-        const std::string ov = std::string("{\"CONSTRUCTS\":[\"repetition\",\"density\"],\"MAX_SONGS\":") + (mutate ? "3" : "2") +
+        const std::string ov = std::string("{\"CONSTRUCTS\":[\"repetition\",\"density\"],\"MAX_SONGS\":") + (mutate ? "1" : "2") +
                                ",\"SEEDS\":[20261203],\"RESAMPLES\":200}";
         const fs::path main = t.repo / "tests/fixtures/r6/main/songs";
         std::map<std::string, std::string> standin;
-        for (int i = 1; i <= (mutate ? 3 : 2); ++i) {
+        for (int i = 1; i <= 2; ++i) {
             char from[32], to[32];
             std::snprintf(from, sizeof from, "main-%02d.mgl", i + 2);
             std::snprintf(to, sizeof to, "songs/song-%02d.mgl", i);
@@ -121,7 +121,7 @@ MG_TEST_MAIN_ARGS(r6_e43_dry_run, int argc, char** argv) {
                        true);
         const Evidence dsc = runEvidence(exe(t.devBin, "mg_evidence"), {"entry", "describe", "--entry", "E43", "--test-overrides",
                                                                     (root.root() / "scripts/experiments/e43/test-overrides.json").string()});
-        c.check(root.frozen() && dsc.code() == 0 && same(at(dsc.doc, "result.constants.MAX_SONGS.value"), mutate ? "3" : "2") &&
+        c.check(root.frozen() && dsc.code() == 0 && same(at(dsc.doc, "result.constants.MAX_SONGS.value"), mutate ? "1" : "2") &&
                     same(at(dsc.doc, "result.constants.SEEDS.value"), "[20261203]") &&
                     same(at(dsc.doc, "result.constants.RESAMPLES.value"), "200") &&
                     same(at(dsc.doc, "result.constants.CONSTRUCTS.value"), "[\"repetition\",\"density\"]"),

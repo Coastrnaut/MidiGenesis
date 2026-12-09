@@ -643,7 +643,11 @@ MG_TEST_MAIN_ARGS(r6_e06, int argc, char** argv) {
                                   g_mutate == "e06_offline-inv-1" ? "json" : "ssl"})
                 if (names.count(m)) banned += std::string(" ") + m;
             c.check(banned.empty() && names.count("json"), "E06-24", "no network or process module imported:" + banned);
-            c.check(contains(py, "[\"lock\", \"remove\", \"--kind\", \"region\", \"--lock\", str(lock_id), \"--allow-lock-override\"]"), "E06-25",
+            // Mutation run: `--mutate e06_calls-inv-1` drops the flag from the call, as the old side's mutated oracle does.
+            std::string calls = py;
+            for (std::size_t at; g_mutate == "e06_calls-inv-1" && (at = calls.find(", \"--allow-lock-override\"]")) != std::string::npos;)
+                calls.erase(at, std::string(", \"--allow-lock-override\"").size());
+            c.check(contains(calls, "[\"lock\", \"remove\", \"--kind\", \"region\", \"--lock\", str(lock_id), \"--allow-lock-override\"]"), "E06-25",
                     "the step list's lock remove passes --allow-lock-override");
         }
         // ---- block 7: the experiment registration is unchanged (freeze check on the repository)

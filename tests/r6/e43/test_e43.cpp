@@ -60,6 +60,7 @@ struct Case {
     std::string runMode = "dry";
     std::string holdoutProblem;                 // planted context.holdout_problem (no call recorded)
     std::vector<std::string> hNames;            // planted H song names (default song-01..song-12)
+    std::string config = "release";             // the recorded config of every levels call
 };
 
 // Old line 163 (US1-4 void): the old test patched control_value so a control responded. The new analysis draws
@@ -151,7 +152,7 @@ fs::path build(const fs::path& work, const Case& cs) {
                         calls.push_back(obj({{"seed", std::to_string(seed)}, {"status", q("crash exit 3221225477")}, {"call", std::to_string(k)}}));
                         break;  // a song stops at its first failed seed
                     }
-                    const int k = run.ok(argv, levelsResult(cs, stem, seed));
+                    const int k = run.call({argv, "0", envOk(levelsResult(cs, stem, seed)), "midigenesis_ws", cs.config});
                     calls.push_back(obj({{"seed", std::to_string(seed)}, {"status", q("ok")}, {"call", std::to_string(k)}}));
                 }
                 out.push_back(obj({{"song", q(stem)}, {"calls", list(calls)}}));
@@ -183,7 +184,11 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
     const std::string ov = overridesFile(work, "e43", kOverrides);
     try {
         // ---- block 1: registered constants through the single source (describe)
-        const Evidence dsc = describe(exe, "E43");
+        // Mutation `e43_sizes-inv-1`: two seeds through the test overrides, as the old side's mutated oracle SEEDS line.
+        const Evidence dsc = g_mutate == "e43_sizes-inv-1"
+                                 ? runEvidence(exe, {"entry", "describe", "--entry", "E43", "--test-overrides",
+                                                     overridesFile(work, "e43-sizes", "{\"SEEDS\":[20261203,20261204]}")})
+                                 : describe(exe, "E43");
         const JsonValue* k = at(dsc.doc, "result.constants");
         bool sizes = size(at(k, "CONSTRUCT_MAP.value")) == 9;
         if (const JsonValue* cm = at(k, "CONSTRUCT_MAP.value"))
@@ -194,7 +199,12 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
                               dsc.brief());
 
         // ---- block 2: the simulated cases as planted run folders
-        const fs::path base = build(work, {"respond", g_mutate == "e43_primary-inv-1" ? "contrary" : "respond"});
+        // Probe `e43_calls-inv-1` (not a mutation case: specs/976-.../amendments/002.md): the levels calls recorded under the
+        // debug config, as the old side's mutated oracle call. The analysis does not check a recorded call's config, so this
+        // probe passes; it stays so the reported gap can be rerun.
+        Case primary{"respond", g_mutate == "e43_primary-inv-1" ? "contrary" : "respond"};
+        if (g_mutate == "e43_calls-inv-1") primary.config = "debug";
+        const fs::path base = build(work, primary);
         Evidence e = analyze(exe, "E43", base, ov);
         const JsonValue* res = e.result();
         bool songValues = size(at(res, "primary.song_values")) == 12;
@@ -240,7 +250,7 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
         c.check(size(at(man, "entries")) == 12 * 9 && str(at(sec, "h_manifest_sha256")).size() == 64, "E43-10",
                 "H level-set manifest written and hashed");
 
-        e = analyze(exe, "E43", build(work, {"contrary", "contrary"}), ov);
+        e = analyze(exe, "E43", build(work, {"contrary", g_mutate == "e43_outcomes-inv-1" ? "respond" : "contrary"}), ov);
         c.check(str(at(e.result(), "outcome")) == "contrary" && number(at(e.result(), "primary.estimate")) < 0, "E43-11",
                 "US1-2 contrary: " + e.brief());
         e = analyze(exe, "E43", build(work, {"null", "null"}), ov);
@@ -250,7 +260,7 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
 
         // US1-3: the holdout state is judged by the step list before any call; the analysis carries the problem.
         Case nh{"no-holdout"};
-        nh.holdoutProblem = "holdout not verified: no sealed list";
+        if (g_mutate != "e43_holdout-inv-1") nh.holdoutProblem = "holdout not verified: no sealed list";
         const fs::path nhRun = build(work, nh);
         e = analyze(exe, "E43", nhRun, ov);
         c.check(str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "holdout not verified") &&
@@ -290,8 +300,7 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
             for (const auto& r : x->items) listed = listed || (str(r.find("id")) == "H:song-03" && same(r.find("seed"), "20261204"));
         c.check(str(at(e.result(), "outcome")) == "support" && same(at(e.result(), "primary.n_units"), "11") && listed, "E43-16",
                 "a crashed song is excluded and listed (n 11): " + e.brief());
-        c.check(!fs::exists(base / "raw.json") && !at(e.result(), "raw_tables"), "E43-17",
-                "chore C20: dry mode writes no raw.json and no raw_tables");
+        const Evidence dryE = e;  // E43-17 below: the dry run's result
         // C13: the run of record writes the raw table (registered mode refuses test overrides: registered RESAMPLES).
         Case reg{"registered"};
         reg.crash = {{"song-03", kSeeds[1]}};
@@ -309,6 +318,11 @@ MG_TEST_MAIN_ARGS(r6_e43, int argc, char** argv) {
         c.check(er.code() == 0 && str(at(raw, "schema")) == "mg.multiverse.raw/1" && str(at(raw, "reference")) == "threshold_0.8" &&
                     ok == 11 && tf == 1 && song03 && at(er.record(), "written") && at(er.record(), "written")->find("raw.json"),
                 "E43-18", "C13: the run of record writes raw.json (12 rows, the crashed song a technical failure): " + er.brief());
+        // Mutation `e43_raw-inv-1`: the check reads the run of record instead of the dry run, as the old side's mutated
+        // dry run made of record writes its table.
+        const bool rawMut = g_mutate == "e43_raw-inv-1";
+        c.check(!fs::exists((rawMut ? regRun : base) / "raw.json") && !at((rawMut ? er : dryE).result(), "raw_tables"), "E43-17",
+                "chore C20: dry mode writes no raw.json and no raw_tables");
 
         Case fb{"fallback"};
         fb.fallback = true;
