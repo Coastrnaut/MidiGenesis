@@ -12,7 +12,7 @@ without reviewer, missing second reviewer); 2 input error (missing argument, unr
 unknown platform, unknown timing format, unknown previous header, root outside the checkout). Defect lines:
 `DEFECT <file>:<line> <text>`. Last stdout line: `test census: OK rows=N configs=C` on exit 0.
 
-Self-test: prints `test-census self-test: OK <n> cases` on success (repo_check self-test convention).
+Self-test: prints `test-census self-test: OK (<n> cases)` on success (tools/repo_check/main.cpp convention). The planted cases also run inside `mg_repo_check self-test` (CTest `governance.r6_repo_check_helpers`), so they stay fast (no large fixtures) and create files only in TempTree folders.
 
 CTest registrations (tests/repo_check/batches/r8-g2.cmake):
 - `governance.r8_test_census_selftest`: `test-census --self-test`.

@@ -27,7 +27,8 @@
 
 - [ ] T005 [US1] Planted self-test cases in tools/repo_check/checks/test_census.cpp: rows == tests per config,
   config-only test listed under `only-in`, missing command shows `unresolved` and is counted, two runs byte-identical,
-  placeholders `<src>`/`<build>`/`<home>` (FR-017), timing kinds `single-run`, `running-average`, `unknown`,
+  placeholders `<src>`/`<build>`/`<home>` (FR-017; longest matching prefix first, so a build root inside the source
+  root becomes `<build>`), timing kinds `single-run`, `running-average`, `unknown`,
   `not-given`, bad listing exit 2, missing `--revision` exit 2, bad `--list` exit 2
 - [ ] T006 [US1] Implement argument parsing (`--revision`, `--list CONFIG=PLATFORM=FILE`, `--out`, `--timing
   CONFIG=FILE`, `--source-root`, `--build-root`) and row building with the column order of data-model.md
@@ -57,7 +58,8 @@
 - [ ] T013 [US4] Planted cases: unreferenced registration file listed; `out/r6-holdout` and `R6-HOLDOUT-copy`
   excluded by name with nothing below in any output; directory symlink/junction not followed (case skipped with a
   recorded note when the host cannot create links); root `../x` and absolute outside root exit 2; root that is a link
-  not followed; inaccessible directory recorded (simulated through the walker's error path)
+  not followed; inaccessible directory recorded (simulated through the walker's error path: the walker takes a
+  directory-open function so the self-test can inject a failure without changing permissions on the host)
 - [ ] T014 [US4] Implement the bounded walker and scope log (FR-012, FR-013) in test_census.cpp
 
 ## Phase 7: User Story 5 - Shared reader in the existing checks (P3)
