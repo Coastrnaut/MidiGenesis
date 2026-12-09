@@ -152,6 +152,7 @@ named; a declaration for a file that no longer reads `specs/` fails as stale.
 - A record path containing spaces or non-ASCII characters: read and digested byte-exact.
 - Citation file with an unknown schema or malformed entry: usage error (exit 2), not a pass.
 - Repository without Git (source archive): history commands exit 2 with a message; ordinary ledger commands unaffected.
+- A `spec_path` folder present only untracked in the working tree: not history; reported `SPEC_NO_HISTORY` by the audit.
 - Large folders: output is bounded to one line per record; record bytes printed only by the explicit read command.
 
 ## Requirements *(mandatory)*
@@ -162,25 +163,33 @@ named; a declaration for a file that no longer reads `specs/` fails as stale.
   citation: feature id, commit (full SHA of the newest commit reachable from the given revision that touched the
   folder and in which it exists), folder path and the list of record files with the SHA-256 of their raw blob bytes.
 - **FR-002**: The ledger tool MUST provide a read command that returns the bytes of one cited record from the cited
-  commit without using the working tree.
-- **FR-003**: The ledger tool MUST provide a verify command that checks, for every citation: the commit is an ancestor
-  of the given revision (`SPEC_UNREACHABLE`), the commit object is present (`SPEC_UNAVAILABLE`), every record exists
+  commit without using the working tree; when the stored bytes do not match the cited digest it prints nothing to
+  stdout, reports `SPEC_DIGEST <id> <path>/<file>` and exits 1.
+- **FR-003**: The ledger tool MUST provide a verify command that checks, for every citation, in this order: the commit
+  object is present (`SPEC_UNAVAILABLE`; an absent commit gets only this finding), the commit is an ancestor of the
+  given revision (`SPEC_UNREACHABLE`), every record exists
   (`SPEC_MISSING`) and matches its digest (`SPEC_DIGEST`); each finding names the feature id; a clean run prints
   `spec history: OK (<n> citations)` and exits 0, otherwise `spec history: <n> findings` and exit 1.
 - **FR-004**: The ledger tool MUST provide a pre-deletion audit that reports every feature whose `spec_path` has no
   reachable commit containing it as `SPEC_NO_HISTORY <id> <path>` with a `remedial:` line and exits 1; it never
   substitutes a guessed commit.
-- **FR-005**: All history commands MUST run Git only locally: no fetch, no lazy object download, no network protocol;
+- **FR-005**: All history commands MUST run Git only locally: every Git call disables all transport protocols, so an
+  attempted fetch or lazy object download fails instead of connecting; no fetch, pull or clone is ever started;
   output bounded; Git missing or the directory not a repository is a usage error (exit 2).
 - **FR-006**: Ordinary ledger commands (validate, evidence, owner-review, bind, set, record) MUST NOT read spec history.
-- **FR-007**: The repository check tool MUST provide `spec-readers`, comparing tool sources that reference `specs/`
+- **FR-007**: The repository check tool MUST provide `spec-readers`, comparing the tracked sources under the scope
+  fixed in Clarifications (tools/, cmake/, src/, tests/ C++ and CMake files, every CMakeLists.txt, .github/workflows,
+  .specify/scripts, .claude/skills) whose non-comment lines contain `specs/`
   with a declared list (`tests/governance/r8/spec_readers.json`: path, class `operational|historical|speckit|fixture`,
   reason);
   `UNDECLARED` and `STALE` findings fail it.
 - **FR-008**: The citation file format MUST be versioned (`mg.r8.spec_citations/1`) and byte-stable for the same input
   (sorted by feature id, LF line ends).
 - **FR-009**: Tests MUST cover AC01, AC02, AC03 and AC05 on disposable repositories with planted cases and must leave
-  the repository's own ledger and refs unchanged.
+  the repository's own ledger and refs unchanged: AC01 `governance.r8_spec_history_citation`, AC02
+  `governance.r8_spec_history_squash`, AC03 `governance.r8_spec_history_shallow`, AC05
+  `governance.r8_spec_history_missing`; the census by `governance.r8_spec_readers` and its `_selftest`. The CTest logs
+  of these tests are the feature's evidence.
 - **FR-010**: Until MG-1006's dynamic read trace exists, the reader list MUST be marked `complete: false`, and the
   feature record notes the soft later-id ordering after MG-1006 (FR-016 of MG-1001).
 
