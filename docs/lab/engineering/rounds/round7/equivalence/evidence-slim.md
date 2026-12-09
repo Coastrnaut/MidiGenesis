@@ -207,7 +207,7 @@ evidence.py now reads no key (stdout passes through), so its own class table is 
 removed code (`.get(..., d)`, `(x or {})`, `or []`, `or ""`, `or 0`), counted from the old revision with their
 owning C++ function; class 1 (the same default, kept) for every row by the port contracts of MG-908..955, whose
 oracles (tests/evidence/*/oracle.py and tests/r6/r7/*_check.py, now on the old file) compare the two on planted inputs.
-A per-line reading of each port beside its row is open (follow-up; the lead may take it into MG-965's log):
+The per-line reading of each port beside its row is in "Per-line reading (T018)" below:
 
 | Old line | Function | Default (old text) | C++ owner (the port of the function) |
 |---|---|---|---|
@@ -341,6 +341,148 @@ Raise map: `Fail(code, msg)` -> the same exit code from mg_evidence's `EvidenceE
 (load_registry 3/5, bundle 3, verify 3/5, cleanroom 2/3, lineage 2/3, tables 2/3, drift 3, release_check 3,
 build_freeze 2); `ValueError` and JSON decode errors -> exit 5 validation; `OSError` -> exit 3 io; anything else ->
 exit 1 (internal; listed, not planted). The cases.txt rows plant one exit of every class but 1.
+
+
+### Per-line reading (T018, 2026-12-08, lead)
+
+Each of the 125 rows above, read against the line of its C++ port on main 01d40fa51 (the line that applies the default,
+not the function start). The owner column above was written at an earlier revision: its release.cpp anchors moved
+(release_rows 370 -> 372, release_assemble 471 -> 483, release_check 809 -> 821) and cleanroom_md moved
+(bundle.cpp 682 -> 691), and used_studio_commands and match_command name no port. The helpers keep the Python default:
+`mg::Json` `operator[]` gives null for a missing key and `asArray()`/`asObject()` of null give an empty list or object
+(src/core/json.cpp:51), which is `.get(k, [])`/`.get(k, {})`; `readOr` (release.cpp:99), `orEmpty` (release.cpp:98,
+lineage.cpp:47) and `dictOr` (lineage.cpp:332) are `read_json(p) or {}` and `(x or {})`; `pyGet`/`getOr`/`at` give
+null or the stated fallback for a missing key. Result: 122 rows class 1 (the same default, kept), 2 rows of a retired
+function, 1 row that is not a default. No row needs a code change. Two out-of-schema edges are noted (rows 319 and
+867); both are inputs the schemas exclude, so condition 10 holds on every schema-valid input.
+
+| Old line | Function | C++ line | Class | Note |
+|---|---|---|---|---|
+| 217 | generate | `tools/evidence/registry.cpp:116` | 1 |  |
+| 223 | generate | `tools/evidence/registry.cpp:131` | 1 |  |
+| 254 | load_registry | `tools/evidence/registry.cpp:194` | 1 |  |
+| 255 | load_registry | `tools/evidence/registry.cpp:195` | 1 |  |
+| 259 | load_registry | `tools/evidence/registry.cpp:205` | 1 |  |
+| 272 | check | `tools/evidence/registry.cpp:219` | 1 |  |
+| 296 | order | `tools/evidence/registry.cpp:258` | 1 |  |
+| 316 | current_key | `tools/evidence/registry.cpp:295` | 1 |  |
+| 317 | current_key | `tools/evidence/registry.cpp:299` | 1 |  |
+| 319 | current_key | `tools/evidence/registry.cpp:309` | 1 | `or []` also maps 0, "" and {} to []; C++ maps only null and []: outside the fixture-manifest schema |
+| 358 | plan | `tools/evidence/runall.cpp:128` | 1 |  |
+| 363 | plan | `tools/evidence/runall.cpp:131` | 1 |  |
+| 364 | plan | `tools/evidence/runall.cpp:128` | 1 |  |
+| 366 | plan | `tools/evidence/runall.cpp:128` | 1 |  |
+| 403 | summarize_status | `tools/evidence/runall.cpp:259` | 1 |  |
+| 404 | summarize_status | `tools/evidence/runall.cpp:260` | 1 |  |
+| 411 | summarize_status | `tools/evidence/runall.cpp:279` | 1 |  |
+| 686 | violates | `tools/evidence/selfcheck.cpp:177` | 1 |  |
+| 690 | violates | `tools/evidence/selfcheck.cpp:177` | 1 |  |
+| 694 | previous | `tools/evidence/selfcheck.cpp:76` | 1 |  |
+| 695 | previous | `tools/evidence/selfcheck.cpp:78` | 1 |  |
+| 707 | preflight | `tools/evidence/selfcheck.cpp:205` | 1 |  |
+| 719 | preflight | `tools/evidence/selfcheck.cpp:221` | 1 | fields come from checkEvidenceBuild's version documents (the same clis of the release configuration) |
+| 725 | preflight | `tools/evidence/selfcheck.cpp:234` | 1 |  |
+| 729 | preflight | `tools/evidence/selfcheck.cpp:241` | 1 |  |
+| 743 | preflight | `tools/evidence/selfcheck.cpp:296` | 1 |  |
+| 745 | preflight | `tools/evidence/selfcheck.cpp:300` | 1 |  |
+| 755 | postflight | `tools/evidence/selfcheck.cpp:316` | 1 |  |
+| 760 | postflight | `tools/evidence/selfcheck.cpp:316` | 1 |  |
+| 761 | postflight | `tools/evidence/selfcheck.cpp:323` | 1 |  |
+| 773 | postflight | `tools/evidence/selfcheck.cpp:348` | 1 |  |
+| 794 | postflight | `tools/evidence/selfcheck.cpp:402` | 1 |  |
+| 795 | postflight | `tools/evidence/selfcheck.cpp:402` | 1 |  |
+| 867 | Journal | `tools/evidence/journal.cpp:157` | 1 | a non-number `seq` raises TypeError in Python and is skipped in C++: outside the journal schema |
+| 875 | Journal | `tools/evidence/journal.cpp:173` | 1 |  |
+| 1007 | run_all | `tools/evidence/runall.cpp:433` | 1 |  |
+| 1025 | run_all | `tools/evidence/runall.cpp:458` | 1 |  |
+| 1498 | cleanroom | `tools/evidence/cleanroom.cpp:242` | 1 |  |
+| 1554 | cleanroom_md | `tools/evidence/bundle.cpp:694` | 1 |  |
+| 1555 | cleanroom_md | `tools/evidence/bundle.cpp:694` | 1 |  |
+| 1563 | cleanroom_md | `tools/evidence/bundle.cpp:706` | 1 |  |
+| 1565 | cleanroom_md | `tools/evidence/bundle.cpp:712` | 1 |  |
+| 1566 | cleanroom_md | `tools/evidence/bundle.cpp:719` | 1 |  |
+| 1643 | run_facts | `tools/evidence/lineage.cpp:82` | 1 |  |
+| 1644 | run_facts | `tools/evidence/lineage.cpp:85` | 1 |  |
+| 1646 | run_facts | `tools/evidence/lineage.cpp:88` | 1 |  |
+| 1648 | run_facts | `tools/evidence/lineage.cpp:110` | 1 |  |
+| 1716 | table_items | `tools/evidence/lineage.cpp:257` | 1 |  |
+| 1718 | table_items | `tools/evidence/lineage.cpp:265` | 1 |  |
+| 1726 | table_items | `tools/evidence/lineage.cpp:289` | 1 |  |
+| 1751 | prov_structure | `tools/evidence/lineage.cpp:355` | 1 |  |
+| 1753 | prov_structure | `tools/evidence/lineage.cpp:362` | 1 |  |
+| 1763 | lineage_chain | `tools/evidence/lineage.cpp:386` | 1 |  |
+| 1764 | lineage_chain | `tools/evidence/lineage.cpp:389` | 1 |  |
+| 1766 | lineage_chain | `tools/evidence/lineage.cpp:392` | 1 |  |
+| 1776 | lineage_chain | `tools/evidence/lineage.cpp:433` | 1 |  |
+| 1782 | lineage_chain | `tools/evidence/lineage.cpp:443` | 1 |  |
+| 1785 | lineage_chain | `tools/evidence/lineage.cpp:448` | 1 |  |
+| 1786 | lineage_chain | `tools/evidence/lineage.cpp:450` | 1 |  |
+| 1793 | lineage_chain | `tools/evidence/lineage.cpp:466` | 1 |  |
+| 1803 | lineage_hashes | `tools/evidence/lineage.cpp:481` | 1 |  |
+| 1826 | lineage_hashes | `tools/evidence/lineage.cpp:514` | 1 |  |
+| 1828 | lineage_hashes | `tools/evidence/lineage.cpp:483` | 1 |  |
+| 1849 | lineage_check | `tools/evidence/lineage.cpp:571` | 1 |  |
+| 1874 | lineage_query | `tools/evidence/lineage.cpp:619` | 1 |  |
+| 1876 | lineage_query | `tools/evidence/lineage.cpp:623` | 1 |  |
+| 1928 | rule_threshold | `tools/evidence/claims.cpp:36` | 1 |  |
+| 1939 | claims_inputs | `tools/evidence/claims.cpp:90` | 1 |  |
+| 2017 | claim_table | `tools/evidence/claims.cpp:294` | 1 |  |
+| 2018 | claim_table | `tools/evidence/claims.cpp:300` | 1 |  |
+| 2039 | claim_table | `tools/evidence/claims.cpp:302` | 1 |  |
+| 2129 | table_specs | `tools/evidence/tables.cpp:153` | 1 |  |
+| 2145 | table_specs | `tools/evidence/tables.cpp:180` | 1 |  |
+| 2163 | table_rows | `tools/evidence/tables.cpp:219` | 1 |  |
+| 2167 | table_rows | `tools/evidence/tables.cpp:232` | 1 |  |
+| 2174 | table_rows | `tools/evidence/tables.cpp:242` | 1 |  |
+| 2307 | Compare | `tools/evidence/reproduce.cpp:104` | 1 |  |
+| 2362 | reproduce | `tools/evidence/reproduce.cpp:229` | 1 |  |
+| 2611 | render_cli_reference | `src/cli/studio_cli_reference.cpp:45` | 1 |  |
+| 2614 | render_cli_reference | `src/cli/studio_cli_reference.cpp:50` | 1 |  |
+| 2615 | render_cli_reference | `src/cli/studio_cli_reference.cpp:53` | 1 |  |
+| 2619 | render_cli_reference | `src/cli/studio_cli_reference.cpp:53` | 1 |  |
+| 2632 | used_studio_commands | none | retired | used_studio_commands served `cli-reference check`, retired by MG-916 (catalog page target; this log's new-only exit-2 row): no port |
+| 2633 | used_studio_commands | none | retired | used_studio_commands served `cli-reference check`, retired by MG-916 (catalog page target; this log's new-only exit-2 row): no port |
+| 2664 | match_command | none | not a default | the docstring of match_command (retired with cli-reference, MG-916), counted by the text match |
+| 2830 | release_rows | `tools/evidence/release.cpp:376` | 1 |  |
+| 2831 | release_rows | `tools/evidence/release.cpp:376` | 1 |  |
+| 2832 | release_rows | `tools/evidence/release.cpp:376` | 1 |  |
+| 2835 | release_rows | `tools/evidence/release.cpp:376` | 1 |  |
+| 2837 | release_rows | `tools/evidence/release.cpp:391` | 1 |  |
+| 2838 | release_rows | `tools/evidence/release.cpp:394` | 1 |  |
+| 2844 | release_rows | `tools/evidence/release.cpp:411` | 1 |  |
+| 2845 | release_rows | `tools/evidence/release.cpp:412` | 1 |  |
+| 2912 | release_assemble | `tools/evidence/release.cpp:560` | 1 |  |
+| 2932 | release_assemble | `tools/evidence/release.cpp:597` | 1 |  |
+| 2955 | release_assemble | `tools/evidence/release.cpp:504` | 1 |  |
+| 2957 | release_assemble | `tools/evidence/release.cpp:504` | 1 |  |
+| 2961 | release_assemble | `tools/evidence/release.cpp:661` | 1 |  |
+| 2962 | release_assemble | `tools/evidence/release.cpp:661` | 1 |  |
+| 2963 | release_assemble | `tools/evidence/release.cpp:661` | 1 |  |
+| 2964 | release_assemble | `tools/evidence/release.cpp:674` | 1 |  |
+| 2965 | release_assemble | `tools/evidence/release.cpp:675` | 1 |  |
+| 2966 | release_assemble | `tools/evidence/release.cpp:676` | 1 |  |
+| 2967 | release_assemble | `tools/evidence/release.cpp:677` | 1 |  |
+| 2972 | release_assemble | `tools/evidence/release.cpp:694` | 1 |  |
+| 2976 | release_assemble | `tools/evidence/release.cpp:504` | 1 |  |
+| 2978 | release_assemble | `tools/evidence/release.cpp:561` | 1 |  |
+| 2981 | release_assemble | `tools/evidence/release.cpp:668` | 1 |  |
+| 2982 | release_assemble | `tools/evidence/release.cpp:725` | 1 |  |
+| 2983 | release_assemble | `tools/evidence/release.cpp:725` | 1 |  |
+| 2987 | release_assemble | `tools/evidence/release.cpp:561` | 1 |  |
+| 3064 | release_check | `tools/evidence/release.cpp:836` | 1 |  |
+| 3070 | release_check | `tools/evidence/release.cpp:849` | 1 |  |
+| 3073 | release_check | `tools/evidence/release.cpp:849` | 1 |  |
+| 3088 | release_check | `tools/evidence/release.cpp:877` | 1 |  |
+| 3092 | release_check | `tools/evidence/release.cpp:869` | 1 |  |
+| 3093 | release_check | `tools/evidence/release.cpp:884` | 1 |  |
+| 3097 | release_check | `tools/evidence/release.cpp:836` | 1 |  |
+| 3102 | release_check | `tools/evidence/release.cpp:898` | 1 |  |
+| 3103 | release_check | `tools/evidence/release.cpp:898` | 1 |  |
+| 3108 | release_check | `tools/evidence/release.cpp:836` | 1 |  |
+| 3109 | release_check | `tools/evidence/release.cpp:836` | 1 |  |
+| 3118 | release_check | `tools/evidence/release.cpp:869` | 1 |  |
+| 3120 | release_check | `tools/evidence/release.cpp:922` | 1 |  |
+| 4179 | check_configurations | `tools/evidence/build_record.cpp:312` | 1 |  |
 
 ## Importer dispositions (T009, T010, FR-010)
 

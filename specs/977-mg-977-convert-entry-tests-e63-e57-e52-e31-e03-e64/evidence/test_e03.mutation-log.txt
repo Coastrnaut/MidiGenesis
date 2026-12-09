@@ -1,0 +1,4 @@
+case e03-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3

@@ -1,0 +1,238 @@
+# Old-side verdict baselines (T004), MG-977. Each old tests/r6/eNN/test_eNN.py ran unchanged on the merged tree
+# (branch feat/mg-976-978-close at main cac9854ca; the old files are byte-identical to main) with the slot Release
+# binaries, as its pre-conversion CTest registration ran it: python -I test_eNN.py --midigenesis <midigenesis.exe>
+# --studio-core <midigenesis_studio_core.exe> (E29 also --dry), cwd the build's tests folder, QT_QPA_PLATFORM=offscreen,
+# MIDIGENESIS_TEST_SYSTEM_PREFS=neutral, MG_R7_ORACLE=<the entry's oracle export>, MG_R7_ORACLE_E39 (19d282eb1 export)
+# and MG_R7_ORACLE_RUNNER (ddee2c681 export, MG-963). A scratch wrapper (not committed) wraps entry_plant.Checks.expect
+# (E17: one print line added to the in-memory source of its local expect) to print one 'check pass|fail: <message>'
+# line per assertion site evaluated; assertions and the file on disk unchanged. Oracle exports: mg_evidence equiv export
+# --old-rev <rev> (CTest fixtures evidence.r7_oracle_*, tests/evidence/entries); rev per entry below.
+# Holdout: none read; the dry runs use the synthetic stand-in of tests/r6/holdout/standin.py only.
+
+== E63 (main) oracle export --old-rev 1395999ceec5cc5b124f955e6901a96210a1b142 (wave-2 export)
+check pass: E63 sizes: seeds 20261203..05, margin -0.15, bootstrap seed 20261203, E57 check at seed 2026
+check pass: US1-1 support: support None {'metric': 'prompt-level text-stated attribute satisfaction of P-text, held-out minus tuning', 'estimate': -0.025, 'interval': [-0.05, 0.0], 'lower_one_sided_95': -0.05, 'margin': -0.15, 'p_raw': 0.0024937655860349127, 'method': 'percentile_bootstrap_ci', 'n_units': 40, '
+check pass: SC-001 hand-computed rates and difference -0.025000000000000022: {'metric': 'prompt-level text-stated attribute satisfaction of P-text, held-out minus tuning', 'estimate': -0.025, 'interval': [-0.05, 0.0], 'lower_one_sided_95': -0.05, 'margin': -0.15, 'p_raw': 0.0024937655860349127, 'method': 'perce
+check pass: one lab arm and one adherence call per prompt and seed: 420
+check pass: SC-003 hint-only tempo never scored (sealed hints and the P001..P040 tempo hints)
+check pass: US2-2 miss classes and per-prompt coverage: {'key': {}, 'tempo': {'announced_default': 9}} {'key_tonic': {'k': 40, 'n': 40, 'interval': [0.9123783988027135, 1.0]}, 'mode': {'k': 38, 'n': 38, 'interval': [0.908190131774416, 0.9999999999999999]}, 'tempo': {'k': 0, 'n': 3, 'interval': [5.55111512312578
+check pass: FR-006 derangement over the ordered held-out ids with no fixed point
+check pass: FR-006 Holm over three members, sources apart: [{'id': 'E63.derangement', 'n_units': 40, 'method': 'wilcoxon_signed_rank_exact', 'alternative': 'matched above deranged', 'p_raw': 1.9073486328125e-06, 'estimate': 0.5, 'interval': [0.16666666666666669, 0.5], 'interval_method': 'hodges_lehmann percenti
+check pass: US2-3 no recorded E57 result: {'status': 'not_estimable', 'reason': 'E57 has no recorded result with the seed-2026 P-text key count'}
+check pass: FR-008 the analysis' files name sealed briefs by id only
+check pass: the result passes the runner's validation (raw p only, registered keys): []
+check pass: US1-2 contrary: contrary [-1.0, -1.0]
+check pass: US2-2 key miss classes: {'hyphenated_accidental': 9, 'other': 111}
+check pass: US1-3 null: null [-0.358333, -0.108333]
+check pass: US1-4 / SC-002 sealed: not_estimable holdout not verified: cannot read tests/fixtures/r6/holdout/sealed.sha256: FileNotFoundError calls 0
+check pass: US1-5 Round 1 grammar: not_estimable round1_grammar: P-text ran the Round 1 prompt grammar
+check pass: edge: a crash is excluded and listed, the prompt keeps its other seeds: [('tuning:P001:20261204', 'crash exit 3221225477')]
+check pass: edge: a refusal scores 0 on every stated attribute: [{'id': 'heldout:P031:20261203', 'exit': 5}] 0.6666666666666666
+check pass: US2-3 E57 seed-2026 check: {'status': 'equal', 'ours': 30, 'recorded': 30, 'note': 'E57 counts the prompts with a claude cell at seed 2026; E63 counts every tuning prompt'}
+check pass: US2-3 a dry E57 result is never used
+check pass: FR-008 offline: no network or process module imported (['NormalDist', 'Path', 'corpus', 'importlib', 'json', 'pathlib', 're', 'shutil', 'statistics', 'stats', 'tempfile'])
+check pass: bounded dry run: the planted analysis has the line 'MAX_PROMPTS = None'
+check pass: bounded dry run: the planted analysis has the line 'SEEDS = (20261203, 20261204, 20261205)'
+check pass: bounded dry run: the planted analysis has the line 'RESAMPLES = stats.BOOTSTRAP_RESAMPLES'
+check pass: bounded dry run: the planted analysis has the line 'E57_CHECK = True'
+check pass: bounded dry run: an outcome on the stand-in holdout: null non-inferiority at margin 0.15 not shown with this n outcome: null
+ 
+check pass: bounded dry run: 2 committed + 2 stand-in briefs vs 2 tuning prompts, current grammar: {'estimate': -0.125, 'grammar': ['current'], 'interval': [-0.375, 0.0], 'lower_one_sided_95': -0.25625, 'margin': -0.15, 'mde': 0.310809, 'mde_unit': 'difference above the margin needed for power 0.8 (normal theor
+check pass: FR-008 briefs by id only in the analysis' files; no absolute path in the evidence
+check pass: never of record: mode dry
+r6_e63: OK (29 checks)
+exit=0 seconds=7
+
+== E57 (main) oracle export --old-rev 1395999ceec5cc5b124f955e6901a96210a1b142 (wave-2 export)
+check pass: E57 sizes: 30 random plans per seed 2026 and 7; six stand-ins
+check pass: derangement: a reproducible permutation with no fixed point
+check pass: US1-1 primary at seed 2026 with Wilson intervals and exact b, c: {'metric': 'prompt-level realised-key satisfaction (notes-only key) of claude-direct-mgl and P-hint at seed 2026, ITT, with discordant counts', 'estimate': 0.9, 'interval': [0.743789, 0.9654], 'hint_stand_in': {'estimate': 0.8, 'interv
+check pass: US1-2 failed cells not satisfied ITT, absent per protocol
+check pass: files: ['comparisons.json', 'controls.json', 'realisations.json', 'x8.json']
+check pass: X8 rows beside, one decisive: [{'agrees': True, 'decisive': True, 'detail': [], 'observed': 0, 'statement': "P-hint parsed key equals P-text's on every prompt and seed", 'x8': 0}, {'agrees': False, 'cause': 'evidence-build prompt grammar (never PromptKeyGrammar::Round1) and the notes-only realised k
+check pass: US2-1 every LLM arm vs six stand-ins per seed; local rows only at Qwen seeds, never pooled
+check pass: vs A0: {'against_interval': [0.886487, 1.0], 'against_met': 30, 'arm_interval': [0.886487, 1.0], 'arm_met': 30, 'b': 0, 'b_interval': [0.0, 0.113513], 'c': 0, 'c_interval': [0.0, 0.113513], 'n': 30}
+check pass: US2-2 matched minus deranged share per plan: {'mean_difference': 0.966667, 'negative': 0, 'plans': 30, 'positive': 30, 'provider': 'claude', 'zero': 0}
+check pass: US2-3 random baseline, 7/8 plans dropped: {'attempts': 38, 'attributes': {'key': {'judged': 900, 'met': 56, 'rate': 0.062222}, 'metre': {'judged': 60, 'met': 1, 'rate': 0.016667}, 'tempo': {'judged': 900, 'met': 7, 'rate': 0.007778}}, 'kept': 30}
+check pass: US2-4 stand-in misses classified: {'hyphenated_accidental': 6}
+check pass: genre for stand-ins only
+check pass: tempo/metre by construction: {'tempo': {'met': 30, 'stated': 30}, 'metre': {'met': 2, 'stated': 2}}
+check pass: sha256 mismatch excluded and listed: [{'id': 'cell:MG-286:local-llm:P003:7', 'reason': 'mgl_sha256_mismatch'}]
+check pass: P-hint key change -> contrary: P-hint parsed key differs from P-text: P004@2026: P-text F major, P-hint G major
+check pass: a crashed stand-in is excluded and leaves the census incomplete
+check pass: US1-4 sources absent -> not_estimable, no studio call
+check pass: no network or process module imported: ['corpus', 'json', 'pathlib', 'random', 'shutil', 'stats', 'tempfile']
+check pass: bounded dry run: the planted analysis has the line to bound
+check pass: bounded dry run: a description with the decisive X8 row: support None outcome: support
+ 
+check pass: bounded dry run: six stand-ins realised and read by the real commands: [('ran', {'key': 'D minor', 'metre': '4/4', 'tempo': 128.0}), ('ran', {'key': 'D minor', 'metre': '4/4', 'tempo': 66.0}), ('ran', {'key': 'D major', 'metre': '4/4', 'tempo': 66.0}), ('ran', {'key': 'D major', 'metre': '4/4', 'tem
+check pass: bounded dry run: random plans kept after the reproduce compile check: {'2026': {'attempts': 2, 'attributes': {'key': {'judged': 60, 'met': 6, 'rate': 0.1}, 'metre': {'judged': 4, 'met': 0, 'rate': 0.0}, 'tempo': {'judged': 60, 'met': 1, 'rate': 0.016667}}, 'kept': 2}, '7': {'attempts': 2, 'attribute
+check pass: never of record: mode dry
+r6_e57: OK (23 checks)
+exit=0 seconds=8
+
+== E52 (main) oracle export --old-rev 1395999ceec5cc5b124f955e6901a96210a1b142 (wave-2 export)
+check pass: E52 frozen settings: test split, K1 at 8 bars, 0.90 bar, 10,000 resamples, seed 20261203, five estimators
+check pass: critical count 224 of 240 at alpha 0.05 (the entry's power note)
+check pass: MDE at n = 240: 0.04357515623948649
+check pass: the 0.10 chord-following bound is attainable at the 576 test cases, not at the 24 dev cases
+check pass: US1-1 perfect: 24 of 24 K1 passages at 4 bars: 24/24
+check pass: US1-1 Wilson bounds from the observed counts
+check pass: US1-1 raw p = 0.9^24: 0.07976644307687254
+check pass: US1-1 n = 24 cannot reach p < 0.05: null, MDE note: null
+check pass: result passes the runner's check: []
+check pass: per-passage.jsonl: 144 key passages + 24 contradiction cases: 168
+check pass: US2-2 the as profile is probed once, refused and listed in the coverage
+check pass: accuracy 1 for every class of a perfect product (K4 tonic-only)
+check pass: chord-following 0, kappa over the 144 key passages
+check pass: partial credit 1 when every estimate is exact
+check pass: baseline scored on every key passage
+check pass: two McNemar secondaries
+check pass: support path: support
+check pass: US2-1 shipped follows the chord map on every contradiction case, notes_only never
+check pass: US2-1 McNemar on contradictions: {'id': 'E52.secondary.mcnemar_contradiction', 'test': 'exact McNemar, two-sided, notes_only vs shipped', 'n': 24, 'b': 24, 'c': 0, 'p_raw': 1.1920928955078125e-07}
+check pass: a chord-following shipped mode does not move the primary: null
+check pass: US2-3 notes_only following the chord map is contrary: notes_only follows the chord map (Wilson upper 1.0000 > 0.2)
+check pass: US1-2 low accuracy is contrary and named: contrary notes_only clear-class accuracy 0.5000 below 0.9 (Wilson upper 0.6857)
+check pass: US1-3 missing theory key -> not_estimable
+check pass: FR-002 matching frozen hashes: no mismatch: []
+check pass: FR-002 a changed group hash -> not_estimable, fixture_mismatch: [{'unit': 'key/K1/2', 'status': 'fixture_mismatch'}]
+check pass: kappa on a hand-computed 2x2 table (0.5): 0.5
+check pass: kappa over three categories: 0.6363636363636364
+check pass: partial-credit relations
+check pass: section 12 ties and null
+check pass: no network or process module imported: ['Path', 'importlib.util', 'json', 'math', 'pathlib', 'stats', 'validity']
+check pass: bounded dry run: the planted analysis has the line to bound: SPLIT = "test"
+check pass: bounded dry run: the planted analysis has the line to bound: LIMIT = None
+check pass: bounded dry run: the planted analysis has the line to bound: PRIMARY_CLASS, PRIMARY_BARS = "K1", 8
+check pass: bounded dry run: the planted analysis has the line to bound: RESAMPLES, BOOT_SEED = 10000, 20261203
+check pass: bounded dry run: the planted analysis has the line to bound: FOLLOW_BAR = 0.10 
+check pass: method gate: no validated methods -> not_run: method_not_validated: exact_binomial, wilson_ci, exact_mcnemar, cluster_bootstrap_ci, cohen_kappa, holm
+check pass: MG-721 registry: 10 seed clusters are below the validated minimum 12: method_not_validated: cluster_bootstrap_ci below 12 clusters
+check pass: bounded dry run: a valid result: null outcome: null
+ 
+dry run (not of record): outcome null: notes_only clear-class accuracy 1.0000 not distinguished above 0.9
+check pass: bounded dry run: passages estimated: 82 calls
+dry run primary: 2/2, refused {'notes_only_as': 'key.unknown_option'}
+r6_e52: OK (39 checks)
+exit=0 seconds=32
+
+== E31 (main) oracle export --old-rev 1395999ceec5cc5b124f955e6901a96210a1b142 (wave-2 export)
+check pass: registered design: 24 album briefs x 6 tracks x 3 seeds
+check pass: album i holds songs i..i+5, wrapping at 24
+check pass: albums with main-02+03 or main-13+15 are related_by_construction: ['album-01', 'album-02', 'album-10', 'album-11', 'album-12', 'album-13', 'album-22', 'album-23', 'album-24']
+check pass: track key and tempo from the song's KEY and TEMPO lines
+check pass: US1-1 A above B: support: support 0.21999999999999997 3.0517578125e-05
+check pass: US2-2 related albums out of the primary (15 of 24): 15
+check pass: US2-2 sensitivity analysis with the related albums (24)
+check pass: US2-1 B-C, A-C, A-B.contour each with one raw p under an id; no adjusted value
+check pass: order percentiles of B (classic-v1) and A
+check pass: conformance per arm
+check pass: B vs C labelled by_construction on these fixtures
+check pass: FR-007 limitation stated
+check pass: run files written: ['albums.json', 'conformance.json', 'orders.json', 'raw.json']
+check pass: chore C20: raw.json holds the 15 unrelated albums, no related pair: []
+check pass: FR-008 every realised song kept: 1296
+check pass: US1-2 equal: null with MDE: null
+check pass: US1-3 A below B: contrary: contrary
+check pass: US1-4 no studio auto album: not_estimable: the build has no `studio auto album`
+check pass: blocker: no link command -> not_estimable, secondaries still measured: the build has no cross-track link command (`studio album links`: R6-019 all-voice links between album tracks with the R6-099 chance baseline); proposed as a new product feature, see the MG-788 plan
+check pass: US2-4 crash excluded and listed: [('album-05|12|B|add main-05', 'crash exit 3221225477')]
+check pass: C13 E31: raw.json written, and the result is identical with and without it (outcome support vs support)
+check pass: C13 E31: raw table valid: []
+check pass: C13 E31: baseline identity, preregistered specification 0.21999999999999997 vs frozen 0.21999999999999997
+check pass: C13 E31: failed unit album-05 kept as a technical_failure row
+check pass: SC-003 no network or process module in the analysis: ['json', 'pathlib', 're', 'shutil', 'stats', 'tempfile']
+check pass: bounded dry run: the analysis has the line to bound: ALBUMS, TRACKS, SEEDS_USED = 24, 6, 3
+check pass: bounded dry run: an outcome word: not_estimable the build has no cross-track link command (`studio album links`: R6-019 all-voice links between album tracks with the R6-099 chance baseline); proposed as a new product feature, see the MG-788 plan outcome: not_estimable: the build has no cross-track l
+check pass: one album brief: only the link-command blocker may make it not_estimable: the build has no cross-track link command (`studio album links`: R6-019 all-voice links between album tracks with the R6-099 chance baseline); proposed as a new product feature, see the MG-788 plan
+check pass: every arm ran on the real studio commands: [{'album': 'album-01', 'arm': 'A', 'seed': 20261203, 'status': 'ok'}, {'album': 'album-01', 'arm': 'B', 'seed': 20261203, 'status': 'ok'}, {'album': 'album-01', 'arm': 'C', 'seed': 20261203, 'status': 'ok'}]
+check pass: bounded dry run wrote albums.json
+check pass: bounded dry run wrote conformance.json
+check pass: bounded dry run wrote orders.json
+check pass: never of record: mode dry
+check pass: FR-008 18 songs kept: {'count': 18, 'folder': 'out/experiments/E-31/20261208T221713Z/songs', 'index_sha256': 'ea8d1b21ad93c076224e233b38757886e42b753bbc5ee37766e1790ddd959a9e'}
+r6_e31: OK (34 checks)
+exit=0 seconds=46
+
+== E03 (main) oracle export --old-rev dfef02cdba6669f8ec4c95bb63091f7e72e209f5 
+check pass: FR-002 grid: 5 x 24 x 11 x 3 and 3 x 3 x 24 x 3: {'density': 11, 'energy': 11, 'swing': 11, 'velocity': 11, 'tension': 11}
+check pass: the 3 seeds are the first run seeds of the fixture manifest
+check pass: fractional levels on the grid
+check pass: energy: every section, ramps replaced
+check pass: TENSION on every section
+check pass: density on every ENGINE track only
+check pass: velocity on the drum track
+check pass: a song without drums gets the probe drum track (main-10)
+check pass: swing: probe track appended
+check pass: interaction arm sets both
+check pass: swing: off-beat beat fraction of the probe track
+check pass: velocity: drum channel
+check pass: tension index rises with D, R and V: [1.0, 2.0, 3.0]
+check pass: US1-1 all monotone -> support, p 2^-24: support None 5.960464477539063e-08
+check pass: the result passes the runner's check (one primary p, ids, no adjusted value): []
+check pass: MDE at n 24 near the entry's 0.74: 0.7275390625
+check pass: catalog + 3960 + 648 realisations: 4609
+check pass: per-song.json: 5 x 24 units
+check pass: secondary ids: ['E03.wilcoxon.density', 'E03.permutation.density', 'E03.wilcoxon.energy', 'E03.permutation.energy', 'E03.wilcoxon.swing', 'E03.permutation.swing', 'E03.wilcoxon.velocity', 'E03.permutation.velocity', 'E03.wilcoxon.tension', 'E03.permutation.tension']
+check pass: US2-1 planted interaction 8/4 = 2: {'metric': 'TENSION x ENERGY product coefficient on mean note velocity (coded units, median over songs)', 'estimate': 2.0, 'interval': [2.0, 2.0], 'songs': 24}
+check pass: no dead zone: RT-C16-2 not upheld
+check pass: probe tracks counted (swing always, velocity for songs without drums)
+check pass: US1-2 flat parameter -> null naming it: weakly controlled (rho not distinguished above 0.9): energy; dead zones remain: energy 2 []
+check pass: US1-3 reversed -> contrary: acting against its name (median rho below 0): swing
+check pass: US1-4 dead zones block support; share 0.4 > 0.25 upholds RT-C16-2: dead zones remain: density 60
+check pass: crash excluded, counted and listed: [{'param': 'velocity', 'song': 'main-05', 'level': 0.5, 'seed': 20261204, 'status': 'excluded:exit 3221225477'}]
+check pass: a refused realisation is an unobserved cell
+check pass: no export -> not_estimable after the catalog
+check pass: FR-006 runner fallback -> sign test
+check pass: no network or process module imported: ['Path', 'functools', 'hashlib', 'json', 'lru_cache', 'math', 'pathlib', 're', 'shutil', 'smf', 'stats', 'tempfile']
+check pass: FR-009 the analysis never names the holdout
+check pass: bounded dry run: the planted analysis has the line to bound: SONGS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: SEEDS = [20261203, 20261204, 20261205]
+check pass: bounded dry run: every cell observed, an outcome: null weakly controlled (rho not distinguished above 0.9): density, energy, swing, velocity, tension outcome: null
+ 
+check pass: bounded dry run: 5 parameters x 2 songs: 10
+check pass: bounded dry run: swing, velocity and density follow the set value on this build: {('density', 'main-01'): 1.0, ('energy', 'main-01'): 0.990909091, ('swing', 'main-01'): 1.0, ('velocity', 'main-01'): 1.0, ('tension', 'main-01'): 1.0, ('density', 'main-10'): 1.0, ('energy', 'main-10'): 1.0, ('swing', 
+check pass: bounded dry run: 128 realisations: 129
+dry run (never of record): outcome null; rho {('density', 'main-01'): 1.0, ('energy', 'main-01'): 0.990909091, ('swing', 'main-01'): 1.0, ('velocity', 'main-01'): 1.0, ('tension', 'main-01'): 1.0, ('density', 'main-10'): 1.0, ('energy', 'main-10'): 1.0, ('swing', 'main-10'): 1.0, ('velocity', 'main-10'): 1.0, ('tension', 'main-10'): 1.0}
+r6_e03: OK (37 checks)
+exit=0 seconds=69
+
+== E64 (main) oracle export --old-rev dfef02cdba6669f8ec4c95bb63091f7e72e209f5 
+check pass: E64 sizes, kinds, strengths and seed
+check pass: expected metrics listed per kind before the run
+check pass: smf.write round trip: read(write(read(x))) == read(x)
+check pass: rebuild with unchanged notes is identity
+check pass: US1-1 support, 0 null movers over 2 songs: support None
+check pass: 2 songs x (1 null + 9 perturbation cells), all observed
+check pass: plan text -> SMF format loss (unknown, or a card naming the chord map or section plan), named with counts: {'harmony.chord_tone_ratio': 2, 'sim.mean_pitch': 2, 'sim.top_mean': 2}
+check pass: perturbations.json with the card-named inputs is written before any arm runs: {'card_fields': ['formula', 'scope', 'unknown_when'], 'card_input_pattern': 'chord[ -]map|chord span|chord event|chord sounding|chords? start|last chord|\\bsections?\\b|section ENERGY|planned energy', 'card_inputs': {'sim.
+check pass: cells.json names the frozen perturbations.json sha256
+check pass: check: no interval, no p
+check pass: US2-1 graded transposition: monotone share 1 and a positive Spearman: {'kind': 'transpose', 'metric': 'sim.top_mean', 'n_songs': 2, 'monotone': 2, 'monotone_share': 1.0, 'spearman': 1.0}
+check pass: US2-3 an expected metric that never moves: {'kind': 'jitter', 'metric': 'sim.flat', 'n_songs': 2, 'monotone': 0, 'monotone_share': 0.0, 'spearman': None}
+check pass: US2-2 unexpected movers named per kind: {'displace': ['sim.mean_pitch', 'sim.top_mean'], 'transpose': ['sim.mean_pitch', 'sim.out_of_scale'], 'jitter': []}
+check pass: perturbations.json: kinds, strengths, seeds
+check pass: displacement moves the stated share of the 64 pitched notes; drums keep their pitches
+check pass: transposition moves the top voice (32 notes)
+check pass: every written song is kept: 26
+check pass: US1-2 null mover named: 1 metric(s) violate the null control: sim.flat
+check pass: a known -> unknown change under the SMF round trip is a move
+check pass: a crossing move that is neither unknown nor card-named is a violation: [{'metric': 'sim.mean_pitch', 'songs': ['main-01', 'main-02'], 'crossings': ['plan_to_smf']}]
+check pass: without metric cards only unknown values are format loss: ['sim.mean_pitch', 'sim.top_mean']
+check pass: writer identity that moves a metric -> writer_moved cells, not_estimable
+check pass: crash excluded and listed: [{'song': 'main-01', 'arm': 'displace-2', 'status': 'excluded:crash exit 3221225477'}]
+check pass: no analyze/export -> not_estimable after the catalog, coverage for every cell
+check pass: no network or process module imported: ['hashlib', 'json', 'math', 'random', 're', 'smf', 'stats']
+check pass: bounded dry run: the planted analysis has the line to bound: SONGS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: "transpose": {"strengths": [1, 3, 6],
+check pass: bounded dry run: the planted analysis has the line to bound: def discover(catalog):
+check pass: bounded dry run: a null-control outcome: contrary 19 metric(s) violate the null control: development.motif_edit_distance, development.novelty_ratio, development.repetition_balance, development.thematic_return_timing, expressive.phrase_end_lengthening, expressive.velocity_contour_correlation, interva
+check pass: bounded dry run: violations over 2 songs, each with its crossing: 19
+note: bounded dry run (not of record): 19 null-control violation(s): development.motif_edit_distance plan_to_smf, development.novelty_ratio plan_to_smf, development.repetition_balance plan_to_smf, development.thematic_return_timing plan_to_smf, expressive.phrase_end_lengthening plan_to_smf, expressive.velocity_contour_correlation plan_to_smf, interval.contour_reversal_rate plan_to_smf, interval.gap_fill plan_to_smf, interval.leap_ratio plan_to_smf, interval.longest_repeat plan_to_smf, interval.mean_abs plan_to_smf, interval.transition_entropy plan_to_smf, melody.contour_variety plan_to_smf, melody.interval_entropy plan_to_smf, melody.motif_recurrence plan_to_smf, melody.phrase_development plan_to_smf, melody.pitch_entropy plan_to_smf, melody.range_usage plan_to_smf, melody.stepwise_ratio plan_to_smf
+check pass: bounded dry run: the SMF crossing's format loss is described: {'expression.dynamic_arc_fit': 2, 'harmony.accented_nct_resolution': 2, 'harmony.cadence_coverage': 2, 'harmony.cadence_strength': 2, 'harmony.change_rate': 2, 'harmony.chord_tone_duration': 2, 'harmony.chord_tone_ratio': 2, 'harmony.comm
+check pass: bounded dry run: null + one perturbation cell per song observed: [{'arm': 'null', 'song': 'main-01', 'status': 'observed'}, {'arm': 'transpose-1', 'song': 'main-01', 'status': 'observed'}, {'arm': 'null', 'song': 'main-02', 'status': 'observed'}, {'arm': 'transpose-1', 'song': 'main-02', 'status': '
+check pass: bounded dry run: perturbations.json records seeds, kinds, expected metrics and the card-named inputs
+check pass: bounded dry run: per song 3 exports and 6 analyses (base, project, 2 SMF, identity, 1 cell): [['--help'], ['metrics', 'card'], ['analyze', '--all'], ['export', '--input'], ['export', '--input'], ['export', '--input'], ['analyze', '--all'], ['analyze', '--all'], ['analyze', '--all'], ['analyze', '--a
+r6_e64: OK (34 checks)
+exit=0 seconds=11

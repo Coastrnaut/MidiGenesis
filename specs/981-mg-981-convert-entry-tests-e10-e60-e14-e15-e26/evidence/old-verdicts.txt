@@ -1,0 +1,62 @@
+# MG-981 old-side verdicts: each old tests/r6/eNN/test_eNN.py run on the slot's Release build of branch feat/mg-979-982-close (main cac9854ca, no product change) with specs/979-.../evidence/old-verdicts.cmake, as the last Python registration at main 7a6d2e0c6 ran it (oracle exports of the evidence.r7_oracle_* setup tests). Run 2026-12-08 ~17:00 EST, before the owner's no-build direction of 2026-12-08; the post-merge combined gate round re-runs it on merged main.
+# Paths: @SRC@ = source root, @BIN@ = build tree, @PYTHON@ = the configured Python 3.
+e10 verdict=pass exit=0 seconds=36 ok_line="r6_e10: OK (27 checks)"
+e60 verdict=pass exit=0 seconds=6 ok_line="r6_e60: OK (20 checks)"
+e14 verdict=pass exit=0 seconds=5 ok_line="r6_e14: OK (59 checks)"
+e15 verdict=fail exit=1 seconds=91 ok_line="none"
+e26 verdict=pass exit=0 seconds=4 ok_line="r6_e26: OK (21 checks)"
+
+=== old-e10
+exit: 0
+--- stdout
+dry run inputs: tests/fixtures/r6/main/songs/main-01.mgl, tests/fixtures/r6/main/sidecars/main-01.targets.json, tests/fixtures/r6/main/songs/main-07.mgl, tests/fixtures/r6/main/sidecars/main-07.targets.json
+r6_e10: OK (27 checks)
+
+--- stderr
+
+
+=== old-e14
+exit: 0
+--- stdout
+r6_e14: OK (59 checks)
+
+--- stderr
+
+
+=== old-e15
+exit: 1
+--- stdout
+[timing] poller: samples 40, achieved 375 ms; measuring again
+[timing] poller: samples 88, achieved 281 ms; measuring again
+[timing] poller: samples 182, achieved 1000 ms; measuring again
+FAIL: 100 ms polling holds: samples 182, achieved 1000 ms
+r6_e15: 1 of 32 checks failed
+
+--- stderr
+
+
+=== old-e26
+exit: 0
+--- stdout
+dry run (not of record): outcome not_estimable: arms not run: dry run without the evidence build (the three pipeline runs happen only in the registered run)
+r6_e26: OK (21 checks)
+
+--- stderr
+
+
+=== old-e60
+exit: 0
+--- stdout
+r6_e60: OK (20 checks)
+
+--- stderr
+
+
+# Re-run 2026-12-08 22:14-22:35 EST on slot-2 (feat/mg-981-982-close at bd2ce8511, main c31358faa merged; Ninja Release build of main b24c1713e plus docs-only main changes), through the test token at below-normal priority, with specs/979-.../evidence/old-verdicts.cmake:
+# ENTRIES="e10:e10:MG_R7_ORACLE_E39=e39:nobins,e60:wave7,e14:wave7,e15:wave7,e26:wave7" (E10 without studio binaries: its old dry run reads the registered songs main-01/main-07, which slot agents never run; amendments/002.md section 3)
+e10 verdict=pass exit=0 seconds=9 ok_line="r6_e10: OK (21 checks)"
+e60 verdict=pass exit=0 seconds=2 ok_line="r6_e60: OK (20 checks)"
+e14 verdict=pass exit=0 seconds=2 ok_line="r6_e14: OK (59 checks)"
+e15 verdict=pass exit=0 seconds=1252 ok_line="r6_e15: OK (39 checks)"
+e26 verdict=pass exit=0 seconds=2 ok_line="r6_e26: OK (21 checks)"
+# 5 of 5 pass. E15 passed its 100 ms polling check this time and ran its full default part (poller, C16, simulated analysis and the AC3 dry run): 1252 s, no stack overflow (exit 0xC00000FD) and no 'not observed' unit in its output.

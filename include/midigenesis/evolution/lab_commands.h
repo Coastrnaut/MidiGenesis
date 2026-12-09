@@ -59,6 +59,9 @@ struct PlantOutput {
     Json result;  // transform, level, seed, output_sha256, labels [{type, track, bar, beat}], label
     Composition output;
 };
+// Every transform `plant` accepts, in order: the seven MG-675 motif transforms (analysis::plantTransforms()) and the chore
+// C57 copy types (analysis::copyTransformNames(): exact, section_transplant). The `lab plant` catalog enum.
+const std::vector<std::string>& plantTransformNames();
 Result<PlantOutput> plant(const Composition& song, const std::string& songId, const std::string& transform, int level, std::uint64_t seed);
 
 // ---- detect ----

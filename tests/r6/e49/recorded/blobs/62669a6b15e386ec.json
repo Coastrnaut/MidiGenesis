@@ -1,1 +1,0 @@
-{"schema": "mg.studio.cli/1", "ok": true, "result": {"properties": [{"id": "P1", "outcome": "held", "reason": ""}, {"id": "P2", "outcome": "held", "reason": ""}, {"id": "P3", "outcome": "held", "reason": ""}, {"id": "P4", "outcome": "held", "reason": ""}, {"id": "P5", "outcome": "held", "reason": ""}], "outcome": "holds"}}

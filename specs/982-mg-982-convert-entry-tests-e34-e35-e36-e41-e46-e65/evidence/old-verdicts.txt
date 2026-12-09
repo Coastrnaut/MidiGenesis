@@ -1,0 +1,67 @@
+# MG-982 old-side verdicts: each old tests/r6/eNN/test_eNN.py run on the slot's Release build of branch feat/mg-979-982-close (main cac9854ca, no product change) with specs/979-.../evidence/old-verdicts.cmake, as the last Python registration at main 7a6d2e0c6 ran it (oracle exports of the evidence.r7_oracle_* setup tests). Run 2026-12-08 ~17:00 EST, before the owner's no-build direction of 2026-12-08; the post-merge combined gate round re-runs it on merged main.
+# Paths: @SRC@ = source root, @BIN@ = build tree, @PYTHON@ = the configured Python 3.
+e34 verdict=pass exit=0 seconds=5 ok_line="r6_e34: OK (42 checks)"
+e35 verdict=pass exit=0 seconds=2 ok_line="r6_e35: OK (27 checks)"
+e36 verdict=pass exit=0 seconds=9 ok_line="r6_e36: OK (29 checks)"
+e41 verdict=pass exit=0 seconds=4 ok_line="r6_e41: OK (20 checks)"
+e46 verdict=pass exit=0 seconds=14 ok_line="r6_e46: OK (34 checks)"
+e65 verdict=pass exit=0 seconds=4 ok_line="r6_e65: OK (20 checks)"
+
+=== old-e34
+exit: 0
+--- stdout
+dry run (not of record): outcome support: None; contained 240
+r6_e34: OK (42 checks)
+
+--- stderr
+
+
+=== old-e35
+exit: 0
+--- stdout
+dry run: census incomplete on this build, not fuzzed: ['song.propose_change']
+r6_e35: OK (27 checks)
+
+--- stderr
+
+
+=== old-e36
+exit: 0
+--- stdout
+r6_e36: OK (29 checks)
+
+--- stderr
+
+
+=== old-e41
+exit: 0
+--- stdout
+r6_e41: OK (20 checks)
+
+--- stderr
+
+
+=== old-e46
+exit: 0
+--- stdout
+r6_e46: OK (34 checks)
+
+--- stderr
+
+
+=== old-e65
+exit: 0
+--- stdout
+r6_e65: OK (20 checks)
+
+--- stderr
+
+
+# Re-run 2026-12-08 ~22:35 EST on slot-2 (feat/mg-981-982-close at bd2ce8511, main c31358faa merged; Ninja Release build), through the test token at below-normal priority, with specs/979-.../evidence/old-verdicts.cmake, ENTRIES="e34:m8:MG_R7_ORACLE_RUNNER=runner,e35:m8,e36:m8:MG_R7_ORACLE_RUNNER=runner,e41:m8:MG_R7_ORACLE_RUNNER=runner,e46:m8,e65:m8" (with the studio binaries, as the last Python registration ran them):
+e34 verdict=pass exit=0 seconds=2 ok_line="r6_e34: OK (42 checks)"
+e35 verdict=pass exit=0 seconds=2 ok_line="r6_e35: OK (27 checks)"
+e36 verdict=pass exit=0 seconds=5 ok_line="r6_e36: OK (29 checks)"
+e41 verdict=pass exit=0 seconds=2 ok_line="r6_e41: OK (20 checks)"
+e46 verdict=pass exit=0 seconds=8 ok_line="r6_e46: OK (34 checks)"
+e65 verdict=pass exit=0 seconds=2 ok_line="r6_e65: OK (20 checks)"
+# 6 of 6 pass with the same OK lines as the earlier run. E35 printed its old note 'dry run: census incomplete on this build, not fuzzed: ['song.propose_change']' (as before).

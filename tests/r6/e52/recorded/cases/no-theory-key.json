@@ -1,6 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E52", "case": "no-theory-key", "origin": "tests/r6/e52/test_e52_entry.py scenario no_theory_key", "root": "default", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "PRIMARY_BARS": 4, "RESAMPLES": 200, "FOLLOW_BAR": 0.2}, "captured_exit": 0,
- "files": [
-  {"path": "recorded/call-0001.json", "blob": "893cdbe434ba4182.json", "sha256": "893cdbe434ba4182bb9a935569c508c2fbd58bd29e69a6c2d2536df93592a0c1"},
-  {"path": "recorded/index.jsonl", "index": "9f768f56c45388f3.jsonl", "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea"},
-  {"path": "steps.json", "blob": "d5afc5ebd2042693.json", "sha256": "d5afc5ebd20426937b925284662094b9515d01a8119341fbb43943a251aea374"}
- ]}

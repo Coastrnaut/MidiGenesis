@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-11 is 1.000. The harmony.chord_tone_ratio of main-11 is 0.788. The harmony.dissonance_rate of main-11 is 0.204. The harmony.cadence_strength of main-11 is 0.000. The harmony.harmonic_rhythm_regularity of main-11 is 1.000.

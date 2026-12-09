@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "plant-unbounded", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario plant-unbounded", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0008.json", "blob": "d2af3f8d13b6fa02.json", "sha256": "d2af3f8d13b6fa02272248b94140eb76e351d2cd4c994deeafa362650086bb88"}
- ]}

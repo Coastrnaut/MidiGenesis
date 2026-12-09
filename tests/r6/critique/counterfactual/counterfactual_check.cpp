@@ -226,14 +226,19 @@ MG_TEST_MAIN_ARGS(r6_critique_counterfactual_check, int argc, char** argv) {
     }
 
     // ---- the harness on one song ----
+    // A development song at an off-list seed, and no scoring output printed: a registered song at a run seed would
+    // plant and score pairs of E47's registered design (research no-peek audit, 2026-12-08).
+    auto dev = compileSong(root + "/tests/fixtures/mgl/genres/pop.mgl");
+    CHECK(dev.has_value());
+    if (!dev) return 1;
     {
         orch::CounterfactualOptions o;
-        o.songId = "main-01";
-        o.seed = 20261203;
+        o.songId = "dev-pop";
+        o.seed = 7;
         o.classes = {"leap_insertion", "register_collision"};
         o.sizes = {2};
-        auto r1 = orch::runCounterfactual(*song, orch::frozenCritiqueMappingText(), o);
-        auto r2 = orch::runCounterfactual(*song, orch::frozenCritiqueMappingText(), o);
+        auto r1 = orch::runCounterfactual(*dev, orch::frozenCritiqueMappingText(), o);
+        auto r2 = orch::runCounterfactual(*dev, orch::frozenCritiqueMappingText(), o);
         CHECK(r1.ok() && r2.ok());
         if (r1.ok() && r2.ok()) {
             const Json& j = r1.value();
@@ -253,19 +258,18 @@ MG_TEST_MAIN_ARGS(r6_critique_counterfactual_check, int argc, char** argv) {
                 }
             }
             CHECK(j["summaries"].size() == orch::counterfactualArms().size());
-            std::printf("r6_critique_counterfactual_check: harness summaries %s\n", j["summaries"].dump().c_str());
         }
         // the mock arm reads back the critic's located findings
         const auto mapping = orch::loadCritiqueMapping(orch::frozenCritiqueMappingText());
         CHECK(mapping.ok());
         if (!mapping.ok()) return 1;
-        const auto critic = orch::armFindings("critic@0.15", *song, mapping.value(), "leap_insertion");
-        const auto mock = orch::armFindings("mock", *song, mapping.value(), "leap_insertion");
+        const auto critic = orch::armFindings("critic@0.15", *dev, mapping.value(), "leap_insertion");
+        const auto mock = orch::armFindings("mock", *dev, mapping.value(), "leap_insertion");
         CHECK(critic.size() == mock.size());
         for (std::size_t i = 0; i < critic.size() && i < mock.size(); ++i)
             CHECK(critic[i].metric == mock[i].metric && critic[i].bar == mock[i].bar && critic[i].bars == mock[i].bars &&
                   critic[i].trackIndex == mock[i].trackIndex);
-        auto bad = orch::runCounterfactual(*song, orch::frozenCritiqueMappingText(), [] {
+        auto bad = orch::runCounterfactual(*dev, orch::frozenCritiqueMappingText(), [] {
             orch::CounterfactualOptions o;
             o.arms = {"oracle"};
             return o;

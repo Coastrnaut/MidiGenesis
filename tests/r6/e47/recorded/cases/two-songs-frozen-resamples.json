@@ -1,8 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E47", "case": "two-songs-frozen-resamples", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario two-songs-frozen-resamples", "args": ["--mode", "dry"], "overrides": {"SONGS": ["main-01", "main-02"]}, "captured_exit": 0,
- "files": [
-  {"path": "recorded/call-0001.json", "blob": "9b77db8e9f41ac22.json", "sha256": "9b77db8e9f41ac226bae1663a3e6c33fd3cf5072f24882464526f9a185f821a1"},
-  {"path": "recorded/call-0002.json", "blob": "9f20e83d76c52b0a.json", "sha256": "9f20e83d76c52b0a6c5634c817c8a0eb2034591b433bc42f5624d8fe2d25fec2"},
-  {"path": "recorded/call-0003.json", "blob": "0b4387f33c2fe6e3.json", "sha256": "0b4387f33c2fe6e3fba424671cf55f326b5d0cb85673044f83731b1539c979cb"},
-  {"path": "recorded/index.jsonl", "index": "5a8a3fe75f50184c.jsonl", "sha256": "5a8a3fe75f50184c661d6fb6a096c93bb1040aec29920dad6d7a8f6c136d0ef7"},
-  {"path": "steps.json", "blob": "fbc5237ce40b82fd.json", "sha256": "fbc5237ce40b82fd0113306c7374adf7ae36f650f4568438ca980b9b2d600af8"}
- ]}

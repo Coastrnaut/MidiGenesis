@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <filesystem>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -338,6 +339,29 @@ inline std::string option(int argc, char** argv, const std::string& name) {
     return std::string();
 }
 
+// ---- per-check mutation (MG-982 T036, lead decision 2026-12-08) --------------------------------------------------
+// `--mutate <check id>[,<id>...]` (mutation run only, never in CTest) inverts the verdict of the named checks, so the
+// mutation run can show each converted assertion is live (old: the planted literal changed in a copy of the old test;
+// new: --mutate <id>; both must fail). With no ids set (every CTest run) check() is exactly Report::check. Ids that
+// name no check change nothing; group names such as `e35_<group>-inv-<n>` stay the programs' own hooks.
+inline std::set<std::string>& mutatedChecks() {
+    static std::set<std::string> ids;
+    return ids;
+}
+inline void setMutate(const std::string& csv) {
+    std::size_t s = 0;
+    while (s < csv.size()) {
+        const std::size_t e = csv.find(',', s);
+        const std::string id = csv.substr(s, e == std::string::npos ? std::string::npos : e - s);
+        if (!id.empty()) mutatedChecks().insert(id);
+        s = e == std::string::npos ? csv.size() : e + 1;
+    }
+}
+inline bool check(Report& c, bool cond, const std::string& id, const std::string& message = std::string()) {
+    if (mutatedChecks().count(id) == 0) return c.check(cond, id, message);
+    return c.check(!cond, id, message + " (mutated: --mutate " + id + ")");
+}
+
 // ---- blocks shared by the converted entry tests (MG-976..982 sweep) -----------------------------------------------
 // `build(name)` returns a freshly built, valid run folder (steps.json run_id "r1", listing written). Block 4 (row O10):
 // a changed, removed or unlisted recorded call `callNo` is refused (a technical failure naming the recorded.* reason,
@@ -378,13 +402,13 @@ void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build bu
             writeBytes(d / "recorded/index.jsonl", kept);
         }
         const Evidence e = analyze(exe, entry, d, ov, extra);
-        c.check(refusedAs(e, kReason[what]), id + "-O10-" + kReason[what], std::string(kReason[what]) + " refused: " + e.brief());
+        check(c, refusedAs(e, kReason[what]), id + "-O10-" + kReason[what], std::string(kReason[what]) + " refused: " + e.brief());
     }
     {
         const fs::path d = build("o10-no_manifest");
         fs::remove(d / "recorded/index.jsonl");
         const Evidence e = analyze(exe, entry, d, ov, extra);
-        c.check(refusedAs(e, "recorded.no_manifest"), id + "-O10-no_manifest",
+        check(c, refusedAs(e, "recorded.no_manifest"), id + "-O10-no_manifest",
                 "no listing refuses the analysis or every recorded read: " + e.brief());
     }
     {
@@ -394,7 +418,7 @@ void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build bu
         if (p != std::string::npos) st.replace(p, 13, "\"run_id\":\"r2\"");
         writeBytes(d / "steps.json", st);
         const Evidence e = analyze(exe, entry, d, ov, extra);
-        c.check(p != std::string::npos && e.code() == 7 && e.errorCode() == "entry.refused.recorded.other_run",
+        check(c, p != std::string::npos && e.code() == 7 && e.errorCode() == "entry.refused.recorded.other_run",
                 id + "-O10-other_run", "another run id refused: " + e.brief());
     }
     RunFolder rf(build("o10-calllog-base").parent_path(), "o10-extra");
@@ -410,7 +434,7 @@ void o10Block(Report& c, const fs::path& exe, const std::string& entry, Build bu
     ro.ok({"c"}, "{}");
     ro.finish();
     const Evidence re = callLog(exe, ro, {expectedCall({"a"}), expectedCall({"b"}), expectedCall({"c"})});
-    c.check(str(at(ex.doc, "result.difference.kind")) == "extra" && str(at(re.doc, "result.difference.kind")) == "reordered",
+    check(c, str(at(ex.doc, "result.difference.kind")) == "extra" && str(at(re.doc, "result.difference.kind")) == "reordered",
             id + "-O10-calls", "planted extra and reordered calls give their record: " + ex.brief() + " | " + re.brief());
 }
 
@@ -420,7 +444,7 @@ inline void raiseBlock(Report& c, const fs::path& exe, const std::string& entry,
                        const std::vector<std::string>& extra = {}) {
     const std::string ov = overridesFile(work, id + "-raise", "{\"__raise\":" + q(type) + "}");
     const Evidence e = analyze(exe, entry, run, ov, extra);
-    c.check(e.code() == 1 && e.errorCode() == "entry.analysis_error" && contains(e.errorMessage(), type), id + "-C5",
+    check(c, e.code() == 1 && e.errorCode() == "entry.analysis_error" && contains(e.errorMessage(), type), id + "-C5",
             "planted raise -> exit 1 entry.analysis_error " + type + " (runner: not_run analysis_error): " + e.brief());
 }
 
@@ -433,13 +457,13 @@ inline void offlineBlock(Report& c, const fs::path& repo, const std::string& ste
         if (contains(py, std::string("\nimport ") + m) || contains(py, std::string("\nfrom ") + m + " ") ||
             contains(py, std::string("\nfrom ") + m + "."))
             banned += std::string(" ") + m;
-    c.check(!py.empty() && banned.empty(), checkId, "no network or process module imported:" + banned);
+    check(c, !py.empty() && banned.empty(), checkId, "no network or process module imported:" + banned);
 }
 
 // Block 8: the experiment registration is unchanged (`mg_evidence freeze check` on the repository).
 inline void freezeBlock(Report& c, const fs::path& exe, const fs::path& repo, const std::string& id) {
     const Evidence fz = runEvidence(exe, {"freeze", "check", "--root", repo.string()});
-    c.check(fz.code() == 0, id + "-FRZ", "freeze check: " + fz.brief());
+    check(c, fz.code() == 0, id + "-FRZ", "freeze check: " + fz.brief());
 }
 
 // A JSON file the analysis wrote in the run folder (an empty object value when absent or unreadable).

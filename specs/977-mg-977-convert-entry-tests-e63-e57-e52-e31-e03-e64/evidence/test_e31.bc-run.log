@@ -1,0 +1,68 @@
+-- build_token: test token 1/3 taken
+UpdateCTestConfiguration  from :C:/GIT/MidiGenesis/.claude/worktrees/slot-5/DartConfiguration.tcl
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added setup test evidence.r7_oracle_e39 required by fixture r7_oracle_e39
+Added setup test evidence.r7_oracle_wave2 required by fixture r7_oracle_wave2
+Added 2 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1532
+    Start 1532: evidence.r7_oracle_wave2
+
+1532: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DEXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DREV=1395999ceec5cc5b124f955e6901a96210a1b142" "-DOUT=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/wave2" "-DPATH=scripts/experiments" "-DREPO=C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "-DNAME=r7_oracle_wave2" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/evidence/entries/oracle_export.cmake"
+1532: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1532: Environment variables: 
+1532:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1532:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1532: Environment variable modifications: 
+1532:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1532: Test timeout computed to be: 120
+test 1578
+    Start 1578: evidence.r7_oracle_e39
+
+1578: Test command: "C:\Program Files\CMake\bin\cmake.exe" "-DEXE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "-DREV=19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa" "-DOUT=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/e39" "-DPATH=scripts/experiments/e39" "-DREPO=C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "-DNAME=r7_oracle_e39" "-P" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/tests/evidence/entries/oracle_export.cmake"
+1578: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+1578: Environment variables: 
+1578:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+1578:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+1578: Environment variable modifications: 
+1578:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+1578: Test timeout computed to be: 120
+1578: -- r7_oracle_e39: OK (1 file(s) at 19d282eb1d8c339f3a994fb4cb1cc9d2f7f16ffa)
+1/3 Test #1578: evidence.r7_oracle_e39 ...........   Passed    0.19 sec
+1532: -- r7_oracle_wave2: OK (65 file(s) at 1395999ceec5cc5b124f955e6901a96210a1b142)
+2/3 Test #1532: evidence.r7_oracle_wave2 .........   Passed    0.29 sec
+test 951
+    Start  951: research.r6_e31
+
+951: Test command: C:\GIT\MidiGenesis\.claude\worktrees\slot-5\build\windows-msvc-ninja\Release\mg_core_tests.exe "r6_e31" "--evidence" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe" "--src" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5" "--python" "<python>" "--work" "C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests/r6_e31"
+951: Working Directory: C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/tests
+951: Environment variables: 
+951:  MG_R7_ORACLE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/wave2
+951:  MG_R7_ORACLE_E39=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/evidence/r7-oracle/e39
+951:  MIDIGENESIS_TEST_SYSTEM_PREFS=neutral
+951:  MG_EVIDENCE=C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja/Release/mg_evidence.exe
+951: Environment variable modifications: 
+951:  PATH=path_list_prepend:C:/Qt/6.11.1/msvc2022_64/bin
+951: Test timeout computed to be: 900
+951: retired old sites (fake studio removed): 3
+951: r6_e31: OK checks=21832
+3/3 Test  #951: research.r6_e31 ..................   Passed   73.56 sec
+
+The following tests passed:
+	evidence.r7_oracle_e39
+	evidence.r7_oracle_wave2
+	research.r6_e31
+
+100% tests passed out of 3
+
+Label Time Summary:
+evidence    =   0.48 sec*proc (2 tests)
+research    =  73.56 sec*proc (1 test)
+
+Total Test time (real) =  73.99 sec
+-- build_token: test token 1/3 released (exit 0)
+rc=0

@@ -1,0 +1,232 @@
+# Old-side verdict baselines (T004), MG-978. Each old tests/r6/eNN/test_eNN.py ran unchanged on the merged tree
+# (branch feat/mg-976-978-close at main cac9854ca; the old files are byte-identical to main) with the slot Release
+# binaries, as its pre-conversion CTest registration ran it: python -I test_eNN.py --midigenesis <midigenesis.exe>
+# --studio-core <midigenesis_studio_core.exe> (E29 also --dry), cwd the build's tests folder, QT_QPA_PLATFORM=offscreen,
+# MIDIGENESIS_TEST_SYSTEM_PREFS=neutral, MG_R7_ORACLE=<the entry's oracle export>, MG_R7_ORACLE_E39 (19d282eb1 export)
+# and MG_R7_ORACLE_RUNNER (ddee2c681 export, MG-963). A scratch wrapper (not committed) wraps entry_plant.Checks.expect
+# (E17: one print line added to the in-memory source of its local expect) to print one 'check pass|fail: <message>'
+# line per assertion site evaluated; assertions and the file on disk unchanged. Oracle exports: mg_evidence equiv export
+# --old-rev <rev> (CTest fixtures evidence.r7_oracle_*, tests/evidence/entries); rev per entry below.
+# Holdout: none read; the dry runs use the synthetic stand-in of tests/r6/holdout/standin.py only.
+
+== E01 (main) oracle export --old-rev dfef02cdba6669f8ec4c95bb63091f7e72e209f5 
+check pass: E01 sizes
+check pass: 26 engine fixtures
+check pass: US1-1 support, 2 units x 3 seeds identical: support None
+check pass: a labelled hash table per configuration (3 header lines + 6 rows)
+check pass: check: no p, no interval
+check pass: US2-1 RT-C20-1 not upheld over 30: {'upheld': False, 'perturbations': ['cwd', 'env', 'locale', 'space_path', 'threads'], 'realisations': 30, 'counterexamples': []}
+check pass: identities 1.0
+check pass: US1-2 core-release mismatch -> contrary with engine and first event: [{'unit': 'main-01', 'kind': 'r6_song', 'seed': 20261204, 'arms': ['release', 'core-release'], 'sha256': ['d97c3bccf66f48bb8adb384232a8b2dc2eaae7ce63def7153e7185529186827a', '3ff4435132cfea364f4d1e4dc7111531d69637ded933a9268289482a
+check pass: primary identity 5/6
+check pass: US1-2 repeat mismatch -> contrary
+check pass: US1-3 /fp:fast mismatch listed, outcome from the two identity rates
+check pass: no fp-fast-probe tree: ablation not_estimable, outcome still decided
+check pass: US1-4 no snapshot -> not_estimable
+check pass: no core-release tree -> not_estimable
+check pass: crash excluded, listed, incomplete census: [{'unit': 'main-01', 'seed': 20261203, 'arm': 'core-release', 'status': 'excluded:exit 3221225477'}]
+check pass: US2-2 RT-C20-1 upheld by one counterexample: {'upheld': True, 'perturbations': ['cwd', 'env', 'locale', 'space_path', 'threads'], 'realisations': 30, 'counterexamples': [{'unit': 'main-01', 'seed': 20261203, 'perturbation': 'locale'}]}
+check pass: metric-value difference counted
+check pass: no network or process module imported: ['hashlib', 'json', 'pathlib', 'shutil', 'smf', 'tempfile']
+check pass: bounded dry run: the planted analysis has the line to bound: ENGINE_DIRS = ("tests/fixtures/mgl/corpus/songs", "tests/fixtures/mgl/corpus/exercises", "tests/fixtures/mgl/genres")
+check pass: bounded dry run: the planted analysis has the line to bound: SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: N_SEEDS = 3
+check pass: bounded dry run: support (one build in every arm): support None outcome: support
+ 
+check pass: bounded dry run: 2 units identical
+check pass: bounded dry run: 5 perturbations x 2 units, none changes a byte: {'counterexamples': [], 'perturbations': ['cwd', 'env', 'locale', 'space_path', 'threads'], 'realisations': 10, 'upheld': False}
+check pass: hash table release: header + 2 rows
+check pass: hash table core-release: header + 2 rows
+check pass: hash table fp-fast-probe: header + 2 rows
+check pass: both studio hosts called: {'midigenesis_studio_core', 'midigenesis_ws'}
+check pass: never of record: mode dry
+r6_e01: OK (29 checks)
+exit=0 seconds=12
+
+== E07 (main) oracle export --old-rev dfef02cdba6669f8ec4c95bb63091f7e72e209f5 
+check pass: E07 sizes: 24 songs, seed 20261203
+check pass: 26 engine fixtures
+check pass: DEVIATIONS names RP-169 U1
+check pass: US1-1 support, 2 units, 6 notes exact: support None
+check pass: US1-1 no unreported difference, tempo and metre identical
+check pass: check: no p, no interval
+check pass: units.json (both units) and roundtrip-paths.json written
+check pass: RT-C19-2 not_estimable with its reason
+check pass: US1-2 lost note covered by an SMF drop item -> reported, support, 5/6: None
+check pass: US1-3 note, tempo and metre differences with only a MusicXML item -> 3 unreported, contrary: [{'kind': 'metre', 'track': None, 'count': 2, 'unit': 'main-01'}, {'kind': 'notes', 'track': 'LEAD', 'count': 1, 'unit': 'main-01'}, {'kind': 'tempo', 'track': None, 'count': 2, 'unit': 'main-01'}]
+check pass: US1-3 tempo identity 1 of 2
+check pass: US1-4 no export command -> not_estimable with coverage
+check pass: crash excluded, listed, incomplete census: [{'unit': 'pop', 'kind': 'engine_fixture', 'seed': 20261203, 'status': 'excluded:exit 3221225477'}]
+check pass: RT-C08-2 upheld on a duration-only difference (method 1: 2, method 2: 0): {'upheld': True, 'counterexamples': [{'unit': 'pop', 'seed': 20261203, 'exact_diff': 2, 'onset_pitch_unmatched': 0}]}
+check pass: US2-2 no decompile command -> decompile path not_estimable, outcome unaffected
+check pass: US2-3 recorded sources absent -> not_estimable with the sources; no cell synthesised
+check pass: US2-1 two accepted, failed cell counted not scored, mismatched plan excluded: {'status': 'observed', 'accepted': 2, 'failed_by_arm': {'local-llm-tools': 1}, 'excluded': [{'id': 'cell:MG-286:claude-tools:P004:2026', 'reason': 'mgl_sha256_mismatch', 'plan_file': 'ev/MG-286/fx-claude/mgl/claude-tools_P
+check pass: US2-1 X8 plan listed first with its recorded label: ['local-llm-tools_P012_2026', 'claude-direct-mgl_P001_2026']
+check pass: US2-1 per-path counts, Claude and local never pooled: {'r6_songs': {'items': 1, 'observed': 1, 'with_lost_or_added_note': 0, 'with_tempo_or_metre_difference': 0, 'onset_pitch_unmatched': 0, 'duration_or_velocity_only': 0, 'not_observed': []}, 'recorded:claude': {'items': 1, 'observed': 1, 'with_lost
+check pass: recorded plans never decide the census outcome
+check pass: no network or process module imported: ['collections', 'corpus', 'fractions', 'json', 'pathlib', 'shutil', 'smf', 'tempfile']
+check pass: bounded dry run: the planted analysis has the line to bound: ENGINE_DIRS = ("tests/fixtures/mgl/corpus/songs", "tests/fixtures/mgl/corpus/exercises", "tests/fixtures/mgl/genres")
+check pass: bounded dry run: the planted analysis has the line to bound: SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: both units observed, a census verdict: support None outcome: support
+ 
+check pass: bounded dry run: 2 units with notes
+check pass: bounded dry run: decompile not_estimable
+check pass: bounded dry run: recorded sources absent -> recorded part not_estimable with the sources
+check pass: bounded dry run: units.json written
+check pass: bounded dry run: roundtrip-paths.json written
+check pass: bounded dry run: deviations.md names RP-169 U1
+check pass: only the release studio host is called: {'midigenesis_ws'}
+check pass: never of record: mode dry
+r6_e07: OK (32 checks)
+exit=0 seconds=5
+
+== E44 (main) oracle export --old-rev dfef02cdba6669f8ec4c95bb63091f7e72e209f5 (includes chore C29, merged at 57371a01f)
+check pass: MG-897: the four engine families of the contract, in contract order
+check pass: E44 settings: five run seeds, bootstrap 10,000 at seed 20261203, 1,000 shuffles; a census
+check pass: the 24 R6-004 songs
+check pass: fast ratio equals the toolkit (planted): 4.810931127966226 vs 4.810931127966226
+check pass: fast ratio equals the toolkit (complete): 2.788296717712305 vs 2.788296717712305
+check pass: US1-1 five independent columns: ratio near 5 with an interval, support: {'metric': 'participation ratio of the Spearman matrix over untouched realisations', 'estimate': 4.9758580390163045, 'interval': [4.796853035510453, 4.967283597492478], 'level': 0.95, 'method': 'cluster_bootstrap_ci (songs, then
+check pass: one call per song, seed and family: 481
+check pass: MG-897: 480 rows in 24 clusters, distinct realisations and cell counts per family: 480
+check pass: MG-897: every song and seed realised once per family
+check pass: US1 planted table: 8 metrics kept of 10 columns: {'metric': 'participation ratio of the Spearman matrix over untouched realisations', 'estimate': 4.554548262384885, 'interval': [4.418760328709097, 5.2958374593480695], 'level': 0.95, 'method': 'cluster_bootstrap_ci (songs, then realisations)', 'resam
+check pass: US1-2 copies form one cluster, ratio near 64/14: [['copy.x', 'copy.y', 'copy.z']] 4.554548262384885
+check pass: US1-4 unknown and constant metrics excluded and listed: [{'metric': 'flat.c', 'reason': 'constant', 'unknown_share': 0.0}, {'metric': 'gap.u', 'reason': 'unknown on more than 20% of songs', 'unknown_share': 0.33333333333333337}]
+check pass: duplicated-metric control holds: {'metric': 'copy.x', 'rho': 1.0, 'clustered': True, 'holds': True}
+check pass: US2 eigenvalue profile, components at 80/90%, Kaiser: 5 6
+check pass: US2 column-shuffle null above the planted structure: {'shuffles': 40, 'defined': 40, 'median': 7.8971937123458265, 'p2_5': 7.846412433832293, 'p97_5': 7.932519830416657, 'seed': 20261203}
+check pass: US2 per-seed stability with Rand index: [{'seed': 20261203, 'n': 96, 'clusters': 1, 'rand_index': 1.0}, {'seed': 20261204, 'n': 96, 'clusters': 1, 'rand_index': 1.0}, {'seed': 20261205, 'n': 96, 'clusters': 1, 'rand_index': 1.0}, {'seed': 20261206, 'n': 96, 'clusters': 1, 'rand_index': 1.0}, {'seed'
+check pass: realisations.json and matrix.json written
+check pass: US3 missing corpus source: stratum not_estimable with the source; primary support: {'status': 'not_estimable', 'label': 'recorded LLM plans, each re-realised once (plans X8 already analysed)', 'missing_sources': ['ev/MG-286/absent'], 'reason': 'recorded sources absent from this checkout (1)'}
+check pass: US3 recorded plans: own block, 5 plans, never pooled: observed None
+check pass: US3 each accepted plan realised once at seed 20261203: 5
+check pass: chore C19: no duplicates -> 480 distinct, nothing collapsed, dedup equals the primary: {'label': 'exploratory sensitivity (duplicate realisations removed); never replaces the primary', 'status': 'observed', 'estimate': 4.554548262384885, 'interval': [4.418760328709097, 5.2958374593480695], 'resample
+check pass: chore C19: a planted collapsed family: duplicates, 'collapsed to fallback', 360 of 480 distinct, kept in the primary, dedup sensitivity on 360: ['contrast'] 360 120
+check pass: condition 9: real validity matrix (declared) carries every key the census reads: missing []
+check pass: condition 9: real validity matrix (primary) carries every key the census reads: missing []
+check pass: condition 9: real validity matrix (alternate) carries every key the census reads: missing []
+check pass: condition 9: real validity matrix (contrast) carries every key the census reads: missing []
+check pass: chore C19 acceptance: 01_ignition contrast has 5 of 33 fallback cells with refusing engine and diagnostic: 5 {'main-01': {'own_engine': 28, 'fallback_cells': 5, 'refusals': {'af_ground_bass [form.infeasible]': 2, 'at_broken_contrary [accompaniment.infeasible]': 3}, 'duplicates': 0}}
+check pass: chore C29: a planted cell without notes_sha256 is a runner failure: 'studio validity matrix main-03|20261205|alternate: engine_family output has no notes_sha256'
+check pass: chore C29: a planted cell without own_engine is a runner failure: 'studio validity matrix main-03|20261205|alternate: engine_family output has no own_engine'
+check pass: chore C29: a planted cell without fallbacks is a runner failure: 'studio validity matrix main-03|20261205|alternate: engine_family output has no fallbacks'
+check pass: chore C29: no own-engine pick without fallback rows -> 'kept declared (no own-engine pick)': kept declared (no own-engine pick) []
+check pass: chore C29: fallback rows account for the picks -> 'collapsed to fallback': collapsed to fallback
+check pass: US1-3 the control does not cluster: void: duplicated-metric control did not cluster (copy.x: rho 0.0006284749499780815); the analysis is void
+check pass: excluded calls are counted and listed, never resent: 24 23
+check pass: every call excluded: not_estimable: 0 song(s) and 0 metric(s) remain (2 of each needed)
+check pass: missing command
+check pass: no network or process module imported: ['corpus', 'json', 'math', 'operator', 'stats']
+check pass: DEVIATIONS lists the five method notes
+check pass: bounded dry run: the planted analysis has the line to bound: SEEDS = (20261203, 20261204, 20261205, 20261206, 20261207)
+check pass: bounded dry run: the planted analysis has the line to bound: RESAMPLES = stats.BOOTSTRAP_RESAMPLES
+check pass: bounded dry run: the planted analysis has the line to bound: NULL_SHUFFLES = 1000
+check pass: dry run: the real E44 entry completes: support None outcome: support
+ 
+check pass: dry run: 3 songs x 2 seeds x 4 families, metrics kept and registry size: {'estimate': 4.470558408148542, 'interval': [2.5948071746436745, 4.087824282857099], 'level': 0.95, 'mde': 'not_applicable: descriptive census (no test)', 'method': 'cluster_bootstrap_ci (songs, then realisations)', 'metric': '
+check pass: dry run (MG-897): four families, 6 distinct realisations each, declared untouched: {'alternate': (6, 6, 136, 24, 0), 'contrast': (6, 6, 160, 0, 26), 'declared': (6, 6, 0, 0, 0), 'primary': (6, 6, 126, 34, 0)}
+check pass: dry run (chore C19): census on the real binary, 01_ignition contrast 5 fallback cells per seed: {'duplicates': 0, 'fallback_cells': 10, 'own_engine': 56, 'refusals': {'af_ground_bass [form.infeasible]': 4, 'at_broken_contrary [accompaniment.infeasible]': 6}}
+check pass: dry run: ratio in range, control holds: {'clustered': True, 'holds': True, 'metric': 'arrangement.density_balance', 'rho': 1.0}
+check pass: dry run: recorded sources absent -> stratum not_estimable with the sources, primary unaffected
+check pass: dry run: realisations.json written
+check pass: dry run: matrix.json written
+check pass: only the release studio host is called: {'midigenesis_ws'}
+check pass: never of record: mode dry
+r6_e44: OK (51 checks)
+exit=0 seconds=112
+
+== E51 (main) oracle export --old-rev ec7de4f1dcdef26eecbf330fe19ccde4c4d9be7a 
+check pass: E51 frozen settings: test split, nine rules, 0.90 bar, 10,000 resamples, seed 20261203, 24 songs x 3 seeds
+check pass: US1-1 perfect product: precision = recall = 1 for all nine rules
+check pass: US1-1 Wilson bounds from the observed counts
+check pass: US1-1 outcome support or null (dev counts may leave a rule undetermined): null undetermined rule(s): vl.parallel_fifths, vl.parallel_octaves_unisons, vl.hidden_outer, vl.voice_crossing, vl.spacing_upper, vl.range, vl.unresolved_leading_tone, vl.unresolved_seventh, cad.type
+check pass: US1-3 both controls outside the passing range
+check pass: disagreements.json written
+check pass: cad.type from the MGL file (--input), voice rules from --notes
+check pass: cad.type per subtype: ['DC', 'HC', 'IAC', 'PAC', 'PC', 'none']
+check pass: three-way agreement per rule: all agree on a perfect product
+check pass: check: no test, no p
+check pass: US1-2 a missed rule fails and is named: contrary rule(s) failing the 0.90 bar: vl.voice_crossing
+check pass: US1-3 a control inside the passing range voids the scoring: control inside the passing range: permissive/vl.parallel_fifths, permissive/vl.parallel_octaves_unisons, permissive/vl.hidden_outer, permissive/vl.voice_crossing, permissive/vl.spacing_upper, permissive/vl.range, permissive/vl.unresolved_le
+check pass: missing theory commands -> not_estimable
+check pass: US2-1 planted product false positive: [{'category': 'product_error', 'detector': False, 'key': ['vl.range', 'above', "('S',)", '99999', '()'], 'product': True, 'reference': False, 'rule': 'vl.range', 'unit': 'rg.above-chorale-k01maj-0122'}]
+check pass: US2-1 counted in disagreements.json
+check pass: US2 a planted reference miss is a reference error
+check pass: product and reference agree: definition difference
+check pass: kappa on a hand-computed 2x2 table (0.5): 0.5
+check pass: kappa of perfect agreement is 1
+check pass: no network or process module imported: ['Path', 'importlib.util', 'json', 'pathlib', 'stats', 'validity']
+check pass: bounded dry run: the planted analysis has the line to bound: SPLIT = "test"
+check pass: bounded dry run: the planted analysis has the line to bound: LIMIT = None
+check pass: bounded dry run: the planted analysis has the line to bound: SONGS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: SONG_SEEDS = [20261203, 20261204, 20261205]
+check pass: bounded dry run: the planted analysis has the line to bound: RESAMPLES, BOOT_SEED = 10000, 20261203
+check pass: bounded dry run: a valid result: null outcome: null
+ 
+dry run (not of record): outcome null: undetermined rule(s): vl.parallel_fifths, vl.parallel_octaves_unisons, vl.hidden_outer, vl.voice_crossing, vl.spacing_upper, vl.range, vl.unresolved_leading_tone, vl.unresolved_seventh, cad.type
+check pass: bounded dry run: passages checked and one song exported: 44 calls
+r6_e51: OK (27 checks)
+exit=0 seconds=15
+
+== E42 (main) oracle export --old-rev ec7de4f1dcdef26eecbf330fe19ccde4c4d9be7a 
+check pass: E42 sizes: 24 briefs, five explicit fields, threshold 0.90
+check pass: US1-1 perfect parser -> support: support None {'metric': "explicit-field agreement (tempo, metre, key, length, section count equal to the original's)", 'estimate': 1.0, 'interval': [1.0, 1.0], 'lower_bound': 1.0, 'threshold': 0.9, 'fields': {'tempo': 1.0, 'metre': 1.0, 'key': 1.0, 'length_bars': 1.0
+check pass: evidence files: ['agreement.json', 'pairs.json']
+check pass: check: no p
+check pass: US2-1 per field and per class with intervals
+check pass: US2-3 mock pipeline check labelled and kept apart: [{'arm': 'mock', 'id': 'main-01-orig', 'is_model_result': False, 'label': 'mock', 'provider_is_mock': True, 'status': 'observed'}, {'arm': 'mock', 'id': 'main-01-p01', 'is_model_result': False, 'label': 'mock', 'provider_is_mock': True, 'status': 'o
+check pass: mock rows never enter any rate
+check pass: US1-2 ignored tempo form -> contrary naming tempo: explicit-field agreement 0.795833 [0.725, 0.862604] against 0.9; fields below 0.9: tempo; weakest class: change_of_voice
+check pass: SC-002 tempo flips on exactly the affected pairs: missed [], extra []
+check pass: US2-2 tempo fallen to the probe value counted as silent default: {'briefs': 24, 'interval': [0.137396, 0.275], 'pairs': 240, 'rate': 0.204167}
+check pass: US1-3 interval straddling 0.90 -> null: null 0.866667 0.979167
+check pass: a parse failure is scored as disagreement, never dropped: False
+check pass: a crashed original excludes its 10 pairs: {'metric': "explicit-field agreement (tempo, metre, key, length, section count equal to the original's)", 'estimate': 0.995652, 'interval': [0.978261, 1.0], 'lower_bound': 0.978261, 'threshold': 0.9, 'fields': {'tempo': 0.995652, 'metre': 0.995652, 'key': 0.
+check pass: US1-4 changed set -> not_estimable before any call: paraphrase set differs from its frozen manifest: main-07.json
+check pass: no network or process module imported: ['hashlib', 'json', 'stats', 'validity']
+check pass: bounded dry run: the planted analysis has the line to bound
+check pass: bounded dry run: a check verdict: support None outcome: support
+ 
+check pass: bounded dry run: 2 briefs x 10 pairs observed: {'estimate': 1.0, 'fields': {'key': 1.0, 'length_bars': 1.0, 'metre': 1.0, 'section_count': 1.0, 'tempo': 1.0}, 'interval': [1.0, 1.0], 'lower_bound': 1.0, 'mde': 'not_applicable: check against a frozen threshold (precision only, no p)', 'metric': "expl
+check pass: bounded dry run: pairs.json written
+check pass: bounded dry run: agreement.json written
+check pass: bounded dry run: mock pipeline rows labelled: [{'arm': 'mock', 'id': 'main-01-orig', 'is_model_result': False, 'label': 'mock', 'provider_is_mock': True, 'status': 'observed'}, {'arm': 'mock', 'id': 'main-01-p01', 'is_model_result': False, 'label': 'mock', 'provider_is_mock': True, 'status': 'observ
+check pass: never of record: mode dry
+r6_e42: OK (22 checks)
+exit=0 seconds=101
+
+== E47 (main) oracle export --old-rev ec7de4f1dcdef26eecbf330fe19ccde4c4d9be7a 
+check pass: E47 frozen settings: 24 songs x 6 classes x 2 sizes, primary at 0.15, 10,000 resamples, seed 20261203
+check pass: the exact-baseline deviation is declared
+check pass: US1-1 perfect critic: 24 differences of 0.75, support: support p 5.960464477539063e-08
+check pass: US1-1 exact Wilcoxon raw p and positive shift: 5.960464477539063e-08 0.75
+check pass: one counterfactual call per song at the first manifest seed
+check pass: mapping pin recorded, 0 USD
+check pass: US1-2 chance-level critic: null naming the margin: null no location advantage distinguished at the stated MDE (margin: not declared)
+check pass: MDE at the achieved n stated: 0.0 recall points (d = 0.519 SD of the song differences, SD 0.0000; Wilcoxon ARE 3/pi, 80% power, one-sided alpha 0.05)
+check pass: US1-3 blind critic: contrary with the interval below 0: contrary [-0.25, -0.25]
+check pass: the pre-named fallback (sign test) when the runner refuses the Wilcoxon test
+check pass: C13 E47: raw.json written, and the result is identical with and without it (outcome null vs null)
+check pass: C13 E47: raw table valid: []
+check pass: C13 E47: baseline identity, preregistered specification 0.25 vs frozen 0.25
+check pass: C13 E47: failed unit main-04 kept as a technical_failure row
+check pass: C13 E47: unknown unit main-06 kept as a row with a null value
+check pass: missing counterfactual command -> not_estimable
+check pass: a changed mapping -> not_estimable: the product's mapping sha256 differs from tests/r6/e47/frozen-mapping.json
+check pass: US2-1 a class never found: recall 0 with its Wilson interval, the others unaffected
+check pass: per-class raw binomial p against the baseline under E47.secondary.* ids (BH runs in R6-090)
+check pass: the result passes the runner's p-value rules (MG-709): []
+check pass: US2-2 RT-C05-1 upheld when the diagnosis tool points away on more than a quarter of the pairs
+check pass: mock carry-through counts the dropped class: {'k': 240, 'n': 288, 'rate': 0.8333333333333334, 'ci': [0.7859640812921287, 0.8719273669477998]}
+check pass: guard arm over its applicable classes; the mock arm labelled mock
+check pass: no network or process module imported: ['json', 'math', 're', 'stats']
+check pass: bounded dry run: the planted analysis has the line to bound: SONGS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: RESAMPLES, BOOT_SEED = 10000, 20261203
+check pass: bounded dry run: a valid result: null outcome: null
+ 
+dry run (not of record): outcome null: no location advantage distinguished at the stated MDE (margin: not declared)
+check pass: bounded dry run: two songs: [['--help'], ['critique', 'counterfactual'], ['critique', 'counterfactual']]
+check pass: the product's mapping equals the pin
+r6_e47: OK (29 checks)
+exit=0 seconds=8

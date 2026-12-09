@@ -1,1 +1,0 @@
-harmony.chord_tone_ratio is 0.900 in bars 3-4.

@@ -242,7 +242,7 @@ jobs:
     needs: compile
     if: ${{ !cancelled() }}
     runs-on: macos-26
-    timeout-minutes: 75  # MAC-CI-004: 58 min on run 48015400245 (tests 48 min; Round 7 research.r7_equiv_* take 30-225 s each on 3 cores)
+    timeout-minutes: 120  # MAC-CI-005: run 48163858040 hit the 75-min limit (MAC-CI-004) in its tests (65 min, 1073 of 1110: the MG-976..982 entry tests and dry runs came in); about 95 min with the package step
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
@@ -399,9 +399,19 @@ jobs:
             > "$RUNNER_TEMP/unbuilt.txt"
           echo "Program not built (a target in known-build-failures.txt): $(wc -l < "$RUNNER_TEMP/unbuilt.txt" | tr -d ' ') tests not run"
           cat "$RUNNER_TEMP/unbuilt.txt" >> "$RUNNER_TEMP/exclude.txt"
+          # MAC-CI-005: two tests check their own run time, which 4-way parallel load on the 3-core runner breaks (run
+          # 48163858040: DRF-012 "study took 101.0 s" against its 60 s budget; governance.r6_pin_manifest past the 600 s
+          # ctest timeout; on the 18-core Mac Studio under -j 8 they take 19 s and 184 s). They run after the others, one at a time,
+          # with a longer ctest timeout; their pass rules are unchanged and a failure still fails the job.
+          serial="governance.r6_pin_manifest governance.r6_drift_planted"
+          printf '%s\n' $serial >> "$RUNNER_TEMP/exclude.txt"
           ctest --test-dir build/ci -C Release -N --exclude-from-file "$RUNNER_TEMP/exclude.txt" | tail -1
+          status=0
           ctest --test-dir build/ci -C Release -j 4 --timeout 600 --output-on-failure --no-tests=error \
-            --exclude-from-file "$RUNNER_TEMP/exclude.txt"
+            --exclude-from-file "$RUNNER_TEMP/exclude.txt" || status=$?
+          ctest --test-dir build/ci -C Release -j 1 --timeout 1500 --output-on-failure --no-tests=error \
+            -R "^($(printf '%s\n' $serial | sed 's/\./\\./g' | paste -sd '|' -))\$" || status=$?
+          exit $status
       # Chore C56: install, package and check the arm64 .dmg; a failed smoke check fails the job. The runner has a GUI
       # session, so the check also opens the studio window on the Cocoa plugin (--smoke-window).
       - name: Package (.dmg) and bundle smoke check
@@ -416,7 +426,8 @@ jobs:
             find "$root" -type f \( -iname 'COPYING*' -o -iname 'LICENSE*' -o -iname '*GPL*' -o -iname '*FDL*' \) \
                  -size +8k -size -80k 2>/dev/null
           done | while read -r f; do
-            head=$(head -c 600 "$f" | tr -s ' \t\r\n' ' ')
+            # MAC-CI-006: C locale, so a file that is not valid UTF-8 cannot stop the step (tr: Illegal byte sequence).
+            head=$(head -c 600 "$f" | LC_ALL=C tr -s ' \t\r\n' ' ' || true)
             case "$head" in
               *"GNU LESSER GENERAL PUBLIC LICENSE Version 3"*) k=LGPL-3 ;;
               *"GNU GENERAL PUBLIC LICENSE Version 3"*) k=GPL-3 ;;
@@ -426,8 +437,10 @@ jobs:
             esac
             [ -e "$lic/$k" ] || { cp "$f" "$lic/$k"; echo "licence text $k: $f"; }
           done
+          # LGPL-3 and GFDL-1.3 fall back to the repository copies (docs/licenses/texts); GPL-3 and LGPL-2.1 must be found.
+          for k in LGPL-3 GFDL-1.3; do [ -e "$lic/$k" ] || echo "licence text $k: not on the runner, the repository copy is used"; done
           missing=""
-          for k in LGPL-3 GPL-3 GFDL-1.3 LGPL-2.1; do [ -e "$lic/$k" ] || missing="$missing $k"; done
+          for k in GPL-3 LGPL-2.1; do [ -e "$lic/$k" ] || missing="$missing $k"; done
           if [ -n "$missing" ]; then
             echo "::error::Licence texts not found in the Qt kit or on the runner:$missing (the package would lack them)"
           fi

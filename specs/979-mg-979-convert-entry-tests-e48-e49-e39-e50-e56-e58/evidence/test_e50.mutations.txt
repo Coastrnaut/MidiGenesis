@@ -11,3 +11,25 @@ planted-inv-1|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(succeed=lambda k
 planted-inv-2|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(n=24)  # US1-4|res, _, _ = run(n=30)  # US1-4|--case-alias too-few-codes=support
 planted-inv-3|mutation|tests/r6/e50/test_e50.py|run(drops={("c.k03", "main-05"), ("c.k07", "example")})|run(drops={("c.k03", "main-05")})|--case-alias drops=support
 planted-inv-4|mutation|tests/r6/e50/test_e50.py|fallback=True)|fallback=False)|--case-alias fallback=varying
+# --- appended (MG-979 T030, equivalence-checklist 6.2 item 5): the remaining planted cases ---
+# varying-plant: old line 172 gives every code hint+fix success (constant code means), so the sign test is kept and old
+# line 173 (cluster_mean_t) fails; new: the varying run is the support recording, so E50-173 fails (sign_test, estimate 1).
+varying-plant|mutation|tests/r6/e50/test_e50.py|% 3 else info == "fix")|% 3 else info in ("hint", "fix"))|--case-alias varying=support
+# contrary-plant: old line 179 runs the default simulation (C repairs, B never), so old line 180 (contrary, 30 negative
+# codes) fails; new: the contrary run is the support recording, so E50-180 fails.
+contrary-plant|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(succeed=lambda k, o, info: info in ("locator", "fix"))  # US1-3|res, _, _ = run()  # US1-3|--case-alias contrary=support
+# missing-command-plant: old line 184 keeps `mgl repair` in the catalog, so old line 185 (not_estimable naming mgl
+# repair) fails; new: the catalog stage runs on the support recording (mgl repair present, no stop), so E50-185 fails.
+missing-command-plant|mutation|tests/r6/e50/test_e50.py|res, _, _ = run(catalog=("mgl diagnostics", "mgl validate"))|res, _, _ = run()|--case-alias missing-command=support
+# crash-worse-plant: old line 191 plants no crashed attempt and no worse outcome, so old line 192 (one exclusion, 749
+# items, new-error rate 25/750) fails; new: the crash-worse run is the support recording, so E50-192 fails.
+crash-worse-plant|mutation|tests/r6/e50/test_e50.py|res, sim, _ = run(crash=("c.k05", "main-02", "hint"), worse=("c.k01", "code"))|res, sim, _ = run()|--case-alias crash-worse=support
+# raw-table-plant (C13 raw-table scenario): old line 203 plants no crashed attempt, so EP.raw_table_checks finds no
+# technical_failure row for c.k05 (its failed-unit check fails); new: the raw-table run is the varying recording (no
+# crashed attempt), so E50-RT1 (c.k05 as a technical failure) fails.
+raw-table-plant|mutation|tests/r6/e50/test_e50.py|crash=("c.k05", "main-02", "hint")), failed=["c.k05"])|crash=None), failed=["c.k05"])|--case-alias raw-table=varying
+# --- appended (MG-979 T040): new-side-only proofs of the ruling plants (no old site, so no old/new pair). These lines
+# start with '#' and the runner skips them (entry_mutation_run.cmake and mutation_driver.cmake know only baseline and
+# mutation cases, and r7e programs take no --mutate). The gate round runs each by hand: mg_core_tests r6_eNN --evidence
+# <bin>/mg_evidence --src <repo> --work <scratch> <new arguments>, expected: no `r6_eNN: OK` line and the named check FAIL.
+# new-only|override-recorded-ruling|--plant-override RESAMPLES=401|expect FAIL E50-OV1 (result.json records RESAMPLES 401, not the hand-written 400)

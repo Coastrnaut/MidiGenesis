@@ -613,8 +613,11 @@ def condition9_planted(c, eid):
 
 # ------------------------------------------------------------------------------------------------- real runs (D)
 BOUNDS = {
-    "E49": ([("TARGET = 20000", "TARGET = 300"), ("MAX_CASES_PER_CALL = 5000", "MAX_CASES_PER_CALL = 100")],
-            {"TARGET": 300, "MAX_CASES_PER_CALL": 100}),
+    # D16 (research 2026-12-08): both sides fuzz off the registered seeds, like for like: the new side by the test-mode
+    # override SEED_SHIFT 10000000 (the dry run's base), the old oracle by the same shift as a text bound on SEED0
+    "E49": ([("TARGET = 20000", "TARGET = 300"), ("MAX_CASES_PER_CALL = 5000", "MAX_CASES_PER_CALL = 100"),
+             ("SEED0 = 20261203", "SEED0 = 20261203 + 10000000")],
+            {"TARGET": 300, "MAX_CASES_PER_CALL": 100, "SEED_SHIFT": 10000000}),
     "E47": ([('SONGS = [f"main-{n:02d}" for n in range(1, 25)]', 'SONGS = ["main-01", "main-02"]'),
              ("RESAMPLES, BOOT_SEED = 10000, 20261203", "RESAMPLES, BOOT_SEED = 400, 20261203")], {"SONGS": ["main-01", "main-02"], "RESAMPLES": 400}),
     "E48": ([("LIMIT = None", "LIMIT = 12")], {"LIMIT": 12}),
@@ -698,6 +701,13 @@ def d_class(c, eid, dev_bin, work):
              f"{eid} D: equiv compare identical: exit {code} {json.dumps(res)[:1500]}")
     diff = RX.call_log_difference(RX.read_listing(old_dir / RX.RECORDED_INDEX), RX.read_listing(new_dir / RX.RECORDED_INDEX))
     c.expect(diff is None, f"{eid} D: call log identical: {diff}")
+    if eid == "E49":  # E49-D16-EQ (research 2026-12-08): every recorded fuzz seed of the D run is off run_seeds
+        run_seeds = set(json.loads((REPO / "tests/fixtures/r6/manifest.json").read_text(encoding="utf-8"))["run_seeds"])
+        for side, d in (("old", old_dir), ("new", new_dir)):
+            seeds = [int(a[i + 1]) for row in RX.read_listing(d / RX.RECORDED_INDEX) for a in [row.get("argv") or []]
+                     for i in range(len(a) - 1) if a[i] == "--seed"]
+            c.expect(bool(seeds) and all(s >= 10000000 and s not in run_seeds for s in seeds),
+                     f"E49-D16-EQ {side}: every fuzz seed >= 10000000 and off run_seeds: {sorted(set(seeds))[:8]}")
     for f in EVIDENCE_FILES[eid]:
         if (old_dir / f).is_file() or (new_dir / f).is_file():
             c.expect((old_dir / f).is_file() and (new_dir / f).is_file() and

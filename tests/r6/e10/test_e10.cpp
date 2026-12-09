@@ -32,6 +32,9 @@ namespace {
 
 namespace fs = std::filesystem;
 using he::JsonValue;
+// Old site with no new assertion (MG-981 T034): the simulated studio's `def check(self, *a)` stub (old line 56);
+// the fake studio is removed (planted run folders replace it).
+[[maybe_unused]] const char* const kRetired[] = {"E10-056"};
 
 const char* const kReal = "tests/evidence/entries/m6/real";
 const char* const kSongs = "tests/fixtures/r6/main/songs";
@@ -319,6 +322,7 @@ MG_TEST_MAIN_ARGS(r6_e10, int argc, char** argv) {
         return 2;
     }
     he::Checks c("r6_e10", a.mutate);
+    std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     he::Scratch tmp(a, "r7-e10");
     const fs::path work = tmp.path();
 

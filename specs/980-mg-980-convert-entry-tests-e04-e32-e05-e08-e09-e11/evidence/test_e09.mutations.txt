@@ -1,0 +1,16 @@
+# MG-980 E09 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of
+# the old test (simulated studio, no studio binaries, so the bounded dry run skips) with one planted input literal or one
+# assertion condition changed. New side: the converted he-style test (tests/r6/he/he_entry.h) with --mutate <check id>,
+# which inverts that check's condition (the style has no case alias). Both sides must fail every mutation.
+copy: tests/r6/e09,tests/r6/runner,scripts/experiments
+e09-base|baseline||||
+# old 138 fails (brief-dominated scores: support, not contrary); new E09-016 inverted.
+seed-mode-plant|mutation|tests/r6/e09/test_e09.py|res, _, _ = run(mode="seed")|res, _, _ = run()|--mutate E09-016
+# old 141 fails (varying scores: support, not not_estimable); new E09-017 inverted.
+const-mode-plant|mutation|tests/r6/e09/test_e09.py|res, _, _ = run(mode="const")|res, _, _ = run()|--mutate E09-017
+# old 144 fails (lab rank present: many calls, estimable); new E09-018 inverted.
+catalog-plant|mutation|tests/r6/e09/test_e09.py|res, sim, _ = run(catalog=("metrics",))|res, sim, _ = run()|--mutate E09-018
+# old 148 fails (no crash: nothing excluded, support); new E09-019 inverted.
+crash-plant|mutation|tests/r6/e09/test_e09.py|res, sim, _ = run(crash=20261205)|res, sim, _ = run()|--mutate E09-019
+# Group analysis (the only group of the map): old 107 inverted; new E09-006 inverted.
+analysis-inv-1|mutation|tests/r6/e09/test_e09.py|mod.THRESHOLD == 0.5|mod.THRESHOLD != 0.5|--mutate E09-006

@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E58", "case": "sources-absent", "origin": "tests/r6/e58/test_e58.py capture 9", "root": "sources-absent", "args": ["--mode", "dry", "--stage", "plan"], "overrides": null, "captured_exit": 0,
- "files": [
-  {"path": "recorded/index.jsonl", "index": "e3b0c44298fc1c14.jsonl", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
-  {"path": "steps.json", "blob": "719f09c12c3e56c9.json", "sha256": "719f09c12c3e56c947a040435b6bb8816f126088907c016a2e5d602395637df1"}
- ]}

@@ -9,6 +9,11 @@ the registered analysis, in the old order, and lists each call with its unit and
    copy (`album create`, `album add-track --song`) and the MG-746 guard (`album duplicates`);
 3. per frozen fixture pair the route stage returns (intended-reuse and unrelated negatives), one album of the pair;
 4. per E31 arm-A album brief, guard off and on, and seed: `studio auto album`, then `album duplicates` when it ran.
+Chore C58: each album and `auto album` project is first created with `midigenesis_ws import BASE --into DIR --format
+mgl --seed 20261203` (ctx.workspace_import, as E06 and E60; a setup step, not a studio call, so steps.json is
+unchanged). The old list never created them, so every album call was refused (ws.cli.not_found). BASE is a one-bar
+song with no notes, as E31's arms B and C import: it is never an album track (a track equal to the main song is
+refused as ws.service.noop) and no registered song is read for the setup.
 Then the full analysis replays the old exclusion rule over the recorded calls and grades the run: per-fold calibration
 of the scale factor k (reuse false-flag share <= 0.05), 2-fold cross-fit, primary mean per-song recall against 0.8
 (one-sided cluster_mean_t, raw p; Holm runs in R6-090), secondaries and the outcome. Constants: `mg_evidence entry
@@ -18,6 +23,8 @@ specs/792-mg-792-e32-near-duplicate-guard-calibration-and-album-d/.
 import json
 
 EVIDENCE_ENTRY = "E32"  # the runner reads constants and the raw-table reason from `entry describe`
+IMPORT_SEED = 20261203  # the import seed of E06 and E60
+BASE = 'MGL 1\nCOMPOSITION "E32 base"\nKEY C_MAJOR\nTEMPO 100\nMETER 4/4\nSECTION A 1 BARS { TYPE VERSE; ENERGY 0.5 }\n'
 
 
 def constants(ctx):
@@ -35,7 +42,9 @@ def call(ctx, steps, unit, step, args):
 
 
 def album(ctx, steps, unit, project, album_file, tracks):
-    """Create an album from `album_file`, add each (id, song file) and run the guard (stops at the first failure)."""
+    """Create the project (C58), an album from `album_file`, add each (id, song file), run the guard (stops at the first
+    failure)."""
+    ctx.workspace_import("release", project.parents[1] / "base.mgl", project, IMPORT_SEED)  # work/albums/<unit>
     if not call(ctx, steps, unit, "album_create", ["album", "create", "--project", str(project), "--file",
                                                    str(album_file)]):
         return
@@ -65,6 +74,8 @@ def analyze(ctx):
         ctx.check("route", "refused", route["reason"].split(": ", 1)[1])
         return route
     ctx.check("route", "passed", "studio steps and fixtures present")
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "base.mgl").write_text(BASE, encoding="utf-8")
     for song in k["SONGS"]:  # 2. planted copies, one album per song
         src, copies = root / k["SONG_DIR"] / f"{song}.mgl", []
         for t in k["TYPES"]:
@@ -85,6 +96,7 @@ def analyze(ctx):
         for guard in ("off", "on"):
             for seed in k["ALBUM_SEEDS"]:
                 unit, project = f"{brief.stem}|{guard}|{seed}", work / "auto" / brief.stem / guard / str(seed)
+                ctx.workspace_import("release", work / "base.mgl", project, IMPORT_SEED)
                 if call(ctx, steps, unit, "auto_album", ["auto", "album", "--project", str(project), "--album-brief",
                                                          str(brief), "--provider", "offline", "--seed", str(seed),
                                                          "--guard", guard]):

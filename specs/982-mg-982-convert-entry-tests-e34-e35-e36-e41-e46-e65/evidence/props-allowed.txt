@@ -1,0 +1,7 @@
+# MG-982 T2 property differences allowed (FR-016 / contracts registration): the declared FAIL_REGULAR_EXPRESSION 'FAIL [A-Za-z0-9_.-]+:' on the converted programs that print FAIL lines, and (MG-979 only) the five added dry-run names. The command line is not part of the snapshot. Nothing else may differ.
+DIFF research.r6_e35 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e36 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e46 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e65 FAIL_REGULAR_EXPRESSION: added
+ADDED research.r6_e35_dry_run, research.r6_e36_dry_run, research.r6_e46_dry_run, research.r6_e65_dry_run (outside the $-anchored snapshot regex): the whole old Python test run with the studio binaries, kept until T015 converts the dry runs (MG_R7_LEGACY_DRY_RUNS), so the old test_eNN.py of these four cannot be deleted before T015
+CHANGED 2026-12-08 (T015, lead decision): research.r6_e35_dry_run, research.r6_e36_dry_run, research.r6_e46_dry_run, research.r6_e65_dry_run now run C++ programs (test_eNN_dry_run.cpp); same names, label, TIMEOUT and midigenesis_ws guard; PASS_REGULAR_EXPRESSION "r6_eNN_dry_run: OK" and the declared FAIL_REGULAR_EXPRESSION added; no longer in MG_R7_LEGACY_DRY_RUNS, so the FIXTURES_REQUIRED and ENVIRONMENT copied from research.r6_eNN are gone (the programs read no oracle export). Outside the $-anchored snapshot regex; the gate round re-takes props-after.

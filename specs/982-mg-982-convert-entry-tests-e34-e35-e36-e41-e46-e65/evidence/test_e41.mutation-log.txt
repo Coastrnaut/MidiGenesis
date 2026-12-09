@@ -1,0 +1,11 @@
+case e41-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case violation-plant kind=mutation old=fail new=fail agree=yes
+case canary-unflagged-plant kind=mutation old=fail new=fail agree=yes
+case skipped-plant kind=mutation old=fail new=fail agree=yes
+case unchecked-plant kind=mutation old=fail new=fail agree=yes
+case engine-fail-plant kind=mutation old=fail new=fail agree=yes
+case missing-command-plant kind=mutation old=fail new=fail agree=yes
+case crash-canary-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=10

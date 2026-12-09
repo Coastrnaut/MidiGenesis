@@ -173,6 +173,14 @@ tests/evidence/entries/e56/** -text
 tests/evidence/entries/e58/** -text
 # MG-978/979 recorded inputs of the fixture-fed entry tests: byte-exact (sha256 pins in each manifest.json)
 tests/r6/e[0-9][0-9]/recorded/** -text
+# Owner 2026-12-09 ("Repack before the gate"): each entry's recorded inputs packed into one gzip archive (sha256 and size
+# in tests/r6/recorded-archives.json, checked before configure extracts it into the build tree); binary, never rewritten
+tests/r6/e[0-9][0-9]/recorded.tar.gz -text -diff
+tests/r6/recorded-archives.json -text
 # MG-980..982 converted entry tests: recorded fixture folders and their MANIFEST.json are pinned by sha256 over the exact bytes
 tests/r6/*/fixtures/recorded/** -text
 tests/r6/*/fixtures/MANIFEST.json -text
+# Chore C59 E32 album fixtures: tests/fixtures/r6/album-reuse/MANIFEST.json pins the sha256 of the exact LF bytes and
+# `mg_evidence fixtures e32 --check` (research.r6_e32_fixtures) compares them byte for byte with their regeneration
+tests/fixtures/r6/album-reuse/** -text
+tests/fixtures/r6/album-briefs/** -text

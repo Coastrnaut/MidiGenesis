@@ -9,6 +9,9 @@ bounded real dry run in tests/r6/e31/test_e31_dry_run.cpp. New source for map-li
 simulated studio's own asserts (the fake studio is removed; the recorded calls are the step list's real call plan),
 E31-033 for the step list's brief derivation (Python step-list code, checked by research.r7_equiv_e31), E31-064 for the
 simulated song store (the kept-song count is now E31-060 on the recorded export calls).
+Added check with no old assertion (T023, spec clarification on B = C): E31-BC (planted arm-C links replies equal to
+arm B; asserts the merged MG-937 contract: an ordinary B-C row, `b_c_by_construction` true, no not_estimable record;
+the gap is in equivalence-notes.md). It is not a table row because it maps to no old line.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|

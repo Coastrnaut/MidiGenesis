@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E51", "case": "product-false-positive", "origin": "research.r7_equiv_e51 scenario product-false-positive", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "RESAMPLES": 200, "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]}, "captured_exit": 0, "base": "perfect",
- "files": [
-  {"path": "recorded/call-0194.json", "blob": "e7b2cc6c77c9a6d4.json", "sha256": "e7b2cc6c77c9a6d44c91c49928cf235708b539e3ba0b807117e6d693c5d53d09"}
- ]}

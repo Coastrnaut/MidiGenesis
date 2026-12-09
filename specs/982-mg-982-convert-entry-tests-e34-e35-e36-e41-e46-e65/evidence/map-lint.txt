@@ -1,0 +1,7 @@
+# map-lint (tests/harness/mutation_driver.cmake -DMODE=map-lint) of every assertion map, 2026-12-08, branch feat/mg-979-982-close (a file check, no build)
+e34: assertion map: OK rows=31 declared=31 
+e35: assertion map: OK rows=22 declared=22 
+e36: assertion map: OK rows=24 declared=24 
+e41: assertion map: OK rows=23 declared=23 
+e46: assertion map: OK rows=25 declared=25 
+e65: assertion map: OK rows=13 declared=13 

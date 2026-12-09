@@ -1,0 +1,86 @@
+# Targeted ctest on slot-2 (branch feat/mg-981-982-close at b24c1713e, main b24c1713e, Ninja Release build), 2026-12-08 20:52-21:31 EST, through the test token at below-normal priority:
+# ctest --preset agent-ninja-release --timeout 900 -j 8 -R "^(research\.r6_e(10|60|14|15|26|34|35|36|41|46|65)(_dry_run)?|research\.r7_equiv_e(10|60|14|15|26|34|35|36|41|46|65)(_failing_verdict)?|research\.r6_e15_entry_[1-4]|governance\.r7_residual_python|governance\.r7_tests_no_holdout_names|governance\.r7_recorded_inputs_no_peek)$"
+# (SC-001 of MG-981 and MG-982 plus the equivalence, no-peek and E15 dry-run shard tests; fixture setups evidence.r7_oracle_* pulled in)
+ 1/49 Test #1569: evidence.r7_oracle_e10 ..................   Passed    0.76 sec
+ 2/49 Test #1580: evidence.r7_oracle_e39 ..................   Passed    0.89 sec
+ 3/49 Test #1510: evidence.r7_oracle_runner ...............   Passed    1.76 sec
+ 4/49 Test #1592: evidence.r7_oracle_wave7 ................   Passed    1.76 sec
+ 5/49 Test #1604: evidence.r7_oracle_m8 ...................   Passed    1.80 sec
+ 6/49 Test  #909: research.r6_e46 .........................   Passed    6.01 sec
+ 7/49 Test    #7: governance.r7_tests_no_holdout_names ....   Passed    8.99 sec
+ 8/49 Test  #884: research.r6_e65_dry_run .................   Passed   13.63 sec
+ 9/49 Test  #883: research.r6_e65 .........................   Passed    5.35 sec
+10/49 Test  #940: research.r6_e36 .........................   Passed    7.05 sec
+11/49 Test  #910: research.r6_e46_dry_run .................   Passed   28.59 sec
+12/49 Test  #942: research.r6_e41 .........................   Passed   18.60 sec
+13/49 Test  #935: research.r6_e26 .........................   Passed   21.50 sec
+14/49 Test #1614: research.r7_equiv_e65_failing_verdict ...   Passed    1.13 sec
+15/49 Test  #948: research.r6_e34 .........................   Passed   23.76 sec
+16/49 Test  #914: research.r6_e35 .........................   Passed    5.22 sec
+17/49 Test #1606: research.r7_equiv_e34_failing_verdict ...   Passed    0.90 sec
+18/49 Test #1608: research.r7_equiv_e35_failing_verdict ...   Passed    1.38 sec
+19/49 Test #1616: research.r7_equiv_e46_failing_verdict ...   Passed    1.14 sec
+20/49 Test #1612: research.r7_equiv_e41_failing_verdict ...   Passed    1.41 sec
+21/49 Test #1610: research.r7_equiv_e36_failing_verdict ...   Passed    0.64 sec
+22/49 Test  #913: research.r6_e60 .........................   Passed   39.65 sec
+23/49 Test  #835: governance.r7_residual_python ...........   Passed   43.16 sec
+24/49 Test  #915: research.r6_e35_dry_run .................   Passed    5.21 sec
+25/49 Test #1600: research.r7_equiv_e15_failing_verdict ...   Passed    1.65 sec
+26/49 Test #1602: research.r7_equiv_e26_failing_verdict ...   Passed    0.69 sec
+27/49 Test  #833: governance.r7_recorded_inputs_no_peek ...   Passed   49.92 sec
+28/49 Test #1594: research.r7_equiv_e60_failing_verdict ...   Passed   10.44 sec
+29/49 Test  #941: research.r6_e36_dry_run .................   Passed   14.35 sec
+30/49 Test  #844: research.r6_e14 .........................   Passed   30.06 sec
+31/49 Test #1596: research.r7_equiv_e14_failing_verdict ...   Passed   38.81 sec
+32/49 Test  #897: research.r6_e10 .........................   Passed   84.16 sec
+33/49 Test  #845: research.r6_e15 .........................   Passed   67.02 sec
+34/49 Test  #847: research.r6_e15_entry_2 .................   Passed  1240.01 sec
+35/49 Test  #846: research.r6_e15_entry_1 .................   Passed  1248.07 sec
+36/49 Test  #849: research.r6_e15_entry_4 .................   Passed  1230.82 sec
+37/49 Test #1615: research.r7_equiv_e46 ...................   Passed   25.57 sec
+38/49 Test #1578: research.r7_equiv_e10 ...................   Passed   16.35 sec
+39/49 Test #1611: research.r7_equiv_e41 ...................   Passed   10.57 sec
+40/49 Test #1609: research.r7_equiv_e36 ...................   Passed   15.95 sec
+41/49 Test #1613: research.r7_equiv_e65 ...................   Passed    9.99 sec
+42/49 Test #1605: research.r7_equiv_e34 ...................   Passed    8.37 sec
+43/49 Test #1579: research.r7_equiv_e10_failing_verdict ...   Passed    1.63 sec
+44/49 Test #1607: research.r7_equiv_e35 ...................   Passed    8.08 sec
+45/49 Test  #848: research.r6_e15_entry_3 .................   Passed  1240.55 sec
+46/49 Test #1593: research.r7_equiv_e60 ...................   Passed   17.94 sec
+47/49 Test #1601: research.r7_equiv_e26 ...................   Passed    6.74 sec
+48/49 Test #1595: research.r7_equiv_e14 ...................   Passed   38.77 sec
+49/49 Test #1599: research.r7_equiv_e15 ...................   Passed  969.56 sec
+100% tests passed out of 49
+Total Test time (real) = 2310.04 sec
+
+# OK lines in the run's LastTest.log (count, line):
+1 r6_e10: OK checks=41
+1 r6_e14: OK checks=47
+1 r6_e15: OK checks=353
+4 r6_e15: OK checks=9
+1 r6_e26: OK checks=31
+1 r6_e34: OK checks=42
+1 r6_e35: OK checks=31
+1 r6_e35_dry_run: OK checks=7
+1 r6_e36: OK checks=31
+1 r6_e36_dry_run: OK checks=7
+1 r6_e41: OK checks=35
+1 r6_e46: OK checks=33
+1 r6_e46_dry_run: OK checks=7
+1 r6_e60: OK checks=38
+1 r6_e65: OK checks=23
+1 r6_e65_dry_run: OK checks=7
+1 r7_equiv_e10: OK (124 checks)
+1 r7_equiv_e14: OK (39 checks)
+1 r7_equiv_e15: OK (35 checks)
+1 r7_equiv_e26: OK (51 checks)
+1 r7_equiv_e34: OK (123 checks)
+1 r7_equiv_e35: OK (132 checks)
+1 r7_equiv_e36: OK (125 checks)
+1 r7_equiv_e41: OK (97 checks)
+1 r7_equiv_e46: OK (145 checks)
+1 r7_equiv_e60: OK (34 checks)
+1 r7_equiv_e65: OK (148 checks)
+1 r7_recorded_inputs_no_peek: OK checks=16
+1 r7_residual_python: OK checks=4 conve
+1 r7_tests_no_holdout_names: OK files=15238

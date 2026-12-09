@@ -1,1 +1,0 @@
-main-24 reaches 12.3% on voice.parallel_perfect_rate.

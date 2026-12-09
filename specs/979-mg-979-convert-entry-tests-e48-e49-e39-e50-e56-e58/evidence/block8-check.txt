@@ -1,0 +1,28 @@
+# MG-979 block 8 check (T029), slot-5 branch feat/mg-979-980-close at 641051e9e (main c31358faa merged), 2026-12-09T02:44Z
+
+## block 8 per program (mg_evidence freeze check --root <src>, check id)
+tests/r6/e48/test_e48.cpp: "E48-FRZ"
+tests/r6/e49/test_e49.cpp: "E49-FRZ"
+tests/r6/e39/test_e39.cpp: "E39-FRZ"
+tests/r6/e50/test_e50.cpp: "E50-FRZ"
+tests/r6/e56/test_e56.cpp: "E56-FRZ"
+tests/r6/e58/test_e58.cpp: "E58-FRZ"
+
+## the six programs in the targeted run (each runs its FRZ check; build/s5-t1.log, -j 8, test token)
+Test  #918: research.r6_e56 ........................   Passed   28.86 sec
+Test  #934: research.r6_e39 ........................   Passed   15.33 sec
+Test  #930: research.r6_e48 ........................   Passed  135.45 sec
+Test  #938: research.r6_e50 ........................   Passed  543.52 sec
+Test  #936: research.r6_e49 ........................   Passed  199.07 sec
+Test  #911: research.r6_e58 ........................   Passed   25.83 sec
+
+## mg_evidence freeze check --root <slot> (slot Release build)
+frozen: OK
+exit 0
+sha256 (LF form) of scripts/experiments/frozen.json: 114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77
+
+## git diff --stat main HEAD -- <FR-014 files and deviation-log registration rows> (empty = no diff)
+(end of diff)
+
+## git diff --stat main HEAD -- src include tools (FR-018)
+(end of diff; the D16 constant of amendments/002.md is already on main)

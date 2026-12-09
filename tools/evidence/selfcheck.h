@@ -15,6 +15,7 @@ inline constexpr const char* kSelfcheckSchema = "midigenesis.r6.selfcheck.v1";
 struct SelfcheckOptions {
     std::string phase = "all";
     std::optional<fs::path> devBin, binRoot;
+    std::optional<fs::path> cleanroomRecord;  // E26 arm B: the parent's evidence-build record comes from it (ruling (b))
     std::optional<std::string> probeCmd;  // JSON list (test only, as evidence.py --test-probe-cmd)
     std::optional<fs::path> observer;     // mg_repo_check (default: beside mg_evidence)
 };

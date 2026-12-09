@@ -1,6 +1,6 @@
 # Orchestration equivalence section (Track C report, rows O1-O9; MG-960)
 
-Section status: in-progress
+Section status: complete
 
 The experiment orchestration moved from Python (scripts/experiments/evidence.py, run_experiment.py, studio.py op) into
 `mg_evidence`. The Python stays unchanged as the oracle until group R (MG-963..MG-965) turns it into thin wrappers.
@@ -18,7 +18,7 @@ this file) and is not part of this section.
 MG-954 Part 2 (the reproduce `--track` layer, named MG-994 in the OB merge message) and MG-959b (the reproducibility
 lint) merged at c0eb92a38 (records: specs/954-mg-954-mg-evidence-reproduce/amendments/001.md and
 specs/959-mg-959-mg-evidence-op-new-experiment/amendments/001.md); rows O1, O5 and O7 are written from that evidence.
-Row O9 is `pending` until MG-963 and MG-964 add the wrapper proof (MG-961's skills part is in the row).
+Row O9 was `pending` until MG-963 and MG-964 added the wrapper proof; it is `pass` since 2026-12-08.
 
 ## Inputs and registration
 
@@ -196,11 +196,11 @@ traceback; regular-expression classes are ASCII.
 - **Features**: MG-961 (skills and runbooks call mg_evidence; governance.r7_thin_wrappers report-only; governance.r7_skills_executables), MG-963 and MG-964 (the wrappers themselves, group R)
 - **Inputs**: the runner plant.py root's development entry E93 for the runbook, plan and replay dry paths (P; an E01 dry run takes about 4.5 minutes, MG-961 spec drift note) and one synthetic experiment `demo` in the test's work folder (S); one planted error case per exit code per command path and a planted skill line with an unknown verb (P)
 - **Compared**: per skill step the exit code, stdout and stderr (CRLF read as LF; stderr not compared on exit 1), then the out/r6-operator session trees and the docs/lab/experiments folder by sha256, old (the skill text at 20f04eb27 run with studio.py op and run_experiment.py) against new (the skill text run with mg_evidence op and mg_evidence run), at the same paths one after the other
-- **Revisions**: old skill text and scripts/experiments at 20f04eb27 (captured in tests/r6/operator/skills/old_commands.txt), new this branch (feat/mg-960-961-orch-report); wrappers pending (MG-963/964)
-- **Fields**: identical exit, stdout, stderr and trees on every runbook, r6-plan-experiment, r6-replay-verify and r6-new-experiment step and on all 39 exit-code cases, within tolerance 0, different 0; the skills[].sha256 of new transcript headers is declared (rule 5.3); the wrapper part is pending
+- **Revisions**: old skill text and scripts/experiments at 20f04eb27 (captured in tests/r6/operator/skills/old_commands.txt), new this branch (feat/mg-960-961-orch-report); wrappers: MG-963 (runner-slim.md, studio.py op and run_experiment.py forward to mg_evidence) and MG-964 (evidence-slim.md) on main a8e34a033
+- **Fields**: identical exit, stdout, stderr and trees on every runbook, r6-plan-experiment, r6-replay-verify and r6-new-experiment step and on all 39 exit-code cases, within tolerance 0, different 0; the skills[].sha256 of new transcript headers is declared (rule 5.3); wrapper part: research.r7_runner_slim OK (23 command forms, E02 dev dry run identical, planted 7 and 5; verbose run 2026-12-08), research.r7_evidence_slim and governance.r7_thin_wrappers (enforce, planted wrapper caught) passed in gates GF and GG (2001/2001)
 - **Required cases**: 39 (the exit-code table below: one case per listed code per path)
-- **Verdict**: pending (MG-961's skill paths and per-code cases match; MG-963/964 add the wrapper proof)
-- **Tests**: governance.r7_skills_executables, governance.r6_operator_skills_commands, governance.r7_thin_wrappers (report-only)
+- **Verdict**: pass (MG-961's skill paths and all 39 per-code cases match; MG-963/964 wrapper proof in, gates GF 8c7c48f00 and GG 6123ea6d4)
+- **Tests**: governance.r7_skills_executables, governance.r6_operator_skills_commands, governance.r7_thin_wrappers (enforce), research.r7_runner_slim, research.r7_evidence_slim
 
 Exit-code contract per command path (specs/961-mg-961-skills-call-executables-and-thin-wrapper-check/contracts/
 skill-commands.md; `-` means no path to that code; exit 1 is the catch-all `op.internal` with no command-line path to
@@ -217,6 +217,48 @@ reach it). Every listed case gives the same exit, stdout and stderr in both tool
 | op new-experiment | written | unknown option | - | secret-like argument | name exists | yes |
 | op freeze | frozen | unknown option | no such experiment | secret-like argument | already frozen | yes |
 | run (prereg form) | run.py exit 0 | bad entry path | - | run.py non-zero | not frozen | yes |
+
+| Planted case | Exit | Test | Match |
+|---|---|---|---|
+| op plan: dev entry planned | 0 | governance.r7_skills_executables | yes |
+| op plan: missing --dev-bin | 2 | governance.r7_skills_executables | yes |
+| op plan: bad --clock | 5 | governance.r7_skills_executables | yes |
+| op plan: session exists | 7 | governance.r7_skills_executables | yes |
+| op run: dry run done | 0 | governance.r7_skills_executables | yes |
+| op run: unknown option | 2 | governance.r7_skills_executables | yes |
+| op run: no such session | 3 | governance.r7_skills_executables | yes |
+| op run: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op run: run without a plan | 7 | governance.r7_skills_executables | yes |
+| op status: status of session | 0 | governance.r7_skills_executables | yes |
+| op status: unknown option | 2 | governance.r7_skills_executables | yes |
+| op status: no such session | 3 | governance.r7_skills_executables | yes |
+| op status: bad session name | 5 | governance.r7_skills_executables | yes |
+| op verify: verified dev transcript | 0 | governance.r7_skills_executables | yes |
+| op verify: unknown option | 2 | governance.r7_skills_executables | yes |
+| op verify: no such session | 3 | governance.r7_skills_executables | yes |
+| op verify: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op replay: replayed | 0 | governance.r7_skills_executables | yes |
+| op replay: unknown option | 2 | governance.r7_skills_executables | yes |
+| op replay: no such session | 3 | governance.r7_skills_executables | yes |
+| op replay: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op replay: non-empty --fresh folder | 7 | governance.r7_skills_executables | yes |
+| op report: report | 0 | governance.r7_skills_executables | yes |
+| op report: unknown option | 2 | governance.r7_skills_executables | yes |
+| op report: no such session | 3 | governance.r7_skills_executables | yes |
+| op report: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op new-experiment: written | 0 | governance.r7_skills_executables | yes |
+| op new-experiment: unknown option | 2 | governance.r7_skills_executables | yes |
+| op new-experiment: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op new-experiment: name exists | 7 | governance.r7_skills_executables | yes |
+| op freeze: frozen | 0 | governance.r7_skills_executables | yes |
+| op freeze: unknown option | 2 | governance.r7_skills_executables | yes |
+| op freeze: no such experiment | 3 | governance.r7_skills_executables | yes |
+| op freeze: secret-like argument | 5 | governance.r7_skills_executables | yes |
+| op freeze: already frozen | 7 | governance.r7_skills_executables | yes |
+| run (prereg form): run.py exit 0 | 0 | governance.r7_skills_executables | yes |
+| run (prereg form): bad entry path | 2 | governance.r7_skills_executables | yes |
+| run (prereg form): run.py non-zero | 5 | governance.r7_skills_executables | yes |
+| run (prereg form): not frozen | 7 | governance.r7_skills_executables | yes |
 
 Finding (both tools, not a difference): `op replay` of the runbook and r6-replay-verify sessions on E93 ends
 `replay_mismatch`, field `files` of the runner manifest, because replaying a runner step in the same root writes its

@@ -3,6 +3,8 @@
 # against new (the forwarding evidence.py). One line per case: <id>|<argv, ';'-separated>|<exit>|<kind>[|out]
 # kind: same (both sides exit <exit>), planted (a deliberately wrong expected exit: the driver must report it),
 # new-only (the new side only: a declared change). `out`: stdout is compared too (CRLF read as LF, {SIDE} folded back).
+# `json:k1,k2`: only those top-level stdout JSON keys are compared; `file:<path>`: the sha256 of the written file is
+# compared instead of stdout (MG-964 amendment 001: registry-write, bundle).
 # `{SIDE}` is side-old or side-new (a separate folder per side), `{ROOT}` the repository, `{WORK}` the work folder,
 # `{FIX}` tests/r6/evidence_slim/planted (text inputs), `{PL}` the planted bundles, cycle registry and empty release
 # folder the driver makes in {WORK}/planted. Dev and planted inputs only: never --bin-root, never a registered input,
@@ -15,7 +17,7 @@ check-registry-missing|check;--root;{ROOT};--registry;{WORK}/missing-registry.js
 check-registry-invalid|check;--root;{ROOT};--registry;{FIX}/invalid-registry.json|5|same
 check-registry-cycle|check;--root;{ROOT};--registry;{PL}/cycle-registry.json|5|same
 registry-no-write|registry;--root;{ROOT}|2|same
-registry-write|registry;--write;--root;{ROOT};--registry;{WORK}/{SIDE}-registry.json|0|same|out
+registry-write|registry;--write;--root;{ROOT};--registry;{WORK}/{SIDE}-registry.json|0|same|file:{WORK}/{SIDE}-registry.json
 run-all-plan|run-all;--dry-run;--root;{ROOT}|0|same|out
 run-all-two-builds|run-all;--dry-run;--bin-root;{WORK}/a;--dev-bin;{WORK}/b;--root;{ROOT}|2|same
 run-all-resume-conflict|run-all;--resume;{WORK}/r;--dry-run;--root;{ROOT}|2|same
@@ -24,7 +26,7 @@ run-all-only|run-all;--dry-run;--only;E99;--root;{ROOT}|2|same
 run-all-no-build|run-all;--root;{ROOT};--out;{WORK}/{SIDE}-run|2|same
 bundle-no-target|bundle|2|same
 bundle-missing|bundle;{WORK}/no-run|3|same
-bundle|bundle;{ROOT}/tests/r6/pipeline/bundle/fixture-run;--out;{WORK}/{SIDE}.zip|0|same|out
+bundle|bundle;{ROOT}/tests/r6/pipeline/bundle/fixture-run;--out;{WORK}/{SIDE}.zip|0|same|json:content_root,files,outcome,run_id,schema
 verify|verify;{WORK}/{SIDE}.zip|0|same|out
 verify-missing|verify;{WORK}/no-bundle.zip|3|same
 verify-invalid|verify;{PL}/invalid-bundle.zip|3|same
@@ -52,7 +54,7 @@ claims-usage|claims|2|same
 claims-holm|claims;holm;--root;{ROOT};--out;{WORK}/{SIDE}-claims|0|same
 tables-missing-family|tables;--root;{ROOT};--out;{WORK}/{SIDE}-tables;--family-table;{WORK}/no-family.json|3|same
 drift-missing|drift-check;--manuscript;{WORK}/no-manuscript.md|3|same
-drift-planted|drift-check;--manuscript;{FIX}/drifted-manuscript.md;--tables;{PL}/empty-release|0|same
+drift-planted|drift-check;--manuscript;{FIX}/drifted-manuscript.md;--tables;{PL}/empty-release|3|same
 reproduce-usage|reproduce|2|same
 release-usage|release|2|same
 release-assemble-no-build|release;assemble;--root;{ROOT};--out;{WORK}/{SIDE}-release|2|same

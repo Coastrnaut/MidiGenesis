@@ -1,0 +1,26 @@
+# MG-982 E41 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake, run with
+# MG_R7_ORACLE_RUNNER set to the runner oracle export for the old side's validate). Old side: a copy of the old test
+# (no studio binaries, so its dry run skips) with one literal changed: a planted run() call put back to the clean run(),
+# a planted value put back to the clean one, or one expected value changed. New side: the he-style program
+# (tests/r6/he/he_entry.h) has only --mutate <check id>[,<id>], which inverts the verdict of the check that asserts the
+# same thing. Both sides must fail every mutation. Groups (test_e41.assertion-map.md): one, analysis.
+copy: tests/r6/e41,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md
+e41-base|baseline||||
+# group analysis: old 143 (US1-1 every declared pair holds) expects 13 held; new E41-005 inverted
+analysis-inv-1|mutation|tests/r6/e41/test_e41.py|pr["held"] == 12|pr["held"] == 13|--mutate E41-005
+# group analysis (import check): old 180 also bans json, which the oracle analysis imports; new E41-016 inverted
+analysis-inv-2|mutation|tests/r6/e41/test_e41.py|"asyncio", "ssl"},|"asyncio", "ssl", "json"},|--mutate E41-016
+# planted violation: old 156 sees support and no violation; new E41-009 inverted
+violation-plant|mutation|tests/r6/e41/test_e41.py|run(violate=("rhythm.c", "time_shift:bars"))|run()|--mutate E41-009
+# planted canary not flagged: old 161 sees support; new E41-010 inverted
+canary-unflagged-plant|mutation|tests/r6/e41/test_e41.py|run(canary_flagged=False)|run()|--mutate E41-010
+# planted skipped metric: old 163 sees support; new E41-011 inverted
+skipped-plant|mutation|tests/r6/e41/test_e41.py|run(skipped=["melody.x"])|run()|--mutate E41-011
+# planted unchecked pair: old 165 sees 0 unchecked and 12 held; new E41-012 inverted
+unchecked-plant|mutation|tests/r6/e41/test_e41.py|run(unchecked=("melody.d", "transpose"))|run()|--mutate E41-012
+# planted engine fail: the planted verdict put back to holds, old 170 sees support; new E41-013 inverted
+engine-fail-plant|mutation|tests/r6/e41/test_e41.py|"verdict": "fails",|"verdict": "holds",|--mutate E41-013
+# planted missing command: old 173 sees support; new E41-014 inverted
+missing-command-plant|mutation|tests/r6/e41/test_e41.py|run(catalog=False)|run()|--mutate E41-014
+# planted canary crash: old 175 sees no exclusion and support; new E41-015 inverted
+crash-canary-plant|mutation|tests/r6/e41/test_e41.py|run(crash="canary")|run()|--mutate E41-015

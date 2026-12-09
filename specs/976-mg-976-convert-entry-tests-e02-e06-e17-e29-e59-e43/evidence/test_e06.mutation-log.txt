@@ -1,0 +1,8 @@
+case e06-base kind=baseline old=pass new=pass agree=yes
+case cases-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case calls-inv-1 kind=mutation old=fail new=fail agree=yes
+case e06-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7

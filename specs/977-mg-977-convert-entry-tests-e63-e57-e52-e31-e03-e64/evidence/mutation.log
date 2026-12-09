@@ -1,0 +1,34 @@
+# MG-977 mutation run (MG-966 driver via specs/976-.../evidence/entry-mutation-run.cmake), branch feat/mg-976-978-close at 4a1ffd19c, 2026-12-08T23:20Z
+## e63
+case e63-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-3 kind=mutation old=fail new=fail agree=yes
+case e63-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6
+## e57
+case e57-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=2
+## e52
+case e52-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+## e31
+case e31-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+## e03
+case e03-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+## e64
+case e64-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+mutation run: OK cases=20 entries=6

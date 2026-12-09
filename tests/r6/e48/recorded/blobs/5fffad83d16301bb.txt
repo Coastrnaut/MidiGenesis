@@ -1,1 +1,0 @@
-In main-14, the song.section_contrast figure of 0.19 is located in bars 25-32.

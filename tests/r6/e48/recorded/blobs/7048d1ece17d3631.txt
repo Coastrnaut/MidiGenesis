@@ -1,1 +1,0 @@
-main-20 reaches 69.2% on form.repeated_block_coverage.

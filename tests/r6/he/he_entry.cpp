@@ -219,9 +219,13 @@ void Run::setOverrides(const std::string& jsonText) {
 }
 
 std::string Run::relFromOut(const fs::path& p) const {
+    // A path on another drive has no relative form (fs::relative gives an empty path, which the entry would read as
+    // the run folder itself): give the absolute path then; the entry joins runDir / root, so an absolute root stands.
+    // windows-ci keeps the checkout on D: and the work folders in TEMP on C: (research.r6_e05, run 48192522761).
     std::error_code ec;
-    const fs::path r = fs::relative(fs::absolute(p, ec), fs::absolute(out_, ec), ec);
-    return generic(r);
+    const fs::path abs = fs::absolute(p, ec);
+    const fs::path r = fs::relative(abs, fs::absolute(out_, ec), ec);
+    return generic(ec || r.empty() ? abs : r);
 }
 
 hb::EvidenceRun Run::evidence(std::vector<std::string> args, double timeoutSeconds) const {

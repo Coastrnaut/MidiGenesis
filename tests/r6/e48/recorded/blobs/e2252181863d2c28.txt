@@ -1,1 +1,0 @@
-The repeated-block coverage of main-08 measures 0.615.

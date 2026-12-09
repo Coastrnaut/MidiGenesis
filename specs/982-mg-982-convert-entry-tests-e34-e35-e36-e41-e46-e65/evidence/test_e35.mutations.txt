@@ -1,0 +1,37 @@
+# MG-982 E35 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). E35 is not parked
+# (tasks.md T013 done: C37 is on main). Old side: a copy of the old test (no studio binaries, so its bounded dry run
+# skips) with one literal changed. New side: the entry_run-style program (tests/harness/entry_run.h) reads
+# --mg-evidence and --repo (not --evidence and --src), so every line passes them (Windows file name of mg_evidence),
+# and its mutation hooks are the group hooks --mutate e35_primary-inv-1 and e35_offline-inv-1 plus, since MG-982 T036,
+# the per-check --mutate <check id>. Both sides must fail every mutation.
+# Groups (test_e35.assertion-map.md): one, analysis.
+# Planted cases (MG-982 T036/T029): every old planted run() case of the analysis group is a case below. Old side:
+# the planted literal changed in the copy of the old test (each occurs once; the change makes its check fail).
+# New side: `--mutate E35-NN`, the per-check inversion of tests/harness/entry_run.h (setMutate/check), of the
+# check that maps that old site (test_e35.assertion-map.md). Both sides must fail. The dry-run group (E35D-*) has
+# no case: the old side runs without studio binaries, so its bounded dry run skips and cannot fail; the new
+# r6_e35_dry_run takes `--mutate E35D-NN` for a gate-round run with the slot binaries. e35_offline-inv-1 stays
+# unused: it bans json, and scripts/experiments/e35/analysis.py has no import line, so E35-OFFLINE still passes.
+copy: tests/r6/e35,tests/r6/runner,scripts/experiments
+e35-base|baseline||||--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@
+# group analysis: the clean report gets one extra-field false pass on song.notes/mcp (tools[3]); old 124 (US1-1 support)
+# sees contrary; new E35-02 sees contrary through e35_primary-inv-1 (the same plant)
+analysis-inv-1|mutation|tests/r6/e35/test_e35.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(rep=(lambda r: r["tools"][3]["classes"].update(extra_field=cls(4, 0, fp=1)) or r)(report()))  # US1-1|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate e35_primary-inv-1
+# planted case E35-10: old 150 sees extra_field_false_passes 2, not 1; new E35-10 inverted
+analysis-plant-extra-fp|mutation|tests/r6/e35/test_e35.py|rep["tools"][3]["classes"]["extra_field"] = cls(4, 0, fp=1)|rep["tools"][3]["classes"]["extra_field"] = cls(4, 0, fp=2)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-10
+# planted case E35-11: old 156 sees false_passes 1, not 2; new E35-11 inverted
+analysis-plant-wrong-type|mutation|tests/r6/e35/test_e35.py|rep["tools"][1]["classes"]["wrong_type"] = cls(4, 0, fp=2)|rep["tools"][1]["classes"]["wrong_type"] = cls(4, 0, fp=1)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-11
+# planted case E35-12: exit 0 with no report is no crash: old 159 sees not_estimable, not contrary; new E35-12 inverted
+analysis-plant-crash|mutation|tests/r6/e35/test_e35.py|res, sim, _ = run(code=3221225477, rep=None)|res, sim, _ = run(code=0, rep=None)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-12
+# planted case E35-13: a clean report instead of the timeout: old 164 sees support; new E35-13 inverted
+analysis-plant-timeout|mutation|tests/r6/e35/test_e35.py|sim2 = Sim(Path(td), (None, None))|sim2 = Sim(Path(td), (0, report()))|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-13
+# planted case E35-14: a clean report instead of the refusal: old 167 sees support; new E35-14 inverted
+analysis-plant-usage|mutation|tests/r6/e35/test_e35.py|res, _, _ = run(code=2, rep={"error": "usage"})|res, _, _ = run(code=0, rep=report())|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-14
+# planted case E35-15: no tool removed: old 171 sees support and no missing_in_app row; new E35-15 inverted
+analysis-plant-missing-in-app|mutation|tests/r6/e35/test_e35.py|t["name"] != "song_notes"|t["name"] != "no_such_tool"|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-15
+# planted case E35-16: no disagreement planted: old 178 sees an empty path_disagreements list; new E35-16 inverted
+analysis-plant-path-disagreement|mutation|tests/r6/e35/test_e35.py|rep["tools"][2]["classes"]["boundary"] = cls(4, 4, accepted=3, fr=1)|rep["tools"][2]["classes"]["boundary"] = cls(4, 4)|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-16
+# planted case E35-18: the in-app song_notes entry generates 5 inputs: old 194 sees a fuzzed cell and support; new E35-18 inverted
+analysis-plant-unfuzzed|mutation|tests/r6/e35/test_e35.py|{k: cls(0, 0) for k in CLASSES}|{k: cls(1, 0) for k in CLASSES}|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-18
+# planted case E35-19: the false-pass entry lands on an offered path: old 203 sees a fuzzed song.plan/in_app cell counted, contrary; new E35-19 inverted
+analysis-plant-not-offered|mutation|tests/r6/e35/test_e35.py|extra = tool("song_plan", "mcp")|extra = tool("song_plan", "in_app")|--mg-evidence @BIN@/mg_evidence.exe --repo @SRC@ --mutate E35-19

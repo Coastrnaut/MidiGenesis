@@ -1,0 +1,9 @@
+case e56-base kind=baseline old=pass new=pass agree=yes
+case default-plant kind=mutation old=fail new=fail agree=yes
+case wrong-key-plant kind=mutation old=fail new=fail agree=yes
+case count-differs-plant kind=mutation old=fail new=fail agree=yes
+case refuse-plant kind=mutation old=fail new=fail agree=yes
+case crash-plant kind=mutation old=fail new=fail agree=yes
+case sources-absent-plant kind=mutation old=fail new=fail agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8

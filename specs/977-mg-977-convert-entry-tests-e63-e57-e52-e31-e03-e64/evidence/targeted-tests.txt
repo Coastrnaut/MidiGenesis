@@ -1,0 +1,24 @@
+# MG-977 targeted tests (owner rule 2026-12-07, cycle-time rule 2; lead instruction): after git merge main (fcc9bc4e4, merge 6d14264dc), Release Ninja build, ctest -R '^(research\.r6_e[0-9]+(_dry_run)?|research\.r7_equiv_e[0-9]+|governance\.|docs\.)' -j 8 --timeout 900 through the test token; then the 7 failures fixed (737f94a7c, c2e5f1663) and rerun at c2e5f1663.
+## first run (520 tests incl. oracle fixtures)
+99% tests passed, 7 tests failed out of 520
+	820 - governance.r6_corpus_census (Skipped)
+	823 - governance.r6_critique_stored_corpus (Skipped)
+	1213 - governance.r6_pin_manifest (Failed)               governance r6
+	1541 - research.r7_equiv_e51 (Failed)                    research
+	1542 - research.r7_equiv_e51_failing_verdict (Failed)    research
+	1550 - research.r7_equiv_e42 (Failed)                    research
+	1551 - research.r7_equiv_e42_failing_verdict (Failed)    research
+	1553 - research.r7_equiv_e47 (Failed)                    research
+	1554 - research.r7_equiv_e47_failing_verdict (Failed)    research
+## rerun of the failures after the fixes
+ 1/10 Test #1552: evidence.r7_oracle_e47 ..................   Passed    0.18 sec
+ 2/10 Test #1549: evidence.r7_oracle_e42 ..................   Passed    0.22 sec
+ 3/10 Test #1540: evidence.r7_oracle_e51 ..................   Passed    0.23 sec
+ 4/10 Test #1554: research.r7_equiv_e47_failing_verdict ...   Passed    1.20 sec
+ 5/10 Test #1542: research.r7_equiv_e51_failing_verdict ...   Passed   16.62 sec
+ 6/10 Test #1553: research.r7_equiv_e47 ...................   Passed   20.30 sec
+ 7/10 Test #1541: research.r7_equiv_e51 ...................   Passed   36.46 sec
+ 8/10 Test #1551: research.r7_equiv_e42_failing_verdict ...   Passed   94.48 sec
+ 9/10 Test #1550: research.r7_equiv_e42 ...................   Passed   99.62 sec
+10/10 Test #1213: governance.r6_pin_manifest ..............   Passed  238.85 sec
+100% tests passed out of 10

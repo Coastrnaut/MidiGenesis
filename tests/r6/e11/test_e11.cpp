@@ -28,6 +28,10 @@ const char* const kRankers[] = {"pareto", "composite", "chebyshev", "sweep"};
 // call and the four rank calls in RANKERS order.
 int rankCall(int pool, int ranker) { return 3 + 5 * pool + ranker; }
 
+// Old sites with no new assertion: the simulated studio's check() stub and its call-shape assert (no assertion of the
+// test's own, fake studio removed; MG-980 T037).
+[[maybe_unused]] const char* const kRetired[] = {"E11-sim-039", "E11-sim-046"};
+
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
 
@@ -84,6 +88,25 @@ void censusBlock(mgh::Report& r, const r7e::Args& a) {
     r.check(listed == 12 && seeds.size() == 12, "E11-004",
             "blocks a and b of one song use distinct seeds: " + std::to_string(seeds.size()) + " of " +
                 std::to_string(listed));
+    // U-step (old lines 158-160, "blocks a and b of one song use 64 distinct seeds"): the registered pool design from
+    // `entry step --step pools` (no overrides; a pure read of the constants): 48 pools of 32, main-01's two pools 64
+    // distinct seeds.
+    const auto pr = e.build("census", "pools-step");
+    const Envelope st = e.evidence({"entry", "step", "--entry", "E11", "--step", "pools", "--run", pr.string(), "--mode", "dry"});
+    const std::size_t nPools = st.count("/result/result/pools");
+    bool sized = nPools == 48;
+    std::set<std::string> main01;
+    std::size_t main01Pools = 0;
+    for (std::size_t i = 0; i < nPools; ++i) {
+        const std::string pp = "/result/result/pools/" + std::to_string(i);
+        sized = sized && st.count(pp + "/seeds") == 32;
+        if (st.str(pp + "/song") != "main-01") continue;
+        ++main01Pools;
+        for (const auto& x : st.strings(pp + "/seeds")) main01.insert(x);
+    }
+    r.check(st.exit == 0 && sized && main01Pools == 2 && main01.size() == 64, "E11-005",
+            "entry step pools: 48 pools of 32; blocks a and b of main-01 use 64 distinct seeds: " +
+                std::to_string(main01.size()) + " " + st.brief());
     r.check(rr(res, "outcome") == "support" && res.integer("/result/result/primary/n_pools") == 4 &&
                 res.count("/result/result/coverage") == 16 && notObserved(res).empty(),
             "E11-010", "US1-1 complete census: " + rr(res, "outcome") + " " + rr(res, "reason"));

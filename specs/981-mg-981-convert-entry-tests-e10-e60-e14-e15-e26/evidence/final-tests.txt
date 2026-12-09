@@ -1,0 +1,18 @@
+# Final targeted run (cycle-time rule 2) on slot-2, feat/mg-981-982-close at 178a3f3df (main c31358faa merged, tests/r6/e10/test_e10.py deleted), 2026-12-08 23:15-23:55 EST, through the test token at below-normal priority:
+# ctest --preset agent-ninja-release --timeout 900 -j 8 -R "^(governance\.|docs\.|research\.r6_e(10|60|14|15|26|34|35|36|41|46|65)(_dry_run)?$|research\.r7_equiv_e(...)(_failing_verdict)?$|.*honesty)" (all governance and docs tests, the feature programs and dry runs, the equivalence harnesses; the E15 shards research.r6_e15_entry_1..4 ran in evidence/targeted-tests.txt and nothing they read changed since)
+100% tests passed out of 393
+Total Test time (real) = 982.99 sec
+# 4 tests skipped by their own skip condition (e.g. governance.r6_corpus_census), none failed.
+
+## SC-001 and SC-007: fixture-fed run time per entry (this run)
+- research.r6_e10 ...................................   Passed   29.90 sec
+- research.r6_e60 ...................................   Passed    8.86 sec
+- research.r6_e26 ...................................   Passed    4.34 sec
+- research.r6_e14 ...................................   Passed   10.72 sec
+- research.r6_e15 ...................................   Passed   45.25 sec
+- governance.r7_residual_python .....................   Passed   15.68 sec
+
+## Post-merge rerun after the final `git merge main` (0bd3b2e41, main 227f74615: test and docs changes of other features, honesty-reasons.json, experiments.cmake), reconfigured and rebuilt, 2026-12-09 EST
+# ctest --preset agent-ninja-release --timeout 900 -j 8 -R "^(governance\.|docs\.|research\.r6_e(10|26|60|14|34|35|36|41|46|65)$|research\.r7_equiv_e(10|26)$)"
+100% tests passed out of 368
+Total Test time (real) = 500.16 sec

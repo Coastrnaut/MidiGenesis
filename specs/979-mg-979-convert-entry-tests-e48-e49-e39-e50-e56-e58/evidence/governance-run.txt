@@ -1,0 +1,27 @@
+# MG-979 T033 governance and SC-001 run, slot-5 branch feat/mg-979-980-close (main c31358faa merged), 2026-12-08 21:00-21:35 EST
+# ctest --preset agent-ninja-release -j 8 --timeout 900 (test token, below-normal) while gate MG-963 ran with -j 24; the three
+# timeouts of the first run were load timeouts (no FAIL line, every check still running); the rerun at -j 4 passed them
+## first run
+Test  #918: research.r6_e56 ........................   Passed   28.86 sec
+Test  #931: research.r6_e48_dry_run ................   Passed   27.30 sec
+Test  #934: research.r6_e39 ........................   Passed   15.33 sec
+Test  #930: research.r6_e48 ........................   Passed  135.45 sec
+Test  #835: governance.r7_residual_python ..........   Passed  141.06 sec
+Test    #6: governance.r7_test_oracle_allowlist ....***Timeout 121.83 sec
+Test  #939: research.r6_e50_dry_run ................   Passed  341.75 sec
+Test  #834: governance.r7_fixture_regeneration .....   Passed   63.22 sec
+Test  #938: research.r6_e50 ........................   Passed  543.52 sec
+Test  #912: research.r6_e58_dry_run ................   Passed   37.24 sec
+Test  #919: research.r6_e56_dry_run ................   Passed   34.85 sec
+Test  #937: research.r6_e49_dry_run ................   Passed   42.31 sec
+Test  #936: research.r6_e49 ........................   Passed  199.07 sec
+Test  #911: research.r6_e58 ........................   Passed   25.83 sec
+Test    #7: governance.r7_tests_no_holdout_names ...   Passed   55.65 sec
+## rerun of the timed-out governance test
+Test    #6: governance.r7_test_oracle_allowlist ...   Passed   17.49 sec
+## file checks
+git diff --stat main HEAD -- src include tools: 0 lines (empty; the D16 constant of amendments/002.md is on main)
+git grep r6-holdout in tests/r6/{e48,e49,e39,e50,e56,e58}:
+tests/r6/e48/test_e48.py:5:statements and two songs (a dry run, never of record). Offline only; out/r6-holdout is never read."""
+(only the kept old tests/r6/e48/test_e48.py docstring, a never-read statement; amendments/004.md)
+E49 capture seed on run_seeds: none (equivalence-notes.md; E49-S01 capture-seed rule check passes in research.r6_e49 above)

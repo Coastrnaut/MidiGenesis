@@ -131,6 +131,11 @@ function(make_bin dir)
         file(MAKE_DIRECTORY "${dir}/${cfg}")
         file(COPY_FILE "${STANDIN}" "${dir}/${cfg}/${CLI_NAME}")
         file(COPY_FILE "${PLANT}/version.json" "${dir}/${cfg}/version.json")
+        if(cfg STREQUAL "release")  # MG-769 amendment 001 (FZ-01 F3): the frozen folder holds the tool and its poller
+            get_filename_component(_tool_dir "${EXE}" DIRECTORY)
+            file(COPY_FILE "${EXE}" "${dir}/release/mg_evidence${_standin_ext}")
+            file(COPY_FILE "${_tool_dir}/mg_evidence_poll${_standin_ext}" "${dir}/release/mg_evidence_poll${_standin_ext}")
+        endif()
     endforeach()
 endfunction()
 
@@ -214,6 +219,20 @@ function(plant_preflight case root bin argsvar)
         message(FATAL_ERROR "r7_runner: unknown case ${case}")
     endif()
     git_commit("${root}")
+    # MG-769 amendment 001 (FZ-01 F3): the record on disk names this case's frozen folder. The planted commit stays the
+    # pinned tree (the .cpp and .py sides differ in that path only), so the record is marked skip-worktree and git
+    # status stays clean; both runners read the record from disk.
+    set(_rec "${root}/docs/lab/engineering/rounds/round6/evidence-build.json")
+    if(args MATCHES "--bin-root" AND EXISTS "${_rec}")
+        file(READ "${_rec}" _t)
+        string(JSON _t SET "${_t}" bin_root "\"${bin}\"")
+        file(WRITE "${_rec}" "${_t}\n")
+        execute_process(COMMAND "${GIT}" -C "${root}" update-index --skip-worktree
+                                "docs/lab/engineering/rounds/round6/evidence-build.json" RESULT_VARIABLE _sw OUTPUT_QUIET ERROR_QUIET)
+        if(NOT _sw EQUAL 0)
+            message(FATAL_ERROR "r7_runner: skip-worktree failed in ${root}")
+        endif()
+    endif()
     if(dirty)
         file(WRITE "${root}/untracked.txt" "planted\n")
     endif()
@@ -258,7 +277,11 @@ if("preflight" IN_LIST CASES)
                  p_fallback_unvalidated p_mock p_registered_pass p_rules p_record_missing p_version_mismatch p_not_json
                  p_cli_missing p_cfg_missing p_two_cfgs p_fixture p_dirty)
         plant_preflight(${case} "${WORK}/${case}.cpp" "${WORK}/${case}.cpp.bin" args)
-        execute_process(COMMAND "${EXE}" preflight --root "${WORK}/${case}.cpp" ${args} RESULT_VARIABLE rc OUTPUT_VARIABLE so
+        set(tool "${EXE}")  # a registered preflight runs the frozen folder's copy (MG-769 amendment 001, FZ-01 F3)
+        if(EXISTS "${WORK}/${case}.cpp.bin/release/mg_evidence${_standin_ext}")
+            set(tool "${WORK}/${case}.cpp.bin/release/mg_evidence${_standin_ext}")
+        endif()
+        execute_process(COMMAND "${tool}" preflight --root "${WORK}/${case}.cpp" ${args} RESULT_VARIABLE rc OUTPUT_VARIABLE so
                         ERROR_VARIABLE se)
         set(cpp "exit=${rc}\n${so}${se}")
         normalise(cpp)

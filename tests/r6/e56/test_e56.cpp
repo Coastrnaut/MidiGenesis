@@ -45,7 +45,8 @@ void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir)
     const auto doc = r7e::parse(mgh::readBytes(a.recorded / "roots" / (name + ".json")));
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
-        if (const auto* s = f.find("src")) bytes = r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")));
+        if (const auto* s = f.find("src"))
+            bytes = r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")));
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / r7e::text(f.find("blob"))), "@WORK@",
                                           dir.generic_string()),
@@ -61,7 +62,7 @@ void rootRows(mgh::Report& r, const r7e::Args& a, const std::string& id) {
         const auto doc = r7e::parse(mgh::readBytes(de.path()));
         for (const auto& f : doc.find("files")->items) {
             ++rows;
-            const bool ok = f.find("src") ? mgh::sha256Hex(r7e::recordedSource(a.src / f.find("src")->text,
+            const bool ok = f.find("src") ? mgh::sha256Hex(r7e::recordedSource(r7e::srcFile(a, f.find("src")->text),
                                                                        r7e::text(f.find("sha256")))) == r7e::text(f.find("sha256"))
                                           : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / r7e::text(f.find("blob"))) ==
                                                                   r7e::text(f.find("sha256"));
@@ -275,5 +276,11 @@ MG_TEST_MAIN_ARGS(r6_e56, int argc, char** argv) {
     conditionBlocks(r, a);
     sourceBlock(r, a);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E56-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

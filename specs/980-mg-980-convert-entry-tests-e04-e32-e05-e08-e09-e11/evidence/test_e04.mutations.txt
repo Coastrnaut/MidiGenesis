@@ -1,0 +1,32 @@
+# MG-980 E04 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of
+# the old test (simulated studio, no studio binaries, so the bounded real run and the dry run skip) with one planted
+# input literal changed. New side: the converted r7e-style test with the same change through --case-alias (the recorded
+# run of the unplanted case built in place of the planted one) or --plant-override. Both sides must fail every mutation.
+# Not expressible: the catalog plant of old line 174 (new E04-060 writes its planted catalog reply in the test code,
+# test_e04.cpp:207, so no alias or override reaches it). The noisy plant of old line 148 is not observed by any old
+# assertion (removing it passes old lines 150-161); its inverse is case noisy-plant (noise added to the all-found run).
+copy: tests/r6/e04,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main,tests/fixtures/mgl/genres
+e04-base|baseline||||
+# old 164 fails (a noisy song gives per-song recall below 1, no limit p); new E04-020 fails (found-noisy has no limit-p note).
+noisy-plant|mutation|tests/r6/e04/test_e04.py|res, _, _ = run()|res, _, _ = run(noisy=("main-05", "main-06"))|--case-alias all-found=found-noisy
+# old 168 fails (no missed type, falsifier_types empty); new E04-030 fails (found-noisy names no falsifier type).
+missed-type-plant|mutation|tests/r6/e04/test_e04.py|res, _, _ = run(miss=("ornament",), noisy=("main-07",))|res, _, _ = run(noisy=("main-07",))|--case-alias missed-type=found-noisy
+# old 172 fails (nothing missed: support, not contrary); new E04-032 fails (found-noisy is support).
+three-missed-plant|mutation|tests/r6/e04/test_e04.py|res, _, _ = run(miss=("ornament", "fragment", "augment"), noisy=("main-07",))|res, _, _ = run(noisy=("main-07",))|--case-alias three-missed=found-noisy
+# old 180 fails (no related flag: sensitivity k 0, related_flags empty); new E04-034 fails (found-noisy carries no flag).
+related-flag-plant|mutation|tests/r6/e04/test_e04.py|res, sim, cj = run(related_flag=True, noisy=("main-05",))|res, sim, cj = run(noisy=("main-05",))|--case-alias related-flag=found-noisy
+# old 185 fails (no crash: 672 cases, nothing excluded); new E04-036 fails (found-noisy has 672 cases, no exclusion).
+crash-plant|mutation|tests/r6/e04/test_e04.py|res, sim, _ = run(crash=("main-04-augment-L3",), noisy=("main-05",))|res, sim, _ = run(noisy=("main-05",))|--case-alias crash=found-noisy
+# old 193 fails (no refused planting listed); new E04-040 fails (found-noisy lists no refused planting).
+refused-plant|mutation|tests/r6/e04/test_e04.py|res, sim, cj = run(refuse=refused, noisy=("main-05",))|res, sim, cj = run(noisy=("main-05",))|--case-alias refused=found-noisy
+# old 202 fails (the crash run keeps 672 cases, so its primary differs from the refused run's 670); new E04-044 fails
+# (the found-noisy primary differs from the refused primary).
+crash-refused-plant|mutation|tests/r6/e04/test_e04.py|crashed, _, _ = run(crash=refused, noisy=("main-05",))|crashed, _, _ = run(noisy=("main-05",))|--case-alias crash-refused=found-noisy
+# old 223 fails (no flagged negative: k 0); new E04-050 fails (found-noisy has no source-c negatives; no recorded case
+# carries the loader without flags, so the alias removes both plants of the case).
+neg-flag-plant|mutation|tests/r6/e04/test_e04.py|res, _, cj = run(noisy=("main-05",), neg_flag=0.3)|res, _, cj = run(noisy=("main-05",))|--case-alias source-c=found-noisy
+# old 223 fails (the patched loader returns no plan: source c not estimable, no primary view); new E04-050 fails
+# (found-noisy: MG-286 absent, 336 negatives, no corpus read).
+mg286-loader-plant|mutation|tests/r6/e04/test_e04.py|mod.mg286_plans = lambda root:|mod.mg286_plans = lambda root: [] and|--case-alias source-c=found-noisy
+# Group analysis (the only group of the map): old 128 inverted; new E04-001 fails (describe reports LEVELS 1,2,3).
+analysis-inv-1|mutation|tests/r6/e04/test_e04.py|mod.LEVELS == [1, 2, 3, 4]|mod.LEVELS != [1, 2, 3, 4]|--plant-override LEVELS=[1,2,3]

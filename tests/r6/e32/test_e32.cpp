@@ -26,10 +26,12 @@ namespace {
 using r7e::Envelope;
 namespace fs = std::filesystem;
 
-// Old sites with no new assertion: the oracle-only checks of the old test (the E32 folds equal the E04 module's folds,
-// now the describe constants; the runner's oracle validate(), now `freeze result-p`; chore C35's byte comparison of
-// result.json with and without the module constant, which has no Python module left to strip).
-[[maybe_unused]] const char* const kRetired[] = {"E32-folds-e04-module", "E32-c35-stripped-module"};
+// Old sites with no new assertion: the oracle-only checks of the old test (the runner's oracle validate(), now `freeze
+// result-p`; chore C35's stripped copy of the Python module, which has no module left to strip: the old-vs-new byte
+// comparison with RESAMPLES 200 on both sides is research.r7_equiv_e32's, and E32-C35 checks that the declared reason
+// never enters the result) and the old simulated studio's check() stub and the old file's expect() helper (no assertion
+// of their own, MG-980 T037). The E32 folds equal the E04 folds is E32-003 (MG-980 T038).
+[[maybe_unused]] const char* const kRetired[] = {"E32-c35-stripped-module", "E32-sim-078", "E32-sim-194"};
 const char* const kTypes[] = {"exact", "transpose", "re_rhythm", "inner_voice", "section_transplant"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
@@ -38,6 +40,25 @@ double rn(const Envelope& e, const std::string& p) { return e.num("/result/resul
 bool close(double a, double b, double tol = 1e-9) { return std::fabs(a - b) <= tol; }
 
 Envelope runCase(const r7e::Args& a, const std::string& name) { return r7e::rootedEntry(a, "E32", name).run(name, "out"); }
+
+// R-surface (old line 216, "E32 folds equal the E04 folds"): the folds of an E32 result against the folds of an E04
+// result, both computed by `mg_evidence entry analyze` (E04 on its own recorded all-found case,
+// the extracted tests/r6/e04/recorded.tar.gz), never a copied list.
+void foldsBlock(mgh::Report& r, const r7e::Args& a, const Envelope& res) {
+    r7e::Args b = a;
+    b.recorded = a.recorded.parent_path() / "e04";  // the extracted E04 recorded inputs beside E32's
+    b.work = a.work / "e04-folds";
+    b.plants.clear();
+    b.aliases.clear();
+    const Envelope e04 = r7e::rootedEntry(b, "E04", "all-found").run("all-found", "out");
+    const std::vector<std::string> fa = res.strings("/result/result/secondary/folds/A");
+    const std::vector<std::string> fb = res.strings("/result/result/secondary/folds/B");
+    const std::vector<std::string> cal = e04.strings("/result/result/secondary/folds/calibration");
+    const std::vector<std::string> test = e04.strings("/result/result/secondary/folds/test");
+    r.check(e04.exit == 0 && fa.size() == 12 && fb.size() == 12 && fa == cal && fb == test, "E32-003",
+            "E32 folds equal the E04 folds (A = calibration, B = test): A " + r7e::join(fa) + " B " + r7e::join(fb) +
+                "; E04 " + e04.brief());
+}
 
 // The old test's catalog(drop): the complete route, a command or one parameter removed, or ('enum', t) a transform.
 std::string catalog(const std::string& dropCmd, const std::string& dropParam) {
@@ -177,6 +198,11 @@ void supportBlock(mgh::Report& r, const r7e::Args& a) {
     const std::string text = result ? r7e::dump(*result) : std::string();
     r.check(!text.empty() && !contains(text, e.args().src.generic_string()) && !contains(text, res.run.generic_string()),
             "E32-032", "no temporary absolute path in the result (FR-013)");
+    // Chore C35: the declared raw-table reason is a describe constant for the manifest only; it never enters result.json.
+    const std::string why = e.describe().str("/result/constants/RAW_TABLE_NOT_REPRESENTABLE/value");
+    r.check(!why.empty() && !text.empty() && !contains(text, why), "E32-C35",
+            "C35: the declared raw-table reason does not enter the result");
+    foldsBlock(r, a, res);
     int plants = 0;
     bool related = false;
     for (const auto& row : r7e::Entry::listing(res.run)) {

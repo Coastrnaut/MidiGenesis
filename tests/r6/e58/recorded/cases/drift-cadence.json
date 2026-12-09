@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E58", "case": "drift-cadence", "origin": "tests/r6/e58/test_e58.py capture 4", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
- "files": [
-  {"path": "recorded/call-0002.json", "blob": "da45ad3fafd5d7e6.json", "sha256": "da45ad3fafd5d7e6faaedefe1283f7d5557a19afbfb0236190c05a9e02d643dc"},
-  {"path": "recorded/index.jsonl", "index": "c5a854daa49110a0.jsonl", "sha256": "c5a854daa49110a01294b36975af26bbff084e493ee3510a1531dc41a0bde897"}
- ]}

@@ -91,6 +91,8 @@ if(MIDIGENESIS_BUILD_TESTS)
     # MG_EVIDENCE, else a fixed list of preset folders that misses macOS (macos-appleclang, build/ci). Every test gets
     # the mg_evidence of the build under test, so no platform or preset depends on that list and no stale tree is
     # picked up. A test that sets MG_EVIDENCE itself keeps its own value. The scripts are not changed.
+    # MG-769 amendment 001 (FZ-02 safeguard 2): every test also gets PYTHONDONTWRITEBYTECODE=1, as every Python child of
+    # mg_evidence does, so a Python oracle run on a planted root leaves no __pycache__ that a registered run refuses.
     if(TARGET mg_evidence AND CMAKE_VERSION VERSION_GREATER_EQUAL 3.28)  # DIRECTORY form of the test properties
         function(_mg_tests_set_evidence dir)
             get_property(_tests DIRECTORY "${dir}" PROPERTY TESTS)
@@ -98,6 +100,9 @@ if(MIDIGENESIS_BUILD_TESTS)
                 get_test_property(${_t} ENVIRONMENT DIRECTORY "${dir}" _env)
                 if(NOT _env MATCHES "MG_EVIDENCE=")
                     set_property(TEST ${_t} DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "MG_EVIDENCE=$<TARGET_FILE:mg_evidence>")
+                endif()
+                if(NOT _env MATCHES "PYTHONDONTWRITEBYTECODE=")
+                    set_property(TEST ${_t} DIRECTORY "${dir}" APPEND PROPERTY ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
                 endif()
             endforeach()
             get_property(_subs DIRECTORY "${dir}" PROPERTY SUBDIRECTORIES)

@@ -1,1 +1,0 @@
-In main-18, melody.pitch_entropy is 0.88.

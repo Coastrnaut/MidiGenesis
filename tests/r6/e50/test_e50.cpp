@@ -44,7 +44,8 @@ void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir)
     const auto doc = r7e::parse(mgh::readBytes(a.recorded / "roots" / (name + ".json")));
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
-        if (const auto* s = f.find("src")) bytes = r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")));
+        if (const auto* s = f.find("src"))
+            bytes = r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")));
         else if (const auto* c = f.find("copy")) bytes = mgh::readBytes(a.src / c->text);
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / r7e::text(f.find("blob"))), "@WORK@",
@@ -63,7 +64,7 @@ void rootRows(mgh::Report& r, const r7e::Args& a, const std::string& id) {
             ++rows;
             bool ok = false;
             if (const auto* s = f.find("src"))
-                ok = mgh::sha256Hex(r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")))) ==
+                ok = mgh::sha256Hex(r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")))) ==
                      r7e::text(f.find("sha256"));
             else if (const auto* c = f.find("copy"))
                 ok = (startsWith(c->text, "tests/fixtures/mgl/genres/") || c->text == "tests/r6/mgl/taxonomy/taxonomy.json" ||
@@ -98,6 +99,8 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
             "E50-141", "E50 frozen settings: 25 codes, MDE 0.51, arms A..D = code, locator, hint, fix: " + d.brief());
     r.equal(d.integer(c + "RESAMPLES/value"), 10000LL, "E50-151");
     r.equal(d.count("/result/deviations"), std::size_t{4}, "E50-216");
+    // The taxonomy the old test read as mod.TAXONOMY (old 208); hand-written from the old analysis text (92e93de18 line 31).
+    r.equal(d.str(c + "TAXONOMY/value"), std::string("tests/r6/mgl/taxonomy/taxonomy.json"), "E50-D01");
     std::vector<std::string> over;
     for (const auto& k : d.keys("/result/constants"))
         if (d.str(c + k + "/overridable") == "true") over.push_back(k);
@@ -266,5 +269,11 @@ MG_TEST_MAIN_ARGS(r6_e50, int argc, char** argv) {
     conditionBlocks(r, inside);
     sourceBlock(r, a, root);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E50-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

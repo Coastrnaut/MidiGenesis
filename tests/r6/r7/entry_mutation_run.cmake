@@ -1,6 +1,9 @@
 # MG-978/MG-979 (Round 7 HD): the old-versus-new mutation run of one converted entry test (equivalence-checklist T2,
 # MG-966 driver tests/harness/mutation_driver.cmake). SPEC lists the cases, one per line (`#` comments):
 #   copy: <repo dir>,<repo dir>...                  folders the old Python test needs in each old-side tree
+#   old-args: <arguments>                           optional: arguments appended to every old-side command (MG-981:
+#                                                   `--studio-core @BIN@/midigenesis_studio_core.exe` for an old test
+#                                                   whose runner dry run needs the release folder); default none
 #   <id>|<baseline|mutation>|<old file>|<old literal>|<new literal>|<new arguments>
 # Old side: `MG_R7_ORACLE=<tree>-oracle python -I <tree>/tests/r6/eNN/test_eNN.py` on a tree written by
 # entry_mutation_prep.cmake, with the one literal of <old file> replaced (a test file path, or oracle/<path> for the
@@ -16,6 +19,7 @@ foreach(_v SRC WORK SPEC ENTRY ORACLE PYTHON BIN CORE_TESTS CASES_OUT LOG)
 endforeach()
 file(STRINGS "${SPEC}" _lines ENCODING UTF-8)
 set(_copy "")
+set(_oldargs "")
 set(_cases "# ${ENTRY} mutation cases generated from ${SPEC} (id|kind|old command|old condition|new command|new condition)\n")
 set(_exe "")
 if(CMAKE_HOST_WIN32)
@@ -27,6 +31,10 @@ foreach(_l IN LISTS _lines)
     endif()
     if(_l MATCHES "^copy: (.*)$")
         set(_copy "${CMAKE_MATCH_1}")
+        continue()
+    endif()
+    if(_l MATCHES "^old-args: (.*)$")
+        set(_oldargs " ${CMAKE_MATCH_1}")
         continue()
     endif()
     string(REPLACE "|" ";" _f "${_l}")
@@ -49,7 +57,7 @@ foreach(_l IN LISTS _lines)
     if(NOT _rc EQUAL 0)
         message(FATAL_ERROR "entry_mutation_run: prep ${_id} failed: ${_o}${_e}")
     endif()
-    set(_oldcmd "@CMAKE@ -E env MG_R7_ORACLE=@WORK@/${_id}-oracle @PYTHON@ -I @WORK@/${_id}/tests/r6/${ENTRY}/test_${ENTRY}.py")
+    set(_oldcmd "@CMAKE@ -E env MG_R7_ORACLE=@WORK@/${_id}-oracle @PYTHON@ -I @WORK@/${_id}/tests/r6/${ENTRY}/test_${ENTRY}.py${_oldargs}")
     set(_newcmd "@CORE_TESTS@ r6_${ENTRY} --evidence @BIN@/mg_evidence${_exe} --src @SRC@ --python @PYTHON@ --work @WORK@/${_id}-new ${_nargs}")
     string(APPEND _cases "${_id}|${_kind}|${_oldcmd}|pass=r6_${ENTRY}: OK|${_newcmd}|pass=r6_${ENTRY}: OK\n")
 endforeach()

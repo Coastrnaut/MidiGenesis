@@ -5,4 +5,9 @@ case planted-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-2 kind=mutation old=fail new=fail agree=yes
 case planted-inv-3 kind=mutation old=fail new=fail agree=yes
 case planted-inv-4 kind=mutation old=fail new=fail agree=yes
-mutation run: OK cases=7
+case varying-plant kind=mutation old=fail new=fail agree=yes
+case contrary-plant kind=mutation old=fail new=fail agree=yes
+case missing-command-plant kind=mutation old=fail new=fail agree=yes
+case crash-worse-plant kind=mutation old=fail new=fail agree=yes
+case raw-table-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=12

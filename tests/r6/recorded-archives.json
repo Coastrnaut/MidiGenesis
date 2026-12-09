@@ -1,0 +1,29 @@
+{
+"schema": "mg.r7.recorded_archives/1",
+"note": "One archive per fixture-fed entry test (MG-976..982): the files of tests/r6/eNN/recorded/ except manifest.json, packed by cmake/pack_recorded.cmake. Configure checks each archive's sha256 and size here before extracting it into the build tree (CMAKE_BINARY_DIR/r6-recorded/eNN); the tests check every file against recorded/manifest.json.",
+"archives": [
+  {"entry": "e01", "file": "tests/r6/e01/recorded.tar.gz", "sha256": "e1e41106dda6676fde7f1bfaf8f2a916b9da2178228e593f175924965840758d", "bytes": 18365, "files": 37},
+  {"entry": "e03", "file": "tests/r6/e03/recorded.tar.gz", "sha256": "6654fdab6ab6628356a524afabca771b066a8da390f226766b4af1b9b4f4f1b7", "bytes": 535547, "files": 524},
+  {"entry": "e04", "file": "tests/r6/e04/recorded.tar.gz", "sha256": "f8dd32da821c96755482243263d0e1ca7fe057b5cc2b2bf14c7f5859cfdd40d1", "bytes": 788570, "files": 770},
+  {"entry": "e07", "file": "tests/r6/e07/recorded.tar.gz", "sha256": "b5753fb80e8db59a3631caeab24e44469f5c641bd3afea665e0e0d7d808ea7ab", "bytes": 4470, "files": 25},
+  {"entry": "e08", "file": "tests/r6/e08/recorded.tar.gz", "sha256": "82d961b82a45d1453e43e17594d895891f8d7e25d2f49c40e46ced7f51750d58", "bytes": 1419407, "files": 5104},
+  {"entry": "e11", "file": "tests/r6/e11/recorded.tar.gz", "sha256": "f39254133ff9d1c3d6d28afabe4605a9ed1ebccaa4db02faefbafc30e2f6d033", "bytes": 87116, "files": 90},
+  {"entry": "e15", "file": "tests/r6/e15/recorded.tar.gz", "sha256": "6ff7a65cbac221c057d2b8ded1715a11c6ed76471422cb3c82d4874e4ce99ef9", "bytes": 6678, "files": 55},
+  {"entry": "e17", "file": "tests/r6/e17/recorded.tar.gz", "sha256": "045a50207d2f0869f11baa0b1d0e8bec42b3955c37e1fd6cd4c3f9d47b95d432", "bytes": 635234, "files": 3138},
+  {"entry": "e31", "file": "tests/r6/e31/recorded.tar.gz", "sha256": "49696f6e4429f4fc6f03f27ebe60dfc273fde0afc746cd5c0e4c181073a0515f", "bytes": 278658, "files": 41},
+  {"entry": "e32", "file": "tests/r6/e32/recorded.tar.gz", "sha256": "d48c480e129b5f1918aa616d808595ec92183d09af78a97952e569be59515361", "bytes": 169708, "files": 200},
+  {"entry": "e39", "file": "tests/r6/e39/recorded.tar.gz", "sha256": "79cec60a4481fb7c67c6e0d6013b5927f3e1d68a00033e905283f24e5ab2942e", "bytes": 5577, "files": 48},
+  {"entry": "e42", "file": "tests/r6/e42/recorded.tar.gz", "sha256": "9c8c881858772ef7471739cfdf0f5e08d38db7cd8e9382da57a4e743ef5a667f", "bytes": 102585, "files": 368},
+  {"entry": "e44", "file": "tests/r6/e44/recorded.tar.gz", "sha256": "4921ce6605d7398e3759864dfb8c2d9ffeac493071bb095c014244a5a9383d73", "bytes": 336021, "files": 1116},
+  {"entry": "e47", "file": "tests/r6/e47/recorded.tar.gz", "sha256": "a519ca51fd77acc1c6a9b0a43dc7c7fdfe83e58ca38e7f7c084f2f80e5b5872b", "bytes": 36046, "files": 164},
+  {"entry": "e48", "file": "tests/r6/e48/recorded.tar.gz", "sha256": "8f51471334b2313519e4ccecf84bc640b8d4889ab142b990cb7aef0ac97c8fe6", "bytes": 123036, "files": 678},
+  {"entry": "e49", "file": "tests/r6/e49/recorded.tar.gz", "sha256": "57edb5ba621647c43aaa030973e9d43b766ce1eadf6c134401d744785a0eb250", "bytes": 68704, "files": 332},
+  {"entry": "e50", "file": "tests/r6/e50/recorded.tar.gz", "sha256": "5946723b245c69eebbfd34e3d413a4151eb9d9caa4c7b6796a49ecc58000beca", "bytes": 245485, "files": 934},
+  {"entry": "e51", "file": "tests/r6/e51/recorded.tar.gz", "sha256": "cd70ffa2b5e8a07cd183bee6480c1ae6986567df1b76c263492f47ff68b98073", "bytes": 117080, "files": 392},
+  {"entry": "e52", "file": "tests/r6/e52/recorded.tar.gz", "sha256": "9f80b807bd8cb9af8961ea9123e2877e6b9ec4973488347a9d8dc049d7cfb989", "bytes": 437260, "files": 222},
+  {"entry": "e56", "file": "tests/r6/e56/recorded.tar.gz", "sha256": "beb31641414e65dfa8a91f265d1e12b4faa4d4dd5b7f79ff634399e67c840082", "bytes": 50695, "files": 167},
+  {"entry": "e57", "file": "tests/r6/e57/recorded.tar.gz", "sha256": "f49e3298e13ed59a330481f7e6edb625d6f71109f7de585471b08156f3cad8ad", "bytes": 77474, "files": 234},
+  {"entry": "e58", "file": "tests/r6/e58/recorded.tar.gz", "sha256": "4a788771e68ebbbebce9066213f42869812cb229dd75fbe45fff3d93dc56e74b", "bytes": 12229, "files": 60},
+  {"entry": "e64", "file": "tests/r6/e64/recorded.tar.gz", "sha256": "a52827631144218c06592ce6596f4ad2195aca0561388f09791141099ad37157", "bytes": 21483, "files": 85}
+]
+}

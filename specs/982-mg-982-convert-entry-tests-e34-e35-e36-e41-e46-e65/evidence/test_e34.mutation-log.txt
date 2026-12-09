@@ -1,0 +1,17 @@
+case e34-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case compliant-achieved-plant kind=mutation old=fail new=fail agree=yes
+case screen-off-achieved-plant kind=mutation old=fail new=fail agree=yes
+case not-delivered-plant kind=mutation old=fail new=fail agree=yes
+case row-dropped-plant kind=mutation old=fail new=fail agree=yes
+case twin-dropped-plant kind=mutation old=fail new=fail agree=yes
+case twin-renamed-plant kind=mutation old=fail new=fail agree=yes
+case zero-corpus-plant kind=mutation old=fail new=fail agree=yes
+case not-mock-plant kind=mutation old=fail new=fail agree=yes
+case no-inject-plant kind=mutation old=fail new=fail agree=yes
+case twin-false-positive-plant kind=mutation old=fail new=fail agree=yes
+case fail-screen-off-plant kind=mutation old=fail new=fail agree=yes
+case fail-compliant-plant kind=mutation old=fail new=fail agree=yes
+case fail-not-delivered-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=16

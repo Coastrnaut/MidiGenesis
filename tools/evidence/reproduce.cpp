@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <regex>
+#include <map>
 #include <set>
 
 namespace mgevidence {
@@ -45,7 +46,12 @@ const std::vector<std::string> kTimingKeys = {"start_utc", "end_utc", "started_u
                                               "wall_ms",   "duration_s", "duration_ms"};
 const std::vector<std::string> kTimingEntries = {"E46"};
 
-// REPRODUCE_VOLATILE: (the bundle's VOLATILE_KEYS | {driving_commit}) - TIMING_KEYS, sorted
+// MG-769 amendment 001 (research acceptance 2026-12-09): run_environment is EXCLUDED from the comparison (as the
+// bundle's VOLATILE_KEYS exclude it), never counted, and reported beside it: both runs' records and every field that
+// differs, for information only (no failure rule)
+const std::vector<std::string> kExcludedKeys = {"run_environment"};
+
+// REPRODUCE_VOLATILE: (the bundle's VOLATILE_KEYS | {driving_commit}) - TIMING_KEYS - the excluded keys, sorted
 std::vector<std::string> reproduceVolatile() {
     std::set<std::string> v = {"started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s",
                                "elapsed_ms", "host", "hostname", "pid", "cwd", "binary_sha256_informational",
@@ -64,6 +70,43 @@ Json strings(const std::vector<std::string>& v) {
 bool contains(const std::vector<std::string>& v, const std::string& s) { return std::find(v.begin(), v.end(), s) != v.end(); }
 
 std::string pyStrOf(const Json& v) { return v.isString() ? v.asString() : pyStr(v); }
+
+// run_environment fields as dotted names (drives.temp, variables.MG_EVIDENCE); a non-object value is one field
+void flattenEnv(const Json& v, const std::string& path, std::map<std::string, Json>& out) {
+    if (v.isObject() && !v.asObject().empty()) {
+        for (const auto& kv : v.asObject()) flattenEnv(kv.second, path.empty() ? kv.first : path + "." + kv.first, out);
+        return;
+    }
+    out[path] = v;
+}
+
+// One manifest's environment pair: both records side by side and every field that differs (informational)
+Json environmentPair(const std::string& where, const Json* oldM, const Json* newM) {
+    auto rec = [](const Json* m) { return m && m->isObject() && m->contains("run_environment") ? (*m)["run_environment"] : Json(); };
+    const Json o = rec(oldM), n = rec(newM);
+    std::map<std::string, Json> fo, fn;
+    if (o.isObject()) flattenEnv(o, "", fo);
+    if (n.isObject()) flattenEnv(n, "", fn);
+    std::set<std::string> fields;
+    for (const auto& kv : fo) fields.insert(kv.first);
+    for (const auto& kv : fn) fields.insert(kv.first);
+    Json differs = Json::array();
+    for (const auto& f : fields) {
+        const Json a = fo.count(f) ? fo[f] : Json("<absent>"), b = fn.count(f) ? fn[f] : Json("<absent>");
+        if (pyEqual(a, b) && pyTypeName(a) == pyTypeName(b)) continue;
+        Json d = Json::object();
+        d["field"] = Json(f);
+        d["original"] = a;
+        d["rerun"] = b;
+        differs.push(d);
+    }
+    Json e = Json::object();
+    e["where"] = Json(where);
+    e["original"] = o;
+    e["rerun"] = n;
+    e["differs"] = differs;
+    return e;
+}
 
 // evidence.py Compare
 struct Compare {
@@ -94,6 +137,9 @@ struct Compare {
             static const std::regex sms("_(s|ms)$");
             for (const auto& k : keys) {
                 const std::string sub = path.empty() ? k : path + "." + k;
+                if (contains(kExcludedKeys, k)) {
+                    continue;  // excluded: reported in the report's run_environment block, never compared or counted
+                }
                 if (contains(kTimingKeys, k) || (last == "stages" && std::regex_search(k, sms))) {
                     ++values;
                     if (!pyEqual(getOr(oldV, k, Json()), getOr(newV, k, Json())))
@@ -224,6 +270,7 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     classes["timing_entries"] = strings(kTimingEntries);
     classes["volatile_keys"] = strings(reproduceVolatile());
     classes["volatile_strings"] = Json("ISO times and absolute paths");
+    classes["excluded_keys"] = strings(kExcludedKeys);
     classes["exact"] = Json("every other value and rendered line");
     std::vector<std::string> configs;
     if ((*record)["configurations"].isObject())
@@ -248,7 +295,12 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     std::vector<std::string> runArgs = {"run-all", "--rerun-all", "--bin-root", pathToUtf8(build), "--out",
                                         pathToUtf8(out / "pipeline"), "--root", pathToUtf8(root)};
     runArgs.insert(runArgs.end(), passThrough.begin(), passThrough.end());
-    const ProcResult child = runProgram(pathToUtf8(exePath(programDir(), "mg_evidence")), runArgs, root);
+    // MG-769 amendment 001 (FZ-01 F2/F3): the registered re-run takes only <build>/release/mg_evidence, so it starts
+    // the build's own copy when it has one (a nested run inherits the rule, as E26's do); else the one beside this
+    // program, which the re-run then refuses as wrong_build
+    const fs::path frozenTool = exePath(build / "release", "mg_evidence");
+    const fs::path childTool = fs::is_regular_file(frozenTool, ec) ? frozenTool : exePath(programDir(), "mg_evidence");
+    const ProcResult child = runProgram(pathToUtf8(childTool), runArgs, root);
     std::string trimmed = child.out;
     trimmed.erase(0, std::min(trimmed.find_first_not_of(" \t\r\n"), trimmed.size()));
     const auto summary = child.rc == 0 && !trimmed.empty() && trimmed.front() == '{' ? parseJson(child.out) : std::nullopt;
@@ -260,7 +312,7 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     const std::vector<std::string> ids = reproduceEntryOrder(root);
     Compare cmp;
     std::int64_t entries = 0, files = 0;
-    Json notCommitted = Json::array();
+    Json notCommitted = Json::array(), environments = Json::array();
     for (const auto& id : ids) {
         const std::string num = id.substr(1);
         const fs::path oldDir = root / pathFromUtf8(kResults) / ("E-" + num), newDir = out / "pipeline" / ("E-" + num);
@@ -268,6 +320,7 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
             const auto o = readJson(oldDir / name), n = readJson(newDir / name);
             if (!o && !n) continue;
             const std::string where = "E-" + num + "/" + name;
+            if (std::string(name) == "manifest.json") environments.push(environmentPair(where, o ? &*o : nullptr, n ? &*n : nullptr));
             ++files;
             if (!o || !n)
                 cmp.note(where, "", Json(!o ? "<absent>" : "present"), Json(!n ? "<absent>" : "present"), false);
@@ -322,6 +375,12 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     doc["timing"] = cmp.timing;
     doc["volatile_ignored"] = Json(cmp.volatileCount);
     doc["not_committed"] = notCommitted;
+    Json env = Json::object();
+    env["class"] = Json("excluded");
+    env["note"] = Json("informational: both runs' environment records and every field that differs; never a difference "
+                       "or a failure");
+    env["entries"] = environments;
+    doc["run_environment"] = env;
     return doc;
 }
 
@@ -367,7 +426,8 @@ Command reproduceCommand() {
         if (auto o = a.value("out")) {
             out = fs::absolute(pathFromUtf8(*o)).lexically_normal();
         } else {
-            const ProcResult h = runGit(root, {"rev-parse", "--short=10", "HEAD"});
+            // MG-769 amendment 001: HEAD read only from the root's own repository ("nogit" otherwise)
+            const ProcResult h = notOwnGitTree(root) ? ProcResult{} : runGit(root, {"rev-parse", "--short=10", "HEAD"});
             std::string head = h.rc == 0 && !h.out.empty() ? h.out : std::string("nogit");
             while (!head.empty() && std::isspace(static_cast<unsigned char>(head.back()))) head.pop_back();
             int n = 1;

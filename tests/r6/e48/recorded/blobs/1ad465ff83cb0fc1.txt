@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-08 is 0.905. The harmony.chord_tone_ratio of main-08 is 0.878. The harmony.dissonance_rate of main-08 is 0.284. The harmony.cadence_strength of main-08 is 0.000. The harmony.harmonic_rhythm_regularity of main-08 is 1.000.

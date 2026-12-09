@@ -1,1 +1,0 @@
-It looks like 0.75 is what main-20 gets for instrumentation coverage.

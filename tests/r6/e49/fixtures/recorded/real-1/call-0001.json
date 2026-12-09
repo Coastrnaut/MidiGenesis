@@ -1,0 +1,23 @@
+{
+ "command": "mgl fuzz",
+ "content_hash": null,
+ "dry_run": false,
+ "ok": true,
+ "result": {
+  "alternative_coverage": 0.21774193548387097,
+  "cases": 20,
+  "cases_requested": 10,
+  "finding_list": [],
+  "findings": 0,
+  "invalid": 10,
+  "mode": "grammar",
+  "outcome": "clean",
+  "production_coverage": 0.5652173913043478,
+  "report_sha256": "4d3c38fe28a3da4beb1fbfb8e83b1a5825841569ae210dd685eb07069f50adcf",
+  "seed": 30261203,
+  "valid": 10
+ },
+ "revision": null,
+ "schema": "mg.studio.cli/1",
+ "warnings": []
+}

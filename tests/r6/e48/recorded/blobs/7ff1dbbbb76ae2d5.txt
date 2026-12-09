@@ -1,1 +1,0 @@
-In VERSE_1, main-03 shows a song.energy_curve_fit value of 0.58.

@@ -37,5 +37,9 @@ std::string onPath(const std::string& program);
 // The folder of the running mg_evidence (from argv[0], set by main); empty when argv[0] named no folder.
 void setProgramPath(const std::string& argv0);
 std::filesystem::path programDir();
+// MG-769 amendment 001 (freeze-env): PYTHONDONTWRITEBYTECODE as the operator's shell had it, captured by main before it
+// sets "1" for every child; nullopt when it was unset.
+void setOperatorPycEnv(std::optional<std::string> value);
+const std::optional<std::string>& operatorPycEnv();
 
 }  // namespace mgevidence

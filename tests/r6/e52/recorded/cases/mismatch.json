@@ -1,6 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E52", "case": "mismatch", "origin": "tests/r6/e52/test_e52_entry.py scenario mismatch", "root": "mismatch", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 200}, "captured_exit": 0,
- "files": [
-  {"path": "recorded/call-0001.json", "blob": "2d49f13f122b4fe1.json", "sha256": "2d49f13f122b4fe161a48c2a05b0b6d077ecfe51de1c1c507a376a9413c1f975"},
-  {"path": "recorded/index.jsonl", "index": "9f768f56c45388f3.jsonl", "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea"},
-  {"path": "steps.json", "blob": "eaa12857a8c4d80c.json", "sha256": "eaa12857a8c4d80c9b7f57429ca8e0ffde8ec7077cb649d0e51ff23b97c58891"}
- ]}

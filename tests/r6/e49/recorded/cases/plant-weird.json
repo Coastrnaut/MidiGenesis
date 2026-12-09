@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "plant-weird", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario plant-weird", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0008.json", "blob": "50b7450b776c78e6.json", "sha256": "50b7450b776c78e611df0cff15b904ea9158cb76763f5fa72530b86487cd3cdb"}
- ]}

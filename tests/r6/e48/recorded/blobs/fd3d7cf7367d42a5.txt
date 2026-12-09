@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-12 is 1.250. The harmony.chord_tone_ratio of main-12 is 1.148. The harmony.dissonance_rate of main-12 is 0.374. The harmony.cadence_strength of main-12 is 1.250. The harmony.harmonic_rhythm_regularity of main-12 is 1.250.
