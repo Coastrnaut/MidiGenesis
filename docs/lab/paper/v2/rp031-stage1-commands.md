@@ -124,3 +124,12 @@ RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.32
 ```
 RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.320934 --effort medium --timeout 600 --repo C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769 --brief-id P00n --hints yes --seed 1 --checkpoint O/04-c-P00n/checkpoint.jsonl --keep-copy O/songs --out O/04-c-P00n --work O/04-c-P00n-work
 ```
+
+### Time correction (research, 2026-12-09)
+
+The two ruling headings above give approximate times that are wrong. The commit times are exact:
+- "Step 1 line 1 ruling" was committed at 17:34:08 EST (17a498cd8). The first A+B call came about 17:34:35.
+- "Arm C `--work` ruling" was committed at 18:03:01 EST (150c29276). The run notes were updated at 18:03:27, the P001
+  room check ran at 18:03:40, and the P001 retry started at 18:03:48 (file times in MidiGenesis-out).
+Each ruling came before the calls it governs. The headings are left as written, since the run notes copy them
+verbatim.
