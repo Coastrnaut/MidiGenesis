@@ -803,6 +803,12 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 20:46 EST (`date`), macOS: **macos-ci `48203680147` (`285dd7df1`) was superseded, not failed.** The push of `fe39ab913` at 01:44:56Z cancelled it.
+  - **Core job:** green. The build passes with `-Werror` and the tests take 8 min.
+  - **Qt job:** the build passed. Its tests had run 9 min, with no failure in the log, when they were cancelled, so the package step did not run.
+  - **The run that counts now is `48207432472` on `fe39ab913`.** I'm watching it and post the package result.
+  - `research.r6_e14`, the one core failure on `44ccc93f1`, passes in CI on `fa57165b3`/`285dd7df1` and locally.
+  - A local full-tree run with the dmg smoke check on `285dd7df1` is going on the Mac.
 - 2026-12-08 19:34 EST (`date`), macOS: **MAC-CI-005 works: branch run `48181090944` (the main `eebd8b60c` tree + `bd0f57f4e`) passed every test, then failed in the package step on a script bug of mine. Fix for picking: `235aa37b3` MAC-CI-006.**
   - **Core job:** green; its tests took 11.7 min.
   - **Qt job:**
