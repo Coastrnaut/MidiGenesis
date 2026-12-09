@@ -8,6 +8,9 @@
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir> [-DPYTHON=<python for Spec Kit>]
 # cmake -P; CMake only (portable rule, owner 2026-12-04).
 cmake_minimum_required(VERSION 3.28)
+if(POLICY CMP0219)
+    cmake_policy(SET CMP0219 NEW)
+endif()
 foreach(_v MG_LEDGER REPO SCRATCH)
     if(NOT DEFINED ${_v} OR "${${_v}}" STREQUAL "")
         message(FATAL_ERROR "four_digit.cmake: -D${_v}= is required")
@@ -30,7 +33,8 @@ macro(_fd_check name ok)
         message(STATUS "ok   ${name}")
     else()
         math(EXPR _failures "${_failures} + 1")
-        message(STATUS "FAIL ${name}: ${ARGN}")
+        # the last mg_ledger output (a variable, never a macro argument: Windows paths hold backslashes)
+        message(STATUS "FAIL ${name}; condition: ${ok}; last output:\n${out}")
     endif()
 endmacro()
 

@@ -914,11 +914,23 @@ std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::
                            " and up)");
             return {{}, errs};
         }
+        // a reserved id in the plan that is not a prior record (or that sits among the new entries) is refused
+        std::set<std::string> prior;
+        for (const auto& v : priorIds)
+            if (v.isString()) prior.insert(v.text);
+        std::set<std::string> said;
+        auto refuse = [&](const std::string& id) {
+            if (said.insert(id).second)
+                errs.push_back(id + " is reserved by Round 7 (MG-994..MG-999); Round " + std::to_string(cfg.round) +
+                               " never allocates it");
+        };
+        for (const auto& e : plan) {
+            const auto num = mgid::number(e.id);
+            if (num && mgid::isReserved(*num) && !prior.count(e.id)) refuse(e.id);
+        }
         for (auto* e : entries) {
             const auto num = mgid::number(e->id);
-            if (num && mgid::isReserved(*num))
-                errs.push_back(e->id + " is reserved by Round 7 (MG-994..MG-999); Round " + std::to_string(cfg.round) +
-                               " never allocates it");
+            if (num && mgid::isReserved(*num)) refuse(e->id);
         }
     }
     auto ip = idProblems(got, expected, "the Round " + std::to_string(cfg.round) + " plan");
