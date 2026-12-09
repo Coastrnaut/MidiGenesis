@@ -1,0 +1,23 @@
+case e14-base kind=baseline old=pass new=pass agree=yes
+case contract-inv-1 kind=mutation old=fail new=fail agree=yes
+case schedule-inv-1 kind=mutation old=fail new=fail agree=yes
+case discover-inv-1 kind=mutation old=fail new=fail agree=yes
+case host-inv-1 kind=mutation old=fail new=fail agree=yes
+case AC1-inv-1 kind=mutation old=fail new=fail agree=yes
+case rt-c12-2-inv-1 kind=mutation old=fail new=fail agree=yes
+case AC2-inv-1 kind=mutation old=fail new=fail agree=yes
+case AC3-inv-1 kind=mutation old=fail new=fail agree=yes
+case AC5-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+case real-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+case rt-c12-2-plant kind=mutation old=fail new=fail agree=yes
+case label-wrong-plant kind=mutation old=fail new=fail agree=yes
+case resend-plant kind=mutation old=fail new=fail agree=yes
+case state-plant kind=mutation old=fail new=fail agree=yes
+case resend-timeout-plant kind=mutation old=fail new=fail agree=yes
+case nondeterministic-repeat-plant kind=mutation old=fail new=fail agree=yes
+case drop-terminal-state-plant kind=mutation old=fail new=fail agree=yes
+case crash-cell-plant kind=mutation old=fail new=fail agree=yes
+case no-policy-option-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=22

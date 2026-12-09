@@ -1,0 +1,15 @@
+case e26-base kind=baseline old=fail new=pass agree=no
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case arms-base-plant kind=mutation old=fail new=fail agree=yes
+case change-mid-plant kind=mutation old=fail new=fail agree=yes
+case lineage-plant kind=mutation old=fail new=fail agree=yes
+case extra-file-plant kind=mutation old=fail new=fail agree=yes
+case not-run-plant kind=mutation old=fail new=fail agree=yes
+case impure-control-plant kind=mutation old=fail new=fail agree=yes
+case undetected-control-plant kind=mutation old=fail new=fail agree=yes
+case control-in-arm-plant kind=mutation old=fail new=fail agree=yes
+case failed-arm-plant kind=mutation old=fail new=fail agree=yes
+case main-checkout-plant kind=mutation old=fail new=fail agree=yes
+case damaged-bundle-plant kind=mutation old=fail new=fail agree=yes
+mutation run: FAILED 1 of 14
