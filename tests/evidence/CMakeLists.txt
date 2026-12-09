@@ -120,6 +120,7 @@ if(Python3_EXECUTABLE)
     # poller; the freeze records them and refuses a foreign make program; planted inputs only.
     add_test(NAME evidence.r6_fz01_freeze_tools
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DOBSERVER=$<TARGET_FILE:mg_repo_check>"
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")

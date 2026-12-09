@@ -27,7 +27,11 @@ file(MAKE_DIRECTORY "${WORK}")
 get_filename_component(EXT "${EXE}" EXT)
 get_filename_component(TOOLDIR "${EXE}" DIRECTORY)
 set(POLL "${TOOLDIR}/mg_evidence_poll${EXT}")
-set(OBSERVER "${TOOLDIR}/mg_repo_check${EXT}")  # run-all's self-check observer, frozen with the tools
+# run-all's self-check observer, frozen with the tools. CMake passes its real path: in the Qt-free core build
+# (macOS core job) mg_repo_check is not in the folder of mg_evidence. Next to mg_evidence when not passed.
+if(NOT OBSERVER)
+    set(OBSERVER "${TOOLDIR}/mg_repo_check${EXT}")
+endif()
 set(RUNNER "${REPO}/scripts/experiments/run_experiment.py")
 set(EVPY "${REPO}/scripts/experiments/evidence.py")
 set(REC_REL "docs/lab/engineering/rounds/round6/evidence-build.json")
