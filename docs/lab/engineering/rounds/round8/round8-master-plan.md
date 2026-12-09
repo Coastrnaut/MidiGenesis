@@ -10,7 +10,7 @@
 
 This is one master plan, not a new documentation hierarchy. Sections 1–7 establish the operative planning policy, decisions and evidence rules. Section 8 defines the proposed consolidated engineering contracts; section 9 specifies a candidate musical development corpus; section 10 defines experiment methods and the ongoing research loop. Section 11 provides independent verification, product qualification and final documentation handoff. Section 12 maps previous planning inventories to successor contracts so none disappear silently. Section 13 contains the copy-ready review-only prompt for Claude and the future implementation prompt to use only upon approval. All detailed examples are proposed designs and hypothetical fixtures, not measured results. Case IDs are planning IDs, not active test names. The agent implementing a contract must confirm existing names and capabilities first; do not manufacture command-line interfaces merely because pseudo-commands or artifact names appear here. Paths and schema names proposed here are illustrative until approved in the corresponding Spec Kit contract.
 
-**Review and owner selections of 2026-12-09 are in §14; they govern conflicting text below (decision H).** A reader deciding whether to approve should start with §§1–3 and the decision review in §13. Engineering uses §8 as its initial contract inventory and the relevant §9/§10 cases. Research uses §§4, 9, 10 and the holdout boundary. The PM uses §§2, 6, 8, 11–13. A future reader should eventually need only the final Markdown library; this large plan is temporary and will be merged into or pruned from the active tree during final documentation cleanup. Its history remains reachable in Git.
+**Review and owner selections of 2026-12-09 are in §14 (the reusable experiment kit amendment for ChatGPT review is §14.10); they govern conflicting text below (decision H).** A reader deciding whether to approve should start with §§1–3 and the decision review in §13. Engineering uses §8 as its initial contract inventory and the relevant §9/§10 cases. Research uses §§4, 9, 10 and the holdout boundary. The PM uses §§2, 6, 8, 11–13. A future reader should eventually need only the final Markdown library; this large plan is temporary and will be merged into or pruned from the active tree during final documentation cleanup. Its history remains reachable in Git.
 
 ## 1. Snapshot, authority and scope
 
@@ -5229,5 +5229,65 @@ Design:
 3. **Oracle independence erodes during porting.** Mitigation: separate author sessions, a planted include/link guard, and parity plus mutation checks before any retirement.
 4. **Scope growth from hundreds of Spec Kit features.** Mitigation: each feature cites one of the 34 contracts and an AC ID; PM refuses features without a contract.
 5. **The study primary becomes trivial.** Mitigation: B and C share identical lock guarantees, and the primary is edit success, not lock preservation.
+
+### 14.10 Amendment: reusable experiment kit and release improvement cycle (owner direction 2026-12-09; for ChatGPT review)
+
+**Owner direction (PM session, 2026-12-09):** "i want this plan to create midigenesis into a sweet musical instrument for people to enjoy. it needs to get better through reusable research tooling and continuous experiments." The owner asked for this amendment and for the next reviewer to weigh it closely, lean toward implementing it, and give feedback on how it will speed up the build.
+
+**Gap in the plan as written.** The plan treats continuous research as a practice (§4.2, §10.1, R8F32), not a reusable tool. It repeatedly says "no lab framework" (§10.1, §13.1), and the hybrid choice in §14.4 retires most of the current experiment tooling without naming which generic C++ parts become the permanent kit. Nothing fixes a per-release improvement routine. Nothing defines how a new experiment is added quickly. Instrument qualities (feel, response, time to hear an idea) appear only as UX checks, not as things experiments measure and improve.
+
+**Proposal: one contract, R8F46 "Reusable experiment kit", built on mg_evidence rather than replacing it.**
+- **Typed experiment definition.** One short versioned data file per experiment: question, briefs, arms, seeds, the checks to run, analysis, budget and mode. A new experiment is a new definition file, not new code. No scripting language and no free-text control flow.
+- **One runner command** (an mg_evidence verb or a small sibling tool) with safety built in:
+  - zero transport unless the mode is authorized;
+  - worst-case budget reserved before each call;
+  - full attempt log, with no resend of uncertain requests;
+  - environment check;
+  - SHA-256-indexed MIDI outputs.
+- **Automatic checks on every generated file:** the independent SMF reader (R8F11), locks and scope (R8F14) and actual-note intent (R8F13).
+- **Statistics report** through the independent oracles (R8F33/F34), with the brief as the unit and pairing.
+- **Blind listening packet** with randomized names and the answer key stored outside the listening folder.
+- **Promote/demote record** for recipes and strategies (R8F19).
+- **Port, don't retire, the generic parts of today's C++ experiment tooling:**
+  - `mg_evidence run` and `run-all` and their registered preflight (runner_checks);
+  - freeze-env;
+  - attempt and provenance records;
+  - the new-experiment scaffold (MG-752);
+  - the oracles.
+  Retire only one-off code tied to specific RC1 entries (§14.4 otherwise unchanged).
+
+**Release improvement cycle (a rule, not a tool):**
+1. Every release runs the development corpus (§14.5) against the previous release with the kit.
+2. The owner does one blind listening session on the paired output.
+3. Recipes are promoted or demoted from the evidence.
+4. The next hypotheses are chosen from what failed.
+
+**Standing instrument-quality track:** groove feel, how well the parts fit together (role coordination), naturalness of region edges, variety of alternatives, and time from idea to audible result. These make MidiGenesis enjoyable to play with; each gets experiments through the kit.
+
+**Pros:**
+- Improvement becomes routine and cheap: testing an idea takes minutes.
+- Safety lives in one place instead of being spread across the operator wrapper, real_validation and per-entry code. That spread caused this week's surprises: the 900 s whole-entry bound and the compile-time budget shares.
+- Releases are comparable over time on the same music set and checks.
+- Less code: one generic runner replaces 42 bespoke entries, the Python-imitation layer and much of tests/r6. tests/r6 is 27.5 MB, and test code (15.8 MB) currently exceeds product source (12.5 MB).
+- The independent oracles and the listening protocol are reused, not rebuilt for every study.
+
+**Cons and limits:**
+- Up-front cost of roughly 3–6 Spec Kit features before the first payoff, after the refactor contracts in the order the owner chose.
+- Risk that it grows into a second product. Limits: typed definitions only, no DSL or scripting, a small fixed set of commands, no GUI, no daemon or scheduler.
+- The definition format must be versioned so old experiments still run on new releases.
+- Risk of gaming: diagnostics must never become the target. The owner's blind listening remains the final judge, and there is no universal score (§3.2).
+
+**Expected build and test impact:**
+- The kit is one command-line target on the Qt-free core, like mg_evidence today. It is not rebuilt by unrelated changes; incremental cost is seconds.
+- The gate runs only the kit's unit tests and a few tiny fixture experiments. Real experiments run on demand, never inside the build or the default test run, under their own CTest label and their own CMake option so core-only and GUI builds can skip them.
+- The heavy parts of today's gate are the bespoke per-entry suites and long equivalence runs (the E06/E29 serial comparison took 1961 s and 2574 s on the candidate). Replacing them with one generic runner should shorten the full gate.
+- R8F27/F28 measures gate and feedback times before and after. A change that makes either slower without the owner's acceptance is blocked.
+
+**Request to the next reviewer (ChatGPT):** review this amendment closely and weigh its pros and cons against the rest of the plan. The owner's intent is to implement it, so lean toward a workable version rather than rejecting it, and name any narrower design that delivers the same continuous improvement. Specifically, give feedback on:
+1. how the kit and the retirement of bespoke experiment suites will speed up the build, the full gate and developer feedback, with the measurements R8F27/F28 should take to prove it;
+2. which current C++ tools and tests become the kit and which are retired;
+3. the smallest definition format that still covers the next $400 study (§14.6) and the per-release cycle;
+4. how to keep it from becoming a framework or a score-chasing loop;
+5. where R8F46 fits in the dependency order of §12.9.
 
 End of replacement plan. This document is a planning and review artifact; no execution, spending, deletion, integration or publication has been authorized by its text.
