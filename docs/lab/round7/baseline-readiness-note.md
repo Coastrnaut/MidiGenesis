@@ -154,3 +154,8 @@ to confirm before the GO.
   sample_extension, and also DLLs (Qt6Core, Qt6Sql, the projectm stubs) that the record does not hash. Research's
   condition: write a sha256 manifest of every file in that folder before the first run, compare it before each window
   as for C3, and check the custody copy against it at the end. Byte-reproducible builds are tracked as MG-1015.
+- Release-folder manifest: cddd8b152 (on origin), `bin-root-release-manifest.txt`, blob sha256 f3557d99..., 46 files.
+  Research re-hashed all 46 files on disk: 0 mismatches, and exactly 46 files are present. The folder carries its own
+  Qt (windeployqt), so the frozen programs load Qt from the program folder first. That folder is covered by this
+  manifest, and the Qt install, including platforms/qoffscreen under QT_QPA_PLATFORM=offscreen, is covered by C3. Both
+  are compared before each window.
