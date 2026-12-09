@@ -89,3 +89,15 @@ addendum moves the note to the new candidate, and every verdict above carries ov
 **Verdict on 3190b5597: READY WITH CONDITIONS.** C1 and C2 stand (the lead's drafts verified, with C2 edits (a) and
 (b) applied), and C3 is added. All three hold before the first run of record. The remaining CI results are for the PM
 to confirm before the GO.
+
+### CI classification on 3190b5597 (CI rule: no run of record before both CIs are green or classified)
+
+- windows-ci 48393647012 failed one test, core.redaction_long_input, with "Timeout 600.01 s" (shard 5; shard 4
+  cancelled). Owner, PM session: "Count as infrastructure", so it is classified as infrastructure.
+- Research concurs. The delta from d477a5040 touches no src/ or redaction path. The test took 0.11 s in both local
+  candidate gates and 530.75 s on d477a5040's windows-ci 48364271768. On the CI runner it sits close to its 600 s
+  limit, so this is a runner-speed timeout, not a behaviour change. Follow-up for after the window: the test's CI time
+  margin (an engineering item).
+- The Windows rerun result: (to be added).
+- macos-ci 48393646856, attempt 2: the Qt-free core passed, the full tree was in progress, and compile shard 1 was
+  cancelled for capacity, which is infrastructure. The final result: (to be added).
