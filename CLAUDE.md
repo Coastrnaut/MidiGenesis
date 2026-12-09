@@ -211,6 +211,16 @@ Engineering plans, round folders, release, security, research register and repor
   the build slot (`-DACTION=release`) and remove the doc-only `agent-*` worktree and its branch. At every heartbeat,
   remove any worktree whose branch is merged and clean, then `git worktree prune`, and delete old build/gate logs.
   Keep the slots, gate, pm, research-paper and build-tokens folders. Never touch out/r6-holdout or its backup.
+- **Freeze transition (owner 2026-12-08 ~20:50 EST, steer.md sections 8-10, fdf1e160c)**: "Orchestrate all steering,
+  engineering coordination, scientific readiness reviews, final gate reconciliation, MG-769 freeze, and experimental
+  execution through your existing PM session." The PM session is the single coordinator until evidence closeout: it
+  sends scoped briefs (owner, input SHA, scope, prohibitions, evidence, acceptance) and the other sessions act on them
+  without separate owner prompts. No new features, Round 8 or prep branches before the paid window closes and the runs
+  of record exist. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
+  FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
+  release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
+  Never use real_validation fullsong --dry-run as a no-send probe.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
@@ -288,6 +298,9 @@ class names in a spec are.
   no subfolders; tools write there flat (`downloads.py` by basename; `build_sources.py` refuses a nested folder).
   Give new files unique names (a claim or topic prefix in the name, not a folder), and update references when a
   file moves. A private copy of the PDFs is kept in the private GitHub repo MG-doc.
+- Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
+  works in one session with no subagents and reports to the PM. It keeps its own verdicts: certificate B on the exact
+  candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
