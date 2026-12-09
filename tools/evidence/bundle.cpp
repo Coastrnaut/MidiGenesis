@@ -236,6 +236,9 @@ std::string jobDesktop(const std::vector<std::string>& texts) {
     return "none";
 }
 
+}  // namespace
+
+// bundle.h (also `mg_evidence freeze-env`)
 Json runtimeRecord(const std::vector<std::string>& texts) {
     const std::string rt = mg::platform::mathRuntime();
     Json r = Json::object();
@@ -252,6 +255,8 @@ Json runtimeRecord(const std::vector<std::string>& texts) {
     r["note"] = Json("recorded only (chore C30b); no compiler or runtime pin");
     return r;
 }
+
+namespace {
 
 bool logLike(const std::string& rel) { return endsWith(rel, ".log") || endsWith(rel, ".jsonl") || endsWith(rel, ".txt"); }
 

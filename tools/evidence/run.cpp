@@ -3,6 +3,7 @@
 // Texts, exit codes and record fields are run_experiment.py's; see run.h for the process layout.
 #include "run.h"
 
+#include "bundle.h"
 #include "canonjson.h"
 #include "experiments.h"
 #include "freeze.h"
@@ -224,6 +225,64 @@ void removeTree(const fs::path& p) {
 }
 
 }  // namespace
+
+// `mg_evidence freeze-env` (MG-769 amendment 001, research certificate B, F5 completion): the freeze-environment record
+// that operator-contract.md section 8 item 9 compares every run of record against. The Python fields come from
+// runEnvironment (the interpreter resolved as `run` resolves it: --python, MG_EVIDENCE_PYTHON, python/python3), the
+// runtime fields from the bundle's runtimeRecord, the toolchain fields and commit from the given evidence-build.json.
+// No time field: one machine and one input give the same bytes. Any missing pin is a named refusal (exit 7) and no
+// file is written.
+Outcome freezeEnvCommand(const Args& a) {
+    const auto rootArg = a.value("root"), recordArg = a.value("record"), outArg = a.value("out");
+    if (!rootArg || !recordArg || !outArg)
+        throw EvidenceError(kExitUsage, "evidence.usage.argument", "freeze-env needs --root DIR --record FILE --out FILE");
+    auto refuse = [](const std::string& reason, const std::string& detail) {
+        return EvidenceError(kExitRefused, "evidence.refused." + reason, "refused: " + reason + ": " + detail);
+    };
+    const fs::path root = resolvePath(pathFromUtf8(*rootArg));
+    if (const auto why = notOwnGitTree(root)) throw refuse("root_not_own_repository", *why);
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const std::string rootHead = strip(head.out);
+    if (head.rc != 0 || rootHead.empty()) throw refuse("root_head_unreadable", "git rev-parse HEAD failed in --root");
+    const auto bytes = readBytes(pathFromUtf8(*recordArg));
+    if (!bytes) throw refuse("record_unreadable", "cannot read the evidence-build record");
+    const auto rec = parseJson(*bytes);
+    if (!rec || !rec->isObject()) throw refuse("record_unreadable", "the evidence-build record is not a JSON object");
+    const mg::Json& rel = (*rec)["configurations"]["release"];
+    if (!rel.isObject()) throw refuse("record_field_missing", "configurations.release is missing");
+    for (const char* k : {"compiler", "make_program"})
+        if (rel[k].isNull() || (rel[k].isString() && rel[k].asString().empty()))
+            throw refuse("record_field_missing", std::string("configurations.release.") + k + " is missing");
+    const mg::Json& commit = (*rec)["source_commit"];
+    if (!commit.isString() || commit.asString().empty()) throw refuse("record_field_missing", "source_commit is missing");
+    if (commit.asString() != rootHead)
+        throw refuse("commit_mismatch", "record source_commit " + commit.asString() + " != --root HEAD " + rootHead);
+    const mg::Json env = runEnvironment(root, pythonOf(a));
+    if (env["python_version"].isNull()) throw refuse("python_not_runnable", "the Python interpreter did not start or answer");
+    if (env["python_interpreter_sha256"].isNull()) throw refuse("python_unreadable", "the interpreter executable could not be hashed");
+    const mg::Json rt = runtimeRecord({});
+    mg::Json doc = mg::Json::object();
+    doc["schema"] = mg::Json("mg.r6.freeze_env/1");
+    doc["root_head"] = mg::Json(rootHead);
+    doc["record_source_commit"] = commit;
+    doc["evidence_build_sha256"] = mg::Json(sha256(*bytes));
+    doc["compiler"] = rel["compiler"];
+    doc["make_program"] = rel["make_program"];
+    for (const char* k : {"python_interpreter", "python_interpreter_sha256", "python_version", "python_isolated"}) doc[k] = env[k];
+    doc["env_PYTHONDONTWRITEBYTECODE"] = env["env_PYTHONDONTWRITEBYTECODE"];  // as every Python child gets it ("1")
+    const auto& shell = operatorPycEnv();
+    doc["env_PYTHONDONTWRITEBYTECODE_operator_shell"] = shell ? pathFact(*shell) : mg::Json();
+    for (const char* k : {"ucrtbase", "crt_mode", "math_runtime"}) doc[k] = rt[k];
+    if (rt["ucrtbase"].isNull()) {
+        if (mg::platform::kWindows) throw refuse("ucrtbase_unreadable", "the ucrtbase version could not be read");
+        doc["ucrtbase_note"] = mg::Json("no ucrtbase on this platform (recorded null)");
+    }
+    const std::string text = dumps(doc, Form::Pretty);
+    if (!atomicWrite(resolvePath(pathFromUtf8(*outArg)), text)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write --out");
+    Outcome o = Outcome::ok(doc);
+    o.text = text;
+    return o;
+}
 
 Outcome runEntryCommand(const Args& a) {
     const auto entryArg = a.value("entry");
@@ -726,7 +785,14 @@ std::vector<Command> runCommands() {
         o.text = dumps(s.answer, Form::Compact) + "\n";
         return o;
     };
-    return {run, step};
+    Command fenv;
+    fenv.name = "freeze-env";
+    fenv.summary = "write the freeze-environment record (Python, runtime and toolchain pins) every run of record is checked against";
+    fenv.schema = "mg.r6.freeze_env/1";
+    fenv.usage = "--root DIR --record evidence-build.json --out FILE [--python EXE]";
+    fenv.valueOptions = {"root", "record", "out", "python"};
+    fenv.run = freezeEnvCommand;
+    return {run, step, fenv};
 }
 
 }  // namespace mgevidence::run

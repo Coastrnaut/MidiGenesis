@@ -40,6 +40,15 @@ void setProgramPath(const std::string& argv0) {
 
 std::filesystem::path programDir() { return programPathStore().parent_path(); }
 
+namespace {
+std::optional<std::string>& operatorPycStore() {
+    static std::optional<std::string> v;
+    return v;
+}
+}  // namespace
+void setOperatorPycEnv(std::optional<std::string> value) { operatorPycStore() = std::move(value); }
+const std::optional<std::string>& operatorPycEnv() { return operatorPycStore(); }
+
 // ---- MG-950/951/953: a child with a timeout, through mg_evidence_poll exec ------------------------------------------
 namespace {
 

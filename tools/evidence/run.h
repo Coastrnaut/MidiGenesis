@@ -151,6 +151,7 @@ std::string renderMd(const OValue& result);  // run_experiment.render_md
 std::vector<Command> runCommands();  // run_commands.cpp: `run`, `run step`
 // run.cpp
 Outcome runEntryCommand(const Args& a);
+Outcome freezeEnvCommand(const Args& a);  // run.cpp: `freeze-env` (MG-769 amendment 001)
 // run_prereg.cpp: run --entry docs/lab/experiments/<name>/prereg.md
 Outcome runPreregCommand(const Args& a, const std::string& entry);
 

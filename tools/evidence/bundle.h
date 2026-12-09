@@ -11,6 +11,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 namespace mgevidence {
 
@@ -24,6 +25,8 @@ mg::Json stripVolatile(const mg::Json& v);                                  // e
 
 mg::Json bundleWrite(const fs::path& run, const fs::path& out);  // writes out and bundle-manifest.json beside it
 mg::Json bundleVerify(const fs::path& zip);
+// The bundle's environment.runtime record (crt_mode, ucrtbase, math_runtime, job_desktop from the run logs, note)
+mg::Json runtimeRecord(const std::vector<std::string>& texts);
 // The bundle's archive (exit 3 "cannot read bundle <name>: ..." when missing or not a zip) as lineage reads it:
 // every entry by name (the last of a repeated name), a bad CRC is the same exit 3.
 std::map<std::string, std::string> openBundle(const fs::path& zip);
