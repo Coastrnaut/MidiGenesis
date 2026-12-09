@@ -1,1 +1,0 @@
-main-23 has a interval.leap_ratio below the median of the set.

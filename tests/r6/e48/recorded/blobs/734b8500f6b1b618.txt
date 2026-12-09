@@ -1,1 +1,0 @@
-The hook stickiness of main-14 drops in FADE.

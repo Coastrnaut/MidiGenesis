@@ -1,1 +1,0 @@
-In main-08, longform.repetition_balance is 0.90.

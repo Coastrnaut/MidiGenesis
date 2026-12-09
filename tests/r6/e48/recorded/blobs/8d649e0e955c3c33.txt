@@ -1,1 +1,0 @@
-In main-17, texture.empty_beat_rate is 0.00.

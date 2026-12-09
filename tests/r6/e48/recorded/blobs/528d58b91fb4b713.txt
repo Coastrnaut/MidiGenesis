@@ -1,1 +1,0 @@
-main-19 reaches 0.0% on texture.empty_beat_rate.

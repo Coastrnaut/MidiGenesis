@@ -1,3 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E39", "case": "raise", "origin": "tests/r6/e39/test_e39.py capture 12", "root": "raise", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 99}, "captured_exit": 1,
- "files": [
- ]}

@@ -1,1 +1,0 @@
-{"schema": "mg.studio.cli/1", "ok": false, "result": {"ok": false, "errors": 1, "diagnostics": [{"code": "c.k22", "severity": "error", "message": "m", "path": "/", "line": 1, "column": 1, "fixes": [{"rationale": "r", "edits": [{"start": 0, "end": 0, "replacement": "#"}]}]}]}}

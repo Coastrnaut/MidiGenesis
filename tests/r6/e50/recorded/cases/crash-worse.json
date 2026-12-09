@@ -1,9 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E50", "case": "crash-worse", "origin": "tests/r6/e50/test_e50.py capture 21", "root": "support", "args": ["--mode", "dry"], "overrides": {"RESAMPLES": 400}, "captured_exit": 0, "base": "support",
- "files": [
-  {"path": "recorded/call-0170.json", "blob": "2fa819450a47c741.json", "sha256": "2fa819450a47c741c2fe9c24350e53f5a1a1a52f357f07b5e6a251d54c673e24"},
-  {"path": "recorded/call-0174.json", "blob": "a00512f91ba33b3a.json", "sha256": "a00512f91ba33b3a279ea9798af2f977ff1b6cfc4577f29f5616438bd75cc1e7"},
-  {"path": "recorded/call-0178.json", "blob": "bd63cea71f73a9c2.json", "sha256": "bd63cea71f73a9c212d639d6bdb8ecbfa73bbf2456062266abef1afae126cab8"},
-  {"path": "recorded/call-0182.json", "blob": "5117b03b9d51139b.json", "sha256": "5117b03b9d51139b14f214c2b308e6e161bd3cc385cfc99cf679819d74fa3756"},
-  {"path": "recorded/call-0244.json", "blob": "e3b0c44298fc1c14.json", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
-  {"path": "recorded/index.jsonl", "index": "1353c4d104706762.jsonl", "sha256": "1353c4d1047067620fbf13706972f91f4db78c04100f8a82830a0480c37893a3"}
- ]}

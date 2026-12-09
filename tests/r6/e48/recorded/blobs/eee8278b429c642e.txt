@@ -1,1 +1,0 @@
-In main-21, tension.key_distance is 0.46.

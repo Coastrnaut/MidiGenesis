@@ -1,1 +1,0 @@
-main-21 reaches 25.6% on development.novelty_ratio.

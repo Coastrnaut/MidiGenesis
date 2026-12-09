@@ -1,6 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E50", "case": "missing-command", "origin": "tests/r6/e50/test_e50.py capture 15", "root": "support", "args": ["--mode", "dry", "--stage", "catalog"], "overrides": {"RESAMPLES": 400}, "captured_exit": 0,
- "files": [
-  {"path": "recorded/call-0001.json", "blob": "de1876dd3acb8b6c.json", "sha256": "de1876dd3acb8b6caea57290efb9469b47f205acf17d9d81b29c4d280f2ba174"},
-  {"path": "recorded/index.jsonl", "index": "40418b3f3aa8a3a9.jsonl", "sha256": "40418b3f3aa8a3a90c87dbe18a3eca7c0bae9c64b2f07609d1b54846d23ef75b"},
-  {"path": "steps.json", "blob": "457fbe33253f3016.json", "sha256": "457fbe33253f30160aec71ed07bcf0f7405dd56df7078cffb690340f0ba2a775"}
- ]}

@@ -1,1 +1,0 @@
-main-05 scores it looks like 16% on hook stickiness.

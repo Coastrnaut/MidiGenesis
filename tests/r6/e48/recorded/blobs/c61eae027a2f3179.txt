@@ -1,1 +1,0 @@
-In main-20, arrangement.instrumentation_coverage is 1.00.

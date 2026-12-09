@@ -1,1 +1,0 @@
-In main-15, harmony.scale_alignment is 1.00.

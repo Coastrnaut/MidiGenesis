@@ -48,7 +48,8 @@ void plantRoot(const r7e::Args& a, const std::string& name, const fs::path& dir,
     for (const auto& f : doc.find("files")->items) {
         const std::string rel = r7e::text(f.find("path"));
         std::string bytes;
-        if (const auto* s = f.find("src")) bytes = r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")));
+        if (const auto* s = f.find("src"))
+            bytes = r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")));
         else if (const auto* c = f.find("copy")) bytes = mgh::readBytes(a.src / c->text);
         else {
             bytes = mgh::readBytes(a.recorded / "blobs" / r7e::text(f.find("blob")));
@@ -70,7 +71,7 @@ void rootRows(mgh::Report& r, const r7e::Args& a, const std::string& id) {
             const std::string rel = r7e::text(f.find("path"));
             bool ok = false;
             if (const auto* s = f.find("src"))
-                ok = mgh::sha256Hex(r7e::recordedSource(a.src / s->text, r7e::text(f.find("sha256")))) ==
+                ok = mgh::sha256Hex(r7e::recordedSource(r7e::srcFile(a, s->text), r7e::text(f.find("sha256")))) ==
                      r7e::text(f.find("sha256"));
             else if (const auto* c = f.find("copy"))
                 ok = startsWith(c->text, "tests/r6/e39/controls/") && fs::is_regular_file(a.src / c->text, ec);

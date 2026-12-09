@@ -1,1 +1,0 @@
-main-20 reaches 100.0% on arrangement.instrumentation_coverage.

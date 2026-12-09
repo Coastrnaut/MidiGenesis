@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E51", "case": "extra-finding-without-rule-id", "origin": "research.r7_equiv_e51 scenario extra-finding-without-rule-id", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "RESAMPLES": 200, "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203]}, "captured_exit": 0, "base": "perfect",
- "files": [
-  {"path": "recorded/call-0194.json", "blob": "19939ad0fe954466.json", "sha256": "19939ad0fe954466a78411f0bdc5d87033793a125b2cab99fe9bec74959b8548"}
- ]}

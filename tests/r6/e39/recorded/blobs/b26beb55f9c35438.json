@@ -1,7 +1,0 @@
-{
- "entry": "E59",
- "outcome": "support",
- "raw_tables": {
-  "not_representable": "two-sample AUC (planted)"
- }
-}
