@@ -1,0 +1,37 @@
+# MG-980 targeted tests after the final git merge main (cycle-time rule 2; amendments: 979 004, 980 001), slot-5 branch feat/mg-979-980-close at b27eb6588 (main 227f74615 merged), Release build rebuilt after the merge
+# ctest --preset agent-ninja-release -j 6 --timeout 900 through the test token, below-normal, 2026-12-08 23:47 to 2026-12-09 00:08 EST
+# regex: the twelve research.r6_eNN (+_dry_run, _fixtures), research.r7_equiv_eNN (+_failing_verdict), evidence.r7_oracle_eNN and runner, ^(governance|docs)\.
+result: 100% tests passed out of 402 (402 tests; governance.r6_corpus_census and governance.r6_critique_stored_corpus skip: the stored MG-286 corpus is absent on this machine, unrelated to this feature)
+## this feature's entries
+Test #1586: evidence.r7_oracle_e04 ............................   Passed    0.23 sec
+Test #1569: evidence.r7_oracle_e11 ............................   Passed    0.22 sec
+Test #1566: evidence.r7_oracle_e05 ............................   Passed    0.20 sec
+Test #1567: evidence.r7_oracle_e08 ............................   Passed    0.24 sec
+Test #1582: evidence.r7_oracle_e32 ............................   Passed    0.19 sec
+Test #1568: evidence.r7_oracle_e09 ............................   Passed    0.21 sec
+Test  #892: research.r6_e04_dry_run ...........................   Passed    9.65 sec
+Test #1592: research.r7_equiv_e04 .............................   Passed  201.35 sec
+Test #1588: research.r7_equiv_e32 .............................   Passed  262.74 sec
+Test  #894: research.r6_e05 ...................................   Passed   37.09 sec
+Test  #957: research.r6_e32_fixtures ..........................   Passed    3.36 sec
+Test  #889: research.r6_e08 ...................................   Passed   96.68 sec
+Test  #890: research.r6_e08_dry_run ...........................   Passed   16.11 sec
+Test  #893: research.r6_e09 ...................................   Passed    5.49 sec
+Test  #891: research.r6_e04 ...................................   Passed  468.46 sec
+Test  #956: research.r6_e32 ...................................   Passed  192.19 sec
+Test  #882: research.r6_e11 ...................................   Passed    2.23 sec
+Test #1577: research.r7_equiv_e11 .............................   Passed   12.78 sec
+Test #1575: research.r7_equiv_e09 .............................   Passed   12.14 sec
+Test #1576: research.r7_equiv_e09_failing_verdict .............   Passed    0.60 sec
+Test #1578: research.r7_equiv_e11_failing_verdict .............   Passed    0.36 sec
+Test #1572: research.r7_equiv_e05_failing_verdict .............   Passed    2.47 sec
+Test #1571: research.r7_equiv_e05 .............................   Passed   36.92 sec
+Test #1573: research.r7_equiv_e08 .............................   Passed  317.59 sec
+Test #1574: research.r7_equiv_e08_failing_verdict .............   Passed    1.92 sec
+## governance checks named by the tasks
+Test  #835: governance.r7_residual_python .....................   Passed   12.80 sec
+Test  #834: governance.r7_fixture_regeneration ................   Passed    4.06 sec
+Test    #6: governance.r7_test_oracle_allowlist ...............   Passed   12.26 sec
+Test    #7: governance.r7_tests_no_holdout_names ..............   Passed    3.88 sec
+Test #1035: governance.r7_equivalence_report ..................   Passed    0.11 sec
+## earlier runs on the same branch before the merge of 227f74615: build/s5-t1..t4 (first run under gate MG-963 at -j 24 had load timeouts of research.r6_e04, e08, e32 and governance.r7_test_oracle_allowlist; all passed on the rerun)
