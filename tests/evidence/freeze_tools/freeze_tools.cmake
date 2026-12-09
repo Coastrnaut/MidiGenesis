@@ -1,0 +1,268 @@
+# MG-769 amendment 001 (FZ-01 F1-F5, FZ-02 safeguard 5) evidence.r6_fz01_freeze_tools: the registered-mode rule that a
+# run of record takes only the frozen <bin-root>/release/mg_evidence and its poller, on planted inputs only.
+#   F1  config_record hashes mg_evidence and mg_evidence_poll in a synthetic frozen release folder (copies of the dev
+#       binaries); a missing tool is a problem; make_program_problem refuses a Vivado or other PATH ninja.
+#   F2  run_experiment.py / evidence.py (the E26 nested run-all form) refuse before anything runs: no frozen tool while a
+#       dev tree exists, MG_EVIDENCE or --evidence-bin naming other bytes, --dev-bin; dry runs keep the fallback.
+#   F3  `mg_evidence preflight` (registered): pass from the frozen copy with its poller; refused for a --bin-root other
+#       than the record's bin_root, a tool started outside <bin-root>/release, a missing poller.
+#   F4  `mg_evidence run step evidence`: registered state without a release folder is a StepError; dry falls back.
+#   F5  `mg_evidence run` (dry, planted) records run_environment (Python path and version, autocrlf, MG_* names) and
+#       never a planted *KEY* or *TOKEN* variable.
+#   (a) `evidence.py build-freeze --check-only` on the dev checkout answers its verdict and builds nothing.
+# Writes only below WORK. Never a real freeze, never out/, never a registered input.
+#   cmake -DEXE=<mg_evidence> -DSTANDIN=<stand-in CLI> -DSRC=<tests/evidence/runner> -DREPO=<repo> -DPYTHON=<py>
+#         -DGIT=<git> -DWORK=<dir> -P tests/evidence/freeze_tools/freeze_tools.cmake
+cmake_minimum_required(VERSION 3.25)
+foreach(v EXE STANDIN SRC REPO PYTHON GIT WORK)
+    if(NOT DEFINED ${v})
+        message(FATAL_ERROR "fz01: -D${v} is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+get_filename_component(EXT "${EXE}" EXT)
+get_filename_component(TOOLDIR "${EXE}" DIRECTORY)
+set(POLL "${TOOLDIR}/mg_evidence_poll${EXT}")
+set(RUNNER "${REPO}/scripts/experiments/run_experiment.py")
+set(EVPY "${REPO}/scripts/experiments/evidence.py")
+set(REC_REL "docs/lab/engineering/rounds/round6/evidence-build.json")
+set(failures "")
+set(n 0)
+macro(check cond what)  # cond is re-parsed, so quoted operands keep their quotes
+    math(EXPR n "${n} + 1")
+    cmake_language(EVAL CODE "if(${cond})\nset(_ok TRUE)\nelse()\nset(_ok FALSE)\nendif()")
+    if(NOT _ok)
+        list(APPEND failures "${what}")
+        message(STATUS "FAIL: ${what}")
+    endif()
+endmacro()
+set(NOENV ${CMAKE_COMMAND} -E env --unset=MG_EVIDENCE)
+
+# planted repository (the MG-915 runner plant) committed; a frozen folder <bin>/release with the stand-in CLI, its
+# version.json and copies of mg_evidence and mg_evidence_poll; the record names <bin> as bin_root.
+function(plant root bin)
+    file(REMOVE_RECURSE "${root}" "${bin}")
+    file(COPY "${SRC}/plant/repo/" DESTINATION "${root}")
+    foreach(e e01 e02 e03)
+        file(CONFIGURE OUTPUT "${root}/scripts/experiments/${e}/analysis.py" CONTENT "\"\"\"Planted analysis (FZ-01 tests).\"\"\"\n\n\ndef analyze(ctx):\n    return {\"outcome\": \"not_run\", \"reason\": \"planted analysis\"}\n" @ONLY NEWLINE_STYLE UNIX)
+    endforeach()
+    file(MAKE_DIRECTORY "${bin}/release")
+    file(COPY_FILE "${STANDIN}" "${bin}/release/midigenesis_studio_core${EXT}")
+    file(COPY_FILE "${SRC}/plant/version.json" "${bin}/release/version.json")
+    file(COPY_FILE "${EXE}" "${bin}/release/mg_evidence${EXT}")
+    file(COPY_FILE "${POLL}" "${bin}/release/mg_evidence_poll${EXT}")
+    file(READ "${root}/${REC_REL}" t)
+    string(JSON t SET "${t}" bin_root "\"${bin}\"")
+    file(WRITE "${root}/${REC_REL}" "${t}\n")
+    set(env ${CMAKE_COMMAND} -E env GIT_AUTHOR_NAME=planted GIT_AUTHOR_EMAIL=planted@example.invalid
+        GIT_COMMITTER_NAME=planted GIT_COMMITTER_EMAIL=planted@example.invalid GIT_AUTHOR_DATE=2026-12-01T00:00:00Z
+        GIT_COMMITTER_DATE=2026-12-01T00:00:00Z)
+    execute_process(COMMAND "${GIT}" init -q "${root}" OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND "${GIT}" -C "${root}" config core.autocrlf false OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND "${GIT}" -C "${root}" add -A OUTPUT_QUIET ERROR_QUIET)
+    execute_process(COMMAND ${env} "${GIT}" -C "${root}" commit -q -m planted RESULT_VARIABLE rc OUTPUT_QUIET ERROR_QUIET)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "fz01: planted commit failed in ${root}")
+    endif()
+endfunction()
+
+# ---- F1 and safeguard 5: the freeze's record of the tools, the make-program refusal ----
+set(F1 "${WORK}/f1")
+file(MAKE_DIRECTORY "${F1}/release")
+file(COPY_FILE "${EXE}" "${F1}/release/mg_evidence${EXT}")
+file(COPY_FILE "${POLL}" "${F1}/release/mg_evidence_poll${EXT}")
+file(SHA256 "${EXE}" want_tool)
+file(SHA256 "${POLL}" want_poll)
+file(WRITE "${WORK}/f1.py" [=[
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import evidence as E
+base = Path(sys.argv[2])
+entry, problems = E.config_record("release", base, "0" * 40)
+out = {"sums": entry["binary_sha256"], "tools": entry["tools"], "problems": problems,
+       "command": entry["build_command"], "other": E.FREEZE_TOOLS.get("core-release")}
+(base / "release" / ("mg_evidence_poll" + Path(sys.argv[3]).suffix)).unlink()
+out["missing"] = E.config_record("release", base, "0" * 40)[1]
+out["vivado"] = E.make_program_problem("C:/AMDDesignTools/2025.1/Vivado/bin/ninja.exe")
+out["path_ninja"] = E.make_program_problem("C:/tools/ninja/ninja.exe")
+out["vs_ninja"] = E.make_program_problem("C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/"
+                                         "CommonExtensions/Microsoft/CMake/Ninja/ninja.exe")
+out["msbuild"] = E.make_program_problem("C:/Program Files/Microsoft Visual Studio/18/Community/MSBuild/Current/Bin/"
+                                        "amd64/MSBuild.exe")
+print(json.dumps(out))
+]=])
+execute_process(COMMAND "${PYTHON}" -I "${WORK}/f1.py" "${REPO}/scripts/experiments" "${F1}" "${EXE}"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se)
+check("rc EQUAL 0" "F1 config_record ran (${rc}: ${se})")
+if(rc EQUAL 0)
+    string(JSON s1 ERROR_VARIABLE e1 GET "${so}" sums mg_evidence)
+    string(JSON s2 ERROR_VARIABLE e2 GET "${so}" sums mg_evidence_poll)
+    check("\"${s1}\" STREQUAL \"${want_tool}\" AND \"${s2}\" STREQUAL \"${want_poll}\"" "F1 tools hashed in binary_sha256: ${so}")
+    string(JSON tl GET "${so}" tools)
+    check("tl MATCHES \"mg_evidence_poll\"" "F1 tools listed: ${tl}")
+    string(JSON cmd GET "${so}" command)
+    check("cmd MATCHES \"--target .*mg_evidence mg_evidence_poll\"" "F1 build command names the tools: ${cmd}")
+    string(JSON pr GET "${so}" problems)
+    check("NOT pr MATCHES \"mg_evidence\"" "F1 no tool problem when both are there: ${pr}")
+    string(JSON miss GET "${so}" missing)
+    check("miss MATCHES \"release: mg_evidence_poll missing\"" "F1 a missing poller is a problem: ${miss}")
+    string(JSON other GET "${so}" other)
+    check("other STREQUAL \"null\" OR other STREQUAL \"\"" "F1 tools only in release: ${other}")
+    foreach(k vivado path_ninja)
+        string(JSON v GET "${so}" ${k})
+        check("v MATCHES \"is not the Visual Studio/MSVC ninja\"" "safeguard 5 ${k} refused: ${v}")
+    endforeach()
+    foreach(k vs_ninja msbuild)
+        string(JSON v GET "${so}" ${k})
+        check("v STREQUAL \"null\" OR v STREQUAL \"\"" "safeguard 5 ${k} accepted: ${v}")
+    endforeach()
+endif()
+
+# ---- (a) build-freeze --check-only on the dev checkout: a verdict, no build ----
+execute_process(COMMAND "${PYTHON}" -I "${EVPY}" build-freeze --check-only --root "${REPO}" RESULT_VARIABLE rc
+                OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+check("so MATCHES \"midigenesis.r6.evidence_build_freeze.v1\" AND so MATCHES \"outcome\"" "check-only verdict (${rc}): ${so} ${se}")
+
+# ---- F2: registered refusals of the thin runners, before anything runs ----
+set(R "${WORK}/f2/root")
+set(B "${WORK}/f2/bin")
+plant("${R}" "${B}")
+set(OTHER "${WORK}/f2/other${EXT}")
+file(COPY_FILE "${POLL}" "${OTHER}")  # bytes that are not the frozen mg_evidence
+set(EMPTY "${WORK}/f2/empty")
+file(MAKE_DIRECTORY "${EMPTY}/release")
+file(COPY_FILE "${STANDIN}" "${EMPTY}/release/midigenesis_studio_core${EXT}")
+function(runner_case label want_rc want_text)  # ARGN: the command
+    execute_process(COMMAND ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+    set(ok TRUE)
+    if(NOT want_rc STREQUAL "any" AND NOT rc EQUAL want_rc)
+        set(ok FALSE)
+    endif()
+    if(want_text MATCHES "^!")
+        string(SUBSTRING "${want_text}" 1 -1 t)
+        string(FIND "${so}${se}" "${t}" at)
+        if(NOT at EQUAL -1)
+            set(ok FALSE)
+        endif()
+    elseif(NOT want_text STREQUAL "")
+        string(FIND "${so}${se}" "${want_text}" at)
+        if(at EQUAL -1)
+            set(ok FALSE)
+        endif()
+    endif()
+    if(NOT ok)
+        set(failures "${failures};F2 ${label}: exit ${rc}: ${so} ${se}" PARENT_SCOPE)
+        message(STATUS "FAIL: F2 ${label}")
+    endif()
+endfunction()
+math(EXPR n "${n} + 9")
+# a dev tree only (the slot build next to the repository; no frozen tool): refused, never the dev tree
+runner_case("dev tree only" 7 "mg_evidence${EXT} missing (a registered run takes only the frozen"
+            ${NOENV} "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${EMPTY}" --root "${R}")
+runner_case("MG_EVIDENCE other bytes" 7 "MG_EVIDENCE"
+            ${CMAKE_COMMAND} -E env "MG_EVIDENCE=${OTHER}" "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${B}" --root "${R}")
+runner_case("--evidence-bin other bytes" 7 "--evidence-bin"
+            ${NOENV} "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${B}" --evidence-bin "${OTHER}" --root "${R}")
+runner_case("--dev-bin" 7 "--dev-bin in a registered run"
+            ${NOENV} "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${B}" --dev-bin "${B}/release" --root "${R}")
+runner_case("MG_EVIDENCE same bytes runs the frozen copy" any "!refused: wrong_build: MG_EVIDENCE"
+            ${CMAKE_COMMAND} -E env "MG_EVIDENCE=${EXE}" "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${B}" --root "${R}"
+            --out "${WORK}/f2/out-same")
+# E26's nested form: evidence.py run-all --bin-root inherits the rule
+runner_case("E26 run-all, no frozen tool" 7 "a registered run takes only the frozen"
+            ${NOENV} "${PYTHON}" -I "${EVPY}" run-all --root "${R}" --out "${WORK}/f2/runall" --bin-root "${EMPTY}")
+runner_case("E26 run-all, MG_EVIDENCE other bytes" 7 "MG_EVIDENCE"
+            ${CMAKE_COMMAND} -E env "MG_EVIDENCE=${OTHER}" "${PYTHON}" -I "${EVPY}" run-all --root "${R}"
+            --out "${WORK}/f2/runall2" --bin-root "${B}")
+# dry and mock runs keep the old lookup (MG_EVIDENCE first)
+runner_case("dry run keeps MG_EVIDENCE" any "!refused: wrong_build"
+            ${CMAKE_COMMAND} -E env "MG_EVIDENCE=${EXE}" "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${EMPTY}" --dry-run
+            --root "${R}")
+runner_case("mock run keeps MG_EVIDENCE" any "!refused: wrong_build"
+            ${CMAKE_COMMAND} -E env "MG_EVIDENCE=${EXE}" "${PYTHON}" -I "${RUNNER}" E03 --bin-root "${EMPTY}" --mock
+            --root "${R}")
+
+# ---- F3: the registered preflight takes only the frozen folder ----
+set(R3 "${WORK}/f3/root")
+set(B3 "${WORK}/f3/bin")
+plant("${R3}" "${B3}")
+function(preflight label tool want_rc want_text)  # ARGN: extra arguments
+    execute_process(COMMAND "${tool}" preflight --root "${R3}" --entry E03 ${ARGN} RESULT_VARIABLE rc OUTPUT_VARIABLE so
+                    ERROR_VARIABLE se TIMEOUT 600)
+    string(FIND "${so}${se}" "${want_text}" at)
+    if(NOT rc EQUAL want_rc OR at EQUAL -1)
+        set(failures "${failures};F3 ${label}: exit ${rc}: ${so} ${se}" PARENT_SCOPE)
+        message(STATUS "FAIL: F3 ${label}")
+    endif()
+endfunction()
+math(EXPR n "${n} + 4")
+preflight("frozen copy with its poller passes" "${B3}/release/mg_evidence${EXT}" 0 "\"outcome\": \"pass\"" --bin-root "${B3}")
+preflight("tool outside the frozen folder" "${EXE}" 7 "is not the frozen" --bin-root "${B3}")
+file(COPY "${B3}/" DESTINATION "${WORK}/f3/copy")
+preflight("bin-root other than the record's" "${WORK}/f3/copy/release/mg_evidence${EXT}" 7
+          "is not the evidence-build record's bin_root" --bin-root "${WORK}/f3/copy")
+file(REMOVE "${B3}/release/mg_evidence_poll${EXT}")
+preflight("poller missing" "${B3}/release/mg_evidence${EXT}" 7 "mg_evidence_poll missing in" --bin-root "${B3}")
+
+# ---- F4: the evidence step never takes another configuration in a registered run ----
+function(step_case mode want_rc want_text)
+    set(out "${WORK}/f4/${mode}")
+    file(MAKE_DIRECTORY "${out}/.mg-run" "${WORK}/f4/bin/core-release")
+    file(COPY_FILE "${EXE}" "${WORK}/f4/bin/core-release/mg_evidence${EXT}")
+    set(bins "[[\"core-release\", \"${WORK}/f4/bin/core-release\"]]")
+    file(WRITE "${out}/.mg-run/state.json" "{\"schema\": \"mg.evidence.run_state/1\", \"root\": \"${R3}\", \"out\": \"${out}\", \"songs_dir\": \"${out}/songs\", \"entry\": \"E03\", \"number\": \"03\", \"mode\": \"${mode}\", \"run_id\": \"planted\", \"mock\": false, \"seeds\": [], \"bin_dirs\": ${bins}, \"fixture_manifest\": null, \"fallback_active\": false, \"methods_refused\": [], \"tool\": \"\", \"poller\": \"\", \"seq\": 0, \"calls\": 0, \"exclusions\": 0, \"song_count\": 0}\n")
+    file(WRITE "${out}/call.json" "{\"args\": [\"--help\"]}\n")
+    execute_process(COMMAND "${EXE}" run step evidence --run "${out}" --call "${out}/call.json" RESULT_VARIABLE rc
+                    OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 300)
+    set(ok TRUE)
+    string(FIND "${so}${se}" "no release configuration folder for mg_evidence" at)
+    if(want_text STREQUAL "refused" AND (NOT rc EQUAL want_rc OR at EQUAL -1))
+        set(ok FALSE)
+    elseif(want_text STREQUAL "fallback" AND NOT at EQUAL -1)
+        set(ok FALSE)
+    endif()
+    if(NOT ok)
+        set(failures "${failures};F4 ${mode}: exit ${rc}: ${so} ${se}" PARENT_SCOPE)
+        message(STATUS "FAIL: F4 ${mode}")
+    endif()
+endfunction()
+math(EXPR n "${n} + 2")
+step_case(registered 5 refused)
+step_case(dry any fallback)
+
+# ---- F5 and safeguards 2/5: the run_environment record of a dry planted run ----
+set(R5 "${WORK}/f5/root")
+plant("${R5}" "${WORK}/f5/bin")
+execute_process(COMMAND ${CMAKE_COMMAND} -E env MG_FZ_PLANTED_API_KEY=plantedsecret1 MG_FZ_PLANTED_TOKEN=plantedsecret2
+                        MIDIGENESIS_FZ_PLANTED_PLAIN=plantedvisible
+                        "${EXE}" run --entry E03 --root "${R5}" --dev-bin "${WORK}/f5/bin/release" --python "${PYTHON}"
+                        --runner "${RUNNER}" --clock 2026-12-08T00:00:00Z
+                RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+set(man "${R5}/out/r6-dry/E-03/manifest.json")
+check("EXISTS \"${man}\"" "F5 dry run wrote a manifest (${rc}): ${so} ${se}")
+if(EXISTS "${man}")
+    file(READ "${man}" m)
+    string(JSON py ERROR_VARIABLE e GET "${m}" run_environment python_interpreter)
+    string(JSON pv ERROR_VARIABLE e2 GET "${m}" run_environment python_version)
+    check("NOT py STREQUAL \"\" AND pv MATCHES \"^3[.]\"" "F5 python interpreter and version recorded: ${py} ${pv} ${e} ${e2}")
+    string(JSON ac ERROR_VARIABLE e3 GET "${m}" run_environment git_core_autocrlf)
+    check("ac STREQUAL \"false\"" "safeguard 2 core.autocrlf recorded: ${ac} ${e3}")
+    string(JSON pl ERROR_VARIABLE e4 GET "${m}" run_environment variables MIDIGENESIS_FZ_PLANTED_PLAIN)
+    check("pl STREQUAL \"plantedvisible\"" "safeguard 5 MIDIGENESIS_* recorded: ${pl} ${e4}")
+    string(FIND "${m}" "plantedsecret" s1)
+    string(FIND "${m}" "MG_FZ_PLANTED_API_KEY" s2)
+    string(FIND "${m}" "MG_FZ_PLANTED_TOKEN" s3)
+    check("s1 EQUAL -1 AND s2 EQUAL -1 AND s3 EQUAL -1" "safeguard 5 a planted *KEY*/*TOKEN* variable is not recorded")
+    string(JSON wh ERROR_VARIABLE e5 GET "${m}" run_environment variables_withheld)
+    check("wh GREATER_EQUAL 2" "safeguard 5 withheld count: ${wh} ${e5}")
+endif()
+
+list(FILTER failures EXCLUDE REGEX "^$")
+list(LENGTH failures nf)
+if(nf GREATER 0)
+    string(REPLACE ";" "\n  " shown "${failures}")
+    message(FATAL_ERROR "fz01_freeze_tools: FAILED (${nf} of ${n})\n  ${shown}")
+endif()
+message(STATUS "fz01_freeze_tools: OK (${n} checks)")

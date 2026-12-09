@@ -116,6 +116,15 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/runner/runner.cmake")
     set_tests_properties(governance.r7_runner_parity PROPERTIES LABELS governance TIMEOUT 900 FIXTURES_REQUIRED r7_oracle_runner
                          PASS_REGULAR_EXPRESSION "r7_runner_parity: OK")
+    # MG-769 amendment 001 (FZ-01 F1-F5, FZ-02 safeguard 5): registered runs take only the frozen mg_evidence and
+    # poller; the freeze records them and refuses a foreign make program; planted inputs only.
+    add_test(NAME evidence.r6_fz01_freeze_tools
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSTANDIN=$<TARGET_FILE:mg_evidence_standin_cli>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
+                     -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
+    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900
+                         PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
 endif()
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
 set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE
