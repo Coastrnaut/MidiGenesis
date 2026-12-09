@@ -2,6 +2,8 @@
 
 **Planning candidate for independent Claude Desktop review | 2026-12-09 | round8/refactor**
 
+**OWNER-APPROVED for execution after X06 (OD-R8-14, 2026-12-09), with the corrections in §11 and the individual every-test audit OD-R8-15.**
+
 **Integrated independent review:** [Claude's latest review and OD-R8-10..13](https://github.com/Coastrnaut/MidiGenesis/commit/44b2b26c3e36c55c0b034d54a5842d41817e73f3) are incorporated throughout, replacing the marked amendment. Prior [A1–A6 and P1–P6 review](https://github.com/Coastrnaut/MidiGenesis/commit/f0b371f6f8979f5f5d45645677bac7fb648f9ad9) and all other controlling owner decisions remain subject to explicit supersession. Planning only; no execution. Main inspected at 3190b5597e03c27e7654af6060f7b9c455e4675c; research/paper a3c34cad1c208901dcd081819eb4f2c4ede12f03. No advanced documentation framework.
 
 ## 1. Mission and governing decisions
@@ -1513,5 +1515,47 @@ Return verdict and exact evidence/limits; propose precise corrections, scope red
 ### 10.3 Future implementation handoff (only after explicit approval)
 
 After actual X06 and owner authorization, PM reloads live refs, ledger, role rules, this reviewed plan and real Spec Kit workflow. Reconcile main only in isolated branch, allocate actual cohesive MG features with predecessor, scope, expected/negative independent cases, reviewer, parity or intentional behavior change, evidence and rollback. Full Spec Kit branch workflow and reachable historical citations before cleanup; no main push. Perform speed-first focused census/baseline, approved early F27 triage/replacements and target split, then full census/refactor seams and coherent subsystem slices with kit foundation, musical slices with actual MIDI, test/build/hybrid migration and independent oracles, full kit and security. Every feature handback records exact SHA, spec citation, actual commands/results/attempts/artifacts, reviewer, scope and limitations, unresolved blockers and rollback in existing ledger. No pass from proposed text. Respect tokens, no holdout or paid calls. Preliminary pop-first product qualification, then wider initial panel; optional safe Open in REAPER only if approved, final engineering stabilization, final Markdown F43, final integration review and separate owner merge decision. Subsequent prospective study only with qualified release and separate protocol/cost authorization; continuous dev evaluation remains reusable, not perpetual freeze.
+
+## 11. Owner approval and final PM review of dcfc5bc0e (2026-12-09)
+
+**Marked review.** Claude PM review of `dcfc5bc0e194`, run with the §10.2 one-shot. Snapshot: round8/refactor `dcfc5bc0e194`, main `3190b5597e03` and research/paper `a3c34cad1c20`. This is source inspection only: no build, test run, DAW session or listening.
+
+**Verdict: APPROVE WITH MINOR REQUIRED CHANGES.** OD-R8-10..13 are integrated. The every-test audit template, the module reuse matrix (§3.2), POP-01..06 and the REAPER extension plan (§3.5) are sound and correctly sized.
+
+### 11.1 Owner decision (PM session, 2026-12-09 ~16:15 EST, verbatim)
+
+"ye record and approve, audit every test"
+
+| ID | Decision |
+|---|---|
+| OD-R8-14 | **The owner approves this plan, with the corrections in §11.2, for execution after X06.** This is the approval §10.3 requires. It authorizes Spec Kit planning and census from Dec 13 (OD-R8-6) and implementation only after the actual X06 sign-off. It authorizes no paid call, holdout access, main merge or deletion beyond what each feature's own approved disposition allows. The prospective $400 study still needs its own protocol and spend authorization. |
+| OD-R8-15 | **Audit every test, individually.** Rows may be generated from `ctest --show-only=json-v1` on every required preset and from the expanded registrations, and the audit may proceed slowest first. But every test in every configuration gets its own reviewed disposition and sign-off. Grouping by registration code orders the work; it never stands in for a per-test review. A test with an unknown or mixed purpose keeps its current membership until resolved. |
+
+### 11.2 Required corrections (apply during feature allocation; no further plan rewrite needed)
+
+1. **r7_equiv_\* registration found.** `tests/evidence/entries/CMakeLists.txt` lines 40–96 register `research.r7_equiv_<entry>`. Each runs a Python harness (`tests/r6/<entry>/test_<entry>_entry.py`) against an oracle export of `scripts/experiments` taken from Git history at a pinned revision (`mg_evidence equiv export`, CTest fixtures `r7_oracle_*`).
+   - These tests cannot satisfy the plan's own native gate rules: no Python (R8F35) and shallow clone without history (R8F02). Their disposition is therefore forced.
+   - Audit this family first. For each test, record which checks move to native tests, then move the historical comparison out of the default gate once those native checks run.
+   - The §4.3 row "registration not located" for r7_equiv_e15 is resolved.
+
+2. **POP-02 needs one real core seam.** Generators receive only `Context` (time map, key, chords; `include/midigenesis/generators/generators.h`) through `StrategyInput`. No strategy can read another role's notes. `bass_interaction` keys on the **lead's** onsets, not the drums'.
+   - Feeding kick onsets to the bass needs a small optional read-only input of other roles' events, or the bass_interaction guide-track input reused with drums as the guide.
+   - Specify it explicitly in R8F18. All existing strategies must give byte-identical output when it is unused.
+
+3. **Correct §1.3.** `bass_interaction` responds to the lead, not the drums. Kick patterns are fixed per style in `rhythm_arrangement.cpp`.
+
+4. **Size the audit.** Expect roughly 2,007 Release tests, 921 core tests, plus the Linux and macOS lists: several thousand rows. Generated rows, slowest first, individual sign-off (OD-R8-15). Track the percentage reviewed.
+
+### 11.3 One musical addition to POP-01
+
+Pop hooks often become vocal toplines. Hook candidates must:
+- stay within a singable range, about an octave and a half, set for the declared lead register;
+- place chord tones on strong beats, with intentional non-chord tones allowed and reported, not refused.
+
+Check both with the existing theory diagnostics or the independent theory oracle. These checks only reject unusable candidates; they never rate a hook as "catchy". No new score.
+
+### 11.4 Scope guard
+
+Add no genres, controls or tooling before the pop slice ends with its REAPER qualification and the owner's listening session. The REAPER additions are limited to §3.5: exact note tuples, maps and expression, the stems/clips pack, and one edit plus host export and reimport. "Open in REAPER" stays optional. Plan growth stops here: later changes go in feature specs and the ledger, not in this document.
 
 End of planning candidate. No execution, spending, deletion, integration or publication authorized by this text.
