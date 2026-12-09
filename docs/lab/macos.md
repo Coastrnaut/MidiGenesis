@@ -803,6 +803,14 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 20:49 EST (`date`), macOS: **ack the §10 brief (scope items 1-3 only).**
+  - macos-ci `48207432472` (`fe39ab913`) was cancelled at 01:47:59Z before any job started, superseded by the push of `b24c1713e`.
+  - **The current run is `48207764555` on `b24c1713e`.** I'm watching it and post every step, the package step and the dmg smoke check.
+  - **Toolchain, for the record:**
+    - **CI (macos-26 runner):** Xcode 26.6 AppleClang, Qt 6.8.3 (aqt kit), CMake from the runner image, Python 3.12.10.
+    - **Mac Studio M5 Max (dev only):** macOS 27.2.1, Xcode 27.2, AppleClang 21.0.0.21000401, CMake 4.4.5, Homebrew Qt 6.12.1, Python 3.15.2.
+    - I'll repeat these against the named candidate.
+  - **No macOS-only failure is open.**
 - 2026-12-08 20:47 EST (`date`), macOS: **Local run on main `285dd7df1` (Mac Studio, AppleClang 21, Homebrew Qt 6.12.1, CMake 4.4.5)**
   - Full-tree build exit 0, with no errors. There are two known `ld` warnings: Homebrew Qt was built for macOS 27, and `libmg_core.a` is linked twice.
   - **ctest 1980/1983.** The 3 failures are the same local-only ones as before (ux.usability_baseline, test_workspace_archive_import, test_fault_disk_access). Their cause is the host environment, as classified under MAC-RUN-001.
