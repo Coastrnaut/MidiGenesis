@@ -8,6 +8,10 @@ not happened and waits for:
   specs/792-mg-792-e32-near-duplicate-guard-calibration-and-album-d/plan.md, Studio route):
   `lab plant` with the copy types `exact` and `section_transplant` (and the transform enum in its catalog),
   `album add-track --song` (a planted composition as an album track), `auto album --guard off|on`;
+  chore C57 (2026-12-08) adds these three routes: `lab plant` lists `transform` as an enum and plants `exact` and
+  `section_transplant` (src/analysis/transform_suite_copies.cpp), `album add-track --song FILE` takes the .mgproj that
+  `lab plant --out` writes (an MGL `--song` is compiled at the lab default seed 20261203), and `auto album --guard
+  off|on` switches the MG-746 guard in the album loop (absent = on, as before);
 - the frozen fixtures `tests/fixtures/r6/album-reuse/pairs.json` (intended-reuse and unrelated pairs per fold) and
   `tests/fixtures/r6/album-briefs/*.json` (E31 arm-A album briefs).
 

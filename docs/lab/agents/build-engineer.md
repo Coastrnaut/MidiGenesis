@@ -66,3 +66,20 @@ and report to the owner what changed since the last speed-up round before propos
 combined (CLAUDE.md slot rule C). Without `-DPOOL` a command takes a build token (`token-1..4.lock`, 3 while a gate
 runs). `-DPOOL=test` is the separate pool for `ctest` runs (`test-1..3.lock`, 2 while a gate runs,
 `MG_TEST_TOKEN_GATE_SLOTS` overrides), so test tails no longer hold builds back.
+
+## State at 2026-12-08 ~6 PM EST
+
+- Current work shape (owner 2026-12-08): the lead sweep and the MG-979..982 sweep skip builds and tests until
+  everything is merged on main, then one combined build and one big batch gate; slot-5 and slot-2 (chore C57) build as
+  usual. Agent cap 3. Expect 1-2 fix rounds after the big gate; measure them, they are the cost of this shape.
+- CI time limits are now the critical path for the freeze candidate (all three CIs must be green on one SHA):
+  - windows-ci test shard 4 hit its 1 h job limit on eebd8b60c (run 48158319104) while shards 1-3 and 5-8 passed. The
+    shard held a hang (redaction_long_input), an E43 regeneration diff, an r6_e05 crash and slow pin_manifest and
+    r7_equiv_e15 tests. The same code passed every test in the local gate GG (2289 s).
+  - macos-ci hit its 75-minute limit on 6123ea6d4 (run 48163858040) with no hang: tests took about 65 min at about
+    4.33x the Mac's own time. MAC-CI-005 raises the limit to 120 min and runs the two self-timing tests last, one at a
+    time.
+  - linux-ci passed on 6123ea6d4. Sweep item 10 adds a "runner vs pin set" record step to it after the runs.
+- Proposals that would change CI limits, sharding or gate shape go to the owner through the PM, with numbers.
+- After the candidate SHA, no build-input merges until the runs of record finish; build-tooling work waits on its own
+  branch until then.

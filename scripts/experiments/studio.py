@@ -741,8 +741,9 @@ class api:
         return client.call("adherence", *words, **given(locals()))
 
     @staticmethod
-    def album_add_track(client, *words, album_base: str = None, id: str = None, mgl: str = None, reason: str = None,
-                        slot: str = None, title: str = None, **host) -> Result:
+    def album_add_track(client, *words, album_base: str = None, compile_seed: str = None, id: str = None,
+                        mgl: str = None, reason: str = None, slot: str = None, song: str = None, title: str = None,
+                        **host) -> Result:
         return client.call("album add-track", *words, **given(locals()))
 
     @staticmethod
@@ -804,7 +805,8 @@ class api:
 
     @staticmethod
     def auto_album(client, *words, album_brief: str = None, album_patience: int = None, budget: str = None,
-                   passes: int = None, provider: str = None, scripts: str = None, stop: str = None, **host) -> Result:
+                   guard: str = None, passes: int = None, provider: str = None, scripts: str = None, stop: str = None,
+                   **host) -> Result:
         return client.call("auto album", *words, **given(locals()))
 
     @staticmethod

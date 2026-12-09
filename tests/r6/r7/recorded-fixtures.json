@@ -1,0 +1,38 @@
+{
+ "schema": "mg.r7.recorded_fixtures/1",
+ "note": "MG-976..982 FR-003: registry of real-shaped (non-planted) entry fixtures outside tests/evidence/entries/*/real (those are listed in tests/r6/r7/regeneration.json). Each row names the committed file, its fixture manifest (which pins the sha256), the input class (D or S, never a registered input), the capture seed where the call takes one (never on tests/fixtures/r6/manifest.json run_seeds or any other registered seed list), and the regeneration command: run `program` from the current Release build with `args` (@SRC@ = the repository root) and compare stdout with the committed file after blanking `volatile` keys, as governance.r7_fixture_regeneration does for its rows.",
+ "fixtures": [
+  {
+   "id": "e49-fuzz-grammar-30261203",
+   "entry": "E49",
+   "file": "tests/r6/e49/fixtures/recorded/real-1/call-0001.json",
+   "manifest": "tests/r6/e49/fixtures/MANIFEST.json",
+   "class": "S",
+   "input": "synthetic: grammar-mode documents generated from the MGL grammar (no song, no registered input)",
+   "call_kind": "studio mgl fuzz --mode grammar",
+   "capture_seed": 30261203,
+   "capture_seed_rule": "SEED0 20261203 + SEED_SHIFT 10000000 (D16); off run_seeds 20261203..20261212, seed_family, bootstrap_seed, draw.seed and the planted-transform seeds 20262204..20268227",
+   "captured": "2026-12-08, slot Release build of feat/mg-979-982-close copied to a scratch folder, offline, QT_QPA_PLATFORM=offscreen, exit 0",
+   "regenerate": {
+    "program": "midigenesis_ws",
+    "args": [
+     "studio",
+     "mgl",
+     "fuzz",
+     "--mode",
+     "grammar",
+     "--cases",
+     "10",
+     "--seed",
+     "30261203",
+     "--json"
+    ],
+    "env": {
+     "QT_QPA_PLATFORM": "offscreen"
+    },
+    "volatile": [],
+    "compare": "stdout, CRLF folded to LF"
+   }
+  }
+ ]
+}

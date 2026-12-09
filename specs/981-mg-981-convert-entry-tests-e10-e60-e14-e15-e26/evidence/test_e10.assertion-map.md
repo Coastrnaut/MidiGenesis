@@ -1,4 +1,4 @@
-old: tests/r6/e10/test_e10.py assertions: 28 new: tests/r6/e10/test_e10.cpp
+old: tests/r6/e10/test_e10.py assertions: 29 new: tests/r6/e10/test_e10.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
 
 Subject: `mg_evidence entry describe|step|analyze --entry E10` (subprocess), fed recorded run folders written call by
@@ -17,6 +17,7 @@ planted run folder with the same plants.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 56 | `def check(self, *a)` stub of the simulated studio (MG-981 T034, the MG-966 site rule of evidence/map-coverage.md; now: no assertion, fake studio removed, retired as `kRetired` in test_e10.cpp) | sim | E10-056 | equivalent |
 | 102 | "frozen units: 24 R6-004 songs x seeds 20261203..05" | constants | E10-001 | equivalent |
 | 106 | "equal evaluations (24) per search arm, no early stop, guard only in the guarded arm" | budget | E10-002 | equivalent |
 | 114 | "requests from the sidecars and the frozen genre map (all 24 songs map)" | request | E10-003 | equivalent |

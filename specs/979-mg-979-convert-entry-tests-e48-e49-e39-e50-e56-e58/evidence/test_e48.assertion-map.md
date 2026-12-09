@@ -33,8 +33,8 @@ numbers are those of main. Expected values are hand-written constants.
 | 171 | bounded dry run: a valid result | dry | E48-171 | exact |
 | 176 | bounded dry run: >= 12 critique checks and two consistency calls | dry | E48-176 | exact |
 
-New checks without an old site: E48-F (fixture manifest), E48-B00, E48-LS1 (load_stored source sha256 pin, ruling),
-E48-P01 (LIMIT 12 planted run), E48-O10.* (five refusals, call log), E48-K01 (condition 10), E48-R01 (condition 5,
+New checks without an old site: E48-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029), E48-F (fixture manifest), E48-B00, E48-LS1 (load_stored source sha256 pin, ruling),
+E48-P01 (LIMIT 12 planted run), E48-D01 and E48-D02 (FACT_MAP and STORED_DIR from `entry describe`), E48-O10.* (five refusals, call log), E48-K01 (condition 10), E48-R01 (condition 5,
 __raise), E48-R02 (registered mode refuses test overrides).
 
 Residual decision: no residual_e48.py. On main the step list keeps only `load_stored` (pinned by its source sha256 in
@@ -45,3 +45,6 @@ Residual baseline (docs/lab/round7/residual-python-baseline.md, e48, lines at th
 site 134: stored_facts unneeded: moved logic's own C++ code (tools/evidence/entries/e48.cpp storedFacts), asserted through the texts step and facts_left_out (E48-138)
 site 142: stored_arm unneeded: planted input (recorded stand-in run, case stored-stand-in, E48-145)
 site 146: item_text unneeded: moved logic's own C++ code (tools/evidence/entries/e48.cpp itemText), asserted through the texts step on a planted object (E48-148)
+
+Annex extras (evidence/residual-census.md E48):
+old 134-135 reads FACT_MAP, STORED_DIR: describe check; `entry describe --entry E48` compared with the hand-written paths of the old analysis text (92e93de18 lines 20-21): FACT_MAP tests/r6/e48/stored-fact-map.json (E48-D01), STORED_DIR tests/r6/critique/stored (E48-D02)

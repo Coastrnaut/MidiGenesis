@@ -1,0 +1,45 @@
+# MG-980 E11 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of
+# the old test (simulated studio, no studio binaries, so the planted-root dry run skips) with one planted input literal
+# or one assertion condition changed. New side: the converted r7e-style test with --case-alias (another recorded case
+# built in place of the named one) or --plant-override. Both sides must fail every mutation. Map header: planted: 8.
+# Literals avoid the '|' of the old cell names (the pool prefix is changed instead, so the planted cell never matches).
+# Approximate (plants that live inside the census case, which has no unplanted recorded twin): plan_pass and hole are
+# covered by aliasing census to adherence-crash and real-dev; a case aliased to real-dev keeps census's overrides
+# (pools of 6 on a 3-candidate recording), so the census block fails at E11-B00 or at the plant's check.
+# Not expressible: the objectives=[] plant (old line 205; new E11-044 edits the census reply in the test code,
+# test_e11.cpp:181) and group source (new E11-180 reads scripts/experiments/e11/analysis.py of the repository root).
+copy: tests/r6/e11,tests/r6/runner,scripts/experiments
+e11-base|baseline||||
+# old 181 fails (passing plan: every rate 1.0, not 0.0); new E11-012 fails (main-01's adherence crashed: its top pass is
+# unknown, not the planted pass/fail pair).
+plan-fail-plant|mutation|tests/r6/e11/test_e11.py|res, _ = run(plan_pass="fail")|res, _ = run()|--case-alias census=adherence-crash
+# old 185 fails (no hole: missingness 0); new E11-018 (or E11-B00/E11-004) fails on the real-dev recording.
+hole-plant|mutation|tests/r6/e11/test_e11.py|res, _ = run(hole=True)|res, _ = run()|--case-alias census=real-dev
+# old 189 fails (the planted cell names no pool: every cell observed, support); new E11-030 fails (census: support).
+missing-plant|mutation|tests/r6/e11/test_e11.py|run(missing="main-07-a|run(missing="main-99-a|--case-alias empty-order=census
+# old 193 fails (no crash: nothing excluded); new E11-032 fails (census: support, no exclusion).
+crash-plant|mutation|tests/r6/e11/test_e11.py|run(crash="main-12-b|run(crash="main-99-b|--case-alias crash-cell=census
+# old 196 fails (lab rank present: 241 calls, observed cells); new E11-036 fails (census: 21 calls, observed cells).
+no-rank-plant|mutation|tests/r6/e11/test_e11.py|res, sim = run(rank=False)|res, sim = run(rank=True)|--case-alias no-rank=census
+# old 201 fails (objectives kept: no KeyError, c.expect(False) runs); new E11-040 fails (census: exit 0).
+objectives-drop-plant|mutation|tests/r6/e11/test_e11.py|run(objectives="drop")|run(objectives=None)|--case-alias no-objectives=census
+# old 212 fails (no paper figures: support, no differences); new E11-038 fails (paper-agrees: support).
+figures-plant|mutation|tests/r6/e11/test_e11.py|mod.FIGURES = {"discordant_pools": 3}|mod.FIGURES = None|--case-alias paper-differs=paper-agrees
+# Group fixtures: old 140 inverted; new E11-C21-observed and E11-C28-observed fail (main-01-a's adherence crashed in
+# adherence-crash, so its top picks do not pass).
+fixtures-inv-1|mutation|tests/r6/e11/test_e11.py|c.expect(status == "observed" and got is not None|c.expect(status != "observed" and got is not None|--case-alias census=adherence-crash
+# Group pools: old 158 inverted; new E11-002 fails (describe reports POOL_SIZE 31).
+pools-inv-1|mutation|tests/r6/e11/test_e11.py|c.expect(len(mod.pools()) == 48|c.expect(len(mod.pools()) != 48|--plant-override POOL_SIZE=31
+# Group tau: old 161 inverted; new E11-046 fails (no-objectives replaces call 4, the reply the tau check edits: exit 5).
+tau-inv-1|mutation|tests/r6/e11/test_e11.py|mod.tau([1, 2, 3], [3, 2, 1]) == -1.0|mod.tau([1, 2, 3], [3, 2, 1]) != -1.0|--case-alias census=no-objectives
+# Group census: old 177 inverted; new E11-010 fails (empty-order: not_estimable).
+census-inv-1|mutation|tests/r6/e11/test_e11.py|res["secondary"]["conflict_pools"] == 48|res["secondary"]["conflict_pools"] != 48|--case-alias census=empty-order
+# Group calls: old 178 inverted; new E11-020 fails (no-rank: one recorded call).
+calls-inv-1|mutation|tests/r6/e11/test_e11.py|len(sim.calls) == 1 + 48 * 5|len(sim.calls) != 1 + 48 * 5|--case-alias census=no-rank
+# Group coverage: old 196 inverted; new E11-032 fails (empty-order: the cell is missing_output, not excluded).
+coverage-inv-1|mutation|tests/r6/e11/test_e11.py|{x["status"] for x in res["coverage"]} == {"no_rank_command"}|{x["status"] for x in res["coverage"]} != {"no_rank_command"}|--case-alias crash-cell=empty-order
+# Group c29: old 203 inverted; new E11-040 fails (no-missing-objectives: the message names result.missing_objectives in
+# call-0003.json).
+c29-inv-1|mutation|tests/r6/e11/test_e11.py|"objectives" in str(ex) and|"objectives" not in str(ex) and|--case-alias no-objectives=no-missing-objectives
+# Group paper: old 212 inverted; new E11-038 fails (census: support, no differences).
+paper-inv-1|mutation|tests/r6/e11/test_e11.py|res["outcome"] == "contrary" and res["secondary"]["paper_comparison"]|res["outcome"] != "contrary" and res["secondary"]["paper_comparison"]|--case-alias paper-differs=census

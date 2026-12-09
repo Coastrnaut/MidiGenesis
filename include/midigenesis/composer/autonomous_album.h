@@ -63,6 +63,12 @@ struct AlbumRunOptions {
     int maxAlbumPasses = 3;                                // 1..10
     int albumPatience = 1;                                 // >= 1
     std::uint64_t seed = 1;
+    // Chore C57 (E32): the MG-746 near-duplicate guard inside the album loop. Unset: the guard runs (the behaviour before
+    // the switch; nothing extra is recorded, so results and records are byte-identical). true (`--guard on`): the guard
+    // runs and the setting is recorded. false (`--guard off`): albumDuplicates is not called, so no duplicate item or
+    // fault exists and no track is repaired for a duplicate; the setting is recorded. Recorded in the run's `guard` and
+    // in the album_budget decision record.
+    std::optional<bool> duplicateGuard;
 };
 // orch.auto.album.options (passes, patience, plan count, unknown locked or scripted track), orch.auto.budget_cap.
 Status validateAlbumRunOptions(const AlbumRunOptions& o);
@@ -91,6 +97,7 @@ struct AlbumRun {
     int logRun = 0;
     int evaluations = 0;
     int providerRequests = 0;
+    std::optional<bool> duplicateGuard;  // chore C57: the options' setting when given ("guard": "on"|"off"), else omitted
     Json toJson() const;                 // schema mg.auto.album_run/1
 };
 
@@ -101,8 +108,10 @@ Result<AlbumRunOptions> albumRunOptionsFromBrief(const Json& brief);
 Result<std::map<std::string, orch::MockScript>> albumScriptsFromJson(const Json& j);
 
 // The album checks of one album state (scores parallel to album.tracks): {"constraints", "duplicates", "motif_map",
-// "relations", "sequence"} as the MG-695/746/703/759/765 reports, plus "items" {check id: true|false}.
-Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed);
+// "relations", "sequence"} as the MG-695/746/703/759/765 reports, plus "items" {check id: true|false}. Chore C57:
+// duplicateGuard false skips the MG-746 guard; "duplicates" is then {"guard": "off"} (no pairs, so no duplicate item).
+Result<Json> albumCheckReport(const album::Album& a, const std::vector<const Composition*>& scores, std::uint64_t seed,
+                              bool duplicateGuard = true);
 
 class AutonomousAlbum {
 public:

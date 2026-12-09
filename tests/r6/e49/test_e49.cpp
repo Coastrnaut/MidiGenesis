@@ -197,6 +197,22 @@ void conditionBlocks(mgh::Report& r, const r7e::Entry& e) {
     const Envelope reg = e.analyze(e.build("reduced-300", "registered"), {"--mode", "registered"},
                                    std::string("{\"TARGET\":300,\"MAX_CASES_PER_CALL\":100}"));
     r.check(reg.exit == 7, "E49-R02", "test overrides are refused in registered mode: " + reg.brief());
+    // D16 (research ruling 2026-12-08): SEED_SHIFT is a test-mode constant (default 0, overridable); an override of it
+    // outside test mode is refused, and a test-mode run records overrides.SEED_SHIFT.
+    const Envelope d = e.describe();
+    r.check(d.exit == 0 && d.integer("/result/constants/SEED_SHIFT/value") == 0 &&
+                d.str("/result/constants/SEED_SHIFT/overridable") == "true" &&
+                d.str("/result/constants/SEED0/overridable") == "false",
+            "E49-D16-describe", "SEED_SHIFT 0 overridable, SEED0 frozen: " + d.brief());
+    const Envelope shiftReg = e.analyze(e.build("reduced-300", "shift-registered"), {"--mode", "registered"},
+                                        std::string("{\"SEED_SHIFT\":10000000}"));
+    r.check(shiftReg.exit == 7 && shiftReg.errorCode() == "entry.refused.overrides_registered",
+            "E49-D16-refused", "a SEED_SHIFT override in registered mode is refused: " + shiftReg.brief());
+    const Envelope shiftDry = e.analyze(e.build("reduced-300", "shift-dry"), {"--mode", "dry"},
+                                        std::string("{\"TARGET\":300,\"MAX_CASES_PER_CALL\":100,\"SEED_SHIFT\":10000000}"));
+    r.check(shiftDry.exit == 0 && shiftDry.str("/result/result/overrides/SEED_SHIFT") == "10000000" &&
+                shiftDry.str("/result/result/outcome") == "support",
+            "E49-D16-recorded", "a test-mode run records overrides.SEED_SHIFT: " + shiftDry.brief());
 }
 
 }  // namespace
@@ -215,5 +231,11 @@ MG_TEST_MAIN_ARGS(r6_e49, int argc, char** argv) {
     e.o10(r, "reduced-300", "E49-O10");
     conditionBlocks(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E49-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

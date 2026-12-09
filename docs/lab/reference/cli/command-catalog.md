@@ -5366,7 +5366,7 @@ Output schema (`result`):
 
 ## studio album add-track
 
-add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN])
+add a track from an MGL plan (--mgl FILE) or a song file (--song FILE) as its own branch and song version (--id ID [--album-base TOKEN])
 
 - Side effect: write
 - Needs: consent no, budget no, base revision optional, persistent project yes
@@ -5376,6 +5376,8 @@ add a track from an MGL plan as its own branch and song version (--mgl FILE --id
 Examples:
 
 - `studio album add-track --project {project} --mgl {song} --id one --json` -> exit 7: without an album the track is refused with ws.album.none
+- `studio album add-track --project {project} --song {song} --id one --json` -> exit 7: a song file as the track; without an album it is refused with ws.album.none
+- `studio album add-track --project {project} --mgl {song} --song {song} --id one --json` -> exit 2: --mgl and --song together are refused (give exactly one)
 
 Parameter schema:
 
@@ -5389,6 +5391,13 @@ Parameter schema:
       "minLength": 1,
       "type": "string"
     },
+    "compile_seed": {
+      "description": "MGL compile seed of an MGL --song (default 20261203, the lab default)",
+      "maxLength": 18,
+      "minLength": 1,
+      "pattern": "^[0-9]+$",
+      "type": "string"
+    },
     "id": {
       "maxLength": 32,
       "minLength": 1,
@@ -5396,7 +5405,7 @@ Parameter schema:
       "type": "string"
     },
     "mgl": {
-      "description": "the track's MGL plan (needs KEY)",
+      "description": "the track's MGL plan (needs KEY); exactly one of mgl and song",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"
@@ -5416,6 +5425,12 @@ Parameter schema:
       ],
       "type": "string"
     },
+    "song": {
+      "description": "the track as a song file: .mgproj (e.g. from lab plant --out), .mid/.midi, or .mgl/.json compiled at --compile-seed; key and tempo from the plan, else the song's declared key and initial tempo; exactly one of mgl and song",
+      "maxLength": 4096,
+      "minLength": 1,
+      "type": "string"
+    },
     "title": {
       "maxLength": 128,
       "minLength": 1,
@@ -5423,7 +5438,6 @@ Parameter schema:
     }
   },
   "required": [
-    "mgl",
     "id"
   ],
   "type": "object"
@@ -9637,6 +9651,7 @@ experimental research command: plant one R6-018 transform into a song (--song F 
 
 Examples:
 
+- `studio lab plant --song {song} --transform exact --level 1 --seed 1 --out {outdir}/copy.mgproj --json` -> exit 0: an exact copy of the song as a project file (the input of album add-track --song)
 - `studio lab plant --song {song} --transform nosuch --level 1 --seed 1 --json` -> exit 2: an unknown transform is a usage error
 
 Parameter schema:
@@ -9692,8 +9707,18 @@ Parameter schema:
       "type": "string"
     },
     "transform": {
-      "maxLength": 32,
-      "minLength": 1,
+      "description": "a motif transform (R6-018), or a whole-song copy type: exact (the song unchanged) or section_transplant (one section's notes and chords copied over another section)",
+      "enum": [
+        "transpose",
+        "re_rhythm",
+        "ornament",
+        "inner_voice",
+        "reharmonise",
+        "fragment",
+        "augment",
+        "exact",
+        "section_transplant"
+      ],
       "type": "string"
     }
   },
@@ -14510,6 +14535,8 @@ Examples:
 
 - `studio auto album --project {project} --album-brief {song} --provider offline --seed 1 --json` -> exit 4: the album brief must be an mg.auto.album_brief/1 JSON file (a song file is refused before anything is written)
 - `studio auto album --project {project} --provider offline --json` -> exit 2: without --album-brief the command is refused
+- `studio auto album --project {project} --album-brief {song} --provider offline --seed 1 --guard off --json` -> exit 4: --guard off skips the MG-746 duplicate guard in the album loop (the brief is still checked first)
+- `studio auto album --project {project} --album-brief {song} --provider offline --guard maybe --json` -> exit 2: --guard takes on or off only
 
 Parameter schema:
 
@@ -14531,6 +14558,14 @@ Parameter schema:
       "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0",
       "maxLength": 4096,
       "minLength": 2,
+      "type": "string"
+    },
+    "guard": {
+      "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)",
+      "enum": [
+        "off",
+        "on"
+      ],
       "type": "string"
     },
     "passes": {
@@ -14593,6 +14628,13 @@ Output schema (`result`):
       "type": "integer"
     },
     "final_revision": {
+      "type": "string"
+    },
+    "guard": {
+      "enum": [
+        "off",
+        "on"
+      ],
       "type": "string"
     },
     "held": {

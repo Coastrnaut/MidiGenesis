@@ -1,0 +1,31 @@
+# MG-979 E58 mutation cases (planted inputs and one group inversion; tests/r6/r7/entry_mutation_run.cmake). Old side: a
+# copy of the old test (its simulated studio over the synthetic three-prompt corpus) with one literal changed. New side:
+# the converted test with the matching change through --case-alias (the planted root and recorded run of another case;
+# E58 has no overridable constant, so no --plant-override). Both sides must fail every mutation.
+copy: tests/r6/e58,tests/r6/runner,scripts/experiments,docs/mgl/grammar
+e58-base|baseline||||
+# default-plant (planted case: default corpus): old line 149 runs the corpus with the claude-tools P001 drift planted,
+# so old line 150 (support, estimate 0, 4 units) fails; new: the default case is the drift-unexplained recording, so
+# E58-150 fails.
+default-plant|mutation|tests/r6/e58/test_e58.py|res, sim, outs = run()  # US1-1|res, sim, outs = run(drift={"claude-tools_P001_7"})  # US1-1|--case-alias default=drift-unexplained
+# drift-cadence-plant (drift A, cause a): old line 183 plants no drift, so old line 185 (one drift, cause a) fails; new:
+# the drift-cadence run is the default recording, so E58-185 fails.
+drift-cadence-plant|mutation|tests/r6/e58/test_e58.py|res, _, outs = run(drift={"claude-direct-mgl_P001_2026"})  # US1-2|res, _, outs = run()  # US1-2|--case-alias drift-cadence=default
+# drift-energy-plant (drift C, cause b): old line 188 plants no drift, so old line 189 fails (the drift list is empty:
+# the line raises IndexError before its expect, the test ends without the OK line); new: the drift-energy run is the
+# default recording, so E58-189 fails.
+drift-energy-plant|mutation|tests/r6/e58/test_e58.py|res, _, _ = run(drift={"claude-direct-mgl_P002_2026"})|res, _, _ = run()|--case-alias drift-energy=default
+# drift-unexplained-plant (drift B): old line 190 plants no drift, so old line 191 (contrary, estimate 1, cell named)
+# fails; new: the drift-unexplained run is the default recording, so E58-191 fails.
+drift-unexplained-plant|mutation|tests/r6/e58/test_e58.py|res, _, _ = run(drift={"claude-tools_P001_7"})  # US1-3|res, _, _ = run()  # US1-3|--case-alias drift-unexplained=default
+# sources-absent-plant: old line 193 passes files=None (the default corpus with its sources), so old line 195
+# (not_estimable, two coverage rows, no studio call) fails; new: the sources-absent case is the default recording, so
+# E58-195 fails.
+sources-absent-plant|mutation|tests/r6/e58/test_e58.py|run(files={"scripts|run(files=None and {"scripts|--case-alias sources-absent=default
+# crash-plant: old line 197 plants no crash, so old line 198 (not_estimable, P003:2026 excluded) fails; new: the crash
+# run is the default recording, so E58-198 fails.
+crash-plant|mutation|tests/r6/e58/test_e58.py|res, sim, _ = run(crash=("local-llm-tools_P003_2026", 2026))|res, sim, _ = run()|--case-alias crash=default
+# analysis-inv-1 (group analysis, the only group of the map): old line 158 is inverted (the excluded list differs from
+# the one sha256-mismatched cell), so it fails on the default corpus; new: the default case is the crash recording
+# (two exclusions), so E58-158 fails (E58-150 with it).
+analysis-inv-1|mutation|tests/r6/e58/test_e58.py|c.expect([x["id"] for x in ex] == ["cell:MG-286:local-llm:P003:99"]|c.expect([x["id"] for x in ex] != ["cell:MG-286:local-llm:P003:99"]|--case-alias default=crash

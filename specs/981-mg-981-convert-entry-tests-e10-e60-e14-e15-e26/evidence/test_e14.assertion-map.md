@@ -1,4 +1,4 @@
-old: tests/r6/e14/test_e14.py assertions: 35 new: tests/r6/e14/test_e14.cpp
+old: tests/r6/e14/test_e14.py assertions: 36 new: tests/r6/e14/test_e14.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
 
 Subject: `mg_evidence entry describe|step|analyze --entry E14` (subprocess), fed recorded run folders written call by
@@ -18,6 +18,7 @@ crash="truncated_stream|none", commands=[nopol]), each kept as a planted run fol
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 62 | `def check(self, *a)` stub of the simulated studio (MG-981 T034, the MG-966 site rule of evidence/map-coverage.md; now: no assertion, fake studio removed, retired as `kRetired` in test_e14.cpp) | sim | E14-062 | equivalent |
 | 155 | "SC-001 21 cells" | contract | E14-001 | equivalent |
 | 156 | "FR-003 the analysis table equals the frozen contract" | contract | E14-002 | equivalent |
 | 158 | "every expected row is labelled mock with exit 0 (ok) or 10 (failed)" | contract | E14-003 | equivalent |
@@ -79,6 +80,9 @@ is found: exit 5 naming key and file), E14-A04 determinism, E14-A05 a changed ke
 kept_file.hash_mismatch technical failure read as absent, E14-A06 fixture manifest,
 E14-O10-unlisted/-hash/-missing/-no-listing/-other-run/-call-log (on recorded call 2, the first provider request, cell
 timeout|none).
+MG-981 T024 addition: E14-A07 FAULTS and POLICIES through `entry describe` against the hand-written names (the seven
+pinned capture names, the three policies of the old cell literals); EXPECTED is no describe constant, so the expected
+table stays judged through the AC1 by_cell rows against the frozen contract table (E14-001..003).
 
 Residual baseline sites (docs/lab/round7/residual-python-baseline.md, e14) and the fresh scan of the old file:
 

@@ -1,4 +1,4 @@
-old: tests/r6/e56/test_e56.py assertions: 26 new: tests/r6/e56/test_e56.cpp
+old: tests/r6/e56/test_e56.py assertions: 27 new: tests/r6/e56/test_e56.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry run: if(TARGET midigenesis_ws))
 
 Subject: `mg_evidence entry describe|analyze --entry E56` (subprocess), fed the recorded run folders of
@@ -10,6 +10,7 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 107 | `def check(self, *a)` stub of the simulated studio (now: no assertion, fake studio removed) | analysis | E56-107 | equivalent |
 | 114 | "midigenesis_ws (new: retired: simulated studio assert, fake studio removed)" | analysis | E56-114 | equivalent |
 | 139 | "a1 (new: retired: simulated studio call-shape assert)" | analysis | E56-139 | equivalent |
 | 140 | "--seed (new: retired: simulated studio call-shape assert)" | analysis | E56-140 | equivalent |
@@ -36,3 +37,9 @@ asserts (fake studio removed; the recorded calls are the step list's plan).
 | 240 | "a crash excludes the cell and leaves the census incomplete" | analysis | E56-240 | exact |
 | 244 | "US1-5 recorded sources absent -> not_estimable, no studio call" | analysis | E56-244 | exact |
 | 250 | "no network or process module imported (new: the step list's import lines as text)" | analysis | E56-250 | equivalent |
+
+Annex extras (the residual baseline lists none for e56; evidence/residual-census.md E56):
+site 179: corpus.key_met unneeded: MG-913 corpus command; E56-179 (test_e56.cpp:153-165) asserts the planted corpus's keyed plans are met, and the old false cases (F# major, G major, E minor) and null cases ("nonsense", no tonic) are covered by core.r7_lab_attributes (tests/r7/analysis_outputs/lab_attributes_check.cpp; oracle tests/fixtures/r7/lab_attributes/oracle.json, 35 true, 205 false, 98 null pairs), which tests attributeKeyMet, the port E56's keyMet wraps (tools/evidence/entries/attributes_common.h:66-70)
+site 186: corpus.brief_targets unneeded: MG-913 corpus command with its own C++ tests and the planted cells (E56-186)
+
+New checks without an old site: E56-FRZ (block 8: `mg_evidence freeze check` on the repository, the frozen.json pins, T029).

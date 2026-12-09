@@ -11,3 +11,17 @@ cases-inv-1|mutation|tests/r6/e39/test_e39.py|planted_root(tmp / "swap", swap=Tr
 cases-inv-2|mutation|tests/r6/e39/test_e39.py|"C01-R1": {"kind": "confirmatory", "members": ["E03.primary"]}}})|"C01-R1": {"kind": "confirmatory", "members": ["E02.primary"]}}})|--dev-bin @BIN@ --case-alias empty=planted
 cases-inv-3|mutation|tests/r6/e39/test_e39.py|("z1", (0.0, 0.0, 3.0))|("z1", (1.0, 0.0, 3.0))|--dev-bin @BIN@ --case-alias c29-median=planted
 cases-inv-4|mutation|tests/r6/e39/test_e39.py|plant_source(r35, "E32", outcome="null", declared=declared)|plant_source(r35, "E32", outcome="null", declared=why)|--dev-bin @BIN@ --case-alias c35-undeclared=c35-declared
+# --- appended (MG-979 T030, equivalence-checklist 6.2 item 5): the remaining planted cases and ruling plants ---
+# raw-tables-declared-plant (planted case: raw_tables declared): old line 222 plants no declared reason, so old line 228
+# (declared == the planted reason) fails; new: the C35 declared root is the undeclared recording, so E39-205 and E39-214
+# fail and E39-228b (a declared reason and no listing) then reads the absent raw_tables of that manifest (the program
+# stops there without the OK line: test_e39.cpp line 287 dereferences find("raw_tables") without a null check).
+raw-tables-declared-plant|mutation|tests/r6/e39/test_e39.py|raw_not_representable="binomial rate (planted)")|raw_not_representable=None)|--dev-bin @BIN@ --case-alias c35-declared=c35-undeclared
+# c35-runner-plant (ruling C35: E32's runner declares its reason): old line 204 passes no reason to the runner's
+# raw_tables, so old line 205 (decl == {"not_representable": why}) fails; new: the c35-declared root is the undeclared
+# recording, whose E32 manifest has no declared reason, so E39-205 fails (then E39-214, and E39-228b as above).
+c35-runner-plant|mutation|tests/r6/e39/test_e39.py|raw_not_representable=why))|raw_not_representable=None))|--dev-bin @BIN@ --case-alias c35-declared=c35-undeclared
+# c35-declared-plant (ruling C35: E32 with its reason): old line 209 plants the E32 manifest without the reason in both
+# loop turns, so old line 214 (E32 listed with the declared reason, mixed) fails; new: the c35-declared root is the
+# undeclared recording, so E39-214 fails (E39-205 first, E39-228b as above).
+c35-declared-plant|mutation|tests/r6/e39/test_e39.py|plant_source(r35, "E32", outcome="null", declared=declared)|plant_source(r35, "E32", outcome="null", declared=None)|--dev-bin @BIN@ --case-alias c35-declared=c35-undeclared

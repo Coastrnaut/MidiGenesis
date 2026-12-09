@@ -146,6 +146,7 @@
         "r6_studio_analyze.cmake",
         "r6_studio_analyze_composite.cmake",
         "r6_studio_analyze_seeds.cmake",
+        "r6_studio_c57_e32_routes.cmake",
         "r6_studio_export_originality.cmake",
         "r6_studio_lab_commands.cmake",
         "r6_studio_lab_plant_detect_rank.cmake",

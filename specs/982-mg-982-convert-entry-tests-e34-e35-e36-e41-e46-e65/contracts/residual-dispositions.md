@@ -60,3 +60,13 @@ implement, never shrink.
 | import check | S 167-169 | R-source |
 
 Baseline totals covered: e65 1 (1 site); scan names covered: 24 of 24; none is in neither place.
+
+## Added by the T002 re-scan at cac9854ca
+
+Rows added by the T002 re-scan at cac9854ca (`evidence/rescan.md`). R = scan line at cac9854ca (section 8.5 rule plus
+`analysis.py` text reads, and a module loaded through `load()`).
+
+| Site | Line | Kind |
+|---|---|---|
+| e41: `load().SUITES` read in the bounded dry run (added by the T002 re-scan at cac9854ca) | R 109 | R-describe (describe SUITES, test_e41.cpp:513-514) |
+| e46: planted-copy edits of `BARS = (8, ..., 512)` and `TRACKS = (1, ..., 16)` (BOUNDS line 85, applied at 89-93; the e46 row above names grid, iterations and warmup, but the old edits are GRID, ITERATIONS, BARS and TRACKS) (added by the T002 re-scan at cac9854ca) | R 85, 89-93 | U-override (BARS and TRACKS are overridable; no override file yet, the old Python dry run research.r6_e46_dry_run still runs it, tasks.md T015) |

@@ -1,0 +1,20 @@
+# MG-982 registration freeze (prepared 2026-12-08; `mg_evidence freeze --check` (freeze check) runs in the post-merge combined gate round, owner 2026-12-08)
+
+git diff --stat cac9854ca..HEAD (branch feat/mg-979-982-close) of the registration files: empty for each of
+- scripts/experiments/frozen.json: empty
+- scripts/experiments/multiplicity_registry.json: empty
+- scripts/experiments/validated_methods.json: empty
+- docs/lab/round6/experiments-r6.md: empty
+- docs/lab/paper/deviations.md: empty
+- docs/lab/paper/v2/deviation-log.md: empty
+- docs/lab/paper/v2/decision-rules.md: empty
+- tests/r6/e39/controls: empty
+- tests/r6/e48/stored-fact-map.json: empty
+- tests/fixtures/r6/manifest.json: empty
+- tests/r6/mgl/taxonomy/taxonomy.json: empty
+- scripts/experiments/e60/cases.json: empty
+- tests/fixtures/r6/injection/manifest.json: empty
+- tests/fixtures/r6/holdout: empty
+
+src/, include/, tools/: tools/evidence/entries/e49.cpp | 3 +++ (MG-979 D16 only; nothing of this feature).
+Provider, paid or network arguments in the converted programs and residual files of this feature: none paid or networked (git grep finds no URL, api key or --budget argument; the only --provider values are mock: and offline, in recorded argv of E14, E32 and E50; the programs run mg_evidence and, in dry runs, the dev binaries offline).

@@ -1,0 +1,37 @@
+# MG-980 E05 mutation cases (equivalence-checklist 6.2 item 5; tests/r6/r7/entry_mutation_run.cmake). Old side: a copy of
+# the old test (simulated studio, no studio binaries, so the bounded real run and the dry run skip) with one planted
+# input literal or one assertion condition changed. New side: the converted he-style test (tests/r6/he/he_entry.h) with
+# --mutate <check id>, which inverts that check's condition (the style has no case alias). Both sides must fail every
+# mutation. Map header: planted: 4; the fourth plant (old line 132, four faults in one run) has one case per fault.
+# Not expressible: groups real (E05-019/020) and dry_run (E05-021/022): the old side runs them only with midigenesis_ws
+# (old lines 148-151 skip and stop without it), and the mutation run gives the old side no studio binaries.
+copy: tests/r6/e05,tests/r6/runner,scripts/experiments,tests/fixtures/r6/main
+e05-base|baseline||||
+# old 125 fails (no false pass: support, k 0); new E05-010 inverted.
+passes-40-plant|mutation|tests/r6/e05/test_e05.py|res, _, _ = run(passes=planted)|res, _, _ = run()|--mutate E05-010
+# old 128 fails (false_passes empty); new E05-011 inverted.
+passes-two-plant|mutation|tests/r6/e05/test_e05.py|res, _, _ = run(passes=["bad_note-00", "bad_key-03"])|res, _, _ = run()|--mutate E05-011
+# old 131 fails (plan lint present: support after many calls); new E05-012 inverted.
+catalog-plant|mutation|tests/r6/e05/test_e05.py|res, sim, _ = run(catalog=("plan apply",))|res, sim, _ = run()|--mutate E05-012
+# old 134 fails (no false reject in class title); new E05-013 inverted.
+mixed-plant-1|mutation|tests/r6/e05/test_e05.py|passes=["title-07"], invisible|passes=[], invisible|--mutate E05-013
+# old 136 fails (no invisible patch listed); new E05-014 inverted.
+mixed-plant-2|mutation|tests/r6/e05/test_e05.py|invisible=["bad_key-01"], internal|invisible=[], internal|--mutate E05-014
+# old 137 fails (internal_rejects empty); new E05-015 inverted.
+mixed-plant-3|mutation|tests/r6/e05/test_e05.py|internal=["bad_meter-00"], crash|internal=[], crash|--mutate E05-015
+# old 139 fails (no crash: primary n 600, nothing excluded in tempo_range); new E05-016 inverted.
+mixed-plant-4|mutation|tests/r6/e05/test_e05.py|crash=["tempo_range-02"])|crash=[])|--mutate E05-016
+# Group sizes: old 94 inverted; new E05-001 inverted.
+sizes-inv-1|mutation|tests/r6/e05/test_e05.py|mod.PER_CLASS == 50|mod.PER_CLASS != 50|--mutate E05-001
+# Group generator: old 100 inverted; new E05-003 inverted.
+generator-inv-1|mutation|tests/r6/e05/test_e05.py|len(one) == 900|len(one) != 900|--mutate E05-003
+# Group primary: old 119 inverted; new E05-007 inverted.
+primary-inv-1|mutation|tests/r6/e05/test_e05.py|0.015 < pr["mde"] < 0.03|not 0.015 < pr["mde"] < 0.03|--mutate E05-007
+# Group secondary: old 122 inverted; new E05-009 inverted.
+secondary-inv-1|mutation|tests/r6/e05/test_e05.py|len(pc["classes"]) == 18|len(pc["classes"]) != 18|--mutate E05-009
+# Group catalog: old 131 inverted (one studio call); new E05-012 inverted.
+catalog-inv-1|mutation|tests/r6/e05/test_e05.py|len(sim.calls) == 1, "US1-3|len(sim.calls) != 1, "US1-3|--mutate E05-012
+# Group exclusion: old 139 inverted; new E05-016 inverted.
+exclusion-inv-1|mutation|tests/r6/e05/test_e05.py|res["primary"]["n"] == 599|res["primary"]["n"] != 599|--mutate E05-016
+# Group source: old 145 inverted (an empty intersection is falsy); new E05-018 inverted.
+source-inv-1|mutation|tests/r6/e05/test_e05.py|c.expect(not imports & {|c.expect(imports & {|--mutate E05-018

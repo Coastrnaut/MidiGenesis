@@ -11,6 +11,7 @@ add_library(mg_evidence_lib STATIC
     cli.cpp
     commands.cpp
     canon.cpp
+    fixtures_e32.cpp  # chore C59: E32 album fixtures generator
     refusals.cpp
     secret.cpp
     experiments.cpp

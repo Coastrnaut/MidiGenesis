@@ -645,6 +645,11 @@ R cmdAutoAlbum(Invocation& inv) {
     o.maxAlbumPasses = static_cast<int>(passes.value());
     o.albumPatience = static_cast<int>(patience.value());
     o.seed = inv.seed.value_or(1);
+    if (p.contains("guard")) {  // chore C57 (E32): absent = the guard runs, as before the switch
+        const std::string g = strParam(p, "guard");
+        if (g != "on" && g != "off") return R::fail("studio.usage.guard", "--guard must be on or off");
+        o.duplicateGuard = g == "on";
+    }
     if (auto v = composer::validateAlbumRunOptions(o); !v.ok()) return R(v.error());
 
     auto sv = services(inv);
@@ -670,7 +675,8 @@ const char* kAlbumParams = R"js({"type": "object", "additionalProperties": false
     "budget": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {evaluations, requests, seconds, cost_micros} for the whole album; cost_micros must be 0"},
     "stop": {"type": "string", "minLength": 2, "maxLength": 4096, "description": "inline JSON {patience, margin, max_iterations} of each track loop"},
     "passes": {"type": "integer", "description": "album repair passes 1..10 (default 3)"},
-    "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"}}})js";
+    "album_patience": {"type": "integer", "description": "passes without album improvement before stopping, 1..10 (default 1)"},
+    "guard": {"type": "string", "enum": ["off", "on"], "description": "the MG-746 near-duplicate guard in the album loop: on checks and repairs duplicates, off skips it; absent = on (recorded only when given)"}}})js";
 
 const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outcome", "passes", "track_runs", "track_branches", "budget_split", "checks",
     "held", "repairs", "branch", "final_revision", "log_run", "evaluations", "provider_requests", "cost_micros"], "properties": {
@@ -680,7 +686,7 @@ const char* kAlbumOutput = R"js({"type": "object", "required": ["schema", "outco
     "held": {"type": "array", "items": {"type": "string"}}, "repairs": {"type": "array", "items": {"type": "object"}}, "branch": {"type": "string"}, "final_revision": {"type": "string"},
     "log_run": {"type": "integer", "minimum": 0}, "evaluations": {"type": "integer", "minimum": 0},
     "provider_requests": {"type": "integer", "minimum": 0}, "cost_micros": {"type": "integer", "minimum": 0, "maximum": 0},
-    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}}})js";
+    "provider": {"type": "string"}, "main_unchanged": {"type": "boolean"}, "guard": {"type": "string", "enum": ["off", "on"]}}})js";
 
 // ---------------- catalog ----------------
 
@@ -749,7 +755,11 @@ void addAutoCommands(Registry& r) {
               {{{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--seed", "1", "--json"},
                 4, "the album brief must be an mg.auto.album_brief/1 JSON file (a song file is refused before anything is written)"},
                {{"studio", "auto", "album", "--project", "{project}", "--provider", "offline", "--json"}, 2,
-                "without --album-brief the command is refused"}}));
+                "without --album-brief the command is refused"},
+               {{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--seed", "1", "--guard", "off", "--json"},
+                4, "--guard off skips the MG-746 duplicate guard in the album loop (the brief is still checked first)"},
+               {{"studio", "auto", "album", "--project", "{project}", "--album-brief", "{song}", "--provider", "offline", "--guard", "maybe", "--json"},
+                2, "--guard takes on or off only"}}));
     r.add(row("auto status", "outcome, counters, branch and state check of autonomous run N", false, {0, 1, 2, 3, 4, 5, 7}, cmdAutoStatus,
               kRunOnlyParams, kRunOutput, runOutcomes(), "read",
               {{{"studio", "auto", "status", "--project", "{project}", "--run", "1", "--json"}, 5, "an unknown run number is refused"}}));

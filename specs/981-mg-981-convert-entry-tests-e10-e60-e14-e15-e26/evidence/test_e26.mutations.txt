@@ -1,0 +1,35 @@
+# MG-981 E26 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). The converted test is he-style
+# (tests/r6/he/he_entry.h): no case alias or plant override, so the new side inverts the verdict of the check that
+# covers the same old assertion (--mutate ID). Old side: a copy of the old test with one planted variant removed or
+# one expected literal changed. Both sides run the runner dry run (no studio binary; mg_evidence through MG_EVIDENCE on
+# the old side, the folder of mg_evidence on the new side), so E26-019..021 are covered. The map has one group
+# (analysis); a second inverted condition covers the dry-run part of it.
+copy: tests/r6/e26,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md,tests/fixtures/r6/manifest.json
+e26-base|baseline||||
+# old 74 fails (the control pair expected to have no difference); new E26-001 inverted
+analysis-inv-1|mutation|tests/r6/e26/test_e26.py|control["differences"] == [mod.CONTROL]|control["differences"] == []|--mutate E26-001
+# old 163 fails (another dry-run reason expected); new E26-019 inverted
+analysis-inv-2|mutation|tests/r6/e26/test_e26.py|.startswith("arms not run")|.startswith("arms run")|--mutate E26-019
+# planted host and start of B removed: old 83 fails (no environment field differs); new E26-004 inverted
+arms-base-plant|mutation|tests/r6/e26/test_e26.py|a, base = arms(B={"host": "h2", "start": "2026-12-06T11:00:00Z"})|a, base = arms()|--mutate E26-004
+# planted changed .mid in B removed: old 94 fails (support, no mismatch); new E26-008 inverted
+change-mid-plant|mutation|tests/r6/e26/test_e26.py|a, base = arms(B={"change": b"\x00\x00\x00\x07"})|a, base = arms()|--mutate E26-008
+# planted lineage activity removed: old 104 fails (no render:T1 activity named); new E26-009 inverted
+lineage-plant|mutation|tests/r6/e26/test_e26.py|"activity": {"render:T1": {}}}|"activity": {}}|--mutate E26-009
+# planted stray file in A_repeat removed: old 109 fails (support); new E26-010 inverted
+extra-file-plant|mutation|tests/r6/e26/test_e26.py|a, base = arms(A_repeat={"extra": "stray.txt"})|a, base = arms()|--mutate E26-010
+# planted differing not_run list removed: old 113 fails (support, counts 1/1/1); new E26-011 inverted
+not-run-plant|mutation|tests/r6/e26/test_e26.py|a, base = arms(B={"not_run": ()})|a, base = arms()|--mutate E26-011
+# planted impure control made pure: old 119 fails (support); new E26-012 inverted
+impure-control-plant|mutation|tests/r6/e26/test_e26.py|differences=[mod.CONTROL, "E-01/result.json"], detected=False)|differences=[mod.CONTROL], detected=True)|--mutate E26-012
+# planted missed control replaced by the detected control: old 122 fails (support); new E26-013 inverted
+undetected-control-plant|mutation|tests/r6/e26/test_e26.py|{"detected": False, "differences": [], "token_path": mod.CONTROL}|control|--mutate E26-013
+# planted control token in arm B removed: old 127 fails (support, no control file); new E26-014 inverted
+control-in-arm-plant|mutation|tests/r6/e26/test_e26.py|mod.plant_control(a["B"]["run"], "deadbeef")|None|--mutate E26-014
+# planted failed arm moved off arm B (B stays a bundled arm): old 134 fails (no "arm B step build exit 1"); new
+# E26-015 inverted
+failed-arm-plant|mutation|tests/r6/e26/test_e26.py|a["B"] = {"name": "B", "bundle": None,|a["X"] = {"name": "B", "bundle": None,|--mutate E26-015
+# planted changed main checkout removed: old 140 fails (support); new E26-016 inverted
+main-checkout-plant|mutation|tests/r6/e26/test_e26.py|a["B"]["main_checkout_unchanged"] = False|a["B"]["main_checkout_unchanged"] = True|--mutate E26-016
+# planted bundle damage removed (the bytes are only read): old 149 fails (support); new E26-017 inverted
+damaged-bundle-plant|mutation|tests/r6/e26/test_e26.py|(a["B"]["bundle"]).write_bytes(a["B"]["bundle"].read_bytes()[:-40] + b"\x00" * 40)|(a["B"]["bundle"]).read_bytes()|--mutate E26-017

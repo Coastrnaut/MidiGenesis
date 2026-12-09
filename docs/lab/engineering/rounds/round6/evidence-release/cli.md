@@ -410,7 +410,7 @@ create the workspace album (--file ALBUM.json, or --title T --keys "C major,A mi
 
 ### studio album add-track
 
-add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN])
+add a track from an MGL plan (--mgl FILE) or a song file (--song FILE) as its own branch and song version (--id ID [--album-base TOKEN])
 
 - Side effect: write
 - Needs: song folder, base revision optional
@@ -999,7 +999,7 @@ autonomous album run on draft branches auto-album/run-N (offline or mock only; v
 
 - Side effect: write
 - Needs: song folder, base revision optional
-- Answer fields: `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `held`, `log_run`, `main_unchanged`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `schema`, `track_branches`, `track_runs`
+- Answer fields: `branch`, `budget_split`, `checks`, `cost_micros`, `evaluations`, `final_revision`, `guard`, `held`, `log_run`, `main_unchanged`, `outcome`, `passes`, `provider`, `provider_requests`, `repairs`, `schema`, `track_branches`, `track_runs`
 - Exit classes: 0 ok, 1 internal, 2 usage, 3 io, 4 parse, 5 validation, 7 refused, 9 budget
 
 ### studio auto status

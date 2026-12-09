@@ -1,4 +1,4 @@
-old: tests/r6/e09/test_e09.py assertions: 20 new: tests/r6/e09/test_e09.cpp
+old: tests/r6/e09/test_e09.py assertions: 21 new: tests/r6/e09/test_e09.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence) (dry-run block: when --dev-bin names the slot binaries)
 
 Subject: `mg_evidence entry describe|analyze --entry E09` (subprocess), fed recorded run folders built from
@@ -7,6 +7,7 @@ studio binaries are given (`--dev-bin`, from _mg_he_args). Counting rule (FR-003
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 42 | `def check(self, *a)` stub of the old fake studio (now: no assertion, fake studio removed; kRetired in test_e09.cpp, MG-980 T037) | analysis | E09-sim-042 | equivalent |
 | 57 | "release (new: every recorded studio call is release midigenesis_ws)" | analysis | E09-001 | equivalent |
 | 84 | "bounded dry run: the planted analysis has the line to bound (new: BRIEFS and SEEDS test overrides in place of the source edit)" | analysis | E09-002 | equivalent |
 | 93 | "(multi-line condition)" | analysis | E09-003 | exact |

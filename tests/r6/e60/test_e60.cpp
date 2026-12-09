@@ -29,6 +29,9 @@ namespace {
 
 namespace fs = std::filesystem;
 using he::JsonValue;
+// Old site with no new assertion (MG-981 T034): the simulated studio's `def check(self, *a)` stub (old line 41);
+// the fake studio is removed (planted run folders replace it).
+[[maybe_unused]] const char* const kRetired[] = {"E60-041"};
 
 const char* const kReal = "tests/evidence/entries/m9/real";
 const char* const kSmall = "tests/r6/e60/fixtures/root-small";
@@ -288,6 +291,7 @@ MG_TEST_MAIN_ARGS(r6_e60, int argc, char** argv) {
         return 2;
     }
     he::Checks c("r6_e60", a.mutate);
+    std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
     he::Scratch tmp(a, "r7-e60");
     const fs::path work = tmp.path();
     const he::Describe d = he::describe(a, "E60");
@@ -319,6 +323,29 @@ MG_TEST_MAIN_ARGS(r6_e60, int argc, char** argv) {
     std::set<std::vector<std::string>> distinct;
     for (const auto& w : songIds) distinct.insert(orders[w]);
     c.expect(distinct.size() > 1, "E60-003", "class order randomised per workspace");
+    // E60-A08 (MG-981 T024, residual row R-describe S 124/125): SONG_IDS and CLASSES through `entry describe` against
+    // the old test's literals (its BOUNDS line f"main-{n:02d}" for n in (1, 4, 7, 10, 13, 16, 19, 22), and the three
+    // class names of its refusal-code check)
+    {
+        std::vector<std::string> wantIds;
+        for (int n : {1, 4, 7, 10, 13, 16, 19, 22}) wantIds.push_back("main-" + he::fmt2(n));
+        const std::set<std::string> classSet(classes.begin(), classes.end());
+        c.expect(songIds == wantIds && classes.size() == 3 &&
+                     classSet == std::set<std::string>{"control", "stale_conflict", "stale_disjoint"},
+                 "E60-A08", "the frozen workspaces and classes (describe): " + he::list(songIds) + " / " + he::list(classes));
+    }
+    // E60-A09 (MG-981 T024, residual row S 93, done as a committed planted fixture): the dry-run case set
+    // tests/r6/e60/fixtures/root-dry is make_cases(["main-01"], 1), asked of `entry step --step cases` with the dry
+    // run's bounds as test overrides (the old test generated it with mod.make_cases(["main-01"], 1))
+    {
+        he::Run dry(a, work / "dry-cases", "E60", "r7-e60");
+        dry.setOverrides("{\"SONG_IDS\": [\"main-01\"], \"PER_CLASS\": 1}");
+        dry.writeSteps(stepsDoc(dry, a.src / kDry, {}));
+        const auto ds = dry.step("cases");
+        const JsonValue* dr = he::result(ds);
+        c.expect(dr && he::isTrue(dr->find("ok")) && he::size(dr->find("cases")) == 3, "E60-A09",
+                 "the committed dry-run case set is make_cases([\"main-01\"], 1): " + ds.brief());
+    }
 
     Bodies b;
     b.info = he::parse(hb::readText(a.src / kReal / "info.json")).value_or(JsonValue());
