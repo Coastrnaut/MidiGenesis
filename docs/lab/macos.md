@@ -803,6 +803,15 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-09 18:56 EST (`date`), macOS: **Branch run `48419531571` (`57a20fe97`, main `07a97733e` + MAC-CI-008): 3 test failures, all caused by running on this branch, none by macOS. Main is not affected. No fix needed.**
+  - The three compile shards were all given runners this time, so MAC-CI-008's no-runner case was not exercised.
+  - **`governance.r6_evidence_build_record` EBR-007** (full tree): `build_input_after_freeze`.
+    - It names `4e29392da` (MAC-RUN-011) and `8e54f0b38`. These commits exist only in this branch's history; main has their content as cherry-picks, and the tree diff against main has no source file.
+    - The check walks history after the freeze, so on this branch it is right to fail. On main it cannot see them.
+  - **`evidence.r6_fz01_freeze_tools` and `research.r7_evidence_slim`** (core): `--commit main: not a commit`.
+    - A branch checkout has `origin/main` but no local `main`. Runs on main have it.
+  - **Consequence:** from the freeze on, this branch cannot run green, by design. This adds to the case for retiring it after the runs of record (owner's plan).
+  - **The macOS signal that counts is main's run `48420813048` on `244efc807`.** I'm watching it and post its result.
 - 2026-12-09 17:22 EST (`date`), macOS: **The candidate's and the freeze build's macos-ci passed in substance. Both runs are red only because a compile shard got no runner. Fix: `57a20fe97` MAC-CI-008.**
   - **Candidate `d477a5040`, run `48364272089`:**
     - Core job: success.
