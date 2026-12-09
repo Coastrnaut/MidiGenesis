@@ -476,6 +476,17 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             }
             steps.add("fixture_manifest", "pass", py::str(setSha));
         }
+        // MG-769 amendment 001 (FZ-02 safeguard 5, research certificate B): a registered run's TEMP/TMP/TMPDIR lies
+        // outside every git checkout (a folder made there without its own .git must never resolve to a checkout).
+        // Checked before the clean tree: the process helper captures git's stderr through a file in TEMP, so a TEMP
+        // under --root makes the tree read dirty and would hide this reason. Only a refusal adds a step, so the passing
+        // step list is unchanged.
+        if (registered) {
+            if (const auto why = tempInsideRepository(root)) {
+                steps.add("temp_folder", "fail", *why);
+                return refusal("dirty_tree", *why + " (the temporary folder must lie outside every git checkout)");
+            }
+        }
         // check_clean
         if (!registered) {
             steps.add("clean_tree", "skipped", "dry run (clean: " + pyBool(clean) + ")");
@@ -496,15 +507,6 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             return refusal("dirty_tree", "ignored or untracked files under the input classes (" + first + ")");
         } else {
             steps.add("clean_tree", "pass", pyOpt(commit));
-        }
-        // MG-769 amendment 001 (FZ-02 safeguard 5, research certificate B): a registered run's TEMP/TMP/TMPDIR lies
-        // outside every git checkout (a folder made there without its own .git must never resolve to a checkout).
-        // Only a refusal adds a step, so the passing step list is unchanged.
-        if (registered) {
-            if (const auto why = tempInsideRepository(root)) {
-                steps.add("temp_folder", "fail", *why);
-                return refusal("dirty_tree", *why + " (the temporary folder must lie outside every git checkout)");
-            }
         }
         // check_methods
         if (!e->confirmatory) {

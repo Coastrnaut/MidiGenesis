@@ -697,7 +697,17 @@ void refusedWrongBuild(mgh::Report& rep, const Planted& pl, const std::string& l
     const auto r = pl.run({"E93", "--bin-root", pl.binRoot.string()});
     const fs::path d = pl.resultDir("E93");
     const JsonValue res = readJson(d / "result.json");
-    const std::string reason = str(res, {"reason"});
+    std::string reason = str(res, {"reason"});
+    // MG-769 amendment 001 (FZ-01 F2): the wrapper refuses a missing frozen mg_evidence before anything starts, so
+    // that refusal writes no result.json; its reason is the stderr line `error: refused: <reason>`
+    if (reason.empty()) {
+        const std::string mark = "error: refused: ";
+        const auto at = r.err.find(mark);
+        if (at != std::string::npos) {
+            reason = r.err.substr(at + mark.size());
+            reason = reason.substr(0, reason.find_first_of("\r\n"));
+        }
+    }
     if (!rep.check(r.exitCode == 7 && startsWith(reason, "wrong_build") && contains(reason, needle), "WB-001",
                    label + ": " + rc(r) + " " + reason + " " + tail(r.err, 300)))
         return;

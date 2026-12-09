@@ -13,6 +13,7 @@
 #include "proc.h"
 #include "registry.h"
 #include "midigenesis/core/platform.h"
+#include "runner_checks.h"
 #include "selfcheck.h"
 
 #include <algorithm>
@@ -293,7 +294,8 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         if (!fs::is_regular_file(out / "journal.jsonl", ec))
             throw EvidenceError(kExitIo, "evidence.io.journal", pathToUtf8(out.filename()) + " has no journal.jsonl");
     } else {
-        const ProcResult h = runGit(a.root, {"rev-parse", "--short=10", "HEAD"});
+        // MG-769 amendment 001: HEAD read only from the root's own repository ("nogit" otherwise)
+        const ProcResult h = notOwnGitTree(a.root) ? ProcResult{} : runGit(a.root, {"rev-parse", "--short=10", "HEAD"});
         std::string head = h.rc == 0 ? h.out : std::string();
         while (!head.empty() && (head.back() == '\n' || head.back() == '\r' || head.back() == ' ')) head.pop_back();
         if (head.empty()) head = "nogit";

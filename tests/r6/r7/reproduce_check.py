@@ -84,6 +84,7 @@ def both(p, name, ev, *args, out=True, want=None):
         rep = p.tmp / f"{name}-{tool}" / "reproduce-report.json"
         res[tool] = (r, rep.read_bytes() if rep.is_file() else b"")
     (ro, do), (rn, dn) = res["python"], res["evidence"]
+    dn = declared(dn, p.tmp / f"{name}-evidence")
     expect(ro.returncode == rn.returncode, f"{name}: exit old {ro.returncode} new {rn.returncode}: {rn.stderr[-300:]}")
     if want is not None:
         expect(rn.returncode == want, f"{name}: exit {rn.returncode}, want {want}: {rn.stderr[-300:]}")
@@ -92,11 +93,36 @@ def both(p, name, ev, *args, out=True, want=None):
           for t, d in (("python", do), ("evidence", dn))}
     if tl["python"] != tl["evidence"]:  # informational: the wall-clock part norm() leaves out
         print(f"{name}: timing lists differ (load-dependent, not compared): python {tl['python']} evidence {tl['evidence']}")
-    expect(norm(ro.stdout.encode("utf-8")) == norm(rn.stdout.encode("utf-8")), f"{name}: stdout differs")
+    expect(norm(ro.stdout.encode("utf-8")) == norm(declared(rn.stdout.encode("utf-8"), p.tmp / f"{name}-evidence")),
+           f"{name}: stdout differs")
     if ro.returncode not in (0, 2, 5):
         expect(ro.stderr.strip().splitlines()[-1:] == rn.stderr.strip().splitlines()[-1:],
                f"{name}: error line old {ro.stderr.strip()[-200:]!r} new {rn.stderr.strip()[-200:]!r}")
     return res
+
+
+def declared(data: bytes, out: Path) -> bytes:
+    """mg_evidence's report with its one declared difference from the oracle taken out (MG-769 amendment 001): the
+    re-run manifests carry run_environment, which the pre-MG-964 oracle never wrote, and the reproduce comparison
+    treats it as volatile. So run_environment leaves classes.volatile_keys, and volatile_ignored drops by one for each
+    compared re-run manifest that holds it."""
+    try:
+        doc = json.loads(data)
+    except ValueError:
+        return data
+    keys = (doc.get("classes") or {}).get("volatile_keys")
+    if not isinstance(keys, list) or "run_environment" not in keys:
+        return data
+    keys.remove("run_environment")
+    held = 0
+    for m in sorted((out / "pipeline").glob("E-*/manifest.json")):
+        try:
+            held += "run_environment" in json.loads(m.read_text(encoding="utf-8"))
+        except ValueError:
+            pass
+    if isinstance(doc.get("volatile_ignored"), int):
+        doc["volatile_ignored"] -= held
+    return json.dumps(doc, indent=2).encode()
 
 
 def first_diff(a: bytes, b: bytes) -> str:

@@ -45,12 +45,14 @@ const std::vector<std::string> kTimingKeys = {"start_utc", "end_utc", "started_u
                                               "wall_ms",   "duration_s", "duration_ms"};
 const std::vector<std::string> kTimingEntries = {"E46"};
 
-// REPRODUCE_VOLATILE: (the bundle's VOLATILE_KEYS | {driving_commit}) - TIMING_KEYS, sorted
+// REPRODUCE_VOLATILE: (the bundle's VOLATILE_KEYS | {driving_commit}) - TIMING_KEYS, sorted. MG-769 amendment 001:
+// run_environment joined the bundle's VOLATILE_KEYS (bundle.cpp), so a re-run on another machine or with another TEMP
+// or interpreter is not a difference here either.
 std::vector<std::string> reproduceVolatile() {
     std::set<std::string> v = {"started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s",
                                "elapsed_ms", "host", "hostname", "pid", "cwd", "binary_sha256_informational",
                                "envelope_sha256", "manifest_sha256", "samples", "achieved_interval_ms", "bound_sweeps",
-                               "recorded_inputs", "driving_commit"};
+                               "recorded_inputs", "run_environment", "driving_commit"};
     for (const auto& t : kTimingKeys) v.erase(t);
     return {v.begin(), v.end()};
 }
@@ -372,7 +374,8 @@ Command reproduceCommand() {
         if (auto o = a.value("out")) {
             out = fs::absolute(pathFromUtf8(*o)).lexically_normal();
         } else {
-            const ProcResult h = runGit(root, {"rev-parse", "--short=10", "HEAD"});
+            // MG-769 amendment 001: HEAD read only from the root's own repository ("nogit" otherwise)
+            const ProcResult h = notOwnGitTree(root) ? ProcResult{} : runGit(root, {"rev-parse", "--short=10", "HEAD"});
             std::string head = h.rc == 0 && !h.out.empty() ? h.out : std::string("nogit");
             while (!head.empty() && std::isspace(static_cast<unsigned char>(head.back()))) head.pop_back();
             int n = 1;
