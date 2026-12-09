@@ -112,7 +112,7 @@ Track A on the frozen bytes. These are different claims, so:
   changed and the value is within §2a (`float_order`, with a note).
 - A2 output that differs from the record while A1 matches points at nondeterminism in the run path. It is reported
   per entry as failed, with the first differing event.
-- A3 differences that A2 does not show are reported as a build finding for MG-1015, not as a failure of the record.
+- A3 differences that A2 does not show are reported as a build finding for the byte-reproducible build item (F27 notes; no MG id yet), not as a failure of the record.
 
 ### Time and cost
 
@@ -250,9 +250,9 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 5. Research: compares each track under the fixed rules and writes the three reports. Hashes the record folders again
    at the end.
 
-## 8. What the Round 8 byte-reproducible build (MG-1015) would add
+## 8. What the Round 8 byte-reproducible build (the byte-reproducible build item (F27 notes; no MG id yet)) would add
 
-- Today `/Brepro` is set, but 7 of 8 binaries still differ on a rebuild. MG-1015 would need to remove the remaining
+- Today `/Brepro` is set, but 7 of 8 binaries still differ on a rebuild. the byte-reproducible build item (F27 notes; no MG id yet) would need to remove the remaining
   causes: build-path embedding (for example `/pathmap` or `/d1trimfile`, and PDB path handling), timestamps in
   resources and version data, and any generated file that carries a date or path.
 - With it, A3 would become byte-equal on the binaries, not only on the outputs. A rebuild from source would then

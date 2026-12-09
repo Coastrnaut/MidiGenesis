@@ -149,11 +149,11 @@ to confirm before the GO.
   - Every run of record must use the bin-root binaries, whose sha256 are in the record (minimum 1).
   - The bin-root release folder, the record and freeze-env.json go to the private MidiGenesis-out repository with the
     run outputs, so that a later reproduction can use the same bytes.
-  - Byte-reproducible builds are a Round 8 engineering item (MG-1015). Note: /Brepro is already set at the freeze (cmake/MidiGenesisCompilerFlags.cmake:28, 50, 52), so the remaining causes are build paths (/pathmap, /d1trimfile, PDB paths) and timestamps in resources or generated files.
+  - Byte-reproducible builds are a Round 8 engineering item (the byte-reproducible build item (F27 notes; no MG id yet)). Note: /Brepro is already set at the freeze (cmake/MidiGenesisCompilerFlags.cmake:28, 50, 52), so the remaining causes are build paths (/pathmap, /d1trimfile, PDB paths) and timestamps in resources or generated files.
 - Addition (PM, lead): `<bin-root>/release` holds 10 programs, the 8 recorded tools plus mg_core_tests and
   sample_extension, and also DLLs (Qt6Core, Qt6Sql, the projectm stubs) that the record does not hash. Research's
   condition: write a sha256 manifest of every file in that folder before the first run, compare it before each window
-  as for C3, and check the custody copy against it at the end. Byte-reproducible builds are tracked as MG-1015.
+  as for C3, and check the custody copy against it at the end. Byte-reproducible builds are tracked as the byte-reproducible build item (F27 notes; no MG id yet).
 - Release-folder manifest: cddd8b152 (on origin), `bin-root-release-manifest.txt`, blob sha256 f3557d99..., 46 files.
   Research re-hashed all 46 files on disk: 0 mismatches, and exactly 46 files are present. The folder carries its own
   Qt (windeployqt), so the frozen programs load Qt from the program folder first. That folder is covered by this

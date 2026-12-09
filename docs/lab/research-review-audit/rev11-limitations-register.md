@@ -445,7 +445,7 @@ Quotes are short. Each names its line.
 |---|---|---|---|---|
 | X1 | Exploratory status: the first freeze and the paid runs before Dec 13 are an exploratory study for an internal paper; no result is confirmatory. | BRN:4, BRN:9 | All 42 entries, RP-031, paid supplement | |
 | X2 | One host: one authorized Windows operator on one machine; E01 arms on "same machine, same installed toolchain"; E46 on "one stated host". No second toolchain or machine arm. | MAT:8, REG:84, REG:834 | All entries | |
-| X3 | The MSVC build is not byte-reproducible: 7 of 8 rebuilt binaries differ. The frozen bin-root bytes are the only exact identity of what ran (46-file release manifest). Reproducible builds are MG-1015. | BRN:142-161 | All entries; E26 arm B; later reproduction | |
+| X3 | The MSVC build is not byte-reproducible: 7 of 8 rebuilt binaries differ. The frozen bin-root bytes are the only exact identity of what ran (46-file release manifest). Reproducible builds are the byte-reproducible build item (F27 notes; no MG id yet). | BRN:142-161 | All entries; E26 arm B; later reproduction | |
 | X4 | The new runner (runner_slim) is about 2.5x slower; run folders were identical in the serial comparison. Round 8 item. | MAT:23, MAT:34, BRN:45 | E06, E29 named; all runner entries | |
 | X5 | Arm C admitted on measured cost, not the per-cell worst case. Stage 2's n follows measured cost; results exploratory. | DEV 34 (origin/main:233) | RP-031 stage 1, paid supplement | |
 | X6 | Per-request timeout 600 s and a 1.00 USD margin that can only lower stage 2's n. | DEV 32, DEV 33 | RP-031, paid supplement | |
