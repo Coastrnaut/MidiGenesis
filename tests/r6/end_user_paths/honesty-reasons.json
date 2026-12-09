@@ -404,6 +404,13 @@
       "reason": "MG-769 amendment 001 (FZ-01, FZ-02): tests/evidence/freeze_tools/freeze_tools.cmake counts every check (exit code plus the expected refusal text or recorded field) and collects each miss in a failure list; it ends with message(FATAL_ERROR \"fz01_freeze_tools: FAILED\") when the list is not empty, and prints `fz01_freeze_tools: OK` only as its last step after every check passed, so the pattern cannot match a failing run."
     },
     {
+      "id": "freeze-env",
+      "programs": [
+        "freeze_env.cmake"
+      ],
+      "reason": "MG-769 amendment 001 (research certificate B): tests/evidence/freeze_env/freeze_env.cmake counts every check (exit code, named refusal reason, no file written, byte-identical records, each recorded field) and collects each miss in a failure list; it ends with message(FATAL_ERROR \"freeze_env: N of M checks failed\") when the list is not empty, and prints `r6_freeze_env: OK` only as its last step after every check passed, so the pattern cannot match a failing run."
+    },
+    {
       "id": "evidence-r7-poller",
       "programs": [
         "mg_evidence_poll.exe"
