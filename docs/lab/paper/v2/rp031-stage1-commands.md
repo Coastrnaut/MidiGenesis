@@ -58,3 +58,21 @@ preflight cuts n, `--prompts n` and the aisong list end at Pn.
 - Realisation at 5 engine seeds, as registered. In stage 1 only cost and validity are read (supplement §4).
 - Run notes: the per-run C2 provenance check, the operator log (contract §8 item 10), `RV spend-total` after the run,
   and the measured cost per cell that sets stage 2's n (row 33: remaining − 1.00, capped at 30).
+
+## Step 0 result and the arm C rule (recorded before any paid call)
+
+- Step 0 ran from the frozen folder, 2026-12-09 16:27:56-16:27:57 EST, no-send:
+  - A+B: run worst 9.351000 USD, accepted;
+  - D: 60 cells, run worst 11.218800 USD, accepted;
+  - C (P001): run worst 46.700890 USD, refused, above the 40.00 room.
+- Recorded before the first call: **A+B n = 6 (P001-P006), D n = 6 with k = 10.**
+- Arm C. The registered rule (rp031-protocol.md §7 item 2) drops it. Owner, PM session, 2026-12-09 16:29 EST, verbatim:
+  "Option 2: measured cost (Recommended)". Arm C runs on measured cost (deviation row 34):
+  - Stage 1 order: A+B, then D, then C on P001-P006, one process each.
+  - Before each C brief, the remaining room (CAP1 minus the share's spent plus reserved) must be at least 2x the
+    largest C cell cost measured so far, or 5.00 USD before the first. Otherwise C stops, and the briefs left are
+    recorded as not started (room).
+  - The route's request guard refuses, before sending, any request that would pass the cap. A brief stopped by the cap
+    counts as failed and is never resent.
+- Stage 2: n is the largest in the fixed brief order whose cost, at 2x the measured per-cell maximum of every arm
+  (with C's second sample), fits the remaining balance less 1.00 USD (row 33), capped at 30.
