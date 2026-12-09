@@ -3,6 +3,7 @@
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"
 
+#include "mgid.h"
 #include "process.h"
 #include "pyfmt.h"
 #include "repath.h"
@@ -383,10 +384,13 @@ std::vector<std::string> Validator::run() {
     std::vector<std::string> planned;
     for (const auto& f : planFeats_) planned.push_back(f.id);
     bool contiguous = planned.size() >= 581;
+    // Four-digit chore 2026-12-09: MG-001, MG-002, ... by number (mgid.h); the only gap allowed is the unused tail of
+    // the Round 7 reservation MG-994..MG-999 before MG-1000. A plan that stays at or below MG-993 checks as before.
+    long long prevId = 0;
     for (size_t i = 0; contiguous && i < planned.size(); ++i) {
-        std::string t = std::to_string(i + 1);
-        if (t.size() < 3) t = std::string(3 - t.size(), '0') + t;
-        if (planned[i] != "MG-" + t) contiguous = false;
+        const auto n = mgid::number(planned[i]);
+        if (!n || !mgid::planSuccessor(prevId, *n)) contiguous = false;
+        else prevId = *n;
     }
     if (!contiguous) err("plan IDs must be unique and contiguous from MG-001");
     std::vector<Amendment> amendments = round6Amendments(P_);

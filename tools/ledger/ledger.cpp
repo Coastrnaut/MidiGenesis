@@ -1,5 +1,6 @@
 // Ledger library (MG-837, R6-261). See ledger.h. Every rule follows scripts/ledger.py; comments name the function.
 #include "ledger.h"
+#include "mgid.h"
 
 #include "pyfmt.h"
 #include "text.h"
@@ -229,15 +230,15 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
             continue;
         }
         if (startsWith(line, head)) {
-            // ^#### (MG-\d{3}) — (.+)$
+            // ^#### (MG-(?:\d{3}|[1-9]\d{3})) — (.+)$ (four-digit chore 2026-12-09: canonical ids only, mgid.h; a
+            // three-digit heading parses exactly as before)
             size_t i = head.size();
-            if (line.size() >= i + 3 && isPyDigit(static_cast<unsigned char>(line[i])) &&
-                isPyDigit(static_cast<unsigned char>(line[i + 1])) && isPyDigit(static_cast<unsigned char>(line[i + 2]))) {
-                std::string rest = line.substr(i + 3);
+            if (const size_t nd = mgid::digitsAt(line, i)) {
+                std::string rest = line.substr(i + nd);
                 std::string sep = " " + kDash + " ";
                 if (startsWith(rest, sep) && rest.size() > sep.size()) {
                     PlanFeature f;
-                    f.id = line.substr(5, 6);
+                    f.id = line.substr(5, 3 + nd);
                     f.name = stripUtf8(rest.substr(sep.size()));
                     f.phase = curPhase;
                     feats.push_back(f);

@@ -2,6 +2,7 @@
 #include "reports.h"
 
 #include "ledger.h"
+#include "mgid.h"
 #include "pyfmt.h"
 #include "text.h"
 
@@ -338,7 +339,16 @@ std::vector<Bound> roundBounds(const Value& ledger) {
         if (out.empty() && n > 1) out.push_back({1, 1, base});
         long long hi = k + 1 < blocks.size() ? intValue(pyItem(*blocks[k + 1].second, "baseline_count"))
                                              : base + intValue(pyItem(b, "new_count"));
-        out.push_back({n, base + 1, hi});
+        // Four-digit chore 2026-12-09: a block with "first_id" (Round 8 on, written by `extend`) starts at that id, not
+        // after its baseline count (MG-994..MG-999 are skipped); older blocks have none and count as before.
+        long long lo = base + 1;
+        if (const Value* fi = b.find("first_id"); fi && fi->isString()) {
+            if (const auto first = mgid::number(fi->text)) {
+                lo = *first;
+                hi = k + 1 < blocks.size() ? hi : *first + intValue(pyItem(b, "new_count")) - 1;
+            }
+        }
+        out.push_back({n, lo, hi});
     }
     return out;
 }

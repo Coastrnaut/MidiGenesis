@@ -155,3 +155,23 @@ add_test(NAME ledger_cpp.r7_portable
             -P "${_mg_ledger_dir}/r7_portable.cmake")
 set_tests_properties(ledger_cpp.r7_portable PROPERTIES TIMEOUT 120 LABELS "governance;ledger_cpp"
     PASS_REGULAR_EXPRESSION "r7_portable: OK")
+
+# Lead chore 2026-12-09 (four-digit MG ids; owner "Authorize the chore (Recommended)", round8-master-plan.md 12.1
+# item 1): planted cases for the shared id form tools/ledger/mgid.h and the plan heading parser (three and four
+# digits, MG-999 -> MG-1000, numeric order, MG-1000 vs MG-01000, five digits and non-digits refused, the Round 7
+# reservation MG-994..MG-999), and the Round 8 append path end to end on copies of the ledger and plan (manifest, dry
+# run with the baseline digest, append, validate, reserved/duplicate/leading-zero/five-digit/gap refusals, record-id
+# collisions, evidence rounds table, bind of a four-digit plan entry). The repository ledger is never written.
+add_executable(mg_mgid_test "${_mg_ledger_dir}/mgid_test.cpp")
+target_link_libraries(mg_mgid_test PRIVATE mg_ledger_lib)
+mg_apply_flags(mg_mgid_test)
+add_test(NAME governance.r8_mgid_unit
+    COMMAND mg_mgid_test "${CMAKE_BINARY_DIR}/ledger_cpp/mgid_unit")
+set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION "mgid_test: all [0-9]+ cases pass"
+    TIMEOUT 120 LABELS "governance;ledger_cpp")
+add_test(NAME governance.r8_ledger_four_digit
+    COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
+            "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"
+            -P "${_mg_ledger_dir}/four_digit.cmake")
+set_tests_properties(governance.r8_ledger_four_digit PROPERTIES PASS_REGULAR_EXPRESSION "four_digit.cmake: all [0-9]+ cases ok"
+    TIMEOUT 1800 LABELS "governance;ledger_cpp" RESOURCE_LOCK mg_ledger_checkout_cases)

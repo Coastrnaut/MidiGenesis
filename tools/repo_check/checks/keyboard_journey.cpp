@@ -15,6 +15,7 @@
 #include <map>
 #include <regex>
 
+#include "ledger/mgid.h"
 #include "pystyle.h"
 #include "repo_check.h"
 
@@ -140,7 +141,8 @@ std::vector<std::string> sentences(const std::string& t) {
 }
 
 bool isMg3(const std::string& s) {
-    return s.size() == 6 && pyt::startsWith(s, "MG-") && pyt::isDigit(s[3]) && pyt::isDigit(s[4]) && pyt::isDigit(s[5]);
+    // Four-digit chore 2026-12-09: canonical three- or four-digit ids (ledger/mgid.h); every three-digit id as before.
+    return mgledger::mgid::isCanonical(s);
 }
 bool isRegisterId(const std::string& s) {
     return s.size() > 4 && pyt::startsWith(s, "KJ-F") && std::all_of(s.begin() + 4, s.end(), pyt::isDigit);
@@ -461,6 +463,11 @@ void selfTest(Cases& c, const Context& ctx) {
         tree.write(kDoc, planted);
         c.expect(name, quiet() != 0, "defect not detected");
     }
+    // Four-digit chore 2026-12-09 (planted owner ids, ledger/mgid.h): three and four digits pass, the rest fail.
+    for (const char* ok : {"MG-001", "MG-568", "MG-999", "MG-1000", "MG-9999"})
+        c.expect(std::string("mgid owner accepted ") + ok, isMg3(ok), "a canonical owner id was refused");
+    for (const char* bad : {"MG-01000", "MG-0100", "MG-10000", "MG-12", "MG-1a00", "mg-1000", "MG-1000 "})
+        c.expect(std::string("mgid owner refused ") + bad, !isMg3(bad), "a malformed owner id was accepted");
 }
 
 }  // namespace

@@ -16,6 +16,7 @@
 #include <set>
 #include <stdexcept>
 
+#include "ledger/mgid.h"
 #include "pystyle.h"
 #include "repo_check.h"
 
@@ -93,7 +94,8 @@ bool close(const Json& a, double b) { return std::fabs(pyFloat(a) - b) <= 1e-6; 
 // OWNER.match(s): ^MG-\d{3}$ ($ also before a final newline).
 bool ownerOk(const std::string& s) {
     const std::string t = pyt::endsWith(s, "\n") ? s.substr(0, s.size() - 1) : s;
-    return t.size() == 6 && pyt::startsWith(t, "MG-") && pyt::isDigit(t[3]) && pyt::isDigit(t[4]) && pyt::isDigit(t[5]);
+    // Four-digit chore 2026-12-09: canonical three- or four-digit ids (ledger/mgid.h); every three-digit id as before.
+    return mgledger::mgid::isCanonical(t);
 }
 
 // A hashable key with Python equality (1 == 1.0 == True); dicts and lists are unhashable.
@@ -450,6 +452,13 @@ void selfTest(Cases& c, const Context& ctx) {
              "unreadable report did not FAIL with exit 1");
     bad.args = {utf8(dir / "task_success_valid.json"), "--require", "first_song,edit"};
     c.expect("valid_report_accepted", runCaptured(&run, bad).exit == 0, "valid fixture rejected");
+    // Four-digit chore 2026-12-09 (planted feature/gap owner ids, ledger/mgid.h): OWNER accepts three and four digits
+    // (a final newline as before) and nothing else.
+    const auto shown = [](std::string s) { return pyt::replaceAll(s, "\n", "\\n"); };
+    for (const char* ok : {"MG-552", "MG-999", "MG-1000", "MG-1000\n", "MG-9999"})
+        c.expect("mgid_owner_accepted " + shown(ok), ownerOk(ok), "a canonical owner id was refused");
+    for (const char* bad : {"MG-01000", "MG-0999", "MG-10000", "MG-55", "MG-1x00", "MG-1000\n\n", ""})
+        c.expect("mgid_owner_refused " + shown(bad), !ownerOk(bad), "a malformed owner id was accepted");
 }
 
 }  // namespace
