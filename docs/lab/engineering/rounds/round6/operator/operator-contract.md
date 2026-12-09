@@ -122,22 +122,35 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
    the temporary folder C:/GIT/MidiGenesis-tmp. A cleanup or recursive scan of TEMP is rooted at the TEMP folder
    itself, never at its parent. Code that forms the TEMP path from the checkout's parent joins the fixed name only and
    never lists or walks the parent. Keep pruning out/r6-holdout as before.
-9. Same-machine environment check, after each run of record (beside the FZ-06 argv check; operator step, no tool):
-   the run's pinned fields must equal the freeze's. Stop and report on any mismatch.
-   - compiler: the run manifest's `compiler` equals evidence-build.json `configurations.release.compiler`;
-   - CMAKE_MAKE_PROGRAM: evidence-build.json `configurations.release.make_program` is the Visual Studio/MSVC ninja or
-     MSBuild (the freeze refuses others), and the run's bin_root is the record's (checked by the runner);
-   - Python and -I: `run_environment.python_version` and `run_environment.python_interpreter_sha256` equal the values
-     noted for the freeze machine before the first run of record (the freeze record holds no Python pin, so the
-     first run of record's notes hold them), and `run_environment.python_isolated` is true;
-   - ucrtbase: the run bundle's `environment/environment.json` `runtime.ucrtbase` equals evidence-build.json
-     `runtime.ucrtbase`;
-   - PYTHONDONTWRITEBYTECODE: `run_environment.env_PYTHONDONTWRITEBYTECODE` is "1".
+9. Same-machine environment check against the freeze-environment record (research certificate B; a refusal, not a
+   report). Right after the detached MG-769 freeze (T016) and before any run of record, on the freeze machine:
+   `mg_evidence freeze-env --root <freeze worktree> --record docs/lab/engineering/rounds/round6/evidence-build.json
+   --out <freeze record folder>/freeze-env.json` (the frozen `<bin-root>/release/mg_evidence`, the same --python or
+   MG_EVIDENCE_PYTHON the runs will use). It writes freeze-env.json (schema `mg.r6.freeze_env/1`) next to the freeze
+   record; it is committed in the same commit as the detached-freeze record, which names its sha256. The command
+   refuses (exit 7, named reason, no file written) when Python does not start or its version or sha256 cannot be read,
+   ucrtbase cannot be read on Windows, configurations.release has no compiler or make_program, --root is not its own
+   repository, or the record's source_commit is not --root's HEAD. freeze-env.json holds no time field.
+   Before and after each run of record, compare field by field with freeze-env.json:
+   - compiler and make_program: freeze-env.json `compiler` and `make_program` equal the evidence-build.json
+     `configurations.release` values of the run's bin_root record, and the run's bin_root is the record's (checked by
+     the runner);
+   - Python and -I: the run manifest's `run_environment.python_interpreter`, `python_interpreter_sha256` and
+     `python_version` equal freeze-env.json's, and `run_environment.python_isolated` is true;
+   - ucrtbase: the run bundle's `environment/environment.json` `runtime.ucrtbase` (and `crt_mode`, `math_runtime`)
+     equal freeze-env.json's;
+   - PYTHONDONTWRITEBYTECODE: `run_environment.env_PYTHONDONTWRITEBYTECODE` equals freeze-env.json's ("1");
+   - freeze-env.json `root_head` and `record_source_commit` equal the freeze SHA, and `evidence_build_sha256` equals
+     the sha256 of the committed evidence-build.json.
 
-   Reported but not required to match: `env_TEMP`, `env_TMP`, `drives`, `env_QT_QPA_PLATFORM` and the MG_* and
-   MIDIGENESIS_* `variables`. A TEMP inside a repository is still refused by the runner (item 7, safeguard 5).
-   `mg_evidence reproduce` lists every run_environment field that differs between the committed and the re-run
-   manifests in its report's `run_environment` block (informational, never a failure).
+   Any difference in a pinned field means the operator does not start the run, or stops it, and records it as
+   `not_run` with the reason `environment_mismatch` and every differing field (name, freeze-env.json value, run value).
+   This is a runbook rule; `mg_evidence run` does not load freeze-env.json itself.
+   Reported but not required to match: `env_TEMP`, `env_TMP`, `drives`, `env_QT_QPA_PLATFORM`, the MG_* and
+   MIDIGENESIS_* `variables` and freeze-env.json's `env_PYTHONDONTWRITEBYTECODE_operator_shell`. A TEMP inside a
+   repository is still refused by the runner (item 7, safeguard 5). `mg_evidence reproduce` lists every
+   run_environment field that differs between the committed and the re-run manifests in its report's
+   `run_environment` block (informational, never a failure).
 
 ## Commands this guide names
 

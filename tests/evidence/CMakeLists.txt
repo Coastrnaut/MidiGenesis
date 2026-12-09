@@ -125,6 +125,11 @@ if(Python3_EXECUTABLE)
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
     set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
+    # MG-769 amendment 001 (research certificate B): `mg_evidence freeze-env` on a planted root under TEMP.
+    add_test(NAME evidence.r6_freeze_env
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DGIT=${GIT_EXECUTABLE}" -P "${CMAKE_CURRENT_LIST_DIR}/freeze_env/freeze_env.cmake")
+    set_tests_properties(evidence.r6_freeze_env PROPERTIES LABELS evidence TIMEOUT 300 PASS_REGULAR_EXPRESSION "r6_freeze_env: OK")
 endif()
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
 set_tests_properties(evidence.r7_endpoint_poller PROPERTIES LABELS evidence TIMEOUT 600 RUN_SERIAL TRUE

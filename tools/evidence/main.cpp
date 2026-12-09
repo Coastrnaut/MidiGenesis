@@ -27,6 +27,7 @@ int main(int argc, char** argv) {
     // MG-769 amendment 001 (FZ-02 safeguard 2): every child inherits this environment, so no Python child (the runner,
     // the analysis step, the oracles, E26's nested runs) writes __pycache__ into the worktree. Environment only, in
     // every mode; argv is unchanged (FZ-06 compares it with the frozen plan listing).
+    mgevidence::setOperatorPycEnv(mg::platform::getEnv("PYTHONDONTWRITEBYTECODE"));  // freeze-env records the shell's
     mg::platform::setEnv("PYTHONDONTWRITEBYTECODE", "1");
     std::string out, err;
     const int rc = mgevidence::runCli(std::vector<std::string>(argv + 1, argv + argc), out, err);
