@@ -96,12 +96,13 @@ or outcome on I inputs in any report; no attribution lines or home paths in comm
   mismatch; E58 three prompts with a failed cell and a mismatched plan) over dev plans as planted roots with the real
   attribute sidecar, plus a rounding-boundary case, with a sha256 manifest
   Note (2026-12-07): P inputs built per run by the harnesses from the old tests' synthetic corpora (planted roots, real sidecar), as decided for E50; no checked-in input folder. No separate rounding-boundary case (see T003).
-- [ ] T013 [P] [US2] Build the I comparison setup: a comparator config for the real MG-286 corpus that compares only
+- [X] T013 [P] [US2] Build the I comparison setup: a comparator config for the real MG-286 corpus that compares only
   recorded calls, realised SMF hashes, per-cell statuses and verdict rows and never opens result.json, arms.json,
   x8.json, variance.json or any other statistic-bearing file; run folders only under gitignored out/ scratch, never
   committed; committed manifest in tests/evidence/entries/e56/ and e58/ holds hashes only; if the corpus is absent, P
   only and the report says so
   Note (2026-12-07): open, divergence: the MG-286/375/642 sources are being regenerated (X38, deviation item 23); I is not compared and the old census is not read as current. The comparator setup waits for the regenerated corpus.
+  Note (2026-12-08, slot-6): done at the input level under amendment 002: every cell and call record of the X38 regenerated corpus is equal old (corpus.py records) and new (`studio corpus read`): cells 252 (f0975db7...), calls 2186 (365da719...), MG-286 statuses (9ff6f7e1...) and realised SMF hashes (338e8399...); hashes in docs/lab/engineering/rounds/round7/equivalence/e56.md and e58.md, nothing committed from the corpus. The analysis-level old/new run on that corpus is not run before the freeze (amendment 002).
 - [X] T014 [US2] Equivalence step in tests/evidence/entries/equiv_entry.cmake for E56 and E58 (P all fields, I
   intermediates): old export vs new via `mg_evidence equiv run --dev-bin`; prints its OK line only on an ok verdict,
   FAIL_REGULAR_EXPRESSION catches any other verdict; one planted differing case must fail; X8_SEED and the
