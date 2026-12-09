@@ -161,6 +161,8 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
   skipped-dependency case; the lead resolves it by passing the predecessor or changing the plan).
 - `bind` (Spec Kit start) is not refused: the owner's pipelined Spec Kit rule (schedule rule 2) lets a successor run
   specify..tasks before its predecessor passes; the refusal is at record (set pass) and at premerge.
+- A soft later-id ordering predecessor that already depends on the feature (MG-1043 / MG-1078 in the live plan) is not
+  enforced and is not a cycle (FR-016); a hard one in the same position is a cycle error.
 - Non-canonical ids (`MG-0042`, `MG-10000`) are never treated as ids by the ledger helpers.
 - `MG_LEDGER_EXPECT_SHA256` is set but is not 64 hexadecimal characters: every write is refused with
   `stale ledger: MG_LEDGER_EXPECT_SHA256 is not a SHA-256`, exit 1, file unchanged.
@@ -192,6 +194,11 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
   (`Later-id ordering (kept out of the Dependency line): MG-a[, MG-b]`). Validation MUST refuse an ordering id that is
   unknown, equal to the feature, or part of a cycle with the predecessor edges; and a `pass` feature whose ordering
   predecessor is not `pass`.
+- **FR-016**: An ordering predecessor marked soft in the entry (`MG-x (soft: ...)` among the draft predecessors) is
+  enforced like any other, except when that predecessor already waits on the feature through its own predecessors or
+  enforced ordering: such a soft edge is not enforced (it would deadlock both features) and is not a cycle error. The
+  live plan has one such edge (MG-1043 soft-after MG-1078, while MG-1078 depends on MG-1043); it is reported to the
+  lead as a plan question, not changed here.
 - **FR-009**: `premerge check` MUST report `ORDER <id> <pred> (later-id ordering predecessor not passed)` for every
   `--feature` id with an ordering predecessor that is not pass.
 - **FR-010**: The Round 6 migration audit MUST check the round8 split (records before baseline_count have ids <= MG-993,
@@ -203,13 +210,13 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
 - **FR-012**: Tests: `governance.r8_ledger_roundtrip`, `governance.r8_ledger_stale`, `governance.r8_status_accounting`,
   `governance.r8_later_id_ordering`, the new `governance.round6_migration` self-test cases and new id cases in
   `governance.r8_mgid_unit`. All run on fixtures in a temporary folder; the repository ledger is never written by a test.
+- **FR-013**: The generated reports (`feature-evidence.md`, owner review) MUST be regenerated in the same change so
+  their freshness checks pass.
 - **FR-014**: Evidence of each test is its CTest log, which passes only on the driver's final line
   (`<driver>.cmake: all N cases ok`); each case prints `ok <name>` or `FAIL <name>` with the tool output. No provider,
   consent, privacy or resend path is touched (ledger files only), and no credential is read.
 - **FR-015**: Unchanged ledgers keep their byte-identical writer form and every existing expected-output case set stays
   green: new report text appears only when a feature carries `successor` or `retired`, or for the Round 6 row note.
-- **FR-013**: The generated reports (`feature-evidence.md`, owner review) MUST be regenerated in the same change so
-  their freshness checks pass.
 
 ### Key Entities
 
@@ -227,7 +234,8 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
 - **SC-003**: The status accounting snapshot lists each planted feature with the expected label; the retired feature's
   `set pass` is refused.
 - **SC-004**: All 17 later-id ordering entries of round8-plan.md parse to their named ids (count checked by the test
-  against the live plan), and the planted 1004-before-1005 case is refused at record and at premerge.
+  against the live plan), the live ledger validates with them enforced (16 enforced, 1 soft not enforced),
+  and the planted 1004-before-1005 case is refused at record and at premerge.
 - **SC-005**: The two planted round8 split cases fail and the correct split passes.
 
 ## Assumptions
