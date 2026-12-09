@@ -22,34 +22,7 @@ namespace {
 
 constexpr const char* kReasonsRel = "tests/r6/end_user_paths/honesty-reasons.json";
 
-std::string argValue(const Context& ctx, std::string_view name) {
-    for (std::size_t i = 0; i + 1 < ctx.args.size(); ++i)
-        if (ctx.args[i] == name) return ctx.args[i + 1];
-    return {};
-}
-
-std::string baseName(const std::string& p) {
-    const auto pos = p.find_last_of("/\\");
-    return pos == std::string::npos ? p : p.substr(pos + 1);
-}
-
-// Program key of a CTest command (see the header comment).
-std::string programKey(const mg::Json& command) {
-    if (!command.isArray() || command.size() == 0) return {};
-    const auto& a = command.asArray();
-    const std::string exe = asciiLower(baseName(a[0].asString()));
-    if (exe.rfind("cmake", 0) == 0) {
-        for (std::size_t i = 1; i + 1 < a.size(); ++i)
-            if (a[i].asString() == "-P") return asciiLower(baseName(a[i + 1].asString()));
-    }
-    if (exe.rfind("python", 0) == 0) {
-        for (std::size_t i = 1; i < a.size(); ++i) {
-            const std::string s = a[i].asString();
-            if (!s.empty() && s[0] != '-') return asciiLower(baseName(s));
-        }
-    }
-    return exe;
-}
+// optionValue and the program key (ctestProgramKey) come from the shared CTest listing reader (MG-1005).
 
 // Comparison key: a program key without a trailing ".exe", so the reasons file (written on Windows with .exe names)
 // matches the same runners on Linux and macOS. Both sides already lower-case; messages keep the key as found.
@@ -77,19 +50,19 @@ int lineOf(const std::string& text, const std::string& needle) {
 }
 
 int run(const Context& ctx) {
-    const std::string ctestArg = argValue(ctx, "--ctest-json");
+    const std::string ctestArg = optionValue(ctx, "--ctest-json");
     if (ctestArg.empty()) {
         std::cout << "test-honesty: --ctest-json FILE is required\n";
         return kExitError;
     }
     const fs::path ctestPath = pathFromUtf8(ctestArg);
-    const std::string reasonsArg = argValue(ctx, "--reasons");
+    const std::string reasonsArg = optionValue(ctx, "--reasons");
     const fs::path reasonsPath = reasonsArg.empty() ? ctx.root / pathFromUtf8(kReasonsRel) : pathFromUtf8(reasonsArg);
     const std::string reasonsShown = reasonsArg.empty() ? std::string(kReasonsRel) : utf8(reasonsPath);
 
     std::string err;
-    const auto ctest = readJson(ctestPath, &err);
-    if (!ctest || !(*ctest)["tests"].isArray()) {
+    const auto ctest = readCtestListing(ctestPath, &err);
+    if (!ctest) {
         std::cout << "test-honesty: cannot read the CTest list " << utf8(ctestPath) << " " << err << "\n";
         return kExitError;
     }
@@ -155,7 +128,7 @@ int run(const Context& ctx) {
             ++entries[named[0]].hits;
             continue;
         }
-        const std::string key = programKey(t["command"]);
+        const std::string key = ctestProgramKey(t["command"]);
         const auto it = byProgram.find(matchKey(key));
         if (it == byProgram.end()) {
             rep.defect(reasonsShown, 1,

@@ -145,6 +145,22 @@ private:
 // Parses a JSON file; nullopt plus an error message when it cannot be read or parsed.
 std::optional<mg::Json> readJson(const fs::path& p, std::string* error);
 
+// ---- CTest listing (helpers/ctest_json.cpp, MG-1005) ----
+// Value after the first `name` argument (empty when absent) and every value of a repeatable option, in order.
+std::string optionValue(const Context& ctx, std::string_view name);
+std::vector<std::string> optionValues(const Context& ctx, std::string_view name);
+// Reads a `ctest --show-only=json-v1` listing: nullopt plus an error when the file cannot be read or parsed, its
+// `kind` is not "ctestInfo" or it has no `tests` array.
+std::optional<mg::Json> readCtestListing(const fs::path& p, std::string* error);
+// Program key of a CTest command: the script after -P for cmake, the first non-option argument for python, otherwise
+// the executable file name; lower-case (".exe" kept). Empty when the command is absent.
+std::string ctestProgramKey(const mg::Json& command);
+// Registration chain of a test, innermost first, as "<file>:<line>" (files as listed). resolved is false when the
+// backtrace index or a parent index is out of range.
+std::vector<std::string> ctestBacktrace(const mg::Json& listing, const mg::Json& test, bool* resolved);
+// A test property by name, or nullptr.
+const mg::Json* ctestProperty(const mg::Json& test, std::string_view name);
+
 // ---- self-test support (helpers/selftest.cpp) ----
 class TempTree {
 public:

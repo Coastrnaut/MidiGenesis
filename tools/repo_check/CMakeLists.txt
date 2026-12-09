@@ -24,6 +24,7 @@ add_executable(mg_repo_check
     helpers/markdown.cpp
     helpers/report.cpp
     helpers/selftest.cpp
+    helpers/ctest_json.cpp
     ${MG_REPO_CHECK_CHECKS})
 target_include_directories(mg_repo_check PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-867 (R6-291): the Round 6 migration audit (checks/round6_migration.cpp) uses the ordered Python-semantics JSON, the
