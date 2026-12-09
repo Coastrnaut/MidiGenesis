@@ -1432,6 +1432,18 @@ def cache_value(tree: Path, key: str) -> str:
     return ""
 
 
+def tree_make_program(tree: Path) -> str:
+    """The build tool of a configured tree: CMAKE_MAKE_PROGRAM, or for a Visual Studio generator (which does not cache
+    it under CMake 4.x) the MSBuild.exe of the generator's own instance (CMAKE_GENERATOR_INSTANCE), when that file
+    exists; "" when neither is known (make_program_problem then refuses: not recorded)."""
+    program = cache_value(tree, "CMAKE_MAKE_PROGRAM")
+    if program or not cache_value(tree, "CMAKE_GENERATOR").startswith("Visual Studio"):
+        return program
+    instance = cache_value(tree, "CMAKE_GENERATOR_INSTANCE")
+    msbuild = Path(instance) / "MSBuild" / "Current" / "Bin" / "amd64" / "MSBuild.exe" if instance else None
+    return str(msbuild).replace("\\", "/") if msbuild is not None and msbuild.is_file() else ""
+
+
 def make_program_problem(program: str):
     """MG-769 amendment 001 (FZ-02 safeguard 5): the freeze builds only with the Visual Studio / MSVC build tool (its
     MSBuild or its bundled ninja). A ninja found elsewhere on PATH (a Vivado install's, say) is refused."""
@@ -1625,7 +1637,7 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
              "fp_mode": first.get("fpMode"), "qt": first.get("qt"), "compiler": first.get("compiler"),
              "engine_version": first.get("engineVersion"), "clis": list(clis), "tools": list(tools),
              # the tool's file name only: the record holds no absolute path (build check absolute_path_in_record)
-             "make_program": cache_value(tree, "CMAKE_MAKE_PROGRAM").replace("\\", "/").rsplit("/", 1)[-1],
+             "make_program": tree_make_program(tree).replace("\\", "/").rsplit("/", 1)[-1],
              "bin_dir": f"{rel}/{name}",
              "build_tree": f"{rel}/trees/{name}", "binary_sha256": sums}
     return entry, problems
@@ -1703,7 +1715,7 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             if not freeze_step(base, logs, f"{name}-configure",
                                ["cmake", "-S", "src", "--preset", preset, "-B", f"trees/{name}"], env):
                 return {"outcome": "build_failed", "problems": [f"{name}: configure (logs/{name}-configure.log)"]}
-            bad = make_program_problem(cache_value(tree, "CMAKE_MAKE_PROGRAM"))
+            bad = make_program_problem(tree_make_program(tree))
             if bad:  # MG-769 amendment 001 (FZ-02 safeguard 5): never a ninja from another toolchain on PATH
                 return {"outcome": "build_failed", "problems": [f"{name}: {bad}"]}
             build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "

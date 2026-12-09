@@ -101,6 +101,22 @@ out["vs_ninja"] = E.make_program_problem("C:/Program Files/Microsoft Visual Stud
                                          "CommonExtensions/Microsoft/CMake/Ninja/ninja.exe")
 out["msbuild"] = E.make_program_problem("C:/Program Files/Microsoft Visual Studio/18/Community/MSBuild/Current/Bin/"
                                         "amd64/MSBuild.exe")
+# A Visual Studio generator tree caches no CMAKE_MAKE_PROGRAM (CMake 4.x): the instance's MSBuild.exe stands in.
+inst = base / "vs" / "Microsoft Visual Studio" / "18" / "Community"
+def tree(name, lines):
+    t = base / "vs" / name
+    t.mkdir(parents=True, exist_ok=True)
+    (t / "CMakeCache.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return t
+vs = tree("vs_tree", ["CMAKE_GENERATOR:INTERNAL=Visual Studio 18 2026", f"CMAKE_GENERATOR_INSTANCE:INTERNAL={inst.as_posix()}"])
+out["vs_missing"] = E.tree_make_program(vs)
+msb = inst / "MSBuild" / "Current" / "Bin" / "amd64" / "MSBuild.exe"
+msb.parent.mkdir(parents=True, exist_ok=True)
+msb.write_bytes(b"planted")
+out["vs_found"] = E.tree_make_program(vs)
+out["vs_found_problem"] = E.make_program_problem(out["vs_found"])
+nj = tree("ninja_tree", ["CMAKE_GENERATOR:INTERNAL=Ninja Multi-Config", "CMAKE_MAKE_PROGRAM:FILEPATH=C:/tools/ninja/ninja.exe"])
+out["ninja_kept"] = E.tree_make_program(nj)
 print(json.dumps(out))
 ]=])
 execute_process(COMMAND "${PYTHON}" -I "${WORK}/f1.py" "${REPO}/scripts/experiments" "${F1}" "${EXE}"
@@ -128,6 +144,14 @@ if(rc EQUAL 0)
         string(JSON v GET "${so}" ${k})
         check("v STREQUAL \"null\" OR v STREQUAL \"\"" "safeguard 5 ${k} accepted: ${v}")
     endforeach()
+    string(JSON v GET "${so}" vs_missing)
+    check("v STREQUAL \"\"" "safeguard 5 VS tree without the instance's MSBuild.exe: none (refused as not recorded): ${v}")
+    string(JSON v GET "${so}" vs_found)
+    check("v MATCHES \"/MSBuild/Current/Bin/amd64/MSBuild.exe$\"" "safeguard 5 VS tree takes the instance's MSBuild.exe: ${v}")
+    string(JSON v GET "${so}" vs_found_problem)
+    check("v STREQUAL \"null\" OR v STREQUAL \"\"" "safeguard 5 the instance's MSBuild.exe accepted: ${v}")
+    string(JSON v GET "${so}" ninja_kept)
+    check("v STREQUAL \"C:/tools/ninja/ninja.exe\"" "safeguard 5 a cached make program is kept as is: ${v}")
 endif()
 
 # ---- (a) build-freeze --check-only on the dev checkout: a verdict, no build ----
