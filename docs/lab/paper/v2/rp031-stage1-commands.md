@@ -91,3 +91,20 @@ RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.32
     5.00 before the first.
   - Start the brief only if room >= threshold. Log room, threshold and the decision.
 - A brief cut by a refused request is failed and is never resent, and its charged cost counts in the maximum.
+
+### Step 1 line 1 ruling (research, 2026-12-09 about 17:40 EST, before any paid call)
+
+- The plain `connect --pin-model claude-opus-5-5 --share research --out O/01-connect` refused with rc 3,
+  `keyfile.path_empty`, and sent 0 requests. At 3190b5597, connect without `--preflight` reads only `--key-file`
+  (real_validation.cpp:2540-2543). The key ring is used only by the preflight and the bench/aisong chain (:1242-1243).
+  No key file is created.
+- Ruling: the line is skipped and is not retried. The model pin rests on four things:
+  - step 0's `connect --pin-model claude-opus-5-5 --preflight yes`, which was ready and sent nothing;
+  - `--model claude-opus-5-5` on every bench and aisong line;
+  - the ring refusing an unknown or unpriced model before dispatch (:1238-1240);
+  - check C2 on every line: the requested and served model ids equal the pin, otherwise not_run / provenance_mismatch.
+- Disclosure: rp031-protocol.md §Model says the model is "selected through `connect`" from the official model list at
+  run time. That live list was not read through `connect` in this window. `claude-opus-5-5` is the newest Opus in the
+  official model list in force on 2026-12-09, and the served id of every call is checked against it. This is disclosed
+  as a procedure difference: model, effort, timeout, arms, order and analysis are unchanged. It was decided before any
+  paid call, and before any outcome existed.
