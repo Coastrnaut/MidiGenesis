@@ -5,3 +5,7 @@ DIFF research.r6_e11 FAIL_REGULAR_EXPRESSION: added
 DIFF research.r6_e32 FAIL_REGULAR_EXPRESSION: added
 ADDED research.r6_e04_dry_run (outside the $-anchored snapshot regex; the bounded real-binary part split out of the old test, converted dry run)
 ADDED research.r6_e08_dry_run (same)
+# Lead change on main b24c1713e (2026-12-08, after this feature's T2 snapshot; not an MG-980 edit): research.r6_e04 was
+# known-flaky in gate 7f7f389af (first attempt hit 600 s under -j 24, rerun passed at 588 s), so its TIMEOUT went to
+# 1200 under throughput rule 3 (follow-up fix of a known-flaky test). Declared in amendments/001.md (T033).
+DIFF research.r6_e04 TIMEOUT: 600.0 -> 1200.0

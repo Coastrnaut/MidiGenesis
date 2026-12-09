@@ -54,7 +54,7 @@ research.r6_e04	FAIL_REGULAR_EXPRESSION	FAIL [A-Za-z0-9_.-]+:
 research.r6_e04	FIXTURES_REQUIRED	r7_oracle_e04
 research.r6_e04	LABELS	research
 research.r6_e04	PASS_REGULAR_EXPRESSION	r6_e04: OK
-research.r6_e04	TIMEOUT	600.0
+research.r6_e04	TIMEOUT	1200.0
 research.r6_e04	WORKING_DIRECTORY	@BIN@/tests
 research.r6_e05	(name)	
 research.r6_e05	DEPENDS	evidence.r7_oracle_e05
