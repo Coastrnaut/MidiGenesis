@@ -108,3 +108,19 @@ RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.32
   official model list in force on 2026-12-09, and the served id of every call is checked against it. This is disclosed
   as a procedure difference: model, effort, timeout, arms, order and analysis are unchanged. It was decided before any
   paid call, and before any outcome existed.
+
+### Arm C `--work` ruling (research, 2026-12-09 about 18:15 EST, before any arm C call)
+
+- The released C line returned rc 2 at once for P001 (18:02:07 EST), with no output folder and nothing sent. Spend
+  was unchanged. At 3190b5597, a real `aisong` requires `--work` (real_validation.cpp:2804, 2808), and a dry run does
+  not, which is why step 0 passed.
+- Ruling: add only `--work O/04-c-P00n-work` to each arm C line: a fresh, empty folder per brief, created by the route,
+  beside its `--out` and kept with the outputs for custody. Nothing else changes: binary, model, effort, timeout,
+  cap, brief, hints, seed, checkpoint and keep-copy. This is an operational flag the route requires, not a protocol
+  change.
+- The rc 2 attempt is logged in the attempt ledger as "usage refusal before dispatch, nothing sent". It is not a
+  failed brief and not a C cost. P001's room decision is taken again before the retry.
+
+```
+RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.320934 --effort medium --timeout 600 --repo C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769 --brief-id P00n --hints yes --seed 1 --checkpoint O/04-c-P00n/checkpoint.jsonl --keep-copy O/songs --out O/04-c-P00n --work O/04-c-P00n-work
+```
