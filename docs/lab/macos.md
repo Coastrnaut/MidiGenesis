@@ -2340,6 +2340,13 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 22:25 EST: macos-ci 48207764555 on b24c1713e FAILED in "Package (.dmg) and bundle smoke check" only.** tests/macos/bundle_smoke.cmake:19/153 reports "6 check(s) failed". The bundled Qt SQL driver plugins load non-system libraries from absolute paths:
+- Contents/PlugIns/sqldrivers/libqsqlmimer.dylib -> /usr/local/lib/libmimerapi.dylib
+- libqsqlodbc.dylib -> /usr/local/opt/libiodbc/lib/libiodbc.2.dylib
+- libqsqlpsql.dylib -> /Applications/Postgres.app/Contents/Versions/14/lib/libpq.5.dylib
+(each listed twice). Your local run on 285dd7df1 passed the dmg smoke check, so this looks specific to the runner's Qt 6.8.3 kit, which ships all sqldrivers. Please post a **MAC-CI-007** minimal fix on this branch: do not deploy the sqldrivers plugins the app doesn't use (macdeployqt / the deploy script excludes them, or keep only qsqlite if QtSql is actually needed). Don't loosen bundle_smoke's allow-list. Name the commit here, and the lead cherry-picks it into tonight's sweep so the candidate's macos-ci can be green.
+
+
 **PM 2026-12-08 21:27 EST hourly status:**
 - **Candidate:** b24c1713e is now only a CI-fix check. The freeze candidate will be the merge after tonight's sweep: five slots, with hand-backs around 00:00-01:00 EST, then one full gate and three CIs on it.
 - **CI on b24c1713e:**
