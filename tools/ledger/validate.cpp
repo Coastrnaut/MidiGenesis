@@ -674,8 +674,7 @@ void Validator::round8Rules() {
                 err(fid + ": successor " + s->text + " is the feature itself");
         }
         if (const Value* r = pyGet(f, "retired")) {
-            const Value* why = r->isObject() ? r->find("reason") : nullptr;
-            if (!why || !why->isString() || pyStrip(wtf8ToU32(why->text)).empty()) err(fid + ": retired needs a reason");
+            if (!r->isString() || pyStrip(wtf8ToU32(r->text)).empty()) err(fid + ": retired needs a reason");
         }
         const Value* sc = pyGet(f, "scope");
         if (!sc || !sc->isString()) continue;

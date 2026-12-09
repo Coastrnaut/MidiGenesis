@@ -429,8 +429,7 @@ std::vector<std::string> accountingTable(const Value& features) {
                 if (auto it = byId.find(succ->text); it != byId.end()) sc += " (" + pyStr(pyItem(*it->second, "state")) + ")";
         }
         if (ret) {
-            const Value* why = ret->isObject() ? ret->find("reason") : nullptr;
-            rc = "retired: " + (why ? pyStr(*why) : std::string());
+            rc = "retired: " + (ret->isString() ? ret->text : pyStr(*ret));
         }
         rows.push_back("| " + pyStr(pyItem(f, "id")) + " | " + pyStr(pyItem(f, "name")) + " | " +
                        pyStr(pyItem(f, "state")) + " (original) | " + sc + " | " + rc + " |");

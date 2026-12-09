@@ -301,9 +301,8 @@ int cmdSet(const Paths& P, const SetArgs& a) {
     // MG-1001 (R8F01-AC03): a retired feature keeps its original state; it is never newly passed
     if (a.state == "pass" && !pyEq(old, Value::str("pass"))) {
         if (const Value* r = pyGet(f, "retired")) {
-            const Value* why = r->isObject() ? r->find("reason") : nullptr;
             printLine("REFUSED " + a.id + ": retired features are never newly passed (" +
-                      (why && why->isString() ? why->text : std::string()) + ")");
+                      (r->isString() ? r->text : std::string()) + ")");
             return 1;
         }
     }
