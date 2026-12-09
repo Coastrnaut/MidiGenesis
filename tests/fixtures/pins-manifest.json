@@ -834,6 +834,11 @@
       "glob": "tests/fixtures/r7/seam_table/oracle.json",
       "class": "determinism",
       "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
+    },
+    {
+      "glob": "tests/r6/e*/test_e*.cpp",
+      "class": "determinism",
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     }
   ],
   "files": [
