@@ -287,7 +287,7 @@ Json derivedSongs(const fs::path& root, const std::vector<std::string>& ids, Gen
                 r["song"] = Json(id);
                 r["version"] = Json(static_cast<std::int64_t>(v));
                 r["track"] = Json(track);
-                r["start_bar"] = Json(start);
+                r["start_bar"] = Json(static_cast<std::int64_t>(start));
                 r["bars"] = Json(static_cast<std::int64_t>(span));
                 r["statement"] = Json(stmt.substr(0, stmt.size() - 1));
                 rows.push(r);
@@ -297,7 +297,7 @@ Json derivedSongs(const fs::path& root, const std::vector<std::string>& ids, Gen
     }
     Json out = Json::object();
     out["insertions"] = rows;
-    out["compile_redraws"] = Json(compileRedraws);
+    out["compile_redraws"] = Json(static_cast<std::int64_t>(compileRedraws));
     return out;
 }
 
