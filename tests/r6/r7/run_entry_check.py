@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -86,6 +87,21 @@ def tree_diff(a: dict, b: dict) -> list:
     return out + [f"bytes differ: {k}" for k in sorted(set(a) & set(b)) if a[k] != b[k]]
 
 
+def git_state(root: Path) -> str:
+    """The planted root's full git status and its rc (gate b24c1713e: E90's dry-run clean value differed between the
+    two runners once under load; printed only when a pair's clean_tree details differ)."""
+    try:
+        s = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--ignored"],
+                           capture_output=True, timeout=120)
+        return f"rc {s.returncode}, out {s.stdout.decode('utf-8', 'replace')!r}, err {s.stderr.decode('utf-8', 'replace')[-300:]!r}"
+    except (OSError, subprocess.SubprocessError) as e:
+        return f"git status failed: {e!r}"
+
+
+def clean_details(t: dict) -> list:
+    return sorted({m for v in t.values() for m in re.findall(rb"dry run \(clean: (?:True|False)\)", v)})
+
+
 def first_line_diff(a: bytes, b: bytes) -> str:
     la, lb = a.split(b"\n"), b.split(b"\n")
     for i in range(max(len(la), len(lb))):
@@ -117,11 +133,17 @@ class Case:
     def pair(self, name, pl, args, want_exit=None, compare_dir="out", declared=None):
         """Both runners on pl.root; returns (old tree, new tree, old proc, new proc)."""
         root, park = pl.root, pl.tmp / f"old-{name}"
+        git_old = git_state(root)
         r_old = self.old(root, args, pl.tmp)
         if (root / compare_dir).exists():
             shutil.move(str(root / compare_dir), str(park))
+        git_new = git_state(root)
         r_new = self.new(root, args, pl.tmp)
         t_old, t_new = tree(park), tree(root / compare_dir)
+        if clean_details(t_old) != clean_details(t_new):
+            print(f"  {name}: clean_tree details differ: old {clean_details(t_old)} new {clean_details(t_new)}")
+            print(f"  {name}: git status before the old run: {git_old}")
+            print(f"  {name}: git status before the new run: {git_new}")
         if declared:  # declared 5.3 fields, blanked in both trees before the comparison
             t_old, t_new = ({k: declared(k, v) for k, v in t.items()} for t in (t_old, t_new))
         diffs = tree_diff(t_old, t_new)
