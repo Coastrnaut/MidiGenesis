@@ -2,7 +2,8 @@
 
 Owner decisions: 2026-12-07 (lead session) "MIDI for Ableton gets $400. Engineering runs full songs and albums with
 the newest Opus, from a copied main build. Every song is kept as a .mid under out/ with a sha256 index"; 2026-12-09
-(engineering session) "approved recommended" for this plan and a 2-song pilot. Runs are exploratory (owner 2026-12-09,
+(engineering session) "approved recommended" for this plan and a 2-song pilot; 2026-12-09 (PM session, relayed)
+"Yes, as proposed" and, for money left after the pilot, "Decide after pilot". Runs are exploratory (owner 2026-12-09,
 via the PM): usable MIDI, not paper evidence. Spend comes only from the engineering share of the key ring.
 
 ## Limits
@@ -12,16 +13,19 @@ via the PM): usable MIDI, not paper evidence. Spend comes only from the engineer
 - Hard stop: Sat 2026-12-12 23:59 EST (every key-ring dispatch is refused from then on).
 - Build: a copy of the frozen MG-769 build (candidate d477a5040), never the gate worktree or an active slot.
 - Order: only after the candidate gate passes, the three CIs are green, the freeze is made, and the PM gives its GO.
-- One key-ring run at a time per machine (`MidiGenesisRealKeyRingRun`, tried without waiting). Engineering and
-  research paid runs share this one lane, so the PM schedules them: research's registered entries go first, and
-  engineering fills the gaps.
+- Never `fullsong --dry-run` as a no-send probe; the only no-send probe is `--preflight yes`. Never through the
+  operator's `op run` (900 s whole-entry bound).
+- One key-ring run at a time per machine (`MidiGenesisRealKeyRingRun`, tried without waiting): a second run exits at
+  once instead of queueing. Engineering and research paid runs therefore run one at a time, never both at once. The
+  PM schedules the lane: research's registered entries go first, and engineering runs only between them, starting a
+  song only when no research run holds the lock.
 
 ## Command
 
 One song per run, `real_validation aisong` (MG-607: brief, plan, approval, the coordinator with the role tool loop,
 final song) on the newest Opus, from the copied build:
 
-    real_validation aisong --share engineering --seed N --brief-id <tuning prompt id> --hints yes
+    real_validation aisong --share engineering --cap 2.40 --seed N --brief-id <genre>-<n> --brief "<brief text>"
         --out out/midi-for-ableton/<batch>/<id>_s<N> --keep-copy out/midi-for-ableton/<batch>/songs
 
 - Before each batch: `--preflight yes` (no send: caps, hard stop, active key) and `--dry-run yes` (worst-case USD per
@@ -30,8 +34,13 @@ final song) on the newest Opus, from the copied build:
   engine_seed, model_id, cost_usd, plan sha256) and re-verifies every sha256 (exit 4 on a mismatch).
 - Outputs stay under out/ (gitignored). The sha256 index goes to MidiGenesis-out after the runs (OD-R8-2); only the
   paths and hashes are committed here.
-- Briefs: the existing tuning-set prompts (genre and tempo hints), several seeds each. No artist imitation, no copied
-  songs; the holdout is never read.
+- Briefs: original one-sentence texts for the five existing genre fixtures (tests/fixtures/mgl/genres): lofi hip-hop
+  (F major, 74 BPM), pop (C major, 112), R&B (Eb major, 80), rock (E major, 120) and trap (C# minor, 140), all 4/4,
+  each with a mood and a section shape (for example "a warm, unhurried lofi hip-hop song in F major at 74 BPM with a
+  dusty drum loop, a soft Rhodes and a bass that follows the root"). Several seeds per brief. No artist or song names,
+  no imitation, no copied material; the holdout is never read.
+- Budget: per song `--cap 2.40` USD (the Round 5 stop line; a song whose worst case does not fit is refused before
+  sending); per batch at most 50 USD of worst case, checked with `--dry-run yes` before the batch starts.
 
 ## Steps
 
@@ -42,7 +51,10 @@ final song) on the newest Opus, from the copied build:
 3. Batches of about 20 songs, with a `spend-total` reading after each batch. Stop rule: stop at 95% of the share, at
    the hard stop, or after 3 failed songs in a row (failures are recorded, never resent: an uncertain request stays
    failed).
-4. After the runs: verify every index sha256, push the songs and the index to MidiGenesis-out, and record the totals
+4. After the pilot (Thursday morning), report to the PM: the measured cost and wall time per song and how much of the
+   400 can realistically be spent by the hard stop. The owner then decides about the rest (lapse or move to
+   research).
+5. After the runs: verify every index sha256, push the songs and the index to MidiGenesis-out, and record the totals
    (songs kept, failures, USD, hours) in a short result note here.
 
 ## Known risks
