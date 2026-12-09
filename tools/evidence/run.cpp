@@ -84,6 +84,26 @@ std::string pythonOf(const Args& a) {
     return mg::platform::kWindows ? "python" : "python3";  // PEP 394: POSIX systems name the interpreter python3
 }
 
+// MG-769 amendment 001 (FZ-01 F5): the interpreter the analysis step runs on, as it names itself (sys.executable and
+// the version); the given name and null when it does not start or answer.
+std::pair<mg::Json, mg::Json> pythonIdentity(const std::string& python) {
+    std::error_code ec;
+    const ProcResult r = runProgram(python, {"-I", "-c", "import sys; print(sys.executable); print(sys.version.split()[0])"},
+                                    fs::current_path(ec));
+    std::vector<std::string> lines;
+    std::string cur;
+    for (char c : r.out + "\n") {
+        if (c == '\n') {
+            if (!strip(cur).empty()) lines.push_back(strip(cur));
+            cur.clear();
+        } else if (c != '\r') {
+            cur.push_back(c);
+        }
+    }
+    if (r.rc != 0 || lines.size() != 2) return {mg::Json(python), mg::Json()};
+    return {mg::Json(lines[0]), mg::Json(lines[1])};
+}
+
 std::string nn2(const std::string& number) {
     std::string n = number;
     while (n.size() < 2) n = "0" + n;
@@ -254,6 +274,7 @@ Outcome runEntryCommand(const Args& a) {
     }
     for (const auto& d : deviations) s.deviations.push(mg::Json(d));
 
+    const std::pair<mg::Json, mg::Json> pythonId = pythonIdentity(pythonOf(a));
     // Run.manifest (outcome and exit filled by the finish)
     auto manifest = [&](const State& st, const mg::Json& checksNow) {
         std::vector<std::string> cfgOrder;
@@ -298,6 +319,8 @@ Outcome runEntryCommand(const Args& a) {
         m["driving_clean"] = mg::Json(drivingClean);
         m["evidence_source_commit"] = registered ? evidenceSourceCommit : v0["sourceCommit"];
         m["preset"] = first["preset"];
+        m["python_interpreter"] = pythonId.first;
+        m["python_version"] = pythonId.second;
         m["compiler"] = firstOr("compiler", "compiler");
         m["compiler_flags"]["fp"] = firstOr("fp_mode", "fpMode");
         m["build_type"] = firstOr("build_type", "buildType");

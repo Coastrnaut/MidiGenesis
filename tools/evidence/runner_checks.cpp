@@ -176,6 +176,34 @@ std::string checkEvidenceBuild(const mg::Json& record, const fs::path& binRoot, 
     return "ok";
 }
 
+bool samePath(const fs::path& a, const fs::path& b) {
+    std::error_code ec;
+    const bool same = fs::equivalent(a, b, ec);
+    return !ec && same;
+}
+
+// MG-769 amendment 001 (FZ-01 F3): a registered run uses only the frozen folder. --bin-root must be the evidence-build
+// record's bin_root (a relative record path is read against --root, where build-freeze writes it), and the running
+// mg_evidence (whose folder also gives the poller and every sibling child) and mg_evidence_poll must be in
+// <bin-root>/release. "ok" or the wrong_build reason.
+std::string frozenLocationReason(const mg::Json& record, const fs::path& root, const fs::path& binRoot) {
+    const mg::Json& rb = get(record, "bin_root");
+    if (!rb.isString() || rb.asString().empty()) return "wrong_build: the evidence-build record names no bin_root";
+    fs::path recorded = pathFromUtf8(rb.asString());
+    if (recorded.is_relative()) recorded = root / recorded;
+    if (!samePath(resolved(recorded), binRoot))
+        return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the evidence-build record's bin_root " +
+               rb.asString();
+    const fs::path release = binRoot / "release";
+    const fs::path self = programDir();
+    if (self.empty() || !samePath(self, release))
+        return "wrong_build: the running mg_evidence (" + (self.empty() ? std::string("folder unknown") : pathToUtf8(self)) +
+               ") is not the frozen " + pathToUtf8(release) + "/mg_evidence";
+    if (!isFile(exePath(release, "mg_evidence_poll")))
+        return "wrong_build: mg_evidence_poll missing in " + pathToUtf8(release);
+    return "ok";
+}
+
 bool isWord(char c) {
     const auto u = static_cast<unsigned char>(c);
     return (u >= '0' && u <= '9') || (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || u == '_';
@@ -314,7 +342,8 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
                 return refusal("wrong_build", std::string(kEvidenceBuildFile) + " missing");
             }
             record = *rec;
-            const std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
+            std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
+            if (reason == "ok") reason = frozenLocationReason(record, root, resolved(*o.binRoot));
             if (reason != "ok") {
                 steps.add("evidence_build", "fail", reason);
                 const auto c = reason.find(": ");
