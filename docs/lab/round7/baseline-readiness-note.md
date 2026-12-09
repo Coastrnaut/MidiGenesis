@@ -98,7 +98,7 @@ to confirm before the GO.
   candidate gates and 530.75 s on d477a5040's windows-ci 48364271768. On the CI runner it sits close to its 600 s
   limit, so this is a runner-speed timeout, not a behaviour change. Follow-up for after the window: the test's CI time
   margin (an engineering item).
-- The Windows rerun result: (to be added).
+- The Windows rerun, 48393647012 attempt 2: SUCCESS (checked with gh).
 - macos-ci 48393646856, attempt 2: the Qt-free core passed, the full tree was in progress, and compile shard 1 was
   cancelled for capacity, which is infrastructure. The final result: (to be added).
 
