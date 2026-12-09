@@ -1,131 +1,147 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: MG-769 pass record check and owner authority matrix
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1000-1004-governance` (group G1; spec folder `specs/1000-mg-1000-mg-769-pass-record-check`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1000 (Round 8, handle R8F01 part a, group G1, wave 1). Round 8 plan entry in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan `round8-master-plan.md` §1.1 (OD-R8-4, OD-R8-16,
+A-H), §2.1, §6 R8F01 and acceptance R8F01-AC03 and R8F01-AC04. Planning note: `F01-authority-integration-hygiene.md`
+on `round8/plan-g1-census` (folded in here; not copied to permanent docs).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Only a fully evidenced original MG-769 pass is accepted (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+The PM and the lead need proof that MG-769 (evidence-build freeze) is recorded `pass` only on its original contract:
+tasks T015 to T023 of its own tasks list all ticked and the committed freeze evidence (the evidence-build record and
+the freeze-env record) present in the repository. A pass without one of those is a fake pass and must be refused.
+A later successor feature must have its own id; it can never reuse MG-769's id or turn MG-769's state.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: OD-R8-4 says MG-769 passes only on its original T015-T023 including committed freeze-env,
+with actual evidence, and is superseded thereafter, never manufactured. Every Round 8 start rule (OD-R8-16) hangs on
+that record.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: run the `freeze-pass` check on the repository (accepted) and its planted self-test (one task
+unticked, freeze-env missing, pass without a gated revision, successor reusing the id, successor equal to an
+unknown id): each planted defect is refused with a reason naming MG-769 and the missing item.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the ledger records MG-769 `pass` with a gated revision, its tasks list has T015-T023 all ticked and both
+   evidence records are tracked, **When** the check runs, **Then** it prints `freeze pass: OK` with the nine task ids
+   and both evidence paths and exits 0.
+2. **Given** a fixture where one of T015-T023 is unticked, **When** the check runs, **Then** it exits 1 with
+   `FAIL: MG-769: pass recorded but task T0NN is not ticked`.
+3. **Given** a fixture where freeze-env.json is absent or untracked, **When** the check runs, **Then** it exits 1 naming
+   the missing evidence path.
+4. **Given** a fixture where MG-769 is `pending` and the items are incomplete, **When** the check runs, **Then** it
+   exits 0 and reports `MG-769 pending (not eligible: <missing items>)`; an incomplete original stays pending and
+   nothing is invented.
+5. **Given** a fixture whose authority data names a successor equal to MG-769, or a successor id that is not in the
+   ledger, **When** the check runs, **Then** it exits 1 naming the successor problem.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Owner authority is evaluated by scope before and after X06 (Priority: P2)
 
-[Describe this user journey in plain language]
+The PM needs one typed decision matrix of the owner rules that govern Round 8 (CLAUDE.md lines, constitution
+principle, steer.md section 10, OD-R8-1..16, A-H) with source, date, scope and effect, and a check that says which
+rules apply before X06 and which apply after it. Live RC1 stays governed by its rules until the actual X06 closeout;
+new Round 8 policy applies only after it (isolated Round 8 work on round8/* branches is the one OD-R8-16 exception).
+Unknown historical D08 codes and unapproved I-R proposals are listed as not mapped, never given an invented effect.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F01-AC04; conflicts between the freeze policy and the Round 8 plan must be resolved by data,
+not memory, and the PM signs the matrix off independently.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: run the `authority-matrix` check with `--phase before-x06` and `--phase after-x06` on the
+committed matrix and on planted fixtures (a not-mapped row with an effect, an unknown scope, a missing source, an
+after-X06 rule reported as live before X06).
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the committed matrix, **When** the check runs with `--phase before-x06`, **Then** every `rc1` rule and
+   every `isolated-round8` rule is listed as applying and every `after-x06` rule as not yet applying, and the check
+   exits 0.
+2. **Given** the same matrix, **When** the check runs with `--phase after-x06`, **Then** `rc1` rules are listed as
+   closed, `after-x06` and `isolated-round8` rules as applying.
+3. **Given** a fixture row with status `not-mapped` that carries an effect or a scope, **When** the check runs,
+   **Then** it exits 1: a not-mapped row is never invented.
+4. **Given** a fixture row with a missing source, an invalid date or a scope outside the four allowed values, **When**
+   the check runs, **Then** it exits 1 naming the row id and the field.
+5. **Given** the matrix's PM sign-off field is empty, **When** the check runs, **Then** it reports
+   `PM sign-off: pending` and still exits 0 (the sign-off is a reviewer act, not a check result).
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- The tasks list uses `[x]` or `[X]`: both count as ticked; any other mark is unticked.
+- A task line for one of T015-T023 is missing entirely: refused as a missing task, not as unticked.
+- MG-769 is missing from the ledger: exit 2 (input error), never 0.
+- MG-769 is `blocked`: reported like pending (not eligible), exit 0.
+- `.autonomy/evidence/` paths in the MG-769 record are local only (gitignored): their absence is not a defect
+  (existing repository rule); the committed records under docs/lab/engineering/rounds/round6/ are required.
+- Duplicate rule ids in the matrix: refused.
+- `--phase` missing: both phases are evaluated and printed.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The `freeze-pass` check MUST read the ledger record of MG-769 and, when its state is `pass`, require:
+  T015, T016, T017, T018, T019, T020, T021, T022 and T023 present and ticked in `<spec_path>/tasks.md`; a 40-hex
+  `source_revision`; a non-empty `evidence` list; and the committed evidence records
+  `docs/lab/engineering/rounds/round6/evidence-build.json` and `docs/lab/engineering/rounds/round6/freeze-env.json`
+  present and tracked (in the git file list when the CTest driver passes one).
+- **FR-002**: A `pass` that misses any item of FR-001 MUST be reported as a defect naming MG-769 and the item (exit 1).
+- **FR-003**: When MG-769 is `pending` or `blocked`, the check MUST report eligibility (`eligible` or `not eligible`
+  with the missing items) and exit 0; it MUST never change or suggest a state.
+- **FR-004**: The check MUST verify the successor named in the authority matrix (`mg769_successor`, empty until one is
+  allocated): it MUST differ from MG-769, exist in the ledger, and MG-769's record MUST stay its own entry (exactly one
+  ledger record with id MG-769).
+- **FR-005**: The owner authority matrix MUST be typed data at `tests/governance/r8/authority.json` with, per rule:
+  id, source (commit or file reference), date (YYYY-MM-DD), scope (`rc1`, `isolated-round8`, `after-x06`, `all`),
+  status (`approved` or `not-mapped`) and effect text.
+- **FR-006**: The `authority-matrix` check MUST evaluate the matrix for `--phase before-x06` and `--phase after-x06`
+  and print, per rule, `applies`, `not yet` or `closed` as defined in User Story 2.
+- **FR-007**: A `not-mapped` row (unknown D08 codes, unapproved I-R proposals) MUST have an empty effect and scope
+  `none`, and is never listed as applying; any other content is a defect.
+- **FR-008**: Rows with a missing or malformed field, an unknown scope or status, or a duplicate id MUST be refused
+  with the row id and the field (exit 1).
+- **FR-009**: The matrix MUST carry a `pm_signoff` field; empty means pending and is reported, not failed.
+- **FR-010**: Both checks MUST have planted self-tests covering every refusal of FR-002, FR-004, FR-007 and FR-008 and
+  every acceptance scenario, registered as CTest tests `governance.r8_freeze_pass`, `governance.r8_freeze_pass_selftest`,
+  `governance.r8_authority_matrix` and `governance.r8_authority_matrix_selftest`.
+- **FR-011**: Both checks MUST be read-only, start no process, use no network, and never read `out/` or the holdout.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **MG-769 pass record**: the ledger entry (state, source_revision, evidence, spec_path) plus its tasks list and the
+  two committed evidence records.
+- **Authority rule**: one row of the matrix (id, source, date, scope, status, effect).
+- **Successor**: a later feature id that supersedes MG-769's role; its own record, never MG-769's.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the branch revision the `freeze-pass` check accepts the recorded MG-769 pass (9 of 9 tasks ticked, 2
+  of 2 committed evidence records present).
+- **SC-002**: 100% of the planted defects (unticked task, missing task line, missing freeze-env, missing revision,
+  successor reuse, unknown successor) are refused with MG-769 or the successor named in the message.
+- **SC-003**: The committed matrix lists every OD-R8-1..16 decision and A-H, the CLAUDE.md freeze transition rule,
+  steer.md section 10 and the constitution, and every unresolved D08 code and I-R proposal as not mapped; the check
+  reports the applying set for both phases.
+- **SC-004**: 100% of the planted matrix defects are refused with the row id and field.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The four-digit id chore is merged into round8/integ (ledger ids MG-1000+ parse); this branch is cut from it.
+- MG-769 is recorded `pass` on this branch's base (gate 20261209T213937Z on 06b90be17); the record correction
+  (amendment 002 on main, 077cfc9ee) is not on this branch and changes no fact this check reads.
+- X06 has not happened; the matrix records `x06_closed: false`. The check takes the phase as an argument so both sides
+  are testable now.
+- The PM sign-off (independent reviewer) is recorded later in `pm_signoff`; this feature drafts the matrix.
+- The constitution amendment text (2.4.0) is out of scope here: it needs the owner's direct words in the lead session.
+- Runbook items R8F04-AC02/04/06 are operator conduct (master plan §2.3), not part of this feature.
