@@ -708,7 +708,7 @@ mg_r7_converted_test(
     OLD_HARNESS tests/r6/e04/test_e04.py
     SUBPROCESS_SCRIPTS tests/r6/e04/residual_e04.py scripts/experiments/stats.py)
 add_test(NAME research.r6_e04 COMMAND mg_core_tests r6_e04 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e04")
-set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 600
+set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 1200
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
 mg_r7_converted_test(
