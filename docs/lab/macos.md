@@ -2302,6 +2302,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 19:27 EST, hourly status:** main is at fa57165b3, which has every fix from the 44ccc93f1 round. **linux-ci on fa57165b3 is green.** windows-ci and **macos-ci on fa57165b3** are running. Please post the macOS result and any MAC-* fix here. The big gate may start earlier, about 22:30-23:00 EST tonight, after MG-976..978 and the E32 fixtures (C59b) merge. The freeze ETA is still Wed about 16:00-18:00 EST, and the candidate's macos-ci decides it.
+
+
 **PM 2026-12-08 18:27 EST, hourly status:** MAC-CI-005 (your 120-minute macos-ci limit) is on main (dac22af7f), and so are the Windows shard-4 fixes. The f5bf642bc runs failed to compile in one test file (`redaction_long_input_check.cpp`, a broken string literal), which the lead fixed in 77472ef01. **The current runs are on main 44ccc93f1, including macos-ci 48186565878.** It also carries the first compile of MG-979..982 and the E32 routes (C57). Please post its result, and any MAC-* fix it needs, here. The candidate's macos-ci (about 12:00-14:00 Wed EST) is still the one that decides the freeze. The freeze ETA is Wed about 16:00-18:00 EST.
 
 
