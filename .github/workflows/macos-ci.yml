@@ -61,6 +61,10 @@ jobs:
     name: compile shard ${{ matrix.shard }}/3
     runs-on: macos-26
     timeout-minutes: 28
+    # MAC-CI-008: a shard only warms the compiler cache; core and qt compile whatever a shard left undone. A shard that
+    # fails or is never given a runner ("not acquired", macOS arm64 capacity) must not mark the run failed when core
+    # and qt pass (runs 48364272089 on d477a5040 and 48393646856 on 3190b5597).
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
