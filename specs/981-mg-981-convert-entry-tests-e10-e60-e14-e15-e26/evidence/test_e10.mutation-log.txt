@@ -1,0 +1,19 @@
+case e10-base kind=baseline old=pass new=pass agree=yes
+case constants-inv-1 kind=mutation old=fail new=fail agree=yes
+case budget-inv-1 kind=mutation old=fail new=fail agree=yes
+case request-inv-1 kind=mutation old=fail new=fail agree=yes
+case primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case calls-inv-1 kind=mutation old=fail new=fail agree=yes
+case secondary-inv-1 kind=mutation old=fail new=fail agree=yes
+case catalog-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+case raw-table-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+case equal-plant kind=mutation old=fail new=fail agree=yes
+case random-more-plant kind=mutation old=fail new=fail agree=yes
+case guard-more-plant kind=mutation old=fail new=fail agree=yes
+case no-guard-switch-plant kind=mutation old=fail new=fail agree=yes
+case no-adherence-plant kind=mutation old=fail new=fail agree=yes
+case crash-job-plant kind=mutation old=fail new=fail agree=yes
+case raw-table-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=18

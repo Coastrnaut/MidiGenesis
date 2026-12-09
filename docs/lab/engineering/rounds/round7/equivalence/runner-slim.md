@@ -211,3 +211,21 @@ load, so the four add about an hour); the four entries' analyses are compared ol
 `research.r7_equiv_eNN` tests and by evidence.r7_run_entry. None of the four reads tests/r6/eNN (their analysis.py
 files name no tests/ path), so the subset root needs no entry-test files. Not run in this slot (owner rule 2026-12-08:
 the batch gate is the only test run).
+
+### Part 3 run (T027, 2026-12-08)
+
+One run of the driver with MG_RUNNER_SLIM_EXTRA=E06;E17;E29;E59 on slot-6 (Release build of main b24c1713e plus the
+chore branch), through the test token, 21:31:48-23:10:55 EST (5947 s). Not serial (the slot's own targeted ctest ran
+until about 22:00 and other slots held test tokens), so the ratios are indicative only. MG-963 amendment 001.
+
+| Run | Old | New | New/old | Result |
+|---|---|---|---|---|
+| E02 dev dry run | 218 s | 314 s | 1.44 | exit 0 both, identical |
+| planted freeze mismatch | 0 s | 1 s | - | exit 7 both |
+| planted invalid result | 0 s | 1 s | - | exit 5 both |
+| E06 dev dry run | 898 s | stopped at 1500 s | >= 1.67 | new side stopped by the per-side bound after all 7593 calls; not compared |
+| E17 dev dry run | 130 s | 169 s | 1.30 | exit 0 both, identical |
+| E29 dev dry run | 1057 s | stopped at 1500 s | >= 1.42 | new side stopped by the per-side bound at 10925 of 13195 calls; not compared |
+| E59 dev dry run | 60 s | 89 s | 1.48 | exit 0 both, identical |
+
+E06 and E29 need a rerun with a larger per-side bound in a serial window (amendment 001; post-experiments sweep item 2).

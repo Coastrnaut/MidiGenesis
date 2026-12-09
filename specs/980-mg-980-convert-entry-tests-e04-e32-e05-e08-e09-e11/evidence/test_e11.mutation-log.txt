@@ -1,0 +1,17 @@
+case e11-base kind=baseline old=pass new=pass agree=yes
+case plan-fail-plant kind=mutation old=fail new=fail agree=yes
+case hole-plant kind=mutation old=fail new=fail agree=yes
+case missing-plant kind=mutation old=fail new=fail agree=yes
+case crash-plant kind=mutation old=fail new=fail agree=yes
+case no-rank-plant kind=mutation old=fail new=fail agree=yes
+case objectives-drop-plant kind=mutation old=fail new=fail agree=yes
+case figures-plant kind=mutation old=fail new=fail agree=yes
+case fixtures-inv-1 kind=mutation old=fail new=fail agree=yes
+case pools-inv-1 kind=mutation old=fail new=fail agree=yes
+case tau-inv-1 kind=mutation old=fail new=fail agree=yes
+case census-inv-1 kind=mutation old=fail new=fail agree=yes
+case calls-inv-1 kind=mutation old=fail new=fail agree=yes
+case coverage-inv-1 kind=mutation old=fail new=fail agree=yes
+case c29-inv-1 kind=mutation old=fail new=fail agree=yes
+case paper-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=16

@@ -1,10 +1,11 @@
-# MG-980 old-side verdicts: each old tests/r6/eNN/test_eNN.py run on the slot's Release build of branch feat/mg-979-982-close (main cac9854ca, no product change) with specs/979-.../evidence/old-verdicts.cmake, as the last Python registration at main 7a6d2e0c6 ran it (oracle exports of the evidence.r7_oracle_* setup tests). Run 2026-12-08 ~17:00 EST, before the owner's no-build direction of 2026-12-08; the post-merge combined gate round re-runs it on merged main.
-# Paths: @SRC@ = source root, @BIN@ = build tree, @PYTHON@ = the configured Python 3.
-e04 verdict=pass exit=0 seconds=68 ok_line="r6_e04: OK (27 checks)"
-e32 verdict=pass exit=0 seconds=6 ok_line="r6_e32: OK (60 checks)"
-e05 verdict=pass exit=0 seconds=13 ok_line="r6_e05: OK (22 checks)"
-e08 verdict=pass exit=0 seconds=15 ok_line="r6_e08: OK (17 checks)"
-e09 verdict=pass exit=0 seconds=8 ok_line="r6_e09: OK (20 checks)"
+# MG-980 old-side verdicts (T004): each old tests/r6/eNN/test_eNN.py on the slot's Release build of branch feat/mg-979-980-close (main c31358faa merged, no product change) with specs/979-.../evidence/old-verdicts.cmake, as the last Python registration at main 7a6d2e0c6 ran it, on the oracle exports of the evidence.r7_oracle_* setup tests (refreshed in the same session). Run 2026-12-08 23:06 EST through the test token; supersedes the earlier slot-build run of ~17:00 EST. Every old test exits 0 with its OK line.
+# ENTRIES=e04:e04,e32:e32:MG_R7_ORACLE_E04=e04:MG_R7_ORACLE_RUNNER=runner:nobins,e05:e05,e08:e08,e09:e09,e11:e11
+# Paths: @SRC@ = source root.
+e04 verdict=pass exit=0 seconds=38 ok_line="r6_e04: OK (27 checks)"
+e32 verdict=pass exit=0 seconds=2 ok_line="r6_e32: OK (60 checks)"
+e05 verdict=pass exit=0 seconds=5 ok_line="r6_e05: OK (22 checks)"
+e08 verdict=pass exit=0 seconds=6 ok_line="r6_e08: OK (17 checks)"
+e09 verdict=pass exit=0 seconds=3 ok_line="r6_e09: OK (20 checks)"
 e11 verdict=pass exit=0 seconds=1 ok_line="r6_e11: OK (34 checks)"
 
 === old-e04
@@ -28,7 +29,7 @@ r6_e05: OK (22 checks)
 === old-e08
 exit: 0
 --- stdout
-bounded real run (dev, never of record): outcome null, calibration {'commit': 0.11, 'branch_commit': 0.12, 'merge': 0.125}, partial writes {'real_stops': 5, 'consistent': 5, 'detected': 0, 'undetected': 0, 'rate': 1.0, 'undetected_histories': []}, missed {'k': 1, 'n': 6}, recovery {'n': 5, 'median': 0.06428539999978966, 'p95': 0.18330599999899277}
+bounded real run (dev, never of record): outcome null, calibration {'commit': 0.057, 'branch_commit': 0.064, 'merge': 0.074}, partial writes {'real_stops': 5, 'consistent': 5, 'detected': 0, 'undetected': 0, 'rate': 1.0, 'undetected_histories': []}, missed {'k': 1, 'n': 6}, recovery {'n': 5, 'median': 0.032270199997583404, 'p95': 0.038013400000636466}
 r6_e08: OK (17 checks)
 
 --- stderr

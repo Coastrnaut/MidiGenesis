@@ -1,0 +1,12 @@
+case e32-base kind=baseline old=pass new=pass agree=yes
+case fold-isolation-plant kind=mutation old=fail new=fail agree=yes
+case null-scorer-plant kind=mutation old=fail new=fail agree=yes
+case contrary-type-plant kind=mutation old=fail new=fail agree=yes
+case false-flag-plant kind=mutation old=fail new=fail agree=yes
+case only-fold-a-plant kind=mutation old=fail new=fail agree=yes
+case crash-plant kind=mutation old=fail new=fail agree=yes
+case refuse-plant kind=mutation old=fail new=fail agree=yes
+case unmeasured-plant kind=mutation old=fail new=fail agree=yes
+case flagged-plant kind=mutation old=fail new=fail agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11

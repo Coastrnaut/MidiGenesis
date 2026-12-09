@@ -1,0 +1,19 @@
+case e49-base kind=baseline old=pass new=pass agree=yes
+case settings-inv-1 kind=mutation old=fail new=fail agree=yes
+case clean-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-2 kind=mutation old=fail new=fail agree=yes
+case planted-inv-3 kind=mutation old=fail new=fail agree=yes
+case planted-inv-4 kind=mutation old=fail new=fail agree=yes
+case plant-exception-plant kind=mutation old=fail new=fail agree=yes
+case plant-timeout-plant kind=mutation old=fail new=fail agree=yes
+case plant-unbounded-plant kind=mutation old=fail new=fail agree=yes
+case plant-disagreement-plant kind=mutation old=fail new=fail agree=yes
+case plant-roundtrip-plant kind=mutation old=fail new=fail agree=yes
+case plant-weird-plant kind=mutation old=fail new=fail agree=yes
+case expectation-misses-plant kind=mutation old=fail new=fail agree=yes
+case bytes-timeout-plant kind=mutation old=fail new=fail agree=yes
+case bytes-crash-plant kind=mutation old=fail new=fail agree=yes
+case short-arm-plant kind=mutation old=fail new=fail agree=yes
+case roundtrip-not-loadable-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=18

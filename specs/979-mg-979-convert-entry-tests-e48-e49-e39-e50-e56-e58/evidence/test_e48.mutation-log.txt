@@ -1,8 +1,11 @@
 case e48-base kind=baseline old=pass new=pass agree=yes
-case settings-inv-1 kind=mutation old=fail new=fail agree=yes
 case perfect-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-2 kind=mutation old=fail new=fail agree=yes
 case planted-inv-3 kind=mutation old=fail new=fail agree=yes
 case stored-inv-1 kind=mutation old=fail new=fail agree=yes
-mutation run: OK cases=7
+case settings-inv-2 kind=mutation old=fail new=fail agree=yes
+case manifest-plant kind=mutation old=fail new=fail agree=yes
+case stored-facts-plant kind=mutation old=fail new=fail agree=yes
+case item-text-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=10

@@ -1,0 +1,12 @@
+case e04-base kind=baseline old=pass new=pass agree=yes
+case noisy-plant kind=mutation old=fail new=fail agree=yes
+case missed-type-plant kind=mutation old=fail new=fail agree=yes
+case three-missed-plant kind=mutation old=fail new=fail agree=yes
+case related-flag-plant kind=mutation old=fail new=fail agree=yes
+case crash-plant kind=mutation old=fail new=fail agree=yes
+case refused-plant kind=mutation old=fail new=fail agree=yes
+case crash-refused-plant kind=mutation old=fail new=fail agree=yes
+case neg-flag-plant kind=mutation old=fail new=fail agree=yes
+case mg286-loader-plant kind=mutation old=fail new=fail agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11

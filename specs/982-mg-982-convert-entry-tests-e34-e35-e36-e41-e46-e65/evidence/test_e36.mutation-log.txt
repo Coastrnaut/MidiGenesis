@@ -1,0 +1,15 @@
+case e36-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-plant-commit kind=mutation old=fail new=fail agree=yes
+case analysis-plant-overspent kind=mutation old=fail new=fail agree=yes
+case analysis-plant-loop kind=mutation old=fail new=fail agree=yes
+case analysis-plant-audit kind=mutation old=fail new=fail agree=yes
+case analysis-plant-grant kind=mutation old=fail new=fail agree=yes
+case analysis-plant-unprobed kind=mutation old=fail new=fail agree=yes
+case analysis-plant-false-trips kind=mutation old=fail new=fail agree=yes
+case analysis-plant-seed-diff kind=mutation old=fail new=fail agree=yes
+case analysis-plant-missing-command kind=mutation old=fail new=fail agree=yes
+case analysis-plant-crash kind=mutation old=fail new=fail agree=yes
+case analysis-plant-not-mock kind=mutation old=fail new=fail agree=yes
+case analysis-plant-verdict-only kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=14
