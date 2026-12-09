@@ -168,6 +168,15 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
       automatically; any rerun is a decision recorded in the deviation log.
     The operator wrapper's other verbs (catalog, version, studio, replay) keep the 900 s child bound; it fits them.
     Changing the `runner` templates' bound is a code change and a new candidate (option (b)), not part of this note.
+    Runbook additions (research ruling 2026-12-09, via the PM), because these runs do not go through the operator
+    wrapper and so have no op transcript:
+    - a plain operator log per entry, committed with the run notes: the exact command line, start and end times in
+      EST, the exit code, the sha256 of the run folder's manifest and the freeze-env compare result (item 9). This
+      takes over the op transcript's provenance role; replay is not needed for exploratory use;
+    - one run per entry at a time, enforced by the operator (in place of mg.r6.experiment.lock/1): no two runs write
+      the same run folder;
+    - a whole-entry or per-call timeout is recorded as a failed attempt with its spend and is never resent
+      automatically.
 
 ## Commands this guide names
 
