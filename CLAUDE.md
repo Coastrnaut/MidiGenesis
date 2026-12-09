@@ -288,6 +288,9 @@ class names in a spec are.
   no subfolders; tools write there flat (`downloads.py` by basename; `build_sources.py` refuses a nested folder).
   Give new files unique names (a claim or topic prefix in the name, not a folder), and update references when a
   file moves. A private copy of the PDFs is kept in the private GitHub repo MG-doc.
+- Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
+  works in one session with no subagents and reports to the PM. It keeps its own verdicts: certificate B on the exact
+  candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest
