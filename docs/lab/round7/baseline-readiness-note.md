@@ -101,3 +101,38 @@ to confirm before the GO.
 - The Windows rerun result: (to be added).
 - macos-ci 48393646856, attempt 2: the Qt-free core passed, the full tree was in progress, and compile shard 1 was
   cancelled for capacity, which is infrastructure. The final result: (to be added).
+
+## Addendum 2: the freeze is recorded; C1-C3 confirmed (2026-12-09, research)
+
+- **Freeze.** Freeze commit 3190b5597. The record commit 3b30d4a9b is on origin/main, and its only non-doc changes are
+  none: it touches docs and records only. bin_root is `out/r6-evidence/3190b5597...`, the execution worktree is
+  freeze-mg769 (detached), and source_commit is 3190b5597.
+- **Hashes recomputed by research** (committed blobs): evidence-build.json 43dd397e..., freeze-env.json 0e65b221...
+  and qt-listing.txt 3aa654f4..., all as the lead reported. freeze-env's evidence_build_sha256 equals 43dd397e...,
+  and its root_head and record_source_commit equal 3190b5597.
+- **Frozen binaries on disk** (sha256 read by research; nothing was run): mg_evidence 07c1b190..., mg_evidence_poll
+  ed9eb762..., mg_repo_check a934605b... and mg_qt_tests 379ee276.... Each equals the evidence-build record's
+  binary_sha256.
+- **Build facts:**
+  - generator Visual Studio 18 2026;
+  - MSBuild 18.11.1-1.26513.3+940033be3 (from the freeze build log, lead);
+  - make_program "MSBuild.exe" in the record and in freeze-env;
+  - MSVC 19.51.36260.0;
+  - Python 3.12.10 (interpreter sha256 4d6f5f81..., -I, bytecode off);
+  - ucrtbase 10.0.26100.10248.
+- **C3, Qt:** qt-listing.txt holds Qt 6.11.1 with 266 DLLs (86 under plugins/, including platforms/qoffscreen and
+  tls/qschannelbackend). The record's "qt" field is a flag, so the version was checked against the build tree's
+  Qt6Core (6.11.1); it matches the listing. CONFIRMED.
+- **C1, run list:** E43 and E63 are not_run / holdout_sealed, and the item-4 sentence is present verbatim. CONFIRMED.
+- **C2, provenance checklist:** it includes edit (a) (requested and served model ids equal the pin) and edit (b) (effort
+  and timeout checked in result.json or the run record), plus the Qt listing step. CONFIRMED.
+- **No-send checks from the frozen folder (lead):**
+  - spend-total: research 59.320934 / 500, combined 59.228136 / 1000, 5 live keys (active key-1), hard stop
+    2026-12-12 23:59 EST;
+  - `connect --pin-model claude-opus-5-5 --share research --preflight yes`: ready, nothing sent.
+- **CI rule.** Linux 48393647073 passed. windows-ci 48393647012 has one test timeout, classified as infrastructure (owner
+  ruling, above); its rerun is in progress. macos-ci 48393646856 attempt 2 is in progress, with the core-only part
+  passed. Windows is the platform of record and is classified, so the first runs may start. If macOS or the Windows
+  rerun fails on a real test, research and the PM assess it before the next release.
+
+**Research releases the window: C1, C2 and C3 hold on freeze 3190b5597.**

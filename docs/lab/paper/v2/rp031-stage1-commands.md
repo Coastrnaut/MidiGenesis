@@ -12,8 +12,8 @@ options, the C15 share options (lines 4670-4711) and the C33 options.
 
 | Symbol | Value |
 |---|---|
-| `RV` | `<bin-root>/release/mg_qt_tests.exe real_validation`, the frozen and hashed mg_qt_tests (FREEZE_TOOLS release, candidate 3190b5597); never a slot, gate or dev build. Before each paid window: C:/Qt/6.11.1/msvc2022_64/bin first on PATH, QT_QPA_PLATFORM=offscreen, TEMP/TMP outside every repository, and the Qt listing compared with the freeze-time one |
-| `W` | the dedicated detached execution worktree at the freeze SHA (operator contract §8 item 1); `--repo W` |
+| `RV` | `C:/GIT/MidiGenesis/out/r6-evidence/3190b5597e03c27e7654af6060f7b9c455e4675c/release/mg_qt_tests.exe real_validation` (sha256 379ee276...), the frozen and hashed mg_qt_tests (FREEZE_TOOLS release, candidate 3190b5597); never a slot, gate or dev build. Before each paid window: C:/Qt/6.11.1/msvc2022_64/bin first on PATH, QT_QPA_PLATFORM=offscreen, TEMP/TMP outside every repository, and the Qt listing compared with the freeze-time one |
+| `W` | `C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769`, detached at 3190b5597 (operator contract §8 item 1); `--repo W` |
 | `O` | the run's output root outside W, e.g. `C:/GIT/MidiGenesis-out/rp031/<run-id>/`, one subfolder per command |
 | `MODEL` | `claude-opus-5-5`, pinned by `connect --pin-model claude-opus-5-5` first; an unknown id is refused, never substituted |
 | `CAP1` | the research share's **cumulative** spent at the start, from `RV spend-total`, **plus 40.00** (`--cap` is compared with the share's total spent, line 4872, so a bare `--cap 40` would refuse at once) |
