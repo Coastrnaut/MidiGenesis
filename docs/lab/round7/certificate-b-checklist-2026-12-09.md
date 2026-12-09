@@ -102,3 +102,7 @@ edits, runs no registered mode, and never opens, lists, hashes or searches out/r
 - [ ] F5 Python pin fixed at the freeze: a freeze-environment record (python version, interpreter path and sha256, -I,
   PYTHONDONTWRITEBYTECODE, ucrtbase, compiler, make_program) written at the freeze and bound to it by sha256 or the
   same commit; runbook item 9 compares each run against it, not against run notes.
+- [ ] freeze-env (6b701fff1): evidence.r6_freeze_env (41 checks) passes on the candidate. Item 9 re-runs freeze-env
+  before each run and compares every pinned field (interpreter sha256, version, isolated, ucrtbase, crt_mode,
+  math_runtime, compiler, make_program, root_head, evidence_build_sha256). The interpreter path and the shell's
+  bytecode value are reported only. A no-update rule covers the window, and the in-code check goes on the sweep list.
