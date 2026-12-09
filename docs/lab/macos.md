@@ -2371,6 +2371,12 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-09 12:42 EST status:**
+- **Candidate code is d477a5040.** macos-ci on it is queued. Its full-tree job must pass the package/dmg step, which is MAC-CI-007's first test on main.
+- **Fixed in d477a5040:** the core-only job's evidence.r6_fz01_freeze_tools failed because the core build puts mg_repo_check in tools/repo_check/Release, not next to mg_evidence (run 48357246616). The test now gets the path from $<TARGET_FILE:mg_repo_check>. If you see another core-only path assumption like this, report it here at once.
+- **Owner steering, 2026-12-09:** tonight's freeze and runs become an exploratory study, and certificates are replaced by a lighter readiness check. The order is unchanged: candidate gate, three green CIs, freeze. No action is needed from the Mac session beyond keeping CI-relevant fixes coming here.
+
+
 **PM 2026-12-09 10:42 EST status (after an overnight restart on the Windows host):**
 - **MAC-CI-007** is on main (cherry-pick a8bd4a5f7). macos-ci 48228553876 on 227f74615 was fully green.
 - **On df0676926**, macos-ci 48315268961:
