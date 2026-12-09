@@ -1,0 +1,60 @@
+# RP-031 = supplement stage 1: exact command lines (research, 2026-12-09)
+
+The command lines below follow the registered texts and change nothing in them:
+- `rp031-protocol.md` (sha256 f84834c5...), §§2-4;
+- `paid-supplement-draft.md` (sha256 cbab5b65...), §4 stage 1 and §8 route parameters;
+- deviation rows 32 (`--timeout 600`) and 33 (the margin, which applies to stage 2 only).
+
+Flag names are checked against `tests/tools/real_validation.cpp` on origin/main. These are the cmdBench and cmdAiSong
+options, the C15 share options (lines 4670-4711) and the C33 options.
+
+## Fixed values
+
+| Symbol | Value |
+|---|---|
+| `RV` | the frozen `real_validation` from the evidence build's release folder (`<bin-root>/release/`); never a slot, gate or dev build |
+| `W` | the dedicated detached execution worktree at the freeze SHA (operator contract §8 item 1); `--repo W` |
+| `O` | the run's output root outside W, e.g. `C:/GIT/MidiGenesis-out/rp031/<run-id>/`, one subfolder per command |
+| `MODEL` | `claude-opus-5-5`, pinned by `connect --pin-model claude-opus-5-5` first; an unknown id is refused, never substituted |
+| `CAP1` | the research share's **cumulative** spent at the start, from `RV spend-total`, **plus 40.00** (`--cap` is compared with the share's total spent, line 4872, so a bare `--cap 40` would refuse at once) |
+| Briefs | P001-P006, the first six prompts of `docs/lab/engineering/protocol/prompts/tuning.json` (`--prompts 6`; aisong `--brief-id P00n --hints yes`) |
+| k (arm D) | 10, fixed at registration (§8), unless the dry run below shows the registered rule gives another value; report it before any call |
+
+Every paid line carries `--provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600
+--repo W`, its own `--out`, a `--checkpoint` file in that out folder, and `--keep-copy O/songs`. Nothing is ever
+resent. An uncertain request is `real.uncertain`, and its cell fails.
+
+## Step 0: no-send checks (0 USD), in this order
+
+```
+RV spend-total
+RV connect --pin-model claude-opus-5-5 --share research --preflight yes --out O/00-preflight
+RV bench  --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --arms claude-direct-mgl,claude-tools --prompts 6 --seeds 1 --repairs 1 --tool-iterations 2 --a4 no --dry-run yes --out O/00-dry-ab
+RV bench  --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --arms claude-direct-mgl --prompts 6 --seeds 1,2,3,4,5,6,7,8,9,10 --repairs 0 --a4 no --dry-run yes --out O/00-dry-d
+RV aisong --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --brief-id P001 --hints yes --seed 1 --dry-run yes --out O/00-dry-c
+```
+
+The preflight rule (protocol §4): if 6 briefs x all arms at worst case exceed 40 USD, n is cut to the largest that
+fits, by the registered rule, before any call. Write the resulting n and k in the run notes before step 1.
+
+## Step 1: paid stage 1, blocks in the order A+B, D, C (§8 order)
+
+```
+RV connect --pin-model claude-opus-5-5 --share research --out O/01-connect
+RV bench  --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --arms claude-direct-mgl,claude-tools --prompts 6 --seeds 1 --repairs 1 --tool-iterations 2 --a4 no --checkpoint O/02-ab/checkpoint.jsonl --keep-copy O/songs --out O/02-ab
+RV bench  --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --arms claude-direct-mgl --prompts 6 --seeds 1,2,3,4,5,6,7,8,9,10 --repairs 0 --a4 no --checkpoint O/03-d/checkpoint.jsonl --keep-copy O/songs --out O/03-d
+RV aisong --provider claude --model MODEL --share research --cap CAP1 --effort medium --timeout 600 --repo W --brief-id P001 --hints yes --seed 1 --checkpoint O/04-c-P001/checkpoint.jsonl --keep-copy O/songs --out O/04-c-P001
+   (the same for P002 ... P006, one brief per process, in order)
+```
+
+`--tool-iterations 2` affects only the tools arm (B). Arm A takes `--repairs 1 --a4 no` as registered. If the
+preflight cuts n, `--prompts n` and the aisong list end at Pn.
+
+## After the paid lines (0 USD, offline)
+
+- Arm D selection: `studio lab rank --ranker composite` over each brief's k plans (§8 arm D), before any adherence is
+  computed.
+- Arm R: `midigenesis_ws studio lab arm --arm A0 --prompt <text> --seed 1` per brief.
+- Realisation at 5 engine seeds, as registered. In stage 1 only cost and validity are read (supplement §4).
+- Run notes: the per-run C2 provenance check, the operator log (contract §8 item 10), `RV spend-total` after the run,
+  and the measured cost per cell that sets stage 2's n (row 33: remaining − 1.00, capped at 30).
