@@ -1,0 +1,266 @@
+{
+  "schema": "mg.r8.authority/1",
+  "note": "MG-1000 (R8F01-AC04): owner authority decision matrix. Scopes: rc1 governs live RC1 until the X06 closeout; isolated-round8 applies now on round8/* branches (OD-R8-16); after-x06 applies only after the closeout; all applies in both phases; none for not-mapped rows (never given an invented effect). The PM signs off independently in pm_signoff.",
+  "x06_closed": false,
+  "x06_record": "",
+  "pm_signoff": "",
+  "mg769_successor": "",
+  "rules": [
+    {
+      "id": "CLAUDE-freeze-transition",
+      "source": "CLAUDE.md 'Freeze transition' rule; docs/lab/engineering/steer.md sections 8-10 @fdf1e160c",
+      "date": "2026-12-08",
+      "scope": "rc1",
+      "status": "approved",
+      "effect": "The PM session alone coordinates the last gate, candidate, certificates, MG-769 freeze and the runs until evidence closeout; no Round 8 merge into main and no full Round 8 gates before the paid window closes."
+    },
+    {
+      "id": "CLAUDE-round8-scope",
+      "source": "CLAUDE.md authoritative scope line @e0315191c",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "The Round 8 master plan is the active plan from the MG-769 pass record; Round 8 ledger allocations, binds and records live only on round8/integ until the X06 closeout."
+    },
+    {
+      "id": "CLAUDE-agent-count",
+      "source": "CLAUDE.md freeze transition amendment @07a97733e",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Round 8 runs 6 to 8 agents in the paid window; the build/test token pools and gate.lock still cap concurrent builds; paid runs first."
+    },
+    {
+      "id": "constitution-2.3.0",
+      "source": ".specify/memory/constitution.md version 2.3.0 @8d7a7a638",
+      "date": "2026-12-07",
+      "scope": "all",
+      "status": "approved",
+      "effect": "Current constitution governs until a versioned owner amendment (spec-path lifecycle, gate changes, catalog reduction need 2.4.0 with the owner's direct words)."
+    },
+    {
+      "id": "steer-10",
+      "source": "docs/lab/engineering/steer.md section 10 @fdf1e160c",
+      "date": "2026-12-08",
+      "scope": "rc1",
+      "status": "approved",
+      "effect": "All steering runs through the PM session; research keeps its own verdicts; approvals relayed verbatim with the time."
+    },
+    {
+      "id": "OD-R8-1",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "Old holdout stays sealed; MG-776 holdout entries skipped in RC1; no engineering search, read, copy, use or backup access."
+    },
+    {
+      "id": "OD-R8-2",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "Raw run outputs and .mid stay gitignored and SHA-256 indexed, transferred to the private MidiGenesis-out; no new archive."
+    },
+    {
+      "id": "OD-R8-3",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "rc1",
+      "status": "approved",
+      "effect": "First-freeze acceptance: exact candidate gate, three green CIs, research readiness note, PM GO, accepted freeze; no old A/B/C certificate gate."
+    },
+    {
+      "id": "OD-R8-4",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "MG-769 passes only on its original T015-T023 including committed freeze-env with actual evidence; superseded thereafter by a distinct successor, never a manufactured pass."
+    },
+    {
+      "id": "OD-R8-5",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Full Spec Kit workflow on feature branches; the ledger cites exact reachable spec commits; active specs removed before merge; no specs/ on main only after safe migration."
+    },
+    {
+      "id": "OD-R8-6",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "The historical start gate is superseded by OD-R8-16; X06-specific safeguards remain."
+    },
+    {
+      "id": "OD-R8-7",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "RC1 stays internal; a later paper uses it only as exploratory design rationale, never pooled confirmatory evidence."
+    },
+    {
+      "id": "OD-R8-8",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "after-x06",
+      "status": "approved",
+      "effect": "The later 400 USD cap covers every paid call of the prospective study including pilots and retries; local Qwen outside the money cap but compute recorded."
+    },
+    {
+      "id": "OD-R8-9",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "rc1",
+      "status": "approved",
+      "effect": "Research may propose extra RC1 arms before Dec 12 noon EST within remaining limits, each separately owner-approved."
+    },
+    {
+      "id": "OD-R8-10",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Every registered test in every applicable configuration is audited before any default-gate membership change; E15 egress canaries stay."
+    },
+    {
+      "id": "OD-R8-11",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Pop is the first complete offline song workflow, with REAPER import and owner listening before widening the brief panel."
+    },
+    {
+      "id": "OD-R8-12",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Custom drag-to-DAW deferred; existing automated REAPER import used for qualification; no Ableton automation claim."
+    },
+    {
+      "id": "OD-R8-13",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "F38 network research utility deferred out of Round 8."
+    },
+    {
+      "id": "OD-R8-14",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "after-x06",
+      "status": "approved",
+      "effect": "Plan approved; no separate study activation and no main merge are authorized before the actual X06 sign-off (start gates superseded by OD-R8-16 for isolated work only)."
+    },
+    {
+      "id": "OD-R8-15",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Every registered test individually reviewed and signed off per configuration; unknown or mixed rows keep their current membership."
+    },
+    {
+      "id": "OD-R8-16",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1 (owner 2026-12-09 ~16:25 EST, PM session)",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Round 8 planning, census and implementation start once the MG-769 freeze is recorded, in parallel with the RC1 paid runs, on round8/* branches only; no merge into main until the paid window closes; no paid calls, holdout access or RC1 changes."
+    },
+    {
+      "id": "A",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "after-x06",
+      "status": "approved",
+      "effect": "Plain Markdown docs, at most 39 files in total (final pruning in phase 7)."
+    },
+    {
+      "id": "B",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": ".specify/.claude configs, skills and templates are outside the doc count; test Markdown converted to structured inputs."
+    },
+    {
+      "id": "C",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Curate by use case and evidence, not quotas of strategies, metrics or role profiles."
+    },
+    {
+      "id": "D",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Consolidate real engineering contracts; no ceiling on actual Spec Kit features."
+    },
+    {
+      "id": "E",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Five product capabilities: scoped regeneration, loop-to-song, SMF1/DAW roundtrip, small inspector, curated presets."
+    },
+    {
+      "id": "F",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "isolated-round8",
+      "status": "approved",
+      "effect": "Owner-preferred B vs C native plus optional planner; real owner/volunteer listening only; separate protocol and spend authorization for evaluation."
+    },
+    {
+      "id": "G",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "after-x06",
+      "status": "approved",
+      "effect": "Obsolete document-policing checks retire only after their protected behaviours are classified and critical readers moved; live retirement after X06."
+    },
+    {
+      "id": "H",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1",
+      "date": "2026-12-09",
+      "scope": "all",
+      "status": "approved",
+      "effect": "The latest explicit owner direction governs conflicts."
+    },
+    {
+      "id": "D08",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.1 (retained original decisions: unresolved historical D08 codes)",
+      "date": "2026-12-09",
+      "scope": "none",
+      "status": "not-mapped",
+      "effect": ""
+    },
+    {
+      "id": "I-R",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.2 (previous I-R proposals, recommendations subject to feature acceptance)",
+      "date": "2026-12-09",
+      "scope": "none",
+      "status": "not-mapped",
+      "effect": ""
+    },
+    {
+      "id": "S-Z",
+      "source": "docs/lab/engineering/rounds/round8/round8-master-plan.md@73926b254 section 1.2 (S-Z recommendations, subject to feature acceptance)",
+      "date": "2026-12-09",
+      "scope": "none",
+      "status": "not-mapped",
+      "effect": ""
+    }
+  ]
+}
