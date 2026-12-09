@@ -1,0 +1,54 @@
+# MG-981 E14 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). The converted test is he-style
+# (tests/r6/he/he_entry.h): no case alias or plant override, so the new side inverts the verdict of the check that
+# covers the same old assertion (--mutate ID). Old side: a copy of the old test with one planted input or one expected
+# literal changed. Cell names hold '|', which the spec format cannot carry, so a planted cell is moved to a cell that
+# does not exist ("none|none", "none|resilient", ...) by changing only the fault part of its name. No studio binaries
+# on either side: the AC4 dry run (group dry_run, E14-032..035) is skipped on both and has no case.
+copy: tests/r6/e14,tests/r6/runner,scripts/experiments,specs/777-mg-777-e14-mocked-provider-fault-grid/contracts
+e14-base|baseline||||
+# old 155 fails (22 contract cells expected); new E14-001 inverted
+contract-inv-1|mutation|tests/r6/e14/test_e14.py|c.expect(len(table) == 21 and|c.expect(len(table) == 22 and|--mutate E14-001
+# old 166 fails (status 430 expected); new E14-005 inverted
+schedule-inv-1|mutation|tests/r6/e14/test_e14.py|.get("http_status") == 429|.get("http_status") == 430|--mutate E14-005
+# old 172 fails (an info-only catalog expected to give an adapter); new E14-007 inverted
+discover-inv-1|mutation|tests/r6/e14/test_e14.py|c.expect(mod.discover(real) is None|c.expect(mod.discover(real) is not None|--mutate E14-007
+# old Sim assert 72 fails (configuration debug expected, AssertionError ends the test); new E14-008 inverted
+host-inv-1|mutation|tests/r6/e14/test_e14.py|assert program == "midigenesis_ws" and config == "release"|assert program == "midigenesis_ws" and config == "debug"|--mutate E14-008
+# old 186 fails (10 calls per cell expected); new E14-012 inverted
+AC1-inv-1|mutation|tests/r6/e14/test_e14.py|len(sim.calls) == 1 + 21 * 11|len(sim.calls) == 1 + 21 * 10|--mutate E14-012
+# old 197 fails (share 0.25 expected); new E14-018 inverted
+rt-c12-2-inv-1|mutation|tests/r6/e14/test_e14.py|"share": 0.5|"share": 0.25|--mutate E14-018
+# old 208 fails (two silent switches expected); new E14-020 inverted
+AC2-inv-1|mutation|tests/r6/e14/test_e14.py|res["secondary"]["silent_switches"] == 1|res["secondary"]["silent_switches"] == 2|--mutate E14-020
+# old 219 fails (20 documented cells expected); new E14-023 inverted
+AC3-inv-1|mutation|tests/r6/e14/test_e14.py|res["primary"]["documented"] == 21|res["primary"]["documented"] == 20|--mutate E14-023
+# old 224 fails (another missing key named); new E14-024 inverted
+AC5-inv-1|mutation|tests/r6/e14/test_e14.py|== "unobservable:terminal_state"|== "unobservable:outcome"|--mutate E14-024
+# old 229 fails (two exclusions expected); new E14-025 inverted
+exclusion-inv-1|mutation|tests/r6/e14/test_e14.py|res["secondary"]["exclusions"] == 1|res["secondary"]["exclusions"] == 2|--mutate E14-025
+# old 117 fails (two provider calls expected from each real capture); new E14-028 inverted
+real-inv-1|mutation|tests/r6/e14/test_e14.py|(10, f"failed:{fault}", 1, "mock", 0, [])|(10, f"failed:{fault}", 2, "mock", 0, [])|--mutate E14-028
+# old 245 fails (the condition asks for a network import the analysis does not have); new E14-031 inverted
+source-inv-1|mutation|tests/r6/e14/test_e14.py|c.expect(not names & {|c.expect(names & {|--mutate E14-031
+# planted form failure removed (form_check true in rate_limited|resilient): old 197 fails (0 of 2 failed, not upheld);
+# new E14-018 inverted
+rt-c12-2-plant|mutation|tests/r6/e14/test_e14.py|": False})  # RT-C12-2|": True})  # RT-C12-2|--mutate E14-018
+# planted label moved to the absent cell none|none: old 205 (label) fails (support, no violation); new E14-019 inverted
+label-wrong-plant|mutation|tests/r6/e14/test_e14.py|{"label": "timeout|{"label": "none|--mutate E14-019
+# planted resend=True removed: old 205 (resend) fails (support, no violation); new E14-019 inverted
+resend-plant|mutation|tests/r6/e14/test_e14.py|({"resend": True}, "resend")|({"resend": False}, "resend")|--mutate E14-019
+# planted state moved to the absent cell none|resilient: old 205 (state) fails (support, no violation); new E14-019
+# inverted
+state-plant|mutation|tests/r6/e14/test_e14.py|{"state": "refusal|{"state": "none|--mutate E14-019
+# planted resend moved to the absent cell none|none: old 213 fails (support, no resend); new E14-022 inverted
+resend-timeout-plant|mutation|tests/r6/e14/test_e14.py|res, _ = run(resend="timeout|res, _ = run(resend="none|--mutate E14-022
+# planted flaky repeat moved to the absent cell none|rate_limit_only: old 219 fails (deterministic, support); new
+# E14-023 inverted
+nondeterministic-repeat-plant|mutation|tests/r6/e14/test_e14.py|run(flaky="server_error|run(flaky="none|--mutate E14-023
+# planted drop_key removed: old 224 fails (support, refusal|none observed); new E14-024 inverted
+drop-terminal-state-plant|mutation|tests/r6/e14/test_e14.py|res, _ = run(drop_key="terminal_state")|res, _ = run()|--mutate E14-024
+# planted crash moved to the absent cell none|none: old 229 fails (nothing excluded, support); new E14-025 inverted
+crash-cell-plant|mutation|tests/r6/e14/test_e14.py|run(crash="truncated_stream|run(crash="none|--mutate E14-025
+# planted catalog without the policy option removed: old 236 fails (support, no no_policy_parameter row); new E14-026
+# inverted
+no-policy-option-plant|mutation|tests/r6/e14/test_e14.py|res, _ = run(commands=[nopol])|res, _ = run()|--mutate E14-026

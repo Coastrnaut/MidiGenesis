@@ -98,6 +98,8 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
             "E50-141", "E50 frozen settings: 25 codes, MDE 0.51, arms A..D = code, locator, hint, fix: " + d.brief());
     r.equal(d.integer(c + "RESAMPLES/value"), 10000LL, "E50-151");
     r.equal(d.count("/result/deviations"), std::size_t{4}, "E50-216");
+    // The taxonomy the old test read as mod.TAXONOMY (old 208); hand-written from the old analysis text (92e93de18 line 31).
+    r.equal(d.str(c + "TAXONOMY/value"), std::string("tests/r6/mgl/taxonomy/taxonomy.json"), "E50-D01");
     std::vector<std::string> over;
     for (const auto& k : d.keys("/result/constants"))
         if (d.str(c + k + "/overridable") == "true") over.push_back(k);
@@ -266,5 +268,11 @@ MG_TEST_MAIN_ARGS(r6_e50, int argc, char** argv) {
     conditionBlocks(r, inside);
     sourceBlock(r, a, root);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E50-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

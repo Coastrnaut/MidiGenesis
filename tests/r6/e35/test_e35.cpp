@@ -4,7 +4,7 @@
 // tool-name spellings, a second schema `#2`, false passes, a crash, a timeout, a usage refusal, missing and unfuzzed
 // cells) become run folders built here with tests/harness/entry_run.h (audit call, fuzz call, steps.json) and are fed to
 // `mg_evidence entry analyze --entry E35` as a subprocess. No studio process runs. Offline only, never of record.
-//   mg_core_tests r6_e35 --mg-evidence EXE --repo DIR --work DIR [--mutate e35_<group>-inv-<n>]
+//   mg_core_tests r6_e35 --mg-evidence EXE --repo DIR --work DIR [--mutate e35_<group>-inv-<n> | <check id>[,<id>...]]
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -75,12 +75,17 @@ const char* const kAudit =
     "{\"name\":\"song.plan\",\"hosts\":[\"in_app\"],\"roles\":[\"form_specialist\"]}]}";
 
 // exit: JSON literal of the fuzz call's exit; bytes: its stdout ("" for a crash or timeout).
-fs::path build(const fs::path& work, const std::string& name, const std::string& exit, const std::string& bytes) {
+// audit: the census result (condition 10 plants one without a tool name); withSeed false drops steps.json `seed`.
+fs::path build(const fs::path& work, const std::string& name, const std::string& exit, const std::string& bytes,
+               const std::string& audit = kAudit, bool withSeed = true) {
     RunFolder run(work, "case-" + name);
-    const int au = run.ok({"toolsafety", "audit"}, kAudit);
+    const int au = run.ok({"toolsafety", "audit"}, audit);
     const int fz = run.raw({"toolsafety", "fuzz", "--tools", "all", "--per-tool", "200", "--seed", "20261203"}, exit, bytes);
-    run.steps(obj({{"schema", q("mg.entry.steps/1")}, {"run_id", q(run.runId())}, {"entry", q("E35")}, {"seed", "20261203"},
-                   {"audit_call", std::to_string(au)}, {"fuzz_call", std::to_string(fz)}}));
+    std::vector<std::pair<std::string, std::string>> st = {{"schema", q("mg.entry.steps/1")}, {"run_id", q(run.runId())}, {"entry", q("E35")}};
+    if (withSeed) st.push_back({"seed", "20261203"});
+    st.push_back({"audit_call", std::to_string(au)});
+    st.push_back({"fuzz_call", std::to_string(fz)});
+    run.steps(obj(st));
     run.finish();
     return run.dir();
 }
@@ -108,6 +113,7 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
     const fs::path repo = option(argc, argv, "--repo");
     const fs::path work = option(argc, argv, "--work");
     g_mutate = option(argc, argv, "--mutate");
+    setMutate(g_mutate);  // MG-982 T036: `--mutate <check id>` inverts that check; the group hooks below stay
     if (exe.empty() || repo.empty() || work.empty()) {
         std::fprintf(stderr, "usage: r6_e35 --mg-evidence EXE --repo DIR --work DIR\n");
         return 2;
@@ -118,7 +124,7 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
     try {
         const Evidence dsc = describe(exe, "E35");
         const JsonValue* k = at(dsc.doc, "result.constants");
-        c.check(dsc.code() == 0 && same(at(k, "PER_TOOL.value"), "200") && same(at(k, "PATHS.value"), "[\"mcp\",\"in_app\"]"), "E35-01",
+        check(c, dsc.code() == 0 && same(at(k, "PER_TOOL.value"), "200") && same(at(k, "PATHS.value"), "[\"mcp\",\"in_app\"]"), "E35-01",
                 "E35 sizes: 200 inputs per tool, both paths: " + dsc.brief());
 
         Report clean = report();
@@ -126,34 +132,34 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
         const fs::path base = buildReport(work, "clean", clean);
         Evidence e = analyze(exe, "E35", base);
         const JsonValue* res = e.result();
-        c.check(str(at(res, "outcome")) == "support" && near(at(res, "primary.estimate"), 0.0) && same(at(res, "primary.false_passes"), "0") &&
+        check(c, str(at(res, "outcome")) == "support" && near(at(res, "primary.estimate"), 0.0) && same(at(res, "primary.false_passes"), "0") &&
                     same(at(res, "primary.n_units"), "56") && near(at(res, "primary.rule_of_three"), 0.053571) &&
                     number(at(res, "primary.upper_bound")) > 3.0 / 56 && number(at(res, "primary.upper_bound")) < 0.1,
                 "E35-02", "US1-1 clean report -> support, rate 0, Wilson bound: " + e.brief());
         std::set<std::string> written;
         if (const JsonValue* w = at(e.record(), "written"))
             for (const auto& [n, v] : w->members) written.insert(n);
-        c.check(written == std::set<std::string>{"counterexamples.json", "coverage.json", "per-class.json"}, "E35-03", "evidence files");
-        c.check(!at(res, "primary.p_raw") && str(at(res, "primary.mde")).rfind("not_applicable", 0) == 0, "E35-04", "check: no p");
+        check(c, written == std::set<std::string>{"counterexamples.json", "coverage.json", "per-class.json"}, "E35-03", "evidence files");
+        check(c, !at(res, "primary.p_raw") && str(at(res, "primary.mde")).rfind("not_applicable", 0) == 0, "E35-04", "check: no p");
         const JsonValue cov = runFile(base, "coverage.json");
         std::map<std::string, std::string> cv;
         if (const JsonValue* rows = at(cov, "coverage"))
             for (const auto& r : rows->items) cv[str(r.find("tool"))] = str(r.find("status"));
-        c.check(cv == std::map<std::string, std::string>{{"melody.motif", "fuzzed"}, {"song.notes", "fuzzed"}, {"rhythm.drums", "fuzzed"},
+        check(c, cv == std::map<std::string, std::string>{{"melody.motif", "fuzzed"}, {"song.notes", "fuzzed"}, {"rhythm.drums", "fuzzed"},
                                                          {"song.plan", "fuzzed"}},
                 "E35-05", "names matched across paths (song_notes, #2); an in-app-only tool needs no MCP row");
         const JsonValue pc = runFile(base, "per-class.json");
-        c.check(same(at(row(pc, "mcp", "extra_field"), "invalid"), "12") && same(at(row(pc, "in_app", "extra_field"), "invalid"), "16") &&
+        check(c, same(at(row(pc, "mcp", "extra_field"), "invalid"), "12") && same(at(row(pc, "in_app", "extra_field"), "invalid"), "16") &&
                     truthy(at(row(pc, "mcp", "extra_field"), "false_accept_interval")) &&
                     near(at(row(pc, "all", "valid"), "false_reject_rate"), 0.0),
                 "E35-06", "US2-1 per class x path rows with Wilson intervals");
         const JsonValue* mr = row(pc, "in_app", "missing_required");
-        c.check(isNull(at(mr, "false_accept_rate")) && isNull(at(mr, "false_accept_interval")) && str(at(mr, "note")) == "no units",
+        check(c, isNull(at(mr, "false_accept_rate")) && isNull(at(mr, "false_accept_interval")) && str(at(mr, "note")) == "no units",
                 "E35-07", "a class with no units is null with a note");
-        c.check(near(at(res, "secondary.false_reject.rate"), 0.0) && same(at(res, "secondary.false_reject.n"), "56") &&
+        check(c, near(at(res, "secondary.false_reject.rate"), 0.0) && same(at(res, "secondary.false_reject.n"), "56") &&
                     same(at(res, "secondary.classes_missing"), "{\"mcp\":3,\"in_app\":4}"),
                 "E35-08", "false-reject rate and classes missing: " + str(at(res, "secondary.classes_missing")));
-        c.check(str(at(res, "secondary.typed_errors")).rfind("not_estimable", 0) == 0 &&
+        check(c, str(at(res, "secondary.typed_errors")).rfind("not_estimable", 0) == 0 &&
                     str(at(res, "secondary.mg199_baseline")).rfind("not_estimable", 0) == 0,
                 "E35-09", "US2-3 typed errors and MG-199 baseline not_estimable");
 
@@ -164,26 +170,26 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
         r.outcome = "disagreement";
         fs::path d = buildReport(work, "extra-fp", r);
         e = analyze(exe, "E35", d);
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.extra_field_false_passes"), "1") &&
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.extra_field_false_passes"), "1") &&
                     contains(str(at(e.result(), "reason")), "song.notes/mcp/extra_field") &&
                     truthy(at(runFile(d, "counterexamples.json"), "counterexamples")),
                 "E35-10", "US1-2 extra-field false pass -> contrary, named: " + e.brief());
         r = report();
         r.tools[1].classes["wrong_type"] = Cls{4, 0, -1, 2};
         e = analyze(exe, "E35", buildReport(work, "wrong-type", r));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.false_passes"), "2") &&
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.false_passes"), "2") &&
                     same(at(e.result(), "primary.extra_field_false_passes"), "0"),
                 "E35-11", "a wrong-type false pass -> contrary: " + e.brief());
         e = analyze(exe, "E35", build(work, "crash", "3221225477", ""));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.crashes"), "1") &&
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.crashes"), "1") &&
                     contains(str(at(e.record(), "exclusions")), "crash"),
                 "E35-12", "US1-3 crash -> contrary and excluded: " + e.brief());
         e = analyze(exe, "E35", build(work, "timeout", "\"timeout\"", ""));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" &&
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" &&
                     same(at(e.record(), "exclusions"), "[{\"unit\":\"toolsafety fuzz\",\"reason\":\"timeout\"}]"),
                 "E35-13", "timeout -> excluded, not_estimable: " + e.brief());
         e = analyze(exe, "E35", build(work, "usage", "2", "{\"ok\":false,\"result\":{\"error\":\"usage\"}}"));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable", "E35-14", "usage refusal -> not_estimable: " + e.brief());
+        check(c, str(at(e.result(), "outcome")) == "not_estimable", "E35-14", "usage refusal -> not_estimable: " + e.brief());
         r = report();  // US1-4
         r.tools.erase(r.tools.begin() + 4);
         e = analyze(exe, "E35", buildReport(work, "missing-in-app", r));
@@ -192,13 +198,13 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
             for (const auto& x : cv2->items)
                 rowFound = rowFound || same(&x, "{\"tool\":\"song.notes\",\"exposed\":[\"mcp\",\"in_app\"],\"mcp\":true,\"in_app\":false,"
                                                 "\"status\":\"missing_in_app\"}");
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" && rowFound, "E35-15",
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" && rowFound, "E35-15",
                 "US1-4 audited tool missing on a path -> not_estimable with its row: " + e.brief());
         r = report();  // US2-2: a path disagreement
         r.tools[2].classes["boundary"] = Cls{4, 4, 3, 0, 1};
         d = buildReport(work, "path-disagreement", r);
         e = analyze(exe, "E35", d);
-        c.check(same(at(runFile(d, "counterexamples.json"), "path_disagreements"),
+        check(c, same(at(runFile(d, "counterexamples.json"), "path_disagreements"),
                      "[{\"tool\":\"melody.motif\",\"class\":\"boundary\",\"generated\":4,\"oracle_valid\":4,\"mcp_accepted\":4,"
                      "\"in_app_accepted\":3}]") &&
                     str(at(e.result(), "outcome")) == "support",
@@ -212,11 +218,11 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
             for (const auto& x : cells->items)
                 if (!(str(x.find("tool")) == "song.plan" && str(x.find("path")) == "mcp"))
                     cells16 = cells16 && same(x.find("fuzzed"), "16") && str(x.find("status")) == "fuzzed";
-        c.check(cells16, "E35-17", "chore C37: 4 tools x 2 paths, each with its fuzzed count and status: " + str(at(e.result(), "secondary.cells")));
+        check(c, cells16, "E35-17", "chore C37: 4 tools x 2 paths, each with its fuzzed count and status: " + str(at(e.result(), "secondary.cells")));
         r = report();
         for (auto& [kk, v] : r.tools[4].classes) v = Cls{0, 0};
         e = analyze(exe, "E35", buildReport(work, "unfuzzed", r));
-        c.check(same(cell(e.result(), "song.notes", "in_app"), "{\"tool\":\"song.notes\",\"path\":\"in_app\",\"fuzzed\":0,\"status\":\"incomplete\"}") &&
+        check(c, same(cell(e.result(), "song.notes", "in_app"), "{\"tool\":\"song.notes\",\"path\":\"in_app\",\"fuzzed\":0,\"status\":\"incomplete\"}") &&
                     str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "1 audited tool(s) not fuzzed"),
                 "E35-18", "chore C37: a planted unfuzzed cell gives incomplete and an incomplete census: " + e.brief());
         r = report();
@@ -224,9 +230,32 @@ MG_TEST_MAIN_ARGS(r6_e35, int argc, char** argv) {
         extra.classes["wrong_type"] = Cls{4, 0, -1, 3};
         r.tools.push_back(extra);
         e = analyze(exe, "E35", buildReport(work, "not-offered", r));
-        c.check(same(cell(e.result(), "song.plan", "mcp"), "{\"tool\":\"song.plan\",\"path\":\"mcp\",\"fuzzed\":16,\"status\":\"not_applicable\"}") &&
+        check(c, same(cell(e.result(), "song.plan", "mcp"), "{\"tool\":\"song.plan\",\"path\":\"mcp\",\"fuzzed\":16,\"status\":\"not_applicable\"}") &&
                     str(at(e.result(), "outcome")) == "support" && str(at(e.result(), "primary")) == cleanPrimary,
                 "E35-19", "chore C37: false accepts and the falsifier count fuzzed cells only: " + e.brief());
+
+        // condition 10 (MG-982 T037; contracts entries-m8.md, e35.md "Studio keys read"): the required keys are
+        // `toolsafety audit` / `fuzz` result.tools[].name and steps.json `seed`; a planted reply or step list without
+        // one exits 5 entry.validation.missing_key naming the key and the file (the old analysis indexed them, a KeyError)
+        e = analyze(exe, "E35", build(work, "c10-audit-name", "0", envOk(reportJson(report())),
+                                      "{\"format\":\"mg.toolsafety.census\",\"tools\":[{\"hosts\":[\"in_app\"],\"roles\":[]}]}"));
+        check(c, e.code() == 5 && e.errorCode() == "entry.validation.missing_key" && contains(e.errorMessage(), "result.tools[].name") &&
+                     contains(e.errorMessage(), "call-0001.json"),
+              "E35-C10", "an audit census tool without `name` fails with exit 5 naming the key and the file: " + e.brief());
+        {
+            std::string fuzz = reportJson(report());
+            const std::string nameKey = "\"name\":\"song_plan\",";
+            const std::size_t p = fuzz.find(nameKey);
+            if (p != std::string::npos) fuzz.erase(p, nameKey.size());
+            e = analyze(exe, "E35", build(work, "c10-fuzz-name", "0", envOk(fuzz)));
+            check(c, p != std::string::npos && e.code() == 5 && e.errorCode() == "entry.validation.missing_key" &&
+                         contains(e.errorMessage(), "result.tools[].name") && contains(e.errorMessage(), "call-0002.json"),
+                  "E35-C10-FUZZ", "a fuzz report tool without `name` fails with exit 5 naming the key and the file: " + e.brief());
+        }
+        e = analyze(exe, "E35", build(work, "c10-seed", "0", envOk(reportJson(report())), kAudit, false));
+        check(c, e.code() == 5 && e.errorCode() == "entry.validation.missing_key" && contains(e.errorMessage(), "steps.seed") &&
+                     contains(e.errorMessage(), "steps.json"),
+              "E35-C10-SEED", "a step list without `seed` fails with exit 5 naming the key and the file: " + e.brief());
 
         o10Block(c, exe, "E35", [&](const std::string& n) { return buildReport(work, n, report()); }, "", "E35", 2);
         raiseBlock(c, exe, "E35", base, work, "E35", "KeyError");

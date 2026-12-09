@@ -51,6 +51,12 @@ void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
     r.check(d.exit == 0 && d.str(c + "RECALL_BAR/value") == "0.9" && d.str(c + "FALSE_FLAG_BAR/value") == "0.02" &&
                 d.count(c + "SONGS/value") == 24 && d.count(c + "SEEDS/value") == 5 && d.isNull(c + "LIMIT/value"),
             "E48-084", "frozen settings: 0.9 recall, 0.02 false flags, 24 songs x 5 seeds, all statements: " + d.brief());
+    // The stored-arm inputs the old test read as mod.FACT_MAP and mod.STORED_DIR (old 134-135); hand-written from the old
+    // analysis text (scripts/experiments/e48/analysis.py at 92e93de18, lines 20-21).
+    r.check(d.exit == 0 && d.str(c + "FACT_MAP/value") == "tests/r6/e48/stored-fact-map.json", "E48-D01",
+            "FACT_MAP is the stored fact map tests/r6/e48/stored-fact-map.json: " + d.str(c + "FACT_MAP/value"));
+    r.check(d.exit == 0 && d.str(c + "STORED_DIR/value") == "tests/r6/critique/stored", "E48-D02",
+            "STORED_DIR is the stored corpus folder tests/r6/critique/stored: " + d.str(c + "STORED_DIR/value"));
     // The step list (the analysis's Python remainder) imports no network or process module.
     const std::string steps = stripCr(mgh::readBytes(e.args().src / "scripts/experiments/e48/analysis.py"));
     bool clean = !steps.empty();
@@ -214,5 +220,11 @@ MG_TEST_MAIN_ARGS(r6_e48, int argc, char** argv) {
     e.o10(r, "limit-12", "E48-O10");
     conditionBlocks(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // Block 8 (MG-979 T029): the experiment registration is unchanged: `mg_evidence freeze check` verifies the sha256
+    // pins of scripts/experiments/frozen.json on the repository (no write; a changed pinned file fails).
+    {
+        const auto fz = e.evidence({"freeze", "check", "--root", a.src.string()});
+        r.check(fz.exit == 0, "E48-FRZ", "freeze check: " + fz.brief());
+    }
     return r.finish();
 }

@@ -1,16 +1,16 @@
-old: tests/r6/e43/test_e43.py assertions: 20 new: tests/r6/e43/test_e43.cpp
-guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
+old: tests/r6/e43/test_e43.py assertions: 28 new: tests/r6/e43/test_e43.cpp
+guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence); dry run if(TARGET midigenesis_ws)
 
 Subject: `mg_evidence entry describe|analyze --entry E43` (subprocess), fed planted run folders written by the test
 (RunFolder: steps.json strata, recorded `validity levels` replies, a planted MG-717 level-set root); never the real holdout.
-Counting rule (FR-003): every `c.expect(` and `assert` site of the old file: 28. This map covers 20 of them. The other 8
-are not converted on this branch and stay in the old file, which is kept on disk and still registered:
-- lines 208, 226, 231, 234, 237, 239, 240: the bounded dry run on a stand-in holdout (research.r6_e43_dry_run, the old
-  file under `if(TARGET midigenesis_ws)`, MG_R7_LEGACY_DRY_RUNS);
-- line 163 (US1-4 void: a control metric that meets the monotonicity rule): the control values are computed inside
-  the analysis (src/analysis/level_summary.cpp controlValue: a constant and a PyRandom draw on song, construct, seed and
-  level), so no recorded reply can plant a responding control; the old test patched the module function. Open gap,
-  reported; the old file therefore cannot be deleted (T030 stays open).
+Counting rule (FR-003): every `c.expect(` and `assert` site of the old file: 28; this map covers all 28. New sources:
+tests/r6/e43/test_e43.cpp (fixture-fed, ids E43-*) and tests/r6/e43/test_e43_dry_run.cpp (the bounded dry run on a
+synthetic stand-in holdout, ids E43D-*; lint with NEW_SOURCE naming both files). Line 163 (US1-4 void): the old test
+patched the module's control_value; the analysis now computes the control values itself (src/analysis/level_summary.cpp
+controlValue: a constant and a PyRandom draw on song, construct, seed and level, equal to Python
+`random.Random("E43-control-<song>-<construct>-<seed>-<level>")`), so the new case plants twelve songs whose
+loop_form/control.random draws meet the monotonicity rule (median signed rho >= 0.8 with bootstrap lower bound > 0) and
+reads the void outcome. The names were found by evaluating that draw, not by running the new side.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
@@ -28,11 +28,19 @@ are not converted on this branch and stay in the old file, which is kept on disk
 | 143 | "US1-2 mixed songs -> null" | outcomes | E43-12 | exact |
 | 147 | "US1-3 no verified holdout -> not_estimable, no studio call" | holdout | E43-13 | exact |
 | 154 | "US1-3 sealed holdout -> not_estimable naming the state" | holdout | E43-14 | exact |
+| 163 | "US1-4 void" (new: twelve planted song names whose control.random draws respond, instead of a patched control_value) | void | E43-VOID | equivalent |
 | 167 | "US2-2 a differing level-set entry refuses M, the primary unchanged" | levels | E43-15 | exact |
 | 172 | "a crashed song is excluded and listed (n 11)" | outcomes | E43-16 | exact |
 | 178 | "chore C20: dry mode writes no raw.json and no raw_tables" | raw | E43-17 | exact |
 | 192 | "fallback: exact sign test" | outcomes | E43-19 | exact |
 | 198 | "no network or process module imported" (new: the step list's import lines as text) | source | E43-OFFLINE | equivalent |
+| 208 | "bounded dry run: the planted analysis has the line" (new: the four bounds from the planted test overrides, read back by describe) | dry-run | E43D-01 | equivalent |
+| 226 | "bounded dry run: an outcome on the stand-in holdout" | dry-run | E43D-02 | exact |
+| 231 | "bounded dry run: two holdout songs; one seed cannot reproduce the 3-seed frozen M set" | dry-run | E43D-03 | exact |
+| 234 | "bounded dry run: per-metric rows from the real command" | dry-run | E43D-04 | exact |
+| 237 | "FR-009 no holdout content and no absolute path in the evidence" | dry-run | E43D-05 | exact |
+| 239 | "never of record: mode" | dry-run | E43D-06 | exact |
+| 240 | "chore C20: the dry run writes no raw.json and lists no raw_tables" | dry-run | E43D-07 | exact |
 | 248 | "E43 sizes: seeds 20261203..05, levels 0..5, threshold 0.8, 9 constructs with 2-4 declared metrics" (describe) | sizes | E43-01 | equivalent |
 
 New checks beyond the old file: E43-18 (C13 raw.json of a run of record), E43-C10 (missing `song` key, exit 5), the O10

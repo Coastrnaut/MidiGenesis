@@ -42,6 +42,9 @@ struct Args {
     // --case-alias NAME=OTHER (repeatable, mutation runs only): building case NAME builds the recorded case OTHER, so an
     // input mutation swaps one planted run for another as the old side's mutated simulated studio does.
     std::vector<std::pair<std::string, std::string>> aliases;
+    // --mutate NAME (mutation runs only): a named planted change of one test, for an input the recorded cases and the
+    // overrides cannot express (the old side makes the same change in its copy).
+    std::string mutate;
     std::string error;
 };
 

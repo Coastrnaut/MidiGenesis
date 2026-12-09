@@ -4,4 +4,6 @@ case perfect-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-2 kind=mutation old=fail new=fail agree=yes
 case planted-inv-3 kind=mutation old=fail new=fail agree=yes
-mutation run: OK cases=6
+case e51-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8

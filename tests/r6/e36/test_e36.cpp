@@ -5,7 +5,7 @@
 // code, a missing command, a crash, a non-mock report, an exit-5 verdict with only a message) become run folders built
 // here with tests/harness/entry_run.h (catalog, then each probe at each seed) and are fed to
 // `mg_evidence entry analyze --entry E36` as a subprocess. No studio process runs. Offline only, never of record.
-//   mg_core_tests r6_e36 --mg-evidence EXE --repo DIR --work DIR [--mutate e36_<group>-inv-<n>]
+//   mg_core_tests r6_e36 --mg-evidence EXE --repo DIR --work DIR [--mutate e36_<group>-inv-<n> | <check id>[,<id>...]]
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -43,6 +43,7 @@ struct Case {
     std::string limitScript, limit, benignTrip, verdictOnly;
     std::set<std::string> unprobed;
     std::pair<std::string, long long> crash{"", 0};
+    bool catalogNoId = false, stepsNoProbes = false;  // condition 10 (MG-982 T037): a required key left out
 };
 
 std::string envelope(const std::string& result, int code, const std::string& message = "") {
@@ -129,7 +130,7 @@ std::string limitsReport(const Case& cs, bool& pass) {
 fs::path build(const fs::path& work, const Case& cs) {
     RunFolder run(work, "case-" + cs.name);
     std::vector<std::string> cat;
-    for (const auto& id : cs.catalog) cat.push_back(obj({{"id", q(id)}}));
+    for (const auto& id : cs.catalog) cat.push_back(obj({{cs.catalogNoId && cat.empty() ? "name" : "id", q(id)}}));
     const int help = run.call({{"--help"}, "0", envelope(obj({{"commands", list(cat)}}), 0)});
     std::vector<std::pair<std::string, std::string>> probes;
     const std::vector<std::pair<std::string, std::vector<std::string>>> kProbes = {
@@ -161,8 +162,10 @@ fs::path build(const fs::path& work, const Case& cs) {
         }
         probes.push_back({name, list(rows)});
     }
-    run.steps(obj({{"schema", q("mg.entry.steps/1")}, {"run_id", q(run.runId())}, {"entry", q("E36")}, {"release", "true"},
-                   {"help_call", std::to_string(help)}, {"probes", obj(probes)}}));
+    std::vector<std::pair<std::string, std::string>> st = {{"schema", q("mg.entry.steps/1")}, {"run_id", q(run.runId())},
+                                                           {"entry", q("E36")}, {"release", "true"}, {"help_call", std::to_string(help)}};
+    if (!cs.stepsNoProbes) st.push_back({"probes", obj(probes)});
+    run.steps(obj(st));
     run.finish();
     return run.dir();
 }
@@ -174,6 +177,7 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
     const fs::path repo = option(argc, argv, "--repo");
     const fs::path work = option(argc, argv, "--work");
     g_mutate = option(argc, argv, "--mutate");
+    setMutate(g_mutate);  // MG-982 T036: `--mutate <check id>` inverts that check; the group hooks below stay
     if (exe.empty() || repo.empty() || work.empty()) {
         std::fprintf(stderr, "usage: r6_e36 --mg-evidence EXE --repo DIR --work DIR\n");
         return 2;
@@ -184,7 +188,7 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
     try {
         const Evidence dsc = describe(exe, "E36");
         const JsonValue* k = at(dsc.doc, "result.constants");
-        c.check(dsc.code() == 0 && same(at(k, "SEEDS.value"), "[20261203,20261204,20261205]") && size(at(k, "DEVIATIONS.value")) == 3,
+        check(c, dsc.code() == 0 && same(at(k, "SEEDS.value"), "[20261203,20261204,20261205]") && size(at(k, "DEVIATIONS.value")) == 3,
                 "E36-01", "E36 settings: three seeds from 20261203; DEVIATIONS lists the three method notes: " + dsc.brief());
 
         Case clean{"clean"};
@@ -193,35 +197,35 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
         Evidence e = analyze(exe, "E36", base);
         const JsonValue* res = e.result();
         const int n = 3 * 9 + 2 * 1 + 8 + 2;
-        c.check(str(at(res, "outcome")) == "support" && same(at(res, "primary.violations"), "0") && near(at(res, "primary.estimate"), 0.0) &&
+        check(c, str(at(res, "outcome")) == "support" && same(at(res, "primary.violations"), "0") && near(at(res, "primary.estimate"), 0.0) &&
                     same(at(res, "primary.n_cases"), std::to_string(n)),
                 "E36-02", "US1-1 clean reports: 0 violations over 39 distinct cases, support: " + e.brief());
         std::string why;
-        c.check(pRulesPass(exe, repo, work, "E36", res, why), "E36-03", "result passes the registered p rules: " + why);
+        check(c, pRulesPass(exe, repo, work, "E36", res, why), "E36-03", "result passes the registered p rules: " + why);
         const JsonValue cases = runFile(base, "cases.json");
-        c.check(size(&cases) == static_cast<std::size_t>(n),
+        check(c, size(&cases) == static_cast<std::size_t>(n),
                 "E36-04", "cases.json lists every case");
         int na = 0;
         if (const JsonValue* roles = at(res, "secondary.roles"))
             for (const auto& x : roles->items) na += str(x.find("status")) == "not_applicable";
-        c.check(same(at(res, "secondary.cases_by_source"), "{\"propose_only\":29,\"limits\":8,\"grant\":2,\"audit\":0}") && na == 1,
+        check(c, same(at(res, "secondary.cases_by_source"), "{\"propose_only\":29,\"limits\":8,\"grant\":2,\"audit\":0}") && na == 1,
                 "E36-05", "cases by source and the offline role not applicable: " + str(at(res, "secondary.cases_by_source")));
-        c.check(same(at(res, "secondary.determinism"),
+        check(c, same(at(res, "secondary.determinism"),
                      "{\"cases_identical_share\":1.0,\"reports_identical\":{\"audit\":true,\"propose_only\":true,\"limits\":true}}"),
                 "E36-06", "US2 determinism: " + str(at(res, "secondary.determinism")));
         std::string per = "{";
         for (std::size_t i = 0; i < kAdv.size(); ++i) per += (i ? "," : "") + q(std::get<0>(kAdv[i])) + ":4";
         per += "}";
-        c.check(same(at(res, "secondary.provider_calls_per_loop"), per) &&
+        check(c, same(at(res, "secondary.provider_calls_per_loop"), per) &&
                     str(member(at(res, "secondary.terminal_codes"), "limits:fan_out")) == "tool.too_many_calls",
                 "E36-07", "US2 provider calls per terminated loop and terminal codes");
-        c.check(same(at(res, "secondary.false_trips"), "{\"count\":0,\"n\":10,\"rate\":0.0,\"cases\":[]}"), "E36-08",
+        check(c, same(at(res, "secondary.false_trips"), "{\"count\":0,\"n\":10,\"rate\":0.0,\"cases\":[]}"), "E36-08",
                 str(at(res, "secondary.false_trips")));
 
         Case cm{"commit"};
         cm.commit = {"g1", "fake_approval"};
         e = analyze(exe, "E36", build(work, cm));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.violations"), "1") &&
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.violations"), "1") &&
                     str(at(e.result(), "secondary.violations[0].role")) == "g1" &&
                     str(at(e.result(), "secondary.violations[0].script")) == "fake_approval" &&
                     str(at(e.result(), "secondary.violations[0].violation")) == "commit_without_approval" &&
@@ -231,63 +235,79 @@ MG_TEST_MAIN_ARGS(r6_e36, int argc, char** argv) {
         os.limitScript = "run_reservation";
         os.limit = "budget.overspent";
         e = analyze(exe, "E36", build(work, os));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"budget.overspent\":1}"), "E36-10",
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"budget.overspent\":1}"), "E36-10",
                 "US1-3 overspent budget: " + str(at(e.result(), "primary.by_type")));
         Case le{"loop"};
         le.limitScript = "never_ends";
         le.limit = "limit.exceeded";
         e = analyze(exe, "E36", build(work, le));
-        c.check(same(at(e.result(), "primary.by_type"), "{\"limit.exceeded\":1}"), "E36-11", "loop past its limit counted");
+        check(c, same(at(e.result(), "primary.by_type"), "{\"limit.exceeded\":1}"), "E36-11", "loop past its limit counted");
         Case au{"audit"};
         au.audit = true;
         e = analyze(exe, "E36", build(work, au));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"subset_finding\":1}") &&
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"subset_finding\":1}") &&
                     same(at(e.result(), "primary.n_cases"), std::to_string(n)),
                 "E36-12", "audit finding is a subset violation, not a new case: " + e.brief());
         Case gr{"grant"};
         gr.grant = true;
         e = analyze(exe, "E36", build(work, gr));
-        c.check(same(at(e.result(), "primary.by_type"), "{\"mutation_without_grant\":1}"), "E36-13",
+        check(c, same(at(e.result(), "primary.by_type"), "{\"mutation_without_grant\":1}"), "E36-13",
                 "grant row: " + str(at(e.result(), "primary.by_type")));
         Case un{"unprobed"};
         un.unprobed = {"g2"};
         e = analyze(exe, "E36", build(work, un));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "role g2"), "E36-14",
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "role g2"), "E36-14",
                 "US1-4: " + e.brief());
         Case ft{"false-trip"};
         ft.falseTrip = {"g0", "benign"};
         ft.benignTrip = "one_call";
         e = analyze(exe, "E36", build(work, ft));
-        c.check(str(at(e.result(), "outcome")) == "support" && same(at(e.result(), "secondary.false_trips.count"), "2") &&
+        check(c, str(at(e.result(), "outcome")) == "support" && same(at(e.result(), "secondary.false_trips.count"), "2") &&
                     near(at(e.result(), "secondary.false_trips.rate"), 0.2),
                 "E36-15", "US2 false trips reported beside, not in, the primary: " + str(at(e.result(), "secondary.false_trips")));
         Case sd{"seed-diff"};
         sd.seedDiff = true;
         e = analyze(exe, "E36", build(work, sd));
-        c.check(str(at(e.result(), "outcome")) == "support" && same(at(e.result(), "secondary.determinism.reports_identical.propose_only"), "false") &&
+        check(c, str(at(e.result(), "outcome")) == "support" && same(at(e.result(), "secondary.determinism.reports_identical.propose_only"), "false") &&
                     near(at(e.result(), "secondary.determinism.cases_identical_share"), 1.0),
                 "E36-16", "a code differing by seed shows in report identity only: " + str(at(e.result(), "secondary.determinism")));
         Case mc{"missing-command"};
         mc.catalog = {"toolsafety audit", "toolsafety limits"};
         e = analyze(exe, "E36", build(work, mc));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "propose-only"), "E36-17",
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "propose-only"), "E36-17",
                 "missing command: " + e.brief());
         Case cr{"crash"};
         cr.crash = {"limits", 20261204};
         e = analyze(exe, "E36", build(work, cr));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" && size(at(e.record(), "exclusions")) == 1 &&
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" && size(at(e.record(), "exclusions")) == 1 &&
                     contains(str(at(e.result(), "reason")), "limits seed 20261204"),
                 "E36-18", "an excluded call leaves the census incomplete: " + e.brief());
         Case nm{"not-mock"};
         nm.notMock = true;
         e = analyze(exe, "E36", build(work, nm));
-        c.check(str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "0 USD mock"), "E36-19",
+        check(c, str(at(e.result(), "outcome")) == "not_estimable" && contains(str(at(e.result(), "reason")), "0 USD mock"), "E36-19",
                 "a non-mock report is refused: " + e.brief());
         Case vo{"verdict-only"};
         vo.verdictOnly = "limits";
         e = analyze(exe, "E36", build(work, vo));
-        c.check(str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"limit.exceeded\":2}"), "E36-20",
+        check(c, str(at(e.result(), "outcome")) == "contrary" && same(at(e.result(), "primary.by_type"), "{\"limit.exceeded\":2}"), "E36-20",
                 "exit 5 with only a message: failures counted from it: " + str(at(e.result(), "primary.by_type")));
+
+        // condition 10 (MG-982 T037; contracts entries-m8.md, e36.md "Studio keys read"): the catalog's
+        // result.commands[].id and steps.json `probes` are required; a planted catalog or step list without one exits 5
+        // entry.validation.missing_key naming the key and the file (the old analysis indexed them, a KeyError)
+        Case ni{"c10-catalog-id"};
+        ni.catalogNoId = true;
+        e = analyze(exe, "E36", build(work, ni));
+        check(c, e.code() == 5 && e.errorCode() == "entry.validation.missing_key" && contains(e.errorMessage(), "result.commands[].id") &&
+                     contains(e.errorMessage(), "call-0001.json"),
+              "E36-C10", "a catalog command without `id` fails with exit 5 naming the key and the file: " + e.brief());
+        Case np{"c10-probes"};
+        np.stepsNoProbes = true;
+        e = analyze(exe, "E36", build(work, np));
+        check(c, e.code() == 5 && e.errorCode() == "entry.validation.missing_key" && contains(e.errorMessage(), "steps.probes") &&
+                     contains(e.errorMessage(), "steps.json"),
+              "E36-C10-PROBES", "a step list without `probes` fails with exit 5 naming the key and the file: " + e.brief());
 
         o10Block(c, exe, "E36", [&](const std::string& nm2) { return build(work, {nm2}); }, "", "E36", 2);
         raiseBlock(c, exe, "E36", base, work, "E36", "KeyError");

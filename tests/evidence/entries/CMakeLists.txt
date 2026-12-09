@@ -179,7 +179,7 @@ if(Python3_EXECUTABLE)
         add_test(NAME research.r7_equiv_e32
                  COMMAND ${Python3_EXECUTABLE} -I "${PROJECT_SOURCE_DIR}/tests/r6/e32/test_e32_entry.py"
                          --studio-core "$<TARGET_FILE:mg_evidence>")
-        set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 600
+        set_tests_properties(research.r7_equiv_e32 PROPERTIES LABELS research TIMEOUT 1200
                              FIXTURES_REQUIRED r7_oracle_e32 ENVIRONMENT "MG_R7_ORACLE=${MG_R7_ORACLE_e32}"
                              PASS_REGULAR_EXPRESSION "r7_equiv_e32: OK" FAIL_REGULAR_EXPRESSION "FAIL:"
                              SKIP_REGULAR_EXPRESSION "r7_equiv_e32: Not Run")

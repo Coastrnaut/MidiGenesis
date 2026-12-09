@@ -76,6 +76,9 @@ std::vector<Constant> constants() {
     return {
         {"TARGET", Json(std::int64_t{20000}), true},
         {"SEED0", Json(std::int64_t{20261203}), false},
+        // D16 (research ruling 2026-12-08): test-mode shift of every fuzz seed (grammar, uniform and bytes arms), as E05's
+        // SEED_SHIFT; 0 when registered (registered mode refuses overrides), 10000000 in the dev and dry runs.
+        {"SEED_SHIFT", Json(std::int64_t{0}), true},
         {"MAX_CASES_PER_CALL", Json(std::int64_t{5000}), true},
         {"MAX_CALLS", Json(std::int64_t{2000}), false},
         {"TIMEOUT", Json(std::int64_t{3600}), false},

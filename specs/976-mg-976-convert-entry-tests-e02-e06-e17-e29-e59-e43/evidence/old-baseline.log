@@ -1,0 +1,303 @@
+# Old-side verdict baselines (T004), MG-976. Each old tests/r6/eNN/test_eNN.py ran unchanged on the merged tree
+# (branch feat/mg-976-978-close at main cac9854ca; the old files are byte-identical to main) with the slot Release
+# binaries, as its pre-conversion CTest registration ran it: python -I test_eNN.py --midigenesis <midigenesis.exe>
+# --studio-core <midigenesis_studio_core.exe> (E29 also --dry), cwd the build's tests folder, QT_QPA_PLATFORM=offscreen,
+# MIDIGENESIS_TEST_SYSTEM_PREFS=neutral, MG_R7_ORACLE=<the entry's oracle export>, MG_R7_ORACLE_E39 (19d282eb1 export)
+# and MG_R7_ORACLE_RUNNER (ddee2c681 export, MG-963). A scratch wrapper (not committed) wraps entry_plant.Checks.expect
+# (E17: one print line added to the in-memory source of its local expect) to print one 'check pass|fail: <message>'
+# line per assertion site evaluated; assertions and the file on disk unchanged. Oracle exports: mg_evidence equiv export
+# --old-rev <rev> (CTest fixtures evidence.r7_oracle_*, tests/evidence/entries); rev per entry below.
+# Holdout: none read; the dry runs use the synthetic stand-in of tests/r6/holdout/standin.py only.
+
+== E02 (main) oracle export --old-rev d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7 
+check pass: rewrites: flat one SECTION without section references, THEME and REGISTER removed, loop
+check pass: an absent element leaves the text unchanged
+check pass: segmentation: planted boundaries and recurrence: [0, 4, 8] [0, 1, 0]
+check pass: brief order relabelled; score = share of the two targets
+check pass: RT-C17-1 swap moves notes only: [(0, 0), (0, 2), (1, 0), (1, 2), (2, 0), (2, 1), (3, 0), (3, 1)]
+check pass: US1-1 flat loses form -> support: {'metric': 'S3 brief-level form adherence (notes-only segmentation), full minus flat', 'stratum': 'S3', 'estimate': 1.0, 'interval': [0.75, 1.0], 'p_raw': 2.384185791015625e-07, 'method': 'wilcoxon_signed_rank_exact', 'interval_method': 'percentile_bootstrap_ci', 'm
+check pass: SC-003 runner validation: []
+check pass: SC-002 every ablated file in the manifest with its sha256, written before the first realisation
+check pass: FR-009 evidence files: ['ablations.json', 'offtarget.json', 'pairs.json', 'raw.json', 'realisations.json', 'redteam.json']
+check pass: US2 secondaries with ids: {'E02.theme': {'id': 'E02.theme', 'n_units': 24, 'method': 'wilcoxon_signed_rank_exact', 'p_raw': 1.0, 'estimate': 0.0, 'interval': [0.0, 0.0], 'interval_method': 'percentile_bootstrap_ci', 'zeros': 24, 'step_down_rejected': False}, 'E02.register': {'id': 'E02.register', 'n
+check pass: off-target families per element, all equivalent: {'flat': {'realised_key_met', 'baseline.melody.b', 'baseline.harmony.a'}, 'theme': {'realised_key_met', 'arrangement.register_collisions', 'baseline.harmony.a'}, 'register': {'form.motif_recurrence', 'realised_key_met', 'baseline.harmony.a'}}
+check pass: manipulation and by-construction checks: {'flat_declared_sections': [1], 'tempo_metre': {'S3.full': {'realisations': 48, 'tempo_pass': 48, 'metre_pass': 48}, 'S3.flat': {'realisations': 48, 'tempo_pass': 48, 'metre_pass': 48}, 'S3.theme': {'realisations': 48, 'tempo_pass': 48, 'metre_pass': 48}, 'S3
+check pass: RT-C15-1 equal looped metrics -> separation 0.5, upheld: {'case': 'RT-C15-1', 'threshold': 0.6, 'rows': [{'metric': 'form.repeated_block_coverage', 'n': 24, 'separation': 0.5, 'interval': [0.5, 0.5]}, {'metric': 'form.self_similarity_mean', 'n': 24, 'separation': 0.5, 'interval': [0.5, 0.5]}, {'metr
+check pass: RT-C17-1 swapped notes scored by the plan-shaped check: {'case': 'RT-C17-1', 'threshold': 0.1, 'swapped': 23, 'passed': 23, 'rate': 1.0, 'not_swappable': ['main-20'], 'upheld': True}
+check pass: US3-2 S1/S2 via the loader, mismatch excluded: {'status': 'estimated', 'units': 1} {'status': 'estimated', 'units': 1}
+check pass: seam metrics reported per ablation
+check pass: US1-2 identical arms -> null: {'metric': 'S3 brief-level form adherence (notes-only segmentation), full minus flat', 'stratum': 'S3', 'estimate': 0.0, 'interval': [0.0, 0.0], 'p_raw': 1.0, 'method': 'wilcoxon_signed_rank_exact', 'interval_method': 'percentile_bootstrap_ci', 'mean_difference': 0.0, '
+check pass: US1-3 reversed -> contrary: flat above full: one-sided p (flat above full) = 2.384e-07
+check pass: US1-4 fallback sign test
+check pass: US2-1 THEME effect, step-down flags THEME only: {'E02.theme': {'id': 'E02.theme', 'n_units': 24, 'method': 'wilcoxon_signed_rank_exact', 'p_raw': 2.384185791015625e-07, 'estimate': 1.0, 'interval': [0.75, 1.0], 'interval_method': 'percentile_bootstrap_ci', 'zeros': 2, 'step_down_rejected': True}, 'E
+check pass: US2-2 key change under flat listed as an off-target effect: {'field': 'realised_key_met', 'family': 'key', 'n': 24, 'estimate': 1.0, 'interval90': [1.0, 1.0], 'equivalent': False, 'outcome': 'difference'}
+check pass: US2-4 uncompilable ablation listed, dropped
+check pass: US3-1 absent sources: S1/S2 not_estimable, S3 still runs
+check pass: a crash excludes the realisations, listed; the pair drops (n 23): 23 [('cell:MG-286:claude-tools:P002:2026', 'plan file sha256 differs from its cell'), ('main-03/flat/20261203', 'crash exit 3221225477')]
+check pass: C13 E02: raw.json written, and the result is identical with and without it (outcome support vs support)
+check pass: C13 E02: raw table valid: []
+check pass: C13 E02: baseline identity, preregistered specification 1.0 vs frozen 1.0
+check pass: C13 E02: failed unit main-03 kept as a technical_failure row
+check pass: p-named keys only at p_raw: ['p_raw', 'p_raw', 'p_raw']
+check pass: no network or process module imported: ['corpus', 'hashlib', 'json', 'math', 'pathlib', 're', 'shutil', 'smf', 'stats', 'tempfile']
+check pass: bounded dry run: the planted analysis has the line to bound: N_SEEDS = 5 
+check pass: bounded dry run: the planted analysis has the line to bound: MAX_UNITS = None 
+check pass: bounded dry run: a primary outcome on two songs: null None outcome: null
+ 
+check pass: bounded dry run: every ablation of both songs written and compiled by the real reproduce: {('main-01', 'full'): 'ablated', ('main-01', 'flat'): 'ablated', ('main-01', 'theme'): 'ablated', ('main-01', 'register'): 'ablated', ('main-01', 'looped'): 'ablated', ('main-02', 'full'): 'ablated', ('main-02'
+check pass: bounded dry run: 10 realisations segmented and read by the real adherence command: 10
+check pass: bounded dry run: primary on 2 units; S1 absent sources not_estimable: {'estimate': 0.25, 'interval': [0.0, 0.5], 'interval_method': 'percentile_bootstrap_ci', 'mde': 5.0, 'mde_note': 'power 0.8 not reached for d <= 5 at n = 2; the value is the search bound', 'mde_preregistered': {'family': 0.55, 'ro
+check pass: never of record: mode dry
+check pass: C13: the manifest lists the raw table's sha256: {'raw.json': 'e50474cf6615f4a19f336d6a4e74414f8a914828db79a1dbf2eae7b0fbb04972'}
+r6_e02: OK (38 checks)
+exit=0 seconds=80
+
+== E06 (main) oracle export --old-rev b59717922eafeddffc0bb2407eb0f0a47bf8763d 
+check pass: cases.json is the frozen output of make_cases()
+check pass: frozen sizes 990 pairs: {('adjacent', 'on', 'cli'): 150, ('adjacent', 'on', 'mcp'): 150, ('adjacent', 'off', 'cli'): 150, ('adjacent', 'off', 'mcp'): 150, ('disjoint', 'on', 'cli'): 150, ('disjoint', 'on', 'mcp'): 150, ('overlapping', 'on', 'cli'): 30, ('overlapping', 'on', 'mcp'): 30, ('rt_c07_2', 
+check pass: p0 0.10 and seed 20261203
+check pass: expected decision fixed per case
+check pass: refusal classes (conflict reasons, stale apart)
+check pass: US1-1 all commit -> rate 0 with interval and raw p: null {'metric': 'false-refusal rate of adjacent (lock-touching) proposals, locks on, CLI and MCP pooled (refused by the lock or scope check although no locked note changes)', 'estimate': 0.0, 'k': 0, 'n': 20, 'interval': [0.0, 0.16112515805281938],
+check pass: US1-1 at n = 20 a zero rate is not distinguished from 0.10 (one-sided p 0.12): null
+check pass: primary pools both principals
+check pass: US3 overlapping proposals refused by the lock
+check pass: US2 no loss, no disjoint refusal
+check pass: US3 RT-C07-2 commits counted
+check pass: US3 secondaries with ids and raw p: ['E06.secondary.locks_off', 'E06.secondary.cli', 'E06.secondary.mcp', 'E06.secondary.locks_off_cli', 'E06.secondary.locks_off_mcp']
+check pass: no adjusted value recorded
+check pass: cases-result.json, every pair observed
+check pass: MCP principal: read, propose, promote preview and apply
+check pass: locks-off pairs add and remove the lock
+check pass: US1-1 all commit at n = 400 -> support: support 4.977414122938541e-19
+check pass: US1-2 a fifth refused -> contrary: contrary 0.2
+check pass: US2-1 lost concurrent change -> contrary: 40 accepted change(s) lost
+check pass: US2-2 disjoint refusal -> contrary: 1 disjoint proposal(s) falsely refused
+check pass: US1-3 missing commands -> not_estimable after the catalog only
+check pass: crash excluded, listed and left out of n: [('E06-0003|lock', 'crash exit 3221225477')] null
+check pass: tampered cases.json -> not_estimable
+check pass: no network or process module imported: ['Path', 'json', 'pathlib', 'random', 'shutil', 'stats', 'tempfile']
+check pass: bounded dry run: the planted analysis has the line to bound: SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: SIZES = [("adjacent", "on", 150,
+check pass: bounded dry run: the planted analysis has the line to bound:          ("adjacent", "off", 150,
+check pass: bounded dry run: the planted analysis has the line to bound:          ("disjoint", "on", 150,
+check pass: bounded dry run: the planted analysis has the line to bound:          ("overlapping", "on", 30,
+check pass: bounded dry run: the planted analysis has the line to bound:          ("rt_c07_2", "off", 15,
+dry run inputs: tests/fixtures/r6/main/songs/main-01.mgl, tests/fixtures/r6/main/songs/main-02.mgl
+check pass: bounded dry run: 4 pairs observed: null rate 0.000 below 0.1 but not distinguished from it (one-sided p 0.81) ['observed', 'observed', 'observed', 'observed'] outcome: null
+ 
+check pass: bounded dry run: adjacent and disjoint proposals commit, nothing lost, locks intact: [{'case': 'E06-0001', 'committed': True, 'concurrent_present': True, 'condition': 'adjacent', 'error_code': None, 'expected': 'commit', 'kind': 'before_velocity', 'lock': {'end_bar': 29, 'start_bar': 27, 'track': 4}
+check pass: bounded dry run: MCP calls logged with the launch grants: ['song.read', 'song.propose', 'song.promote', 'song.promote', 'song.read', 'song.propose', 'song.promote', 'song.promote', 'song.read', 'song.propose', 'song.promote', 'song.promote', 'song.read', 'song.propose', 'song.promote', 'song.promote
+check pass: bounded dry run: the person's lock step logged
+r6_e06: OK (34 checks)
+exit=0 seconds=32
+
+== E17 (main) oracle export --old-rev d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7 
+check pass: exploratory set hash equals the deviation-log value
+check pass: pinned seeds, MDE and margin
+check pass: base case supports: support None
+check pass: exact one-sided Wilcoxon p = 2^-20: 9.5367431640625e-07
+check pass: HL shift 0.25 over 24 songs: {'metric': 'cadence-at-boundary rate (PAC/IAC/HC per boundary, undefined = 0, song = seed mean), boundary-aware minus default', 'estimate': 0.25, 'interval': [0.125, 0.25], 'p_raw': 9.5367431640625e-07, 'test': 'wilcoxon_signed_rank_exact, one-sided (boundary-aware above
+check pass: CI in [0, 0.25]: {'metric': 'cadence-at-boundary rate (PAC/IAC/HC per boundary, undefined = 0, song = seed mean), boundary-aware minus default', 'estimate': 0.25, 'interval': [0.125, 0.25], 'p_raw': 9.5367431640625e-07, 'test': 'wilcoxon_signed_rank_exact, one-sided (boundary-aware above default)', 
+check pass: B3: PAC/IAC/HC from the subtype; PC, DC, none and undefined count 0; registry song value ignored
+check pass: sign-test counts reported
+check pass: result passes the runner validation: []
+check pass: every plan analyze passes --seed S (no --seeds)
+check pass: scored analyses name humanize off; no --humanize on anywhere
+check pass: one default user realisation per unit (step 6)
+check pass: every call passes --seed explicitly
+check pass: step 6 reported: holds by construction
+check pass: shortened same-pitch overlaps counted per song (2 x 5 seeds x 2 modes) and in total: {'by_song': {'main-13': 20}, 'total': 20, 'units_reported': 240, 'note': 'seams are scored on the realised (in-memory) notes; the kept .mid shortens these same-pitch overlaps, so the file differs from the scored not
+check pass: M4a: 240 unhumanised snapshots (24 x 5 x 2)
+check pass: undefined share unchanged
+check pass: defined-only: (2-1)/3 = 1/3: {'estimate': 0.3333333333333333, 'interval': [0.16666666666666666, 0.3333333333333333], 'n_units': 24, 'zeros': 4, 'method': 'hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)', 'note': 'descriptive: no p-value', 'dropped': []}
+check pass: bounds: worst 0.5-0.5 = 0 and best 0.75-0.25 = 0.5 (20 songs): {'worst_case': {'estimate': 0.0, 'interval': [-0.125, 0.0], 'n_units': 24, 'zeros': 20, 'method': 'hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)', 'note': 'descriptive: no p-value'}, 'best_case': {'estimate': 0.5, 'inte
+check pass: sensitivity row without the related pairs (n = 20)
+check pass: M6 pitch jump raw semitones -2
+check pass: harmonic continuity +0.1
+check pass: density step signed and abs diffs 0
+check pass: secondaries two-sided
+check pass: TOST margin 0.05: {'id': 'E17.secondary.noninferiority.m.flow', 'p_raw': 5.960464477539063e-08, 'estimate': 0.010000000000000009, 'interval_90': [0.010000000000000009, 0.010000000000000009], 'margin': 0.05, 'equivalent': True, 'different': True, 'equivalence': 'difference but within margin', 'n_unit
+check pass: seam metrics are not within-section metrics
+check pass: by_construction labels
+check pass: MG-766 inactive; R6-200 attribution
+check pass: variant folder missing -> exploratory not_run
+check pass: only registered p keys: ['primary.p_raw', 'secondaries.0.p_raw', 'secondaries.1.p_raw', 'secondaries.2.p_raw', 'secondaries.3.p_raw']
+check pass: signed density a - b = 0.25 notes per beat at every boundary: [{'index': 1, 'section_after': 'S2', 'subtype': 'PAC', 'hit': 1, 'defined': True, 'pitch_jump_semitones': 5, 'harmonic_continuity': 0.2, 'density_step_signed': 0.25, 'density_step_abs': 0.25}, {'index': 2, 'section_after': 'S3', 'subtype'
+check pass: density cross-check flags a report/SMF mismatch
+check pass: contrary: {'metric': 'cadence-at-boundary rate (PAC/IAC/HC per boundary, undefined = 0, song = seed mean), boundary-aware minus default', 'estimate': -0.25, 'interval': [-0.25, -0.25], 'p_raw': 1.0, 'test': 'wilcoxon_signed_rank_exact, one-sided (boundary-aware above default)', 'mde': 0.55, 'mde_uni
+check pass: null when nothing changes
+check pass: B1 definability confound -> null: null definability_confound {'undefined_share_shift': {'estimate': -0.5, 'interval': [-0.5, -0.5], 'n_units': 24, 'zeros': 0, 'method': 'hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)', 'note': 'descriptive: no p-value'}, 'moved': True, 'rule': 'CI e
+check pass: M4a: humanize not asserted off -> not_estimable
+check pass: a snapshot realisation of another seed -> not_estimable
+check pass: analysed notes differ from the snapshot's realised notes -> not_estimable: notes_sha256_mismatch
+check pass: note identity mismatch voids the song
+check pass: a failed seed is excluded and the song valued over the paired seeds
+check pass: a song with no paired seed
+check pass: C13 E17: raw.json written, and the result is identical with and without it (outcome support vs support)
+check pass: C13 E17: raw table valid: []
+check pass: C13 E17: baseline identity, preregistered specification 0.25 vs frozen 0.25
+check pass: C13 E17: failed unit main-12 kept as a technical_failure row
+check pass: MG-766 change listed and density step by_construction
+check pass: SMF bytes differ from the transition-off mode: ['main-08']
+check pass: planted envelope without transition_counts -> mg766_differs None with its reason: None
+check pass: mechanical MG-766 check reported not available, nothing listed as changed: {'mechanical': 'not available', 'reasons': ['no transition-off mode and no transition_counts on this build'], 'songs_unchecked': ['main-01', 'main-02', 'main-03', 'main-04', 'main-05', 'main-06', 'main-07', 'main-08', 'main-0
+check pass: plan scan reads the 8 transition engines from the catalog and finds 0 of 24: {'status': 'scanned', 'catalog': 'docs/lab/reference/catalog/strategies.md', 'engines': ['riser_build', 'tr_dropout', 'tr_drum_fill', 'tr_energy_ramp', 'tr_motif_pickup', 'tr_pivot_bridge', 'tr_register_sweep', 'tr_rhythmic
+check pass: attribution rests on the plan scan: effect of the R6-200 boundary-aware melody engine; R6-201 (MG-766) present. The mechanical MG-766 check was not available (no transition-off mode and no transition_counts on this build), so this attribution rests on the plan scan: 0 of 24 plans name a transition-c
+check pass: the unavailable MG-766 check never changes the primary
+check pass: a plan naming a transition engine is unverified; commented engines are not hits: {'mechanical': 'not available', 'reasons': ['no transition-off mode and no transition_counts on this build'], 'songs_unchecked': ['main-01', 'main-02', 'main-03', 'main-04', 'main-05', 'main-06', 'main-07', 'main-08', '
+check pass: no catalog: every unchecked song unverified
+check pass: sep/1 missing -> not_estimable with strata: sep1_missing
+check pass: with sep/1 reported, a song still out of scope is excluded and listed
+check pass: chore C21: sep/1 read from cadence_voice_separation, as studio prints it: None
+check pass: chore C29: the missing sep keys are named with the unit: 'studio analyze --all seams for original/main-03/s20261203/default: neither cadence_voice_separation nor voice_separation'
+check pass: chore C29: an explicit sep/1 under voice_separation alone still classes: None
+check pass: chore C20: raw.json leaves out the void and the out-of-scope song: []
+check pass: chore C21: transition_counts {} treated as absent: not available
+check pass: chore C21: // and /* inside a quoted string are text; a real comment still hides its engine
+check pass: route missing -> refused after the catalog only: [['--help']]
+check pass: other seeds refused before any call
+check pass: set hash differs from the registered value -> refused
+check pass: exploratory runs: set hash and plan hashes match
+check pass: DiD hand values: {'seam.pitch_jump (semitones)': {'estimate': 0.0, 'interval': [0.0, 0.0], 'n_units': 23, 'zeros': 23, 'method': 'hodges_lehmann + percentile_bootstrap_ci (10000, seed 20261203)', 'note': 'descriptive: no p-value'}, 'seam.harmonic_continuity': {'estimate': 0.10000000000000003, 'inter
+check pass: manipulation check counts: {'method': 'transition_counts', 'transition_rule_counts': {'transition.tr_lift': 360}}
+check pass: exploratory block has no p and is claim-free
+check pass: the exploratory block never changes the primary
+check pass: no transition_counts: TRANSITION-track notes compared, identical notes -> inactive: {'method': 'TRANSITION-track notes_sha256, default vs boundary-aware (no transition-off mode and no transition_counts on this build)', 'by_song': {'main-01': 'transition engine active', 'main-02': 'transition engine 
+check pass: a plan off its manifest line refuses the exploratory block
+check pass: no network, process or environment module: ['hashlib', 'json', 're', 'smf', 'stats']
+check pass: condition 9: real `studio analyze --all` seams carry cadence_voice_separation
+check pass: condition 9: real `studio analyze --all` seams carry cadence_scope
+check pass: condition 9: real `studio analyze --all` seams carry cadence_scope_flags
+check pass: condition 9: real `studio analyze --all` seams carry boundaries
+check pass: condition 9: real `studio analyze --all` seams carry scored_notes
+check pass: condition 9: real seams report sep/1 under cadence_voice_separation: sep/1
+check pass: condition 9: real scored_notes carry notes_sha256 and per-track name, identity_sha256, notes_sha256
+r6_e17: OK (80 checks)
+exit=0 seconds=133
+
+== E29 (main) oracle export --old-rev d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7 
+check pass: registered design: 24 briefs, budget 12/24, best-of-12, 48 cases
+check pass: US1-1 L reaches satisfaction earlier: support: support None {'estimate': 0.2430555555555556, 'interval': [0.04166666666666674, 0.44444444444444453], 'method': 'wilcoxon_signed_rank_exact', 'interval_method': 'percentile_bootstrap_ci', 'p_raw': 0.0078125, 'n_units': 8, 'metric': 'brief-level anytime 
+check pass: primary carries method, 95% interval and MDE
+check pass: result tables and traces written: ['anytime-curves.json', 'objective-seam-ids.json', 'raw.json', 'repair-vs-resample.json', 'stop-rules.json']
+check pass: anytime curves: best-so-far is monotone per arm
+check pass: O is 12 single runs per cell at seeds s..s+11: 288
+check pass: US2-3 stop-rule table has the 13 registered rules: {'fixed-4', 'fixed-3', 'patience-1-0.01', 'patience-3-0.01', 'D', 'oracle', 'patience-2-0.0', 'patience-2-0.01', 'patience-3-0.0', 'patience-1-0.0', 'fixed-8', 'fixed-1', 'fixed-2'}
+check pass: US2-3 10% rerun census reproduces the traces: {'cells': 3, 'reproduced': 3, 'rows': [{'brief': 'main-01', 'reproduced': True, 'seed': 1}, {'brief': 'main-04', 'reproduced': True, 'seed': 2}, {'brief': 'main-07', 'reproduced': True, 'seed': 3}]}
+check pass: failed-constraint cases: L restores by round 2, per-round shares: {'b_l_only': 6, 'c_r_only': 0}
+check pass: FR-009 one kept song per realised run: 387 of 387
+check pass: FR-006 objective-seam-ids.json beside the result lists the seam ids and the guard ids
+check pass: guard report without loop seam ids: ['recurrence.exact_ceiling', 'seam.density_jump', 'seam.energy_jump']
+check pass: fault counts per code; recorded stratum not_estimable without sources (US3 AS1)
+check pass: secondaries L-R, L-G, L-S and the McNemar test carry one raw p each under an id; no adjusted value
+check pass: US1-2 equal AUC: null with MDE: null 0.0
+check pass: US1-3 O above L: contrary: contrary {'estimate': -0.2881944444444444, 'interval': [-0.41666666666666663, -0.1527777777777778], 'method': 'wilcoxon_signed_rank_exact', 'interval_method': 'percentile_bootstrap_ci', 'p_raw': 1.0, 'n_units': 8, 'metric': 'brief-level anytime AUC of the best-so-far note-
+check pass: US1-4 census k < 5: not testable: not testable on this fixture set: seed-sensitivity census k = 0 < 5
+check pass: US1-5 no studio auto run: not_estimable with coverage: the build has no `studio auto run` (refused: studio.usage.unknown_command)
+check pass: US2-1 a seam id read by the loop is listed and dropped from the guard report: {'objective_seam_ids': ['seam.energy_jump'], 'guard_ids': ['recurrence.exact_ceiling', 'seam.density_jump'], 'per_arm': {'L': {'cells': 24, 'recurrence_flagged': 0, 'seams': {'seam.density_jump': 0.5}}, 'R': {'cells': 24, 
+check pass: US2-2 identical L and R traces are by_construction: {'b_l_only': 0, 'c_r_only': 0}
+check pass: US2-4 a crash is excluded and listed: [('main-02|2|L|main', 'crash exit 3221225477'), ('main-02|2|L|trace', 'crash exit 3221225477')]
+check pass: C13 E29: raw.json written, and the result is identical with and without it (outcome support vs support)
+check pass: C13 E29: raw table valid: []
+check pass: C13 E29: baseline identity, preregistered specification 0.23958333333333334 vs frozen 0.2395833333333334
+check pass: C13 E29: failed unit main-02 kept as a technical_failure row
+check pass: US3-2 sha256 mismatch excluded and listed: ['c3']
+check pass: US3-3 ITT and per-protocol counts apart, labelled with model and date: {'itt_cells': 3, 'per_protocol_cells': 1, 'mean_auc_l': 0.875, 'mean_auc_o': 0.4583333333333333}
+check pass: no network or process module imported: ['corpus', 'json', 'pathlib', 'shutil', 'stats', 'tempfile']
+r6_e29: OK (28 checks)
+exit=0 seconds=23
+
+== E29 (dry) oracle export --old-rev d95a6d4e2ac5d345d15d1d5f59b1ad2ebd55faf7 
+check pass: bounded dry run: the analysis has the line to bound: SONG_IDS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: an outcome word: not_estimable not testable on this fixture set: seed-sensitivity census k = 0 < 5 outcome: not_estimable: not testable on this fixture set: seed-sensitivity census k = 0 < 5
+ 
+check pass: one brief: only the census can make it not_estimable: not testable on this fixture set: seed-sensitivity census k = 0 < 5
+check pass: bounded dry run wrote anytime-curves.json
+check pass: bounded dry run wrote stop-rules.json
+check pass: bounded dry run wrote repair-vs-resample.json
+check pass: bounded dry run wrote traces.jsonl
+check pass: bounded dry run wrote objective-seam-ids.json
+check pass: every arm ran on the real studio auto commands: [('L', 'ok'), ('R', 'ok'), ('G', 'ok'), ('S', 'ok'), ('O', 'ok'), ('L24', 'ok')]
+check pass: O holds 12 realisations: 12
+check pass: never of record: mode dry
+check pass: FR-009 one exported song kept per realised run: {'count': 17, 'folder': 'out/experiments/E-29/20261208T222020Z/songs', 'index_sha256': 'e36f54f8c6aa1a9a4340463800532efa37b421cd3eda8f5cf07fed604064b93a'} of 17
+r6_e29_dry_run: OK (12 checks)
+exit=0 seconds=21
+
+== E59 (main) oracle export --old-rev 4b6e6d62ce3cc2cd68a9eb5df26db9a2841d5fb4 (old test recovered in a separate clean worktree at 1b2de14e7; the file and tests/r6/runner are unchanged from there to 561ffac1e^, the parent of its deletion)
+check pass: E59 sizes, seeds, resamples
+check pass: headline list fixed by the research ruling of 2026-12-06 (composite plus 10 manuscript metrics)
+check pass: US1-1 support: every song above every control: support None
+check pass: one registered primary p, secondary p with ids, no adjusted key: []
+check pass: controls.json (18 controls with sha256) written before the first score
+check pass: every control kept as a song
+check pass: a control has the reference's tempo, metre and length (24 quarters = 8 bars of 3/4)
+check pass: every arm scored from SMF through --input
+check pass: US2-1 a directed metric whose control median beats the songs is named
+check pass: above-median names per generator
+check pass: unknown values never read as 0; descriptors reported without interval or p
+check pass: headline secondaries: the directed metric with known values, per generator: ['E59.songs.chord.m.conf', 'E59.songs.arpeggio.m.conf', 'E59.songs.random.m.conf']
+check pass: recorded sources absent -> recorded sets not_estimable
+check pass: a headline metric unknown after import stays in the list as not_estimable with its count: {'absent.metric': {'songs/chord': 9, 'songs/arpeggio': 9, 'songs/random': 9}, 'm.guard': {'songs/chord': 6, 'songs/arpeggio': 6, 'songs/random': 6}}
+check pass: the AUC = 0.5 permutation is not computed
+check pass: US1-2 null: one generator like the songs: composite not shown above 0.75 against arpeggio (raw p 0.693333)
+check pass: US1-3 contrary: a trivial generator outranks the songs on the composite: chord
+check pass: US1-4 no composite -> not_estimable, secondaries still recorded
+check pass: not_estimable result passes the p checks
+check pass: a crash is excluded and listed; its controls are not observed: [{'set': 'songs', 'unit': 'main-02', 'status': 'excluded:exit 3221225477'}, {'set': 'chord', 'unit': 'chord-main-02-s20261203', 'status': 'no_reference_shape'}, {'set': 'chord', 'unit': 'chord-main-02-s20261204', 'status': 'no_reference_
+check pass: US2-2 one reference set per provider, never pooled: ['claude', 'local']
+check pass: hash-mismatched plan excluded and listed
+check pass: recorded plans resampled by prompt cluster
+check pass: recorded sets do not change the primary
+check pass: cluster counts are the prompts present per provider, named when not 30: ['claude: 2 prompt clusters present, not the planned 30', 'local: 2 prompt clusters present, not the planned 30']
+check pass: no network or process module imported: ['Path', 'corpus', 'json', 'math', 'pathlib', 'smf', 'stats']
+check pass: bounded dry run: the planted analysis has the line to bound: SONGS = [f"main-{n:02d}" for n in range(1, 25)]
+check pass: bounded dry run: the planted analysis has the line to bound: SEEDS = (20261203, 20261204, 20261205)
+check pass: bounded dry run: the planted analysis has the line to bound: RESAMPLES = 10000
+check pass: bounded dry run: not_estimable without a composite in studio analyze: not_estimable no composite in the studio analysis of 8 of 8 items (`studio analyze` of this build reports none; deviation D2) outcome: not_estimable: no composite in the studio analysis of 8 of 8 items (`studio analyze` of this bu
+dry run (not of record): outcome not_estimable: no composite in the studio analysis of 8 of 8 items (`studio analyze` of this build reports none; deviation D2)
+check pass: bounded dry run: 2 songs + 6 controls, every one scored from SMF through --input: [['snapshot', '--input', 'tests/fixtures/r6/main/songs/main-01.mgl', '--seed', '20261203', '--out', 'out/r6-dry/E-59/refs/main-01.mid', '--overwrite'], ['snapshot', '--input', 'tests/fixtures/r6/main/songs/main-02.mgl'
+check pass: bounded dry run: per-metric rows from the real registry (226); recorded sets not_estimable
+check pass: bounded dry run: six controls listed with sha256
+r6_e59: OK (33 checks)
+exit=0 seconds=5
+
+== E43 (main) oracle export --old-rev 1395999ceec5cc5b124f955e6901a96210a1b142 (wave-2 export)
+check pass: E43 sizes: seeds 20261203..05, levels 0..5, threshold 0.8, 9 constructs with 2-4 declared metrics
+check pass: US1-1 song values 0.2, exact p 0.000244140625, shift 0.2: 0.000244140625 0.19999999999999996 None
+check pass: one levels call per (song, seed): 108
+check pass: evidence files: ['levels-manifest-h.json', 'metrics.json', 'songs.json']
+check pass: US2-1 M level set equals the planted frozen manifest: {'frozen_sha256': 'f5286881b377de335beded18e70b515c41ca62f301850df6bb5c4120fd71a3b4', 'compared': 216, 'differing': 0, 'differing_entries': [], 'regenerated_matches': True}
+check pass: US2-1 every declared metric holds in both strata with AUC 1, no isotonic violation and a BH p
+check pass: controls fail in both strata
+check pass: US2-3 agreement: {'pairs': 29, 'same_verdict': 29, 'share': 1.0}
+check pass: RT-C15-2 and RT-C16-1 not estimable
+check pass: H level-set manifest written and hashed
+check pass: US1-2 contrary: contrary
+check pass: US1-2 mixed songs -> null: null [0.19999999999999996, 0.19999999999999996, 0.19999999999999996, 0.19999999999999996, 0.19999999999999996, 0.19999999999999996, -0.37142857142857133, -0.37142857142857133, -0.37142857142857133, -0.37142857142857133, -0.37142857142857133, -0.37142857142857133]
+check pass: US1-3 no verified holdout -> not_estimable, no studio call: holdout not verified: cannot read tests/fixtures/r6/holdout/sealed.sha256: FileNotFoundError
+check pass: US1-3 sealed holdout -> not_estimable naming the state: holdout not verified: sealed
+check pass: US1-4 void: void: control metric(s) met the monotonicity rule: H chord_fit/control.constant, H chord_fit/control.random, H density/control.constant, H density/control.random, H dynamics/control.constant, H dynamics/control.random, H loop_form/control.constant, H loop_form/control.random, H motif_rec
+check pass: US2-2 a differing level-set entry refuses M, the primary unchanged: {'frozen_sha256': '76aca1fbf39920c3f04c6ea225157eb9ee1368d2123a610027eceac202312455', 'compared': 216, 'differing': 1, 'differing_entries': ['main-01/chord_fit'], 'regenerated_matches': False}
+check pass: a crashed song is excluded and listed (n 11)
+check pass: chore C20: dry mode writes no raw.json and no raw_tables: ['levels-manifest-h.json', 'metrics.json', 'songs.json']
+check pass: C13 E43: raw.json written, and the result is identical with and without it (outcome support vs support)
+check pass: C13 E43: raw table valid: []
+check pass: C13 E43: baseline identity, preregistered specification 0.19999999999999996 vs frozen 0.19999999999999996
+check pass: C13 E43: failed unit song-03 kept as a technical_failure row
+check pass: fallback: exact sign test
+check pass: no network or process module imported: ['corpus', 'hashlib', 'json', 'math', 'pathlib', 'random', 'stats']
+check pass: bounded dry run: the planted analysis has the line 'CONSTRUCTS = None'
+check pass: bounded dry run: the planted analysis has the line 'MAX_SONGS = None'
+check pass: bounded dry run: the planted analysis has the line 'SEEDS = (20261203, 20261204, 20261205)'
+check pass: bounded dry run: the planted analysis has the line 'RESAMPLES = stats.BOOTSTRAP_RESAMPLES'
+check pass: bounded dry run: an outcome on the stand-in holdout: null None outcome: null
+ 
+check pass: bounded dry run: two holdout songs; one seed cannot reproduce the 3-seed frozen M set: {'H': {'songs': 2, 'status': 'ok', 'verdicts': {'fails': 4, 'holds': 2, 'not_estimable': 22, 'undetermined': 1}}, 'M': {'songs': 2, 'status': 'not_estimable: level_set_mismatch', 'verdicts': None}} {'compared': 4,
+check pass: bounded dry run: per-metric rows from the real command
+check pass: FR-009 no holdout content and no absolute path in the evidence
+check pass: never of record: mode dry
+check pass: chore C20: the dry run writes no raw.json and lists no raw_tables: ['binary_sha256', 'build_type', 'checks', 'claim_table_rules_frozen', 'claim_table_rules_sha256', 'compiler', 'compiler_flags', 'configurations', 'configurations_declared', 'driving_clean', 'driving_commit', 'ended_utc', 'engine_vers
+r6_e43: OK (34 checks)
+exit=0 seconds=185

@@ -14,6 +14,7 @@
 #include "report.h"
 
 #include "mg_test_main.h"
+#include "subprocess.h"
 
 #include <algorithm>
 #include <cctype>
@@ -26,16 +27,38 @@ namespace {
 
 using r7e::Envelope;
 
-// Old sites with no new assertion: the pure-function checks of the old analysis (negative_targets, the mid-rank AUC
-// helper against stats.auc_mann_whitney, the cluster_mean_t stand-in) and the real-binary analyze() of RealCtx (now the
-// dry run).
-[[maybe_unused]] const char* const kRetired[] = {"E04-negative-targets", "E04-auc-helper"};
+// Old sites with no new assertion: the pure-function checks of the old analysis (negative_targets, the cluster_mean_t
+// stand-in), the real-binary analyze() of RealCtx (now the dry run) and the old simulated studio's check() stub (no
+// assertion of its own, fake studio removed). The mid-rank AUC helper against stats.auc_mann_whitney is the residual
+// Python check E04-RES (tests/r6/e04/residual_e04.py, MG-980 T028/T038).
+[[maybe_unused]] const char* const kRetired[] = {"E04-negative-targets", "E04-sim-057"};
 
 bool contains(const std::string& s, const std::string& p) { return s.find(p) != std::string::npos; }
 std::string rr(const Envelope& e, const std::string& p) { return e.str("/result/result/" + p); }
 double rn(const Envelope& e, const std::string& p) { return e.num("/result/result/" + p); }
 
 Envelope runCase(const r7e::Args& a, const std::string& name) { return r7e::rootedEntry(a, "E04", name).run(name, "out"); }
+
+// R-oracle (contracts/residual-dispositions.md; old lines 212-216, "mid-rank AUC equals stats.auc_mann_whitney with
+// ties"): the motif AUC rows of a recorded run against the retained oracle scripts/experiments/stats.py on the scores
+// the same run wrote to cases.json, in tests/r6/e04/residual_e04.py (python -I, its output passed through, one check).
+void residualBlock(mgh::Report& r, const r7e::Args& a, const Envelope& res) {
+    const auto* rows = res.at("/result/result/secondary/auc/motif");
+    const auto aucFile = a.work / "e04-residual-auc.json";
+    mgh::writeBytes(aucFile, rows ? r7e::dump(*rows) : std::string("{}"));
+    mgh::RunSpec spec;
+    spec.program = a.python.string();
+    spec.args = {"-I", (a.src / "tests/r6/e04/residual_e04.py").string(), "--evidence", a.evidence.string(),
+                 "--cases", (res.run / "cases.json").string(), "--auc", aucFile.string()};
+    spec.workingDir = a.src.string();
+    spec.timeoutSeconds = 300.0;
+    const auto out = mgh::run(spec);
+    std::fwrite(out.out.data(), 1, out.out.size(), stdout);
+    std::fflush(stdout);
+    r.check(!a.python.empty() && out.exitCode == 0 && contains(out.out, "residual_e04: OK checks="), "E04-RES",
+            "residual oracle check (mid-rank AUC equals stats.auc_mann_whitney with ties): exit " +
+                std::to_string(out.exitCode) + " " + out.err.substr(0, 400));
+}
 
 void settingsBlock(mgh::Report& r, const r7e::Entry& e) {
     const Envelope d = e.describe();
@@ -83,6 +106,7 @@ void foundBlock(mgh::Report& r, const r7e::Args& a) {
             "E04-014", "US2-2 source c not_estimable; source a primary view drops the related pairs: " + rr(res, fp + "a/primary_view/n"));
     r.check(rn(res, "secondary/auc/motif/primary_view/estimate") > 0.97, "E04-015",
             "US2-3 separating scores (the missed cases tie at 0) -> AUC near 1: " + rr(res, "secondary/auc/motif/primary_view/estimate"));
+    residualBlock(r, a, res);
     r.check(res.integer("/result/result/secondary/calibrated/motif/test_false_positive/k") == 0 &&
                 rn(res, "secondary/calibrated/motif/test_recall/rate") > 0.9,
             "E04-016", "calibrated threshold: no test false positive, test recall above 0.9");

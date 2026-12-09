@@ -292,11 +292,26 @@ Result<Json> replayA0(const Json& report, const bench::PromptSet& prompts, int b
     return j;
 }
 
+const std::vector<std::string>& plantTransformNames() {
+    static const std::vector<std::string> names = [] {
+        std::vector<std::string> v;
+        for (auto t : analysis::plantTransforms()) v.push_back(analysis::plantTransformName(t));
+        for (const auto& c : analysis::copyTransformNames()) v.push_back(c);
+        return v;
+    }();
+    return names;
+}
+
 Result<PlantOutput> plant(const Composition& song, const std::string& songId, const std::string& transform, int level, std::uint64_t seed) {
-    if (!analysis::plantTransformFromName(transform))
-        return usage<PlantOutput>("transform", "unknown transform '" + transform + "' (transpose, re_rhythm, ornament, inner_voice, reharmonise, fragment, augment)");
+    const bool copy = analysis::isCopyTransform(transform);  // chore C57: exact, section_transplant
+    if (!copy && !analysis::plantTransformFromName(transform)) {
+        std::string list;
+        for (const auto& n : plantTransformNames()) list += (list.empty() ? "" : ", ") + n;
+        return usage<PlantOutput>("transform", "unknown transform '" + transform + "' (" + list + ")");
+    }
     if (level < 1 || level > analysis::kPlantLevels) return usage<PlantOutput>("level", "--level must be 1..4");
-    auto p = analysis::plantTransform(song, analysis::PlantRequest{songId, transform, level, seed});
+    const analysis::PlantRequest request{songId, transform, level, seed};
+    auto p = copy ? analysis::plantCopy(song, request) : analysis::plantTransform(song, request);
     if (!p) return p.error();
     PlantOutput out;
     out.output = std::move(p.value().output);

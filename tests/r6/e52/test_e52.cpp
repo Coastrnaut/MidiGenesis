@@ -167,5 +167,15 @@ MG_TEST_MAIN_ARGS(r6_e52, int argc, char** argv) {
     pathBlock(r, a);
     conditionBlocks(r, a);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(a.src / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        r.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E52-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        r.check(false, "E52-B8", std::string("frozen.json unreadable: ") + ex.what());
+    }
     return r.finish();
 }

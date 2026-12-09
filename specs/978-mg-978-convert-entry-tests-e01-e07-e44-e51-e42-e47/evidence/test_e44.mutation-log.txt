@@ -4,4 +4,9 @@ case independent-inv-1 kind=mutation old=fail new=fail agree=yes
 case planted-inv-1 kind=mutation old=fail new=fail agree=yes
 case recorded-inv-1 kind=mutation old=fail new=fail agree=yes
 case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
-mutation run: OK cases=6
+case collapse-inv-1 kind=mutation old=fail new=fail agree=yes
+case fixture-inv-1 kind=mutation old=fail new=fail agree=yes
+case strict-inv-1 kind=mutation old=fail new=fail agree=yes
+case e44-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11

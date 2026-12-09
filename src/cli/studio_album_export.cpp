@@ -533,24 +533,64 @@ Result<Json> cmdAlbumCreate(Invocation& inv) {
 }
 
 Result<Json> cmdAlbumAddTrack(Invocation& inv) {
+    const std::string mglPath = str(inv.params, "mgl");
+    const std::string songPath = str(inv.params, "song");  // chore C57 (E32): a composition file as the track
+    const std::string id = str(inv.params, "id");
+    // usage first (exit 2), as the schema refused a missing --mgl before --song existed
+    if (mglPath.empty() == songPath.empty() || id.empty())
+        return Result<Json>::fail("studio.usage.album", "give exactly one of --mgl FILE and --song FILE, and --id ID");
+    if (!mglPath.empty() && inv.params.contains("compile_seed"))
+        return Result<Json>::fail("studio.usage.album", "--compile-seed goes with --song FILE only");
     ws::AlbumService albums(inv.service);
     auto head = needAlbum(albums);
     if (!head.ok()) return Result<Json>(head.error());
-    const std::string mglPath = str(inv.params, "mgl");
-    const std::string id = str(inv.params, "id");
-    if (mglPath.empty() || id.empty()) return Result<Json>::fail("studio.usage.album", "give --mgl FILE and --id ID");
-    auto read = ws::readLegacy(mglPath, ws::LegacyFormat::Mgl, 1);
+    ws::LegacyFormat format = ws::LegacyFormat::Mgl;
+    std::uint64_t compileSeed = 1;  // --mgl: unchanged since MG-691
+    if (!songPath.empty()) {
+        const auto f = ws::legacyFormatForPath(songPath);
+        if (!f || *f == ws::LegacyFormat::Journal)
+            return Result<Json>::fail("studio.usage.song_format", "--song must be a .mgproj, .mid, .midi, .mgl or .json file");
+        format = *f;
+        // the lab song readers' compile seed (lab plant --song compiles an MGL song at it, so an MGL original and its planted
+        // copies are the same realisation)
+        compileSeed = 20261203;
+        if (inv.params.contains("compile_seed")) {
+            const Json& v = inv.params["compile_seed"];
+            const std::string sv = v.isString() ? v.asString() : std::string();
+            bool digits = !sv.empty() && sv.size() <= 18;
+            for (char ch : sv) digits = digits && ch >= '0' && ch <= '9';
+            if (!digits) return Result<Json>::fail("studio.usage.compile_seed", "--compile-seed must be a whole number");
+            compileSeed = static_cast<std::uint64_t>(std::stoull(sv));
+        }
+    }
+    const std::string& path = mglPath.empty() ? songPath : mglPath;
+    auto read = ws::readLegacy(path, format, compileSeed);
     if (!read.ok()) return Result<Json>(read.error());
     const ws::RevisionEnvelope& env = read->envelope;
     album::Track t;
     t.id = id;
     t.title = str(inv.params, "title").empty() ? read->title : str(inv.params, "title");
     t.slot = str(inv.params, "slot").empty() ? std::string("unassigned") : str(inv.params, "slot");
-    if (!env.plan || !env.plan->key)
+    if (env.plan && env.plan->key) {
+        t.key = album::albumKeyName(*env.plan->key);
+        t.tempo = !env.plan->tempos.empty() ? static_cast<int>(std::lround(env.plan->tempos.front().bpm)) : 120;
+        t.energy = album::planEnergyOf(*env.plan).value_or(0.5);
+    } else if (!mglPath.empty() || (env.plan && !env.plan->key)) {
         return Result<Json>::fail("ws.album.key", "the plan has no KEY statement; add one so the album knows the track's key");
-    t.key = album::albumKeyName(*env.plan->key);
-    t.tempo = !env.plan->tempos.empty() ? static_cast<int>(std::lround(env.plan->tempos.front().bpm)) : 120;
-    t.energy = album::planEnergyOf(*env.plan).value_or(0.5);
+    } else {
+        // --song without a plan (.mgproj, .mid): the score's own key and initial tempo
+        const Composition& c = env.score;
+        if (!c.keyDeclared)
+            return Result<Json>::fail("ws.album.key", "the song declares no key; the album needs the track's key");
+        static const char* const kPc[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"};
+        std::string mode = c.key.scale;
+        std::transform(mode.begin(), mode.end(), mode.begin(), [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
+        t.key = std::string(kPc[((c.key.tonic % 12) + 12) % 12]) + " " + mode;
+        if (auto k = album::parseAlbumKey(t.key); !k.ok())
+            return Result<Json>::fail("ws.album.key", "the song's key '" + t.key + "' is not an album key (major, minor or a church mode)");
+        t.tempo = static_cast<int>(std::lround(c.timeMap.bpmAt(0)));
+        t.energy = 0.5;
+    }
     auto added = albums.addTrack(baseToken(inv, head.value()), t, env, reasonOr(inv, "add track " + t.id + " from " + read->fileName), person());
     if (!added.ok()) return Result<Json>(added.error());
     Json j = Json::object();
@@ -872,10 +912,12 @@ void addAlbumExportCommands(Registry& r) {
                             {{"studio", "album", "create", "--project", "{project}", "--json"}, 2,
                              "without --file or --title and --keys the command is refused"}},
                            {"created"})));
-    r.add(row("album add-track", "add a track from an MGL plan as its own branch and song version (--mgl FILE --id ID [--album-base TOKEN])",
+    r.add(row("album add-track", "add a track from an MGL plan (--mgl FILE) or a song file (--song FILE) as its own branch and song version (--id ID [--album-base TOKEN])",
               [](const Json&) { return true; }, true, albumCodes, cmdAlbumAddTrack,
-              albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["mgl", "id"], "properties": {
-                  "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the track's MGL plan (needs KEY)"},
+              albumCatalog(R"js({"type": "object", "additionalProperties": false, "required": ["id"], "properties": {
+                  "mgl": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the track's MGL plan (needs KEY); exactly one of mgl and song"},
+                  "song": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the track as a song file: .mgproj (e.g. from lab plant --out), .mid/.midi, or .mgl/.json compiled at --compile-seed; key and tempo from the plan, else the song's declared key and initial tempo; exactly one of mgl and song"},
+                  "compile_seed": {"type": "string", "minLength": 1, "maxLength": 18, "pattern": "^[0-9]+$", "description": "MGL compile seed of an MGL --song (default 20261203, the lab default)"},
                   "id": {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-z0-9][a-z0-9-]*$"},
                   "title": {"type": "string", "minLength": 1, "maxLength": 128},
                   "slot": {"type": "string", "enum": ["opener", "up", "down", "closer", "unassigned"]},
@@ -886,7 +928,11 @@ void addAlbumExportCommands(Registry& r) {
                   "branch_id": {"type": "string"}, "song_revision": {"type": "string"}}})js",
                            "write",
                            {{{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--id", "one", "--json"}, 7,
-                             "without an album the track is refused with ws.album.none"}},
+                             "without an album the track is refused with ws.album.none"},
+                            {{"studio", "album", "add-track", "--project", "{project}", "--song", "{song}", "--id", "one", "--json"}, 7,
+                             "a song file as the track; without an album it is refused with ws.album.none"},
+                            {{"studio", "album", "add-track", "--project", "{project}", "--mgl", "{song}", "--song", "{song}", "--id", "one", "--json"}, 2,
+                             "--mgl and --song together are refused (give exactly one)"}},
                            {"added"})));
     r.add(row("album order", "propose the album order by its arc template; --apply stores it as a new album revision",
               [](const Json& p) { return p["apply"].asBool(); }, true, albumCodes, cmdAlbumOrder,

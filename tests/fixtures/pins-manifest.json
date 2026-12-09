@@ -505,6 +505,11 @@
       "why": "MG-659: per-file content hashes of the Round 6 fixture set (input file integrity)"
     },
     {
+      "glob": "tests/fixtures/r6/album-reuse/MANIFEST.json",
+      "class": "input",
+      "why": "chore C59 (owner option A 2026-12-08): sha256 and size of every E32 album fixture written by mg_evidence fixtures e32 (album-reuse pairs and albums, album-briefs), input file integrity like the R6-004 manifest; research.r6_e32_fixtures regenerates the files and compares them byte for byte"
+    },
+    {
       "glob": "tests/fixtures/records/*",
       "class": "input",
       "why": "owner 2026-12-05: byte copies of recorded reports from the local-only .autonomy/evidence/ (provenance hashes inside the records, read as test input)"
@@ -829,6 +834,11 @@
       "glob": "tests/fixtures/r7/seam_table/oracle.json",
       "class": "determinism",
       "why": "MG-920..923 (Round 7 G4) equivalence oracles: realised-SMF, notes and smf sha256 of development and synthetic inputs, pinned with the values the unchanged experiment Python computed on real studio output; cli.r7_form_score, cli.r7_seam_table, cli.r7_lab_attributes and cli.r7_auto_trace re-realise and fail on a stale hash (rerun the feature's equivalence step), not a free-floating pin"
+    },
+    {
+      "glob": "tests/r6/e*/test_e*.cpp",
+      "class": "determinism",
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     }
   ],
   "files": [
@@ -2794,6 +2804,12 @@
       "class": "input",
       "count": 6,
       "why": "planted placeholder output hashes in performance baseline fixtures"
+    },
+    {
+      "path": "tests/fixtures/r6/album-reuse/MANIFEST.json",
+      "class": "input",
+      "count": 75,
+      "why": "chore C59 (owner option A 2026-12-08): sha256 and size of every E32 album fixture written by mg_evidence fixtures e32 (album-reuse pairs and albums, album-briefs), input file integrity like the R6-004 manifest; research.r6_e32_fixtures regenerates the files and compares them byte for byte"
     },
     {
       "path": "tests/fixtures/r6/archive/expected.json",
@@ -6325,9 +6341,18 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e01/test_e01.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e02/test_e02.cpp",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-978 E02 converted test: kAnalysisSha is a planted analysis-source hash (repeated 5a) written into the planted run folder, test input only"
     },
     {
@@ -9379,6 +9404,15 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e03/test_e03.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e04/recorded/cases/all-found.json",
       "class": "input",
       "count": 28,
@@ -9799,6 +9833,15 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e06/test_e06.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e07/recorded/blobs/22a7116de8cd3c7f.json",
       "class": "input",
       "count": 2,
@@ -9869,6 +9912,15 @@
       "class": "input",
       "count": 25,
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e07/test_e07.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e08/recorded/blobs/1b6381e9ec09cb41.jsonl",
@@ -17205,7 +17257,7 @@
     {
       "path": "tests/r6/e17/test_e17.cpp",
       "class": "input",
-      "count": 1,
+      "count": 2,
       "why": "MG-976..982 E17 converted test: VARIANT_SET_SHA256 is the sha256 of the research-frozen variant-set manifest (lead 2026-12-06, 1e336a241) that the analysis records as provenance, as in test_e17.py; research.r6_e17 checks the recorded constant equals it, not an output pin"
     },
     {
@@ -17219,6 +17271,15 @@
       "class": "input",
       "count": 41,
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "path": "tests/r6/e29/test_e29.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e31/recorded/cases/contrary.json",
@@ -17273,6 +17334,15 @@
       "class": "input",
       "count": 41,
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e31/test_e31.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e32/recorded/cases/contrary-false-flags.json",
@@ -17669,6 +17739,24 @@
       "class": "input",
       "count": 368,
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e42/test_e42.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
+      "path": "tests/r6/e43/test_e43.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e44/fixtures/validity-matrix-01_ignition-alternate.json",
@@ -24307,6 +24395,15 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e44/test_e44.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e47/frozen-mapping.json",
       "class": "determinism",
       "count": 1,
@@ -25254,8 +25351,9 @@
     {
       "path": "tests/r6/e47/test_e47.cpp",
       "class": "determinism",
-      "count": 1,
+      "count": 2,
       "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77",
         "fa00a4e39484b63074d96ecf38a8ffee705990789ac4f40747c15fe0a47ea247"
       ],
       "why": "MG-976..982 E47 converted tests: kPin and the dry-run check repeat the MG-803 mapping pin of tests/r6/e47/frozen-mapping.json (sha256 of tests/r6/critique/counterfactual/mapping.json) that the product's mapping_sha256 must equal; a mapping change needs a new pin with a reason, never an edit in place"
@@ -25326,6 +25424,18 @@
         "what": "the test hashes the current load_stored source block and compares it with this pin, beside the fixture-fed checks of the E48 step list"
       },
       "why": "MG-980 E48 converted test: kLoadStoredSha256 pins the source of load_stored (from `def load_stored(` to the next top-level def, LF) that stays Python in the step list; a change of that function must be reviewed and the pin updated"
+    },
+    {
+      "path": "tests/r6/e49/fixtures/MANIFEST.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "path": "tests/r6/e49/fixtures/recorded/real-1/call-0001.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
       "path": "tests/r6/e49/recorded/cases/ablation-unsanitized.json",
@@ -32162,6 +32272,15 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e51/test_e51.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e52/recorded/blobs/0ed9c0a3719cc7fa.json",
       "class": "input",
       "count": 336,
@@ -32250,6 +32369,15 @@
       "class": "input",
       "count": 1606,
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e52/test_e52.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e56/recorded/blobs/0062332138d041b0.json",
@@ -32768,6 +32896,15 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e57/test_e57.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e57/test_e57_entry.py",
       "class": "input",
       "count": 1,
@@ -33008,10 +33145,28 @@
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
     },
     {
+      "path": "tests/r6/e59/test_e59.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
+    },
+    {
       "path": "tests/r6/e60/fixtures/MANIFEST.json",
       "class": "input",
       "count": 9,
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
+    },
+    {
+      "path": "tests/r6/e63/test_e63.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/e64/recorded/blobs/1c5d5f7d53ebe64e.json",
@@ -33186,6 +33341,15 @@
       "class": "input",
       "count": 85,
       "why": "MG-976..982 (Round 7 HD/HE) recorded entry scenarios: real studio replies on development inputs (slot Release build, offline, mock provider only) and the recorded/index.jsonl or manifest.json that pins them; file, plan, note and blob hashes are recorded output read as test input, provenance, not an output pin; research.r6_eNN replays them through mg_evidence entry analyze"
+    },
+    {
+      "path": "tests/r6/e64/test_e64.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77"
+      ],
+      "why": "MG-976..978 (Round 7 HD/HE) block 8 of the converted entry programs: the sha256 of the LF form of scripts/experiments/frozen.json (check ENN-B8), so a registration change fails before any run of record; frozen.json may never change in place, a new registration needs a new pin with a reason"
     },
     {
       "path": "tests/r6/engine_family/engine_family_cli.cmake",

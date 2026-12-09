@@ -1,0 +1,7 @@
+# MG-980 T2 property differences allowed (FR-016 / contracts registration): the declared FAIL_REGULAR_EXPRESSION 'FAIL [A-Za-z0-9_.-]+:' on the converted programs that print FAIL lines, and (MG-979 only) the five added dry-run names. The command line is not part of the snapshot. Nothing else may differ.
+DIFF research.r6_e04 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e08 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e11 FAIL_REGULAR_EXPRESSION: added
+DIFF research.r6_e32 FAIL_REGULAR_EXPRESSION: added
+ADDED research.r6_e04_dry_run (outside the $-anchored snapshot regex; the bounded real-binary part split out of the old test, converted dry run)
+ADDED research.r6_e08_dry_run (same)

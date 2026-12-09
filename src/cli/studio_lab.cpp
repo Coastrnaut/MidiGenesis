@@ -646,8 +646,12 @@ void addLabCommand(Registry& r) {
                 {{{"studio", "lab", "arm", "--arm", "A0", "--prompt", "A calm piano piece in D minor at 80 bpm", "--seed", "7", "--json"}, 0,
                   "the A0 arm: constraint set, MIDI sha256 and manifest"},
                  {{"studio", "lab", "arm", "--arm", "Z9", "--prompt", "x", "--seed", "1", "--json"}, 2, "an unknown arm is a usage error"}}));
+    // chore C57: the transform enum is every transform the plant facade accepts (labcmd::plantTransformNames()).
+    std::string transforms;
+    for (const auto& t : labcmd::plantTransformNames()) transforms += std::string(transforms.empty() ? "" : ", ") + "\"" + t + "\"";
     addRow(r, "lab plant", "plant one R6-018 transform into a song (--song F --transform T --level L --seed N) and print its labels", true, cmdPlant,
-           info(kSongProps + ", \"transform\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32}, \"level\": " + wholeSchema("1..4") +
+           info(kSongProps + ", \"transform\": {\"type\": \"string\", \"enum\": [" + transforms +
+                    "], \"description\": \"a motif transform (R6-018), or a whole-song copy type: exact (the song unchanged) or section_transplant (one section's notes and chords copied over another section)\"}, \"level\": " + wholeSchema("1..4") +
                     ", \"song_id\": {\"type\": \"string\", \"minLength\": 1, \"maxLength\": 64}, \"out\": " + file("output song (.mgproj or .mid)") +
                     ", \"labels_out\": " + file("label document output (JSON)") + ", \"overwrite\": {\"type\": \"boolean\"}",
                 "[\"song\", \"transform\", \"level\"]",
@@ -655,7 +659,9 @@ void addLabCommand(Registry& r) {
                     "transform": {"type": "string"}, "level": {"type": "integer"}, "seed": {"type": "integer"}, "output_sha256": {"type": "string"},
                     "labels": {"type": "array", "items": {"type": "object", "required": ["type", "track", "bar", "beat"], "properties": {"type": {"type": "string"}, "track": {"type": "string"}, "bar": {"type": "integer"}, "beat": {"type": "integer"}}}}, "label": {"type": "object"}}})js",
                 {}, "read",
-                {{{"studio", "lab", "plant", "--song", "{song}", "--transform", "nosuch", "--level", "1", "--seed", "1", "--json"}, 2,
+                {{{"studio", "lab", "plant", "--song", "{song}", "--transform", "exact", "--level", "1", "--seed", "1", "--out", "{outdir}/copy.mgproj", "--json"}, 0,
+                  "an exact copy of the song as a project file (the input of album add-track --song)"},
+                 {{"studio", "lab", "plant", "--song", "{song}", "--transform", "nosuch", "--level", "1", "--seed", "1", "--json"}, 2,
                   "an unknown transform is a usage error"}}));
     addRow(r, "lab detect", "run the R6-019 all-voices motif finder or the R6-016 development detector on a song for a motif (planted labels or a track window)",
            false, cmdDetect,

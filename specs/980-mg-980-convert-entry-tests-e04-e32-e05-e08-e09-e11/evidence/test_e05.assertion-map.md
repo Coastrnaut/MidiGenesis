@@ -1,4 +1,4 @@
-old: tests/r6/e05/test_e05.py assertions: 22 new: tests/r6/e05/test_e05.cpp
+old: tests/r6/e05/test_e05.py assertions: 23 new: tests/r6/e05/test_e05.cpp
 guard: old=if(Python3_EXECUTABLE) new=if(TARGET mg_evidence)
 
 Subject: `mg_evidence entry describe|step|analyze --entry E05` (subprocess), fed recorded run folders written call by
@@ -10,6 +10,7 @@ a planted run folder with the same plants.
 
 | old line | old assertion (message or condition) | group | new id | kind |
 |---|---|---|---|---|
+| 46 | `def check(self, *a)` stub of the old fake studio (now: no assertion, fake studio removed; kRetired in test_e05.cpp, MG-980 T037) | sizes | E05-sim-046 | equivalent |
 | 94 | "E05 sizes: 12 invalid and 6 valid classes, 50 items each, p0 0.05" (new: the constants read through `entry describe` (CLASSES, PER_CLASS, P0) instead of module attributes) | sizes | E05-001 | equivalent |
 | 99 | "SC-001 items identical on rerun" (new: `entry step items` twice instead of make_items twice) | generator | E05-002 | equivalent |
 | 100 | "900 items, 600 invalid" | generator | E05-003 | exact |

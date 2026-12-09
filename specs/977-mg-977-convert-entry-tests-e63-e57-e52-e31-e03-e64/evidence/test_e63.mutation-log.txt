@@ -1,0 +1,7 @@
+case e63-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-3 kind=mutation old=fail new=fail agree=yes
+case e63-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=6

@@ -1,0 +1,26 @@
+{
+  "arc_template": "classic-v1",
+  "bible": {
+    "harmonic_signature": "",
+    "keys": [
+      "C major",
+      "G major"
+    ],
+    "motifs": [
+      {
+        "mgl": "MOTIF G3 R G3 A3 B3 A3 G3 D3; RHYTHM 1/8 1/8 1/8 1/8 1/8 1/8 1/8 1/8",
+        "name": "RIFF"
+      }
+    ],
+    "palette": [],
+    "tempo_band": {
+      "max": 180,
+      "min": 60
+    }
+  },
+  "concept": "C59 E32 fixture: an intended-reuse negative pair under the declared bible of E32's positive album (the RIFF motif of album-dup.json, masked where it occurs)",
+  "margin": 0.05,
+  "schema": "mg.album/1",
+  "title": "E32 intended-reuse pair",
+  "tracks": []
+}

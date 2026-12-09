@@ -1,0 +1,8 @@
+# MG-976 map-lint with -DCASES=test_eNN.mutation-cases.txt (tests/harness/mutation_driver.cmake; NEW_SOURCE = tests/r6/eNN/test_eNN*.cpp), e6bf4484f
+test_e02: assertion map: OK rows=36 declared=36 
+test_e06: assertion map: OK rows=31 declared=31 
+test_e17: ERROR group calls: no inverted-condition case calls-inv-<n> in specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43/evidence/test_e17.mutation-cases.txt   assertion map: FAILED 1 defect(s) in 
+test_e29: assertion map: OK rows=39 declared=39 
+test_e43: ERROR group calls: no inverted-condition case calls-inv-<n> in specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43/evidence/test_e43.mutation-cases.txt   assertion map: FAILED 1 defect(s) in 
+test_e59: assertion map: OK rows=35 declared=35 
+# The only uncovered groups are the calls groups of e17 and e43, the exclusions of amendments/002.md (the tried E43 calls-inv-1 disagreed: mg_evidence does not check a recorded call's config; gap reported); every other group has an inversion case.
