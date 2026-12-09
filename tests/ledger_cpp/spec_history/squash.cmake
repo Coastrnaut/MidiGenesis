@@ -2,6 +2,7 @@
 # `--squash`, with the branch ref then deleted, is cited at a commit that is no longer an ancestor; verify refuses it
 # although the object is still in the local store. An ordinary merge keeps the citation reachable.
 #   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER squash.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 

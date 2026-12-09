@@ -1,6 +1,7 @@
 # governance.r8_spec_history_missing (MG-1003, R8F02-AC05): a feature whose spec_path never existed in history, or exists
 # only untracked, blocks the pre-deletion audit with a remedial line; no commit is guessed; null spec_path is counted.
 #   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER missing.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 

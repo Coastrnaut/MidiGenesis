@@ -1,6 +1,7 @@
 # governance.r8_spec_history_shallow (MG-1003, R8F02-AC03): in a depth-1 clone that lacks the cited commit, ordinary
 # ledger queries work without history and verify reports the commit unavailable (never a pass); nothing is fetched.
 #   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir> -DSOURCE_ROOT=<this checkout>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER shallow.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 

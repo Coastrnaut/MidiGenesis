@@ -2,6 +2,7 @@
 # an ordinary ancestor are cited at the exact commit with per-record SHA-256 digests and read back byte-identical after
 # the folder left the tree; a wrong commit, path or digest is refused with the feature id.
 #   -DMG_LEDGER=<mg_ledger> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER citation.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
