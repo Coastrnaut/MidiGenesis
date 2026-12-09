@@ -76,3 +76,18 @@ preflight cuts n, `--prompts n` and the aisong list end at Pn.
     counts as failed and is never resent.
 - Stage 2: n is the largest in the fixed brief order whose cost, at 2x the measured per-cell maximum of every arm
   (with C's second sample), fits the remaining balance less 1.00 USD (row 33), capped at 30.
+
+### Arm C lines and the pre-brief check (sent to the lead, 2026-12-09)
+
+```
+RV aisong --provider claude --model claude-opus-5-5 --share research --cap 99.320934 --effort medium --timeout 600 --repo C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769 --brief-id P00n --hints yes --seed 1 --checkpoint O/04-c-P00n/checkpoint.jsonl --keep-copy O/songs --out O/04-c-P00n
+```
+
+- The lines carry no `--dry-run`, and the defaults stay: `--max-calls` 32 and `--max-tokens` 8192. A real aisong has no
+  run-level worst-case refusal; the wire guard checks each request before sending (real_validation.cpp:413, 2921-2923).
+- Before each brief, with nothing in flight:
+  - room = 99.320934 minus the research share's committed amount from `spend-total`;
+  - threshold = 2 x the largest measured C cost so far (charged USD from that brief's result.json or wire log), or
+    5.00 before the first.
+  - Start the brief only if room >= threshold. Log room, threshold and the decision.
+- A brief cut by a refused request is failed and is never resent, and its charged cost counts in the maximum.
