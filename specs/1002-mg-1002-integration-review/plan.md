@@ -1,113 +1,55 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Integration review (MG-1002)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1000-1004-governance` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A read-only `cmake -P` review script, `cmake/integration_review.cmake`, compares a candidate branch with its base under
+a JSON review file: files outside the allowed paths (AC05), drift since a pin and whether the base is merged (AC01),
+restricted-history ancestors and unauthorized or missing cherry-picks (AC03). It runs only read-only git commands. Three
+CTest drivers under `tests/governance/r8/` build disposable repositories in the build tree. AC02, AC04 and AC06 are a
+runbook draft for the lead.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.28 script language (`cmake -P`), git CLI (read-only subcommands)
+**Primary Dependencies**: git (rev-parse, merge-base, rev-list, diff --name-status, log --format, cherry), CMake string(JSON)
+**Storage**: none; the review file is JSON read with string(JSON)
+**Testing**: CTest drivers (cmake -P) creating disposable repositories under `${CMAKE_BINARY_DIR}`
+**Target Platform**: Windows x64 (record), Linux and macOS (portable CMake; no shell)
+**Project Type**: repository tooling (governance)
+**Performance Goals**: none beyond the CTest timeout (each driver well under 120 s on small fixtures)
+**Constraints**: never updates refs, pushes, fetches, deletes or writes the work tree or objects of the reviewed repo;
+no network; no Python; disposable repos set a local identity only
+**Scale/Scope**: one candidate per run; fixtures of under 20 commits
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+- I Native toolchains: CMake script and git, portable to all three platforms. PASS
+- II Local-first, offline: local git only, no fetch or network. PASS
+- III Modular: new script and a new test folder; the registration goes in the group's globbed batch file
+  (tests/repo_check/batches/r8-g1.cmake), not in tests/governance/CMakeLists.txt (S11 is MG-1004's first). PASS
+- IV MIDI correctness: not touched. PASS
+- V Test-first: drivers and planted adverse cases written before the review logic (tasks order). PASS
+- VI Honest quality: informational findings never turn a blocked review into OK; no force or deletion. PASS
+- VII Provenance and licence: the authorized map carries a note per commit; no third-party content. PASS
+- Post-design re-check (after research and contracts): unchanged, all PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+cmake/integration_review.cmake                     # new: the review (cmake -P)
+tests/governance/r8/integration_common.cmake       # new: disposable repo helpers, ref snapshot before/after
+tests/governance/r8/integration_allowed_paths.cmake  # new: AC05
+tests/governance/r8/integration_ref_drift.cmake      # new: AC01
+tests/governance/r8/integration_cherry_picks.cmake   # new: AC03
+tests/repo_check/batches/r8-g1.cmake               # registrations of the three tests (group batch file)
+specs/1002-mg-1002-integration-review/runbook-draft.md  # AC02/AC04/AC06 for the lead
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the plan entry names `cmake/integration_review.cmake` and `tests/governance/r8/integration_*`;
+`tests/governance/r8/` exists from MG-1000 (S1).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
