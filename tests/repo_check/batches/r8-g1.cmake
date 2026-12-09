@@ -20,3 +20,9 @@ foreach(_ir allowed_paths ref_drift cherry_picks)
     set_tests_properties(governance.r8_integration_${_ir} PROPERTIES
         PASS_REGULAR_EXPRESSION "integration_${_ir}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance")
 endforeach()
+# MG-1003 (R8F02 step 1): static census of sources that name specs/ against tests/governance/r8/spec_readers.json
+# (complete: false until MG-1006's dynamic read trace).
+mg_add_repo_check(NAME governance.r8_spec_readers CHECK spec-readers
+    PASS_REGULAR_EXPRESSION "spec readers: OK")
+mg_add_repo_check(NAME governance.r8_spec_readers_selftest CHECK spec-readers ARGS --self-test
+    PASS_REGULAR_EXPRESSION "spec-readers self-test: OK")
