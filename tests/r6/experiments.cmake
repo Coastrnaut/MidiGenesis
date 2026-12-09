@@ -1540,8 +1540,9 @@ set_tests_properties(research.r6_e32 PROPERTIES LABELS research PASS_REGULAR_EXP
 endif()
 
 # Chore C59 (owner option A 2026-12-08): E32's registered album fixtures (tests/fixtures/r6/album-reuse, album-briefs)
-# equal their regeneration by `mg_evidence fixtures e32` byte for byte; two runs are byte-identical; planted changes
-# (one byte in pairs.json, one byte in a brief, an extra brief, a missing manifest) are caught.
+# equal their regeneration by `mg_evidence fixtures e32` byte for byte; two runs are byte-identical; C59b: the derived
+# reuse songs are their originals plus one PATCH line at different start bars, the reuse pairs distinct; planted changes
+# (one byte in pairs.json, one byte in a brief, an extra brief, a missing manifest, a second statement) are caught.
 if(TARGET mg_evidence)
 add_test(NAME research.r6_e32_fixtures
          COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${PROJECT_SOURCE_DIR}"

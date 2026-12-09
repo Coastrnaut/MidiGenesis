@@ -2803,7 +2803,7 @@
     {
       "path": "tests/fixtures/r6/album-reuse/MANIFEST.json",
       "class": "input",
-      "count": 27,
+      "count": 75,
       "why": "chore C59 (owner option A 2026-12-08): sha256 and size of every E32 album fixture written by mg_evidence fixtures e32 (album-reuse pairs and albums, album-briefs), input file integrity like the R6-004 manifest; research.r6_e32_fixtures regenerates the files and compares them byte for byte"
     },
     {
