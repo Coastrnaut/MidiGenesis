@@ -1,1 +1,0 @@
-{"ok": true, "result": {"commands": [{"id": "info", "examples": [{"args": ["studio", "info", "--input", "{song}", "--json"]}]}]}}

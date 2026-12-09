@@ -1,7 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E08", "case": "no-import", "origin": "tests/r6/r7/equiv_m6.py --entry E08 (M6 harness, fixed clock stream, planted root of development songs) scenario 0007", "root": "default", "args": ["--mode", "dry"], "overrides": {"N_HISTORIES": 30, "N_CALIBRATION": 4, "SEED": 31100000, "CAL_SEED": 31200000, "RETRY_WAIT": 0.0}, "captured_exit": 0,
- "files": [
-  {"path": "attempts.jsonl", "blob": "750c89989601c942.jsonl", "sha256": "750c89989601c9420d2218252a21dbf5defd4c935843a4f9810ec2dceff648db"},
-  {"path": "recorded/call-0001.json", "blob": "d7bb3c2230b4bcf0.json", "sha256": "d7bb3c2230b4bcf085ece83c844da34a15f38bc3991dd1fd92d8ef6f613bd98b"},
-  {"path": "recorded/index.jsonl", "index": "9f768f56c45388f3.jsonl", "sha256": "9f768f56c45388f3ed377425a69c02a8f702e5c60bcb8bf07a12b8ddbbd214ea"},
-  {"path": "steps.json", "blob": "a864d154d7248e3e.json", "sha256": "a864d154d7248e3e602bca44cb26f0307ad86f569786972656eafaf44d56ae37"}
- ]}

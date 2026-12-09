@@ -1,1 +1,0 @@
-In main-06, melody.range_usage is 0.58.

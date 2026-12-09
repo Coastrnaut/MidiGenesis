@@ -1,1 +1,0 @@
-In main-06, rhythm.density_consistency is 0.42.

@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-22 is 1.000. The harmony.chord_tone_ratio of main-22 is 0.892. The harmony.dissonance_rate of main-22 is 0.089. The harmony.cadence_strength of main-22 is 1.000. The harmony.harmonic_rhythm_regularity of main-22 is 1.000.

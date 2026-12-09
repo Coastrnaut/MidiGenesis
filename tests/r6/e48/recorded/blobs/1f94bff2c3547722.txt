@@ -1,1 +1,0 @@
-In main-04, tension.key_distance is 0.14.

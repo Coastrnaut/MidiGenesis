@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E52", "case": "support", "origin": "tests/r6/e52/test_e52_entry.py scenario support", "root": "support", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "PRIMARY_BARS": 4, "RESAMPLES": 200, "FOLLOW_BAR": 0.2, "BAR_P0": 0.8}, "captured_exit": 0, "base": "perfect",
- "files": [
-  {"path": "recorded/index.jsonl", "index": "450987b31cc01ebc.jsonl", "sha256": "450987b31cc01ebcdb115c28fceaa0b05de367774a77bfd31f8d0186c037c987"}
- ]}

@@ -1,1 +1,0 @@
-{"schema": "mg.studio.cli/1", "ok": true, "result": {"info": "fix", "provider_class": "mock", "cost_usd": 0.0, "errors_before": 1, "errors_after": 0, "outcome": "repaired", "reply_sha256": "f78883ee2eac2a03ae634fa1300ec1afb8a82a3ea6417a749c7e7e11afffa5a8"}}

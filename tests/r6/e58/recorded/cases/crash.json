@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E58", "case": "crash", "origin": "tests/r6/e58/test_e58.py capture 11", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
- "files": [
-  {"path": "recorded/call-0050.json", "blob": "e3b0c44298fc1c14.json", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
-  {"path": "recorded/index.jsonl", "index": "22fc445fdb3015f0.jsonl", "sha256": "22fc445fdb3015f02546162d9d0adba6e75d535192e4c16c3f3284735b7ed283"}
- ]}

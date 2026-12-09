@@ -1,1 +1,0 @@
-main-10 reaches 100.0% on longform.repetition_balance.

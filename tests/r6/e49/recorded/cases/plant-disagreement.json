@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "plant-disagreement", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario plant-disagreement", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0008.json", "blob": "1056f0e07b5c9322.json", "sha256": "1056f0e07b5c93228f5d45ac70b28f11585db2ae4bd57275e9b285d79e50a6c5"}
- ]}

@@ -1,1 +1,0 @@
-main-02 reaches 71.5% on texture.density_arc.

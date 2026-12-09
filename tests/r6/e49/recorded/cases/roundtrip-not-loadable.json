@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "roundtrip-not-loadable", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario roundtrip-not-loadable", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0310.json", "blob": "d27cd8665a31bdab.json", "sha256": "d27cd8665a31bdab8f28a8702810eaf714eb5dc27ccfc94354f05156b45f6e7c"},
-  {"path": "recorded/index.jsonl", "index": "224fd3bd5bf92db7.jsonl", "sha256": "224fd3bd5bf92db75f4cb5e5f5ff7ef491793a65938b95652f775ed71517d1bc"}
- ]}

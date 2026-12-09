@@ -1,1 +1,0 @@
-main-15 reaches 15.9% on tension.key_distance.

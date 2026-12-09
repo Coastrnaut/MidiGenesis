@@ -1,1 +1,0 @@
-In main-03, song.melody_fit_section_min is 1.00.

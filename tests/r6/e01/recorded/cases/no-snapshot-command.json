@@ -1,6 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "no-snapshot-command", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario no-snapshot-command", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0,
- "files": [
-  {"path": "recorded/call-0001.json", "blob": "8b85177f9197e357.json", "sha256": "8b85177f9197e357b06c393197b3493bb158af0b12ed39a081b15f7570b60fa4"},
-  {"path": "recorded/index.jsonl", "index": "a47b6e7bc34aac9a.jsonl", "sha256": "a47b6e7bc34aac9a6854233ceafbc016271074e79071715b84e0ef6cc62b6f8c"},
-  {"path": "steps.json", "blob": "057ce6f199f26d4e.json", "sha256": "057ce6f199f26d4ef6bd02fdfcd4c25b58df2aff334aa5e178fa95c47baaac8a"}
- ]}

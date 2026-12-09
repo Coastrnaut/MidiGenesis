@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "roundtrip-P2", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario roundtrip-P2", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0310.json", "blob": "352ee5b84db81060.json", "sha256": "352ee5b84db81060f69ade2107b6af820c05ecb7591e387b46212c9b927fe298"}
- ]}

@@ -1,1 +1,0 @@
-{"schema": "mg.studio.cli/1", "ok": true, "result": {"mode": "uniform", "seed": 20261205, "cases_requested": 5000, "findings": 1, "finding_list": [{"kind": "unsanitized", "stage": "format", "index": 3}], "outcome": "findings", "cases": 250, "valid": 240, "invalid": 10, "production_coverage": 0.9, "alternative_coverage": 0.8}}

@@ -1,1 +1,0 @@
-In main-24, the song.energy_curve_fit figure of 1.00 is located in EXPOSITION.

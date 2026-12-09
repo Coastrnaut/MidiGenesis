@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-21 is 0.929. The harmony.chord_tone_ratio of main-21 is 0.988. The harmony.dissonance_rate of main-21 is 0.023. The harmony.cadence_strength of main-21 is 0.000. The harmony.harmonic_rhythm_regularity of main-21 is 1.000.

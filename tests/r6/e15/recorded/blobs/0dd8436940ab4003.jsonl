@@ -1,3 +1,0 @@
-{"argv": ["midigenesis_ws", "studio", "--help"], "call": 1, "config": "release", "exit": 0, "path": "recorded/call-0001.json", "program": "midigenesis_ws", "run_id": "r1", "seq": 1, "sha256": ""}
-{"argv": ["midigenesis_ws", "studio", "info", "--input", "out/canary/songs/main-01-info.mgl"], "call": 2, "config": "release", "exit": 0, "path": "recorded/call-0002.json", "program": "midigenesis_ws", "run_id": "r1", "seq": 3, "sha256": ""}
-{"argv": ["midigenesis_ws", "studio", "info", "--input", "out/canary/songs/main-02-info.mgl"], "call": 3, "config": "release", "exit": 0, "path": "recorded/call-0003.json", "program": "midigenesis_ws", "run_id": "r1", "seq": 4, "sha256": ""}
