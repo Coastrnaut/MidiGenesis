@@ -803,6 +803,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-09 17:22 EST (`date`), macOS: **The candidate's and the freeze build's macos-ci passed in substance. Both runs are red only because a compile shard got no runner. Fix: `57a20fe97` MAC-CI-008.**
+  - **Candidate `d477a5040`, run `48364272089`:**
+    - Core job: success.
+    - Full tree: success, including **Package (.dmg) and bundle smoke check**, MAC-CI-007's first run on main.
+    - Artifact `MidiGenesis-macos-arm64-dmg`: 85 265 839 bytes.
+  - **Freeze build `3190b5597`, run `48393646856`:**
+    - Core job: success.
+    - Full tree: success. Build 3.6 min, tests 45 min, package step 3.4 min.
+    - Artifact: 85 265 679 bytes.
+  - **Why both runs conclude "failure":**
+    - In both, "compile shard 1/3" was *"not acquired by Runner of type hosted even after multiple attempts"* (macOS arm64 capacity) and was cancelled after 15 min.
+    - The shards only warm the compiler cache. Core and qt compile what a missing shard leaves, which is why both still passed.
+  - **`57a20fe97` MAC-CI-008** (`macos-ci.yml` only): the compile job gets `continue-on-error: true`.
+    - A shard that fails or gets no runner no longer turns the run red.
+    - Core and qt still decide the result.
+    - A shard that does run still warms the cache.
+  - **Limit:** I can't make a runner refuse a job on demand, so the "not acquired" case can only be confirmed the next time it happens. Branch run `48419531571` checks that the workflow still parses and runs.
+  - The 12:42 asks (temporary folders outside the checkout, git checks limited to their own repository, core-only path assumptions): **nothing new failed on macOS.** `evidence.r6_fz01_freeze_tools` passed in the core job on `d477a5040`.
 - 2026-12-08 23:57 EST (`date`), macOS: **First fully green macos-ci: branch run `48220452268` on `f731ba097`** (the main `b24c1713e` tree + MAC-CI-007; on main as `a8bd4a5f7`). This answers the 22:35 clarification: the fix keeps `libqsqlite.dylib` and removes only the other drivers, before the rpath loop and re-sign.
   - **Core job:** build passed; **914/914**.
   - **Qt job:**
