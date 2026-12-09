@@ -132,6 +132,8 @@ the evidence to keep.
 - A cherry-pick made without the recorded line is still recognised by its identical change.
 - An empty authorized map: every restricted cherry-pick is unauthorized; nothing is unpicked.
 - A merge commit on the candidate whose second parent is a restricted commit: `RESTRICTED`.
+- A candidate equal to its base (no change): `allowed paths: OK (0 files)`, `base preserved`, exit 0.
+- An `authorized_picks` entry without a note, or a pick sha that does not resolve: usage error (exit 2).
 - Refs or arguments that do not resolve: usage error, exit 2, nothing changed.
 
 ## Requirements *(mandatory)*

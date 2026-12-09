@@ -4,7 +4,7 @@
 cmake -DREPO=<repo> -DBASE=<ref> -DCANDIDATE=<ref> -DREVIEW=<review.json> -P cmake/integration_review.cmake
 ```
 
-Output lines (stdout via message(STATUS) is avoided; plain `message(NOTICE)` lines, in this order):
+Output: one line per finding through CMake `message(NOTICE ...)` (stderr; CTest captures both streams), in this order:
 - `drift: base moved <n> commits since pin <sha12>` | `drift: no pin given` | `REWRITTEN pin <sha12> (not an ancestor of the base)`
 - `base preserved` | `base not merged`
 - `SEMANTIC <path>` (0..n)
