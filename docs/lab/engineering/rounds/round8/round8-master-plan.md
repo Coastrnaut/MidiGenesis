@@ -2,6 +2,8 @@
 
 **Planning candidate for independent Claude Desktop review | 2026-12-09 | round8/refactor**
 
+**Marked independent PM review, owner compromise, speed-first order and questions for ChatGPT: §11.**
+
 ## 1. Mission and governing decisions
 
 MidiGenesis should be an enjoyable musical instrument that produces original, expressive, editable DAW-ready MIDI. A musician should be able to start an idea offline, hear it quickly, explore meaningful alternatives, protect favorite material, develop a full arrangement and import it into a DAW. Research exists to discover what makes the instrument better and turn that knowledge into repeatable improvements. Technical validity, musical diagnostics, personal enjoyment and population-level evidence are distinct.
@@ -1404,5 +1406,140 @@ Deliver APPROVE / APPROVE WITH REQUIRED CHANGES / REVISE, exact verified snapsho
 ### 10.3 Future implementation handoff (only after explicit approval)
 
 After actual X06 and owner authorization, PM reloads live refs, ledger, role rules, this reviewed plan and real Spec Kit workflow. Reconcile main only in isolated branch, allocate actual cohesive MG features with predecessor, scope, expected/negative independent cases, reviewer, parity or intentional behavior change, evidence and rollback. Full Spec Kit branch workflow and reachable historical citations before cleanup; no main push. Perform refactor-first census/baseline/resources/utilities/layout/parsers, kit foundation, musical slices with actual MIDI, test/build/hybrid migration and independent oracles, full kit and security. Every feature handback records exact SHA, spec citation, actual commands/results/attempts/artifacts, reviewer, scope and limitations, unresolved blockers and rollback in existing ledger. No pass from proposed text. Respect tokens, no holdout or paid calls. Preliminary product qualification, late approved optional features, final engineering stabilization, final Markdown F43, final integration review and separate owner merge decision. Subsequent prospective study only with qualified release and separate protocol/cost authorization; continuous dev evaluation remains reusable, not perpetual freeze.
+
+## 11. Independent PM review of the 11b22a6ef rewrite, owner compromise and questions for ChatGPT (2026-12-09)
+
+**Marked review.** This section is the Claude PM's independent review of the rewrite at `11b22a6ef545`, recorded at the owner's request. It does not rewrite §1–§10. Where it conflicts with them, the owner directions quoted in §11.1 govern. Planning only: no implementation, MG IDs, paid calls, holdout access, deletion or main merge.
+
+**Snapshot reviewed:** round8/refactor `11b22a6ef545`, main `3190b5597e03` (the RC1 candidate) and research/paper `a3c34cad1c20`.
+
+**Evidence and its limits:**
+- Source inspection at the candidate, plus file counts.
+- Per-test timings from the candidate gate log MG-963/20261209T185826Z (2,007 tests; build-release 57 s; test-release 2,257 s wall at `-j 24`).
+- No build, test run, DAW session or listening was done for this review. Every saving below is an estimate until R8F27 measures it.
+
+**Verdict: APPROVE WITH REQUIRED CHANGES.**
+
+### 11.1 Owner direction (PM session, 2026-12-09 ~15:30 EST, verbatim)
+
+"compromise about 50% and mark your review, also prioritize getting the tests speed and build time fixed first so development moves faster. figuure out what can be done about the slow tests, can we retire them, what is the plan, consider this mark your review and think of other questions for chagpt to review. the goal is to create an excellent musical instrument in c++ for others to enjoy, think of how this can be achieved to create awesome import ready midi files for song creation."
+
+How this section applies it:
+- About half of the review's recommendations are **adopted** as required changes (§11.3).
+- The other half are **proposed** for ChatGPT to weigh, and are not adopted (§11.4).
+- Test speed and build time become the **first engineering work after X06** (§11.2). This is still refactor-first, starting with the part of the system that slows every other change.
+
+### 11.2 Speed first: what makes the gate slow and the plan to fix it
+
+**Measured on the candidate gate:** tests, not compilation, dominate. The warm Release build took 57 s; the tests took 2,257 s wall. Summed test-seconds by family:
+
+| Family | Tests | Test-seconds | Share | What it protects |
+|---|---|---|---|---|
+| research.r6_e* (RC1 entry dry runs) | 76 | ~4,640 | ~31% | that the 42 RC1 entries run; each step starts real programs through the experiment runner |
+| research.r7_equiv_* | 64 | ~3,710 | ~25% | that the C++ ports equal the retired Python (a one-time migration proof) |
+| research.r7_runner_slim | 1 | 447 | 3% | the slim runner against the pre-MG-963 runner (one-time) |
+| governance.r6_* and r7_* | 208 | ~2,310 | ~15% | a mix of real safety checks, oracle parity and document/path/hash policing |
+| governance.temp_leak | 1 | 271 | 2% | that tests leave no temp files; it re-runs about 18 other tests to check this |
+| cli | 300 | ~1,220 | ~8% | product CLI behavior (one process per test) |
+| core | 514 | ~630 | ~4% | product core |
+
+- The critical path is set by single long tests: `r7_equiv_e15` takes 991 s, and six tests take about 450 s each (`r6_e15_entry_1..4`, `r6_e04`, `r7_runner_slim`).
+- Shrinking compiled units (the 42 entry files in mg_evidence) helps the build, but it is not where gate time goes.
+
+**Can they be retired? Mostly yes, after X06, in three tiers.** Nothing changes before X06: the RC1 candidate is frozen, and test registration is a build input.
+
+| Tier | Action | Suites | Condition | Estimated effect |
+|---|---|---|---|---|
+| A. Move out of the default gate | Relabel into the research-qualification preset (reversible), then delete in R8F24/F31 once replaced | research.r7_equiv_*, research.r6_e*, research.r7_runner_slim | X06 signed off; the candidate gate MG-963 is the last full run of record; each suite gets a disposition row (invariant protected, where it now lives, last commit) approved by research | ~8,800 test-seconds (~59%) leave the default gate; critical path falls from 991 s to ~271 s |
+| B. Keep the check, make it cheap | Rewrite as a native or in-process test with one real process-boundary case kept | temp_leak (check leftovers once in a cleanup fixture after the suite, no reruns), journal kill points x4 (~360 s), stats and theory parity (small golden subset in the gate, full parity in the research preset), repo_check self-tests | The same assertions and mutation groups, mapped before and after | Critical path falls to about 100–150 s |
+| C. Retire document policing | R8F03 classification: keep safety, oracle and test-honesty checks; retire path, text and hash checks on documents that are being removed | the policing part of governance.r6_/r7_ | Critical readers migrated first (R8F02/F07) | Several hundred test-seconds, plus less churn on every document edit |
+
+**Survivors that must be kept** as small native tests before Tier A is deleted:
+- E08 kill/restart and no duplicate send;
+- E17/E43 call configuration and program provenance;
+- E42 pair fields;
+- E51/E52 oracle consumers;
+- attempt lineage and artifact hashing;
+- one representative end-to-end dry run per runner path.
+
+**Target:** the full gate goes from ~45 min to roughly 10–15 min wall, and the developer feedback loop (`ctest` on affected labels) to a few minutes. Both are estimates; R8F27 measures before and after on the same host, with clean and warm builds.
+
+**Build time.** Warm builds are already fast with sccache. The remaining work:
+1. Split `MIDIGENESIS_BUILD_TESTS` into product, test and research-tool options, so a product or developer build does not compile mg_evidence (109 units) or research-only targets.
+2. Move `real_validation` out of the `mg_qt_tests` test program into its own small paid-run program. Today's freeze had to add the test program to what it builds and fingerprint the Qt Multimedia libraries it loads.
+3. Measure configure time (39 s, plus 7 s for core) and the incremental rebuild after a leaf `.cpp` or header edit.
+4. Measure the cold build once, so the sccache benefit is known rather than assumed.
+
+**Speed-first phase order (replaces the phase-4 placement of early F27 work):**
+1. X06.
+2. R8F01/F02 (only what the speed work needs).
+3. R8F05/F06 census and timing baseline (per-family test-seconds, critical path, configure, warm/cold/leaf rebuild).
+4. Tier A relabel, then the build option split.
+5. Tiers B and C.
+6. Measure again.
+7. The rest of refactor-first (§2.2 phase 2A onward).
+
+### 11.3 Adopted as required changes (owner compromise, about half)
+
+| # | Change | Reason |
+|---|---|---|
+| A1 | Speed-first phase as in §11.2, including Tier A right after X06 | Tests dominate; every later feature waits on the gate |
+| A2 | Resolve the selection contradiction. R8F03-AC03/AC04 and R8F26-AC01..03 assume a dependency cache, while §4.1 and R8F27 say there is no selection cache engine. Selection uses a map from paths to existing CTest labels, with a full-run fallback when unsure; rewrite those cases accordingly | They cannot both hold |
+| A3 | Correct the code facts in §1.3, R8F14 and R8F20 (see the notes below the table) | Avoids building what exists and fixing what is not broken |
+| A4 | Paid execution gets its own small program (R8F39/F46), not the Qt test program | See item 2 of the build-time list in §11.2 |
+| A5 | Before the $400 study registers its primary, run a free native pilot of B vs C on development briefs and measure how often the arms disagree. If both nearly always succeed (disagreement under ~10% of briefs), choose blinded preference or the continuity measure as primary | A ceiling-level technical endpoint cannot separate the arms |
+| A6 | Start the development corpus with 9 briefs, then expand by need: the five MIDI-for-Ableton genres (lo-fi, pop, R&B, rock, trap), DEV-07 (3/4), DEV-20 (7/8), DEV-23 (imported chords) and DEV-24 (imported hook) | Covers the main genres, meter edge cases and user-owned material at a small cost |
+
+Code facts for A3:
+- **The "partial change across tracks" defect does not occur in the current callers.** `StudioDocument::apply` (src/gui/document.cpp:342) edits a copy and commits only on success, and `variant_jobs.cpp:347` regenerates on a copy. Keep a function-level contract test; this is not a defect fix.
+- **The overlap defect is real.** `regenerateRegion` (src/generators/edit.cpp:127) keeps locked notes inside the region and notes that start before it and sustain into it, then adds new notes with no same-pitch overlap check.
+- **Alternatives already exist** (`variant_jobs`, `compare_dock`, `candidate_decisions_panel`), and so do motif transforms (`motif_transforms.cpp`). R8F20 and R8F16 are audit-and-extend work.
+- **The kit's named-operation layer largely exists.** `GeneratorRegistry::builtin().run(strategy, input, seed)` plus the existing metrics, behind a thin adapter, gives data-only comparisons over the existing strategies with no new C++.
+
+### 11.4 Proposed but not adopted: for ChatGPT to weigh
+
+| # | Proposal | Trade-off |
+|---|---|---|
+| P1 | Refactor subsystem by subsystem, starting each subsystem's music work right after its own refactor (order: evidence/kit, then generators/edit, export/DAW, analysis, arrangement), instead of one global phase 2A | First musical results come weeks earlier; more interleaving to manage |
+| P2 | Contracts 33 → about 30: drop R8F38 (network research utility, no musical value), fold R8F36 into R8F43, merge R8F05 with R8F06 | Less scope and overhead; literature lookups stay manual |
+| P3 | Keep the 270 acceptance IDs as a traceability index only. Features select cases by protected behavior; retired subjects get one-line dispositions; rewrite the merged cases too vague to test (several R8F26/F28 rows) | Less ceremony; needs care not to drop unique variants |
+| P4 | Retire specs by triage: a feature that passed and still has tests → its requirement lives in the tests plus one line in the reference doc; a retired subject → Git history; only unclear cases get a person's review | Makes the cut from 1,095 Markdown files (934 under docs/lab), 2,837 files under docs/ and 1,143 spec folders to under 40 feasible |
+| P5 | Move curated default first-song recipes per genre (Q11, R8F19) early, seeded from the RC1 and MIDI-for-Ableton outputs | The default song is the biggest lever on first impressions |
+| P6 | Drop drag-to-DAW instead of keeping it as a late option | Standard file export works in every host; drag adds platform risk |
+
+### 11.5 Import-ready MIDI: what "awesome" should mean (input for ChatGPT)
+
+The instrument succeeds when a producer drags the file into a DAW, assigns instruments and keeps working. Proposed export profile, to be checked against the real hosts in R8F22:
+- SMF format 1, a fixed PPQ (480 or 960), tempo, time signature and key at tick 0, and section markers;
+- one named track per role, with one instrument per track and stable channel assignment;
+- drums on channel 10 with a GM mapping, and an optional Ableton Drum Rack layout;
+- bar-aligned start with leading silence preserved, and loop and section lengths in whole bars;
+- per-section clips and per-track stems with a common origin;
+- clean note pairing, with no overlapping same-pitch notes and no hanging notes;
+- expression written as velocity and optional CC1/CC11 and pitch bend only when declared, with a "quantized, plain" export option for producers who add their own feel.
+
+Musical levers likely to matter most per engineering week, for ChatGPT to rank:
+- bass/kick and role coordination;
+- section contrast and transitions (fills, pickups, drops);
+- motif recurrence and development;
+- voice leading and chord voicing spread;
+- velocity shape and accents;
+- groove templates per genre;
+- meaningful alternatives that differ in feel, not only in notes.
+
+### 11.6 Questions for ChatGPT's next review
+
+1. Check the §11.2 tier assignment test by test. Which invariants in research.r6_e*, r7_equiv_*, r7_runner_slim, governance.r6_/r7_ and temp_leak must survive, and what is the smallest native replacement for each? Is any suite wrongly placed in Tier A?
+2. Is the speed-first phase correctly ordered against R8F01/F02, R8F03 reader migration and R8F31 retirement? What is the earliest safe point to relabel Tier A after X06?
+3. What exactly should R8F27 measure first (configure, warm/cold/leaf rebuild, per-family test-seconds, critical path, token wait), and what realistic full-gate and feedback-loop targets follow from the numbers in §11.2?
+4. Should the build option split be three options (product, tests, research tools) or two? Which targets belong in each?
+5. Weigh P1–P6 and recommend which to adopt.
+6. Propose the concrete import-ready export profile (§11.5) and the host checks that prove it in Ableton Live (Windows) and REAPER. Which defaults differ by host (drum mapping, markers, PPQ, CC)?
+7. Rank the musical levers in §11.5 by expected benefit to musicians per engineering week, and name the first three kit experiments that would test them on the 9-brief corpus.
+8. What makes the first offline song enjoyable within a minute: which default recipes per genre, and what should a musician hear first?
+9. Is the kit adapter over `GeneratorRegistry` enough for data-only experiments, or which operations (edit, arrange, export, evaluate) need native operation IDs from the start?
+10. Is the A5 pilot rule the right safeguard for the study's primary, and what primary would you choose if technical success hits a ceiling?
+11. Should expressive data (micro-timing, CC, bends) be on or off by default for DAW users, and how should the "quantized, plain" option be exposed?
+12. Which acceptance cases and contracts can be cut without losing anything a musician would notice?
 
 End of planning candidate. No execution, spending, deletion, integration or publication authorized by this text.
