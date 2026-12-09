@@ -66,6 +66,7 @@ edits, runs no registered mode, and never opens, lists, hashes or searches out/r
 - [ ] The registered-song test audit is repeated on the candidate delta. No test asserts or prints an outcome of a
   registered unit (song x registered seed x registered condition). Hits are classified as inputs, simulated, off-list
   seed (a paper limitation line) or exposure (a row).
+- [ ] The MG-976..982 repack (owner "Repack before the gate"): per entry, the old per-blob files at f373e05e9 (14,538) equal the decoded blobs.jsonl at the candidate by (path, sha256), and the manifests still resolve.
 - [ ] The committed recorded captures (tests/r6/*/recorded, tests/evidence) on the candidate: no real outcome of a
   registered unit.
 - [ ] Holdout custody events: assessed privately with the PM only, never in a committed text.
