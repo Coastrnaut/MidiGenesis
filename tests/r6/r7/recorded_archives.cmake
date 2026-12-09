@@ -12,6 +12,7 @@
 #   check every file against the manifest's sha256 on every load.
 # mg_r6_recorded_extract_all(ROOT <repo root> BINARY_DIR <build root>): every row of the archive list.
 # Usable from configure and from cmake -P (governance.r7_recorded_archives plants a tampered copy).
+cmake_minimum_required(VERSION 3.25)
 include_guard(GLOBAL)
 
 function(mg_r6_recorded_extract)

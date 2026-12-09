@@ -217,6 +217,7 @@
         "skills_executables.cmake",
         "thin_wrappers_test.cmake",
         "fixture_regeneration.cmake",
+        "recorded_archives_check.cmake",
         "residual_python.cmake",
         "runner_slim.cmake",
         "evidence_slim.cmake",
