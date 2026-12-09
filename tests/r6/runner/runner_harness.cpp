@@ -726,7 +726,8 @@ int caseWrongBuild(const Env& env) {
     { Planted pl(env, binsOpts(true, true));
       removeTree(pl.binRoot / "release");
       fs::create_directories(pl.binRoot / "core-release");
-      refusedWrongBuild(rep, pl, "missing configuration folder", "configuration folder release missing"); }
+      // MG-769 amendment 001 (FZ-01 F2): without the release folder the frozen mg_evidence is missing, refused first
+      refusedWrongBuild(rep, pl, "missing configuration folder", "a registered run takes only the frozen"); }
     { Planted pl(env, binsOpts(true, false));
       const fs::path recp = pl.root / "docs/lab/engineering/rounds/round6/evidence-build.json";
       JsonValue doc = readJson(recp);

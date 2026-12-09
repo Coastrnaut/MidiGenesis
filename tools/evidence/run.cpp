@@ -117,10 +117,60 @@ bool secretLike(const std::string& name, const std::string& value) {
     return value.rfind("sk-", 0) == 0 || value.find("Bearer ") != std::string::npos;
 }
 
+// The recorded environment never names the home directory (FR-008, no machine path of the user in a manifest): every
+// occurrence of it, with either separator (case-insensitive on Windows), becomes "~".
+std::string withoutHome(std::string value) {
+    const auto home = mg::platform::getEnv(mg::platform::kWindows ? "USERPROFILE" : "HOME");
+    if (!home || home->size() < 3) return value;
+    std::string h = *home;
+    while (h.size() > 1 && (h.back() == '/' || h.back() == '\\')) h.pop_back();
+    auto fold = [](std::string s) {
+        for (char& c : s) {
+            if (c == '\\') c = '/';
+            if (mg::platform::kWindows && c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        }
+        return s;
+    };
+    const std::string fh = fold(h);
+    std::string folded = fold(value);
+    for (std::size_t at = folded.find(fh); at != std::string::npos; at = folded.find(fh, at + 1)) {
+        value.replace(at, fh.size(), "~");
+        folded.replace(at, fh.size(), "~");
+    }
+    return value;
+}
+
+// True when text holds an absolute path: a drive letter (C:\ or C:/) not inside a word, or a rooted or UNC path
+// (/x, \\host) at the start of a token (the run_rendering and RN-017 rule: no written run file holds one).
+bool holdsAbsolutePath(const std::string& s) {
+    auto alnum = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
+    auto alpha = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); };
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (alpha(s[i]) && (i == 0 || !alnum(s[i - 1])) && i + 2 < s.size() && s[i + 1] == ':' &&
+            (s[i + 2] == '\\' || s[i + 2] == '/'))
+            return true;
+        const bool tokenStart = i == 0 || std::string_view(" \t\r\n\"'=([,").find(s[i - 1]) != std::string_view::npos;
+        if (tokenStart && (s[i] == '/' || (s[i] == '\\' && i + 1 < s.size() && s[i + 1] == '\\')) && i + 1 < s.size())
+            return true;
+    }
+    return false;
+}
+
+// A recorded environment value: the home folder as "~"; a value that still holds an absolute path is recorded as
+// "sha256:<hex>" of the value, so a change between runs shows and no machine path is written (FR-008).
+mg::Json pathFact(const std::string& value) {
+    const std::string v = withoutHome(value);
+    return mg::Json(holdsAbsolutePath(v) ? "sha256:" + sha256(v) : v);
+}
+
 mg::Json runEnvironment(const fs::path& root, const std::string& python) {
     mg::Json env = mg::Json::object();
     const auto [path, version] = pythonIdentity(python);
-    env["python_interpreter"] = path;  // F5
+    // F5: the interpreter as a path fact plus the sha256 of its executable (identity without a machine path)
+    env["python_interpreter"] = path.isString() ? pathFact(path.asString()) : path;
+    std::optional<std::string> pySha;
+    if (path.isString()) pySha = fileSha256(pathFromUtf8(path.asString()));
+    env["python_interpreter_sha256"] = pySha ? mg::Json(*pySha) : mg::Json();
     env["python_version"] = version;
     env["python_isolated"] = mg::Json(true);  // the analysis step always starts with -I
     const ProcResult crlf = runGit(root, {"config", "--get", "core.autocrlf"});
@@ -129,7 +179,7 @@ mg::Json runEnvironment(const fs::path& root, const std::string& python) {
     env["gitattributes_sha256_on_disk"] = attrs ? mg::Json(*attrs) : mg::Json();
     for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM", "PYTHONDONTWRITEBYTECODE"}) {
         const auto v = mg::platform::getEnv(k);
-        env[std::string("env_") + k] = v ? mg::Json(*v) : mg::Json();
+        env[std::string("env_") + k] = v ? pathFact(*v) : mg::Json();
     }
     mg::Json drives = mg::Json::object();
     drives["root"] = mg::Json(pathToUtf8(fs::absolute(root).root_name()));
@@ -153,7 +203,7 @@ mg::Json runEnvironment(const fs::path& root, const std::string& python) {
             ++withheld;
             continue;
         }
-        vars[name] = mg::Json(value);
+        vars[name] = pathFact(value);
     }
     env["variables"] = vars;  // MG_* and MIDIGENESIS_*, credential-like ones withheld (name and value)
     env["variables_withheld"] = mg::Json(static_cast<std::int64_t>(withheld));

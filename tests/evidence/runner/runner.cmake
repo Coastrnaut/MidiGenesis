@@ -218,13 +218,21 @@ function(plant_preflight case root bin argsvar)
     else()
         message(FATAL_ERROR "r7_runner: unknown case ${case}")
     endif()
+    git_commit("${root}")
+    # MG-769 amendment 001 (FZ-01 F3): the record on disk names this case's frozen folder. The planted commit stays the
+    # pinned tree (the .cpp and .py sides differ in that path only), so the record is marked skip-worktree and git
+    # status stays clean; both runners read the record from disk.
     set(_rec "${root}/docs/lab/engineering/rounds/round6/evidence-build.json")
-    if(args MATCHES "--bin-root" AND EXISTS "${_rec}")  # the record names this case's frozen folder (FZ-01 F3)
+    if(args MATCHES "--bin-root" AND EXISTS "${_rec}")
         file(READ "${_rec}" _t)
         string(JSON _t SET "${_t}" bin_root "\"${bin}\"")
         file(WRITE "${_rec}" "${_t}\n")
+        execute_process(COMMAND "${GIT}" -C "${root}" update-index --skip-worktree
+                                "docs/lab/engineering/rounds/round6/evidence-build.json" RESULT_VARIABLE _sw OUTPUT_QUIET ERROR_QUIET)
+        if(NOT _sw EQUAL 0)
+            message(FATAL_ERROR "r7_runner: skip-worktree failed in ${root}")
+        endif()
     endif()
-    git_commit("${root}")
     if(dirty)
         file(WRITE "${root}/untracked.txt" "planted\n")
     endif()

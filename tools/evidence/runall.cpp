@@ -362,10 +362,13 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
     std::map<std::string, mg::Json> produced;
     produced["plan"] = planOut;
     std::vector<std::string> bins;
-    if (a.binRoot) bins = {"--bin-root", pathToUtf8(fs::absolute(*a.binRoot).lexically_normal())};
-    if (a.binRoot && a.cleanroomRecord)
-        bins.insert(bins.end(), {"--cleanroom-record", pathToUtf8(fs::absolute(*a.cleanroomRecord).lexically_normal())});
-    else bins = {"--dev-bin", pathToUtf8(fs::absolute(*a.devBin).lexically_normal())};
+    if (a.binRoot) {
+        bins = {"--bin-root", pathToUtf8(fs::absolute(*a.binRoot).lexically_normal())};
+        if (a.cleanroomRecord)
+            bins.insert(bins.end(), {"--cleanroom-record", pathToUtf8(fs::absolute(*a.cleanroomRecord).lexically_normal())});
+    } else {
+        bins = {"--dev-bin", pathToUtf8(fs::absolute(*a.devBin).lexically_normal())};
+    }
     SelfcheckOptions so;
     so.devBin = a.devBin;
     so.binRoot = a.binRoot;

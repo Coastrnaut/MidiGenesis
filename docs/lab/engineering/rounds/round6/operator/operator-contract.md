@@ -105,7 +105,8 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
    Before each run, check the .autonomy evidence-build records against their hashes from the freeze. The holdout is
    checked only through MG-776's own verification.
 5. The run manifest's run_environment block records the per-run environment:
-   - the Python path, version and -I;
+   - the Python interpreter (home as `~`, any other absolute path only as a sha256), its executable sha256,
+     version and -I;
    - TEMP/TMP and the drive layout;
    - QT_QPA_PLATFORM;
    - the MG_* and MIDIGENESIS_* names and values, never a key- or token-like one.
