@@ -123,7 +123,7 @@ if(Python3_EXECUTABLE)
                      "-DSRC=${CMAKE_CURRENT_LIST_DIR}/runner" "-DREPO=${PROJECT_SOURCE_DIR}" "-DPYTHON=${Python3_EXECUTABLE}"
                      "-DGIT=${GIT_EXECUTABLE}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r6_fz01_freeze_tools"
                      -P "${CMAKE_CURRENT_LIST_DIR}/freeze_tools/freeze_tools.cmake")
-    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900
+    set_tests_properties(evidence.r6_fz01_freeze_tools PROPERTIES LABELS evidence TIMEOUT 900 RUN_SERIAL TRUE
                          PASS_REGULAR_EXPRESSION "fz01_freeze_tools: OK")
 endif()
 add_test(NAME evidence.r7_endpoint_poller COMMAND mg_evidence_poll self-test)
