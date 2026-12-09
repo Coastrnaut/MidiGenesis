@@ -127,7 +127,7 @@ mg::Json runEnvironment(const fs::path& root, const std::string& python) {
     env["git_core_autocrlf"] = crlf.rc == 0 ? mg::Json(strip(crlf.out)) : mg::Json();
     const auto attrs = fileSha256(root / ".gitattributes");
     env["gitattributes_sha256_on_disk"] = attrs ? mg::Json(*attrs) : mg::Json();
-    for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM"}) {
+    for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM", "PYTHONDONTWRITEBYTECODE"}) {
         const auto v = mg::platform::getEnv(k);
         env[std::string("env_") + k] = v ? mg::Json(*v) : mg::Json();
     }
@@ -214,6 +214,7 @@ Outcome runEntryCommand(const Args& a) {
     // the driving tree's state before writing anything
     const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
     const ProcResult status = runGit(root, {"status", "--porcelain"});
+    const IgnoredStatus ignored = registered ? ignoredTreeStatus(root) : IgnoredStatus{};  // FZ-02 safeguard 2
     const std::optional<std::string> drivingCommit = head.rc == 0 ? std::optional<std::string>(strip(head.out)) : std::nullopt;
     const bool drivingClean = status.rc == 0 && strip(status.out).empty();
     fs::path out;
@@ -311,7 +312,7 @@ Outcome runEntryCommand(const Args& a) {
         return readJson(root / pathFromUtf8(kEvidenceBuildFile));
     };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
-    po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out};
+    po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out, ignored.rc, ignored.out};
     const Preflight pf = runPreflight(root, po);
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {

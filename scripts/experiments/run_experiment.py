@@ -19,6 +19,10 @@ mg_evidence is found by --evidence-bin DIR, MG_EVIDENCE, the --dev-bin / --bin-r
 trees; absent: exit 3. Contracts: specs/666-mg-666-preregistered-experiment-runner/contracts/runner-cli.md and
 specs/963-mg-963-slim-run-experiment-and-studio/contracts/slim-wrappers.md.
 """
+import sys
+
+sys.dont_write_bytecode = True  # MG-769 amendment 001: no __pycache__ in a run-of-record worktree (FZ-02 safeguard 2)
+
 import argparse
 import builtins
 import csv
@@ -30,7 +34,6 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 import traceback
 from pathlib import Path
 

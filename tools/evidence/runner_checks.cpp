@@ -262,6 +262,13 @@ bool numericMargin(const std::string& s) {
 
 }  // namespace
 
+IgnoredStatus ignoredTreeStatus(const fs::path& root) {
+    std::vector<std::string> args = {"status", "--porcelain", "--untracked-files=all", "--ignored", "--"};
+    for (const char* p : kInputClassPaths) args.emplace_back(p);
+    const ProcResult r = runGit(root, args);
+    return {r.rc, r.out};
+}
+
 Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     const std::string eid = upper(o.entry);
     if (!entryIdOk(eid))
@@ -286,6 +293,11 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         t.headOut = head.out;
         t.statusRc = status.rc;
         t.statusOut = status.out;
+        if (registered) {
+            const IgnoredStatus ig = ignoredTreeStatus(root);
+            t.ignoredRc = ig.rc;
+            t.ignoredOut = ig.out;
+        }
     }
     const std::optional<std::string> commit = t.headRc == 0 ? std::optional<std::string>(strip(t.headOut)) : std::nullopt;
     const bool clean = t.statusRc == 0 && strip(t.statusOut).empty();
@@ -416,6 +428,12 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         } else if (!clean) {
             steps.add("clean_tree", "fail", treeState);
             return refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree");
+        } else if (t.ignoredRc != 0 || !strip(t.ignoredOut).empty()) {
+            // MG-769 amendment 001 (FZ-02 safeguard 2): ignored or untracked files under the input classes
+            const std::string listed = strip(t.ignoredOut);
+            const std::string first = t.ignoredRc != 0 ? "git status failed" : listed.substr(0, listed.find('\n'));
+            steps.add("clean_tree", "fail", "ignored or untracked files under the input classes: " + first);
+            return refusal("dirty_tree", "ignored or untracked files under the input classes (" + first + ")");
         } else {
             steps.add("clean_tree", "pass", pyOpt(commit));
         }

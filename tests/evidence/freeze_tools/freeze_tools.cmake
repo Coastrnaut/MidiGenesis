@@ -9,6 +9,9 @@
 #   F4  `mg_evidence run step evidence`: registered state without a release folder is a StepError; dry falls back.
 #   F5  `mg_evidence run` (dry, planted) records run_environment (Python path and version, autocrlf, MG_* names) and
 #       never a planted *KEY* or *TOKEN* variable.
+#   S2  safeguard 2: with PYTHONDONTWRITEBYTECODE unset by the caller, the F5 dry run (it imports the planted analysis)
+#       records PYTHONDONTWRITEBYTECODE=1 and leaves no __pycache__ under scripts/; a planted ignored __pycache__ under
+#       scripts/ makes the registered preflight and a registered run refuse dirty_tree.
 #   (a) `evidence.py build-freeze --check-only` on the dev checkout answers its verdict and builds nothing.
 # Writes only below WORK. Never a real freeze, never out/, never a registered input.
 #   cmake -DEXE=<mg_evidence> -DSTANDIN=<stand-in CLI> -DSRC=<tests/evidence/runner> -DREPO=<repo> -DPYTHON=<py>
@@ -206,6 +209,29 @@ preflight("bin-root other than the record's" "${WORK}/f3/copy/release/mg_evidenc
 file(REMOVE "${B3}/release/mg_evidence_poll${EXT}")
 preflight("poller missing" "${B3}/release/mg_evidence${EXT}" 7 "mg_evidence_poll missing in" --bin-root "${B3}")
 
+# ---- safeguard 2: an ignored leftover under an input class (a planted __pycache__) is refused, never ignored ----
+set(R2 "${WORK}/s2/root")
+set(B2 "${WORK}/s2/bin")
+plant("${R2}" "${B2}")
+file(WRITE "${R2}/.gitignore" "__pycache__/\n")
+execute_process(COMMAND "${GIT}" -C "${R2}" add .gitignore OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND ${CMAKE_COMMAND} -E env GIT_AUTHOR_NAME=planted GIT_AUTHOR_EMAIL=planted@example.invalid
+                        GIT_COMMITTER_NAME=planted GIT_COMMITTER_EMAIL=planted@example.invalid
+                        "${GIT}" -C "${R2}" commit -q -m ignore OUTPUT_QUIET ERROR_QUIET)
+set(R3_SAVED "${R3}")
+set(R3 "${R2}")
+math(EXPR n "${n} + 2")
+preflight("safeguard 2 clean planted tree passes" "${B2}/release/mg_evidence${EXT}" 0 "\"outcome\": \"pass\"" --bin-root "${B2}")
+file(WRITE "${R2}/scripts/experiments/e03/__pycache__/analysis.cpython-312.pyc" "planted")
+preflight("safeguard 2 planted __pycache__ under scripts/ refused" "${B2}/release/mg_evidence${EXT}" 7
+          "ignored or untracked files under the input classes" --bin-root "${B2}")
+execute_process(COMMAND ${NOENV} "${B2}/release/mg_evidence${EXT}" run --entry E03 --root "${R2}" --bin-root "${B2}"
+                        --python "${PYTHON}" --runner "${RUNNER}" --clock 2026-12-08T00:00:00Z
+                RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+string(FIND "${so}${se}" "dirty_tree" at)
+check("rc EQUAL 7 AND NOT at EQUAL -1" "safeguard 2 registered run with a planted __pycache__ refused dirty_tree: ${rc} ${so} ${se}")
+set(R3 "${R3_SAVED}")
+
 # ---- research ruling (b): E26 arm B's clean-room bin-root, accepted only through the parent's record (argv) ----
 file(WRITE "${WORK}/cleanroom_record.py" [=[
 import hashlib, json, sys
@@ -312,7 +338,9 @@ step_case(dry any fallback)
 # ---- F5 and safeguards 2/5: the run_environment record of a dry planted run ----
 set(R5 "${WORK}/f5/root")
 plant("${R5}" "${WORK}/f5/bin")
-execute_process(COMMAND ${CMAKE_COMMAND} -E env MG_FZ_PLANTED_API_KEY=plantedsecret1 MG_FZ_PLANTED_TOKEN=plantedsecret2
+# PYTHONDONTWRITEBYTECODE is unset here (CTest sets it for every test): mg_evidence must set it itself
+execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=PYTHONDONTWRITEBYTECODE
+                        MG_FZ_PLANTED_API_KEY=plantedsecret1 MG_FZ_PLANTED_TOKEN=plantedsecret2
                         MIDIGENESIS_FZ_PLANTED_PLAIN=plantedvisible
                         "${EXE}" run --entry E03 --root "${R5}" --dev-bin "${WORK}/f5/bin/release" --python "${PYTHON}"
                         --runner "${RUNNER}" --clock 2026-12-08T00:00:00Z
@@ -334,7 +362,14 @@ if(EXISTS "${man}")
     check("s1 EQUAL -1 AND s2 EQUAL -1 AND s3 EQUAL -1" "safeguard 5 a planted *KEY*/*TOKEN* variable is not recorded")
     string(JSON wh ERROR_VARIABLE e5 GET "${m}" run_environment variables_withheld)
     check("wh GREATER_EQUAL 2" "safeguard 5 withheld count: ${wh} ${e5}")
+    string(JSON bc ERROR_VARIABLE e6 GET "${m}" run_environment env_PYTHONDONTWRITEBYTECODE)
+    check("bc STREQUAL \"1\"" "safeguard 2 PYTHONDONTWRITEBYTECODE=1 recorded: ${bc} ${e6}")
 endif()
+# safeguard 2: the dry run imported the planted analysis (scripts/experiments/e03/analysis.py) and left no cache
+file(GLOB_RECURSE caches LIST_DIRECTORIES true "${R5}/scripts/*__pycache__*" "${R5}/scripts/*.pyc")
+check("caches STREQUAL \"\"" "safeguard 2 no __pycache__ under scripts/ after a dry run: ${caches}")
+string(FIND "${so}${se}" "planted analysis" ran)
+check("NOT ran EQUAL -1 OR EXISTS \"${R5}/out/r6-dry/E-03/result.json\"" "safeguard 2 the planted analysis ran: ${so} ${se}")
 
 list(FILTER failures EXCLUDE REGEX "^$")
 list(LENGTH failures nf)

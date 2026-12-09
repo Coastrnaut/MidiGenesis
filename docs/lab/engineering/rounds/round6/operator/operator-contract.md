@@ -88,7 +88,12 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
 
 1. Run each run of record from its own detached worktree at the freeze SHA. Never merge, build or edit there.
 2. Before and after each run, in that worktree:
-   - `git status --porcelain --untracked-files=all` prints nothing for the input classes;
+   - `git status --porcelain --untracked-files=all --ignored -- <class paths>` prints nothing. Ignored files count:
+     a `__pycache__` is a leftover, never skipped. Before the run, the runner itself refuses `dirty_tree` on any line
+     under scripts/ or tests/fixtures/;
+   - no bytecode cache: mg_evidence sets PYTHONDONTWRITEBYTECODE=1 for every Python child, in every mode. This applies
+     to every run of record and every dev rehearsal. The run manifest records it as
+     `run_environment.env_PYTHONDONTWRITEBYTECODE`. Never pass -B instead;
    - `git diff --quiet <freeze SHA> -- <class paths>` passes;
    - note core.autocrlf and the .gitattributes hash (the run manifest's run_environment block records both);
    - hash the machine-consumed docs as on-disk bytes, and compare them with the hashes taken at the freeze.

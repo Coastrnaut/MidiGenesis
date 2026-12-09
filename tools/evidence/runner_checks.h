@@ -29,9 +29,22 @@ struct PreflightOptions {
     struct Tree {
         int headRc = 0, statusRc = 0;
         std::string headOut, statusOut;
+        // MG-769 amendment 001 (FZ-02 safeguard 2), registered runs only: ignoredTreeStatus() before anything is written
+        int ignoredRc = 0;
+        std::string ignoredOut;
     };
     std::optional<Tree> tree;
 };
+
+// MG-769 amendment 001 (FZ-02 safeguard 2): `git status --porcelain --untracked-files=all --ignored -- <paths>` over
+// the code-enforced input-class paths (kInputClassPaths). A registered run refuses dirty_tree unless it prints nothing,
+// so an ignored leftover such as a __pycache__ under scripts/ is refused, never ignored.
+inline constexpr const char* kInputClassPaths[] = {"scripts", "tests/fixtures"};
+struct IgnoredStatus {
+    int rc = 0;
+    std::string out;
+};
+IgnoredStatus ignoredTreeStatus(const fs::path& root);
 
 // The preflight report (schema mg.evidence.preflight/1); exit 0 pass, 7 refused. Usage errors and an unreadable
 // experiments file throw EvidenceError (2, 3).
