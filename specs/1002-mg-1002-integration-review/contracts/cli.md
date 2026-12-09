@@ -13,7 +13,7 @@ Output: one line per finding through CMake `message(NOTICE ...)` (stderr; CTest 
   when there are no blocking cherry-pick findings and a restricted ref is given
 - last line: `integration review: OK (<summary>)` or `integration review: BLOCKED (<blocking codes>)`
 
-Exit codes: 0 OK, 1 BLOCKED (message(FATAL_ERROR) after printing), 2 usage error (`integration review: usage: <why>`).
+Exit codes: 0 OK, 1 BLOCKED (`cmake_language(EXIT 1)` after printing), 2 usage error (`integration review: usage: <why>`).
 Side effects: none on the reviewed repository (no ref, index, work tree or object change; no fetch, push or delete).
 
 CTest: governance.r8_integration_allowed_paths, governance.r8_integration_ref_drift,
