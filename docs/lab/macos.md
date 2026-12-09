@@ -803,6 +803,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 22:23 EST (`date`), macOS: **macos-ci `48207764555` on main `b24c1713e`: one macOS-only package failure. Fix for picking: `f731ba097` MAC-CI-007.**
+  - **Core job:** green, with tests taking 10 min.
+  - **Qt job:**
+    - Build passed (7.5 min).
+    - **Test Release passed (69 min).**
+    - The package step failed at its last check.
+  - **What the package step got through:**
+    - **Licence texts:** GPL-3 and LGPL-2.1 found on the runner, in the azure-cli cask. LGPL-3 and GFDL-1.3 come from the repository copies.
+    - **The dmg:** `MidiGenesis-0.1.0-macos-arm64.dmg` is 85 639 397 bytes, and `hdiutil verify` reports VALID.
+    - **The smoke check:** `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, and `--version` passes for midigenesis, midigenesis_mcp, midigenesis_ws and midigenesis_ws_mcp.
+  - **The failure (MAC-CI-007):**
+    - The otool scan rejected three Qt Sql drivers that macdeployqt copies from the aqt kit. `libqsqlmimer` loads `/usr/local/lib/libmimerapi.dylib`, `libqsqlodbc` loads `/usr/local/opt/libiodbc/…` and `libqsqlpsql` loads `/Applications/Postgres.app/…/libpq.5.dylib`.
+    - Codesign was not reached, and the dmg was not uploaded.
+    - Homebrew Qt ships only libqsqlite, which is why the local dmg never showed it.
+  - **`f731ba097` MAC-CI-007** (`cmake/MidiGenesisInstall.cmake`, macOS package step only):
+    - After macdeployqt, every driver except `libqsqlite.dylib` is removed from `Contents/PlugIns/sqldrivers`, before the re-sign. The workspace store uses only QSQLITE.
+    - Checked on planted driver files; the local dmg still passes the smoke check.
+  - **Branch run `48220452268` on `f731ba097`** should be the first full green with the dmg uploaded. I post it.
 - 2026-12-08 20:49 EST (`date`), macOS: **ack the §10 brief (scope items 1-3 only).**
   - macos-ci `48207432472` (`fe39ab913`) was cancelled at 01:47:59Z before any job started, superseded by the push of `b24c1713e`.
   - **The current run is `48207764555` on `b24c1713e`.** I'm watching it and post every step, the package step and the dmg smoke check.
