@@ -1,0 +1,6 @@
+
+## Residual census run on slot-2 (feat/mg-981-982-close, main b24c1713e), 2026-12-08 EST (evidence/targeted-tests.txt)
+# governance.r7_residual_python: Passed. Its planted self-test runs first (a complete entry passes; a planted site in neither the residual file nor the map fails and is reported), then the census:
+r7_residual_python: OK checks=4 converted=34 pending=0
+Baseline rows of this feature (docs/lab/round7/residual-python-baseline.md): e65 1 site (119, `BRIEFS` set), counted in converted=34 with its site accounted for (RS-003 passes). e34, e35, e36, e41 and e46 have no baseline site (`0 | none | -`): they hold no module-attribute set or internal analysis call, so the census has nothing to check for them and none is pending (pending=0). All six entries are converted (E35 is not parked).
+The planted literal-assignment residual (RS-002: a site in neither the residual file nor the map) is reported as a problem, so the self-test passes.
