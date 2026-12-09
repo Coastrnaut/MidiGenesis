@@ -1,0 +1,9 @@
+# governance.r7_residual_python, slot-5 branch feat/mg-979-980-close (main c31358faa merged), 2026-12-08 ~21:30 EST
+# ctest (through the test token): research run build/s5-t1.log: governance.r7_residual_python Passed
+# command: cmake -DROOT=<slot> -DWORK=<scratch> -P tests/r6/runner/residual_python.cmake
+r7_residual_python: OK checks=4 converted=34 pending=0
+# converted includes the six MG-980 entries: e04 (9 sites), e32 (4), e05 (4), e08 (6), e09 (1), e11 (7), each site
+# named unneeded in its evidence/test_eNN.assertion-map.md or kept in tests/r6/e04/residual_e04.py; pending 0.
+# Planted residual (evidence/residual-plant.cmake, on a copy; repository untouched): see evidence/residual-plant.txt
+FAIL RS-003: e05: baseline site at line 999 is neither in the residual file nor marked unneeded
+residual-plant: OK (the planted e05 site 999 is reported; exit 1)

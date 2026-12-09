@@ -1,0 +1,3 @@
+# planted: e05 baseline row + line 999 (PER_CLASS = 3), check run on a copy
+FAIL RS-003: e05: baseline site at line 999 is neither in the residual file nor marked unneeded
+residual-plant: OK (the planted e05 site 999 is reported; exit 1)
