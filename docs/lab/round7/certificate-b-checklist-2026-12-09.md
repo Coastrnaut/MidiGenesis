@@ -87,3 +87,15 @@ edits, runs no registered mode, and never opens, lists, hashes or searches out/r
 
 - [ ] Section B is written with every item classified, any global blocker named, the SHA stated and the date and time
   in EST. Engineering's certificate A and the PM's certificate C are on the same SHA.
+
+## Additions after slot-8's report (2026-12-09)
+
+- [ ] `mg_evidence reproduce`: run_environment is VOLATILE. The report names it as excluded and prints both
+  environment records with every differing field, and toolchain and ucrtbase differences feed the
+  reproduction-rules §3 cause labels.
+- [ ] A per-run runbook check: each run of record's run_environment equals the freeze record's for compiler,
+  CMAKE_MAKE_PROGRAM, python and -I, ucrtbase and PYTHONDONTWRITEBYTECODE. TEMP inside a repository is refused.
+- [ ] slot-8 fixes (566ff5437 and the E90 follow-up): safeguard-5 order, deviations.cpp committedAt `git log` guarded,
+  E90 dry-path rev-parse/status guarded, each with a GIT_TRACE planted test; the reproduce `__pycache__` case.
+- [ ] Manifest changes limited to run_environment (new), scripts_r6_sha256 and cleanroom_record (E26 arm B only);
+  runner_version unchanged.
