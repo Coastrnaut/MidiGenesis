@@ -100,6 +100,8 @@ after-X06 rule reported as live before X06).
 - `.autonomy/evidence/` paths in the MG-769 record are local only (gitignored): their absence is not a defect
   (existing repository rule); the committed records under docs/lab/engineering/rounds/round6/ are required.
 - Duplicate rule ids in the matrix: refused.
+- The matrix file is missing or is not valid JSON: both checks exit 2 (input error) with the path; `freeze-pass`
+  never treats a missing matrix as "no successor".
 - `--phase` missing: both phases are evaluated and printed.
 
 ## Requirements *(mandatory)*
@@ -132,6 +134,13 @@ after-X06 rule reported as live before X06).
   every acceptance scenario, registered as CTest tests `governance.r8_freeze_pass`, `governance.r8_freeze_pass_selftest`,
   `governance.r8_authority_matrix` and `governance.r8_authority_matrix_selftest`.
 - **FR-011**: Both checks MUST be read-only, start no process, use no network, and never read `out/` or the holdout.
+  No provider path exists here, so the consent, no-resend, no-silent-switch and privacy rules are not engaged; the
+  checks print no secrets (they read no credential file).
+- **FR-012**: Exit codes for both checks: 0 accepted (including pending or blocked MG-769 and a pending PM sign-off),
+  1 defects found, 2 input error (ledger, tasks list or matrix unreadable, MG-769 absent).
+- **FR-013**: Evidence of a run is the CTest log of the four tests: each passes only on its final OK line
+  (`freeze pass: OK`, `authority matrix: OK`, `<check> self-test: OK`), and the ledger record of this feature names
+  the gate manifest that holds those logs.
 
 ### Key Entities
 
