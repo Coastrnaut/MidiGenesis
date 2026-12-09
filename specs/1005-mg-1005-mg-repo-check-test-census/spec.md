@@ -11,6 +11,29 @@
 (OD-R8-10/15 every-test audit record), §6 R8F05 and acceptance R8F05-AC02 and R8F05-AC05, §12.1(5) (census tool).
 Planning note `F05-whole-repo-census.md` on `round8/plan-g1-census` (folded in here; not copied to permanent docs).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Which columns make up a row's fingerprint, so that a re-run with new timings does not drop a valid sign-off?
+  → A: The fact columns that describe what the test is and how it runs: name, config, platform, registration,
+  command, runner, labels and every property column, environment and named files, Python use. Revision, timing
+  columns, family size, needs_review and the review columns are excluded. A timing change alone never drops sign-off.
+- Q: How does the census learn each listing's configuration, platform and the input revision? → A: From arguments:
+  `--list <config>=<platform>=<file>` (repeatable; platform `windows`, `linux` or `macos`) and one `--revision
+  <sha>` per run; the CMake driver passes `git rev-parse HEAD`. A missing revision is an input error (exit 2).
+- Q: Which directory names does the inventory exclude before descent? → A: A fixed list: `.git`, `.claude`, `build`,
+  `node_modules`, any directory whose name starts with `r6-holdout` (covers `out/r6-holdout` and copies), and the
+  whole `out` directory at the checkout root (it holds paid-run outputs). The list is in the scope log header; roots
+  must be relative and inside the checkout.
+- Q: Where does the census write, and does it ever write into the repository? → A: Only into `--out <dir>` (required
+  for a census run): `census.tsv`, `summary.txt`, `scope.log`. The CTest registration writes under the build tree.
+  Committing a reviewed census copy is a later lead step, not this tool.
+- Q: What makes a row "critical" for the second-reviewer rule? → A: A non-empty `safety_group` review column carried
+  over from the previous census (set by a reviewer). The tool never infers criticality from names.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One census row per registered test and configuration (Priority: P1)
@@ -152,8 +175,8 @@ after the switch.
 ### Edge Cases
 
 - A listing file that is not json-v1 (no `tests` array, wrong `kind`) is an input error (exit 2), not an empty census.
-- A listing whose declared revision (`--revision`) differs from another listing's revision in the same run is
-  refused (exit 2): one census, one input revision.
+- A run without `--revision`, a `--list` value without both `=` separators, or an unknown platform is refused
+  (exit 2): one census, one input revision.
 - A timing file of unknown format: the timing kind is `unknown`; a test absent from a timing file gets `unknown`, never
   zero.
 - A backtrace index out of range in the listing: the registration column shows `unresolved-backtrace` and the row is
@@ -168,8 +191,9 @@ after the switch.
 
 ### Functional Requirements
 
-- **FR-001**: The census MUST read one or more CTest json-v1 listings, each tagged with a configuration name and a
-  platform, and MUST start no process (listings are produced by a separate CMake driver).
+- **FR-001**: The census MUST read one or more CTest json-v1 listings given as `--list <config>=<platform>=<file>`
+  with one `--revision <sha>` per run, and MUST start no process (listings are produced by a separate CMake driver).
+  It writes only into `--out <dir>` (`census.tsv`, `summary.txt`, `scope.log`).
 - **FR-002**: The census MUST write one tab-separated row per test and configuration with the fixed column set of the
   Key Entities section, in a stable order (configuration, then test name), with a header line naming the schema
   `mg.test_census/1`.
@@ -189,15 +213,16 @@ after the switch.
   sha256 digest of the sorted row keys.
 - **FR-009**: The census MUST refuse a duplicate test name within one configuration and report a duplicate label on
   one test (exit 1).
-- **FR-010**: With `--previous`, review columns MUST carry over only to rows whose fingerprint (sha256 of the reviewed
-  fact columns) is unchanged; changed rows lose reviewer columns and are marked `needs-review=changed`; added and
+- **FR-010**: With `--previous`, review columns MUST carry over only to rows whose fingerprint (sha256 of the fact
+  columns named in Clarifications; timing, revision and review columns excluded) is unchanged; changed rows lose reviewer columns and are marked `needs-review=changed`; added and
   removed names MUST be listed.
 - **FR-011**: The census MUST mark rows `needs-review` as `changed`, `added`, `uncertain` (unknown timing, unresolved
   command or backtrace) or `critical` (a reviewer-set safety/mutation group); it MUST report a defect when a row has
   a disposition without reviewer 1, or is changed/critical/uncertain with a disposition but no reviewer 2. It MUST
   never write a reviewer name itself.
 - **FR-012**: With `--inventory-root <rel>` (repeatable), the census MUST walk only those roots inside the checkout,
-  never follow links or reparse points, never descend into `out/r6-holdout` or the other excluded names, record
+  never follow links or reparse points, never descend into the excluded names (Clarifications: `.git`, `.claude`,
+  `build`, `node_modules`, `r6-holdout*`, root `out`), record
   inaccessible directories without reading them, and write every exclusion, non-followed link and inaccessible path
   to the scope log.
 - **FR-013**: A root outside the checkout (absolute elsewhere or containing `..`) MUST be refused with exit 2.
