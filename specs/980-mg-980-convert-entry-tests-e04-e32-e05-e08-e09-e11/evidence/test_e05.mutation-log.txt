@@ -1,0 +1,16 @@
+case e05-base kind=baseline old=pass new=pass agree=yes
+case passes-40-plant kind=mutation old=fail new=fail agree=yes
+case passes-two-plant kind=mutation old=fail new=fail agree=yes
+case catalog-plant kind=mutation old=fail new=fail agree=yes
+case mixed-plant-1 kind=mutation old=fail new=fail agree=yes
+case mixed-plant-2 kind=mutation old=fail new=fail agree=yes
+case mixed-plant-3 kind=mutation old=fail new=fail agree=yes
+case mixed-plant-4 kind=mutation old=fail new=fail agree=yes
+case sizes-inv-1 kind=mutation old=fail new=fail agree=yes
+case generator-inv-1 kind=mutation old=fail new=fail agree=yes
+case primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case secondary-inv-1 kind=mutation old=fail new=fail agree=yes
+case catalog-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=15
