@@ -12,6 +12,21 @@
 reset) test operator conduct and move to runbook text drafted for the lead (master plan amendment: "They move to the
 runbook"). Files: `cmake/integration_review.cmake` (new), `tests/governance/r8/integration_*`.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible lead default.
+
+- Q: In what form does the lead give the allowed paths, the pin, the restricted ref and the authorized cherry-picks? →
+  A: One JSON review file (`mg.r8.integration/1`: `allowed_paths`, `pin`, `restricted_ref`, `authorized_picks` with
+  `sha` and `note`) named on the command line; base and candidate refs are arguments.
+- Q: How is a cherry-pick recognised when the picker did not record the `cherry picked from` line? → A: By change
+  equivalence (the same patch as a restricted commit, as `git cherry` reports it) as well as by the recorded line; a
+  picked restricted commit counts as picked either way.
+- Q: Is `base not merged` checked when no pin is given? → A: Yes; the base tip must always be an ancestor of the
+  candidate before integration. Only the drift count and the `SEMANTIC` list need a pin.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A feature branch with a file outside its allowed paths is blocked (Priority: P1)
@@ -114,6 +129,7 @@ the evidence to keep.
 - An allowed-paths entry ending in `/` covers that folder; any other entry is one exact file.
 - A file renamed from an allowed into a disallowed path counts as a change of the disallowed path.
 - A cherry-pick trailer naming a commit that does not exist in the repository: `UNAUTHORIZED <sha>`.
+- A cherry-pick made without the recorded line is still recognised by its identical change.
 - An empty authorized map: every restricted cherry-pick is unauthorized; nothing is unpicked.
 - A merge commit on the candidate whose second parent is a restricted commit: `RESTRICTED`.
 - Refs or arguments that do not resolve: usage error, exit 2, nothing changed.
@@ -122,8 +138,9 @@ the evidence to keep.
 
 ### Functional Requirements
 
-- **FR-001**: The review MUST take the repository, the base ref, the candidate ref, an allowed-paths list, and
-  optionally a pinned snapshot, a restricted ref and an authorized cherry-pick map; it MUST NOT update any ref, push,
+- **FR-001**: The review MUST take the repository, the base ref, the candidate ref and a review file
+  (`mg.r8.integration/1`: required `allowed_paths`; optional `pin`, `restricted_ref`, `authorized_picks`); a review
+  file that is missing, not JSON, of another schema or with an empty `allowed_paths` is a usage error (exit 2); it MUST NOT update any ref, push,
   delete, fetch, or write to the repository's working tree or object store.
 - **FR-002**: Allowed paths (R8F04-AC05): every file changed between the merge base of base and candidate and the
   candidate, outside the allowed paths, MUST be reported `OUTSIDE <path>`; any such file blocks (exit 1).
@@ -134,9 +151,10 @@ the evidence to keep.
   (informational).
 - **FR-005**: Restricted history (R8F04-AC03): every commit reachable from the restricted ref and not from the base that
   is an ancestor of the candidate MUST be reported `RESTRICTED <sha>` (exit 1).
-- **FR-006**: Cherry-picks: every candidate commit (not on the base) carrying `(cherry picked from commit <sha>)` whose
-  source is not in the authorized map MUST be reported `UNAUTHORIZED <sha>` (exit 1); authorized sources not picked are
-  reported `UNPICKED <sha>` (informational).
+- **FR-006**: Cherry-picks: a restricted commit (on the restricted ref, not on the base) counts as picked when a
+  candidate commit records `(cherry picked from commit <sha>)` for it or carries the same change (patch equivalence).
+  A picked restricted commit not in the authorized map, or a recorded source not on the restricted ref, MUST be
+  reported `UNAUTHORIZED <sha>` (exit 1); authorized commits not picked are reported `UNPICKED <sha>` (informational).
 - **FR-007**: Output ends with one summary line `integration review: OK (...)` or `integration review: BLOCKED (...)`;
   exit 0 OK, 1 blocked, 2 usage error.
 - **FR-008**: Tests MUST build disposable repositories under the build tree only, never touch this repository's refs,
