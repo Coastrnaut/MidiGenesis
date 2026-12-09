@@ -221,7 +221,7 @@ std::vector<std::string> checkReview(const std::string& text, const Register& re
         errs.push_back("ERROR " + where + ": Evidence status lacks the marker sentence '" + kMarker + "'");
     static const std::regex headRow(R"(^\|\s*(-+|Provider))");
     static const std::regex fupRow(R"(^\|\s*F\d+\s*\|)");
-    static const std::regex mgRe(R"(\bMG-\d{3}\b)");
+    static const std::regex mgRe(R"(\bMG-(?:\d{3}|[1-9]\d{3})\b)");  // three- or four-digit ids (chore 2026-12-09)
     int rows = 0;
     for (const auto& ln : splitLines(get("## Data recipients")))
         if (ln.rfind("|", 0) == 0 && !std::regex_search(ln, headRow, std::regex_constants::match_continuous)) ++rows;

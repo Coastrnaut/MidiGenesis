@@ -261,7 +261,7 @@ std::vector<std::string> checkMarkdown(const py::Value& data, const std::string&
         if (!seen.count(sid)) errs.push_back("ERROR register.md: source " + sid + " missing from Markdown register");
     for (const auto& sid : seen)
         if (!known.count(sid)) errs.push_back("ERROR register.md: unknown source " + sid + " not in the JSON register");
-    static const std::regex row(R"(^\| (MG-\d{3}) \|)");
+    static const std::regex row(R"(^\| (MG-(?:\d{3}|[1-9]\d{3})) \|)");  // three- or four-digit ids (chore 2026-12-09)
     std::set<std::string> rows;
     for (const auto& ln : r274::splitNl(md)) {
         std::smatch m;

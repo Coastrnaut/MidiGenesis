@@ -171,7 +171,7 @@ std::set<std::string> sourceIds(const std::string& s) {
 }
 
 bool hasMg(const std::string& s) {
-    static const std::regex rx(R"(\bMG-\d{3}\b)");
+    static const std::regex rx(R"(\bMG-(?:\d{3}|[1-9]\d{3})\b)");  // three- or four-digit ids (chore 2026-12-09)
     return std::regex_search(s, rx);
 }
 

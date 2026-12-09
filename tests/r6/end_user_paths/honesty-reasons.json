@@ -15,6 +15,7 @@
       "id": "oracle-and-ledger-programs",
       "programs": [
         "mg_ledger.exe",
+        "mg_mgid_test.exe",
         "mg_oracle_smf.exe",
         "mg_oracle_stats.exe",
         "mg_oracle_tempo_map.exe",
@@ -64,6 +65,7 @@
         "baseline_negative.cmake",
         "bind_diff.cmake",
         "bind_start_failure.cmake",
+        "four_digit.cmake",
         "build_token_test.cmake",
         "regen_generated.cmake",
         "no_std_distributions.cmake",
