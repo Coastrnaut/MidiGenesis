@@ -181,6 +181,16 @@ foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accoun
     set_tests_properties(governance.r8_${_r8_test} PROPERTIES
         PASS_REGULAR_EXPRESSION "${_r8_driver}.cmake: all [0-9]+ cases ok" TIMEOUT 1800 LABELS "governance;ledger_cpp")
 endforeach()
+# MG-1003 (R8F02-AC01 citation, AC02 squash, AC03 shallow, AC05 missing): reachable spec history on disposable
+# repositories under the build tree (the shallow driver copies the live ledger and reads the live plan, never writes them)
+foreach(_sh citation squash shallow missing)
+    add_test(NAME governance.r8_spec_history_${_sh}
+        COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DSOURCE_ROOT=${PROJECT_SOURCE_DIR}"
+                "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/r8_spec_history_${_sh}"
+                -P "${_mg_ledger_dir}/spec_history/${_sh}.cmake")
+    set_tests_properties(governance.r8_spec_history_${_sh} PROPERTIES
+        PASS_REGULAR_EXPRESSION "${_sh}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance;ledger_cpp")
+endforeach()
 add_test(NAME governance.r8_ledger_four_digit
     COMMAND ${CMAKE_COMMAND} "-DMG_LEDGER=$<TARGET_FILE:mg_ledger>" "-DPYTHON=${Python3_EXECUTABLE}"
             "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/ledger_cpp/four_digit"
