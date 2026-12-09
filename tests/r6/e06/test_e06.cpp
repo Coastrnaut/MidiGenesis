@@ -12,6 +12,7 @@
 // with the test-mode override CASE_IDS (the old SIZES edit gave 44 pairs, 10 adjacent locks-on per principal; the
 // n = 400 run becomes the 300 frozen adjacent locks-on pairs). No studio process runs. Offline only, never of record.
 //   mg_core_tests r6_e06 --mg-evidence EXE --repo DIR --work DIR [--mutate e06_<group>-inv-<n>]
+#include "files.h"
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -642,7 +643,11 @@ MG_TEST_MAIN_ARGS(r6_e06, int argc, char** argv) {
                                   g_mutate == "e06_offline-inv-1" ? "json" : "ssl"})
                 if (names.count(m)) banned += std::string(" ") + m;
             c.check(banned.empty() && names.count("json"), "E06-24", "no network or process module imported:" + banned);
-            c.check(contains(py, "[\"lock\", \"remove\", \"--kind\", \"region\", \"--lock\", str(lock_id), \"--allow-lock-override\"]"), "E06-25",
+            // Mutation run: `--mutate e06_calls-inv-1` drops the flag from the call, as the old side's mutated oracle does.
+            std::string calls = py;
+            for (std::size_t at; g_mutate == "e06_calls-inv-1" && (at = calls.find(", \"--allow-lock-override\"]")) != std::string::npos;)
+                calls.erase(at, std::string(", \"--allow-lock-override\"").size());
+            c.check(contains(calls, "[\"lock\", \"remove\", \"--kind\", \"region\", \"--lock\", str(lock_id), \"--allow-lock-override\"]"), "E06-25",
                     "the step list's lock remove passes --allow-lock-override");
         }
         // ---- block 7: the experiment registration is unchanged (freeze check on the repository)
@@ -650,6 +655,16 @@ MG_TEST_MAIN_ARGS(r6_e06, int argc, char** argv) {
         c.check(fz.code() == 0, "E06-FRZ", "freeze check: " + fz.brief());
     } catch (const std::exception& ex) {
         c.check(false, "E06-EXC", std::string("exception: ") + ex.what());
+    }
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(repo / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        c.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E06-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        c.check(false, "E06-B8", std::string("frozen.json unreadable: ") + ex.what());
     }
     return c.finish();
 }

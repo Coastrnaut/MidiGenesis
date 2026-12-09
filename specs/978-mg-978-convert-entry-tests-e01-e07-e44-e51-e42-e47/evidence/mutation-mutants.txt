@@ -1,0 +1,53 @@
+# MG-978 T030 mutation cases (specs/976-.../evidence/entry-mutation-run.cmake): per entry one baseline (and one for
+# the dry run), one inverted planted input per assertion-map group (`<group>-inv-<n>`) and further planted cases. Old
+# side: a copy of the old test (or of its oracle export) with one planted literal changed; new side: the same change
+# through --case-alias (the recorded run of the matching planted scenario), --plant-override (the same constant through
+# the test overrides) or --mutate (a named planted change of the converted test). Both sides must pass the baselines and
+# fail every mutation. The e01, e07, e44, e51 and e42 lines carry the cases of test_eNN.mutations.txt
+# (tests/r6/r7/entry_mutation_run.cmake) in this file's form. The `sim` groups and the E42 dry run have no line:
+# amendments/003.md gives the reason per group.
+# entry|case id|kind|target|old file|from|to|new arguments
+e01|e01-base|baseline|test||||
+e01|settings-inv-1|mutation|test|oracle:scripts/experiments/e01/analysis.py|N_SEEDS = 3|N_SEEDS = 2|--plant-override N_SEEDS=2
+e01|identical-inv-1|mutation|test|test|res, sim, tables = run()|res, sim, tables = run(differ={("core-release", "main-01", 20261204): 90})|--case-alias identical=core-differs
+e01|planted-inv-1|mutation|test|test|res, _, _ = run(differ={("core-release", "main-01", 20261204): 90})  # US1-2|res, _, _ = run()  # US1-2|--case-alias core-differs=identical
+e01|planted-inv-2|mutation|test|test|res, sim, _ = run(catalog=("metrics", "reproduce"))  # US1-4|res, sim, _ = run()  # US1-4|--case-alias no-snapshot-command=identical
+e01|planted-inv-3|mutation|test|test|res, _, _ = run(metric_differ=("core-release", "pop", 20261203))|res, _, _ = run()|--case-alias metric-differs=identical
+e01|e01-dry-base|baseline|dry||||
+e01|dry-inv-1|mutation|dry|test|("N_SEEDS = 3", "N_SEEDS = 1")]|("N_SEEDS = 3", "N_SEEDS = 2")]|--plant-override N_SEEDS=2
+e07|e07-base|baseline|test||||
+e07|settings-inv-1|mutation|test|oracle:scripts/experiments/e07/analysis.py|SEED = 20261203|SEED = 20261204|--plant-override SEED=20261204
+e07|identical-inv-1|mutation|test|test|res, sim, outs = run()  # US1-1|res, sim, outs = run(crash=("snapshot", "pop"))  # US1-1|--case-alias identical=snapshot-crash
+e07|planted-inv-1|mutation|test|test|res, _, _ = run(plant={"pop": lost})|res, _, _ = run()|--case-alias lost-reported=identical
+e07|planted-inv-2|mutation|test|test|res, _, _ = run(plant={"main-01": bad})|res, _, _ = run()|--case-alias unreported=identical
+e07|recorded-inv-1|mutation|test|test|run(corpus_files=recorded_corpus(), plant=|run(plant=|--case-alias recorded-corpus=identical
+e07|e07-dry-base|baseline|dry||||
+e07|dry-inv-1|mutation|dry|test|'SONG_IDS = ["main-01"]')]|'SONG_IDS = ["main-01", "main-02"]')]|--plant-override 'SONG_IDS=["main-01","main-02"]'
+e44|e44-base|baseline|test||||
+e44|settings-inv-1|mutation|test|oracle:scripts/experiments/e44/analysis.py|NULL_SHUFFLES = 1000|NULL_SHUFFLES = 999|--plant-override NULL_SHUFFLES=999
+e44|independent-inv-1|mutation|test|test|run(columns=INDEPENDENT)  # US1-1|run()  # US1-1|--case-alias independent=planted
+e44|planted-inv-1|mutation|test|test|res, sim, outs, probs = run()  # US1-2, US1-4, US2|res, sim, outs, probs = run(columns=INDEPENDENT)  # US1-2, US1-4, US2|--case-alias planted=independent
+e44|recorded-inv-1|mutation|test|test|run(corpus_files=recorded_corpus())  # US3|run()  # US3|--case-alias recorded-corpus=planted
+e44|exclusion-inv-1|mutation|test|test|run(crash={("main-02", 20261204), ("main-05", None)})|run()|--case-alias crash-some=planted
+e44|collapse-inv-1|mutation|test|test|        res, _, _, probs = run()|        COLLAPSE = None; res, _, _, probs = run()|--case-alias collapse=planted
+e44|fixture-inv-1|mutation|test|test|return 0, envs[args[args.index("--engine-family") + 1]]|return 0, envs["declared"]|--case-alias real-fixture=planted
+e44|strict-inv-1|mutation|test|test|if family == "alternate" and stem == "main-03" and seed == 20261205:|if family == "alternate" and stem == "main-99" and seed == 20261205:|--mutate strict-inv-1
+e44|e44-dry-base|baseline|dry||||
+e44|dry-inv-1|mutation|dry|test|"SEEDS = (20261203, 20261204)"),|"SEEDS = (20261203,)"),|--plant-override SEEDS=[20261203]
+e51|e51-base|baseline|test||||
+e51|settings-inv-1|mutation|test|oracle:scripts/experiments/e51/analysis.py|PASS = 0.90|PASS = 0.50|--plant-override PASS=0.5
+e51|perfect-inv-1|mutation|test|test|res, sim, dis = run()  # US1-1|res, sim, dis = run(miss="vl.voice_crossing")  # US1-1|--case-alias perfect=missed-rule
+e51|planted-inv-1|mutation|test|test|res, _, _ = run(miss="vl.voice_crossing")  # US1-2|res, _, _ = run()  # US1-2|--case-alias missed-rule=perfect
+e51|planted-inv-2|mutation|test|test|res, sim, _ = run(commands=False)|res, sim, _ = run()|--case-alias no-commands=perfect
+e51|planted-inv-3|mutation|test|test|res, _, dis = run(extra={pid: fake})|res, _, dis = run()|--case-alias product-false-positive=perfect
+e51|e51-dry-base|baseline|dry||||
+e51|dry-inv-1|mutation|dry|test|"SONG_SEEDS = [20261203]")|"SONG_SEEDS = [20261203, 20261204]")|--plant-override SONG_SEEDS=[20261203,20261204]
+e42|e42-base|baseline|test||||
+e42|settings-inv-1|mutation|test|oracle:scripts/experiments/e42/analysis.py|THRESHOLD = 0.90|THRESHOLD = 0.95|--plant-override THRESHOLD=0.95
+e42|perfect-inv-1|mutation|test|test|res, sim, outs = run()  # US1-1|res, sim, outs = run(tempo_template="syn_tempo_unit")  # US1-1|--case-alias perfect=tempo-defect
+e42|planted-inv-1|mutation|test|test|res, _, outs = run(tempo_template="syn_tempo_unit")  # US1-2|res, _, outs = run()  # US1-2|--case-alias tempo-defect=perfect
+e42|planted-inv-2|mutation|test|test|res, _, _ = run(drop_template="syn_lex_melody")  # US1-3: a mild defect|res, _, _ = run()  # US1-3: a mild defect|--case-alias mild-defect=perfect
+e42|planted-inv-3|mutation|test|test|res, sim, outs = run(fail={"main-03-p01"}, crash={"main-05-orig"})  # edge cases|res, sim, outs = run()  # edge cases|--case-alias parse-failure-and-crash=perfect
+e47|e47-base|baseline|test||||
+e47|analysis-inv-1|mutation|test|test|run(lambda s, cls, z, arm: True)  # US1-1 a perfect critic|run(lambda s, cls, z, arm: False)  # US1-1 a perfect critic|--case-alias perfect=blind
+e47|analysis-inv-2|mutation|test|test|run(lambda s, cls, z, arm: False)  # US1-3 a blind critic|run(lambda s, cls, z, arm: True)  # US1-3 a blind critic|--case-alias blind=perfect

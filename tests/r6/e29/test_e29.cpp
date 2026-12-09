@@ -10,6 +10,7 @@
 // instead. Overrides: SONG_IDS (8 briefs) and CASES 6, as the old test set them. No studio process runs. Offline only,
 // never of record.
 //   mg_core_tests r6_e29 --mg-evidence EXE --repo DIR --work DIR [--mutate e29_<group>-inv-<n>]
+#include "files.h"
 #include "entry_run.h"
 #include "mg_test_main.h"
 
@@ -567,6 +568,16 @@ MG_TEST_MAIN_ARGS(r6_e29, int argc, char** argv) {
         c.check(fz.code() == 0, "E29-FRZ", "freeze check: " + fz.brief());
     } catch (const std::exception& ex) {
         c.check(false, "E29-EXC", std::string("exception: ") + ex.what());
+    }
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(repo / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        c.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E29-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        c.check(false, "E29-B8", std::string("frozen.json unreadable: ") + ex.what());
     }
     return c.finish();
 }

@@ -1,0 +1,6 @@
+test_e01: assertion map: OK rows=29 declared=29
+test_e07: assertion map: OK rows=34 declared=34
+test_e42: assertion map: OK rows=24 declared=24
+test_e44: assertion map: OK rows=45 declared=45
+test_e47: assertion map: OK rows=25 declared=25
+test_e51: assertion map: OK rows=27 declared=27

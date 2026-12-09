@@ -1,0 +1,3 @@
+case e57-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=2

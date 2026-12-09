@@ -1,0 +1,22 @@
+# Block 8 check, slot-5 branch feat/mg-976-978-close at 09dddf28f (merge-base main cac9854ca), 2026-12-08T22:56Z
+
+## block 8 pin per program (sha256 of the LF form of scripts/experiments/frozen.json)
+tests/r6/e63/test_e63.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E63-B8"
+tests/r6/e57/test_e57.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E57-B8"
+tests/r6/e52/test_e52.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E52-B8"
+tests/r6/e31/test_e31.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E31-B8"
+tests/r6/e03/test_e03.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E03-B8"
+tests/r6/e64/test_e64.cpp: "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E64-B8"
+
+## current frozen.json, LF form
+114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77  scripts/experiments/frozen.json
+
+## mg_evidence freeze check --root <slot>
+frozen: OK
+exit 0
+
+## git diff --stat cac9854ca HEAD -- <FR-014 registration files> (empty = no diff)
+(end of diff)
+
+## git diff --stat cac9854ca HEAD -- src include tools (empty = no product change)
+(end of diff)

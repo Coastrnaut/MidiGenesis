@@ -1,0 +1,53 @@
+# MG-976 T028 mutation cases (evidence/entry-mutation-run.cmake): per entry one baseline (and one for the dry run), one
+# inverted planted input per assertion-map group (`<group>-inv-<n>`) and further planted cases. Old side: a copy of the
+# old test (or of its oracle export) with one planted literal changed; new side: the same change through --mutate (the
+# named planted change of the converted test) or --case-alias (the recorded run of the matching planted scenario). Both
+# sides must pass the baselines and fail every mutation. The lines of e02, e29 and e59 are those of mutants-e02.txt,
+# mutants-e29.txt and mutants.txt (MG-976 mutation-run.cmake) in this file's form; the E29 dry-run line now bounds the
+# old BOUNDS list directly (the old dry run is switched on by `--dry`).
+# The `calls` groups of E43 and E17 have no line: amendments/002.md gives the reason (the tried E43 calls-inv-1 disagreed:
+# mg_evidence does not check a recorded call's config or program; gap reported).
+# entry|case id|kind|target|old file|from|to|new arguments
+e02|e02-base|baseline|test||||
+e02|e02_primary-inv-1|mutation|test|test|"theme": arm in ("flat", "looped", "theme")|"theme": arm in ("flat", "looped")|--mutate e02_primary-inv-1
+e02|e02_rewrites-inv-1|mutation|test|test|[0, 1], [0, 1], [0, 1], [0, 1], [1, 0], [1, 0], [1, 0], [1, 0]|[0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1], [0, 1]|--mutate e02_rewrites-inv-1
+e02|e02_strata-inv-1|mutation|test|test|(CLA, "claude-tools", "P002", 2026, True)|(CLA, "claude-tools", "P002", 2026, False)|--mutate e02_strata-inv-1
+e02|e02_offline-inv-1|mutation|test|test|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}|--mutate e02_offline-inv-1
+e02|e02-dry-base|baseline|dry||||
+e02|e02_dry_run-inv-1|mutation|dry|test|.replace("N_SEEDS = 5 ", "N_SEEDS = 1 ")|.replace("N_SEEDS = 5 ", "N_SEEDS = 2 ")|--mutate e02_dry_run-inv-1
+e06|e06-base|baseline|test||||
+e06|cases-inv-1|mutation|test|test|d["cases"][0]["kind"] = "after_pitch" if d["cases"][0]["kind"] != "after_pitch" else "before_velocity"|d["cases"][0]["kind"] = d["cases"][0]["kind"]|--mutate e06_cases-inv-1
+e06|analysis-inv-1|mutation|test|test|case_no % 5 == 0|case_no % 50 == 0|--mutate e06_primary-inv-1
+e06|analysis-inv-2|mutation|test|test|"requests", "asyncio", "ssl"},|"requests", "asyncio", "ssl", "json"},|--mutate e06_offline-inv-1
+e06|calls-inv-1|mutation|test|oracle:scripts/experiments/e06/analysis.py|str(lock_id), "--allow-lock-override"]|str(lock_id)]|--mutate e06_calls-inv-1
+e06|e06-dry-base|baseline|dry||||
+e06|dry-run-inv-1|mutation|dry|test|('         ("disjoint", "on", 150,', '         ("disjoint", "on", 1,'),|('         ("disjoint", "on", 150,', '         ("disjoint", "on", 2,'),|--mutate e06_dry_run-inv-1
+e17|e17-base|baseline|test||||
+e17|analysis-inv-1|mutation|test|test|res, _ = run(mod, plant=worse)|res, _ = run(mod, plant=same)|--case-alias contrary=null
+e17|analysis-inv-2|mutation|test|test|res, _ = run(mod, plant=same)|res, _ = run(mod, plant=worse)|--case-alias null=contrary
+e29|e29-base|baseline|test||||
+e29|e29_primary-inv-1|mutation|test|test|elif self.mode != "O_better" and False in note:|elif self.mode == "never" and False in note:|--mutate e29_primary-inv-1
+e29|e29_guards-inv-1|mutation|test|test|checks.append({"id": "seam.energy_jump", "satisfied": True})|checks.append({"id": "seam.other_jump", "satisfied": True})|--mutate e29_guards-inv-1
+e29|e29_crash-inv-1|mutation|test|test|crash="main-02<BAR>2<BAR>loop")  # US2 AS4|crash="main-02<BAR>2<BAR>resample")  # US2 AS4|--mutate e29_crash-inv-1
+e29|e29_recorded-inv-1|mutation|test|test|"seed": 9, "grade": "bindable", "reason": "mgl_sha256_mismatch"|"seed": 9, "grade": "bindable", "reason": None|--mutate e29_recorded-inv-1
+e29|e29_offline-inv-1|mutation|test|test|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}|--mutate e29_offline-inv-1
+e29|e29-dry-base|baseline|dry||||
+e29|e29_dry_run-inv-1|mutation|dry|test|'SONG_IDS = ["main-01"]')]|'SONG_IDS = ["main-01", "main-02"]')]|--mutate e29_dry_run-inv-1
+e59|e59-base|baseline|test||||
+e59|e59_primary-inv-1|mutation|test|test|return 0.8 + (k % 3) * 0.01 if song else 0.1 + k * 1e-4|return 0.8 + (k % 3) * 0.01 if song else 0.95 + k * 1e-4|--mutate e59_primary-inv-1
+e59|e59_crash-inv-1|mutation|test|test|crash=("main-02",)|crash=("main-09",)|--mutate e59_crash-inv-1
+e59|e59_recorded-inv-1|mutation|test|test|"prompt": f"P{i % 2:03d}"|"prompt": f"P{i % 3:03d}"|--mutate e59_recorded-inv-1
+e59|e59_offline-inv-1|mutation|test|test|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl"}|{"socket", "subprocess", "urllib", "http", "requests", "asyncio", "ssl", "json"}|--mutate e59_offline-inv-1
+e59|e59-dry-base|baseline|dry||||
+e59|e59_dry_run-inv-1|mutation|dry|test|'SONGS = ["main-01", "main-02"]'|'SONGS = ["main-01", "main-02", "main-03"]'|--mutate e59_dry_run-inv-1
+e43|e43-base|baseline|test||||
+e43|primary-inv-1|mutation|test|test|res, sim, outs = run(mod)  # US1-1|res, sim, outs = run(mod, mode="contrary")  # US1-1|--mutate e43_primary-inv-1
+e43|levels-inv-1|mutation|test|test|run(mod, manifest="mismatch")  # US2-2|run(mod)  # US2-2|--mutate e43_levelset-inv-1
+e43|outcomes-inv-1|mutation|test|test|run(mod, mode="contrary")  # US1-2|run(mod)  # US1-2|--mutate e43_outcomes-inv-1
+e43|holdout-inv-1|mutation|test|test|run(mod, holdout=False)  # US1-3: no sealed list at all|run(mod)  # US1-3: no sealed list at all|--mutate e43_holdout-inv-1
+e43|void-inv-1|mutation|test|test|construct, seed, level: float(level)|construct, seed, level: 0.0|--mutate e43_void-inv-1
+e43|raw-inv-1|mutation|test|test|        sim.mode = "dry"|        sim.mode = "dry"; mod.of_record = lambda ctx: True|--mutate e43_raw-inv-1
+e43|source-inv-1|mutation|test|test|"requests", "asyncio", "ssl"},|"requests", "asyncio", "ssl", "json"},|--mutate e43_offline-inv-1
+e43|sizes-inv-1|mutation|test|oracle:scripts/experiments/e43/analysis.py|SEEDS = (20261203, 20261204, 20261205)|SEEDS = (20261203, 20261204)|--mutate e43_sizes-inv-1
+e43|e43-dry-base|baseline|dry||||
+e43|dry-run-inv-1|mutation|dry|test|"MAX_SONGS = None": "MAX_SONGS = 2",|"MAX_SONGS = None": "MAX_SONGS = 1",|--mutate e43_dry_run-inv-1

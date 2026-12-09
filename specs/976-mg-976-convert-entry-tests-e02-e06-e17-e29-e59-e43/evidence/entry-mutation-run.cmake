@@ -1,0 +1,181 @@
+# MG-976/977/978 evidence (T028/T030, equivalence-checklist T2): the old-versus-new mutation run of the converted entry
+# tests of one feature through the MG-966 driver (tests/harness/mutation_driver.cmake, MODE run). It reads MUTANTS
+# (one case per line, '#' comments, '<BAR>' for '|'):
+#   <entry>|<case id>|<baseline|mutation>|<test|dry>|<old file>|<from literal>|<to literal>|<new arguments>
+# <old file> is empty (no change), `test` (tests/r6/<entry>/test_<entry>.py of the copy) or `oracle:<path>` (the
+# entry's oracle export copy, e.g. oracle:scripts/experiments/e01/analysis.py). For each case it writes, under WORK
+# only (never the repository), a copy of the repository parts the old test reads and of the oracle exports it loads,
+# applies the one literal change (the literal must occur once), and writes the driver case:
+#   old: `python -I <copy>/tests/r6/<entry>/test_<entry>.py` with MG_R7_ORACLE (the entry's export, Round 6 HD layout),
+#        MG_R7_ORACLE_E39 and MG_R7_ORACLE_RUNNER (copies), plus the studio binaries for a `dry` case (its dry run runs;
+#        without them the old dry run prints its skip line);
+#   new: `mg_core_tests r6_<entry>` (or r6_<entry>_dry_run for `dry`) with the arguments its CTest registration passes
+#        and <new arguments> (`--mutate NAME`, `--case-alias A=B`, `--plant-override NAME=JSON`).
+# Both sides must pass every baseline and fail every mutation (the driver's `agree=yes`); the log ends with
+# `mutation run: OK cases=N`. Planted inputs only: no registered input, never the holdout.
+#   cmake -DROOT=<repo> -DBIN=<Release folder> -DORACLE=<build>/evidence/r7-oracle -DPYTHON=<python> -DWORK=<scratch>
+#         -DMUTANTS=<file> -DENTRY=<eNN> -DCASES_OUT=<file> -DLOG=<file> [-DCORE_TESTS=<runner>] -DGIT=<git>
+#         -P entry-mutation-run.cmake
+# ENTRY selects the lines of one entry, so case ids (the map-lint `<group>-inv-<n>`) are unique within one run.
+# OLD_ROOT (optional): the tree the old-side copies come from when the old test is no longer in ROOT (E59: a clean
+# historical worktree at its last revision); the new side always runs on ROOT.
+cmake_minimum_required(VERSION 3.25)
+foreach(_v ROOT BIN ORACLE PYTHON WORK MUTANTS ENTRY CASES_OUT LOG GIT)
+    if(NOT ${_v})
+        message(FATAL_ERROR "entry-mutation-run: pass -D${_v}=")
+    endif()
+endforeach()
+if(NOT CORE_TESTS)
+    set(CORE_TESTS "${BIN}/mg_core_tests.exe")
+endif()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+
+# The old tests' oracle export per entry (tests/evidence/entries: MG_R7_ORACLE of research.r6_eNN on main).
+set(_ora_e43 wave2)
+set(_ora_e63 wave2)
+set(_ora_e57 wave2)
+set(_ora_e52 wave2)
+set(_ora_e31 wave2)
+# The converted programs taking the 976 command form (--mg-evidence --repo; dry runs --repo --python --dev-bin).
+set(_style976 e02 e06 e29 e43 e59 e63)
+# The dry runs that plant a git repository (the stand-in holdout unseal layout).
+set(_git_dry e43 e63)
+# Repository parts every old entry test reads, then the per-entry extras.
+set(_copy_all scripts/experiments tests/r6/runner tests/r6/holdout tests/fixtures/r6 tests/fixtures/mgl
+    docs/lab/round6/experiments-r6.md docs/lab/engineering/rounds/round6/claim-table-rules.md
+    docs/lab/engineering/protocol/prompts docs/lab/engineering/protocol/preregistration-v1.json docs/mgl/grammar
+    docs/lab/engineering/rounds/round6/results/corpus-census.json docs/lab/engineering/rounds/round6/evidence-build.json
+    docs/lab/reference/catalog tests/fixtures/album docs/lab/engineering/rounds/round6/contracts)
+set(_copy_e42 tests/r6/metamorphic)
+set(_copy_e43 tests/r6/metamorphic)
+set(_copy_e51 tests/r6/theory/fixtures tests/r6/theory/fixtures-v2)
+set(_copy_e52 tests/r6/theory/fixtures tests/r6/theory/fixtures-v2)
+set(_copy_e47 tests/r6/critique tests/r6/e47)
+
+foreach(_shared e39 runner)
+    file(COPY "${ORACLE}/${_shared}/" DESTINATION "${WORK}/oracle-${_shared}")
+endforeach()
+
+set(_from_root "${ROOT}")
+if(OLD_ROOT)
+    set(_from_root "${OLD_ROOT}")
+endif()
+function(copy_rel dest rel)
+    set(ROOT "${_from_root}")
+    if(IS_DIRECTORY "${ROOT}/${rel}")
+        get_filename_component(_parent "${dest}/${rel}" DIRECTORY)
+        file(MAKE_DIRECTORY "${_parent}")
+        file(COPY "${ROOT}/${rel}" DESTINATION "${_parent}" PATTERN "__pycache__" EXCLUDE PATTERN "holdout_sealed*" EXCLUDE)
+    elseif(EXISTS "${ROOT}/${rel}")
+        get_filename_component(_parent "${dest}/${rel}" DIRECTORY)
+        file(MAKE_DIRECTORY "${_parent}")
+        file(COPY "${ROOT}/${rel}" DESTINATION "${_parent}")
+    endif()
+endfunction()
+
+# '[', ']' and ';' would split or join CMake list items: they travel as <LB>, <RB>, <SEMI> until a field is used.
+file(READ "${MUTANTS}" _text)
+string(REPLACE "\r" "" _text "${_text}")
+string(REPLACE ";" "<SEMI>" _text "${_text}")
+string(REPLACE "[" "<LB>" _text "${_text}")
+string(REPLACE "]" "<RB>" _text "${_text}")
+string(REPLACE "\n" ";" _lines "${_text}")
+set(_cases "# ${ENTRY} cases generated by entry-mutation-run.cmake from the feature's mutation-mutants.txt (id|kind|old|old condition|new|new condition)\n")
+set(_bins "--midigenesis @BIN@/midigenesis.exe --studio-core @BIN@/midigenesis_studio_core.exe")
+foreach(_l IN LISTS _lines)
+    if(_l MATCHES "^#" OR _l STREQUAL "")
+        continue()
+    endif()
+    string(REPLACE "|" ";" _f "${_l}")
+    list(LENGTH _f _nf)
+    if(NOT _nf EQUAL 8)
+        message(FATAL_ERROR "entry-mutation-run: a case needs 8 fields (${_nf}): ${_l}")
+    endif()
+    list(GET _f 0 _e)
+    if(NOT _e STREQUAL ENTRY)
+        continue()
+    endif()
+    list(GET _f 1 _id)
+    list(GET _f 2 _kind)
+    list(GET _f 3 _target)
+    list(GET _f 4 _file)
+    list(GET _f 5 _from)
+    list(GET _f 6 _to)
+    list(GET _f 7 _nargs)
+    foreach(_x _from _to _nargs)
+        string(REPLACE "<BAR>" "|" ${_x} "${${_x}}")
+        string(REPLACE "<SEMI>" ";" ${_x} "${${_x}}")
+        string(REPLACE "<LB>" "[" ${_x} "${${_x}}")
+        string(REPLACE "<RB>" "]" ${_x} "${${_x}}")
+    endforeach()
+    set(_osub "${_e}")
+    if(DEFINED _ora_${_e})
+        set(_osub "${_ora_${_e}}")
+    endif()
+    set(_tree "${WORK}/${_id}")
+    foreach(_rel IN LISTS _copy_all _copy_${_e} ITEMS tests/r6/${_e})
+        copy_rel("${_tree}" "${_rel}")
+    endforeach()
+    file(COPY "${ORACLE}/${_osub}/" DESTINATION "${_tree}-oracle")
+    if(_file)
+        if(_file STREQUAL "test")
+            set(_p "${_tree}/tests/r6/${_e}/test_${_e}.py")
+        elseif(_file MATCHES "^oracle:(.*)$")
+            set(_p "${_tree}-oracle/${CMAKE_MATCH_1}")
+        else()
+            message(FATAL_ERROR "entry-mutation-run: ${_id}: old file must be test or oracle:<path>: ${_file}")
+        endif()
+        file(READ "${_p}" _t)
+        string(FIND "${_t}" "${_from}" _at)
+        if(_at LESS 0)
+            message(FATAL_ERROR "entry-mutation-run: ${_id}: literal not found in ${_p}: ${_from}")
+        endif()
+        string(LENGTH "${_from}" _len)
+        math(EXPR _after "${_at} + ${_len}")
+        string(SUBSTRING "${_t}" ${_after} -1 _rest)
+        string(FIND "${_rest}" "${_from}" _again)
+        if(NOT _again LESS 0)
+            message(FATAL_ERROR "entry-mutation-run: ${_id}: literal occurs more than once in ${_p}: ${_from}")
+        endif()
+        string(REPLACE "${_from}" "${_to}" _t "${_t}")
+        file(WRITE "${_p}" "${_t}")
+    endif()
+    set(_old "@CMAKE@ -E env MG_R7_ORACLE=@WORK@/${_id}-oracle MG_R7_ORACLE_E39=@WORK@/oracle-e39 MG_R7_ORACLE_RUNNER=@WORK@/oracle-runner MIDIGENESIS_TEST_SYSTEM_PREFS=neutral QT_QPA_PLATFORM=offscreen @PYTHON@ -I @WORK@/${_id}/tests/r6/${_e}/test_${_e}.py")
+    set(_ocond "pass=r6_${_e}: OK")
+    if(_target STREQUAL "dry")
+        string(APPEND _old " ${_bins}")
+        if(_e STREQUAL "e29")
+            string(APPEND _old " --dry")
+            set(_ocond "pass=r6_e29_dry_run: OK")
+        endif()
+        set(_prog "r6_${_e}_dry_run")
+        if(_e IN_LIST _style976)
+            set(_new "@CORE_TESTS@ ${_prog} --repo @SRC@ --python @PYTHON@ --dev-bin @BIN@")
+            if(_e IN_LIST _git_dry)
+                string(APPEND _new " --git ${GIT}")
+            endif()
+        else()
+            set(_new "@CORE_TESTS@ ${_prog} --evidence @BIN@/mg_evidence.exe --src @SRC@ --python @PYTHON@ --dev-bin @BIN@")
+        endif()
+    else()
+        set(_prog "r6_${_e}")
+        if(_e IN_LIST _style976)
+            set(_new "@CORE_TESTS@ ${_prog} --mg-evidence @BIN@/mg_evidence.exe --repo @SRC@")
+        else()
+            set(_new "@CORE_TESTS@ ${_prog} --evidence @BIN@/mg_evidence.exe --src @SRC@ --python @PYTHON@")
+        endif()
+    endif()
+    string(APPEND _new " --work @WORK@/${_id}-new ${_nargs}")
+    string(APPEND _cases "${_id}|${_kind}|${_old}|${_ocond}|${_new}|pass=${_prog}: OK;fail=FAIL [A-Za-z0-9_.-]+:\n")
+endforeach()
+file(WRITE "${CASES_OUT}" "${_cases}")
+execute_process(COMMAND "${CMAKE_COMMAND}" -DMODE=run "-DCASES=${CASES_OUT}" "-DLOG=${LOG}" "-DWORK=${WORK}"
+                        "-DPYTHON=${PYTHON}" "-DCORE_TESTS=${CORE_TESTS}" "-DSRC=${ROOT}" "-DBIN=${BIN}" -DTIMEOUT=1800
+                        -P "${ROOT}/tests/harness/mutation_driver.cmake"
+                RESULT_VARIABLE _rc)
+file(READ "${LOG}" _log)
+message("${_log}")
+if(NOT _rc EQUAL 0)
+    message(FATAL_ERROR "entry-mutation-run: driver exit ${_rc}")
+endif()

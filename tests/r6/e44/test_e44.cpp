@@ -309,7 +309,8 @@ void strictBlock(mgh::Report& r, const r7e::Entry& e) {
         const auto run = e.build("planted", std::string("no-") + key);
         const int call = callOf(run, "main-03", "20261205", "alternate");
         auto doc = r7e::parse(r7e::Entry::callBytes(run, call));
-        r7e::erase(doc, std::string("/result/engine_family/") + key);
+        // Mutation `--mutate strict-inv-1`: the key stays, as the old side's mutated drop names another song.
+        if (e.args().mutate != "strict-inv-1") r7e::erase(doc, std::string("/result/engine_family/") + key);
         r7e::Entry::setCall(run, call, r7e::dump(doc));
         const Envelope res = e.analyzeCase("planted", run);
         all = all && call > 0 && res.exit == 5 && contains(res.errorMessage(), key);
@@ -388,5 +389,15 @@ MG_TEST_MAIN_ARGS(r6_e44, int argc, char** argv) {
     e.o10(r, "planted", "E44-O10");
     conditionBlocks(r, e);
     std::printf("retired old sites (fake studio removed): %zu\n", sizeof kRetired / sizeof kRetired[0]);
+    // ---- block 8 (T027): the registration pin. scripts/experiments/frozen.json is byte-unchanged (sha256 of its LF
+    // form, so a CRLF checkout gives the same hash); a registration change fails here before any run of record.
+    try {
+        std::string fz = mgh::readBytes(a.src / "scripts" / "experiments" / "frozen.json");
+        for (std::size_t i = fz.find("\r\n"); i != std::string::npos; i = fz.find("\r\n", i)) fz.erase(i, 1);
+        r.check(mgh::sha256Hex(fz) == "114bbf643b63d7b5922b4a37fafb8ed3c270192d780125c323ed65e300f11f77", "E44-B8",
+                "frozen.json pinned by sha256 (LF form): " + mgh::sha256Hex(fz));
+    } catch (const std::exception& ex) {
+        r.check(false, "E44-B8", std::string("frozen.json unreadable: ") + ex.what());
+    }
     return r.finish();
 }

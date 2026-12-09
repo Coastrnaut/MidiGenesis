@@ -1,0 +1,24 @@
+allowed EXTRA evidence.r7_oracle_runner
+allowed DIFF evidence.r7_oracle_e03 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF evidence.r7_oracle_e39 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF evidence.r7_oracle_e64 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF evidence.r7_oracle_wave2 ENVIRONMENT: MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF research.r6_e03 DEPENDS: evidence.r7_oracle_e03 -> evidence.r7_oracle_e03,evidence.r7_oracle_runner
+allowed DIFF research.r6_e03 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e03,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e03,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe,MG_R7_ORACLE_RUNNER=@BIN@/evidence/r7-oracle/runner
+allowed DIFF research.r6_e03 FIXTURES_REQUIRED: r7_oracle_e03 -> r7_oracle_e03,r7_oracle_runner
+allowed DIFF research.r6_e31 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MG_R7_ORACLE_E39=@BIN@/evidence/r7-oracle/e39,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MG_R7_ORACLE_E39=@BIN@/evidence/r7-oracle/e39,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF research.r6_e52 DEPENDS: evidence.r7_oracle_wave2 -> evidence.r7_oracle_runner,evidence.r7_oracle_wave2
+allowed DIFF research.r6_e52 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe,MG_R7_ORACLE_RUNNER=@BIN@/evidence/r7-oracle/runner
+allowed DIFF research.r6_e52 FIXTURES_REQUIRED: r7_oracle_wave2 -> r7_oracle_runner,r7_oracle_wave2
+allowed DIFF research.r6_e57 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF research.r6_e63 DEPENDS: evidence.r7_oracle_wave2 -> evidence.r7_oracle_runner,evidence.r7_oracle_wave2
+allowed DIFF research.r6_e63 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/wave2,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe,MG_R7_ORACLE_RUNNER=@BIN@/evidence/r7-oracle/runner
+allowed DIFF research.r6_e63 FIXTURES_REQUIRED: r7_oracle_wave2 -> r7_oracle_runner,r7_oracle_wave2
+allowed DIFF research.r6_e64 ENVIRONMENT: MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e64,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral -> MG_R7_ORACLE=@BIN@/evidence/r7-oracle/e64,MIDIGENESIS_TEST_SYSTEM_PREFS=neutral,MG_EVIDENCE=@BIN@/Release/mg_evidence.exe
+allowed DIFF research.r6_e03 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e31 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e52 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e57 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e63 FAIL_REGULAR_EXPRESSION: added
+allowed DIFF research.r6_e64 FAIL_REGULAR_EXPRESSION: added
+props-allowed: OK differences=23 allowed-lines=23
