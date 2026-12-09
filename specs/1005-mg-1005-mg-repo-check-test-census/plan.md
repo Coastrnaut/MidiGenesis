@@ -1,113 +1,100 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Test census from the CTest json-v1 listing
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1005-mg-1005-mg-repo-check-test-census/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_repo_check test-census`: it reads `ctest --show-only=json-v1` listings (one per configuration, written by a
+CMake driver), resolves each test's registration chain, runner key, properties, named files, Python use and timing
+(from existing LastTest.log or CTestCostData.txt files, kind recorded), and writes one TSV row per test and
+configuration (schema `mg.test_census/1`), a per-configuration summary (registrations, runner families, cases and
+assertions `unknown`, digest) and a scope log. Re-review with `--previous` carries sign-off only across an unchanged
+fingerprint and marks changed, added, uncertain and critical rows `needs-review` (Q-R8-2). A bounded inventory walk
+(`--inventory-root`) lists registration files no row points at, never following links and never descending into the
+fixed exclusion names (`r6-holdout*`, root `out`, `.git`, `.claude`, `build`, `node_modules`). The json-v1 reader and
+the argument helper move into `tools/repo_check/helpers/ctest_json.cpp`; `windows-only-labels` and `test-honesty`
+switch to it with unchanged verdicts.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC 14.5x on Windows of record; GCC/Clang/Apple Clang on the dev platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: standard library; mg_core's Qt-free JSON reader (`include/midigenesis/core/json.h`) as every
+mg_repo_check check; the in-tree sha256 already linked into mg_repo_check (`tests/oracles/fileformat/sha256.cpp`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only: input listings and timing files, output `census.tsv`, `summary.txt`, `scope.log` in `--out`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: planted self-test cases (`--self-test`) and CTest registrations in `tests/repo_check/batches/r8-g2.cmake`;
+CMake driver `tests/governance/r8/test_census.cmake` writes the build's own listing (`--show-only`, no test runs)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (dev); no platform-specific call (std::filesystem only)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: command-line repository tool (subcommand of an existing program)
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: census of a 2,008-test, ~7 MB listing in well under the 300 s CTest default; no timing claim is
+made (paid window: no timing measurements)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: starts no process, opens no network; reads only the given files and the inventory roots; never
+reads below an excluded name; deterministic output; paths in output root-relative (`<src>`, `<build>`)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 2,008 tests x up to 4 configurations per run (~9,000 rows)
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: C++20 inside the existing mg_repo_check target; std::filesystem only, no Windows-only call. PASS
+- II Local-first, offline, deterministic: no process, no network; byte-identical output for identical inputs (FR-016).
+  PASS
+- III Modular: the check registers itself (MG_REPO_CHECK); the group batch file is globbed; the one shared helper is
+  a new file in helpers/ plus one CMake source line. PASS
+- IV MIDI correctness: not touched. N/A
+- V Test-first, evidence: planted self-test cases first (tasks order), CTest registrations named in the contract. PASS
+- VI Honest quality: cases/assertions never invented (SC-004); timing kind always stated, unknown never zero; no
+  timing sample taken (paid window). PASS
+- VII Provenance and privacy: home and checkout paths replaced by placeholders; holdout never walked (FR-012). PASS
+- Scope constraints: mg_core untouched; no ledger write; no gated spec edited; tests/governance/CMakeLists.txt (S11)
+  not edited (registration lives in the group batch file, S1 append-only). PASS
+
+Post-design re-check (after Phase 1): unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1005-mg-1005-mg-repo-check-test-census/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/test-census-cli.md
+└── tasks.md            (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
+tools/repo_check/
+├── CMakeLists.txt                     # + helpers/ctest_json.cpp (S1)
+├── repo_check.h                       # + shared listing reader declarations (argValue, CTest listing types)
+├── helpers/ctest_json.cpp             # new: json-v1 reader, backtrace chain, program key, argValue
+└── checks/
+    ├── test_census.cpp                # new: test-census run + self-test
+    ├── windows_only_labels.cpp        # reader swap only
+    └── test_honesty.cpp               # reader swap only
 tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+├── governance/r8/test_census.cmake    # new: driver writes the listing, runs the census and the self-test
+└── repo_check/
+    ├── batches/r8-g2.cmake            # new: G2 group registrations
+    └── parity/r8-g2.json              # new: parity record (new checks, replaces no file)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one new check file plus one new helper in the existing mg_repo_check program; group
+registrations in a G2 batch file (globbed), so no shared registration list is edited.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
