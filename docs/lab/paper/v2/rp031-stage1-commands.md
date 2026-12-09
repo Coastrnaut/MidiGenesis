@@ -12,7 +12,7 @@ options, the C15 share options (lines 4670-4711) and the C33 options.
 
 | Symbol | Value |
 |---|---|
-| `RV` | the frozen `real_validation` from the evidence build's release folder (`<bin-root>/release/`); never a slot, gate or dev build |
+| `RV` | `<bin-root>/release/mg_qt_tests.exe real_validation`, the frozen and hashed mg_qt_tests (FREEZE_TOOLS release, candidate 3190b5597); never a slot, gate or dev build. Before each paid window: C:/Qt/6.11.1/msvc2022_64/bin first on PATH, QT_QPA_PLATFORM=offscreen, TEMP/TMP outside every repository, and the Qt listing compared with the freeze-time one |
 | `W` | the dedicated detached execution worktree at the freeze SHA (operator contract §8 item 1); `--repo W` |
 | `O` | the run's output root outside W, e.g. `C:/GIT/MidiGenesis-out/rp031/<run-id>/`, one subfolder per command |
 | `MODEL` | `claude-opus-5-5`, pinned by `connect --pin-model claude-opus-5-5` first; an unknown id is refused, never substituted |
