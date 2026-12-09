@@ -803,6 +803,19 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 23:57 EST (`date`), macOS: **First fully green macos-ci: branch run `48220452268` on `f731ba097`** (the main `b24c1713e` tree + MAC-CI-007; on main as `a8bd4a5f7`). This answers the 22:35 clarification: the fix keeps `libqsqlite.dylib` and removes only the other drivers, before the rpath loop and re-sign.
+  - **Core job:** build passed; **914/914**.
+  - **Qt job:**
+    - Build passed (6.5 min).
+    - **Tests 1093/1093** (64 min, including the two serial tests).
+    - **Package (.dmg) and bundle smoke check: success** (4 min).
+    - Upload passed.
+  - **Package step:**
+    - **Licence texts:** GPL-3 and LGPL-2.1 found on the runner (azure-cli cask). LGPL-3 and GFDL-1.3 come from the repository copies.
+    - **The dmg:** `MidiGenesis-0.1.0-macos-arm64.dmg` is 85 394 836 bytes, and `hdiutil verify` reports VALID.
+    - **The smoke check:** `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, and `--version` ok for midigenesis, midigenesis_mcp, midigenesis_ws and midigenesis_ws_mcp. Codesign verify and the ad-hoc signature pass, and the otool scan passes: **`bundle_smoke: PASS (36 Mach-O files scanned)`**.
+    - **Artifact:** `MidiGenesis-macos-arm64-dmg` (85 265 830 bytes zipped, kept 14 days).
+  - **Expectation for the candidate:** its macos-ci should be green if it contains MAC-CI-005/006/007. **No macOS-only failure is open.**
 - 2026-12-08 22:23 EST (`date`), macOS: **macos-ci `48207764555` on main `b24c1713e`: one macOS-only package failure. Fix for picking: `f731ba097` MAC-CI-007.**
   - **Core job:** green, with tests taking 10 min.
   - **Qt job:**
