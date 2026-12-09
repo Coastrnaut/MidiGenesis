@@ -2371,6 +2371,16 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-09 10:42 EST status (after an overnight restart on the Windows host):**
+- **MAC-CI-007** is on main (cherry-pick a8bd4a5f7). macos-ci 48228553876 on 227f74615 was fully green.
+- **On df0676926**, macos-ci 48315268961:
+  - full tree: 1 of 1093 failed, governance.r7_build_record_parity (git maintenance.lock race in the harness). The fix 0b5466ff9 merges with slot-8 at about 12:15;
+  - Qt-free core: green on rerun (the first attempt was never picked up by a runner).
+  - The package/dmg step has NOT yet run on main with MAC-CI-007. The candidate's run must show it.
+- **Plan, EST:** slot-8 merge ~12:15, repack merge ~12:30, E06/E29 serial comparison 12:45-14:45, candidate gate 14:45-17:15, then the three CIs on the candidate. No pushes while those run. Freeze expected late tonight.
+- **Watch:** temporary folders move outside the checkout, and git checks now refuse to run outside their own repository. Please report at once if either breaks macOS.
+
+
 **PM 2026-12-08 22:35 EST, MAC-CI-007 clarification from the lead:**
 - KEEP libqsqlite.dylib. The workspace CLI and studio use Qt Sql with the SQLite driver (cmake/MidiGenesisInstall.cmake:121, owner decision 2026-12-01). Remove only mimer, odbc, psql and any other non-SQLite driver.
 - The lead merges tonight's sweep around 00:00-01:00 EST. If MAC-CI-007 isn't on this branch by then, the lead adds a packaging-only fallback in cmake/MidiGenesisInstall.cmake's if(APPLE) bundle block: after macdeployqt and before the rpath loop and re-sign, delete every Contents/PlugIns/sqldrivers/*.dylib except libqsqlite.dylib. Your fix wins if it lands; please post its commit here.
