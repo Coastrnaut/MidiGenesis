@@ -208,3 +208,18 @@ RV bench --provider claude --model claude-opus-5-5 --share research --cap 499.00
 **Offline, 0 USD:** arm D ranking (`studio lab rank --ranker composite`, which never sees attribute verdicts), arm R
 (`studio lab arm --arm A0 --seed 1`) for P001-P030, and realisation at 5 engine seeds. All three run after the paid
 lines, on the frozen build. The Qwen stratum needs LM Studio and is not part of this release.
+
+### Stage 2: an arm C plan refusal is a failed brief, not a stop (research, 2026-12-09, before P012)
+
+- C P011 (stage 2, 18:48:33-18:49:41 EST) returned rc 3. It sent 2 requests, both served by claude-opus-5-5 and both
+  ok, for 0.191928 USD. The plan was refused after its one repair turn: `plan.status` "refused", `real_path` "failed",
+  reasons `mgl.parse.unexpected_token (18:91)`. There was no song and no offline fallback. Replay refused 0, uncertain 0,
+  without result 0. This is a model outcome under the registered route, so it is not a provenance failure.
+- Ruling:
+  - P011 counts as a run, failed C brief under intention to treat, at its charged cost, and is never resent.
+  - The driver's stop rule is narrowed for aisong only: rc 3 is a recorded failed brief, and the run continues, only
+    when ALL of the following hold: `plan.status` is "refused"; replay refused, uncertain and dispatched_without_result
+    are all 0; every dispatch and result names claude-opus-5-5; and no offline fallback was used.
+  - Every other rc, and any rc 3 that misses one of these conditions, still stops the run.
+  - The cost of a failed brief counts in the room rule's maximum.
+- Resume at P012, then blocks 3-5, C2 and the variance block, on rp031-s2b.sh with this rule added.
