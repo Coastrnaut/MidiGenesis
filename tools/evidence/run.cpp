@@ -15,6 +15,11 @@
 #include <cstdio>
 #include <iostream>
 #include <set>
+#include <stdlib.h>
+
+#ifndef _WIN32
+extern char** environ;  // the process environment (MG-769 amendment 001, the run environment record)
+#endif
 
 namespace mgevidence::run {
 
@@ -84,6 +89,129 @@ std::string pythonOf(const Args& a) {
     return mg::platform::kWindows ? "python" : "python3";  // PEP 394: POSIX systems name the interpreter python3
 }
 
+// MG-769 amendment 001 (FZ-01 F5): the interpreter the analysis step runs on, as it names itself (sys.executable and
+// the version); the given name and null when it does not start or answer.
+std::pair<mg::Json, mg::Json> pythonIdentity(const std::string& python) {
+    std::error_code ec;
+    const ProcResult r = runProgram(python, {"-I", "-c", "import sys; print(sys.executable); print(sys.version.split()[0])"},
+                                    fs::current_path(ec));
+    std::vector<std::string> lines;
+    std::string cur;
+    for (char c : r.out + "\n") {
+        if (c == '\n') {
+            if (!strip(cur).empty()) lines.push_back(strip(cur));
+            cur.clear();
+        } else if (c != '\r') {
+            cur.push_back(c);
+        }
+    }
+    if (r.rc != 0 || lines.size() != 2) return {mg::Json(python), mg::Json()};
+    return {mg::Json(lines[0]), mg::Json(lines[1])};
+}
+
+// MG-769 amendment 001 (FZ-02 safeguard 5): a name or value that looks like a credential is never recorded.
+bool secretLike(const std::string& name, const std::string& value) {
+    std::string n = upper(name);
+    for (const char* w : {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH", "COOKIE", "SESSION"})
+        if (n.find(w) != std::string::npos) return true;
+    return value.rfind("sk-", 0) == 0 || value.find("Bearer ") != std::string::npos;
+}
+
+// The recorded environment never names the home directory (FR-008, no machine path of the user in a manifest): every
+// occurrence of it, with either separator (case-insensitive on Windows), becomes "~".
+std::string withoutHome(std::string value) {
+    const auto home = mg::platform::getEnv(mg::platform::kWindows ? "USERPROFILE" : "HOME");
+    if (!home || home->size() < 3) return value;
+    std::string h = *home;
+    while (h.size() > 1 && (h.back() == '/' || h.back() == '\\')) h.pop_back();
+    auto fold = [](std::string s) {
+        for (char& c : s) {
+            if (c == '\\') c = '/';
+            if (mg::platform::kWindows && c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+        }
+        return s;
+    };
+    const std::string fh = fold(h);
+    std::string folded = fold(value);
+    for (std::size_t at = folded.find(fh); at != std::string::npos; at = folded.find(fh, at + 1)) {
+        value.replace(at, fh.size(), "~");
+        folded.replace(at, fh.size(), "~");
+    }
+    return value;
+}
+
+// True when text holds an absolute path: a drive letter (C:\ or C:/) not inside a word, or a rooted or UNC path
+// (/x, \\host) at the start of a token (the run_rendering and RN-017 rule: no written run file holds one).
+bool holdsAbsolutePath(const std::string& s) {
+    auto alnum = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
+    auto alpha = [](char c) { return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'); };
+    for (std::size_t i = 0; i < s.size(); ++i) {
+        if (alpha(s[i]) && (i == 0 || !alnum(s[i - 1])) && i + 2 < s.size() && s[i + 1] == ':' &&
+            (s[i + 2] == '\\' || s[i + 2] == '/'))
+            return true;
+        const bool tokenStart = i == 0 || std::string_view(" \t\r\n\"'=([,").find(s[i - 1]) != std::string_view::npos;
+        if (tokenStart && (s[i] == '/' || (s[i] == '\\' && i + 1 < s.size() && s[i + 1] == '\\')) && i + 1 < s.size())
+            return true;
+    }
+    return false;
+}
+
+// A recorded environment value: the home folder as "~"; a value that still holds an absolute path is recorded as
+// "sha256:<hex>" of the value, so a change between runs shows and no machine path is written (FR-008).
+mg::Json pathFact(const std::string& value) {
+    const std::string v = withoutHome(value);
+    return mg::Json(holdsAbsolutePath(v) ? "sha256:" + sha256(v) : v);
+}
+
+mg::Json runEnvironment(const fs::path& root, const std::string& python) {
+    mg::Json env = mg::Json::object();
+    const auto [path, version] = pythonIdentity(python);
+    // F5: the interpreter as a path fact plus the sha256 of its executable (identity without a machine path)
+    env["python_interpreter"] = path.isString() ? pathFact(path.asString()) : path;
+    std::optional<std::string> pySha;
+    if (path.isString()) pySha = fileSha256(pathFromUtf8(path.asString()));
+    env["python_interpreter_sha256"] = pySha ? mg::Json(*pySha) : mg::Json();
+    env["python_version"] = version;
+    env["python_isolated"] = mg::Json(true);  // the analysis step always starts with -I
+    // read only from the root's own repository (null when --root is not one): never an enclosing checkout's config
+    const bool own = !notOwnGitTree(root);
+    const ProcResult crlf = own ? runGit(root, {"config", "--get", "core.autocrlf"}) : ProcResult{};
+    env["git_core_autocrlf"] = own && crlf.rc == 0 ? mg::Json(strip(crlf.out)) : mg::Json();
+    const auto attrs = fileSha256(root / ".gitattributes");
+    env["gitattributes_sha256_on_disk"] = attrs ? mg::Json(*attrs) : mg::Json();
+    for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM", "PYTHONDONTWRITEBYTECODE"}) {
+        const auto v = mg::platform::getEnv(k);
+        env[std::string("env_") + k] = v ? pathFact(*v) : mg::Json();
+    }
+    mg::Json drives = mg::Json::object();
+    drives["root"] = mg::Json(pathToUtf8(fs::absolute(root).root_name()));
+    if (const auto t = mg::platform::getEnv(mg::platform::kWindows ? "TEMP" : "TMPDIR"))
+        drives["temp"] = mg::Json(pathToUtf8(pathFromUtf8(*t).root_name()));
+    env["drives"] = drives;
+    mg::Json vars = mg::Json::object();
+    long long withheld = 0;
+#ifdef _WIN32
+    char** e = _environ;
+#else
+    char** e = environ;
+#endif
+    for (; e && *e; ++e) {
+        const std::string kv = *e;
+        const auto eq = kv.find('=');
+        if (eq == std::string::npos || eq == 0) continue;
+        const std::string name = kv.substr(0, eq), value = kv.substr(eq + 1), u = upper(name);
+        if (u.rfind("MG_", 0) != 0 && u.rfind("MIDIGENESIS_", 0) != 0) continue;
+        if (secretLike(name, value)) {
+            ++withheld;
+            continue;
+        }
+        vars[name] = pathFact(value);
+    }
+    env["variables"] = vars;  // MG_* and MIDIGENESIS_*, credential-like ones withheld (name and value)
+    env["variables_withheld"] = mg::Json(static_cast<std::int64_t>(withheld));
+    return env;
+}
+
 std::string nn2(const std::string& number) {
     std::string n = number;
     while (n.size() < 2) n = "0" + n;
@@ -136,10 +264,11 @@ Outcome runEntryCommand(const Args& a) {
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + std::string(kExperimentsFile));
     const std::string number = eid.substr(1), nn = nn2(number);
     // the driving tree's state before writing anything
-    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-    const ProcResult status = runGit(root, {"status", "--porcelain"});
-    const std::optional<std::string> drivingCommit = head.rc == 0 ? std::optional<std::string>(strip(head.out)) : std::nullopt;
-    const bool drivingClean = status.rc == 0 && strip(status.out).empty();
+    // (read only when --root is its own repository, registered or dry: MG-769 amendment 001, FZ-02 safeguard 2 and
+    // research certificate B)
+    const PreflightOptions::Tree tree = registered ? readRegisteredTree(root) : readDryTree(root);
+    const std::optional<std::string> drivingCommit = tree.headRc == 0 ? std::optional<std::string>(strip(tree.headOut)) : std::nullopt;
+    const bool drivingClean = tree.statusRc == 0 && strip(tree.statusOut).empty();
     fs::path out;
     if (registered) {
         out = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out"))) : root / pathFromUtf8(kResultsDir) / ("E-" + nn);
@@ -222,8 +351,20 @@ Outcome runEntryCommand(const Args& a) {
     po.dryRun = dryRun;
     po.mock = mock;
     po.useFallback = useFallback;
+    const auto cleanroomArg = a.value("cleanroom-record");
+    if (cleanroomArg && !cleanroomArg->empty()) po.cleanroomRecord = resolvePath(pathFromUtf8(*cleanroomArg));
+    // the evidence-build record this run is checked against: the parent's, inside the clean-room record (E26 arm B,
+    // MG-769 amendment 001 ruling (b)), else the root's
+    auto evidenceRecord = [&]() -> std::optional<mg::Json> {
+        if (po.cleanroomRecord) {
+            const auto cr = readJson(*po.cleanroomRecord);
+            if (cr && cr->isObject()) return (*cr)["evidence_build"];
+            return std::nullopt;
+        }
+        return readJson(root / pathFromUtf8(kEvidenceBuildFile));
+    };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
-    po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out};
+    po.tree = tree;
     const Preflight pf = runPreflight(root, po);
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {
@@ -249,11 +390,12 @@ Outcome runEntryCommand(const Args& a) {
     bool buildReached = false;
     for (const auto& st : checks.asArray()) buildReached = buildReached || st["step"] == mg::Json("evidence_build");
     if (registered && buildReached) {
-        const auto rec = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+        const auto rec = evidenceRecord();
         if (rec && rec->isObject()) evidenceSourceCommit = (*rec)["source_commit"];
     }
     for (const auto& d : deviations) s.deviations.push(mg::Json(d));
 
+    const mg::Json runEnv = runEnvironment(root, pythonOf(a));
     // Run.manifest (outcome and exit filled by the finish)
     auto manifest = [&](const State& st, const mg::Json& checksNow) {
         std::vector<std::string> cfgOrder;
@@ -269,7 +411,7 @@ Outcome runEntryCommand(const Args& a) {
                 for (const char* n : kStudioClis)
                     if (clis.contains(n)) names.push_back(n);
             } else {
-                const auto recFile = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+                const auto recFile = evidenceRecord();
                 const mg::Json listed = recFile ? (*recFile)["configurations"][cfg]["clis"] : mg::Json();
                 if (listed.isArray())
                     for (const auto& n : listed.asArray()) names.push_back(py::str(n));
@@ -298,6 +440,11 @@ Outcome runEntryCommand(const Args& a) {
         m["driving_clean"] = mg::Json(drivingClean);
         m["evidence_source_commit"] = registered ? evidenceSourceCommit : v0["sourceCommit"];
         m["preset"] = first["preset"];
+        m["run_environment"] = runEnv;  // MG-769 amendment 001 (FZ-01 F5, FZ-02 safeguards 2 and 5)
+        if (po.cleanroomRecord) {  // E26 arm B: the parent's clean-room record this run was accepted under
+            m["cleanroom_record"]["path"] = mg::Json(pathToUtf8(*po.cleanroomRecord));
+            m["cleanroom_record"]["sha256"] = optStr(fileSha256(*po.cleanroomRecord));
+        }
         m["compiler"] = firstOr("compiler", "compiler");
         m["compiler_flags"]["fp"] = firstOr("fp_mode", "fpMode");
         m["build_type"] = firstOr("build_type", "buildType");
@@ -549,10 +696,11 @@ std::vector<Command> runCommands() {
     run.name = "run";
     run.summary = "run one registered entry as run_experiment.py does (checks, the Python analysis step, result, manifest)";
     run.schema = kRunSchema;
-    run.usage = "--entry Exx [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
+    run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
-    run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin"};
+    run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
+                        "cleanroom-record"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
     Command step;

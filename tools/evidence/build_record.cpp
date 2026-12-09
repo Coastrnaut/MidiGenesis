@@ -333,8 +333,13 @@ bool buildInput(const std::string& path) {
     auto starts = [&](const char* p) { return path.rfind(p, 0) == 0; };
     const auto slash = path.rfind('/');
     const std::string last = slash == std::string::npos ? path : path.substr(slash + 1);
+    // MG-769 amendment 001 (FZ-02 safeguard 3): the docs src/CMakeLists.txt reads at configure time are build inputs
+    const bool configureDoc = path == "docs/lab/engineering/rounds/round3/design/tokens.json" ||
+                              path == "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json" ||
+                              (starts("docs/lab/engineering/rounds/round3/design/icons/") && path.find('/', 48) == std::string::npos &&
+                               path.size() > 4 && path.compare(path.size() - 4, 4, ".svg") == 0);
     return starts("src/") || starts("include/") || starts("cmake/") || path == "CMakePresets.json" ||
-           (last == "CMakeLists.txt" && !starts("tests/"));
+           (last == "CMakeLists.txt" && !starts("tests/")) || configureDoc;
 }
 
 std::vector<std::string> recordProblems(const mg::Json& rec) {
