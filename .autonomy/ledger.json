@@ -77753,7 +77753,7 @@
         "R6 proposal files: [\"docs/lab/engineering/rounds/round6/evidence-build.json\",\"scripts/r6/evidence_build.py\",\"tests/r6/evidence_build/\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
-        "Freeze outcome frozen on 3190b5597 (record 3b30d4a9b, freeze-env and Qt listing in the same commit; bin-root manifest cddd8b152), same-version rebuild rebuild_matches (version fields equal, 7 of 8 binary sha256 differ as expected), post-freeze gate MG-769/20261209T213937Z on 06b90be17: 2007/2007 Release and 921/921 core, known-flaky usability.task_success_smoke (passed on rerun; follow-up). Tasks T015-T023 ticked after that gate (task ticks only, no FR/SC change)."
+        "amendment note: record correction 2026-12-09, specs/769-mg-769-evidence-build-freeze/amendments/002.md; Freeze outcome frozen on 3190b5597 (record 3b30d4a9b, freeze-env and Qt listing in the same commit; bin-root manifest cddd8b152), same-version rebuild rebuild_matches (version fields equal, 7 of 8 binary sha256 differ as expected), post-freeze gate MG-769/20261209T213937Z on 06b90be17: 2007/2007 Release and 921/921 core, known-flaky usability.task_success_smoke (passed on rerun; follow-up). Tasks T015-T023 ticked after that gate (task ticks only, no FR/SC change)."
       ],
       "real_validation": {
         "state": "not_applicable"
