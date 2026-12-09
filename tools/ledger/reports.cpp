@@ -415,10 +415,11 @@ std::vector<std::string> roundsTable(const Value& ledger) {
 // MG-1001 (R8F01-AC03): superseded and retired features keep their own state; the table shows both facts.
 std::vector<std::string> accountingTable(const Value& features) {
     std::vector<std::string> rows;
+    if (!features.isArray()) return {};
     std::map<std::string, const Value*> byId;
-    for (const Value& f : pyIter(features))
+    for (const Value& f : features.arr)
         if (const Value* id = pyGet(f, "id"); id && id->isString()) byId[id->text] = &f;
-    for (const Value& f : pyIter(features)) {
+    for (const Value& f : features.arr) {
         const Value* succ = pyGet(f, "successor");
         const Value* ret = pyGet(f, "retired");
         if (!succ && !ret) continue;
