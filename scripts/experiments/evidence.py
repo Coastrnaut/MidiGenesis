@@ -1417,8 +1417,10 @@ FREEZE_CONFIGS = {
 # release: every analysis step (Context.evidence), run-all and the poller run from the release folder and nowhere else
 # (F2-F4); core-release and fp-fast-probe are reached only through the studio CLIs. They answer no version fields
 # (mg_evidence --version --json names only its tool version), so they are matched by presence and sha256, not version.
-# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder.
-FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check")}
+# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder. mg_qt_tests hosts
+# real_validation (the paid runs' client: `<bin-root>/release/mg_qt_tests real_validation <command> ...`), built at the
+# freeze commit and hashed here so paid runs use the frozen build too (owner 2026-12-09, "New candidate with both fixes").
+FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check", "mg_qt_tests")}
 
 
 def cache_value(tree: Path, key: str) -> str:
@@ -1430,6 +1432,18 @@ def cache_value(tree: Path, key: str) -> str:
     except OSError:
         pass
     return ""
+
+
+def tree_make_program(tree: Path) -> str:
+    """The build tool of a configured tree: CMAKE_MAKE_PROGRAM, or for a Visual Studio generator (which does not cache
+    it under CMake 4.x) the MSBuild.exe of the generator's own instance (CMAKE_GENERATOR_INSTANCE), when that file
+    exists; "" when neither is known (make_program_problem then refuses: not recorded)."""
+    program = cache_value(tree, "CMAKE_MAKE_PROGRAM")
+    if program or not cache_value(tree, "CMAKE_GENERATOR").startswith("Visual Studio"):
+        return program
+    instance = cache_value(tree, "CMAKE_GENERATOR_INSTANCE")
+    msbuild = Path(instance) / "MSBuild" / "Current" / "Bin" / "amd64" / "MSBuild.exe" if instance else None
+    return str(msbuild).replace("\\", "/") if msbuild is not None and msbuild.is_file() else ""
 
 
 def make_program_problem(program: str):
@@ -1625,7 +1639,7 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
              "fp_mode": first.get("fpMode"), "qt": first.get("qt"), "compiler": first.get("compiler"),
              "engine_version": first.get("engineVersion"), "clis": list(clis), "tools": list(tools),
              # the tool's file name only: the record holds no absolute path (build check absolute_path_in_record)
-             "make_program": cache_value(tree, "CMAKE_MAKE_PROGRAM").replace("\\", "/").rsplit("/", 1)[-1],
+             "make_program": tree_make_program(tree).replace("\\", "/").rsplit("/", 1)[-1],
              "bin_dir": f"{rel}/{name}",
              "build_tree": f"{rel}/trees/{name}", "binary_sha256": sums}
     return entry, problems
@@ -1703,7 +1717,7 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             if not freeze_step(base, logs, f"{name}-configure",
                                ["cmake", "-S", "src", "--preset", preset, "-B", f"trees/{name}"], env):
                 return {"outcome": "build_failed", "problems": [f"{name}: configure (logs/{name}-configure.log)"]}
-            bad = make_program_problem(cache_value(tree, "CMAKE_MAKE_PROGRAM"))
+            bad = make_program_problem(tree_make_program(tree))
             if bad:  # MG-769 amendment 001 (FZ-02 safeguard 5): never a ninja from another toolchain on PATH
                 return {"outcome": "build_failed", "problems": [f"{name}: {bad}"]}
             build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "
