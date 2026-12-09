@@ -25,8 +25,20 @@ removal now and records MG-963..965 `pass` only after `complete`.
 | `write` copies | MG-909 pass | e15 (its own probe spec writer) and e48 (beside load_stored) remain as named exemptions |
 | `realise` bodies | per-entry waves | not touched (T011, per-entry logs) |
 
-MG-905 (stats re-binding) is pass; whether `governance.r6_stats_parity` covers every method id of
-validated_methods.json is read from the batch gate's log (no agent test run).
+MG-905 (stats re-binding) is pass. Coverage of every method id of validated_methods.json (T019, 2026-12-08): the
+MG-963 batch gate 20261209T010437Z on 7f7f389af (.autonomy/evidence/MG-963/20261209T010437Z/test-release.log line 273)
+has `governance.r6_stats_parity ... Passed 128.16 sec` (not Not Run: the pass expression `r6_stats_parity: OK`
+matched). That test (tests/r6/runner/test_stats_parity.py, run with --studio-core) fails on any validated id without a
+parity case (`coverage_report`: "no parity case for validated id ..."), and a planted run without fisher_exact must be
+reported, so a pass means all 20 ids are covered: bh_fdr, cluster_bootstrap_ci, cluster_mean_t, cohen_kappa,
+exact_binomial, exact_mcnemar, fisher_exact, hodges_lehmann, holm, icc_oneway, kendall_tau_b, mann_whitney_auc,
+percentile_bootstrap_ci, permutation_test, rule_of_three, sign_test, spearman, tost, wilcoxon_signed_rank_exact,
+wilson_ci. The ids of scripts/experiments/validated_methods.json (sha256
+da0f63f09e746ed37dcdcacb4e3c912eb99171f8741ea89cc32e9ee3d3030e36, unchanged) equal stats.VALIDATED_METHODS, the set
+the coverage check reads (checked by import, 20 = 20).
+
+T007, T008, T009, T013 and T018 moved to the post-runs Round 8 feature (amendments 001-003; post-experiments sweep
+item 6): MG-965 deleted no Python, so there is no silent default or raise to map here.
 
 ## Protected files before any edit (T002, FR-011)
 

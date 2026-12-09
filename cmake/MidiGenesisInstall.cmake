@@ -251,6 +251,17 @@ elseif(APPLE)
                 if(NOT _rc EQUAL 0)
                     message(FATAL_ERROR "macOS package: macdeployqt failed (${_rc}): ${_out}${_err}")
                 endif()
+                # MAC-CI-007: macdeployqt copies every Qt Sql driver in the kit; the workspace store uses only QSQLITE. The
+                # aqt kit's mimer, odbc and psql drivers load client libraries from outside the bundle (/usr/local,
+                # /Applications/Postgres.app), so keep only libqsqlite.
+                file(GLOB _sqldrivers "${_app}/Contents/PlugIns/sqldrivers/*.dylib")
+                foreach(_drv IN LISTS _sqldrivers)
+                    get_filename_component(_drv_name "${_drv}" NAME)
+                    if(NOT _drv_name STREQUAL "libqsqlite.dylib")
+                        file(REMOVE "${_drv}")
+                        message(STATUS "macOS package: removed unused Qt Sql driver ${_drv_name}")
+                    endif()
+                endforeach()
                 # macdeployqt leaves the build machine's path as the install id (LC_ID_DYLIB) of frameworks that are only
                 # pulled in indirectly (seen with Homebrew's split Qt kegs: QtDBus, QtSql, QtMultimedia, QtQml*). dyld does
                 # not load by that id, but it leaks a local path, so give each the id macdeployqt gives the others.

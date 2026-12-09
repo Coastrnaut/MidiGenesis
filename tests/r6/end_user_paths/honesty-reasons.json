@@ -219,6 +219,7 @@
         "fixture_regeneration.cmake",
         "residual_python.cmake",
         "runner_slim.cmake",
+        "evidence_slim.cmake",
         "no_duplicate_checks_test.cmake",
         "experiment_scripts_test.cmake",
         "cli_reference_check.cmake"
