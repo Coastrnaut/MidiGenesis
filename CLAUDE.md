@@ -219,7 +219,8 @@ Engineering plans, round folders, release, security, research register and repor
   of record exist. Owner amendment 2026-12-09 (~16:25 EST, PM session, OD-R8-16; confirmed in the lead session, "Yes,
   amend it"): "i want to begin executing this plan immediate after the freeze, i want the runs to go on in parralell".
   Round 8 therefore starts once MG-769 is recorded pass, in parallel with the paid runs. Until Sat Dec 12 23:59 EST:
-  at most 3 Round 8 build agents, runs first, Round 8 on round8/* branches only with no merge into main, no full gates,
+  runs first (owner 2026-12-09 ~17:10 EST, lead session: "resume full working with 6 to 8 agents", replacing the
+  earlier cap of 3 Round 8 build agents; the build/test token pools and gate.lock still cap concurrent builds), Round 8 on round8/* branches only with no merge into main, no full gates,
   and quiet windows for E46/E41/E49. Owner 2026-12-09 (lead session, "Yes, apply both"): until the X06 closeout, Round 8
   ledger allocations, binds and records live only on `round8/integ` (a branch-local pending ledger); main's
   `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
