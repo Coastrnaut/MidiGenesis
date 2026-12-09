@@ -84,11 +84,17 @@ class Planted:
             rel.mkdir(parents=True)
             for name, src in self.bins.items():
                 shutil.copy(src, rel / exe_name(name))  # content and mode bits: the copies stay executable on POSIX
+            # MG-769 amendment 001 (FZ-01 F2/F3): a registered run takes only <bin-root>/release/mg_evidence and its
+            # poller, so the planted frozen folder holds copies of the built ones (beside the studio core)
+            built = Path(self.bins["midigenesis_studio_core"]).parent
+            for tool in ("mg_evidence", "mg_evidence_poll"):
+                if (built / exe_name(tool)).is_file() and not (rel / exe_name(tool)).exists():
+                    shutil.copy(built / exe_name(tool), rel / exe_name(tool))
         if evidence:
             v = version_json(self.bin_root / "release" / exe_name("midigenesis"))
             fm = json.loads((REPO / "tests/fixtures/r6/manifest.json").read_text(encoding="utf-8"))
             record = {"schema": "midigenesis.r6.evidence_build.v1", "source_commit": v["sourceCommit"],
-                      "fixture_set_sha256": fm["set_sha256"],
+                      "fixture_set_sha256": fm["set_sha256"], "bin_root": str(self.bin_root),
                       "configurations": {"release": {"preset": "windows-msvc-release", "build_type": v["buildType"],
                                                      "fp_mode": v["fpMode"], "qt": v["qt"], "compiler": v["compiler"],
                                                      "engine_version": v["engineVersion"],

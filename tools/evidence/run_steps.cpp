@@ -541,9 +541,14 @@ mg::Json legacyStep(State& s, const mg::Json& call) {
 // Context.evidence (MG-930 D1): mg_evidence <args> --json from the release configuration's folder (never another one)
 mg::Json evidenceStep(State& s, const mg::Json& call) {
     bool found = false;
-    const fs::path folder = binDir(s, "release", &found);
-    // MG-769 amendment 001 (FZ-01 F4): only the release folder's mg_evidence runs; no other configuration stands in
-    if (!found) throw StepError{"RuntimeError", "no release configuration folder for mg_evidence"};
+    fs::path folder = binDir(s, "release", &found);
+    if (!found) {
+        // MG-769 amendment 001 (FZ-01 F4): a registered run takes only the release folder's mg_evidence; dry and
+        // test runs keep the first configuration's folder
+        if (s.mode == "registered") throw StepError{"RuntimeError", "no release configuration folder for mg_evidence"};
+        if (s.binDirs.empty()) throw StepError{"RuntimeError", "no binaries for mg_evidence"};
+        folder = s.binDirs.front().second;
+    }
     const std::vector<std::string> args = stringList(call["args"]);
     Launch l;
     l.argv = {nativeString(exePath(folder, "mg_evidence"))};

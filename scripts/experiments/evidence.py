@@ -1397,6 +1397,35 @@ FREEZE_CONFIGS = {
 FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll")}
 
 
+def cache_value(tree: Path, key: str) -> str:
+    """One CMakeCache.txt value of a build tree ("" when absent)."""
+    try:
+        for ln in (tree / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.startswith(key + ":"):
+                return ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
+def make_program_problem(program: str):
+    """MG-769 amendment 001 (FZ-02 safeguard 5): the freeze builds only with the Visual Studio / MSVC build tool (its
+    MSBuild or its bundled ninja). A ninja found elsewhere on PATH (a Vivado install's, say) is refused."""
+    if os.name == "nt" and program:  # CMake may cache 8.3 short names (C:/PROGRA~1/MICROS~4/...)
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetLongPathNameW(program, buf, 32768):
+            program = buf.value
+    p = program.replace("\\", "/").lower()
+    name = p.rsplit("/", 1)[-1]
+    if not p:
+        return "CMAKE_MAKE_PROGRAM not recorded in CMakeCache.txt"
+    if "vivado" in p or "amddesigntools" in p or name not in ("ninja.exe", "msbuild.exe") or \
+            "/microsoft visual studio/" not in p:
+        return f"CMAKE_MAKE_PROGRAM {program} is not the Visual Studio/MSVC ninja or MSBuild"
+    return None
+
+
 def git_run(root: Path, *args, timeout=120):
     try:
         return subprocess.run(["git", "-C", str(root), *args], capture_output=True, timeout=timeout)
@@ -1571,6 +1600,8 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
              "extra_flags": extra, "compile_flags": cache_flags(tree), "build_type": first.get("buildType"),
              "fp_mode": first.get("fpMode"), "qt": first.get("qt"), "compiler": first.get("compiler"),
              "engine_version": first.get("engineVersion"), "clis": list(clis), "tools": list(tools),
+             # the tool's file name only: the record holds no absolute path (build check absolute_path_in_record)
+             "make_program": cache_value(tree, "CMAKE_MAKE_PROGRAM").replace("\\", "/").rsplit("/", 1)[-1],
              "bin_dir": f"{rel}/{name}",
              "build_tree": f"{rel}/trees/{name}", "binary_sha256": sums}
     return entry, problems
@@ -1648,6 +1679,9 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             if not freeze_step(base, logs, f"{name}-configure",
                                ["cmake", "-S", "src", "--preset", preset, "-B", f"trees/{name}"], env):
                 return {"outcome": "build_failed", "problems": [f"{name}: configure (logs/{name}-configure.log)"]}
+            bad = make_program_problem(cache_value(tree, "CMAKE_MAKE_PROGRAM"))
+            if bad:  # MG-769 amendment 001 (FZ-02 safeguard 5): never a ninja from another toolchain on PATH
+                return {"outcome": "build_failed", "problems": [f"{name}: {bad}"]}
             build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "
                      f"{' '.join(targets)} & call exit %^errorlevel%")
             if not freeze_step(base, logs, f"{name}-build", ["cmd", "/c", build], env):

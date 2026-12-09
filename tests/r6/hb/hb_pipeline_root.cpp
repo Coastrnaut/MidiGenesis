@@ -4,6 +4,7 @@
 #include "files.h"
 #include "mg_temp_dir.h"
 
+#include <algorithm>
 #include <cctype>
 #include <regex>
 #include <set>
@@ -181,6 +182,13 @@ void PipelineRoot::plant() {
     if (opt_.bins && !bins_.midigenesis.empty() && !bins_.studioCore.empty()) {
         copyFile(bins_.midigenesis, binRoot() / "release" / exeName("midigenesis", bins_.midigenesis));
         copyFile(bins_.studioCore, binRoot() / "release" / exeName("midigenesis_studio_core", bins_.studioCore));
+        // MG-769 amendment 001 (FZ-01 F2/F3): the frozen folder holds the evidence tool and its poller too
+        if (!bins_.mgEvidence.empty()) {
+            std::error_code tec;
+            copyFile(bins_.mgEvidence, binRoot() / "release" / exeName("mg_evidence", bins_.mgEvidence));
+            const fs::path poll = bins_.mgEvidence.parent_path() / exeName("mg_evidence_poll", bins_.mgEvidence);
+            if (fs::is_regular_file(poll, tec)) copyFile(poll, binRoot() / "release" / poll.filename());
+        }
     }
     if (opt_.evidenceBuild) {
         mgh::RunSpec vs;
@@ -207,6 +215,7 @@ void PipelineRoot::plant() {
         mgh::JsonValue rec = jobject();
         rec.members["schema"] = jstring("midigenesis.r6.evidence_build.v1");
         rec.members["source_commit"] = field("sourceCommit");
+        rec.members["bin_root"] = jstring(binRoot().generic_string());
         rec.members["fixture_set_sha256"] = *fm.find("set_sha256");
         mgh::JsonValue conf = jobject();
         conf.members["release"] = rel;
@@ -289,7 +298,13 @@ bool PipelineRoot::commit(const std::string& message) {
 }
 
 EvidenceRun PipelineRoot::run(const std::vector<std::string>& args, const fs::path& cwd) const {
-    return runEvidence(bins_, args, root_, cwd.empty() ? tmp_ : cwd);
+    // a registered run (--bin-root) starts the frozen folder's copy (MG-769 amendment 001, FZ-01 F3)
+    Bins b = bins_;
+    std::error_code ec;
+    const fs::path frozen = binRoot() / "release" / exeName("mg_evidence", bins_.mgEvidence);
+    if (std::find(args.begin(), args.end(), "--bin-root") != args.end() && fs::is_regular_file(frozen, ec))
+        b.mgEvidence = frozen;
+    return runEvidence(b, args, root_, cwd.empty() ? tmp_ : cwd);
 }
 
 EvidenceRun PipelineRoot::runner(const std::vector<std::string>& args, double timeoutSeconds) const {

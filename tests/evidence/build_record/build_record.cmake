@@ -149,6 +149,13 @@ function(plant case root argsvar)
         put("${R}/tools/sub/CMakeLists.txt" "# planted\n")
         put("${R}/srcx/b.cpp" "// not a build input\n")
         commit("${R}" E)
+    elseif(case STREQUAL "r_docinput")  # MG-769 amendment 001 (FZ-02 safeguard 3): the configure-time docs
+        put("${R}/docs/lab/engineering/rounds/round3/design/tokens.json" "{}\n")
+        put("${R}/docs/lab/engineering/rounds/round3/design/icons/play.svg" "<svg/>\n")
+        put("${R}/docs/lab/engineering/rounds/round3/design/icons/old/x.svg" "<svg/>\n")
+        put("${R}/docs/lab/engineering/rounds/round4/ux/ia-catalogue.json" "{}\n")
+        put("${R}/docs/lab/engineering/rounds/round4/ux/notes.md" "not a build input\n")
+        commit("${R}" D)
     elseif(case STREQUAL "a_open")
         edit("${R}/${LEDGER}" "\"state\": \"not_applicable\"" "\"state\": \"in_progress\"")
     elseif(case STREQUAL "a_notin")
@@ -287,7 +294,7 @@ function(compare case cpp pyrec cpponly)
     set(failures "${f}" PARENT_SCOPE)
 endfunction()
 
-set(CASES r_pre r_badjson r_empty r_notobject r_mixed r_history r_ok r_input
+set(CASES r_pre r_badjson r_empty r_notobject r_mixed r_history r_ok r_input r_docinput
           a_pre a_ok a_open a_notin a_differs a_noledger a_badledger a_history
           c_pre c_ok c_abs c_fp c_qt c_compiler c_outside c_parser c_undecided c_runner
           f_ok f_ok_rev f_side f_open f_notancestor f_nopre f_parser f_parser_missing f_noledger f_badjson f_badcommit
@@ -309,6 +316,8 @@ foreach(case IN LISTS CASES)
     set(cpponly OFF)
     if(case MATCHES "^u_")
         set(cpponly ON)  # evidence.py would build here: never run it
+    elseif(case STREQUAL "r_docinput")
+        set(cpponly ON)  # MG-769 amendment 001: a rule the old evidence.py does not have
     endif()
     set(pyrec "")
     if(MODE STREQUAL "live" AND NOT cpponly)

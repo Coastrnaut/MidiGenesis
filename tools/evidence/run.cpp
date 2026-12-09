@@ -15,6 +15,11 @@
 #include <cstdio>
 #include <iostream>
 #include <set>
+#include <stdlib.h>
+
+#ifndef _WIN32
+extern char** environ;  // the process environment (MG-769 amendment 001, the run environment record)
+#endif
 
 namespace mgevidence::run {
 
@@ -102,6 +107,57 @@ std::pair<mg::Json, mg::Json> pythonIdentity(const std::string& python) {
     }
     if (r.rc != 0 || lines.size() != 2) return {mg::Json(python), mg::Json()};
     return {mg::Json(lines[0]), mg::Json(lines[1])};
+}
+
+// MG-769 amendment 001 (FZ-02 safeguard 5): a name or value that looks like a credential is never recorded.
+bool secretLike(const std::string& name, const std::string& value) {
+    std::string n = upper(name);
+    for (const char* w : {"KEY", "TOKEN", "SECRET", "PASSWORD", "PASSWD", "CREDENTIAL", "AUTH", "COOKIE", "SESSION"})
+        if (n.find(w) != std::string::npos) return true;
+    return value.rfind("sk-", 0) == 0 || value.find("Bearer ") != std::string::npos;
+}
+
+mg::Json runEnvironment(const fs::path& root, const std::string& python) {
+    mg::Json env = mg::Json::object();
+    const auto [path, version] = pythonIdentity(python);
+    env["python_interpreter"] = path;  // F5
+    env["python_version"] = version;
+    env["python_isolated"] = mg::Json(true);  // the analysis step always starts with -I
+    const ProcResult crlf = runGit(root, {"config", "--get", "core.autocrlf"});
+    env["git_core_autocrlf"] = crlf.rc == 0 ? mg::Json(strip(crlf.out)) : mg::Json();
+    const auto attrs = fileSha256(root / ".gitattributes");
+    env["gitattributes_sha256_on_disk"] = attrs ? mg::Json(*attrs) : mg::Json();
+    for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM"}) {
+        const auto v = mg::platform::getEnv(k);
+        env[std::string("env_") + k] = v ? mg::Json(*v) : mg::Json();
+    }
+    mg::Json drives = mg::Json::object();
+    drives["root"] = mg::Json(pathToUtf8(fs::absolute(root).root_name()));
+    if (const auto t = mg::platform::getEnv(mg::platform::kWindows ? "TEMP" : "TMPDIR"))
+        drives["temp"] = mg::Json(pathToUtf8(pathFromUtf8(*t).root_name()));
+    env["drives"] = drives;
+    mg::Json vars = mg::Json::object();
+    long long withheld = 0;
+#ifdef _WIN32
+    char** e = _environ;
+#else
+    char** e = environ;
+#endif
+    for (; e && *e; ++e) {
+        const std::string kv = *e;
+        const auto eq = kv.find('=');
+        if (eq == std::string::npos || eq == 0) continue;
+        const std::string name = kv.substr(0, eq), value = kv.substr(eq + 1), u = upper(name);
+        if (u.rfind("MG_", 0) != 0 && u.rfind("MIDIGENESIS_", 0) != 0) continue;
+        if (secretLike(name, value)) {
+            ++withheld;
+            continue;
+        }
+        vars[name] = mg::Json(value);
+    }
+    env["variables"] = vars;  // MG_* and MIDIGENESIS_*, credential-like ones withheld (name and value)
+    env["variables_withheld"] = mg::Json(static_cast<std::int64_t>(withheld));
+    return env;
 }
 
 std::string nn2(const std::string& number) {
@@ -274,7 +330,7 @@ Outcome runEntryCommand(const Args& a) {
     }
     for (const auto& d : deviations) s.deviations.push(mg::Json(d));
 
-    const std::pair<mg::Json, mg::Json> pythonId = pythonIdentity(pythonOf(a));
+    const mg::Json runEnv = runEnvironment(root, pythonOf(a));
     // Run.manifest (outcome and exit filled by the finish)
     auto manifest = [&](const State& st, const mg::Json& checksNow) {
         std::vector<std::string> cfgOrder;
@@ -319,8 +375,7 @@ Outcome runEntryCommand(const Args& a) {
         m["driving_clean"] = mg::Json(drivingClean);
         m["evidence_source_commit"] = registered ? evidenceSourceCommit : v0["sourceCommit"];
         m["preset"] = first["preset"];
-        m["python_interpreter"] = pythonId.first;
-        m["python_version"] = pythonId.second;
+        m["run_environment"] = runEnv;  // MG-769 amendment 001 (FZ-01 F5, FZ-02 safeguards 2 and 5)
         m["compiler"] = firstOr("compiler", "compiler");
         m["compiler_flags"]["fp"] = firstOr("fp_mode", "fpMode");
         m["build_type"] = firstOr("build_type", "buildType");

@@ -16,6 +16,7 @@
 
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -269,6 +270,12 @@ public:
         if (o.bins && !env.midigenesis.empty() && !env.studio.empty()) {
             copy(env.midigenesis, binRoot / "release" / exeName("midigenesis"));
             copy(env.studio, binRoot / "release" / exeName("midigenesis_studio_core"));
+            // MG-769 amendment 001 (FZ-01 F2/F3): the frozen folder holds the evidence tool and its poller too
+            for (const char* tool : {"mg_evidence", "mg_evidence_poll"}) {
+                const fs::path built = fs::path(env.studio).parent_path() / exeName(tool);
+                std::error_code ec;
+                if (fs::is_regular_file(built, ec)) copy(built, binRoot / "release" / exeName(tool));
+            }
         }
         if (o.evidence) {
             const JsonValue v = versionJson(binRoot / "release" / exeName("midigenesis"));
@@ -285,6 +292,7 @@ public:
             JsonValue rec{JsonValue::Kind::Object};
             rec.members["schema"] = jstr("midigenesis.r6.evidence_build.v1");
             rec.members["source_commit"] = field("sourceCommit");
+            rec.members["bin_root"] = jstr(binRoot.generic_string());
             const JsonValue* set = fm.find("set_sha256");
             rec.members["fixture_set_sha256"] = set ? *set : JsonValue{};
             for (const auto& [k, val] : o.overrides) {
@@ -334,8 +342,12 @@ public:
     // `mg_evidence run` on this root directly (built beside midigenesis_studio_core), with the repository's runner as
     // the analysis-step host; empty exit -1 result when --studio-core was not given or mg_evidence is absent.
     mgh::RunResult evidenceRun(std::vector<std::string> args) const {
-        const fs::path tool = fs::path(env_.studio).parent_path() / exeName("mg_evidence");
+        // a registered run (--bin-root) starts the frozen folder's copy (MG-769 amendment 001, FZ-01 F3)
+        const bool registered = std::find(args.begin(), args.end(), "--bin-root") != args.end();
         std::error_code ec;
+        const fs::path frozen = binRoot / "release" / exeName("mg_evidence");
+        const fs::path tool = registered && fs::is_regular_file(frozen, ec)
+                                  ? frozen : fs::path(env_.studio).parent_path() / exeName("mg_evidence");
         if (env_.studio.empty() || !fs::is_regular_file(tool, ec)) return mgh::RunResult{};
         args.insert(args.begin(), "run");
         for (const std::string& v : {std::string("--root"), root.string(), std::string("--python"), env_.python.string(),

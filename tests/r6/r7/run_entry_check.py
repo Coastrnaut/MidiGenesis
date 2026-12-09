@@ -53,8 +53,23 @@ def volatile_setup(data: bytes) -> bytes:
     return "".join(out).encode("utf-8")
 
 
+def new_only_manifest(data: bytes) -> bytes:
+    """manifest.json without the run_environment block only the new runner writes (MG-769 amendment 001: the
+    interpreter, git and environment record, a top-level key of the indented manifest); the oracle has none."""
+    keep, inside = [], False
+    for ln in data.split(b"\n"):
+        if ln.startswith(b'  "run_environment": {'):
+            inside = True
+        elif inside and ln.startswith(b"  }"):
+            inside = False
+        elif not inside:
+            keep.append(ln)
+    return b"\n".join(keep)
+
+
 def tree(d: Path) -> dict:
     t = {f.relative_to(d).as_posix(): f.read_bytes() for f in sorted(d.rglob("*")) if f.is_file()} if d.is_dir() else {}
+    t = {k: new_only_manifest(v) if k.endswith("manifest.json") else v for k, v in t.items()}
     return {k: volatile_setup(v) if k.endswith("attempts.jsonl") else v for k, v in t.items()}
 
 
@@ -92,7 +107,11 @@ class Case:
         extra = ["--python", sys.executable] + (["--runner", str(RUNNER)] if runner else [])
         if args and not args[0].startswith("-"):
             args = ["--entry", args[0], *args[1:]]
-        return subprocess.run([self.a.mg_evidence, "run", *args, "--root", str(root), *extra], capture_output=True,
+        tool = self.a.mg_evidence
+        if "--bin-root" in args:  # MG-769 amendment 001 (FZ-01 F3): a registered run starts the frozen folder's copy
+            frozen = Path(args[args.index("--bin-root") + 1]) / "release" / P.exe_name("mg_evidence")
+            tool = str(frozen) if frozen.is_file() else tool
+        return subprocess.run([tool, "run", *args, "--root", str(root), *extra], capture_output=True,
                               timeout=1200, cwd=str(cwd))
 
     def pair(self, name, pl, args, want_exit=None, compare_dir="out", declared=None):
