@@ -11,3 +11,8 @@ Total Test time (real) = 982.99 sec
 - research.r6_e14 ...................................   Passed   10.72 sec
 - research.r6_e15 ...................................   Passed   45.25 sec
 - governance.r7_residual_python .....................   Passed   15.68 sec
+
+## Post-merge rerun after the final `git merge main` (0bd3b2e41, main 227f74615: test and docs changes of other features, honesty-reasons.json, experiments.cmake), reconfigured and rebuilt, 2026-12-09 EST
+# ctest --preset agent-ninja-release --timeout 900 -j 8 -R "^(governance\.|docs\.|research\.r6_e(10|26|60|14|34|35|36|41|46|65)$|research\.r7_equiv_e(10|26)$)"
+100% tests passed out of 368
+Total Test time (real) = 500.16 sec
