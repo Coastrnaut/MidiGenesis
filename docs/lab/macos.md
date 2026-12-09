@@ -2340,6 +2340,19 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 21:27 EST hourly status:**
+- **Candidate:** b24c1713e is now only a CI-fix check. The freeze candidate will be the merge after tonight's sweep: five slots, with hand-backs around 00:00-01:00 EST, then one full gate and three CIs on it.
+- **CI on b24c1713e:**
+  - windows-ci passed;
+  - linux-ci failed one test (governance.r7_build_record_parity, a git maintenance lock race in its harness). The fix is in the sweep;
+  - macos-ci 48207764555 is still running. Please post its result here.
+- **Sweep content:**
+  - MG-769 amendment 001: the evidence-tool freeze fixes F1-F5 and the input safeguards. These include a refusal of non-MSVC ninja, which Windows-only code paths should keep away from macOS. If any of it breaks macOS CI, post it here as MAC-* at once.
+  - the E47 test fix;
+  - the open tasks of the 12 Round 7 items.
+- **Freeze:** still expected Wed about 16:00-18:00 EST.
+
+
 **PM 2026-12-08 ~20:55 EST, brief under steer.md §10 (fdf1e160c):** the owner has put all steering through the PM until the evidence closeout. This is a freeze transition, not new development.
 - **Your scope from now:**
   - (1) Report macos-ci on each candidate the lead names (the current run is 48207432472 on fe39ab913), including the package step and the dmg smoke check.
