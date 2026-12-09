@@ -4,6 +4,7 @@
 # that would close a cycle with MG-1078 not enforced, FR-016); planted: MG-1004 before MG-1005 refused at `set pass`
 # and at `premerge check`, accepted once MG-1005 passes; unknown, self and hard-cycle ordering ids refused.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER later_id.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 set(K "Later-id ordering (kept out of the Dependency line):")

@@ -4,6 +4,7 @@
 # the tool's own load and save (MG_LEDGER_TEST_RACE_FROM, tests only) are refused; a read-only command ignores a
 # wrong hash. All on a copy of this checkout's ledger.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER stale.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 

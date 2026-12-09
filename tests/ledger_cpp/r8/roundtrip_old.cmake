@@ -3,6 +3,7 @@
 # reader (CMake's string(JSON EQUAL), not the ledger tool's code) finds every id, state, evidence entry and
 # predecessor unchanged; planted unknown state and dangling predecessor copies are refused naming the record.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER roundtrip_old.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 

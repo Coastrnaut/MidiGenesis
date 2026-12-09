@@ -3,6 +3,7 @@
 # original, the successor and its state, the retirement reason, the summary rows and the Round 6 row note; `set pass`
 # of the retired feature is refused; an unknown or self successor and an empty retirement reason are refused.
 #   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER status_accounting.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
