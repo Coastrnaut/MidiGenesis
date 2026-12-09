@@ -1589,7 +1589,7 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET mg_evidence AND TARGE
                      "-DDEV_BIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_slim"
                      -P "${PROJECT_SOURCE_DIR}/tests/r6/runner/slim/runner_slim.cmake")
-    set_tests_properties(research.r7_runner_slim PROPERTIES LABELS research TIMEOUT 3600 PROCESSORS 2
+    set_tests_properties(research.r7_runner_slim PROPERTIES LABELS research TIMEOUT 3600 PROCESSORS 2 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                          PASS_REGULAR_EXPRESSION "r7_runner_slim: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endif()
