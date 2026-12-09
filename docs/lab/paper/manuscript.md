@@ -301,7 +301,10 @@ temperament, major or minor functional tonality, chord labels and a regular metr
 
 An export bundle can be replayed with `reproduce`. MusicXML export drops percussion with a notice, and without one
 writes only the first tempo and one key, drops duplicate pitches and gives every chord note the longest member's
-duration; MIDI export rewrites same-pitch overlaps without a count. No export was opened in a DAW or notation editor.
+duration; MIDI export rewrites same-pitch overlaps without a count. A standard MIDI file also drops plan fields: the
+chord map, motif records and note motif tags, planned section energy and tension, and planned-tension metadata are not
+written, so re-import leaves them empty or at defaults (energy and tension 0.5), and track roles are guessed from the
+GM program and channel. No export was opened in a DAW or notation editor.
 Exported MIDI carries no provenance, AI-involvement or licence marking and MusicXML names only the software,
 although both formats have standard places for such marks (MIDI copyright and text meta-events; MusicXML identification
 fields); whether a mark would survive import into a DAW is untested;
@@ -472,7 +475,8 @@ persistent locks across actors remain design only.
 ### 5.5 X5: Roundtrip compile, decompile, compile
 
 The main X5 finding is an engine defect that the roundtrip exposed. The engines emit same-pitch overlapping notes on
-one track, which MIDI cannot represent, in 22 of 24 generated projects: 2,505 of 57,529 note events (4.4%), 24 to 302
+one track, which a standard MIDI file cannot pair unambiguously (a note-off does not say which same-key note it ends),
+in 22 of 24 generated projects: 2,505 of 57,529 note events (4.4%), 24 to 302
 per affected piece. MIDI export rewrites these silently, and the decompiler drops them with a counted warning, so
 compile, decompile and compile gave identical note events for only 2 of the 24 generated projects (median preserved
 fraction 0.954). The MGL fixtures gave 19 of 20, but their roundtrip mostly exercises explicit-note serialisation.
@@ -1043,7 +1047,7 @@ identified and read are in Appendix J.3.
 - David Monniaux (2008). The pitfalls of verifying floating-point computations. ACM Transactions on Programming Languages and Systems 30(3):12. doi:10.1145/1353445.1353446.
 - Kevin Musgrave, Serge Belongie and Ser-Nam Lim (2020). A Metric Learning Reality Check. ECCV 2020, Lecture Notes in Computer Science, pp. 681-699. doi:10.1007/978-3-030-58595-2_41; arXiv:2003.08505.
 - Daiki Naruse, Tomoyuki Takahata, Yusuke Mukuta and Tatsuya Harada (2022). Pop Music Generation with Controllable Phrase Lengths. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), Bengaluru, pp.125-131. doi:10.5281/zenodo.7316611.
-- Okuda and Jo (2023). Investigation of Live Coding Using a Combination of ChatGPT and Fine-Tuned GPT-3. Proceedings of the 4th Conference on AI Music Creativity (AIMC 2023). doi:10.5281/zenodo.8329764.
+- Tomoki Okuda and Kazuhiro Jo (2023). Investigation of Live Coding Using a Combination of ChatGPT and Fine-Tuned GPT-3. Proceedings of the 4th Conference on AI Music Creativity (AIMC 2023). doi:10.5281/zenodo.8329764 (Zenodo concept DOI; the version read is doi:10.5281/zenodo.8329765).
 - Theo X. Olausson, Jeevana Priya Inala, Chenglong Wang, Jianfeng Gao and Armando Solar-Lezama (2024). Is Self-Repair a Silver Bullet for Code Generation? ICLR 2024. arXiv:2306.09896.
 - Sageev Oore, Ian Simon, Sander Dieleman, Douglas Eck and Karen Simonyan (2020). This time with feeling: learning expressive musical performance. Neural Computing and Applications 32:955-967 (online 2018). doi:10.1007/s00521-018-3758-9; arXiv:1808.03715.
 - Shuyin Ouyang, Jie M. Zhang, Mark Harman and Meng Wang (2025). An Empirical Study of the Non-Determinism of ChatGPT in Code Generation. ACM Transactions on Software Engineering and Methodology 34(2):1-28. doi:10.1145/3697010; arXiv:2308.02828.
@@ -1866,7 +1870,8 @@ tested.
 ### G.5 X5: Roundtrip compile → decompile → compile (RQ08)
 
 The main X5 finding is an engine defect that the roundtrip exposed. The engines emit same-pitch overlapping notes on
-one track, which MIDI cannot represent. They did so in 22 of the 24 generated projects: 2,505 of their 57,529
+one track. A standard MIDI file cannot pair such notes unambiguously, because a note-off does not say which same-key
+note it ends. They did so in 22 of the 24 generated projects: 2,505 of their 57,529
 canonical note events (4.4%), from 24 to 302 events per affected piece (median over all 24 projects 84.5; 1.8-6.2% of
 an affected piece's events). MIDI export rewrites these overlaps without a count (Section 3.8), and the decompiler
 drops them with a counted warning. A breakdown by engine was not computed. The MGL fixtures are a weaker test: their
@@ -1882,7 +1887,8 @@ roundtrip mostly exercises explicit-note serialisation (below), so their 19 of 2
 
 **What is lost** (post hoc, `exp/posthoc_x5_losses.py`; deviation 14). Across the 23 non-identical roundtrips, 2,521
 note events were lost and none were added. All 2,521 lost events overlap another note of the same pitch on the same
-track: the decompiler drops same-pitch overlapping notes, which MIDI cannot represent. In `02_long_watch` this is 16
+track: the decompiler drops same-pitch overlapping notes, whose note-offs a standard MIDI file cannot pair
+unambiguously. In `02_long_watch` this is 16
 pad notes; in the five largest generated losses it is 302 (B01), 245 (B17, B23), 210 (B04) and 171 (B07). The
 decompiler reports these drops: a warning `mgl.decompile.overlap` states the number of dropped notes, and over the 23
 pieces its counts sum to exactly 2,521. Our run log, however, kept only a 300-character tail of the decompiler output,

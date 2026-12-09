@@ -16268,7 +16268,7 @@
    "work_key": "arxiv:2612.00553",
    "locator": "Sec 2.1 (p.2); Table 1 (p.5); Sec 3 (pp.5-6)",
    "finding": "After a user interruption with theme B, the unmodified Aria base model returned to theme A in 33% of 24 pooled human judgements; scheduled classifier-free guidance (42%, win-rate 0.75) and interruption fine-tunes (63-67%, win-rates 0.64-0.75) returned more often and were preferred (3 musically trained raters, kappa 0.41 over 60 comparisons).",
-   "entailment": "In human judgements, a recent music-trained generator returned to earlier material after a user interruption in only a third of cases, and guidance schedules or fine-tuning raised return; the shortfall holds for human judgements only (offline return for base was 58%), and it extends R1's gap beyond the 2018-2022 models.",
+   "entailment": "In human judgements, a recent music-trained generator returned to earlier material after a user interruption in only a third of cases, and guidance schedules or fine-tuning raised return; the shortfall holds for human judgements only (offline return for base was 58%), and it extends R1's gap beyond the models of the 2018-2023 studies.",
    "context": "Symbolic piano continuation with Aria (650M, music-trained); interruption-return task over 8 pieces x 3 takes.",
    "limitations": "Preprint; narrow interruption-return setting; 3 raters, 24 judgements per method; the coordinating mechanisms tested are guidance schedules and fine-tuning, not a plan, so it does not show that a plan helps. cfg-sched 'appears in few comparisons'; the task is interruption by a user theme, which pulls a continuation away by design; solo piano; the authors exclude plan-then-realise by design.",
    "directness_worker": "indirect",
