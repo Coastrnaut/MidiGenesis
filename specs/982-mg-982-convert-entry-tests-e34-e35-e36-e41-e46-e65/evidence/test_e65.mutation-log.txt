@@ -1,0 +1,11 @@
+case e65-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-3 kind=mutation old=fail new=fail agree=yes
+case planted-E65-07 kind=mutation old=fail new=fail agree=yes
+case planted-E65-08 kind=mutation old=fail new=fail agree=yes
+case planted-E65-09 kind=mutation old=fail new=fail agree=yes
+case planted-E65-10 kind=mutation old=fail new=fail agree=yes
+case planted-E65-11 kind=mutation old=fail new=fail agree=yes
+case planted-E65-12 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=10
