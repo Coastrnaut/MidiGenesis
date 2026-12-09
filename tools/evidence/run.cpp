@@ -298,6 +298,18 @@ Outcome runEntryCommand(const Args& a) {
     po.dryRun = dryRun;
     po.mock = mock;
     po.useFallback = useFallback;
+    const auto cleanroomArg = a.value("cleanroom-record");
+    if (cleanroomArg && !cleanroomArg->empty()) po.cleanroomRecord = resolvePath(pathFromUtf8(*cleanroomArg));
+    // the evidence-build record this run is checked against: the parent's, inside the clean-room record (E26 arm B,
+    // MG-769 amendment 001 ruling (b)), else the root's
+    auto evidenceRecord = [&]() -> std::optional<mg::Json> {
+        if (po.cleanroomRecord) {
+            const auto cr = readJson(*po.cleanroomRecord);
+            if (cr && cr->isObject()) return (*cr)["evidence_build"];
+            return std::nullopt;
+        }
+        return readJson(root / pathFromUtf8(kEvidenceBuildFile));
+    };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
     po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out};
     const Preflight pf = runPreflight(root, po);
@@ -325,7 +337,7 @@ Outcome runEntryCommand(const Args& a) {
     bool buildReached = false;
     for (const auto& st : checks.asArray()) buildReached = buildReached || st["step"] == mg::Json("evidence_build");
     if (registered && buildReached) {
-        const auto rec = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+        const auto rec = evidenceRecord();
         if (rec && rec->isObject()) evidenceSourceCommit = (*rec)["source_commit"];
     }
     for (const auto& d : deviations) s.deviations.push(mg::Json(d));
@@ -346,7 +358,7 @@ Outcome runEntryCommand(const Args& a) {
                 for (const char* n : kStudioClis)
                     if (clis.contains(n)) names.push_back(n);
             } else {
-                const auto recFile = readJson(root / pathFromUtf8(kEvidenceBuildFile));
+                const auto recFile = evidenceRecord();
                 const mg::Json listed = recFile ? (*recFile)["configurations"][cfg]["clis"] : mg::Json();
                 if (listed.isArray())
                     for (const auto& n : listed.asArray()) names.push_back(py::str(n));
@@ -376,6 +388,10 @@ Outcome runEntryCommand(const Args& a) {
         m["evidence_source_commit"] = registered ? evidenceSourceCommit : v0["sourceCommit"];
         m["preset"] = first["preset"];
         m["run_environment"] = runEnv;  // MG-769 amendment 001 (FZ-01 F5, FZ-02 safeguards 2 and 5)
+        if (po.cleanroomRecord) {  // E26 arm B: the parent's clean-room record this run was accepted under
+            m["cleanroom_record"]["path"] = mg::Json(pathToUtf8(*po.cleanroomRecord));
+            m["cleanroom_record"]["sha256"] = optStr(fileSha256(*po.cleanroomRecord));
+        }
         m["compiler"] = firstOr("compiler", "compiler");
         m["compiler_flags"]["fp"] = firstOr("fp_mode", "fpMode");
         m["build_type"] = firstOr("build_type", "buildType");
@@ -627,10 +643,11 @@ std::vector<Command> runCommands() {
     run.name = "run";
     run.summary = "run one registered entry as run_experiment.py does (checks, the Python analysis step, result, manifest)";
     run.schema = kRunSchema;
-    run.usage = "--entry Exx [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
+    run.usage = "--entry Exx [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback] [--seeds LIST] "
                 "[--out DIR] [--evidence-dir DIR] [--root DIR] [--clock T] [--python EXE] [--runner FILE] | "
                 "--entry docs/lab/experiments/<name>/prereg.md [--bin DIR] [--root DIR] [--python EXE]";
-    run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin"};
+    run.valueOptions = {"entry", "bin-root", "dev-bin", "seeds", "out", "evidence-dir", "root", "clock", "python", "runner", "bin",
+                        "cleanroom-record"};
     run.flagOptions = {"dry-run", "mock", "use-fallback"};
     run.run = runEntryCommand;
     Command step;

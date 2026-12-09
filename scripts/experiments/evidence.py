@@ -846,9 +846,24 @@ def cleanroom_presets(rel: dict, presets: dict):
     return None, None
 
 
+CLEANROOM_RECORD = "cleanroom.json"
+CLEANROOM_SCHEMA = "midigenesis.r6.cleanroom_build.v1"
+
+
 def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
-    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
+    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None.
+    MG-769 amendment 001 (research ruling (b), E26 arm B): the folder is made fresh in this run (an existing one is
+    refused, step cleanroom_exists), the worktree must be at the evidence-build source_commit (cleanroom_commit), and
+    work/cleanroom.json records commit, presets, bin-root, every binary's sha256 and the parent's evidence-build record
+    before the child starts; the child's registered preflight accepts that bin-root only through that record."""
     record = read_json(root / EVIDENCE_BUILD) or {}
+    if (work / "bin").exists() or (work / CLEANROOM_RECORD).exists():
+        steps.append({"name": "cleanroom_exists", "exit_code": EXIT_VALIDATION})
+        return None
+    head = (git(src, "rev-parse", "HEAD") or "").strip()
+    if not head or head != record.get("source_commit"):
+        steps.append({"name": "cleanroom_commit", "exit_code": EXIT_VALIDATION})
+        return None
     rel = (record.get("configurations") or {}).get("release") or {}
     clis = rel.get("clis") or list(DEFAULT_CLIS)
     configure, build_preset = cleanroom_presets(rel, read_json(src / "CMakePresets.json") or {})
@@ -866,7 +881,13 @@ def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
         steps.append({"name": "build_output", "exit_code": EXIT_IO})
         return None
     shutil.copytree(exe.parent, work / "bin" / "release")
-    return work / "bin"
+    out = work / "bin"
+    doc = {"schema": CLEANROOM_SCHEMA, "parent_entry": "E26", "root": str(src.resolve()), "commit": head,
+           "preset": build_preset, "configure_preset": configure, "bin_root": str(out.resolve()),
+           "binary_sha256": {p.name: sha256_file(p) for p in sorted((out / "release").iterdir()) if p.is_file()},
+           "evidence_build": record}
+    (work / CLEANROOM_RECORD).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return out
 EVIDENCE_RELEASE = "docs/lab/engineering/rounds/round6/evidence-release"
 RELEASE_PINS_SCHEMA = "midigenesis.r6.release_pins.v1"
 

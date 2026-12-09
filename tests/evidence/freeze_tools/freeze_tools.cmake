@@ -206,6 +206,83 @@ preflight("bin-root other than the record's" "${WORK}/f3/copy/release/mg_evidenc
 file(REMOVE "${B3}/release/mg_evidence_poll${EXT}")
 preflight("poller missing" "${B3}/release/mg_evidence${EXT}" 7 "mg_evidence_poll missing in" --bin-root "${B3}")
 
+# ---- research ruling (b): E26 arm B's clean-room bin-root, accepted only through the parent's record (argv) ----
+file(WRITE "${WORK}/cleanroom_record.py" [=[
+import hashlib, json, sys
+from pathlib import Path
+root, binr, out, commit = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
+rec = json.loads((root / "docs/lab/engineering/rounds/round6/evidence-build.json").read_text(encoding="utf-8"))
+doc = {"schema": "midigenesis.r6.cleanroom_build.v1", "parent_entry": "E26", "root": str(root.resolve()),
+       "commit": commit or rec["source_commit"], "preset": "planted-release", "configure_preset": "planted",
+       "bin_root": str(binr.resolve()), "evidence_build": rec,
+       "binary_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+                         for p in sorted((binr / "release").iterdir()) if p.is_file()}}
+out.parent.mkdir(parents=True, exist_ok=True)
+out.write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+]=])
+set(RB "${WORK}/b/root")
+set(BB "${WORK}/b/bin")
+plant("${RB}" "${BB}")
+function(cleanroom_record root bin out commit)
+    execute_process(COMMAND "${PYTHON}" -I "${WORK}/cleanroom_record.py" "${root}" "${bin}" "${out}" "${commit}"
+                    RESULT_VARIABLE rc ERROR_VARIABLE se)
+    if(NOT rc EQUAL 0)
+        message(FATAL_ERROR "fz01: planted clean-room record failed: ${se}")
+    endif()
+endfunction()
+function(armb label tool root bin rec want_rc want_text)
+    execute_process(COMMAND "${tool}" preflight --root "${root}" --entry E03 --bin-root "${bin}" --cleanroom-record "${rec}"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+    string(FIND "${so}${se}" "${want_text}" at)
+    if(NOT rc EQUAL want_rc OR at EQUAL -1)
+        set(failures "${failures};arm B ${label}: exit ${rc}: ${so} ${se}" PARENT_SCOPE)
+        message(STATUS "FAIL: arm B ${label}")
+    endif()
+endfunction()
+math(EXPR n "${n} + 5")
+cleanroom_record("${RB}" "${BB}" "${WORK}/b/parent/cleanroom.json" "")
+armb("recorded clean-room folder accepted" "${BB}/release/mg_evidence${EXT}" "${RB}" "${BB}" "${WORK}/b/parent/cleanroom.json"
+     0 "\"outcome\": \"pass\"")
+file(COPY "${BB}/" DESTINATION "${WORK}/b/posing")
+armb("another folder posing as arm B" "${WORK}/b/posing/release/mg_evidence${EXT}" "${RB}" "${WORK}/b/posing"
+     "${WORK}/b/parent/cleanroom.json" 7 "is not the clean-room folder the parent E26 run recorded")
+file(COPY "${BB}/" DESTINATION "${WORK}/b/tampered")
+cleanroom_record("${RB}" "${WORK}/b/tampered" "${WORK}/b/parent/tampered.json" "")
+file(APPEND "${WORK}/b/tampered/release/midigenesis_studio_core${EXT}" "tampered")
+armb("tampered binary" "${WORK}/b/tampered/release/mg_evidence${EXT}" "${RB}" "${WORK}/b/tampered"
+     "${WORK}/b/parent/tampered.json" 7 "differs from the parent's recorded sha256")
+cleanroom_record("${RB}" "${BB}" "${WORK}/b/parent/commit.json" "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
+armb("clean-room commit not the record's" "${BB}/release/mg_evidence${EXT}" "${RB}" "${BB}" "${WORK}/b/parent/commit.json"
+     7 "clean-room commit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb != evidence-build source_commit")
+set(RO "${WORK}/b/other-root")
+plant("${RO}" "${WORK}/b/other-bin")
+armb("arm-B path given to a non-E26 run" "${BB}/release/mg_evidence${EXT}" "${RO}" "${BB}" "${WORK}/b/parent/cleanroom.json"
+     7 "--root is not the clean-room worktree the parent E26 run recorded")
+# the parent side (evidence.cleanroom_build): an existing folder and a worktree at another commit are refused before
+# anything is configured or built
+file(MAKE_DIRECTORY "${WORK}/b/parent-exists/bin")
+file(WRITE "${WORK}/cleanroom_parent.py" [=[
+import json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+import evidence as E
+out = {}
+for name, work in (("exists", sys.argv[3]), ("commit", sys.argv[4])):
+    steps = []
+    built = E.cleanroom_build(Path(sys.argv[2]), Path(sys.argv[2]), Path(work), steps)
+    out[name] = {"built": built is not None, "steps": [s["name"] for s in steps]}
+print(json.dumps(out, sort_keys=True))
+]=])
+execute_process(COMMAND "${PYTHON}" -I "${WORK}/cleanroom_parent.py" "${REPO}/scripts/experiments" "${RB}"
+                        "${WORK}/b/parent-exists" "${WORK}/b/parent-commit" RESULT_VARIABLE rc OUTPUT_VARIABLE so
+                        ERROR_VARIABLE se TIMEOUT 300)
+string(JSON s_exists ERROR_VARIABLE j1 GET "${so}" exists steps 0)
+string(JSON b_exists ERROR_VARIABLE j2 GET "${so}" exists built)
+check("s_exists STREQUAL cleanroom_exists AND NOT b_exists" "arm B parent refuses an existing clean-room folder: ${so} ${se}")
+string(JSON s_commit ERROR_VARIABLE j3 GET "${so}" commit steps 0)
+string(JSON b_commit ERROR_VARIABLE j4 GET "${so}" commit built)
+check("s_commit STREQUAL cleanroom_commit AND NOT b_commit" "arm B parent refuses a worktree at another commit: ${so} ${se}")
+
 # ---- F4: the evidence step never takes another configuration in a registered run ----
 function(step_case mode want_rc want_text)
     set(out "${WORK}/f4/${mode}")

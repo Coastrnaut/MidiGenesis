@@ -186,14 +186,48 @@ bool samePath(const fs::path& a, const fs::path& b) {
 // record's bin_root (a relative record path is read against --root, where build-freeze writes it), and the running
 // mg_evidence (whose folder also gives the poller and every sibling child) and mg_evidence_poll must be in
 // <bin-root>/release. "ok" or the wrong_build reason.
-std::string frozenLocationReason(const mg::Json& record, const fs::path& root, const fs::path& binRoot) {
-    const mg::Json& rb = get(record, "bin_root");
-    if (!rb.isString() || rb.asString().empty()) return "wrong_build: the evidence-build record names no bin_root";
-    fs::path recorded = pathFromUtf8(rb.asString());
-    if (recorded.is_relative()) recorded = root / recorded;
-    if (!samePath(resolved(recorded), binRoot))
-        return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the evidence-build record's bin_root " +
-               rb.asString();
+// Research ruling (b), E26 arm B: with --cleanroom-record (argv only) the bin-root must be exactly the clean-room
+// folder the parent E26 run recorded, for the clean-room worktree it recorded (--root), at the evidence-build
+// source_commit, with every top-level file of <bin-root>/release listed in the parent's record at the same sha256.
+// The CLIs' version fields are checked against the evidence-build record before (checkEvidenceBuild, the T017 rule).
+std::string cleanroomReason(const mg::Json& cr, const mg::Json& record, const fs::path& root, const fs::path& binRoot) {
+    if (!(get(cr, "schema") == mg::Json("midigenesis.r6.cleanroom_build.v1")) || !(get(cr, "parent_entry") == mg::Json("E26")))
+        return "wrong_build: --cleanroom-record is not an E26 clean-room record";
+    if (!get(cr, "root").isString() || !samePath(resolved(pathFromUtf8(get(cr, "root").asString())), resolved(root)))
+        return "wrong_build: --root is not the clean-room worktree the parent E26 run recorded (a clean-room folder "
+               "serves only E26's nested run)";
+    if (!py::eq(get(cr, "commit"), get(record, "source_commit")))
+        return "wrong_build: clean-room commit " + py::str(get(cr, "commit")) + " != evidence-build source_commit " +
+               py::str(get(record, "source_commit"));
+    if (!get(cr, "bin_root").isString() || !samePath(resolved(pathFromUtf8(get(cr, "bin_root").asString())), binRoot))
+        return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the clean-room folder the parent E26 run recorded";
+    const mg::Json& sums = get(cr, "binary_sha256");
+    if (!sums.isObject() || sums.asObject().empty()) return "wrong_build: the clean-room record lists no binary";
+    const fs::path release = binRoot / "release";
+    for (const auto& [name, want] : sums.asObject())
+        if (!(mg::Json(fileSha256(release / pathFromUtf8(name)).value_or("missing")) == want))
+            return "wrong_build: " + name + " in the clean-room folder differs from the parent's recorded sha256";
+    std::error_code ec;
+    for (const auto& de : fs::directory_iterator(release, ec))
+        if (de.is_regular_file(ec) && !sums.contains(pathToUtf8(de.path().filename())))
+            return "wrong_build: " + pathToUtf8(de.path().filename()) + " in the clean-room folder is not in the parent's record";
+    return "ok";
+}
+
+std::string frozenLocationReason(const mg::Json& record, const fs::path& root, const fs::path& binRoot,
+                                 const mg::Json* cleanroom) {
+    if (cleanroom) {
+        const std::string why = cleanroomReason(*cleanroom, record, root, binRoot);
+        if (why != "ok") return why;
+    } else {
+        const mg::Json& rb = get(record, "bin_root");
+        if (!rb.isString() || rb.asString().empty()) return "wrong_build: the evidence-build record names no bin_root";
+        fs::path recorded = pathFromUtf8(rb.asString());
+        if (recorded.is_relative()) recorded = root / recorded;
+        if (!samePath(resolved(recorded), binRoot))
+            return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the evidence-build record's bin_root " +
+                   rb.asString();
+    }
     const fs::path release = binRoot / "release";
     const fs::path self = programDir();
     if (self.empty() || !samePath(self, release))
@@ -336,14 +370,26 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             }
             steps.add("evidence_build", "skipped", binDirs.empty() ? "dry run without binaries" : "dry run (binaries not checked)");
         } else {
-            const auto rec = readJson(root / pathFromUtf8(kEvidenceBuildFile));
-            if (!rec) {
+            // E26 arm B (ruling (b)): the parent's evidence-build record comes with the clean-room record (argv), since
+            // the clean-room worktree at the freeze commit cannot hold the record written after it
+            std::optional<mg::Json> cleanroom;
+            if (o.cleanroomRecord) {
+                cleanroom = readJson(*o.cleanroomRecord);
+                if (!cleanroom || !cleanroom->isObject()) {
+                    steps.add("evidence_build", "fail", "clean-room record unreadable");
+                    return refusal("wrong_build", "--cleanroom-record " + pathToUtf8(*o.cleanroomRecord) + " unreadable");
+                }
+            }
+            const auto rec = cleanroom ? std::optional<mg::Json>((*cleanroom)["evidence_build"])
+                                       : readJson(root / pathFromUtf8(kEvidenceBuildFile));
+            if (!rec || (cleanroom && !rec->isObject())) {
                 steps.add("evidence_build", "fail", "record missing");
                 return refusal("wrong_build", std::string(kEvidenceBuildFile) + " missing");
             }
             record = *rec;
             std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
-            if (reason == "ok") reason = frozenLocationReason(record, root, resolved(*o.binRoot));
+            if (reason == "ok")
+                reason = frozenLocationReason(record, root, resolved(*o.binRoot), cleanroom ? &*cleanroom : nullptr);
             if (reason != "ok") {
                 steps.add("evidence_build", "fail", reason);
                 const auto c = reason.find(": ");

@@ -19,6 +19,10 @@ inline constexpr const char* kResultsFolder = "docs/lab/engineering/rounds/round
 struct PreflightOptions {
     std::string entry;  // as given (upper-cased like run_experiment.py)
     std::optional<fs::path> binRoot, devBin;
+    // MG-769 amendment 001 (research ruling (b)): E26 arm B's clean-room record (evidence.py cleanroom.json), given by
+    // the parent E26 run through argv; a registered run then accepts that record's bin-root instead of the
+    // evidence-build record's, under the record's checks
+    std::optional<fs::path> cleanroomRecord;
     bool dryRun = false, mock = false, useFallback = false;
     // The driving tree as `git rev-parse HEAD` / `git status --porcelain` gave it before the caller wrote anything
     // (mg_evidence run reads it before creating the output folder, as run_experiment.py did); unset: read here.

@@ -203,7 +203,11 @@ std::vector<mg::Json> preflight(const fs::path& root, const mg::Json& reg, const
     const auto fmSha = fs::is_regular_file(fmPath, ec) ? fileSha256Lf(fmPath) : std::nullopt;
     obs["sha256"] = fmSha ? mg::Json(*fmSha) : mg::Json();
     obs["set_sha256"] = fm ? get(*fm, "set_sha256") : mg::Json();
-    const std::optional<mg::Json> record = o.binRoot ? readJson(root / kEvidenceBuildFile) : std::nullopt;
+    std::optional<mg::Json> record = o.binRoot ? readJson(root / kEvidenceBuildFile) : std::nullopt;
+    if (o.binRoot && o.cleanroomRecord) {  // MG-769 amendment 001 ruling (b)
+        const auto cr = readJson(*o.cleanroomRecord);
+        record = cr && cr->isObject() ? std::optional<mg::Json>((*cr)["evidence_build"]) : std::nullopt;
+    }
     const auto old = previous(run, "fixture_manifest");
     std::string why;
     if (!fm || !fm->isObject()) why = "manifest missing or not JSON";
