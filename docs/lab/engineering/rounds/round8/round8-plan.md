@@ -1,0 +1,459 @@
+# Round 8 plan: MG-1000..MG-1101 (allocated on round8/integ)
+
+Allocated by the lead on round8/integ, 2026-12-09, as the owner approved ("Keep all 102"). Source: `docs/lab/engineering/rounds/round8/planning/allocation-draft.md` at b86d937d8 on round8/plan-f27-f06; one entry per draft row, same id, scope, acceptance ids and predecessors. The acceptance ids are the R8Fnn-ACnn criteria of `round8-master-plan.md` section 6 (on round8/refactor). MG-994..MG-999 stay unused. mg_ledger reads this file after `docs/lab/engineering/autocreator.md`; the ledger records live only on round8/integ until the merge into main after the X06 closeout.
+
+Dependency lines name only earlier ids: the ledger validator refuses a predecessor that is not earlier in the plan. A draft predecessor with a later id, and every condition that is not an id (the four-digit chore, X06, research or owner decisions, run windows), is kept in the entry's scope under "Draft predecessors" and "Later-id ordering". Soft predecessors with earlier ids are listed in the Dependency line, because the draft needs them before pass.
+
+### Phase — Round 8 wave 1, G1 governance tools (tools/ledger, new repo_check checks)
+
+#### MG-1000 — F01-a MG-769 pass record check and owner authority matrix
+
+**Dependency:** none. **Spec slug:** mg-1000-mg-769-pass-record-check. **Scope:** MG-769 pass record check (original T015-T023 + freeze-env); owner authority matrix before/after X06. Handle F01-a; group G1 (Wave 1). Start: PRE. Files: tools/repo_check/checks/freeze_pass.cpp (new), tests/governance/r8/ (creates the folder). Shared files: S1. Draft predecessors: chore. **Acceptance:** R8F01-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1001 — F01-b Ledger roundtrip, stale concurrent allocation refusal, status accounting
+
+**Dependency:** none. **Spec slug:** mg-1001-ledger-roundtrip-status-accounting. **Scope:** old ledger roundtrip, concurrent allocation with stale ledger refused, status accounting (original pass, successor, retired). AC02 already belongs to the chore. Handle F01-b; group G1 (Wave 1). Start: PRE. Files: mg_ledger tests on fixtures (main ledger untouched). Shared files: S2. Draft predecessors: chore. **Acceptance:** R8F01-AC01, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1002 — F04 Integration review: ref drift, authorized cherry-picks, allowed paths
+
+**Dependency:** none. **Spec slug:** mg-1002-integration-review. **Scope:** integration review: ref drift, authorized macOS cherry-picks only, unexpected file outside allowed paths; reuses the kept-branches audit. Handle F04; group G1 (Wave 1). Start: PRE. Files: cmake/integration_review.cmake (new), tests/governance/r8/integration_*. Shared files: S1. Draft predecessors: chore. **Acceptance:** R8F04-AC01, AC03, AC05 (AC02, AC04, AC06 runbook text drafted for the lead) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1003 — F02-a Reachable spec history read API
+
+**Dependency:** MG-1001. **Spec slug:** mg-1003-reachable-spec-history-read-api. **Scope:** reachable spec history read API (`spec_record`), citation mapping, squash negative control, shallow clone, missing metadata; spec reader census check. Handle F02-a; group G1 (Wave 1). Start: PRE. Files: tools/ledger/spec_history.* (new), tools/repo_check/checks/spec_readers.cpp (new), tests/ledger_cpp/spec_history/*. Shared files: S2. Draft predecessors: chore, MG-1001; MG-1006 (soft: dynamic read trace before the reader list is declared complete). Later-id ordering (kept out of the Dependency line): MG-1006. **Acceptance:** R8F02-AC01, AC02, AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1004 — F03-a Disposition table for every governance check
+
+**Dependency:** MG-1000. **Spec slug:** mg-1004-disposition-table-every-governance-check. **Scope:** disposition table for every governance check (invariant, consumers, mutation group); oracle isolation negative configure; test honesty planted runners. Handle F03-a; group G1 (Wave 1). Start: PRE. Files: tests/governance/dispositions.json (new), tools/repo_check dispositions command. Shared files: S1, S11. Draft predecessors: MG-1005 (census baseline), MG-1000. Later-id ordering (kept out of the Dependency line): MG-1005. **Acceptance:** R8F03-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 1, G2 census and baseline
+
+#### MG-1005 — F05-a `mg_repo_check test-census` from the ctest json-v1 reader
+
+**Dependency:** none. **Spec slug:** mg-1005-mg-repo-check-test-census. **Scope:** `mg_repo_check test-census` from the ctest json-v1 reader (the 2,007-test denominator), restricted paths. Handle F05-a; group G2 (Wave 1). Start: PRE (core/Linux/macOS lists from CI artifacts or with the lead's configure-only permission). Files: tools/repo_check/checks/test_census.cpp, helpers/ctest_json.cpp (new); windows_only_labels.cpp, test_honesty.cpp (reader swap only). Shared files: S1. Draft predecessors: chore. **Acceptance:** R8F05-AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1006 — F05-b LOC classification, docs-read trace, regex census, dependency graph
+
+**Dependency:** MG-1005. **Spec slug:** mg-1006-loc-classification-docs-read-trace. **Scope:** LOC classification, dynamic docs-read trace, regex census, include/link dependency graph. Handle F05-b; group G2 (Wave 1). Start: PRE (trace on a dev build through the token). Files: loc/regex census checks, census data folder. Shared files: S1. Draft predecessors: MG-1005. **Acceptance:** R8F05-AC01, AC03, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1007 — F24-a Capability catalog TSV per preset/platform
+
+**Dependency:** MG-1005. **Spec slug:** mg-1007-capability-catalog-tsv-per-preset. **Scope:** capability catalog TSV per preset/platform; coverage denominator; honesty checks. Handle F24-a; group G2 (Wave 1). Start: PRE. Files: catalog TSV beside the census output, tests/governance/r8/catalog_*. Shared files: S1. Draft predecessors: MG-1005. **Acceptance:** R8F24-AC01, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1008 — F27-F (F28) Build and generation timing tooling
+
+**Dependency:** MG-1005. **Spec slug:** mg-1008-build-timing-tooling. **Scope:** clean/warm, edit-loop, full-gate, sketch, variant/export timing tooling; samples in a quiet window. Handle F27-F (F28); group G2 (Wave 1). Start: PRE (tooling); WIN (samples). Files: cmake/build_timing.cmake, cmake/perf_runner_common.cmake, timing presets (P9). Shared files: S4. Draft predecessors: MG-1005. **Acceptance:** R8F28-AC01..AC03 tooling, AC04..AC06 samples (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1009 — F06-a Repeatable baseline, timing hygiene, coverage denominator
+
+**Dependency:** MG-1005, MG-1008. **Spec slug:** mg-1009-repeatable-baseline-timing-hygiene-coverage. **Scope:** repeatable baseline, timing hygiene, coverage denominator; timing summary. Handle F06-a; group G2 (Wave 1). Start: PRE (tooling); WIN (samples). Files: tools/repo_check/checks/timing_summary.cpp (new), tests/governance/r8/baseline_*. Shared files: S1. Draft predecessors: MG-1005, MG-1008. **Acceptance:** R8F06-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1010 — F06-b Musical, DAW and cost baselines
+
+**Dependency:** MG-1009. **Spec slug:** mg-1010-musical-daw-cost-baselines. **Scope:** musical baseline (current outputs on dev fixtures, the parity arm for F13..F20), DAW baseline, cost baseline. Handle F06-b; group G2 (Wave 1). Start: PRE (AC04 on dev fixtures); WIN (AC05 DAW host and owner session); X06 (AC06). Files: baseline data (location per F06 Q1). Shared files: none. Draft predecessors: MG-1009. **Acceptance:** R8F06-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 1, G3 build and CI
+
+#### MG-1011 — F27-A CI signal: concurrency and cancel policy
+
+**Dependency:** none. **Spec slug:** mg-1011-ci-signal-concurrency-cancel-policy. **Scope:** CI signal: concurrency and cancel policy (81 of the last 100 runs were cancelled), shard queueing, a cancelled compile shard must not turn a run red, macOS runtime, Linux job. Handle F27-A; group G3 (Wave 1). Start: PRE (on the branch; push cadence is the owner's decision). Files: .github/workflows/*.yml. Shared files: S3. Draft predecessors: chore. **Acceptance:** R8F27-AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1012 — F27-B Byte-equal release-folder manifest
+
+**Dependency:** MG-1011. **Spec slug:** mg-1012-byte-equal-release-folder-manifest. **Scope:** byte-equal release-folder manifest ("sha256 size path") from two build folders, checked in CI. /Brepro is already on; the work adds path embedding (/d1trimfile, /PDBALTPATH, -ffile-prefix-map) and timestamps. Handle F27-B; group G3 (Wave 1). Start: PRE (implementation); WIN (localisation on new dev rebuilds, never out/r6-evidence); X06 (fixed build root, post-X06 study build only). Files: cmake/MidiGenesisCompilerFlags.cmake (repro block), cmake/repro_manifest.cmake (new), CI job. Shared files: S3, S5. Draft predecessors: MG-1011. **Acceptance:** R8F27 repro item (F27 note §5; master plan AC to be added in the amendment window) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1013 — F27-C Tools, tests and research-tools build option split
+
+**Dependency:** MG-1006. **Spec slug:** mg-1013-tools-tests-research-tools-build. **Scope:** tools/tests/research-tools option split (MIDIGENESIS_BUILD_RESEARCH_TOOLS), core-only build, oracle warning level, incremental rebuild, FP flags. The paid program split is MG-1081. Handle F27-C; group G3 (Wave 1). Start: PRE. Files: root CMakeLists.txt options, tools/CMakeLists.txt, cmake/MidiGenesisCompilerCache.cmake. Shared files: S5, S6. Draft predecessors: MG-1006 (link graph). **Acceptance:** R8F27-AC01, AC02, AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1014 — F27-D (F26) Tiers T0 fast, T1 gate, T2 extended, T3 release
+
+**Dependency:** MG-1007. **Spec slug:** mg-1014-test-tiers. **Scope:** tiers T0 fast, T1 gate, T2 extended, T3 release (paid is never a test); full gate and extended preset. Handle F27-D (F26); group G3 (Wave 1). Start: PRE. Files: tests/tiers.cmake (new), tests/CMakeLists.txt tier block, tests/cmake/MidiGenesisTestRunners.cmake. Shared files: S4, S7. Draft predecessors: MG-1007. **Acceptance:** R8F26-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 1, G4 experiment catalog and offline sources (partly research-decided; small builds)
+
+#### MG-1015 — F31-A 42-entry crosswalk
+
+**Dependency:** none. **Spec slug:** mg-1015-42-entry-crosswalk. **Scope:** 42-entry crosswalk (defaults: kit-op 6, invariant-only 18, retire 15, research decides 3); call provenance; E41 split with F13. Handle F31-A; group G4 (Wave 1). Start: PRE (data only; no entry code changes). Files: entry catalog rows (data). Shared files: S8. Draft predecessors: chore; research disposition. **Acceptance:** R8F31-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1016 — F31-B Invariant-only tests for the 18 entries
+
+**Dependency:** MG-1015. **Spec slug:** mg-1016-invariant-only-tests-18-entries. **Scope:** invariant-only tests for the 18 entries (step loops, pair fields, by construction) on dev/synthetic/planted inputs. Handle F31-B; group G4 (Wave 1). Start: PRE. Files: tests/evidence/entries/m* (new tests only). Shared files: S8. Draft predecessors: MG-1015. **Acceptance:** R8F31-AC02, AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1017 — F36 Native offline `mg_evidence sources check`
+
+**Dependency:** MG-1013. **Spec slug:** mg-1017-native-offline-mg-evidence-sources. **Scope:** native offline `mg_evidence sources check` (citation, table, claim mapping, active use, privacy, stats); the research-owned retirement of the docs/lab tools is research work, not an MG id. Handle F36; group G4 (Wave 1). Start: PRE (additive; citations.py deleted only after proof, X06). Files: new native sources under tools/evidence (or the F09 path), planted-root tests. Shared files: S9. Draft predecessors: MG-1013 (research-tools build, soft). **Acceptance:** R8F36-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 1b, G5 canonical resources
+
+#### MG-1018 — F07-1 (+F07-3) Canonical resources tree, manifest and CMake embed
+
+**Dependency:** MG-1003, MG-1006. **Spec slug:** mg-1018-canonical-resources-tree. **Scope:** resources/ tree (tokens, icons, IA catalogue), manifest, CMake embed with digest/schema refusal, build_record input rule; prompt ids stay embedded with unknown-id refusal (F07-3 folded in, as the note allows). Handle F07-1 (+F07-3); group G5 (Wave 1b). Start: PRE. Files: resources/**, cmake embed function. Shared files: S5. Draft predecessors: MG-1006, MG-1003. **Acceptance:** R8F07-AC01, AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1019 — F07-2 MGL diagnostics registry moved to resources/mgl
+
+**Dependency:** MG-1018. **Spec slug:** mg-1019-mgl-diagnostics-registry-moved-resources. **Scope:** MGL diagnostics registry moved to resources/mgl; corpus taxonomy; fresh checks point at resources. Handle F07-2; group G5 (Wave 1b). Start: PRE. Files: resources/mgl, grammar outputs. Shared files: S9. Draft predecessors: MG-1018. **Acceptance:** R8F07-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1020 — F07-5 Move the Lua and Ableton host scripts to tools/daw
+
+**Dependency:** MG-1018. **Spec slug:** mg-1020-move-lua-ableton-host-scripts. **Scope:** git mv the Lua and Ableton host scripts to tools/daw; owner cmake updates; install tree test outside the checkout; docs-absence trace with a planted negative. Handle F07-5; group G5 (Wave 1b). Start: PRE. Files: tools/daw/** (move), cmake/owner/*_import.cmake (paths). Shared files: S10. Draft predecessors: MG-1018. **Acceptance:** R8F07-AC04 (part), AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1021 — F03-b Doc-dependent critical checks move to typed data
+
+**Dependency:** MG-1004, MG-1018. **Spec slug:** mg-1021-doc-dependent-critical-checks-move. **Scope:** doc-dependent critical checks move to typed data (a structured mutant fails with a field reason; an editorial rename passes). Handle F03-b; group G5 (Wave 1b). Start: PRE. Files: tests/governance/**, tools/repo_check/** (replaced checks). Shared files: S1, S11. Draft predecessors: MG-1004, MG-1018. **Acceptance:** R8F03-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1022 — F07-4 Explicit research inputs: remove implicit docs defaults
+
+**Dependency:** MG-1018. **Spec slug:** mg-1022-explicit-research-inputs-remove-implicit. **Scope:** explicit research inputs: remove implicit docs defaults (corpus attributes/holdout, stats power, theory fixtures); historical mode handed to F46. Handle F07-4; group G5 (Wave 1b). Start: WIN (readers the RC1 runs use; tests synthetic only; never reads out/r6-holdout). Files: tools/evidence readers (defaults only), src/analysis/corpus_* defaults. Shared files: S9. Draft predecessors: MG-1018. **Acceptance:** R8F07-AC04 (part) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 1b, G6 shared utilities
+
+#### MG-1023 — F08-1 Explicit error convention, exit-code table, no-throw helpers
+
+**Dependency:** MG-1006. **Spec slug:** mg-1023-explicit-error-convention-exit-code. **Scope:** explicit error convention, exit-code table, no-throw helpers; tools/evidence and repo_check boundary mapping; core/text.h string helpers. Handle F08-1; group G6 (Wave 1b). Start: PRE. Files: new core error/text headers. Shared files: S9. Draft predecessors: MG-1006. **Acceptance:** supports R8F08-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1024 — F08-2 JSON precision, UTF-8 check and deterministic ordering
+
+**Dependency:** MG-1023. **Spec slug:** mg-1024-json-precision-utf8. **Scope:** JSON precision (uint64/int range refusal, exact int access), raw UTF-8 check, isValidUtf8 into core, one float repr, deterministic ordering. Handle F08-2; group G6 (Wave 1b). Start: PRE. Files: core JSON helpers. Shared files: none. Draft predecessors: MG-1023. **Acceptance:** R8F08-AC01, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1025 — F08-3 One durable atomic writer, read and path helpers
+
+**Dependency:** MG-1018, MG-1023. **Spec slug:** mg-1025-one-durable-atomic-writer-read. **Scope:** one durable atomic writer with a fault hook, byte/text read, path helpers, one containment check, repo-root finder; callers moved. Handle F08-3; group G6 (Wave 1b). Start: PRE. Files: src/platform/** I/O, src/core/project.cpp write path, src/midi/smf.cpp I/O. Shared files: S12. Draft predecessors: MG-1023, MG-1018. **Acceptance:** R8F08-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1026 — F08-4 SHA-256, CRC-32 and FNV helpers in one place
+
+**Dependency:** MG-1023. **Spec slug:** mg-1026-hash-helpers. **Scope:** SHA-256 vectors and streaming, sha256HexLf, repo_check copies removed, oracle source unlinked from repo_check, one CRC-32, FNV bases; planted-contamination fixture shared with F33. Handle F08-4; group G6 (Wave 1b). Start: PRE. Files: hash helpers, tools/repo_check hash copies. Shared files: S1, S11. Draft predecessors: MG-1023. **Acceptance:** R8F08-AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1027 — F08-5 `runBounded` in mg_platform
+
+**Dependency:** MG-1023. **Spec slug:** mg-1027-runbounded-mg-platform. **Scope:** `runBounded` in mg_platform; mg_evidence_poll and the product popen users moved to it. Handle F08-5; group G6 (Wave 1b). Start: WIN (mg_evidence_poll is an RC1 binary). Files: mg_platform process unit, tools/evidence/poll. Shared files: S9. Draft predecessors: MG-1023. **Acceptance:** R8F08-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G7 layout and bounded parsers
+
+#### MG-1028 — F09-a Dead-code removal and round-name renames of repo_check checks
+
+**Dependency:** MG-1006, MG-1023, MG-1024, MG-1025, MG-1026. **Spec slug:** mg-1028-dead-code-removal-round-name. **Scope:** dead-code proof and removal; round-name renames of repo_check checks (r6_*, round*). Handle F09-a; group G7 (Wave 2). Start: PRE. Files: tools/repo_check/checks/r6_*, round*. Shared files: S1. Draft predecessors: MG-1006, MG-1023..1026. **Acceptance:** R8F09-AC02, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1029 — F09-b Product target split and moves of analysis, midi, export, ai
+
+**Dependency:** MG-1009, MG-1013, MG-1028. **Spec slug:** mg-1029-product-target-split-moves-analysis. **Scope:** product target split (mg_core link order and self-registering tables tested); mechanical moves of analysis, midi, export, ai; external compatibility. Handle F09-b; group G7 (Wave 2). Start: PRE. Files: src/CMakeLists.txt targets, src/{analysis,midi,export,ai}, include/midigenesis/. Shared files: S6. Draft predecessors: MG-1028, MG-1013, MG-1009. **Acceptance:** R8F09-AC01, AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1030 — F09-c Moves of generators, orchestration, cli, mcp
+
+**Dependency:** MG-1029. **Spec slug:** mg-1030-moves-generators-orchestration-cli-mcp. **Scope:** moves of generators, orchestration, cli, mcp (before F14/F15 edit edit.cpp); beginner walkthrough. Handle F09-c; group G7 (Wave 2). Start: PRE. Files: src/{generators,orchestration,cli,mcp} moves. Shared files: S6, S13, S14. Draft predecessors: MG-1029. **Acceptance:** R8F09-AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1031 — F10-a Boundary secret scanner replacing regex redaction
+
+**Dependency:** MG-1006, MG-1024, MG-1029. **Spec slug:** mg-1031-boundary-secret-scanner-replacing-regex. **Scope:** boundary secret scanner replacing regex redaction (fixes the slow core.redaction_long_input), Unicode, long input. Handle F10-a; group G7 (Wave 2). Start: PRE (branch only; merge after X06). Files: src/ai/privacy.cpp, src/ai/secret_scan.* (new), redaction calls in claude_connect.cpp, audit.cpp, credentials.cpp. Shared files: S15. Draft predecessors: MG-1006 (regex census), MG-1024, MG-1029. **Acceptance:** R8F10-AC02, AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1032 — F10-b Simple-id checks without regex and retained-regex bounds
+
+**Dependency:** MG-1031. **Spec slug:** mg-1032-simple-id-checks-without-regex. **Scope:** simple-id checks without regex, malformed registration, retained-regex list with bounds. Handle F10-b; group G7 (Wave 2). Start: PRE. Files: src/orchestration/role.cpp :306-316, src/mcp/resources.cpp id checks, src/analysis/corpus_holdout.cpp line parser, src/mgl/schema.cpp bounds. Shared files: none. Draft predecessors: MG-1031. **Acceptance:** R8F10-AC01, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G8 test layout and selection
+
+#### MG-1033 — F24-b Capability layout moves of tests
+
+**Dependency:** MG-1004, MG-1007, MG-1029. **Spec slug:** mg-1033-capability-layout-moves-tests. **Scope:** capability layout moves of tests (tests/r6, tests/r7 included; see Q1); CTest names unchanged during the moves; gated alone. Handle F24-b; group G8 (Wave 2). Start: PRE (merge isolated). Files: tests/** moves. Shared files: S7, S11. Draft predecessors: MG-1007, MG-1004, MG-1029. **Acceptance:** R8F24-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1034 — F24-c Test parameterization and per-test temp isolation
+
+**Dependency:** MG-1033. **Spec slug:** mg-1034-test-parameterization-per-test-temp. **Scope:** parameterization; temp isolation (TEMP per test). Handle F24-c; group G8 (Wave 2). Start: PRE. Files: test bodies being parameterized. Shared files: S7. Draft predecessors: MG-1033. **Acceptance:** R8F24-AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1035 — F25 Minimal C++ fixtures replacing the 23 recorded.tar.gz
+
+**Dependency:** MG-1033. **Spec slug:** mg-1035-minimal-c-fixtures-replacing-23. **Scope:** minimal C++ fixtures replacing the 23 recorded.tar.gz (5.58 MB); historical source, failure, mutation, cost, prune. Handle F25; group G8 (Wave 2). Start: PRE (AC06 prune of run-of-record archives: X06). Files: new minimal fixtures; old archives kept in history only. Shared files: S7. Draft predecessors: MG-1033. **Acceptance:** R8F25-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1036 — F27-E (F26) Dependency-aware test selection
+
+**Dependency:** MG-1004, MG-1006, MG-1014. **Spec slug:** mg-1036-dependency-aware-test-selection. **Scope:** dependency-aware test selection: leaf change, unknown resource, rename/delete, batch; unknown or omitted dependency falls back to the full run, no cached selection. Handle F27-E (F26); group G8 (Wave 2). Start: PRE. Files: path-to-label map (new, cmake/), selection script. Shared files: S4. Draft predecessors: MG-1014, MG-1006, MG-1004. **Acceptance:** R8F26-AC01..AC04 + R8F03-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G9 SMF contract and export pack (F11 with F12)
+
+#### MG-1037 — F11-1 SMF oracle contract byte fixtures and error offsets
+
+**Dependency:** MG-1018, MG-1023. **Spec slug:** mg-1037-smf-oracle-contract-byte-fixtures. **Scope:** oracle contract byte fixtures, offsets in oracle errors, reporting pairing mode. Handle F11-1; group G9 (Wave 2). Start: PRE. Files: tests/oracles/fileformat/**. Shared files: none. Draft predecessors: MG-1018, MG-1023. **Acceptance:** R8F11-AC01, AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1038 — F11-2 SMF product/oracle overlap compare and program-change rule
+
+**Dependency:** MG-1037. **Spec slug:** mg-1038-smf-product-oracle-overlap-compare. **Scope:** product/oracle overlap compare, vel 0, channel/program/CC/bend; program-change rule. Handle F11-2; group G9 (Wave 2). Start: PRE. Files: src/midi/smf.cpp, smf.h (error text, clip helpers), tests/export/smf_contract/. Shared files: S12. Draft predecessors: MG-1037. **Acceptance:** R8F11-AC03, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1039 — F11-3 Odd-meter tempo map, common origin, one conductor in the pack
+
+**Dependency:** MG-1010, MG-1038. **Spec slug:** mg-1039-odd-meter-tempo-map-common. **Scope:** odd-meter tempo map, common origin, one conductor in the pack. Handle F11-3; group G9 (Wave 2). Start: PRE. Files: src/export/production_midi.cpp. Shared files: S16. Draft predecessors: MG-1038, MG-1010. **Acceptance:** R8F11-AC04, R8F12-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1040 — F11-4 Section clips in the export pack
+
+**Dependency:** MG-1039. **Spec slug:** mg-1040-section-clips-export-pack. **Scope:** section clips (stems.json v3 `clips`), crossing-note policy, invalid range refusal. Handle F11-4; group G9 (Wave 2). Start: PRE. Files: production_midi.cpp/.h. Shared files: S16. Draft predecessors: MG-1039. **Acceptance:** R8F12-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1041 — F11-5 Bundle staging, replace consent and repeat-export byte identity
+
+**Dependency:** MG-1025, MG-1040. **Spec slug:** mg-1041-bundle-staging-replace-consent-repeat. **Scope:** bundle staging/replace consent, reserved names, traversal, repeat-export byte identity. Handle F11-5; group G9 (Wave 2). Start: PRE. Files: src/export/package.cpp :690-823, package.h. Shared files: S17. Draft predecessors: MG-1040, MG-1025. **Acceptance:** R8F12-AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)
+
+#### MG-1042 — F46 KIT-01 `mg.kit.definition/1` typed definitions outside docs
+
+**Dependency:** MG-1018, MG-1022, MG-1023, MG-1024, MG-1032. **Spec slug:** mg-1042-kit-definitions. **Scope:** `mg.kit.definition/1` typed definitions outside docs; schema migration or refusal; redesign mapping. Handle F46 KIT-01; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/ (new), definition schema under resources. Shared files: S9. Draft predecessors: MG-1018, MG-1022, MG-1023, MG-1024, MG-1032. **Acceptance:** R8F29-AC01, AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1043 — F46 KIT-02 Versioned operation registry and modes
+
+**Dependency:** MG-1042. **Spec slug:** mg-1043-kit-operation-registry. **Scope:** versioned operation registry; modes (zero transport or refusal under mock); environment mismatch before a call; CLI boundary, serialization parity, cancel, overhead. Handle F46 KIT-02; group G10 (Wave 2). Start: PRE (mock transport spy); X06 (live guard and any runner semantics change). Files: tools/evidence/kit/ops. Shared files: S9. Draft predecessors: MG-1042; MG-1078 (soft: live authorization record). Later-id ordering (kept out of the Dependency line): MG-1078. **Acceptance:** R8F29-AC02, AC03, R8F30-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1044 — F46 KIT-03 Attempt lineage, artifact integrity and replay
+
+**Dependency:** MG-1025, MG-1043. **Spec slug:** mg-1044-kit-attempt-lineage. **Scope:** attempt lineage, artifact integrity, sanitized view, atomicity, curated collection, replay with no model call; reuses manifest/journal/index.csv. Handle F46 KIT-03; group G10 (Wave 2). Start: PRE (additive; registered-run rules in runner_checks.cpp, freeze.cpp, build_record.cpp unchanged until X06). Files: tools/evidence/kit/records. Shared files: S9. Draft predecessors: MG-1043, MG-1025. **Acceptance:** R8F32-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1045 — F46 KIT-04/05 Independent paired checks and blind listening packet
+
+**Dependency:** MG-1037, MG-1044. **Spec slug:** mg-1045-kit-paired-checks-listening. **Scope:** independent paired checks (F11 reader, F13/F14 checks, F33 stats), blind listening packet (key outside the listener folder, ties/neither). Handle F46 KIT-04/05; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/verify, packet. Shared files: S9. Draft predecessors: MG-1044, MG-1037, MG-1047. Later-id ordering (kept out of the Dependency line): MG-1047. **Acceptance:** R8F37-AC03 + verification (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1046 — F46 KIT-06 Versioned dev corpus and promotion record
+
+**Dependency:** MG-1045. **Spec slug:** mg-1046-kit-dev-corpus-promotion. **Scope:** versioned dev corpus (synthetic public briefs), planted regression, promotion record `mg.kit.promotion/1`, corpus drift as a separate version; consumes F19 lifecycle. Handle F46 KIT-06; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/promote, dev corpus under resources. Shared files: S9. Draft predecessors: MG-1045, MG-1069. Later-id ordering (kept out of the Dependency line): MG-1069. **Acceptance:** R8F37-AC01, AC02, AC04, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G11 independent oracles
+
+#### MG-1047 — F33-a Stats oracle independence, paired exact and proportions
+
+**Dependency:** MG-1015, MG-1026. **Spec slug:** mg-1047-stats-oracle-independence-paired-exact. **Scope:** independence extensions (planted linking), paired exact, proportions. Handle F33-a; group G11 (Wave 2). Start: PRE. Files: tests/oracles/stats_methods/**, cmake/OracleIndependence.cmake. Shared files: S18. Draft predecessors: MG-1026, MG-1015; research oracle-independence criteria. **Acceptance:** R8F33-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1048 — F33-b Stats oracle adjustments, bootstrap and parity
+
+**Dependency:** MG-1042, MG-1047. **Spec slug:** mg-1048-stats-oracle-adjustments-bootstrap-parity. **Scope:** adjustments, bootstrap (index export format from F46), parity; r6_stats_parity rebind. Handle F33-b; group G11 (Wave 2). Start: PRE. Files: stats oracle goldens, tests/governance/CMakeLists.txt (rebind). Shared files: S11, S18. Draft predecessors: MG-1047, MG-1042. **Acceptance:** R8F33-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1049 — F34-a Theory oracle: key finder, voice leading, spacing, cadence
+
+**Dependency:** MG-1047. **Spec slug:** mg-1049-theory-oracle-key-finder-voice. **Scope:** key finder, voice leading, spacing, cadence (hand goldens, native protocol file). Handle F34-a; group G11 (Wave 2). Start: PRE. Files: tests/oracles/theory/**. Shared files: S18. Draft predecessors: MG-1047 (S18 order), MG-1054 (soft: finding vocabulary). Later-id ordering (kept out of the Dependency line): MG-1054. **Acceptance:** R8F34-AC01..AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1050 — F34-b Theory oracle parity and consumers
+
+**Dependency:** MG-1015, MG-1049. **Spec slug:** mg-1050-theory-oracle-parity-consumers. **Scope:** parity and consumers; E51/E52 native entry call sites. Handle F34-b; group G11 (Wave 2). Start: PRE (entry call sites: WIN). Files: tests/core/CMakeLists.txt theory block, tools/evidence/entries E51/E52 call sites. Shared files: S8, S11. Draft predecessors: MG-1049, MG-1015. **Acceptance:** R8F34-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 2, G12 readiness tooling
+
+#### MG-1051 — F41-A Typed release checklist and exact-candidate binding
+
+**Dependency:** MG-1002, MG-1004. **Spec slug:** mg-1051-typed-release-checklist-exact-candidate. **Scope:** typed release checklist, release-readiness rewrite, exact-candidate binding, stale/rerun rules, RR4 authorization rule. Handle F41-A; group G12 (Wave 2). Start: PRE. Files: tools/repo_check/checks/release_readiness.cpp, checklist data, tests/governance/r8/release_*. Shared files: S1. Draft predecessors: MG-1004, MG-1002. **Acceptance:** R8F42-AC01, R8F45-AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1052 — F41-B Disposable candidate checks
+
+**Dependency:** MG-1007, MG-1008, MG-1051. **Spec slug:** mg-1052-disposable-candidate-checks. **Scope:** disposable candidate checks: docs/Python-absent build with a planted read; mutation map and performance rows from F24/F27. Handle F41-B; group G12 (Wave 2). Start: PRE. Files: release checks (same files). Shared files: S1. Draft predecessors: MG-1051, MG-1007, MG-1008. **Acceptance:** R8F42-AC02, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1053 — F44 Documentation count and link checks
+
+**Dependency:** MG-1006. **Spec slug:** mg-1053-documentation-count-link-checks. **Scope:** documentation count (39 passes, 40 fails, no docs-tree/root loophole), moved prose, config exception, links offline, spec absence, native independence. Handle F44; group G12 (Wave 2). Start: PRE (the real count applies after F43). Files: count/link checker (repo_check) on planted roots. Shared files: S1. Draft predecessors: MG-1006. **Acceptance:** R8F44-AC01..AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)
+
+#### MG-1054 — F13-a Finding type, location format and actual-event checks
+
+**Dependency:** MG-1010, MG-1018, MG-1023, MG-1032, MG-1037. **Spec slug:** mg-1054-finding-type-location-format-actual. **Scope:** Finding type and location format; actual-event checks (key metadata trap, tempo/meter trap, role/register, form, ambiguous request, intentional chromaticism). Handle F13-a; group G13 (Wave 3). Start: PRE. Files: include/midigenesis/analysis/findings.h, src/analysis/findings.cpp, brief_adherence.cpp, structure_adherence.cpp (F13 single writer), tests/core_standalone/findings_check.cpp. Shared files: none. Draft predecessors: MG-1010, MG-1018, MG-1023, MG-1032, MG-1037. **Acceptance:** R8F13-AC01..AC06, R8F21-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1055 — F13-b Inspector findings and opt-in findings JSON
+
+**Dependency:** MG-1038, MG-1054. **Spec slug:** mg-1055-inspector-findings. **Scope:** inspector: hanging note (hard), intentional silence, register clash (advisory); findings in the inspector; opt-in `--findings` JSON. Handle F13-b; group G13 (Wave 3). Start: PRE. Files: src/shell/inspector.cpp (data and findings), src/cli/adherence_cli.cpp, studio_adherence.cpp. Shared files: S19, S20. Draft predecessors: MG-1054, MG-1038. **Acceptance:** R8F21-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1056 — G3 hooks Hook checks on actual notes (POP-01)
+
+**Dependency:** MG-1054. **Spec slug:** mg-1056-hook-checks-actual-notes. **Scope:** up to three 2-4 bar hooks checked for actual bounds, phrase/rhythm/contour/repetition, strong-beat chord tones; no singability claim. Handle G3 hooks; group G13 (Wave 3). Start: PRE. Files: include/midigenesis/analysis/hook_checks.h, src/analysis/hook_checks.cpp, tests/core_standalone/hook_checks_check.cpp. Shared files: none. Draft predecessors: MG-1054, MG-1068. Later-id ordering (kept out of the Dependency line): MG-1068. **Acceptance:** POP-01, R8F13-AC03 advisory (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1057 — F13-c Repair inside protected scope refused
+
+**Dependency:** MG-1054. **Spec slug:** mg-1057-repair-inside-protected-scope-refused. **Scope:** repair inside protected scope refused, or a scope change asked; original kept. Handle F13-c; group G13 (Wave 3). Start: PRE. Files: findings repair path. Shared files: none. Draft predecessors: MG-1054, MG-1059. Later-id ordering (kept out of the Dependency line): MG-1059. **Acceptance:** R8F21-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1058 — F13-d Metric relations: accent_alignment fix and declaration check
+
+**Dependency:** MG-1054. **Spec slug:** mg-1058-metric-relations-accent-alignment-fix. **Scope:** accent_alignment relation fix; card text; relation declaration check. Handle F13-d; group G13 (Wave 3). Start: WIN. Files: metric_relations_data.cpp, metric_registry.cpp, relation_declarations_check.cpp. Shared files: none. Draft predecessors: MG-1054; E41 run done and window closed. **Acceptance:** metric relations (§6 of the F13 note) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G14 scoped and contextual regeneration
+
+#### MG-1059 — F14-a Scoped regeneration: locks, crossing notes, stale revision, determinism
+
+**Dependency:** MG-1010, MG-1030, MG-1038, MG-1054. **Spec slug:** mg-1059-scoped-regeneration-locks-crossing-notes. **Scope:** lock outside scope, crossing note, stale revision refusal, determinism; fixes the edit.cpp:144 hidden replacement through `resolveStoredStrategy`. Handle F14-a; group G14 (Wave 3). Start: PRE. Files: src/generators/edit.cpp, edit.h, tests/core_standalone/regen_scope_check.cpp. Shared files: S13, S14, S19. Draft predecessors: MG-1010, MG-1030, MG-1038, MG-1054, MG-1068. Later-id ordering (kept out of the Dependency line): MG-1068. **Acceptance:** R8F14-AC01, AC02, AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1060 — F14-b Reject and undo restore the exact old revision
+
+**Dependency:** MG-1059. **Spec slug:** mg-1060-reject-undo-restore-exact-old. **Scope:** reject and undo restores the exact old revision; imported owned hook locked while bass/drums are generated in scope. Handle F14-b; group G14 (Wave 3). Start: PRE. Files: edit.cpp (continuation). Shared files: S13. Draft predecessors: MG-1059. **Acceptance:** R8F14-AC04 (= R8F21-AC05), AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1061 — F15-a Read-only RegionContext with harmonic and rhythm joins
+
+**Dependency:** MG-1060. **Spec slug:** mg-1061-read-only-regioncontext-harmonic-rhythm. **Scope:** read-only RegionContext; harmonic join, rhythm join, empty context. Handle F15-a; group G14 (Wave 3). Start: PRE. Files: include/.../region_context.h, src/generators/region_context.cpp, tests/core_standalone/region_context_check.cpp. Shared files: S13. Draft predecessors: MG-1060, MG-1063 (math.h). Later-id ordering (kept out of the Dependency line): MG-1063. **Acceptance:** R8F15-AC01, AC02, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1062 — F15-b Motif continuity, constraint conflict, fair two-arm comparison
+
+**Dependency:** MG-1043, MG-1061. **Spec slug:** mg-1062-motif-continuity-constraint-conflict-fair. **Scope:** motif continuity, constraint conflict, fair two-arm comparison registered as kit operations. Handle F15-b; group G14 (Wave 3). Start: PRE. Files: variant_jobs.cpp context mode, F46 arm registration. Shared files: S14. Draft predecessors: MG-1061, MG-1072 (variant_jobs order), MG-1043. Later-id ordering (kept out of the Dependency line): MG-1072. **Acceptance:** R8F15-AC03, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G15 groove and loop-to-song
+
+#### MG-1063 — F18-a (slice 1) Rhythm guide, swing and kick/bass accents
+
+**Dependency:** MG-1010, MG-1037, MG-1044, MG-1054. **Spec slug:** mg-1063-rhythm-guide-swing-accents. **Scope:** rhythm guide type; swing; kick/bass accent relationship; energy/space; coordinated branch; guided bass as a new operation version. Handle F18-a (slice 1); group G15 (Wave 3). Start: PRE. Files: bass_interaction.*, rhythm_guide.* (new), tests/core_standalone/rhythm_guide_check.cpp. Shared files: S13b. Draft predecessors: MG-1010, MG-1054, MG-1068 (coordinated flag), MG-1037; MG-1044 (soft, paired DEV-X1 run). Later-id ordering (kept out of the Dependency line): MG-1068. **Acceptance:** R8F18-AC01, AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1064 — F18-b (slice 2) Dynamics curve and articulation
+
+**Dependency:** MG-1063. **Spec slug:** mg-1064-dynamics-curve-articulation. **Scope:** dynamics curve (locked lead exact), articulation. Handle F18-b (slice 2); group G15 (Wave 3). Start: PRE (code); WIN (listening). Files: rhythm_guide.*, bass_interaction.*. Shared files: none. Draft predecessors: MG-1063; pop listening (owner session). **Acceptance:** R8F18-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1065 — F18-c (slice 3) 7/8 2+2+3 through additiveMeter
+
+**Dependency:** MG-1064. **Spec slug:** mg-1065-seven-eight-additive-meter. **Scope:** 7/8 2+2+3 through additiveMeter and a non-4/4 drum pattern; no 4/4 fallback. Handle F18-c (slice 3, after POP-06); group G15 (Wave 3). Start: PRE. Files: drum pattern units. Shared files: S13b. Draft predecessors: MG-1064. **Acceptance:** R8F18-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1066 — F17-a Eight-bar source to song
+
+**Dependency:** MG-1044, MG-1054, MG-1063. **Spec slug:** mg-1066-eight-bar-source-song. **Scope:** 8-bar source to song (one composer: role runner + harmony step extracted from song.cpp keeping F18's branch), role dropout, transitions, baseline arm. Handle F17-a; group G15 (Wave 3). Start: PRE. Files: include/.../arrange/song_from_source.h, src/arrange/song_from_source.cpp, check test. Shared files: S13b. Draft predecessors: MG-1063, MG-1054, MG-1068, MG-1044. Later-id ordering (kept out of the Dependency line): MG-1068. **Acceptance:** R8F17-AC01, AC03, AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1067 — F17-b Odd meter and long form in song from source
+
+**Dependency:** MG-1065, MG-1066. **Spec slug:** mg-1067-odd-meter-long-form-song. **Scope:** odd meter (3/4, 7/8 to 4/4 form, pickup policy), long form. Handle F17-b; group G15 (Wave 3). Start: PRE. Files: song_from_source.*. Shared files: S13b. Draft predecessors: MG-1066, MG-1065. **Acceptance:** R8F17-AC02, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G16 recipes, motif and audition core
+
+#### MG-1068 — F19-a Recipes interface, validation, CLI and MCP tools
+
+**Dependency:** MG-1010, MG-1018, MG-1023, MG-1030, MG-1032. **Spec slug:** mg-1068-recipes-interface-validation-cli-mcp. **Scope:** recipes.h interface (published as a contract first), stable ids, recipe validation (role/range/tempo, invalid pairing refused), `recipes validate` CLI, MCP recipe tools. Handle F19-a; group G16 (Wave 3). Start: PRE. Files: include/.../generators/recipes.h, src/generators/recipes.cpp, src/cli/recipes_cli.cpp, src/mcp/recipe_tools.cpp, tests. Shared files: S20, S17. Draft predecessors: MG-1010, MG-1018, MG-1023, MG-1030, MG-1032. **Acceptance:** R8F19-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1069 — F19-b Recipe lifecycle and promotion
+
+**Dependency:** MG-1044, MG-1068. **Spec slug:** mg-1069-recipe-lifecycle-promotion. **Scope:** lifecycle: role-specific promotion, evidence grade, retirement with external callers, version change pairs; separate lifecycle table. Handle F19-b; group G16 (Wave 3). Start: PRE. Files: recipes.* lifecycle, promotion writes through the kit. Shared files: none. Draft predecessors: MG-1068, MG-1044. **Acceptance:** R8F19-AC02, AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1070 — F16-a Motif identity: hook answer, rhythmic variation, phrase ending
+
+**Dependency:** MG-1054, MG-1059. **Spec slug:** mg-1070-motif-identity-hook-answer-rhythmic. **Scope:** motif identity: literal hook answer, rhythmic variation, phrase ending; `figureFromNotes`. Handle F16-a; group G16 (Wave 3). Start: PRE. Files: motif_develop.* (new), motif_transforms.* (F16 single writer). Shared files: none. Draft predecessors: MG-1059 (API), MG-1054. **Acceptance:** R8F16-AC01, AC02, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1071 — F16-b Imported motif, audition and MGL fold diagnostic
+
+**Dependency:** MG-1070. **Spec slug:** mg-1071-imported-motif-audition-mgl-fold. **Scope:** imported motif, constraint conflict, audition; opt-in MGL fold diagnostic; `relation` field on melody.vary. Handle F16-b; group G16 (Wave 3). Start: PRE. Files: src/mgl/directives.cpp, src/mcp/melody_tools.cpp. Shared files: S20b. Draft predecessors: MG-1070. **Acceptance:** R8F16-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1072 — F20-a Variant distinctness, reject-all and aligned switch plan
+
+**Dependency:** MG-1010, MG-1059, MG-1068, MG-1071. **Spec slug:** mg-1072-variant-distinctness-reject-all-aligned. **Scope:** distinctness hash and duplicate marking, reject-all with no mutation, aligned switch plan. Handle F20-a; group G16 (Wave 3). Start: PRE. Files: variant_jobs.cpp (except nativeVariantGenerator), candidate_store.cpp, ab_audition.*, variant_distinct_check.cpp, audition_align_check.cpp. Shared files: S14, S20b. Draft predecessors: MG-1059, MG-1068, MG-1010, MG-1071. **Acceptance:** R8F20-AC02, AC04, AC03 (core) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 3, G17 studio tasks
+
+#### MG-1073 — F20-b Audition panels: duplicates, difference, stop and refusal journey
+
+**Dependency:** MG-1072. **Spec slug:** mg-1073-audition-panels-duplicates-difference-stop. **Scope:** panels show duplicates and factual difference; stop/cancel all-notes-off; AI refusal journey. Handle F20-b; group G17 (Wave 3). Start: PRE (AC05 assertion: X06). Files: src/gui/{ab_audition_controller,ab_audition_panel,compare_dock,candidate_decisions_panel,variant_generation_panel}.*. Shared files: none. Draft predecessors: MG-1072; MG-1078 (AC05 no-send boundary). Later-id ordering (kept out of the Dependency line): MG-1078. **Acceptance:** R8F20-AC03 (UI), AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1074 — F23-1 First-song task path audit
+
+**Dependency:** MG-1055, MG-1072. **Spec slug:** mg-1074-first-song-task-path-audit. **Scope:** task-path audit, redundant-step removal, first-song path with audition/export in Compose. Handle F23-1; group G17 (Wave 3). Start: PRE. Files: quick_start_wizard.cpp, level_presenter.cpp, studio_shell.cpp. Shared files: S19. Draft predecessors: MG-1072, MG-1055. **Acceptance:** R8F23-AC01 (automated) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1075 — F23-2 Develop-idea task path
+
+**Dependency:** MG-1060, MG-1074. **Spec slug:** mg-1075-develop-idea-task-path. **Scope:** develop-idea path: import, lock, accompany, accept/undo scope display, stale-revision message. Handle F23-2; group G17 (Wave 3). Start: PRE. Files: studio_shell.cpp, mainwindow.cpp (non-regen parts). Shared files: S19. Draft predecessors: MG-1074, MG-1060. **Acceptance:** R8F23-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1076 — F23-3 Keyboard journeys, focus, small window and large font
+
+**Dependency:** MG-1075. **Spec slug:** mg-1076-keyboard-journeys-focus-small-window. **Scope:** keyboard journeys, focus loss, small window, large font. Handle F23-3; group G17 (Wave 3). Start: PRE. Files: src/shell/responsive.*, inspector.cpp UI parts, tests/gui/. Shared files: S19. Draft predecessors: MG-1075. **Acceptance:** R8F23-AC03, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1077 — F23-4 Recovery messages for invalid brief and export failure
+
+**Dependency:** MG-1041, MG-1076. **Spec slug:** mg-1077-recovery-messages-invalid-brief-export. **Scope:** recovery messages for invalid brief and export failure (cause and action, project intact, no resend). Handle F23-4; group G17 (Wave 3). Start: PRE (after F11/F22 text). Files: export_assistant_dialog.cpp, mainwindow export actions. Shared files: S16, S17, S19. Draft predecessors: MG-1076, MG-1041, MG-1091. Later-id ordering (kept out of the Dependency line): MG-1091. **Acceptance:** R8F23-AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G18 paid safety (X06)
+
+#### MG-1078 — F39-A Authorization record and real dry-run
+
+**Dependency:** MG-1024, MG-1043. **Spec slug:** mg-1078-authorization-record-real-dry-run. **Scope:** `mg.auth/1` authorization record, real dry-run (fixes cmdFullSong ignoring dry-run, real_validation :1967), unknown keys refused, consent; transport spy. Handle F39-A; group G18 (Wave 4). Start: X06. Files: tests/tools/real_validation.*, src/ai/consent_policy.cpp, src/qt/consent.cpp, src/qt/transport_counters.cpp. Shared files: S15, S21 (MG-896). Draft predecessors: X06, MG-1024, MG-1043 (staged interface). **Acceptance:** R8F39-AC01, AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1079 — F39-B Share cap, durable reserve, no resend, deadlines, truncation
+
+**Dependency:** MG-1078. **Spec slug:** mg-1079-share-cap-durable-reserve. **Scope:** cumulative share cap vs per-attempt allowance, durable reserve, uncertain requests never resent, deadlines, truncation (album bible 4096 at :3304). Handle F39-B; group G18 (Wave 4). Start: X06. Files: src/ai/budget.cpp, key_ring.cpp, src/workspace/provider_budget.cpp, provider_pause.cpp, provider_audit.cpp. Shared files: none. Draft predecessors: MG-1078. **Acceptance:** R8F39-AC02, AC03, AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1080 — F39-C Payload minimisation and leak checks through the F10 scanner
+
+**Dependency:** MG-1031, MG-1078. **Spec slug:** mg-1080-payload-minimisation-leak-checks-through. **Scope:** payload minimisation and leak checks through the F10 scanner. Handle F39-C; group G18 (Wave 4). Start: X06 (code may be drafted PRE on the branch). Files: redaction call sites on the provider path. Shared files: S15. Draft predecessors: MG-1031, MG-1078. **Acceptance:** R8F39-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1081 — F39-D (with F27-C) Paid program split into mg_real_run
+
+**Dependency:** MG-1013, MG-1078. **Spec slug:** mg-1081-paid-program-split. **Scope:** move real_validation out of mg_qt_tests into mg_real_run; the paid program is never a test. Handle F39-D (with F27-C); group G18 (Wave 4). Start: X06. Files: new mg_real_run target, tests/qt registration. Shared files: S5, S6. Draft predecessors: MG-1078, MG-1013. **Acceptance:** paid program split (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1082 — F35-A MG-965 reconciliation and thin wrapper replacement
+
+**Dependency:** MG-1015, MG-1081. **Spec slug:** mg-1082-mg-965-reconciliation-thin-wrapper. **Scope:** MG-965 state reconciled (T007..T009 mismatches, PM decision), thin wrappers replaced, Paper v1 path. Handle F35-A; group G18 (Wave 4). Start: X06. Files: scripts/experiments/{run_experiment,studio,evidence,freeze,corpus,smf}.py, tests/governance/r7/thin_wrappers_*. Shared files: S8. Draft predecessors: X06, MG-1081, MG-1015. **Acceptance:** R8F35-AC01, AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G19 Python closure and retirement (X06)
+
+#### MG-1083 — F35-B Family D Python tests converted to C++ or CMake
+
+**Dependency:** MG-1014, MG-1082. **Spec slug:** mg-1083-family-d-python-tests-converted. **Scope:** family D (138 files) converted: active checks to C++ tests or cmake -P with hand expected values; historical parity to the extended tier and retired with the old side; workspace oracles. Handle F35-B; group G19 (Wave 4). Start: X06. Files: tests/scripts/, tests/r6/{runner,r7,pipeline,process,release}, tests/evidence oracles. Shared files: S7, S11. Draft predecessors: MG-1082, MG-1014. **Acceptance:** R8F35-AC02 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1084 — F35-C No-Python policy test and Python retirement
+
+**Dependency:** MG-1048, MG-1050, MG-1083. **Spec slug:** mg-1084-no-python-policy-test-python. **Scope:** no-Python policy test (only .specify/ and the Ableton path), exceptions, retirement of find_package(Python3) and PYTHONDONTWRITEBYTECODE. Handle F35-C; group G19 (Wave 4). Start: X06. Files: root CMakeLists.txt :104-106, Python-coupled lines in tests/*/CMakeLists.txt. Shared files: S5, S7. Draft predecessors: MG-1083, MG-1048, MG-1050, MG-1085. Later-id ordering (kept out of the Dependency line): MG-1085. **Acceptance:** R8F35-AC04, AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1085 — F31-C Entry retirements and kit-op migration
+
+**Dependency:** MG-1016, MG-1046, MG-1082. **Spec slug:** mg-1085-entry-retirements-kit-op-migration. **Scope:** entry retirements and kit-op migration of the 6 kit-op entries; recovery. Handle F31-C; group G19 (Wave 4). Start: X06. Files: scripts/experiments/eNN/, tools/evidence/entries/, tests/r6/eNN/, frozen.json and evidence_registry.json rows. Shared files: S8. Draft predecessors: MG-1016, MG-1046, MG-1082. **Acceptance:** R8F31-AC06 + the 15 retirements (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1086 — F02-b Feature lifecycle and specs/ folder deletion
+
+**Dependency:** MG-1003. **Spec slug:** mg-1086-feature-lifecycle-specs-folder-deletion. **Scope:** feature lifecycle; physical deletion of specs/ folders after the reader map. Handle F02-b; group G19 (Wave 4). Start: X06 (disposable-repo tests PRE). Files: tools/ledger (lifecycle), deletions. Shared files: S2. Draft predecessors: MG-1003, owner amendment (no specs/ on main), Q-R8-1. **Acceptance:** R8F02-AC04, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1087 — F03-c Retire obsolete checks and relabel
+
+**Dependency:** MG-1021, MG-1036, MG-1086. **Spec slug:** mg-1087-retire-obsolete-checks-relabel. **Scope:** retire obsolete checks and relabel (one change, gated alone: gate/preset regexes, acceptance strings, TL-009). Handle F03-c; group G19 (Wave 4). Start: X06. Files: tests/governance/**, tests/repo_check/**, CMakePresets.json filters, tests/ledger_cpp labels, tests/r6/experiments.cmake relabels. Shared files: S1, S4, S11. Draft predecessors: MG-1021, MG-1036, MG-1086. **Acceptance:** R8F03-AC01 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G20 DAW qualification (F22)
+
+#### MG-1088 — F22-1 DAW report schema 2 and exact comparator
+
+**Dependency:** MG-1020, MG-1040. **Spec slug:** mg-1088-daw-report-schema-2-exact. **Scope:** report schema 2 (per-note tuples, per-event controls); exact comparator with planted negatives. Handle F22-1; group G20 (Wave 4). Start: PRE. Files: tools/repo_check/checks/daw_reports.cpp, tests/daw/. Shared files: S1, S10. Draft predecessors: MG-1020, MG-1040. **Acceptance:** R8F22-AC01, AC03 (native) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1089 — F22-2 Pack and clip placement check
+
+**Dependency:** MG-1041, MG-1088. **Spec slug:** mg-1089-pack-clip-placement-check. **Scope:** pack and clip placement check: one origin, clip intervals, single conductor. Handle F22-2; group G20 (Wave 4). Start: PRE. Files: tests/daw/. Shared files: none. Draft predecessors: MG-1088, MG-1041. **Acceptance:** R8F22-AC02 (native) (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1090 — F22-3 Scripted DAW edit and reimport compare
+
+**Dependency:** MG-1089. **Spec slug:** mg-1090-scripted-daw-edit-reimport-compare. **Scope:** scripted edit (MIDI_SetNote), host export or owner step, reimport and delta compare. Handle F22-3; group G20 (Wave 4). Start: WIN (DAW host). Files: tools/daw/reaper_import_check.lua, cmake/owner/*.cmake. Shared files: S10. Draft predecessors: MG-1089. **Acceptance:** R8F22-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1091 — F22-4 DAW qualification evidence and support claims
+
+**Dependency:** MG-1072, MG-1090. **Spec slug:** mg-1091-daw-qualification-evidence-support-claims. **Scope:** qualification evidence and support claims; generated guide table; Ableton manual checklist; export version 3 gate; checklist text. Handle F22-4; group G20 (Wave 4). Start: WIN. Files: production_midi.cpp :475-518 (checklist text only), tools/daw/ableton/**. Shared files: S16, S10. Draft predecessors: MG-1090, MG-1072. **Acceptance:** R8F22-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G21 reliability (F40)
+
+#### MG-1092 — F40-A Fault map and reliability tests
+
+**Dependency:** MG-1025, MG-1034, MG-1059. **Spec slug:** mg-1092-fault-map-reliability-tests. **Scope:** fault map (F40-fault-map rows confirmed by a reviewer), crash save, concurrency, disk full, malformed SMF/MGL/JSON corpus, process cleanup. Handle F40-A; group G21 (Wave 4). Start: PRE (separate processes; F08 changes by request). Files: tests/reliability/ (new). Shared files: none. Draft predecessors: MG-1025, MG-1034, MG-1059. **Acceptance:** R8F40-AC01, AC02, AC03 + MAL, PROC (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1093 — F40-B Path, symlink, device-name and Unicode tests
+
+**Dependency:** MG-1092. **Spec slug:** mg-1093-path-symlink-device-name-unicode. **Scope:** path, symlink, device names, Unicode cut; shared name rule requested from F08. Handle F40-B; group G21 (Wave 4). Start: PRE. Files: tests/reliability/paths. Shared files: S12. Draft predecessors: MG-1092. **Acceptance:** R8F40-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1094 — F40-C Sanitizers, platform matrix and license rerun
+
+**Dependency:** MG-1011, MG-1078, MG-1084, MG-1091, MG-1093. **Spec slug:** mg-1094-sanitizers-platform-matrix-license-rerun. **Scope:** sanitizers (option and CI jobs by F27 request), platform matrix, dependency/license rerun, beginner walkthrough. Handle F40-C; group G21 (Wave 4). Start: X06. Files: sanitizer suppressions, F40 spec. Shared files: S3. Draft predecessors: MG-1093, MG-1011, MG-1084, MG-1078, MG-1091. **Acceptance:** R8F40-AC05, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 5, G22 qualification and final documents
+
+#### MG-1095 — F23-5 Owner-approved more-space control with note diff
+
+**Dependency:** MG-1077. **Spec slug:** mg-1095-owner-approved-more-space-control. **Scope:** approved "more space" control with note diff (owner approval first), recorded owner task sessions. Handle F23-5; group G22 (Wave 5). Start: WIN. Files: studio_shell.cpp, tests/gui/. Shared files: S19. Draft predecessors: MG-1077; owner approval. **Acceptance:** R8F23-AC06, R8F23-AC01/AC02 human parts, R8F12-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1096 — F20-c First offline song and latency on the pop slice
+
+**Dependency:** MG-1056, MG-1066, MG-1073. **Spec slug:** mg-1096-first-offline-song-latency-pop. **Scope:** first offline song and latency on the pop slice; human task or "not evaluated"; runs with F41-C. Handle F20-c; group G22 (Wave 5). Start: WIN. Files: journey assertions. Shared files: none. Draft predecessors: MG-1073, MG-1066, MG-1056. **Acceptance:** R8F20-AC01, AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1097 — F41-C Preliminary qualification
+
+**Dependency:** MG-1051, MG-1091, MG-1096. **Spec slug:** mg-1097-preliminary-qualification. **Scope:** preliminary qualification (6A): pop tasks, REAPER v3/Ableton records, starter MIDI rights review. Handle F41-C; group G22 (Wave 5). Start: WIN. Files: checklist data, release records. Shared files: S1. Draft predecessors: MG-1051, MG-1091, MG-1096. **Acceptance:** R8F41-AC01..AC06, R8F42-AC05, R8F45-AC04 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1098 — F41-D Final readiness
+
+**Dependency:** MG-1002, MG-1097. **Spec slug:** mg-1098-final-readiness. **Scope:** final readiness (7): drift/lineage reuse, signoffs, owner decision, research protocol handoff. Handle F41-D; group G22 (Wave 5). Start: X06. Files: release_readiness data. Shared files: S1. Draft predecessors: MG-1097, MG-1100, MG-1002. Later-id ordering (kept out of the Dependency line): MG-1100. **Acceptance:** R8F45-AC01, AC02, AC06, R8F42-AC03 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1099 — F43-a Documentation consolidation below 40 docs
+
+**Dependency:** MG-1018, MG-1053, MG-1086, MG-1087. **Spec slug:** mg-1099-documentation-consolidation-below-40-docs. **Scope:** consolidation: deletions under docs/ and docs/lab/ to fewer than 40 docs (deleted, not archived; registration files only on the owner's go). Handle F43-a; group G22 (Wave 5). Start: X06. Files: docs deletions. Shared files: none. Draft predecessors: MG-1053, MG-1087, MG-1018, MG-1086. **Acceptance:** R8F43-AC06 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+#### MG-1100 — F43-b The 14 final documents
+
+**Dependency:** MG-1097, MG-1099. **Spec slug:** mg-1100-14-final-documents. **Scope:** the 14 final files (first song, composer, reference, engineering, research), written on the qualified candidate. Handle F43-b; group G22 (Wave 5). Start: X06. Files: the 14 final files, test READMEs. Shared files: none. Draft predecessors: MG-1099, MG-1097. **Acceptance:** R8F43-AC01..AC05 (round8-master-plan.md section 6); the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G18 paid safety (X06)
+
+#### MG-1101 — F39-E Final turn without tools at the tool-loop limit
+
+**Dependency:** MG-1078, MG-1079. **Spec slug:** mg-1101-final-turn-without-tools. **Scope:** final turn without tools at the tool-loop limit. Today `runToolLoop` (src/ai/toolloop.cpp:66 clamps maxIterations to 1..32; :190 returns `tool.loop_limit`) ends the cell with no final answer. New behaviour: when the limit is hit, send exactly one request with tools withheld. Its worst-case cost (max output tokens at the provider price) is reserved before the request. Its outcome is a valid answer or an invalid outcome with a reason, and it is journaled so a resume never sends it again (never a resend). Tests on a mock provider and transport spy: (1) the limit is hit; (2) exactly one tools-withheld request follows (the spy counts 1, the request has no tool list); (3a) a valid final answer is accepted; (3b) a tool call or malformed reply in the final turn gives an invalid outcome with no further request; (4) a reserve shortfall refuses the final turn before any send; (5) resume after a crash between the final send and its result records uncertain and does not resend. `studio_toolsafety_limits.cpp` scripts never_ends/repeat_call get the new expected sequence. Handle F39-E; group G18 (Wave 4). Start: X06; backlog only, never on the frozen build. Files: src/ai/toolloop.cpp, include/midigenesis/ai/toolloop.h (an option such as finalTurnWithoutTools, default on only for the post-X06 build), src/mcp/studio/studio_toolsafety_limits.cpp, src/cli/studio_toolsafety_inject.cpp (code mapping), toolloop journal hooks. Shared files: none (toolloop.cpp has no other Round 8 writer). Draft predecessors: MG-1079 (reserve), MG-1078 (transport spy). **Acceptance:** R8F39-AC02, AC03 (spec item from the RP-031 A+B research finding; appended id so no row is renumbered) (round8-master-plan.md section 6); the feature's spec names the tests for each.
