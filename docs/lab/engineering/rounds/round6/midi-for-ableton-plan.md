@@ -25,7 +25,7 @@ via the PM): usable MIDI, not paper evidence. Spend comes only from the engineer
 One song per run, `real_validation aisong` (MG-607: brief, plan, approval, the coordinator with the role tool loop,
 final song) on the newest Opus, from the copied build:
 
-    real_validation aisong --share engineering --cap 2.40 --timeout 600 --seed N --brief-id <genre>-<n> --brief "<brief text>"
+    real_validation aisong --share engineering --cap <S+2.40> --timeout 600 --seed N --brief-id <genre>-<n> --brief "<brief text>"
         --out out/midi-for-ableton/<batch>/<id>_s<N> --keep-copy out/midi-for-ableton/<batch>/songs
 
 - Before each batch: `--preflight yes` (no send: caps, hard stop, active key) and `--dry-run yes` (worst-case USD per
@@ -46,8 +46,13 @@ final song) on the newest Opus, from the copied build:
   no imitation, no copied material; the holdout is never read.
 - Per-request bound: `--timeout 600` (the code's ceiling; the default is 300 s for a non-streamed request of up to
   8192 output tokens). A request that still times out is charged its worst case, recorded as failed and never resent.
-- Budget: per song `--cap 2.40` USD (the Round 5 stop line; a song whose worst case does not fit is refused before
-  sending); per batch at most 50 USD of worst case, checked with `--dry-run yes` before the batch starts.
+- Budget: `--cap` is compared with the share's CUMULATIVE spend (verified 2026-12-09 with a no-send preflight on the
+  candidate's binary: research at 59.32 USD spent is refused at `--cap 50` and ready at `--cap 99.32`). So a song's
+  cap is `S + 2.40`, where S is the engineering share's spent USD read from `spend-total` right before that song (the
+  Round 5 stop line of 2.40 USD per song, as an increment); a song whose worst case does not fit S + 2.40 is refused
+  before sending. Its `--dry-run yes` runs with the same `--cap S + 2.40`, so the worst case is checked against the
+  2.40 increment. A batch's limit is computed the same way: at most 50 USD of worst case above S read before the batch,
+  checked with `--dry-run yes` before the batch starts.
 
 ## Steps
 
