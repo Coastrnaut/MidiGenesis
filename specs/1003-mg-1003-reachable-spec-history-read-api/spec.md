@@ -16,6 +16,27 @@ Source: docs/lab/engineering/rounds/round8/round8-plan.md (MG-1003) and the mast
 `round8/refactor` (problem: the owner wants main without specs/; requirements must stay readable from Git history,
 and readers must migrate before any deletion, not after).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Which commit does a citation name when the folder changed several times? → A: The newest commit reachable from
+  the mapped revision that touched the folder and in which the folder still exists (a deleting commit is skipped).
+- Q: What exactly is digested? → A: SHA-256 of the raw blob bytes stored in Git at the cited commit (no line-end
+  normalization), lower-case hex.
+- Q: Which sources does the reader census scan, and what counts as a reference? → A: tools/, cmake/, src/, tests/
+  (C++ and CMake sources), every CMakeLists.txt, .github/workflows, .specify/scripts and .claude/skills; a reference is
+  the literal `specs/` on a line that is not a comment line. Indirect readers (paths built from the ledger's
+  `spec_path`) are found by MG-1006's dynamic trace, which is why the list stays `complete: false`.
+- Q: Which classes may a declared reader have? → A: `operational` (reads the active tree today), `historical` (reads
+  through the history reader), `speckit` (Spec Kit workflow) and `fixture` (writes or names planted `specs/` paths in a
+  disposable test tree only; not a reader of the real folder).
+- Q: What does a clean verify print? → A: one line `spec history: OK (<n> citations)` and exit 0; findings one per line,
+  then `spec history: <n> findings` and exit 1.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cite and read a feature's spec records from history (Priority: P1)
@@ -103,7 +124,8 @@ feature blocks migration with a remedial item; nothing is guessed. (R8F02-AC05.)
 ### User Story 5 - Spec reader census (Priority: P3)
 
 The reviewer sees every tool source that reads `specs/` declared as `operational` (needs the active tree today),
-`historical` (reads cited records through the history reader) or `speckit` (Spec Kit workflow itself), so deletion
+`historical` (reads cited records through the history reader), `speckit` (Spec Kit workflow itself) or `fixture`
+(planted paths in disposable test trees), so deletion
 cannot surprise a hidden reader. An unknown reader or a stale declaration fails the check.
 
 **Why this priority**: reader migration precedes deletion; the list is the migration worklist. The dynamic read trace
@@ -137,13 +159,14 @@ named; a declaration for a file that no longer reads `specs/` fails as stale.
 ### Functional Requirements
 
 - **FR-001**: The ledger tool MUST provide a citation map command that, for each feature with a `spec_path`, emits a
-  citation: feature id, commit (full SHA of the newest commit reachable from the given revision in which the folder
-  exists), folder path and the list of record files with their SHA-256 digests.
+  citation: feature id, commit (full SHA of the newest commit reachable from the given revision that touched the
+  folder and in which it exists), folder path and the list of record files with the SHA-256 of their raw blob bytes.
 - **FR-002**: The ledger tool MUST provide a read command that returns the bytes of one cited record from the cited
   commit without using the working tree.
 - **FR-003**: The ledger tool MUST provide a verify command that checks, for every citation: the commit is an ancestor
   of the given revision (`SPEC_UNREACHABLE`), the commit object is present (`SPEC_UNAVAILABLE`), every record exists
-  (`SPEC_MISSING`) and matches its digest (`SPEC_DIGEST`); each finding names the feature id; exit 1 on any finding.
+  (`SPEC_MISSING`) and matches its digest (`SPEC_DIGEST`); each finding names the feature id; a clean run prints
+  `spec history: OK (<n> citations)` and exits 0, otherwise `spec history: <n> findings` and exit 1.
 - **FR-004**: The ledger tool MUST provide a pre-deletion audit that reports every feature whose `spec_path` has no
   reachable commit containing it as `SPEC_NO_HISTORY <id> <path>` with a `remedial:` line and exits 1; it never
   substitutes a guessed commit.
@@ -151,7 +174,8 @@ named; a declaration for a file that no longer reads `specs/` fails as stale.
   output bounded; Git missing or the directory not a repository is a usage error (exit 2).
 - **FR-006**: Ordinary ledger commands (validate, evidence, owner-review, bind, set, record) MUST NOT read spec history.
 - **FR-007**: The repository check tool MUST provide `spec-readers`, comparing tool sources that reference `specs/`
-  with a declared list (`tests/governance/r8/spec_readers.json`: path, class `operational|historical|speckit`, reason);
+  with a declared list (`tests/governance/r8/spec_readers.json`: path, class `operational|historical|speckit|fixture`,
+  reason);
   `UNDECLARED` and `STALE` findings fail it.
 - **FR-008**: The citation file format MUST be versioned (`mg.r8.spec_citations/1`) and byte-stable for the same input
   (sorted by feature id, LF line ends).
