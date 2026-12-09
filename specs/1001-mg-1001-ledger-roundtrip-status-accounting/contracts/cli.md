@@ -5,7 +5,8 @@
   load. MG_LEDGER_TEST_RACE_FROM=<file> (tests only): copied over the ledger right before the save-time check.
 - validate: `ERROR <id>: successor <s> is unknown|is the feature itself`, `ERROR <id>: retired needs a reason`,
   `ERROR <id>: later-id ordering predecessor <p> unknown|is the feature itself`,
-  `ERROR <id>: later-id ordering cycle through <p>`,
+  `ERROR <id>: later-id ordering cycle through <p>` (enforced edges only; a soft edge that would close a cycle is
+  not enforced and prints nothing, FR-016),
   `ERROR <id>: pass before later-id ordering predecessor <p> passed`.
 - set ID pass: `REFUSED <id>: retired features are never newly passed (<reason>)`, exit 1; ordering refusals come
   through the validator as `REFUSED <id>: pass before later-id ordering predecessor <p> passed`.

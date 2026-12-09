@@ -21,13 +21,15 @@ New cmake -P tests on copies of the ledger and plan, as the four-digit chore's t
 **Constraints**: byte-identical output for unchanged ledgers (writer form unchanged); existing expected-output case sets
 must stay green, so new report text appears only when its data exists (successor/retired) or the round7 condition holds;
 no repository ledger write by tests; no network
-**Scale/Scope**: 1095 records; 17 later-id ordering entries
+**Scale/Scope**: 1095 records; 17 later-id ordering entries (16 enforced, 1 soft edge not enforced: MG-1043 -> MG-1078, FR-016)
 
 ## Constitution Check
 
 - I native C++/CMake: PASS. II offline, deterministic: PASS (hash of local bytes only).
 - V test-first: planted cases before code (tasks order). PASS. VI honest: retired work never newly passed. PASS.
 - VII provenance: original pass kept, successor distinct. PASS. Scope: no Qt; mg_core untouched. PASS.
+- Post-design re-check (redo through the Skill tool, after FR-016): the soft-edge rule adds no process, network or
+  ledger rewrite; the live plan contradiction is reported, not edited. All gates PASS.
 
 ## Project Structure
 
