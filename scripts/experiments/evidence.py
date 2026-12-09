@@ -860,7 +860,9 @@ def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
     if (work / "bin").exists() or (work / CLEANROOM_RECORD).exists():
         steps.append({"name": "cleanroom_exists", "exit_code": EXIT_VALIDATION})
         return None
-    head = (git(src, "rev-parse", "HEAD") or "").strip()
+    top = (git(src, "rev-parse", "--show-toplevel") or "").strip()  # src's own repository only, never an enclosing one
+    own = bool(top) and os.path.normcase(str(Path(top).resolve())) == os.path.normcase(str(src.resolve()))
+    head = (git(src, "rev-parse", "HEAD") or "").strip() if own else ""
     if not head or head != record.get("source_commit"):
         steps.append({"name": "cleanroom_commit", "exit_code": EXIT_VALIDATION})
         return None

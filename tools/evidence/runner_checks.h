@@ -44,7 +44,12 @@ struct IgnoredStatus {
     int rc = 0;
     std::string out;
 };
-IgnoredStatus ignoredTreeStatus(const fs::path& root);
+IgnoredStatus ignoredTreeStatus(const fs::path& root);  // rc -2 and the reason when --root is not its own repository
+// nullopt when `git rev-parse --show-toplevel` in root names root itself; else the reason ("not a git tree ...")
+std::optional<std::string> notOwnGitTree(const fs::path& root);
+// A registered run's driving tree: HEAD, status and the safeguard 2 listing, read only when root is its own
+// repository (otherwise no git command runs: rc -1 / -2 and the reason, refused as dirty_tree)
+PreflightOptions::Tree readRegisteredTree(const fs::path& root);
 
 // The preflight report (schema mg.evidence.preflight/1); exit 0 pass, 7 refused. Usage errors and an unreadable
 // experiments file throw EvidenceError (2, 3).

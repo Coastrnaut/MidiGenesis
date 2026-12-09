@@ -262,11 +262,42 @@ bool numericMargin(const std::string& s) {
 
 }  // namespace
 
+std::optional<std::string> notOwnGitTree(const fs::path& root) {
+    const ProcResult top = runGit(root, {"rev-parse", "--show-toplevel"});
+    const std::string shown = strip(top.out);
+    if (top.rc != 0 || shown.empty()) return std::string("not a git tree");
+    if (!samePath(resolved(pathFromUtf8(shown)), resolved(root)))
+        return std::string("not a git tree (its repository's top level is not --root)");
+    return std::nullopt;
+}
+
 IgnoredStatus ignoredTreeStatus(const fs::path& root) {
+    // a root inside another checkout is never read through that checkout: status runs only on the root's own repository
+    if (const auto why = notOwnGitTree(root)) return {-2, *why};
     std::vector<std::string> args = {"status", "--porcelain", "--untracked-files=all", "--ignored", "--"};
     for (const char* p : kInputClassPaths) args.emplace_back(p);
     const ProcResult r = runGit(root, args);
     return {r.rc, r.out};
+}
+
+PreflightOptions::Tree readRegisteredTree(const fs::path& root) {
+    PreflightOptions::Tree t;
+    if (const auto why = notOwnGitTree(root)) {  // no git command runs over an enclosing checkout
+        t.headRc = t.statusRc = -1;
+        t.ignoredRc = -2;
+        t.ignoredOut = *why;
+        return t;
+    }
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const ProcResult status = runGit(root, {"status", "--porcelain"});
+    t.headRc = head.rc;
+    t.headOut = head.out;
+    t.statusRc = status.rc;
+    t.statusOut = status.out;
+    const IgnoredStatus ig = ignoredTreeStatus(root);
+    t.ignoredRc = ig.rc;
+    t.ignoredOut = ig.out;
+    return t;
 }
 
 Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
@@ -286,6 +317,8 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     PreflightOptions::Tree t;
     if (o.tree) {
         t = *o.tree;
+    } else if (registered) {
+        t = readRegisteredTree(root);
     } else {
         const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
         const ProcResult status = runGit(root, {"status", "--porcelain"});
@@ -293,11 +326,6 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         t.headOut = head.out;
         t.statusRc = status.rc;
         t.statusOut = status.out;
-        if (registered) {
-            const IgnoredStatus ig = ignoredTreeStatus(root);
-            t.ignoredRc = ig.rc;
-            t.ignoredOut = ig.out;
-        }
     }
     const std::optional<std::string> commit = t.headRc == 0 ? std::optional<std::string>(strip(t.headOut)) : std::nullopt;
     const bool clean = t.statusRc == 0 && strip(t.statusOut).empty();
@@ -425,6 +453,12 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
         // check_clean
         if (!registered) {
             steps.add("clean_tree", "skipped", "dry run (clean: " + pyBool(clean) + ")");
+        } else if (t.ignoredRc == -2) {
+            // MG-769 amendment 001 (FZ-02 safeguard 2): --root is not its own repository (e.g. a folder inside another
+            // checkout); refused without reading the enclosing checkout
+            steps.add("clean_tree", "fail", strip(t.ignoredOut));
+            return refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree (" +
+                                             strip(t.ignoredOut) + ")");
         } else if (!clean) {
             steps.add("clean_tree", "fail", treeState);
             return refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree");

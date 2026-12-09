@@ -1243,6 +1243,7 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT "$ENV{MG_SYSTEM_TEMP}" STR
         set(ENV{TEMP} "${_gate_tdir}")
         set(ENV{TMP} "${_gate_tdir}")
         set(ENV{TMPDIR} "${_gate_tdir}")
+        set(ENV{GIT_CEILING_DIRECTORIES} "${_gate_tdir}")  # no planted root reads the checkout (MG-769 amendment 001)
         message(STATUS "[gate] temporary folder ${_gate_tdir}")
     endif()
 endif()

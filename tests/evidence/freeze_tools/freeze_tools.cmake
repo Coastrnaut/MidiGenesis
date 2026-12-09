@@ -235,6 +235,41 @@ string(FIND "${so}${se}" "dirty_tree" at)
 check("rc EQUAL 7 AND NOT at EQUAL -1" "safeguard 2 registered run with a planted __pycache__ refused dirty_tree: ${rc} ${so} ${se}")
 set(R3 "${R3_SAVED}")
 
+# ---- safeguard 2: a --root nested in another repository without its own .git is "not a git tree"; GIT_TRACE shows
+# that no git status (or any command but rev-parse --show-toplevel) runs over the enclosing repository ----
+set(PN "${WORK}/s2n/parent")
+set(BN "${WORK}/s2n/bin")
+plant("${PN}/root" "${BN}")
+file(REMOVE_RECURSE "${PN}/root/.git")
+file(WRITE "${PN}/parent.txt" "enclosing repository\n")
+execute_process(COMMAND "${GIT}" init -q "${PN}" OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND "${GIT}" -C "${PN}" add parent.txt OUTPUT_QUIET ERROR_QUIET)
+execute_process(COMMAND ${CMAKE_COMMAND} -E env GIT_AUTHOR_NAME=planted GIT_AUTHOR_EMAIL=planted@example.invalid
+                        GIT_COMMITTER_NAME=planted GIT_COMMITTER_EMAIL=planted@example.invalid
+                        "${GIT}" -C "${PN}" commit -q -m parent OUTPUT_QUIET ERROR_QUIET)
+foreach(form preflight run)
+    set(trace "${WORK}/s2n/${form}.trace")
+    file(REMOVE "${trace}")
+    if(form STREQUAL "preflight")
+        set(cmd preflight --root "${PN}/root" --entry E03 --bin-root "${BN}")
+    else()
+        set(cmd run --entry E03 --root "${PN}/root" --bin-root "${BN}" --python "${PYTHON}" --runner "${RUNNER}"
+            --clock 2026-12-08T00:00:00Z)
+    endif()
+    execute_process(COMMAND ${CMAKE_COMMAND} -E env --unset=MG_EVIDENCE "GIT_TRACE=${trace}" "${BN}/release/mg_evidence${EXT}"
+                            ${cmd} RESULT_VARIABLE rc OUTPUT_VARIABLE so ERROR_VARIABLE se TIMEOUT 600)
+    string(FIND "${so}${se}" "not a git tree" at)
+    check("rc EQUAL 7 AND NOT at EQUAL -1" "safeguard 2 nested root (${form}) refused as not a git tree: ${rc} ${so} ${se}")
+    set(ran "")
+    if(EXISTS "${trace}")
+        file(STRINGS "${trace}" ran REGEX "trace: (built-in|exec|run_command): ")
+        list(FILTER ran EXCLUDE REGEX "rev-parse --show-toplevel")
+    endif()
+    list(LENGTH ran nran)
+    string(REPLACE ";" " | " shownran "${ran}")
+    check("nran EQUAL 0" "safeguard 2 nested root (${form}): only rev-parse --show-toplevel runs, never a command over the enclosing repository: ${shownran}")
+endforeach()
+
 # ---- research ruling (b): E26 arm B's clean-room bin-root, accepted only through the parent's record (argv) ----
 file(WRITE "${WORK}/cleanroom_record.py" [=[
 import hashlib, json, sys

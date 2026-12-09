@@ -89,6 +89,9 @@ if(NOT "$ENV{MG_SYSTEM_TEMP}" STREQUAL "1")
         set(ENV{TEMP} "${_tmp_dir}")
         set(ENV{TMP} "${_tmp_dir}")
         set(ENV{TMPDIR} "${_tmp_dir}")
+        # git never walks from a folder made in it up into the checkout (a planted root without its own .git would
+        # otherwise read the main checkout: MG-769 amendment 001, lead 2026-12-09)
+        set(ENV{GIT_CEILING_DIRECTORIES} "${_tmp_dir}")
     endif()
 endif()
 

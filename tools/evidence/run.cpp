@@ -173,8 +173,10 @@ mg::Json runEnvironment(const fs::path& root, const std::string& python) {
     env["python_interpreter_sha256"] = pySha ? mg::Json(*pySha) : mg::Json();
     env["python_version"] = version;
     env["python_isolated"] = mg::Json(true);  // the analysis step always starts with -I
-    const ProcResult crlf = runGit(root, {"config", "--get", "core.autocrlf"});
-    env["git_core_autocrlf"] = crlf.rc == 0 ? mg::Json(strip(crlf.out)) : mg::Json();
+    // read only from the root's own repository (null when --root is not one): never an enclosing checkout's config
+    const bool own = !notOwnGitTree(root);
+    const ProcResult crlf = own ? runGit(root, {"config", "--get", "core.autocrlf"}) : ProcResult{};
+    env["git_core_autocrlf"] = own && crlf.rc == 0 ? mg::Json(strip(crlf.out)) : mg::Json();
     const auto attrs = fileSha256(root / ".gitattributes");
     env["gitattributes_sha256_on_disk"] = attrs ? mg::Json(*attrs) : mg::Json();
     for (const char* k : {"TEMP", "TMP", "QT_QPA_PLATFORM", "PYTHONDONTWRITEBYTECODE"}) {
@@ -262,11 +264,20 @@ Outcome runEntryCommand(const Args& a) {
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + std::string(kExperimentsFile));
     const std::string number = eid.substr(1), nn = nn2(number);
     // the driving tree's state before writing anything
-    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-    const ProcResult status = runGit(root, {"status", "--porcelain"});
-    const IgnoredStatus ignored = registered ? ignoredTreeStatus(root) : IgnoredStatus{};  // FZ-02 safeguard 2
-    const std::optional<std::string> drivingCommit = head.rc == 0 ? std::optional<std::string>(strip(head.out)) : std::nullopt;
-    const bool drivingClean = status.rc == 0 && strip(status.out).empty();
+    // (a registered run reads it only when --root is its own repository: MG-769 amendment 001, FZ-02 safeguard 2)
+    PreflightOptions::Tree tree;
+    if (registered) {
+        tree = readRegisteredTree(root);
+    } else {
+        const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+        const ProcResult status = runGit(root, {"status", "--porcelain"});
+        tree.headRc = head.rc;
+        tree.headOut = head.out;
+        tree.statusRc = status.rc;
+        tree.statusOut = status.out;
+    }
+    const std::optional<std::string> drivingCommit = tree.headRc == 0 ? std::optional<std::string>(strip(tree.headOut)) : std::nullopt;
+    const bool drivingClean = tree.statusRc == 0 && strip(tree.statusOut).empty();
     fs::path out;
     if (registered) {
         out = a.value("out") ? resolvePath(pathFromUtf8(*a.value("out"))) : root / pathFromUtf8(kResultsDir) / ("E-" + nn);
@@ -362,7 +373,7 @@ Outcome runEntryCommand(const Args& a) {
         return readJson(root / pathFromUtf8(kEvidenceBuildFile));
     };
     // the tree state read above, before the output folder and attempts.jsonl were written (run_experiment.py order)
-    po.tree = PreflightOptions::Tree{head.rc, status.rc, head.out, status.out, ignored.rc, ignored.out};
+    po.tree = tree;
     const Preflight pf = runPreflight(root, po);
     mg::Json checks = mg::Json::array();
     for (const auto& st : pf.report["steps"].asArray()) {

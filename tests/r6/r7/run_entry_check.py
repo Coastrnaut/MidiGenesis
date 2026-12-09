@@ -89,10 +89,16 @@ def tree_diff(a: dict, b: dict) -> list:
 
 def git_state(root: Path) -> str:
     """The planted root's full git status and its rc (gate b24c1713e: E90's dry-run clean value differed between the
-    two runners once under load; printed only when a pair's clean_tree details differ)."""
+    two runners once under load; printed only when a pair's clean_tree details differ). Only a root that is its own
+    repository is read, and only below it (pathspec "."): a root inside another checkout never lists that checkout."""
     try:
-        s = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--ignored"],
-                           capture_output=True, timeout=120)
+        top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"], capture_output=True, timeout=120)
+        shown = top.stdout.decode("utf-8", "replace").strip()
+        if top.returncode != 0 or not shown or os.path.normcase(str(Path(shown).resolve())) != os.path.normcase(
+                str(root.resolve())):
+            return f"not its own git tree (rev-parse rc {top.returncode})"
+        s = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--ignored",
+                            "--", "."], capture_output=True, timeout=120)
         return f"rc {s.returncode}, out {s.stdout.decode('utf-8', 'replace')!r}, err {s.stderr.decode('utf-8', 'replace')[-300:]!r}"
     except (OSError, subprocess.SubprocessError) as e:
         return f"git status failed: {e!r}"
