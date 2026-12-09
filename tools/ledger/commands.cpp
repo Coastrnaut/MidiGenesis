@@ -743,7 +743,8 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
             else last = std::max(last, *n);
         }
         const long long count = last - mgid::kFourDigitFirst + 1;
-        return RoundCfg{8, mgid::kFourDigitFirst, last, baseline, "docs/lab/engineering/autocreator.md",
+        return RoundCfg{8, mgid::kFourDigitFirst, last, baseline,
+                        "docs/lab/engineering/rounds/round8/round8-plan.md",
                         "docs/lab/engineering/autocreator.md",
                         "docs/lab/engineering/rounds/round8/ledger-append.json",
                         "docs/lab/engineering/rounds/round8/round8-master-plan.md",
