@@ -349,6 +349,15 @@ CheckResult check(const fs::path& repo, const std::string& branch, const std::st
             if (!drop[i]) kept.push_back(std::move(res.findings[i]));
         res.findings = std::move(kept);
     }
+    // MG-1001 (lead QA item 3): a named feature whose enforced later-id ordering predecessor has not passed is not
+    // ready to merge or record, whatever the id order
+    for (const auto& fid : features)
+        for (const auto& e : laterIdEdges(pyItem(led, "features")))
+            if (e.enforced && e.from == fid) {
+                auto it = byId.find(e.to);
+                if (it == byId.end() || !(pyGet(*it->second, "state") && pyGet(*it->second, "state")->isString() && pyGet(*it->second, "state")->text == "pass"))
+                    res.findings.push_back({"ORDER", fid, e.to, "later-id ordering predecessor not passed"});
+            }
     // open checklist items: checklists the branch changes, plus every checklist of a --feature
     std::set<std::string> lists;
     for (const auto& p : changed)

@@ -3,6 +3,7 @@
 // wording_drift_problem(), id_set_change(). Where Python raises, PythonError is thrown (empty stdout, exit 1).
 #include "validate.h"
 
+#include "commands.h"
 #include "mgid.h"
 #include "process.h"
 #include "pyfmt.h"
@@ -357,6 +358,7 @@ private:
     void prefetch();
     void body();
     void dependencyRules();
+    void round8Rules();
     void round2Rules(const Value& f, bool haveGit);
     std::string wordingDriftProblem(const Value& f, const std::string& rev, const std::string& sp);
     // chore C39: true when every changed spec.md/plan.md in `changed` (HEAD blob, recorded repaths reversed) equals
@@ -613,6 +615,7 @@ void Validator::body() {
     const Value* cur = d_.find("current");
     if (!by_.count(pyHashKey(cur ? *cur : Value{}))) err("current feature invalid");
     dependencyRules();
+    round8Rules();
     for (const Value* fp : feats_) {
         const Value& f = *fp;
         const Value* rvp = pyGet(f, "real_validation");
@@ -654,6 +657,43 @@ void Validator::dependencyRules() {
         bool same = a.size() == b.size();
         for (size_t i = 0; same && i < a.size(); ++i) same = pyEq(a[i], b[i]);
         if (!same) err(fid + ": predecessors " + pyStr(preds) + " differ from plan " + pyStr(planPreds));
+    }
+}
+
+// MG-1001: successor and retirement accounting (R8F01-AC03) and later-id ordering (R8F01, lead QA item 3).
+void Validator::round8Rules() {
+    for (const Value* fp : feats_) {
+        const Value& f = *fp;
+        const Value& fidV = pyItem(f, "id");
+        if (!fidV.isString()) continue;
+        const std::string& fid = fidV.text;
+        if (const Value* s = pyGet(f, "successor")) {
+            if (!s->isString() || !mgid::isCanonical(s->text) || !by_.count(pyHashKey(*s)))
+                err(fid + ": successor " + pyStr(*s) + " is unknown");
+            else if (s->text == fid)
+                err(fid + ": successor " + s->text + " is the feature itself");
+        }
+        if (const Value* r = pyGet(f, "retired")) {
+            const Value* why = r->isObject() ? r->find("reason") : nullptr;
+            if (!why || !why->isString() || pyStrip(wtf8ToU32(why->text)).empty()) err(fid + ": retired needs a reason");
+        }
+        const Value* sc = pyGet(f, "scope");
+        if (!sc || !sc->isString()) continue;
+        for (const auto& p : laterIdOrdering(sc->text)) {
+            if (p == fid) err(fid + ": later-id ordering predecessor " + p + " is the feature itself");
+            else if (!by_.count(pyHashKey(Value::str(p)))) err(fid + ": later-id ordering predecessor " + p + " unknown");
+        }
+    }
+    const Value* all = d_.find("features");
+    if (!all || !all->isArray()) return;
+    for (const auto& e : laterIdEdges(*all)) {
+        if (!e.enforced || e.from == e.to || !by_.count(pyHashKey(Value::str(e.to)))) continue;
+        if (laterIdCycle(*all, e.from, e.to)) err(e.from + ": later-id ordering cycle through " + e.to);
+        auto self = by_.find(pyHashKey(Value::str(e.from)));
+        auto pred = by_.find(pyHashKey(Value::str(e.to)));
+        if (self != by_.end() && eqStr(pyGet(*self->second, "state"), "pass") &&
+            !eqStr(pyGet(*pred->second, "state"), "pass"))
+            err(e.from + ": pass before later-id ordering predecessor " + e.to + " passed");
     }
 }
 

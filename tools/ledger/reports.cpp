@@ -403,7 +403,42 @@ std::vector<std::string> roundsTable(const Value& ledger) {
         lines.push_back("| " + std::to_string(b.n) + " | MG-" + pad3(b.lo) + "..MG-" + pad3(b.hi) + " | " +
                         std::to_string(members) + " | " + std::to_string(st.get("pass")) + " | " + states + " |");
     }
+    // MG-1001 (lead QA item 2): Round 7 has no ledger round block; say where its ids are counted
+    if (ledger.find("round6") && !ledger.find("round7")) {
+        lines.push_back("");
+        lines.push_back("Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledger round block;"
+                        " its ids are counted in this row.");
+    }
     return lines;
+}
+
+// MG-1001 (R8F01-AC03): superseded and retired features keep their own state; the table shows both facts.
+std::vector<std::string> accountingTable(const Value& features) {
+    std::vector<std::string> rows;
+    std::map<std::string, const Value*> byId;
+    for (const Value& f : pyIter(features))
+        if (const Value* id = pyGet(f, "id"); id && id->isString()) byId[id->text] = &f;
+    for (const Value& f : pyIter(features)) {
+        const Value* succ = pyGet(f, "successor");
+        const Value* ret = pyGet(f, "retired");
+        if (!succ && !ret) continue;
+        std::string sc = "-", rc = "-";
+        if (succ) {
+            sc = pyStr(*succ);
+            if (succ->isString())
+                if (auto it = byId.find(succ->text); it != byId.end()) sc += " (" + pyStr(pyItem(*it->second, "state")) + ")";
+        }
+        if (ret) {
+            const Value* why = ret->isObject() ? ret->find("reason") : nullptr;
+            rc = "retired: " + (why ? pyStr(*why) : std::string());
+        }
+        rows.push_back("| " + pyStr(pyItem(f, "id")) + " | " + pyStr(pyItem(f, "name")) + " | " +
+                       pyStr(pyItem(f, "state")) + " (original) | " + sc + " | " + rc + " |");
+    }
+    if (rows.empty()) return rows;
+    std::vector<std::string> out = {"", "| ID | Feature | Own state | Successor | Retirement |", "|---|---|---|---|---|"};
+    out.insert(out.end(), rows.begin(), rows.end());
+    return out;
 }
 
 std::string join(const std::vector<std::string>& lines, const char* sep) {
@@ -513,7 +548,17 @@ std::string renderFeatureEvidence(const Value& ledger, const fs::path& root) {
     for (const char* key : {"pass", "pending", "blocked"})
         if (long long n = reals.get(key))
             lines.push_back(std::string("| real-validation sub-gates ") + key + " | " + std::to_string(n) + " |");
+    {
+        long long superseded = 0, retired = 0;
+        for (const Value& f : feats) {
+            if (pyGet(f, "successor")) ++superseded;
+            if (pyGet(f, "retired")) ++retired;
+        }
+        if (superseded) lines.push_back("| features superseded | " + std::to_string(superseded) + " |");
+        if (retired) lines.push_back("| features retired | " + std::to_string(retired) + " |");
+    }
     for (auto& l : roundsTable(ledger)) lines.push_back(l);
+    for (auto& l : accountingTable(features)) lines.push_back(l);
     lines.push_back("");
     lines.push_back("| ID | Feature | State | Tests | Evidence | Real validation | Ledger notes |");
     lines.push_back("|---|---|---|---|---|---|---|");

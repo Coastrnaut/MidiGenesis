@@ -298,6 +298,15 @@ int cmdSet(const Paths& P, const SetArgs& a) {
         notesSetdefault(f).arr.push_back(
             Value::str("owner reopen " + nowIso() + " (pass -> " + a.state + "): " + reason));
     }
+    // MG-1001 (R8F01-AC03): a retired feature keeps its original state; it is never newly passed
+    if (a.state == "pass" && !pyEq(old, Value::str("pass"))) {
+        if (const Value* r = pyGet(f, "retired")) {
+            const Value* why = r->isObject() ? r->find("reason") : nullptr;
+            printLine("REFUSED " + a.id + ": retired features are never newly passed (" +
+                      (why && why->isString() ? why->text : std::string()) + ")");
+            return 1;
+        }
+    }
     f.set("state", Value::str(a.state));
     if (a.blocker) f.set("blocker", Value::str(*a.blocker));
     if (a.next) f.set("next_action", Value::str(*a.next));
@@ -1375,6 +1384,75 @@ std::vector<std::string> laterIdOrdering(const std::string& scope) {
         i = e;
     }
     return out;
+}
+
+
+bool laterIdSoft(const std::string& scope, const std::string& pred) {
+    return scope.find(pred + " (soft") != std::string::npos;
+}
+
+std::vector<LaterIdEdge> laterIdEdges(const Value& features) {
+    std::map<std::string, std::vector<std::string>> graph;  // feature -> features it waits on
+    std::vector<LaterIdEdge> edges;
+    if (!features.isArray()) return edges;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        auto& g = graph[id->text];
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) g.push_back(x.text);
+        const Value* sc = f.find("scope");
+        if (!sc || !sc->isString()) continue;
+        for (const auto& to : laterIdOrdering(sc->text)) edges.push_back({id->text, to, laterIdSoft(sc->text, to), true});
+    }
+    for (const auto& e : edges)
+        if (!e.soft) graph[e.from].push_back(e.to);
+    auto reaches = [&](const std::string& from, const std::string& target) {
+        std::set<std::string> seen;
+        std::vector<std::string> todo{from};
+        while (!todo.empty()) {
+            std::string u = todo.back();
+            todo.pop_back();
+            if (u == target) return true;
+            if (!seen.insert(u).second) continue;
+            if (auto it = graph.find(u); it != graph.end())
+                for (const auto& v : it->second) todo.push_back(v);
+        }
+        return false;
+    };
+    // a soft ordering edge whose predecessor already waits on the feature is not enforced (it would deadlock both);
+    // every other soft edge is enforced like a hard one
+    for (auto& e : edges) {
+        if (!e.soft) continue;
+        if (reaches(e.to, e.from)) e.enforced = false;
+        else graph[e.from].push_back(e.to);
+    }
+    return edges;
+}
+
+bool laterIdCycle(const Value& features, const std::string& from, const std::string& to) {
+    std::map<std::string, std::vector<std::string>> graph;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) graph[id->text].push_back(x.text);
+    }
+    for (const auto& e : laterIdEdges(features))
+        if (e.enforced) graph[e.from].push_back(e.to);
+    std::set<std::string> seen;
+    std::vector<std::string> todo{to};
+    while (!todo.empty()) {
+        std::string u = todo.back();
+        todo.pop_back();
+        if (u == from) return true;
+        if (!seen.insert(u).second) continue;
+        if (auto it = graph.find(u); it != graph.end())
+            for (const auto& v : it->second) todo.push_back(v);
+    }
+    return false;
 }
 
 }  // namespace mgledger
