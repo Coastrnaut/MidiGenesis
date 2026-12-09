@@ -11,7 +11,7 @@ Master plan §4.1-4.3 and the R8F27 handle. Acceptance references quoted from §
 - R8F27-AC01 core only (Qt off, docs/Python absent), AC02 oracle warnings, AC03 incremental, AC04 Mac runtime,
   AC05 Linux runtime, AC06 FP flags.
 - R8F28-AC01 clean/warm samples, AC02 edit loop, AC03 full gate, AC04 sketch, AC05 variant/export, AC06 tradeoff.
-- Added by PM/research 2026-12-09 (new item, proposed id R8F27-AC07): byte-reproducible MSVC Release binaries
+- Added by PM/research 2026-12-09 (R8F27-AC07; the PM confirms the id at allocation): byte-reproducible MSVC Release binaries
   that do not depend on the checkout path. Reason: the MG-769 same-version rebuild (T017, `build-freeze --rebuild`)
   matched the version fields, but 7 of 8 binary sha256 differed. The contract allowed that, but it weakens custody.
 
@@ -139,46 +139,85 @@ measured later in a quiet window with the method given.
 Not proposed: lowering timeouts, more retries, unsafe compiler flags, /fp changes, dropping Debug compile checks
 in CI, or any membership change before the audit.
 
-## 5. Reproducible MSVC build design (proposed R8F27-AC07)
+## 5. Reproducible MSVC build design (acceptance item R8F27-AC07, id confirmed by the PM at allocation)
 
-Goal: two clean Release builds of the same commit, same toolchain, in two different absolute folders, give
-byte-identical binaries (every exe and dll we build, plus static libs). Linux and macOS follow with their own flags.
+Scope correction (lead/PM, 2026-12-09, research finding): /Brepro is already on at the freeze commit
+(cmake/MidiGenesisCompilerFlags.cmake:28, 50, 52 at 3190b5597), and the same-version rebuild still gave 7 of 8
+different binaries. So this item is not "add /Brepro". It covers:
+(a) build-path embedding: /pathmap or /d1trimfile, PDB paths, `__FILE__` and similar;
+(b) timestamps or other varying data in resources and generated files: version resources, configure-time generated
+headers, windeployqt output.
+Source for the research view: research/paper docs/lab/research-review-audit/rev13-reproduction-plan.md (REV-13
+§0 and §3 leg A3: rebuilt-binary differences are reported as a build finding for this item, not as a record
+failure).
 
-Step 1, localise (no change). In a quiet window, rebuild the candidate commit in two fresh detached worktrees with
-different path lengths. For each differing binary: list differing byte ranges, map them to PE sections
-(`dumpbin /headers`), and search both roots' path strings (UTF-8 and UTF-16) in the image. Expected classes:
-(a) source paths in strings (`__FILE__`, assert text, std::source_location), (b) anonymous namespace / lambda
-decorated names in RTTI, (c) moc/rcc generated paths, (d) timestamp or GUID left by a tool that does not honour
-/Brepro (rc.exe, the librarian already fixed in MG-004).
+Facts (lead answer 2026-12-09): T017 compared mg_evidence, mg_evidence_poll, mg_qt_tests, mg_repo_check,
+midigenesis, midigenesis_studio_core, midigenesis_ws and midigenesis_ws_mcp. Only mg_evidence_poll matched. The
+freeze was built in .claude/worktrees/freeze-mg769 and the rebuild in another detached worktree, so the two builds
+differ in absolute path. out/r6-evidence is not read (paid-window guardrail).
+
+Acceptance (as given by the lead): two clean builds of one commit from two different folders give a byte-equal
+release-folder manifest, in the format of docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt on main
+(header line, then "sha256  size  path" per file, sorted by path; 46 files at the freeze: 10 exe including
+mg_core_tests, mg_qt_tests, sample_extension, plus Qt, FFmpeg and runtime DLLs). Checked in CI.
+
+Static analysis (no rebuild experiments now):
+- Path embedding, Release: Release has no /Zi and no /DEBUG link flag in the compile commands, so no PDB path
+  should be in the images; check this in the localisation step anyway (a CodeView record would carry the PDB path).
+  `__FILE__`, `assert` and std::source_location: no use in src/tools found by grep except Q_ASSERT
+  (src/gui/studio_shell.cpp:1238, off in Release); tests use `__FILE__` (tests/cli/studio/**, mg_qt_tests and
+  mg_core_tests are in the manifest). MSVC anonymous-namespace and lambda names derived from the source path end up
+  in RTTI strings (895 files use anonymous namespaces; tools/evidence/op_verbs.cpp uses typeid).
+  mg_evidence_poll is the smallest tool (317,440 bytes) and the only match, which fits a path-derived cause in the
+  others. This is still a hypothesis.
+- Timestamps and generated data: /Brepro covers the PE/COFF timestamp of compiler, linker and librarian. No .rc
+  or VERSIONINFO file is tracked (git ls-files), so no version resource is built today; if one is added it must
+  take its values from the commit, not the clock. Configure-time generated sources: src/CMakeLists.txt:58, 86, 112
+  (embedded design tokens, icons, IA catalogue) and cmake/MidiGenesisBuildProvenance.cmake:58 (compiler id,
+  version, /fp, Qt flag, commit; no paths, no time). They must stay free of time and absolute paths. Qt AUTOMOC
+  and rcc output: check for absolute paths. windeployqt (src/cli_ws/CMakeLists.txt:51-83; cmake/lab_bin_drop.cmake:
+  148-169) copies Qt DLLs and plugins and may write files such as qt.conf; the copied DLLs should be byte-equal,
+  but the file set and any generated file must be checked.
+
+Step 1, localise (after the paid window, on a new pair of dev rebuilds of one commit; never out/r6-evidence).
+Build Release twice from two fresh detached worktrees with different path lengths. For each differing file: list
+differing byte ranges, map them to PE sections (`dumpbin /headers`), and search both roots' path strings (UTF-8,
+UTF-16) and date-like strings in the image. Classes: (a) path strings, (b) path-derived decorated names,
+(c) moc/rcc/generated content, (d) timestamps or GUIDs from a tool that ignores /Brepro, (e) windeployqt file-set
+or generated-file differences.
 
 Step 2, fix by class, smallest first:
-- Path strings: add `/d1trimfile:<source root>\` and `/d1trimfile:<binary root>\` (undocumented MSVC flag, check
-  that MSVC 19.51 accepts it; it trims `__FILE__`). If MSVC offers a documented path-map option in the installed
-  toolset, prefer it. Both go in mg_apply_flags only, so third-party flags are unchanged.
-- Decorated names that hash the path: no compiler flag is known to fix this. Use a fixed build root instead: the
-  freeze and the rebuild configure through one stable path (for example a junction or `subst` drive such as
-  `M:\src` pointing at the detached worktree, and the binary dir under it). This is reliable and needs no
-  compiler change. Record the stable root in the freeze record.
-- Generated files: keep them path-free (the provenance header already is); a check fails if a generated source
-  under the build tree contains the build root string.
-- Linux/macOS: `-ffile-prefix-map=<root>=.` (GCC/Clang), deterministic `ar` (`D` mode), and ZERO_AR_DATE on
-  macOS. Windows outputs stay byte-identical to today's rule for Windows seams.
-- No change to optimisation, /fp, or warning flags. Generated code must stay the same apart from the removed path
-  bytes; the FP-determinism checks (governance.r7_fp_flags, R8F27-AC06) still run.
+- Path strings: `/d1trimfile:<source root>\` and `/d1trimfile:<binary root>\` (undocumented; confirm MSVC 19.51
+  accepts it), or a documented path-map option if the installed toolset has one (/pathmap is to be checked, not
+  assumed). Applied through mg_apply_flags only.
+- PDB path: if a CodeView record appears, link with `/PDBALTPATH:%_PDB%` (file name only) or keep Release without
+  /DEBUG.
+- Path-derived decorated names: no known flag. Use a fixed build root for study builds (a junction or `subst`
+  drive pointing at the detached worktree, binary dir under it), recorded in the build record. Agreed by the lead:
+  only for the post-X06 study build, never the RC1 record.
+- Generated files and resources: no clock values, no absolute paths; a configure check fails if a generated source
+  contains the build root or a timestamp pattern.
+- windeployqt: fixed arguments, the deployed file set listed in the manifest, any written file checked for paths.
+- Linux/macOS: `-ffile-prefix-map=<root>=.`, deterministic `ar`, ZERO_AR_DATE on macOS. Windows seams stay
+  byte-identical.
+- No change to optimisation, /fp or warning flags; governance.r7_fp_flags and R8F27-AC06 still run.
 
-Step 3, test (new, in the release/extended tier, not the ordinary gate):
-- `repro.path_independent`: configure and build Release twice from two different absolute roots at the same commit
-  with clean trees; sha256 every built exe, dll and lib listed by the install manifest; pass only if all equal.
-  Extend gate.cmake's `repro` action (:961-1013) with GATE_REPRO_DIR2 and a target list from the build, not the two
-  fixed files.
-- Negative (mutation): a planted source with `__FILE__` in a string, or a planted generated file that embeds
-  CMAKE_BINARY_DIR, must make the check report DIFFERENT with the file named. A rebuild with one changed source byte
-  must differ (guards against comparing stale copies).
-- Freeze contract: the next freeze's T017 can then record `binary_sha256_equal` in addition to version fields. The
-  live MG-769 record and contract are not changed (no edits to the frozen record or amendment 001).
+Step 3, test (release/extended tier and one CI job, not the ordinary gate):
+- `repro.path_independent`: build Release twice from two different absolute roots at the same commit with clean
+  trees, write the release-folder manifest in the bin-root format for each, and pass only if the two manifests are
+  byte-equal. Extend gate.cmake's `repro` action (:961-1013) with GATE_REPRO_DIR2 and the full release folder
+  instead of two fixed files.
+- CI: one windows-ci job (manual or nightly first, to keep push runs short; owner decides if it runs per push)
+  that builds in two folders on the same runner and diffs the manifests; the job uploads both manifests and the
+  first differing byte ranges when it fails.
+- Negatives: a planted string `__FILE__`, a planted generated file with CMAKE_BINARY_DIR, and a planted
+  configure-time timestamp each make the check fail and name the file. A one-byte source change must make the
+  manifests differ (no stale comparison).
+- Freeze contract: a later study freeze may record manifest equality besides version fields. The live MG-769 record,
+  amendment 001 and the frozen bin-root manifest are not changed.
 
-Risks: /d1trimfile is undocumented and may change between toolsets; a fixed root adds an operator step; full
-coverage needs Qt-linked binaries too, so moc output must be checked. Disclose any binary that stays different.
+Risks: /d1trimfile is undocumented; the fixed root adds an operator step; Qt plugin deployment may differ by
+installed Qt; disclose every file that stays different.
 
 ## 6. Test tiers (proposed)
 
@@ -240,13 +279,16 @@ localisation do not change membership and can start before X06 on round8 branche
 
 ## 11. Open questions (with recommended default)
 
-1. Which 8 binaries were compared in T017, and is the T017 evidence (per-file sha256 of both builds) available to
-   engineering? Default: read it from the private freeze evidence when PM allows; else localise on a new pair of
-   dev rebuilds of the same candidate.
-2. Should the fixed build root become part of the next freeze contract? Default: yes, as a contract amendment for
-   the post-X06 study build only; never for the live RC1 record.
-3. Gate family switch to Ninja+sccache: default after one VS batch gate passes with Ninja merged (existing rule).
-4. CI push policy (81% cancelled): default keep cancel-in-progress, make macOS warm shards non-blocking, and add a
-   manual "full CI on demand" for record commits; owner decides any push-cadence change.
-5. Who owns build_timing.cmake changes: default F27 owns code, F06 runs it.
-6. New AC id for repro: default R8F27-AC07 in the F27 spec; PM confirms the id.
+Answered by the lead 2026-12-09 (recorded here):
+1. T017 binaries: the 8 tools listed in section 5; only mg_evidence_poll matched. Localise on a new pair of dev
+   rebuilds after the paid window; never read out/r6-evidence.
+2. Fixed build root: only for the post-X06 study build, never the RC1 record. Agreed.
+3. Push cadence: owner decision; recommendation stays "keep cancel-in-progress, macOS warm shards non-blocking,
+   manual full CI on demand for record commits".
+4. build_timing.cmake: F27 owns the code, F06 runs it. Agreed.
+5. Repro item: named by its AC id R8F27-AC07; the PM confirms the id at allocation.
+6. F24 catalog beside the census output, path agreed with slot-2. Agreed.
+
+Still open:
+7. Gate family switch to Ninja+sccache: default after one VS batch gate passes with Ninja merged (existing rule).
+8. Repro CI job cadence (per push, nightly or manual): default nightly/manual first, owner decides per push.
