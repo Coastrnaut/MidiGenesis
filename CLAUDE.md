@@ -1,6 +1,6 @@
 # MidiGenesis — agent runbook
 
-Authoritative scope: `docs/lab/engineering/autocreator.md` (869 cumulative; Round 6 MG-644..MG-869 (MG-828..835 the RP-178 end-user fixes, MG-836..869 the C++/CMake tooling consolidation, amendments 2026-12-04), the Paper v2 evidence pack from the research Round 6 plan, started by the owner 2026-12-04 right after Round 5, is the active plan, with entries in `docs/lab/engineering/rounds/round6/round6-plan.md`, research prompts in `docs/lab/round6/prompts.md` and outputs under docs/lab/engineering/rounds/round6/; Round 5 MG-612..MG-643 is complete (32/32) and its plan is archived in docs/lab/engineering/rounds/archive/autocreator-round5.md; Round 4 MG-582..MG-611 and the Round 3 plan MG-302..MG-581 are archived beside it; prior records preserved). Constitution: `.specify/memory/constitution.md`.
+Authoritative scope: Owner 2026-12-09: Round 8 (`docs/lab/engineering/rounds/round8/round8-master-plan.md` on `round8/refactor`, OD-R8-16) is the active plan from the MG-769 pass record onwards; it stays on branches until the X06 closeout. Earlier: `docs/lab/engineering/autocreator.md` (869 cumulative; Round 6 MG-644..MG-869 (MG-828..835 the RP-178 end-user fixes, MG-836..869 the C++/CMake tooling consolidation, amendments 2026-12-04), the Paper v2 evidence pack from the research Round 6 plan, started by the owner 2026-12-04 right after Round 5, is the active plan, with entries in `docs/lab/engineering/rounds/round6/round6-plan.md`, research prompts in `docs/lab/round6/prompts.md` and outputs under docs/lab/engineering/rounds/round6/; Round 5 MG-612..MG-643 is complete (32/32) and its plan is archived in docs/lab/engineering/rounds/archive/autocreator-round5.md; Round 4 MG-582..MG-611 and the Round 3 plan MG-302..MG-581 are archived beside it; prior records preserved). Constitution: `.specify/memory/constitution.md`.
 Execution ledger: `.autonomy/ledger.json` (validate with `build/windows-msvc/Release/mg_ledger.exe validate`; mg_ledger is built by the Release build or `cmake --build --preset windows-msvc-release --target mg_ledger`).
 After every ledger update regenerate `mg_ledger evidence` (writes docs/lab/engineering/reports/feature-evidence.md) and `mg_ledger owner-review --write` (writes docs/lab/engineering/rounds/round2/owner-review.md; CTest `governance.owner_review` fails when stale).
 Engineering plans, round folders, release, security, research register and reports live under docs/lab/engineering/ and are engineering-owned; the rest of docs/lab is research-owned.
@@ -211,6 +211,23 @@ Engineering plans, round folders, release, security, research register and repor
   the build slot (`-DACTION=release`) and remove the doc-only `agent-*` worktree and its branch. At every heartbeat,
   remove any worktree whose branch is merged and clean, then `git worktree prune`, and delete old build/gate logs.
   Keep the slots, gate, pm, research-paper and build-tokens folders. Never touch out/r6-holdout or its backup.
+- **Freeze transition (owner 2026-12-08 ~20:50 EST, steer.md sections 8-10, fdf1e160c)**: "Orchestrate all steering,
+  engineering coordination, scientific readiness reviews, final gate reconciliation, MG-769 freeze, and experimental
+  execution through your existing PM session." The PM session is the single coordinator until evidence closeout: it
+  sends scoped briefs (owner, input SHA, scope, prohibitions, evidence, acceptance) and the other sessions act on them
+  without separate owner prompts. No new features, Round 8 or prep branches before the paid window closes and the runs
+  of record exist. Owner amendment 2026-12-09 (~16:25 EST, PM session, OD-R8-16; confirmed in the lead session, "Yes,
+  amend it"): "i want to begin executing this plan immediate after the freeze, i want the runs to go on in parralell".
+  Round 8 therefore starts once MG-769 is recorded pass, in parallel with the paid runs. Until Sat Dec 12 23:59 EST:
+  runs first (owner 2026-12-09 ~17:10 EST, lead session: "resume full working with 6 to 8 agents", replacing the
+  earlier cap of 3 Round 8 build agents; the build/test token pools and gate.lock still cap concurrent builds), Round 8 on round8/* branches only with no merge into main, no full gates,
+  and quiet windows for E46/E41/E49. Owner 2026-12-09 (lead session, "Yes, apply both"): until the X06 closeout, Round 8
+  ledger allocations, binds and records live only on `round8/integ` (a branch-local pending ledger); main's
+  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
+  FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
+  release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
+  Never use real_validation fullsong --dry-run as a no-send probe.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
@@ -288,6 +305,9 @@ class names in a spec are.
   no subfolders; tools write there flat (`downloads.py` by basename; `build_sources.py` refuses a nested folder).
   Give new files unique names (a claim or topic prefix in the name, not a folder), and update references when a
   file moves. A private copy of the PDFs is kept in the private GitHub repo MG-doc.
+- Steering through the PM (owner 2026-12-08): all steering runs through the PM session under steer.md §10. Research
+  works in one session with no subagents and reports to the PM. It keeps its own verdicts: certificate B on the exact
+  candidate SHA, the FZ rulings and the run-readiness matrix. Approvals are still relayed verbatim with the time.
 
 ## Resume
 Read `.autonomy/ledger.json` → `current` feature and `next_action`, the latest

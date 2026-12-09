@@ -1,9 +1,0 @@
-{"schema": "mg.r7.entry_root/1", "entry": "E50", "root": "support",
- "files": [
-  {"path": "include/midigenesis/mgl/repair_turn.h", "copy": "include/midigenesis/mgl/repair_turn.h"},
-  {"path": "src/mgl/repair_turn.cpp", "copy": "src/mgl/repair_turn.cpp"},
-  {"path": "tests/fixtures/r6/main/songs/pop.mgl", "src": "tests/fixtures/mgl/genres/pop.mgl", "sha256": "4741217f44f252b682cb99b54c23f1877e9c23cd72bca7efd299d7814dcd807d"},
-  {"path": "tests/fixtures/r6/main/songs/rock.mgl", "src": "tests/fixtures/mgl/genres/rock.mgl", "sha256": "e64228edc946af2f52c73decad373f42975577d9918dbd580a3f0c0306b1b9a9"},
-  {"path": "tests/fixtures/r6/main/songs/trap.mgl", "src": "tests/fixtures/mgl/genres/trap.mgl", "sha256": "53fc5cbdf81a99b6f82a144f7a5a9e5b717fe5ce93359d681af4ab5bc81910e8"},
-  {"path": "tests/r6/mgl/taxonomy/taxonomy.json", "copy": "tests/r6/mgl/taxonomy/taxonomy.json"}
- ]}

@@ -1,1 +1,0 @@
-The harmony.scale_alignment of main-13 is 1.250. The harmony.chord_tone_ratio of main-13 is 1.126. The harmony.dissonance_rate of main-13 is 0.321. The harmony.cadence_strength of main-13 is 0.250. The harmony.harmonic_rhythm_regularity of main-13 is 1.250.

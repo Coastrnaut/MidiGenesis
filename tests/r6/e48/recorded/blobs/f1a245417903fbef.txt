@@ -1,1 +1,0 @@
-In SWELL, main-14 shows a song.hook_distinctiveness value of 0.71.

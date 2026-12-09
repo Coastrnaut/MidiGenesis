@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "core-differs", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario core-differs", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
- "files": [
-  {"path": "recorded/call-0088.json", "blob": "1f83c381698aa6e4.json", "sha256": "1f83c381698aa6e41e877f052d03df390dc6a76ad7032d52c189f69b3d2fc4a6"},
-  {"path": "recorded/call-0089.json", "blob": "5188947ff6c821bc.json", "sha256": "5188947ff6c821bc0f1308abc0967bef1b0596d68a51132dc01b3627e2b77359"}
- ]}

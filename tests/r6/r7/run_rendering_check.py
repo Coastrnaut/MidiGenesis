@@ -76,6 +76,10 @@ def declared_command(key, data):
         return data
     doc = json.loads(data.decode("utf-8"))
     doc["command"] = "declared"
+    # MG-769 amendment 001: the new runner's manifest.json holds the run_environment block the oracle's has not (its
+    # bytes are compared without it, run_entry_check.new_only_manifest), so its sha256 here is declared too
+    if isinstance(doc.get("files_sha256"), dict) and "manifest.json" in doc["files_sha256"]:
+        doc["files_sha256"]["manifest.json"] = "declared"
     return json.dumps(doc, sort_keys=True).encode("utf-8")
 
 

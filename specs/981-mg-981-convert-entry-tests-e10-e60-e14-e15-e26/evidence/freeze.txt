@@ -18,3 +18,8 @@ git diff --stat cac9854ca..HEAD (branch feat/mg-979-982-close) of the registrati
 
 src/, include/, tools/: tools/evidence/entries/e49.cpp | 3 +++ (MG-979 D16 only; nothing of this feature).
 Provider, paid or network arguments in the converted programs and residual files of this feature: none paid or networked (git grep finds no URL, api key or --budget argument; the only --provider values are mock: and offline, in recorded argv of E14, E32 and E50; the programs run mg_evidence and, in dry runs, the dev binaries offline).
+
+## Run on slot-2 (feat/mg-981-982-close at 74b4e0fa4, main c31358faa merged), 2026-12-08 EST
+mg_evidence freeze check --root <slot>: frozen: OK (exit 0)
+git diff --stat main -- <registration files above, the entries' scripts/experiments folders, src include tools>: empty
+Provider, paid or network arguments in the converted programs and fixtures (git grep for URLs, api keys, --budget, a paid --provider, excluding recorded .jsonl and the kept old .py): none

@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E58", "case": "drift-unexplained", "origin": "tests/r6/e58/test_e58.py capture 8", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "default",
- "files": [
-  {"path": "recorded/call-0034.json", "blob": "6c622514f43d9294.json", "sha256": "6c622514f43d9294d8e2bba1d28608fde48d4e25fba2f2ddd3ce6d8599887178"},
-  {"path": "recorded/index.jsonl", "index": "71cecc9ff4013b23.jsonl", "sha256": "71cecc9ff4013b239aebafda8f89b6dab282d28614f63104f8da0fa9ba3ea805"}
- ]}

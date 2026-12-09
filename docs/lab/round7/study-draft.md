@@ -85,3 +85,31 @@ Costs are set per study as number of cells x calls per cell x measured cost per 
 3. The oracle (S6) passes its validation before any study scores outcomes with it.
 4. Every cell records its model id, date, tokens, calls and cost. The cap stop and key rollover pass a mock dry run.
 5. Power or precision is computed from development-pilot variance, not assumed.
+
+## 7. Update 2026-12-08 (research lead, still NOT ACTIVATED)
+
+This section adds inputs that arrived after the draft. It changes no sketch, creates no id and approves no spend.
+
+- **Overlap with the registered paid supplement.** The supplement (`docs/lab/paper/v2/paid-supplement-draft.md`, row
+  e4019d2be) already contrasts plan-first (C) with one-shot MGL (A), tool-grounded MGL (B) and matched-budget best-of-k
+  (D), on the 30 development tuning prompts. It does not contrast direct notes, so S1 keeps its direct-notes arm.
+  S5 keeps located repair, which the supplement does not test. S1, S2 and S5 are revised only after the supplement
+  reports. The supplement's briefs are development briefs, so its results set variance and cost, never Round 7
+  primaries or evaluation data.
+- **Mechanism first.** Each study names the mechanism it isolates and the one arm pair that differs only in it:
+  - S1: representation (notes vs plan);
+  - S2: coordination, at a fixed role count;
+  - S3: information access;
+  - S4: the source of variation;
+  - S5: the revision policy.
+  Any second difference between the arms of that pair (prompt length, call count, repair allowance) is matched or
+  disclosed as a confound in the frozen protocol.
+- **Cost planning.** The X38 dry runs show that the key ring's worst-case reservation can be far above actual spend.
+  The MG-286 tools arm reserved about 12.8 USD per prompt at effort low (deviations.md item 25). Section 4 therefore
+  budgets two figures per study: worst-case reservation (which the guard checks) and expected spend (from measured
+  cost per cell). A study must fit under its cap at the worst case, or it runs in blocks that each fit.
+- **Data.** The regenerated corpus (deviations.md items 23-25) and the X8 records are development data. The Round 6
+  sealed holdout is never reused. Evaluation briefs for Round 7 are new, written and sealed by a separate session.
+- **Dependence on Round 6 outcomes.** The order of S1-S5 is fixed now. Only their sample sizes, and the choice
+  between confirmatory and precision-only, are revised from the Round 6 report and the supplement. A null or
+  not_estimable Round 6 result is an input to sizing, not a reason to drop or rescue a study.

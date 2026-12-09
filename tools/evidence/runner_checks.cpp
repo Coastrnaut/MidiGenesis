@@ -176,6 +176,68 @@ std::string checkEvidenceBuild(const mg::Json& record, const fs::path& binRoot, 
     return "ok";
 }
 
+bool samePath(const fs::path& a, const fs::path& b) {
+    std::error_code ec;
+    const bool same = fs::equivalent(a, b, ec);
+    return !ec && same;
+}
+
+// MG-769 amendment 001 (FZ-01 F3): a registered run uses only the frozen folder. --bin-root must be the evidence-build
+// record's bin_root (a relative record path is read against --root, where build-freeze writes it), and the running
+// mg_evidence (whose folder also gives the poller and every sibling child) and mg_evidence_poll must be in
+// <bin-root>/release. "ok" or the wrong_build reason.
+// Research ruling (b), E26 arm B: with --cleanroom-record (argv only) the bin-root must be exactly the clean-room
+// folder the parent E26 run recorded, for the clean-room worktree it recorded (--root), at the evidence-build
+// source_commit, with every top-level file of <bin-root>/release listed in the parent's record at the same sha256.
+// The CLIs' version fields are checked against the evidence-build record before (checkEvidenceBuild, the T017 rule).
+std::string cleanroomReason(const mg::Json& cr, const mg::Json& record, const fs::path& root, const fs::path& binRoot) {
+    if (!(get(cr, "schema") == mg::Json("midigenesis.r6.cleanroom_build.v1")) || !(get(cr, "parent_entry") == mg::Json("E26")))
+        return "wrong_build: --cleanroom-record is not an E26 clean-room record";
+    if (!get(cr, "root").isString() || !samePath(resolved(pathFromUtf8(get(cr, "root").asString())), resolved(root)))
+        return "wrong_build: --root is not the clean-room worktree the parent E26 run recorded (a clean-room folder "
+               "serves only E26's nested run)";
+    if (!py::eq(get(cr, "commit"), get(record, "source_commit")))
+        return "wrong_build: clean-room commit " + py::str(get(cr, "commit")) + " != evidence-build source_commit " +
+               py::str(get(record, "source_commit"));
+    if (!get(cr, "bin_root").isString() || !samePath(resolved(pathFromUtf8(get(cr, "bin_root").asString())), binRoot))
+        return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the clean-room folder the parent E26 run recorded";
+    const mg::Json& sums = get(cr, "binary_sha256");
+    if (!sums.isObject() || sums.asObject().empty()) return "wrong_build: the clean-room record lists no binary";
+    const fs::path release = binRoot / "release";
+    for (const auto& [name, want] : sums.asObject())
+        if (!(mg::Json(fileSha256(release / pathFromUtf8(name)).value_or("missing")) == want))
+            return "wrong_build: " + name + " in the clean-room folder differs from the parent's recorded sha256";
+    std::error_code ec;
+    for (const auto& de : fs::directory_iterator(release, ec))
+        if (de.is_regular_file(ec) && !sums.contains(pathToUtf8(de.path().filename())))
+            return "wrong_build: " + pathToUtf8(de.path().filename()) + " in the clean-room folder is not in the parent's record";
+    return "ok";
+}
+
+std::string frozenLocationReason(const mg::Json& record, const fs::path& root, const fs::path& binRoot,
+                                 const mg::Json* cleanroom) {
+    if (cleanroom) {
+        const std::string why = cleanroomReason(*cleanroom, record, root, binRoot);
+        if (why != "ok") return why;
+    } else {
+        const mg::Json& rb = get(record, "bin_root");
+        if (!rb.isString() || rb.asString().empty()) return "wrong_build: the evidence-build record names no bin_root";
+        fs::path recorded = pathFromUtf8(rb.asString());
+        if (recorded.is_relative()) recorded = root / recorded;
+        if (!samePath(resolved(recorded), binRoot))
+            return "wrong_build: --bin-root " + pathToUtf8(binRoot) + " is not the evidence-build record's bin_root " +
+                   rb.asString();
+    }
+    const fs::path release = binRoot / "release";
+    const fs::path self = programDir();
+    if (self.empty() || !samePath(self, release))
+        return "wrong_build: the running mg_evidence (" + (self.empty() ? std::string("folder unknown") : pathToUtf8(self)) +
+               ") is not the frozen " + pathToUtf8(release) + "/mg_evidence";
+    if (!isFile(exePath(release, "mg_evidence_poll")))
+        return "wrong_build: mg_evidence_poll missing in " + pathToUtf8(release);
+    return "ok";
+}
+
 bool isWord(char c) {
     const auto u = static_cast<unsigned char>(c);
     return (u >= '0' && u <= '9') || (u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || u == '_';
@@ -200,6 +262,85 @@ bool numericMargin(const std::string& s) {
 
 }  // namespace
 
+std::optional<std::string> notOwnGitTree(const fs::path& root) {
+    const ProcResult top = runGit(root, {"rev-parse", "--show-toplevel"});
+    const std::string shown = strip(top.out);
+    if (top.rc != 0 || shown.empty()) return std::string("not a git tree");
+    if (!samePath(resolved(pathFromUtf8(shown)), resolved(root)))
+        return std::string("not a git tree (its repository's top level is not --root)");
+    return std::nullopt;
+}
+
+IgnoredStatus ignoredTreeStatus(const fs::path& root) {
+    // a root inside another checkout is never read through that checkout: status runs only on the root's own repository
+    if (const auto why = notOwnGitTree(root)) return {-2, *why};
+    std::vector<std::string> args = {"status", "--porcelain", "--untracked-files=all", "--ignored", "--"};
+    for (const char* p : kInputClassPaths) args.emplace_back(p);
+    const ProcResult r = runGit(root, args);
+    return {r.rc, r.out};
+}
+
+std::optional<std::string> tempInsideRepository(const fs::path& root) {
+    const char* names[] = {"TEMP", "TMP", "TMPDIR"};
+    for (const char* name : names) {
+        const auto v = mg::platform::getEnv(name);
+        if (!v || v->empty()) continue;
+        const fs::path temp = resolved(pathFromUtf8(*v));
+        const fs::path r = resolved(root);
+        const std::string t = pathToUtf8(temp), rr = pathToUtf8(r);
+        auto under = [](std::string a, std::string b) {  // a is b or below it (case-insensitive on Windows)
+            for (auto* s : {&a, &b})
+                for (char& c : *s) {
+                    if (c == '\\') c = '/';
+                    if (mg::platform::kWindows && c >= 'A' && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+                }
+            while (!b.empty() && b.back() == '/') b.pop_back();
+            return a == b || a.rfind(b + "/", 0) == 0;
+        };
+        if (under(t, rr)) return std::string(name) + " lies inside --root";
+        std::error_code ec;
+        if (!fs::is_directory(temp, ec)) continue;
+        const ProcResult top = runGit(temp, {"rev-parse", "--show-toplevel"});
+        if (top.rc == 0 && !strip(top.out).empty()) return std::string(name) + " lies inside a git repository";
+    }
+    return std::nullopt;
+}
+
+PreflightOptions::Tree readRegisteredTree(const fs::path& root) {
+    PreflightOptions::Tree t;
+    if (const auto why = notOwnGitTree(root)) {  // no git command runs over an enclosing checkout
+        t.headRc = t.statusRc = -1;
+        t.ignoredRc = -2;
+        t.ignoredOut = *why;
+        return t;
+    }
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const ProcResult status = runGit(root, {"status", "--porcelain"});
+    t.headRc = head.rc;
+    t.headOut = head.out;
+    t.statusRc = status.rc;
+    t.statusOut = status.out;
+    const IgnoredStatus ig = ignoredTreeStatus(root);
+    t.ignoredRc = ig.rc;
+    t.ignoredOut = ig.out;
+    return t;
+}
+
+PreflightOptions::Tree readDryTree(const fs::path& root) {
+    PreflightOptions::Tree t;
+    if (notOwnGitTree(root)) {  // never read an enclosing checkout
+        t.headRc = t.statusRc = -1;
+        return t;
+    }
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const ProcResult status = runGit(root, {"status", "--porcelain"});
+    t.headRc = head.rc;
+    t.headOut = head.out;
+    t.statusRc = status.rc;
+    t.statusOut = status.out;
+    return t;
+}
+
 Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     const std::string eid = upper(o.entry);
     if (!entryIdOk(eid))
@@ -217,13 +358,10 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     PreflightOptions::Tree t;
     if (o.tree) {
         t = *o.tree;
+    } else if (registered) {
+        t = readRegisteredTree(root);
     } else {
-        const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-        const ProcResult status = runGit(root, {"status", "--porcelain"});
-        t.headRc = head.rc;
-        t.headOut = head.out;
-        t.statusRc = status.rc;
-        t.statusOut = status.out;
+        t = readDryTree(root);
     }
     const std::optional<std::string> commit = t.headRc == 0 ? std::optional<std::string>(strip(t.headOut)) : std::nullopt;
     const bool clean = t.statusRc == 0 && strip(t.statusOut).empty();
@@ -308,13 +446,26 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             }
             steps.add("evidence_build", "skipped", binDirs.empty() ? "dry run without binaries" : "dry run (binaries not checked)");
         } else {
-            const auto rec = readJson(root / pathFromUtf8(kEvidenceBuildFile));
-            if (!rec) {
+            // E26 arm B (ruling (b)): the parent's evidence-build record comes with the clean-room record (argv), since
+            // the clean-room worktree at the freeze commit cannot hold the record written after it
+            std::optional<mg::Json> cleanroom;
+            if (o.cleanroomRecord) {
+                cleanroom = readJson(*o.cleanroomRecord);
+                if (!cleanroom || !cleanroom->isObject()) {
+                    steps.add("evidence_build", "fail", "clean-room record unreadable");
+                    return refusal("wrong_build", "--cleanroom-record " + pathToUtf8(*o.cleanroomRecord) + " unreadable");
+                }
+            }
+            const auto rec = cleanroom ? std::optional<mg::Json>((*cleanroom)["evidence_build"])
+                                       : readJson(root / pathFromUtf8(kEvidenceBuildFile));
+            if (!rec || (cleanroom && !rec->isObject())) {
                 steps.add("evidence_build", "fail", "record missing");
                 return refusal("wrong_build", std::string(kEvidenceBuildFile) + " missing");
             }
             record = *rec;
-            const std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
+            std::string reason = checkEvidenceBuild(record, resolved(*o.binRoot), e->configurations, provenance);
+            if (reason == "ok")
+                reason = frozenLocationReason(record, root, resolved(*o.binRoot), cleanroom ? &*cleanroom : nullptr);
             if (reason != "ok") {
                 steps.add("evidence_build", "fail", reason);
                 const auto c = reason.find(": ");
@@ -335,12 +486,35 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
             }
             steps.add("fixture_manifest", "pass", py::str(setSha));
         }
+        // MG-769 amendment 001 (FZ-02 safeguard 5, research certificate B): a registered run's TEMP/TMP/TMPDIR lies
+        // outside every git checkout (a folder made there without its own .git must never resolve to a checkout).
+        // Checked before the clean tree: the process helper captures git's stderr through a file in TEMP, so a TEMP
+        // under --root makes the tree read dirty and would hide this reason. Only a refusal adds a step, so the passing
+        // step list is unchanged.
+        if (registered) {
+            if (const auto why = tempInsideRepository(root)) {
+                steps.add("temp_folder", "fail", *why);
+                return refusal("dirty_tree", *why + " (the temporary folder must lie outside every git checkout)");
+            }
+        }
         // check_clean
         if (!registered) {
             steps.add("clean_tree", "skipped", "dry run (clean: " + pyBool(clean) + ")");
+        } else if (t.ignoredRc == -2) {
+            // MG-769 amendment 001 (FZ-02 safeguard 2): --root is not its own repository (e.g. a folder inside another
+            // checkout); refused without reading the enclosing checkout
+            steps.add("clean_tree", "fail", strip(t.ignoredOut));
+            return refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree (" +
+                                             strip(t.ignoredOut) + ")");
         } else if (!clean) {
             steps.add("clean_tree", "fail", treeState);
             return refusal("dirty_tree", "the driving tree has uncommitted changes or is not a git tree");
+        } else if (t.ignoredRc != 0 || !strip(t.ignoredOut).empty()) {
+            // MG-769 amendment 001 (FZ-02 safeguard 2): ignored or untracked files under the input classes
+            const std::string listed = strip(t.ignoredOut);
+            const std::string first = t.ignoredRc != 0 ? "git status failed" : listed.substr(0, listed.find('\n'));
+            steps.add("clean_tree", "fail", "ignored or untracked files under the input classes: " + first);
+            return refusal("dirty_tree", "ignored or untracked files under the input classes (" + first + ")");
         } else {
             steps.add("clean_tree", "pass", pyOpt(commit));
         }

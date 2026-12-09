@@ -1,0 +1,2 @@
+allowed DIFF research.r6_e15 FAIL_REGULAR_EXPRESSION: added
+props-allowed: OK differences=1 allowed-lines=1

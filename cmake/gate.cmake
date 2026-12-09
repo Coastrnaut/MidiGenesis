@@ -323,9 +323,10 @@ endfunction()
 # Chore C49 (2026-12-07, temp hygiene; the PM had removed about 6900 mg* leftovers, 5.1 GB, from %TEMP%): before its
 # steps a gate (run, prepare) removes the entries named mg* (files and folders) directly inside the temporary folder it
 # uses whose last change is older than 24 h. That folder is TEMP, else TMP, else TMPDIR of the gate process: the
-# system temp folder, or <main checkout>/.claude/worktrees/tmp when the build/temp-under-git block above set it. Nothing
+# system temp folder, or <main checkout>-tmp when the temporary-folder block below set it. Nothing
 # outside that folder is touched: only its direct children, symbolic links removed as links, and no pruning at all when
-# the folder is a file-system root, holds a .git entry, or lies inside the checkout (other than .claude/worktrees/tmp).
+# the folder is a file-system root, holds a .git entry, or lies inside the checkout (MG-769 amendment 001, 2026-12-09:
+# no exception any more; the temporary folder is outside every checkout).
 # MG_KEEP_TEMP=1, MG_GATE_PRUNE_TEMP=0 (set by the gate workflow tests, which run planted gates) or -DGATE_PRUNE_TEMP=OFF
 # skips it; an entry that cannot be removed (in use) is left for the next gate.
 function(_gate_prune_temp)
@@ -352,7 +353,7 @@ function(_gate_prune_temp)
         return()
     endif()
     string(FIND "${dir_l}/" "${repo_l}/" inside)
-    if(inside EQUAL 0 AND NOT dir_l MATCHES "/\\.claude/worktrees/tmp$")
+    if(inside EQUAL 0)
         message(STATUS "[gate] temp prune skipped: ${dir} lies inside the checkout")
         return()
     endif()
@@ -1229,17 +1230,19 @@ if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT GATE_TOKEN_DIR STREQUAL "O
     endif()
 endif()
 
-# Temporary folder under the checkout (build engineer 2026-12-07): the owner excluded C:\GIT from Defender scanning;
-# %LOCALAPPDATA%\Temp is not excluded. The gate's builds and tests therefore get TEMP, TMP and TMPDIR =
-# <main checkout>/.claude/worktrees/tmp, the same folder cmake/msvc_env.cmake gives agents. MG_SYSTEM_TEMP=1 keeps the
-# system temp folder.
+# Temporary folder beside the checkout (build engineer 2026-12-07; moved 2026-12-09): the owner excluded C:\GIT from
+# Defender scanning; %LOCALAPPDATA%\Temp is not excluded. The gate's builds and tests therefore get TEMP, TMP and
+# TMPDIR = <main checkout>-tmp (C:/GIT/MidiGenesis -> C:/GIT/MidiGenesis-tmp), the same folder cmake/msvc_env.cmake
+# gives agents. MG-769 amendment 001 (lead decision 2026-12-09, reversible, research certificate B): it lies outside
+# every git checkout, so no planted root made in it resolves to the checkout. MG_SYSTEM_TEMP=1 keeps the system temp
+# folder.
 if(GATE_ACTION MATCHES "^(run|prepare|step)$" AND NOT "$ENV{MG_SYSTEM_TEMP}" STREQUAL "1")
     execute_process(COMMAND git -C "${GATE_REPO}" rev-parse --path-format=absolute --git-common-dir
                     OUTPUT_VARIABLE _gate_tcommon OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _gate_trc ERROR_QUIET)
     if(_gate_trc EQUAL 0 AND NOT _gate_tcommon STREQUAL "")
         get_filename_component(_gate_tmain "${_gate_tcommon}/.." ABSOLUTE)
-        file(MAKE_DIRECTORY "${_gate_tmain}/.claude/worktrees/tmp")
-        file(TO_NATIVE_PATH "${_gate_tmain}/.claude/worktrees/tmp" _gate_tdir)
+        file(MAKE_DIRECTORY "${_gate_tmain}-tmp")
+        file(TO_NATIVE_PATH "${_gate_tmain}-tmp" _gate_tdir)
         set(ENV{TEMP} "${_gate_tdir}")
         set(ENV{TMP} "${_gate_tdir}")
         set(ENV{TMPDIR} "${_gate_tdir}")

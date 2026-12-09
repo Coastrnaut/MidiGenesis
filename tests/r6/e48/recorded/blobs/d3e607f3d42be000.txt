@@ -1,1 +1,0 @@
-In main-23, song.energy_curve_fit is 0.50.

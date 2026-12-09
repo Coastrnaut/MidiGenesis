@@ -1,0 +1,14 @@
+case e60-base kind=baseline old=pass new=pass agree=yes
+case frozen-inv-1 kind=mutation old=fail new=fail agree=yes
+case host-inv-1 kind=mutation old=fail new=fail agree=yes
+case stale-base-inv-1 kind=mutation old=fail new=fail agree=yes
+case control-inv-1 kind=mutation old=fail new=fail agree=yes
+case exclusion-inv-1 kind=mutation old=fail new=fail agree=yes
+case not-observed-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+case stale-commits-plant kind=mutation old=fail new=fail agree=yes
+case refuse-control-plant kind=mutation old=fail new=fail agree=yes
+case crash-case-plant kind=mutation old=fail new=fail agree=yes
+case import-fails-plant kind=mutation old=fail new=fail agree=yes
+case one-note-plant kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=13

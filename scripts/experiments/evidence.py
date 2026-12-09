@@ -83,7 +83,11 @@ def given(rest, name) -> bool:
 
 def forward(words, rest, root) -> int:
     """Start `mg_evidence <words> <rest>` (and --root REPO when the form takes it and none was given)."""
-    tool, looked, rest = RX.find_evidence(rest)
+    try:
+        tool, looked, rest = RX.find_evidence(rest)
+    except RX.EvidenceRefused as r:  # MG-769 amendment 001 (FZ-01 F2): a registered run takes only the frozen tool
+        print(f"error: refused: {r}", file=sys.stderr)
+        return 7
     if tool is None:
         print(f"error: mg_evidence not found (looked in: {', '.join(looked) or 'nothing'})", file=sys.stderr)
         return EXIT_IO
@@ -274,7 +278,7 @@ BINARY = (".mid", ".midi", ".zip", ".wav", ".png", ".gz")
 VOLATILE_KEYS = frozenset((
     "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
     "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
-    "achieved_interval_ms", "bound_sweeps", "recorded_inputs"))
+    "achieved_interval_ms", "bound_sweeps", "recorded_inputs", "run_environment"))
 ISO = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)")
 ABS = re.compile(r"(?:\b[A-Za-z]:[\\/]|\\\\[^\\\s])[^\s\"'<>|*?]*")
 ZIP_DATE = (1980, 1, 1, 0, 0, 0)
@@ -842,9 +846,26 @@ def cleanroom_presets(rel: dict, presets: dict):
     return None, None
 
 
+CLEANROOM_RECORD = "cleanroom.json"
+CLEANROOM_SCHEMA = "midigenesis.r6.cleanroom_build.v1"
+
+
 def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
-    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None."""
+    """Configure and build the Release targets with the committed presets; returns the --bin-root folder or None.
+    MG-769 amendment 001 (research ruling (b), E26 arm B): the folder is made fresh in this run (an existing one is
+    refused, step cleanroom_exists), the worktree must be at the evidence-build source_commit (cleanroom_commit), and
+    work/cleanroom.json records commit, presets, bin-root, every binary's sha256 and the parent's evidence-build record
+    before the child starts; the child's registered preflight accepts that bin-root only through that record."""
     record = read_json(root / EVIDENCE_BUILD) or {}
+    if (work / "bin").exists() or (work / CLEANROOM_RECORD).exists():
+        steps.append({"name": "cleanroom_exists", "exit_code": EXIT_VALIDATION})
+        return None
+    top = (git(src, "rev-parse", "--show-toplevel") or "").strip()  # src's own repository only, never an enclosing one
+    own = bool(top) and os.path.normcase(str(Path(top).resolve())) == os.path.normcase(str(src.resolve()))
+    head = (git(src, "rev-parse", "HEAD") or "").strip() if own else ""
+    if not head or head != record.get("source_commit"):
+        steps.append({"name": "cleanroom_commit", "exit_code": EXIT_VALIDATION})
+        return None
     rel = (record.get("configurations") or {}).get("release") or {}
     clis = rel.get("clis") or list(DEFAULT_CLIS)
     configure, build_preset = cleanroom_presets(rel, read_json(src / "CMakePresets.json") or {})
@@ -852,8 +873,9 @@ def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
         if not configure:
             steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
         return None
-    build = f"start /belownormal /wait /b cmake --build --preset {build_preset} -j 8 --target {' '.join(clis)} " \
-            "& call exit %^errorlevel%"
+    tools = ("mg_evidence", "mg_evidence_poll", "mg_repo_check")  # MG-769 amendment 001 (FZ-01 F2): run-all needs them
+    build = f"start /belownormal /wait /b cmake --build --preset {build_preset} -j 8 --target " \
+            f"{' '.join([*clis, *tools])} & call exit %^errorlevel%"
     if not step(steps, "build", ["cmd", "/c", build], cwd=src):
         return None
     exe = next((p for p in sorted((src / "build").rglob(f"{clis[0]}.exe")) if p.parent.name == "Release"), None)
@@ -861,7 +883,13 @@ def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
         steps.append({"name": "build_output", "exit_code": EXIT_IO})
         return None
     shutil.copytree(exe.parent, work / "bin" / "release")
-    return work / "bin"
+    out = work / "bin"
+    doc = {"schema": CLEANROOM_SCHEMA, "parent_entry": "E26", "root": str(src.resolve()), "commit": head,
+           "preset": build_preset, "configure_preset": configure, "bin_root": str(out.resolve()),
+           "binary_sha256": {p.name: sha256_file(p) for p in sorted((out / "release").iterdir()) if p.is_file()},
+           "evidence_build": record}
+    (work / CLEANROOM_RECORD).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return out
 EVIDENCE_RELEASE = "docs/lab/engineering/rounds/round6/evidence-release"
 RELEASE_PINS_SCHEMA = "midigenesis.r6.release_pins.v1"
 
@@ -1385,6 +1413,55 @@ FREEZE_CONFIGS = {
     "fp-fast-probe": ("windows-msvc", "windows-msvc-release with /fp:fast", "CXXFLAGS=/fp:fast",
                       ("midigenesis", "midigenesis_ws", "midigenesis_ws_mcp", "midigenesis_studio_core")),
 }
+# MG-769 amendment 001 (FZ-01 F1): the evidence tools the runner starts, built, copied and hashed with the CLIs. Only
+# release: every analysis step (Context.evidence), run-all and the poller run from the release folder and nowhere else
+# (F2-F4); core-release and fp-fast-probe are reached only through the studio CLIs. They answer no version fields
+# (mg_evidence --version --json names only its tool version), so they are matched by presence and sha256, not version.
+# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder. mg_qt_tests hosts
+# real_validation (the paid runs' client: `<bin-root>/release/mg_qt_tests real_validation <command> ...`), built at the
+# freeze commit and hashed here so paid runs use the frozen build too (owner 2026-12-09, "New candidate with both fixes").
+FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check", "mg_qt_tests")}
+
+
+def cache_value(tree: Path, key: str) -> str:
+    """One CMakeCache.txt value of a build tree ("" when absent)."""
+    try:
+        for ln in (tree / "CMakeCache.txt").read_text(encoding="utf-8", errors="replace").splitlines():
+            if ln.startswith(key + ":"):
+                return ln.split("=", 1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+
+def tree_make_program(tree: Path) -> str:
+    """The build tool of a configured tree: CMAKE_MAKE_PROGRAM, or for a Visual Studio generator (which does not cache
+    it under CMake 4.x) the MSBuild.exe of the generator's own instance (CMAKE_GENERATOR_INSTANCE), when that file
+    exists; "" when neither is known (make_program_problem then refuses: not recorded)."""
+    program = cache_value(tree, "CMAKE_MAKE_PROGRAM")
+    if program or not cache_value(tree, "CMAKE_GENERATOR").startswith("Visual Studio"):
+        return program
+    instance = cache_value(tree, "CMAKE_GENERATOR_INSTANCE")
+    msbuild = Path(instance) / "MSBuild" / "Current" / "Bin" / "amd64" / "MSBuild.exe" if instance else None
+    return str(msbuild).replace("\\", "/") if msbuild is not None and msbuild.is_file() else ""
+
+
+def make_program_problem(program: str):
+    """MG-769 amendment 001 (FZ-02 safeguard 5): the freeze builds only with the Visual Studio / MSVC build tool (its
+    MSBuild or its bundled ninja). A ninja found elsewhere on PATH (a Vivado install's, say) is refused."""
+    if os.name == "nt" and program:  # CMake may cache 8.3 short names (C:/PROGRA~1/MICROS~4/...)
+        import ctypes
+        buf = ctypes.create_unicode_buffer(32768)
+        if ctypes.windll.kernel32.GetLongPathNameW(program, buf, 32768):
+            program = buf.value
+    p = program.replace("\\", "/").lower()
+    name = p.rsplit("/", 1)[-1]
+    if not p:
+        return "CMAKE_MAKE_PROGRAM not recorded in CMakeCache.txt"
+    if "vivado" in p or "amddesigntools" in p or name not in ("ninja.exe", "msbuild.exe") or \
+            "/microsoft visual studio/" not in p:
+        return f"CMAKE_MAKE_PROGRAM {program} is not the Visual Studio/MSVC ninja or MSBuild"
+    return None
 
 
 def git_run(root: Path, *args, timeout=120):
@@ -1531,6 +1608,7 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
     """(configuration entry, problems) from the binaries in bin_root/<name> (their own --version --json) and the
     tree's CMakeCache.txt; all paths relative to the main checkout."""
     preset, named_as, extra, clis = FREEZE_CONFIGS[name]
+    tools = FREEZE_TOOLS.get(name, ())
     folder, tree = bin_root / name, tree or bin_root / "trees" / name
     rel = f"{rel_root}/{dir_name or commit}"
     docs, sums, problems = {}, {}, []
@@ -1541,6 +1619,12 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
             problems.append(f"{name}: {cli} --version --json {detail}")
             continue
         docs[cli], sums[cli] = doc, sha256(p.read_bytes())
+    for tool in tools:
+        p = RX.exe(folder, tool)
+        if not p.is_file():
+            problems.append(f"{name}: {tool} missing")
+            continue
+        sums[tool] = sha256(p.read_bytes())
     fields = ("sourceCommit", "buildType", "fpMode", "qt", "compiler", "engineVersion")
     seen = {tuple(d.get(k) for k in fields) for d in docs.values()}
     if len(seen) > 1:
@@ -1550,10 +1634,13 @@ def config_record(name: str, bin_root: Path, commit: str, tree: Path = None, rel
         problems.append(f"{name}: sourceCommit {first.get('sourceCommit')!r} != freeze commit {commit}")
     entry = {"preset": preset, "named_as": named_as,
              "configure_command": f"cmake -S src --preset {preset} -B trees/{name}",
-             "build_command": f"cmake --build trees/{name} --config Release -j 8 --target {' '.join(clis)}",
+             "build_command": f"cmake --build trees/{name} --config Release -j 8 --target {' '.join(clis + tools)}",
              "extra_flags": extra, "compile_flags": cache_flags(tree), "build_type": first.get("buildType"),
              "fp_mode": first.get("fpMode"), "qt": first.get("qt"), "compiler": first.get("compiler"),
-             "engine_version": first.get("engineVersion"), "clis": list(clis), "bin_dir": f"{rel}/{name}",
+             "engine_version": first.get("engineVersion"), "clis": list(clis), "tools": list(tools),
+             # the tool's file name only: the record holds no absolute path (build check absolute_path_in_record)
+             "make_program": tree_make_program(tree).replace("\\", "/").rsplit("/", 1)[-1],
+             "bin_dir": f"{rel}/{name}",
              "build_tree": f"{rel}/trees/{name}", "binary_sha256": sums}
     return entry, problems
 
@@ -1618,6 +1705,7 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
     try:
         for name in names:
             preset, _, extra, clis = FREEZE_CONFIGS[name]
+            targets = clis + FREEZE_TOOLS.get(name, ())
             env = {k: v for k, v in os.environ.items() if k.upper() != "CXXFLAGS"}
             env["MSBUILDDISABLENODEREUSE"] = "1"   # no MSBuild node outlives the step and locks src/ or the trees
             if extra:
@@ -1629,8 +1717,11 @@ def freeze_build(main: Path, commit: str, base: Path, names) -> dict:
             if not freeze_step(base, logs, f"{name}-configure",
                                ["cmake", "-S", "src", "--preset", preset, "-B", f"trees/{name}"], env):
                 return {"outcome": "build_failed", "problems": [f"{name}: configure (logs/{name}-configure.log)"]}
+            bad = make_program_problem(tree_make_program(tree))
+            if bad:  # MG-769 amendment 001 (FZ-02 safeguard 5): never a ninja from another toolchain on PATH
+                return {"outcome": "build_failed", "problems": [f"{name}: {bad}"]}
             build = (f"start /belownormal /wait /b cmake --build trees/{name} --config Release -j 8 --target "
-                     f"{' '.join(clis)} & call exit %^errorlevel%")
+                     f"{' '.join(targets)} & call exit %^errorlevel%")
             if not freeze_step(base, logs, f"{name}-build", ["cmd", "/c", build], env):
                 # one incremental retry: under load a child process can fail to start (0xc0000142, seen in the
                 # 2026-12-06 rehearsal); a second failure ends the run

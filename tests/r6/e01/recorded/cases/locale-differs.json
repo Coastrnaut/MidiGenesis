@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E01", "case": "locale-differs", "origin": "research.r6_e01 (MG-978 planted scenario of the old simulated studio) scenario locale-differs", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
- "files": [
-  {"path": "recorded/call-0077.json", "blob": "1efaf473bdf4e299.json", "sha256": "1efaf473bdf4e299bee66a11d9fec147afe815dc5ad6fd5e970def89e15e0307"},
-  {"path": "recorded/call-0078.json", "blob": "3b52d9cf301f7f64.json", "sha256": "3b52d9cf301f7f64860bc854fc2a7eaef4084debe489ddd7923c80e37c747e9e"}
- ]}

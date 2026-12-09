@@ -1,1 +1,0 @@
-main-19 reaches 62.1% on texture.density_arc.

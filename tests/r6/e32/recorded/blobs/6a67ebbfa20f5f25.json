@@ -1,1 +1,0 @@
-{"ok": true, "result": {"outcome": "clear", "report": {"thresholds": [{"representation": "interval", "whole": 0.5, "span": 0.5}, {"representation": "onset", "whole": 0.5, "span": null}], "pairs": [], "not_measured": []}}}

@@ -1,7 +1,0 @@
-{"schema": "mg.r7.entry_root/1", "entry": "E57", "root": "sources-absent",
- "files": [
-  {"path": "docs/lab/engineering/protocol/prompts/tuning.json", "blob": "50bc39aa9519e70c.json", "sha256": "50bc39aa9519e70cd220ca4238ea4a88002f272e0547c09d00f1da26bd4d35f4"},
-  {"path": "docs/mgl/grammar/mgl-1.grammar.json", "src": "tests/r6/mgl/versions/grammar/mgl-1.r1.grammar.json", "sha256": "64b8eb0405adb9b74d56c6e86992667d6c30a548dc3012564cde7d87555fa91e"},
-  {"path": "scripts/experiments/corpus_sources.json", "blob": "fe40028162208454.json", "sha256": "fe400281622084541850bb87c33d974e34e6fdcd9785d0ffc81660a33915cf91"},
-  {"path": "scripts/experiments/prompt_attributes.json", "blob": "4059abe73dad8aba.json", "sha256": "4059abe73dad8aba4b20c9d9ee05362e12cbadb6fa787a68f0898ed27284c2c7"}
- ]}

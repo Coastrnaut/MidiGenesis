@@ -1,3 +1,0 @@
-{"args": ["entry", "describe", "--entry", "E11", "--test-overrides", "scripts/experiments/e11/test-overrides.json"], "envelope_sha256": "9a8d8de5e99288f627c529507a1f43bdf2bbd7133fc93357a89a42e334b77bbc", "exit": 0, "kind": "analysis", "program": "mg_evidence", "seq": 1}
-{"args": ["--help"], "config": "release", "envelope_sha256": "b1aee6aa4fda8e14f7067a66900949a188916637e4be7e83fcbb7470528a8c38", "error_code": null, "exit": 0, "kind": "call", "ok": true, "program": "midigenesis_ws", "seq": 2}
-{"detail": "no studio lab rank in this build (MG-720)", "kind": "check", "seq": 3, "status": "missing", "step": "lab_rank"}

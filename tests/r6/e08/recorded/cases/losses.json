@@ -1,9 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E08", "case": "losses", "origin": "tests/r6/r7/equiv_m6.py --entry E08 (M6 harness, fixed clock stream, planted root of development songs) scenario 0002", "root": "default", "args": ["--mode", "dry"], "overrides": {"N_HISTORIES": 30, "N_CALIBRATION": 4, "SEED": 31100000, "CAL_SEED": 31200000, "RETRY_WAIT": 0.0}, "captured_exit": 0, "base": "no-loss",
- "files": [
-  {"path": "attempts.jsonl", "blob": "1b6381e9ec09cb41.jsonl", "sha256": "1b6381e9ec09cb41517e0d76c53a0217a77c26a784f74ee1e3443e03a9cfbd03"},
-  {"path": "recorded/call-0083.json", "blob": "bc3bab86cad15e6f.json", "sha256": "bc3bab86cad15e6fb859e7e381aab47b1356152b13a0961f97d8ed37ba77cb4a"},
-  {"path": "recorded/call-0084.json", "blob": "bc3bab86cad15e6f.json", "sha256": "bc3bab86cad15e6fb859e7e381aab47b1356152b13a0961f97d8ed37ba77cb4a"},
-  {"path": "recorded/call-0165.json", "blob": "bc3bab86cad15e6f.json", "sha256": "bc3bab86cad15e6fb859e7e381aab47b1356152b13a0961f97d8ed37ba77cb4a"},
-  {"path": "recorded/call-0166.json", "blob": "bc3bab86cad15e6f.json", "sha256": "bc3bab86cad15e6fb859e7e381aab47b1356152b13a0961f97d8ed37ba77cb4a"},
-  {"path": "recorded/index.jsonl", "index": "57922eb92604e206.jsonl", "sha256": "57922eb92604e206e2cd0d3952e96ba9576dd1c8b544c881833b779b8e7b8492"}
- ]}

@@ -1,1 +1,0 @@
-In main-08, groove.kick_bass_alignment is 0.37.

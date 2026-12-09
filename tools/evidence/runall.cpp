@@ -13,6 +13,7 @@
 #include "proc.h"
 #include "registry.h"
 #include "midigenesis/core/platform.h"
+#include "runner_checks.h"
 #include "selfcheck.h"
 
 #include <algorithm>
@@ -179,6 +180,7 @@ mg::Json plan(const fs::path& root, const mg::Json& reg, const std::optional<std
 struct RunAllOptions {
     fs::path root, registryPath;
     std::optional<fs::path> out, resume, binRoot, devBin;
+    std::optional<fs::path> cleanroomRecord;  // E26 arm B (MG-769 amendment 001 ruling (b)), passed to every entry run
     std::optional<std::string> only, clock, probeCmd, python, runner;
     double entryTimeout = 7200;  // evidence.py run_entry's subprocess timeout; --test-entry-timeout (test only)
     std::vector<std::string> testRunner;  // test only: a JSON list started instead of mg_evidence (condition 10 case)
@@ -292,7 +294,8 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
         if (!fs::is_regular_file(out / "journal.jsonl", ec))
             throw EvidenceError(kExitIo, "evidence.io.journal", pathToUtf8(out.filename()) + " has no journal.jsonl");
     } else {
-        const ProcResult h = runGit(a.root, {"rev-parse", "--short=10", "HEAD"});
+        // MG-769 amendment 001: HEAD read only from the root's own repository ("nogit" otherwise)
+        const ProcResult h = notOwnGitTree(a.root) ? ProcResult{} : runGit(a.root, {"rev-parse", "--short=10", "HEAD"});
         std::string head = h.rc == 0 ? h.out : std::string();
         while (!head.empty() && (head.back() == '\n' || head.back() == '\r' || head.back() == ' ')) head.pop_back();
         if (head.empty()) head = "nogit";
@@ -361,11 +364,17 @@ mg::Json runAll(const RunAllOptions& a, const mg::Json& reg, std::vector<std::st
     std::map<std::string, mg::Json> produced;
     produced["plan"] = planOut;
     std::vector<std::string> bins;
-    if (a.binRoot) bins = {"--bin-root", pathToUtf8(fs::absolute(*a.binRoot).lexically_normal())};
-    else bins = {"--dev-bin", pathToUtf8(fs::absolute(*a.devBin).lexically_normal())};
+    if (a.binRoot) {
+        bins = {"--bin-root", pathToUtf8(fs::absolute(*a.binRoot).lexically_normal())};
+        if (a.cleanroomRecord)
+            bins.insert(bins.end(), {"--cleanroom-record", pathToUtf8(fs::absolute(*a.cleanroomRecord).lexically_normal())});
+    } else {
+        bins = {"--dev-bin", pathToUtf8(fs::absolute(*a.devBin).lexically_normal())};
+    }
     SelfcheckOptions so;
     so.devBin = a.devBin;
     so.binRoot = a.binRoot;
+    so.cleanroomRecord = a.cleanroomRecord;
     so.probeCmd = a.probeCmd;
     const std::vector<mg::Json> pre = selfcheckPreflight(a.root, reg, so, out);
     std::vector<mg::Json> blocking;
@@ -580,11 +589,11 @@ Command runAllCommand() {
     c.name = "run-all";
     c.summary = "run every registered entry in dependency order with the journal (evidence.py run-all)";
     c.schema = kSummarySchema;
-    c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR | --dev-bin DIR] "
+    c.usage = "[--root DIR] [--registry FILE] [--out DIR | --resume DIR] [--only Exx] [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] "
               "[--clock T] [--jobs N] [--dry-run] [--rerun-all] [--python EXE] [--runner FILE]";
     c.valueOptions = {"root", "registry", "out", "only", "bin-root", "dev-bin", "clock", "resume", "jobs", "python",
                       "runner", "test-pause-file", "test-pause-at", "test-probe-cmd", "test-runner",
-                      "test-entry-timeout"};
+                      "test-entry-timeout", "cleanroom-record"};
     c.flagOptions = {"dry-run", "rerun-all", "test-no-verify"};
     c.run = [](const Args& args) {
         RunAllOptions a;
@@ -595,6 +604,7 @@ Command runAllCommand() {
         if (auto v = args.value("resume")) a.resume = pathFromUtf8(*v);
         if (auto v = args.value("bin-root")) a.binRoot = pathFromUtf8(*v);
         if (auto v = args.value("dev-bin")) a.devBin = pathFromUtf8(*v);
+        if (auto v = args.value("cleanroom-record")) a.cleanroomRecord = pathFromUtf8(*v);
         a.clock = args.value("clock");
         a.probeCmd = args.value("test-probe-cmd");
         a.python = args.value("python");

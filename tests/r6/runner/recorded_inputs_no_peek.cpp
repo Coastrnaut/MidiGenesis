@@ -18,7 +18,11 @@
 // holdout folder and its backup; links and junctions included; certificate mode refuses to run without --forbid, and
 // no test source names those folders); it prints paths and hashes only. Self-tests on planted roots run first.
 //   mg_core_tests r7_recorded_inputs_no_peek --repo DIR --git EXE --work DIR [--evidence EXE] [--scan DIR]...
-//                                            [--certificate --forbid DIR...]
+//                                            [--cmake EXE --recorded-root DIR] [--certificate --forbid DIR...]
+// Recorded-input archives (tests/r6/eNN/recorded.tar.gz, owner 2026-12-09): every file in the configure-extracted
+// folder <recorded-root>/eNN (default: each archive extracted with `cmake -E tar xzf` into <work>/recorded-archives/eNN,
+// cmake from --cmake or PATH) is hashed as tests/r6/eNN/recorded/<file>, and the archive's own file list and the
+// extracted folder must both equal tests/r6/eNN/recorded/manifest.json.
 // With --evidence it also checks that `mg_evidence entry analyze` refuses a recorded file without a manifest
 // (steps.json) of the same run and a listing of another run (--refusal runs only that part).
 #include "files.h"
@@ -145,9 +149,32 @@ struct Finding {
 };
 
 // The scan. Returns findings (violations); errors are appended to `errors`.
+// Recorded-input archives (owner 2026-12-09): a tracked tests/r6/eNN/recorded.tar.gz holds the files listed in
+// tests/r6/eNN/recorded/manifest.json; configure extracts it into <recorded root>/eNN. Each archive's file list (read
+// with `cmake -E tar tf`) and its extracted folder must equal the manifest's list, so no file hides in an archive, and
+// every extracted file is hashed under its virtual path tests/r6/eNN/recorded/<file>.
+struct Archives {
+    fs::path cmake;         // cmake executable (archive listing)
+    fs::path recordedRoot;  // CMAKE_BINARY_DIR/r6-recorded, or a scratch folder when extract is set
+    bool extract = false;   // extract each archive here first (cmake -E tar xzf), independent of configure
+};
+
+std::set<std::string> manifestPaths(const fs::path& manifest, std::vector<std::string>& errors) {
+    std::set<std::string> out;
+    try {
+        const JsonValue m = mgh::parseJson(mgh::readBytes(manifest));
+        if (const JsonValue* fs_ = m.find("files"))
+            for (const auto& f : fs_->items)
+                if (const JsonValue* p = f.find("path")) out.insert(p->text);
+    } catch (const std::exception& e) {
+        errors.push_back("recorded manifest unreadable: " + norm(manifest) + ": " + e.what());
+    }
+    return out;
+}
+
 std::vector<Finding> scan(const fs::path& repo, const fs::path& git, const std::vector<std::string>& scanRoots,
                           bool certificate, const std::vector<fs::path>& forbidden, const Lists& l,
-                          std::vector<std::string>& errors, std::size_t& hashed) {
+                          std::vector<std::string>& errors, std::size_t& hashed, const Archives& ar = Archives()) {
     std::set<std::string> files;
     {
         mgh::RunSpec s;
@@ -214,12 +241,72 @@ std::vector<Finding> scan(const fs::path& repo, const fs::path& git, const std::
         }
     }
     const std::set<std::string> listSources = {kSealed, kManifest, kCensus, kFrozen, kAllow};
-    std::vector<Finding> out;
+    // The archived recorded inputs: path (virtual, tests/r6/eNN/recorded/<file>) -> extracted file.
+    std::map<std::string, fs::path> archived;
+    static const std::regex archiveName(R"(^tests/r6/(e[0-9][0-9])/recorded\.tar\.gz$)");
     for (const auto& f : files) {
+        std::smatch m;
+        if (!std::regex_match(f, m, archiveName)) continue;
+        const std::string e = m[1].str();
+        const std::string base = "tests/r6/" + e + "/recorded/";
+        std::set<std::string> listed = manifestPaths(repo / (base + "manifest.json"), errors);
+        if (ar.cmake.empty() || ar.recordedRoot.empty()) {
+            errors.push_back("recorded archive " + f + " found but no cmake and extraction folder to read it");
+            continue;
+        }
+        mgh::RunSpec s;
+        s.program = ar.cmake.string();
+        s.args = {"-E", "tar", "tf", (repo / f).string()};
+        s.timeoutSeconds = 300;
+        const auto r = mgh::run(s);
+        std::set<std::string> inArchive;
+        std::istringstream in(r.out);
+        std::string line;
+        while (std::getline(in, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.rfind("./", 0) == 0) line = line.substr(2);
+            if (line.empty() || line.back() == '/') continue;
+            inArchive.insert(line);
+        }
+        if (r.exitCode != 0) errors.push_back("cmake -E tar tf failed on " + f + ": " + r.err);
+        if (inArchive != listed)
+            errors.push_back("recorded archive " + f + " lists " + std::to_string(inArchive.size()) +
+                             " files, its manifest " + std::to_string(listed.size()) + ": the lists differ");
+        const fs::path dir = ar.recordedRoot / e;
+        std::error_code ec;
+        if (ar.extract) {
+            fs::remove_all(dir, ec);
+            fs::create_directories(dir, ec);
+            mgh::RunSpec x;
+            x.program = ar.cmake.string();
+            x.args = {"-E", "tar", "xzf", (repo / f).string()};
+            x.workingDir = dir.string();
+            x.timeoutSeconds = 300;
+            const auto xr = mgh::run(x);
+            if (xr.exitCode != 0) errors.push_back("cmake -E tar xzf failed on " + f + ": " + xr.err);
+        }
+        std::set<std::string> extracted;
+        for (auto it = fs::recursive_directory_iterator(dir, ec); !ec && it != fs::recursive_directory_iterator();
+             it.increment(ec)) {
+            if (!it->is_regular_file()) continue;
+            const std::string rel = norm(fs::relative(it->path(), dir));
+            if (rel == "manifest.json") continue;
+            extracted.insert(rel);
+            archived[base + rel] = it->path();
+        }
+        if (extracted != inArchive)
+            errors.push_back("extracted folder " + norm(dir) + " holds " + std::to_string(extracted.size()) +
+                             " files, the archive " + std::to_string(inArchive.size()) + ": re-run configure");
+    }
+    std::vector<Finding> out;
+    std::vector<std::pair<std::string, fs::path>> toHash;
+    for (const auto& f : files) toHash.emplace_back(f, repo / f);
+    for (const auto& [v, p] : archived) toHash.emplace_back(v, p);
+    for (const auto& [f, path] : toHash) {
         if (listSources.count(f)) continue;
         std::error_code ec;
-        if (!fs::is_regular_file(repo / f, ec)) continue;
-        const std::string sha = mgh::sha256File(repo / f);
+        if (!fs::is_regular_file(path, ec)) continue;
+        const std::string sha = mgh::sha256File(path);
         ++hashed;
         if (l.sealed.count(sha)) out.push_back({f, sha, "sealed holdout input"});
         else if (l.recorded.count(sha)) {
@@ -275,7 +362,7 @@ fs::path plantRoot(const fs::path& work, const std::string& name, const fs::path
     return r;
 }
 
-int runSelfTests(mgh::Report& rep, const fs::path& work, const fs::path& git) {
+int runSelfTests(mgh::Report& rep, const fs::path& work, const fs::path& git, const fs::path& cmake) {
     struct Case {
         const char* id;
         std::map<std::string, std::string> extra;
@@ -334,6 +421,52 @@ int runSelfTests(mgh::Report& rep, const fs::path& work, const fs::path& git) {
         const auto f = scan(r, git, {"tests/scan"}, false, {}, l, errors, hashed);
         rep.check(f.size() == 1 && errors.empty(), "NP-009", "an untracked sealed copy under a --scan root fails");
     }
+    if (!cmake.empty()) {  // recorded archives: a sealed copy inside an archive is found; a file the manifest omits fails
+        auto plantArchive = [&](const char* id, const std::string& manifestFiles, const std::string& body) {
+            const fs::path r = plantRoot(work, id, git, {});
+            const fs::path stage = work / (std::string(id) + "-stage");
+            std::error_code ec;
+            fs::remove_all(stage, ec);
+            mgh::writeBytes(stage / "blobs/0123456789abcdef.json", body);
+            mgh::writeBytes(stage / "cases/a.json", "{}");
+            fs::create_directories(r / "tests/r6/e99", ec);
+            mgh::RunSpec t;
+            t.program = cmake.string();
+            t.args = {"-E", "tar", "czf", (r / "tests/r6/e99/recorded.tar.gz").string(), "--format=gnutar",
+                      "blobs/0123456789abcdef.json", "cases/a.json"};
+            t.workingDir = stage.string();
+            t.timeoutSeconds = 120;
+            mgh::run(t);
+            mgh::writeBytes(r / "tests/r6/e99/recorded/manifest.json", "{\"files\":[" + manifestFiles + "]}");
+            const fs::path root = work / (std::string(id) + "-build/r6-recorded");
+            fs::remove_all(root, ec);
+            fs::create_directories(root / "e99", ec);
+            fs::copy(stage, root / "e99", fs::copy_options::recursive, ec);
+            mgh::RunSpec g;
+            g.program = git.string();
+            g.args = {"-C", r.string(), "add", "-A"};
+            g.timeoutSeconds = 120;
+            mgh::run(g);
+            const Lists l = readLists(r, 1, 1, 1);
+            std::vector<std::string> errors = l.errors;
+            std::size_t hashed = 0;
+            const auto f = scan(r, git, {}, false, {}, l, errors, hashed, Archives{cmake, root});
+            return std::make_pair(f, errors);
+        };
+        const std::string both = "{\"path\":\"blobs/0123456789abcdef.json\"},{\"path\":\"cases/a.json\"}";
+        const auto r16 = plantArchive("NP-016", both, "planted sealed brief\n");
+        rep.check(r16.first.size() == 1 && r16.second.empty() &&
+                      r16.first[0].path == "tests/r6/e99/recorded/blobs/0123456789abcdef.json",
+                  "NP-016", "a sealed copy inside a recorded archive fails under its recorded path: findings " +
+                                std::to_string(r16.first.size()) + ", errors " + std::to_string(r16.second.size()));
+        const auto r17 = plantArchive("NP-017", "{\"path\":\"cases/a.json\"}", "nothing registered\n");
+        rep.check(!r17.second.empty(), "NP-017",
+                  "an archived file the manifest does not list fails (no file hides in an archive)");
+        const auto r18 = plantArchive("NP-018", both, "nothing registered\n");
+        rep.check(r18.first.empty() && r18.second.empty(), "NP-018",
+                  "a clean recorded archive matching its manifest passes: findings " + std::to_string(r18.first.size()) +
+                      ", errors " + std::to_string(r18.second.size()));
+    }
     {  // fail closed on a floor
         const fs::path r = plantRoot(work, "NP-010", git, {});
         const Lists l = readLists(r, 2, 1, 1);
@@ -390,7 +523,7 @@ int refusal(mgh::Report& rep, const fs::path& evidence, const fs::path& work) {
 }  // namespace
 
 MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
-    fs::path repo, git = "git", work, evidence;
+    fs::path repo, git = "git", work, evidence, cmake = "cmake", recordedRoot;
     std::vector<std::string> scanRoots;
     std::vector<std::string> forbidArgs;
     bool certificate = false, refusalOnly = false;
@@ -402,6 +535,8 @@ MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
         else if (k == "--work") work = next();
         else if (k == "--scan") scanRoots.push_back(next());
         else if (k == "--evidence") evidence = next();
+        else if (k == "--cmake") cmake = next();
+        else if (k == "--recorded-root") recordedRoot = next();
         else if (k == "--certificate") certificate = true;
         else if (k == "--forbid") forbidArgs.push_back(next());
         else if (k == "--refusal") refusalOnly = true;
@@ -417,7 +552,7 @@ MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
             refusal(rep, evidence, work);
             return rep.finish();
         }
-        runSelfTests(rep, work, git);
+        runSelfTests(rep, work, git, cmake);
         const Lists l = readLists(repo, 72, 74, 22);
         std::vector<std::string> errors = l.errors;
         std::size_t hashed = 0;
@@ -427,7 +562,9 @@ MG_TEST_MAIN_ARGS(r7_recorded_inputs_no_peek, int argc, char** argv) {
             rep.check(false, "NP-103", "--certificate needs --forbid for each sealed folder (never walked without it)");
             return rep.finish();
         }
-        const auto found = scan(repo, git, scanRoots, certificate, forbidden, l, errors, hashed);
+        const auto found = scan(repo, git, scanRoots, certificate, forbidden, l, errors, hashed,
+                                recordedRoot.empty() ? Archives{cmake, work / "recorded-archives", true}
+                                                     : Archives{cmake, recordedRoot, false});
         for (const auto& e : errors) rep.check(false, "NP-100", e);
         for (const auto& f : found) rep.check(false, "NP-101", f.path + " " + f.sha + " matches a " + f.kind);
         rep.check(hashed > 0, "NP-102", "no file hashed");

@@ -1,1 +1,0 @@
-The instrumentation coverage of main-21 measures 1.000.

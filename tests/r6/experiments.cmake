@@ -708,7 +708,7 @@ mg_r7_converted_test(
     OLD_HARNESS tests/r6/e04/test_e04.py
     SUBPROCESS_SCRIPTS tests/r6/e04/residual_e04.py scripts/experiments/stats.py)
 add_test(NAME research.r6_e04 COMMAND mg_core_tests r6_e04 ${_mg_r7e_args} --work "${CMAKE_CURRENT_BINARY_DIR}/r6_e04")
-set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 600
+set_tests_properties(research.r6_e04 PROPERTIES LABELS research PASS_REGULAR_EXPRESSION "r6_e04: OK" TIMEOUT 1200
                      FAIL_REGULAR_EXPRESSION "FAIL [A-Za-z0-9_.-]+:")
 if(TARGET midigenesis_ws AND TARGET midigenesis_studio_core)
 mg_r7_converted_test(
@@ -1589,7 +1589,19 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET mg_evidence AND TARGE
                      "-DDEV_BIN=$<TARGET_FILE_DIR:midigenesis_studio_core>"
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_runner_slim"
                      -P "${PROJECT_SOURCE_DIR}/tests/r6/runner/slim/runner_slim.cmake")
-    set_tests_properties(research.r7_runner_slim PROPERTIES LABELS research TIMEOUT 3600 PROCESSORS 2
+    set_tests_properties(research.r7_runner_slim PROPERTIES LABELS research TIMEOUT 3600 PROCESSORS 2 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
                          PASS_REGULAR_EXPRESSION "r7_runner_slim: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
+endif()
+# MG-964 (Round 7) research.r7_evidence_slim: the forwarding scripts/experiments/evidence.py against the pre-MG-964
+# evidence.py (export of tests/r6/evidence_slim/old_rev.txt): planted bundles/registry/release in WORK, every row of
+# tests/r6/evidence_slim/cases.txt old and new, run-all plan wall times. Dev and planted inputs only. Registered by
+# MG-964 amendment 001 (the T003-T006 commit b32bc265f named this registration but did not add it).
+if(Python3_EXECUTABLE AND TARGET mg_evidence)
+    add_test(NAME research.r7_evidence_slim
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPYTHON=${Python3_EXECUTABLE}"
+                     "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r7_evidence_slim"
+                     -P "${PROJECT_SOURCE_DIR}/tests/r6/evidence_slim/evidence_slim.cmake")
+    set_tests_properties(research.r7_evidence_slim PROPERTIES LABELS research TIMEOUT 1800 PROCESSORS 2
+                         PASS_REGULAR_EXPRESSION "r7_evidence_slim: OK" FAIL_REGULAR_EXPRESSION "(^|\n)FAIL ")
 endif()

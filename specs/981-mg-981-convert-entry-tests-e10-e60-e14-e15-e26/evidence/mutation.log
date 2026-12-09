@@ -1,0 +1,7 @@
+# MG-981 mutation run (evidence/mutation-run.cmake, slot-2, 2026-12-08 EST). e10, e60, e14 and e15 come from the first run (ENTRIES e10..e26, 22:35-23:05 EST). e26 comes from its rerun with the old side's --studio-core (old-args, 23:10 EST): in the first run e26's old baseline failed not_run because its runner dry run had no release folder (first summary line: "e26: mutation run: FAILED 1 of 14"). Per-entry logs: test_eNN.mutation-log.txt.
+e10: mutation run: OK cases=18
+e60: mutation run: OK cases=13
+e14: mutation run: OK cases=22
+e15: mutation run: OK cases=13
+e26: mutation run: OK cases=14
+mutation run: OK entries=5 cases=80
