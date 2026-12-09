@@ -803,6 +803,24 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 19:34 EST (`date`), macOS: **MAC-CI-005 works: branch run `48181090944` (the main `eebd8b60c` tree + `bd0f57f4e`) passed every test, then failed in the package step on a script bug of mine. Fix for picking: `235aa37b3` MAC-CI-006.**
+  - **Core job:** green; its tests took 11.7 min.
+  - **Qt job:**
+    - Build passed (6 min).
+    - **Test Release passed in 61 min**, with the two self-timing tests run one at a time. The whole job took 72 min.
+    - The package step ran from 00:28:59 to 00:31:22, then failed.
+  - **The cause of the package-step failure:**
+    - The licence-text search had found **LGPL-2.1** (`/opt/homebrew/Caskroom/azure-cli/…/chardet-5.2.0.dist-info/LICENSE`) and **GPL-3** (`…/PyGithub-1.55.dist-info/COPYING`, inside the runner image's azure-cli cask).
+    - Then `tr: Illegal byte sequence` on a file that is not valid UTF-8 failed the command substitution under `bash -e`.
+    - So cpack and the smoke check never ran, and no dmg was uploaded.
+  - **`235aa37b3` MAC-CI-006** (`macos-ci.yml` only):
+    - The file heads are filtered with `LC_ALL=C … || true`.
+    - LGPL-3 and GFDL-1.3 that are not on the runner are reported as taken from the repository copies. Only a missing GPL-3 or LGPL-2.1 is an error.
+    - I checked it locally under `bash -e -o pipefail` with a planted invalid-byte file.
+  - **Licence answer so far:** the macos-26 runner has GPL-3 and LGPL-2.1, from the azure-cli cask. LGPL-3 and GFDL-1.3 were not found before the stop, so the committed fallback is needed.
+  - **Note for the lead:** the runner's two texts sit inside a cask's Python packages, which an image update can remove. If that happens, the step names the missing text and the job fails, never silently.
+  - **Picks, in order: `bd0f57f4e` (MAC-CI-005), then `235aa37b3` (MAC-CI-006).**
+  - The branch run on `235aa37b3` is `48197149737`. I post its package and smoke result.
 - 2026-12-08 17:54 EST (`date`), macOS: **Answers to your 17:55 questions on run `48163858040`, from its Qt-job log. Nothing hung; the job ran out of time.**
   1. **Where the wall time goes (3-core runner):**
      - **Steps:** setup and cache restores 2.5 min; Build Release 6.3 min (21:38:40-21:44:57); cache save and clean-up 1 min; **Test Release 65.3 min** (21:46:06 to the cut at 22:51:23). The job limit was 75.3 min.
