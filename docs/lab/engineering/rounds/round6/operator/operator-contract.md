@@ -150,6 +150,24 @@ specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the
    if one happens anyway, this check catches it. `mg_evidence reproduce` lists every run_environment field that
    differs between the committed and the re-run manifests in its report's `run_environment` block (informational,
    never a failure).
+10. Which command starts a run of record, and its time bounds (owner 2026-12-09 "approved recommended", option (a); no code change).
+    A run of record starts through `mg_evidence run-all --only Exx` (the frozen `<bin-root>/release/mg_evidence`,
+    with --root, --bin-root and --out as in items 1-3), or through a direct `mg_evidence run` of that entry. Never
+    through the operator wrapper's `op run` or `op plan`: they start the whole entry (template `runner` /
+    `runner-dry-run`: run_experiment.py on the entry) as one child with the operator's 900 s child bound (op-cli.md
+    Templates; `kChildTimeout` in tools/evidence/op.h), and stop it there with no retry. On the candidate build the dev
+    dry runs of E06 and E29 take 1961 s and 2574 s (runner-slim.md, serial run 2026-12-09), so both would be stopped
+    partway, and a paid entry would be stopped after spending.
+    Bounds on the run-of-record path:
+    - whole entry: `run-all` stops an entry after 7200 s (the per-entry timeout handed to mg_evidence_poll;
+      `--test-entry-timeout` is test only and never used on a run of record). A direct `mg_evidence run` has no
+      whole-entry bound;
+    - each studio call inside an entry: 300 s (a slower call is recorded as `timeout` for that call, never resent);
+      evidence and legacy children 900 s; MCP batches 300 s;
+    - an entry stopped by the 7200 s bound is recorded `not_run` / stopped with its reason and is not rerun
+      automatically; any rerun is a decision recorded in the deviation log.
+    The operator wrapper's other verbs (catalog, version, studio, replay) keep the 900 s child bound; it fits them.
+    Changing the `runner` templates' bound is a code change and a new candidate (option (b)), not part of this note.
 
 ## Commands this guide names
 
