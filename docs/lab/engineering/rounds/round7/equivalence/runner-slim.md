@@ -229,3 +229,25 @@ until about 22:00 and other slots held test tokens), so the ratios are indicativ
 | E59 dev dry run | 60 s | 89 s | 1.48 | exit 0 both, identical |
 
 E06 and E29 need a rerun with a larger per-side bound in a serial window (amendment 001; post-experiments sweep item 2).
+
+## Serial E06/E29 run, 2026-12-09
+
+One serial run before the candidate gate (owner 2026-12-09 "A: before the gate"): slot-6, fresh Release build of main
+88f7998ee (clean tree), driver with -DEXTRA_ENTRIES=E06;E29 -DSIDE_TIMEOUT=4000, 12:06:40-13:58:15 EST. Nothing else
+built or tested on the machine during the window, so the ratios are serial figures.
+
+| Run | Old | New | New/old | Result |
+|---|---|---|---|---|
+| E02 dev dry run | 166 s | 240 s | 1.45 | exit 0 both, identical |
+| planted freeze mismatch | 0 s | 1 s | - | exit 7 both |
+| planted invalid result | 0 s | 1 s | - | exit 5 both |
+| E06 dev dry run | 801 s | 1961 s | 2.45 | exit 0 both, identical |
+| E29 dev dry run | 943 s | 2574 s | 2.73 | exit 0 both, identical |
+
+Driver verdict: "r7_runner_slim: OK (23 command forms, E02 dev dry run identical, planted 7 and 5)", exit 0; the run
+folders of E06 and E29 compare identical (any difference fails the driver). E06 and E29 are no longer held.
+
+The candidate is d477a5040; no E06/E29 rerun is needed: the diff from 88f7998ee is test registration only and touches
+nothing E06/E29 exercises.
+
+The new runner is about 2.5-2.7 times slower on the two longest entries (performance, not equivalence; a Round 8 item).
