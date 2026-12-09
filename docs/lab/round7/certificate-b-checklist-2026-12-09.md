@@ -99,3 +99,6 @@ edits, runs no registered mode, and never opens, lists, hashes or searches out/r
   E90 dry-path rev-parse/status guarded, each with a GIT_TRACE planted test; the reproduce `__pycache__` case.
 - [ ] Manifest changes limited to run_environment (new), scripts_r6_sha256 and cleanroom_record (E26 arm B only);
   runner_version unchanged.
+- [ ] F5 Python pin fixed at the freeze: a freeze-environment record (python version, interpreter path and sha256, -I,
+  PYTHONDONTWRITEBYTECODE, ucrtbase, compiler, make_program) written at the freeze and bound to it by sha256 or the
+  same commit; runbook item 9 compares each run against it, not against run notes.
