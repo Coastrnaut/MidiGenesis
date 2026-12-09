@@ -1517,4 +1517,53 @@ Check actual RC1 authority and readiness, including C1–C3 from research readin
 
 From Dec 13 PM may plan/specify/census within OD-R8-14/6, with actual resource isolation; after actual X06 sign-off PM reloads live refs, ledger, role rules, this approved plan and real Spec Kit workflow. No additional blanket approval needed for agreed scope; individual required dispositions, behavior changes outside scope and main merge still separately controlled. Reconcile main only in isolated branch, allocate actual cohesive MG features with predecessor, scope, expected/negative independent cases, reviewer, parity or intentional behavior change, evidence and rollback. Full Spec Kit branch workflow and reachable historical citations before cleanup; no main push. Perform speed-first focused census/baseline, approved early F27 triage/replacements and target split, then full census/refactor seams and coherent subsystem slices with kit foundation, musical slices with actual MIDI, test/build/hybrid migration and independent oracles, full kit and security. Every feature handback records exact SHA, spec citation, actual commands/results/attempts/artifacts, reviewer, scope and limitations, unresolved blockers and rollback in existing ledger. No pass from proposed text. Respect tokens, no holdout or paid calls. Preliminary pop-first product qualification, then wider initial panel; optional safe Open in REAPER only if approved, final engineering stabilization, final Markdown F43, final integration review and separate owner merge decision. Subsequent prospective study only with qualified release and separate protocol/cost authorization; continuous dev evaluation remains reusable, not perpetual freeze.
 
+## 12. Execution mechanics for the parallel start (PM final review, 2026-12-09)
+
+**Marked review.** Claude PM final review of `9dc4ad484` plus OD-R8-16 (`aecb0570f`). It is based on inspecting main `3190b5597` and the ledger tooling. The plan's content is approved; this section covers only *how* Round 8 runs from the freeze record onwards. Detail goes into feature specs, not into this plan.
+
+### 12.1 Five gaps between the approved plan and the repository's machinery
+
+1. **The ledger has no Round 8 entries.** `mg_ledger round bootstrap` was written for the Round 6 proposal format. `mg_ledger extend --round N` reads a round plan in the generator's entry format.
+   - The 33 handles (R8F01..R8F46, F38 deferred) must first become ledger features: a `round8-plan.md` entry list in the generator format, with MG ids from MG-994, predecessors, scope and acceptance.
+   - This is one bootstrap step on main, a ledger and plan-only commit with no build input. It needs the governance/docs tests (`plan generator`, `owner_review`), run through the test token in a quiet window.
+   - Without it no feature can be bound (`mg_ledger bind`), so no Spec Kit workflow can start.
+2. **Passes cannot be recorded during the window.** `mg_ledger validate` refuses a pass whose `source_revision` is not an ancestor of main's HEAD (`tools/ledger/validate.cpp:604`). With no Round 8 merges into main before Dec 12 23:59 EST (OD-R8-16):
+   - Round 8 features reach "implemented, targeted tests green" on their branches;
+   - the first batch gate and the first records come after the merge to main.
+   This is consistent; it only needs stating so nobody "records" on a branch.
+3. **No full gates during the window.** A batch gate uses `-j 24` for over an hour and would bias every offline entry, not only E46/E41/E49.
+   - Until Dec 12 23:59 EST, agents run targeted tests only (cycle-time rule 2) at `-j 8` below-normal, through the token pools.
+   - The first Round 8 batch gate runs after the window on `round8/integ`, then merges.
+4. **Governing documents still name Round 6.** CLAUDE.md's "Authoritative scope" line, the active-plan pointer and the freeze-transition line all need the owner's direct words in the lead session; the lead has asked.
+   - The constitution (2.3.0) still allows the `scripts/experiments` Python. R8F35 retires it, which is a constitution amendment, also the owner's words.
+   - Neither blocks the census or the refactor seams; both must land before R8F35 removes Python.
+5. **Census cost.** OD-R8-15 means several thousand individually signed rows across the Windows Release, core, Linux and macOS lists.
+   - Generate them by a native `mg_repo_check test-census` (from `ctest --show-only=json-v1` plus the timings in the gate log), written as TSV under `.autonomy/evidence/round8/census/`.
+   - Review in slowest-first batches. Each row carries a reviewer, a disposition and a reason.
+   - Two signers, the lead's agent and research's QA view, sign only rows whose disposition is not "retain as is". A plain "retain" row needs only one signature.
+   - This keeps the review individual without doubling the token cost of 4,000 unchanged rows.
+
+### 12.2 Spec Kit procedure for Round 8 features
+
+- **Bind and run every skill.** Bind (`mg_ledger bind MG-NNN`), then all eight skills in order: specify, clarify, plan, checklist (every item evaluated and ticked or fixed before analyze), tasks, analyze, implement, converge. One `specs/NNN-mg-NNN-slug/` folder per feature, and a commit after each step.
+- **Groups of about five related features per slot branch** (`feat/mg-AAA-BBB-<area>`), branched from `round8/integ`, which is branched from main at the freeze-record commit.
+  - At most 3 build slots during the window.
+  - Slots merge `round8/integ`, not main.
+  - The lead merges groups into `round8/integ`.
+- **Each spec cites its plan handle** (R8Fxx) and acceptance ids, names its independent oracle and negative cases, and states "parity" or "intentional behavior change". Golden-output changes need explicit approval.
+- **Never edit specs after the gate.** Later changes go in `amendments/NNN.md`.
+- **First three groups (parallel, disjoint files):**
+  - **G1:** census and speed (F05/F06 plus the census tool).
+  - **G2:** the refactor seams the plan orders first (F02 provenance/reader, F07 resources).
+  - **G3:** the pop slice's first engineering pieces (F18 rhythm guide with legacy-identical goldens; F19 hook candidates with advisory range and chord-tone checks), as Spec Kit planning through tasks first. Implementation starts once the G2 seams it depends on exist.
+- **After Dec 12 23:59 EST:** merge `round8/integ` into main, run one batch gate on the merge, record passes, and raise to about 6 slots under the normal slot rules.
+
+### 12.3 Owner decisions requested by this review
+
+| ID | Question | PM recommendation |
+|---|---|---|
+| Q-R8-1 | Does the first Round 8 merge into main wait for X06 closeout, or only for the paid window to close? | Window close (Dec 13). X06 is a research closeout and not a code dependency. |
+| Q-R8-2 | Census sign-off: are two signatures needed only for rows whose disposition changes, with one signature for unchanged "retain" rows? | Yes. |
+| Q-R8-3 | Should this master plan merge into main now (docs only, no build input) after the next review round? | Yes, in a quiet window after the governance/docs tests pass on the merged result. |
+
 End of owner-approved baseline. Execute only under OD-R8-14/15 and the actual date/X06 gates; no paid study, holdout access, main merge, unreviewed deletion or publication authorized.
