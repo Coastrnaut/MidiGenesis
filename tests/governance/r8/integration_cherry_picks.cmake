@@ -2,6 +2,7 @@
 # branch enter by cherry-pick; restricted history never becomes an ancestor; an unauthorized pick is refused and an
 # authorized fix not yet picked is reported for the PM. Disposable repositories only.
 #   -DREPO=<this checkout> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER integration_cherry_picks.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/integration_common.cmake")
 

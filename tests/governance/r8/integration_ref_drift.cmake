@@ -2,6 +2,7 @@
 # reports the drift, refuses a candidate that has not merged the base, accepts an ordinary merge that preserves every
 # base commit, lists files changed on both sides for semantic review, and refuses a rewritten pin.
 #   -DREPO=<this checkout> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER integration_ref_drift.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/integration_common.cmake")
 

@@ -2,6 +2,7 @@
 # allowed paths is blocked with the file named; allowed-only changes pass; renames, folder prefixes, a no-change
 # candidate and invalid review files are covered. Disposable repositories only; the review changes nothing.
 #   -DREPO=<this checkout> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
 set(DRIVER integration_allowed_paths.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/integration_common.cmake")
 
