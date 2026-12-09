@@ -133,3 +133,78 @@ The two ruling headings above give approximate times that are wrong. The commit 
   room check ran at 18:03:40, and the P001 retry started at 18:03:48 (file times in MidiGenesis-out).
 Each ruling came before the calls it governs. The headings are left as written, since the run notes copy them
 verbatim.
+
+## Stage 2: n, cap, order and exact lines (research, 2026-12-09, after stage 1 and before any stage 2 call)
+
+Measured per-cell maxima from stage 1 (each arm's own wire log, charged USD). Results were mapped to cells in order,
+by each cell's request count. Adherence has not been computed.
+
+| Arm | Stage 1 cells | Largest cell USD | 2x |
+|---|---|---|---|
+| A (claude-direct-mgl) | 6 | 0.164776 | 0.329552 |
+| B (claude-tools) | 6 | 0.119724 | 0.239448 |
+| D (k = 10, per brief) | 6 briefs | 0.820440 | 1.640880 |
+| C (aisong, per brief) | 6 | 0.769500 | 1.539000 |
+| C second sample | (as C) | 0.769500 | 1.539000 |
+| Variance block (3 extra A samples per brief) | (as A) | 3 x 0.164776 | 0.988656 |
+
+- Remaining balance: research share 500 - spent 68.556782 - reserved 0.130600 = 431.312618. Less the row 33 margin of
+  1.00, that leaves 430.312618.
+- Cost at n: (n - 6) x (A + B + C + D) + n x (C2 + 3A) = (n - 6) x 3.748880 + n x 2.527656 at 2x. At n = 30 this is
+  89.973120 + 75.829680 = 165.802800, which is at most 430.312618. **n = 30**, the registered cap: briefs P001-P030 of
+  tuning.json. Stage 2 adds P007-P030 to arms A, B, C and D, and runs the second C sample and the variance block on all
+  30.
+- **Cap for every stage 2 line: `--cap 499.00`.** It is compared with the share's cumulative spent, so this is the 500
+  USD share less the row 33 margin. The hard stop is Sat 2026-12-12 23:59 EST.
+- O2 = `C:/GIT/MidiGenesis-out/rp031/stage2`. Fixed flags on every line, as in stage 1: `--provider claude --model
+  claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W`.
+
+**Resume by checkpoint replay.** `bench` takes the first N prompts. The stage 1 answers are therefore replayed from
+copies of the stage 1 checkpoints. Replay is keyed `arm|prompt|seed#n` and request-hash checked
+(real_validation.cpp:721-806, 2370). It serves saved answers at 0 USD, and a mismatch is refused, never resent.
+- Before block 1:
+  - copy `O/02-ab/checkpoint.jsonl` to `O2/ab-checkpoint.jsonl`;
+  - copy `O/03-d/checkpoint.jsonl` to `O2/d-checkpoint.jsonl`;
+  - record both sha256 values.
+  The stage 1 files are never written.
+- After block 1, check each result.json `checkpoint` summary:
+  - A+B: replayed 23, refused 0;
+  - D: replayed 60, refused 0.
+  - Any refusal stops stage 2 and is reported.
+
+**Order: blocks of 6 briefs (supplement §8 Order), each block A+B, then D, then C.** Block b = 2..5 sets N = 6b
+(12, 18, 24, 30):
+
+```
+RV bench --provider claude --model claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W --arms claude-direct-mgl,claude-tools --prompts N --seeds 1 --repairs 1 --tool-iterations 2 --a4 no --checkpoint O2/ab-checkpoint.jsonl --keep-copy O2/songs --out O2/b{b}-ab
+RV bench --provider claude --model claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W --arms claude-direct-mgl --prompts N --seeds 1,2,3,4,5,6,7,8,9,10 --repairs 0 --a4 no --checkpoint O2/d-checkpoint.jsonl --keep-copy O2/songs --out O2/b{b}-d
+RV aisong --provider claude --model claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W --brief-id P0nn --hints yes --seed 1 --checkpoint O2/c-P0nn/checkpoint.jsonl --keep-copy O2/songs --out O2/c-P0nn --work O2/c-P0nn-work
+```
+
+(aisong is run once per brief of the block, one process at a time. The analysis reads A, B and D from the N = 30
+folders `O2/b5-ab` and `O2/b5-d`, and C from stage 1 P001-P006 plus `O2/c-P007`..`c-P030`.)
+
+**Then the second C sample, P001-P030 in order.** One process each, the same seed 1 and a FRESH checkpoint, so nothing
+is replayed and the LLM sample is new:
+
+```
+RV aisong --provider claude --model claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W --brief-id P0nn --hints yes --seed 1 --checkpoint O2/c2-P0nn/checkpoint.jsonl --keep-copy O2/songs --out O2/c2-P0nn --work O2/c2-P0nn-work
+```
+
+**Then the variance block.** Three extra arm A samples per brief, with a fresh checkpoint. Seeds 2-4 only label the
+samples: the request text carries no seed.
+
+```
+RV bench --provider claude --model claude-opus-5-5 --share research --cap 499.00 --effort medium --timeout 600 --repo W --arms claude-direct-mgl --prompts 30 --seeds 2,3,4 --repairs 1 --a4 no --checkpoint O2/var-checkpoint.jsonl --keep-copy O2/songs --out O2/var-a
+```
+
+**Rules on every line.**
+- C2 check per line, as in stage 1.
+- The room rule before each C and C2 brief: room = 499.00 - spent - reserved must be at least 2x the largest C cost
+  so far, with the stage 1 C costs included.
+- Stop and report on any rc other than 0, any replay refusal, a provenance mismatch, or a parse failure.
+- Nothing is resent.
+
+**Offline, 0 USD:** arm D ranking (`studio lab rank --ranker composite`, which never sees attribute verdicts), arm R
+(`studio lab arm --arm A0 --seed 1`) for P001-P030, and realisation at 5 engine seeds. All three run after the paid
+lines, on the frozen build. The Qwen stratum needs LM Studio and is not part of this release.
