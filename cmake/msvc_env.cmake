@@ -73,25 +73,25 @@ endif()
 # definitions such as MG_FIXTURE_DIR and MG_ARTIFACT_DIR, and __FILE__), and sccache then hands one slot an object that
 # points at another slot's files (measured 2026-12-07). Sharing needs those tests to take their paths at run time first.
 
-# --- temporary folder under the checkout (build engineer 2026-12-07) -------------------------------------------------
+# --- temporary folder beside the checkout (build engineer 2026-12-07; moved 2026-12-09) -------------------------------
 # Compilers (cl, link, MSBuild) and tests write their temporary files to TEMP/TMP. The owner excluded C:\GIT from
 # Defender scanning on 2026-12-07; %LOCALAPPDATA%\Temp is not excluded, so every temporary file there was still scanned
-# on create and on open. TEMP, TMP and TMPDIR therefore point to <main checkout>/.claude/worktrees/tmp (gitignored,
-# shared by every slot, as the system temp folder was). MG_SYSTEM_TEMP=1 keeps the system temp folder.
+# on create and on open. TEMP, TMP and TMPDIR therefore point to <main checkout>-tmp, the sibling folder of the main
+# checkout (C:/GIT/MidiGenesis -> C:/GIT/MidiGenesis-tmp, shared by every slot, as the system temp folder was).
+# MG-769 amendment 001 (lead decision 2026-12-09, reversible, research certificate B): it lies OUTSIDE every git
+# checkout, so a planted root made in it without its own .git never resolves to the checkout (the earlier
+# <main>/.claude/worktrees/tmp did). MG_SYSTEM_TEMP=1 keeps the system temp folder.
 if(NOT "$ENV{MG_SYSTEM_TEMP}" STREQUAL "1")
     get_filename_component(_tmp_here "${CMAKE_CURRENT_LIST_DIR}/.." ABSOLUTE)
     execute_process(COMMAND git -C "${_tmp_here}" rev-parse --path-format=absolute --git-common-dir
                     OUTPUT_VARIABLE _tmp_common OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _tmp_rc ERROR_QUIET)
     if(_tmp_rc EQUAL 0 AND NOT _tmp_common STREQUAL "")
         get_filename_component(_tmp_main "${_tmp_common}/.." ABSOLUTE)
-        file(TO_NATIVE_PATH "${_tmp_main}/.claude/worktrees/tmp" _tmp_dir)
-        file(MAKE_DIRECTORY "${_tmp_main}/.claude/worktrees/tmp")
+        file(TO_NATIVE_PATH "${_tmp_main}-tmp" _tmp_dir)
+        file(MAKE_DIRECTORY "${_tmp_main}-tmp")
         set(ENV{TEMP} "${_tmp_dir}")
         set(ENV{TMP} "${_tmp_dir}")
         set(ENV{TMPDIR} "${_tmp_dir}")
-        # git never walks from a folder made in it up into the checkout (a planted root without its own .git would
-        # otherwise read the main checkout: MG-769 amendment 001, lead 2026-12-09)
-        set(ENV{GIT_CEILING_DIRECTORIES} "${_tmp_dir}")
     endif()
 endif()
 
