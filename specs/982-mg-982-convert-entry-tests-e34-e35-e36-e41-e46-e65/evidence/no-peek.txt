@@ -2,3 +2,8 @@
 - Fixture classes in the entries' committed manifests (tests/r6/eNN/recorded|fixtures/manifest.json): only D, S and P rows; no I-class fixture, so tests/r6/r7/no-peek-intermediates.json needs no addition for this feature (unchanged on this branch).
 - Holdout path text: `git grep -l r6-holdout` over the entries' test folders finds only the old tests/r6/e48/test_e48.py docstring ("out/r6-holdout is never read"), which goes with the deletion of that file; no converted program, fixture or residual file names it.
 - No committed fixture from registered mode: every recorded case's origin is a dev/dry harness or simulated reply (class column above).
+
+## Run on slot-2 (feat/mg-981-982-close, main b24c1713e), 2026-12-08 EST (evidence/targeted-tests.txt)
+governance.r7_tests_no_holdout_names: Passed; `r7_tests_no_holdout_names: OK files=15238`
+governance.r7_recorded_inputs_no_peek: Passed; `r7_recorded_inputs_no_peek: OK checks=16`
+No committed fixture of this feature names the holdout (only the `@HOLDOUT@` placeholder form is used); no I-class fixture.

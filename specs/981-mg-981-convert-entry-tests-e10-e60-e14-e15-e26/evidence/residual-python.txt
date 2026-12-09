@@ -1,0 +1,6 @@
+
+## Residual census run on slot-2 (feat/mg-981-982-close, main b24c1713e), 2026-12-08 EST (evidence/targeted-tests.txt)
+# governance.r7_residual_python: Passed. Its planted self-test runs first (a complete entry passes; a planted site in neither the residual file nor the map fails and is reported), then the census:
+r7_residual_python: OK checks=4 converted=34 pending=0
+Baseline rows of this feature (docs/lab/round7/residual-python-baseline.md): e10 1 site (111), e60 7 (93,120,127,134,135,139,163), e14 5 (133,138,140,144,224), e15 4 (162,162,163,258), e26 14. All five have an assertion map (and residual_eNN.py where needed), so all five are counted in converted=34 and every site is named (`# site N:`) or marked unneeded (RS-003 passes); pending=0.
+The planted literal-assignment residual (RS-002: a site in neither the residual file nor the map) is reported as a problem, so the self-test passes.

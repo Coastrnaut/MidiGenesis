@@ -1,0 +1,14 @@
+case e15-base kind=baseline old=pass new=pass agree=yes
+case design-inv-1 kind=mutation old=fail new=fail agree=yes
+case planted-inv-1 kind=mutation old=fail new=fail agree=yes
+case endpoint-plant kind=mutation old=fail new=fail agree=yes
+case bound-only-plant kind=mutation old=fail new=fail agree=yes
+case undeclared-category-plant kind=mutation old=fail new=fail agree=yes
+case falsifier-over-unobserved-plant kind=mutation old=fail new=fail agree=yes
+case echo-plant kind=mutation old=fail new=fail agree=yes
+case missing-category-plant kind=mutation old=fail new=fail agree=yes
+case poll-error-plant kind=mutation old=fail new=fail agree=yes
+case no-flow-plant kind=mutation old=fail new=fail agree=yes
+case residual-poller-inv-1 kind=mutation old=fail new=fail agree=yes
+case residual-retry-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=13

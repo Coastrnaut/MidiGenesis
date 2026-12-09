@@ -1,9 +1,12 @@
 # MG-981 E26 mutation cases (planted inputs only; tests/r6/r7/entry_mutation_run.cmake). The converted test is he-style
 # (tests/r6/he/he_entry.h): no case alias or plant override, so the new side inverts the verdict of the check that
 # covers the same old assertion (--mutate ID). Old side: a copy of the old test with one planted variant removed or
-# one expected literal changed. Both sides run the runner dry run (no studio binary; mg_evidence through MG_EVIDENCE on
-# the old side, the folder of mg_evidence on the new side), so E26-019..021 are covered. The map has one group
+# one expected literal changed. Both sides run the runner dry run, so E26-019..021 are covered. The old side gets
+# `--studio-core <bin>/midigenesis_studio_core.exe` (old-args): without it the runner's analysis step has no release
+# folder for `mg_evidence entry analyze` and the old baseline fails not_run (first slot run 2026-12-08: e26-base old=fail);
+# the new side uses the folder of mg_evidence. The map has one group
 # (analysis); a second inverted condition covers the dry-run part of it.
+old-args: --studio-core @BIN@/midigenesis_studio_core.exe
 copy: tests/r6/e26,tests/r6/runner,scripts/experiments,docs/lab/round6/experiments-r6.md,docs/lab/engineering/rounds/round6/claim-table-rules.md,tests/fixtures/r6/manifest.json
 e26-base|baseline||||
 # old 74 fails (the control pair expected to have no difference); new E26-001 inverted

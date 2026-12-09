@@ -1,0 +1,12 @@
+case e35-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-plant-extra-fp kind=mutation old=fail new=fail agree=yes
+case analysis-plant-wrong-type kind=mutation old=fail new=fail agree=yes
+case analysis-plant-crash kind=mutation old=fail new=fail agree=yes
+case analysis-plant-timeout kind=mutation old=fail new=fail agree=yes
+case analysis-plant-usage kind=mutation old=fail new=fail agree=yes
+case analysis-plant-missing-in-app kind=mutation old=fail new=fail agree=yes
+case analysis-plant-path-disagreement kind=mutation old=fail new=fail agree=yes
+case analysis-plant-unfuzzed kind=mutation old=fail new=fail agree=yes
+case analysis-plant-not-offered kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11
