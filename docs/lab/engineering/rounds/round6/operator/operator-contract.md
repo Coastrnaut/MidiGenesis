@@ -80,6 +80,36 @@ record.
   the hashes, and wait.
 - Read-only checks on known fixtures, such as `studio info` on the scratch project, may be repeated.
 
+## 8. Runs of record (MG-769 amendment 001)
+
+These steps apply to every registered run on the MG-769 evidence build. They come from the FZ-02 safeguards in
+specs/769-mg-769-evidence-build-freeze/amendments/001.md. The runner refuses the code-enforced ones on its own
+(`wrong_build`, `dirty_tree`). The operator records the others in the run's notes.
+
+1. Run each run of record from its own detached worktree at the freeze SHA. Never merge, build or edit there.
+2. Before and after each run, in that worktree:
+   - `git status --porcelain --untracked-files=all` prints nothing for the input classes;
+   - `git diff --quiet <freeze SHA> -- <class paths>` passes;
+   - note core.autocrlf and the .gitattributes hash (the run manifest's run_environment block records both);
+   - hash the machine-consumed docs as on-disk bytes, and compare them with the hashes taken at the freeze.
+3. Give `--bin-root` exactly as the evidence-build record's bin_root, and unset MG_EVIDENCE (or set it to the frozen
+   binary). A registered run takes only `<bin-root>/release/mg_evidence` and the mg_evidence_poll beside it. Any
+   other mg_evidence (a dev tree, `--dev-bin`, `--evidence-bin` or MG_EVIDENCE naming other bytes) is refused before
+   anything runs.
+4. Before E13 and E56..E58, verify the X38 regenerated corpus against its MANIFEST.sha256, and stop on a mismatch.
+   Before each run, check the .autonomy evidence-build records against their hashes from the freeze. The holdout is
+   checked only through MG-776's own verification.
+5. The run manifest's run_environment block records the per-run environment:
+   - the Python path, version and -I;
+   - TEMP/TMP and the drive layout;
+   - QT_QPA_PLATFORM;
+   - the MG_* and MIDIGENESIS_* names and values, never a key- or token-like one.
+
+   Do not add credentials to those names. The freeze refuses any make program other than the Visual Studio/MSVC ninja
+   or MSBuild.
+6. Research recomputes the class hashes on its own and runs read-only status and diff against the execution
+   worktree. Each side's result is recorded separately.
+
 ## Commands this guide names
 
 | Kind | Name | Status | Source |
