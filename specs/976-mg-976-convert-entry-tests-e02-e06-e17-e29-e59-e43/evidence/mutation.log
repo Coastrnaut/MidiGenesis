@@ -1,0 +1,57 @@
+# MG-976 mutation run (MG-966 driver via specs/976-.../evidence/entry-mutation-run.cmake), branch feat/mg-976-978-close at e6bf4484f, 2026-12-09T00:27Z
+## e02
+case e02-base kind=baseline old=pass new=pass agree=yes
+case e02_primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_rewrites-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_strata-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02_offline-inv-1 kind=mutation old=fail new=fail agree=yes
+case e02-dry-base kind=baseline old=pass new=pass agree=yes
+case e02_dry_run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7
+## e06
+case e06-base kind=baseline old=pass new=pass agree=yes
+case cases-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+case calls-inv-1 kind=mutation old=fail new=fail agree=yes
+case e06-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7
+## e17
+case e17-base kind=baseline old=pass new=pass agree=yes
+case analysis-inv-1 kind=mutation old=fail new=fail agree=yes
+case analysis-inv-2 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=3
+## e29
+case e29-base kind=baseline old=pass new=pass agree=yes
+case e29_primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case e29_guards-inv-1 kind=mutation old=fail new=fail agree=yes
+case e29_crash-inv-1 kind=mutation old=fail new=fail agree=yes
+case e29_recorded-inv-1 kind=mutation old=fail new=fail agree=yes
+case e29_offline-inv-1 kind=mutation old=fail new=fail agree=yes
+case e29-dry-base kind=baseline old=pass new=pass agree=yes
+case e29_dry_run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=8
+## e59
+case e59-base kind=baseline old=pass new=pass agree=yes
+case e59_primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case e59_crash-inv-1 kind=mutation old=fail new=fail agree=yes
+case e59_recorded-inv-1 kind=mutation old=fail new=fail agree=yes
+case e59_offline-inv-1 kind=mutation old=fail new=fail agree=yes
+case e59-dry-base kind=baseline old=pass new=pass agree=yes
+case e59_dry_run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=7
+## e43
+case e43-base kind=baseline old=pass new=pass agree=yes
+case primary-inv-1 kind=mutation old=fail new=fail agree=yes
+case levels-inv-1 kind=mutation old=fail new=fail agree=yes
+case outcomes-inv-1 kind=mutation old=fail new=fail agree=yes
+case holdout-inv-1 kind=mutation old=fail new=fail agree=yes
+case void-inv-1 kind=mutation old=fail new=fail agree=yes
+case raw-inv-1 kind=mutation old=fail new=fail agree=yes
+case source-inv-1 kind=mutation old=fail new=fail agree=yes
+case sizes-inv-1 kind=mutation old=fail new=fail agree=yes
+case e43-dry-base kind=baseline old=pass new=pass agree=yes
+case dry-run-inv-1 kind=mutation old=fail new=fail agree=yes
+mutation run: OK cases=11
+mutation run: OK cases=43 entries=6

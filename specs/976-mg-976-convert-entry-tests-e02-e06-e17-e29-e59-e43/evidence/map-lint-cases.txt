@@ -1,4 +1,4 @@
-# MG-976 map-lint with -DCASES=test_eNN.mutation-cases.txt (tests/harness/mutation_driver.cmake; NEW_SOURCE = tests/r6/eNN/test_eNN*.cpp), 5717bf0f6
+# MG-976 map-lint with -DCASES=test_eNN.mutation-cases.txt (tests/harness/mutation_driver.cmake; NEW_SOURCE = tests/r6/eNN/test_eNN*.cpp), e6bf4484f
 test_e02: assertion map: OK rows=36 declared=36 
 test_e06: assertion map: OK rows=31 declared=31 
 test_e17: ERROR group calls: no inverted-condition case calls-inv-<n> in specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43/evidence/test_e17.mutation-cases.txt   assertion map: FAILED 1 defect(s) in 
