@@ -2,6 +2,8 @@
 
 **Planning candidate for independent Claude Desktop review | 2026-12-09 | round8/refactor**
 
+**Marked PM review of 7fb702fa3 and owner decisions OD-R8-10..13 (audit every test, pop first, drag deferred in favour of the existing REAPER automation, network utility deferred): §11.**
+
 **Integrated review revision.** Replaces the marked Claude review in [f0b371f6f897](https://github.com/Coastrnaut/MidiGenesis/commit/f0b371f6f8979f5f5d45645677bac7fb648f9ad9); its adopted A1–A6 are incorporated throughout. Proposed P1–P6 and additional product refinements remain recommendations for PM/owner review, not execution authority. Advanced documentation is cancelled; plain Markdown only.
 
 ## 1. Mission and governing decisions
@@ -1500,5 +1502,79 @@ Return APPROVE / APPROVE WITH REQUIRED CHANGES / REVISE, exact evidence and limi
 ### 10.3 Future implementation handoff (only after explicit approval)
 
 After actual X06 and owner authorization, PM reloads live refs, ledger, role rules, this reviewed plan and real Spec Kit workflow. Reconcile main only in isolated branch, allocate actual cohesive MG features with predecessor, scope, expected/negative independent cases, reviewer, parity or intentional behavior change, evidence and rollback. Full Spec Kit branch workflow and reachable historical citations before cleanup; no main push. Perform speed-first focused census/baseline, approved early F27 triage/replacements and target split, then full census/refactor seams and coherent subsystem slices with kit foundation, musical slices with actual MIDI, test/build/hybrid migration and independent oracles, full kit and security. Every feature handback records exact SHA, spec citation, actual commands/results/attempts/artifacts, reviewer, scope and limitations, unresolved blockers and rollback in existing ledger. No pass from proposed text. Respect tokens, no holdout or paid calls. Preliminary product qualification, late approved optional features, final engineering stabilization, final Markdown F43, final integration review and separate owner merge decision. Subsequent prospective study only with qualified release and separate protocol/cost authorization; continuous dev evaluation remains reusable, not perpetual freeze.
+
+## 11. Independent PM review of 7fb702fa3 and owner decisions (2026-12-09)
+
+**Marked review.** Claude PM review of `7fb702fa309f`, run with the §10.2 one-shot. Snapshot: round8/refactor `7fb702fa309f`, main `3190b5597e03` and research/paper `a3c34cad1c20`. This is source and document inspection only: no build, test run, DAW session or listening. Planning only: no implementation, MG IDs, paid calls, holdout access, deletion or main merge.
+
+**Verdict: APPROVE WITH REQUIRED CHANGES.** A1–A6 are integrated: speed first, path-to-label selection (R8F03-AC03/04 and R8F26-AC01..03 rewritten), corrected code facts, a separate paid-run program, the A5 pilot and nine briefs. ChatGPT's E15 finding is correct: the E15 family holds network-egress canaries and cannot be moved out as a block.
+
+### 11.1 Owner decisions (PM session, 2026-12-09 ~15:55 EST, verbatim)
+
+"i thought we did automated midi import with reaper scripts, audit every test, pop is fine, defer it, unless we can automatically import to reaper and use reaper scripting engine., confirm deferring network tools"
+
+| # | Decision | Effect on this plan |
+|---|---|---|
+| OD-R8-10 | **Audit every test** before any change to default-gate membership | §4.3 stands as ChatGPT wrote it: a test-by-test disposition (registration, command, assertions, fixtures, consumers, critical safety and mutation group, replacement, qualification trigger, reviewer) before any Tier A relabel. Claude's two-step proposal (a scheduled preset after a review per family) is withdrawn. E15 canaries stay in the default gate. |
+| OD-R8-11 | **Pop is the first end-to-end song path** | One genre goes through Spark → Explore → Develop → Arrange → Deliver, with REAPER import and owner listening, before widening to the other eight briefs. Pop tests the hook, verse/chorus contrast and the bass/kick pocket together. |
+| OD-R8-12 | **Defer custom drag-to-DAW**, "unless we can automatically import to reaper and use reaper scripting engine" | Drag is deferred. Automated REAPER import already exists (§11.2), so the REAPER route replaces drag: reuse the existing ReaScript for qualification first, then consider a user-facing "Open in REAPER" only as an optional later step. No Ableton equivalent is promised. |
+| OD-R8-13 | **Defer the optional network research utility (R8F38)** | R8F38 is deferred out of Round 8. Literature lookups stay manual. The handle is kept for traceability only. |
+
+### 11.2 Automated REAPER import already exists
+
+At main 3190b5597:
+- `cmake/owner/reaper_import.cmake` (MG-104/MG-295/MG-526, made native in MG-865) starts the owner's REAPER once, as `reaper -nosplash -new <script>`, with a job list.
+- `docs/lab/engineering/owner-tools/daw/reaper_import_check.lua` (ReaScript) imports each SMF through REAPER's own Insert Media path. It writes one JSON report per file of what REAPER actually holds (tracks, names, notes, positions in quarter notes and seconds), optionally renders through ReaSynth, then quits without saving.
+- `mg_repo_check daw-reaper-reports` (MG-862) compares the reports with the independent SMF reader, and CTest `governance.daw_reaper_reports` re-checks the committed reports without REAPER.
+- The guide `docs/lab/reference/guides/daw-compatibility.md` records a real run: REAPER 7.86 x64 portable (evaluation licence approved by the owner), 2026-12-01, 41 files imported twice. Its findings were fixed in SMF export version 2: stem track names, and REAPER shortening overlapping same-key notes.
+- One manual step remains. REAPER's multi-track MIDI import question (expand tracks, import tempo map, import markers) is answered once by the owner with "Don't ask again".
+- Ableton Live: the automated check was attempted on 2026-12-02 and not completed (blank screen capture; the control surface was never selected).
+
+Consequences:
+1. R8F22 and R8F41 qualify REAPER by **rerunning this existing automation** on the current export (SMF export version 3 and the producer song pack), not by building new tooling. Extend the script only for genuine gaps: section clips, markers and an edit/re-export/reimport check.
+2. Move the Lua script out of docs/ (R8F07 already does this for the Ableton script) and record it as a required host-script exception, like the Ableton one: ReaScript Lua, not Python.
+3. Ableton stays a manual operator task until its automated check is completed or formally dropped.
+4. "Open in REAPER" (launch REAPER and import the export pack with the same script) is the only drag-like feature in scope. It is optional, after preliminary qualification, and dropped if fragile.
+
+### 11.3 Required changes
+
+1. **Audit, wire and qualify existing code before building.** The plan names only `stems.json`; the code already has more. Each of R8F11/F17/F18/F19/F20/F22 starts with an audit of these modules and builds only the gaps.
+
+| Planned item | Already in the code |
+|---|---|
+| Producer song pack | MG-295 production MIDI folder (`src/export/production_midi.cpp`): song plus per-track files sharing the conductor, `stems.json`, a DAW checklist, articulation maps (`keyswitch-basic`, `cc-basic`) and controller lanes. Also `export_assistant` |
+| Register and space | MG-638 whole-mix register planner (`src/arrange/register_planner.cpp`) |
+| Arrange | `energy_curve`, `motif_lane`, `section_edit`, `template_alternative`, arrangement templates, `generators/song.cpp` |
+| Explore and audition | `variant_jobs` (`src/orchestration/variant_jobs.cpp:347`, regenerates on a copy), `compare_dock`, `candidate_decisions_panel`, `ab_audition`, FluidSynth preview |
+| Spark | `composer/quickstart.cpp` and 57 genre profiles |
+
+   Real gaps observed:
+   - section clips are not exported;
+   - REAPER has not been re-verified on SMF export version 3;
+   - kick patterns are fixed per style (`rhythm_arrangement.cpp`) and the bass does not follow them;
+   - some genre-profile promises (for example "laid-back bass behind the kick") may be descriptive text only, which the audit must check.
+
+2. **Pop end to end first** (OD-R8-11). §5.1.1's DEV-X1 to DEV-X3 run on the pop brief first, then the remaining eight.
+
+3. **Make the hook an explicit lever.** The owner's first priority is "musical coherence and memorable ideas", but §3.4 ranks motifs third and has no hook step. In Spark:
+   - generate a few short candidate hooks with existing melody/motif strategies;
+   - reject weak ones with simple checks on contour, rhythm and repetition;
+   - let the owner audition and keep one;
+   - develop the song from it (motif recurrence, §3.4 lever 3).
+   No new metric framework.
+
+4. **Fix the stale facts in §1.3.**
+   - Main's delta to 3190b5597 was reviewed: only freeze tooling (the VS make-program fallback and mg_qt_tests in the freeze) and documents changed.
+   - The variant-jobs path is `src/orchestration/variant_jobs.cpp:347`.
+   - Automated REAPER import exists and was run on 2026-12-01.
+
+5. **Stop growing the plan.** It went from 1,408 to 1,504 lines. The next revision cuts instead of adding; §9 can shrink to the alias table once features are allocated.
+
+### 11.4 Questions for ChatGPT
+
+1. Produce the per-test audit template for OD-R8-10 and apply it first to the slowest suites: research.r7_equiv_e15, r6_e15_entry_1..4, r6_e04, r7_runner_slim and temp_leak. Which tests in each are historical-only and which protect current safety?
+2. Scope the REAPER qualification on the existing script: what must the reports add for the producer song pack (section clips, markers, the edit/re-export/reimport round trip), and is "Open in REAPER" worth keeping?
+3. Define the pop end-to-end slice concretely: hook candidates, the first 8 bars, alternatives, the 80-bar form, bass/kick pocket, the export pack, the REAPER check and the owner listening session. What is the smallest version that proves the instrument is enjoyable?
+4. Turn §11.3 item 1 into an audit checklist per module, and say which planned work disappears if the modules already do it.
 
 End of planning candidate. No execution, spending, deletion, integration or publication authorized by this text.
