@@ -19,13 +19,13 @@
 
 ## Phase 4: User Story 2 - stale writes (P1)
 
-- [ ] T006 [US2] Write tests/ledger_cpp/r8/stale.cmake: hash H of a copy; writer 1 `set MG-1000 in_progress --note w1` with MG_LEDGER_EXPECT_SHA256=H succeeds; writer 2 `set MG-1001 in_progress` with H refused `stale ledger`, file bytes unchanged; retry with the new hash succeeds and keeps writer 1's note; malformed hash refused; MG_LEDGER_TEST_RACE_FROM planted race refused without a named hash
+- [ ] T006 [US2] Write tests/ledger_cpp/r8/stale.cmake: hash H of a copy; writer 1 `set MG-1000 in_progress --note w1` with MG_LEDGER_EXPECT_SHA256=H succeeds; writer 2 `set MG-1001 in_progress` with H refused `stale ledger`, file bytes unchanged; retry with the new hash succeeds and keeps writer 1's note; malformed hash refused; MG_LEDGER_TEST_RACE_FROM planted race refused without a named hash; `validate` with a wrong hash exits 0 and writes nothing (read-only edge case)
 - [ ] T007 [US2] Implement the refusal in tools/ledger/ledger.cpp: loadLedger remembers the SHA-256 per path; saveLedger compares the on-disk bytes with it and with MG_LEDGER_EXPECT_SHA256 ("64 hex", case-insensitive) before writing; MG_LEDGER_TEST_RACE_FROM copied over the ledger first (tests only); message `stale ledger: expected <h>, found <h>; reload and retry`
 
 ## Phase 5: User Story 4 - later-id ordering (P1)
 
-- [ ] T008 [US4] Write tests/ledger_cpp/r8/later_id.cmake: the live plan has 17 later-id ordering entries and each parses (ids listed); copy where MG-1005 is pending: `set MG-1004 pass` refused with `MG-1004: pass before later-id ordering predecessor MG-1005 passed`; `premerge check --branch HEAD --base HEAD --ledger <copy> --feature MG-1004` prints `ORDER MG-1004 MG-1005` and exits 1; with MG-1005 set pass in the copy both lines are gone; planted unknown ordering id and a cycle refused by validate
-- [ ] T009 [US4] Implement the validator rules in tools/ledger/validate.cpp (unknown, self, cycle through predecessor and ordering edges, pass before ordering predecessor) and the ORDER finding in tools/ledger/premerge.cpp for --feature ids
+- [ ] T008 [US4] Write tests/ledger_cpp/r8/later_id.cmake: the live plan has 17 later-id ordering entries and each parses (ids listed); copy where MG-1005 is pending: `set MG-1004 pass` refused with `MG-1004: pass before later-id ordering predecessor MG-1005 passed`; `premerge check --branch HEAD --base HEAD --ledger <copy> --feature MG-1004` prints `ORDER MG-1004 MG-1005` and exits 1; with MG-1005 set pass in the copy both lines are gone; planted unknown ordering id and a hard-edge cycle refused by validate; a soft edge whose predecessor already depends on the feature is accepted and not enforced (FR-016); `validate` on a copy of the live ledger passes with 16 enforced and 1 soft edge not enforced (SC-004)
+- [ ] T009 [US4] Implement the validator rules in tools/ledger/validate.cpp (unknown, self, cycle through predecessor and ordering edges, pass before ordering predecessor; soft edges per FR-016) and the ORDER finding in tools/ledger/premerge.cpp for --feature ids
 
 ## Phase 6: User Story 3 - status accounting (P2)
 
