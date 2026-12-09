@@ -25,7 +25,7 @@
 ## R4 Timing files
 - Decision: `--timing <config>=<file>`; `CTestCostData.txt` (lines `<name> <runs> <avg>` up to `---`) gives kind
   `running-average`; `LastTest.log` (`N/M Test: <name>` then `Test time = <s> sec`) gives `single-run`. Unknown format:
-  exit 2. A test absent from the file: `unknown`.
+  exit 2. A test absent from the file: `unknown`; no file for the configuration: `not-given`.
 - Rationale: both formats exist on this host today (planning note §2); no new samples (paid window).
 
 ## R5 Fingerprint
@@ -33,7 +33,8 @@
   placeholders so a checkout move does not change it.
 
 ## R6 Bounded inventory
-- Decision: iterative walk with `std::filesystem::directory_iterator` per directory; `symlink_status` checked before
+- Decision: a root that is itself a link or junction is `not-followed`; exclusion names compared ASCII
+  case-insensitively; iterative walk with `std::filesystem::directory_iterator` per directory; `symlink_status` checked before
   descent (`is_symlink`), and on Windows also `is_other`/reparse detection through `symlink_status` type (junctions
   report as `junction`/`not_found` on MSVC STL; anything not a plain directory or regular file is `not-followed`);
   excluded names tested before opening the directory; `directory_iterator` error_code failure records `inaccessible`.

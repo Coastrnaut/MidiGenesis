@@ -198,11 +198,15 @@ after the switch.
   Key Entities section, in a stable order (configuration, then test name), with a header line naming the schema
   `mg.test_census/1`.
 - **FR-003**: Each row MUST carry the registration chain (file:line, innermost first) resolved from the listing's
-  backtrace graph, with file paths root-relative.
+  backtrace graph, with file paths root-relative. "Files named" are the command arguments and ENVIRONMENT values (a
+  `-DNAME=value` or `NAME=value` token is split at the first `=`) that begin with the source root or the build root;
+  they are listed root-relative, in listing order, without checking that they exist.
 - **FR-004**: A test without a resolved command MUST appear with `unresolved` in the command column and be counted in
   the summary; no listing entry may be dropped.
 - **FR-005**: The census MUST derive a runner program key (script after `-P` for CMake, first non-option argument for
-  Python, else the executable file name without `.exe`) and group registrations by it into runner families.
+  Python, else the executable file name without `.exe`; for the runner hosts `mg_core_tests`, `mg_qt_tests` and
+  `mg_studio_tests` the key is the host plus its first argument, the hosted program) and group registrations of one
+  configuration with the same key into a runner family.
 - **FR-006**: The census MUST mark Python use when the command or environment names a Python interpreter or a `.py`
   file.
 - **FR-007**: Given timing files, the census MUST read per-test times from a CTest `LastTest.log` (kind
@@ -210,19 +214,24 @@ after the switch.
   otherwise the timing is `unknown`.
 - **FR-008**: The summary MUST report per configuration: registrations, runner families (count and largest), cases and
   assertions as `unknown` plus the number of rows with reviewed numbers, command-unresolved, only-in names, and a
-  sha256 digest of the sorted row keys.
-- **FR-009**: The census MUST refuse a duplicate test name within one configuration and report a duplicate label on
-  one test (exit 1).
+  sha256 digest of the sorted `config<TAB>name` keys of that configuration (one key per line, LF).
+- **FR-009**: The census MUST report a duplicate test name within one configuration and a duplicate label on one test
+  as defects (exit 1); the table, summary and scope log are still written so reviewers see the rows.
 - **FR-010**: With `--previous`, review columns MUST carry over only to rows whose fingerprint (sha256 of the fact
   columns named in Clarifications; timing, revision and review columns excluded) is unchanged; changed rows lose reviewer columns and are marked `needs-review=changed`; added and
-  removed names MUST be listed.
-- **FR-011**: The census MUST mark rows `needs-review` as `changed`, `added`, `uncertain` (unknown timing, unresolved
-  command or backtrace) or `critical` (a reviewer-set safety/mutation group); it MUST report a defect when a row has
+  removed names MUST be listed, computed only for configurations present in the current run (a previous
+  configuration not listed now is reported as `not-compared <config>`, never as all removed). A removed and an added
+  name of one configuration with the same resolved command (name-independent arguments equal) are listed as
+  `renamed-candidate <old> -> <new>`; both rows stay `added`/`removed` until a reviewer maps them.
+- **FR-011**: The census MUST mark rows `needs-review` as `changed`, `added`, `uncertain` (unresolved command,
+  unresolved backtrace, or a test absent from a timing file given for its configuration; with no timing file for a
+  configuration the timing kind is `not-given` and does not by itself make a row uncertain) or `critical` (a reviewer-set safety/mutation group); it MUST report a defect when a row has
   a disposition without reviewer 1, or is changed/critical/uncertain with a disposition but no reviewer 2. It MUST
   never write a reviewer name itself.
 - **FR-012**: With `--inventory-root <rel>` (repeatable), the census MUST walk only those roots inside the checkout,
   never follow links or reparse points, never descend into the excluded names (Clarifications: `.git`, `.claude`,
-  `build`, `node_modules`, `r6-holdout*`, root `out`), record
+  `build`, `node_modules`, `r6-holdout*`, root `out`; ASCII case-insensitive), treat a root that is itself a link or
+  junction as `not-followed` and walk nothing below it, record
   inaccessible directories without reading them, and write every exclusion, non-followed link and inaccessible path
   to the scope log.
 - **FR-013**: A root outside the checkout (absolute elsewhere or containing `..`) MUST be refused with exit 2.
@@ -231,7 +240,11 @@ after the switch.
 - **FR-015**: The census MUST have planted self-test cases for every refusal and marking above, runnable with
   `--self-test`, and a CTest registration that runs the self-test plus one census of the configured build's own
   listing (listing written by the driver, no test executed).
-- **FR-016**: Output MUST be deterministic: same inputs give byte-identical table, summary and scope log.
+- **FR-016**: Output MUST be deterministic: same inputs give byte-identical table, summary and scope log. Rows are
+  sorted by configuration then name (byte order); list values keep the listing's order; every summary name list and
+  the scope log entries are sorted (byte order).
+- **FR-017**: No output may contain the source root, build root or user home path: they are replaced by `<src>`,
+  `<build>` and `<home>` (backslashes normalised to `/`, ASCII case-insensitive prefix match).
 
 ### Key Entities
 
@@ -239,7 +252,7 @@ after the switch.
 - **Census row** (schema `mg.test_census/1`, columns in order): revision, config, platform, name, registration,
   command, runner, family_size, labels, run_serial, processors, timeout, resource_lock, fixtures_setup,
   fixtures_required, fixtures_cleanup, depends, pass_regex, fail_regex, skip_regex, skip_return_code, disabled,
-  will_fail, environment_files, files_named, python, timing_s, timing_kind, timing_source, fingerprint, needs_review,
+  will_fail, working_directory, skip_reason, other_properties, environment_files, files_named, python, timing_s, timing_kind, timing_source, fingerprint, needs_review,
   cases, assertions, subject, consumers, safety_group, disposition, replacement, trigger, last_proof, reviewer_1,
   reviewer_2, reason.
 - **Summary**: per-configuration counts, families, unknowns, only-in names, added/removed/changed names and digest.
@@ -268,6 +281,8 @@ after the switch.
   `--out` points and commits no census data.
 - The CMake file-API codemodel (runner program to sources) is optional and may be added by MG-1006's dependency graph;
   this feature records the runner key only.
+- Unlisted properties (any property without its own column, e.g. ENVIRONMENT_MODIFICATION) go to `other_properties`
+  as `NAME=value` pairs, so no listed fact is dropped.
 - Timing files are read as found; this feature takes no timing sample (paid window rule: no timing measurements until
   Sat Dec 12 23:59 EST).
 - Sign-off happens later under Q-R8-2 by people; this feature only provides columns and markings.

@@ -11,46 +11,52 @@ shared reader swap
 
 ## Requirement Completeness
 
-- [ ] CHK001 Is a "registration" defined distinctly from a "case" and an "assertion", with the source of each count stated? [Completeness, Spec US2, FR-008]
-- [ ] CHK002 Does the row schema give every property CTest can report a column, or a catch-all, so no listed fact is dropped? [Completeness, Spec Key Entities]
-- [ ] CHK003 Is "files named" defined (which command and environment tokens count as a file)? [Gap, Spec FR-003]
-- [ ] CHK004 Is the output still written when defects are found, so reviewers see the defective rows? [Gap, Spec FR-009]
-- [ ] CHK005 Are renamed registrations (OD-R8-15) covered, not only added and removed? [Gap, Spec FR-010]
-- [ ] CHK006 Is the path placeholder rule (no home or checkout path in output) a numbered requirement, not only an edge case? [Completeness, Spec Edge Cases]
+- [x] CHK001 Is a "registration" defined distinctly from a "case" and an "assertion", with the source of each count stated? [Completeness, Spec US2, FR-008]
+- [x] CHK002 Does the row schema give every property CTest can report a column, or a catch-all, so no listed fact is dropped? [Completeness, Spec Key Entities]
+- [x] CHK003 Is "files named" defined (which command and environment tokens count as a file)? [Gap, Spec FR-003]
+- [x] CHK004 Is the output still written when defects are found, so reviewers see the defective rows? [Gap, Spec FR-009]
+- [x] CHK005 Are renamed registrations (OD-R8-15) covered, not only added and removed? [Gap, Spec FR-010]
+- [x] CHK006 Is the path placeholder rule (no home or checkout path in output) a numbered requirement, not only an edge case? [Completeness, Spec Edge Cases]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is "uncertain" defined so that it does not mark every row when no timing file is supplied at all? [Clarity, Spec FR-011]
-- [ ] CHK008 Is the runner key rule unambiguous for runner hosts that run many programs (mg_core_tests and peers)? [Clarity, Spec FR-005]
-- [ ] CHK009 Is the digest input (which keys, which order) defined precisely? [Clarity, Spec FR-008]
-- [ ] CHK010 Are the excluded directory names matched case-insensitively on case-insensitive file systems? [Ambiguity, Spec FR-012]
+- [x] CHK007 Is "uncertain" defined so that it does not mark every row when no timing file is supplied at all? [Clarity, Spec FR-011]
+- [x] CHK008 Is the runner key rule unambiguous for runner hosts that run many programs (mg_core_tests and peers)? [Clarity, Spec FR-005]
+- [x] CHK009 Is the digest input (which keys, which order) defined precisely? [Clarity, Spec FR-008]
+- [x] CHK010 Are the excluded directory names matched case-insensitively on case-insensitive file systems? [Ambiguity, Spec FR-012]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Do the runner family definitions agree between spec FR-005 and plan research R3? [Consistency]
-- [ ] CHK012 Are exit codes for duplicate name, duplicate label and missing reviewer consistent between US2/US3, FR-009/FR-011 and the contract? [Consistency, Contract]
-- [ ] CHK013 Is the "critical" source consistent between Clarifications and FR-011? [Consistency]
+- [x] CHK011 Do the runner family definitions agree between spec FR-005 and plan research R3? [Consistency]
+- [x] CHK012 Are exit codes for duplicate name, duplicate label and missing reviewer consistent between US2/US3, FR-009/FR-011 and the contract? [Consistency, Contract]
+- [x] CHK013 Is the "critical" source consistent between Clarifications and FR-011? [Consistency]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK014 Is the behaviour defined for a previous census holding configurations that the current run does not list? [Edge Case, Gap]
-- [ ] CHK015 Is the behaviour defined when an inventory root itself is a link or junction? [Edge Case, Gap]
-- [ ] CHK016 Are empty listings, non-json-v1 listings and unknown timing formats covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK017 Are inaccessible directories recorded without any read below them, as R8F05-AC05 requires? [Coverage, Spec FR-012]
+- [x] CHK014 Is the behaviour defined for a previous census holding configurations that the current run does not list? [Edge Case, Gap]
+- [x] CHK015 Is the behaviour defined when an inventory root itself is a link or junction? [Edge Case, Gap]
+- [x] CHK016 Are empty listings, non-json-v1 listings and unknown timing formats covered? [Edge Case, Spec Edge Cases]
+- [x] CHK017 Are inaccessible directories recorded without any read below them, as R8F05-AC05 requires? [Coverage, Spec FR-012]
 
 ## Non-Functional Requirements
 
-- [ ] CHK018 Is determinism specified for row order, list-value order and summary list order? [Clarity, Spec FR-016]
-- [ ] CHK019 Is the no-process, no-network and no-test-execution constraint stated for both the tool and its CTest driver? [Completeness, Spec FR-001, FR-015]
-- [ ] CHK020 Is the paid-window rule (no timing measurement) stated? [Assumption]
+- [x] CHK018 Is determinism specified for row order, list-value order and summary list order? [Clarity, Spec FR-016]
+- [x] CHK019 Is the no-process, no-network and no-test-execution constraint stated for both the tool and its CTest driver? [Completeness, Spec FR-001, FR-015]
+- [x] CHK020 Is the paid-window rule (no timing measurement) stated? [Assumption]
 
 ## Acceptance Criteria Quality and Traceability
 
-- [ ] CHK021 Are R8F05-AC02 and R8F05-AC05 each traced to stories, requirements and a measurable success criterion? [Traceability]
-- [ ] CHK022 Is "unchanged verdict" for the reader swap measurable (named self-tests and CTest names)? [Measurability, Spec US5, SC-005]
-- [ ] CHK023 Is it stated that the tool never writes a reviewer name or a case/assertion count itself? [Completeness, Spec FR-011, SC-004]
+- [x] CHK021 Are R8F05-AC02 and R8F05-AC05 each traced to stories, requirements and a measurable success criterion? [Traceability]
+- [x] CHK022 Is "unchanged verdict" for the reader swap measurable (named self-tests and CTest names)? [Measurability, Spec US5, SC-005]
+- [x] CHK023 Is it stated that the tool never writes a reviewer name or a case/assertion count itself? [Completeness, Spec FR-011, SC-004]
 
 ## Notes
 
 - Evaluated by the feature agent right after generation (lead rule: checklists reviewed before analyze); fixes listed
   below.
+- Review 2026-12-09 (feature agent): 12 items passed as written (CHK001, 009 partly, 012, 013, 016, 017, 019-023).
+  Fixed in spec/plan before ticking: CHK002 (working_directory, skip_reason, other_properties columns), CHK003 (files
+  named defined in FR-003), CHK004 (FR-009 output still written), CHK005 and CHK014 (FR-010 renamed-candidate,
+  not-compared), CHK006 (FR-017 placeholders), CHK007 (FR-011 uncertain vs `not-given`), CHK008 and CHK011 (FR-005
+  runner hosts, same rule as research R3), CHK009 (FR-008 digest input), CHK010 and CHK015 (FR-012 case-insensitive
+  names, link root not followed), CHK018 (FR-016 orders). 23/23 ticked.

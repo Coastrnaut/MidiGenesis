@@ -8,10 +8,12 @@
 Columns in order (tab separated; `\t`, `\n`, `\\` escaped; list values joined by `;`; empty = not set):
 revision, config, platform, name, registration, command, runner, family_size, labels, run_serial, processors,
 timeout, resource_lock, fixtures_setup, fixtures_required, fixtures_cleanup, depends, pass_regex, fail_regex,
-skip_regex, skip_return_code, disabled, will_fail, environment_files, files_named, python, timing_s, timing_kind,
+skip_regex, skip_return_code, disabled, will_fail, working_directory, skip_reason, other_properties, environment_files, files_named, python, timing_s, timing_kind,
 timing_source, fingerprint, needs_review, cases, assertions, subject, consumers, safety_group, disposition,
 replacement, trigger, last_proof, reviewer_1, reviewer_2, reason.
 - Key: (config, name), unique per run (duplicate name in one listing: defect, exit 1).
+- other_properties: `NAME=value` pairs (sorted by name) for every property without its own column.
+- timing_kind: `single-run`, `running-average`, `unknown` (file given, test absent) or `not-given`.
 - fingerprint: research R5. needs_review: `;`-joined subset of `added`, `changed`, `uncertain`, `critical`, empty when
   none.
 - Review columns (cases .. reason) are copied from `--previous` only when the fingerprint is unchanged; never written
@@ -20,7 +22,7 @@ replacement, trigger, last_proof, reviewer_1, reviewer_2, reason.
 ## Summary (`summary.txt`)
 Per config: `config=<c> registrations=<n> families=<f> largest-family=<key>:<size> cases=unknown assertions=unknown
 cases-reviewed=<k> command-unresolved=<u> uncertain=<x> digest=<sha256 of sorted "config\tname" keys>`; then
-`only-in <config>: <names>`, `added:`, `removed:`, `changed:` lists, `unreferenced-registration-files:` and the final
+`only-in <config>: <names>`, `added:`, `removed:`, `changed:`, `renamed-candidate` and `not-compared` lists, `unreferenced-registration-files:` and the final
 line `test census: OK rows=<N> configs=<C>` or `test census: DEFECTS <d>`.
 
 ## ScopeLog (`scope.log`)
