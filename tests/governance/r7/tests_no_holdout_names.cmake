@@ -1,7 +1,8 @@
 # MG-966 (Round 7 HA) governance.r7_tests_no_holdout_names (cmake -P; equivalence-checklist.md 6.5).
 # Converted tests use dev, synthetic and planted inputs only. This check reads every mg_r7_converted_test() call in
 # tests/**/*.cmake and tests/**/CMakeLists.txt and scans the files it names (SOURCES, SCRIPT, every file under its
-# FIXTURES folders), the CMake file holding the call, and every file under tests/harness/, and fails on any reference
+# FIXTURES folders, and of a <folder>.tar.gz beside one, extracted into WORK), the CMake file holding the call, and
+# every file under tests/harness/, and fails on any reference
 # to the sealed holdout folder or its backup folder. The two name patterns are built from pieces below, and the
 # self-test plantings are written at run time into WORK, so no committed file names either folder. Nothing under out/
 # is opened, listed or hashed.
@@ -98,6 +99,16 @@ function(registration_files files_var)
                     if(IS_DIRECTORY "${_cand}")
                         file(GLOB_RECURSE _fx LIST_DIRECTORIES false "${_cand}/*")
                         list(APPEND _files ${_fx})
+                        # A packed recorded folder (owner 2026-12-09): <folder>.tar.gz holds the files beside the
+                        # plain manifest; its contents are extracted into WORK and scanned too.
+                        if(EXISTS "${_cand}.tar.gz")
+                            string(SHA1 _ak "${_cand}")
+                            set(_ad "${WORK}/archives/${_ak}")
+                            file(REMOVE_RECURSE "${_ad}")
+                            file(ARCHIVE_EXTRACT INPUT "${_cand}.tar.gz" DESTINATION "${_ad}")
+                            file(GLOB_RECURSE _ax LIST_DIRECTORIES false "${_ad}/*")
+                            list(APPEND _files ${_ax})
+                        endif()
                         break()
                     elseif(EXISTS "${_cand}")
                         get_filename_component(_a "${_cand}" ABSOLUTE)

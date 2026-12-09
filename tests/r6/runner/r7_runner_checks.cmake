@@ -23,7 +23,7 @@ mg_r7_converted_test(
     OLD_HARNESS none)
 add_test(NAME governance.r7_recorded_inputs_no_peek COMMAND mg_core_tests r7_recorded_inputs_no_peek
          --repo "${PROJECT_SOURCE_DIR}" --git "${_mg_r6_git}" --work "${CMAKE_CURRENT_BINARY_DIR}/r7_recorded_inputs_no_peek"
-         --evidence "$<TARGET_FILE:mg_evidence>")
+         --evidence "$<TARGET_FILE:mg_evidence>" --cmake "${CMAKE_COMMAND}")
 set_tests_properties(governance.r7_recorded_inputs_no_peek PROPERTIES LABELS governance TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r7_recorded_inputs_no_peek: OK")
 
@@ -33,6 +33,14 @@ add_test(NAME governance.r7_fixture_regeneration COMMAND ${CMAKE_COMMAND} "-DROO
          -P "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixture_regeneration.cmake")
 set_tests_properties(governance.r7_fixture_regeneration PROPERTIES LABELS governance TIMEOUT 600
                      PASS_REGULAR_EXPRESSION "r7_fixture_regeneration: OK")
+
+# Owner 2026-12-09 ("Repack before the gate"): the recorded-input archives of the fixture-fed entry tests, their listed
+# sha256 and size, and the configure-time extraction's refusals (tampered archive, destination outside the build tree).
+mg_r7_converted_test(NAME governance.r7_recorded_archives SCRIPT tests/r6/r7/recorded_archives_check.cmake ALLOW_INCLUDES ALLOW_LINKS OLD_HARNESS none)
+add_test(NAME governance.r7_recorded_archives COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
+         "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/r7_recorded_archives" -P "${PROJECT_SOURCE_DIR}/tests/r6/r7/recorded_archives_check.cmake")
+set_tests_properties(governance.r7_recorded_archives PROPERTIES LABELS governance TIMEOUT 300
+                     PASS_REGULAR_EXPRESSION "r7_recorded_archives: OK")
 
 mg_r7_converted_test(NAME governance.r7_residual_python SCRIPT tests/r6/runner/residual_python.cmake ALLOW_INCLUDES ALLOW_LINKS OLD_HARNESS none)
 add_test(NAME governance.r7_residual_python COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"

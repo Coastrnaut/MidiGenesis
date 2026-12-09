@@ -1,14 +1,15 @@
 // MG-978/MG-979 (Round 7 HD): shared code of the fixture-fed entry tests (tests/r6/eNN/test_eNN.cpp).
 //
-// A converted entry test builds run folders from committed recorded inputs (tests/r6/eNN/recorded/: cases/<case>.json,
-// blobs/, manifest.json), runs `mg_evidence entry analyze` (and `entry step`, `entry describe`, `run step call-log`) as
+// A converted entry test builds run folders from committed recorded inputs (tests/r6/eNN/recorded.tar.gz:
+// cases/<case>.json, blobs/, roots/, extracted at configure time into the build tree with
+// tests/r6/eNN/recorded/manifest.json beside them; see recordedRoot()), runs `mg_evidence entry analyze` (and `entry step`, `entry describe`, `run step call-log`) as
 // a subprocess and checks the envelope against hand-written constants. No studio process runs. The MG-975 kit plants
 // (tests/r6/r7/planted-fixture-kit.json) are applied to a built folder: an unlisted file, a hash mismatch, another run
 // id, a missing file, no listing, an extra and a reordered call, a missing required key.
 //
 // Case file (schema mg.r7.entry_case/1): {entry, case, origin, args, overrides, captured_exit, [base, remove], files}.
-// Each file row names its run-folder path and one source: `blob` (tests/r6/eNN/recorded/blobs/<name>), `src` (a
-// tracked repository file, development input) or `index` (the recorded/index.jsonl blob whose sha256 fields are
+// Each file row names its run-folder path and one source: `blob` (blobs/<name> of the entry's recorded archive),
+// `src` (a tracked repository file, development input, see srcFile()) or `index` (the recorded/index.jsonl blob whose sha256 fields are
 // blank: they are filled from the written bytes, as the runner lists every recorded file). Text blobs carry @RUN@,
 // @WORK@ and @SRC@ for the run folder, its parent and the source root. A case with `base` takes the base's rows,
 // drops `remove` and replaces or adds its own rows.
@@ -48,8 +49,18 @@ struct Args {
     std::string error;
 };
 
-// --evidence EXE --src DIR --work DIR [--python EXE] [--recorded DIR]
+// --evidence EXE --src DIR --work DIR [--python EXE] [--recorded DIR | --recorded-root DIR]
+// recorded defaults to <recorded root>/<entry folder>; the recorded root defaults to recordedRoot().
 Args parseArgs(int argc, char** argv, const std::string& entryFolder);
+
+// The build-tree folder holding each entry's extracted recorded inputs (CMAKE_BINARY_DIR/r6-recorded, one eNN folder
+// per tests/r6/eNN/recorded.tar.gz plus its recorded/manifest.json; tests/r6/r7/recorded_archives.cmake extracts them
+// at configure time after checking the archive's sha256 against tests/r6/recorded-archives.json).
+fs::path recordedRoot();
+
+// A case or root row's `src` file: the repository file a.src/<rel>, except a recorded file of an entry
+// (tests/r6/eNN/recorded/<file> other than manifest.json), read from that entry's extracted folder beside a.recorded.
+fs::path srcFile(const Args& a, const std::string& rel);
 
 // Removes the scratch folder when the test ends (governance.temp_leak).
 class Work {
