@@ -32,6 +32,11 @@ final song) on the newest Opus, from the copied build:
   run from the price table; nothing sent). A batch starts only when its worst case fits the share's remainder.
 - `--keep-copy` writes every kept song (.mid and its plan .mgl) with index.csv (path, sha256, brief_id, arm,
   engine_seed, model_id, cost_usd, plan sha256) and re-verifies every sha256 (exit 4 on a mismatch).
+- Per song, in the batch notes next to index.csv: the frozen build's sha (d477a5040, or the freeze commit), the
+  sha256 of the copied real_validation binary (mg_qt_tests.exe, which hosts it), and the exact model id the API
+  returned (`model_id_used`), never only "newest Opus".
+- TEMP, TMP and every work folder for these runs lie outside every repository (C:/GIT/MidiGenesis-tmp and
+  out/midi-for-ableton under it or a folder outside the checkout), as for the research runs.
 - Outputs stay under out/ (gitignored). The sha256 index goes to MidiGenesis-out after the runs (OD-R8-2); only the
   paths and hashes are committed here.
 - Briefs: original one-sentence texts for the five existing genre fixtures (tests/fixtures/mgl/genres): lofi hip-hop
@@ -64,5 +69,7 @@ final song) on the newest Opus, from the copied build:
 - Lane time, not money, is the likely limit: at about 5-15 min per song in one lane, 400 USD (several hundred songs)
   does not fit before Sat 23:59 if research also needs the lane. Unspent engineering money lapses when the keys expire,
   unless the owner moves it (an owner decision).
-- Albums: `aisong` makes single songs. Album runs (`production`, the MG-642 S0-S8 stages with an album bible) are a
-  second step after the pilot, if lane time allows.
+- Albums (owner 2026-12-07 "full songs and albums"; PM 2026-12-09): after the pilot, if the cost per song allows,
+  at least one small album batch, a few connected songs with one album bible, through the existing `real_validation
+  production` path (the MG-642 S0-S8 stages with an album bible). No new code. Its size goes in the Thursday-morning
+  report.
