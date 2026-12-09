@@ -53,6 +53,10 @@ std::optional<std::string> tempInsideRepository(const fs::path& root);
 // A registered run's driving tree: HEAD, status and the safeguard 2 listing, read only when root is its own
 // repository (otherwise no git command runs: rc -1 / -2 and the reason, refused as dirty_tree)
 PreflightOptions::Tree readRegisteredTree(const fs::path& root);
+// A dry run's driving tree: HEAD and status, read only when root is its own repository (MG-769 amendment 001, research
+// certificate B: E90's clean value never comes from an enclosing checkout); otherwise rc -1 for both and no other git
+// command, so the tree reads "not a git tree" with no commit
+PreflightOptions::Tree readDryTree(const fs::path& root);
 
 // The preflight report (schema mg.evidence.preflight/1); exit 0 pass, 7 refused. Usage errors and an unreadable
 // experiments file throw EvidenceError (2, 3).

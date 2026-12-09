@@ -264,18 +264,9 @@ Outcome runEntryCommand(const Args& a) {
         throw EvidenceError(kExitUsage, "evidence.usage.entry", "entry " + eid + " is not registered in " + std::string(kExperimentsFile));
     const std::string number = eid.substr(1), nn = nn2(number);
     // the driving tree's state before writing anything
-    // (a registered run reads it only when --root is its own repository: MG-769 amendment 001, FZ-02 safeguard 2)
-    PreflightOptions::Tree tree;
-    if (registered) {
-        tree = readRegisteredTree(root);
-    } else {
-        const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-        const ProcResult status = runGit(root, {"status", "--porcelain"});
-        tree.headRc = head.rc;
-        tree.headOut = head.out;
-        tree.statusRc = status.rc;
-        tree.statusOut = status.out;
-    }
+    // (read only when --root is its own repository, registered or dry: MG-769 amendment 001, FZ-02 safeguard 2 and
+    // research certificate B)
+    const PreflightOptions::Tree tree = registered ? readRegisteredTree(root) : readDryTree(root);
     const std::optional<std::string> drivingCommit = tree.headRc == 0 ? std::optional<std::string>(strip(tree.headOut)) : std::nullopt;
     const bool drivingClean = tree.statusRc == 0 && strip(tree.statusOut).empty();
     fs::path out;

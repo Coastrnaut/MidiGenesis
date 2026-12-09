@@ -326,6 +326,21 @@ PreflightOptions::Tree readRegisteredTree(const fs::path& root) {
     return t;
 }
 
+PreflightOptions::Tree readDryTree(const fs::path& root) {
+    PreflightOptions::Tree t;
+    if (notOwnGitTree(root)) {  // never read an enclosing checkout
+        t.headRc = t.statusRc = -1;
+        return t;
+    }
+    const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
+    const ProcResult status = runGit(root, {"status", "--porcelain"});
+    t.headRc = head.rc;
+    t.headOut = head.out;
+    t.statusRc = status.rc;
+    t.statusOut = status.out;
+    return t;
+}
+
 Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     const std::string eid = upper(o.entry);
     if (!entryIdOk(eid))
@@ -346,12 +361,7 @@ Preflight runPreflight(const fs::path& root, const PreflightOptions& o) {
     } else if (registered) {
         t = readRegisteredTree(root);
     } else {
-        const ProcResult head = runGit(root, {"rev-parse", "HEAD"});
-        const ProcResult status = runGit(root, {"status", "--porcelain"});
-        t.headRc = head.rc;
-        t.headOut = head.out;
-        t.statusRc = status.rc;
-        t.statusOut = status.out;
+        t = readDryTree(root);
     }
     const std::optional<std::string> commit = t.headRc == 0 ? std::optional<std::string>(strip(t.headOut)) : std::nullopt;
     const bool clean = t.statusRc == 0 && strip(t.statusOut).empty();
