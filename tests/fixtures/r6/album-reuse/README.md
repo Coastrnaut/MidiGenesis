@@ -1,4 +1,4 @@
-# E32 album fixtures (chore C59; MG-792, R6-105)
+# E32 album fixtures (chores C59 and C59b; MG-792, R6-105)
 
 Owner decision 2026-12-08 (option A): E32's two registered input fixtures, the route items `REUSE_PAIRS` and
 `ALBUM_BRIEFS` of `tools/evidence/entries/e32.cpp`, are made by a documented, deterministic generator before the
@@ -6,8 +6,11 @@ candidate SHA. This folder holds the reuse pairs; `../album-briefs/` holds the p
 
 Every `.json` file in both folders is written by `mg_evidence fixtures e32 --root <repository root>` (source
 `tools/evidence/fixtures_e32.cpp`). Do not edit them by hand. `mg_evidence fixtures e32 --root <root> --check` rebuilds
-them in memory and compares them byte for byte (CTest `research.r6_e32_fixtures`, which also plants a one-byte change,
-a changed brief and an extra file and expects each to be caught). `MANIFEST.json` lists the sha256 and size of every
+them in memory and compares them byte for byte. CTest `research.r6_e32_fixtures` also checks that every source song
+equals its registered bytes, that every derived song is its original plus exactly one PATCH line, and that versions 1
+and 2 start at different bars; it checks the counts and that the reuse pairs are distinct. It plants a one-byte change,
+a changed brief, an extra file, a missing manifest and a derived song with a second statement, and expects each to be
+caught. `MANIFEST.json` lists the sha256 and size of every
 generated file (pinned as class `determinism` in `tests/fixtures/pins-manifest.json`).
 
 ## Contract (derived from the frozen E32 entry and how E32 reads the files)
@@ -29,28 +32,55 @@ motifs) and unrelated pairs"; part 2: "E31 arm-A albums rerun with the guard off
 
 ## Rules
 
-Inputs read: the 24 file names `tests/fixtures/r6/main/songs/main-01.mgl` .. `main-24.mgl` (the pairs use only the
-identifiers), and for the briefs each song's bytes, copied into the plan unchanged, plus its `KEY` and `TEMPO` lines.
-Nothing else is read. No guard, screen, duplicate, metric or analysis output is read, no studio command runs, and the
-holdout is never touched.
+Inputs read: the 24 file names `tests/fixtures/r6/main/songs/main-01.mgl` .. `main-24.mgl`; for the derived songs each
+song's `TRACK` (name and `ROLE`), `SECTION` (bar count) and `METER` lines plus its bytes (copied unchanged); for the
+briefs each song's bytes plus its `KEY` and `TEMPO` lines. Each derived song is parsed and compiled (seed 20261203, the
+compile seed of `album add-track --song`) for success only. Nothing else is read: no guard, screen, duplicate, metric
+or analysis output, no studio command, never the holdout. The registered songs are never changed.
 
 Seeds (20261203 family, Python `random.Random` draws through `mg::xstats::PyRandom`):
 
 - 20261203: the E04 folds, `random.Random(20261203).shuffle(["main-01", ..., "main-24"])`, first 12 = fold A, each fold
   sorted. Fold A = main-01, 04, 07, 08, 13, 15, 16, 17, 18, 19, 20, 22; fold B = main-02, 03, 05, 06, 09, 10, 11, 12,
   14, 21, 23, 24.
-- 20261206: the pair draws, one `rng = random.Random(20261206)` for both folds (fold A first). This is the first family
-  seed that none of E32's other constants uses (plant seeds 20261203/4, album seeds 20261203..05).
+- 20261206: the pair draws, one `rng = random.Random(20261206)` for both folds (fold A first).
+- 20261207 (C59b, research ruling 2026-12-08): the insertion draws of the derived songs, one `random.Random(20261207)`
+  for all songs.
+
+Derived reuse songs (`songs/main-NN.reuse-1.mgl`, `songs/main-NN.reuse-2.mgl`, 48 files), per song main-01..main-24
+in order, version 1 then version 2, with `srng = random.Random(20261207)`:
+
+1. `tracks` = the song's TRACK names in file order, without the tracks whose line says `ROLE DRUMS` or `ROLE
+   PERCUSSION` (an unpitched track cannot state a motif); `bars` = the sum of its SECTION bar counts; the meter n/d.
+2. The RIFF (`MOTIF G3 R G3 A3 B3 A3 G3 D3; RHYTHM` eight 1/8) takes `span = ceil(8 / (8n/d))` bars (1 in 4/4, 2 in
+   3/4 and 6/8).
+3. Draw `track = srng.choice(tracks)`, then `start = srng.randrange(1, bars - span + 2)`. Version 2 draws again while
+   its `start` equals version 1's, so the two versions sit at different start bars.
+4. The derived song is the original bytes followed by one line:
+   `PATCH TRACK <track> BARS <start>..<start+span-1> { NOTE <pitch> AT BAR <b> BEAT <beat> LENGTH 1/8; ... }`, with the
+   seven RIFF notes (the rest is skipped) at eighth k (0..7) from the downbeat of `start`: bar `start + k // (8n/d)`,
+   beat `1 + (k % (8n/d)) * d / 8` in the meter's beat unit (the denominator note), as a reduced fraction. The notes
+   keep the motif's own pitches (no transposition), velocity default.
+5. The derived text is parsed and compiled. If the compiler refuses it, the draw is discarded and step 3 is drawn
+   again (counted as `compile_redraws`). Only the success bit is read. On these songs every refusal was
+   `mgl.patch.overlap`: a RIFF note at the same pitch and time as a note the track already plays, which MIDI cannot hold.
+   That code was looked at once, while writing this rule, and never by the generator. This run made 8 redraws.
+
+`pairs.json` lists every insertion (`derived_songs.insertions`: song, version, track, start bar, span, statement).
 
 Pairs, per fold in the order A then B:
 
 1. `base` = every unordered pair (x, y), x < y, of the fold's songs in sorted order, minus the related-by-construction
    pairs (main-02 with main-03 in fold B, main-13 with main-15 in fold A): 65 per fold.
-2. `rep = sorted(rng.sample(range(65), 35))`, then `un = sorted(rng.sample(range(65), 20))`.
-3. Reuse (100 per fold, 200 in total): `reuse-<fold>-000` .. `-064` are `base` in order (a = x, b = y);
-   `reuse-<fold>-065` .. `-099` are `base[r]` for r in `rep` with a and b swapped. Album `bible.json`.
-4. Unrelated (20 per fold, 40 in total): `unrel-<fold>-000` .. `-019` are `base[r]` for r in `un` (a = x, b = y).
-   Album `none.json`.
+2. `cand` = for each `base` pair in order, for i in (1, 2), for j in (1, 2): (x version i, y version j). That gives 260
+   per fold.
+3. `ru = sorted(rng.sample(range(260), 100))` (without replacement, so no pair is repeated and none is a swap of
+   another), then `un = sorted(rng.sample(range(65), 20))`.
+4. Reuse (100 per fold, 200 in total): `reuse-<fold>-000` .. `-099` are `cand[r]` for r in `ru`. Album `bible.json`.
+   Each song carries the bible RIFF exactly once.
+5. Unrelated (20 per fold, 40 in total): `unrel-<fold>-000` .. `-019` are `base[r]` for r in `un`, using the ORIGINAL
+   songs. Album `none.json`. The count 20 is a construction choice made before any run: the entry names no count,
+   and 20 is the research.r6_e32 simulator's count.
 
 Both songs of every pair are in the same fold, so no pair of a test fold enters the other fold's calibration.
 
@@ -71,12 +101,11 @@ Bytes: `json.dumps(value, indent=2, sort_keys=True) + "\n"` (ASCII, LF), stored 
 
 ## Limitations (for the research review)
 
-- The R6-004 songs declare no shared motif, and the generator may not change or plant songs. So an intended-reuse
-  pair is two independent fold songs in an album that declares a bible motif. The songs do not carry that motif
-  (main-04's RIFF is the motif, so only pairs with main-04 contain it, on one side). "Sharing only bible motifs"
-  therefore holds only in the weak sense that the pair shares no planted material. A reuse pair and an unrelated
-  pair over the same songs differ only in the declared bible.
-- 12 songs give 65 distinct song pairs per fold, so 35 of the 100 reuse pairs per fold repeat a song pair, with a and b
-  swapped. These repeats are not independent observations for the false-flag Wilson interval.
-- In the briefs, main-06 (A mixolydian) and main-11 (E dorian) get the track key "C major". This is E31's own
-  fallback, kept so that the briefs are E31's arm-A briefs.
+- Superseded by C59b: in C59, reuse pairs were the original songs under a declared bible, with 35 a/b-swapped repeats
+  per fold. Reuse pairs are now derived songs that each state the RIFF once, drawn without replacement.
+- The 100 reuse pairs per fold cover 56 distinct song pairs (several version combinations of one song pair). Pairs
+  that share a song are not independent observations for the false-flag Wilson interval.
+- The RIFF is stated at its own pitches (G3..D3) whatever the song's key, so it may clash with the song's harmony.
+  It is a planted occurrence, not an arrangement.
+- In the briefs, main-06 (A mixolydian) and main-11 (E dorian) get the track key "C major". This follows E31's own
+  fallback (KEY regex `_(MAJOR|MINOR)` only), kept so that the briefs are exactly E31's arm-A briefs.

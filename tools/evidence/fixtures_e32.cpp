@@ -1,17 +1,21 @@
-// `mg_evidence fixtures e32 [--root DIR] [--out DIR] [--check]` (chore C59, owner option A 2026-12-08): the generator of
-// E32's two registered input fixtures (MG-792, R6-105), the route items of tools/evidence/entries/e32.cpp:
+// `mg_evidence fixtures e32 [--root DIR] [--out DIR] [--check]` (chore C59, owner option A 2026-12-08; chore C59b, research
+// ruling option ii): the generator of E32's two registered input fixtures (MG-792, R6-105), the route items of
+// tools/evidence/entries/e32.cpp:
+//   tests/fixtures/r6/album-reuse/songs/main-NN.reuse-1.mgl, -2.mgl: each original song plus exactly one PATCH statement
+//     of the bible RIFF motif, at a track and start bar drawn from the song's track list and bar count;
 //   tests/fixtures/r6/album-reuse/pairs.json (+ bible.json, none.json): 100 intended-reuse negatives per E04 fold
-//     (200 in total) and 20 unrelated negatives per fold, both songs of a pair in the same fold, never a
-//     related-by-construction pair;
+//     (derived songs, drawn without replacement) and 20 unrelated negatives per fold (original songs), both songs of a
+//     pair in the same fold, never a related-by-construction pair;
 //   tests/fixtures/r6/album-briefs/album-01.json .. album-24.json: the E31 arm-A album briefs (mg.auto.album_brief/1).
 // plus tests/fixtures/r6/album-reuse/MANIFEST.json (sha256 and size of every generated file, the seeds and counts).
-// Rules: tests/fixtures/r6/album-reuse/README.md. The pair choice reads only the song identifiers (the file list of
-// tests/fixtures/r6/main/songs); the briefs copy each song's bytes into the plan verbatim and read only its KEY and TEMPO
-// lines, as E31's step list does. Nothing reads a guard, screen, duplicate, metric or analysis output, and no studio
-// command runs. Deterministic: Python-compatible random.Random draws (mg::xstats::PyRandom), sorted JSON keys,
-// json.dumps(indent=2, sort_keys=True) + LF bytes; two runs give byte-identical files. --check regenerates in memory
-// and compares byte for byte with the files under --root (exit 5 naming each difference); without --check the files
-// are written under --out (default --root). Portable standard C++ only.
+// Rules: tests/fixtures/r6/album-reuse/README.md. Reads the song identifiers, the songs' TRACK/SECTION/METER lines (the
+// insertion draw), the song bytes (copied unchanged) and the KEY/TEMPO lines (briefs, as E31). Each derived song is
+// parsed and compiled once per draw for success only (a refused draw is drawn again); nothing else of the compile is
+// read, and no guard, screen, duplicate, metric or analysis output is read; no studio command runs. Deterministic:
+// Python-compatible random.Random draws (mg::xstats::PyRandom), sorted JSON keys, json.dumps(indent=2,
+// sort_keys=True) + LF bytes; two runs give byte-identical files. --check regenerates in memory and compares byte for
+// byte with the files under --root (exit 5 naming each difference); without --check the files are written under
+// --out (default --root). Portable standard C++ only.
 #include "canonjson.h"
 #include "cli.h"
 #include "commands.h"
