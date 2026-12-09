@@ -3,18 +3,22 @@
   "chore": "C59 (owner option A 2026-12-08): E32 (MG-792, R6-105) registered input fixtures",
   "counts": {
     "briefs": 24,
+    "compile_redraws": 8,
+    "derived_songs": 48,
     "pairs": {
       "A": {
         "distinct_song_pairs": 65,
         "reuse": 100,
-        "reuse_repeated_song_pairs": 35,
+        "reuse_candidates": 260,
+        "reuse_distinct_song_pairs": 56,
         "songs": 12,
         "unrelated": 20
       },
       "B": {
         "distinct_song_pairs": 65,
         "reuse": 100,
-        "reuse_repeated_song_pairs": 35,
+        "reuse_candidates": 260,
+        "reuse_distinct_song_pairs": 56,
         "songs": 12,
         "unrelated": 20
       }
@@ -152,15 +156,256 @@
       "sha256": "5de2512299173df1b35875d4286db32ccd813a192328cfd5cddb543ad7ae3e00"
     },
     {
-      "bytes": 61253,
+      "bytes": 89202,
       "path": "tests/fixtures/r6/album-reuse/pairs.json",
-      "sha256": "4d58dfc4a8a1c0a76bf2f71c1c9c0f6ceb1ca129a01e1f367da426e221144a2c"
+      "sha256": "5d755f02a2166090b5dcdd5abfabd093d269c282a8e298c62d27e6e58a508846"
+    },
+    {
+      "bytes": 1564,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-01.reuse-1.mgl",
+      "sha256": "6cd6ac2ba2863e867229488b427684fbd5e5719a959e07814ce1343029ed5341"
+    },
+    {
+      "bytes": 1573,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-01.reuse-2.mgl",
+      "sha256": "069e79f39e9b5558ecf33f7a29eaba135ce71023e73089f5aeedf04b53c71e12"
+    },
+    {
+      "bytes": 1611,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-02.reuse-1.mgl",
+      "sha256": "16b388948a6d5367bd384eb4b0b43fe9d8947d2268b03dc442f50316e2176991"
+    },
+    {
+      "bytes": 1611,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-02.reuse-2.mgl",
+      "sha256": "574e1d5c49bed556c245d8ed372beeb1edfb71fa6c0d40f39ab694a444b0db03"
+    },
+    {
+      "bytes": 1565,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-03.reuse-1.mgl",
+      "sha256": "94d6ec6c4c83f9f6ce525d967eb543ee2a0f8ab3722619c03bbe53033e613031"
+    },
+    {
+      "bytes": 1565,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-03.reuse-2.mgl",
+      "sha256": "7bfc7d5fe1890f4d9d81d1aa6c7e64008d67476d99c0f95bbdce22512fadcb80"
+    },
+    {
+      "bytes": 1510,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-04.reuse-1.mgl",
+      "sha256": "6523d9dbdb4f19b9fa69f6f7a590fd73f51e7a561e6d696713b8edcb3f6ec647"
+    },
+    {
+      "bytes": 1512,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-04.reuse-2.mgl",
+      "sha256": "c6d51734e941dffaf1cd4c5f0db6c4337e794d09b121c4482071b5dbe3bbeff1"
+    },
+    {
+      "bytes": 1645,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-05.reuse-1.mgl",
+      "sha256": "88717e22dd5e4a5733663714ba4072e9b0fcbe9a9be863c939b82ad14092181b"
+    },
+    {
+      "bytes": 1654,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-05.reuse-2.mgl",
+      "sha256": "639d2958bb6965fc6ab835a700268e23034e062c2c5e77ae9e4d5f18b399debc"
+    },
+    {
+      "bytes": 1536,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-06.reuse-1.mgl",
+      "sha256": "267555aba96ab02e87d64f22faa0d43610ca28f058a10fcc2bf43b72c1ed4054"
+    },
+    {
+      "bytes": 1536,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-06.reuse-2.mgl",
+      "sha256": "d45361dc9fd46f4a64e7dc7087a43f5a0dd8175a2ddc20e5e2f55d05210f64e8"
+    },
+    {
+      "bytes": 1350,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-07.reuse-1.mgl",
+      "sha256": "fbdc5e16a1bd77118d67045412ca9501c2a37ba8ee37f921e6b98823c6e70f3b"
+    },
+    {
+      "bytes": 1356,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-07.reuse-2.mgl",
+      "sha256": "198bd5ad2267a5a7f7af5272aa5133be9150a38caf3cfd9690e31d371edef1e6"
+    },
+    {
+      "bytes": 1357,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-08.reuse-1.mgl",
+      "sha256": "cdd28b07a533357b3cb815414494841477d3068e838cc107ec79396f6675faef"
+    },
+    {
+      "bytes": 1357,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-08.reuse-2.mgl",
+      "sha256": "b16086786a754d3d99e65b3dbdf6af42db5bb37b15f91e042c692334c6a192db"
+    },
+    {
+      "bytes": 1404,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-09.reuse-1.mgl",
+      "sha256": "200cfdbffe09dbb6106b3adfd4030f6a575d26d79bd24d171c36f73c9c743f0b"
+    },
+    {
+      "bytes": 1404,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-09.reuse-2.mgl",
+      "sha256": "385f84a8b3a5de82105e1c2c5b1f1388a0fdcff910b442d1fd1e3a6804688364"
+    },
+    {
+      "bytes": 1492,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-10.reuse-1.mgl",
+      "sha256": "c928ae374b643fc68ea59895dec132d5292f4ba90b3da7e9b11570230a3efd61"
+    },
+    {
+      "bytes": 1503,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-10.reuse-2.mgl",
+      "sha256": "e5d21f4c5c723cdcfd3ef37581902655165f0710d74d8cd1badbb8dc265620a2"
+    },
+    {
+      "bytes": 1267,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-11.reuse-1.mgl",
+      "sha256": "e8e34c4f6b2c7f291f8263be818a889226576a63fe27d0baefa5186acf1eae3c"
+    },
+    {
+      "bytes": 1276,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-11.reuse-2.mgl",
+      "sha256": "b4bf7fda2e44d331c98529dc8cae9ab68aed6f32a9632de6ce73c9860f47f58b"
+    },
+    {
+      "bytes": 1382,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-12.reuse-1.mgl",
+      "sha256": "f9d975cf784ee940eb7cd18caebb98b4a3777a0c2d6a7473cbc6fc63ced1ad46"
+    },
+    {
+      "bytes": 1373,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-12.reuse-2.mgl",
+      "sha256": "6aacee979607539b9f1a506f3dc6b69c25be02e2e58bf3abdd1fe1c0e130bdd4"
+    },
+    {
+      "bytes": 1197,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-13.reuse-1.mgl",
+      "sha256": "9b534ed00a3fe31b616299ea0c6f8624cf1b31665a0eab90421cee73491c2a4d"
+    },
+    {
+      "bytes": 1198,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-13.reuse-2.mgl",
+      "sha256": "20126e4791c2a7a1dc322ee69e1b493b14c3b6c05091c833b783089102357cf0"
+    },
+    {
+      "bytes": 1115,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-14.reuse-1.mgl",
+      "sha256": "e29efe948b2150abfc73ece1e33d88444f6d33e4acf031c2750a3ff264779eb0"
+    },
+    {
+      "bytes": 1116,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-14.reuse-2.mgl",
+      "sha256": "19b4e7139c7bf0a23250c944fa7a80ec8b7c8c6207240430c1b811d71afe9832"
+    },
+    {
+      "bytes": 1094,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-15.reuse-1.mgl",
+      "sha256": "b2c9bde273477b4d68917ac2a22cd0a6f331286cad72a8f9b07867a0d6ad7ca8"
+    },
+    {
+      "bytes": 1091,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-15.reuse-2.mgl",
+      "sha256": "14405e4f03a319e1f19010e0899453dc10def768afcc671691ea3c113d2c9b65"
+    },
+    {
+      "bytes": 1425,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-16.reuse-1.mgl",
+      "sha256": "c354adccf9ff833da3eb858df2388790ab9badbbc6d4b6decfbbb9e8eea82be4"
+    },
+    {
+      "bytes": 1425,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-16.reuse-2.mgl",
+      "sha256": "50d0fc5194cf3ab8e43981fb83e5e3ff6a8c1b1e6b4b184617543e9e6aedc403"
+    },
+    {
+      "bytes": 1231,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-17.reuse-1.mgl",
+      "sha256": "df09381bc37a917146a86feffb6a8d8a5a37c701b7daf583ff3a8fee6f1c3630"
+    },
+    {
+      "bytes": 1240,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-17.reuse-2.mgl",
+      "sha256": "89e69c0dbba102ea8ca786cc745b710efe76981aff7345c416f4ed5bbb3dae65"
+    },
+    {
+      "bytes": 1310,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-18.reuse-1.mgl",
+      "sha256": "c0ce41ad8c69ce638f69496c27ab026e336ee0e64cde0ef2c246932e39f51452"
+    },
+    {
+      "bytes": 1310,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-18.reuse-2.mgl",
+      "sha256": "86ea7992a52fe49339c646d715d5da4c75051daf17bc441b815541a26935db45"
+    },
+    {
+      "bytes": 1282,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-19.reuse-1.mgl",
+      "sha256": "6af010a1d99aa8675b7eac03ea67e2773691207023b07053fd31298289cee5d1"
+    },
+    {
+      "bytes": 1273,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-19.reuse-2.mgl",
+      "sha256": "5d7d482b24767a72c9774498fd8cab930acf6f575cddf58c40755b27d61fd054"
+    },
+    {
+      "bytes": 1303,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-20.reuse-1.mgl",
+      "sha256": "3e3def7e98978bb28eab916466dd12ebc9caa3663aa0d62115c3899477d16f54"
+    },
+    {
+      "bytes": 1304,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-20.reuse-2.mgl",
+      "sha256": "37def29514f14e064a2d623d554b4042928fd51e7c87fd710f6bc443c39ea444"
+    },
+    {
+      "bytes": 1366,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-21.reuse-1.mgl",
+      "sha256": "39c866a6fed52268a2aa71d6c773a110bda833419d01ff739b5afa72ffc58785"
+    },
+    {
+      "bytes": 1375,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-21.reuse-2.mgl",
+      "sha256": "7d26567cab3b9fc6476a587ac2e1ccf71689578186988ba649181902d6482cd9"
+    },
+    {
+      "bytes": 1338,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-22.reuse-1.mgl",
+      "sha256": "389a18549530381d108985ff201ea571db512f3a0787ea5d7368c02e52aacfe5"
+    },
+    {
+      "bytes": 1338,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-22.reuse-2.mgl",
+      "sha256": "797e6a9842ed16c1f098791fd928c7034d6e6760c8704b2bf3e075e174a90a3e"
+    },
+    {
+      "bytes": 1166,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-23.reuse-1.mgl",
+      "sha256": "e71fb49f4f47ba18dbbe6f6bdd99a8da7965e6972eb075542de52fc89e4533e9"
+    },
+    {
+      "bytes": 1167,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-23.reuse-2.mgl",
+      "sha256": "855ee81f344189e57aace555c9c558451f3c574a3dd7c9fe1f02d18f4dad6f2d"
+    },
+    {
+      "bytes": 1383,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-24.reuse-1.mgl",
+      "sha256": "829de4d84bcc66ee09e3580372e10983ddf0422230d5b3ae254cb9495a7afc41"
+    },
+    {
+      "bytes": 1384,
+      "path": "tests/fixtures/r6/album-reuse/songs/main-24.reuse-2.mgl",
+      "sha256": "90551b17efe5720c43d49fcaea35ba5254a278d18d6ea63487928b4067bbbbee"
     }
   ],
   "generator": "mg_evidence fixtures e32 --root <repository root>",
   "schema": "mg.r6.e32.fixtures/1",
   "seeds": {
     "folds": 20261203,
-    "pairs": 20261206
+    "pairs": 20261206,
+    "songs": 20261207
   }
 }
