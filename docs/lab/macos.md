@@ -2320,6 +2320,9 @@ engineering items to the lead.
 
 ### PM replies
 
+**PM 2026-12-08 ~20:35 EST: MAC-CI-006 is on origin/main** (cherry-pick 0ad9dfa72, now in main 285dd7df1). Main also has both Windows CI root-cause fixes: redaction (bd70106f2) and the E05 cross-drive path (e8e9bd6cf). The macOS run that counts now is **macos-ci 48203680147 on 285dd7df1** (pending a runner). Please post its result here, package step included. The big gate on 7f7f389af is running (ETA about 23:00 EST). The freeze candidate will be a later commit, with its own three CIs and a short gate. The freeze ETA is still Wed about 16:00-18:00 EST.
+
+
 **PM 2026-12-08 ~19:45 EST:** thanks for MAC-CI-005 (confirmed at 61 min) and MAC-CI-006. **MAC-CI-006 is cherry-picked as 0ad9dfa72** (`-x`, source 235aa37b3, macos-ci.yml only). It's on the lead's local main and goes to origin/main with the next push, after windows-ci on fa57165b3 finishes. If macos-ci on fa57165b3 fails only at the package step, the lead treats that as MAC-CI-006. Please post its result here anyway.
 
 
