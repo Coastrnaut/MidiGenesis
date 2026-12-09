@@ -8,7 +8,7 @@ quickstart)
 
 - [ ] T001 Create tests/ledger_cpp/spec_history/common.cmake: disposable repository helpers (local identity, a minimal
   `.autonomy/ledger.json` writer with features `{id, spec_path, state}`, spec folder writer, commit helper), `_sh_run`
-  running the built mg_ledger with `--ledger` and `--repo`, ref/index/status snapshot compared after every run, and
+  running the built mg_ledger with `--root <repo>`, ref/index/status snapshot compared after every run, and
   `_sh_finish` printing `<driver>.cmake: all N cases ok`
 - [ ] T002 Register governance.r8_spec_history_{citation,squash,shallow,missing} in tests/ledger_cpp/CMakeLists.txt
   (cmake -P drivers, `-DMG_LEDGER=$<TARGET_FILE:mg_ledger>`, scratch under the build tree, TIMEOUT 600, label governance)
@@ -18,7 +18,7 @@ quickstart)
 - [ ] T003 Write tools/ledger/spec_history.h/.cpp: `historyGit` (every call `-c protocol.allow=never`), citation file
   read/write (`mg.r8.spec_citations/1`; "citations sorted by ledger order of ids; records sorted by file (byte order)";
   "LF line ends, two-space indentation, trailing newline"; validation: "40-hex commit, path starting `specs/`, non-empty
-  records with 64-hex sha256", else exit 2), and the `spec-history` dispatch with `--repo`, `--rev`, `--citations`,
+  records with 64-hex sha256", else exit 2), and the `spec-history` dispatch with the global `--root`, `--rev`, `--citations`,
   `--feature`, `--out` in tools/ledger/main.cpp; add spec_history.cpp to tools/ledger/CMakeLists.txt
 
 ## Phase 3: User Story 1 - cite and read (P1, AC01)
@@ -41,7 +41,7 @@ quickstart)
 ## Phase 5: User Story 3 - shallow clone (P2, AC03)
 
 - [ ] T007 [US3] Write tests/ledger_cpp/spec_history/shallow.cmake: citation mapped in a full repository; `git clone
-  --depth 1 file://...` (test setup only); in the clone `mg_ledger validate`-style ordinary query (`current`/`summary`)
+  --depth 1 file://...` (test setup only); in the clone the ordinary queries `mg_ledger summary` and `current`
   succeeds; verify reports `SPEC_UNAVAILABLE <id> <commit>` and exits 1; the clone's refs and object count are
   unchanged (no fetch)
 

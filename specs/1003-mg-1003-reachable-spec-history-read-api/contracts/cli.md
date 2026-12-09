@@ -1,7 +1,7 @@
 # CLI contract: MG-1003
 
-All commands: `mg_ledger [--ledger FILE] spec-history ...` with `--repo DIR` (default: the ledger's repository root)
-and `--rev REV` (default `HEAD`). Exit 0 ok, 1 findings, 2 usage (bad arguments, not a Git repository, bad citation
+All commands: `mg_ledger [--root DIR] spec-history ...` (the global `--root` is the repository and holds
+`.autonomy/ledger.json`; `MG_LEDGER_PATH` overrides the ledger file as for every command) with `--rev REV` (default `HEAD`). Exit 0 ok, 1 findings, 2 usage (bad arguments, not a Git repository, bad citation
 file). Read-only; every Git call carries `-c protocol.allow=never`.
 
 | Command | Output |

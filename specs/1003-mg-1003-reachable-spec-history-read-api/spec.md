@@ -90,12 +90,12 @@ fetch is attempted. (R8F02-AC03.)
 
 **Why this priority**: CI and quick checkouts are shallow; the history reader must never break them or fetch.
 
-**Independent Test**: depth-1 clone of the disposable repository; `mg_ledger validate` succeeds; verification exits
+**Independent Test**: depth-1 clone of the disposable repository; `mg_ledger summary` and `mg_ledger current` succeed; verification exits
 with `SPEC_UNAVAILABLE` for the cited commit; no network protocol is permitted during the run.
 
 **Acceptance Scenarios**:
 
-1. **Given** a shallow clone lacking the cited commit, **When** ordinary ledger validation runs, **Then** it succeeds
+1. **Given** a shallow clone lacking the cited commit, **When** the ordinary queries `summary` and `current` run, **Then** they succeed
    without reading specs history.
 2. **Given** the same clone, **When** citations are verified, **Then** each citation whose commit is absent is reported
    `SPEC_UNAVAILABLE <id> <commit>` and the run exits 1; it never reports pass for an object it could not read.
@@ -184,7 +184,7 @@ named; a declaration for a file that no longer reads `specs/` fails as stale.
   reason);
   `UNDECLARED` and `STALE` findings fail it.
 - **FR-008**: The citation file format MUST be versioned (`mg.r8.spec_citations/1`) and byte-stable for the same input
-  (sorted by feature id, LF line ends).
+  (citations in ledger order, which is numeric id order; LF line ends).
 - **FR-009**: Tests MUST cover AC01, AC02, AC03 and AC05 on disposable repositories with planted cases and must leave
   the repository's own ledger and refs unchanged: AC01 `governance.r8_spec_history_citation`, AC02
   `governance.r8_spec_history_squash`, AC03 `governance.r8_spec_history_shallow`, AC05
