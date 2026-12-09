@@ -871,7 +871,7 @@ def cleanroom_build(src: Path, root: Path, work: Path, steps) -> Path:
         if not configure:
             steps.append({"name": "configure", "exit_code": EXIT_VALIDATION})
         return None
-    tools = ("mg_evidence", "mg_evidence_poll")  # MG-769 amendment 001 (FZ-01 F2): registered run-all needs them
+    tools = ("mg_evidence", "mg_evidence_poll", "mg_repo_check")  # MG-769 amendment 001 (FZ-01 F2): run-all needs them
     build = f"start /belownormal /wait /b cmake --build --preset {build_preset} -j 8 --target " \
             f"{' '.join([*clis, *tools])} & call exit %^errorlevel%"
     if not step(steps, "build", ["cmd", "/c", build], cwd=src):
@@ -1415,7 +1415,8 @@ FREEZE_CONFIGS = {
 # release: every analysis step (Context.evidence), run-all and the poller run from the release folder and nowhere else
 # (F2-F4); core-release and fp-fast-probe are reached only through the studio CLIs. They answer no version fields
 # (mg_evidence --version --json names only its tool version), so they are matched by presence and sha256, not version.
-FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll")}
+# mg_repo_check is run-all's self-check observer (outbound probe), started from the same folder.
+FREEZE_TOOLS = {"release": ("mg_evidence", "mg_evidence_poll", "mg_repo_check")}
 
 
 def cache_value(tree: Path, key: str) -> str:

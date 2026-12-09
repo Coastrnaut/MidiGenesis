@@ -271,7 +271,7 @@ public:
             copy(env.midigenesis, binRoot / "release" / exeName("midigenesis"));
             copy(env.studio, binRoot / "release" / exeName("midigenesis_studio_core"));
             // MG-769 amendment 001 (FZ-01 F2/F3): the frozen folder holds the evidence tool and its poller too
-            for (const char* tool : {"mg_evidence", "mg_evidence_poll"}) {
+            for (const char* tool : {"mg_evidence", "mg_evidence_poll", "mg_repo_check"}) {
                 const fs::path built = fs::path(env.studio).parent_path() / exeName(tool);
                 std::error_code ec;
                 if (fs::is_regular_file(built, ec)) copy(built, binRoot / "release" / exeName(tool));

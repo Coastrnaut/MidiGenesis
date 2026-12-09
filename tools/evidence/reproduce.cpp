@@ -248,7 +248,12 @@ Json reproduceRun(const fs::path& root, const fs::path& build, const fs::path& o
     std::vector<std::string> runArgs = {"run-all", "--rerun-all", "--bin-root", pathToUtf8(build), "--out",
                                         pathToUtf8(out / "pipeline"), "--root", pathToUtf8(root)};
     runArgs.insert(runArgs.end(), passThrough.begin(), passThrough.end());
-    const ProcResult child = runProgram(pathToUtf8(exePath(programDir(), "mg_evidence")), runArgs, root);
+    // MG-769 amendment 001 (FZ-01 F2/F3): the registered re-run takes only <build>/release/mg_evidence, so it starts
+    // the build's own copy when it has one (a nested run inherits the rule, as E26's do); else the one beside this
+    // program, which the re-run then refuses as wrong_build
+    const fs::path frozenTool = exePath(build / "release", "mg_evidence");
+    const fs::path childTool = fs::is_regular_file(frozenTool, ec) ? frozenTool : exePath(programDir(), "mg_evidence");
+    const ProcResult child = runProgram(pathToUtf8(childTool), runArgs, root);
     std::string trimmed = child.out;
     trimmed.erase(0, std::min(trimmed.find_first_not_of(" \t\r\n"), trimmed.size()));
     const auto summary = child.rc == 0 && !trimmed.empty() && trimmed.front() == '{' ? parseJson(child.out) : std::nullopt;

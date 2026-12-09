@@ -186,8 +186,10 @@ void PipelineRoot::plant() {
         if (!bins_.mgEvidence.empty()) {
             std::error_code tec;
             copyFile(bins_.mgEvidence, binRoot() / "release" / exeName("mg_evidence", bins_.mgEvidence));
-            const fs::path poll = bins_.mgEvidence.parent_path() / exeName("mg_evidence_poll", bins_.mgEvidence);
-            if (fs::is_regular_file(poll, tec)) copyFile(poll, binRoot() / "release" / poll.filename());
+            for (const char* tool : {"mg_evidence_poll", "mg_repo_check"}) {  // the poller and the self-check observer
+                const fs::path t = bins_.mgEvidence.parent_path() / exeName(tool, bins_.mgEvidence);
+                if (fs::is_regular_file(t, tec)) copyFile(t, binRoot() / "release" / t.filename());
+            }
         }
     }
     if (opt_.evidenceBuild) {

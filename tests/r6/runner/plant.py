@@ -87,7 +87,7 @@ class Planted:
             # MG-769 amendment 001 (FZ-01 F2/F3): a registered run takes only <bin-root>/release/mg_evidence and its
             # poller, so the planted frozen folder holds copies of the built ones (beside the studio core)
             built = Path(self.bins["midigenesis_studio_core"]).parent
-            for tool in ("mg_evidence", "mg_evidence_poll"):
+            for tool in ("mg_evidence", "mg_evidence_poll", "mg_repo_check"):
                 if (built / exe_name(tool)).is_file() and not (rel / exe_name(tool)).exists():
                     shutil.copy(built / exe_name(tool), rel / exe_name(tool))
         if evidence:
