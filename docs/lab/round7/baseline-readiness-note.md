@@ -136,3 +136,17 @@ to confirm before the GO.
   rerun fails on a real test, research and the PM assess it before the next release.
 
 **Research releases the window: C1, C2 and C3 hold on freeze 3190b5597.**
+
+### T017 rebuild (PM, 2026-12-09; informational)
+
+- `build-freeze --rebuild` ran 16:26:44-16:39:10 EST into `...-rebuild-1`, with the bin-root untouched. Outcome
+  rebuild_matches, problems []. Every version field matches: Release, MSVC 19.51.36260.0, "midigenesis 0.1.0", fp_mode
+  precise, qt true.
+- Binary sha256: 1 of 8 is identical (mg_evidence_poll), and 7 differ, as the record's SHA_NOTE expects (MSVC embeds
+  paths and timestamps).
+- Consequence for the exploratory record: the build is not byte-reproducible, so the frozen bin-root bytes are the
+  only exact identity of what ran.
+  - Every run of record must use the bin-root binaries, whose sha256 are in the record (minimum 1).
+  - The bin-root release folder, the record and freeze-env.json go to the private MidiGenesis-out repository with the
+    run outputs, so that a later reproduction can use the same bytes.
+  - Byte-reproducible builds (/Brepro, path mapping) are a Round 8 engineering item.
