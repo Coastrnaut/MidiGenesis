@@ -93,3 +93,126 @@ Keep:
    left on the branch. Default: leave it on the branch until the Mac session ends.
 4. **Deleting origin branches** (c55, linux-ci-speed, f7, f8, f9) changes the remote; this needs the owner's go,
    as does every deletion in this list.
+
+## Deep review (hunk level, 2026-12-09)
+
+Scope: the 10 branches classed superseded above, plus feat/amend1207-a-f. feat/mg-896-consent-store, run/x38-regen
+and platform/macos-arm64 are reviewed separately. Method: for every `+` commit of `git cherry main <branch>`, each
+added line of each hunk was looked up in main's current file. Where lines were missing, main was searched for the
+same behaviour under another commit (`git log --grep`, `git grep`). For specs-only branches, each changed file was
+checked for being identical to main or for its blob appearing in main's history (main had that exact content, then
+moved on). Branch-only files under specs/ and .autonomy/ were listed with `git ls-tree` against main. Read-only
+through git objects only.
+
+**Result: nothing LOST.** Every hunk is either present on main or deliberately superseded. The only branch-only files
+are early Spec Kit drafts of MG-972 and MG-975 that main deliberately redid. They are listed below and nothing on main
+references them.
+
+### chore/c55-linux-package (3 `+`) and claude/linux-ci-speed-a6a471 (5 `+`, contains c55)
+
+- 3351956f2 C55 CPack per platform, INSTALL_RPATH `$ORIGIN/../lib`: present. Main MidiGenesisInstall.cmake:87-90
+  (INSTALL_RPATH) and :167 (TGZ linux-x64), merged as ba41865ba / a1a502388.
+- 2f771a868 licence texts from docs/licenses/texts (adds GPL-3.0.txt, LGPL-2.1.txt): **deliberately superseded**.
+  Main's C55 redo ("without repository licence texts", a1a502388) takes the texts from
+  MIDIGENESIS_LICENSE_TEXTS_DIR (/usr/share/common-licenses). Only LGPL-3.0 and GFDL-1.3 are kept as a macOS
+  fallback. MidiGenesisInstall.cmake:64-67 says GPL-3 and LGPL-2.1 "are never committed", because the
+  forbidden-term scan covers the whole tree. The branch's simpler foreach is also older than main's.
+- ac7149dca linux-ci TGZ build, Xvfb smoke, 14-day artifact: present. Main linux-ci.yml:143-173.
+- 0e51f4b02 pinned sccache with the Actions cache, 8 balanced shards: present. linux-ci.yml:10-14, 48, 82-109.
+- 42c8fdea6 short apt timeouts and retries: present. linux-ci.yml:59-60.
+- The rest of the branch diff is main being newer, not branch content:
+  - the cancel-safe `${{ !cancelled() && ... }}` conditions replace `always()`;
+  - timeout-minutes is 150, not 120;
+  - the macOS DragNDrop/.app/codesign block and MAC-CI-007 come from C56;
+  - the old single-job c55 workflow is replaced by the shard layout, which keeps the note-identity step
+    (linux-ci.yml:181) and the windows_only listing (:183).
+- Branch-only specs/.autonomy files: none.
+
+### integ/f7-linux (8 `+`, 2 `-`)
+
+- F7-2 d819d0c0a loadFreezeEntries: present, all lines (main b034613a2 MAC-BUILD-012).
+- F7-3 7be1d6589 Qt includes allowed in the support headers, mg_test_font.h: present, other wording. Main
+  test_oracle_allowlist.cmake:18, :29-30 (SUPPORT_FREE includes mg_test_font.h), :408 (Qt(Core|Gui|Test)/ allowed).
+- F7-4 648055b7a poller listed once, name.exe = name: present. Main honesty-reasons.json (MAC-TEST-034 e9906e474),
+  test_honesty.cpp:54-57 (.exe-insensitive key). Only one comment line differs.
+- F7-5 2c43c82ba platform program suffix in 17 entry/equivalence tests: present, other form. Main writes it inline as
+  `"mg_evidence.exe" if os.name == "nt" else "mg_evidence"`, for example test_e02_entry.py:44,50 and
+  equiv_m4.py:225,585,794 (MAC-TEST-031 196b73977, carried by the 1a7b401e3 merge).
+- F7-6 e9575b226 copy2 for the stand-in: present. Main run_entry_check.py:290, :318 (MAC-TEST-033/042).
+- F7-7 07c14b7cc home folder written as `~` (relOf in run_state.cpp): present, other place. Main tools/evidence/run.cpp:122-139
+  replaces the home folder with `~` in every run output (MAC-TEST-036 fc631e947); run_state.cpp:146 resolves USERPROFILE.
+- F7-8 d27b77f04 python3 off Windows via kDefaultPython: present, other form. Main ternaries in equiv_run.cpp:156,
+  op_session.cpp:138, release.cpp:189 (MAC-RUN-015). There is no shared constant, so a later tidy-up could add one.
+  That is cosmetic only and not lost behaviour.
+- F7-9 a3129b889 session.json checked for credential text only: present. Main op_check.py:285-302 (session.json named
+  as the declared exception).
+- Branch-only files: none. Its op_check.py and run_state.cpp are older than main's (main added the MG-963 oracle
+  runner and MG-959b lint drafts).
+
+### integ/f8-linux (2 `+`)
+
+- F8-1 f2a8dda88 planted counterexample folder absolute on every platform: present. Main test_e41.py:24-25
+  (MAC-TEST-039 93595050c).
+- F8-2 a20120f71 test waits for a fresh second before each `assemble --dev-bin`: **deliberately superseded** by a
+  product fix. Main 26c343b1d (MAC-TEST-037b): `mg_evidence release assemble` reserves `<stamp>-<n>` when the second
+  is taken (release.cpp:467-490). ddee2c681 (MAC-TEST-037c) plants a taken stamp in release_check.py:142-160. The
+  race is removed at the source instead of being timed around in the test.
+
+### integ/f9-main-precheck (1 `+`)
+
+- F9-1 26f6f1d37 off-Windows `present 0` registry rows are not lost names (TL-009): present. Main
+  test_lists_per_area.cmake:145-158 (MAC-TEST-041 ffe0baf77).
+- The branch also turned `;` into `,` before splitting rows. Main does not need that: MidiGenesisWindowsOnly.cmake:31
+  refuses a REASON containing a semicolon at registration, and 0af51f67d fixed the one reason that had one.
+- Its other 32 differing files are older copies from its base, 560 commits back.
+
+### feat/mg-960-965, feat/mg-976-979-entry-tests-1, feat/mg-980-982-entry-tests-2 (specs only)
+
+- Every changed file is under specs/. Each is identical to main (33, 30, 30 files) or its exact blob appears in
+  main's history and was later edited on main (27, 14, 6 files). The branches hold nothing main never had.
+- MG-960..965 and MG-976..982 are `pass` on main.
+- Branch-only specs/.autonomy files: none.
+
+### feat/mg-970-973-evidence-harnesses and feat/mg-974-975-corpus-harnesses (specs only)
+
+- MG-970, 971 and 973 specs, and MG-974 specs: identical to main or seen in main's history.
+- MG-972 and MG-975 specs (10 + 14 files, Dec 7 drafts): never on main. **Deliberately superseded**: main rebound
+  both features on Dec 8 (8bec3e6f4 "bind(MG-972, MG-975)") and ran specify..checklist again (0dfda4a17..519af192e;
+  62e86bafe..47598c20c). Both passed on that main version (source revision 7e989294a). The harness work merged through
+  later branches (1b2de14e7, 95f1eabd2, 08f4eecdb).
+- **Spec files that exist only on these branches** (drafts, not referenced by any main record, ledger or doc):
+  - specs/972-mg-972-convert-runner-process/checklists/conversion.md, contracts/converted-tests.md;
+  - specs/975-mg-975-runner-standins-recorded-input-checks/checklists/standins-nopeek.md and
+    contracts/ctests.md, kit.md, no-peek.md, regeneration.md, standins.md.
+
+  They are not evidence of record. Deleting the branches loses only these superseded drafts.
+
+### feat/amend1207-a-f (21 `+`, 5 `-`)
+
+- The 21 `+` commits are the MG-896 commits, identical to feat/mg-896-consent-store (its ancestor). The 5 `-` commits
+  (amendment-queue, readiness and PM disposition docs) are on main.
+- Its 3 merge commits bring in only older main content. In the MG-896 file set, it differs from
+  feat/mg-896-consent-store in two ways:
+  - The b5a299b12 merge took parity-report.md "from main". That **drops the MG-896 seam rows** (`consent record`,
+    `consent show`; studio commands 9 seam / 79 cli_only on the 896 branch against 7 / 86 here).
+  - It adds older main versions of studio.py, command-catalog.md, parity-map.json, cli.md and amendment-queue.md.
+- So it is a worse copy of MG-896. Its specs/896 files are the same as the 896 branch's, and those are the only
+  branch-only specs (covered by the separate MG-896 review).
+
+### Final recommendations
+
+| Branch | Final | Reason |
+|---|---|---|
+| chore/c55-linux-package | delete (after slot-1 is released; local + origin) | all hunks on main or deliberately dropped (GPL-3/LGPL-2.1 texts) |
+| claude/linux-ci-speed-a6a471 | delete (local + origin) | all hunks on main |
+| integ/f7-linux | delete (local + origin) | all 8 fixes on main as MAC-* commits |
+| integ/f8-linux | delete (local + origin) | F8-1 on main; F8-2 replaced by the product fix MAC-TEST-037b |
+| integ/f9-main-precheck | delete (after the integ-f6-linux worktree is removed; local + origin) | F9-1 on main as MAC-TEST-041 |
+| feat/mg-960-965-equivalence-removal | delete | specs only, all content passed through main |
+| feat/mg-970-973-evidence-harnesses | delete | specs only; MG-972 drafts superseded by main's Dec 8 rebind |
+| feat/mg-974-975-corpus-harnesses | delete | specs only; MG-975 drafts superseded by main's Dec 8 rebind |
+| feat/mg-976-979-entry-tests-1 | delete | specs only, all content passed through main |
+| feat/mg-980-982-entry-tests-2 | delete | specs only, all content passed through main |
+| feat/amend1207-a-f | delete | MG-896 copy with lost seam rows in parity-report.md; feat/mg-896-consent-store is the source to keep |
+
+Every deletion still needs the owner's go. No cherry-pick and no new Round 8 item is needed for these 11 branches.
