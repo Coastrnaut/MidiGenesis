@@ -19,7 +19,7 @@ Goal: accept the recorded MG-769 pass only on T015-T023, revision, evidence list
 Independent test: governance.r8_freeze_pass and governance.r8_freeze_pass_selftest.
 
 - [ ] T004 [US1] Write the self-test cases first in tools/repo_check/checks/freeze_pass.cpp: complete pass accepted; T019 unticked; T021 line missing; freeze-env.json absent; freeze-env.json on disk but not in the tracked list; source_revision null; evidence empty; pending with missing items (exit 0, `not eligible`); blocked; MG-769 absent (exit 2); duplicate MG-769 record; successor `MG-769`; successor not in the ledger; matrix missing (exit 2)
-- [ ] T005 [US1] Implement `freeze-pass` run logic in tools/repo_check/checks/freeze_pass.cpp per FR-001..FR-004, FR-012 and contracts/cli.md (ticked = `[x]` or `[X]`; tracked = in the `--files` list when given, else on disk)
+- [ ] T005 [US1] Implement `freeze-pass` run logic in tools/repo_check/checks/freeze_pass.cpp per FR-001..FR-004, FR-011 (no process, no network, no out/ read), FR-012 and contracts/cli.md (ticked = `[x]` or `[X]`; tracked = in the `--files` list when given, else on disk)
 
 ## Phase 4: User Story 2 - authority by phase (P2)
 
@@ -27,11 +27,11 @@ Goal: typed matrix validated and evaluated before and after X06.
 Independent test: governance.r8_authority_matrix and governance.r8_authority_matrix_selftest.
 
 - [ ] T006 [US2] Write the self-test cases first in tools/repo_check/checks/authority_matrix.cpp: committed matrix ok for both phases; rc1 rule `applies` before and `closed` after; after-x06 rule `not yet` then `applies`; not-mapped row with effect; not-mapped row with scope; missing source; bad date; unknown scope; unknown status; duplicate id; `x06_closed: true` without `x06_record`; empty `pm_signoff` reported pending with exit 0
-- [ ] T007 [US2] Implement `authority-matrix` in tools/repo_check/checks/authority_matrix.cpp per FR-005..FR-009 and the phase table of data-model.md (`scope` in {rc1, isolated-round8, after-x06, all} for approved rows; `none` only for not-mapped rows; `date` YYYY-MM-DD)
+- [ ] T007 [US2] Implement `authority-matrix` in tools/repo_check/checks/authority_matrix.cpp per FR-005..FR-009, FR-011 and the phase table of data-model.md (`scope` in {rc1, isolated-round8, after-x06, all} for approved rows; `none` only for not-mapped rows; `date` YYYY-MM-DD)
 
 ## Phase 5: Polish
 
-- [ ] T008 Configure (new globbed files) and build mg_repo_check through the build token; run `ctest -R "^governance\.r8_(freeze_pass|authority_matrix)"` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results in this file
+- [ ] T008 Configure (new globbed files) and build mg_repo_check through the build token; run `ctest -R "^governance\.r8_(freeze_pass|authority_matrix)"` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results in this file (evidence per FR-013: the CTest log, passing only on the final OK line)
 - [ ] T009 Checklist count `grep -c "\- \[ \]" specs/1000-mg-1000-mg-769-pass-record-check/checklists/*.md` prints 0 for every file
 
 ## Dependencies
