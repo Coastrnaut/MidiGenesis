@@ -457,8 +457,8 @@ void selfTest(Cases& c, const Context& ctx) {
     const auto shown = [](std::string s) { return pyt::replaceAll(s, "\n", "\\n"); };
     for (const char* ok : {"MG-552", "MG-999", "MG-1000", "MG-1000\n", "MG-9999"})
         c.expect("mgid_owner_accepted " + shown(ok), ownerOk(ok), "a canonical owner id was refused");
-    for (const char* bad : {"MG-01000", "MG-0999", "MG-10000", "MG-55", "MG-1x00", "MG-1000\n\n", ""})
-        c.expect("mgid_owner_refused " + shown(bad), !ownerOk(bad), "a malformed owner id was accepted");
+    for (const char* wrong : {"MG-01000", "MG-0999", "MG-10000", "MG-55", "MG-1x00", "MG-1000\n\n", ""})
+        c.expect("mgid_owner_refused " + shown(wrong), !ownerOk(wrong), "a malformed owner id was accepted");
 }
 
 }  // namespace
