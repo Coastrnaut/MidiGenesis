@@ -76,3 +76,11 @@ Neither item is one of the 42 entries, and neither blocks an offline entry.
 3. Mock and zero-transport checks only for the no-send tests (E14, E34 and the supplement dry checks).
 4. Priority order: RP-031 first, then the supplement, both after MG-769 passes. If either is blocked, offline entries continue.
 
+
+## Window note (2026-12-09): Round 8 in parallel with the runs (owner OD-R8-16)
+
+- Quiet windows, with no Round 8 agent, gate or MIDI lane activity: E46 (timing census; a process snapshot at start and
+  end), E41 and E49 (`--max-seconds` stops). Every other offline entry records the active agent count in its
+  operator log line.
+- E43 and E63 are not run (holdout_sealed, owner OD-R8-1).
+- Throttle signal: an offline entry running more than about 1.5x its candidate-gate time.
