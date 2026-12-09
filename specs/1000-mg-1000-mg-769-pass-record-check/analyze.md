@@ -7,7 +7,7 @@ Process note: the analyze skill was first invoked after tasks without a recorded
 
 | ID | Category | Severity | Location(s) | Summary | Disposition |
 |----|----------|----------|-------------|---------|-------------|
-| C1 | Coverage | MEDIUM | spec FR-011, tasks T005/T007 | FR-011 (read-only, no process, no network, never reads out/ or the holdout) had no task naming it | Fixed: T005 and T007 now cite FR-011; the code was checked (no runCaptured, system or popen call in either check) |
+| C1 | Coverage | MEDIUM | spec FR-011, tasks T005/T007 | FR-011 (read-only, no process, no network, never reads out/ or the holdout) had no task naming it | Fixed: T005 and T007 now cite FR-011; the code was checked (no system, popen or process call in either check; the self-tests use runCaptured, which calls the run function in-process with std::cout redirected) |
 | C2 | Coverage | LOW | spec FR-013, tasks T008 | Evidence naming (CTest log, final OK line) is only implied by T008 | Fixed: T008 cites FR-013 |
 | F1 | Inconsistency | LOW | plan Constitution Check IV | Principle IV row reads PASS without naming the documentation it touches (none) | Accepted: no doc changes; wording only, no requirement effect |
 | P1 | Process | MEDIUM | commit order | Implement WIP (116611995) landed before this recorded analysis | Accepted: report recorded now; no finding changes implemented behaviour |
