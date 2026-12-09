@@ -32,7 +32,7 @@ explicitly migrated). Old ids: 4A, 8B, 13B (§9), B01, B09..B13, L05, L06.
   The Qt-free rule is enforced by a configure-time link check and `governance.qt_free_core` (CLAUDE.md).
 - Round names in active paths: none in `src/` or `include/` file names. 14 in `tools/repo_check/checks/`
   (`r6_274_text.h` .. `r6_284_util.h`, `round3_*.cpp` .. `round6_migration.cpp`). Tests: 3,250 files under `tests/r6`,
-  96 under `tests/r7`, 33 `tests/*.cmake` files named `round3_*`..`round5_*`/`r6_*`, targets `mg_r6_testkit`
+  96 under `tests/r7`, 22 `tests/*.cmake` files named `round3_*`..`round5_*`/`r6_*`, targets `mg_r6_testkit`
   (`tests/r6/corpus/testkit.cmake:6`) and `r7_entry_cases` (`tests/r6/r7/entry_cases.cmake:5`), 196 CTest names
   `governance.r6_*`/`r7_*`. 46 symbol-level `r6`/`r7` hits in src/include.
 - Comments: 17,879 comment lines in src/include; 6,473 lines carry an `MG-NNN` id; about 702 comment lines point at
