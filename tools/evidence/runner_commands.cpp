@@ -39,8 +39,8 @@ Command preflightCommand() {
     c.name = "preflight";
     c.summary = "the runner's checks of one entry before its analysis (run_experiment.py steps entry_hash .. method_gate)";
     c.schema = kPreflightSchema;
-    c.usage = "--entry Exx [--root DIR] [--bin-root DIR | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback]";
-    c.valueOptions = {"root", "entry", "bin-root", "dev-bin"};
+    c.usage = "--entry Exx [--root DIR] [--bin-root DIR [--cleanroom-record FILE] | --dev-bin DIR] [--dry-run] [--mock] [--use-fallback]";
+    c.valueOptions = {"root", "entry", "bin-root", "dev-bin", "cleanroom-record"};
     c.flagOptions = {"dry-run", "mock", "use-fallback"};
     c.run = [](const Args& a) {
         PreflightOptions o;
@@ -48,6 +48,7 @@ Command preflightCommand() {
         if (!e) throw EvidenceError(kExitUsage, "evidence.usage.entry", "--entry Exx is required");
         o.entry = *e;
         if (auto b = a.value("bin-root")) o.binRoot = argPath(*b);
+        if (auto cr = a.value("cleanroom-record")) o.cleanroomRecord = argPath(*cr);
         if (auto d = a.value("dev-bin")) o.devBin = argPath(*d);
         o.dryRun = a.flag("dry-run");
         o.mock = a.flag("mock");

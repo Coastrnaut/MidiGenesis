@@ -1,3 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E51", "case": "control-inside", "origin": "research.r7_equiv_e51 scenario control-inside", "args": ["--mode", "dry"], "overrides": {"SPLIT": "dev", "RESAMPLES": 200, "SONGS": ["main-01", "main-02"], "SONG_SEEDS": [20261203], "PASS": 0.0}, "captured_exit": 0, "base": "perfect",
- "files": [
- ]}

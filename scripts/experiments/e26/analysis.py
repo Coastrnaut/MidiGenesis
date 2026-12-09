@@ -41,10 +41,17 @@ def run_arm(ctx, k, name, work, bin_root, commit):
             ok = step("worktree_add", ["git", "-C", str(ctx.root), "worktree", "add", "--detach", str(src), commit],
                       t=600)
             built = evidence.cleanroom_build(src, ctx.root, work / "B", steps) if ok else None
+            # MG-769 amendment 001 (research ruling (b)): the clean-room record goes on record before the child starts
+            # and reaches the child only through argv
+            rec = work / "B" / evidence.CLEANROOM_RECORD
+            if built is not None:
+                arm["cleanroom"] = ref(rec)
+                ctx.check("cleanroom_record", "pass", f"{rec} sha256 {arm['cleanroom']['sha256']}")
             ok = built is not None and step("run_all", [sys.executable, "-I",
                                                         str(src / "scripts/experiments/evidence.py"), "run-all",
                                                         "--root", str(src), "--out", str(run), "--rerun-all",
-                                                        "--bin-root", str(built)], cwd=str(work / "B"))
+                                                        "--bin-root", str(built), "--cleanroom-record", str(rec)],
+                                            cwd=str(work / "B"))
         finally:
             if src.exists():
                 step("worktree_remove", ["git", "-C", str(ctx.root), "worktree", "remove", "--force", str(src)], t=600)

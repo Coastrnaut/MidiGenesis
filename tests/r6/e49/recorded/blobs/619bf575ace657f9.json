@@ -1,1 +1,0 @@
-{"schema": "mg.studio.cli/1", "ok": true, "result": {"mode": "bytes", "seed": 20261203, "cases_requested": 11, "findings": 0, "finding_list": [], "outcome": "clean", "cases": 11, "parsed": 5, "compiled": 2, "refused": 2}}

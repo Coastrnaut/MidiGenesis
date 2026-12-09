@@ -1,1 +1,0 @@
-main-16 reaches 10.0% on texture.empty_beat_rate.

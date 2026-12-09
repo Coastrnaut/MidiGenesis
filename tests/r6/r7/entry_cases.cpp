@@ -228,6 +228,8 @@ std::string Envelope::brief() const {
 }
 
 // ---------------------------------------------------------------------------------------------------------- Args
+fs::path recordedRoot();
+
 Args parseArgs(int argc, char** argv, const std::string& entryFolder) {
     Args a;
     const auto take = [&](const char* name, fs::path& into, bool required) {
@@ -257,8 +259,31 @@ Args parseArgs(int argc, char** argv, const std::string& entryFolder) {
             a.aliases.emplace_back(v.substr(0, eq), v.substr(eq + 1));
         }
     }
-    if (a.recorded.empty() && !a.src.empty()) a.recorded = a.src / "tests" / "r6" / entryFolder / "recorded";
+    fs::path root;
+    take("--recorded-root", root, false);
+    if (root.empty()) root = recordedRoot();
+    if (a.recorded.empty()) a.recorded = root / entryFolder;
     return a;
+}
+
+fs::path srcFile(const Args& a, const std::string& rel) {
+    static const std::string kPre = "tests/r6/";
+    // tests/r6/eNN/recorded/<file> (a recorded file of another case or entry): now inside the packed archive, read from
+    // the extracted folder beside this entry's (manifest.json stays in the source tree).
+    if (rel.size() > kPre.size() + 13 && rel.compare(0, kPre.size(), kPre) == 0 && rel[kPre.size()] == 'e' &&
+        rel.compare(kPre.size() + 3, 10, "/recorded/") == 0 && !a.recorded.empty()) {
+        const std::string rest = rel.substr(kPre.size() + 13);
+        if (rest != "manifest.json") return a.recorded.parent_path() / rel.substr(kPre.size(), 3) / rest;
+    }
+    return a.src / rel;
+}
+
+fs::path recordedRoot() {
+#ifdef MG_R6_RECORDED_ROOT
+    return fs::path(MG_R6_RECORDED_ROOT);
+#else
+    return fs::path();
+#endif
 }
 
 Work::Work(fs::path p) : p_(std::move(p)) {
@@ -325,7 +350,7 @@ fs::path Entry::build(const std::string& caseName, const std::string& folder) co
         const std::string rel = f.find("path")->text;
         std::string bytes;
         if (const auto* s = f.find("src")) {
-            bytes = mgh::readBytes(a_.src / s->text);
+            bytes = mgh::readBytes(srcFile(a_, s->text));
         } else {
             const auto* b = f.find("blob") ? f.find("blob") : f.find("index");
             bytes = mgh::readBytes(a_.recorded / "blobs" / b->text);
@@ -482,7 +507,7 @@ void Entry::verifyFixtures(mgh::Report& r, const std::string& id) const {
         const auto c = caseDoc(de.path().stem().string());
         for (const auto& f : c.members.at("files").items) {
             fs::path p;
-            if (const auto* s = f.find("src")) p = a_.src / s->text;
+            if (const auto* s = f.find("src")) p = srcFile(a_, s->text);
             else p = a_.recorded / "blobs" / text(f.find("blob") ? f.find("blob") : f.find("index"));
             const bool ok = fs::is_regular_file(p, ec) && mgh::sha256File(p) == text(f.find("sha256"));
             r.check(ok, id + ".row", de.path().stem().string() + ": " + text(f.find("path")) + " source hash");
@@ -763,7 +788,7 @@ void plantCaseRoot(const Args& a, const std::string& rootName, const fs::path& d
     for (const auto& f : doc.find("files")->items) {
         std::string bytes;
         if (const auto* s = f.find("src"))
-            bytes = recordedSource(a.src / s->text, text(f.find("sha256")));
+            bytes = recordedSource(srcFile(a, s->text), text(f.find("sha256")));
         else
             bytes = replaceAll(replaceAll(mgh::readBytes(a.recorded / "blobs" / text(f.find("blob"))), "@WORK@",
                                           dir.generic_string()),
@@ -780,7 +805,8 @@ void verifyRoots(mgh::Report& r, const Args& a, const std::string& idPrefix) {
         const auto doc = parse(mgh::readBytes(de.path()));
         for (const auto& f : doc.find("files")->items) {
             ++rows;
-            const bool ok = f.find("src") ? mgh::sha256Hex(recordedSource(a.src / f.find("src")->text, text(f.find("sha256")))) ==
+            const bool ok = f.find("src") ? mgh::sha256Hex(recordedSource(srcFile(a, f.find("src")->text),
+                                                                          text(f.find("sha256")))) ==
                                                 text(f.find("sha256"))
                                           : f.find("blob") && mgh::sha256File(a.recorded / "blobs" / text(f.find("blob"))) ==
                                                                   text(f.find("sha256"));

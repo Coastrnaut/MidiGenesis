@@ -1,1 +1,0 @@
-If I read it right, 0.093 for energy-curve fit, in HEAD_2 of main-08.

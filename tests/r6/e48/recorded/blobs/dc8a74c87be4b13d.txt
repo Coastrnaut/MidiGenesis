@@ -1,1 +1,0 @@
-The repeated-block coverage of main-24 measures 0.625.

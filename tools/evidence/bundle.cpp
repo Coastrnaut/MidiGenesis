@@ -30,7 +30,7 @@ const char* const kBinary[] = {".mid", ".midi", ".zip", ".wav", ".png", ".gz"};
 const std::set<std::string> kVolatileKeys = {
     "started_utc", "ended_utc", "utc", "timestamp", "duration_s", "duration_ms", "elapsed_s", "elapsed_ms", "host",
     "hostname", "pid", "cwd", "binary_sha256_informational", "envelope_sha256", "manifest_sha256", "samples",
-    "achieved_interval_ms", "bound_sweeps", "recorded_inputs"};
+    "achieved_interval_ms", "bound_sweeps", "recorded_inputs", "run_environment"};
 
 struct Text {
     std::vector<std::uint32_t> cps;
@@ -236,6 +236,9 @@ std::string jobDesktop(const std::vector<std::string>& texts) {
     return "none";
 }
 
+}  // namespace
+
+// bundle.h (also `mg_evidence freeze-env`)
 Json runtimeRecord(const std::vector<std::string>& texts) {
     const std::string rt = mg::platform::mathRuntime();
     Json r = Json::object();
@@ -252,6 +255,8 @@ Json runtimeRecord(const std::vector<std::string>& texts) {
     r["note"] = Json("recorded only (chore C30b); no compiler or runtime pin");
     return r;
 }
+
+namespace {
 
 bool logLike(const std::string& rel) { return endsWith(rel, ".log") || endsWith(rel, ".jsonl") || endsWith(rel, ".txt"); }
 

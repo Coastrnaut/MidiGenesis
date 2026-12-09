@@ -1,1 +1,0 @@
-In main-06, form.repeated_block_coverage is 0.77.

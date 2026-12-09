@@ -1,1 +1,0 @@
-main-12 reaches 100.0% on harmony.scale_alignment.

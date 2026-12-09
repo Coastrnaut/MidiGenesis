@@ -1,0 +1,10 @@
+exit=0
+{
+  "check": "record",
+  "outcome": "build_input_after_freeze",
+  "problems": [
+    "<D:12> changes build input docs/lab/engineering/rounds/round3/design/icons/play.svg",
+    "<D:12> changes build input docs/lab/engineering/rounds/round3/design/tokens.json",
+    "<D:12> changes build input docs/lab/engineering/rounds/round4/ux/ia-catalogue.json"
+  ]
+}

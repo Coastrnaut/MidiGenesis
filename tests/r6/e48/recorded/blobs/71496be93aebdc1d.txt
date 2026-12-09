@@ -1,1 +1,0 @@
-main-09 reaches 70.0% on harmony.scale_alignment.

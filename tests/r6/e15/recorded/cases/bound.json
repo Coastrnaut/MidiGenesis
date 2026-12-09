@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E15", "case": "bound", "origin": "tests/r6/e15/test_e15_entry.py (MG-948 harness: the old test's simulated studio through the runner's Context, planted catalog, endpoints, canaries and mock categories; bin_dir recorded as @BIN@, the test's Release folder) scenario 0003", "root": "default", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "design",
- "files": [
-  {"path": "attempts.jsonl", "blob": "ed8cb180e71953fd.jsonl", "sha256": "ed8cb180e71953fd6bc54e7cb22b54ec1e0ba83e0badffc3f7ba5e78d74479d3"},
-  {"path": "steps.json", "blob": "c917487fb3597285.json", "sha256": "c917487fb3597285b82324817428544583617d456bdc278ba9311555165b8bec"}
- ]}

@@ -1,5 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E07", "case": "duration-only", "origin": "research.r6_e07 (MG-978 planted scenario of the old simulated studio) scenario duration-only", "args": ["--mode", "dry"], "overrides": {"SONG_IDS": ["main-01"]}, "captured_exit": 0, "base": "identical",
- "files": [
-  {"path": "recorded/call-0004.json", "blob": "22a7116de8cd3c7f.json", "sha256": "22a7116de8cd3c7f39e3cfef04ec7ddb9c7d141dcd80795cb456b7232e17645a"},
-  {"path": "recorded/index.jsonl", "index": "9013f46408335ef6.jsonl", "sha256": "9013f46408335ef69fb1138fde7700dcf18079ee4871a2ec9775723fbf550b10"}
- ]}

@@ -1,4 +1,0 @@
-{"schema": "mg.r7.entry_case/1", "entry": "E49", "case": "expectation-misses", "origin": "tests/evidence/entries/m4/equiv_m4.py scenario expectation-misses", "args": ["--mode", "dry"], "overrides": null, "captured_exit": 0, "base": "clean",
- "files": [
-  {"path": "recorded/call-0003.json", "blob": "d94166a29aa5e721.json", "sha256": "d94166a29aa5e72128dee405e49c303c2eae999cbc00b13562097e6718fe5a05"}
- ]}

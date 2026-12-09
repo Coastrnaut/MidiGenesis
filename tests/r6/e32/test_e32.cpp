@@ -43,10 +43,10 @@ Envelope runCase(const r7e::Args& a, const std::string& name) { return r7e::root
 
 // R-surface (old line 216, "E32 folds equal the E04 folds"): the folds of an E32 result against the folds of an E04
 // result, both computed by `mg_evidence entry analyze` (E04 on its own recorded all-found case,
-// tests/r6/e04/recorded/), never a copied list.
+// the extracted tests/r6/e04/recorded.tar.gz), never a copied list.
 void foldsBlock(mgh::Report& r, const r7e::Args& a, const Envelope& res) {
     r7e::Args b = a;
-    b.recorded = a.src / "tests" / "r6" / "e04" / "recorded";
+    b.recorded = a.recorded.parent_path() / "e04";  // the extracted E04 recorded inputs beside E32's
     b.work = a.work / "e04-folds";
     b.plants.clear();
     b.aliases.clear();

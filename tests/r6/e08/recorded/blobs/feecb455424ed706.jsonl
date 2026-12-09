@@ -1,3 +1,0 @@
-{"args": ["entry", "describe", "--entry", "E08", "--test-overrides", "scripts/experiments/e08/test-overrides.json"], "envelope_sha256": "cc9b47c750a0df0d5dd533ac17fb7bb6e9f0637513a822b8a1ee9559d45a22c4", "exit": 0, "kind": "analysis", "program": "mg_evidence", "seq": 1}
-{"args": ["--help"], "config": "release", "envelope_sha256": "f2276da4c7f10e9e875f202adcd6eaa8facd8b9e301b1a965e8c6e889d8ef66d", "error_code": null, "exit": 0, "kind": "call", "ok": true, "program": "midigenesis_ws", "seq": 2}
-{"detail": "branch create, branch merge, revision show", "kind": "check", "seq": 3, "status": "missing", "step": "catalog"}

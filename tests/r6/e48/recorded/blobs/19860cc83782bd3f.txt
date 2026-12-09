@@ -1,1 +1,0 @@
-In main-22, melody.pitch_entropy is 0.63.
