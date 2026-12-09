@@ -162,6 +162,8 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
 - `bind` (Spec Kit start) is not refused: the owner's pipelined Spec Kit rule (schedule rule 2) lets a successor run
   specify..tasks before its predecessor passes; the refusal is at record (set pass) and at premerge.
 - Non-canonical ids (`MG-0042`, `MG-10000`) are never treated as ids by the ledger helpers.
+- `MG_LEDGER_EXPECT_SHA256` is set but is not 64 hexadecimal characters: every write is refused with
+  `stale ledger: MG_LEDGER_EXPECT_SHA256 is not a SHA-256`, exit 1, file unchanged.
 
 ## Requirements *(mandatory)*
 
@@ -201,6 +203,11 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
 - **FR-012**: Tests: `governance.r8_ledger_roundtrip`, `governance.r8_ledger_stale`, `governance.r8_status_accounting`,
   `governance.r8_later_id_ordering`, the new `governance.round6_migration` self-test cases and new id cases in
   `governance.r8_mgid_unit`. All run on fixtures in a temporary folder; the repository ledger is never written by a test.
+- **FR-014**: Evidence of each test is its CTest log, which passes only on the driver's final line
+  (`<driver>.cmake: all N cases ok`); each case prints `ok <name>` or `FAIL <name>` with the tool output. No provider,
+  consent, privacy or resend path is touched (ledger files only), and no credential is read.
+- **FR-015**: Unchanged ledgers keep their byte-identical writer form and every existing expected-output case set stays
+  green: new report text appears only when a feature carries `successor` or `retired`, or for the Round 6 row note.
 - **FR-013**: The generated reports (`feature-evidence.md`, owner review) MUST be regenerated in the same change so
   their freshness checks pass.
 
@@ -225,6 +232,7 @@ after the baseline is refused; a wrong baseline_count is refused; the correct sp
 
 ## Assumptions
 
+- tools/ledger write order S2 (allocation-draft §3): chore -> MG-1001 -> MG-1003 -> MG-1086.
 - Branch base round8/integ c4b46f8aa (four-digit chore merged, 102 Round 8 records pending).
 - `bind` stays unblocked by ordering (owner schedule rule 2, pipelined Spec Kit); recorded as a reversible default.
 - The `successor` and `retired` fields are set by a later lead or owner action (no command is added to write them in
