@@ -11,3 +11,12 @@ mg_add_repo_check(NAME governance.r8_authority_matrix CHECK authority-matrix
     PASS_REGULAR_EXPRESSION "authority matrix: OK")
 mg_add_repo_check(NAME governance.r8_authority_matrix_selftest CHECK authority-matrix ARGS --self-test
     PASS_REGULAR_EXPRESSION "authority-matrix self-test: OK")
+# MG-1002 (R8F04-AC01/AC03/AC05): read-only integration review cmake/integration_review.cmake on disposable
+# repositories built under the build tree (allowed paths, ref drift, authorized cherry-picks).
+foreach(_ir allowed_paths ref_drift cherry_picks)
+    add_test(NAME governance.r8_integration_${_ir}
+        COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}" "-DSCRATCH=${CMAKE_BINARY_DIR}/r8_integration/${_ir}"
+                -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/integration_${_ir}.cmake")
+    set_tests_properties(governance.r8_integration_${_ir} PROPERTIES
+        PASS_REGULAR_EXPRESSION "integration_${_ir}.cmake: all [0-9]+ cases ok" TIMEOUT 600 LABELS "governance")
+endforeach()
