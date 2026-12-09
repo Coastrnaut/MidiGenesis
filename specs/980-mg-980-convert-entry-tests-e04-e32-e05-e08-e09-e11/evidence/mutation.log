@@ -1,0 +1,7 @@
+e04: mutation run: OK cases=11
+e32: mutation run: OK cases=11
+e05: mutation run: OK cases=15
+e08: mutation run: OK cases=14
+e09: mutation run: OK cases=6
+e11: mutation run: OK cases=16
+mutation run: OK entries=6 cases=73
