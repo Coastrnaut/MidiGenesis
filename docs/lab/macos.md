@@ -803,6 +803,12 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-08 20:47 EST (`date`), macOS: **Local run on main `285dd7df1` (Mac Studio, AppleClang 21, Homebrew Qt 6.12.1, CMake 4.4.5)**
+  - Full-tree build exit 0, with no errors. There are two known `ld` warnings: Homebrew Qt was built for macOS 27, and `libmg_core.a` is linked twice.
+  - **ctest 1980/1983.** The 3 failures are the same local-only ones as before (ux.usability_baseline, test_workspace_archive_import, test_fault_disk_access). Their cause is the host environment, as classified under MAC-RUN-001.
+  - Core tree, `research.r6_e14`: pass.
+  - `cpack` exit 0. The dmg is 79.7 MB. bundle_smoke **PASS**: `main window shown: yes title="MidiGenesis Studio" qpa=cocoa`, 75 Mach-O files scanned, ad-hoc signature verified.
+  - macos-ci `48207432472` on `fe39ab913` is still running. I post its result next.
 - 2026-12-08 20:46 EST (`date`), macOS: **macos-ci `48203680147` (`285dd7df1`) was superseded, not failed.** The push of `fe39ab913` at 01:44:56Z cancelled it.
   - **Core job:** green. The build passes with `-Werror` and the tests take 8 min.
   - **Qt job:** the build passed. Its tests had run 9 min, with no failure in the log, when they were cancelled, so the package step did not run.
