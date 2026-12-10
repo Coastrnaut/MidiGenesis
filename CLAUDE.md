@@ -43,6 +43,7 @@ Engineering plans, round folders, release, security, research register and repor
   product, runs CTest, calls a provider or writes ledger status. Documentation is never a CMake target, build step,
   test-preset step or gate step, and no product build, test or runtime reads `manual/`. It applies from the owner's Wave 0
   activation after the evidence lane; no other Python is added under it.
+  Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it").
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -337,7 +338,7 @@ converge — before gating. Never substitute scripts that write spec artifacts d
 Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the eight skills and the
 canonical `specs/NNN-…` folders stay unchanged. The manual holds a read-only shadow projection of them. Any change to Spec
 Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
-the constitution's canonical-folder rule is reviewed then. Historical spec folders are retired only after X06 and an
+the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Historical spec folders are retired only after X06 and an
 explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
 an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
