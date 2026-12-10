@@ -21,7 +21,7 @@ reader, `--trace-opens`). Tests are requested by the spec (each SC has a planted
 **Independent test**: `evidence.r8_kit_ops_plan`.
 
 - [ ] T007 [P] [US1] Planted fixtures `tests/evidence/kit/plans/eight-arm.json` (arms B, C, A, R0, S, W, S-nolock, D on dev mock operations, 3 briefs, 1 seed), `tests/evidence/kit/briefs/three.json`, golden `tests/evidence/kit/goldens/eight-arm-order.json` for master seed 20261209
-- [ ] T008 [US1] Independent order oracle in `tests/evidence/kit/run.cmake` (CMake 64-bit arithmetic, or the hex golden if CMake `math` overflows) confirming the golden
+- [ ] T008 [US1] Independent order oracle in `tests/evidence/kit/run.cmake` (SplitMix64 on two 32-bit halves held in CMake integers, since CMake `math` is signed 64-bit) confirming the golden
 - [ ] T009 [US1] Implement `kit plan` in `tools/evidence/kit/run/plan.cpp`: brief-set hash check (`evidence.kit.brief_set_hash`), limits (arms 1-16, briefs 1-10,000, `evidence.kit.range`), attempt id `<definition id>-<brief index>-<seed>-<arm id>`, `pair_key` per pairing, `arm_order_index`, `brief_seed`, `plan_sha256` over the canonical plan without that field
 - [ ] T010 [US1] Plan test mode: golden equality 3/3, byte-identical twice, different seed differs, hand-edited plan refused `plan_tampered`, range refusals
 

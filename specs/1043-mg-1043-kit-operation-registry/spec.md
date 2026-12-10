@@ -224,7 +224,7 @@ attempt and artifact counts equal the old runner's.
   brief by brief, using the recorded arm order, and refuse a plan whose content does not match its recorded sha256
   (`evidence.kit.plan_tampered`) before any operation runs.
 - **FR-006**: Operations MUST reach providers only through the transport seam. In `offline_development`, `mock`,
-  `replay` and `dry_run` the seam is a counting spy with real-send count 0; the run result reports the spy counts.
+  `replay` (reading recorded responses is MG-1044's; here the mode only routes to the spy) and `dry_run` the seam is a counting spy with real-send count 0; the run result reports the spy counts.
   `mock` results are labelled `mock`; `dry_run` produces no output and records `not_sent` with the planned call count,
   the declared maximum output size and `worst_usd` = `unpriced` (prices arrive with MG-1079).
 - **FR-007**: `requested_mode` `paid` or `local_model` MUST be refused with `evidence.kit.authorization_missing`
@@ -246,6 +246,8 @@ attempt and artifact counts equal the old runner's.
   journal append, one line per status change.
 - **FR-011**: A failed attempt MUST NOT stop the run or change earlier attempts; the run status is `ok` only when
   every attempt is `ok`, else `completed_with_failures`; each failure records the operation's error code and message.
+- **FR-011a**: The run status MUST be one of `ok`, `completed_with_failures`, `not_run` (environment mismatch) or
+  `refused` (refusal before any operation).
 - **FR-012**: Child processes MUST be started through the existing bounded process helper (real kill and restart);
   a timeout kills the child and its descendants, removes the attempt's partial output and records `timeout`; a
   non-zero exit records `child_failed` with the exit code and the last redacted stderr line; a test may not replace

@@ -22,6 +22,10 @@ Status set: `planned`, `started`, `ok`, `failed`, `timeout`, `child_failed`, `no
 Transitions: planned → started → (ok | failed | timeout | child_failed | cancelled); planned → not_run | not_sent;
 a `started` without a terminal line becomes `failed` (`interrupted`) on resume.
 
+## Run status
+`ok` (every attempt ok), `completed_with_failures`, `not_run` (environment mismatch), `refused` (refusal before
+any operation: plan_tampered, authorization_missing, operation_unknown, run_dir_not_empty).
+
 ## Result `mg.kit.result/1`
 Field order: `schema, definition_sha256, plan_sha256, mode, status, environment, attempts_total, by_status,
 spy, processes_started, layers, artifacts, tool_version`.
