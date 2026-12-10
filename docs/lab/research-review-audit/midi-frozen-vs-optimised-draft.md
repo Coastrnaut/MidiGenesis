@@ -102,3 +102,11 @@ up to 32, aisong repairs 0..5, max tokens up to the documented model maximum.
 4. The deviation entry on main with the owner's spend words given in the lead session and this protocol's sha256
    after that amendment.
 5. The first O song's dry-run W logged.
+
+**O1 (2026-12-10 ~10:00 EST, research, before any O send): correction to §5's description of F.** M3's 11 rc 3
+stops were not all plan refusals. From M3-run.log's per-brief lines: 2 "plan refused" (max_tokens 0) and 9 "plan
+provider_failed" with max_tokens 1, the provider max-tokens stop at the 8192 plan limit (the case plan16k addresses);
+29 lines rc=0. M3-run.log's END line "songs 0" is a counter bug in mrun.sh's summary (lead, 09:58 EST); counts come
+from the per-brief lines. Nothing else in §5 changes: F is still M3 as recorded, and O's preset (maximum token limits,
+32 turns, 5 repairs) is unchanged. The secondary reports the provider max-tokens rate per arm beside the plan-refusal
+rate.
