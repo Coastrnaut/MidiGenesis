@@ -338,3 +338,7 @@ foreach(_mg_ver check roundtrip compare paired faults packet boundary)
                      -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
     set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+
+# MG-1017 (Round 8 F36): mg_evidence sources check (keys, recount, cache, claims, privacy, equivalence with
+# citations.py, caller dispositions, no network library).
+include("${CMAKE_CURRENT_LIST_DIR}/sources/CMakeLists.txt")
