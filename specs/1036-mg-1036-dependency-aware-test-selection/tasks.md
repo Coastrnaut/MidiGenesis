@@ -9,7 +9,7 @@ Every build and ctest run goes through the token wrappers from the slot root (`c
 
 ## Phase 1: Setup
 
-- [ ] T001 Create the group batch file tests/repo_check/batches/r8-g11.cmake registering `governance.r8_test_select_selftest` (`mg_add_repo_check ... CHECK test-select ARGS --self-test`, PASS `test-select self-test: OK`) and `governance.r8_test_select_fixture` (cmake -P tests/governance/r8/test_select.cmake with REPO_CHECK, SOURCE, WORK, GIT, CTEST; SKIP_REGULAR_EXPRESSION `SKIPPED:`, PASS `test_select_fixture: OK`, TIMEOUT 600, LABELS governance)
+- [ ] T001 Create the group batch file tests/repo_check/batches/r8-g11.cmake registering `governance.r8_test_select_selftest` (`mg_add_repo_check ... CHECK test-select ARGS --self-test`, PASS `test-select self-test: OK`) and `governance.r8_test_select_fixture` (cmake -P tests/governance/r8/test_select.cmake with REPO_CHECK, SOURCE, WORK, GIT, CTEST, BUILD_DIR, CONFIG; SKIP_REGULAR_EXPRESSION `SKIPPED:`, PASS `test_select_fixture: OK`, TIMEOUT 600, LABELS governance)
 - [ ] T002 Write tests/governance/r8/test_select.cmake skeleton that requires REPO_CHECK/SOURCE/WORK, prints `SKIPPED: git not found` without git, and fails (`test_select_fixture: FAIL ...`) while cmake/test_select.cmake is missing; configure and run both tests through the tokens and record that both fail (test-first)
 
 ## Phase 2: Foundational
@@ -44,7 +44,7 @@ Every build and ctest run goes through the token wrappers from the slot root (`c
 
 ## Phase 7: Polish
 
-- [ ] T016 Real-map check: run the driver with DRY_RUN=ON on the slot build; every non-`full` row matches at least one test (SC-005); record the verdict in the commit
+- [ ] T016 Real-map check (SC-005): add `--check-map` to test-select (exit 1 naming each non-`full` row that matches no test of the listing) and call it from tests/governance/r8/test_select.cmake on the real map with a fresh listing of BUILD_DIR/CONFIG (passed by T001's registration); also run the driver once with DRY_RUN=ON on the slot build and record the verdict in the commit
 - [ ] T017 Targeted tests through the test token: `^governance\.r8_test_select`, `^(governance|docs|build)\.`, `^governance\.r8_` (known 4 failures ignored); record results in the commit
 - [ ] T018 Tick tasks and update quickstart if commands changed
 

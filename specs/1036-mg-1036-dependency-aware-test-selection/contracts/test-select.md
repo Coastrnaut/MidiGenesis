@@ -2,7 +2,8 @@
 
 ## mg_repo_check test-select
 ```
-mg_repo_check test-select --map FILE --listing JSON --changes FILE --out DIR [--source-root DIR] [--max-changes N]
+mg_repo_check test-select --map FILE --listing JSON --changes FILE --out DIR --source-root DIR [--max-changes N]
+mg_repo_check test-select --check-map --map FILE --listing JSON
 mg_repo_check test-select --verify --selection DIR --junit FILE [--junit FILE ...]
 mg_repo_check test-select --self-test
 ```
@@ -12,8 +13,9 @@ mg_repo_check test-select --self-test
 - Full-gate reasons: `unknown path <p>`, `mapped full <p> (map:<line>)`, `stale map row map:<line> (<selector>)`,
   `too many changes <n> > <max>`.
 - Declared inputs: command args, ENVIRONMENT values (value after `=`, `;`-split), WORKING_DIRECTORY; a value counts
-  when it is a path strictly below `--source-root` (default: the listing's source dir is not known, so the driver
-  always passes it).
+  when it is a path strictly below `--source-root` (required: the listing does not name the source tree).
+- Check-map: exit 1 with `stale map row map:<line>` for each non-`full` row whose selector matches no listed test;
+  last line `test-select check-map: OK rows=<n>` on success.
 - Verify: exit 0 only for aggregate `pass`; 1 for `fail` or `incomplete`; 2 input error.
 - Self-test: `test-select self-test: OK (<n> cases)`.
 
