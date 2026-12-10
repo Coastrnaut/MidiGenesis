@@ -17,6 +17,23 @@ but its Drums role runs the 4/4 grid engine (kicks by 16th modulo, not on the 2+
 pickup into the source's first bar, no meter-conversion request (a 7/8 idea cannot silently become 4/4), and no
 cancellation, deadline or size limit for long pieces.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: recommended reversible defaults; recorded as lead-reviewable decisions in the commit.
+
+- Q: Under `into_next`, what happens to the pickup notes at the end of each carried cycle itself? → A: The tiled copy
+  drops every pickup note first; then pickups are added only before bars that start a carried source cycle (bar > 0),
+  on the source track, whether or not the bar before belongs to a carrying section.
+- Q: Which source tracks do pickups belong to? → A: Every source track whose role the destination section lists;
+  locked tracks keep their lock on pickup notes.
+- Q: How often are the cancel token and deadline checked? → A: Before each section of each track (source copy and
+  generated roles) and before each transition; the clock is read only there, so the output never depends on time.
+- Q: Does a 3/4 source change the Drums role? → A: No: x/4 meters use the role engine (its grid follows the time
+  map); only x/8 meters use the additive unit.
+- Q: Does the note limit count transitions? → A: Yes: the limit applies to the finished song before ids are assigned.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A 3/4 or 7/8 source keeps its meter (Priority: P1)
