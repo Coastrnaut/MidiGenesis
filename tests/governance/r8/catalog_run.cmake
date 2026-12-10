@@ -1,0 +1,75 @@
+# MG-1007 (Round 8 R8F24-AC01/AC05/AC06) CTest governance.r8_capability_catalog (judged by its exit code).
+#   cmake -DCTEST=<ctest> -DBUILD_DIR=<dir> [-DCONFIG=<cfg>] -DREPO_CHECK=<mg_repo_check> -DSOURCE=<repo root>
+#         -DWORK=<dir> -P catalog_run.cmake
+# 1. Lists the build's own tests with `ctest --show-only=json-v1` (runs no test) and writes the census (MG-1005).
+# 2. Runs `mg_repo_check capability-catalog` twice with the committed draft taxonomy and requires: exit 0, one catalog
+#    row per census row, byte-identical outputs and no checkout path in any output.
+# Portable: execute_process and file() only. Starts no network connection. Takes no timing sample.
+cmake_minimum_required(VERSION 3.25)
+foreach(v CTEST BUILD_DIR REPO_CHECK SOURCE WORK)
+    if(NOT ${v})
+        message(FATAL_ERROR "r8_capability_catalog: ${v} is required")
+    endif()
+endforeach()
+file(REMOVE_RECURSE "${WORK}")
+file(MAKE_DIRECTORY "${WORK}")
+set(config_args "")
+set(config_name "default")
+if(CONFIG)
+    set(config_args -C "${CONFIG}")
+    string(TOLOWER "${CONFIG}" config_name)
+endif()
+execute_process(COMMAND "${CTEST}" ${config_args} --show-only=json-v1 WORKING_DIRECTORY "${BUILD_DIR}"
+                OUTPUT_FILE "${WORK}/ctest.json" RESULT_VARIABLE rc ERROR_VARIABLE err)
+if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "r8_capability_catalog: ctest --show-only failed (${rc}): ${err}")
+endif()
+if(CMAKE_HOST_WIN32)
+    set(platform windows)
+elseif(CMAKE_HOST_APPLE)
+    set(platform macos)
+else()
+    set(platform linux)
+endif()
+execute_process(COMMAND "${REPO_CHECK}" test-census --root "${SOURCE}" --revision unknown
+                        --list "${config_name}=${platform}=${WORK}/ctest.json" --build-root "${BUILD_DIR}"
+                        --out "${WORK}/census"
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 0 OR NOT out MATCHES "test census: OK rows=([0-9]+)")
+    message("${out}${err}")
+    message(FATAL_ERROR "r8_capability_catalog: test-census exited with ${rc}")
+endif()
+set(census_rows "${CMAKE_MATCH_1}")
+foreach(pass 1 2)
+    execute_process(COMMAND "${REPO_CHECK}" capability-catalog --root "${SOURCE}" --census "${WORK}/census/census.tsv"
+                            --taxonomy "${SOURCE}/tests/governance/r8/catalog_taxonomy.tsv" --out "${WORK}/out${pass}"
+                    RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+    if(NOT rc EQUAL 0)
+        message("${out}${err}")
+        message(FATAL_ERROR "r8_capability_catalog: capability-catalog exited with ${rc} (pass ${pass})")
+    endif()
+endforeach()
+if(NOT out MATCHES "capability catalog: OK rows=([0-9]+) unmapped=([0-9]+)")
+    message(FATAL_ERROR "r8_capability_catalog: no OK line from the catalog")
+endif()
+set(rows "${CMAKE_MATCH_1}")
+set(unmapped "${CMAKE_MATCH_2}")
+if(NOT rows EQUAL census_rows)
+    message(FATAL_ERROR "r8_capability_catalog: ${rows} catalog rows for ${census_rows} census rows")
+endif()
+string(TOLOWER "${SOURCE}" src_lower)
+foreach(f catalog.tsv summary.txt)
+    file(SHA256 "${WORK}/out1/${f}" h1)
+    file(SHA256 "${WORK}/out2/${f}" h2)
+    if(NOT h1 STREQUAL h2)
+        message(FATAL_ERROR "r8_capability_catalog: ${f} differs between two runs on the same inputs")
+    endif()
+    file(READ "${WORK}/out1/${f}" text)
+    string(TOLOWER "${text}" lower)
+    string(FIND "${lower}" "${src_lower}" at)
+    if(NOT at EQUAL -1)
+        message(FATAL_ERROR "r8_capability_catalog: ${f} contains the checkout path")
+    endif()
+endforeach()
+message("r8_capability_catalog: OK rows=${rows} census=${census_rows} unmapped=${unmapped} platform=${platform} "
+        "byte-identical twice (unmapped rows are review items, Q-R8-2)")

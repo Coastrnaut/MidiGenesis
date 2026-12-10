@@ -39,3 +39,13 @@ add_test(NAME governance.r8_dep_graph_fixture
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/dep_graph.cmake")
 set_tests_properties(governance.r8_dep_graph_fixture PROPERTIES TIMEOUT 600 LABELS "governance"
     SKIP_REGULAR_EXPRESSION "SKIPPED:")
+# MG-1007 (R8F24-AC01/AC05/AC06): capability catalog per preset/platform from the census listing (no test run).
+mg_add_repo_check(NAME governance.r8_capability_catalog_selftest CHECK capability-catalog ARGS --self-test
+    PASS_REGULAR_EXPRESSION "capability-catalog self-test: OK")
+add_test(NAME governance.r8_capability_catalog
+    COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+            "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_capability_catalog"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/catalog_run.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(governance.r8_capability_catalog PROPERTIES TIMEOUT 600 LABELS "governance")
