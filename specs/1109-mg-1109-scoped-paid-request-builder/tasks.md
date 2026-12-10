@@ -15,7 +15,7 @@ task makes a paid call.
 - [ ] T003 [US1] Implement `buildScopedRequest()` in `src/evolution/scoped_request.cpp`: shared scope-neutral system constant (wording from design-gap-routes.md 6.1 at f7dbb4411, plus `mgl::modelReference()` and the no-imitation sentence); canonical `mg.scoped.request/1` user turn with members `schema`, `prompt`, `description`, `hints`, `base_plan`, `scope`, `reply` = `revised_plan`, `instruction`; `scope` from `instructionPayload(song, instruction, base_sha256)` on the locked base; error `base_plan_missing`
 - [ ] T004 [US1] Implement hashes: `first_request_sha256`, `request_template_sha256` (slots blanked to "", `hints` values only), `system_prompt_sha256`
 - [ ] T005 [P] [US1] Dev briefs `tests/fixtures/scoped/briefs/{b1,b2}.json` and the T_S golden `tests/fixtures/scoped/T_S.golden` with its sha256
-- [ ] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`
+- [ ] T006 [US1] Tests (study400 3.3 test 2 S part, test 11): golden match, determinism, same bytes on two branches of one base, bench template hash fails `template_mismatch`; a brief without a stored base plan fails `base_plan_missing`
 
 ## Phase 3: Slice c1 - W mode and T_W (US2, P1)
 
@@ -43,7 +43,7 @@ task makes a paid call.
 
 - [ ] T017 [US5] Register operations `scoped_S`, `scoped_S_nolock`, `scoped_W` (version 1) in `tools/evidence/kit/ops/scoped/ops.cpp` with MG-1043 modes; write the MG-1044 fields (`route`, `lock_table_sha256`, `request_template_sha256`, `context_sha256` K0, `regen_scope_sha256` X or G, `first_request_sha256`, `paired_attempt_id`, `reply_kind`, `repairs` 0-1, `refusal_code`); refusals before send `model_mismatch`, `effort_mismatch`, `request_too_large` (profile `max_request_bytes`, default 400000)
 - [ ] T018 [P] [US5] Planted records `tests/fixtures/scoped/records/` for S (S9-7), W (S9-8), S-nolock (S9-9): one pass and one record per failing field (12 codes)
-- [ ] T019 [US5] Tests (tests 1, 9, 10): dry-run spy deltas 0 on `attempts`, `hostLookups`, `networkObjects`, `sent` 0, `worst_usd` per cell, records `not_sent`; planted records pass/fail on the MG-1044 checker; mock marked and refused as a result; reserve shortfall refuses before send; uncertain charged and not resent after restart; consent denied sends nothing; planted secret and private path absent from logs, records and manifests
+- [ ] T019 [US5] Tests (tests 1, 9, 10): dry-run spy deltas 0 on `attempts`, `hostLookups`, `networkObjects`, `sent` 0, `worst_usd` per cell, records `not_sent`; planted records pass/fail on the MG-1044 checker; mock marked and refused as a result; reserve shortfall refuses before send; uncertain charged and not resent after restart; consent denied sends nothing; planted secret and private path absent from logs, records and manifests; a refused S cell is never replaced by an S-nolock, W, E0, bench or Qwen output (no substitute written)
 - [ ] T020 [US5] Tests (tests 12, 13): bench tests and goldens pass unchanged and `git diff` of comparative_benchmark.cpp and real_validation.cpp is empty; the CTest list has no test that dispatches the route (only `mg_real_run` reaches it)
 
 ## Phase 8: Polish
