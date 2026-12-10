@@ -242,39 +242,19 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     std::vector<std::optional<Track>> built(roles.size());
     for (std::size_t ri : genOrder) {
         const RoleSpec& rs = roles[ri];
-        auto inst = rs.instrument.empty() ? theory::defaultInstrumentFor(rs.role) : theory::findInstrument(rs.instrument).value();
-        int low = inst.low, high = inst.high;
-        for (const auto& l : lanes)
-            if (l.role == rs.role) { int lo = std::max(low, l.low), hi = std::min(high, l.high); if (hi - lo >= 12) { low = lo; high = hi; } }
+        const RoleLane lane = roleLane(rs);
+        const int low = lane.low, high = lane.high;
         Track t;
         t.role = rs.role;
         t.name = rs.name.empty() ? roleName(rs.role) : rs.name;
-        t.program = rs.role == TrackRole::Drums ? 0 : inst.program;
+        t.program = lane.program;
         t.engine = rs.strategy;
         auto info = reg.info(rs.strategy).value();
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (s.energy < rs.minEnergy) continue;
             if (arrangement && si < arrangement->sections.size() && !templateSectionHasRole(arrangement->sections[si], rs.role)) continue;
-            StrategyInput in;
-            in.ctx = ctx;
-            in.role = rs.role;
-            in.startBar = s.startBar;
-            in.bars = s.bars;
-            in.low = low;
-            in.high = high;
-            for (const auto& p : info.params) {
-                if (p.name == "energy") in.params["energy"] = std::clamp(s.energy, p.min, p.max);
-                // MG-653: section energy already scales every engine's velocities below (0.75 + 0.35 x energy), so
-                // drum engines keep their threshold-only pattern response here instead of scaling twice.
-                if (p.name == "energy_velocity") in.params["energy_velocity"] = 0.0;
-                if (p.name == "density") in.params["density"] = std::clamp(std::round(1.0 + s.energy * 2.0), p.min, p.max);
-            }
-            // MG-621 amendment 2026-12-03 (second): role parameters of AI-authored requests, only where the engine declares them.
-            if (auto rp = req.roleParams.find(rs.role); rp != req.roleParams.end())
-                for (const auto& [name, value] : rp->second)
-                    for (const auto& p : info.params)
-                        if (p.name == name) in.params[name] = std::clamp(value, p.min, p.max);
+            StrategyInput in = roleSectionInput(rs, info, ctx, s, lane, req.roleParams);
             // MG-636: a failing engine is replaced for this section only by the role's fallback engine, always reported.
             // MG-1063: on the coordinated route the bass of a section with drums is bi_kick_guided/1 over that
             // section's actual kick, from the same substream; a refused guide falls back to the role engine (reported).
@@ -304,12 +284,7 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
                 rep.notes.push_back(describeFallback(*run.fallback, t.name, s.label));
                 rep.fallbacks.push_back({t.name, s.label, *run.fallback});
             }
-            std::vector<Note> sectionNotes;
-            sectionNotes.reserve(run.notes.size());
-            for (auto n : run.notes) {
-                n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (0.75 + 0.35 * s.energy))), 1, 127);
-                sectionNotes.push_back(n);
-            }
+            std::vector<Note> sectionNotes = scaleSectionVelocity(run.notes, s.energy);
             // Same mapping as the MGL compiler's section TENSION (gen::applyTension): dynamics and the tension-tone /
             // stable-tone share of this section's engine notes; bass notes on chord changes keep their pitch.
             if (si < sectionTension.size() && sectionTension[si])
@@ -389,6 +364,58 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
     auto diags = validateComposition(c);
     if (hasErrors(diags)) return R::fail("song.invalid", "generated composition failed validation:\n" + formatDiagnostics(diags));
     return c;
+}
+
+// ---------------- MG-1066 shared role runner steps ----------------
+RoleLane roleLane(const RoleSpec& rs) {
+    auto inst = rs.instrument.empty() ? theory::defaultInstrumentFor(rs.role) : theory::findInstrument(rs.instrument).value();
+    RoleLane lane;
+    lane.low = inst.low;
+    lane.high = inst.high;
+    for (const auto& l : defaultLanes())
+        if (l.role == rs.role) {
+            int lo = std::max(lane.low, l.low), hi = std::min(lane.high, l.high);
+            if (hi - lo >= 12) {
+                lane.low = lo;
+                lane.high = hi;
+            }
+        }
+    lane.program = rs.role == TrackRole::Drums ? 0 : inst.program;
+    return lane;
+}
+
+StrategyInput roleSectionInput(const RoleSpec& rs, const StrategyInfo& info, const Context& ctx, const Section& s, const RoleLane& lane,
+                               const std::map<TrackRole, std::map<std::string, double>>& roleParams) {
+    StrategyInput in;
+    in.ctx = ctx;
+    in.role = rs.role;
+    in.startBar = s.startBar;
+    in.bars = s.bars;
+    in.low = lane.low;
+    in.high = lane.high;
+    for (const auto& p : info.params) {
+        if (p.name == "energy") in.params["energy"] = std::clamp(s.energy, p.min, p.max);
+        // MG-653: section energy already scales every engine's velocities (0.75 + 0.35 x energy), so drum engines keep
+        // their threshold-only pattern response here instead of scaling twice.
+        if (p.name == "energy_velocity") in.params["energy_velocity"] = 0.0;
+        if (p.name == "density") in.params["density"] = std::clamp(std::round(1.0 + s.energy * 2.0), p.min, p.max);
+    }
+    // MG-621 amendment 2026-12-03 (second): role parameters of AI-authored requests, only where the engine declares them.
+    if (auto rp = roleParams.find(rs.role); rp != roleParams.end())
+        for (const auto& [name, value] : rp->second)
+            for (const auto& p : info.params)
+                if (p.name == name) in.params[name] = std::clamp(value, p.min, p.max);
+    return in;
+}
+
+std::vector<Note> scaleSectionVelocity(const std::vector<Note>& notes, double energy) {
+    std::vector<Note> out;
+    out.reserve(notes.size());
+    for (auto n : notes) {
+        n.velocity = std::clamp(static_cast<int>(std::lround(n.velocity * (0.75 + 0.35 * energy))), 1, 127);
+        out.push_back(n);
+    }
+    return out;
 }
 
 }  // namespace mg::gen

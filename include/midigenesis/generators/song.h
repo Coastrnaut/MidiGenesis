@@ -79,4 +79,18 @@ Result<Composition> composeSong(const ComposeRequest& req, ComposeReport* report
 // Notes per bar for a track inside a section (used by tests and analysis).
 double sectionDensity(const Composition& c, const Track& t, const Section& s);
 
+// MG-1066: the song engine's role runner steps, shared with arrange::songFromSource (one composer). composeSong calls
+// them in the same order as before, so its output bytes are unchanged (MG-1063 parity pins).
+struct RoleLane {
+    int low = 0, high = 127;  // instrument range narrowed by the orchestration lane when that leaves >= 12 semitones
+    int program = 0;          // GM program (0 for drums)
+};
+RoleLane roleLane(const RoleSpec& rs);
+// The strategy input of one role in one section: span, lane, and the engine's declared energy / energy_velocity /
+// density parameters from the section energy, then the role parameters (clamped to the engine's ranges).
+StrategyInput roleSectionInput(const RoleSpec& rs, const StrategyInfo& info, const Context& ctx, const Section& s, const RoleLane& lane,
+                               const std::map<TrackRole, std::map<std::string, double>>& roleParams);
+// Section energy velocity scaling: clamp(round(v x (0.75 + 0.35 x energy)), 1, 127).
+std::vector<Note> scaleSectionVelocity(const std::vector<Note>& notes, double energy);
+
 }  // namespace mg::gen
