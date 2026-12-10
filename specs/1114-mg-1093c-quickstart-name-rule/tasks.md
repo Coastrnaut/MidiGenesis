@@ -7,7 +7,7 @@ contracts/quickstart-name-rule.md, quickstart.md)
 
 ## Phase 1: Setup
 
-- [ ] T001 Confirm the shared rule header include/midigenesis/core/file_names.h and src/core/file_names.cpp are present in the slot and in mg_core (src/CMakeLists.txt module list contains `core` and `composer`)
+- [X] T001 Confirm the shared rule header include/midigenesis/core/file_names.h and src/core/file_names.cpp are present in the slot and in mg_core (src/CMakeLists.txt module list contains `core` and `composer`)
 
 ## Phase 2: Foundational
 
@@ -17,20 +17,20 @@ None (the shared rule exists from MG-1093b).
 
 Goal: `proposeFolderName` never returns a device name under the shared rule. Independent test: `core.composer_quickstart`.
 
-- [ ] T002 [US1] Add proposal cases to tests/core_standalone/composer_quickstart_check.cpp: `COM0`->`COM0 song`, `lpt0`->`lpt0 song`, `CONIN$`->`CONIN$ song`, `CONOUT$.mid`->`CONOUT$ song.mid`, `conin$ .mid`->`conin$  song.mid` (stem keeps its trailing space; the result is not a device name and passes checkLocation under `C:\Music`), and keep `COM¹ song`, `CON song`, `NUL song.txt`, `Console` unchanged
-- [ ] T003 [US1] In src/composer/quickstart.cpp include "midigenesis/core/file_names.h", delete `reservedDeviceName` and call `mg::isReservedDeviceName` in `proposeFolderName` (repair unchanged: stem + " song" + ext, cut to kMaxFolderChars code points)
+- [X] T002 [US1] Add proposal cases to tests/core_standalone/composer_quickstart_check.cpp: `COM0`->`COM0 song`, `lpt0`->`lpt0 song`, `CONIN$`->`CONIN$ song`, `CONOUT$.mid`->`CONOUT$ song.mid`, `conin$ .mid`->`conin$  song.mid` (stem keeps its trailing space; the result is not a device name and passes checkLocation under `C:\Music`), and keep `COM¹ song`, `CON song`, `NUL song.txt`, `Console` unchanged
+- [X] T003 [US1] In src/composer/quickstart.cpp include "midigenesis/core/file_names.h", delete `reservedDeviceName` and call `mg::isReservedDeviceName` in `proposeFolderName` (repair unchanged: stem + " song" + ext, cut to kMaxFolderChars code points)
 
 ## Phase 4: User Story 2 - A typed folder or location that is a device name is refused (P1)
 
 Goal: `checkLocation` reports `composer.location.reserved` for the new forms. Independent test: `core.composer_quickstart`.
 
-- [ ] T004 [US2] Add location cases to tests/core_standalone/composer_quickstart_check.cpp: folders `COM0`, `LPT0`, `CONIN$`, `conout$ .txt` under `C:\Music` and locations `C:\COM0\x`, `C:\Music\CONIN$` with folder `Song` give `composer.location.reserved`; folders `COM10`, `CONIN`, `CONOUT$x`, `Console` give no reserved problem
-- [ ] T005 [US2] In src/composer/quickstart.cpp call `mg::isReservedDeviceName` for the folder-name check and the parent-component loop of `checkLocation` (drive part still skipped; messages and codes unchanged)
+- [X] T004 [US2] Add location cases to tests/core_standalone/composer_quickstart_check.cpp: folders `COM0`, `LPT0`, `CONIN$`, `conout$ .txt` under `C:\Music` and locations `C:\COM0\x`, `C:\Music\CONIN$` with folder `Song` give `composer.location.reserved`; folders `COM10`, `CONIN`, `CONOUT$x`, `Console` give no reserved problem
+- [X] T005 [US2] In src/composer/quickstart.cpp call `mg::isReservedDeviceName` for the folder-name check and the parent-component loop of `checkLocation` (drive part still skipped; messages and codes unchanged)
 
 ## Phase 5: Polish
 
 - [ ] T006 Build Release through the build token and run `core.composer_quickstart`, the `core.r8_reliability_paths_*` cases (regex `^core\.r8_reliability_paths`) and `^(governance|docs)\.` through the test token; record results in specs/1114-mg-1093c-quickstart-name-rule/evidence/targeted-tests.md
-- [ ] T007 Confirm `git grep -n reservedDeviceName -- src include` has no hit in src/composer/ (SC-004)
+- [X] T007 Confirm `git grep -n reservedDeviceName -- src include` has no hit in src/composer/ (SC-004)
 
 ## Dependencies
 
