@@ -36,5 +36,6 @@
 
 ## build.option_split_fp
 - F1 planted `-ffast-math` in the oracle warning helper -> r7 scan fails; F2 planted `/fp:fast` in the tools block of
-  CMakeLists.txt -> fails; F3 planted `-Ofast` in the MG-1012 repro block -> fails; clean copy passes.
-- Output `option_split_fp: OK (3 planted refused, clean accepted)`.
+  CMakeLists.txt -> fails; F3 planted `-ffast-math` in the MG-1012 repro block -> fails; F4 planted `/fp:fast` in the research-tools
+  block of tools/CMakeLists.txt -> fails; clean copy passes.
+- Output `option_split_fp: OK (4 planted refused, clean accepted)`.

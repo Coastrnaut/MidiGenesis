@@ -4,7 +4,8 @@
 # (specs/1013-mg-1013-tools-tests-research-tools-build/contracts/build-options.md, build.option_split_fp).
 #   cmake -DSOURCE=<repo> -DWORK=<dir> -P option_split_fp_test.cmake
 # Copies the files the FP check reads into WORK/tree, then plants one unsafe flag at a time (F1 fast-math in the
-# warning helper, F2 /fp fast in the tools block, F3 -O fast in the repro block); each planted tree must be refused
+# warning helper, F2 /fp fast in the tools block, F3 fast-math in the repro block, F4 /fp fast in the research-tools
+# block of tools/CMakeLists.txt); each planted tree must be refused
 # with a defect naming the planted file, and the clean copy must pass. The flags are assembled from two pieces so this
 # file itself carries no forbidden flag token. Nothing outside WORK is written.
 cmake_minimum_required(VERSION 3.25)
@@ -54,15 +55,14 @@ endif()
 
 set(f1 "-ffast" "-math")
 set(f2 "/fp:" "fast")
-set(f3 "-O" "fast")
 list(JOIN f1 "" f1)
 list(JOIN f2 "" f2)
-list(JOIN f3 "" f3)
 # label | file | anchor line (the planted line goes right after it) | flag
 set(plants
     "F1|cmake/MidiGenesisCompilerFlags.cmake|        target_compile_options(\${target} PRIVATE -Wall -Wextra)|${f1}"
     "F2|CMakeLists.txt|    add_subdirectory(tools)|${f2}"
-    "F3|cmake/MidiGenesisCompilerFlags.cmake|                                                     \"-ffile-prefix-map=\${CMAKE_BINARY_DIR}=build\")|${f3}")
+    "F3|cmake/MidiGenesisCompilerFlags.cmake|                                                     \"-ffile-prefix-map=\${CMAKE_BINARY_DIR}=build\")|${f1}"
+    "F4|tools/CMakeLists.txt|    add_subdirectory(evidence)|${f2}")
 foreach(p IN LISTS plants)
     string(REPLACE "|" ";" parts "${p}")
     list(GET parts 0 label)
@@ -94,4 +94,4 @@ if(fails GREATER 0)
     message(FATAL_ERROR "option_split_fp: ${fails} failure(s)")
 endif()
 file(REMOVE_RECURSE "${WORK}")
-message("option_split_fp: OK (3 planted refused, clean accepted)")
+message("option_split_fp: OK (4 planted refused, clean accepted)")

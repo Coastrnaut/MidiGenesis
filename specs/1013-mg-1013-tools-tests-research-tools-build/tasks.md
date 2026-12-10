@@ -96,5 +96,12 @@ usage exit codes (mg_ledger 2) instead of "exit 0"; T013 plants the three flags 
 
 ## Phase 9: Convergence
 
-- [ ] T017 Extend tests/cmake/option_split_fp_test.cmake with a fourth plant in the research-tools block of tools/CMakeLists.txt (`if(MIDIGENESIS_BUILD_RESEARCH_TOOLS)`), and plant `/fp:fast` or `-ffast-math` (not only `-Ofast`) in the repro block, so every block FR-010 names carries one of the two flags it names per FR-010 (partial)
-- [ ] T018 Record the justification of two edits outside the plan's file list: cmake/MidiGenesisInstall.cmake (warning text names MIDIGENESIS_BUILD_TOOLS, wording only) and tests/r6/end_user_paths/honesty-reasons.json (governance.r6_test_honesty requires a reason for each new pass-pattern check) per plan: Project Structure (unrequested)
+- [X] T017 Extend tests/cmake/option_split_fp_test.cmake with a fourth plant in the research-tools block of tools/CMakeLists.txt (`if(MIDIGENESIS_BUILD_RESEARCH_TOOLS)`), and plant `/fp:fast` or `-ffast-math` (not only `-Ofast`) in the repro block, so every block FR-010 names carries one of the two flags it names per FR-010 (partial)
+- [X] T018 Record the justification of two edits outside the plan's file list: cmake/MidiGenesisInstall.cmake (warning text names MIDIGENESIS_BUILD_TOOLS, wording only) and tests/r6/end_user_paths/honesty-reasons.json (governance.r6_test_honesty requires a reason for each new pass-pattern check) per plan: Project Structure (unrequested)
+
+Convergence done: T017 option_split_fp now plants F3 `-ffast-math` in the repro block and F4 `/fp:fast` in the
+research-tools block (4 of 4 refused, clean copy accepted; governance.r7_fp_flags on the real tree OK, 637 files).
+T018 justification: cmake/MidiGenesisInstall.cmake changed one warning string only (it named MIDIGENESIS_BUILD_TESTS for
+mg_repo_check, which now comes from MIDIGENESIS_BUILD_TOOLS); tests/r6/end_user_paths/honesty-reasons.json gained the
+four MG-1013 check scripts (plus the MG-1011/1012 ones) because governance.r6_test_honesty requires a reviewed reason for
+every pass-pattern test. Neither changes a build output.
