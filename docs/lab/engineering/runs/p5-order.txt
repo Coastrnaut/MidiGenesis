@@ -1,0 +1,7 @@
+# P5 order v1: row|brief_id|seed|arm|brief_path (T = arm O --role-tool-turns 32; N = arm O-min --role-tools off)
+1|main-01|1|T|tests/fixtures/r6/main/briefs/main-01.md
+2|main-01|1|N|tests/fixtures/r6/main/briefs/main-01.md
+3|main-10|1|N|tests/fixtures/r6/main/briefs/main-10.md
+4|main-10|1|T|tests/fixtures/r6/main/briefs/main-10.md
+5|main-16|1|T|tests/fixtures/r6/main/briefs/main-16.md
+6|main-16|1|N|tests/fixtures/r6/main/briefs/main-16.md
