@@ -45,12 +45,12 @@
 - [X] T012 [US3] tests/governance/r8/family_d_slices.tsv MG-1083c5 row removed with a completion comment (MG-1083c
   complete); tests/governance/r8/mg965_reconciliation.tsv consumers equal the tree; honesty-reasons.json entries of the
   deleted files removed
-- [ ] T013 [US3] governance.r8_python_census, governance.r6_no_python_tooling, governance.r6_test_honesty and
+- [X] T013 [US3] governance.r8_python_census, governance.r6_no_python_tooling, governance.r6_test_honesty and
   ^governance\.r6_cleanroom_ through the test token
 
 ## Phase 6: Polish
 
-- [ ] T014 Targeted tests (-j 4, --timeout 900): `^evidence\.r7_(cleanroom|run_all)$`, `^(governance|docs)\.`,
+- [X] T014 Targeted tests (-j 4, --timeout 900): `^evidence\.r7_(cleanroom|run_all)$`, `^(governance|docs)\.`,
   `^evidence\.r7_`, `^governance\.r6_cleanroom_`; evidence/targeted.txt and a quickstart run record
 - [ ] T015 Tick tasks, commit and push
 

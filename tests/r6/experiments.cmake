@@ -566,7 +566,7 @@ mg_r7_converted_test(
     SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/pipeline_harness.cpp"
     SUBJECT_HEADERS
     SUBJECT_LIBS
-    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h cleanroom_common.h
     ALLOW_LINKS hb_test_support
     FIXTURES tests/r6/pipeline/orchestrator/fixtures tests/r6/pipeline/bundle/fixture-run
     OLD_HARNESS tests/r6/r7/cleanroom_check.py
