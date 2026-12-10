@@ -46,3 +46,9 @@ can run in parallel; T004 can be written while T003 runs.
 
 MVP: US2 check plus US1 moves of the Round 7 folders; Round 6 folders in the same move commit since the method is
 identical.
+
+## Implement status (2026-12-10)
+
+Checklists: refactor.md 21/21, requirements.md 16/16. Tasks 13/13 done. Validation: governance.r8_test_paths OK 13 moves;
+before/after names 2105 -> 2108 (+3 MG-1034 tests, 0 removed); 51 moved tests with 0 property differences; every test
+that passed before the moves passes after (evidence/run-compare.txt); negatives fail as planted (evidence/negatives.txt).
