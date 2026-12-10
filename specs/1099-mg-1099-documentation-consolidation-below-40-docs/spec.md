@@ -16,6 +16,18 @@
 - steer.md 11.10 (owner answers 2026-12-09, about 21:35 EST): Q7 one canonical manual tree and an honest count (actual page, file and protected counts reported); Q8 zero-deletion pilot first, then reader migration, then small retirement waves; Q10 planning only now, deletion only after X06 plus per-path owner approval; Q6 historical spec folders retire only in signed waves after X06 and a separate amendment.
 - PM steer 2026-12-10 (relayed by the lead): six skills only (specify, clarify, plan, checklist, tasks, analyze); no implement, no converge.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered with the recommended option as a reversible agent decision, reported to the lead in the hand-back.
+
+- Q: What is the unit the headline count counts: a file, or a document folder? → A: A tracked file. The master-plan union counts every tracked file under `docs/` and every in-scope prose file elsewhere; spec records count file by file in the headline, while the disposition list may group them one row per spec folder (FR-004).
+- Q: Which commit is the count recorded on? → A: The branch base, `origin/round8/integ` at 597bcf91886d61584134c2e1132257e5e3b81704 (the commit this branch was cut from); the record names it.
+- Q: How is a Markdown or text file outside `docs/` and `specs/` decided to be prose (in count) or a machine input (out of count)? → A: By a written path rule: README/SOURCE/NOTES-style files and top-level prose files are prose; files under fixture, planted, expected, golden, recorded or data folders, or read by a test as input, are machine resources; anything matching neither rule is "unknown" (FR-008).
+- Q: Who decides a disposition for a research-owned path? → A: The pilot only proposes. Rows under research-owned paths carry owner "research" and are marked "proposal, research to confirm"; engineering never decides research's documents, and the owner approves every retirement per path after X06.
+- Q: Does the headline count include non-prose tracked files under `docs/` (JSON, CSV, images, scripts)? → A: Yes, under the master-plan union rule (every tracked file under `docs/`); the Q7 measure reports prose files separately so both readings are visible.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Honest documentation count (Priority: P1)
@@ -88,6 +100,9 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 - **FR-008**: Any in-scope path the rule cannot classify MUST be reported as "unknown"; a non-zero unknown count makes the count incomplete and MUST be stated, never resolved silently.
 - **FR-009**: The feature MUST state the projected in-count total if every proposed disposition were later applied, and the gap to the hard maximum of 39; if the projection stays above 39 it MUST say which owner decision is needed.
 - **FR-010**: The counting procedure MUST be reproducible: it reads only the tracked file list of the recorded commit (no working-tree walk), never reads `out/` or the sealed holdout, makes no network connection, needs no product build, and is recorded so a reviewer can re-run it.
+- **FR-012**: The count MUST be recorded on the branch base commit 597bcf91886d61584134c2e1132257e5e3b81704 (`origin/round8/integ` when the pilot started), with the tracked file as the counting unit.
+- **FR-013**: Outside `docs/` and `specs/`, a file MUST be classed by a written path rule: prose (README, SOURCE, NOTES-style and top-level prose files) counts; machine resources (files under fixture, planted, expected, golden, recorded or data folders, or read by a test as input) are out of count with that reason; anything else is "unknown".
+- **FR-014**: Rows for research-owned paths MUST carry owner "research" and the note "proposal, research to confirm"; the pilot decides no research document's fate.
 - **FR-011**: The feature MUST map navigation and steering duplicates (R8F43-AC06): for each group of overlapping instructions, the proposed single canonical target and the history references that stay, with any content that would be lost named as a blocker.
 
 ### Key Entities
@@ -111,7 +126,7 @@ The owner needs to see whether the proposed dispositions, if later approved, wou
 
 ## Assumptions
 
-- The branch base is `origin/round8/integ` at the commit the pilot starts from; the count is recorded on that commit and a later count is a new record.
+- The branch base is `origin/round8/integ` at 597bcf91886d61584134c2e1132257e5e3b81704; the count is recorded on that commit and a later count is a new record.
 - The "plan's counting rule" is the Round 8 master plan section 8 documentation row; the steer 11.10 Q7 measure is reported beside it because it is the owner's later wording, and the two are not merged.
 - `docs/lab/pdf` is not tracked in this repository (it lives in the private MG-doc repository); it is protected and outside the tracked count.
 - Owners: engineering for `docs/lab/engineering/**`, public `docs/` and engineering-side root files; research for the rest of `docs/lab/**` and the paper; PM for `steer.md` and coordination records; the owner for licence, constitution and CLAUDE.md-level instructions, and for every retirement approval.
