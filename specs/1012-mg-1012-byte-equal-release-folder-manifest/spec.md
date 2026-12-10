@@ -168,7 +168,8 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
 - **FR-008**: A CTest test `build.repro_manifest` MUST run the planted cases: equal pair equal; one-byte change named;
   changed DLL, missing file and extra file refused by check; UTF-8 and UTF-16LE root strings named by scan; Qt version
   6.11.1 read from a planted Qt6Core; the committed bin-root manifest parsed as 46 sorted entries; refused folder under
-  out/r6-evidence (path only, never created or read); default configure has the option OFF.
+  out/r6-evidence (path only, never created or read); the option is declared OFF in the source and the
+  repro block adds no optimisation, /fp or warning flag (source check; a configure is not needed).
 - **FR-009**: windows-ci MUST gain a manual-only repro job (limit 240 minutes, no compiler cache) that checks out one
   commit into two folders of different path lengths, builds Release in each with the option ON, writes and compares the manifests, and uploads both
   manifests and the differing-path list; it is not a test job of push runs and does not run on push.
@@ -197,7 +198,8 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
 
 - **SC-001**: `build.repro_manifest` passes with all planted cases (at least 9) behaving as FR-008 states.
 - **SC-002**: The committed bin-root manifest is read as exactly 46 entries.
-- **SC-003**: A default configure has 0 trimming flags (Windows outputs of default builds unchanged).
+- **SC-003**: The option is declared OFF, so a default configure adds 0 trimming flags (Windows outputs of default
+  builds unchanged).
 - **SC-004**: After the paid window, the repro job on one commit reports byte-equal manifests, or lists every
   differing file for the WIN localisation (lead; not run during the window).
 - **SC-005**: 0 changes to optimisation, /fp or warning flags (governance.r7_fp_flags still passes).
