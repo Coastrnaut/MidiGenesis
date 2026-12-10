@@ -62,8 +62,8 @@
 
 - [X] T023 Write resources/kit/definition-1.schema.json, add its row to resources/MANIFEST.json (mode data, sha256 of the LF bytes) and add a parity case to the valid MODE that compares the document's fields, types and enumerations with `kit validate --describe` output (FR-016a)
 - [X] T024 Add a pins-manifest rule for tests/evidence/kit/legacy/** (class input: planted entry_sha256 literals) in tests/fixtures/pins-manifest.json
-- [ ] T025 Build Release through the build token; run `^evidence\.r8_kit_def_`, `^(governance|docs)\.` and the evidence area through the test token (`-j 4 --timeout 900`); record results here
-- [ ] T026 Confirm Qt-free (`governance.r7_evidence_no_qt`) and that run.cpp, runall.cpp, runner_checks.cpp, freeze.cpp, build_record.cpp, experiments.cpp and the registry files are unchanged (git diff)
+- [X] T025 Build Release through the build token; run `^evidence\.r8_kit_def_`, `^(governance|docs)\.` and the evidence area through the test token (`-j 4 --timeout 900`); record results here
+- [X] T026 Confirm Qt-free (`governance.r7_evidence_no_qt`) and that run.cpp, runall.cpp, runner_checks.cpp, freeze.cpp, build_record.cpp, experiments.cpp and the registry files are unchanged (git diff)
 
 ## Dependencies
 
@@ -104,3 +104,9 @@ end of each story.
   accepts it (one regex word and the comment).
 - T024: pin rules also cover tests/evidence/kit/catalogs/*.json (planted brief-set sha256 values) and goldens/*.json.
 
+- T025 (2026-12-10): Release build of mg_evidence and util_simple_id_check through the build token; through the test token:
+  `evidence.r8_kit_` 16/16 (7 kit_def, 9 MG-1043 kit_ops), `^docs\.` 49/49, `simple_id` 1/1, `^governance\.` 345/350 on 0b5cab842
+  with r6_pin_manifest then fixed by the pins regeneration (de6572c43; rerun 1/1) and the 4 known integ failures not
+  from this branch (r6_evidence_build_record EBR-007, r8_dispositions, r8_spec_readers, r8_loc_census).
+- T026 (2026-12-10): governance.r7_evidence_no_qt passed; `git diff 4ff7d68f7 HEAD` over run.cpp, runall.cpp,
+  runner_checks.cpp, freeze.cpp, build_record.cpp, experiments.cpp and registry*.cpp is empty.
