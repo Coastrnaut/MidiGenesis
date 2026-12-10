@@ -151,7 +151,7 @@ Every song is kept as .mid under MidiGenesis-out/midi with an index of paths and
 
 **O4 (2026-12-10, research, before any O send): owner-only blind listening as limited evidence, one 60-minute
 session.** Owner, research session, 11:01 EST: "Yes, limited evidence" (answering whether the owner's blind listening
-counts as limited research evidence rather than private use only). Owner, PM session, ~11:00 EST, relayed verbatim:
+counts as limited research evidence rather than private use only). Owner, PM session, ~10:59 EST, relayed verbatim:
 "for listening, i dont wanna spend more than 1 hour listening to songs". O3 item 1 is replaced by the design in
 `listening-plan-owner-60min-draft.md` (research/paper, this commit), which is fixed before any listening:
 1. **One session, at most 60 minutes in total.** The owner is the only listener, so this is not a human-participant

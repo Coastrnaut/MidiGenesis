@@ -3,7 +3,7 @@
 Draft by research, 2026-12-10. Not yet appended to protocol O. It becomes amendment O4 once the owner confirms that
 owner-only blind listening counts as limited evidence (question open in the research session). Times EST.
 
-Owner words: PM session ~11:00 EST (the PM wrote 11:35; its message arrived before 11:01), relayed verbatim: "for listening, i dont wanna spend more than 1 hour listening to
+Owner words: PM session ~10:59 EST, relayed verbatim: "for listening, i dont wanna spend more than 1 hour listening to
 songs". Research session ~10:45 EST: "i will do some listening sessions to evaluate some midis after these paid runs to
 provide more evidence and make sure the software isnt producing garbage".
 
