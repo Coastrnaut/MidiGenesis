@@ -1,0 +1,19 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+    Start 1616: evidence.r7_oracle_runner
+1/5 Test #1616: evidence.r7_oracle_runner ........   Passed    0.60 sec
+    Start 1741: evidence.r7_op_replay
+    Start 1740: evidence.r7_op_transcript
+    Start 1739: evidence.r7_op_plan
+    Start 1742: evidence.r7_op_new_experiment
+2/5 Test #1742: evidence.r7_op_new_experiment ....   Passed    6.04 sec
+3/5 Test #1739: evidence.r7_op_plan ..............   Passed   23.92 sec
+4/5 Test #1740: evidence.r7_op_transcript ........   Passed   27.22 sec
+5/5 Test #1741: evidence.r7_op_replay ............   Passed   34.37 sec
+
+100% tests passed out of 5
+
+Label Time Summary:
+evidence     =  92.14 sec*proc (5 tests)
+tier_gate    =  92.14 sec*proc (5 tests)
+
+Total Test time (real) =  35.27 sec
