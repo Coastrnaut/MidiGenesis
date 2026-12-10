@@ -61,3 +61,7 @@ T015 (docs) alongside any story; test-case writing for US3 and US5 in the same f
 ## Strategy
 
 MVP = US1 (hanging note) + US4 flag; then US2, US3, US5.
+
+## Phase 9: Convergence
+
+- [ ] T020 Reconcile the no-unique-match hanging-note case per FR-001 (contradicts): the code reports it song-wide at the warning tick with `smf_track`, because `ImportReport` carries only the SMF track index and the import splits one SMF track into one composition track per channel (no SMF-to-composition map); amend FR-001 to that rule as a lead decision (reversible: a later import map can locate the track)
