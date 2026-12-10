@@ -51,3 +51,4 @@ arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Mo
 arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R4: Sec. 3.3, Fig. 1 read; link (sample-size bias)",C13-R4
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"review-round4-C13: moved from bounding contrary to R4 link (supports, indirect); Sec. 4.1, 4.4 read",C13-R4
 arxiv:2402.04229,MusicRL: Aligning Music Generation to Human Preferences,2024,full_text,include,"RP-088 / red team RP-150 T014 (OpenAlex rerun): Sec. 4.2, 4.4, 5.1, 5.2, App. B read; contrary, direct audio, mixed",C13-R3
+doi:10.1109/access.2026.3751322,Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control,2026,abstract,include,lit sweep 2026-12: qualifier (internal gain not confirmed independently); abstract only,C13-R3

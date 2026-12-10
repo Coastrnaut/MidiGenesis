@@ -171,6 +171,8 @@ C07,C07-R4,doi:10.1016/j.softx.2026.103158,Gao2026seraedit,"R1 manuscript Sec 2.
 C07,C07-R4,doi:10.48550/arxiv.2609.34994,Fernandes2026from,Abstract (PDF p.1); Sec 4.1 and Table 1 (PDF pp.8-9),direct,independent-review-round17-rev02,supports,True
 C07,C07-R4,doi:10.5281/zenodo.10265291,Malandro2023composers,Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF),indirect,independent-review-round17-rev02,supports,True
 C07,C07-R4,arxiv:1612.01010,Hadjeres2017deepbach,"Sec 1 (PDF p.2, 'positional, unary user-defined constraints'); Sec 4.1 'Interactive composition' (PDF p.7); Sec 5 (PDF p.7)",indirect,independent-review-round17-rev02,supports,True
+C07,C07-R4,arxiv:2611.29283,,"Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",direct,,,False
+C07,C07-R4,arxiv:2604.15597,,"Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",indirect,,,False
 C08,C08-R1,url:colinraffel.com/publications/ismir2016extracting.pdf,Raffel2016extracting,"Sec 1; Sec 2.1-2.6; Fig. 1 (178,561 unique MIDI files)",direct,independent-review-round17-rev02,supports,True
 C08,C08-R1,arxiv:2008.01951,Dong2020muspy,Sec 3.1 and Table 2; Sec 3.2 Table 1,indirect,independent-review-round17-rev02,supports,True
 C08,C08-R1,arxiv:2206.01071,CancinoChacon2022partitura,"Introduction (unnumbered, arXiv p.2); Sec 2.2 (arXiv p.4); Sec 3.1 (arXiv p.6; load_score_midi / load_performance_midi)",indirect,independent-review-round17-rev02,supports,True

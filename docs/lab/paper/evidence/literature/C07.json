@@ -1297,6 +1297,69 @@
      "source_url": "https://arxiv.org/pdf/1612.01010",
      "cache_file": "docs/pdf/arxiv-1612.01010.pdf",
      "provenance_check": "2026-12-03 RP-065: source_url downloaded; sha256 be2bf8c5... equals docs/pdf/arxiv-1612.01010.pdf and cache_sha256"
+    },
+    {
+     "work_key": "arxiv:2611.29283",
+     "title": "ARRANGE: Agentic Skills for Layering Vocals",
+     "authors": "Henry Tan; Eidee Tan",
+     "year": 2026,
+     "venue": "arXiv preprint (comment: accepted for oral presentation at the HUMANE-LLM workshop, ACM IUI 2027)",
+     "doi": "10.48550/arxiv.2611.29283",
+     "arxiv": "2611.29283",
+     "openalex": "W7239354358",
+     "url": "https://arxiv.org/abs/2611.29283",
+     "version": "arXiv preprint (v2, 2026-12-08); workshop acceptance stated in the arXiv comment only",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v2) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",
+     "finding": "Typed local operations, validated and applied to the existing arrangement plan by a deterministic script, reached exact-change correctness 0.83-0.98 across five LLMs, against 0.33-0.69 for whole-plan rewriting without documentation (0.38-0.73 with documentation); Sonnet's rewrites changed a mean of 19.9 and 22.1 unrelated fields per draw, and the documented rewrite gave 11 invalid outputs of 48; typed operations changed protected composer-owned fields twice (both Qwen) and Haiku's typed edits still changed unrelated fields.",
+     "entailment": "supports R4: typed, scoped edits applied by a script left unrelated material in place far more often than model-written rewrites, which leaked changes into non-target fields. Typed operations did not remove semantic mistakes.",
+     "context": "LLM agent skills for layering vocals over a composer's piano recording; edits are to an arrangement plan (layers, entries, syllables), not to notes in a score; models Claude Sonnet, Opus and Haiku 5.5, Gemma 4 31B, Qwen 3.5 27B.",
+     "limitations": "Preprint (workshop acceptance stated in the arXiv comment only); small benchmark of 16 requests (7 from real plans, 9 synthetic), project-curated; two pieces and one composer who is also the author; tests exploratory and unadjusted; plan fields rather than score bars.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: tests the reason's mechanism (typed scoped edits vs model-written rewrites, with collateral change measured) in LLM-driven music; plan-level, not score-level.",
+     "counterevidence": "Typed operations do not eliminate semantic mistakes (Sec 5.1); protected fields changed twice under typed operations (Qwen).",
+     "music_domain": true,
+     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2611.29283v2, updated 2026-12-08; Henry Tan, Eidee Tan; comment: HUMANE-LLM workshop, ACM IUI 2027); OpenAlex W7239354358 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 3, Sec 4.1, Sec 5.1 with Table 2, Sec 6-7 located in the HTML text (v2)",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
+    },
+    {
+     "work_key": "arxiv:2604.15597",
+     "title": "LLMs Corrupt Your Documents When You Delegate",
+     "authors": "Philippe Laban; Tobias Schnabel; Jennifer Neville",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2604.15597",
+     "arxiv": "2604.15597",
+     "openalex": "W7154980156",
+     "url": "https://arxiv.org/abs/2604.15597",
+     "version": "arXiv preprint (v1, 2026-04-17)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",
+     "finding": "In 20 delegated round-trip edits per document, frontier models (Gemini 3.1 Pro, Claude 4.6 Opus, GPT 5.4) ended at 80.9, 73.1 and 71.5 reconstruction, about 25% of content corrupted; critical failures of 10 or more points in one round-trip made up about 80% of the loss; weaker models mostly deleted content, frontier models mostly corrupted it.",
+     "entailment": "supports R4 by analogy: when the model rewrites the whole document and nothing enforces scope, content that each edit should have left unchanged is damaged. It does not test a scoped or enforced edit arm.",
+     "context": "Domain-general document delegation benchmark, 52 domains with music notation among them, 19 LLMs, round-trip forward and inverse edits scored by a parsing-based similarity.",
+     "limitations": "Preprint; round-trip reconstruction, not per-edit non-target change; no scoped-edit or enforcement arm; no separate music result; documents of 3-5k tokens.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: not symbolic music specifically and no scoped-edit arm; damage measured by round-trip reconstruction, not the exact non-target property.",
+     "music_domain": false,
+     "review_status": "unreviewed (lit sweep 2026-12 integration); not counted: no independent review and no cached PDF hash",
+     "verified": {
+      "identity": "arXiv API (2604.15597v1); OpenAlex W7154980156 (preprint)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 4.1 with Table 1, Sec 5 with Table 9 and Fig 7 located in the HTML text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "contrary": [
@@ -1515,7 +1578,9 @@
   "2026-12-09 REV-09 narrowing (research-review-audit/rev09-evidence-separation.md): argument-nodes/C07.md was: 'Crash-time atomicity, persistent user locks,'; now: 'R1-R3 rest mainly on database and groupware background from outside music; R3 has no direct link (design rationale). Crash-time atomicity, persistent user locks,'",
   "2026-12-09 directness audit (research-review-audit/directness-disagreements.md): reasons[C07-R3] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
   "2026-12-09 directness audit (research-review-audit/directness-disagreements.md): reasons[C07-R3] doi:10.1145/568513.568515 directness_scope was: 'direct by the C07 domain rule (a score editor used in rehearsals) but partial for R3: role and symbol-type permissions set by the archivist, not person-set unit locks (review-round4-C07)'; now: 'indirect for R3 (directness audit 2026-12-09): role and symbol-type permissions set in advance by the archivist, not person-set locks on accepted units (review-round4-C07)'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C07-R1] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C07-R1] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2611.29283 (ARRANGE: Agentic Skills for Layering Vocals; directness direct; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)"
  ],
  "displaced_reasons": [
   {

@@ -2221,6 +2221,39 @@
      "merged_from": "peer-review RP-179 (agents referee)",
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-04"
+    },
+    {
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
+     "authors": "Xiaofei Yu; Jingzi Guo",
+     "year": 2026,
+     "venue": "IEEE Access 14:176775-176789",
+     "doi": "10.1109/access.2026.3751322",
+     "arxiv": "",
+     "openalex": "W7225621952",
+     "url": "https://doi.org/10.1109/access.2026.3751322",
+     "version": "published (journal article)",
+     "access": "abstract_only",
+     "access_note": "Crossref record (no abstract) and OpenAlex abstract only; the IEEE Xplore page returned no readable text",
+     "locator": "Abstract (OpenAlex W7225621952); full text not read",
+     "entailment": "qualifies: a deterministic check used for selection raised the properties it specifies, but independent measures did not confirm a gain (intervals spanning zero). Selection, not a revision loop.",
+     "bearing": "Consistent with C06's 'nothing is shown about musical quality': check-driven gains stay on the checked properties. Best-of-N selection against the same check is the baseline a revision loop must beat (CS-5).",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: symbolic music, but candidate reranking, not a bounded revision loop with a hidden check.",
+     "finding": "Constraint-first reranking of up to 16 text-to-MIDI candidates (600 prompts, one primary seed) raised mean internal targeted-control adherence from 0.650809 to 0.697812 against Recovery-only (paired difference 0.047003, 95% CI 0.039962-0.054056), growing from 0.011921 at two candidates; of 391 changed selections 321 improved the internal composite and 56 lowered it. Independent audio-model key agreement was 251/596 vs 244/596 (paired interval includes zero), and CLaMP 3, CLAP and InferAlign-reward differences also had intervals spanning zero, with lower CLAP and reward point estimates under ACCR; feasibility-first and soft-penalty baselines reached slightly higher composite adherence.",
+     "context": "Text-to-MIDI candidate selection (inference-time reranking, no revision loop); internal checks vs independent audio-model and embedding measures.",
+     "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
+      "hash_match": false,
+      "locator_read": "OpenAlex abstract only; Crossref has no abstract; the IEEE Xplore page returned no readable text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Narrowed per red team RP-143 and the round-4 review: \"or a stronger model\" removed; the reason holds only for sound, reviser-inaccessible checks of specified properties. Counted: Huang, Stechly, Kamoi (indirect), Ding 2026; ImpossibleBench Sec 5.2 (hidden tests) added as a link for the inaccessibility condition (re-reviewed in round 5, counted). Valmeekam is the earlier preprint of Stechly's Blocksworld arm: partial, counted once. Contrary: EvalPlus, Stroebl (builds on EvalPlus), Patchwork, ImpossibleBench (with test access), Pan (same-model judge). McAleese, Ferdowsi and Dai partial.",
@@ -2493,7 +2526,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: GPT-3.5 TransCoder flat in all three formats; authors hedge with \"sometimes\" (arxiv-2304.05128.pdf PDF p.10, Table 3)): reasons[id=C06-R4].contrary[work_key=arxiv:2304.05128].finding was: 'only Codex MBPP Simple fell below baseline, and the authors conclude models can still improve with self-generated feedback.'; now: 'GPT-3.5 on TransCoder was unchanged (89.1) and Codex MBPP Simple fell below baseline (57.6 vs 61.4); the authors conclude code execution plays an important role, though models can sometimes still improve with self-generated feedback.'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; SCoRe (arXiv 2409.12917) absent from MG-doc index.csv and pdf/ by id and title): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'two attempts; not music.'; now: 'two attempts; not music. No copy in the private archive (MG-doc), so these figures are unchecked there.'",
   "2026-12-09 REV-17 source check (research-review-audit/rev17-remaining-checks.md; SCoRe numbers and locator checked against the arXiv v2 HTML text: Table 2, Sec 3, Sec 6.1, abstract; all correct): reasons[id=C06-R2].contrary[work_key=doi:10.48550/arxiv.2409.12917].limitations was: 'No copy in the private archive (MG-doc), so these figures are unchecked there.'; now: 'No copy in the private archive (MG-doc); figures and locator checked against the arXiv v2 text on 2026-12-09 (Table 2, Sec 3, Sec 6.1, abstract; REV-17 remaining checks).'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C06-R4] arxiv:2407.00215 directness was: 'direct'; now: 'indirect'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C06-R4].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness indirect; contrary entry, never counted)"
  ],
  "aesthetic_clause_evidence": [
   {
@@ -2676,5 +2710,19 @@
     "answer_type": "b"
    }
   ]
- }
+ },
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "ACCR (DOI 10.1109/access.2026.3751322): selection by internal constraint checks raised internal adherence by 0.047, but independent key agreement, CLaMP 3, CLAP and reward differences had intervals spanning zero.",
+   "answer_type": "c",
+   "response": "Conceded and consistent: the claim already limits the gain to the constraints the check specifies and claims nothing about musical quality. ACCR is selection, not revision, so it bears on the resampling baseline the claim names rather than on the loop itself. Abstract only.",
+   "action": "C06-R4 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "doi:10.1109/access.2026.3751322"
+   ]
+  }
+ ]
 }

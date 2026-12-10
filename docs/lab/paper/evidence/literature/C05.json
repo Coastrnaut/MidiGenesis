@@ -1,7 +1,7 @@
 {
  "claim": "C05",
  "claim_text": "Executable musical tools can reduce unsupported revision diagnoses.",
- "revised_claim": "In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.",
+ "revised_claim": "In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them), four models given generic file and Python tools damaged documents more than without tools, and in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often as the reasoning left to them grew. Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.",
  "reasons": [
   {
    "id": "C05-R1",
@@ -430,6 +430,73 @@
      "round4_fixes": [
       "2026-12-03 review-round4-C05: added the default summarized search (18.0 vs 15.7 no search): a concise inspection tool helped in the same table."
      ]
+    },
+    {
+     "work_key": "arxiv:2604.15597",
+     "title": "LLMs Corrupt Your Documents When You Delegate",
+     "authors": "Philippe Laban; Tobias Schnabel; Jennifer Neville",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2604.15597",
+     "arxiv": "2604.15597",
+     "openalex": "W7154980156",
+     "url": "https://arxiv.org/abs/2604.15597",
+     "version": "arXiv preprint (v1, 2026-04-17)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 4.2 and Table 3 (agentic tool use); Table 4 (tool calls and tokens); Appendix M.1 (tool list); Sec 8 (limitations)",
+     "finding": "Across 310 work environments in 52 domains (music notation among them) and 19 LLMs, documents were edited in 20 delegated round-trip interactions; frontier models corrupted about 25% of content by the end. With an agent harness offering read_file, write_file, delete_file, run_python and finish, all four tested GPT models degraded documents more than without tools (about 6 points more at the end; GPT 5.4: 68.3% vs 71.5% reconstruction), at 8-12 tool calls and 2-5x more input tokens.",
+     "entailment": "contrary in part: tool access did not reduce damaging edits; it increased them. It does not test fact-returning tools or validators that check the rule an edit must keep: the tools were generic file and code tools, write_file overwrites whole files, and no checker of document content was provided.",
+     "bearing": "A counterexample to reading C05's main clause as 'tool access reduces rule-breaking edits'. A code tool that could have run checks was available and did not protect content, so a tool that can check is not the same as a check that runs. C05 is narrowed: tool access by itself is not enough.",
+     "context": "Domain-general document delegation benchmark (round-trip forward and inverse edits, scored by a parsing-based similarity per domain); music notation is one of 52 domains, with no per-domain tool result.",
+     "limitations": "Preprint; only four GPT models tested with tools; the authors call the harness 'not an optimized state-of-the-art agent system'; single-turn, fully specified instructions; documents of 3-5k tokens; no per-domain tool result for music; reconstruction metric, not rule violations.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: not a test of fact-returning tools or explicit-rule validators on symbolic music; music notation is one domain among 52 with no separate tool result.",
+     "music_domain": false,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "also_bears_on": "C07-R4 (link, supports: unenforced model-written edits damage content they should leave unchanged); C05-R2 (write_file is whole-file overwrite; no bounded-edit arm)",
+     "verified": {
+      "identity": "arXiv API (2604.15597v1, 2026-04-17; Laban, Schnabel, Neville; no journal ref); OpenAlex W7154980156 (preprint, DOI 10.48550/arxiv.2604.15597)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 1, Sec 3, Sec 4.2 with Tables 3-4, Sec 5, Sec 8 and Appendix M.1 located in the HTML text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
+    },
+    {
+     "work_key": "arxiv:2610.29060",
+     "title": "Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis",
+     "authors": "Rupali Rajesh; Sethuraman T; Savya Khosla; Srinidhi Sunkara; Aditya Shanmugham; Rohan Maheshwari; Derek Hoiem",
+     "year": 2026,
+     "venue": "arXiv preprint",
+     "doi": "10.48550/arxiv.2610.29060",
+     "arxiv": "2610.29060",
+     "openalex": "W7223223879",
+     "url": "https://arxiv.org/abs/2610.29060",
+     "version": "arXiv preprint (v1, 2026-10-21)",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Abstract; Sec 2.1 (derivation ladder d0-d3); Sec 3 Findings 1-2 and 4; Table 2 (verdict vs flipped verdict); Table 3 (ladder); Table 4 (wrong verdict followed)",
+     "finding": "Five models (Qwen2.5-Omni, Music Flamingo, Audio Flamingo 3, Gemini 2.5 Flash, Gemini 3.6 Flash) scored 100% when a text tool report stated the conclusion and 0% when the stated conclusion was flipped (Table 2): they followed wrong tool output, also with audio available; on real GuitarSet recordings adoption of a wrong key annotation was 33-100% (Table 4). When the report stopped one step short, modulation accuracy of the open models fell to 57-81%, and to 0-26% (d2) and 0-1% (d3) further down; Gemini 2.5 Flash fell to 15% at d2, Gemini 3.6 Flash held 86% and 82% (Table 3).",
+     "entailment": "qualifies: tools help in music analysis only as far as their output states what is needed; wrong tool output propagates, and accuracy falls as the reasoning left to the model grows. Consistent with C05-R1's existing concession that models adopt whatever a tool returns; adds that the benefit shrinks with derivation depth.",
+     "bearing": "Music-domain evidence that fact grounding transmits tool errors (100% adoption of flipped verdicts) and that derived musical facts left to the model fail; MidiGenesis's analysis tools return derived facts such as key estimates, so their errors would pass into diagnoses. CS-6 should fix how much derivation each arm leaves to the model and include wrong-fact cells.",
+     "context": "Synthetic short scores rendered from MIDI to audio (6 base compositions per task, transposed), template tool reports filled from the known score, a librosa analyzer, and 60 GuitarSet recordings for key; models get text reports and/or audio, not the score.",
+     "limitations": "Preprint; five models and five tasks; small synthetic sets (72 items per ladder rung); only key identification on real recordings; models analyse reports and audio, not symbolic scores; no limitations section in the paper.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: tests the reason's mechanism (models using returned tool facts) on LLM-driven music analysis.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "arXiv API (2610.29060v1, 2026-10-21; 7 authors, first Rupali Rajesh; no comment or journal ref); OpenAlex W7223223879 (preprint)",
+      "hash_match": false,
+      "locator_read": "Abstract, Sec 2.1, Sec 3 with Tables 2-4 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Narrowed: evidence concerns generic tools; note-level inspection tools are untested. Revision 3 (red team RP-142, verdict concede): reason limited to fact grounding; fewer unsupported diagnoses is not claimed, and the sign for small local models is not established.",
@@ -2367,7 +2434,10 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; Table 2: text-davinci-003 SVAMP is 80.7 with and without the tool (gap 0, as the link's own counterevidence says); ChatGPT no-tool SVAMP equals PoT (82.0, +0.0).): reasons[id=C05-R1].links[work_key=arxiv:2305.11738].entailment was: 'in math the tool vs no-tool gap was 1.2-3.9 points and no-tool critique still beat PoT for ChatGPT'; now: 'in math the tool vs no-tool gap was 0-3.9 points and no-tool critique still matched or beat PoT for ChatGPT'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; results are Sec 5.1 (Sec 4 is Investigated Solutions); Table 3 is on PDF p.6 (2302.00093.pdf v3)): reasons[id=C05-R1].contrary[work_key=arxiv:2302.00093].locator was: 'Sec 4 results (p5)'; now: 'Sec 5.1 main results (pp.5-6), Table 3 (p6)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the JSON-weaker statement is in Sec 2.2 atomic API calls (PDF p.4), Table 2 on p.5; Sec 2.3 is multi-turn (arxiv-2402.01030.pdf)): reasons[id=C05-R2].contrary[work_key=arxiv:2402.01030].locator was: 'Sec 2.3'; now: 'Sec 2.2 (p.4), Table 2 (p.5)'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors call the second model a mid-size pretrained model; \"every metric ... except\" was self-contradictory (arxiv-2609.05779.pdf PDF pp.1-3)): reasons[id=C05-R2].contrary[work_key=arxiv:2609.05779].finding was: 'For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.'; now: 'For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; REV-08 overstated: the authors call the second model a mid-size pretrained model; \"every metric ... except\" was self-contradictory (arxiv-2609.05779.pdf PDF pp.1-3)): reasons[id=C05-R2].contrary[work_key=arxiv:2609.05779].finding was: 'For two small code models trained in both regimes, direct whole-file generation beat iterative search/replace edits on every metric, except for short, spatially local edits.'; now: 'For two code models trained in both regimes (a 100M-parameter transformer trained from scratch and a fine-tuned Qwen2.5-Coder-0.5B), direct whole-file generation beat iterative search/replace edits on every metric; the diff-based model was competitive only on short, spatially localized edits.'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C05-R1].contrary added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; stance mixed, directness indirect; contrary entry, never counted)",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C05-R1].contrary added arxiv:2610.29060 (Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis; stance mixed, directness direct; contrary entry, never counted)",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): revised_claim was: 'In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.'; now: 'In text and code agents, tools that return observable facts and validators that enforce explicit rules are associated with fewer hallucinated facts and fewer rule-breaking edits, and their recorded traces let people classify failures coarsely (hallucination fell in ReAct's 200 labelled HotpotQA trajectories, at lower exact match than chain-of-thought; in one CAD preprint, measuring before claiming completion cut silent failures from 14.1% to 3.2%, although the claim rule's own share was marginal; in one music-programming preprint, a constraint verifier rejected most programs that compiled, 81% compiled vs 16% satisfying every explicit constraint). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them), four models given generic file and Python tools damaged documents more than without tools, and in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often as the reasoning left to them grew. Whether musical tools reduce unsupported diagnoses is untested; an 8B open model that called tools itself gave more wrong answers, derived musical facts such as key are estimates, validators can pass wrong and reject correct work, the code-repair advantage of bounded edits rests mainly on SWE-bench, which has leakage and weak tests, and one diffusion-model comparison with unmatched recipes, and step-level attribution from traces is unreliable for models and only moderately consistent between people.'"
  ],
  "redteam_response": {
   "source": "lit/redteam-C05.json (RP-142)",
@@ -2600,6 +2670,30 @@
    "answer_type": "b",
    "response": "Finding now carries the authors' operating-point caveat, names the oracle row as a separately trained filler with gold regions (not a gain of the same editor), and states SynErr as a share of evaluations; entailment limits 'every column' to the pass@1 columns and notes the higher exception rate.",
    "action": "C05-R2 link Tao (RP-055)"
+  },
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "Laban, Schnabel and Neville (arXiv 2604.15597, preprint): with generic file and Python tools, four GPT models corrupted delegated documents more than without tools (about 6 points; GPT 5.4 68.3% vs 71.5%); music notation is one of 52 domains. Contradicts in part C05's 'tools ... associated with fewer ... rule-breaking edits'.",
+   "answer_type": "b",
+   "response": "Partly conceded, wording narrowed. The study did not give fact-returning checks of the rule an edit must keep: its tools read, overwrite and delete whole files and run Python, and no content checker ran. So it does not refute R3 (validators reject explicit-rule violations they check). But it does refute the broad reading that tool access lowers damaging edits: a code tool that could have checked was present and did not help. The claim now says tool access by itself is not enough. Limits stated: preprint, four GPT models with tools, an unoptimised harness, no per-domain tool result for music. It also supports C07-R4 (added there as an uncounted link).",
+   "action": "C05-R1 contrary entry (indirect, mixed); revised_claim narrowed; wording_log; C07-R4 link",
+   "evidence": [
+    "arxiv:2604.15597"
+   ]
+  },
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-02",
+   "finding": "Derivation Depth (arXiv 2610.29060, preprint): models follow a music-analysis tool's stated conclusion even when wrong (0% on flipped verdicts) and fail as derivation from tool output deepens (open models 57-81% at one step, 0-1% at three).",
+   "answer_type": "c",
+   "response": "Conceded; consistent with R1's stated limit that models adopt whatever a tool returns, now with direct music evidence. It adds a condition the claim did not state: the benefit holds only as far as tool output needs no further derivation. Named in the narrowed claim. Not a counted link: it is a contrary entry, preprint, five models, synthetic items, reports and audio rather than scores.",
+   "action": "C05-R1 contrary entry (direct, mixed); revised_claim narrowed (same edit as LS-01)",
+   "evidence": [
+    "arxiv:2610.29060"
+   ]
   }
  ]
 }

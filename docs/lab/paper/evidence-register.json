@@ -1571,6 +1571,20 @@
    "cited_by_counted_link": true
   },
   {
+   "work_key": "arxiv:2604.15597",
+   "title": "LLMs Corrupt Your Documents When You Delegate",
+   "authors": "Philippe Laban; Tobias Schnabel; Jennifer Neville",
+   "year": 2026,
+   "venue": "arXiv preprint",
+   "doi": "10.48550/arxiv.2604.15597",
+   "arxiv": "2604.15597",
+   "openalex": "W7154980156",
+   "url": "https://arxiv.org/abs/2604.15597",
+   "version": "arXiv preprint (v1, 2026-04-17)",
+   "bibkey": null,
+   "cited_by_counted_link": false
+  },
+  {
    "work_key": "arxiv:2604.17338",
    "title": "Precise Debugging Benchmark: Is Your Model Debugging or Regenerating?",
    "authors": "Miaosen Chai; Wang Zhu; Shangshang Wang; Yejia Liu; Song Bian; Honghua Dong; Willie Neiswanger; Robin Jia",
@@ -2003,6 +2017,20 @@
    "version": "preprint",
    "bibkey": "Lu2026iterasong",
    "cited_by_counted_link": true
+  },
+  {
+   "work_key": "arxiv:2611.29283",
+   "title": "ARRANGE: Agentic Skills for Layering Vocals",
+   "authors": "Henry Tan; Eidee Tan",
+   "year": 2026,
+   "venue": "arXiv preprint (comment: accepted for oral presentation at the HUMANE-LLM workshop, ACM IUI 2027)",
+   "doi": "10.48550/arxiv.2611.29283",
+   "arxiv": "2611.29283",
+   "openalex": "W7239354358",
+   "url": "https://arxiv.org/abs/2611.29283",
+   "version": "arXiv preprint (v2, 2026-12-08); workshop acceptance stated in the arXiv comment only",
+   "bibkey": null,
+   "cited_by_counted_link": false
   },
   {
    "work_key": "arxiv:2612.00553",
@@ -10051,6 +10079,60 @@
     "notes": "REV-02 verdict: accurate / supports. PDF p.2: not sampling left to right allows positional, unary user-defined constraints (rhythm, notes, parts, chords, cadences); Sec 4.1 p.7: MuseScore plugin calls DeepBach on any rectangular region to regenerate a chord, bar or part; Sec 5 p.7 restates unary constraints. Preservation by construction, unmeasured."
    },
    "counted": true
+  },
+  {
+   "claim": "C07",
+   "reason": "C07-R4",
+   "work_key": "arxiv:2611.29283",
+   "locator": "Sec 3 (typed operations validated and applied by script); Sec 5.1 and Table 2 (16 frozen revision requests x 3 draws x 4 conditions x 5 models, 960 draws); Sec 6-7 (limitations)",
+   "finding": "Typed local operations, validated and applied to the existing arrangement plan by a deterministic script, reached exact-change correctness 0.83-0.98 across five LLMs, against 0.33-0.69 for whole-plan rewriting without documentation (0.38-0.73 with documentation); Sonnet's rewrites changed a mean of 19.9 and 22.1 unrelated fields per draw, and the documented rewrite gave 11 invalid outputs of 48; typed operations changed protected composer-owned fields twice (both Qwen) and Haiku's typed edits still changed unrelated fields.",
+   "entailment": "supports R4: typed, scoped edits applied by a script left unrelated material in place far more often than model-written rewrites, which leaked changes into non-target fields. Typed operations did not remove semantic mistakes.",
+   "context": "LLM agent skills for layering vocals over a composer's piano recording; edits are to an arrangement plan (layers, entries, syllables), not to notes in a score; models Claude Sonnet, Opus and Haiku 5.5, Gemma 4 31B, Qwen 3.5 27B.",
+   "limitations": "Preprint (workshop acceptance stated in the arXiv comment only); small benchmark of 16 requests (7 from real plans, 9 synthetic), project-curated; two pieces and one composer who is also the author; tests exploratory and unadjusted; plan fields rather than score bars.",
+   "directness_worker": "direct",
+   "counterevidence": "Typed operations do not eliminate semantic mistakes (Sec 5.1); protected fields changed twice under typed operations (Qwen).",
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
+  },
+  {
+   "claim": "C07",
+   "reason": "C07-R4",
+   "work_key": "arxiv:2604.15597",
+   "locator": "Abstract; Sec 4.1 and Table 1 (end-of-simulation reconstruction); Sec 5, Table 9 and Fig 7 (critical failures; deletion vs corruption)",
+   "finding": "In 20 delegated round-trip edits per document, frontier models (Gemini 3.1 Pro, Claude 4.6 Opus, GPT 5.4) ended at 80.9, 73.1 and 71.5 reconstruction, about 25% of content corrupted; critical failures of 10 or more points in one round-trip made up about 80% of the loss; weaker models mostly deleted content, frontier models mostly corrupted it.",
+   "entailment": "supports R4 by analogy: when the model rewrites the whole document and nothing enforces scope, content that each edit should have left unchanged is damaged. It does not test a scoped or enforced edit arm.",
+   "context": "Domain-general document delegation benchmark, 52 domains with music notation among them, 19 LLMs, round-trip forward and inverse edits scored by a parsing-based similarity.",
+   "limitations": "Preprint; round-trip reconstruction, not per-edit non-target change; no scoped-edit or enforcement arm; no separate music result; documents of 3-5k tokens.",
+   "directness_worker": "indirect",
+   "counterevidence": null,
+   "access": "full_text",
+   "cache_sha256": null,
+   "source_url": null,
+   "revision": 4,
+   "provenance_ok": false,
+   "review": {
+    "reviewer": null,
+    "identity": null,
+    "locator_checked": null,
+    "finding_accurate": null,
+    "verdict": null,
+    "directness": null,
+    "notes": null
+   },
+   "counted": false
   },
   {
    "claim": "C08",

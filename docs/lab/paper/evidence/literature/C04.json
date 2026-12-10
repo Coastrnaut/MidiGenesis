@@ -591,6 +591,39 @@
      "merged_from": "peer-review RP-179 (agents referee)",
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "redteam_note": "RP-179 agents-03"
+    },
+    {
+     "work_key": "arxiv:2604.25737",
+     "title": "SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?",
+     "authors": "Noam Tarshish; Nofar Selouk; Daniel Hodisan; Bar Ezra Gafniel; Yuval Elovici; Asaf Shabtai; Eliya Nachmani",
+     "year": 2026,
+     "venue": "arXiv preprint (comment: accepted to the EQUISA workshop at EASE 2026)",
+     "doi": "10.48550/arxiv.2604.25737",
+     "arxiv": "2604.25737",
+     "openalex": "W7157549293",
+     "url": "https://arxiv.org/abs/2604.25737",
+     "version": "arXiv preprint (v1, 2026-04-28); workshop acceptance stated in the arXiv comment only",
+     "access": "full_text",
+     "access_note": "arXiv HTML full text (v1) read through a text extraction; no PDF downloaded or cached",
+     "locator": "Sec 4.1-4.2 (445 EditBench tasks, GPT-4.1 for every agent, at most three refinement iterations for both systems); Sec 5.2 and Table 1 (68.6% vs 60.0%); Sec 5.4 and Table 3 (first try 51.2%); Sec 6.5 (call counts); Sec 6.6 (limitations)",
+     "finding": "A planner, editor and test-running verifier (all GPT-4.1) reached 68.6% task success on 445 EditBench tasks against 60.0% for a ReAct single agent with the same backbone, a mean gain of 8.6 points (5.7-12.4 per language). Iteration caps were matched (at most three refinements each), but tokens and calls were not reported: SAFEdit needs at least three sequential calls, about five to six with refinement. SAFEdit's final success exceeded its own first try by 17.4 points (51.2% to 68.6%); this is a first-try vs final comparison, not an ablation that removes the loop.",
+     "entailment": "qualifies: a multi-agent gain over one agent under matched iteration caps but unmatched and unreported tokens and calls; most of SAFEdit's own success came after its first try, through the test-driven refine loop, and the ReAct baseline also had refinement, so the gain cannot be split between decomposition and verification.",
+     "bearing": "Consistent with C04's 'conditional gain' wording: not a budget-matched comparison, and the test-running verifier (a sound external signal, as in C04-R3) carries the loop. Also bears on C04-R3.",
+     "context": "Instructed code editing (EditBench, five natural languages, three visibility variants), GPT-4.1 at temperature 0.1.",
+     "limitations": "Preprint (workshop acceptance stated in the arXiv comment only); one backbone; no token or cost table; curated task set; binary test outcomes; the 17.4-point figure is not an ablation.",
+     "directness": "indirect",
+     "directness_note": "REV-02 rule: code editing, not symbolic or LLM-driven music.",
+     "music_domain": false,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "arXiv API (2604.25737v1, 2026-04-28; 7 authors, first Noam Tarshish; comment: EQUISA workshop at EASE 2026); OpenAlex W7157549293 (preprint)",
+      "hash_match": false,
+      "locator_read": "Sec 4.1-4.2, Sec 5.2 with Table 1, Sec 5.4 with Table 3, Sec 6.5-6.6 located in the HTML text (v1)",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Original reason assumes partitioning helps; literature supports that roles change and often improve outputs but almost never under matched budgets, so narrowed.",
@@ -3159,7 +3192,8 @@
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; The ISMIR copy named by the work_key reports 50 pairs from 200 sample pairs; only the arXiv v2 omits the number of pairs.): reasons[id=C04-R1].links[work_key=doi:10.5281/zenodo.14877425].limitations was: 'No listener count, number of pairs or significance test is reported for Fig. 4.'; now: 'No listener count or significance test is reported for Fig. 4 (arXiv v2); the ISMIR copy (PDF p.5) states 50 pairs drawn from a pool of 200.'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; work_key is the ISMIR (zenodo) copy but cache_sha256 and the Fig. 4/Table 6 numbering are the arXiv v2 file; in the ISMIR copy the listening result is Figure 2 and Table 6 is a prompt table.): reasons[id=C04-R1].links[work_key=doi:10.5281/zenodo.14877425].locator was: 'Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6'; now: 'Sec 2.3.1 (role assignment), Sec 3.3, Fig. 4, Table 6 (arXiv v2 numbering; ISMIR copy Fig. 2)'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; 47%/11% are in Sec 4.2.1 Overall takeaways (PDF p.5); Sec 5 is the Discussion (arxiv-2502.05227.pdf)): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].locator was: 'Abstract; Sec 5'; now: 'Abstract; Sec 4.2.1'",
-  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'"
+  "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; same locator correction inside the finding): reasons[id=C04-R2].contrary[work_key=arxiv:2502.05227].finding was: '(Abstract; Sec 5)'; now: '(Abstract; Sec 4.2.1)'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C04-R1].contrary added arxiv:2604.25737 (SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?; stance mixed, directness indirect; contrary entry, never counted)"
  ],
  "round5_review_response": [
   {
@@ -3213,6 +3247,20 @@
    "response": "Narrowed: revised_claim now names the between-part measures a budget-matched test would use (onset alignment against a shuffled-pairing reference, pitch-range overlap between parts). Deruty et al. 2022 is verified partial for C17-R1 only and is not added here.",
    "action": "revised_claim",
    "answer_type": "b"
+  }
+ ],
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "SAFEdit (arXiv 2604.25737, preprint): planner, editor and test-running verifier beat a ReAct single agent by 8.6 points on 445 EditBench tasks; the refine loop accounts for 17.4 points of SAFEdit's own success.",
+   "answer_type": "c",
+   "response": "Conceded as a conditional gain, consistent with the claim. Read in full text: iteration caps were matched (three refinements each), but tokens and calls were not reported and SAFEdit uses more calls; the 17.4 points compare SAFEdit's final with its first try, not an ablation; the ReAct baseline also refined. So the gain is not budget-matched and cannot be assigned to decomposition rather than the test-driven verifier. No wording change: the claim already says separate agents gained only under specific conditions and that sound external checks expose errors.",
+   "action": "C04-R1 contrary entry (indirect, mixed); wording_log",
+   "evidence": [
+    "arxiv:2604.25737"
+   ]
   }
  ]
 }

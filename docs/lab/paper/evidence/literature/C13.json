@@ -1594,6 +1594,39 @@
       "date": "2026-12-04",
       "by": "RP-150 T014 / RP-088"
      }
+    },
+    {
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control",
+     "authors": "Xiaofei Yu; Jingzi Guo",
+     "year": 2026,
+     "venue": "IEEE Access 14:176775-176789",
+     "doi": "10.1109/access.2026.3751322",
+     "arxiv": "",
+     "openalex": "W7225621952",
+     "url": "https://doi.org/10.1109/access.2026.3751322",
+     "version": "published (journal article)",
+     "access": "abstract_only",
+     "access_note": "Crossref record (no abstract) and OpenAlex abstract only; the IEEE Xplore page returned no readable text",
+     "locator": "Abstract (OpenAlex W7225621952); full text not read",
+     "entailment": "qualifies: optimising candidate choice for internal checks raised the internal measure while independent measures showed no significant change (CLAP and reward point estimates lower, intervals spanning zero). Supports the separation of internal and independent measures; it does not show a significant loss on what the proxy does not measure.",
+     "bearing": "Supports C13's independent-oracle rule (and CS-8): internal adherence gains need independent confirmation. Weak on the 'lowering' half of R3: no significant decline was found.",
+     "directness": "direct",
+     "directness_note": "REV-02 rule: symbolic music, and tests the exact property (a gain on the optimised internal measure vs independent measures).",
+     "finding": "Constraint-first reranking of up to 16 text-to-MIDI candidates (600 prompts, one primary seed) raised mean internal targeted-control adherence from 0.650809 to 0.697812 against Recovery-only (paired difference 0.047003, 95% CI 0.039962-0.054056), growing from 0.011921 at two candidates; of 391 changed selections 321 improved the internal composite and 56 lowered it. Independent audio-model key agreement was 251/596 vs 244/596 (paired interval includes zero), and CLaMP 3, CLAP and InferAlign-reward differences also had intervals spanning zero, with lower CLAP and reward point estimates under ACCR; feasibility-first and soft-penalty baselines reached slightly higher composite adherence.",
+     "context": "Text-to-MIDI candidate selection (inference-time reranking, no revision loop); internal checks vs independent audio-model and embedding measures.",
+     "limitations": "Abstract only (full text not read); one primary generation seed (three seeds on a 100-prompt subset); independent measures are automatic models, not listeners; selection, not revision.",
+     "music_domain": true,
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "verified": {
+      "identity": "Crossref 10.1109/access.2026.3751322 (title exact; Xiaofei Yu, Jingzi Guo; IEEE Access 14:176775-176789, 2026); OpenAlex W7225621952",
+      "hash_match": false,
+      "locator_read": "OpenAlex abstract only; Crossref has no abstract; the IEEE Xplore page returned no readable text",
+      "date": "2026-12-09",
+      "by": "research agent, lit sweep 2026-12 integration (no PDF downloaded or cached)"
+     },
+     "revision": 4
     }
    ],
    "note": "Revision 2: narrowed per reviewer; Skalse moved to contrary (finite-set result). Original reason: 'Because optimization can exploit proxies.' Round 3 (review-round3-C13): 5 countable links, 2 direct (Sequence Tutor, Wu et al. 2026); Gao, Pan and PESQetarian indirect. Beirami et al. and Skalse et al. are qualifier evidence outside the counted links; the duplicate Sequence Tutor contrary entry was removed. Red team RP-150: R3 narrowed; contrary adds SMART, ReaLchords, rubric optimisation, MusicRLVR (moderate-pressure gains) and Khattar et al. (best-of-N qualifier); counted 5/2 unchanged. Round 4 (review-round4-C13): counted 5/2 unchanged. The earlier must_answer reply described the X7 experiment (one best-of-10 ranking, at most about 1.40 nats) as if it were the product's only pressure; it was false: src/evolution ships evolution.cpp, local_refinement.cpp (hill climbing, beam, annealing, Pareto), diversity_search.cpp, campaign.cpp and staged_campaign.cpp, and MG-622 melody_guards.cpp cites the mcp-trial gaming case. The 1.40-nat bound applies to X7 only. ReaLchords, MusicRLVR, rubric, SMART and Khattar entries corrected. RP-150 T014 (2026-12-04, OpenAlex rerun with the key): MusicRL (Cideron et al., ICML 2024) merged into contrary, direct audio, mixed; counted 5/2 unchanged.",
@@ -2387,7 +2420,8 @@
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The warrant (corpus-dependent distributions) carries reference-relative readings only; the reviewer (research-review.md C13-R2) notes 'only interpretable' is too categorical for absolute constraints. Not fixed by REV-02.): reasons[C13-R2] revised_text was: 'so a value is only interpretable against a matched genre/corpus reference'; now: 'so reading a value as typical or atypical needs a matched genre/corpus reference (a check against an absolute target, such as an allowed pitch range, does not)'",
   "2026-12-07 REV-08 Toulmin narrowing (research-review-audit/rev08-toulmin.json; The 1-2% comes from image FID (link 327); the reason reads as a magnitude for any metric. REV-02 fixed the number, not its scope. Optional if the lead prefers the settled wording.): reasons[C13-R4] revised_text was: 'so gaps of about 1-2% can be seed artefacts,'; now: 'so FID gaps of about 1-2% can be seed artefacts (shown for image generators; the size for music metrics is not established),'",
   "2026-12-08 REV-17 citation recheck (research-review-audit/rev17-findings.csv; the finding cites Table 57, which the locator omitted (2609.23665.pdf PDF p.35)): reasons[id=C13-R3].contrary[work_key=arxiv:2609.23665].locator was: 'Appendix D.21 (variety and degeneration)'; now: 'Appendix D.21 (variety and degeneration); Table 57 (single-run diagnostic, PDF p.35)'",
-  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'"
+  "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C13-R1] arxiv:2612.00553 directness was: 'indirect'; now: 'direct'",
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C13-R3].contrary added doi:10.1109/access.2026.3751322 (Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control; stance mixed, directness direct; contrary entry, never counted)"
  ],
  "redteam_response": {
   "source": "lit/redteam-C13.json (RP-150)",
@@ -2544,6 +2578,20 @@
    "answer_type": "c",
    "response": "Agreed; fixes only bring wording closer to the sources; no reason replaced.",
    "action": "none"
+  }
+ ],
+ "review_response": [
+  {
+   "round": "lit sweep 2026-12",
+   "date": "2026-12-09",
+   "id": "LS-01",
+   "finding": "ACCR (DOI 10.1109/access.2026.3751322): internal adherence gains from candidate selection were not confirmed by independent measures (intervals spanning zero).",
+   "answer_type": "c",
+   "response": "Recorded as a qualifier that mostly supports R3's caution: the optimised internal measure rose and independent measures did not move significantly. Conceded that it shows no significant loss, only point estimates below zero for CLAP and reward, so it is not counted as evidence that proxies lower what they do not measure. Abstract only.",
+   "action": "C13-R3 contrary entry (direct, mixed); wording_log",
+   "evidence": [
+    "doi:10.1109/access.2026.3751322"
+   ]
   }
  ]
 }

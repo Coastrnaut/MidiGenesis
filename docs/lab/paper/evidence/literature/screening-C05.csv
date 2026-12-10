@@ -65,3 +65,5 @@ doi:10.5281/zenodo.23072657,How Well Do Agent Failure Taxonomies Travel?,2026,fu
 doi:10.52202/075280-3275,Language Models Dont Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting,2023,full_text,include,"RP-057 red team RP-142: contrary (mixed, indirect), never counted; review-round6/8-C05",C05-R4
 doi:10.1145/3731120.3744592,Correctness is not Faithfulness in Retrieval Augmented Generation Attributions,2025,full_text,include,RP-057 red team RP-142: contrary (mixed),C05-R4
 arxiv:2608.25920,Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems,2026,full_text,include,"RP-057 red team RP-142; moved to C05-R4 links (review-round4/5-C05: supports, direct; counted); v2 pinned and hashed, review-round8-C05",C05-R4
+arxiv:2604.15597,LLMs Corrupt Your Documents When You Delegate,2026,full_text,include,lit sweep 2026-12: contrary in part (tools did not reduce document corruption); also C07-R4 link,C05-R1
+arxiv:2610.29060,Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis,2026,full_text,include,lit sweep 2026-12: qualifier (wrong tool output followed; derivation depth),C05-R1

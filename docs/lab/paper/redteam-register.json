@@ -63,6 +63,24 @@
     },
     {
      "level": "reason",
+     "scope": "C01-R1",
+     "work_key": "doi:10.1145/3839592.3839710",
+     "title": "Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Condit",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C01-R1",
+     "work_key": "doi:10.48550/arxiv.2608.03999",
+     "title": "Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C01-R2",
      "work_key": "acl:2024.findings-acl.373",
      "title": "ChatMusician: Understanding and Generating Music Intrinsically with LLM",
@@ -441,11 +459,11 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 0,
+    "c": 2,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 0
+    "items": 2
    },
    "claim_level_CL": {
     "a": 2,
@@ -457,7 +475,7 @@
     "items": 19
    },
    "unanswered": [],
-   "wording_log": 105,
+   "wording_log": 107,
    "unknown_shapes": []
   },
   {
@@ -1237,6 +1255,15 @@
     },
     {
      "level": "reason",
+     "scope": "C04-R1",
+     "work_key": "arxiv:2604.25737",
+     "title": "SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed C",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C04-R2",
      "work_key": "arxiv:2503.13657",
      "title": "Why Do Multi-Agent LLM Systems Fail?",
@@ -1495,11 +1522,11 @@
    "review": {
     "a": 0,
     "b": 9,
-    "c": 15,
+    "c": 16,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 24
+    "items": 25
    },
    "claim_level_CL": {
     "a": 0,
@@ -1511,7 +1538,7 @@
     "items": 3
    },
    "unanswered": [],
-   "wording_log": 136,
+   "wording_log": 137,
    "unknown_shapes": []
   },
   {
@@ -1625,6 +1652,24 @@
       "review-round4-C05.json",
       "review-round5-C05.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C05-R1",
+     "work_key": "arxiv:2604.15597",
+     "title": "LLMs Corrupt Your Documents When You Delegate",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C05-R1",
+     "work_key": "arxiv:2610.29060",
+     "title": "Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
     },
     {
      "level": "reason",
@@ -1893,12 +1938,12 @@
    },
    "review": {
     "a": 1,
-    "b": 9,
-    "c": 14,
+    "b": 10,
+    "c": 15,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 24
+    "items": 26
    },
    "claim_level_CL": {
     "a": 0,
@@ -1910,7 +1955,7 @@
     "items": 0
    },
    "unanswered": [],
-   "wording_log": 178,
+   "wording_log": 181,
    "unknown_shapes": []
   },
   {
@@ -2225,6 +2270,15 @@
      "stance": null,
      "review_status": "reviewed (review-round15-agents: identity ok, locator yes, finding accurate, partial; not counted)",
      "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C06-R4",
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 0,
@@ -2240,11 +2294,11 @@
    "review": {
     "a": 0,
     "b": 0,
-    "c": 0,
+    "c": 1,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 0
+    "items": 1
    },
    "claim_level_CL": {
     "a": 0,
@@ -2256,7 +2310,7 @@
     "items": 8
    },
    "unanswered": [],
-   "wording_log": 116,
+   "wording_log": 117,
    "unknown_shapes": []
   },
   {
@@ -2635,7 +2689,7 @@
     "items": 18
    },
    "unanswered": [],
-   "wording_log": 93,
+   "wording_log": 95,
    "unknown_shapes": []
   },
   {
@@ -4482,6 +4536,15 @@
      "reviewed_by": [
       "review-round7-C13.json"
      ]
+    },
+    {
+     "level": "reason",
+     "scope": "C13-R3",
+     "work_key": "doi:10.1109/access.2026.3751322",
+     "title": "Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI ",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
     }
    ],
    "removed_contrary": 2,
@@ -4497,11 +4560,11 @@
    "review": {
     "a": 0,
     "b": 1,
-    "c": 12,
+    "c": 13,
     "d": 0,
     "combined": 0,
     "none": 0,
-    "items": 13
+    "items": 14
    },
    "claim_level_CL": {
     "a": 0,
@@ -4513,7 +4576,7 @@
     "items": 5
    },
    "unanswered": [],
-   "wording_log": 122,
+   "wording_log": 123,
    "unknown_shapes": []
   },
   {
@@ -6406,6 +6469,33 @@
     },
     {
      "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.21203/rs.3.rs-9096283/v1",
+     "title": "Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Mod",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "arxiv:2511.07585",
+     "title": "LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
+     "scope": "C20-R1",
+     "work_key": "doi:10.1145/3830418.3843901",
+     "title": "LLM-42: Enabling Determinism in LLM Inference with Verified Speculation",
+     "stance": "mixed",
+     "review_status": "unreviewed (lit sweep 2026-12 integration; contrary entry, never counted)",
+     "reviewed_by": []
+    },
+    {
+     "level": "reason",
      "scope": "C20-R2",
      "work_key": "url:colinraffel.com/publications/ismir2014mir_eval.pdf",
      "title": "mir_eval: A Transparent Implementation of Common MIR Metrics",
@@ -6616,12 +6706,12 @@
    },
    "review": {
     "a": 0,
-    "b": 0,
-    "c": 50,
+    "b": 2,
+    "c": 51,
     "d": 1,
     "combined": 0,
     "none": 0,
-    "items": 51
+    "items": 54
    },
    "claim_level_CL": {
     "a": 0,
@@ -6633,7 +6723,7 @@
     "items": 7
    },
    "unanswered": [],
-   "wording_log": 113,
+   "wording_log": 117,
    "unknown_shapes": []
   }
  ]

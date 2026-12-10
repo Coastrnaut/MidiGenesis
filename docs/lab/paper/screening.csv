@@ -74,6 +74,8 @@ doi:10.1007/s00521-018-3868-4,Interactive Music Generation with Positional Const
 doi:10.18653/v1/2024.naacl-long.459,Mustango: Toward Controllable Text-to-Music Generation,2024,full_text,include,"R4 contrary (redteam-RP-138), verified (RP-041 round6)",C01-R4,screening-C01.csv
 doi:10.48550/arxiv.2608.11899,Beyond Prompted Agreement: Instruction Effects on Key and Beat Grouping in Text-to-Music Generation,2026,full_text,include,"R4 contrary (redteam-RP-138), verified (RP-041 round6)",C01-R4,screening-C01.csv
 doi:10.48550/arxiv.2609.23665,Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation,2026,full_text,include,Table 23 per-family profile added as direct R4 link; rows read one line above labels (RP-041 round6),C01-R4,screening-C01.csv
+doi:10.1145/3839592.3839710,Personalized Music Composition with Large Language Models: A Pilot Study of Profile-Conditioned Generation and Rule-Based Quality Evaluation,2026,abstract,include,lit sweep 2026-12: qualifier (checks + refine without plan); abstract only,C01-R1,screening-C01.csv
+doi:10.48550/arxiv.2608.03999,Agogic: Performance-Timed Music Tokens for LLM-Native Text-to-Symbolic-Music Generation,2026,full_text,include,lit sweep 2026-12: qualifier (representation and decoding confound); earlier excluded for C01-R3 (RP-040),C01-R1,screening-C01.csv
 arxiv:2405.09901,Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models,2024,full_text,include,finding verified in full text,C02-R1,screening-C02.csv
 doi:10.5281/zenodo.5574609,Controllable deep melody generation via hierarchical music structure representation,2021,full_text,include,finding verified in full text,C02-R1; C02-R3,screening-C02.csv
 doi:10.5281/zenodo.4245389,The Jazz Transformer on the Front Line: Exploring the Shortcomings of AI-composed Music through Quantitative Measures,2020,full_text,include,finding verified in full text,C02-R1,screening-C02.csv
@@ -303,6 +305,7 @@ arxiv:2503.13657,Why Do Multi-Agent LLM Systems Fail?,2025,full_text,include,"re
 doi:10.1109/esem.2019.8870173,Predicting Merge Conflicts in Collaborative Software Development,2019,full_text,include,"red team RP-141 missed contrary; verified (sha256, locator read) and merged as revision 3",C04-R4,screening-C04.csv
 arxiv:2601.13295,CooperBench: Why Coding Agents Cannot be Your Teammates Yet,2026,full_text,include,"red team RP-141; verified; merged into C04-R4.links (spatial half, observational)",C04-R4,screening-C04.csv
 doi:10.5281/zenodo.23113537,Informed but Still Colliding: Workspace Awareness and Merge Conflicts between Parallel LLM Coding Agents (replication package),2026,full_text,exclude,unverified: Zenodo record 23467694 is a dataset replication package with no manuscript file; result not readable; red team RP-141,C04-R4,screening-C04.csv
+arxiv:2604.25737,SAFEdit: Does Multi-Agent Decomposition Resolve the Reliability Challenges of Instructed Code Editing?,2026,full_text,include,"lit sweep 2026-12: qualifier (multi-agent gain, tokens not matched; loop carries success)",C04-R1,screening-C04.csv
 arxiv:2210.03629,ReAct: Synergizing Reasoning and Acting in Language Models,2023,full_text,include,hallucination failure analysis; trace inspection,C05-R1;C05-R4,screening-C05.csv
 arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,w/o tool ablation,C05-R1,screening-C05.csv
 arxiv:2302.04761,Toolformer: Language Models Can Teach Themselves to Use Tools,2023,full_text,include,calculator disabled vs enabled,C05-R1,screening-C05.csv
@@ -369,6 +372,8 @@ doi:10.5281/zenodo.23072657,How Well Do Agent Failure Taxonomies Travel?,2026,fu
 doi:10.52202/075280-3275,Language Models Dont Always Say What They Think: Unfaithful Explanations in Chain-of-Thought Prompting,2023,full_text,include,"RP-057 red team RP-142: contrary (mixed, indirect), never counted; review-round6/8-C05",C05-R4,screening-C05.csv
 doi:10.1145/3731120.3744592,Correctness is not Faithfulness in Retrieval Augmented Generation Attributions,2025,full_text,include,RP-057 red team RP-142: contrary (mixed),C05-R4,screening-C05.csv
 arxiv:2608.25920,Repair or Resample? Rethinking Failure Debugging in LLM Multi-Agent Systems,2026,full_text,include,"RP-057 red team RP-142; moved to C05-R4 links (review-round4/5-C05: supports, direct; counted); v2 pinned and hashed, review-round8-C05",C05-R4,screening-C05.csv
+arxiv:2604.15597,LLMs Corrupt Your Documents When You Delegate,2026,full_text,include,lit sweep 2026-12: contrary in part (tools did not reduce document corruption); also C07-R4 link,C05-R1,screening-C05.csv
+arxiv:2610.29060,Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis,2026,full_text,include,lit sweep 2026-12: qualifier (wrong tool output followed; derivation depth),C05-R1,screening-C05.csv
 arxiv:2303.17651,Self-Refine: Iterative Refinement with Self-Feedback,2023,full_text,include,omission repair; iteration curve,C06-R1;C06-R3,screening-C06.csv
 arxiv:2305.11738,CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing,2024,full_text,include,critique vs rejection sampling; rounds,C06-R1;C06-R3,screening-C06.csv
 arxiv:2304.05128,Teaching Large Language Models to Self-Debug,2024,full_text,include,feedback formats; execution check,C06-R1;C06-R4,screening-C06.csv
@@ -441,6 +446,7 @@ doi:10.52202/075280-0943,Is Your Code Generated by ChatGPT Really Correct? Rigor
 arxiv:2510.20270,ImpossibleBench: Measuring LLMs Propensity of Exploiting Test Cases,2026,full_text,include,RP-061 red team RP-143: contrary (test exploitation),C06-R4,screening-C06.csv
 arxiv:2407.04549,Spontaneous Reward Hacking in Iterative Self-Refinement,2024,full_text,include,RP-061 red team RP-143: contrary (LLM judge reward-hacked); also claim-level aesthetic clause,C06-R4;C06,screening-C06.csv
 arxiv:2510.20270,ImpossibleBench: Measuring LLMs Propensity of Exploiting Test Cases,2025,full_text,include,RP-061 round-4 review: Sec 5.2 hidden tests cut cheating near zero (link: cannot see or edit),C06-R4,screening-C06.csv
+doi:10.1109/access.2026.3751322,Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control,2026,abstract,include,lit sweep 2026-12: qualifier (internal gain not confirmed independently); abstract only,C06-R4,screening-C06.csv
 doi:10.1145/319566.319567,On optimistic methods for concurrency control,1981,full_text,include,supports reason (direct),C07-R1,screening-C07.csv
 doi:10.1145/223784.223785,A critique of ANSI SQL isolation levels,1995,full_text,include,supports reason (direct),C07-R1,screening-C07.csv
 url:jimgray.azurewebsites.net/papers/thetransactionconcept.pdf,The Transaction Concept: Virtues and Limitations,1981,full_text,include,supports reason (indirect),C07-R1,screening-C07.csv
@@ -500,6 +506,8 @@ doi:10.48550/arxiv.2609.34994,From One-Shot Generation to Incremental Music Comp
 doi:10.5281/zenodo.10265291,Composer's Assistant,2023,full_text,include,supports new reason (indirect mechanism; from C01 displaced),C07-R4,screening-C07.csv
 arxiv:1612.01010,DeepBach,2017,full_text,include,supports new reason (indirect mechanism; from C01 displaced),C07-R4,screening-C07.csv
 doi:10.48550/arxiv.2210.02829,Melody Infilling with User-Provided Structural Context,2022,full_text,include,contrary evidence (locality is not fit),C07-R4,screening-C07.csv
+arxiv:2611.29283,ARRANGE: Agentic Skills for Layering Vocals,2026,full_text,include,"lit sweep 2026-12: supports, uncounted link (16 requests, workshop)",C07-R4,screening-C07.csv
+arxiv:2604.15597,LLMs Corrupt Your Documents When You Delegate,2026,full_text,include,"lit sweep 2026-12: supports by analogy, uncounted link",C07-R4,screening-C07.csv
 url:colinraffel.com/publications/ismir2016extracting.pdf,Extracting Ground Truth Information from MIDI Files: A MIDIfesto,2016,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
 arxiv:2008.01951,MusPy: A Toolkit for Symbolic Music Generation,2020,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
 arxiv:2206.01071,Partitura: A Python Package for Symbolic Music Processing,2022,full_text,include,supports reason (direct),C08-R1,screening-C08.csv
@@ -810,6 +818,7 @@ arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Mo
 arxiv:2311.01616,Adapting Frechet Audio Distance for Generative Music Evaluation,2024,full_text,include,"red team RP-150 R4: Sec. 3.3, Fig. 1 read; link (sample-size bias)",C13-R4,screening-C13.csv
 arxiv:2606.20536,The FID Lottery: Quantifying Hidden Randomness in Generative-Model Evaluation,2026,full_text,include,"review-round4-C13: moved from bounding contrary to R4 link (supports, indirect); Sec. 4.1, 4.4 read",C13-R4,screening-C13.csv
 arxiv:2402.04229,MusicRL: Aligning Music Generation to Human Preferences,2024,full_text,include,"RP-088 / red team RP-150 T014 (OpenAlex rerun): Sec. 4.2, 4.4, 5.1, 5.2, App. B read; contrary, direct audio, mixed",C13-R3,screening-C13.csv
+doi:10.1109/access.2026.3751322,Auditable Constraint-First Reranking Converts Candidate Budget Into Targeted Text-to-MIDI Control,2026,abstract,include,lit sweep 2026-12: qualifier (internal gain not confirmed independently); abstract only,C13-R3,screening-C13.csv
 doi:10.5281/zenodo.849964,Melody Harmonization in Evolutionary Music Using Multiobjective GAs,2011,full_text,include,Conflicting simplicity/dissonance; Pareto set,C14-R1;C14-R2,screening-C14.csv
 arxiv:2407.01502,AI Agents That Matter,2024,full_text,include,Accuracy-cost Pareto frontier,C14-R1;C14-R2,screening-C14.csv
 arxiv:2405.01480,Common pitfalls ... multiobjective optimization in ML,2024,full_text,include,Weighted sum misses non-convex front; contrary on non-conflict and scaling,C14-R2,screening-C14.csv
@@ -1187,3 +1196,6 @@ doi:10.1016/j.patter.2023.100804,Leakage and the reproducibility crisis in machi
 doi:10.1145/3589806.3600042,"A Siren Song of Open Source Reproducibility, Examples from Machine Learning",2023,full_text,exclude,RP-117 round 3 (review-round3-C20): position paper with no new measurement (worker brief excludes opinion pieces); its attributed finding is Raff 2019 Sec 3.2; dropped from C20-R4 contrary,C20-R4,screening-C20.csv
 doi:10.1073/pnas.1708290115,An empirical analysis of journal policy effectiveness for computational reproducibility,2018,title_abstract,exclude,RP-157 reconcile/RP-117: OA copy not obtained (red team lead only); identity via Crossref,C20-R4,screening-C20.csv
 doi:10.1016/j.jclinepi.2022.05.019,Many researchers were not compliant with their published data sharing statement: a mixed-methods study,2022,title_abstract,exclude,RP-157 reconcile/RP-117: not open access (red team lead only); identity via Crossref,C20-R4,screening-C20.csv
+doi:10.21203/rs.3.rs-9096283/v1,"Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs",2026,abstract,include,lit sweep 2026-12: qualifier (API 22.1% vs local 95.6% exact repeats); abstract only,C20-R1,screening-C20.csv
+arxiv:2511.07585,LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows,2025,abstract,include,lit sweep 2026-12: qualifier (some local and hosted models exactly repeatable); abstract only,C20-R1,screening-C20.csv
+doi:10.1145/3830418.3843901,LLM-42: Enabling Determinism in LLM Inference with Verified Speculation,2026,full_text,include,lit sweep 2026-12: qualifier (self-hosted determinism attainable),C20-R1,screening-C20.csv
