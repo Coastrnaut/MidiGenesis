@@ -6,8 +6,10 @@
 - No new state; `next()` and `statusText()` unchanged.
 
 ## GuideStep (existing)
-- New step id `export`: text "Then Tab to Export MIDI and press Space to write a MIDI file; listening is optional."
-  (no key: the page button has no global shortcut).
+- New step id `export`: with no page key bound, "Then Tab to Export MIDI and press Space to write a MIDI file;
+  listening is optional."; with the page key bound (default Alt+X, id `compose.export`, page scope only), "Press <key>
+  (or Tab to Export MIDI and press Space) to write a MIDI file; listening is optional." `keyboardGuide` gains a fourth
+  parameter `exportKey` (default empty).
 
 ## Task path inventory (document + fixture)
 - Path: `id` (start_screen | quick_start_wizard | simple_compose | level_switch), `steps[]`.

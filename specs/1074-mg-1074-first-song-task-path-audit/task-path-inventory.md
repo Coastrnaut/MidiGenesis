@@ -15,7 +15,7 @@ level or the Compose page; never a menu action, Professional action, dock or sho
 | 1 | Choose how to compose | Compose offline (Tab, Space) or Compose with AI (default focus, Space) | yes | kept | the only place the online offer and its consent are made (MG-585) | - |
 | 2 | Describe the song | type in the description (focus lands there) | yes | kept | the brief | - |
 | 3 | Create | Ctrl+Enter | yes | kept | starts the offline job | - |
-| 4 | Export | File > Export production MIDI (before) / Tab to Export MIDI, Space (after) | yes | merged | the page button reaches the same writer without a workspace switch or menu walk (FR-006 second case) | Compose page Export MIDI |
+| 4 | Export | File > Export production MIDI (before) / Alt+X or Tab to Export MIDI, Space (after) | yes | merged | the page button reaches the same writer without a workspace switch or menu walk (FR-006 second case) | Compose page Export MIDI |
 
 ## Path 2: quick_start_wizard (File > New song, MG-448)
 
@@ -37,7 +37,7 @@ part of the Compose page path.
 | 2 | Create | Ctrl+Enter | yes | kept | starts the job | - |
 | 3 | Listen | Tab to Listen, Space | no | kept | optional; never required (MG-539) | - |
 | 4 | Export (before) | Alt+F, M (File > Export production MIDI), folder dialog | yes | merged | same writer reached from the page | step 4 (after) |
-| 4 | Export (after) | Tab to Export MIDI, Space, folder dialog | yes | kept | new page control (FR-001) | - |
+| 4 | Export (after) | Alt+X (page key), or Tab to Export MIDI and Space; folder dialog | yes | kept | new page control (FR-001) | - |
 
 Measured counts (describe to exported file, folder dialog replaced by the injected provider, which is not counted):
 see `task_paths.json` (`before` = the menu route, `after` = the page route).

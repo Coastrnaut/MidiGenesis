@@ -36,7 +36,7 @@ offscreen, RUN_SERIAL, TIMEOUT 300)
 
 **Constraints**: zero outbound connections (test counts QNetworkAccessManager requests = 0 via the existing
 application-wide guard used by MG-568); key events only (pointer count 0); no change to the song, revision or locks by
-export; no new global shortcut; Qt-free core
+export; no new global shortcut (page-scoped Alt+X only, see spec Clarifications note); Qt-free core
 
 **Scale/Scope**: 4 audited paths; one new page control; one new test; ~6 files touched
 

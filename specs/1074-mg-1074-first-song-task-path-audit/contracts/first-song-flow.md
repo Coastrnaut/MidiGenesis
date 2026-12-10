@@ -2,13 +2,17 @@
 
 ## Qt-free (`include/midigenesis/shell/simple.h`)
 - `bool FirstSongFlow::exportAvailable() const` - see data-model.md.
-- `keyboardGuide(createKey, saveKey, helpKey)` returns steps `describe, create, export, save, help` (export inserted
-  after create).
+- `keyboardGuide(createKey, saveKey, helpKey, exportKey = {})` returns steps `describe, create, export, save, help`
+  (export inserted after create; the export step's key is `exportKey`).
 
 ## Page (`SimpleComposePage`)
 - `QPushButton* exportButton() const` - objectName `simpleExportMidi`, text and accessible name "Export MIDI", visible
   iff `flow().exportAvailable()`, in the Tab order right after the next/alternative buttons.
-- `void setExportFolderProvider(std::function<QString()>)` - empty result = cancelled.
+- `void setExportFolderProvider(std::function<QString()>)` - empty result = cancelled; unset = the window's export
+  folder provider (`MainWindow::setExportFolderProvider`, also used by File > Export production MIDI and Export bundle),
+  else the folder dialog.
+- Page key: a QShortcut on the page (context WidgetWithChildrenShortcut, `mgKeyId` `compose.export`, `mgKeyScope`
+  `page:composePage`, default Alt+X) presses Export MIDI when it is visible and enabled.
 - `bool exportMidi()` - refused (false, message, nothing written) when no song is available or a job is running;
   otherwise calls `MainWindow::exportProductionMidiTo(folder, title)`.
 - Status line `simpleExportState` (QLabel): one of

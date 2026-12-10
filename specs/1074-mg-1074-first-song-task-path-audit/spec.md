@@ -32,6 +32,12 @@ Autonomous run: each answer is the recommended reversible default (no blocking q
 - Q: How does a keyboard user reach Export MIDI on the page? → A: As a page button in the Tab order right after the
   primary next action, with no new global shortcut; the keyboard guide names it ("Tab to Export MIDI and press Space")
   and File > Export production MIDI stays the menu path.
+  Implementation note 2026-12-10 (lead-style reversible decision, recorded during implement): reaching the button with
+  Tab from the description takes several presses, so the page route would cost more interactions than the menu route
+  (Alt+F, M) and fail SC-002. The page therefore also gets a page-scoped key, Alt+X, following the existing panel-key
+  pattern (MG-527 "Export MIDI... (Alt+X)" in the generator panel): it is active only while the keyboard is in the
+  Compose page, listed in the key map with scope `page:composePage` (rebindable, id `compose.export`), and is not a
+  window-wide shortcut. The guide names the bound key and the Tab path.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,7 +169,8 @@ read "not evaluated".
   step on the same path already achieves its effect, or when one page control replaces a workspace switch plus a menu
   walk for the same effect.
 - **FR-007**: The keyboard guide on the Compose page MUST mention the export step ("Tab to Export MIDI and press
-  Space") and never an unbound key; no new global shortcut is added.
+  Space", and the page key when bound) and never an unbound key; no new global shortcut is added (the page key
+  `compose.export`, default Alt+X, is active only inside the Compose page).
 - **FR-008**: An automated offscreen first-song run MUST drive the path with key events only and write a task log with
   steps, event counts, measured elapsed times, completion, software-observed friction, the exported file name, hash and
   note count, and "not evaluated" for human time and friction. One interaction is one key press or chord (typing the
