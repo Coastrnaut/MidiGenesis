@@ -18,6 +18,24 @@ generated); nothing takes an existing 8-bar idea and keeps it. Arrangement templ
 `generateTransition` makes fills and pickups for a window before a boundary. This feature adds a song-from-source
 composer that reuses those steps; the song engine's own output stays byte-identical.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: recommended reversible defaults; recorded as lead-reviewable decisions in the commit.
+
+- Q: How does a section's role list apply to source tracks? → A: By the track's role: a source track sounds in a
+  section only when the section carries the source and lists the track's role; generated tracks need only the role.
+- Q: What are the output track order and channels? → A: Source tracks first (their channels kept), then generated
+  roles in preset order, then the Transitions track if any pickup was placed; new tracks get channels from the
+  existing channel assignment (drums on the drum channel); every id is reallocated.
+- Q: When is a song "repeat-only"? → A: When, ignoring note ids and lock flags, every track's notes equal those of the
+  repeat_only arm for the same source and bars and the song has no generated track with notes.
+- Q: What does the existing arm receive? → A: The song engine with the preset, the request's sections (label, type,
+  bars, energy) and seed; the role lists, source and transitions are not inputs it has, so they are ignored there.
+- Q: Does the proposed arm use the coordinated kick-bass route? → A: Not in this slice (off); the shared runner keeps
+  that branch for the song engine, and a later recipe may opt in.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who has an 8-bar idea (a locked hook over a chord loop) and wants a full arrangement around
