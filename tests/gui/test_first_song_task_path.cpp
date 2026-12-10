@@ -26,6 +26,8 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QNetworkAccessManager>
+
+#include <tuple>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSaveFile>
@@ -162,13 +164,27 @@ QJsonObject routeJson(const Route& r) {
                        {"steps", steps}, {"completed", r.completed}, {"elapsed_ms", r.elapsedMs}, {"friction", friction}};
 }
 
-// The (pitch, onset) multiset of every note, sorted; used to compare the song with the parsed file.
-std::vector<std::pair<int, Tick>> noteKeys(const Composition& c) {
-    std::vector<std::pair<int, Tick>> v;
+// The (pitch, onset, duration, channel) multiset of every note, sorted; used to compare the song with the parsed file
+// (FR-009).
+using NoteKey = std::tuple<int, Tick, Tick, int>;
+std::vector<NoteKey> noteKeys(const Composition& c) {
+    std::vector<NoteKey> v;
     for (const auto& t : c.tracks)
-        for (const auto& n : t.notes) v.emplace_back(n.pitch, n.start);
+        for (const auto& n : t.notes) v.emplace_back(n.pitch, n.start, n.duration, t.channel);
     std::sort(v.begin(), v.end());
     return v;
+}
+
+// Every lock in the song (track, note and chord), as one comparable string (FR-002: export changes no lock).
+QString lockState(const Composition& c) {
+    QString out;
+    for (const auto& t : c.tracks) {
+        out += t.locked ? QLatin1Char('T') : QLatin1Char('t');
+        for (const auto& n : t.notes) out += n.locked ? QLatin1Char('N') : QLatin1Char('n');
+        out += QLatin1Char('|');
+    }
+    for (const auto& ch : c.chords) out += ch.locked ? QLatin1Char('C') : QLatin1Char('c');
+    return out;
 }
 
 // Every file under `root` as "relative path<TAB>size<TAB>sha256" (sorted): a byte-level listing.
@@ -308,6 +324,8 @@ void TestFirstSongTaskPath::pageAndMenuRoutes() {
     const QString revision = w.document()->committedRevisionToken();
     const int noteCount = static_cast<int>(noteKeys(w.document()->comp()).size());
     QVERIFY(noteCount > 0);
+    const QString locksBefore = lockState(w.document()->comp());
+    const std::uint64_t selectionBefore = w.studioShell()->selection().serial();
     // export: the page key from the description (the guide names it)
     {
         Step& s = begin(page, QStringLiteral("export"));
@@ -332,6 +350,8 @@ void TestFirstSongTaskPath::pageAndMenuRoutes() {
     QCOMPARE(w.studioShell()->workspace(), shell::Workspace::Compose);  // never left Compose
     QCOMPARE(w.document()->committedRevisionToken(), revision);         // export changes nothing in the song
     QCOMPARE(static_cast<int>(noteKeys(w.document()->comp()).size()), noteCount);
+    QCOMPARE(lockState(w.document()->comp()), locksBefore);                // FR-002: no lock changed
+    QCOMPARE(w.studioShell()->selection().serial(), selectionBefore);       // FR-002: selection untouched
 
     // the replaced route: the same song through File > Export production MIDI (describe and create are shared)
     Route menu{QStringLiteral("menu")};
@@ -368,7 +388,7 @@ void TestFirstSongTaskPath::pageAndMenuRoutes() {
     QVERIFY(parsed.ok());
     // The song's notes as the standard SMF export (version 3, same-key overlaps resolved) writes them, read back the same
     // way: the exported file carries exactly these notes.
-    std::vector<std::pair<int, Tick>> expectedNotes;
+    std::vector<NoteKey> expectedNotes;
     {
         auto again = midi::readSmf(midi::writeSmf(midi::compositionToSmf(w.document()->comp(), midi::SmfExportVersion::V3)));
         QVERIFY(again.ok());

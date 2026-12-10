@@ -71,5 +71,5 @@ MVP = Phase 1-3 (Export MIDI on the page with its test). Then inventory, superse
 
 ## Phase 8: Convergence
 
-- [ ] T016 Compare the exported file with the song on pitch, onset, duration and channel (not pitch and onset only) in tests/gui/test_first_song_task_path.cpp `noteKeys` per FR-009 (partial)
-- [ ] T017 Assert in tests/gui/test_first_song_task_path.cpp that the export leaves track/chord/note locks and the selection unchanged per FR-002 (partial)
+- [X] T016 Compare the exported file with the song on pitch, onset, duration and channel (not pitch and onset only) in tests/gui/test_first_song_task_path.cpp `noteKeys` per FR-009 (partial)
+- [X] T017 Assert in tests/gui/test_first_song_task_path.cpp that the export leaves track/chord/note locks and the selection unchanged per FR-002 (partial)
