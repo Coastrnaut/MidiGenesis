@@ -56,6 +56,16 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
   remaining list in the evidence file with an estimate, and the SC counts are reported as reached.
 - Q: Where do the findings live? → A: `specs/1083k-mg-1083k-stats-native-parity-2/evidence/findings.md` with the
   parity run's per-group logs, plus `parity/divergences.json` entries for any disagreement (PD-01 and PD-02 untouched).
+- Q: Which alternative does `power_mcnemar` use when none is given? → A: `greater` (b direction more frequent), the
+  default the `studio stats power` design call and test_stats_parity use; the oracle reads `alternative` with that
+  default and refuses any other text.
+- Q: Do the parity rows include an input where the oracle's definition gives null but the product may give a finite
+  value (for example Spearman half-width at |rho| = 1)? → A: Yes, one such row is included on purpose; if the legs
+  disagree the field is recorded as a new divergence (PD-03 onward) with a proposed class, never dropped from the cases
+  or hidden by a tolerance.
+- Q: What input shape does `known_groups_estimate` read? → A: The product's `songs` shape: a list with one
+  `[high_values, low_values]` pair per song; non-number entries are refused (the product drops them; such inputs are
+  not in the native rows); an empty song list is refused.
 
 ## User Scenarios & Testing *(mandatory)*
 
