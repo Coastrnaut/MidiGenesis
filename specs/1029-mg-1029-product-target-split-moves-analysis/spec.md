@@ -15,6 +15,30 @@ targets: MG-1013 first, then MG-1029/MG-1030, then MG-1081). Predecessors: MG-10
 (build option split), both on the base, and MG-1028. Planning note F09-capability-layout.md (round8/plan-g2-f02)
 sections 2-3, 6-7.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which build and which programs are compared byte for byte? → A: The agent Release build (Ninja, the project's
+  default flags, which already make outputs reproducible) before and after, same slot and configuration; compared are
+  all product executables of that build folder (every program from `src/`, not tools or tests), plus the core library
+  member list (names normalised, order kept).
+- Q: What counts as a "frozen or pinned record" that blocks a move? → A: A tracked file that names the source path
+  together with a hash, a freeze or deviation entry, a pin or seal (freeze records and deviation logs under
+  `docs/lab`, `frozen.json` files, pins manifests, sealed parity records) or a ledger registration path; the blockers
+  are found by a search of the tracked tree and listed with the naming record in the evidence.
+- Q: Which files does the stale-path check scan and which references count? → A: Active files under `cmake/`,
+  `tools/`, `tests/`, `scripts/`, `.github/` and every `CMakeLists.txt`, comments included; a reference is a literal
+  `src/<analysis|ai|midi|export>/...` path to a `.cpp` or `.h` file; `docs/` and `specs/` are history and not scanned.
+- Q: At what level are dependency edges recorded and checked? → A: Subsystem to subsystem for every product
+  subsystem folder (not only the four), from direct `midigenesis/<subsystem>/` includes in that subsystem's sources
+  and public headers; the recorded table is a reviewed file under `tests/governance/r8/`.
+- Q: Does the brief adherence split change its public header? → A: No. The public header and every function
+  signature stay; only the implementation is divided into three source files (the private helpers each unit needs
+  move with it; a helper used by two units goes to a small private header).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Each subsystem is its own build unit, product unchanged (R8F09-AC01) (Priority: P1)
@@ -119,10 +143,11 @@ unchanged; the timing row is recorded after the paid window.
   MUST stay unchanged.
 - **FR-002**: Compile options, include folders and definitions of every moved object MUST equal those it had in the
   core library (compile commands equal after normalising the unit output folder and the moved source path).
-- **FR-003**: Product programs built before and after with the same configuration MUST be byte-equal; any difference
+- **FR-003**: Product programs (every executable built from `src/`) built before and after with the same
+  configuration MUST be byte-equal; any difference
   MUST be listed with its cause in the evidence and MUST NOT come from compiled code.
-- **FR-004**: The current subsystem dependency edges (which subsystem's sources and headers include which other
-  subsystem's headers) MUST be recorded; a check MUST fail on any edge not recorded, proven by a planted include.
+- **FR-004**: The current subsystem dependency edges of every product subsystem (which subsystem's sources and public
+  headers directly include which other subsystem's headers) MUST be recorded in a reviewed table; a check MUST fail on any edge not recorded, proven by a planted include.
   Existing cycles are recorded as they are and named in the evidence as later work.
 - **FR-005**: analysis and ai sources MUST be moved into capability folders (move map in the plan); midi and export
   sources stay flat; public headers under `include/midigenesis/` MUST NOT move.
@@ -130,11 +155,12 @@ unchanged; the timing row is recorded after the paid window.
   naming each MUST be in the evidence.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved source path MUST be updated in the same
   change; historical documents and specs MUST NOT be edited.
-- **FR-008**: A stale-path check MUST fail when an active test, tool, CMake or CI file names a product source path
-  under the four subsystems that does not exist, with a reviewed allow list for planted paths, proven by a planted
+- **FR-008**: A stale-path check MUST fail when an active file (under `cmake/`, `tools/`, `tests/`, `scripts/`,
+  `.github/`, or any `CMakeLists.txt`, comments included) names a product source path under the four subsystems that
+  does not exist, with a reviewed allow list for planted paths, proven by a planted
   stale reference.
 - **FR-009**: The brief adherence implementation MUST be split into three units (brief parsing, adherence instrument,
-  attribute verdicts) with unchanged behaviour and no new include cycle.
+  attribute verdicts) with its public header and signatures unchanged, unchanged behaviour and no new include cycle.
 - **FR-010**: The repeatable baseline (MG-1009) MUST give equal song bytes for every development case before and
   after.
 - **FR-011**: Existing compatibility tests of legacy projects, MGL, CLI and MCP public identifiers MUST pass
