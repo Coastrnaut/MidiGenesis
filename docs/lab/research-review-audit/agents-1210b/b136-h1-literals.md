@@ -62,3 +62,14 @@ L6 = "Newest Opus, effort medium": exact model id pinned at the freeze; effort m
 ```
 OS-1..OS-4 = "Accept all four (Rec.)": (1) "The freeze" means the moment the design is locked (H1). (2) Both fingerprints (H1 and H2) are published before the first paid pilot send; publishing itself still needs your separate approval. (3) The independent statistics reviewer must not be any session that wrote earlier statistics notes. (4) If custody of the seal ever falls back to you, that's logged as a deviation entry.; recorded 2026-12-10 18:40 EST
 ```
+
+## Added 2026-12-10 18:49 EST (owner, PM session, verbatim labels)
+
+```
+OS-5 = "Accept both (Rec.)" (asked with OS-7): Accept; recorded 2026-12-10 18:49 EST
+OS-6 = "Accept (Rec.)": Accept; recorded 2026-12-10 18:49 EST
+OS-7 = "Accept both (Rec.)" (asked with OS-5): Accept; recorded 2026-12-10 18:49 EST
+OS-8 = "Accept both (Rec.)" (asked with OS-9, 34% vs 7.5% shown): Accept; recorded 2026-12-10 18:49 EST
+OS-9 = "Accept both (Rec.)" (asked with OS-8, steer's values as minimums shown): Accept; recorded 2026-12-10 18:49 EST
+T1-T6 = "Confirm superseded (Rec.)": Accept: funding for GEN vs P+ follows only the new design's rules; recorded 2026-12-10 18:49 EST
+```
