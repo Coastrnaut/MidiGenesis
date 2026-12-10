@@ -84,7 +84,7 @@ By owner: engineering 1,963; research 632 protected plus 295 proposals for resea
 | Spec Kit process | `docs/lab/process/speckit.md` (live reader), CLAUDE.md "Spec Kit" section | CLAUDE.md | git history | reader must move first |
 | Earlier documentation inventories | `docs/lab/process/cleanup-2026-12/docs-inventory.md`, `docs/lab/process/documentation-modernization.md`, research's `doc-count-40.md` and MAP (research/paper) | this count record (engineering rows) and research's MAP (research rows) | git history | none |
 
-## 5. Projection and the gap to 39 (unapplied)
+## 5. Projection and the gap to 39 (unapplied; record 1 as first written, superseded by section 9 for the owner's answers)
 
 | Step (each would need X06 and per-path owner approval) | Owner-rule files |
 |---|---:|
@@ -122,3 +122,126 @@ and `docs/lab/engineering/backlog.md`). They add to the count when merged and ne
 - `disposition-list.tsv` sha256 (LF, as committed): ca5f7451cac0abac24e0ecd945a0b86817cc5599904fb5e96c144b3005b463f5
 - `spec-folders.tsv` sha256 (LF, as committed): 064335207c2aca8b122594ba5d09c3246697234e7ca5d6880b647ed90db9a5ab
 - Invariants I1-I6 of the contract hold for version 1 (I4: 0 unknown).
+
+## 8. Owner answers to the section 5 decisions (2026-12-10, PM session, 09:26 EST, verbatim)
+
+| # | Decision (section 5) | Owner's words | Effect on this record |
+|---|---|---|---|
+| 1 | 771 protected files | "Count them" | They stay in the count. They leave it only by a fold after X06 under CLAUDE.md's historical-record rule and an explicit amendment (section 10, 11). Registration files are not folded. |
+| 2 | 553 paper files | "researches merge plan, but dont lose the assertion outline" | Research's merge plan governs the paper (and every research-owned row, FR-014). The AssertionOutline must survive complete (section 12, id D). |
+| 3 | 164 generated files | "Count after fixing (Recommended)" | Generators write outside `docs/`, then count. |
+| 4 | 171 code- or test-read prose files | "Count after fixing (Recommended)" | Readers move first; machine-read text becomes a resource outside `docs/`, human prose merges into the manual; then count. |
+| 5 | 45 test READMEs | "Count after fixing (Recommended)" | Folded into one manual testing volume; then count. |
+
+The answers change no rule and no row: sections 1-4 and 7 (commit 597bcf918, rule version 1, both TSV hashes) stand
+as recorded. Nothing has been applied. Two corrections to section 5's wording, found while projecting:
+`docs/lab/songwriter-guide.md` is an R16 row (live reader), not a merge row, and research keeps it as paper file 11;
+`docs/lab/engineering/reports/feature-evidence.md` is an R08 row (ledger-cited) although it is also a generated
+ledger view, while `rounds/round2/owner-review.md` is the R15 one.
+
+## 9. Projection under the owner's answers (unapplied)
+
+Research's figures are from `origin/research/paper` (`doc-cut-decision-packet.md` at 886e186f3 or later, branch head
+549c5d1ad when read): research final set **19** files (11 package files, among them `paper/deviations.md` and
+`../songwriter-guide.md`; `round6/experiments-r6.md`; 4 owner-list `v2/` files, among them `v2/deviation-log.md`;
+2 README-listed `v2/` records; 1 new study protocol), engineering volumes **9** (planning case, range 8-11), public
+**6**. Research's total of 34 leaves out the 5 engineering registration files below.
+
+| Step | Group (rows of record 1) | Arithmetic | Total | Earliest |
+|---|---|---|---:|---|
+| 0 | now | | **2,898** | |
+| 1 | generated (R15) moved out: generators write outside `docs/` | 2,898 - 164 | 2,734 | Round 8 on main; `owner-review.md` needs the CLAUDE.md amendment (section 11 b) |
+| 2 | non-prose machine resources moved out after readers move (R16 other 1,320, R17b other 24, R18 data 5, R17a 1) | 2,734 - 1,350 | 1,384 | Round 8 on main, per reader migration |
+| 3 | code- or test-read prose (R16 prose 171) moved out after readers move; `songwriter-guide.md` stays as research file 11 | 1,384 - 170 | 1,214 | Round 8 on main for moves; merges into the manual after X06 |
+| 4 | test READMEs (R12 45) folded into the manual testing volume; the 3 script and example READMEs (R14) with them (owner 2026-12-09, option 2) | 1,214 - 48 | 1,166 | the files go after X06 |
+| 5 | retire (349) and merge (39) rows | 1,166 - 388 | 778 | after X06, per path |
+| 6 | `steer.md` (R11, operative rules into CLAUDE.md) and `docs/lab/round8/inventory-review.md` (R17b prose) retired | 778 - 2 | 776 | after X06 and the citing items are recorded |
+| 7 | paper by research's merge plan: R05 553, research registration 3 (`deviations.md`, `v2/deviation-log.md`, `experiments-r6.md`) and `songwriter-guide.md` replaced by research's final set | 776 - 557 + 19 | 238 | after the RC1 runs and X06 |
+| 8 | protected fold ("Count them", amendment section 11 a): frozen R04 25, ledger-cited R08 122, pinned R09 58 (E17 variants move unchanged to `tests/fixtures/`, owner 2026-12-09 Q1 A) | 238 - 205 | 33 | after X06 and the amendment |
+| 9 | legal: `dependencies.json` moved out after its readers, GFDL and LGPL texts folded into `THIRD_PARTY_NOTICES.md` (owner approval per path) | 33 - 3 | 30 | after X06 |
+| 10 | manual volumes written by MG-1100 (research's planning case, testing volume included) | 30 + 9 | **39** | MG-1100 |
+
+Left at step 9 (30): research 19, governance 4 (`README.md`, `CONTRIBUTING.md`, `CLAUDE.md`, constitution), legal 2
+(`LICENSE`, `THIRD_PARTY_NOTICES.md`), engineering registration 5 (`rounds/round6/claim-table-rules.md`,
+`contracts/order-profiles.md`, `contracts/order-profiles.frozen.json`, `contracts/seam-metrics.md`,
+`contracts/seam-metrics.frozen.json`). Check: 19 + 4 + 2 + 5 = 30.
+
+**Is 39 reachable?** Yes, but exactly at the cap with **0 files of headroom**, and only if every one of these holds:
+
+| Condition | If it fails | Who decides |
+|---|---:|---|
+| MG-1100 writes at most 9 manual files (the Round 8 row says "14 final files") | +1 per extra file (14: total 44) | MG-1100 scope, lead and PM |
+| `feature-evidence.md` and `owner-review.md` move out of `docs/` | +2 (41) | owner words (section 11 b); CTest `governance.owner_review` follows |
+| licence texts and `dependencies.json` leave `docs/licenses/` | +3 (42) | owner (legal files are owner-owned) |
+| every folded protected path resolves (no live pin, no unmigrated reader) | +1 per path left | X06 closeout, readers |
+| the 17 cited-but-untracked paths of section 6, and any document added after 597bcf918, get merge or retire rows | +1 per file kept | next count record |
+
+Levers that give headroom (none taken here): fold the 5 engineering registration files (-5; owner words, a
+`repath.cpp` change, and only where the moved file is a machine input of a hash check, otherwise it still counts);
+research Q3 option A2 (-2) or Q6 option B (-1); merge `songwriter-guide.md` into the composer volume (-1); fewer
+manual volumes. So the residual is the sum E + G + L + U, which must stay at most 9: E manual files, G generated
+views left in `docs/`, L extra legal files, U protected or cited files left unresolved.
+
+Steer 11.10 Q7 reading (manual pages reported separately): standalone documents outside the manual 30, manual pages
+9, protected files kept 8 registration plus the 2 legal files.
+
+## 10. Protected set after X06: what is needed, step by step
+
+1. X06 closeout recorded, the RC1 runs of record and research's last evidence line ended (research's verdict), and the
+   freeze and run records final.
+2. The owner's amendment (section 11 a) recorded verbatim in CLAUDE.md by the lead.
+3. Split the 771 by treatment: registration 8 stay (never folded; 3 are in research's set); legal 5 (2 stay, 3 by
+   owner approval, step 9 of section 9); paper 553 by research's merge plan (id D); fold set 205 (R04 25, R08 122,
+   R09 58).
+4. Readers first: every reader of a fold path in `src`, `include`, `tools`, `tests`, `cmake`, `scripts`, `.github`
+   and the ledger tools is repointed or removed and gated. A check that resolves ledger-cited evidence must read it
+   from git objects at the recorded commit, not from the working tree, before any R08 path goes. Pins in
+   `tests/fixtures/pins-manifest.json` and the holdout-seal check must still pass.
+5. Locator: one table row per fold path (path, last commit SHA, git blob id, sha256 of the bytes, where the content now
+   lives), held inside an existing kept document (research rows in the paper README's RC1 closeout section, as
+   research's decision 5 A; engineering rows in the engineering manual's history section), so it costs no file.
+   Frozen records that name a folded path stay byte-unchanged and resolve through this table.
+6. Verifier: a C++ check under `tools/repo_check` (CTest `governance.*`) reads every locator row and confirms the
+   blob exists at that commit with that sha256. It passes before the first fold.
+7. Archive tag: the owner authorizes it separately; it is created on the last commit holding every fold path and
+   pushed only on that authorization.
+8. Waves: small signed waves by area, the owner approving each path; each wave on its own commit through a batch gate,
+   re-counted as a new count record (never an edit of record 1).
+9. Unresolved or live-pinned files stay and count. Registration files move only by separate owner words and a
+   `repath.cpp` change under its own id.
+
+## 11. Amendment text that needs the owner's words (text only; CLAUDE.md is not edited by MG-1099)
+
+(a) Protected documentation, to follow the Spec Kit paragraph's rule for historical spec folders:
+
+> Owner amendment 2026-12-NN (<session>, verbatim: "<owner's words>"): protected documentation counts toward the
+> 39-document cap (owner 2026-12-10 09:26 EST, PM session: "Count them"). After X06, protected documentation files
+> under `docs/` (frozen records, ledger-cited evidence, pinned RC1 run inputs and legal data files) may leave the tree
+> in signed waves under the same rule as historical spec folders: readers are migrated first; each file's exact
+> commit, path and bytes stay preserved and verifiable through a locator table and a check that resolves every row
+> from git objects; an archive tag is authorized separately; the owner approves each path; unresolved or live-pinned
+> files stay. Registration files (the `tools/ledger/repath.cpp` list including `paper/deviations.md`, every tracked
+> `*frozen.json` and the paths those files name) are not covered: they stay at their paths, byte-unchanged, and
+> count. The paper follows research's merge plan, and `paper/assertionoutline.md` keeps every claim, every reason and
+> every verified evidence link it holds before the merge.
+
+(b) Generated ledger views, replacing the two paths in the header paragraph "After every ledger update regenerate":
+
+> Owner amendment 2026-12-NN (<session>, verbatim: "<owner's words>"): `mg_ledger evidence` and
+> `mg_ledger owner-review --write` write their views outside `docs/` (to `<new path>`), and CTest
+> `governance.owner_review` checks them there.
+
+## 12. Proposed split of the Round 8 row (recommendation; the lead allocates ids and edits the ledger)
+
+The Round 8 row gives MG-1099 the deletions themselves, so analyze kept it pending. Recommended:
+
+| Id | Scope | Predecessors | Acceptance |
+|---|---|---|---|
+| **MG-1099** (this) | count record 1, disposition lists, owner answers, projection, protected steps, amendment text, this split; zero files changed outside its folder | none | R8F43-AC06 (the map is the evidence); SC-001..SC-007; branch diff outside the folder empty |
+| A: generated outputs out of `docs/` | 164 R15 files plus `feature-evidence.md`: every generator (`cmake/regen_generated.cmake`, `cmake/goldens_update.cmake`, `mg_ledger evidence`, `owner-review`) writes outside `docs/`; generated goldens become test resources | MG-1099, MG-1018; amendment 11 b for the 2 ledger views | recount: 0 generated-marker files under `docs/`; regeneration byte-identical at the new paths; `governance.owner_review` green; no generated prose re-tracked under a data folder without a machine reader (R8F44-AC02 negative) |
+| B: reader migration and resource moves | 1,350 non-prose resources and the 170 code-read prose files: readers repointed, machine-read files moved to resource paths, human prose queued for the manual; likely split by area (public `docs/cli`, `docs/mgl`, `docs/mcp`; `docs/lab/reference` and catalogs; engineering register and rounds data) under cycle-time rule 7 | MG-1099, MG-1018, MG-1053, MG-1086, MG-1087 | `git grep` finds no reader of any moved path; recount shows the rows gone from `docs/`; targeted tests and the batch gate green; Windows outputs byte-identical |
+| C: test and tool README fold | 45 test READMEs and 3 script/example READMEs folded into the manual testing volume; files removed after X06 | MG-1099, MG-1100 testing volume (or the manual's Wave 0) | 0 `README*`/`SOURCE*`/`NOTES*` prose under `tests/`, `scripts/`, `examples/`; each folded section names its source path and commit; no test reads a README |
+| D: paper merge, engineering side | research performs its merge (research-owned text); engineering does the reader changes research's packet names (`p1/RESULTS.md` default and `help.json` re-record, E17 variants to `tests/fixtures/`, `tools/integrate.py` retired, test readers of `v2/equivalence-checklist.md`, `reproduction-plan.md`, `reproduction-rules.md`) | X06, research's closing verdict, MG-1099, B | research's final set present (19); AssertionOutline census before and after equal: every claim id, every reason id of every claim, every verified evidence link (key and locator) from `evidence/literature/C##.json` and the current `assertionoutline.md` present after the merge, structure unchanged; registered and read-only files byte-unchanged |
+| E: protected fold after X06 | 205 fold paths and the 3 legal moves, by the steps of section 10, in signed waves | X06 closeout, amendment 11 a, B, D, MG-1100 (content homes) | locator check green for every folded path; owner approval per path recorded; archive tag only on its separate authorization; registration files byte-unchanged |
+| F: retire and merge waves | 349 retire and 39 merge rows, `steer.md`, `inventory-review.md`, and rows for the 17 cited-untracked paths | X06, MG-1100 (merge targets), B where readers exist | owner approval per path; each wave a new count record |
+| G: final count check | permanent C++ count check under `tools/repo_check` (planted 40th file fails, unknown class fails, moved or disguised prose counted) and the final recount at or under 39 | A-F, MG-1100 | R8F44-AC01/AC02; final record total at or under 39 |

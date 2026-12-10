@@ -104,3 +104,50 @@ was listed or read.
   engineering guide, research guide) or CLAUDE.md; MG-1100 fixes exact file names. Only paths with no reader, no
   protection and no generated marker get "merge" or "retire".
 - **Rationale**: R8F43-AC06 wants one canonical target per duplicate group; the final 14 files are MG-1100's scope.
+
+## R10. Owner answers of 2026-12-10 (09:26 EST, PM session) and the projection
+
+- **Decision**: the five answers ("Count them"; "researches merge plan, but dont lose the assertion outline"; "Count
+  after fixing (Recommended)" for generated files, code-read prose and test READMEs) change the projection and the
+  hand-off sections only (count-record.md sections 8-12). Rule version 1, record 1's figures and both TSVs stay.
+- **Rationale**: none of the answers changes which file counts today; each says when and how a group leaves the
+  count. A new rule version would only be needed for a change of scope.
+- **Alternatives considered**: a count record 2 on the same commit (rejected: the figures would be identical; a
+  second record is for a later commit or a rule change).
+
+## R11. Research's numbers, not this pilot's paper rows
+
+- **Decision**: the paper and every research-owned row are projected with research's final set of 19 (packet README
+  case, accepted by the owner on 2026-12-09 "Accept all recommended"), read from `origin/research/paper`.
+- **Rationale**: FR-014 (research's map wins); the owner's Q2 answer names research's plan.
+- **Finding**: research's total of 34 (19 + 9 + 6) omits the 5 engineering registration files under
+  `docs/lab/engineering/rounds/round6/` (`claim-table-rules.md`, `order-profiles.{md,frozen.json}`,
+  `seam-metrics.{md,frozen.json}`), which stay and count; the engineering-inclusive total is 39.
+- **Finding**: `docs/lab/songwriter-guide.md` has a live reader in this pilot's list (R16) and is research's paper
+  file 11; it is projected inside research's 19.
+
+## R12. AssertionOutline preservation
+
+- **Decision**: the paper-merge id's acceptance is a census before and after: every claim id, every reason id of
+  every claim and every verified evidence link (citation key and locator) in `paper/assertionoutline.md` and in
+  `paper/evidence/literature/C##.json` before the merge is present in `assertionoutline.md` after it, with the
+  claim, reason, evidence structure unchanged.
+- **Rationale**: research's map merges the 357 `evidence/literature/` files into `assertionoutline.md` and
+  `sources.md` and stops generating it with `tools/integrate.py`; the owner's words "dont lose the assertion outline"
+  make completeness a hard acceptance condition, not a review judgement.
+- **Alternatives considered**: keeping `evidence/literature/` (rejected by research's plan and the cap: 357 files).
+
+## R13. Manual pages counted conservatively
+
+- **Decision**: manual files count one each (FR-001 scope plus the master plan's moved-prose negative); the steer
+  11.10 Q7 reading is reported beside it.
+- **Rationale**: the owner said the test READMEs count after folding into the manual; counting the manual's files is
+  the reading that cannot under-report. With research's 9 volumes the total is exactly 39; MG-1100's "14 final
+  files" would give 44, so MG-1100's volume count decides whether the cap holds.
+
+## R14. Split of the Round 8 row
+
+- **Decision**: recommend MG-1099 as the zero-deletion count and plan, plus ids A-G (count-record.md section 12).
+- **Rationale**: analyze found (HIGH) that the Round 8 row's scope includes deletions, which a zero-deletion pilot
+  cannot pass; splitting lets MG-1099 pass on its own evidence while every deletion keeps X06, reader migration and
+  per-path approval. Ids and ledger edits are the lead's.

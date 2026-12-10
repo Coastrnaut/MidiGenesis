@@ -58,3 +58,10 @@ All spec folders are outside the owner-rule headline (OD-R8-5) and retire only t
 proposed (this pilot) -> reconciled (research MAP for research rows; PM review) -> reader-migrated (R16/R17b cleared)
 -> owner-approved (per path, after X06) -> applied in a wave -> re-counted (new record). The pilot reaches only
 "proposed".
+
+## Projection group (count-record.md section 9)
+
+- Fields: step number, group (the record 1 rows it covers, by rule), arithmetic line, running total, earliest stage
+  (Round 8 on main, or after X06), proposed id (section 12).
+- Validation: the arithmetic lines take 2,898 to the projected total with 0 difference; every in-count row of record
+  1 belongs to exactly one group; research-owned rows are projected with research's figures (FR-014, FR-017).
