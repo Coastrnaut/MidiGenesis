@@ -31,7 +31,7 @@
 ## Phase 6: Polish
 
 - [X] T011 Update the header comment of cmake/build_timing.cmake (new steps, manifest, "timing samples: after the paid window, in a quiet window")
-- [ ] T012 Build through the build token; run `^governance\.(r8_build_timing_fixture|r6_perf_runner_cmake)$` and `^(governance|docs)\.` through the test token; record results here
+- [X] T012 Build through the build token; run `^governance\.(r8_build_timing_fixture|r6_perf_runner_cmake)$` and `^(governance|docs)\.` through the test token; record results here
 
 ## Dependencies
 

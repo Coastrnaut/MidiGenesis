@@ -43,7 +43,7 @@
 - [X] T012 [P] Planted files in tests/governance/r8/baseline_fixture/: manifests (host A: 3 clean + 5 warm comparable; host A: one not-comparable manifest; one stale edit and one failed sample; host B baseline for the refusal; a list sample with another test set), catalog.tsv, junit.xml, mutations.tsv, and expected files
 - [X] T013 Driver tests/governance/r8/baseline_fixture.cmake: runs both commands on the planted files, compares outputs with the expected files, checks the refusal exit 1 and the uncatalogued defect exit 1, runs each twice for byte identity
 - [X] T014 Append registrations to tests/repo_check/batches/r8-g2.cmake (`governance.r8_timing_summary_selftest`, `governance.r8_coverage_denominator_selftest`, `governance.r8_baseline_fixture`, `governance.r8_baseline_repeatable` with `$<TARGET_FILE:midigenesis>` and `$<TARGET_FILE:mg_oracle_smf>`) and parity entries to tests/repo_check/parity/r8-g2.json
-- [ ] T015 Build through the build token; run `^governance\.r8_(timing_summary|coverage_denominator|baseline)` and `^(governance|docs)\.` through the test token; record results in this file
+- [X] T015 Build through the build token; run `^governance\.r8_(timing_summary|coverage_denominator|baseline)` and `^(governance|docs)\.` through the test token; record results in this file
 
 ## Dependencies
 
