@@ -13,6 +13,26 @@ test_null_wording.py, test_power.py, test_tost.py, test_validation.py and the he
 stats_reference.py. Goal: convert every test that is not a test of the stats parity oracle with a one-to-one assertion
 map, keep the oracle tests, and record which methods the native parity test covers.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Where do the disposition and coverage records live and which check reads the coverage record? → A: Disposition in
+  the spec's `evidence/disposition.md` (review record); coverage in `tests/governance/r8/stats_oracle_coverage.tsv`, read
+  by a new repo check `stats-oracle-coverage` (CTest governance.r8_stats_oracle_coverage and its `_selftest`).
+- Q: What counts as an assertion site? → A: One site per `check(` call (the files' own counter) or `assert` statement,
+  counted per source line; a site inside a loop counts once.
+- Q: Which calls count as stats.py functions? → A: `S.<name>(` or `stats.<name>(` in the eight test files where `<name>`
+  is a top-level `def` of scripts/experiments/stats.py; the helpers power_reference.py and stats_reference.py import
+  nothing from scripts/experiments and have no coverage rows.
+- Q: Do the slice row and census rows change? → A: The census rows stay; the slice row's assertions column records the
+  outcome ("kept under T4 until r6_stats_parity covers every method; see stats_oracle_coverage.tsv"), which changes no
+  map rule.
+- Q: How is a covered function told from an uncovered one when names differ? → A: The parity column holds the parity
+  case method name chosen by the reviewer; the check only verifies it exists in the parity cases (Edge Cases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who schedules the retirement of family D, and the QA and research reviewers, who
@@ -111,6 +131,8 @@ deleted unless its every assertion is mapped and proven equal.
 - **FR-005**: The coverage check MUST run offline, read committed files only, start no process and need no Python.
 - **FR-006**: Kept files MUST keep their census rows (pending MG-1083) and map rows (MG-1083e); governance.r8_python_census
   MUST stay green.
+- **FR-008**: The coverage record MUST live at `tests/governance/r8/stats_oracle_coverage.tsv` and be checked by
+  governance.r8_stats_oracle_coverage (with a self-test, governance.r8_stats_oracle_coverage_selftest).
 - **FR-007**: No registration, deviation, frozen record, evidence_registry/frozen.json, gated spec or pinned paper file
   changes.
 
