@@ -184,7 +184,7 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **SC-003**: 100% of committed cases of the 13 methods agree three-way within tolerance; non-implemented MG-721 ids
   listed with reasons.
 - **SC-004**: Planted wrong product values caught by both oracles, one per method group.
-- **SC-005**: No diff under FR-011 folders; contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
+- **SC-005**: No diff under FR-011 folders (the parity driver's logs go to the feature evidence folder only); contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
   timing measured while experiment runs use the machine).
 
 ## Assumptions

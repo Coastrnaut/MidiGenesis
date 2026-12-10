@@ -15,8 +15,8 @@ any oracle code (T003-T008 before T009).
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the MG-1042 commit the lead names (`git merge --no-edit <sha>`, committed at once); record the index export format (file name, header, row layout, 0- or 1-based) in `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/research.md` R7 as an amendment note only if the spec is not yet gated
-- [ ] T002 Add the new sources, MG-721 quantile-rule quote and R2 rows to `tests/oracles/stats_methods/PROTOCOL.md`; confirm `constants.txt` needs no entry (PCG32 multiplier is cited there if it has 8+ digits: `6364136223846793005 | O'Neill 2014 | PCG32 multiplier`)
+- [ ] T001 Merge the MG-1042 commit the lead names (`git merge --no-edit <sha>`, committed at once); record the index export format (file name, header, row layout, 0- or 1-based) as research R7 in `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/research.md` (pre-gate edit)
+- [ ] T002 Add the new sources, MG-721 quantile-rule quote and R2 rows to `tests/oracles/stats_methods/PROTOCOL.md`; add the cited constants to `constants.txt`: `6364136223846793005 | O'Neill 2014 | PCG32 multiplier`, `20261209 | this spec FR-004 | Monte Carlo seed`
 
 ## Phase 2: Foundational (test material before code)
 
@@ -59,4 +59,4 @@ T003, T004, T005, T007, T008 are disjoint files.
 
 ## Implementation strategy
 
-MVP = US1 (adjustments, no MG-1042 need beyond the gate); then US2; then parity and the native registration.
+MVP = US1 (adjustments; like everything here it starts only after the implement gate, T001); then US2; then parity and the native registration.
