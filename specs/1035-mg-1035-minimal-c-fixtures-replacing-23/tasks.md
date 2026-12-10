@@ -31,7 +31,7 @@ Independent test: `research.r8_e07_native` passes on the native folder; `researc
 
 Independent test: `governance.r8_native_fixture_faults` prints `native fixture faults: OK (3 cases)`.
 
-- [ ] T009 [US3] Write `tests/fixtures/native/faults.cmake` (fault after 3 files -> exit != 0 and no folder; base minus one blob -> E07 exit != 0; base run has E07-227 and E07-240 passing) and register `governance.r8_native_fixture_faults`; save `evidence/faults.txt`
+- [x] T009 [US3] Write `tests/fixtures/native/faults.cmake` (fault after 3 files -> exit != 0 and no folder; base minus one blob -> E07 exit != 0; base run has E07-227 and E07-240 passing) and register `governance.r8_native_fixture_faults`; save `evidence/faults.txt` (done in `tests/fixtures/native/e07_native.cmake` MODE=faults, registered as governance.r8_native_fixture_faults; one driver file instead of a separate faults.cmake)
 
 ## Phase 6: User Story 4 - cost (P3)
 
@@ -41,7 +41,7 @@ Independent test: `governance.r8_native_fixture_faults` prints `native fixture f
 
 - [x] T011 Record `evidence/retirement-mapping.tsv` (E07 `proposed`, prune at X06) and `evidence/open-entries.tsv` (22 entries with bytes, files, reason)
 - [ ] T012 Build, run the targeted tests (the six new tests, `research.r6_e07`, `research.r6_e07_dry_run`, `^(governance|docs)\.`) through the test token; save `evidence/targeted-tests.txt`
-- [ ] T013 Changed-files proof: `git diff --stat` of the feature against its start shows no change under `tests/r6/e*/recorded*`, `tests/r6/recorded-archives.json`, `tests/fixtures/pins-manifest.json`, `tests/governance/dispositions.json`; append to `evidence/changed-files.txt`
+- [x] T013 Changed-files proof: `git diff --stat` of the feature against its start shows no change under `tests/r6/e*/recorded*`, `tests/r6/recorded-archives.json`, `tests/fixtures/pins-manifest.json`, `tests/governance/dispositions.json`; append to `evidence/changed-files.txt`
 
 ## Dependencies
 

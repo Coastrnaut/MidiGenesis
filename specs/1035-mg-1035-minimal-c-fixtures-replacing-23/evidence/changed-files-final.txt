@@ -1,0 +1,32 @@
+# MG-1035 changed files (2026-12-10T08:00:11Z): union of the files of every MG-1035 commit on round8/mg-1033-1035-testlayout since 597bcf918, plus this evidence
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/analyze.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/fixtures.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/requirements.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/contracts/checks.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/data-model.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/changed-files.txt
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/cost-samples.tsv
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/history.txt
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/mutant.txt
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/mutation-groups.txt
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/open-entries.tsv
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/retirement-mapping.tsv
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/plan.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/quickstart.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/research.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/spec.md
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/started.json
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/tasks.md
+tests/CMakeLists.txt
+tests/fixtures/native/cost.cmake
+tests/fixtures/native/e07_fixture.cpp
+tests/fixtures/native/e07_fixture_data.inc
+tests/fixtures/native/e07_native.cmake
+tests/fixtures/native/gen_fixture_data.cmake
+tests/fixtures/native/mutation_groups.cmake
+tests/fixtures/native/native_fixtures.cmake
+tests/governance/r8/recorded_history.cmake
+tests/repo_check/batches/r8-g8.cmake
+
+## forbidden-path check (product src/, out/, .autonomy/, docs/lab/reference/, tests/r6/e*/recorded*, tests/r6/recorded-archives.json, tests/fixtures/pins-manifest.json, gated specs other than this feature)
+none

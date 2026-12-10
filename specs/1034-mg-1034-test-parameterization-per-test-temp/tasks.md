@@ -21,12 +21,12 @@
 
 ## Phase 4: User Story 2 - isolation (P1)
 
-- [ ] T008 [US2] Run the 17 cases, governance.r8_test_temp_reset, governance.r8_test_families and its self-test into evidence/run.txt
-- [ ] T009 [US2] Negatives into evidence/negatives.txt: self-test fault log (crash child non-zero, healthy files unchanged, leftovers removed) and a planted wrong pass pattern on one album case (scratch configure) failing alone
+- [x] T008 [US2] Run the 17 cases, governance.r8_test_temp_reset, governance.r8_test_families and its self-test into evidence/run.txt
+- [x] T009 [US2] Negatives into evidence/negatives.txt: self-test fault log (crash child non-zero, healthy files unchanged, leftovers removed) and a planted wrong pass pattern on one album case (scratch configure) failing alone
 
 ## Phase 5: Polish
 
-- [ ] T010 evidence/changed-files.txt: only tests/ files and this spec folder changed; no product, history, pinned or out/ file
+- [x] T010 evidence/changed-files.txt: only tests/ files and this spec folder changed; no product, history, pinned or out/ file
 
 ## Dependencies
 T001 -> T002 -> T003 -> T004 -> T005, T006 -> T007 -> T008 -> T009 -> T010.
