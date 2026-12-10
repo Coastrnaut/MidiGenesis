@@ -20,6 +20,9 @@ int run(const QStringList& args);
 inline std::string ringRunLockName(const std::string& stream) {
     return stream.empty() ? std::string("MidiGenesisRealKeyRingRun") : "MidiGenesisRealKeyRingRun-" + stream;
 }
+// The run lock `stream-seed` must take before it reads the main ledger: the default stream's run mutex for a real seed
+// (no default-stream run, of any build, then holds a copy of the main ledger); a per-ledger test name for --mock yes.
+std::string seedRunLockName(const QString& mainLedger, bool mock);
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop

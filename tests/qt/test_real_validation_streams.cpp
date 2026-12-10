@@ -3,8 +3,10 @@
 //   - --stream optimised / --keys usage refusals, the run mutex names, the --share optimised owner cap file;
 //   - THE PARALLEL GATE: two real_validation processes (ring-stress) charging one temporary key-ring ledger at once lose
 //     no update (exact totals) and leave no damaged file;
-//   - the joint cap: two streams near the combined cap never overrun it;
-//   - a key subset never rolls onto a key outside it.
+//   - the joint cap: two v2 processes on one ledger near the combined cap never overrun it;
+//   - a key subset never rolls onto a key outside it;
+//   - the optimised stream's own ledger folder (stream-seed, the main-ledger fence) and THE TWO-LEDGER TEST: an old-binary
+//     simulation on the main ledger beside v2 --stream optimised on its own ledger, no cross-writes, exact joint total.
 #include "mg_test_main.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -21,6 +23,7 @@
 #include "../tools/real_validation.h"
 #include "midigenesis/ai/key_ring.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/platform.h"
 
 using namespace mg;
 
@@ -84,6 +87,8 @@ private slots:
     void twoProcessesLoseNoUpdate();
     void jointCapTwoStreamsNeverOverrun();
     void keySubsetNeverLeavesItsKeys();
+    void streamSeed();
+    void twoLedgersNoCrossWrites();
 
 private:
     QTemporaryDir dir_;
@@ -101,6 +106,16 @@ private:
         const QString file = QDir(path(folder)).filePath("keyring-ledger.json");
         return ai::saveKeyRingLedger(file.toStdString(), l).ok() ? file : QString();
     }
+    // The optimised stream's own ledger beside a main ledger, and seeding it (mock: a per-ledger test run lock).
+    static QString optLedger(const QString& mainLedger) { return QDir(QFileInfo(mainLedger).absolutePath()).filePath("optimised/keyring-ledger.json"); }
+    int seed(const QString& mainLedger, const QString& keys, const QStringList& extra = {}) {
+        return run(QStringList{"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "optimised", "--keys", keys} + extra);
+    }
+    static QString optimisedCapFileName(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-optimised-cap.jsonl"); }
+    static QByteArray fileBytes(const QString& p) {
+        QFile f(p);
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+    }
     bool writeOptimisedCap(const QString& ledger, const QByteArray& lines) {
         QFile f(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-optimised-cap.jsonl"));
         if (!f.open(QIODevice::WriteOnly)) return false;
@@ -112,13 +127,14 @@ private:
                extra;
     }
     // Starts every argument list as its own real_validation process at once and waits for all (own children only).
-    std::vector<int> runProcesses(const std::vector<QStringList>& lists, const QProcessEnvironment& env = QProcessEnvironment::systemEnvironment()) {
+    std::vector<int> runProcesses(const std::vector<QStringList>& lists, const QProcessEnvironment& env = QProcessEnvironment::systemEnvironment(),
+                                  const std::vector<QProcessEnvironment>& perProcess = {}) {
         std::vector<std::unique_ptr<QProcess>> ps;
-        for (const auto& args : lists) {
+        for (std::size_t i = 0; i < lists.size(); ++i) {
             auto p = std::make_unique<QProcess>();
             p->setProgram(QCoreApplication::applicationFilePath());
-            p->setArguments(QStringList{"real_validation"} + args);
-            p->setProcessEnvironment(env);
+            p->setArguments(QStringList{"real_validation"} + lists[i]);
+            p->setProcessEnvironment(i < perProcess.size() ? perProcess[i] : env);
             p->setProcessChannelMode(QProcess::MergedChannels);
             ps.push_back(std::move(p));
         }
@@ -174,7 +190,13 @@ void TestRealValidationStreams::streamAndKeysUsage() {
     QCOMPARE(f.readAll(), before);
     // ring-stress itself is mock only.
     QCOMPARE(run({"ring-stress", "--share", "engineering", "--out", path("u6"), "--sends", "1"}), 2);
-    // A dry run records the stream, the keys and their room; a subset without room refuses the dry run.
+    // --share optimised belongs to the optimised stream's own ledger: without --stream optimised it is a usage error.
+    QCOMPARE(run(stress(ledger, "optimised", path("u9"), 1, "u9", {"--keys", "key-4,key-5"})), 2);
+    // --stream optimised before its ledger folder is seeded: blocked (exit 3), nothing sent, nothing created.
+    QCOMPARE(run(QStringList{"aisong", "--out", path("u10"), "--dry-run", "yes"} + ring + QStringList{"--stream", "optimised", "--keys", "key-4,key-5"}), 3);
+    QVERIFY(!QFileInfo::exists(optLedger(ledger)));
+    QCOMPARE(seed(ledger, "key-4,key-5"), 0);
+    // A dry run records the stream, the keys and their room (in the stream's own ledger); a subset without room refuses.
     QCOMPARE(run(QStringList{"aisong", "--out", path("u7"), "--dry-run", "yes"} + ring + QStringList{"--stream", "optimised", "--keys", "key-4,key-5"}), 0);
     const Json d7 = readJson(QDir(path("u7")).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(d7["caps"]["stream"].asString()), QString("optimised"));
@@ -188,10 +210,12 @@ void TestRealValidationStreams::streamAndKeysUsage() {
 }
 
 void TestRealValidationStreams::optimisedShareCapFile() {
-    const QString ledger = plantLedger("opt", {200'000'000, 200'000'000, 200'000'000, 200'000'000, 200'000'000}, ai::kCombinedCapMicros);
-    QVERIFY(!ledger.isEmpty());
+    const QString mainLedger = plantLedger("opt", {200'000'000, 200'000'000, 200'000'000, 200'000'000, 200'000'000}, ai::kCombinedCapMicros);
+    QVERIFY(!mainLedger.isEmpty());
+    QCOMPARE(seed(mainLedger, "key-4,key-5"), 0);
+    const QString ledger = optLedger(mainLedger);  // the stream's own ledger: its cap file and spend file live beside it
     // No cap file: cap 0, every request refused before it is billed (the reservation is released).
-    QCOMPARE(run(stress(ledger, "optimised", path("o1"), 5, "o1", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
+    QCOMPARE(run(stress(mainLedger, "optimised", path("o1"), 5, "o1", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
     const Json r1 = readJson(QDir(path("o1")).filePath("result.json"));
     QVERIFY2(!r1["refused_code"].asString().empty() && r1["sends_ok"].asInt() == 0, r1.dump().c_str());
     QCOMPARE(r1["mock_adapter_calls"].asInt(), std::int64_t(0));
@@ -200,13 +224,13 @@ void TestRealValidationStreams::optimisedShareCapFile() {
     QCOMPARE(l.value().combinedSpentMicros() + l.value().combinedReservedMicros(), std::int64_t(0));
     // A malformed entry blocks the run (exit 3) before anything is built.
     QVERIFY(writeOptimisedCap(ledger, capEntry("-1", "x", "n")));
-    QCOMPARE(run(stress(ledger, "optimised", path("o2"), 5, "o2", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
+    QCOMPARE(run(stress(mainLedger, "optimised", path("o2"), 5, "o2", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
     QVERIFY(!QFileInfo::exists(QDir(path("o2")).filePath("result.json")));
     QVERIFY(writeOptimisedCap(ledger, capEntry("1001", "x", "n")));
-    QCOMPARE(run(stress(ledger, "optimised", path("o3"), 5, "o3", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
+    QCOMPARE(run(stress(mainLedger, "optimised", path("o3"), 5, "o3", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
     // A valid entry (the last one counts) sets the cap; the spend goes to r6-share-optimised.jsonl and spend-total lists it.
     QVERIFY(writeOptimisedCap(ledger, capEntry("0", "seed", "none yet") + capEntry("5", "owner 2026-12-10 (test)", "test cap")));
-    QCOMPARE(run(stress(ledger, "optimised", path("o4"), 10, "o4", {"--stream", "optimised", "--keys", "key-4,key-5"})), 0);
+    QCOMPARE(run(stress(mainLedger, "optimised", path("o4"), 10, "o4", {"--stream", "optimised", "--keys", "key-4,key-5"})), 0);
     QCOMPARE(readJson(QDir(path("o4")).filePath("result.json"))["sends_ok"].asInt(), std::int64_t(10));
     const SpendFileCheck sc = checkSpendFile(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-optimised.jsonl"));
     QVERIFY(sc.allParse);
@@ -223,8 +247,8 @@ void TestRealValidationStreams::optimisedShareCapFile() {
 
 // THE PARALLEL GATE. Two processes each send N requests through the real key-ring chain against ONE temporary ledger at
 // the same time. Round 1: both on the same share without a subset (they share the ledger's active key and one spend
-// file). Round 2: the two streams as they would run (engineering on key-1..3; --stream optimised --share optimised on
-// key-4,5). Every send must be counted exactly once in the ledger and in the spend files, and no file may be damaged.
+// file). Round 2: disjoint key subsets on the same ledger (key-1..3 and key-4,5). (The optimised stream itself now charges
+// its own ledger folder: twoLedgersNoCrossWrites.) Every send must be counted exactly once in the ledger and in the spend files, and no file may be damaged.
 void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
     constexpr int kSends = 400;
     const std::vector<std::int64_t> caps(5, 200'000'000);
@@ -236,9 +260,8 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
         if (round == 1) {
             lists = {stress(ledger, "engineering", path(folder + "/A"), kSends, "A"), stress(ledger, "engineering", path(folder + "/B"), kSends, "B")};
         } else {
-            QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
             lists = {stress(ledger, "engineering", path(folder + "/A"), kSends, "A", {"--keys", "key-1,key-2,key-3"}),
-                     stress(ledger, "optimised", path(folder + "/B"), kSends, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})};
+                     stress(ledger, "engineering", path(folder + "/B"), kSends, "B", {"--keys", "key-4,key-5"})};
         }
         const auto codes = runProcesses(lists);
         const Json ra = readJson(path(folder + "/A/result.json")), rb = readJson(path(folder + "/B/result.json"));
@@ -256,18 +279,13 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
         // The spend files: every line parses, one dispatch and one result line per send, charges exact.
         const QString dir = QFileInfo(ledger).absolutePath();
         SpendFileCheck a, b;
-        if (round == 1) {
-            a = b = checkSpendFile(QDir(dir).filePath("r6-share-engineering.jsonl"));
-        } else {
-            a = checkSpendFile(QDir(dir).filePath("r6-share-engineering.jsonl"));
-            b = checkSpendFile(QDir(dir).filePath("r6-share-optimised.jsonl"));
-        }
+        a = b = checkSpendFile(QDir(dir).filePath("r6-share-engineering.jsonl"));
         QVERIFY(a.allParse && b.allParse);
         QCOMPARE(a.dispatches["A"], std::int64_t(kSends));
         QCOMPARE(a.results["A"], std::int64_t(kSends));
         QCOMPARE(b.dispatches["B"], std::int64_t(kSends));
         QCOMPARE(b.results["B"], std::int64_t(kSends));
-        const double charged = round == 1 ? a.chargedUsd : a.chargedUsd + b.chargedUsd;
+        const double charged = a.chargedUsd;
         QVERIFY2(std::abs(charged - 2 * kSends * 0.0008) < 1e-9, std::to_string(charged).c_str());
         if (round == 2) {
             std::int64_t s123 = 0, s45 = 0;
@@ -301,15 +319,14 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
           l.ok() ? static_cast<long long>(okc * kChargeMicros - l.value().combinedSpentMicros()) : -1LL);
 }
 
-// Two streams against a combined cap with 0.1 USD of room: both stop with keyring.combined_cap and the ring never goes
+// Two v2 processes (disjoint key subsets, two shares) on one ledger against a combined cap with 0.1 USD of room: both stop with keyring.combined_cap and the ring never goes
 // over the cap (spent + reserved <= cap at the end; every charge counted).
 void TestRealValidationStreams::jointCapTwoStreamsNeverOverrun() {
     constexpr std::int64_t kCap = 1'000'000, kPlanted = 900'000;
     const QString ledger = plantLedger("joint", std::vector<std::int64_t>(5, 200'000'000), kCap, {{"key-1", kPlanted}});
     QVERIFY(!ledger.isEmpty());
-    QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
     const auto codes = runProcesses({stress(ledger, "engineering", path("joint/A"), 1000, "A", {"--keys", "key-1,key-2,key-3"}),
-                                     stress(ledger, "optimised", path("joint/B"), 1000, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})});
+                                     stress(ledger, "reserve", path("joint/B"), 1000, "B", {"--keys", "key-4,key-5"})});
     QCOMPARE(codes, (std::vector<int>{3, 3}));
     const Json ra = readJson(path("joint/A/result.json")), rb = readJson(path("joint/B/result.json"));
     QCOMPARE(QString::fromStdString(ra["refused_code"].asString()), QString("keyring.combined_cap"));
@@ -329,15 +346,14 @@ void TestRealValidationStreams::jointCapTwoStreamsNeverOverrun() {
           static_cast<long long>(spent), static_cast<long long>(reserved), static_cast<long long>(kCap - spent));
 }
 
-// The optimised stream on key-4,key-5 with little room, beside the engineering stream on key-1..3: it stops with
+// A key subset key-4,key-5 with little room, beside a subset key-1..3 on the same ledger: it stops with
 // keyring.all_keys_exhausted when its two keys are used up and never charges, activates or rolls onto key-1..3; each key
 // stays within its cap; the ledger's active key stays the engineering stream's.
 void TestRealValidationStreams::keySubsetNeverLeavesItsKeys() {
     const QString ledger = plantLedger("subset", {200'000'000, 200'000'000, 200'000'000, 20'000, 20'000}, ai::kCombinedCapMicros);
     QVERIFY(!ledger.isEmpty());
-    QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
     const auto codes = runProcesses({stress(ledger, "engineering", path("subset/A"), 200, "A", {"--keys", "key-1,key-2,key-3"}),
-                                     stress(ledger, "optimised", path("subset/B"), 1000, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})});
+                                     stress(ledger, "reserve", path("subset/B"), 1000, "B", {"--keys", "key-4,key-5"})});
     QCOMPARE(codes, (std::vector<int>{0, 3}));
     const Json ra = readJson(path("subset/A/result.json")), rb = readJson(path("subset/B/result.json"));
     QCOMPARE(QString::fromStdString(rb["refused_code"].asString()), QString("keyring.all_keys_exhausted"));
@@ -368,6 +384,163 @@ void TestRealValidationStreams::keySubsetNeverLeavesItsKeys() {
           "rollovers %zu, ledger active '%s'",
           static_cast<long long>(okB), static_cast<long long>(s45), static_cast<long long>(okA), static_cast<long long>(s123), l.value().rollovers.size(),
           l.value().active.c_str());
+}
+
+// stream-seed: usage refusals; refused while the default-stream run lock is held (exit 4) and when a key is missing, with
+// nothing created; a seed copies exactly the named keys' figures into <main folder>/optimised/, records them, copies the
+// opening balance, and with --fence-main yes marks them exhausted in the main ledger (amounts untouched); never overwrites.
+void TestRealValidationStreams::streamSeed() {
+    const QString mainLedger = plantLedger("seed", std::vector<std::int64_t>(5, 200'000'000), ai::kCombinedCapMicros,
+                                           {{"key-1", 1'000}, {"key-4", 5'000}, {"key-5", 7'000}});
+    QVERIFY(!mainLedger.isEmpty());
+    const QString balance = QDir(QFileInfo(mainLedger).absolutePath()).filePath("r6-opening-balance.jsonl");
+    {
+        QFile f(balance);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write("{\"test\":\"opening balance bytes\"}\n");
+    }
+    const QByteArray before = fileBytes(mainLedger);
+    QCOMPARE(run({"stream-seed", "--key-ring-ledger", mainLedger, "--stream", "optimised", "--keys", "key-4"}), 2);  // a test ledger needs --mock yes
+    QCOMPARE(run({"stream-seed", "--mock", "yes", "--stream", "optimised", "--keys", "key-4"}), 2);                 // mock needs a ledger
+    QCOMPARE(seed(mainLedger, "key-4,key-4"), 2);
+    QCOMPARE(run({"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "other", "--keys", "key-4"}), 2);
+    QCOMPARE(seed(mainLedger, "key-4", {"--fence-main", "maybe"}), 2);
+    QCOMPARE(seed(mainLedger, "key-4,key-9"), 3);
+    QVERIFY(!QFileInfo::exists(optLedger(mainLedger)));
+    {
+        mg::platform::NamedProcessLock held(mgrv::seedRunLockName(mainLedger, true));
+        QVERIFY(held.acquire(false));
+        // In a child process (a Windows mutex is re-entrant for the thread that holds it).
+        QCOMPARE(runProcesses({QStringList{"stream-seed", "--mock", "yes", "--key-ring-ledger", mainLedger, "--stream", "optimised", "--keys", "key-4,key-5", "--fence-main", "yes"}}),
+                 std::vector<int>{4});  // a default-stream run holds its own copy of the main ledger
+    }
+    QVERIFY(!QFileInfo::exists(optLedger(mainLedger)));
+    QCOMPARE(fileBytes(mainLedger), before);
+    QCOMPARE(QString::fromStdString(mgrv::seedRunLockName(mainLedger, false)), QString("MidiGenesisRealKeyRingRun"));
+    QCOMPARE(seed(mainLedger, "key-4,key-5", {"--fence-main", "yes", "--out", path("seed.json")}), 0);
+    auto o = ai::loadKeyRingLedger(optLedger(mainLedger).toStdString());
+    QVERIFY(o.ok());
+    QCOMPARE(o.value().keys.size(), std::size_t(2));
+    QCOMPARE(QString::fromStdString(o.value().keys[0].label), QString("key-4"));
+    QCOMPARE(o.value().keys[0].spentMicros, std::int64_t(5'000));
+    QCOMPARE(o.value().keys[1].spentMicros, std::int64_t(7'000));
+    QCOMPARE(o.value().keys[0].capMicros, std::int64_t(200'000'000));
+    QVERIFY(!o.value().keys[0].exhausted && !o.value().keys[1].exhausted);
+    QCOMPARE(QString::fromStdString(o.value().active), QString("key-4"));
+    const Json rec = readJson(QDir(QFileInfo(optLedger(mainLedger)).absolutePath()).filePath("r6-stream-seed.json"));
+    QCOMPARE(rec["seed_total_micros"].asInt(), std::int64_t(12'000));
+    QVERIFY(rec["fenced_main"].asBool());
+    QCOMPARE(fileBytes(QDir(QFileInfo(optLedger(mainLedger)).absolutePath()).filePath("r6-opening-balance.jsonl")), fileBytes(balance));
+    auto m = ai::loadKeyRingLedger(mainLedger.toStdString());
+    QVERIFY(m.ok());
+    for (const auto& k : m.value().keys) QCOMPARE(k.exhausted, k.label == "key-4" || k.label == "key-5");
+    QCOMPARE(m.value().combinedSpentMicros(), std::int64_t(13'000));  // amounts untouched
+    // Never overwritten.
+    const QByteArray seeded = fileBytes(optLedger(mainLedger));
+    QCOMPARE(seed(mainLedger, "key-4,key-5"), 3);
+    QCOMPARE(fileBytes(optLedger(mainLedger)), seeded);
+}
+
+// THE TWO-LEDGER TEST. A seeded and fenced optimised folder; then at the same time: A, an old-binary simulation (v2 disk
+// sync off: one in-memory ledger per process, saved whole, as 8555d5e46 and 3190b5597 do) on the main ledger, and B, v2
+// --stream optimised --share optimised --keys key-4,key-5 on its own ledger. Neither writes the other's files; each ledger
+// holds exactly its own charges; spend-total --also-ledger gives the exact joint total. Then the fence: an old-binary
+// simulation whose key-1..3 are used up stops with keyring.all_keys_exhausted instead of rolling onto key-4/5, while the
+// same run on an unfenced copy does roll onto key-4 (so the fence is what keeps it off).
+void TestRealValidationStreams::twoLedgersNoCrossWrites() {
+    constexpr int kSends = 400;
+    const QString mainLedger = plantLedger("two", std::vector<std::int64_t>(5, 200'000'000), ai::kCombinedCapMicros,
+                                           {{"key-1", 3'000}, {"key-4", 5'000}, {"key-5", 7'000}});
+    QVERIFY(!mainLedger.isEmpty());
+    QCOMPARE(seed(mainLedger, "key-4,key-5", {"--fence-main", "yes"}), 0);
+    const QString opt = optLedger(mainLedger);
+    const QString mainDir = QFileInfo(mainLedger).absolutePath(), optDir = QFileInfo(opt).absolutePath();
+    QVERIFY(writeOptimisedCap(opt, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
+    auto m0 = ai::loadKeyRingLedger(mainLedger.toStdString());
+    QVERIFY(m0.ok());
+    const ai::RingKey k4 = *m0.value().find("key-4"), k5 = *m0.value().find("key-5");
+    const QByteArray optCapBytes = fileBytes(optimisedCapFileName(opt));
+    QProcessEnvironment oldEnv = QProcessEnvironment::systemEnvironment();
+    oldEnv.insert("MG_RINGSTRESS_NO_SYNC", "1");
+    const auto codes = runProcesses({stress(mainLedger, "engineering", path("two/A"), kSends, "A"),
+                                     stress(mainLedger, "optimised", path("two/B"), kSends, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})},
+                                    QProcessEnvironment::systemEnvironment(), {oldEnv, QProcessEnvironment::systemEnvironment()});
+    const Json ra = readJson(path("two/A/result.json")), rb = readJson(path("two/B/result.json"));
+    QVERIFY2(codes == (std::vector<int>{0, 0}), (std::to_string(codes[0]) + "/" + std::to_string(codes[1]) + " A " + ra.dump().substr(0, 600) + " B " +
+                                                 rb.dump().substr(0, 600)).c_str());
+    QCOMPARE(ra["sends_ok"].asInt(), std::int64_t(kSends));
+    QCOMPARE(rb["sends_ok"].asInt(), std::int64_t(kSends));
+    // Main ledger: only A's charges, on key-1..3; key-4/5 exactly as seeded (fenced, amounts untouched).
+    auto m = ai::loadKeyRingLedger(mainLedger.toStdString());
+    QVERIFY2(m.ok(), "the main ledger is damaged");
+    std::int64_t s123 = 0;
+    for (const auto& k : m.value().keys)
+        if (k.label != "key-4" && k.label != "key-5") s123 += k.spentMicros;
+    QCOMPARE(s123, 3'000 + std::int64_t(kSends) * kChargeMicros);
+    QCOMPARE(m.value().combinedReservedMicros(), std::int64_t(0));
+    for (const ai::RingKey* was : {&k4, &k5}) {
+        const ai::RingKey* now = m.value().find(was->label);
+        QVERIFY(now && now->exhausted);
+        QCOMPARE(now->spentMicros, was->spentMicros);
+        QCOMPARE(now->reservedMicros, was->reservedMicros);
+    }
+    // Stream ledger: exactly key-4/5, the seeded figures plus B's charges.
+    auto o = ai::loadKeyRingLedger(opt.toStdString());
+    QVERIFY2(o.ok(), "the stream ledger is damaged");
+    QCOMPARE(o.value().keys.size(), std::size_t(2));
+    QCOMPARE(o.value().combinedSpentMicros(), 12'000 + std::int64_t(kSends) * kChargeMicros);
+    QCOMPARE(o.value().combinedReservedMicros(), std::int64_t(0));
+    // Spend files: each stream's in its own folder only.
+    SpendFileCheck a = checkSpendFile(QDir(mainDir).filePath("r6-share-engineering.jsonl"));
+    SpendFileCheck b = checkSpendFile(QDir(optDir).filePath("r6-share-optimised.jsonl"));
+    QVERIFY(a.allParse && b.allParse);
+    QCOMPARE(a.dispatches["A"], std::int64_t(kSends));
+    QCOMPARE(a.results["A"], std::int64_t(kSends));
+    QCOMPARE(b.dispatches["B"], std::int64_t(kSends));
+    QCOMPARE(b.results["B"], std::int64_t(kSends));
+    QVERIFY(!a.dispatches.count("B") && !b.dispatches.count("A"));
+    QVERIFY(!QFileInfo::exists(QDir(mainDir).filePath("r6-share-optimised.jsonl")));
+    QVERIFY(!QFileInfo::exists(QDir(optDir).filePath("r6-share-engineering.jsonl")));
+    QCOMPARE(fileBytes(optimisedCapFileName(opt)), optCapBytes);
+    QVERIFY(!QFileInfo::exists(mainLedger + ".partial") && !QFileInfo::exists(opt + ".partial"));
+    // The joint bound: main ring + stream ring - seeded figures (counted once), and both folders' shares.
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", mainLedger, "--also-ledger", opt, "--out", path("two-total.json")}), 0);
+    const Json t = readJson(path("two-total.json"));
+    const std::int64_t expectJoint = 3'000 + 12'000 + 2 * std::int64_t(kSends) * kChargeMicros;
+    QVERIFY2(std::abs(t["joint"]["ring_total_usd"].asDouble() - static_cast<double>(expectJoint) / 1e6) < 1e-9, t["joint"].dump().c_str());
+    QVERIFY(std::abs(t["joint"]["shares_spent_usd"].asDouble() - 2 * kSends * 0.0008) < 1e-9);
+    QVERIFY(t["also_ledger"]["seed_recorded"].asBool());
+    QVERIFY(std::abs(t["also_ledger"]["seed_total_usd"].asDouble() - 0.012) < 1e-12);
+    // Without --also-ledger the output has neither block (unchanged before v2).
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", mainLedger, "--out", path("two-total-main.json")}), 0);
+    const Json tm = readJson(path("two-total-main.json"));
+    QVERIFY(!tm.contains("joint") && !tm.contains("also_ledger"));
+    qInfo("TWO LEDGERS: A (old-binary simulation, main) %lld ok, B (v2 optimised, own ledger) %lld ok; main key-1..3 %lld micros, key-4/5 untouched "
+          "and fenced; stream ledger %lld micros (seed 12000); joint %lld micros exact; no cross-writes",
+          static_cast<long long>(ra["sends_ok"].asInt()), static_cast<long long>(rb["sends_ok"].asInt()), static_cast<long long>(s123),
+          static_cast<long long>(o.value().combinedSpentMicros()), static_cast<long long>(expectJoint));
+
+    // The fence. key-1..3 nearly used up; the old-binary simulation must stop rather than roll onto key-4/5.
+    for (const bool fenced : {true, false}) {
+        const QString folder = fenced ? QStringLiteral("fence-on") : QStringLiteral("fence-off");
+        const QString ml = plantLedger(folder, {20'000, 20'000, 20'000, 200'000'000, 200'000'000}, ai::kCombinedCapMicros);
+        QVERIFY(!ml.isEmpty());
+        QCOMPARE(seed(ml, "key-4,key-5", {"--fence-main", fenced ? "yes" : "no"}), 0);
+        const auto c = runProcesses({stress(ml, "engineering", path(folder + "/A"), 1000, "A")}, oldEnv);
+        const Json r = readJson(path(folder + "/A/result.json"));
+        auto l = ai::loadKeyRingLedger(ml.toStdString());
+        QVERIFY(l.ok());
+        const std::int64_t on45 = l.value().find("key-4")->spentMicros + l.value().find("key-5")->spentMicros;
+        if (fenced) {
+            QCOMPARE(c, std::vector<int>{3});
+            QCOMPARE(QString::fromStdString(r["refused_code"].asString()), QString("keyring.all_keys_exhausted"));
+            QCOMPARE(on45, std::int64_t(0));
+        } else {
+            QVERIFY2(on45 > 0, "without the fence the old-binary simulation did not reach key-4; the fence test proves nothing");
+        }
+        qInfo("FENCE %s: old-binary simulation %lld ok, stop '%s', charged to key-4/5 %lld micros", fenced ? "on" : "off",
+              static_cast<long long>(r["sends_ok"].asInt()), r["refused_code"].asString().c_str(), static_cast<long long>(on45));
+    }
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_streams, TestRealValidationStreams)

@@ -4846,6 +4846,11 @@ QString studioLedgerPath() {
 QString shareFileFor(const QString& ledger, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("r6-share-" + share + ".jsonl"));
 }
+// Reserve lane v2: a stream's own ledger folder beside the main ledger, and its seed record (stream-seed).
+QString streamLedgerFor(const QString& mainLedger, const std::string& stream) {
+    return QDir(QFileInfo(mainLedger).absolutePath()).filePath(QString::fromStdString(stream) + "/keyring-ledger.json");
+}
+QString streamSeedFileFor(const QString& streamLedger) { return QDir(QFileInfo(streamLedger).absolutePath()).filePath("r6-stream-seed.json"); }
 QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl"); }
 double shareCapOf(const std::string& share) {
     return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : share == "reserve" ? kShareReserveUsd : 0.0;
@@ -4955,6 +4960,10 @@ int resolveShare(const Args& a) {
 // nothing changes. --stream optimised needs --keys (a parallel stream must not roll onto the other stream's keys).
 int resolveStream(const Args& a) {
     const bool hasStream = a.v.count("stream") > 0, hasKeys = a.v.count("keys") > 0;
+    if (g_share.share == "optimised" && !hasStream) {
+        std::fprintf(stderr, "usage: --share optimised charges the optimised stream's own ledger: give --stream optimised --keys ...; nothing sent\n");
+        return 2;
+    }
     if (!hasStream && !hasKeys) return 0;
     if (!g_share.ring) {
         std::fprintf(stderr, "usage: --stream and --keys are for key-ring runs (give --share); nothing sent\n");
@@ -4982,6 +4991,29 @@ int resolveStream(const Args& a) {
         }
         g_share.keys.push_back(label);
     }
+    if (g_share.stream.empty()) return 0;
+    // The optimised stream charges its own ledger folder (<main ledger folder>/optimised/: ledger, opening balance, share
+    // spend files, the optimised cap file), seeded by `stream-seed`, so no older binary ever opens or rewrites it.
+    const QString streamLedger = streamLedgerFor(g_share.ledgerPath, g_share.stream);
+    if (!QFileInfo::exists(streamLedger) || !QFileInfo::exists(streamSeedFileFor(streamLedger))) {
+        std::fprintf(stderr, "blocked: --stream %s charges its own ledger (%s/keyring-ledger.json beside the main one), which is not seeded: run "
+                             "`real_validation stream-seed` first; nothing sent\n",
+                     g_share.stream.c_str(), g_share.stream.c_str());
+        return 3;
+    }
+    g_share.ledgerPath = streamLedger;
+    g_share.balanceFile = balanceFileFor(streamLedger);
+    g_share.spendFile = shareFileFor(streamLedger, g_share.share);
+    if (g_share.share == "optimised") {
+        const OwnerCap oc = readOptimisedCap(streamLedger);
+        if (!oc.error.empty()) {
+            std::fprintf(stderr, "blocked: --share optimised: %s; nothing was sent\n", oc.error.c_str());
+            return 3;
+        }
+        g_share.shareCapUsd = oc.capUsd;
+        g_share.shareCapSource = oc.source;
+    }
+    g_share.cap = std::min(a.dbl("cap", g_share.shareCapUsd), g_share.shareCapUsd);
     return 0;
 }
 
@@ -5002,6 +5034,123 @@ private:
 };
 
 std::int64_t usdMicros(double usd) { return static_cast<std::int64_t>(std::llround(usd * 1e6)); }
+
+// Reserve lane v2: `stream-seed --stream optimised --keys key-4,key-5 [--fence-main yes] [--out FILE]` creates the stream's
+// own ledger folder (<main ledger folder>/optimised/) holding only those keys, each with the main ledger's current cap,
+// spent, reserved and exhausted figures, plus r6-stream-seed.json (the copied figures; spend-total --also-ledger subtracts
+// them once so the joint total counts nothing twice) and a copy of the opening-balance file. It runs only while no
+// default-stream key-ring run is active (it takes Local\MidiGenesisRealKeyRingRun without waiting; exit 4 when held), so no
+// older binary holds an in-memory copy of the main ledger that would later overwrite the fence. --fence-main yes marks
+// those keys exhausted in the main ledger, so a default-stream run of any build (8555d5e46 and 3190b5597 included) never
+// activates or rolls onto them; `studio keys caps <label> --clear-exhausted` lifts it. Never overwrites: an existing
+// stream folder refuses (exit 3). No key material is read. Mock seeding (--mock yes --key-ring-ledger FILE) uses a
+// per-ledger test run lock instead (mgrv::seedRunLockName).
+int cmdStreamSeed(const Args& a) {
+    const bool mock = a.get("mock") == "yes";
+    QString mainLedger = a.get("key-ring-ledger");
+    if (!mock && !mainLedger.isEmpty()) {
+        std::fprintf(stderr, "usage: stream-seed always seeds from the studio's key-ring ledger; --key-ring-ledger is for --mock yes\n");
+        return 2;
+    }
+    if (mock && mainLedger.isEmpty()) {
+        std::fprintf(stderr, "usage: a mock stream-seed needs --key-ring-ledger FILE (never the studio's)\n");
+        return 2;
+    }
+    if (mainLedger.isEmpty()) mainLedger = studioLedgerPath();
+    const QString fence = a.get("fence-main");
+    if (mainLedger.isEmpty() || a.get("stream") != "optimised" || (fence != "" && fence != "yes" && fence != "no")) {
+        std::fprintf(stderr, "usage: stream-seed --stream optimised --keys LABEL[,LABEL...] [--fence-main yes|no] [--out FILE]\n");
+        return 2;
+    }
+    std::vector<std::string> keys;
+    std::set<std::string> seen;
+    for (const QString& l : a.get("keys").split(',')) {
+        const std::string label = l.toStdString();
+        if (!ai::validateKeyLabel(label).ok() || !seen.insert(label).second) {
+            std::fprintf(stderr, "usage: --keys LABEL[,LABEL...] (distinct key labels, comma-separated)\n");
+            return 2;
+        }
+        keys.push_back(label);
+    }
+    const QString streamLedger = streamLedgerFor(mainLedger, "optimised");
+    const QString seedFile = streamSeedFileFor(streamLedger);
+    if (QFileInfo::exists(streamLedger) || QFileInfo::exists(seedFile)) {
+        std::fprintf(stderr, "blocked: the optimised stream's ledger folder is already seeded; nothing changed (it is never overwritten)\n");
+        return 3;
+    }
+    mg::platform::NamedProcessLock runLock(mgrv::seedRunLockName(mainLedger, mock));
+    if (!runLock.acquire(false)) {
+        std::fprintf(stderr, "blocked: a default-stream key-ring run is active (it holds its own copy of the main ledger); seed between runs; nothing changed\n");
+        return 4;
+    }
+    auto held = takeLedgerLock(ledgerLockName(mainLedger));
+    if (!held) {
+        std::fprintf(stderr, "blocked: the main ledger's lock could not be taken; nothing changed\n");
+        return 3;
+    }
+    auto lr = ai::loadKeyRingLedger(mainLedger.toStdString());
+    if (!lr.ok()) {
+        std::fprintf(stderr, "blocked: main key ring: %s; nothing changed\n", lr.error().code.c_str());
+        return 3;
+    }
+    ai::KeyRingLedger mainL = std::move(lr).take();
+    ai::KeyRingLedger s;
+    s.combinedCapMicros = mainL.combinedCapMicros;
+    Json seedKeys = Json::array();
+    std::int64_t seedTotal = 0;
+    for (const auto& label : keys) {
+        const ai::RingKey* k = mainL.find(label);
+        if (!k || k->removed) {
+            std::fprintf(stderr, "blocked: key '%s' is not a live key of the main ring; nothing changed\n", label.c_str());
+            return 3;
+        }
+        s.keys.push_back(*k);
+        seedTotal += k->spentMicros + k->reservedMicros;
+        Json kj = Json::object();
+        kj["label"] = label;
+        kj["cap_micros"] = k->capMicros;
+        kj["spent_micros"] = k->spentMicros;
+        kj["reserved_micros"] = k->reservedMicros;
+        kj["exhausted"] = Json(k->exhausted);
+        seedKeys.push(kj);
+    }
+    s.active = keys.front();
+    QDir().mkpath(QFileInfo(streamLedger).absolutePath());
+    if (QFileInfo::exists(balanceFileFor(mainLedger)) && !QFile::copy(balanceFileFor(mainLedger), balanceFileFor(streamLedger))) {
+        std::fprintf(stderr, "blocked: the opening-balance file could not be copied; nothing changed in the main ledger\n");
+        return 3;
+    }
+    if (auto st = ai::saveKeyRingLedger(streamLedger.toStdString(), s); !st.ok()) {
+        std::fprintf(stderr, "blocked: the stream ledger could not be written (%s); nothing changed in the main ledger\n", st.error().code.c_str());
+        return 3;
+    }
+    bool fenced = false;
+    std::string fenceError;
+    if (fence == "yes") {
+        for (const auto& label : keys) mainL.find(label)->exhausted = true;
+        if (auto st = ai::saveKeyRingLedger(mainLedger.toStdString(), mainL); st.ok())
+            fenced = true;
+        else
+            fenceError = st.error().code;
+    }
+    QFile mf(mainLedger);
+    const QByteArray mainBytes = mf.open(QIODevice::ReadOnly) ? mf.readAll() : QByteArray();
+    Json rec = Json::object();
+    rec["schema"] = "mg.real.stream_seed/1";
+    rec["stream"] = "optimised";
+    rec["seeded_utc"] = nowUtc();
+    rec["keys"] = seedKeys;
+    rec["seed_total_micros"] = seedTotal;
+    rec["combined_cap_micros"] = s.combinedCapMicros;
+    rec["fenced_main"] = Json(fenced);
+    rec["main_ledger_sha256_after"] = sha256Hex(std::string(mainBytes.constData(), static_cast<std::size_t>(mainBytes.size())));
+    if (!fenceError.empty()) rec["fence_error"] = fenceError;
+    writeFile(seedFile, rec.dump(2) + "\n");
+    if (!a.get("out").isEmpty()) writeFile(a.get("out"), rec.dump());
+    std::printf("stream-seed: optimised ledger seeded with %zu key(s), seed total %s, main fenced: %s\n", keys.size(),
+                ai::formatMicrosUsd(seedTotal).c_str(), fenced ? "yes" : fence == "yes" ? ("FAILED " + fenceError).c_str() : "no");
+    return fenceError.empty() ? 0 : 3;
+}
 
 // Read-only totals: the opening balance (own line), each share, the reserve, the key ring and the combined cap. Labels
 // and amounts only; never key material, never a path. --key-ring-ledger FILE reads another ledger (tests).
@@ -5093,9 +5242,69 @@ int cmdSpendTotal(const Args& a) {
     line(std::string("hard stop: ") + ai::kKeyRingHardStopText + " (every key-ring dispatch is refused from then on)");
     cj["shares_spent_usd"] = sharesSpent;
     out["combined"] = cj;
+    // Reserve lane v2: --also-ledger FILE (read only) adds a second ring, e.g. the optimised stream's own ledger, and the
+    // joint bound over both: ring totals summed minus the figures stream-seed copied (r6-stream-seed.json, counted once),
+    // and the shares' spend files of both folders summed. Absent the flag the output is unchanged.
+    bool alsoOk = true;
+    if (const QString also = a.get("also-ledger"); !also.isEmpty()) {
+        Json aj = Json::object();
+        Json ash = Json::object();
+        double alsoShares = 0;
+        for (const char* share : {"research", "engineering", "reserve", "optimised"}) {
+            if (!QFileInfo::exists(shareFileFor(also, share))) continue;
+            const double spent = spendTotal(shareFileFor(also, share));
+            Json sj = Json::object();
+            sj["spent_usd"] = spent;
+            sj["reserved_usd"] = spendPending(shareFileFor(also, share));
+            ash[share] = sj;
+            alsoShares += spent;
+            line(std::string("also ledger share ") + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)));
+        }
+        if (QFileInfo::exists(optimisedCapFileFor(also))) {
+            const OwnerCap oc = readOptimisedCap(also);
+            aj["optimised_cap_usd"] = oc.capUsd;
+            if (!oc.error.empty()) aj["optimised_cap_error"] = oc.error;
+        }
+        aj["shares"] = ash;
+        aj["shares_spent_usd"] = alsoShares;
+        const Json seed = readJsonAt(streamSeedFileFor(also));
+        const bool seeded = seed.isObject() && seed["seed_total_micros"].isInt();
+        const std::int64_t seedMicros = seeded ? seed["seed_total_micros"].asInt() : 0;
+        aj["seed_recorded"] = Json(seeded);
+        aj["seed_total_usd"] = static_cast<double>(seedMicros) / 1e6;
+        auto l2 = loadLedgerLocked(also);
+        Json jj = Json::object();
+        jj["cap_usd"] = combinedCap;
+        if (l2.ok() && l.ok()) {
+            const std::int64_t mainTotal = l.value().combinedSpentMicros() + l.value().combinedReservedMicros();
+            const std::int64_t alsoSpent = l2.value().combinedSpentMicros(), alsoReserved = l2.value().combinedReservedMicros();
+            Json kj = Json::object();
+            kj["keys"] = static_cast<std::int64_t>(l2.value().liveKeys());
+            kj["active"] = l2.value().active;
+            kj["spent_usd"] = static_cast<double>(alsoSpent) / 1e6;
+            kj["reserved_usd"] = static_cast<double>(alsoReserved) / 1e6;
+            aj["key_ring"] = kj;
+            const std::int64_t joint = mainTotal + alsoSpent + alsoReserved - seedMicros;
+            jj["ring_total_usd"] = static_cast<double>(joint) / 1e6;
+            jj["ring_remaining_usd"] = std::max(0.0, combinedCap - static_cast<double>(joint) / 1e6);
+            jj["shares_spent_usd"] = sharesSpent + alsoShares;
+            line("also ledger key ring: " + std::to_string(l2.value().liveKeys()) + " live key(s), active '" + l2.value().active + "', spent " +
+                 ai::formatMicrosUsd(alsoSpent) + ", reserved " + ai::formatMicrosUsd(alsoReserved) + ", seeded from the main ring " +
+                 ai::formatMicrosUsd(seedMicros) + (seeded ? "" : " (no seed record)"));
+            line("joint: key rings " + ai::formatMicrosUsd(joint) + " of " + ai::formatMicrosUsd(usdMicros(combinedCap)) + " (both rings, seeded figures once), shares " +
+                 ai::formatMicrosUsd(usdMicros(sharesSpent + alsoShares)) + ", remaining " +
+                 ai::formatMicrosUsd(usdMicros(std::max(0.0, combinedCap - static_cast<double>(joint) / 1e6))));
+        } else {
+            alsoOk = false;
+            jj["error"] = l2.ok() ? l.error().code : l2.error().code;
+            line("joint: not computed (" + std::string(l2.ok() ? "main" : "also") + " ledger unreadable)");
+        }
+        out["also_ledger"] = aj;
+        out["joint"] = jj;
+    }
     out["lines"] = lines;
     if (!a.get("out").isEmpty()) writeFile(a.get("out"), out.dump());
-    return b.error.empty() && l.ok() ? 0 : 3;
+    return b.error.empty() && l.ok() && alsoOk ? 0 : 3;
 }
 
 // ---------------- chore C27: the no-send real-path probe (--preflight yes) ----------------
@@ -5269,6 +5478,11 @@ int cmdRingStress(const Args& a) {
 }  // namespace
 
 namespace mgrv {
+std::string seedRunLockName(const QString& mainLedger, bool mock) {
+    if (!mock) return ringRunLockName("");
+    return ringRunLockName("") + "-mock-" + ledgerLockName(mainLedger).substr(std::string("MidiGenesisKeyRingLedger-").size());
+}
+
 int run(const QStringList& args) {
     if (args.size() < 2) {
         std::fprintf(stderr, "usage: real_validation resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...\n");
@@ -5287,6 +5501,7 @@ int run(const QStringList& args) {
         return 2;
     }
     if (cmd == "spend-total") return cmdSpendTotal(a);
+    if (cmd == "stream-seed") return cmdStreamSeed(a);  // reserve lane v2: the optimised stream's own ledger folder
     if (const int code = resolveShare(a); code != 0) return code;
     if (const int code = resolveStream(a); code != 0) return code;
     if (cmd == "ring-stress") return cmdRingStress(a);  // reserve lane v2: mock-only test command
