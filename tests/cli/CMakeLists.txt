@@ -68,17 +68,22 @@ foreach(_pm "jazz_waltz|3/4" "celtic_jig|6/8" "synthwave|4/4")
   set_tests_properties(cli.generate_profile_metre_${_pp}_check PROPERTIES DEPENDS cli.generate_profile_metre_${_pp}
       FIXTURES_REQUIRED mg_metre_${_pp} PASS_REGULAR_EXPRESSION "timesig=${_pmeter}")
 endforeach()
-add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli)
+add_test(NAME cli.export COMMAND midigenesis export "${MG_CLI_OUT}/ref.mgproj" --dir "${MG_CLI_OUT}" --name Composition_cli --replace)
 add_test(NAME cli.reproduce COMMAND midigenesis reproduce "${MG_CLI_OUT}/Composition_cli/generation_settings.json")
 add_test(NAME cli.catalog COMMAND midigenesis catalog)
 add_test(NAME cli.prompt COMMAND midigenesis generate --prompt "calm ambient piece at 70 bpm in C major, 1 minute" --seed 3 --out "${MG_CLI_OUT}/prompt.mid")
+# MG-1041: the bundle export refuses an existing folder (bundle.exists) and batch has no replace choice, so each run
+# starts from an empty batch folder; cli.export and cli.export_midi_rewritten re-export on purpose and pass --replace.
+add_test(NAME cli.batch_clean COMMAND ${CMAKE_COMMAND} -E rm -rf "${MG_CLI_OUT}/batch")
+set_tests_properties(cli.batch_clean PROPERTIES FIXTURES_SETUP cli_batch_dir)
 add_test(NAME cli.batch COMMAND midigenesis batch "${CMAKE_CURRENT_SOURCE_DIR}/fixtures/cli_batch.json" --dir "${MG_CLI_OUT}/batch")
+set_tests_properties(cli.batch PROPERTIES FIXTURES_REQUIRED cli_batch_dir)
 # cli.bad_preset and cli.missing_file: exact exit codes, tests/r6/end_user_paths/end_user_paths.cmake (MG-835).
 set_tests_properties(cli.validate_generated cli.analyze cli.render cli.export PROPERTIES FIXTURES_REQUIRED cli_song)
 set_tests_properties(cli.export PROPERTIES FIXTURES_SETUP cli_bundle)
 # Research mismatch item 10 (C08): `export` prints every same-key overlap the SMF v2 writer rewrites (never silent).
 add_test(NAME cli.export_midi_rewritten_song COMMAND midigenesis generate --preset progressive_trance --seed 104 --out "${MG_CLI_OUT}/rewritten.mid" --project "${MG_CLI_OUT}/rewritten.mgproj")
-add_test(NAME cli.export_midi_rewritten COMMAND midigenesis export "${MG_CLI_OUT}/rewritten.mgproj" --dir "${MG_CLI_OUT}" --name Rewritten_cli --no-audio)
+add_test(NAME cli.export_midi_rewritten COMMAND midigenesis export "${MG_CLI_OUT}/rewritten.mgproj" --dir "${MG_CLI_OUT}" --name Rewritten_cli --no-audio --replace)
 set_tests_properties(cli.export_midi_rewritten_song PROPERTIES FIXTURES_SETUP cli_rewritten)
 set_tests_properties(cli.export_midi_rewritten PROPERTIES FIXTURES_REQUIRED cli_rewritten
     PASS_REGULAR_EXPRESSION "midi_rewritten: track [0-9]+ '[^']*' key [0-9]+: note [0-9]+ at tick [0-9]+ ends at tick [0-9]+ instead of [0-9]+ before note")

@@ -1,0 +1,3 @@
+note Lead 60 0 239 90
+note Lead 60 240 239 90
+note Lead 60 480 480 90

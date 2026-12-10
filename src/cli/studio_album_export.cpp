@@ -191,6 +191,8 @@ Result<Json> cmdExport(Invocation& inv) {
             // reference sources: outcome not_screened, as in the window).
             exporter::BundleOptions opt;
             opt.originalityScreen = originalityScreen;
+            // MG-1041: --overwrite is the person's explicit replace choice (checkTargets already refused without it).
+            opt.replace = inv.params["overwrite"].asBool();
             auto b = exporter::exportBundle(score, nullptr, pathToUtf8(dir.value()), folder, opt);
             if (!b.ok()) return Result<Json>::fail("studio.export.package", "[" + b.error().code + "] " + b.error().message);
             for (const auto& rel : b->files) {

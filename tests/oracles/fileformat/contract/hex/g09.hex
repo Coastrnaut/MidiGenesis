@@ -1,0 +1,44 @@
+# MG-1037 S6 G09 (B0 at 960 PPQ, every tick doubled) (docs/lab/research-review-audit/s6-golden-cases.md at 41942816c). B0 in S6's plain encoding:
+# status byte on every event, no running status, note-off 0x8n velocity 64, events in S6's listed order.
+4D 54 68 64 00 00 00 06 00 01 00 04 03 C0                   # MThd, format 1, 4 tracks
+4D 54 72 6B 00 00 00 21                                     # T0 conductor, length 33
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                      # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 58 04 04 02 18 08                                     # t0 time signature 4/4
+BC 00 FF 2F 00                                              # end of track at B0 tick 3840
+4D 54 72 6B 00 00 00 34                                     # T1 Piano, length 52
+00 FF 03 05 50 69 61 6E 6F                                  # name "Piano"
+00 C0 00                                                    # program 0 ch 0
+00 90 3C 64                                                 # p1 on 60 vel 100 (B0 0)
+8F 00 80 3C 40                                              # p1 off (B0 960)
+00 90 40 64                                                 # p2 on 64 (B0 960)
+8F 00 80 40 40                                              # p2 off (B0 1920)
+00 90 43 64                                                 # p3 on 67 (B0 1920)
+8F 00 80 43 40                                              # p3 off (B0 2880)
+00 90 48 64                                                 # p4 on 72 (B0 2880 = 5760)
+8F 00 80 48 40                                              # p4 off (B0 3840)
+00 FF 2F 00
+4D 54 72 6B 00 00 00 34                                     # T2 Strings, length 52
+00 FF 03 07 53 74 72 69 6E 67 73                            # name "Strings"
+00 C2 30                                                    # program 48 ch 2
+00 92 30 50                                                 # s1 on 48 vel 80 (B0 0)
+00 92 37 50                                                 # s2 on 55 vel 80 (B0 0)
+9E 00 82 30 40                                              # s1 off (B0 1920)
+00 82 37 40                                                 # s2 off
+00 92 35 50                                                 # s3 on 53 (B0 1920)
+00 92 39 50                                                 # s4 on 57 (B0 1920)
+9E 00 82 35 40                                              # s3 off (B0 3840)
+00 82 39 40                                                 # s4 off
+00 FF 2F 00
+4D 54 72 6B 00 00 00 33                                     # T3 Bass, length 51
+00 FF 03 04 42 61 73 73                                     # name "Bass"
+00 C1 21                                                    # program 33 ch 1
+00 91 24 5A                                                 # b1 on 36 vel 90 (B0 0)
+8F 00 81 24 40                                              # b1 off (B0 960)
+00 91 2B 5A                                                 # b2 on 43 (B0 960)
+8F 00 81 2B 40                                              # b2 off (B0 1920)
+00 91 29 5A                                                 # b3 on 41 (B0 1920)
+8F 00 81 29 40                                              # b3 off (B0 2880)
+00 91 2B 5A                                                 # b4 on 43 (B0 2880)
+8F 00 81 2B 40                                              # b4 off (B0 3840)
+00 FF 2F 00

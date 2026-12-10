@@ -449,7 +449,7 @@
       "rule": "decompile checks",
       "severity": "error",
       "stage": "decompile",
-      "template": "the MIDI data cannot be imported: [midi.truncated] file shorter than MThd header"
+      "template": "the MIDI data cannot be imported: [midi.truncated] file shorter than MThd header at offset 0"
     },
     {
       "code": "mgl.decompile.motif",

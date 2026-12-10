@@ -65,11 +65,35 @@ Result<std::vector<ControllerLane>> parseControllerLanes(const std::string& json
 std::vector<LanePoint> renderLane(const ControllerLane& lane);
 
 // ---------------- production export ----------------
+// MG-1040 (R8F12-AC02): one section clip of the pack. A non-empty `section` resolves to that section's start bar and
+// bars; otherwise startBar (1-based) and bars are used. The region is half-open [start tick, end tick).
+struct ClipRequest {
+    std::string name;
+    int startBar = 0;
+    int bars = 0;
+    std::string section;
+};
 struct ProductionOptions {
     ArticulationMap articulation;  // default "none"
     std::vector<ControllerLane> lanes;
     bool excludeMuted = false;
     std::string name;  // folder / song file stem; empty = composition title
+    std::vector<ClipRequest> clips;  // MG-1040: written under clips/<folder>/; empty = no clips (song and stems unchanged)
+};
+// MG-1040: what one clip holds and what its edges did (stems.json v3 `clips[]`). Ticks of pickups and tails are
+// absolute song ticks; sustain edge ticks are local clip ticks.
+struct ClipNote { std::size_t track = 0; int pitch = 0; Tick start = 0, end = 0, cutEnd = 0; };  // track 1-based
+struct ClipSustain { std::size_t track = 0; std::string edge; Tick tick = 0; };  // edge "start" | "end"
+struct ClipControllerState { std::size_t track = 0; int controller = 0; int value = 0; };
+struct ClipRecord {
+    std::string name, folder;
+    int startBar = 0, bars = 0;  // 1-based start bar
+    Tick startTick = 0, endTick = 0, lengthTicks = 0;
+    std::vector<std::pair<std::size_t, std::string>> files;  // (1-based track index, relative file)
+    std::vector<std::size_t> empty;                          // 1-based track indexes with nothing in the region
+    std::vector<ClipNote> pickups, tails;
+    std::vector<ClipSustain> sustain;
+    std::vector<ClipControllerState> controllerState;
 };
 struct StemStats {
     std::size_t trackIndex = 0;
@@ -98,7 +122,13 @@ struct ProductionResult {
     int stems = 0, excluded = 0, keyswitches = 0, laneEvents = 0;
     Json metadata;  // stems.json document
     midi::SmfExportReport midiReport;  // MG-830: export report of <name>.mid (files.front()), shown by the CLI
+    std::vector<ClipRecord> clips;     // MG-1040
 };
+// MG-1040: the clip file of one exported track: the conductor reduced to the region (state at the start at local 0,
+// changes inside at local ticks), the track's in-region events at local ticks with tails cut at the clip end, pickups
+// skipped, CC64 edges made explicit, end of track at the clip length. Fills the per-track parts of `rec`; returns
+// false when the track has nothing in the region (no file is written).
+bool clipSmf(const ProductionSmf& p, std::size_t trackIndex, ClipRecord& rec, midi::SmfFile& out);
 // Writes <parentDir>/<name>/ {<name>.mid, stems/NN-<track>.mid, stems.json, daw_import_checklist.md} through a
 // staging folder renamed into place; refuses an existing destination (production.exists) and leaves nothing behind
 // on failure.
