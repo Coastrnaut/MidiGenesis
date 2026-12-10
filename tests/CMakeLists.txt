@@ -94,6 +94,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/mgl/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/regression/CMakeLists.txt")
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/fluidsynth/CMakeLists.txt")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/listen/listen.cmake")  # MG-1140
 
 # Round 3 layered piano roll model and render contract (MG-407..MG-410): Qt-free checks in every preset.
 include("${CMAKE_CURRENT_SOURCE_DIR}/pianoroll.cmake")

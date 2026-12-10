@@ -27,6 +27,9 @@
 namespace mg::ai {
 class KeyVault;
 }
+namespace mg::exporter {
+class SynthBackend;
+}
 
 namespace mg::studio {
 
@@ -86,6 +89,17 @@ struct KeyRingAccess {
     std::function<Result<std::string>()> readClipboard;
 };
 
+// MG-1140: the render path of `studio listen packet`. The midigenesis_ws host loads the user's FluidSynth library from
+// its absolute path (the library's sha256 must equal librarySha256) and the SoundFont approved by sha256 in the given
+// approval manifest (MG-294); the core host has none (listen.renderer_unavailable unless --renderer osc).
+struct ListenRendererRequest {
+    std::string library, librarySha256, soundFont, approvalManifest;
+};
+struct ListenRenderer {
+    std::shared_ptr<const exporter::SynthBackend> backend;
+    std::string name, version, librarySha256, soundFontSha256;
+};
+
 struct Host {
     std::string program;  // shown in usage text
     // Opens a persistent project directory. Empty: this host has no persistent store (studio.host.no_persistent_store).
@@ -96,7 +110,12 @@ struct Host {
     ws::StoreOpener storeOpener;
     // MG-872: the key ring. Empty: this host has no secure key store (studio.host.no_key_store).
     std::function<Result<KeyRingAccess>()> keyRing;
+    // MG-1140: FluidSynth for `studio listen packet` (empty: this host has none). Trailing, so initialisers stay valid.
+    std::function<Result<ListenRenderer>(const ListenRendererRequest&)> fluidSynth;
 };
+
+// MG-1140: sha256 of the running executable's own bytes ("" when unreadable; src/cli/studio_script.cpp).
+std::string executableSha256();
 
 // ---------------- commands ----------------
 class Invocation;
@@ -215,6 +234,7 @@ void addCorpusCommands(Registry& r);    // MG-913: corpus census|read|attributes
 void addStatsCommands(Registry& r);     // MG-898..MG-902: stats describe|paired|proportion|association|adjust|bootstrap (studio_stats.cpp)
 void addStatsPowerCommand(Registry& r);      // MG-903: stats power (studio_stats_power.cpp), called by addStatsCommands
 void addStatsMultiverseCommand(Registry& r); // MG-904: stats multiverse (studio_stats_multiverse.cpp)
+void addListenCommands(Registry& r);         // MG-1140: listen packet|unblind (studio_listen.cpp)
 void addStatsValidateCommand(Registry& r);   // MG-905: stats validate (studio_stats_validate.cpp)
 const char* editOpsSchemaText();     // MG-689: the op-file schema (docs/cli/schema/edit-ops.schema.json)
 const Registry& builtinRegistry();
