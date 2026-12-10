@@ -123,14 +123,15 @@ MG-1031 adversarial shapes.
   `failure_message` 400 bytes, request ids 128 bytes, every other free-text record field 2000 bytes.
 - **FR-003**: Outgoing requests MUST hold only the consented categories; every free-text field of the composition, the
   brief and tool results MUST pass `redactText` before it enters a request (today's context builder rule, extended to
-  the brief and tool results in the developer tool path).
+  the brief and tool results in the developer tool path). Tool results count as part of the symbolic composition
+  summary, one of the consent dialog's three data categories (request text, symbolic summary, tool names and schemas).
 - **FR-004**: Outgoing requests MUST NOT hold user, host or OS names, absolute output paths or project file names.
 - **FR-005**: The transport spy (MG-1078) MUST be able to record outgoing requests in tests (request text, system text,
   tool results; never sent anywhere).
 - **FR-006**: A Qt-free leak-check helper (tests only) MUST scan files and captured console output with the scanner's detection counts (secrets,
   e-mails, paths) and report each finding with file, line and kind (never the value); an allow table lists accepted
   path findings with reasons.
-- **FR-007**: Text over the scanner's size bound MUST be withheld with the withheld placeholder and the record MUST say
+- **FR-007**: Text over the scanner's size bound (8 MiB) MUST be withheld with the withheld placeholder and the record MUST say
   so.
 - **FR-008**: Tests MUST use only planted fake values built by concatenation in the test source; no real key, credential
   store, environment variable or network.
