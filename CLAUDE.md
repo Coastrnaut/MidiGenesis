@@ -298,6 +298,10 @@ Engineering plans, round folders, release, security, research register and repor
   only when the used percent is clearly behind the elapsed share of the window (for example under 35% used at the
   half-way point), never from a quiet slope alone. Once a large share is spent, hold the agent count and pace the rest;
   a new task goes to an existing agent or the lead, not a new agent.
+  Owner, PM session 13:38 EST (confirmed in the lead session, "Yes, add it"): "the only exception for extra agents is
+  for the fsteering rounds, that is slloerd, remember this snd learn the lesson and commit to claude". Exception: steering
+  rounds (the steer.md §13 exchanges) may use extra agents in engineering and research to prepare their inputs, even
+  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
