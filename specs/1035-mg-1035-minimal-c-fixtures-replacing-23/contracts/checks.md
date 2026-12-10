@@ -1,7 +1,7 @@
 # Contracts: MG-1035 checks and writer
 
 ## Writer `mg_core_tests r8_e07_fixture <out-dir> [--mutant lost-note] [--fault-after N]`
-- Removes `<out-dir>` if present, writes the 25 files (binary), prints `r8_e07_fixture: OK <n> files <variant>`.
+- Removes `<out-dir>` if present, writes the 26 files (binary), prints `r8_e07_fixture: OK <n> files <variant>`.
 - Unknown mutant or bad option: exit 2, message `r8_e07_fixture: usage ...`, nothing written.
 - Fault or write error: removes `<out-dir>`, prints `r8_e07_fixture: FAILED <reason>`, exit 1.
 

@@ -71,7 +71,7 @@ specs/1035-mg-1035-minimal-c-fixtures-replacing-23/
 ```text
 tests/fixtures/native/
 ├── e07_fixture.cpp            # writer program r8_e07_fixture (mg_core_tests): out dir, --mutant, --fault-after
-├── e07_fixture_data.inc       # the 25 E07 files (24 recorded files + manifest) as raw string data, generated once
+├── e07_fixture_data.inc       # the 26 E07 files (25 recorded files + manifest) as raw string data, generated once
 ├── gen_fixture_data.cmake     # one-time generator: archive folder -> .inc (kept for review and re-generation)
 ├── native_fixtures.cmake      # registrations (included from tests/repo_check/batches/r8-g8.cmake)
 ├── e07_native.cmake           # -P driver: write, equivalence vs tracked manifest, run E07 (normal and mutant)
