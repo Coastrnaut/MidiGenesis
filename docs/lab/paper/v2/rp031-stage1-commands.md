@@ -242,3 +242,6 @@ not edited.
 - **Hash re-check.** The index.csv re-check uses `cmake -E sha256sum` per file, because no studio or mg_evidence command
   does it on the frozen build.
 - All results are exploratory (owner, 2026-12-09). The Holm family is applied as registered, not as confirmatory evidence.
+- **Variance block statistic** (added 2026-12-09, about 19:15 EST, still before any adherence value): no single
+  test-retest statistic is registered, so the variance block reports only per-brief range and SD of adherence over
+  the four arm A samples and their medians over briefs. No ICC or test is added.

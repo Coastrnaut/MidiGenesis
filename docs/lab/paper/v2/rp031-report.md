@@ -19,19 +19,19 @@ Results are filled in only after the last paid line and the offline steps have e
 
 | Item | Value |
 |---|---|
-| Protocol | `docs/lab/paper/v2/rp031-protocol.md`, sha256 f84834c5... (full value: TODO, copy from the freeze row) |
-| Supplement | `docs/lab/paper/v2/paid-supplement-draft.md`, sha256 cbab5b65... (full value: TODO, copy from the registration row) |
+| Protocol | `docs/lab/paper/v2/rp031-protocol.md`, sha256 `f84834c571e35f10b14fccb6f9ede7e549fdb60eb8f540718ebd0c3b01ddd80c` (HEAD blob; matches the registered prefix f84834c5) |
+| Supplement | `docs/lab/paper/v2/paid-supplement-draft.md`, sha256 `cbab5b650109fbd698444259269b3ab53cec83192a3435de0a36e3321a57138b` (HEAD blob; matches the registered prefix cbab5b65) |
 | Command file | `docs/lab/paper/v2/rp031-stage1-commands.md`, at the commits in section 8 |
-| Evidence build | freeze commit 3190b5597, freeze record 3b30d4a9b, release-folder manifest cddd8b152 |
-| Route binary (`RV`) | frozen `mg_qt_tests.exe real_validation` from the release folder of 3190b5597 (sha256 379ee276..., full value: TODO) |
-| Offline binaries (`WS`, `MG`) | frozen `midigenesis_ws.exe` and `midigenesis.exe` from the same release folder (TODO: confirm both names and sha256 in manifest cddd8b152) |
+| Evidence build | freeze commit `3190b5597e03c27e7654af6060f7b9c455e4675c`, freeze record `3b30d4a9b24cd65b24980afd7a4dd8822cbb1bed`, release-folder manifest `cddd8b152b4ed623070401a459b1293605e5d939` (`docs/lab/engineering/rounds/round6/bin-root-release-manifest.txt`, 46 files) |
+| Route binary (`RV`) | frozen `mg_qt_tests.exe real_validation` from the release folder of 3190b5597 (sha256 `379ee27670b00a1c5a4f3a5a7b975aa7100b87c2ead18271a77935de61eeb741`, 37836288 bytes, manifest cddd8b152) |
+| Offline binaries (`WS`, `MG`) | frozen `midigenesis_ws.exe` and `midigenesis.exe` from the same release folder; manifest cddd8b152: `midigenesis_ws.exe` sha256 `5d935f57bd2d9e8b8a1bfbce4ee79f7b82c4966816fbfd5c1d920af3d38bef77` (16901120 bytes), `midigenesis.exe` sha256 `a2de46d189793d76f30956715f367ff80ffa0b3a2d4d42bc72ba8d99e244b2f9` (6376960 bytes) |
 | Worktree (`W`) | `C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769`, detached at 3190b5597 |
 | Model | `claude-opus-5-5`, pinned (section 8, item R1) |
 | Effort, timeout | `--effort medium`, `--timeout 600` (deviation item 32) |
 | Briefs | P001-P030 of `docs/lab/engineering/protocol/prompts/tuning.json`; verdicts from `scripts/experiments/prompt_attributes.json` |
 | Units | stage 1: P001-P006; stage 2: n = 30 (the registered cap), P001-P030 |
 | Arm D | k = 10 plans per brief, recorded before any call |
-| Engine seeds | 5 per plan (TODO: the seed list is not named in the registered text; record it before any adherence is computed) |
+| Engine seeds | 5 per plan: seeds 1, 2, 3, 4 and 5 for every plan in every arm (pre-analysis ruling 15883d90a, before any adherence value) |
 | Holm family | m = 3: C vs A, C vs B, C vs D; one-sided, family alpha 0.05 |
 | Caps | stage 1: research share's spent at start plus 40.00; stage 2: `--cap 499.00` (500 share less the 1.00 margin, item 33) |
 | Hard stop | Sat 2026-12-12 23:59 EST |
@@ -97,7 +97,7 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
 
 1. **Close the spend record.** `RV spend-total` once after the last line. Record share spent and reserved.
 2. **Custody check.** For each run folder, re-check every file's sha256 against its index.csv.
-   - TODO: no `mg_evidence` or `studio` command for this check was found. Use `cmake -E sha256sum <file>` per file and
+   - Ruled (15883d90a): no `mg_evidence` or `studio` command does this check on the frozen build. Use `cmake -E sha256sum <file>` per file and
      compare with index.csv. Any mismatch stops the analysis until resolved.
 3. **Provenance (C2) table.** Fill section 3 from each line's result.json and wire log. Any line that fails C2 is
    `not_run / provenance_mismatch`, and its cells are failed under ITT.
@@ -118,15 +118,17 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
    - compile and realise: `MG mgl compile <plan.mgl> --out <cell dir>/s<seed>.mid --seed <seed>` at each of the 5
      engine seeds (rc 0 and a written file = realises).
    - Record the failure code when it fails.
-   - TODO (rule before step 9): whether arm C's cell is its approved plan at 5 engine seeds or the route's final song.
-     The registered text says "each plan is realised offline at 5 engine seeds". Decide and commit the rule before
-     any adherence value exists.
+   - Ruled (15883d90a, before any adherence value): arm C's cell is its committed MGL plan realised at engine seeds
+     1-5, as for every arm; the route's own final song is a sensitivity row only.
 9. **Adherence** (E63 rule, realised notes). Per realised song:
    `WS studio lab attributes --brief scripts/experiments/prompt_attributes.json --prompt-id P0nn --score <song.mid> --mode e63 --json`.
    - No `--plan`: e63 uses the neutral plan, so verdicts come from notes, not declarations.
    - Cell value = met / non-null verdicts, averaged over the 5 engine seeds.
-   - TODO: confirm the output field names for "met" in the MG-923 contract
-     (`specs/923-mg-923-studio-lab-attributes/contracts/lab-attributes-cli.md`).
+   - Output fields (source `src/analysis/brief_adherence.cpp` `labAttributeVerdicts`, schema `mg.lab_attributes/1`):
+     `attributes[]` rows `{name, stated, realised, met}` with e63 names `key_tonic`, `mode`, `tempo`, `metre`;
+     `met` is true, false or null (null = not text-stated). `share` = met / non-null `met` rows (the e63 score; null
+     when none is stated). Also `all_met`, `key_met`, `tempo_pass`, `metre_pass`, `realised {key, tempo, metre}`,
+     `rule` (`e63`), `prompt_id`, `inputs`. Cell value = mean of `share` over the 5 seeds.
    - ITT: a failed, uncertain or not-started cell is 0. Per-protocol: those cells are dropped, pairwise.
 10. **Descriptive tables.** Medians and ranges per arm (tables T1-T3, T6). Optional interval for a median:
     `WS studio stats bootstrap --params '{"method": "percentile", "statistic": "median", "units": [...]}' --json`.
@@ -135,15 +137,14 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
     to a JSON file, then:
     `WS studio stats paired --params '{"data": "<diffs C-X>.json", "test": "wilcoxon", "alternative": "greater", "hl": true, "mde_power": 0.80, "alpha": 0.05}' --json`.
     - Method `wilcoxon_signed_rank_exact`, Hodges-Lehmann shift with its bootstrap interval, achieved MDE.
-    - TODO: the registered text says "one-sided" without naming the side. `greater` (C better) is the reading used
-      here; confirm against the registered sha before running.
+    - Ruled (15883d90a): the alternative is C greater than the comparator.
     - Repeat per-protocol as a sensitivity row (same command on the per-protocol differences).
 13. **Holm.** `WS studio stats adjust --params '{"correction": "holm", "p": [p_CA, p_CB, p_CD]}' --json`. ITT rows only.
 14. **C2 block** (descriptive). Per brief, C2 - C on the ITT values. Median and range; share of briefs where the two
     samples differ in validity.
 15. **Variance block** (descriptive). Per brief, the four arm A samples (seed 1 and seeds 2-4). Per-brief range and SD
-    of adherence; median of those over briefs. TODO: the registered text names no single test-retest statistic; report
-    only these.
+    of adherence; median of those over briefs. Ruled (pre-analysis, see the run notes): no single test-retest
+    statistic is registered, so only these descriptive figures are reported; no ICC or test is added.
 16. **Cost for Round 7.** Per arm, cost per cell (median, range) from the wire logs. This is the RP-031 deliverable.
 17. **Write-up.** Fill the tables, then record the report's sha256 in the run notes. No prompt or answer text.
 
@@ -245,23 +246,27 @@ with Claude.
 
 ## 8. Deviations and rulings
 
-Deviation items 32-35 are in `docs/lab/paper/deviations.md` (on main; each also has a row in v2/deviation-log.md, TODO: copy the row numbers from there).
+Deviation items 32-35 are in `docs/lab/paper/deviations.md` (each also has a row in v2/deviation-log.md). The log's rows carry no numbers in the file; the numbers below come from
+the commit messages. Items 32 and 33 are log rows 32 and 33. Item 35 is log row 34. Item 34's commit names no row
+number; by the one-lower rule it is row 33, which clashes with item 33's "row 33" (open, see below). Items 32-34 are
+on origin/main. Item 35 (412db032c) is on local main but not yet on origin/main.
 Rulings are in `rp031-stage1-commands.md`.
 
 | # | What | Where | sha |
 |---|---|---|---|
-| D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 | 2cee6a447 |
-| D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 | f3ea014ef |
-| D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 | f37e7f2a2 |
-| D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 | 412db032c |
+| D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 (log row 32) | 2cee6a447 |
+| D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 (log row 33) | f3ea014ef |
+| D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 (log row: see note above) | f37e7f2a2 |
+| D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 (log row 34) | 412db032c |
 | R0 | step 0 result: A+B n = 6, D n = 6 with k = 10, recorded before any call; arm C on measured cost (owner 16:29 EST) | command file, step 0 | 474afb218 |
 | R0b | arm C exact lines and the pre-brief room check | command file | e6a53c632 |
 | R1 | step 1 line 1: plain `connect` skipped, not retried; pin via preflight, `--model`, ring refusal and C2 | command file | 17a498cd8 |
 | R2 | arm C: add only `--work`, the folder the real aisong route requires; the rc 2 attempt sent nothing and is not a failed brief | command file | 150c29276 |
 | R3 | exact ruling times taken from the commits | command file | 2e1657a0d |
-| R4 | arm B run as registered (`--tool-iterations 2`, request bound 4); its stage 1 failures stand as model outcomes under ITT | TODO: the ruling text and sha were not found in this repository; copy them from the run notes | TODO |
+| R4 | arm B run as registered (`--tool-iterations 2`, request bound 4); its stage 1 failures stand as model outcomes under ITT | command file, pre-analysis rulings (given in session messages during stage 1, recorded here) | 15883d90a |
 | R5 | stage 2: n = 30 (registered cap), cap 499.00, block order, checkpoint replay, C2 and variance block lines | command file | 50ee0f937 |
 | R6 | stage 2: an aisong plan refusal with clean provenance is a failed brief under ITT, not a stop | command file | 1386e257b |
+| R7 | pre-analysis rulings: one-sided direction C greater; engine seeds 1-5; arm C cell = committed plan at the 5 seeds, route's final song as sensitivity only; hash re-check with `cmake -E sha256sum` | command file, pre-analysis rulings | 15883d90a |
 
 Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W paths b26c8bcbb.
 
