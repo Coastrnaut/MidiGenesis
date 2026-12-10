@@ -1261,6 +1261,24 @@
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
     },
     {
+      "path": "tests/evidence/audit/audit.cmake",
+      "class": "input",
+      "count": 3,
+      "why": "MG-1110 brief overlap audit tests: two planted 32-byte HMAC keys written to key.hex and one planted 64-hex token for the key-leak scan; test input only, never an output pin"
+    },
+    {
+      "path": "tests/evidence/audit/rules-88ef.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/audit/rules-rev-b.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
+    },
+    {
       "path": "tests/evidence/build_record/build_record.cmake",
       "class": "input",
       "count": 1,
