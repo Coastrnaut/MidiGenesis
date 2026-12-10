@@ -29,6 +29,7 @@ docs/lab/reference/cli/studio-action-audit.md	generated	cmake/regen_generated.cm
 examples/	docs	example generation briefs
 include/	source	
 plugins/	source	sample extension
+resources/	config	MG-1018 canonical product resources (design tokens and icons, kit data, MGL diagnostics, UX catalogue; data read or embedded by the build)
 scripts/	script	experiment and paper-evidence Python
 specs/	spec	Spec Kit feature folders
 src/	source	
