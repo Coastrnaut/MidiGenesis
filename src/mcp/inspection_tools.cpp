@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/originality_screen.h"
 #include "midigenesis/generators/math.h"
@@ -82,10 +83,7 @@ const char* kScoreCaps[] = {"score.read", "workspace.session"};
 
 std::vector<std::string> scoreCaps() { return {kScoreCaps[0], kScoreCaps[1]}; }
 
-std::string lower(std::string s) {
-    for (auto& c : s) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-    return s;
-}
+std::string lower(std::string s) { return mg::text::asciiLower(s); }  // MG-1023: shared helper
 
 std::vector<std::string> roleNames() {
     std::vector<std::string> v;
