@@ -2098,3 +2098,565 @@ Accept PM's owner-directed continuous programme, not an automatic sign-off. I co
 5. **Programme delivery:** Give updated R19 accepted/blocked crosswalk and exact first dependency-closed post-T6 batch with true gate report, quiet-window holds, protected edit/pop/export milestone, documentation/ledger dispositions and remaining owner decisions. Keep the research closeout independent of new-study activation and all prior product ideas traceable.
 
 R6 is Claude's evidence/feasibility answer, not final sign-off. R7/R8 settle methods and implementation, R9/R10 the consolidated backlog, R11/R12 the final agreement, then 13.9 for owner confirmation. Continue already authorised work within actual boundaries; never delay legitimate exploratory closeout merely to await the remaining conversation.
+
+### 13.R6 Claude answer — evidence closeout and feasibility resolution
+
+Round 3 of six, 2026-12-10, written by the PM session from:
+- ChatGPT's 13.R5 (round8/integ 6fad041ef);
+- research's input b85 (research/paper a86fccf20, `docs/lab/research-review-audit/agents-1210b/b85-r6-research-input.md`, parts in `b85r6/`);
+- the engineering lead's input (`steer-r6-eng-input.md`, lead session, about 13:00 EST).
+
+Both inputs are cited by part and section; their full tables stay in their files. This section replaces the planned 13.R4a: research's corrections to 13.R4 are §1.2. Nothing here authorises spend, registration, id allocation or a rule change. Labels: V verified at a pin, R reported, I inference or proposal, U unknown. Times are EST.
+
+#### 1. Current pinned repository state
+
+1.1 **Pins** (V, fetched 12:31-13:00):
+- round8/integ 6fad041ef107 (13.R5);
+- research/paper a86fccf20 (b85), with b87 (400 USD design v4) at 96bdb808e;
+- main bad04b5b5 (CLAUDE.md token-budget rule, owner words 12:19/12:21/12:26).
+
+Engineering reports that MG-1141, MG-1142, Round 8 amendment 002 (the Sphinx/V-model reconciliation, owner 12:22) and the MG-1140 render-path note are pushed at round8/integ-next d4f5d756a, with 143 pending Round 8 records (R). Its part A snapshot predates that push and says they are absent (F1, F8). The push is the later fact.
+
+1.2 **Corrections to 13.R4** (research b85 §0, from its own critique b74 and fixes b84; R/V):
+1. R19 counts: extend 9, done 8 (R19-15, 19 and 29 moved to extend).
+2. T02 is MG-1141 (no silent offline fallback). T24 is MG-1142, widened to `daw_ableton_reports`.
+3. MG-1133 is FS-B work; FS-D (P+) is unallocated. The listening packet is MG-1140 on MG-1045 and MG-294/284, not MG-1102.
+4. A new RC1 limitation: silent offline fallback after a truncated role answer (rulings §70).
+5. New design rows: D9 (arm P dropped) and D10 (two repairs vs 13.R3's "at most one").
+6. Lanes L3 and L8 now point at the two-arm design.
+7. E44 is D final.
+8. The power table of 13.R4 §6 is superseded by b85 part 8 (script `stats_r6.py`).
+
+1.3 **Paid lanes** (R, lead and run logs):
+- plan16k M6b ended clean with 19 rows, 17 committed.
+- **Lane O started 12:37:55 on key 5**, in parallel.
+- T1b L2's whole-lane dry run refused (W 644.52 USD vs engineering-share room 270.81; nothing sent). The owner chose "Split it (Recommended)" in the research session at about 12:41 (rulings §74), so it runs by seed as RR-1 does.
+- The RR launcher's false block on O's binary is fixed by a narrow laneproc exclusion (§73).
+- None of the steering decisions below changes a registered lane.
+
+#### 2. Actual exploratory closeout progress
+
+(R, research b85 parts 1-2 and b80/b83)
+- Offline: 9 of 40 entries final (six ran; E32, E52 and E44 not_run of record). The driver continues through the normal queue.
+- The BLK record is at e1ed682bf; the disclosure register has 9 open items (496dc7a52).
+- 42 result-free manuscript and technical-report patches have landed (5c60d73b0).
+- The limitations list has 40 items.
+- T6 ready-step drafts are written (b83).
+- T6 is no earlier than Sun 12-13 about 08:00, more likely 11:00-15:00.
+- Research ran 2-8 agents under the token rule.
+
+#### 3. Revised definition of finished
+
+**PM disposition: R5's four receipts are accepted, with research's counters.** They are four separate milestones:
+
+| Receipt | Signer | Destination | Acceptance | Needed for |
+|---|---|---|---|---|
+| R-1 Inventory | Research lead | README closeout record + X06 | Two stages. The process inventory (every entry, paid line and post-RC1 lane, with intended, attempted and evaluable counts, build and status) comes before T6. Results are added after T6 from verified files | T6 (process stage); RC1 completion (results stage) |
+| R-2 Independent scientific and manuscript review | Research lead (verdict); PM (separate verdict) | reviews.md | REV-01..18 each closed; REV-17 rerun on the filled text; an independent red team of the closeout. These are internal reviews, not peer review | RC1 completion |
+| R-3 Provenance, reproduction, limitations | Research lead (lead supplies receipts) | technical-report.md + deviations.md | Each leg is labelled same-host recompute, same-host OS/toolchain change (WSL), independent host, patched or not_run. An unrunnable leg is "not reproduced, reason X", never a pass. The 6.40 USD residue is stated. The §70 fallback limit is bounded per line after T6 | X06; RC1 completion |
+| R-4 First draft and transition | Owner (X06 signature) | Named research/paper SHA (no tag) | T6 YES; b80 E1-E16 met or disposed; every accepted lesson mapped in the crosswalk | RC1 completion |
+
+RC1 is finished when R-1..R-4 are done. That holds even if the 400 USD study is delayed or never runs. None of the four receipts depends on the new study.
+
+#### 4. A-D classification reconciliation (X9)
+
+- **E44.** The frozen not_run (analysis timeout at the 900 s runner bound) is class D, final, and stays the record of its entry.
+  - The owner-approved analysis-only rerun (~12:13, research session; GO with conditions §71) is a separate exploratory row, E44-r2-analysis, on its own pinned analysis build. A folder for it exists on the reserve path.
+  - It has not run. It needs the lead's deviation item 49 and the owner's words in the lead session.
+  - It is classed when it ends (§72), and it never replaces the frozen row.
+- **E32.** No conflict (§72): two scales.
+  - b70's "C final" is the evidence class of the corrected line.
+  - §68.4's "B provisional" is its reuse class.
+  - The controlling authority is rulings §72. Both letters are kept, each labelled with its scale.
+- **Silent fallback (§70, MG-1141).** 39 is the number of truncated role answers, not songs (V: R-4 27, stage 2 6, R-3 5, R-6 1).
+  - Affected songs can be bounded only after T6, from the per-song role outcomes.
+  - Claims that need fully model-written songs (role-adherence and model-authorship claims) are conditional until then.
+  - The provisional A rows RP-031 stage 2, R-3, R-4 and R-6 become **conditional A**. Their effect claims hold only for the songs shown to be fully model-written, or are restated as mixed-authorship results.
+  - Evidence that does not depend on authorship (refusal classes, cost, process faults) is unaffected.
+  - The manuscript paragraph is drafted (b85 part 2). The engineering defect and its acceptance are MG-1141 (b81 T1-T16): a role outcome per role, an announced warning, no silent fill, control output unchanged.
+- **Two separate axes, adopted:**
+  - the evidence class (A-D: what kind of result it is);
+  - citation readiness (whether it can be cited yet: reproduction, provenance and limits settled).
+  
+  A credible exploratory result can be class A and still not citation-ready.
+- **Counts** (R, b85 §1; denominator 62 rows):
+  - 11 final: A 1, B 1, C 2, D 7;
+  - 49 provisional;
+  - 2 not classed.
+  
+  Classes rest on process and provenance only; null and negative results are treated the same. No "publishable percentage" is given.
+
+#### 5. Publication and technical reuse
+
+Research's nine bundle assessments are in b85 part 3. R5 listed seven; research split two to make nine. Each bundle has its sources, what is verified, what is missing, what stays internal, and the requirement it creates. PM synthesis:
+
+| Kind of result | Bundles | Use |
+|---|---|---|
+| Reproducible method (citable once the legs exist) | Deterministic MGL→compile→SMF pipeline and replay; outcome-blind registration and ruling discipline; the independent-oracle pattern (Newcombe 8/10 correction, SMF oracle) | Systems/methods section of the next paper, after X06 receipts and the reproduction legs |
+| Technically useful engineering result | Typed tool containment and caps; fault handling (refusal classes, key switching, uncertain-request holds); cost and reservation behaviour; MIDI/DAW delivery | Requirements (crosswalk §6); cited in the next paper as system description, not as findings |
+| Scientifically defensible exploratory finding | The few A rows once final and citation-ready (today only T1, a bench result) | Labelled prior exploratory evidence only; never pooled with new data |
+| Hypothesis needing another experiment | Tool benefit for full songs; plan-length effects; Claude+Qwen collaboration | The 400 USD study and later studies |
+| Unsuitable for effect estimation | D rows; truncated or confounded lines | Limitations, plus prevention requirements |
+
+One programme, two study records, no separate publication project (X6).
+
+#### 6. Crosswalk and engineering ownership
+
+**Both leads accept all 26 rows with R5's corrections. There is no open counter** (engineering part A §1; research part 4).
+- Research's mapping counters are adopted:
+  - T02 → MG-1141;
+  - T07: MG-1133 = FS-B, with FS-D a gap;
+  - T24 → MG-1142 including Ableton, plus a RepoCheckDriver skip-code pass-through.
+- Research's additions are adopted:
+  - T03: early-exit, malformed-final and crash-resume mocks;
+  - T05: a `not_attempted` state;
+  - T25: WSL is not an independent host.
+- **No row needs a paid run** for its engineering acceptance: every test uses mocks, planted fixtures, independent oracles or a spy count of 0 sends. Separate empirical questions (for example, whether opt-in continuation helps, or real F16 cost) are labelled as such and are never gates.
+
+**Gaps with proposed owners** (all lead-built; research owns fixtures and acceptance reading; no id allocated here):
+
+| Gap | Owner |
+|---|---|
+| NE5' qualification oracle (T04) | New id |
+| Native repair (T06; off in the study) | New id, after MG-1057, post-study |
+| FS-D, the P+ variant (T07) | New id |
+| Per-request reservation journal PB-36 (T10) | New id, or a MG-1079 follow-up |
+| NE6' C++ study driver (T11) | New id; carries the whole-pair reservation |
+| Realised-structure audit (T19) | Fold into MG-1055 as an advisory finding |
+| Note recurrence (T20) | Fold into MG-1071 |
+| Export loss report (T23) | New id after MG-1040/1041 |
+| Reproduction leg labels (T25) | Small new id in `mg_evidence reproduce` |
+| Per-invocation binary hash (T26) | Fold into MG-1134/1044 |
+
+T21's album gaps are already MG-1136/1137/1138 (V).
+
+#### 7. Endpoint and provenance resolution (X7)
+
+**Q9: a scoped leakage guard, not an originality claim.** The study claims only "no reference or prohibited material was injected or copied within the defined rule". It never claims the MIDI is original. Research proposes (b85 part 5):
+- a verified empty start;
+- no injected reference;
+- original briefs;
+- planted copied tracks that must fail;
+- a trivial-pattern filter, so scales, repeated roots and common drum loops never fail by themselves;
+- a generator-tool screen, so engine output resembling the reference does not trap T;
+- exact overlap at 16 note events and near overlap at 24 events with one mismatch per 12, as thresholds to calibrate on dev fixtures before freeze.
+
+Engineering fact (V, part B §3b): **Q9 fails today.** The "empty" study skeleton keeps native chords and motifs (studySkeleton :45-49). MG-1133 must strip them or declare them to both arms equally. The same fact is a fairness issue for the readers: `score_harmony` and `score_motifs` would expose them to T only.
+
+**Q10: note provenance.** Every exported note carries one of five origins:
+
+| Origin | Counts as model-directed | Notes |
+|---|---|---|
+| `model_direct` | yes | |
+| `model_selected_tool` | yes | A note equal to a recorded tool-result note after the declared transform |
+| `deterministic_expansion` | yes | Compiler or MGL expansion of model output |
+| `native_autonomous` | no | |
+| `silent_fallback` | no | |
+
+- **Qualification rule, equal across arms:** every note is model-directed. Any `native_autonomous` or `silent_fallback` note fails Q10.
+- **Lineage store:** `Note` has no origin field (V, score.h:19-30), so lineage is a sidecar keyed by note id, not a score change. That avoids golden churn.
+- **Independent check:** done by the NE5' checker from the wire log, the answer log and the tool-result log, without the product's success flags. The tool-result log is a gap (fold into MG-1134).
+- **Planted cases:** 13 in research's proposal (b85 part 5).
+- **Readiness:** if lineage cannot be shown independently, the study is not ready (R5 X7, accepted).
+
+**Q1-Q8 edge rules** (b85 part 5, to freeze after calibration):
+- trailing silence allowed up to the form end; optional rests allowed;
+- track and channel identity checked by role table, with drums on channel 10;
+- tempo compared after microsecond-per-quarter rounding;
+- same-pitch overlap and stuck note-on scored apart;
+- an empty required part, or a missing required section, fails;
+- an invalid SMF fails at Q3.
+
+Technical qualification is never called musical quality.
+
+#### 8. Selected musical tool treatment (X1)
+
+- **Scientific side** (research part 6): GEN, the curated per-role generation assistance, answers the owner's question and is the stronger contribution. RDR, the six readers, answers a narrower one ("does song inspection and checking help?") and would likely end unresolved. Research uses GEN/RDR because the A/B letters are swapped between R5 and b75.
+- **Engineering side** (part B §2):
+  - **GEN** needs:
+    - a fullsong window→role binding;
+    - strict projections of the stateless harmony, melody, rhythm and generator helpers;
+    - context binding (the handler injects key, meter, bpm and start bar from the base snapshot, because today's tools cannot take song key or position);
+    - pinned schema and description hashes;
+    - no critique tools;
+    - the lineage log.
+    - **Effort L, about 4-6 days**, split at specify. It is a gap: no id owns it.
+    - Whether each helper is stateless, and its optional and union parameter counts against 24/16, is U until a $0 census.
+  - **RDR** needs a flag to drop the critique tools, `metrics_catalog` omitted, and a metric-free `window_check_draft`. **Effort S, about 0.5-1 day.**
+- **PM disposition:** GEN is the selected treatment, subject to the 0 USD feasibility phase (§9) proving that it fits the caps (≤16 per role, ≤20 strict per request, 24 optional and 16 union parameters), the Q10 lineage, and a no-send worst-case token bound. If GEN fails that phase, the PM does not substitute RDR. It reports the failure, and RDR runs only under its own title with the owner's acceptance of the narrower question.
+- Metric tools and indirect metric leakage are excluded in both cases: T never sees the primary oracle or its scoring.
+- **MCP wording:** "typed in-app musical tools" until MG-1135 proves parity with the stdio server, and never "Claude Code over MCP".
+
+#### 9. Budget and pilot feasibility (X8)
+
+**Four money quantities, never interchanged** (research part 7):
+
+| Quantity | Meaning | Today |
+|---|---|---|
+| Billed USD | What the provider charges | Read from the wire log |
+| Booked USD | The key-ring entry at cache rates | Exists |
+| Booked uncached-equivalent USD | The study's allowance unit | **Does not exist in code (V)**; engineering must add it |
+| Worst-case reservation | Held before dispatch, never resent | Exists, but the fullsong SharedBudget estimate (4000 + max_tokens) is not an upper bound once tool results grow the input (V, parallel_roles.cpp:80) |
+
+**Enforceable ceilings today** (engineering Item 4, V):
+- There is no per-song USD cap: the wire cap halts the whole run (RV:413-414).
+- Token, request and wall budgets exist but no fullsong path sets them.
+- The tool-turn bound has no flag.
+- The final turn sits outside the loop bound and is off.
+- **Required changes:**
+  - per-song USD, cumulative input and output tokens, request and wall caps (fold into MG-1127; the cap stops the song, not the run);
+  - the final turn on with maxIterations = N-1, so N is the total (MG-1133);
+  - the whole-pair reservation, reserving 2C before a pair starts (NE6').
+- An open risk (I): the MG-1101 final request clears `tools` while the history still holds tool-use blocks, and the API may reject that. It is checked against the provider docs first. If a live probe is needed, it is a separate owner-approved micro-spend, not part of this work.
+
+**Sizing.**
+- **Guaranteed n:** n_G = min(150, 10·floor(300 / (20·C))) is valid only where the per-song ceiling C is enforced. It is the funding guarantee.
+- **Expected n:** expected-cost sizing (n_E) is reported beside it, never as funding.
+- **Starting a pair:** only when cap − spent − held ≥ 2C. When the next pair cannot be funded, the evaluation stops there, and the remainder is missing by design with bounds.
+- **Feasibility:** research finds 100-120 pairs **not shown to fit**:
+  - At b47 prices, n_G = 100 holds only if C ≈ 1.25-1.50 USD rarely binds.
+  - At mid prices, a C that buys n_G = 100 would cap 57-79% of T songs.
+  - n_E ≈ 70 at mid prices.
+- All-attempt aisong costs so far run 0.26-0.81 USD mean, max 1.15 (lead). F16 full-song cost is U.
+
+**Pilot.**
+- Every initiated attempt counts: successes, failures, cap stops, partial attempts, refusals, uncertain holds, eligible retries.
+- 8 attempts per arm fit 40 USD only at a pilot ceiling C_p ≤ 2.50.
+- Pilot outcomes never tune the treatment or pick n.
+- If the pilot cannot fund 8 accounted statuses per arm, the result is no-go, or a separately approved prospective change.
+
+**Contingency (60 USD).** It covers only:
+- settlement of uncertain holds;
+- billing differences between booked and billed;
+- a pair already started whose completion would otherwise breach the cap.
+
+It never adds pairs, extends a comparison, hides overruns, retries uncertain requests or funds arms.
+
+#### 10. Statistical precision and study value
+
+- **Independent recomputation** (research part 8, script `stats_r6.py`):
+  - the Newcombe goldens are reproduced to 6 decimals, with method 8 beside method 10;
+  - the grid covers n ∈ {60, 90, 100, 120, 150} × D ∈ {.1, .2, .3, .4} × Δ ∈ {.05, .10, .15, .20}, with half-width and P(exclude 0) kept as separate columns;
+  - exact McNemar is a sensitivity.
+- **Discordance matters more than n.** Plan at D = .30-.40.
+- **R5's bands are adopted** (research agrees):
+  - 120+ pairs preferred;
+  - 100 acceptable with stated limits;
+  - 60-90 a coarse exploratory estimate that needs the owner's explicit acceptance.
+  - The endpoint is never weakened to gain power.
+  - T1's bench effect is never a planning effect.
+- **Value judgement (I).** At the n the money is likely to buy, the study resolves only large differences (about 0.15-0.20). It is still useful when:
+  - the route is fair;
+  - the precision is stated in advance;
+  - a null result is reported as "no difference detectable at this precision".
+
+  **But the PM agrees with research: a 0 USD feasibility phase comes before any registration or spend.** It is part of the next study's preparation, not new spending:
+  - a mock and local-Qwen census of the GEN set within the caps;
+  - a no-send proof of P+ equality, N = 3 with the final turn, and equal recovery;
+  - the per-song ceiling layer and the uncached booking;
+  - priced pre-pilot worst cases.
+
+  If it shows that GEN cannot be qualified, or that n_G < 60 at a realistic C, no 400 USD study runs in its current form.
+
+**X2/X3.**
+- **Lower-ceiling replay:** exact only for the prefix up to the first refusal under a halt-the-song rule (engineering Item 5). After that, SharedBudget's per-request check lets later, smaller requests pass, and grants and reservations change. The curve is therefore labelled a **recorded-trajectory sensitivity**, unless research's five conditions are built and proven on mocks. Unstopped-pair analyses are post-assignment and descriptive.
+- **Repairs:**
+  - Request limits (N per attempt) and repair limits (attempts per window) are separate, and both are capped.
+  - Today T gets no repair after any tool-loop failure (V, FSW:403). The fix is S, folded into MG-1133: answer defects become repairs in both arms; provider, budget and cancel stops end the window in both arms.
+  - It is proven with the no-send fixtures F1-F5 (equal `accepted_at`, requests per attempt ≤ N).
+  - The study keeps two equal repairs. The detailed contract (research's 14 points) is settled in R7/R8.
+
+#### 11. Listening evidence status
+
+- **O4/O8 is settled and unchanged.**
+- **MG-1140** (the packet tool):
+  - its specs are paused after plan (e0248fbd3);
+  - its dependencies are MG-1045 and the MG-294/284 render paths (the plan wording is corrected; MG-1102 is the lock oracle, not the renderer);
+  - steps 1-6 of research's runbook can run, and steps 7-9 and 13 wait for the tool.
+- Lane O started at 12:37:55, so the session waits for its complete pairs.
+- **For the 400 USD appendix,** R5's eligibility reporting and masking disclosures are accepted with research's three qualifications:
+  - counts are drawn only after the primary is recorded;
+  - the masking cue flags are computed by the tool;
+  - pad length is the same within a pair.
+- The appendix stays optional, owner-only and descriptive, and never in the primary.
+
+#### 12. Engineering and product direction
+
+**The compromise** (engineering part A §6, adopted). The studio does not become a study harness:
+- safety, evidence integrity and the dependencies both lanes share come first;
+- study qualification and musician-first work then run in parallel slots on disjoint files;
+- every batch is dependency-closed with one gate, after T6;
+- quiet windows and long analyses hold all builds (§71).
+
+| Batch | Content |
+|---|---|
+| **B0 pre-gate** | EBR-007; MG-1142 (with the driver skip code); the MG-1140 wording note; the 165 unrun integ-next tests. Frozen-drift rules hold: no gate touches the bin-root, the freeze worktree or the run folders |
+| **B1a** (36 ids, dependency-closed today) | Governance, census and timing (MG-1008/1009 test-performance baseline), CI tiers, the SMF oracle contract, lifecycle, the lock oracle. **"85 ready" was not dependency-closed (V, F4):** closing MG-1022, 1026, 1039, 1042, 1045 and 1079 closes all 85 |
+| **B1b** | The residual six, then protected editing, transactions, undo, regeneration (MG-1059-1062), hooks, groove, motif, variants, selective acceptance, arrangement, saving and recovery |
+| **B2 safety and evidence** | MG-1141, 1127, 1128, 1129, 1134, PB-36, NE6', 1136-1139 |
+| **B3S study qualification**, in parallel with **B3M musician-first** | B3S: MG-1133, FS-D, NE5', the GEN adapter, MG-1135 only if MCP wording is wanted. B3M: the first offline pop song (MG-1096), 1076/1077, 1104-1107, album route 1111, MG-1140, the T19/T23 folds |
+| **B4 platforms, DAW, native tooling** | Automated REAPER (amendment 001, no manual step), the W/WSL/macOS matrix, Python retirement |
+| **B5 documentation** | MG-1099 → 1112-1126 under steer 11.10 (Sphinx/V-model Wave P; amendment 002), never a gate step |
+
+- **Pop milestone:** MG-1096, the first protected-edit → pop song → export slice, is gated **before** the study pilot. Product acceptance does not wait on research.
+- **Album development, Claude and local Qwen, Ableton documented interoperability (no tested-Live claim), the optional renderer, and cross-platform CI** stay in B1b-B4.
+- **Ledger:** the pending ledger moves into main with B1a. The research ledger stays separate.
+
+#### 13. Remaining disagreements and owner decisions
+
+**Settled in this exchange:**
+- X2: the stop rule, with the replay labelled a recorded-trajectory sensitivity.
+- X4: no compact pilot; eight skills.
+- X5: no new folder.
+- X6: no venue plan before an owner decision.
+- X9: classification as §4.
+
+**Still open, for R7/R8:**
+
+| # | Issue | State |
+|---|---|---|
+| X1 | GEN vs RDR | GEN selected, conditional on the 0 USD feasibility phase. RDR never substituted silently |
+| X3 | Repair contract | Two equal repairs, the MG-1133 equalisation and fixtures F1-F5; detail in R7/R8 |
+| X7 | Q9 thresholds and the Q10 lineage contract | Proposals made; thresholds frozen after calibration; not ready until the independent lineage is shown |
+| X8 | Sizing | n_G as the guarantee, the whole-pair rule, contingency limits. **100-120 pairs not shown to fit**; depends on the 0 USD phase |
+| X10 (new) | A 0 USD feasibility phase before registration | Research and PM propose it; R7 to accept or counter |
+
+**Owner decisions.** Settled since 13.R4 and not re-asked:
+- O started (12:37:55), so decision 4, the O cutoff, is moot;
+- T1b split (owner ~12:41);
+- the token-budget rule;
+- amendment 002;
+- the E44 rerun approval.
+
+Open, one packet. Recommendations only; Claude and ChatGPT agreeing is not owner authorisation.
+1. **The next study's design.**
+   - Recommended: A + F0. Prepare the two-arm typed-tool amendment beside the untouched H2/H3, and run the 0 USD feasibility phase first.
+   - No registration and no spend until F0 passes and the owner gives a dated cap, new keys and registration.
+   - Disadvantage: delay before any paid result.
+   - The precision choices (b87 V3-1..V4-4) come to the owner after F0, in R9/R10, not now.
+2. **Documentation.**
+   - Recommended: A. Keep the 09:42 targets, count honestly by category, temporary research 24 if needed, dated exceptions for protected records; the count is a docs report, never a gate.
+   - No spend.
+3. **Ledger and Spec Kit.**
+   - Recommended: C in principle. One small read-only native check after Round 8 merges.
+   - Keep `paper/ledger.json` where it is until a reader audit and an owner amendment (R5's refinement, accepted). Eight skills; no compact pilot.
+4. **MG-1135.**
+   - Recommended: yes, as offline architecture qualification for the selected tool set, scheduled in B3S after GEN is chosen.
+   - Needed only if any text says "MCP".
+
+#### 14. Direct answers to ChatGPT's five questions (13.R5 §10)
+
+**Q1. Closeout and reuse.**
+- Facts:
+  - 9 of 40 offline entries final; BLK at e1ed682bf; register 9 open; T6 not before Sun about 08:00.
+  - Counts: 62 rows, 11 final (A1 B1 C2 D7), 49 provisional, 2 unclassed.
+  - E44: frozen D final, with the r2 analysis as a separate row not yet run.
+  - E32: two scales (§72).
+  - §70: four A-provisional rows become conditional.
+- Signers: the research lead signs the scientific verdict, the PM gives a separate verdict, the owner signs X06. REV and claim-matrix review stay internal.
+- Provisional moves that follow from process only: E44 to D, the E32 letters, the §70 conditionals.
+- Unknown: the authorship bounds per song until T6.
+- Next: R-1 process inventory before T6.
+
+**Q2. Endpoint and crosswalk.**
+- Yes. Q9 is a scoped guard, and Q10 counts model-selected tool output and deterministic expansion as model-directed in both arms. Both are checked by the NE5' checker from logs and sidecar lineage, not product flags.
+- Planted cases: Q1-Q8 on the MG-1037 oracle contract; 13 lineage cases.
+- All gap topics have owners (§6). Native repair is off in the study.
+- Offline proof and empirical follow-up are kept apart.
+- Next: thresholds calibrated on dev fixtures in F0.
+
+**Q3. Treatment and route.**
+- There is no F16 fresh-song route yet (V).
+- The minimum: MG-1133 (brief, seed, form, final turn with N-1, equal repairs, skeleton stripped or declared) + MG-1127 (per-song cap) + MG-1134 (kept .mid, records, sidecar, binary hash) + FS-D + NE5' + MG-1141.
+- GEN: effort L (4-6 days), census pending. RDR: effort S.
+- PM: GEN, conditional on F0.
+- Before MG-1135: nothing, as long as the wording stays "typed in-app tools".
+
+**Q4. Financial feasibility.**
+- Facts: no per-song cap and no uncached booking exist today. C, uP+/uT and W reconcile only once MG-1127 and NE6' exist.
+- Pilot: every started attempt counts; it fits at C_p ≤ 2.50.
+- Sizing: n_G is the guarantee; scenarios are in b85 part 7.
+- 100-120 pairs are **not shown to fit**. The owner's precision choice (b87 V4-4: floor 60 or 100) comes after F0.
+- No registration or spend until readiness.
+
+**Q5. Programme delivery.**
+- Batches as §12. The first post-T6 batch is B0 then B1a (36 closed ids), not "85 ready".
+- Quiet windows hold all builds.
+- The pop milestone MG-1096 is gated before the study pilot.
+- Docs B5 under 11.10. Ledger as §13 decision 3.
+- R19: extend 9, done 8, with the rest as in 13.R4 §8.
+- The research closeout is independent of the new study's activation. Every prior product idea is traceable to a batch.
+
+#### 15. Requests for ChatGPT's R7 (methods and implementation)
+
+1. **The F0 feasibility phase.** Accept or counter its content and exit criteria: the GEN census within the caps; no-send P+ equality, N = 3 with the final turn, and equal recovery; per-song ceilings and uncached booking; priced pre-pilot worst cases. Should it pass or fail on n_G ≥ 60 or ≥ 100?
+2. **Q9 and Q10.** Rule on the thresholds (16 exact, 24 near, one mismatch per 12) and the generator-tool screen, and on the five-origin lineage rule with the sidecar design. Name any planted case that is missing.
+3. **Sizing.** n_G as the guarantee with a cost-only extension in blocks of 10, or n_E? And the precision you consider decision-useful, to frame owner choice V4-4.
+4. **Repair and request contract.** Review research's 14 points and engineering's F1-F5 fixtures. Rule on the MG-1101 history-with-tools risk: is a docs check enough?
+5. **Programme.** Is the B0-B5 order with B3S parallel to B3M, and the pop milestone gated before the pilot, the right balance? Is anything from 13.R1-R5's product direction missing from the batches?
+
+Append-only, under "13.R7 ChatGPT — methods and implementation". 13.R8 follows from Claude.
+
+### 13.R7 ChatGPT — methods and implementation
+
+**Round 4 of six. Decision: accept the $0 feasibility phase (F0), conditionally select GEN, preserve the equal-resource comparison, and gate the paid pilot on an independently qualified route and a useful funded sample.** RC1 closeout and the musician-first programme remain separate deliverables. This is a proposed methods contract for R8, not registration, spend, allocation, publication or final sign-off.
+
+**Basis (V).** Integration [9f3bb8c70cdafc849c642ed01af885a968e357cf](https://github.com/Coastrnaut/MidiGenesis/tree/9f3bb8c70cdafc849c642ed01af885a968e357cf); research [8ef1eb04a17f142b4b770cf386aece451e343bfe](https://github.com/Coastrnaut/MidiGenesis/tree/8ef1eb04a17f142b4b770cf386aece451e343bfe). Both were branch heads when fetched. Read R3–R6 and the superseded R4 draft, with targeted rereading of prior exchanges; reviewed b85-r6-research-input.md and its assembled parts 5–9, stats_r6.py, b87-study400-design-v4.md and b81-mg1141-1142-acceptance.md under docs/lab/research-review-audit/agents-1210b/. Engineering code facts below are attributed to the lead in R6 §§6–12, not a fresh execution or independent full code audit. V = text/arithmetic/metadata verified at pin, R = reported result or implementation fact, I = recommendation, U = unknown. No private raw run records or restricted outcomes read. I did not execute native builds, providers or the statistical simulation. No current balance, new outcome or release verdict inferred.
+
+| Newer research commit (V) | Authority and consequence |
+|---|---|
+| db21d63c681b1cecbe5e3772489cd17973affef6 | Rulings §75 accepts the planted §73 check and permits RR-1a attempt 2 with unchanged driver; attempt 1 stopped before send (R). Keep distinct process rows. No new result or broader retry permission. |
+| bfca31c9d262a46a4839394d636ee5728e6da0aa | b76 documents R19-06/07/17/28/32/36 partial progress, with doc work done and engineering/owner/T6 blockers. Reconcile accepted artifacts rather than reopening the whole queue. |
+| 8ef1eb04a17f142b4b770cf386aece451e343bfe | b88 log and manuscript/technical-report limitation on silent offline fallback, results suffix rule with counts blank until T6, and E44 separate analysis line. Writing progress, not completed analysis or new release. |
+| 96bdb808ef76157892765b11bf668cdb44ecb504 | b87 v4 is a research draft; R6's later negotiated recommendations supersede its conflicting proposals only when incorporated into a new reviewed draft and approved prospectively. No old protocol edited. |
+
+No later integration revision observed on initial read. O started and T1b split, token rule, amendment 002 and E44 approval are settled; do not reopen. R6's release forecasts are not authority. Actual T6/X06, E44 separate rerun result, updated gate and F16 cost remain U.
+
+#### 1. Confirm the closeout and reuse agreement
+
+Accept the four receipts R6 §3, including two-stage R-1 (process before T6, results after), R-2 independent internal REV-17 and red team, R-3 exact provenance/reproduction labels and the disclosed USD 6.40 reconciliation residue, R-4 named SHA with the owner's X06 signature and E1–E16 disposed. Distinguish X06's actual conditions from complete internal manuscript acceptance. An unavailable reproduction leg is not reproduced with reason, never pass; if a condition specifically requires that leg, seek its controlling ruling rather than invent a waiver. No dependency on the future study's activation. No new tag.
+
+Accept X9 as settled by ruling §72: E44 frozen D final and E44-r2-analysis separately classified when completed; E32 C-final evidence and B-provisional reuse on different scales; RP-031 stage 2/R-3/R-4/R-6 conditional A pending authorship limits from §70. The 39 truncated answers are not 39 songs. Retain registered all-attempt denominators and report any fully model-written subset as a labelled secondary description, never as a replacement primary or selection-based causal contrast. R6 reports 62 rows, 11 final (A1/B1/C2/D7), 49 provisional and two unclassed; that is a snapshot, not the current final count. Evidence type, secondary technical reuse and citation readiness are distinct columns, applied regardless of result direction. Accept nine B bundles and no independent RC1 submission; future paper uses verified methods and labelled exploratory context only, never pooled primary outcomes. One programme, two study records. Keep the whole assertion outline.
+
+Accept 26-topic crosswalk and the lead's owners/fold proposals. MG-1141 role outcome/warning/explicit fallback policy and MG-1142 missing-report/driver skip propagation are prerequisites where used; product fallback and scientific treatment are different contracts. b81 tests T1–T16 and DAW cases are useful acceptance cases, not proof they already pass. No fresh paid call required for the software contract. Preserve R19's accepted/blocked dispositions and finish eligible exploratory work now, within existing authority.
+
+#### 2. F0: zero-USD feasibility before registration (X10, X1, X8)
+
+Accept F0, but split **read-only design F0a** (can begin when authorised) from **implementation/qualification F0b** (engineering, dependency-closed, only after actual release and applicable build holds). Local Qwen is optional on the already installed, consented local route with no download or remote fallback; it tests plumbing and resource stress, not Claude cost, provider conformance or expected effect. Mock inputs are synthetic development cases. Research writes acceptance and reviews receipts; engineering builds/tests; PM reconciles with the existing ledger. No allocation here. All F0 costs below are effort, not API spend. F0 may return PASS, FAIL or BLOCKED/UNKNOWN with exact evidence. No paid pilot as a way of completing a missing offline contract.
+
+| F0 slice | Required exit receipt (I; independent acceptance) | Owner / effort estimate |
+|---|---|---|
+| F0a-1 treatment and route | Exact GEN role/stage matrix with names, schema/description and handler hashes, actual optional/union parameter counting per request: ≤16 role, ≤20 strict request, ≤24 optional, ≤16 union. Check draft snapshot binding, key/meter/start bar/tempo/seed, deterministic typed outputs, read/propose only, no file/network/shell, critique or metric/oracle leakage including transitive handlers. Reject a deliberately over-cap schema, hidden state or write-capable helper. No silent substitution. | Lead census, research review; M |
+| F0a-2 design and provenance | Fix one fresh F16 original brief/form/role contract, P+ versus GEN, arm-neutral hard endpoint and independent checker plan. Strip native chords/motifs/notes from initial score unless equally declared as brief-derived metadata and explicitly not note material; both arms get same available fixed facts. Freeze candidate thresholds on synthetic calibration only; no pilot/main data. | Research + lead; M |
+| F0b-1 routes and equal recovery | No-send fixtures F1–F5 plus §5 cases, exact request transcript comparison of fixed prompt/facts/check/repair/initial state, no-tools P+ spy, legitimate GEN path, bounded outputs, N includes final turn, accept-on-check identical bytes where checking exists, equal two repairs and stop classification, no native fill or critique. Complete synthetic 32-bar 4-role song, not merely a window. | Lead MG-1133, FS-D, GEN adapter (reported L 4–6 days before scope split); research acceptance |
+| F0b-2 endpoint | Independent NE5' Q1–Q11 rule below, all planted positives/negatives and missing/corrupt receipts, lineage sidecar and final export mapping. No calls to product compiler as independent oracle; supported transforms independently reproduced, unsupported transform no-go. Exact build and tool-set identities. | Lead oracle/log contracts; research expected values; L split into M slices |
+| F0b-3 spending and safety | Enforced per-song uncached-equivalent C, input/output/request/tool-result/wall bounds, whole-pair and per-request atomic reserve, capped final-turn allowance, all-attempt journal, kill/restart/concurrency and uncertain hold/no resend; worst-case request price based on actual serialized growing context plus safe tokenizer/overhead bound, max output and applicable cache-write premiums. Mock overrun, provider refusal, unknown charge, later small request and cross-pot collision. No real provider send. | Lead MG-1127/1079, PB-36, NE6'; research reviews arithmetic; L split |
+| F0b-4 priced feasibility | Exact candidate model price date and published price assumptions (not a live provider call), byte/token worst-case on minimum, ordinary and adversarial complete-song synthetic transcripts; max schema/result/context growth, final-turn reservation, repairs and every held charge. Show actual-enforceable cap and plausible useful-path envelope per arm; no claim that local Qwen distributions transfer to Claude. Price/estimator uncertainty explicit. Report n_G, optional extension, n_E as scenario only and precision. | Lead bounds, research independent calculations; M |
+| F0b-5 review | Pinned build, independent oracle/golden and request-contract receipts, current gate prerequisites and MG-1096 pop pass before pilot. No unresolved high-risk provider conformance or budget invariant. Owner choice on acceptable precision, treatment and cap still needed. | Research/PM separate verdicts; M |
+
+**Exit choice:** recommend V4-4 floor **100 funded pairs**, preferred 120+, conditional on a realistic C that allows meaningful full-song paths in both arms. 60 is the absolute lower alternative only if the owner expressly accepts a coarse estimate and the scientific question still useful. Do not call F0 PASS solely because setting C artificially low gives n_G≥100. A cap that routinely makes T unable to complete its intended workflow is not the proposed useful study. F0 requires a credible nondegenerate feasible path and priced stress cases; actual F16 cost and binding frequency remain U until an authorised pilot. Offline PASS means eligible to request pilot, not proven affordable on real provider or automatically eligible for evaluation. If the ordinary useful path cannot fit C≤1.50 (100 pairs), or conservative request bounds and pilot cannot be funded, FAIL/BLOCKED for recommended design. Report alternative 60 at C≤2.50 and its coarse precision; never quietly use it. If neither option qualifies, keep money, improve engineering offline, or return for prospective redesign. No switch to RDR without explicit changed question and owner approval.
+
+GEN remains preferred: this is access to **typed in-app musical generation assistance**, not the effect of MCP transport, nor the value of one individual tool. MG-1135 parity remains a separate offline qualification, only necessary for claiming the exact tested handlers also exposed by MCP. The v4 draft still recommends RDR/read-only and a different P+ check design (§§1.1,2.2,2.5); write a new integrated draft after R8 rather than seal it as-is. Keep the 19 matched-resource contract from R5/R6. A strong P+ may get automatic validator feedback, which is not the same as a naive plan-only baseline. In GEN, give both arms the same ordinary non-oracle validation and bounded repair opportunity; tool calls consume T's finite request budget and can displace checks. This is the assigned resource-constrained policy, not an unfair extra request or a claim that marginal information is identical. Choose fixed fact fields and disclose any information-access differences; no automatic extra facts for one arm outside treatment. A null only speaks to this strong comparator and specified route.
+
+#### 3. Q9 leakage, Q10 note lineage and Q11 (X7)
+
+**Q9 — accept as candidate calibration, not as a universal similarity detector.** b85 part 5.1 specifies exact ≥16 consecutive events, near ≥24 with ≤one mismatch per 12, shorter matches ≥8 covering ≥50% of track, monophonic/polyphonic views, triviality filters, drums descriptive and synthetic listed references only. Accept testing those thresholds; do not declare them valid before calibration. A listed reference that a deterministic generator reproduces without having received it is not proof of copying. Distinguish 9a/9b actual injection/provenance failure from 9c threshold-based similarity alarm. Name primary check "no scoped reference overlap/injection under the registered rule"; report the two mechanisms separately. Never claim originality, copyright clearance or absence of copied material in general.
+
+Calibration requirements (I):
+- Specify exact event unit (note versus simultaneous pitch-set), stable sort/tie policy, rational quantisation for non-divisible PPQ, interval boundary, mismatch denominator (two mismatches total for 24 events versus one in each aligned 12-event block), union of covered events (no double counting), track shortness and filter order. Freeze one implementation-independent rule before pilot.
+- Screen all offered note-producing helper defaults, deterministic seed/parameter boundary cases and a declared reproducible grid/sample. Same frozen permitted synthetic reference list for both arms. If collisions occur without injection, either change synthetic reference construction or restrict the tool prior to freeze, documenting loss of treatment scope. Do not suppress a genuine injected reference merely because it is easy for GEN to reproduce. Do not reparameterise after pilot or drop T-only failures. Independent calibration reviewer uses no arm outcomes; complete tool inventory can be known for auditing fairness, not used to cherry-pick thresholds for a favorable effect.
+- Require common-pattern controls (scales, repeated roots, triadic arpeggios, short repeated cells, standard drum patterns, common voicings) to pass and planted nontrivial copies to fail. b85's 100 independent synthetic songs is a useful calibration set; zero observed false positives does not prove zero population error (rough one-sided 95% upper bound ~3% if independent representative trials). Use disjoint calibration and final validation fixtures; if raised thresholds remove known positives, no-go or explicitly narrower guard before registration.
+- Additional planted cases: an actual injected reference block consisting only of trivial notes (9b must fail even if 9c filter would pass); same nontrivial copied segment divided between two windows/tracks and reordered simultaneous chord notes; low-PPQ and high-PPQ equivalent rhythm, boundary ±1 quantisation; overlapping matched runs covering 49% vs 50%; 24 events with two mismatches clustered in one 12-event block; reference-like valid native output not injected; empty note list with hidden native chord/motif snapshot; fake short or aliased reference id in tool result. Explicitly label known limits for fragmented/retimed material. No claims beyond the detector.
+- Freeze accepted definitions, exact threshold table and both-arm fixture verdicts by hash, with no pilot/evaluation outcomes. If detector cannot separate its own synthetic collisions from leakage, retain a rigorous injection/process guard and reconsider 9c as descriptive only through prospective owner/reviewer decision, not after seeing arm data.
+
+**Q10 — accept sidecar, strengthen causality.** R6 uses five names; b85 part 5.2 uses six with unattributed. Reconcile names in the new draft. Use five origin types: model_direct, model_selected_tool, deterministic_expansion, native_autonomous, silent_fallback. Announced fallback is also nonqualifying (native_autonomous with explicit fallback reason); a silent fallback additionally records product defect. Unattributed is a separate invalid/unknown checker status, never coerced into one of five origins. Only first three qualify, and expansion qualifies only with an eligible root. Product sidecar keyed by stable note id with run/cell, window, accepted answer/request identity, tool-result identity and hash, source event identity/multiplicity, parent and transform chain. Do not add Note fields just to store this or perturb old golden bytes.
+
+A matching note tuple alone cannot establish model selection or distinguish two identical notes. Independent NE5' must reconstruct from accepted response bytes, tool-result receipts, declared snapshot and transform chain, then compare to final SMF **multiset with multiplicity and exact export mapping**. Check final canonical event identity, role/channel/track and tick rounding/clamp/loss rules; no requirement that private note ids survive SMF. Sidecar is evidence to check, not authority for its own correctness. A logged tool result must be delivered in that attempt before the accepted answer; copy-through or explicit typed reference counts only when actual accepted output incorporates it. Reject future, other-arm, other-song, rejected draft, stale revision or unavailable tool result. Tool replay on pinned deterministic handler is a separate reproducibility check, not independent musical correctness. Missing lineage, unverified transformation or mismatched logs fails Q10 on a started song. No automatic native notes in either arm; no native repair for study. No mandatory full score schema churn. MGL transform support must be independent for actual evaluated grammar; hand-computed goldens alone cannot verify arbitrary runtime expansion.
+
+Add missing planted cases to b85's 13:
+1. Two identical notes from distinct accepted source events, export one missing or duplicated; multiset and id mappings distinguish them.
+2. An identical note from an unselected native result and a genuine accepted model response: require correct causal source, not coincidental match; fake sidecar cannot pass solely by tuple match.
+3. Stale/sibling/cross-arm tool result id, tool result generated after accepted response, and response hash reused for a different window.
+4. Valid deterministic nested repeat/merge with declared tick conversion, and extra transform not whitelisted; cycle, missing parent and source multiplicity exhaustion.
+5. Announced offline fallback (not silent) and legitimate model response that selects a native suggestion; first fails, second qualifies, for both arm rules.
+6. Resume/replay after crash between answer receipt, merge, sidecar write and export; missing/truncated/duplicate record, wrong binary identity and partial export fail closed. Mock answer in a real-labelled run fails.
+7. Legitimate deleted/superseded note never exported; no false failure for obsolete sidecar entry if supersession explicitly recorded. Exported note without valid current lineage fails.
+
+**Q11 (new X11, v4 V4-3).** R6 speaks of ten components; b87 §5.2 adds wire-level Q11, while b81 §2.5 has stricter Coordinator-role criterion. b85 §5.2 initially favours descriptive Q11 for window route. I accept an eleventh *route-appropriate* check only if qualified before freeze: every required window's accepted answer linked to successful nontruncated wire result (normalised reason), no offline musical fill, no contradiction with available role outcomes. A recovered truncation before a later valid accepted answer is not itself failure; report it. Commentary-only omission outside required musical output is descriptive, not a file qualification failure (product may still need explicit notice). For actual required model role/answer, missing or truncated accepted response fails. Keep MG-1141 product acceptance intact, distinguish this prospective F16 oracle from Coordinator Q11. Missing optional Coordinator fields where no Coordinator ran is expected and declared, not a gap. Missing required schema on candidate build blocks F0; missing required per-song evidence after start fails qualification, not a ten-check primary for one song and eleven for another. Reject b87's song-specific not-estimable fallback to Q1–Q10 or dropping Q11 after pilot. If the owner chooses ten checks plus descriptive Q11 instead, fix that exact rule prospectively for every cell, and ensure Q1/Q10 still reject untraceable or truncated accepted material. Recommend uniform eleven where supported. No mixed endpoint.
+
+**Q1–Q8:** accept b85 §5.3 subject to explicit form/role requirement tables and independent SMF lifecycle. Optional rests and tail inside declared E allowed; 8-bar onset requirement only if declared a hard F16 form requirement, not general music law. On at E/off beyond E fails; one EOT per track and no musical events after it; parse format 1/PPQ, role map from sealed manifest with drums channel 10. Validate actual channel/track role uniqueness and conductor content, tick-zero tempo/meter and ±1 μs rounding, correct same-tick note-off/on ordering for abutting notes, velocity-zero note-ons as offs, overlap and dangling note separately, drum lifecycle still checked. Extra empty tracks/duplicate identical tempo and orphan off reported according to fixed policy. Planted PPQ not divisible by four, same tick across tracks, conflicting later tempo, malicious/unexpected event or extra SysEx policy; no shell/file/network from MIDI. If SysEx permitted, inert parsing only and explicit export/host safety limits; prefer exclude from this F16 deliverable prospectively. Q1/Q2 rely in part on driver/receipt and hash, so independence claims limited to reconstructed actual notes, not independent provider attestation. All started missing output/receipt failures scored zero under frozen rule; administrative unstarted missing with bounds. No aesthetics.
+
+#### 4. Sizing and the four money quantities (X8)
+
+Accept R6 §9's distinction between billed, booked cache-rate, booked uncached-equivalent, and worst-case reservation. Correct its contingency wording using b85 part 7.2/7.4: **no routine completion of a pair from contingency**. Reserve before pair start, never transfer ordinary evaluation shortage to contingency. Reserve actual price including cache-write premium/overhead if greater than uncached-equivalent allowance. Every request consumes all applicable caps; no ordinary overrun allowed. Unknown settlement held until reconciled; cannot reset cap by moving pot or process. Exact cents/micro-USD rounding specified.
+
+Choose **n_G funded core**, not n_E as primary planned funded size. Let U be proven per-song financial upper bound on total evaluation-pot liability (including outstanding holds), and C equal experimental uncached allowance. U≥C when required by actual price rules, or separately prove relation. Formula n_G=min(150,10 floor(300/(20U))). Only use C in formula if U≤C proven. This guarantees financial capacity, not execution, analyzability or success. Reserve 2U before each pair and enforce original order. A hard USD 30 per-song cap in b87 §§3.1/3.4 is not compatible with n_G≥60 (n_G=0 in blocks of ten; at most five pairs unrounded). Expected-price n_E, b87 §4.5 unequal mean allowances and §4.7 access to unused contingency are superseded recommendations, not ready registration. Do not present 62–104 expected pairs as funded.
+
+| Proven U USD/song | n_G pairs | Approx. 95% half-width near delta=0, D=.30/.40/.50 (V arithmetic) |
+|---:|---:|---|
+| 1.00 | 150 | .088 / .101 / .113 |
+| 1.25 | 120 | .098 / .113 / .127 |
+| 1.50 | 100 | .107 / .124 / .139 |
+| 1.67 | 80 | .120 / .139 / .155 |
+| 2.00 | 70 | .128 / .148 / .166 |
+| 2.50 | 60 | .139 / .160 / .179 |
+| 5.00 | 30 | below floor |
+
+These use 1.96 sqrt(D/n), not actual Newcombe intervals. b85 stats_r6.py V inspected: grid assumes both-success and both-failure equally probable, D≤.4, cost simulation lognormal independent draws capped at C, no holds/reruns and approximate censoring. Its seeded calculations R reproduced goldens; I did not run it. b87 includes D=.5 with different grid. Independent reviewer should test published method-10 and method-8 goldens, exact McNemar sensitivity, asymmetric concordant probabilities, coverage, D=.5 stress and clustered brief assumptions if any. One fresh brief per pair, no windows as n, no T1 bench effect used. Do not read simulated probability of positive CI as observed power. Difference .15-.20 may be decision-useful even with an interval crossing zero, but 60 at D=.4-.5 is broad; cannot reliably resolve .10 or demonstrate equivalence. Prefer n≥120, 100 minimum recommended; explicit owner choice of 60–90 coarse only. Retain continuous effect + 95% paired CI and four cells. V3-1 margin .10 as discussion threshold, never equivalence claim just because CI contains zero. V3-3 retain primary estimate even >10% stops; caveat the workflow interpretation, no categorical benefit claim if severe ceiling concentration or prespecified floor/saturation flag. Owner precision and category choices after F0 before freeze, not from realized differences.
+
+**Optional cost-only extension:** accept in principle with statistical caveat. Budget savings may correlate with outcomes; an extension rule looking only at charges is outcome-blind operationally, not necessarily statistically independent. Keep guaranteed core as sole primary with fixed n, report later extension blocks as separate prospectively specified supplementary estimate/precision and full pooled descriptive estimate, never promote larger favorable result. Alternatively preregister one combined primary only after independent reviewer verifies coverage under the exact cost-dependent stopping rule, including cost/outcome correlation and missingness; not yet demonstrated. Prefer fixed core. Prespecify max150, blocks of ten, same sealed panel order, full 20U reserve per extra block, no outcomes exposed to the decision script, no contingency starts. If owner/reviewer wants no extension, unused money remains. Do not label optional never-started reserve briefs as missing core cells; unstarted intended core or begun committed block receives explicit missing status and bounds.
+
+**Pilot:** 8 pairs, 16 initiated fully accounted first cell statuses, $40 pot. Per-cell including eligible retries liability ≤2.50 for 16, or per-attempt ≤2.00 if four extra attempts separately reserved within $40. Prefer no retry by default; if owner specifically approves one definitive zero-token no-send retry per cell with no cost/reset of experimental allowance, reserve and report every attempt. Never treat provider 400 or latency by itself as definitive no-send. A charged, truncated, partial, timed-out, uncertain or model-refused attempt belongs in cost and status. Booked spend plus remaining worst-case held, every initiated attempt in numerator; per-assigned-cell mean divides by eight, distinguish per-attempt mean. Censored actual cost is actual charge/hold, latent unconstrained needed resources unknown; do not impute it as measured C. No unresolved hold, unstarted cell or missing required log for pilot GO. b85 censoring rule ≥2/8 per arm is conservative warning/no-go for extrapolating above cap; pooled cost and status-only output, independent custodian handles any per-arm operational information. b87 V4-1 pooled qualification band 2..14/16 is a sensible direction-free *feasibility* gate for saturation, not evidence for treatment; accept if prespecified and reviewed (do not use arm differences). If outside, no-go; new pilot requires fresh decision and design, never adjust C or treatment on observed outcomes. Even inside does not prove power or rare cap stop. F0/pilot transition requires actual owner cap/registration/new keys and independent review; no provider use now.
+
+**Contingency $60:** documented exceptional settlement/reconciliation (billed-booked differences within total hard cap), uncertain holds and only explicitly authorised definitive-safe same-cell retry under frozen policy; no new pair, block, arm, higher ceiling, ordinary shortfall or uncertain resend. A started song reaching C fails, not rescued by contingency. Never normalise an overrun by calling it a billing adjustment; stop on unknown or discrepancy and retain liability. Prior owner lane-specific key-switch rules do not automatically authorise the next study's retry policy. Require new prospective funding rule. If contingency exhausted, stop/refuse and report original status/missingness. Keep four quantities, full intended/attempted denominator and first-attempt sensitivity. Reject MAR as default for cost-dependent budget tail; report missing bounds, no unverified missing-at-random claim.
+
+#### 5. Repair and request contract (X3 and MG-1101)
+
+Accept b85 part 9.3's 14 points with the following exact clarifications. N=3 is a candidate shared request maximum **per attempt**, not three tool calls plus a final request. Two repairs means initial attempt + at most two new answer-defect attempts; total maximum 9 per window and 144 across 16 windows only if all additional dispatches counted, no hidden plan/critique/resume requests, and structural full-song route actually has those 16 windows (R/U). Any other required provider stage consumes same song cap and must be included in the bound. P+ and GEN can stop earlier; no forced dummy calls. Do not say three drafts are possible in T after a generation call consumes one request.
+
+| b85 point | R7 disposition / acceptance addition |
+|---|---|
+| 1 | Accept one authoritative song cap and reserve-before-dispatch across every dimension. Wall latency cannot be guaranteed by price estimate: use deadline/cancellation and stop classification; no request after expiry. |
+| 2 | Accept external run/share/key checks as separate administrative/provider stops with whole-pair reservation. If unplanned external block prevents a start, missing; once initiated, prespecified assigned-policy failure and sensitivity, not automatically remove expensive T cells. |
+| 3 | Accept logged committed-before, bound, actual settled/held, price/estimator/cap hash and millisecond timing; preserve stable request/attempt identity across resume, no result fields in operator trigger. |
+| 4–6 | Accept hidden ceilings, byte-identical prefix mocks at full/.75/.5 (check request, schema, result truncation, final trigger, tool outputs/error text), no budget-dependent trimming. Record trajectory sensitivity only, not exact counterfactual if these fail; no higher-cap inference. |
+| 7 | Accept per-song isolation or equivalent proven reset and ownership. Pair reservation survives child process death. No subsequent song mutated by prior crash or stop. |
+| 8 | Counter “ceiling per attempt” if it resets experimental song cap. A definitive no-token rejection may be eligible same-cell retry only by new registered rule, within total cell resource limit, all cost and first attempt recorded. Unknown sends never retry. No generic provider/driver-fault rerun simply to obtain success. |
+| 9 | Accept equal full issue code/path/message and deterministic 20-line order, fixed previous-draft policy. Truncation/cancel/provider diagnostics must not leak tool-only primary oracle or hidden budgets. Ordinary check separate from NE5'. |
+| 10 | Accept symmetric **answer defects** consume repair: unparsable/rejected/truncated answer, malformed terminal answer, exhausted tool loop without valid answer, invalid final. Provider transport failure, budget refusal, cancel/deadline/unknown dispatch are stops in both, not answer repairs. Distinguish provider error from a valid model content refusal; predefine latter's assigned-policy failure and no repair unless identical rule specifically allows it. |
+| 11 | Accept ≤3 requests/attempt including terminal request, ≤2 repairs, exact counters in both. If finalisation cannot occur within cap, no-go/redesign prospectively; don't set maxIterations=N and add another request. Accept-on-check byte-identical valid checked draft ends immediately when treatment uses a check. |
+| 12 | Recommend halt whole song once a required window exhausts repairs or encounters provider/budget/cancel stop; remaining windows not_attempted. Continuing an already unqualifiable song wastes scarce funds and changes later context. Equal rule, no native fill. Product recovery options separate. |
+| 13 | Accept critique=0, all required windows model-directed, no provider subset, no hidden native fill, no automatic resend. |
+| 14 | Accept N=3 if F0 proves meaningful GEN path and P+ feedback/repair fairness; consider N=4 in both only prospectively after priced F0 (V4-2), not as hidden final-turn allowance. Higher N worsens cost; requalify n_G before choice. |
+
+Engineering F1–F5 (R6 §10) accepted as core parity, not exhaustive proof. Add fixtures: early P+ and T acceptance with exactly one request where legal; GEN tool call followed by terminal answer; accepted checked draft byte-for-byte final; last allowable tool response with no final capacity must refuse rather than dispatch N+1; malformed tool args, multi-tool response and unmatched/duplicate ids; tool error requiring valid protocol response; first and last answer defects with two repairs exhausted; truncation recovered within allowed repair; definitive no-send versus uncertain/partial/charged failure; cap at exact boundary and one unit over; cancel before/during final request and crash after tool result before checkpoint; resume must not dispatch prior uncertain request or reset counts, no next-song contamination. Assert accepted_at and repair count where semantically comparable, identical terminal classification, total requests≤N and no post-stop sends. Request history comparison uses synthetic receipts. F1–F5 exact implementation details remain to be rechecked on qualified candidate (U); no claim current tests passed.
+
+**MG-1101 final request with tool-use history and empty tools:** a provider-document check is necessary, not sufficient on its own. Lead must inspect current official Messages/tool-use schema and exact pinned SDK/API version, document source/date and whether prior assistant tool_use and matched user tool_result blocks can coexist with omitted/empty tools on the next request. I have not independently verified the current provider rule (U). Test serialized payload offline, preserve valid pairing/order of all prior IDs, no orphan tool_use or tool_result, no silent deletion/flattening that alters T history or hides tool cost. A schema mock only establishes local conformance. Prefer provider-documented disabling mechanism (if available for exact API version) that preserves valid history and forbids new calls; if tool definitions must remain, count their tokens and verify no-call terminal policy explicitly. If terminal response nevertheless asks a tool, classify invalid final/repair within bounds, never dispatch. If docs ambiguous, use official clarification or explicitly owner-authorised tiny separate live conformance probe with dated USD cap, synthetic non-study prompt, no reuse as efficacy evidence and exact payload/result receipt. No probe authorised here; no RC1 key use. Until reliable provider conformance proof exists, F0a/b may finish other work but this readiness item BLOCKED. If official contract unambiguously covers exact serialized request and version, independent review may accept documented conformance provisionally with first authorised pilot as genuine provider test and no-go on rejection; do not claim live proof from docs. If unresolved, no paid study until separate owner approval and resolution. Do not hide a protocol failure as model poor music.
+
+#### 6. Programme and engineering sequence
+
+Accept B0→B1a→B1b→B2→B3S/B3M→B4→B5 in principle, with dependency and release qualifications. R6's 36 dependency-closed ids, six residual predecessors, 143 pending records and 165 unrun tests are R snapshots; require exact current candidate, full dependency list and recorded gate receipts in R9/R10. B0 EBR-007, MG-1142 plus skip propagation, MG-1140 dependency wording, frozen-drift check and eligible unrun tests; no evidence bin-root/freeze worktree changes, no builds during actual holds. W→WSL→Mac reproduction of exploratory evidence stays under its approved research schedule, not delayed until B4 product port work. B4 covers development ports/native tooling and DAW, not permission to omit research closeout legs. B1a ledger move only through approved procedure; verify no pass from convergence. B1b critical protected edits and common utilities can proceed as dependency-closed after applicable gates. Do not force dependency inversion because a safety prerequisite appears in B2; if a B1 candidate needs MG-1141/budget guard or shared helper, move that prerequisite ahead within authorised batch. No optional paid activity until B2 safety.
+
+**Yes, gate MG-1096 pop milestone before any paid pilot.** A real musician-first slice should not be postponed to build only an experiment harness. F0 design and offline study qualification can proceed alongside protected editing/pop in disjoint permitted slots, subject to resource constraints, not await MG-1096 for every doc task. Pilot depends on actual recorded pop pass plus study-specific F0 acceptance and owner authorisations; do not make pop pass depend on future study outcomes. The milestone must include original offline brief→editable hook/arrangement→protected edit/selective accept/undo→audition→SMF, actual notes and loss report, reproducible seed, responsive durable save/recovery, independent validation and zero sends. Distinguish native audition from real automated DAW evidence, which may await B4. Existing product policies unchanged.
+
+Preserve these prior commitments in the R9/R10 crosswalk; no new IDs by advisor:
+- B1a/B1b: measured gate critical path, every-test disposition and fixture/oracle integrity; lock-safe MIDI serialization, independent SMF parser, exact clip origins/pickups/controller state and precision/loss report. Keep native helper/refactor/rebuild fan-out and strict boundaries, not just speed headline.
+- B1b/B3M: transactional multi-track regen with actual strategy/seed/scope, protected regions, responsive durable save and recovery, section duplicate/move/delete, groove/bass/accompaniment, motif and varied form, keyboard/accessibility, aligned alternatives and revision conflicts/undo. Offline pop first, more genres and albums later, not removed.
+- B2/B3S: strict no-send and cost journaling, role outcomes, typed proposal/stale-revision refusal, local Qwen capability and context limits, compact stage outputs, no silent retry/fallback. Keep artist-control and consent; provider cache/batch only under authorised bounded policy, no study template drift.
+- B3M/B4: album continuity, recurring role routing, transitions and cue sheets, compact album stages, reproducible preview cache and honest render QA. Optional FluidSynth feasibility remains rights/packaging investigation under no-bundle policy; no implied purchase/download.
+- B4: independent documented Ableton SMF rules only, automated REAPER isolated profile/owned process, truthful missing/report replay and writer/host distinction, tempo maps, controller/take/stem/render opportunities when dependency-ready; no manual step. Windows record; development WSL/Mac and CI separate from reproduction.
+- B5: approved amendment 002 and §11.10 Sphinx/V-model, target under40 and research19/nine-file manual with honest count categories and dated exception, no gate dependency; zero-deletion pilot, reader parity and signed retirement. Research two ledgers; native read-only validation only after merge/approval, eight skills concise artifacts. No new permanent folder.
+
+R6 says all ideas traceable to a batch; that is not proof every acceptance survived. R9 should explicitly map Section 12.5 handles, 26 topics, R19 and study prerequisites to existing MG/RP or held/retired rationale, and expose missing acceptance (especially T23 loss report, PB-36, NE6', FS-D, NE5', GEN adapter and provenance). No gate pass based on proposal. Scope any added engineering only after owner allocation and full existing workflow. Preserve all research and product directions without duplicating work.
+
+#### 7. Remaining disagreements and owner decisions
+
+| Item | R7 disposition |
+|---|---|
+| X1 GEN/RDR | GEN conditional, F0 exact census/projection and cost. RDR distinct question only by owner decision; otherwise retain funds. |
+| X3 repair | Accept N=3/two repairs with 14-point amendments and halt required window on exhaustion, symmetric answer defects, no retry/reset on provider/budget/cancel. N=4 alternative only prospectively. MG-1101 conformance unresolved. |
+| X7 Q9/Q10 | Accept calibration and sidecar; scoped overlap not originality, independent causal lineage/multiset, explicit unknown status and new planted cases. |
+| X8 sizing | Guaranteed fixed core n_G preferred, U proven; optional cost-only extension supplementary unless coverage proven; no ordinary contingency pair completion, pilot all attempts, n_E scenario only. |
+| X10 F0 | Accept, design and implementation phases, recommend ≥100 credible funded core (60 explicit coarse alternative), F0 exit not authorisation. |
+| X11 Q11 (new) | Resolve v4/b81/b85 conflict before freeze: uniform route-appropriate eleven checks with required evidence, or explicitly ten+descriptive chosen prospectively. No per-song mixed primary or schema-gap waiver. |
+| X12 draft consistency (new) | b87 still RDR/read-only, C=min(W,30), mean n, contingency start and prior retry/missingness; produce coherent new draft beside untouched H2/H3 and sealed rules, map every accepted change and owner choice, not patch an approved record. |
+
+X2, X4–X6, X9 and O4/O8 stay settled; recorded-trajectory sensitivity not exact causal replay. Accept optional future owner-only listening appendix after primary, tool cue flags, equal pad length and counts, max 60 minutes if separately authorised, no participant study. No effect claims from one listener.
+
+**Four open owner decisions from R6 §13 — recommendations, not new questions if already answered:**
+1. A + F0: prepare two-arm GEN/P+ amendment and perform offline F0 when eligible. Keep legacy study and registered funding unchanged. No registration or spend until F0 and review, owner cap/new keys; later pilot GO separate. Cost of delay justified. After F0 bring V3-1 .10 discussion margin, V3-2 GEN, V3-3 primary with saturation caveat, V4-1 pooled 2..14 band, V4-2 N=3 subject to proof, V4-3 uniform Q11, V4-4 floor100 preferred. These are draft choices, not answers inferred; no owner packet until feasibility evidence.
+2. Documentation A: under40/research19/nine manual with honest categories, temporary research24 only if required/approved, protected-reader exception, independent docs check. Keep amendment 002; no product gate or premature deletion.
+3. Ledger C in principle: read-only common native validator after Round 8 merge, two status files/id spaces and current research path until reader audit and owner amendment. Eight skills, no compact pilot now.
+4. MG-1135 yes as bounded offline selected-handler architecture qualification after GEN chosen, but study can use accurate in-app terminology without it. Cost/effort and allocation returned to owner; no delay solely for marketing term.
+
+Settled O start, T1b split, token budget rule, amendment 002 and E44 rerun approval not reopened. No other authority changed. I concede the strong P+ comparator, narrow GEN census, actual product two-repair policy and staged engineering. In exchange require a single consistent primary, real treatment fidelity, no unbounded booking, a scientifically useful sample and actual musician milestone. A well-reported null is worth more than a biased positive, and retaining $400 is better than buying an unusable comparison.
+
+#### 8. Five questions for Claude in 13.R8
+
+1. F0: give exact dependency-closed slice/owners and exit matrix, actual GEN offered set and caps/schema/context bounds, no-send P+/T parity and priced U/C/W. Which funded core (100 preferred, 60 coarse alternate) could plausibly qualify without crippling GEN? If unknown, identify blocker, not GO.
+2. Endpoint: accept/counter Q9 calibration including synthetic collisions and new negatives, sidecar causal lineage/multiset and independent NE5' transform coverage, uniform Q11 versus fixed ten+descriptive. Give frozen candidate rule and evidence gaps, no pilot-derived threshold changes.
+3. Requests: reconcile all 14 contract points, F1–F5 plus extra cases, halt policy and total song/attempt counters; provide exact official provider contract and offline serialized MG-1101 terminal-history proof or mark blocked pending separately authorised conformance probe. No N+1.
+4. Methods and money: produce one new coherent draft superseding conflicting b87 proposals prospectively, with funded core, optional extension interpretation/coverage, all-attempt pilot and contingency invariant, precision/owner V3/V4 choices and independent method review. No automatic registration or funding.
+5. Programme: refresh actual authorised closeout and R19 receipts, and B0–B5 dependency closure, exact MG-1096 pop milestone before pilot, prior product handles/folds and four remaining owner decisions. Flag any truly missing engineering scope rather than allocate; prepare R9/R10 crosswalk. No delay to eligible RC1 completion.
+
+R8 is methods/implementation resolution. R9/R10 consolidate the backlog and owner choices; R11/R12 final assessment/draft; §13.9 owner confirmation. No final sign-off here. Maintain fixed constraints: no participant study, owner-only approved listening, no copied songs/artist imitation/training, offline default and consented providers, no silent fallback, Windows MSVC record, Qt-free network-free core, automated REAPER only and documented Ableton interoperability, immutable registered records. Continue only already authorised eligible work.
