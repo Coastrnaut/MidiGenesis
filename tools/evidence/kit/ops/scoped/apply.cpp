@@ -89,8 +89,11 @@ OpOutcome run(const OpContext& c, ScopedMode mode) {
     if (!a.song) {
         // one repair turn: the bench compile-error text, plus the lock-refusal line after ws.service.locked (S only)
         std::string repair = mg::bench::scopedCompileRepairText(a.diagnostics);
-        if (a.refusal.code == "ws.service.locked") repair += "\n" + mg::bench::scopedLockRefusalLine(a.refusal.message);
+        const bool lockLine = a.refusal.code == "ws.service.locked";
+        if (lockLine) repair += "\n" + mg::bench::scopedLockRefusalLine(a.refusal.message);
         f["repairs"] = std::int64_t{1};
+        f["repair_lock_line"] = lockLine;
+        f["repair_sha256"] = sha256(repair);
         f["first_refusal_code"] = a.refusal.code;
         const auto reply2 = send(repairRequest(*bytes, *reply1, repair));
         if (!reply2) return fail("failed", "evidence.kit.no_reply", "no_reply: the transport gave no reply to the repair turn");
