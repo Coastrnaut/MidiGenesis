@@ -43,3 +43,19 @@ Metrics: 16 FR, 6 SC, 26 tasks; coverage 100%; ambiguities 1 (fixed); duplicatio
 
 Proceed to /speckit-implement once the lead reports MG-1026 done and names the commit (T001). Research's R7 review of
 the spec and a sample of goldens is noted in T026 as pending.
+
+## Re-analysis after the research objection (2026-12-09 via PM)
+
+Run through the speckit-analyze Skill after clarify, plan, checklist (33/33) and tasks were updated for the two new
+methods (`newcombe_paired_score` FR-017, `hodges_lehmann_ci` FR-018) and the NS-10-1 goldens.
+
+| ID | Category | Severity | Location | Summary | Disposition |
+|----|----------|----------|----------|---------|-------------|
+| I2 | Inconsistency | MEDIUM | plan.md Scale/Scope | still said 9 methods, about 25 goldens | fixed: 11 methods, about 35 goldens |
+| I3 | Inconsistency | MEDIUM | contracts/oracle-stats-methods-cli.md `--list` | "nine method ids" | fixed: eleven (FR-003) |
+| I4 | Inconsistency | MEDIUM | research.md R4 | tolerance classes did not name the new fields | fixed: Newcombe rel 1e-12, HL interval exact (matches FR-017/FR-018) |
+| U3 | Underspecification | LOW | FR-018 | HL normal approximation ignores ties | accepted: FR-018 states "no tie correction" as the cited large-sample form; research may ask for the tie-corrected variance in R7 review |
+| C2 | Coverage | LOW | T002 PROTOCOL sources | Newcombe 1998 and HWC 2014 must appear in Sources read | accepted: T002 copies the research.md R2 citations, which now include both |
+
+Coverage: FR-017 -> T008b, T009, T010, T018; FR-018 -> T008a, T009, T010, T015; FR-009 additions -> T008a-T008c.
+Metrics: 18 FR, 6 SC, 29 tasks; coverage 100%; critical 0; high 0.

@@ -39,7 +39,8 @@ plan R8F33 and the F33 acceptance references, MG-1037's oracle contract pattern.
 
 - Exact fields (counts, W+, decisions, enumeration p, McNemar/binomial p where the golden is a rational): exact
   double equality.
-- Continuous fields from closed forms or bisection (Wilson, Clopper-Pearson interior bounds): relative 1e-12.
+- Continuous fields from closed forms or bisection (Wilson, Clopper-Pearson interior bounds, paired Newcombe diff,
+  bounds and phi): relative 1e-12. Hodges-Lehmann interval bounds and C are exact (order statistics of Walsh halves).
 - Golden values taken from a published table with limited digits: absolute half a unit of the last published digit
   (stated per field as `published:<digits>`), never tighter or looser than the table.
 - Spec FR-010 states these three classes.
