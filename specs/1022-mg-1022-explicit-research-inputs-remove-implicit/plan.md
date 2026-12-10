@@ -1,113 +1,59 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Explicit research inputs, no implicit docs defaults (MG-1022)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1018-1022-resources` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1022-mg-1022-explicit-research-inputs-remove-implicit/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Start rule**: WIN-tagged. Specify..analyze now; implement only on the lead's go after Sat Dec 12 23:59 EST (the RC1 runs
+use these readers on the frozen build).
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The eight docs defaults of six studio research commands become required options (contract
+[contracts/explicit-inputs.md](contracts/explicit-inputs.md)). Each command checks its required inputs first and
+refuses with `studio.usage.input_missing` (exit 2) listing every missing option before any file is opened. The docs path
+constants leave the product source (corpus_attributes.cpp, corpus_holdout.cpp, corpus.h kP1File,
+studio_stats_power.cpp, studio_theory_fixtures.cpp kV1DefinitionsPath; the pinned v1 definitions digest stays). The
+corpus library functions take the paths as parameters. In-repository callers (scripts/experiments/studio.py wrappers and
+their callers, CMake tests in tests/cli, tests/governance, tests/r6/experiments.cmake and tests/r6/holdout) pass the
+inputs explicitly. A new repo check `docs-reads` scans the 7 reader files for `"docs/` literals; CTest
+`governance.r8_reader_docs_reads` with `--self-test` planted case. New CTest `cli.r8_explicit_inputs` runs the six
+commands on a synthetic root without docs (8 refusal cases, 6 equal-output cases).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (mg_analysis, studio CLI), CMake tests; the experiment Python wrappers (studio.py) get the
+new keyword arguments only.
+**Primary Dependencies**: studio command registry (CommandRow schemas), corpus library, theory fixtures.
+**Storage**: none new.
+**Testing**: cli.r8_explicit_inputs (new), governance.r8_reader_docs_reads (+ selftest), existing cli.r7_corpus,
+cli.r7_corpus_holdout_verify, theory fixture and stats power tests, governance.r6_cli_parity, cli parity goldens.
+**Constraints**: synthetic inputs only; nothing touches out/r6-holdout; Qt-free core unchanged; no RC1 binary changes
+before the go.
+**Scale/Scope**: 6 commands, 8 options, ~7 source files, callers found by search (count recorded at implement).
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+Principle I (Windows primary, platform seams untouched), II (Qt-free mg_core: the corpus library stays Qt-free),
+V (planted negatives: refusal cases and the planted literal), VII (no record rewritten; historical captured help JSON
+under tests/evidence stays as recorded evidence), offline default (no network). PASS. Post-design: PASS, with the
+generated-docs note below.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+src/analysis/corpus_attributes.cpp, corpus_holdout.cpp, corpus_taxonomy.cpp   # paths as parameters
+include/midigenesis/analysis/corpus.h                                        # kP1File removed; signatures
+src/cli/studio_corpus.cpp, studio_stats_power.cpp, studio_theory_fixtures.cpp  # options, refusal, schemas
+tools/repo_check/checks/docs_reads.cpp (new)                                 # literal scan + planted case
+tests/cli/r8_explicit_inputs.cmake (new), tests/cli/CMakeLists.txt           # synthetic root tests
+tests/repo_check/batches/<r8 batch>.cmake, tests/governance/dispositions.json # registration + rows
+scripts/experiments/studio.py and callers; tests/** callers                  # explicit inputs
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+Generated views (command catalog, CLI parity goldens if they carry schemas) are regenerated by the lead on main
+(cmake/regen_generated.cmake); the branch reports their staleness instead of editing them.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
