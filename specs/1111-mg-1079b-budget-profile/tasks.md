@@ -40,7 +40,7 @@ credential store entry, no network, no provider).
 
 ## Phase 7: Polish
 
-- [ ] T013 Build (agent-ninja-release) and run targeted tests: `core.budget_*`, `core.key_ring*`, `test_real_validation_budget`, `test_real_validation_authz`, `test_real_song_production`, `docs.audit_fields`, `^(governance|docs)\.`; record results in `specs/1111-mg-1079b-budget-profile/evidence/targeted-tests.md`
+- [X] T013 Build (agent-ninja-release) and run targeted tests: `core.budget_*`, `core.key_ring*`, `test_real_validation_budget`, `test_real_validation_authz`, `test_real_song_production`, `docs.audit_fields`, `^(governance|docs)\.`; record results in `specs/1111-mg-1079b-budget-profile/evidence/targeted-tests.md`
 
 ## Dependencies
 

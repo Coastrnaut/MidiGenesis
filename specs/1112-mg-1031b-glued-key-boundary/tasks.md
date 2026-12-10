@@ -26,7 +26,7 @@
 
 ## Phase 6: Polish
 
-- [ ] T006 Build `mg_core_tests` and run `^core\.(secret_scan_|redaction_parity|leak_check)` and `^(governance|docs)\.` through the test token; if `core.redaction_parity` reports a new difference, confirm each is a glued key and list it in its expected-difference list in `tests/core_standalone/redaction_parity_check.cpp`; record the results in `specs/1112-mg-1031b-glued-key-boundary/evidence/targeted-tests.md`
+- [X] T006 Build `mg_core_tests` and run `^core\.(secret_scan_|redaction_parity|leak_check)` and `^(governance|docs)\.` through the test token; if `core.redaction_parity` reports a new difference, confirm each is a glued key and list it in its expected-difference list in `tests/core_standalone/redaction_parity_check.cpp`; record the results in `specs/1112-mg-1031b-glued-key-boundary/evidence/targeted-tests.md`
 
 ## Dependencies
 
