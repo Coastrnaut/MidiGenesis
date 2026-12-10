@@ -4,8 +4,9 @@
 // "Clear loop") over the AbAuditionController, the current side and position in words, and the settings of the
 // candidate that were replaced by the original's so that only the notes differ. Every control is a labelled button with
 // a keyboard mnemonic; the active side is stated in text and on the checked button, never by colour alone. Not docked.
-// MG-1073: "Star&t at bar" (spin box, Alt+T), "&Stop" (Alt+S: releases every note, back to the start bar) and
-// "Ca&ncel preview" (Alt+N, or Escape while the panel has focus: stops and unloads the pair); the state text says
+// MG-1073: "Start at bar n&umber" (spin box, Alt+U), "&Stop" (Alt+S: releases every note, back to the start bar) and
+// "&Quit preview" (the cancel, Alt+Q, or Escape while the panel has focus: stops and unloads the pair; Alt+T and Alt+N
+// are the Tools and Transport menu-bar access keys, so they are not used here); the state text says
 // "from bar N", the state word (playing, paused, stopped, cleared) and "released K notes" after a switch or stop.
 #include <QString>
 #include <QWidget>

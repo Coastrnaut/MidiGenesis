@@ -24,9 +24,10 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: What can be loaded as the two sides when comparing alternatives? → A: Side A is the task's base version (as today)
   or, by the person's choice in the compare dock, another stored candidate of the same task; side B is the opened
   candidate. The panel labels state which is which in words.
-- Q: Which keys operate the new controls? → A: "&Stop" (Alt+S), "Ca&ncel preview" (Alt+N, and Escape while the panel
-  has focus) and "Star&t at bar" (Alt+T, a spin box); existing mnemonics (P, A, B, W, M, R, I, O, L, C) and Ctrl+T are
-  unchanged.
+- Q: Which keys operate the new controls? → A: "&Stop" (Alt+S), "&Quit preview" for Cancel (Alt+Q, and Escape while
+  the panel has focus; accessible name "Cancel preview") and "Start at bar n&umber" (Alt+U, a spin box); existing
+  mnemonics (P, A, B, W, M, R, I, O, L, C) and Ctrl+T are unchanged. Implement-time correction (lead-agent default,
+  reversible): the first answer used Alt+N and Alt+T, which are the Transport and Tools menu-bar access keys.
 - Q: How does the variant panel learn the provider state? → A: The host sets it on the panel (available, unavailable
   with a reason, consent denied) whenever its consent or provider service changes; the panel never queries a provider
   itself; with the native engine the state is ignored.
@@ -57,7 +58,8 @@ summary text.
 **Acceptance Scenarios**:
 
 1. **Given** a finished job with variants 0..2 where variant 2 has the same notes as variant 0, **When** the panel
-   shows it, **Then** row 2 reads "duplicate of variant 0" in text, the summary reads "2 distinct of 3 stored", and no
+   shows it, **Then** row 2 reads "duplicate of variant 1" in text (variants are numbered from 1 as in the Variant
+   column, so index 0 is "variant 1"), the summary reads "2 distinct of 3 stored", and no
    information is given by colour alone.
 2. **Given** a stored variant, **When** its row is shown, **Then** its difference column states the added, removed and
    changed note counts against the base and the bar range they cover, from stored data only.
@@ -168,8 +170,8 @@ consent denied; press Generate; read the UI state and the generator call count; 
   output) and reset the in-app transport, and return the position to the start bar.
 - **FR-008**: Cancel MUST do everything Stop does and then unload the pair and clear the preview; Play and Switch are
   then refused with the reason "nothing loaded" until a pair is loaded again.
-- **FR-009**: The A/B panel MUST offer the start bar ("Star&t at bar", Alt+T), Play/Pause, Switch, Stop ("&Stop",
-  Alt+S) and Cancel ("Ca&ncel preview", Alt+N and Escape) as labelled controls with keyboard equivalents, and state the active side, the start bar, the state (playing, stopped, cleared) and the last
+- **FR-009**: The A/B panel MUST offer the start bar ("Start at bar n&umber", Alt+U), Play/Pause, Switch, Stop ("&Stop",
+  Alt+S) and Cancel ("&Quit preview", accessible name "Cancel preview", Alt+Q and Escape) as labelled controls with keyboard equivalents, and state the active side, the start bar, the state (playing, stopped, cleared) and the last
   release count in words.
 - **FR-010**: The variant generation panel MUST accept a provider state set by the host (available, unavailable with a
   reason, consent denied) for a provider engine, never querying a provider itself (the state is ignored for the native

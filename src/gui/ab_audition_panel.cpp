@@ -43,9 +43,10 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     stop_ = new QPushButton(tr("&Stop"), this);
     stop_->setObjectName("abAuditionStop");
     stop_->setAccessibleDescription(tr("Stop: release every sounding note, send all-notes-off and go back to the start bar"));
-    cancel_ = new QPushButton(tr("Ca&ncel preview"), this);
+    cancel_ = new QPushButton(tr("&Quit preview"), this);
     cancel_->setObjectName("abAuditionCancel");
-    cancel_->setAccessibleDescription(tr("Stop and clear the preview: nothing stays loaded (Escape)"));
+    cancel_->setAccessibleName(tr("Cancel preview"));
+    cancel_->setAccessibleDescription(tr("Cancel the preview: stop and clear it, nothing stays loaded (Alt+Q or Escape)"));
     for (auto* b : {play_, hearA_, hearB_, toggle_, stop_, cancel_}) row->addWidget(b);
     root->addLayout(row);
     auto* startForm = new QFormLayout();
@@ -55,7 +56,7 @@ AbAuditionPanel::AbAuditionPanel(AbAuditionController* controller, QWidget* pare
     startBar_->setValue(1);
     startBar_->setAccessibleName(tr("Start at bar"));
     startBar_->setAccessibleDescription(tr("Both sides start at the first beat of this bar"));
-    startForm->addRow(tr("Star&t at bar"), startBar_);
+    startForm->addRow(tr("Start at bar n&umber"), startBar_);
     root->addLayout(startForm);
     state_ = new QLabel(this);
     state_->setObjectName("abAuditionState");
