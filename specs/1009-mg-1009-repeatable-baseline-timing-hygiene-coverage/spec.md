@@ -179,7 +179,8 @@ defects.
   exit code (`failed (exit N)`).
 - **FR-009**: A comparison of a baseline set and a candidate set MUST be refused, naming the differing field, when
   host id, preset, configuration or jobs differ, or for kinds `list` and `test` when the test-set count or hash
-  differs.
+  differs. A refused comparison exits 1 (the summaries are still written), so a refusal can never be read as a pass.
+  A group present on only one side is reported `only in baseline` or `only in candidate` with no ratio.
 - **FR-010**: A permitted comparison MUST print per group both medians, the candidate/baseline median ratio and
   mark it `insufficient samples` when either side has fewer than 3 clean or fewer than 5 warm samples (other kinds:
   fewer than 3). Seconds and ratios print with three decimals; a zero baseline median prints `n/a`.
