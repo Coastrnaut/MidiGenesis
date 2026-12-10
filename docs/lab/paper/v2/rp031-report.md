@@ -183,18 +183,20 @@ rank or realised song was computed or opened. The registered texts are not edite
 
 ### T1. Cost per arm (descriptive, from the wire logs)
 
-| Arm | cells | charged USD median | range | input tokens median | output tokens median | cache tokens median | calls median | repairs median | wall time s median |
-|---|---|---|---|---|---|---|---|---|---|
-| A | | | | | | | | | |
-| B | | | | | | | | | |
-| C | | | | | | | | | |
-| D (per brief, k plans) | | | | | | | | | |
-| C2 | | | | | | | | | |
-| var-A | | | | | | | | | |
-| R | | 0 | | | | | | | |
+| Arm | cells | charged USD median | range | input tokens median | output tokens median | cache tokens median | calls median | repairs median | wall time s median | cells with at least one tool call (share) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| A | | | | | | | | | | |
+| B | | | | | | | | | | |
+| C | | | | | | | | | | |
+| D (per brief, k plans) | | | | | | | | | | |
+| C2 | | | | | | | | | | |
+| var-A | | | | | | | | | | |
+| R | | 0 (design: arm R is offline and sends no request, protocol arm R "0 USD"; not a result) | | | | | | | | |
 
 Columns: medians over cells; range = min-max; tokens and calls from the wire log; wall time from the first dispatch to
-the last result of the cell.
+the last result of the cell. Tool-call column: the supplement sheet field "arm B share of cells with at least one tool
+call" (offered vs used), counted from the wire log. Fill it for arm B. For another arm, fill it only if its wire log
+shows tools offered; otherwise write n/a. It is a description, not a test, and changes no cell value.
 
 ### T2. Validity per arm
 
@@ -311,7 +313,7 @@ Rulings are in `rp031-stage1-commands.md`.
 | R1 | step 1 line 1: plain `connect` skipped, not retried; pin via preflight, `--model`, ring refusal and C2 | command file | 17a498cd8 |
 | R2 | arm C: add only `--work`, the folder the real aisong route requires; the rc 2 attempt sent nothing and is not a failed brief | command file | 150c29276 |
 | R3 | exact ruling times taken from the commits | command file | 2e1657a0d |
-| R4 | arm B run as registered (`--tool-iterations 2`, request bound 4); its stage 1 failures stand as model outcomes under ITT | command file, pre-analysis rulings (given in session messages during stage 1, recorded here) | 15883d90a |
+| R4 | arm B run as registered (`--tool-iterations 2`, request bound 4); any stage 1 failures stand as model outcomes under ITT | command file, pre-analysis rulings (given in session messages during stage 1, recorded here) | 15883d90a |
 | R5 | stage 2: n = 30 (registered cap), cap 499.00, block order, checkpoint replay, C2 and variance block lines | command file | 50ee0f937 |
 | R6 | stage 2: an aisong plan refusal with clean provenance is a failed brief under ITT, not a stop | command file | 1386e257b |
 | R7 | pre-analysis rulings: one-sided direction C greater; engine seeds 1-5; arm C cell = committed plan at the 5 seeds, route's final song as sensitivity only; hash re-check with `cmake -E sha256sum` | command file, pre-analysis rulings | 15883d90a |
@@ -329,13 +331,14 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
    confirmatory evidence.
 2. **Arm order confounding.** `bench` runs A and B in its own loop. D and C are separate commands. Blocks go A+B, D, C,
    and C2 and the variance block come last. Provider drift over the run is confounded with arm.
-3. **Arm B measures the registered limit.** Arm B reached its tool-loop limit in 6 of 6 stage 1 cells at
-   `--tool-iterations 2` (`rp031-stage1-commands.md`, ruling 15883d90a). Arm B ran as registered, and those cells
-   count as 0 under ITT. So arm B measures the registered limit, not tool use in general.
+3. **Arm B measures the registered limit.** Observed (stage 1): arm B reached its tool-loop limit in 6 of 6 stage 1
+   cells at `--tool-iterations 2` (source: `rp031-stage1-commands.md`, ruling 15883d90a). Arm B ran as registered, and
+   by that ruling those cells count as 0 under ITT. So arm B measures the registered limit, not tool use in general.
 4. **Arm C on measured cost.** Arm C was admitted on measured cost, not the registered worst case (D34). A brief could
    be stopped by the room rule or the cap. Such a brief counts as failed.
 5. **Model pinned without a live `connect` selection** (D35). The served id of every call is checked against the pin.
-6. **Development briefs.** The 30 tuning prompts were used to tune the prompt kit. The Claude arms may be favoured.
+6. **Development briefs.** The 30 tuning prompts were used to tune the prompt kit. Tuning on these prompts may bias
+   adherence in either direction against untuned prompts.
 7. **One host.** All runs used one Windows machine, one key ring and one provider window.
 8. **No listener evidence.** Adherence is a rule on realised notes. It is not musical quality. No listening was done.
 9. **Ties.** Adherence takes few values, so ties lower the power of the Wilcoxon test. The achieved MDE is reported.

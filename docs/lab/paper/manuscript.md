@@ -18,8 +18,8 @@ never as evidence. Section 9 lists the claims this report does not make.
 This is an internal exploratory report, not for submission. The registered primary question asks whether combining
 general-purpose LLMs, the MGL plan language and deterministic engines brings advantages or disadvantages under matched
 tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each other, at a
-matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans at a matched
-median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is held in Section 6. The question passes unchanged to a later 400 USD study.
+matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans designed to
+match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is held in Section 6. The question passes unchanged to a later 400 USD study.
 What follows describes one system and what its deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
@@ -65,7 +65,7 @@ design; they are not evidence that it works.
 comparative: "Under matched tasks and resource constraints, what measurable controllability, structural adherence,
 validity and reproducibility advantages or disadvantages arise from combining general-purpose LLM agents, MGL and
 deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other, at a matched budget.
-The one registered matched-budget contrast of roles against one-shot plans (paid supplement arm C against arm D) is
+The one contrast of roles against one-shot plans registered as a matched-budget contrast (paid supplement arm C against arm D) is
 part of RC1, is exploratory, and is held in Section 6. The question passes, with its wording unchanged, to the later 400 USD study. The
 question this report can answer is narrower: what the deterministic substrate does with plans it is given, on one
 machine and build, and which of its mechanisms worked, failed or could not be measured as built. Its most useful
@@ -77,7 +77,7 @@ exploratory and descriptive. Registered entries keep their registered names ("pr
 the registration; their results, when they exist, are reported as exploratory associations only. The RC1 runs are
 held as empty slots (Section 6). Section 9 lists the claims this report does not make.
 
-**Evidence labels.** Each finding in this report falls under one of six evidence labels. The label says what kind
+**Evidence labels.** Each finding in this report falls under one of seven evidence labels. The label says what kind
 of evidence stands behind the finding and which verbs the text may use for it. The last column gives one example
 from this report.
 
@@ -89,6 +89,7 @@ from this report.
 | **Literature** | Another work's finding, with its locator and whether it bears directly or by analogy | reports, found, in [setting] | "supports MidiGenesis", "shows our design works" | Constraint solvers satisfy textbook harmony rules in every solution, yet rule compliance is only syntactic (Pachet and Roy 2001; technical report Section 1.6) |
 | **Post-hoc explanation** | A reason offered after the result was seen | may explain, is consistent with | "because" stated as fact | The parser's genre vocabulary may explain the X2 genre fallback (Section 5.2; Table 10) |
 | **Untested hypothesis** | A claim that no run has tested | we expect, is untested, would be tested by | any result verb | That edits to other track-section cells leave a cell's random stream unchanged is untested (Section 3.2) |
+| **Not run / not estimable** | A registered entry, arm or part did not run (reason code from the run list or result file), or ran but the data its primary needs do not exist (reason from the result file); in a Holm family it keeps p = 1 (`v2/decision-rules.md` rules O-5 and O-6) | was not run (reason code), was not estimable (reason), keeps p = 1 in Holm | "null", "no effect", "not distinguished" | Eight arms of the analysis plan could not run (Section 10.1) |
 
 This report covers a system and an offline audit. It describes the system at one pinned build and tests, without people
 or provider spending, the engines, plan compiler and decompiler, workspace and metrics (X1-X7), and the recorded output
@@ -436,7 +437,7 @@ the unrecorded compiler version (18) and the X8 analysis script written after it
 
 Later items, not part of X1-X8: items 23-25 record the regenerated recorded corpus (X38), a new sample, not a
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
-names each one beside the slot it touches.
+names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
 ### 4.6 Execution
 
@@ -776,24 +777,37 @@ design documents needed 23 corrections once the code was read (technical report 
 **No RC1 result is reported or predicted in this version.** The runs had not ended when this text was written. Each
 slot below is filled only from verified result files, with its full denominator. Every RC1 result is exploratory. A
 result is labelled as observed, product test or exploratory association, never as confirmation of a claim. Run
-attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades are kept as a record
-outside the main text.
+attempts, compositions, seeds, variants, tracks and files are counted apart. Registered grades and registered outcome
+categories are kept as a record outside the main text (technical report Section 7.2).
 
 ### 6.2 Slots C-H
 
 - **[RC1 SLOT C, empty: run and coverage inventory.]** Planned, attempted, completed, valid, failed, skipped and
   not-run counts per entry and per arm; unique MIDI files; duplicates; seeds; models and versions; cost where known.
 - **[RC1 SLOT D, empty: product tests and censuses.]** E01, E07, E26, E34, E35, E36, E41, E46, E49 and the other
-  check, census and by-construction entries. Labelled product test or observed. These move no claim.
+  check, census and by-construction entries. Labelled product test or observed, except E44 (summary of a correlation
+  matrix, with interval) and E46 (slope of wall time on note count), which are labelled exploratory association. E15
+  carries a pre-run interpretation guard: its row gives "guard check computed: yes/no; agrees: yes/no", and with no
+  computed, agreeing check it gives no direction reading. These move no claim.
 - **[RC1 SLOT E, empty: registered contrasts.]** The 17 entries registered as primaries. For each: estimate, interval,
-  raw and Holm-adjusted p as computed, and the registered outcome category as a historical fact. Labelled exploratory
-  association.
-- **[RC1 SLOT F, empty: re-analyses of recorded X8 units.]** E56, E57, E58. Description only.
+  raw p (exploratory, unadjusted), Holm-adjusted p (m = 17, exploratory) as computed, and the MDE at the achieved n.
+  Registered outcome categories and grades stay out of the main text (Section 6.1); technical report Section 7.2 holds
+  them. Labelled exploratory association, except: E08's loss count is observed (its registered test of the loss rate
+  against 0.01 is an exploratory association); E31's primary was declared not estimable before the run (not run / not
+  estimable, status from the result file; its secondaries are observed); E43 and E63 are registered not_run because the
+  holdout stays sealed (OD-R8-1) (not run / not estimable, status confirmed from the run list). E10 and E59 carry
+  pre-run interpretation guards: each row gives "guard check computed: yes/no; agrees: yes/no", and with no computed,
+  agreeing check it gives no direction reading.
+- **[RC1 SLOT F, empty: re-analyses of recorded X8 units.]** E56, E57, E58. E56 (paired difference) and E57 (two arms
+  with discordant counts) are comparisons: exploratory association, with no test. E58 is observed. Beside E56: the
+  share of claude-tools cells that called a tool (an unregistered description, RC1-3), or the line that it is not
+  reported.
 - **[RC1 SLOT G, empty: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-35; cost per arm;
   failures. Exploratory; RP-031 has no significance test by its protocol.
-- **[RC1 SLOT H, empty: not run or not estimable.]** Every entry or part that did not run, with its reason. Already
-  declared before the runs: E43 and E63 are not run (holdout sealed); E32 part 2 is not run (item 29). A part not run
-  is not counted as an exclusion unless registered as one.
+- **[RC1 SLOT H, empty: not run or not estimable.]** Every entry or part that did not run, with its reason. Declared
+  before the runs not to run: E43 and E63 (registered not_run because the holdout stays sealed, OD-R8-1) and E32 part 2
+  (item 29); each status is confirmed from the run list or result file. A part not run is not counted as an exclusion
+  unless registered as one.
 
 ### 6.3 Disclosures
 
@@ -801,16 +815,20 @@ outside the main text.
 
 | Item | What must be said | Beside |
 |---|---|---|
+| 22 | X8's analysis script was written after its run, and some X8 items are post hoc; E56-E58 re-analyse X8 units, so this item applies to their X8 side | E56, E57, E58 |
+| 23 | The recorded corpus was regenerated after the original files were lost (X38): a new sample from a later build, not a restore, and not pooled with the original record | E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59 |
+| 25 | X38 Phase B: the files of an accidental partial MG-375 run are kept apart and not used; the regenerated claude-tools arm covers seed 7 only | E13, E56, E57, E58 |
 | 26 | The move of the analyses from Python to C++ was compared old against new on development, synthetic, planted and intermediate inputs only; open comparisons are deviations for E04, E07, E13, E15, E17, E32, E44, E49, E50, E51, E56, E57 and E58 | each named entry |
 | 27 | E32: the album near-duplicate guard was once run by hand on registered song main-01 with five planted copy types; no statistic computed | E32 |
 | 28 | E04: from 2026-12-06 a product test planted one registered positive (main-01, transposed, registered seed) and checked its detection on every test run; one of 672 positives seen as pass or fail | E04 |
-| 29 | E32 part 2 declared not run before the freeze; its secondaries are not estimable, not exclusions | E32; SLOT H |
+| 29 | E32 part 2 declared not run before the freeze; its secondaries are declared not estimable, not exclusions | E32; SLOT H |
 | 30 | E31 and E32: the album loop ran 30 times on registered brief clean-4 during development; only exit codes were seen | E31, E32 |
 | 31 | E47: a core test scored 2 of 288 registered pairs; its logs were left unread | E47 |
 | 32 | Paid requests use a 600 s timeout; an unanswered request fails and is never resent | SLOT G |
 | 33 | Stage 2's n uses the share balance less a 1.00 USD margin, capped at 30; it can only lower n | SLOT G |
 | 34 | Arm C admitted on measured cost, not the per-cell worst case; results exploratory | SLOT G |
 | 35 | RP-031 and the paid supplement: the model was pinned by id (`claude-opus-5-5`, the newest Opus in the official model list on 2026-12-09) at the preflight and on every paid command line, with a per-line check that every requested and served model id equals the pin, instead of a live `connect` selection; results exploratory | SLOT G |
+| new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches; SLOT J |
 
 ---
 
@@ -935,8 +953,8 @@ This internal report does not claim:
    accepted X8 plans held constructs the compiler validates but does not generate).
 4. That models write valid MGL unaided, or any success rate for the product. X8 is conditioned on earlier acceptance,
    with up to two repair turns where the product allows one.
-5. That roles, tools, critics or several agents help. Apart from the paid supplement's exploratory arm C against arm D
-   (Section 6), those comparisons did not run at matched budget.
+5. That roles, tools, critics or several agents help. Apart from the paid supplement's arm C against arm D, registered
+   at a matched budget (Section 6), those comparisons did not run at matched budget.
 6. That Claude and Qwen, or any two models, differ in ability.
 7. That any metric measures musical quality, or that Pareto or composite selection picks better pieces.
 8. That the plan/engine split causes any result. No ablation isolates it.
