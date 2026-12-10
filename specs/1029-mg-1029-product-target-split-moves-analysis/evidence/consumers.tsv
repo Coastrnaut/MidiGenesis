@@ -1,0 +1,22 @@
+# MG-1029 T013: references to the moved analysis and ai files and folders (git grep of the tracked tree, out/ excluded)
+file	line	reference	kind	action
+tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake	34	src/analysis/album_duplicates.cpp	consumer	updated
+tests/r6/stats/r7/no_std_distributions.cmake	18	src/analysis/experiment_stats*	glob	updated
+tests/r6/stats/r7/no_std_distributions.cmake	47	src/analysis (planted folder)	planted	updated
+tests/r6/stats/r7/no_std_distributions.cmake	48	src/analysis/experiment_stats_planted.cpp	planted	updated
+tools/evidence/entries/e31.cpp	279	src/analysis/album_relations.cpp:416	consumer	updated
+tools/evidence/entries/e31.cpp	288	src/analysis/album_duplicates.cpp:401	consumer	updated
+tools/evidence/entries/attributes_common.h	123	src/analysis/brief_adherence.cpp:738	consumer	updated
+tests/core_standalone/online_offer_check.cpp	43	src/ai/online_offer.cpp	consumer	updated
+src/cli/studio_toolsafety_inject.cpp	229	src/ai/structured.cpp	consumer	untouched (comment in an MG-1030 cli file; MG-1030 updates it with its cli moves, T026 keeps MG-1030 files out of MG-1029)
+tests/r6/boundary_melody/heldout_check.cmake	124	src/analysis/*.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
+tests/r6/boundary_transitions/heldout_check.cmake	150	src/analysis/*.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
+tools/repo_check/checks/threat_model.cpp	39	src/ai	folder-scan	untouched (gov::rglobFiles, confirmed recursive)
+tests/core_standalone/r7_linux_build_check.cpp	51	src/analysis	folder-scan	untouched (recursive_directory_iterator in r7_portable_source.h:582, confirmed recursive)
+tools/repo_check/checks/holdout_seal.h	85	src/analysis/	folder-scan	untouched (path prefix rule, subfolders included)
+tools/repo_check/checks/qt_free_core.cpp	321	src/analysis	planted	untouched
+scripts/experiments/theory_reference/test_theory_reference.py	627	src/analysis/analysis.cpp	consumer	untouched (analysis.cpp does not move)
+tests/fixtures/records/MG-649/holdout-authoring.json	45	src/analysis/	history	untouched
+tests/r6/metamorphic/briefs/README.md	10	src/ai/	history	untouched
+.autonomy/ledger.json	-	22 strings in scope, divergence and notes (R6 proposal files)	history	untouched (prose; no check reads them as paths)
+docs/** specs/**	-	historical records and plans	history	untouched

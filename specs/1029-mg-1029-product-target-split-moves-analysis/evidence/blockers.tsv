@@ -1,0 +1,3 @@
+# MG-1029 T013: move-map files named by a frozen record, a registration path or product text
+path	kind	record
+# none: no frozen record, tools/ledger/repath.cpp registration path or product string literal names a move-map file (the planning-time blockers name only files outside the map)

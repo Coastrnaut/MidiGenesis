@@ -38,8 +38,8 @@ binaries are copied out of the build folder before they are run or compared; no 
 **Goal**: analysis and ai clusters moved; every consumer updated; blockers stay. **Independent test**: source_paths
 and module_edges pass; frozen checks unchanged; compatibility tests pass.
 
-- [ ] T013 [US2] Run the consumer and blocker search of research R4 (literal paths, globs, folder scans, product string literals; `git grep` with `:!out`); write evidence/consumers.tsv (`file	line	reference	kind	action`) and evidence/blockers.tsv (`path	kind	record`, kind frozen|registration|product-text); remove blocked files from the move map
-- [ ] T014 [US2] Write evidence/move-map.tsv (`old	new	folder	blocker`) from data-model.md minus blockers; check no public header moves and no file moves twice
+- [x] T013 [US2] Run the consumer and blocker search of research R4 (literal paths, globs, folder scans, product string literals; `git grep` with `:!out`); write evidence/consumers.tsv (`file	line	reference	kind	action`) and evidence/blockers.tsv (`path	kind	record`, kind frozen|registration|product-text); remove blocked files from the move map
+- [x] T014 [US2] Write evidence/move-map.tsv (`old	new	folder	blocker`) from data-model.md minus blockers; check no public header moves and no file moves twice
 - [ ] T015 [US2] Pure move commit: `git mv` the move-map files into `src/analysis/{album,stats,listening,adherence}/` and `src/ai/{provider,consent,keys}/` (no content edits; brief_adherence.cpp moves to `adherence/` unchanged here)
 - [ ] T016 [US2] Make the analysis and ai unit globs recursive (sorted by file name) in `src/CMakeLists.txt`; reconfigure and build once before fixing relative private includes in moved files: the build must fail on the stale include (missing-include negative, log appended to evidence/negatives.txt); then fix the includes
 - [ ] T017 [US2] Update every consumer row of evidence/consumers.tsv (for example `tests/r6/stats/r7/no_std_distributions.cmake` glob, `tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake`, comments in `tools/evidence/entries/e31.cpp`); review each folder-scan row and mark it updated or confirmed recursive
