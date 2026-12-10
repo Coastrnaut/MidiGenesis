@@ -20,6 +20,28 @@ f7dbb4411 section 4 and `round8-amendments-study400.md` at f28633904 section 1 (
 set, nine tests); `design-gap-routes.md` at f7dbb4411 sections 2.1, 4 and 6 (`first_request_sha256`,
 `paired_attempt_id`, `reply_kind`, `scope_stripped_request_sha256`); findings FB-006, FB-011, FB-015, FB-070.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Is MG-1044 one implementation unit or split under cycle-time rule 7 (estimate about 7 h)? → A: One feature id,
+  two implementation slices on the same spec: slice a (US1-US6: lineage, integrity, sanitize, recover, curate,
+  replay) and slice b (US7-US8: fidelity checker, refusal code, status set); the split is reported to the PM, no new
+  id is allocated by this agent.
+- Q: Which record fields does the sanitized view keep? → A: An allow-list: ids (`attempt_id`, `unit`, `retry_of`,
+  `brief_id`, `arm`, `replicate`, `paired_attempt_id`), `status`, `refusal_code`, `route`, `reply_kind`, `effort`,
+  seeds and order index, counts (`provider_calls`, `repairs`), model ids, every `*_sha256` field, `endpoint_host` only
+  when loopback (else replaced by `remote`), and `reason` redacted; everything else is dropped and listed.
+- Q: What wire log does the pre-dispatch timing rule and `provider_calls` read? → A: An optional `--wire-log` in
+  `mg.kit.wire/1` JSON lines (`attempt_id`, `seq`, `host`, `model_served`, `key_label`, `logged_at`), written by the
+  kit's transport seam; MG-1078 maps the live wire log to it. Without it, timing and per-call rules report
+  `not_checked`, never pass.
+- Q: What is the denominator of the per-arm failure rate and the 5% flag? → A: Scored cells = units of that arm (the
+  first attempt of each unit, retries linked, not counted); rate = failing units / scored units; flagged when above
+  5% (1/20 not flagged, 2/20 flagged).
+- Q: What must a curated pick give for rights? → A: A required `rights` text of 1-300 characters and a `reason` of
+  1-300 characters per pick, plus `chooser`; empty values are refused.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Attempts keep their lineage; a retry is not a new unit (Priority: P1)
@@ -252,14 +274,15 @@ nine tests.
   listed MIDI files canonically, and report `sha256_mismatch`, `size_mismatch`, `parse_failed`, `missing` and
   `unlisted` by path; exit 5 on any finding.
 - **FR-005**: `kit sanitize --run-dir DIR --out VIEW` MUST copy only allow-listed fields, apply the evidence redaction
-  to kept free-text fields, list dropped field names, record the raw folder's sha256 listing instead of its path,
+  to kept free-text fields, keep only the allow-list of the Clarifications (non-loopback `endpoint_host` becomes
+  `remote`), list dropped field names, record the raw folder's sha256 listing instead of its path,
   refuse a VIEW inside or equal to DIR, and leave DIR byte-unchanged.
 - **FR-006**: Writes MUST follow artifact (temporary name, rename) → index row → terminal attempt line; `kit recover
   --run-dir DIR` MUST mark every attempt without a terminal line `incomplete` with `stopped_at` (`artifact`, `index`
   or `terminal`), append (never rewrite) its result, and refuse any write onto an existing accepted artifact
   (`evidence.kit.no_overwrite`).
 - **FR-007**: `kit curate --run-dir DIR --pick FILE --out FILE` MUST write `mg.kit.curated/1` with, per chosen
-  attempt, source run, attempt id, artifact sha256, selection reason, chooser, rights note, and the record fields
+  attempt, source run, attempt id, artifact sha256, selection reason (1-300 characters), chooser, rights note (1-300 characters, required), and the record fields
   `selection: curated` and `evidence_use: not_unbiased`; it refuses an attempt that is not `ok` or does not verify.
 - **FR-008**: `kit replay --run-dir DIR --out DIR2` MUST rerun no-provider operations natively and compare output
   hashes (`equal`/`differs`), read recorded responses for provider-using attempts through the transport spy (real
@@ -274,8 +297,9 @@ nine tests.
 - **FR-010**: `kit fidelity --records DIR --rules FILE --rules-sha256 HEX --manifest FILE --plan FILE --pins FILE
   [--wire-log FILE] --out FILE` MUST apply the rules file (`mg.kit.fidelity_rules/1`: per mechanism, required fields
   and the rule clauses S9-6 to S9-12b) and write `mg.kit.fidelity/1`: one verdict per attempt with every failure code
-  and field, the per-arm table (cells, failing cells, counts per code), the per-arm failure rate and the 5% flag (flag
-  when the rate is above 5%), the rules-file sha256 and checker version.
+  and field, the per-arm table (cells, failing cells, counts per code), the per-arm failure rate over scored units (first
+  attempts; retries linked, not counted) and the 5% flag (flag when the rate is above 5%); rules that need the wire log
+  report `not_checked` without `--wire-log` (`mg.kit.wire/1`), never pass; the rules-file sha256 and checker version.
 - **FR-011**: The checker MUST implement the codes `field_missing`, `effort_mismatch`, `seed_mismatch`,
   `record_pin_mismatch`, `resend_uncertain`, `rollover_unannounced`, `repair_limit`, `refusal_code_missing`,
   `refusal_code_unexpected`, `template_mismatch`, `route_mismatch`, `provider_called`, `context_given`,
