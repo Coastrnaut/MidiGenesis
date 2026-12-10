@@ -20,7 +20,7 @@ using namespace mg::shell;
 namespace {
 bool oneSentence(const std::string& s) {
     if (s.empty() || s.size() > 160 || s.back() != '.') return false;
-    if (s.find('/') != std::string::npos || s.find('\') != std::string::npos) return false;
+    if (s.find('/') != std::string::npos || s.find('\\') != std::string::npos) return false;
     for (std::size_t i = 0; i + 1 < s.size(); ++i) {
         if (s[i] != '.') continue;
         if (s[i + 1] == ' ') return false;  // a second sentence
@@ -71,13 +71,13 @@ MG_TEST_MAIN(shell_recovery_check) {
     CHECK(recoveryMessage("shell.simple.tempo", t).cause == "The tempo 250 is outside the range 40-200 beats per minute.");
     CHECK(recoveryMessage("shell.simple.tempo").cause == "The tempo is outside the range 40-200 beats per minute.");
     RecoveryFacts n;
-    n.name = "C:\Users\someone\Music\missing";
+    n.name = "C:\\Users\\someone\\Music\\missing";
     CHECK(recoveryMessage("production.no_parent", n).cause == "The folder missing does not exist.");
     n.name = "/home/someone/out/my-song/";
     CHECK(recoveryMessage("production.exists", n).cause == "A folder named my-song is already there, so nothing was replaced.");
     n.name = "Lofi";
     CHECK(recoveryMessage("shell.simple.genre", n).cause == "The style Lofi is not one the studio knows.");
-    CHECK(displayName("plain") == "plain" && displayName("a/b\c") == "c");
+    CHECK(displayName("plain") == "plain" && displayName("a/b\\c") == "c");
     std::printf("shell_recovery_check: OK (%zu codes)\n", codes.size());
     return 0;
 }
