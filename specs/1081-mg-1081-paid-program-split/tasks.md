@@ -29,7 +29,7 @@
 
 ## Phase 5: User Story 3 - The paid program can be left out (P2)
 
-- [ ] T009 [US3] Configure check with `-DMIDIGENESIS_BUILD_REAL_RUN=OFF` (fresh temp build dir, configure only) asserting no `mg_real_run` target and the mock tests still configured, in tests/cmake/real_run_split_test.cmake (SC-003)
+- [x] T009 [US3] Configure check with `-DMIDIGENESIS_BUILD_REAL_RUN=OFF` (fresh temp build dir, configure only) asserting no `mg_real_run` target and the mock tests still configured, in tests/cmake/real_run_split_test.cmake (SC-003)
 
 ## Phase 6: User Story 4 - References follow the move (P2)
 
