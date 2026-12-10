@@ -265,6 +265,11 @@ Engineering plans, round folders, release, security, research register and repor
   refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
   log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
   reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+  Owner amendment 2026-12-10 (PM session 14:58 EST, "7A per-lane keys (Rec.)"; confirmed in the lead session, "Yes, amend
+  it"): keys are mapped per lane, replacing the 2->3->4->5 ring switch above. The frozen ring uses key 3, then key 5 only
+  after its logged release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that
+  lane: the refused cell is kept and reruns only as the same cell on a later approved key. A 429 rate limit never switches
+  keys. No lane writes to another lane's key or ledger.
 - **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
   the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
   lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
