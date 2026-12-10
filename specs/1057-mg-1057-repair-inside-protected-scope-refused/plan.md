@@ -1,113 +1,64 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Repair inside protected scope refused
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1054-1058-findings` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1057-mg-1057-repair-inside-protected-scope-refused/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A small Qt-free repair path for findings that carry a repair preview (MG-1055 `note.hanging`): build the repaired
+copy in memory, refuse it when `orch::lockViolations(original, copy)` is non-empty (note, track, chord, section and
+MG-443 region locks; fail closed on malformed region locks) or when the field-by-field diff reaches outside the
+finding's scope, and otherwise return the copy with both canonical hashes and a one-line diff. A separate scope check
+validates any caller-made copy against a finding. The input song is never modified.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core orchestration (`orch::lockViolations`), core (score, json, `sha256Hex`), analysis
+(MG-1054 `Finding`), shell (placed beside the inspector, which already reads region locks)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: new `core.findings_repair` (tests/core_standalone/findings_repair_check.cpp): locked fixtures (region,
+note, track, chord, malformed region value), in-scope repair, planted one-tick outside edit, other-track edit, no
+target, no preview, no change; independent event diff written in the test (not the product diff)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 record; Linux/macOS dev
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: library
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: one copy and one lock comparison per request
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free; no exemptions; input never modified (checked by hash in every test)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 1 header, 1 source, 1 test, 1 cmake fragment
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| I | portable C++ | PASS |
+| II | offline, deterministic | PASS |
+| III | shell (top of mg_core) uses orchestration and analysis; no new module cycle (analysis does not include it) | PASS |
+| IV | locks fail closed (constitution IV: immutable regions across all engines) | PASS |
+| V | tests with independent diff and hashes | PASS |
+| VI | refusal states the exact lock; no claim of fixing locked material | PASS |
+| Studio rules | lock checks reuse the workspace's rule; only a person changes locks; no commit here | PASS |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/shell/findings_repair.h
+src/shell/findings_repair.cpp
+tests/core_standalone/findings_repair_check.cpp
+tests/findings_repair.cmake
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: shell, not analysis, so analysis does not depend on orchestration (keeps the module graph
+acyclic for the MG-1006 census); the plan entry names only "findings repair path".
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
