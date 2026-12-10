@@ -177,8 +177,8 @@ port quota.
 - **FR-002**: Keys MUST follow citations.py's identifier rules: DOI, arXiv and `[@key]`/`\cite{}` extraction per
   manuscript line, the same normalization, arXiv-DOI cross-resolution and the statuses `ok`, `missing`, `bib-gap`,
   `register-gap`, `exempt`.
-- **FR-003**: The counting rule (countable review, key normalization, review order) MUST be read from a versioned
-  data file shipped with the tool (default) or given by `--rule`; it MUST NOT execute code from the paper folder.
+- **FR-003**: The counting rule (countable review, key normalization, review order) MUST be read from the versioned
+  data file `tools/evidence/sources/rule-v1.json` embedded at build time (default) or given by `--rule`; it MUST NOT execute code from the paper folder.
 - **FR-004**: The recount MUST produce per-reason counts, verdict counts, `links_total`, `contrary_entries`,
   `counted_links`, provenance-gated count, orphan reviews and differences against the register and SOURCES.md, with
   every link in `links_total`.
@@ -187,13 +187,13 @@ port quota.
 - **FR-006**: The claims map MUST list, per claim and reason, each linked work key with status `ok`,
   `missing-source` or `provenance-ungated`, and the claim's limitation text or `no-limitation-stated`.
 - **FR-007**: `--public` MUST redact absolute paths, `MidiGenesis-out` locators and key/token-shaped strings
-  (patterns listed in the contract) from every output, replacing each with `[redacted]` and counting them.
+  (the patterns of the Clarifications) from every output, replacing each with `[redacted]` and counting them.
 - **FR-008**: Output MUST be deterministic: sorted keys and rows, no timestamps in the compared part, paths relative
   to the paper folder.
 - **FR-009**: The program MUST NOT link a network library; a link check fails the build test if one is linked.
 - **FR-010**: The feature MUST add an equivalence test against citations.py on planted roots (FR-001..FR-005 scope)
   and a method-mismatch report when rule versions differ; historical golden files are not edited.
-- **FR-011**: The feature MUST add a caller/disposition record for citations.py and the docs/lab/paper tools named
+- **FR-011**: The feature MUST add a caller/disposition record (`tests/evidence/sources/dispositions.tsv`) for citations.py and the docs/lab/paper tools named
   in the planning note, with a test that each named caller exists.
 - **FR-012**: citations.py, its tests and `release.cpp`'s use of it MUST stay unchanged (deletion is X06 work after
   this proof); no file under docs/lab/paper, out/ or the holdout is read by the tests or changed.
@@ -233,4 +233,22 @@ port quota.
 
 ## Clarifications
 
-(filled by /speckit-clarify)
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead decision, recorded here).
+
+- Q: Where does the counting-rule data live and how does the command find it without a source tree? → A: one JSON
+  file `tools/evidence/sources/rule-v1.json` (schema `mg.r8.sources_rule/1`, `version` 1), embedded into the program
+  at build time; `--rule FILE` replaces it for a run, and the result names the rule version used.
+- Q: What does the command write? → A: the `mg_evidence` JSON envelope on stdout with `--json` (schema
+  `mg.r8.sources_check/1`); with `--out-dir` it also writes `sources-check.json` and `sources-check.md` there, never
+  inside the paper folder.
+- Q: Which strings does `--public` redact? → A: absolute paths (a drive letter followed by `:\` or `:/`, or a path
+  starting with `/home/`, `/Users/`, `/root/`), any text containing `MidiGenesis-out`, `sk-` followed by 20 or more
+  of `[A-Za-z0-9_-]`, values after `api_key=`, `token=` or `secret=`, and any run of 40 or more hex or base64
+  characters that is not a sha256 field value of an input record (those are hashes, kept).
+- Q: Which planted roots do the tests use? → A: the existing MG-663 fixtures under tests/r6/paper/citations/fixtures
+  (read-only, for the equivalence test) and new hand fixtures under `tests/evidence/sources/fixtures/` for the
+  recount golden, claims, privacy and disposition tests; nothing under docs/lab/paper.
+- Q: Where is the caller/disposition record kept? → A: `tests/evidence/sources/dispositions.tsv` (columns script,
+  purpose, callers, disposition, owner, notes), checked by its test; research may edit the disposition column as data.
