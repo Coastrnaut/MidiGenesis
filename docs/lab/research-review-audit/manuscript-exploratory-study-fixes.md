@@ -194,3 +194,30 @@ study400-exploratory-design.md rev b (6f54dedb2)."
 - candidate-studies.md section 10, trigger paragraph: "recorded with its inputs before the withheld brief set is
   opened".
 These read as history under the new section 10 entry; a later pass may add dated notes there.
+
+## 4. Follow-up: the two leftover register passages (2026-12-09)
+
+Both passages in section 3 now carry dated notes; no old text was deleted. The file stays CRLF. Line numbers are those
+after the section 2 edits (old) and after this follow-up (new).
+
+### 4.1 Section 1, Power bullet (old 62-65; new 62-70)
+
+Old (kept, with its earlier T1 note): "Paired, two-sided alpha 0.025 (Holm first step of 2), power 0.80, Wilcoxon
+efficiency 0.955. d_z 0.5 needs about 40 briefs, d_z 0.4 about 63, d_z 0.3 about 111, d_z 0.2 about 249. No
+confirmatory design runs below 60 briefs. (superseded 2026-12-09 for the paid family F2: ...)"
+
+Added: "(superseded again 2026-12-09, owner decision "Exploratory, dev briefs": nothing is confirmatory and no power
+target applies. Each contrast is reported as a paired difference with a 95% interval, led by the difference in the share
+of acceptable exports; p values are descriptive, with no Holm family and no alpha. A paid block, if the owner funds one,
+is planned at 60 to 150 briefs; the 60 floor depends on amendment 005, which is not yet sealed. No figure is decided. See
+study400-exploratory-design.md rev b (6f54dedb2) sections 1.2, 1.3 and 12.)"
+
+### 4.2 Section 10, trigger paragraph (old 845; new 850-854)
+
+Old (kept): "The decision to add F2 is recorded with its inputs before the withheld brief set is opened."
+
+Added: "(superseded 2026-12-09, owner decision "Exploratory, dev briefs": there is no withheld brief set. The
+research-written brief list is frozen by sha256 before A5 if ready, and in any case before any A5 output is read and
+before the paid pilot's first send. The sealed rule gives Release; a paid block runs only if the owner chooses it in the
+one decision record, planned, subject to the owner's funding decision. See study400-exploratory-design.md rev b
+(6f54dedb2) sections 0 and 7.)"

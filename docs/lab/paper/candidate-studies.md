@@ -62,7 +62,12 @@ as confirmatory evidence, and never used to pick a question by its p value or by
 - **Power.** Paired, two-sided alpha 0.025 (Holm first step of 2), power 0.80, Wilcoxon efficiency 0.955. d_z 0.5
   needs about 40 briefs, d_z 0.4 about 63, d_z 0.3 about 111, d_z 0.2 about 249. No confirmatory design runs below
   60 briefs. (superseded 2026-12-09 for the paid family F2: F2 is funded only at n of at least 100, set by the
-  sealed T1 rule; see study400-funding-triggers.md.)
+  sealed T1 rule; see study400-funding-triggers.md.) (superseded again 2026-12-09, owner decision "Exploratory, dev
+  briefs": nothing is confirmatory and no power target applies. Each contrast is reported as a paired difference with a
+  95% interval, led by the difference in the share of acceptable exports; p values are descriptive, with no Holm family
+  and no alpha. A paid block, if the owner funds one, is planned at 60 to 150 briefs; the 60 floor depends on
+  amendment 005, which is not yet sealed. No figure is decided. See study400-exploratory-design.md rev b (6f54dedb2)
+  sections 1.2, 1.3 and 12.)
 - **Human listening.** Volunteers and the owner only, unpaid, exploratory. Never a confirmatory primary.
 
 **Planning prices** (recorded price x 2, USD per cell):
@@ -842,7 +847,11 @@ Times are EST.
   refusal mechanics; option 3 pilot stops and final-n rule).
 - Never an input: any primary or secondary outcome of the 400 USD study itself, in either family, and no RC1 effect or
   p value.
-- The decision to add F2 is recorded with its inputs before the withheld brief set is opened.
+- The decision to add F2 is recorded with its inputs before the withheld brief set is opened. (superseded 2026-12-09,
+  owner decision "Exploratory, dev briefs": there is no withheld brief set. The research-written brief list is frozen
+  by sha256 before A5 if ready, and in any case before any A5 output is read and before the paid pilot's first send.
+  The sealed rule gives Release; a paid block runs only if the owner chooses it in the one decision record, planned,
+  subject to the owner's funding decision. See study400-exploratory-design.md rev b (6f54dedb2) sections 0 and 7.)
 - **Concrete criteria: pending.** They come in `discordance-yield.md`, which was not committed when this was written.
   (superseded 2026-12-09: T1-T6 are adopted and sealed, with amendments 001-004; see study400-funding-triggers.md and
   "O14 decided" below.)
