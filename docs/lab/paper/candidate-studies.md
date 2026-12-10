@@ -50,8 +50,11 @@ as confirmatory evidence, and never used to pick a question by its p value or by
 
 - **Unit.** One brief (or one album). Seeds, repairs, replicates, tracks and MIDI files are nested inside it. 400 run
   slots do not mean n = 400.
-- **Data.** Fresh briefs, written and sealed outside engineering and research. RC1 tuning or holdout prompts are
-  never evaluation data.
+- **Data.** Fresh briefs, written and sealed outside engineering and research. RC1 tuning or holdout prompts are never
+  evaluation data. (superseded 2026-12-09, owner decision "Exploratory, dev briefs": fresh briefs, written by the
+  project's research session (an AI agent of the same model family as the model tested) and frozen by hash before A5 if
+  ready, and in any case before any A5 output is read and before the paid pilot; no withheld set. RC1 tuning or holdout
+  prompts are never evaluation data. See study400-exploratory-design.md rev b (6f54dedb2) section 12.2.)
 - **Endpoints.** Measured on realised notes by an independent oracle (Round 8 oracle rules R1-R7), never by the
   product checker alone and never on declarations.
 - **Cap.** One hard cap of 400 USD covers every paid call: pilots, retries and replicates. Local Qwen and offline arms
@@ -247,11 +250,17 @@ reading of which layers each design reuses. They need confirmation when a candid
 
 ### CS-1. Scoped vs whole-song regeneration
 
-**Status: PRIMARY in the REV-14 draft** (superseded 2026-12-09: Family F2 (paid). Primary H2 on E, with H3 (CS-2)
-in the same Holm family; H1 a tested secondary; protocol drafted, not registered; runs only if triggers T1, T2 and T5
-hold after the paid pilot; see manuscript-study400-consistency.md finding 9) (recorded there as the owner's primary; no owner quote for that choice is in
-the research files). Protocol drafted, not registered. Owner question O13 then compared it with master 7.3 (CS-11).
-Under the staged plan (section 10) CS-1 is the paid family F2, added only if the outcome-blind trigger is met.
+**Status: PRIMARY in the REV-14 draft** (superseded 2026-12-09: Family F2 (paid). Primary H2 on E, with H3 (CS-2) in the
+same Holm family; H1 a tested secondary; protocol drafted, not registered; runs only if triggers T1, T2 and T5 hold
+after the paid pilot; see manuscript-study400-consistency.md finding 9) (superseded again 2026-12-09, owner decision
+"Exploratory, dev briefs": Family F2 (paid), exploratory. Paired differences with 95% intervals, led by the
+acceptable-export share; no Holm family and no alpha; planned, subject to the owner's funding decision: runs only if the
+owner funds a block at the decision moment; see study400-exploratory-design.md rev b (6f54dedb2) section 12.1) (recorded
+there as the owner's primary; no owner quote for that choice is in the research files). Protocol drafted, not
+registered. Owner question O13 then compared it with master 7.3 (CS-11). Under the staged plan (section 10) CS-1 is the
+paid family F2, added only if the outcome-blind trigger is met. (superseded 2026-12-09, exploratory design: the sealed
+rule gives Release, since no withheld set exists; a paid block runs only if the owner chooses it at the decision moment;
+no figure is decided.)
 
 - **Secondaries added after the SeraEdit re-read (r08-full-reads.md section 4).** Wrong refusal: refusals on
   executable briefs over all executable briefs, expected-refusal briefs on a separate denominator. Preservation both
@@ -299,12 +308,14 @@ Under the staged plan (section 10) CS-1 is the paid family F2, added only if the
 
 ### CS-2. Lock enforcement vs scope instruction only
 
-**Status: CANDIDATE, nested in CS-1 as its secondary H3.** (Note 2026-12-09: H3 is now an F2 primary by O01,
-see "O01 decided" at the end of this file.) First arm dropped under the REV-14 final-n rule. Option 3
-proposes moving H3 into F2's primary family and dropping D first instead. (superseded 2026-12-09: Family F2, primary
-H3 (S vs S-nolock on E); runs only if triggers T3 and T4 also hold, else "not run" and H2 is tested alone at
-two-sided alpha 0.025; no drop order applies, since a T1 failure is Release; see manuscript-study400-consistency.md
-finding 10 and study400-funding-triggers.md) R08 found the lock-on vs lock-off ablation at
+**Status: CANDIDATE, nested in CS-1 as its secondary H3.** (Note 2026-12-09: H3 is now an F2 primary by O01, see "O01
+decided" at the end of this file.) First arm dropped under the REV-14 final-n rule. Option 3 proposes moving H3 into
+F2's primary family and dropping D first instead. (superseded 2026-12-09: Family F2, primary H3 (S vs S-nolock on E);
+runs only if triggers T3 and T4 also hold, else "not run" and H2 is tested alone at two-sided alpha 0.025; no drop order
+applies, since a T1 failure is Release; see manuscript-study400-consistency.md finding 10 and
+study400-funding-triggers.md) (superseded again 2026-12-09, owner decision "Exploratory, dev briefs": Family F2,
+exploratory (S vs S-nolock on E); run only if pilot triggers T3 and T4 hold; a paired difference with a 95% interval, no
+alpha; see study400-exploratory-design.md rev b (6f54dedb2) section 12.1) R08 found the lock-on vs lock-off ablation at
 an identical request template to be the new part of F2 (section 9). The S-nolock route is specified in
 design-gap-routes.md section 4 (same stored request bytes as S, lock-free copy never promoted, scored against the
 manifest's L).
@@ -490,9 +501,11 @@ outcomes.
 ### CS-11. Native basic vs contextual regeneration (master 7.3), with optional paid arm D
 
 **Status: CANDIDATE, the R05 memo's recommended frame.** Added 2026-12-09 from the R05 memo and option 3. Under the
-staged plan (section 10) it is family F1 and the working target. Not registered. (superseded 2026-12-09: Family F1
-(0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if T6 and D's own
-pilot conditions hold (amendments 003 and 004); see manuscript-study400-consistency.md finding 11)
+staged plan (section 10) it is family F1 and the working target. Not registered. (superseded 2026-12-09: Family F1 (0
+USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if T6 and D's own pilot
+conditions hold (amendments 003 and 004); see manuscript-study400-consistency.md finding 11) (superseded again
+2026-12-09, owner decision "Exploratory, dev briefs": Family F1 (0 USD), exploratory, endpoint chosen after A5; paid arm
+D held until A5 and added last, by fixed rules; see study400-exploratory-design.md rev b (6f54dedb2) section 12.1)
 
 - **Question.** With identical locks and the same generator, does contextual regeneration (declared adjacent notes,
   motif, other roles' onsets) do the requested edit better than basic lock-and-replace?
@@ -752,18 +765,23 @@ is integrated.
 
 **D1 (CS-1 with CS-2).** Among the works examined, none compares, on fresh withheld briefs and at a matched provider
 budget, a scoped LLM edit route with persistent workspace locks against a one-shot whole-song LLM route and against the
-same scoped request with locks off, with preservation of locked notes counted on realised MIDI note tuples by an
-oracle written separately from the product. Closest: SeraEdit (doi:10.1016/j.softx.2026.103158), which already
-compares scoped, protected, validated patches with a full rewrite and reports the protection/completion trade-off. So
-D1 cannot claim the scoped-vs-whole contrast, protected-scope validation or the trade-off as new. What remains: (a) the
-lock-on vs lock-off ablation at an identical request template (closest: arXiv:2609.04061, a preservation instruction
-in code, no enforcement arm); (b) an oracle-counted preservation endpoint on realised MIDI with a stated
-product-oracle agreement rule; (c) fresh briefs sealed outside engineering, under a registered protocol. The SeraEdit
-re-read confirms the matched-budget and fresh-brief gaps: SeraEdit states it is not an equal-call-budget comparison,
-and its tasks are author-written development tasks that overlap its pilots. D1 adds wrong refusal as a secondary. If W
-is the `aisong` route, SAFEdit (arXiv:2604.25737) and the matched-budget studies must be cited as prior and contrary
-evidence; At Equal Inference Cost (arXiv:2609.04217) only with its identity flag (the v1 date does not match the id's
-month; unresolved), or rely on arXiv:2604.02460.
+same scoped request with locks off, with preservation of locked notes counted on realised MIDI note tuples by an oracle
+written separately from the product. (superseded 2026-12-09, owner decision "Exploratory, dev briefs": read "none
+compares, at a matched provider budget," for "none compares, on fresh withheld briefs and at a matched provider
+budget,". The planned study does not close the withheld-brief gap either: its briefs are written by the project's own
+research session; see study400-exploratory-design.md rev b (6f54dedb2) section 12.2.) Closest: SeraEdit
+(doi:10.1016/j.softx.2026.103158), which already compares scoped, protected, validated patches with a full rewrite and
+reports the protection/completion trade-off. So D1 cannot claim the scoped-vs-whole contrast, protected-scope validation
+or the trade-off as new. What remains: (a) the lock-on vs lock-off ablation at an identical request template (closest:
+arXiv:2609.04061, a preservation instruction in code, no enforcement arm); (b) an oracle-counted preservation endpoint
+on realised MIDI with a stated product-oracle agreement rule; (c) fresh briefs sealed outside engineering, under a
+registered protocol (withdrawn 2026-12-09: under the exploratory design (owner decision "Exploratory, dev briefs",
+2026-12-09), D1 (a) and (b) remain as exploratory evidence only. Like SeraEdit's, this study's tasks are author-written
+development tasks, so the fresh-brief gap stays open). The SeraEdit re-read confirms the matched-budget and fresh-brief
+gaps: SeraEdit states it is not an equal-call-budget comparison, and its tasks are author-written development tasks that
+overlap its pilots. D1 adds wrong refusal as a secondary. If W is the `aisong` route, SAFEdit (arXiv:2604.25737) and the
+matched-budget studies must be cited as prior and contrary evidence; At Equal Inference Cost (arXiv:2609.04217) only
+with its identity flag (the v1 date does not match the id's month; unresolved), or rely on arXiv:2604.02460.
 
 **D2 (CS-11).** Among the works examined, none compares, under identical exact locks, explicit declared context given
 to one native generator against the same generator without it, with oracle-counted preservation and a primary chosen
@@ -812,6 +830,11 @@ Times are EST.
   funded. O17 (budget activation at P08) is still needed before any paid call. (superseded 2026-12-09: O01 and O14
   are decided; the split is decided by the triggers T1-T6, not chosen; the pilot cap is 28 USD; see the entries at
   the end of this file.)
+- **Owner decision on the brief source (2026-12-09, owner via the PM session, verbatim).** "Exploratory, dev briefs".
+  The 400 USD study is planned as a pre-specified exploratory study on development briefs written by the project's
+  research session. There is no withheld set and no confirmatory claim. The withheld-brief design is dropped. The paid
+  pilot (cap 28 USD) stays. Any paid block beyond it is planned, subject to the owner's funding decision; no figure is
+  decided. The owner's money and listening questions are still open. See study400-exploratory-design.md rev b (6f54dedb2).
 
 **Research's outcome-blind trigger for adding the paid family (F2).** Fixed before any 400 USD study outcome exists.
 - Allowed inputs only: (a) A5 informativeness as the protocol defines it (on the nine dev briefs, before

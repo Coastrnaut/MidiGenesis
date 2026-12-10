@@ -9,9 +9,11 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 AI-assisted pass. One team, one Windows host, no human participants and no listening. Everything from runs is
 exploratory and descriptive. The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
-under locks and about declared context (Section 10.3). That study is staged: a paid pilot of up to 28 USD, then
-outcome-blind funding triggers decide whether its paid family runs. It cites this report only as design rationale, never
-as evidence. Section 9 lists the claims this report does not make.
+under locks and about declared context (Section 10.3). It is planned as a pre-specified exploratory study on test briefs
+written by the project's research session (an AI agent), not on a withheld set, so it will make no confirmatory claim. A
+paid pilot of up to 28 USD comes first. Any further paid spending is planned, subject to the owner's funding decision: a
+separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
+Section 9 lists the claims this report does not make.
 
 ---
 
@@ -1164,25 +1166,33 @@ blocked.
 The questions in this subsection are untested hypotheses. The design facts below describe a plan; no part of the study
 has run. The design is chosen but not registered. No money is committed. The owner approved a cap of up to 28 USD for a
 paid pilot, to be spent only after budget activation (O17). The owner approved a staged plan with two families on one
-sealed set of fresh briefs. F1 (CS-11) compares engine-only (no model) basic regeneration (B) with the same generator
-given declared context (C), at 0 USD; its primary endpoint is chosen after a free nine-brief engine-only pilot (A5). F2
-(CS-1 with CS-2) is the paid family: scoped regeneration under locks (S) against whole-song regeneration (W) and against
-the same scoped request without locks (S-nolock). Its primary family is H2 (S vs W) and H3 (S vs S-nolock), both on the
-note edits needed to reach an acceptable export (E), Holm m = 2. Locked-material preservation (H1, S vs W) is a tested
-secondary. A paid planner arm D for F1 is held until A5 and never runs unless F2 is funded. The study's arms B, C and D
-are not RC1's arms C and D. Funding is staged. A paid pilot runs on 10 development briefs. Six outcome-blind triggers
-(T1-T6), sealed before A5, give one outcome by arithmetic before the withheld briefs are opened: full F2, H2 alone or no
-F2, with or without D. The owner may accept that outcome or release the money, never widen it. The triggers read cost,
-technical failure, within-arm noise, the lock-refusal rate, brief and engineering readiness, and A5's discordance share,
-never an arm contrast. T1 sets n, within the cap that T5 sets from the sealed brief count: 100-150 briefs when F2 is
-funded. F1 keeps its full brief count in every outcome. The candidate register (`candidate-studies.md`) keeps the other
-questions below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in
-it, and endpoints would be measured on realised notes by an independent checker, never on declared metadata.
+set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). There
+is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
+also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
+may share wording habits; the direction of any effect is unknown. The same session had read RC1's results and knew the
+planned Round 8 changes when it wrote the briefs. The briefs were checked for overlap with RC1's tuning prompts, the
+product's prompt kit and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs
+of record allow it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any
+case before it reads any A5 output and before the first paid pilot call; the report gives the freeze date against A5.
+The list order comes from a hash of the frozen list. The author could compute that hash before freezing, so it could in
+principle have reworded briefs to change the order or which briefs fall inside n; nothing prevents this. F1 (CS-11)
+compares engine-only (no model) basic regeneration (B) with the same generator given declared context (C), at 0 USD; its
+endpoint is chosen after A5, a free nine-brief engine-only pilot. F2 (CS-1 with CS-2) is the paid family: scoped
+regeneration under locks (S) against whole-song regeneration (W) and against the same scoped request without locks
+(S-nolock), on the note edits needed to reach an acceptable export (E). Each contrast is reported as a paired difference
+with a 95% interval, led by the difference in the share of acceptable exports; p values are descriptive, with no
+multiplicity family. A paid planner arm D for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and
+D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then releases the paid family,
+because no withheld set exists. Any paid block is planned, subject to the owner's funding decision: it runs only if the
+owner chooses it in the one decision record, on arithmetic planned to be fixed before A5, at a planned 60 to 150 briefs.
+Results will hold for this list of research-written briefs only. The candidate register (`candidate-studies.md`) keeps
+the other questions below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are
+nested in it, and endpoints would be measured on realised notes by an independent checker, never on declared metadata.
 
 | Candidate | Question | Status in the register |
 |---|---|---|
-| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration under locks need fewer note edits to reach an acceptable export than regenerating the whole song (H2, primary), and does it keep locked material intact more often (H1, tested secondary)? | Family F2 (paid). Primary H2 on E; protocol drafted, not registered; runs only if triggers T1, T2 and T5 hold after the paid pilot |
-| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Family F2, primary H3 (S vs S-nolock on E); runs only if triggers T3 and T4 also hold, else "not run" and H2 is tested alone at two-sided α 0.025 |
+| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration under locks need fewer note edits to reach an acceptable export than regenerating the whole song (H2, primary), and does it keep locked material intact more often (H1, tested secondary)? | Family F2 (paid), exploratory. Paired differences with 95% intervals, led by the acceptable-export share; planned, subject to the owner's funding decision: runs only if the owner funds a block at the decision moment |
+| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Family F2, exploratory (S vs S-nolock on E); run only if pilot triggers T3 and T4 hold |
 | CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set); needs a direct-notes arm and its validator |
 | CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Candidate; a 0 USD option |
 | CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
@@ -1191,27 +1201,28 @@ it, and endpoints would be measured on realised notes by an independent checker,
 | CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Candidate; 0 USD; must finish before any paid study scores outcomes |
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
-| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if F2 is funded and T6 and D's own pilot conditions hold |
+| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
 choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
 counting seeds, files or repair turns as independent units; product metrics as primary endpoints without an independent
 checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary; an album study (about 45 USD
-per album pair, so 10 albums exceed the cap); any confirmatory design under 60 briefs; n above 150; a second paid study
-beside the chosen design; and using any outcome of the study itself to decide whether to fund its paid family. The paid
-family is funded only at n of at least 100.
+per album pair, so 10 albums exceed the cap); any design under 60 briefs; n above 150; a second paid study beside the
+chosen design; and using any outcome of the study itself to decide whether to fund its paid family, beyond the pilot's
+trigger values (cost, technical failure, the within-arm noise count T3 and the lock-refusal share T4; none is a contrast
+between arms). The paid block, if funded, is planned at 60 to 150 briefs.
 
 **What RC1 may inform.** RC1 may inform feasibility and mechanics, never which answer to expect. RC1 cost per cell, the
 share of cells the request guard refused (a cost refusal, not a lock refusal) and within-arm test-retest may appear only
-as labelled sensitivity rows beside the funding triggers and the power tables. They never change a trigger verdict and
-never set n. No contrast between RC1 arms, effect size, p value or sign of an effect is read. RC1 had no matched W or
-S-nolock arm. For planning, a paired two-sided test at α = 0.025 with power 0.80 needs about 40 briefs for d_z 0.5 and
-about 111 for d_z 0.3. Under the protocol's central assumptions, with ties and no-output cells, both paid primaries are
-underpowered at any n the cap allows: H2 about 0.26 at n = 100 and 0.38 at n = 150, H3 about 0.19 and 0.29 (each at
-two-sided α 0.025, the first Holm step). A modest share of refused scoped plans can cancel or reverse H2. A null result
-will mean "not distinguishable at this n", never equivalence. The free F1 contrast is limited by how few briefs differ
-between arms, not by money (central power 0.35 at n = 100, exact McNemar at α 0.05). RC1 data are never a test set for
-the 400 USD study (Section 9, item 20).
+as labelled sensitivity rows beside the funding triggers. They never change a trigger value and never set n. No contrast
+between RC1 arms, effect size, p value or sign of an effect is read. RC1 had no matched W or S-nolock arm. The study
+reports intervals, not tests. Under the protocol's assumptions (not data; the true values are unknown), at n = 100 the
+95% interval for the difference in the share of acceptable exports would be about 0.09 to 0.25 wide in all (about plus
+or minus 0.05 to 0.13), depending on how often the arms differ. A modest share of refused scoped plans can move the H2
+estimate to zero or past it. An interval that includes zero will be reported as compatible with no difference and with
+differences up to its ends, never as equivalence. The free F1 contrast is limited by how few briefs differ between arms,
+not by money: at n = 100 its interval would be about 0.05 to 0.14 wide under the same assumptions. RC1 data are never a
+test set for the 400 USD study (Section 9, item 20).
 
 ---
 
