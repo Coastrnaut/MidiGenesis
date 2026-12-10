@@ -50,3 +50,8 @@ Test-writing tasks (T003, T006, T008) share one file: sequential. No [P] tasks.
 ## Implementation strategy
 
 MVP = US1 (meter kept and conversion refused, R8F17-AC02). Then pickups, then long form and limits (AC05).
+
+## Phase 7: Convergence
+
+- [ ] T012 Check the cancel token and deadline before each section of each source track (not once per track) in src/arrange/song_from_source.cpp per FR-005 and Clarifications (check points) (partial)
+- [ ] T013 Test the 5/8 (2+3) and 9/8 (2+2+2+3) default groupings and a pickup whose first section does not carry the source (no pickup before bar 0) in tests/core_standalone/song_from_source_meter_check.cpp per FR-003 and Edge Cases (partial)
