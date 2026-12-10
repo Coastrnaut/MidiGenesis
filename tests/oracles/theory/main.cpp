@@ -9,7 +9,9 @@
 // Exit codes as the reference: 0 ok, 1 internal error (compare: mismatches), 2 usage, 3 io, 5 validation.
 #include "rules.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 #include <fstream>
 #include <iostream>
@@ -29,7 +31,8 @@ using oracle::JValue;
 
 const char* const kUsage =
     "usage: mg_oracle_theory check NOTES [--profile {kk,temperley}] [--definitions {1,2}] [--performed]\n"
-    "       mg_oracle_theory compare RESULT EXPECTED\n";
+    "       mg_oracle_theory compare RESULT EXPECTED\n"
+    "       mg_oracle_theory compare-number A B REL   (test only)\n";
 const char* const kAsRetired =
     "profile as is retired from the oracle scope; no primary claim uses it; port with the G21d values if one ever does";
 
@@ -294,6 +297,24 @@ int runCompare(const std::vector<std::string>& args) {
     }
 }
 
+// compare-number A B REL (test only, MG-1050 parity fallback): exit 0 when |A - B| <= REL * max(|A|, |B|).
+int runCompareNumber(const std::vector<std::string>& args) {
+    if (args.size() != 3) return usage("compare-number needs A B REL");
+    double v[3];
+    for (int k = 0; k < 3; ++k) {
+        const std::string& a = args[static_cast<std::size_t>(k)];
+        char* end = nullptr;
+        v[k] = std::strtod(a.c_str(), &end);
+        if (a.empty() || end == nullptr || *end != '\0' || !std::isfinite(v[k]))
+            return usage("compare-number: not a finite number: " + a);
+    }
+    const double scale = std::max(std::fabs(v[0]), std::fabs(v[1]));
+    const double diff = std::fabs(v[0] - v[1]);
+    const double rel = scale == 0.0 ? 0.0 : diff / scale;
+    std::cout << "relative difference " << th::floatRepr(rel) << "\n";
+    return diff <= v[2] * scale ? 0 : 1;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -312,6 +333,7 @@ int main(int argc, char** argv) {
     try {
         if (command == "check") return runCheck(args);
         if (command == "compare") return runCompare(args);
+        if (command == "compare-number") return runCompareNumber(args);
     } catch (const std::exception& e) {
         std::cerr << "internal error: " << e.what() << "\n";
         return 1;

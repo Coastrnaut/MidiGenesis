@@ -7,7 +7,8 @@
   `tol` (absolute tolerances for 4-decimal key scores).
 - `planted/<name>.json`: an expectation with one field changed (`planted_field`, `planted_case`); must be rejected.
 - `cases.txt`: golden rows `case | notes | definitions | profile | expected |`, mutation rows with a test-only plant
-  that must make compare fail, and `exit | name | args | code` rows.
+  that must make compare fail, `exit | name | args | code` rows and `number | name | A B REL | code` rows for the
+  test-only `compare-number` subcommand (MG-1050).
 - `manifest.sha256`: sha256 of the LF-normalised text of every case file; rewrite only with a recorded reason:
   `cmake -DDIR=tests/oracles/theory/contract -DMODE=write-manifest -P tests/oracles/theory/TheoryContract.cmake`.
 
