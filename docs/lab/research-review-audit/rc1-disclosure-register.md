@@ -420,3 +420,26 @@ Status: disclosure, not a deviation (the registered items 1-3 are followed).
 4. "evidence-build.json, which is not tracked at 3190b5597, was written into rc1-exec from the committed record
    3b30d4a9b as raw blob bytes (sha256 43dd397e4e4069cd4b5878128c0f9cee116407d3b1832aba50e1d581d041b869, equal to
    freeze-env's evidence_build_sha256; LF, 0 CR). It lies outside the class paths scripts/ and tests/fixtures/."
+
+## Addendum: offline root at the freeze-record commit (2026-12-09, research ruling)
+
+Facts from the lead (via the PM): E15-r2 (root rc1-exec at 3190b5597) was refused before execution with
+`dirty_tree`: the frozen runner reads the record from <root>/docs/lab/engineering/rounds/round6/evidence-build.json
+(runner_checks.cpp:460) and requires `git status --porcelain` over the whole root to be empty (:318, :509-511); the
+record is untracked at 3190b5597. The frozen-location checks (:466-468) passed through the bin-root junction.
+
+Checked by research: `git diff --stat 3190b5597 3b30d4a9b` = 3 files under docs/lab/engineering/rounds/round6/
+(evidence-build.json, freeze-env.json, qt-listing.txt; 930 insertions), parent 3190b5597, no build input.
+freeze-env refuses a root whose HEAD is not source_commit (run.cpp:257-258), so the pre-run compare stays at a
+3190b5597 root.
+
+Disclosure line 5:
+"Runs of record cannot start from a root at exactly 3190b5597: the frozen runner reads evidence-build.json from
+--root and refuses an unclean tree, and the record exists only in the freeze-record commit 3b30d4a9b (parent
+3190b5597; three added files under docs/lab/engineering/rounds/round6/, no build input). The offline entries
+therefore ran from a detached worktree at 3b30d4a9b, so their manifests record root_head 3b30d4a9b. The pre-run
+freeze-env compare (contract item 9) ran with --root at 3190b5597, because freeze-env refuses a root whose HEAD is
+not source_commit. E15 was refused twice before execution (wrong_build, then dirty_tree) and ran as E15-r3."
+
+Status: a registration gap (contract item 1 cannot meet runner_checks.cpp:318/460 at the freeze SHA itself),
+disclosed; no input, threshold or analysis changes.
