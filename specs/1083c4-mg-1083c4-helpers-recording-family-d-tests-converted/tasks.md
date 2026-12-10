@@ -30,7 +30,7 @@
   options plus --python --git --repo; name, label, 1800 s timeout, environment and pass regex unchanged
 - [X] T007 [US1] Reconfigure and build through the build token; run old and new side by side on the real tree, log to
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/new-run.txt
-- [ ] T008 [US1] Write the mutation runner (scratch clones, one committed literal change of run_experiment.py per tree)
+- [X] T008 [US1] Write the mutation runner (scratch clones, one committed literal change of run_experiment.py per tree)
   specs/1083c4-mg-1083c4-helpers-recording-family-d-tests-converted/evidence/mutation-run.cmake, run it through the test
   token, log to evidence/mutation-log.txt; every line agree=yes
 - [ ] T009 [US1] Paired expected-value mutants for part d (verdict word, call order) in both sources, rebuild, run,
