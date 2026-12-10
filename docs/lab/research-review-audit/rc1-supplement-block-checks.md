@@ -415,3 +415,18 @@ above change:
    MIDI batch starts only if the keys' remaining credit, less the batch's worst case, is at least the remaining
    R-block allocations at 2x plus 50; otherwise the next R-block goes first. M-lines need research's one-time flag
    check before M0; after that each M-batch starts under the same clean-end-check rule.
+
+### Standing rule: automatic key switching (owner, 23:00 EST 2026-12-09)
+
+Owner, verbatim via the PM session: "remember to automatically switch keys when you hit the spending lmit, i will not
+be here overnight to authorize switching keys so you need to do this automatically, remember this and commit it to
+claude". This makes research's earlier key-3/4/5 GO standing for every R-block and every M batch:
+
+1. The ring's own rollover (credit_exhausted, key_cap_reached) is not a STOP.
+2. On a provider usage-limit 400 the line ends; the lead caps that key at 0.01 USD with the frozen `studio keys caps`,
+   re-hashes 46/46 and resumes the same line on its checkpoint and output folder. The refused request is not resent
+   (uncertain_not_resent; its worst case is charged to the share by real_validation.cpp:483-484 at 3190b5597). An rc 3
+   whose only cause is that refusal is a pre-ruled cause for the end check. In an aisong song the refused request may
+   leave that song incomplete; it is logged, not rerun.
+3. At most one refused request per key. Each switch is logged with its time, key label and the refused run#, and goes
+   into the RC1 disclosure register addendum. If every key refuses, the lane stops.
