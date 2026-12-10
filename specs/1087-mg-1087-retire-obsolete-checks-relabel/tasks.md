@@ -14,7 +14,7 @@ label, real registration, gated spec, frozen/registration/deviation record or pi
 
 ## Phase 2: Foundational
 
-- [ ] T002 In tools/repo_check/checks/retirement.cpp read the json-v1 list (governance.* registered set; input errors as MG-1004), the retirement table and the disposition table (`--table`, `--dispositions` overrides); validate rows per data-model.md: retired row "test `governance.*`", "former_disposition exactly `retire-candidate`", "historical_paths non-empty array", "protects non-empty; `none` when purely historical", "replacement empty iff protects is `none`", "approved non-empty", "retired_by `MG-` id"; relabel row "from", "to", "reason non-empty", "relabelled_by `MG-` id"; sorted, unique; a name both retired and relabelled is BAD
+- [ ] T002 In tools/repo_check/checks/retirement.cpp read the json-v1 list (governance.* registered set; input errors as MG-1004), the retirement table and the disposition table (`--table`, `--dispositions` overrides); validate rows per data-model.md: retired row "test `governance.*`", "former_disposition exactly `retire-candidate`", "historical_paths non-empty array of non-empty relative paths without `..`", "protects non-empty; `none` when purely historical", "replacement empty iff protects is `none`", "approved non-empty", "retired_by `MG-` id"; relabel row "from", "to", "reason non-empty", "relabelled_by `MG-` id"; sorted, unique; a name both retired and relabelled is BAD
 
 ## Phase 3: User Story 1 - Removed historical path does not fail the policy (P1)
 
