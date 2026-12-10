@@ -48,3 +48,7 @@ T001 → T002..T004 (parallel) → T005 → T006 → US1 (T007 → T008 → T009
 ## Implementation strategy
 
 MVP: US1 (loopable clip with policy). Then US2 (refusals), US3 (timebase).
+
+## Phase 7: Convergence
+
+- [ ] T020 Record in quickstart.md the reversible decision that a clip file carries the program change in force at its start at local 0 (track setup so a loop plays with its sound; not a note, not reported) per plan Design 3 (unrequested)
