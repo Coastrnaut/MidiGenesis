@@ -331,6 +331,10 @@ jobs:
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # MG-1011: read access to this run's job records for the queue-facts step only (job-level, least privilege).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Download the test logs
         uses: actions/download-artifact@v4
@@ -385,3 +389,25 @@ jobs:
         with:
           path: ~/ci-test-cost
           key: linux-ctest-cost-${{ github.run_id }}
+      # MG-1011: per job of this run, the wait for a runner (start minus creation) and the run time (completion minus start),
+      # read from GitHub's own job records of this run; nothing is sampled. Information only: it never fails the run.
+      - name: Job queue and run times of this run (information only)
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100"
+          if ($LASTEXITCODE -ne 0 -or -not $raw) { Write-Host "::warning::job records of this run not readable; no queue facts"; exit 0 }
+          $jobs = ($raw | Out-String | ConvertFrom-Json).jobs
+          $out = @("## Job queue and run times (information only, from this run's job records)", "",
+                   "| job | queue wait (min) | run time (min) |", "|---|---|---|")
+          foreach ($j in ($jobs | Sort-Object created_at)) {
+            $q = if ($j.started_at -and $j.created_at) { [math]::Round(([datetime]$j.started_at - [datetime]$j.created_at).TotalMinutes, 1) } else { 'not started' }
+            $r = if ($j.completed_at -and $j.started_at) { [math]::Round(([datetime]$j.completed_at - [datetime]$j.started_at).TotalMinutes, 1) } else { 'running' }
+            $out += "| $($j.name) | $q | $r |"
+          }
+          $out | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $out | Write-Host
+          exit 0
