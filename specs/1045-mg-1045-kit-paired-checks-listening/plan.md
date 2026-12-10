@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Kit paired checks and blind listening packet (MG-1045)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1042-1110-expkit` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+KIT-04/05 in `mg_evidence`: `kit check` (product-side tuples, P, D_lock, E, round trip, faults), `kit compare`
+(product vs oracle JSON), `kit paired` (exact paired report over all planned units) and `kit packet` (blind listening
+folder, key outside, leak scan). Pipelined: implement after MG-1044.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20, standard library only.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core `readSmf`/`writeSmf` (include/midigenesis/midi/smf.h) for the product import and
+round trip; `mcnemarExact` and `signTest` (include/midigenesis/analysis/experiment_stats.h, the C++ port of the
+stats methods; MG-1047 extends these); MG-1043 `mg.kit.order/1`; MG-1044 record reader.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: outputs where named; packet folder and key file.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `tests/evidence/kit/verify.cmake` with hand-table fixtures (G01-G20, T1-T8 MIDI built by a small planted
+generator script in CMake from hex event lists, so no product code writes the goldens) and planted packet pairs.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool commands.
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: no include of `tests/oracles/**` (FR-004, checked by a test that scans the sources); Qt-free;
+network-free; deterministic.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,100 lines of C++ in 4 files; about 40 fixtures.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | standard C++ | pass |
+| II Offline, deterministic | seeded label order; exact integer arithmetic | pass |
+| III Modular, safe | product and oracle kept apart; compare computes nothing | pass |
+| IV MIDI correctness | product SMF import; round trip; PPQ scaling exact | pass |
+| V Test-first evidence | hand goldens from rev10 tables | pass |
+| VI Honest quality | all-attempt denominator; no invented responses; no aesthetic score | pass |
+| VII Privacy | leak scan; key outside the listener folder | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/evidence/kit/verify/check.cpp      kit check (tuples, lock set, P, D_lock, E, faults, round trip)
+tools/evidence/kit/verify/compare.cpp    kit compare
+tools/evidence/kit/verify/paired.cpp     kit paired
+tools/evidence/kit/packet/packet.cpp     kit packet (copy, strip, order, index, answers, key, leak scan)
+tests/evidence/kit/verify.cmake          modes check_g, check_t, roundtrip, compare, paired, faults, packet, boundary
+tests/evidence/kit/verify/{g,t,paired,faults,packet}/  fixtures and expected.json
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+**Structure Decision**: folders `verify` and `packet` as the plan entry names; MG-1045 owns both.
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+## Test plan
 
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+| Test | Covers |
+|---|---|
+| `evidence.r8_kit_ver_check` | FR-001, FR-002, SC-001 (G table, T1-T8) |
+| `evidence.r8_kit_ver_roundtrip` | FR-003, SC-001 |
+| `evidence.r8_kit_ver_compare` | FR-005, SC-002 |
+| `evidence.r8_kit_ver_paired` | FR-006, SC-003 |
+| `evidence.r8_kit_ver_faults` | FR-007, SC-004 |
+| `evidence.r8_kit_ver_packet` | FR-008, FR-009, FR-010, SC-005 |
+| `evidence.r8_kit_ver_boundary` | FR-004 (no oracle include in tools/evidence/kit/verify) |
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
