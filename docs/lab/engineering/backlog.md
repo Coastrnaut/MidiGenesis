@@ -2165,3 +2165,167 @@ land after the runs and X06.
 | Q2: experiments-r6.md stays permanently | none | research |
 | Q3: keep 6 v2/ records, merge 14 | none | research |
 | Q5: locator table in the paper README | none | research |
+
+## Part D. DOCMOD DM-001..DM-060 re-scoped against DV-01..DV-12
+
+Source: `docs/lab/process/documentation-modernization.md` section 12 (DM-001..DM-060, the same file on main and on
+`round8/integ`; read only, not edited). Owner decision, PM session 2026-12-09, verbatim: "all recommended" (steer.md
+11.9 at 36923330e). It supersedes DOCMOD-05 (C++ extraction and `mg_docs`) and narrows DOCMOD-15 (the scientific
+volumes become links). Every other DOCMOD decision stands where it is compatible. steer.md 11.6 asks for this
+re-scope ("DM-001..060 are re-scoped against DV-01..12 in the same pass, and duplicates are dropped"). 11.8.4 gives a
+grouped proposal, and this table refines it item by item.
+
+Part B §9.5 is a different text. It is the folded master plan's earlier plain-Markdown disposition of the same 60 rows
+to R8F contracts, and it stays verbatim. For the documentation system this Part D is the current disposition. The
+places where the two disagree are listed under "Conflicts for the lead" below.
+
+**Disposition keys:**
+- **keep:** still needed. Planned for a later documentation wave or a separately authorized step; not an item yet.
+- **duplicate of DV-nn (drop):** the DV item does the same work.
+- **moot under DOC-V2 (drop):** the work existed only for the dropped `mg_docs` C++ extractor, its canonical model or
+  its staging tree. Under DOC-V2 there is no `mg_docs`, and docs are never a CMake target or a build or gate step.
+  Their checks run only in a separate docs CI job.
+- **moot under DOC-V11 (drop):** paper and research records stay out of the manual, which links to them.
+- **folded into DV-nn:** the remaining need is acceptance scope of that DV item at its specify step.
+
+| DM | DOCMOD title | Disposition | Note |
+|---|---|---|---|
+| DM-001 | Pin baseline | folded into DV-10 | The baseline commit is the archive tag's verified pre-migration commit |
+| DM-002 | Reconcile decisions | folded into DV-01 | DOCMOD vs DOC-V mapping (11.9) recorded once beside the metamodel (one place, S-CORE DR-007 lesson) |
+| DM-003 | Identify role ownership | folded into DV-01 | Owner as a mandatory need field |
+| DM-004 | Reconcile cleanup catalog | folded into DV-10 | Retirement catalog reconciles clean.md and the census (MG-1005) |
+| DM-005 | Protected boundaries | folded into DV-10 | Protected paths, holdout exclusion, registration paths of `tools/ledger/repath.cpp` |
+| DM-006 | Documentation registry | folded into DV-12 | The count check's exact file list replaces a separate registry (DOC-V8: `manual/` counts as one) |
+| DM-007 | Preservation schema | folded into DV-10 | Per-record commit, path, blob, sha256, size |
+| DM-008 | Migration catalog | duplicate of DV-10 (drop) | |
+| DM-009 | Publication schema | keep | Publication stays separately authorized (DOCMOD-10; 11.9 item 4) |
+| DM-010 | Archive/rollback policy | duplicate of DV-10 (drop) | |
+| DM-011 | Native target | moot under DOC-V2 (drop) | No `mg_docs` and no CMake docs targets |
+| DM-012 | Git-tree inventory | folded into DV-10 | Inventory of retirement candidates, allowlisted tracked paths only |
+| DM-013 | Classification | folded into DV-10 | |
+| DM-014 | Protected-path validation | folded into DV-10 | Lives in the retired-spec resolver and its planted tests, not in a docs build step |
+| DM-015 | Exact-byte verification | folded into DV-10 | |
+| DM-016 | Markdown links | duplicate of DV-03 (drop) | Offline internal link check in the docs CI job |
+| DM-017 | Source references | folded into DV-10 | Consumer audit before any retirement |
+| DM-018 | Glob dependencies | folded into DV-10 | As DM-017 |
+| DM-019 | Manifest dependencies | folded into DV-10 | As DM-017 |
+| DM-020 | Unified graph | folded into DV-10 | As DM-017; an unknown consumer blocks the affected retirement |
+| DM-021 | Spec discovery | folded into DV-07 | Finding the FR/SC that still describe the product (DOC-V3 harvest) |
+| DM-022 | Requirement extraction | folded into DV-07 | Harvest as `derived_from` links, not a bulk import (DOC-V3 (A), not (B)) |
+| DM-023 | Acceptance extraction | folded into DV-07 | Acceptance becomes system-level verification |
+| DM-024 | Plan/task extraction | moot under DOC-V2 (drop) | Was an `mg_docs` extractor; under DOC-V3 (A) plans and tasks are not imported |
+| DM-025 | Amendments | folded into DV-07 | Amendments decide which FR/SC are still binding; DV-10 keeps them in the catalog |
+| DM-026 | Ledger adapter | duplicate of DV-05 (drop) | |
+| DM-027 | Gate adapter | folded into DV-04 | Gate results arrive as existing JUnit artifacts; the docs job never runs tests |
+| DM-028 | Research adapter | moot under DOC-V11 (drop) | Links only |
+| DM-029 | Traceability graph | folded into DV-01 | Link types of the metamodel; Sphinx-Needs renders them |
+| DM-030 | Deterministic serialization | moot under DOC-V2 (drop) | Was the `mg_docs` canonical model; DV-03 keeps reproducible docs builds |
+| DM-031 | Sphinx configuration | duplicate of DV-02 (drop) | |
+| DM-032 | MyST conventions | folded into DV-01 | Authoring conventions sit with the metamodel |
+| DM-033 | Needs model | duplicate of DV-01 (drop) | |
+| DM-034 | Read-only staging | moot under DOC-V2 (drop) | No extracted staging tree; sources are authored in `manual/` |
+| DM-035 | Stable anchors | folded into DV-01 | Stable need ids and anchors |
+| DM-036 | Library index | folded into DV-01 | The manual skeleton and root index |
+| DM-037 | Governance volume | keep | A later documentation wave; the constitution and CLAUDE.md stay authoritative |
+| DM-038 | User manual | keep | Later waves, following the product backlog (DOC-V10) |
+| DM-039 | Composer handbook | keep | As DM-038 |
+| DM-040 | Architecture volume | duplicate of DV-08 (drop) | |
+| DM-041 | Technical reference | keep | As DM-038 (MGL, MIDI, CLI, MCP) |
+| DM-042 | Requirements volume | duplicate of DV-07 (drop) | DV-06 and DV-07 are the requirement levels |
+| DM-043 | Engineering handbook | keep | As DM-038; absorbs the testing volume of Part C's count scope |
+| DM-044 | Agent operations | keep | As DM-038 |
+| DM-045 | Verification volume | folded into DV-04 | The right side of the V comes from CTest JUnit |
+| DM-046 | Scientific volume | moot under DOC-V11 (drop) | DOCMOD-15 narrowed to links |
+| DM-047 | Evidence archive | moot under DOC-V11 (drop) | Links to research records; retired specs resolve through the DV-10 tag |
+| DM-048 | Steering register | keep | DOCMOD-08 stands; a later governance wave |
+| DM-049 | Role prompt composition | keep | DOCMOD-08 stands; a later governance wave |
+| DM-050 | Editorial provenance checks | folded into DV-12 | Part of the independent loss audit |
+| DM-051 | Migration planner | folded into DV-10 | |
+| DM-052 | Migration validator | folded into DV-10 | Planted positive and negative tests |
+| DM-053 | Rollback test | folded into DV-10 | |
+| DM-054 | Approved migrations | duplicate of DV-11 (drop) | |
+| DM-055 | Independent CI | duplicate of DV-03 (drop) | |
+| DM-056 | Publication security | keep | With DM-009, DM-057 and DM-058; publication needs separate owner words |
+| DM-057 | HTML publishing | keep | Separately authorized (DOCMOD-10; 11.9 item 4) |
+| DM-058 | PDF publishing | keep | As DM-057 |
+| DM-059 | Future Spec Kit workflow | duplicate of DV-09 (drop) | |
+| DM-060 | Independent final audit | folded into DV-12 | |
+
+**Counts:**
+
+| Disposition | Count |
+|---|---|
+| keep | 12 |
+| duplicate (dropped) | 11 |
+| moot under DOC-V2 (dropped) | 4 |
+| moot under DOC-V11 (dropped) | 3 |
+| folded into a DV item | 30 |
+| **Total** | **60** |
+
+The 12 keeps are DM-009, DM-037, DM-038, DM-039, DM-041, DM-043, DM-044, DM-048, DM-049, DM-056, DM-057 and DM-058.
+None has an id. Each goes through the "How a new item is added" steps when its wave is planned. DM-009 and DM-056..058
+also need the owner's separate publication authorization.
+
+### Conflicts for the lead
+
+The approved DOC-V options contradict the existing text below. Those rows are kept verbatim. They are listed here
+for a decision at the next amendment window and are not rewritten.
+- Part B is folded verbatim.
+- The feature-list entries change only through the amendment window.
+- Row H of Part B §1.1 says "Latest explicit owner direction governs conflicts".
+
+1. **"No Sphinx" text vs DOC-V1 and DOC-V8.**
+   - Where:
+     - Part B §1.1 row A ("No Sphinx/MyST/Sphinx-Needs or renderer project") and that section's last paragraph
+       ("Sphinx ... superseded");
+     - §1.2.1, last paragraph ("No advanced documentation, Sphinx, formal V-model reconstruction, generated
+       documentation framework");
+     - §4 ("No new renderer");
+     - §8.1 ("Plain Markdown ... No new archive, renderer, HTML/PDF project");
+     - R8F43 ("Plain Markdown only ... no archive or Sphinx");
+     - the §9.3 intro ("No ... Sphinx requirements survive as active contracts");
+     - §9.5's DM-031..DM-034 and DM-057/DM-058 rows ("Retired: no Sphinx", "no renderer staging", "no HTML/PDF
+       publishing project").
+   - The owner's 12-09 decision is later, so it governs under row H.
+2. **MG-1053 (F44) is a docs check inside the build vs DOC-V2.**
+   - Its feature-list entry names a "count/link checker (repo_check) on planted roots". That is a C++ check
+     registered in CTest, so it would run in the Release suite and the gate.
+   - R8F44-AC04 (offline links) duplicates DV-03.
+   - R8F44-AC01's count rule must count `manual/` as one system (DOC-V8).
+   - The lead's options:
+     - (a) move the count and link checks into the DV-03 docs CI job and drop MG-1053's repo_check part;
+     - (b) keep only the spec-absence (AC05) and native-independence (AC06) assertions in native tooling, because
+       they protect build inputs rather than prose.
+3. **The existing `docs.*` CTest family vs DOC-V2.**
+   - `docs.check` and `docs.check_negative` run in the Release suite and after each merge (CLAUDE.md).
+   - 11.8.1 separates two kinds:
+     - checks that run built CLI, MCP or workspace tools on examples are product contracts and stay;
+     - pure prose checks belong in the docs CI job.
+   - The lead should place this in MG-1004/MG-1087 (F03 disposition and retirement).
+4. **MG-1099/MG-1100 (F43, "the 14 final files", plain Markdown) vs DOC-V8.**
+   - Under DOC-V8 the manual sources live in one `manual/` tree counted as one system.
+   - The lead decides at their specify step whether the 14 files become `manual/` chapters.
+   - Part C's 39-document cap and its 34-document plan stand. The `manual/` tree counts as one of them.
+5. **R8F02 (MG-1003 reachable spec history read API, MG-1086 specs/ folder deletion) overlaps DV-10/DV-11.**
+   - R8F02 says "No extra archive" and relies on ordinary Git history and cited commits.
+   - DOC-V7 adds one annotated archive tag (owner authorization still pending).
+   - Part B also says "No new archive" in OD-R8-2, §1 and §8.1.
+   - The tag is Git metadata, not an archive folder, but the text should say so.
+   - DV-10's resolver and catalog may fold into MG-1003/MG-1086 instead of becoming new ids. MG-1003 is already on
+     `round8/mg-1000-1004-governance`.
+6. **DV-04 (DOC-V5 requirement-id labels) vs §4.1 and OD-R8-10/15.**
+   - §4.1 uses a static path-to-CTest-label map for test selection.
+   - OD-R8-10/15 require a per-test audit before any default-gate membership change.
+   - Adding labels edits the tests' CMake registrations. That is a normal gated engineering change, not a docs build
+     step, and it must not change selection or gate membership.
+   - 11.8.2/11.8.3 also caution that CTest JUnit exports labels as one semicolon list and recommend an explicit
+     mapping. The approved option is labels or properties, so the specify step chooses the form.
+7. **The two-Python-exceptions text vs DOC-V1/V2.**
+   - §4, §4.1 and §8 (Native/kit row) allow "only two narrow Python exceptions" (Spec Kit and the Ableton host).
+   - §9.2 row 25B already names "isolated Sphinx rendering".
+   - The docs environment is a third, named exception. It needs the owner's CLAUDE.md words (steer.md 11.9 item 1).
+8. **The Spec Kit rule and the constitution vs DOC-V6.**
+   - CLAUDE.md requires one `specs/NNN-mg-XXX-slug/` directory per feature.
+   - The constitution's canonical-folder rule (constitution lines 79-88, cited in 11.8.1) says the same.
+   - DOC-V6 makes that folder temporary. It needs the owner's CLAUDE.md words (steer.md 11.9 item 2), and it may need
+     a constitution amendment. This pass edits neither.
