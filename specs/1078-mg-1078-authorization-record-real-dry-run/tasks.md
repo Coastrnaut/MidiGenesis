@@ -84,6 +84,6 @@ MVP = US1 (the dry-run defect, W01). Then US2 + US4 (the safety gate), then US3.
 ## Lead decisions (2026-12-10, reversible)
 
 - Kit (MG-1043) adoption of the auth validator is deferred to MG-1044 or later (one writer per path).
-- resolve: the conservative option is kept: a record is required only for ; no automatic resend.
-- US4 consent is an explicit  (default granted: the authorization record is the owner's
+- resolve: the conservative option is kept: a record is required only for resolve --retry yes; no automatic resend.
+- US4 consent is an explicit --consent granted|denied (default granted: the authorization record is the owner's
   consent for the tool); denied stops a Claude run before any adapter; local runs never fall back to the cloud.
