@@ -28,6 +28,8 @@ Ledger updated 2026-12-09T22:56:21+00:00; current feature MG-582.
 | 6 | MG-644..MG-993 | 350 | 290 | blocked 1, pass 290, pending 59 |
 | 8 | MG-1000..MG-1101 | 102 | 0 | pending 102 |
 
+Round 6 row: Round 7 ran as the Round 6 amendment round7pre1206 and has no ledger round block; its ids are counted in this row.
+
 | ID | Feature | State | Tests | Evidence | Real validation | Ledger notes |
 |---|---|---|---|---|---|---|
 | MG-001 | [Repository bootstrap](../../../../specs/001-mg-001-repository-bootstrap) | pass | full CTest suite (see manifest) | `MG-001/20261130T021623Z` (local) | n/a | Backfill of e690778: no red-phase demonstration possible. Reviewer-owned checklist build-gate.md (19 items) pending human review; implementation proceeded under owner's standing continue instruction. Verified from raw... |
@@ -1023,10 +1025,10 @@ Ledger updated 2026-12-09T22:56:21+00:00; current feature MG-582.
 | MG-991 | [Studio hosts, CLI entry points and the studio window (offscreen) on Linux](../../../../specs/991-mg-991-linux-studio-hosts) | pass | `^(cli.r7_linux_hosts`<br>`gui.r7_linux_offscreen)$` | `MG-989/20261207T122011Z` (local) | n/a | R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM ("change of plans, i want to execute all of round 7 before running the freeze and experiments") and owner to the lead ("Yes, amend bot... |
 | MG-992 | [Portable tests: core, cli, research, governance, repo_check and ledger tests](../../../../specs/992-mg-992-portable-tests-part-1) | pass | `^governance.(r6_ledger_cpp_bind_start_failure`<br>`r7_windows_only_labels)$` | `MG-920/20261207T153953Z` (local) | n/a | R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM ("change of plans, i want to execute all of round 7 before running the freeze and experiments") and owner to the lead ("Yes, amend bot... |
 | MG-993 | [Linux CI job on dev fixtures, the no-registered-inputs guard, Linux build docs and the Track B runbook](../../../../specs/993-mg-993-linux-ci-job) | pass | `^(core.r7_note_identity`<br>`docs.r7_track_b_runbook`<br>`governance.r7_linux_dev_only` ([CMakeLists.txt](../../../../tests/CMakeLists.txt))<br>`governance.r7_windows_only_labels)$` ([CMakeLists.txt](../../../../tests/CMakeLists.txt)) | `MG-920/20261207T153953Z` (local) | n/a | R6 amendment round7pre1206: owner direction 2026-12-06 late evening EST via the PM ("change of plans, i want to execute all of round 7 before running the freeze and experiments") and owner to the lead ("Yes, amend bot... |
-| MG-1000 | F01-a MG-769 pass record check and owner authority matrix | pending | - | - | n/a | - |
-| MG-1001 | F01-b Ledger roundtrip, stale concurrent allocation refusal, status accounting | pending | - | - | n/a | - |
-| MG-1002 | F04 Integration review: ref drift, authorized cherry-picks, allowed paths | pending | - | - | n/a | - |
-| MG-1003 | F02-a Reachable spec history read API | pending | - | - | n/a | - |
+| MG-1000 | [F01-a MG-769 pass record check and owner authority matrix](../../../../specs/1000-mg-1000-mg-769-pass-record-check) | pending | - | - | n/a | - |
+| MG-1001 | [F01-b Ledger roundtrip, stale concurrent allocation refusal, status accounting](../../../../specs/1001-mg-1001-ledger-roundtrip-status-accounting) | pending | - | - | n/a | - |
+| MG-1002 | [F04 Integration review: ref drift, authorized cherry-picks, allowed paths](../../../../specs/1002-mg-1002-integration-review) | pending | - | - | n/a | - |
+| MG-1003 | [F02-a Reachable spec history read API](../../../../specs/1003-mg-1003-reachable-spec-history-read-api) | pending | - | - | n/a | - |
 | MG-1004 | F03-a Disposition table for every governance check | pending | - | - | n/a | - |
 | MG-1005 | F05-a `mg_repo_check test-census` from the ctest json-v1 reader | pending | - | - | n/a | - |
 | MG-1006 | F05-b LOC classification, docs-read trace, regex census, dependency graph | pending | - | - | n/a | - |
