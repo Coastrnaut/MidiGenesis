@@ -73,5 +73,5 @@ written with kind `demote`, status `demoted` and the failures (FR-011, US4-4).
 ## Refusal codes (`recipe.lifecycle.*`)
 
 bad_table, bad_request, no_evidence, evidence_integrity, stale_evidence, version_unchanged, checks_failed,
-no_listening_evidence, unpaired, missing_rationale, callers_unmigrated, no_entry, retired, no_delete, exists; plus
+no_listening_evidence, unpaired, table_changed, missing_rationale, callers_unmigrated, no_entry, retired, no_delete, exists; plus
 MG-1068 `recipe.unknown`.

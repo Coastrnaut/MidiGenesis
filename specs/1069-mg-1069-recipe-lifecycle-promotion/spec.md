@@ -205,7 +205,7 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   in its existing entry is refused (`recipe.lifecycle.version_unchanged`); a changed recipe must carry a new version.
 - **FR-008 Technical checks**: For each evidence song: the MIDI file re-reads; it has one note track per recipe role
   named after the role; every pitched role's notes lie inside the recipe's declared range; the manifest's recipe id,
-  version and seed match. A failure on a `promote` request refuses it; a failure recorded against a `promoted` entry
+  version and seed match. A failure on a `promote` request refuses it (`recipe.lifecycle.checks_failed`) unless the entry is already `promoted`; a failure recorded against a `promoted` entry
   demotes it (FR-011).
 - **FR-009 Retirement**: Retiring a version requires (a) a caller map produced by the caller audit for that version
   (FR-012) and (b) when the map lists any caller, an approved migration from the version to a replacement recipe
@@ -217,7 +217,9 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
 - **FR-010 Pairs**: A paired comparison holds, for every seed in the evidence, one manifest of each side with equal
   seed, tempo and title; a seed with one side or unequal settings is refused (`recipe.lifecycle.unpaired`). The
   decision record lists each pair (seed, both MIDI sha256 values, both note counts per role) plus the reviewer's
-  intended differences and limitations, both required and non-empty (`recipe.lifecycle.missing_rationale`).
+  intended differences and limitations, both required and non-empty (`recipe.lifecycle.missing_rationale`). Grade
+  `paired` is given only with a pair; a request for `paired` without one is refused (`recipe.lifecycle.unpaired`). The
+  side named by the request (`--recipe`, `--version`) is the new side; the other (`--pair-with`) is the old side.
 - **FR-011 Demotion**: A `demote` decision (explicit, or the result of recording failing evidence against a promoted
   entry) sets status `demoted` and names the failing check or the reviewer's reason. Weak evidence (failing technical
   checks, unpaired version change) never leaves a version promoted.
@@ -227,7 +229,8 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   path order. It writes the caller map (`mg.recipe.callers/1`) and changes nothing else.
 - **FR-018 Transitions and identity**: `candidate`, `promote` and `demote` apply from any status except `retired`,
   which is final for its (recipe, version, use case). Each decision takes the reviewer (1..48 of `[a-z0-9_.-]`) and the
-  date (`YYYY-MM-DD`) as inputs; a decision on a retired entry is refused (`recipe.lifecycle.retired`).
+  date (`YYYY-MM-DD`) as inputs; a decision on a retired entry is refused (`recipe.lifecycle.retired`), and a `demote` or `retire` for a (recipe, version,
+  use case) with no entry is refused (`recipe.lifecycle.no_entry`).
 - **FR-013 No deletion**: No decision removes a table entry, a decision record or a recipe document; a request to do
   so is refused (`recipe.lifecycle.no_delete`).
 - **FR-014 Decision record**: Each accepted decision writes one decision record (`mg.recipe.decision/1`, refused if
@@ -235,7 +238,10 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   the run folder listing sha256 and its index sha256, the recipe document sha256, the generator version, the evidence
   songs (manifest and MIDI sha256), the technical check results, pairs and rationale when present, caller map and
   migration when present, the reviewer and the decision date. The table is then replaced atomically; a failure after
-  the record is written leaves the previous table unchanged and reports the orphan record path.
+  the record is written leaves the previous table unchanged and reports the orphan record path. The table's sha256 is
+  read at the start and checked again just before the replace; a table changed by another writer in between refuses
+  the decision (`recipe.lifecycle.table_changed`, the record is not written). Concurrent writers are otherwise not
+  supported.
 - **FR-015 Read-only status for the product**: The product reads the table without changing it: `midigenesis recipes
   status [--table FILE] [--use-case ID] [--json]` lists each entry with its status (or `stale`), grade and label
   (without `--table`, every built-in recipe reads "no decision"; no table ships with the product);
@@ -270,6 +276,8 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   approved migration) and the retired recipe's document is still served by `recipes show` (AC05).
 - **SC-004**: A version-change decision names every seed of the pair with both MIDI hashes and records the intended
   differences and limitations; recording failing evidence against a promoted entry leaves it `demoted` (AC06).
+- **SC-006**: A decision over a run of 15 composed songs completes in under 5 seconds on the record machine, and a
+  status listing in under 100 ms.
 - **SC-005**: Repeating any decision on a fresh copy of the same inputs gives byte-identical records and tables.
 
 ## Assumptions
