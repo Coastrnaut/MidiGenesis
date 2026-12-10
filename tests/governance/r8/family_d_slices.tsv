@@ -9,8 +9,10 @@
 # MG-1083c split by file group (cycle-time rule 7, pre-approved by the lead 2026-12-10, reversible): c1 op_check.py; c2 the
 # run-entry checks; c3 reproduce and release; c4 helpers and recording step (plant.py, oracle_runner.py); c5 clean room and
 # run all (pipeline_plant.py, oracle_evidence.py). Each piece runs all eight Spec Kit skills; largest risk (c1) first.
+# MG-1083c1 done (2026-12-10): evidence.r7_op_plan/_transcript/_replay/_new_experiment run as mg_core_tests r7_op_harness;
+# tests/r6/r7/op_check.py removed after the side-by-side and oracle-mutant proof
+# (specs/1083c1-mg-1083c1-op-family-d-tests-converted).
 slice	area	tests	assertions	expected	hours
-MG-1083c1	tests/r6/r7 op	evidence.r7_op_plan, evidence.r7_op_transcript, evidence.r7_op_replay, evidence.r7_op_new_experiment	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c2	tests/r6/r7 run entry	evidence.r7_run_entry, evidence.r7_run_rendering, research.r7_runner_context	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c3	tests/r6/r7 reproduce and release	evidence.r7_reproduce, evidence.r7_reproduce_tracks, evidence.r7_release	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c4	tests/r6/r7 helpers and recording step	research.r7_helpers, research.r7_recording_step	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	3

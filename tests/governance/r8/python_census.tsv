@@ -230,7 +230,6 @@ tests/r6/pipeline/selfcheck/selfcheck_common.py	pending	MG-1083	family D Python 
 tests/r6/r7/cleanroom_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/equiv_e06.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/equiv_m6.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
-tests/r6/r7/op_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/planted_e93.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/release_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
 tests/r6/r7/reproduce_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
