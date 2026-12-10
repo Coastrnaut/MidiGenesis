@@ -68,13 +68,13 @@ project text are unchanged, and the wider-register control succeeds with the fin
   pitch 62.
 - **FR-006**: No product entry point (studio, CLI, MCP, MGL, built-in catalog listing) MUST change or expose the test
   strategy; MG-1062's existing checks (step-level conflict, 160-run hash sweep) stay as they are.
-- **FR-008**: The full-path cases MUST live in the existing check `core.motif_continuity`.
 - **FR-007**: The build and targeted test runs MUST be recorded in this feature's `evidence/targeted-tests.md`.
+- **FR-008**: The full-path cases MUST live in the existing check `core.motif_continuity`.
 
 ### Key Entities
 
 - **Strategy registry**: the named set of generator strategies a regeneration request may use; the product uses the
-  built-in catalog, the test uses a local one with one extra strategy.
+  built-in catalog, the test uses a local one that holds only the test strategy.
 - **Final-beat chord check**: MG-1062 FR-005's rule that the region's last fresh note in its final beat lands on a
   chord tone within 6 semitones inside the hard register, or the request is refused.
 
