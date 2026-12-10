@@ -1,0 +1,7 @@
+# planted runner (MG-1004, R8F03-AC06): fails on attempt 1 and passes on attempt 2 (a retry must not count as a pass)
+cmake_minimum_required(VERSION 3.28)
+message("attempt 1")
+message("-- FAIL flaky case")
+message("attempt 2")
+message("-- ok   flaky case")
+message("retry_pass.cmake: all 1 cases ok")

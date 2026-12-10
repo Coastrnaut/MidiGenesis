@@ -837,3 +837,26 @@ else()  # no cross-directory test properties before CMake 3.28: run alone as bef
     set_tests_properties(governance.temp_leak PROPERTIES LABELS governance RUN_SERIAL TRUE TIMEOUT 1800
                          PASS_REGULAR_EXPRESSION "temp_leak: OK")
 endif()
+
+# MG-1004 (Round 8 F03-a, R8F03): the disposition table tests/governance/dispositions.json covers every registered
+# governance.* test (the list comes from this build's CTest registry each run, MG-1005's planned json-v1 contract);
+# R8F03-AC05 oracle isolation by a negative configure of a disposable project (tests/governance/r8/oracle_project);
+# R8F03-AC06 test honesty by planted runners checked with mg_repo_check run-honesty. The two self-tests are in
+# tests/repo_check/batches/r8-g1.cmake.
+add_test(NAME governance.r8_dispositions COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+    "-DREPO=${PROJECT_SOURCE_DIR}" "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_dispositions"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/dispositions_list.cmake")
+set_tests_properties(governance.r8_dispositions PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "dispositions: OK \(")
+add_test(NAME governance.r8_oracle_isolation COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_oracle_isolation" "-DREAL=${CMAKE_BINARY_DIR}/oracles/oracles.targets"
+    "-DGEN=${CMAKE_GENERATOR}" "-DMAKE=${CMAKE_MAKE_PROGRAM}" "-DCXX=${CMAKE_CXX_COMPILER}"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/oracle_isolation.cmake")
+set_tests_properties(governance.r8_oracle_isolation PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "oracle isolation: OK \(3/3 contaminated refused, 1/1 clean accepted, real list clean\)")
+add_test(NAME governance.r8_run_honesty COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>"
+    "-DREPO=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_run_honesty"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/run_honesty.cmake")
+set_tests_properties(governance.r8_run_honesty PROPERTIES LABELS governance TIMEOUT 600
+    PASS_REGULAR_EXPRESSION "run_honesty.cmake: all [0-9]+ cases ok")

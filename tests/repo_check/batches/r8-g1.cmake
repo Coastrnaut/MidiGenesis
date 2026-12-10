@@ -26,3 +26,9 @@ mg_add_repo_check(NAME governance.r8_spec_readers CHECK spec-readers
     PASS_REGULAR_EXPRESSION "spec readers: OK")
 mg_add_repo_check(NAME governance.r8_spec_readers_selftest CHECK spec-readers ARGS --self-test
     PASS_REGULAR_EXPRESSION "spec-readers self-test: OK")
+# MG-1004 (R8F03): self-tests of the disposition table check and the runner-log honesty validator (the live
+# governance.r8_dispositions and the planted-runner governance.r8_run_honesty are in tests/governance/CMakeLists.txt).
+mg_add_repo_check(NAME governance.r8_dispositions_selftest CHECK dispositions ARGS --self-test
+    PASS_REGULAR_EXPRESSION "dispositions self-test: OK")
+mg_add_repo_check(NAME governance.r8_run_honesty_selftest CHECK run-honesty ARGS --self-test
+    PASS_REGULAR_EXPRESSION "run-honesty self-test: OK")

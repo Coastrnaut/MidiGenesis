@@ -424,18 +424,21 @@
       "id": "r8-g1-drivers",
       "programs": [
         "citation.cmake",
+        "dispositions_list.cmake",
         "integration_allowed_paths.cmake",
         "integration_cherry_picks.cmake",
         "integration_ref_drift.cmake",
         "later_id.cmake",
         "missing.cmake",
+        "oracle_isolation.cmake",
         "roundtrip_old.cmake",
+        "run_honesty.cmake",
         "shallow.cmake",
         "squash.cmake",
         "stale.cmake",
         "status_accounting.cmake"
       ],
-      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history). Each counts its cases and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any case failed; only a run where every case passed prints `<driver>.cmake: all N cases ok` as its last line, which is the pass pattern."
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history; MG-1004 dispositions, oracle isolation and run honesty). Each counts its cases or checks and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any failed; only a run where every case passed prints its summary as the last line (`<driver>.cmake: all N cases ok`, `dispositions: OK (...)` from mg_repo_check after a successful json-v1 listing, `oracle isolation: OK (...)`), which is the pass pattern."
     }
   ]
 }
