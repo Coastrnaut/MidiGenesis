@@ -100,6 +100,16 @@
 //            dry-run.json and priced in W like the flags. The file is hashed again when the run finishes: if it changed,
 //            result.json records preset_changed_during_run true and the run exits 8 (nothing is resent).
 //   These options (--aisong-repairs, --preset-file, --preset-sha256) belong to aisong; any other command exits 2.
+// Reserve lane pilot (owner 2026-12-10 11:08 EST, "Tools off if ready, else 2"; off by default):
+//   aisong --role-tools off|on    default on (byte-identical). off gives the coordinator session no role tool policy: no
+//            role is offered a tool loop, every role request carries no tool definitions and no tool guidance, and each role
+//            asks in one plain request (askProvider's single-request path; the role's call budget is
+//            SessionBudget::providerCallsPerRole = 1). --role-tool-turns (or a preset's role_tool_turns) with off exits 2;
+//            role_tool_turns is recorded as 0 and role_tools "off" in result.json, dry-run.json and the checkpoint's
+//            aisong_settings line (a resume with the other value is refused, exit 2, nothing sent). The dry run prices each
+//            role call as one single-turn request (at most the tools-on W). Any other value exits 2; aisong only.
+//   aisong --mock-record FILE     (--mock yes only, tests) appends one JSON line per request the scripted adapter receives:
+//            role, tool definitions, tool_use / tool_result blocks in the turns and tool calls in the reply.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 7 preset refused (aisong), 8 preset changed
 // during the run (aisong), 99 deliberate kill.
 #include <QCoreApplication>
@@ -1306,9 +1316,10 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
                     c["worst_usd"].asDouble());
     std::printf("  run worst_usd %.6f\n", runWorst);
     if (j.contains("role_max_tokens"))  // reserve lane (aisong)
-        std::printf("  role settings: --role-max-tokens %lld --role-tool-turns %lld (role calls priced at max_tokens %lld)\n",
+        std::printf("  role settings: --role-max-tokens %lld --role-tool-turns %lld (role calls priced at max_tokens %lld)%s\n",
                     static_cast<long long>(j["role_max_tokens"].asInt()), static_cast<long long>(j["role_tool_turns"].asInt()),
-                    static_cast<long long>(cells.asArray().back()["max_tokens"].asInt()));
+                    static_cast<long long>(cells.asArray().back()["max_tokens"].asInt()),
+                    j.contains("role_tools") ? ", role tools off (each role call priced as one single-turn request)" : "");
     if (j.contains("session_output_tokens"))  // reserve lane, A4 (b)
         std::printf("  session settings: --session-output-tokens %lld\n", static_cast<long long>(j["session_output_tokens"].asInt()));
     if (j.contains("aisong_repairs"))  // reserve lane quality options
@@ -2257,6 +2268,7 @@ struct MockAdapterState {
     // first request.
     int planBadSent = 0;
     QString presetPath;
+    QString recordPath;  // reserve lane pilot (--mock-record, tests only): one JSON line per request received
 };
 
 std::string mockPlanMgl() {
@@ -2337,10 +2349,33 @@ public:
         } else {
             out.text = R"({"commentary":"Checked the song with the studio tools (scripted mock)."})";
         }
+        if (!s_->recordPath.isEmpty()) record(r, out);
         return out;
     }
 
 private:
+    // Reserve lane pilot: what the scripted adapter received (tests assert that --role-tools off sends no tools).
+    void record(const ai::StructuredRequest& r, const ai::StructuredResponse& out) const {
+        std::int64_t toolUse = 0, toolResult = 0;
+        for (const auto& t : r.turns) {
+            toolUse += static_cast<std::int64_t>(t.toolCalls.size());
+            toolResult += static_cast<std::int64_t>(t.toolResults.size());
+        }
+        Json j = Json::object();
+        j["n"] = static_cast<std::int64_t>(s_->calls.load());
+        j["role"] = r.role;
+        j["tool_definitions"] = static_cast<std::int64_t>(r.tools.size());
+        j["tool_use_blocks"] = toolUse;
+        j["tool_result_blocks"] = toolResult;
+        j["reply_tool_calls"] = static_cast<std::int64_t>(out.toolCalls.size());
+        // The tool guidance askProvider appends to a role's system prompt when it offers tools (orch::roleToolGuidance).
+        const auto cut = r.system.find("\n\nTools you can call: ");
+        j["system_has_tool_guidance"] = cut != std::string::npos;
+        j["system_base_sha256"] = sha256Hex(r.system.substr(0, cut));
+        j["system_sha256"] = sha256Hex(r.system);
+        QFile f(s_->recordPath);
+        if (f.open(QIODevice::Append)) f.write(QByteArray::fromStdString(j.dump() + "\n"));
+    }
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
@@ -2925,6 +2960,10 @@ struct AiSongOptions {
     // quality options of 2026-12-10, was 2..8).
     int roleMaxTokens = 400;
     int roleToolTurns = orch::kDefaultRoleToolTurns;
+    // Reserve lane pilot (owner 2026-12-10 11:08 EST, "Tools off if ready, else 2"): --role-tools off|on (default on: every
+    // request and output byte-identical to the build without it). off gives the session no role tool policy, so every role
+    // answers in one plain provider turn with no tool definitions; --role-tool-turns is refused with it and recorded as 0.
+    bool roleToolsOff = false;
     // Reserve lane (owner 2026-12-10 "Add the setting (Recommended)", research amendment A4 (b)): --session-output-tokens N
     // (1024..65536, default 8192, the coordinator default: every request byte-identical to the build without it) is
     // orch::SessionBudget::outputTokensPerSession of the aisong session.
@@ -3095,6 +3134,22 @@ int aisongOptions(const Args& a, AiSongOptions& o) {
         *slot = *v;
     }
     if (const int code = loadAisongPreset(a, o); code != 0) return code;
+    if (a.v.count("role-tools")) {
+        const QString v = a.get("role-tools");
+        if (v != "off" && v != "on") {
+            std::fprintf(stderr, "usage: --role-tools off|on (got '%s'); nothing sent\n", v.toStdString().c_str());
+            return 2;
+        }
+        o.roleToolsOff = v == "off";
+    }
+    if (o.roleToolsOff) {
+        if (a.v.count("role-tool-turns") || (o.preset && o.preset->contents.contains("role_tool_turns"))) {
+            std::fprintf(stderr, "usage: --role-tools off runs no role tool loop, so --role-tool-turns (or a preset's role_tool_turns) cannot be "
+                                 "given with it; nothing written, nothing sent\n");
+            return 2;
+        }
+        o.roleToolTurns = 0;  // recorded as 0: no role tool loop runs
+    }
     o.hints = *hints;
     o.dryRun = *dry;
     if (o.hints && !o.prompt) {
@@ -3154,7 +3209,11 @@ int cmdAiSong(const Args& a) {
         const double planWorst = price ? dryCellUsd(planFirst, planRequests, planMax, *price) : 0.0;
         // Reserve lane: role calls are priced at the larger of the request limit and --role-max-tokens (an upper bound).
         const int roleMax = std::max(maxTokensOpt, opt.roleMaxTokens);
-        const double roleWorst = price ? dryCellUsd(kDryRoleFixedTokens + 400, calls, roleMax, *price) : 0.0;
+        // Reserve lane pilot: with --role-tools off every role call is one plain request from the role's own context, never a
+        // later turn of a loop, so each is priced as the first request of a cell (at most the tools-on figure).
+        const double roleWorst = !price             ? 0.0
+                                 : opt.roleToolsOff ? dryRequestUsd(kDryRoleFixedTokens + 400, roleMax, *price) * calls
+                                                    : dryCellUsd(kDryRoleFixedTokens + 400, calls, roleMax, *price);
         // Reserve lane quality options: --aisong-repairs N prices N more plan requests, each from the first plan request
         // plus the largest repair text the planner sends back (kMaxLlmPlanReasons reasons at their bounds and a full lint
         // report), growing like every later request of a cell.
@@ -3183,6 +3242,7 @@ int cmdAiSong(const Args& a) {
         rc["first_input_tokens"] = kDryRoleFixedTokens + 400;
         rc["max_tokens"] = roleMax;
         rc["worst_usd"] = roleWorst;
+        if (opt.roleToolsOff) rc["single_turn_requests"] = true;  // reserve lane pilot (absent with tools on)
         cells.push(rc);
         if (opt.aisongRepairs > 0) {
             Json xc = Json::object();
@@ -3203,6 +3263,7 @@ int cmdAiSong(const Args& a) {
         j["brief_hash"] = composer::briefHash(brief);
         j["role_max_tokens"] = opt.roleMaxTokens;
         j["role_tool_turns"] = opt.roleToolTurns;
+        if (opt.roleToolsOff) j["role_tools"] = "off";  // reserve lane pilot (absent with tools on)
         j["session_output_tokens"] = opt.sessionOutputTokens;
         if (opt.aisongRepairs > 0) j["aisong_repairs"] = opt.aisongRepairs;  // reserve lane quality options (absent at 0)
         if (opt.preset) j["preset"] = presetRecord(*opt.preset);
@@ -3238,6 +3299,7 @@ int cmdAiSong(const Args& a) {
     auto mockState = std::make_shared<MockAdapterState>();
     mockState->script = a.get("mock-script", "ok").toStdString();
     if (opt.preset) mockState->presetPath = opt.preset->path;  // mock script edit_preset only
+    if (mock) mockState->recordPath = a.get("mock-record");    // reserve lane pilot (tests only)
     if (mock)
         cb.factory.setAdapterBuilder([mockState](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
             return std::make_unique<MockAdapter>(s.kind, mockState);
@@ -3252,6 +3314,7 @@ int cmdAiSong(const Args& a) {
     out["max_tokens"] = cb.maxTokens;
     out["role_max_tokens"] = opt.roleMaxTokens;  // reserve lane (recorded for a resume's flag check)
     out["role_tool_turns"] = opt.roleToolTurns;
+    if (opt.roleToolsOff) out["role_tools"] = "off";  // reserve lane pilot (absent with tools on)
     out["session_output_tokens"] = opt.sessionOutputTokens;
     if (opt.aisongRepairs > 0) out["aisong_repairs"] = opt.aisongRepairs;  // reserve lane quality options (absent at 0)
     if (opt.preset) out["preset"] = presetRecord(*opt.preset);
@@ -3313,12 +3376,16 @@ int cmdAiSong(const Args& a) {
         if (had.isObject() && !had.contains("session_output_tokens")) had["session_output_tokens"] = kDefaultSessionOutputTokens;
         // Reserve lane quality options: a settings line without aisong_repairs ran with 0 (the line holds it only when > 0).
         const std::int64_t hadRepairs = had.isObject() ? had["aisong_repairs"].asInt(0) : 0;
+        // Reserve lane pilot: a settings line without role_tools ran with the role tools on (the line holds it only when off).
+        const bool hadToolsOff = had.isObject() && had.contains("role_tools") && had["role_tools"].asString() == "off";
         if (had.isObject() && (had["role_max_tokens"].asInt() != opt.roleMaxTokens || had["role_tool_turns"].asInt() != opt.roleToolTurns ||
-                               had["session_output_tokens"].asInt() != opt.sessionOutputTokens || hadRepairs != opt.aisongRepairs)) {
+                               had["session_output_tokens"].asInt() != opt.sessionOutputTokens || hadRepairs != opt.aisongRepairs ||
+                               hadToolsOff != opt.roleToolsOff)) {
             out["error"] = "checkpoint settings differ: the checkpoint ran with --role-max-tokens " + std::to_string(had["role_max_tokens"].asInt()) +
                            " --role-tool-turns " + std::to_string(had["role_tool_turns"].asInt()) + " --session-output-tokens " +
                            std::to_string(had["session_output_tokens"].asInt()) +
-                           (hadRepairs != 0 || opt.aisongRepairs != 0 ? " --aisong-repairs " + std::to_string(hadRepairs) : std::string()) + "; nothing sent";
+                           (hadRepairs != 0 || opt.aisongRepairs != 0 ? " --aisong-repairs " + std::to_string(hadRepairs) : std::string()) +
+                           (hadToolsOff || opt.roleToolsOff ? std::string(" --role-tools ") + (hadToolsOff ? "off" : "on") : std::string()) + "; nothing sent";
             out["checkpoint_settings"] = had;
             return finish(2);
         }
@@ -3329,6 +3396,7 @@ int cmdAiSong(const Args& a) {
             s["role_tool_turns"] = opt.roleToolTurns;
             s["session_output_tokens"] = opt.sessionOutputTokens;
             if (opt.aisongRepairs > 0) s["aisong_repairs"] = opt.aisongRepairs;
+            if (opt.roleToolsOff) s["role_tools"] = "off";  // reserve lane pilot (absent with tools on)
             s["utc"] = nowUtc();
             appendLine(checkpoint->path, s);
         }
@@ -3542,10 +3610,12 @@ int cmdAiSong(const Args& a) {
     cfg.budget.providerCallsPerSession = std::clamp(a.num("max-calls", 32), 0, 32);  // the AI song flow default (MG-607 follow-up)
     cfg.provider = &p;
     cfg.model = model;
-    cfg.tools = policy;
+    // Reserve lane pilot: --role-tools off gives the session no role tool policy, so Coordinator::attachTools offers no
+    // loop and every role request goes out through askProvider's single-request path with no tool definitions.
+    cfg.tools = opt.roleToolsOff ? nullptr : policy;
     cfg.budget.outputTokensPerSession = opt.sessionOutputTokens;  // reserve lane, A4 (b) (8192 = the coordinator default)
     cfg.roleMaxTokens = opt.roleMaxTokens;      // reserve lane (400 = the role literals)
-    policy->maxTurnsPerRole = opt.roleToolTurns;  // reserve lane (default 4)
+    if (!opt.roleToolsOff) policy->maxTurnsPerRole = opt.roleToolTurns;  // reserve lane (default 4)
     if (auto bad = orch::validateSessionConfig(cfg)) {
         out["error"] = "session config: " + *bad;
         return done(4);
@@ -5764,7 +5834,7 @@ int run(const QStringList& args) {
         return 2;
     }
     // Reserve lane quality options: --aisong-repairs and the preset belong to aisong only (exit 2 for any other command).
-    for (const char* k : {"aisong-repairs", "preset-file", "preset-sha256"})
+    for (const char* k : {"aisong-repairs", "preset-file", "preset-sha256", "role-tools", "mock-record"})
         if (cmd != "aisong" && a.v.count(k)) {
             std::fprintf(stderr, "usage: --%s is an aisong option only (got it for '%s'); nothing run, nothing sent\n", k, cmd.toStdString().c_str());
             return 2;

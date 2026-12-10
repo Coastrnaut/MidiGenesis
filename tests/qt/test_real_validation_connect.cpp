@@ -16,6 +16,7 @@
 #include <QtTest>
 
 #include <iterator>
+#include <map>
 #include <set>
 
 #include "../support/mock_http_server.h"
@@ -92,6 +93,7 @@ private slots:
     void qualityPresetApplied();
     void qualityPresetChangedDuringRun();
     void qualityDefaultsIdentity();
+    void reserveRoleToolsOff();
 
 private:
     // Defaults identity (reserve lane): the same mock aisong run with the options absent (A) and with `extraB` (B) writes
@@ -1691,6 +1693,146 @@ void TestRealValidationConnect::qualityDefaultsIdentity() {
     const Json a = readJson(QDir(path("qdi-absent/out")).filePath("result.json"));
     for (const char* k : {"aisong_repairs", "repair_passes_used", "preset", "preset_changed_during_run"}) QVERIFY2(!a.contains(k), k);
     QVERIFY(!a["plan"].contains("passes"));
+}
+
+// Reserve lane pilot (owner 2026-12-10 11:08 EST, "Tools off if ready, else 2"): aisong --role-tools off|on. Mock adapters
+// only; --mock-record writes what the scripted adapter received.
+namespace {
+struct Recorded {
+    int requests = 0, withTools = 0, toolBlocks = 0, guidance = 0;
+    std::map<std::string, std::set<std::string>> baseSystem;  // role -> sha256 of the system prompt before any tool guidance
+};
+Recorded readRecord(const QString& file) {
+    Recorded r;
+    for (const auto& line : readLines(file)) {
+        const Json o = Json::parse(line.toStdString()).value();
+        ++r.requests;
+        if (o["tool_definitions"].asInt() > 0) ++r.withTools;
+        r.toolBlocks += static_cast<int>(o["tool_use_blocks"].asInt() + o["tool_result_blocks"].asInt() + o["reply_tool_calls"].asInt());
+        if (o["system_has_tool_guidance"].asBool()) ++r.guidance;
+        r.baseSystem[o["role"].asString()].insert(o["system_base_sha256"].asString());
+    }
+    return r;
+}
+// The planted check: every request the adapter received had no tool definitions, no tool guidance and no tool blocks.
+bool sentNoTools(const Recorded& r) { return r.requests > 0 && r.withTools == 0 && r.toolBlocks == 0 && r.guidance == 0; }
+}  // namespace
+
+void TestRealValidationConnect::reserveRoleToolsOff() {
+    const QString repo = miniRepo();
+    QVERIFY(!repo.isEmpty());
+    const QStringList base{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"};
+    const QStringList dry = base + QStringList{"--repo", repo, "--dry-run", "yes"};
+
+    // 1. Any value other than off or on: usage exit 2, nothing written, nothing sent.
+    for (const char* v : {"", "OFF", "On", "yes", "no", "0", "1", "none", "off ", "tools"}) {
+        QCOMPARE(run(dry + QStringList{"--out", path("rt-bad-dry"), "--role-tools", v}), 2);
+        QCOMPARE(run(base + QStringList{"--out", path("rt-bad-run"), "--work", path("rt-bad-run-w"), "--role-tools", v}), 2);
+    }
+    QVERIFY(!QFileInfo::exists(QDir(path("rt-bad-dry")).filePath("dry-run.json")));
+    QVERIFY(!QFileInfo::exists(QDir(path("rt-bad-run")).filePath("result.json")) && !QFileInfo::exists(QDir(path("rt-bad-run")).filePath("wire.jsonl")));
+    // aisong only.
+    QCOMPARE(run({"bench", "--out", path("rt-bench"), "--provider", "local", "--mock", "yes", "--role-tools", "off"}), 2);
+
+    // 2. off with --role-tool-turns (any value) or a preset's role_tool_turns: exit 2, nothing written, nothing sent.
+    for (const char* v : {"2", "4", "32"})
+        QCOMPARE(run(base + QStringList{"--out", path("rt-conflict"), "--work", path("rt-conflict-w"), "--role-tools", "off", "--role-tool-turns", v}), 2);
+    QCOMPARE(run(dry + QStringList{"--out", path("rt-conflict-dry"), "--role-tools", "off", "--role-tool-turns", "4"}), 2);
+    const QByteArray pb = R"({"role_tool_turns":6})";
+    const QString pf = writePreset("rt-preset.json", pb);
+    QCOMPARE(run(base + QStringList{"--out", path("rt-conflict-p"), "--work", path("rt-conflict-p-w"), "--role-tools", "off", "--preset-file", pf,
+                                    "--preset-sha256", sha256Of(pb)}),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("rt-conflict")).filePath("result.json")) && !QFileInfo::exists(QDir(path("rt-conflict-p")).filePath("result.json")));
+    QVERIFY(!QFileInfo::exists(QDir(path("rt-conflict-dry")).filePath("dry-run.json")));
+    // on with --role-tool-turns stays allowed (the default arm).
+    QCOMPARE(run(dry + QStringList{"--out", path("rt-on-turns"), "--role-tools", "on", "--role-tool-turns", "6"}), 0);
+
+    // 3. Dry run: W under off is at most W under on; off is recorded, on (given or not) records nothing new.
+    const QString ledger = ringLedger("ring-rt-dry", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QStringList cdry{"aisong", "--provider", "claude", "--share", "research", "--key-ring-ledger", ledger, "--mock", "yes", "--repo", repo, "--dry-run", "yes"};
+    QCOMPARE(run(cdry + QStringList{"--out", path("rt-dry-def")}), 0);
+    QCOMPARE(run(cdry + QStringList{"--out", path("rt-dry-on"), "--role-tools", "on"}), 0);
+    QCOMPARE(run(cdry + QStringList{"--out", path("rt-dry-off"), "--role-tools", "off"}), 0);
+    const Json dd = readJson(QDir(path("rt-dry-def")).filePath("dry-run.json"));
+    const Json don = readJson(QDir(path("rt-dry-on")).filePath("dry-run.json"));
+    const Json doff = readJson(QDir(path("rt-dry-off")).filePath("dry-run.json"));
+    QVERIFY(!dd.contains("role_tools") && !don.contains("role_tools"));
+    QCOMPARE(don["cells"].dump(), dd["cells"].dump());
+    QCOMPARE(don["run_worst_usd"].asDouble(), dd["run_worst_usd"].asDouble());
+    QCOMPARE(doff["role_tools"].asString(), std::string("off"));
+    QCOMPARE(doff["role_tool_turns"].asInt(), std::int64_t(0));
+    QCOMPARE(doff["cells"].asArray()[0].dump(), dd["cells"].asArray()[0].dump());  // plan cell unchanged
+    QCOMPARE(doff["cells"].asArray()[1]["requests"].asInt(), dd["cells"].asArray()[1]["requests"].asInt());
+    QVERIFY(doff["cells"].asArray()[1]["single_turn_requests"].asBool());
+    QVERIFY(!dd["cells"].asArray()[1].contains("single_turn_requests"));
+    QVERIFY(doff["cells"].asArray()[1]["worst_usd"].asDouble() > 0.0);
+    QVERIFY(doff["cells"].asArray()[1]["worst_usd"].asDouble() <= dd["cells"].asArray()[1]["worst_usd"].asDouble());
+    QVERIFY(doff["run_worst_usd"].asDouble() <= dd["run_worst_usd"].asDouble());
+    QCOMPARE(doff["verdict"].asString(), std::string("accepted"));
+
+    // 4. An off run completes and commits a song; the adapter received no tool definitions and no tool blocks (planted
+    //    check), and the same check fails on the default (tools on) run (negative control).
+    QCOMPARE(run(base + QStringList{"--out", path("rt-off"), "--work", path("rt-off-w"), "--checkpoint", path("rt-off.jsonl"), "--role-tools", "off",
+                                    "--mock-record", path("rt-off-rec.jsonl")}),
+             0);
+    QCOMPARE(run(base + QStringList{"--out", path("rt-on"), "--work", path("rt-on-w"), "--checkpoint", path("rt-on.jsonl"), "--mock-record",
+                                    path("rt-on-rec.jsonl")}),
+             0);
+    const Json roff = readJson(QDir(path("rt-off")).filePath("result.json"));
+    const Json ron = readJson(QDir(path("rt-on")).filePath("result.json"));
+    QCOMPARE(roff["role_tools"].asString(), std::string("off"));
+    QCOMPARE(roff["role_tool_turns"].asInt(), std::int64_t(0));
+    QVERIFY(!ron.contains("role_tools"));
+    QVERIFY2(roff["final"]["committed"].asBool() && roff["final"]["song_kept"].asBool(), roff.dump().c_str());
+    QCOMPARE(roff["generation"]["tool_loops"].asInt(), std::int64_t(0));
+    QCOMPARE(roff["generation"]["tool_calls"].asInt(), std::int64_t(0));
+    QVERIFY2(roff["generation"]["provider_calls"].asInt() >= 1, roff.dump().c_str());
+    QVERIFY(ron["generation"]["tool_loops"].asInt() >= 1);
+    const Recorded off = readRecord(path("rt-off-rec.jsonl"));
+    const Recorded on = readRecord(path("rt-on-rec.jsonl"));
+    QVERIFY2(sentNoTools(off), qPrintable(QStringLiteral("off: %1 requests, %2 with tools, %3 tool blocks, %4 with guidance")
+                                              .arg(off.requests).arg(off.withTools).arg(off.toolBlocks).arg(off.guidance)));
+    QVERIFY2(!sentNoTools(on), "negative control: the tools-on run must offer tools");
+    QVERIFY(on.withTools > 0 && on.toolBlocks > 0 && on.guidance > 0);
+    // Every request is the plan request or one role's single turn: requests = 1 plan + the session's provider calls.
+    QCOMPARE(off.requests, 1 + static_cast<int>(roff["generation"]["provider_calls"].asInt()));
+    // Prompt contrast: each role's system prompt under off is byte-identical to its prompt under on before the tool guidance.
+    int compared = 0;
+    for (const auto& [role, shas] : off.baseSystem) {
+        if (role.empty() || !on.baseSystem.count(role)) continue;
+        for (const auto& s : shas) QVERIFY2(on.baseSystem.at(role).count(s) == 1, role.c_str());
+        ++compared;
+    }
+    QVERIFY(compared >= 1);
+
+    // 5. The checkpoint's settings line records off; a resume with the other value is refused before anything is sent.
+    bool settingsOff = false;
+    for (const auto& line : readLines(path("rt-off.jsonl"))) {
+        const Json o = Json::parse(line.toStdString()).value();
+        if (o["event"].asString() == "aisong_settings") settingsOff = o["role_tools"].asString() == "off" && o["role_tool_turns"].asInt() == 0;
+    }
+    QVERIFY(settingsOff);
+    for (const auto& line : readLines(path("rt-on.jsonl")))
+        QVERIFY(!Json::parse(line.toStdString()).value().contains("role_tools"));
+    QCOMPARE(run(base + QStringList{"--out", path("rt-resume-on"), "--work", path("rt-resume-on-w"), "--checkpoint", path("rt-off.jsonl")}), 2);
+    const Json rr1 = readJson(QDir(path("rt-resume-on")).filePath("result.json"));
+    QCOMPARE(rr1["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QVERIFY2(rr1["error"].asString().find("checkpoint settings differ") != std::string::npos && rr1["error"].asString().find("--role-tools off") != std::string::npos,
+             rr1.dump().c_str());
+    QCOMPARE(run(base + QStringList{"--out", path("rt-resume-off"), "--work", path("rt-resume-off-w"), "--checkpoint", path("rt-on.jsonl"), "--role-tools", "off"}),
+             2);
+    const Json rr2 = readJson(QDir(path("rt-resume-off")).filePath("result.json"));
+    QCOMPARE(rr2["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QVERIFY2(rr2["error"].asString().find("--role-tools on") != std::string::npos, rr2.dump().c_str());
+    // The same value resumes: every answer replayed, nothing sent.
+    QCOMPARE(run(base + QStringList{"--out", path("rt-resume-same"), "--work", path("rt-resume-same-w"), "--checkpoint", path("rt-off.jsonl"), "--role-tools",
+                                    "off"}),
+             0);
+    const Json rr3 = readJson(QDir(path("rt-resume-same")).filePath("result.json"));
+    QCOMPARE(rr3["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(rr3["final"]["score_hash"].asString(), roff["final"]["score_hash"].asString());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)
