@@ -18,7 +18,7 @@ contracts/candidate-checks.md, quickstart)
 
 ## Phase 3: User Story 1 - disposable candidate (P1)
 
-- [ ] T006 [US1] Implement `candidate-checks trace` (rules: blocker if docs not removed, Python not hidden or a step failed; not_run if a step did not run; skipped tests counted and listed only) with self-test cases in tools/repo_check/checks/candidate_checks.cpp
+- [ ] T006 [US1] Implement `candidate-checks trace` (rules: blocker if docs not removed, Python not hidden or a step failed; not_run if a step did not run; skipped tests counted and listed only) with self-test cases (including an out-file rewrite case) in tools/repo_check/checks/candidate_checks.cpp
 - [ ] T007 [US1] Write cmake/disposable_candidate.cmake: refuse WORK inside SOURCE, resolve COMMIT, fresh clone with checkout --detach, remove docs/ and EXTRA_REMOVE, filtered PATH and disabled Python packages, configure/build/test under `cmake -E env`, JUnit counts, trace.tsv, status from the subcommand, HEAD-only bind through cmake/release_candidate.cmake
 - [ ] T008 [US1] Fixture cases: clean commit technical_pass; docs-read commit blocker (test step); Python-needed commit blocker (configure step); bind on HEAD writes native_kit/candidate_run; non-HEAD not bound; WORK inside SOURCE refused; source unchanged
 
