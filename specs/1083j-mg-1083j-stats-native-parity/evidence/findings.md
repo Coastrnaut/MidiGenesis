@@ -16,8 +16,8 @@ cluster_mean_t (research "oracle now") and cohen_kappa (research "before first p
 
 Run of record for this branch: governance.r6_stats_parity_native on the slot build of 3f3220b45 (Python leg run,
 CPython 3.12.10): 170 rows, 425 values, 0 disagreements, 4 known divergences (PD-01, PD-02, unchanged from MG-1048),
-0 stale, 0 planted missed; logs in `parity-logs/`. Contract: 26 goldens (122 cases), 25/25 planted rejected, 32/32
-refusals; every new golden passed on its first run within the tolerance declared before it (no tolerance or golden
+0 stale, 0 planted missed; logs in `parity-logs/`. Contract: 26 goldens (122 cases), 25/25 planted rejected, 33/33
+refusals (33 after T015 added the cliffs_delta refusal); every new golden passed on its first run within the tolerance declared before it (no tolerance or golden
 changed after a run).
 
 ## Findings
