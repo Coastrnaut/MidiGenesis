@@ -32,7 +32,7 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
   rows, so one pattern is reviewed once.
 - Q: What does the dependency-graph CTest need from the host, and what happens where it is missing? → A: The fixture
   comparison needs CMake, Ninja and the C++ compiler of the configured build (the build's own `CMAKE_MAKE_PROGRAM`
-  when it is Ninja, else `ninja` on PATH). Where Ninja is missing the test reports `SKIPPED: no ninja` and CTest marks
+  when it is Ninja, else `ninja` on PATH). Where Ninja is missing (or the fixture cannot be configured with the compiler) the test reports `SKIPPED:` and CTest marks
   it skipped (never passed). The repository run of `dep-graph` uses the build's `compile_commands.json`, which exists
   for Ninja and Makefile builds; under the Visual Studio generator it is absent and that part is skipped the same way.
 - Q: How does a strace log name its reader, since strace lines carry no program name? → A: Per file: `--strace
@@ -155,6 +155,8 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
 - `#include` of a file that cannot be resolved against the unit's include directories is an `unresolved-include`
   edge; a change to an unresolved name selects the full gate.
 - Header cycles terminate (visited set).
+- Headers that resolve into the build tree (configured or generated) are graph nodes like any header; a change to
+  them is not a source edit and, when queried, follows the same rules.
 - An empty trace file is valid (every reader `not traced`); a malformed trace line is an input error (exit 2).
 
 ## Requirements *(mandatory)*
@@ -164,8 +166,9 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
 - **FR-001**: `mg_repo_check loc-census` MUST count, for each tracked file (the CTest driver's `git ls-files` list),
   physical lines (LF count, plus one for a final line without LF), non-blank lines (some non-whitespace byte) and
   non-comment lines (non-blank lines with a byte outside comments), using comment rules per language: C/C++ (`//`,
-  `/* */`, string and character literals including raw strings respected), CMake (`#`, `#[[ ]]`/`#[=[ ]=]`), Python
-  and shell (`#`); other files have no comment rule (non-comment = non-blank).
+  `/* */`, string and character literals including raw strings respected), CMake (`#`, `#[[ ]]`/`#[=[ ]=]`), and
+  `#` outside quotes for the hash-comment group (Python and the other names in Clarifications); `text` files have no
+  comment rule (non-comment = non-blank).
 - **FR-002**: Each file MUST get exactly one class from the committed class table (longest matching path prefix or
   exact path wins; classes `source`, `test`, `generated`, `vendor`, `docs`, `spec`, `config`, `script`); a file with
   no match is `unknown`, listed and reported as a defect (exit 1).
@@ -178,6 +181,8 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
   literal (adjacent literals joined) or `<dynamic>`, pattern digest, risk class (rules in US2) and purpose.
 - **FR-005**: Purposes MUST come only from the committed purpose table (`file`, pattern digest, purpose, reviewer);
   unmatched patterns are `unclassified` (needs review); a table row matching no pattern is a stale defect (exit 1).
+  One purpose row covers every occurrence of the same pattern digest in that file (each occurrence stays its own
+  row).
 - **FR-006**: The regex census MUST NOT propose deletion or a count target, and MUST record long-input timing as
   `after the paid window`.
 - **FR-007**: `mg_repo_check dep-graph` MUST build unit→include edges from a compile command list
@@ -188,17 +193,17 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
   target maps to the census rows whose runner is `<host> <target>` (MG-1005 runner key).
 - **FR-009**: For `--changed <path>` (repeatable) the graph MUST report affected units, targets and tests and one
   verdict: `selected` when every changed path resolves to test program units, headers reaching only those, or
-  census-named resources; otherwise `full-gate` with each reason (`unknown edge`, `unresolved include`, `product
-  target`).
+  census-named resources; otherwise `full-gate` with each reason (`unknown edge` for a path that is new, deleted, renamed, a CMake or other
+  build file, or a resource no census row names; `unresolved include`; `product target`).
 - **FR-010**: The graph MUST write a snapshot (edges TSV with a digest) so a later run can be compared.
 - **FR-011**: A CTest driver MUST configure and build a three-unit fixture project with the Ninja generator (skipped, never passed, with
-  `SKIPPED: no ninja` where Ninja is absent), touch its
+  `SKIPPED: no ninja` where Ninja is absent, or `SKIPPED: no compiler` where the fixture cannot be configured with the build's C++ compiler), touch its
   shared header, ask Ninja for the planned rebuild without running it (`-n`), and require the planned objects to
   equal the graph's affected units.
 - **FR-012**: `mg_repo_check read-trace` MUST read traces in the record format (`--trace <file>`, lines `<reader>\t<absolute path>[\t<status>]`)
   and the strace `open`/`openat` format (`--strace <reader>=<file>`), list reads under `docs/` and `specs/` per reader with `ok` or `attempted`,
-  mark `dynamic-only` when the reader's source files (`--reader <name>=<src>[;<src>...]`) do not contain the path text
-  relative to the checkout, and report listed readers without a trace line as `not traced`.
+  mark `dynamic-only` when the reader's source files (`--reader <name>=<src>[;<src>...]`) contain neither the read's
+  checkout-relative path nor its file name, and report listed readers without a trace line as `not traced`.
 - **FR-013**: Read-trace output MUST never print a path outside the checkout (`<outside>`) or below an excluded name
   (`r6-holdout*`, root `out`, `.git`, `.claude`) (`<excluded>`).
 - **FR-014**: A fixture program (test only) MUST build a docs path at run time from the project root, read it and

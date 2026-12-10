@@ -11,41 +11,46 @@ path privacy
 
 ## Counting and Classification
 
-- [ ] CHK001 Are physical, non-blank and non-comment lines defined precisely for CRLF, a final line without LF and a lone CR? [Clarity, Spec FR-001, Edge Cases]
-- [ ] CHK002 Do the comment rules of FR-001 cover every language named in the clarification on language choice? [Consistency, Spec FR-001, Clarifications]
-- [ ] CHK003 Is a line holding both code and a comment classified unambiguously? [Clarity, Spec FR-001]
-- [ ] CHK004 Is the source of the `generated` rows and the coverage of every current top-level path stated? [Completeness, Spec FR-002, Clarifications]
-- [ ] CHK005 Is the `vendor` class defined even though no vendor folder exists today? [Gap, Spec FR-002]
+- [x] CHK001 Are physical, non-blank and non-comment lines defined precisely for CRLF, a final line without LF and a lone CR? [Clarity, Spec FR-001, Edge Cases]
+- [x] CHK002 Do the comment rules of FR-001 cover every language named in the clarification on language choice? [Consistency, Spec FR-001, Clarifications]
+- [x] CHK003 Is a line holding both code and a comment classified unambiguously? [Clarity, Spec FR-001]
+- [x] CHK004 Is the source of the `generated` rows and the coverage of every current top-level path stated? [Completeness, Spec FR-002, Clarifications]
+- [x] CHK005 Is the `vendor` class defined even though no vendor folder exists today? [Gap, Spec FR-002]
 
 ## Regex Census
 
-- [ ] CHK006 Are the risk rules ordered and unambiguous for every class (high, medium, low, unknown)? [Clarity, Spec US2]
-- [ ] CHK007 Is the no-deletion, no-quota rule a numbered requirement? [Completeness, Spec FR-006]
-- [ ] CHK008 Is the purpose-table key stable when lines move? [Clarity, Spec FR-005]
-- [ ] CHK009 Is the behaviour defined when one pattern occurs more than once in a file? [Gap, Spec FR-005]
+- [x] CHK006 Are the risk rules ordered and unambiguous for every class (high, medium, low, unknown)? [Clarity, Spec US2]
+- [x] CHK007 Is the no-deletion, no-quota rule a numbered requirement? [Completeness, Spec FR-006]
+- [x] CHK008 Is the purpose-table key stable when lines move? [Clarity, Spec FR-005]
+- [x] CHK009 Is the behaviour defined when one pattern occurs more than once in a file? [Gap, Spec FR-005]
 
 ## Dependency Graph
 
-- [ ] CHK010 Are graph inputs defined for builds that have no compile command list? [Coverage, Spec Clarifications]
-- [ ] CHK011 Is the conservative fallback defined for every unknown change class (new, deleted or renamed path, CMake file, resource not in the census)? [Coverage, Spec FR-009]
-- [ ] CHK012 Is the handling of headers that resolve into the build tree (configured or generated headers) defined? [Gap, Spec FR-007]
-- [ ] CHK013 Is the observed-rebuild comparison defined as exact set equality with normalised paths? [Measurability, Spec FR-011, SC-004]
-- [ ] CHK014 Is "skipped, never passed" consistent for every host limitation the driver can meet (no Ninja, no usable compiler)? [Consistency, Spec FR-011, Clarifications]
+- [x] CHK010 Are graph inputs defined for builds that have no compile command list? [Coverage, Spec Clarifications]
+- [x] CHK011 Is the conservative fallback defined for every unknown change class (new, deleted or renamed path, CMake file, resource not in the census)? [Coverage, Spec FR-009]
+- [x] CHK012 Is the handling of headers that resolve into the build tree (configured or generated headers) defined? [Gap, Spec FR-007]
+- [x] CHK013 Is the observed-rebuild comparison defined as exact set equality with normalised paths? [Measurability, Spec FR-011, SC-004]
+- [x] CHK014 Is "skipped, never passed" consistent for every host limitation the driver can meet (no Ninja, no usable compiler)? [Consistency, Spec FR-011, Clarifications]
 
 ## Docs-Read Trace
 
-- [ ] CHK015 Is `dynamic-only` defined by exactly which text is searched in the reader sources? [Clarity, Spec FR-012]
-- [ ] CHK016 Is the difference between `not traced` and zero reads measurable? [Measurability, Spec SC-005]
-- [ ] CHK017 Are privacy rules complete for trace paths (outside, excluded, home)? [Completeness, Spec FR-013]
-- [ ] CHK018 Is the fixture program's own read scope bounded? [Completeness, Spec FR-014]
+- [x] CHK015 Is `dynamic-only` defined by exactly which text is searched in the reader sources? [Clarity, Spec FR-012]
+- [x] CHK016 Is the difference between `not traced` and zero reads measurable? [Measurability, Spec SC-005]
+- [x] CHK017 Are privacy rules complete for trace paths (outside, excluded, home)? [Completeness, Spec FR-013]
+- [x] CHK018 Is the fixture program's own read scope bounded? [Completeness, Spec FR-014]
 
 ## Cross-Cutting
 
-- [ ] CHK019 Is determinism required for all four outputs? [Completeness, Spec FR-016]
-- [ ] CHK020 Are the dependencies on MG-1005 (census schema, runner key) and MG-1025 (product trace seam) documented? [Dependency, Spec Input, Assumptions]
-- [ ] CHK021 Is each acceptance id (R8F05-AC01, AC03, AC04, AC06) traced to a story, requirements and a success criterion? [Traceability]
-- [ ] CHK022 Is the deferral of representative regex timings explicit with its date? [Assumption, Spec FR-006]
+- [x] CHK019 Is determinism required for all four outputs? [Completeness, Spec FR-016]
+- [x] CHK020 Are the dependencies on MG-1005 (census schema, runner key) and MG-1025 (product trace seam) documented? [Dependency, Spec Input, Assumptions]
+- [x] CHK021 Is each acceptance id (R8F05-AC01, AC03, AC04, AC06) traced to a story, requirements and a success criterion? [Traceability]
+- [x] CHK022 Is the deferral of representative regex timings explicit with its date? [Assumption, Spec FR-006]
 
 ## Notes
 
 - Evaluated by the feature agent right after generation (lead rule: checklists reviewed before analyze).
+- Review 2026-12-09 (feature agent): 16 items passed as written. Fixed before ticking: CHK002 (FR-001 refers to the
+  hash-comment group of Clarifications), CHK009 (FR-005 one purpose row per file and digest), CHK011 (FR-009 names
+  new, deleted, renamed, build-file and unnamed-resource paths as unknown edges), CHK012 (edge case: build-tree
+  headers), CHK014 (FR-011 and Clarifications: no compiler is skipped too), CHK015 (FR-012: relative path or file
+  name). 22/22 ticked.
