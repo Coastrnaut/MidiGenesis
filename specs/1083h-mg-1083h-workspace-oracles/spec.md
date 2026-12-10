@@ -34,6 +34,20 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 - Q: Where is the assertion map? → A: `evidence/test_workspace_sqlite_oracle.assertion-map.md`, one row per Python
   `check(` call, new id WSO-<old line>.
 
+### Session 2026-12-10 (research positions a6)
+
+Source: `docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md` section 4 at research/paper
+c2b002b01 (rulings-2026-12-10.md section 23).
+
+- Q: Does research's review let the Python SQLite oracle go? → A: Yes, after three conditions: (1) the Python oracle
+  run on both planted copies fails on the same checks, logged; (2) the reviewer's independent sha256 recomputation of
+  the ten migration texts is recorded with the "pinned contract constants, a drift alarm" disclosure; (3) the
+  corruption plant is tied to the page size or asserts its effect. Until all three hold, the Python oracle stays
+  registered unchanged (status in `evidence/open-items.md`: none holds on 2026-12-10).
+- Q: Does the fault oracle stay Python as an exception? → A: No. It is redesigned as a native judge under a new id
+  (lead allots; no reopen of MG-967 or MG-1083h), with planted partial-commit cases; until then the Python is a
+  time-limited holdover, not an exception.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who retires family D, and the research reviewer, who owns the D2 ruling and must

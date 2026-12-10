@@ -21,6 +21,10 @@
 - [X] T006 Build mg_qt_tests through the build token; run governance.workspace_sqlite_oracle(_native*), governance.workspace_fault_oracle, governance.r7_test_oracle_allowlist and governance.r8_python_census through the test token; record a mutation log (dev pass, both plants fail, Python passes on the same build) in specs/1083h-mg-1083h-workspace-oracles/evidence/mutation-log.txt
 - [X] T007 Run `^(governance|docs)\.` targeted tests and the touched area (tests/qt workspace tests `workspace`) through the test token; note results in quickstart.md
 
+## Phase 5: Research positions a6 (2026-12-10)
+
+- [X] T008 Record research's a6 positions (draft section 4, research/paper c2b002b01) in specs/1083h-mg-1083h-workspace-oracles/evidence/open-items.md: the native SQLite oracle retires the Python only after three conditions (status: none holds on this branch, so nothing is retired); the fault oracle is redesigned as a native judge under a new id (brief to the lead), not a Python exception
+
 ## Dependencies
 
 T001 → T002 → T003 → T004 → T006 → T007; T005 independent.
