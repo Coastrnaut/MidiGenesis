@@ -244,6 +244,13 @@ Engineering plans, round folders, release, security, research register and repor
   gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
   change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
   binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Owner amendment 2026-12-10 (~13:20 EST, PM session: "use key 5 to run a five dollar pilot, we need the steering get
+  development and all branches consolidated so we start gaating again", then "Now, beside the runs (Rec.)"; confirmed in
+  the lead session, "Yes, amend and start"): Round 8 consolidation into main starts now, beside the paid runs, instead of
+  after the experiments. round8/integ, integ-next and the other round8/* branches merge into main through batch gates; the
+  round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main gates. Gates and builds
+  never touch the frozen bin-root, the freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders, and
+  they pause during quiet windows (E13, E06, E29, E41, E46, E49). The paid runs keep priority on the machine.
   Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
