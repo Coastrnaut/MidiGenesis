@@ -12,17 +12,17 @@ binaries are copied out of the build folder before they are run or compared; no 
 
 ## Phase 1: Setup and baseline
 
-- [ ] T001 Merge the lead-named MG-1009 commit (commit at once), reconfigure, build agent-ninja-release; record the base commit in `specs/1029-mg-1029-product-target-split-moves-analysis/evidence/base.txt`
-- [ ] T002 Copy the product executables (built from `src/`) to `C:\GIT\MidiGenesis-tmp\mg-1028-1030-split\before\` and write `before.manifest` with `cmake -DMODE=write -P cmake/repro_manifest.cmake`; save `ninja -t commands` (evidence/commands-before.txt) and the mg_core member list (`lib /list`, evidence/members-before.txt)
-- [ ] T003 Run the MG-1009 repeatable baseline with the before binaries; save the record as evidence/baseline-before/
-- [ ] T004 Save the include graph with `mg_repo_check dep-graph --compile-commands build/windows-msvc-ninja/compile_commands.json --out <tmp>` (graph.tsv and summary.txt into evidence/include-graph-before/)
+- [x] T001 Merge the lead-named MG-1009 commit (commit at once), reconfigure, build agent-ninja-release; record the base commit in `specs/1029-mg-1029-product-target-split-moves-analysis/evidence/base.txt`
+- [x] T002 Copy the product executables (built from `src/`) to `C:\GIT\MidiGenesis-tmp\mg-1028-1030-split\before\` and write `before.manifest` with `cmake -DMODE=write -P cmake/repro_manifest.cmake`; save `ninja -t commands` (evidence/commands-before.txt) and the mg_core member list (`lib /list`, evidence/members-before.txt)
+- [x] T003 Run the MG-1009 repeatable baseline with the before binaries; save the record as evidence/baseline-before/
+- [x] T004 Save the include graph with `mg_repo_check dep-graph --compile-commands build/windows-msvc-ninja/compile_commands.json --out <tmp>` (graph.tsv and summary.txt into evidence/include-graph-before/)
 
 ## Phase 2: Foundational (checks first)
 
-- [ ] T005 [P] Write `tests/governance/r8/module_edges.cmake` per contracts/checks.md (NEW fails, GONE warns, `module edges: OK <n> edges, <c> cycles recorded`, self-test 3 cases)
-- [ ] T006 [P] Write `tests/governance/r8/source_paths.cmake` per contracts/checks.md (literal missing or empty glob = STALE unless allowed; scan cmake/, tools/, tests/, scripts/, .github/, CMakeLists.txt; self-test 4 cases)
-- [ ] T007 Generate `tests/governance/r8/module-edges.tsv` from the base tree (columns `from	to	files	note`, `cycle` note on both rows of a cycle, `#` header with MG-1029 and the base commit) and write `tests/governance/r8/source-paths-allow.tsv` (columns `file	reference	reason`, planted paths only, each reason naming its test case)
-- [ ] T008 Append `governance.r8_module_edges`, `governance.r8_module_edges_selftest`, `governance.r8_source_paths`, `governance.r8_source_paths_selftest` to `tests/repo_check/batches/r8-g7.cmake` (LABELS governance, TIMEOUT 300); reconfigure; run the four: all pass at base
+- [x] T005 [P] Write `tests/governance/r8/module_edges.cmake` per contracts/checks.md (NEW fails, GONE warns, `module edges: OK <n> edges, <c> cycles recorded`, self-test 3 cases)
+- [x] T006 [P] Write `tests/governance/r8/source_paths.cmake` per contracts/checks.md (literal missing or empty glob = STALE unless allowed; scan cmake/, tools/, tests/, scripts/, .github/, CMakeLists.txt; self-test 4 cases)
+- [x] T007 Generate `tests/governance/r8/module-edges.tsv` from the base tree (columns `from	to	files	note`, `cycle` note on both rows of a cycle, `#` header with MG-1029 and the base commit) and write `tests/governance/r8/source-paths-allow.tsv` (columns `file	reference	reason`, planted paths only, each reason naming its test case)
+- [x] T008 Append `governance.r8_module_edges`, `governance.r8_module_edges_selftest`, `governance.r8_source_paths`, `governance.r8_source_paths_selftest` to `tests/repo_check/batches/r8-g7.cmake` (LABELS governance, TIMEOUT 300); reconfigure; run the four: all pass at base
 
 ## Phase 3: User Story 1 - Named build units, product unchanged (P1)
 

@@ -1,0 +1,16 @@
+# MG-1029 (R8F09-AC05): references to src/(analysis|ai|midi|export)/ that name no file on purpose (planted self-test data or prose), read by source_paths.cmake.
+# file	reference	reason
+tests/governance/r7/corpus_single_reader_test.cmake	src/analysis/other.cpp	planted file of the corpus single-reader self-test
+tests/governance/r7/corpus_single_reader_test.cmake	src/analysis/plain.cpp	planted file of the corpus single-reader self-test
+tests/governance/r8/source_paths.cmake	src/analysis/present.cpp	source_paths self-test case 1 (existing path, written in the scratch tree)
+tests/governance/r8/source_paths.cmake	src/ai/planted_missing.h	source_paths self-test case 2 (missing path)
+tests/governance/r8/source_paths.cmake	src/midi/planted_*.cpp	source_paths self-test case 3 (empty glob)
+tests/governance/r8/source_paths.cmake	src/analysis/planted_gone.cpp	source_paths self-test case 4 (allowed missing path)
+tests/r6/boundary_transitions/heldout_check.cmake	src/analysis/*.h	comment naming where held-out functions may be declared; no private header exists there today
+tests/r6/seams/seam_contract_frozen.cmake	src/analysis/new_seam_helper.cpp	planted file of the seam contract self-test
+tests/r6/stats/r7/no_std_distributions.cmake	src/analysis/experiment_stats_planted.cpp	planted file of the no-std-distributions self-test
+tests/repo_check/parity/mg-866-seal.json	src/analysis/x.cpp	parity record of the holdout_sealed planted batch-rule case
+tests/repo_check/parity/mg-866-seal.json	src/ai/adherence.cpp	parity record of the holdout_sealed planted batch-rule case
+tools/repo_check/checks/holdout_sealed.cpp	src/analysis/x.cpp	planted batch-rule case of the holdout_sealed self-test
+tools/repo_check/checks/holdout_sealed.cpp	src/ai/adherence.cpp	planted batch-rule case of the holdout_sealed self-test
+tools/repo_check/checks/threat_model.cpp	src/ai/net.cpp	planted raw-socket file of the threat_model self-test
