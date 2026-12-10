@@ -9,14 +9,14 @@ description: "Tasks for MG-1088 DAW report schema 2 and exact comparator"
 
 ## Phase 1: Setup
 
-- [ ] T001 Write the fixture MIDI file `tests/daw/fixtures/odd_meter_schema2/inputs/odd_meter.mid` from the data-model.md fixture table (format 1, division 480, conductor + Keys + Bass) and its `inputs/manifest.json` (`files` {odd_meter.mid: sha256}, `smf_export_version` 3); the bytes are produced once by a throwaway script outside the repository (not repository tooling) and confirmed with `mg_oracle_smf --tuples` / `--dump` against the table
-- [ ] T002 Copy the same MIDI and manifest to `tests/daw/fixtures/odd_meter_schema1/inputs/`
+- [X] T001 Write the fixture MIDI file `tests/daw/fixtures/odd_meter_schema2/inputs/odd_meter.mid` from the data-model.md fixture table (format 1, division 480, conductor + Keys + Bass) and its `inputs/manifest.json` (`files` {odd_meter.mid: sha256}, `smf_export_version` 3); the bytes are produced once by a throwaway script outside the repository (not repository tooling) and confirmed with `mg_oracle_smf --tuples` / `--dump` against the table
+- [X] T002 Copy the same MIDI and manifest to `tests/daw/fixtures/odd_meter_schema1/inputs/`
 
 ## Phase 2: Foundational
 
-- [ ] T003 Write the schema 1 report `tests/daw/fixtures/odd_meter_schema1/reports/odd_meter.json` (schema 1 fields only, values agreeing with the file: tracks Keys/Bass with one MIDI item each, summaries, tempo_timesig_markers 120 BPM 7/8 at 0, 100 BPM at 3.5 QN, 4/4 at 7.0 QN, project marker "Verse" at 3.5 QN)
-- [ ] T004 Produce `tests/daw/fixtures/odd_meter_schema1/comparison.json` with the pre-feature comparator (build at dcccaded1, `mg_repo_check daw-reaper-reports <copy> --write`) before any change to `tools/repo_check/checks/daw_reports.cpp`, and commit it unchanged
-- [ ] T005 Write the schema 2 report `tests/daw/fixtures/odd_meter_schema2/reports/odd_meter.json`: the schema 1 report plus `"schema_version": 2` and per MIDI item `note_list` (every note: channel, pitch, velocity, start_ppq, end_ppq, start_qn, end_qn, muted; sorted by start_ppq, channel, pitch, end_ppq, velocity; "duplicates kept") and `event_list` (kind cc|program|pitch_bend|channel_pressure|poly_aftertouch, channel, number only for cc/poly, value "bend -8192..8191", ppq, qn), one object per line so each planted replacement matches once
+- [X] T003 Write the schema 1 report `tests/daw/fixtures/odd_meter_schema1/reports/odd_meter.json` (schema 1 fields only, values agreeing with the file: tracks Keys/Bass with one MIDI item each, summaries, tempo_timesig_markers 120 BPM 7/8 at 0, 100 BPM at 3.5 QN, 4/4 at 7.0 QN, project marker "Verse" at 3.5 QN)
+- [X] T004 Produce `tests/daw/fixtures/odd_meter_schema1/comparison.json` with the pre-feature comparator (build at dcccaded1, `mg_repo_check daw-reaper-reports <copy> --write`) before any change to `tools/repo_check/checks/daw_reports.cpp`, and commit it unchanged
+- [X] T005 Write the schema 2 report `tests/daw/fixtures/odd_meter_schema2/reports/odd_meter.json`: the schema 1 report plus `"schema_version": 2` and per MIDI item `note_list` (every note: channel, pitch, velocity, start_ppq, end_ppq, start_qn, end_qn, muted; sorted by start_ppq, channel, pitch, end_ppq, velocity; "duplicates kept") and `event_list` (kind cc|program|pitch_bend|channel_pressure|poly_aftertouch, channel, number only for cc/poly, value "bend -8192..8191", ppq, qn), one object per line so each planted replacement matches once
 
 ## Phase 3: User Story 1 - every note checked (P1) MVP
 
