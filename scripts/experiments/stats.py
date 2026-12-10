@@ -559,8 +559,19 @@ def risk_difference(k1, n1, k2, n2, level=0.95):
 
 def paired_risk_difference(a, b, c, d, level=0.95):
     """Paired p1 - p2 = (b - c) / n from the 2 x 2 table (a both, b arm 1 only, c arm 2 only, d neither) with
-    Newcombe's paired score interval (1998, method 10; plain phi, 0 when its denominator is 0)."""
-    method = "newcombe_paired_score"
+    Newcombe's paired score interval (1998, Stat Med 17:2635-2650, method 8: plain phi, 0 when its denominator is 0).
+    Method id newcombe_paired_score (kept for frozen parity, rulings 36); method 10 is paired_risk_difference_m10."""
+    return _newcombe_paired(a, b, c, d, level, False)
+
+
+def paired_risk_difference_m10(a, b, c, d, level=0.95):
+    """As paired_risk_difference with Newcombe's method 10 (1998, p. 2639): the phi numerator ad - bc becomes
+    max(ad - bc - n/2, 0) when ad > bc (unchanged otherwise). Method id newcombe_paired_score_m10."""
+    return _newcombe_paired(a, b, c, d, level, True)
+
+
+def _newcombe_paired(a, b, c, d, level, corrected):
+    method = "newcombe_paired_score_m10" if corrected else "newcombe_paired_score"
     n = a + b + c + d
     if n <= 0:
         return effect_row("paired_risk_difference", NAN, (NAN, NAN), method, 0, level=level, reason="no pairs")
@@ -569,7 +580,10 @@ def paired_risk_difference(a, b, c, d, level=0.95):
     l1, u1 = wilson(a + b, n, z)
     l2, u2 = wilson(a + c, n, z)
     den = float(a + b) * (c + d) * (a + c) * (b + d)
-    phi = (a * d - b * c) / math.sqrt(den) if den > 0 else 0.0
+    num = a * d - b * c
+    if corrected and num > 0:
+        num = max(num - n / 2, 0.0)
+    phi = num / math.sqrt(den) if den > 0 else 0.0
     diff = p1 - p2
     dl1, du1, dl2, du2 = p1 - l1, u1 - p1, p2 - l2, u2 - p2
     lo = diff - math.sqrt(max(0.0, dl1 ** 2 - 2 * phi * dl1 * du2 + du2 ** 2))
@@ -781,13 +795,16 @@ def tost_proportions(k1, n1, k2, n2, margin):
                           risk_difference(k1, n1, k2, n2, 0.95), margin, n1 + n2, "newcombe_hybrid_score_tost")
 
 
-def tost_paired_proportions(a, b, c, d, margin):
+def tost_paired_proportions(a, b, c, d, margin, newcombe_method=8):
     """Paired proportions (2 x 2 table a, b, c, d): equivalence when Newcombe's paired score 90% interval lies in
-    (-m, m)."""
+    (-m, m). newcombe_method 8 (default, plain phi, method newcombe_paired_score_tost) or 10 (corrected phi,
+    newcombe_paired_score_m10_tost)."""
     _check_margin(margin)
-    return _interval_tost("paired_proportions", paired_risk_difference(a, b, c, d, 0.90),
-                          paired_risk_difference(a, b, c, d, 0.95), margin, a + b + c + d,
-                          "newcombe_paired_score_tost")
+    if type(newcombe_method) is not int or newcombe_method not in (8, 10):
+        raise ValueError(f"newcombe_method must be 8 or 10, got {newcombe_method!r}")
+    f = paired_risk_difference_m10 if newcombe_method == 10 else paired_risk_difference
+    return _interval_tost("paired_proportions", f(a, b, c, d, 0.90), f(a, b, c, d, 0.95), margin, a + b + c + d,
+                          "newcombe_paired_score_m10_tost" if newcombe_method == 10 else "newcombe_paired_score_tost")
 
 
 def tost_correlation(r, n, margin, kind="spearman"):
