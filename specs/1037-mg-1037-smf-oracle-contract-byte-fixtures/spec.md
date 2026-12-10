@@ -20,6 +20,30 @@ feature's fixtures), MG-1045 (independent file checks).
 file (src/, include/) changes. The oracle stays independent: standard library only, no product include, link or copied
 code (`governance.oracle_independence`). The author of this feature does not read the product SMF reader or writer.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead rule "never stop a run to ask").
+
+- Q: When one note's tick does not scale to 480 PPQ, does the whole file lose its tuples or only that note? → A: Only
+  that note yields no tuple; the file carries the `ppq_not_integral` flag, and scoring the file as invalid is the
+  consumer's rule (MG-1102, S6 R-P3).
+- Q: Which byte offset does a refusal name? → A: The 0-based file offset of the first byte that cannot be accepted:
+  the fifth byte of a too-long VLQ, the chunk end for a VLQ or event cut by the chunk end, the data byte for running
+  status without a status, the bad data byte for a high-bit data byte, the 8-byte chunk header start for a chunk that
+  overruns the file, 0 for a bad magic, 4 for a bad header length, 12 for an SMPTE division, 8 for an unknown format,
+  and the file size for a track-count mismatch.
+- Q: Which tracks are checked for a missing or duplicate track name? → A: Only tracks that hold at least one note-on;
+  a conductor track without notes never raises `track_id_ambiguous`.
+- Q: How are the S6 events that S6 gives only as an event list (B0, B8 conductor, G09, G10) encoded as bytes? → A: S6's
+  plain encoding: a status byte on every event, no running status, note-off 0x8n with velocity 64, events in S6's
+  listed order, time signature 4/4 as `FF 58 04 04 02 18 08`, tempo as `FF 51 03` with three big-endian bytes, track
+  names as `FF 03`; every hex listing shows each event with its delta so a reviewer can recount it.
+- Q: How large is the mutation run? → A: Seed 1037, 64 single-byte mutations per contract fixture (a fixed linear
+  congruential generator picks byte position and XOR value), every input read or refused; inputs are at most a few
+  hundred bytes, so memory stays bounded by the file size.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Hand-built contract fixtures with expected events (Priority: P1)
@@ -164,13 +188,14 @@ the hand-written canonical JSON byte for byte.
   remainder sets `ppq_not_integral` (track, tick, division) for that file and the affected note yields no tuple.
 - **FR-011**: Channel MUST NOT be part of the tuple; the program is the track's first program change, or `none`.
 - **FR-012**: The track id MUST be the text of the track's first track-name meta event; the track index MUST be a
-  separate recorded field never used as the key; a missing name or a name shared by two or more tracks MUST set
-  `track_id_ambiguous` listing the track indexes.
+  separate recorded field never used as the key; among tracks holding at least one note-on, a missing name or a name
+  shared by two or more tracks MUST set `track_id_ambiguous` listing the track indexes.
+- **FR-018**: Every refusal offset MUST follow the offset rule in Clarifications (first byte that cannot be accepted).
 - **FR-013**: Region membership MUST be by onset only, half-open [start, end), offered as a helper the tuple consumers
   call.
 - **FR-014**: `mg_oracle_smf --tuples FILE.mid` MUST print canonical JSON (fixed key order, tuples sorted by track
   index, onset, pitch, duration, velocity; flags sorted), including the tempo map and meter map apart from the tuples.
-- **FR-015**: A fixed-seed mutation run over the contract fixtures MUST read or refuse every mutated input with an
+- **FR-015**: A fixed-seed mutation run (seed 1037, 64 single-byte mutations per fixture) MUST read or refuse every mutated input with an
   offset inside the file and no crash; the seed and the mutation count are fixed in the test.
 - **FR-016**: Each expectation MUST be hand-written before the code and stored in a committed expectations file; a
   planted wrong value per case family MUST make the check fail and name the field.
