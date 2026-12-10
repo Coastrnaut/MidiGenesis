@@ -14,6 +14,25 @@ and R8F22; acceptance R8F22-AC02, native part only (round8-master-plan.md sectio
 ("Pack mode") and 6. Dependencies MG-1041 (bundle and pack staging) and MG-1088 (report schema 2, exact compare),
 both in this branch; the pack format is stems.json version 3 with the `clips` array of MG-1040.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: Where does the pack check run, as a repository check or as a test program? → A: As a test program in
+  `tests/daw/` (`daw_pack_check`, run through the test runner), because the plan entry assigns only `tests/daw/` to
+  this feature; it can move into a tool later without changing its output contract.
+- Q: Is the song file itself expected in a pack import? → A: No. A pack import holds the stems and the clips; an item
+  whose source is the song file is a `roles` DIFFER ("song file imported with the stems"), because it doubles every
+  note.
+- Q: Which track must a clip item be on? → A: Any track; the clip's source file identifies it. Only stem items are
+  checked against stem names; clip placement is checked by position and notes.
+- Q: What counts as a trim, and how small a shortening is reported? → A: Any clip item end at least one whole tick
+  before the declared end (MG-1088 tick rule) is a trim; an end within the tolerance of the declared end agrees.
+- Q: How are stem notes matched with song tracks? → A: Stem `index` N corresponds to the song file's N-th track after
+  the conductor (track N); the stem's notes must equal that track's notes.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - All stems land at one origin (Priority: P1)
@@ -127,18 +146,19 @@ imported, fail.
   path relative to the pack) and print one line per check: `<check> agree|DIFFER|info[ - details]`, then a summary
   line `pack placement: checks=N differ=D info=I`; exit 0 when nothing is `DIFFER`, else 1; 2 on usage errors.
 - **FR-002**: `one_origin`: every stem item MUST start at quarter note 0 (the pack origin), and its notes (schema 2
-  `note_list`) MUST equal, as a multiset in whole ticks, the notes of the same track in the song file read by the
-  independent SMF reader.
+  `note_list`) MUST equal, as a multiset in whole ticks, the notes of song-file track N (the N-th track after the
+  conductor, N = the stem's `index`) read by the independent SMF reader.
 - **FR-003**: `clip_intervals`: every clip item MUST start at its clip's `start_tick` (as quarter notes) and MUST NOT
   end after `start_tick + length_ticks`; its notes MUST equal the clip file's notes shifted by `start_tick`.
-- **FR-004**: `clip_trim`: a clip item ending before `start_tick + length_ticks` MUST be reported as `info` with the
+- **FR-004**: `clip_trim`: a clip item ending at least one whole tick before `start_tick + length_ticks` MUST be
+  reported as `info` with the
   clip name, the declared and the actual end in quarter notes; it MUST NOT count as a disagreement or as agreement.
 - **FR-005**: `single_conductor`: the host tempo/time-signature markers MUST hold each tempo change of the song's
   conductor (stems.json `tempos`) and each meter change (`meters`) exactly once at its position; a duplicated or
   missing change is `DIFFER`.
 - **FR-006**: `roles`: every non-excluded stem file and every clip file listed in stems.json MUST appear as the source
-  of exactly one item; a stem's item MUST be on a track whose name equals the stem's `name`; an item with an unknown
-  source is `DIFFER`.
+  of exactly one item; a stem's item MUST be on a track whose name equals the stem's `name` (clip items may be on any
+  track); an item with an unknown source, or with the song file as source, is `DIFFER`.
 - **FR-007**: The check MUST read MIDI files only with the independent SMF reader of the file-format oracles (never the
   product reader) and MUST NOT write into the pack or the report.
 - **FR-008**: Native CTest `daw.pack_placement` under `tests/daw/` MUST run without a DAW on a committed pack fixture:
