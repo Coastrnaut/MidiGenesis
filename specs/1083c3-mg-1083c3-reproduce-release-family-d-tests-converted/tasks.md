@@ -48,7 +48,7 @@ data-model.md, contracts/harness-cli.md, quickstart.md)
 
 ## Phase 8: Polish
 
-- [ ] T017 Targeted tests through the test token (-j 4, --timeout 900): the three tests, `^(governance|docs)\.`, `^evidence\.r7_`, governance.r6_reproduce_* and governance.r6_release_*; log in evidence/targeted.txt; quickstart run record
+- [X] T017 Targeted tests through the test token (-j 4, --timeout 900): the three tests, `^(governance|docs)\.`, `^evidence\.r7_`, governance.r6_reproduce_* and governance.r6_release_*; log in evidence/targeted.txt; quickstart run record
 
 ## Dependencies
 
