@@ -16,6 +16,29 @@ rows 43-45: REV-12 item 1 (R12 = `docs/lab/research-review-audit/rev12-construct
 baseline: parity arm), MG-1018 (resources tree), MG-1023 (error convention), MG-1032 (simple-id checks without regex),
 MG-1037 (independent SMF oracle contract). Implementation starts only after the lead reports MG-1032 and MG-1037 done.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions); recorded as lead-reviewable
+decisions in the commit.
+
+- Q: Are findings a new section of the existing adherence document or a separate document? → A: A separate
+  `midigenesis.findings/1` document built by its own function; `midigenesis.adherence/1` is unchanged except the
+  FR-006 key field, and findings reach the CLI only through MG-1055's opt-in `--findings`.
+- Q: Which existing outputs take the FR-006 key-verdict change? → A: Only the adherence instrument's
+  `score_vs_plan.key` field (and the `scoreVsTargets` route that reuses it). The lab attribute verdict ports
+  (`studio lab attributes`, e56/e57/e63 rules) stay byte-identical: they are ports of registered scripts and read the
+  realised key text, not the instrument's pass flag.
+- Q: Does a small but non-zero margin between the best and runner-up key make the key ambiguous? → A: No. Only a tie
+  (within 1e-9, P06 D7) or a third-degree share below 5% makes it `ambiguous`; the margin is always reported as a
+  number so readers can judge it.
+- Q: How many per-note findings may one check emit? → A: At most 100 per code; past that one advisory
+  `findings.truncated` finding carries the code and the number left out, so output stays bounded and deterministic.
+- Q: Which tracks count as pitched for the key, register and pitch checks? → A: Every track whose role is not Drums
+  or Percussion and whose channel is not the GM percussion channel (the existing key-estimate rule), muted tracks
+  included.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person checking a generated song against what they asked for, the AI roles and agents that call the
@@ -140,8 +163,8 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
 - Songs at PPQ other than 480: positions are computed from the song's own time map.
 - Tempo map with tempo events at the same tick: the last event at that tick is the realised one (same rule as the time
   map); the location is that tick.
-- Many offending notes: one finding per note; output order is deterministic (check order, then track, then tick, then
-  note id).
+- Many offending notes: one finding per note up to 100 per code, then one advisory `findings.truncated` finding with
+  the count left out; output order is deterministic (check order, then track, then tick, then note id).
 - Out-of-range note on a muted track: still reported (the file contains it).
 
 ## Requirements *(mandatory)*
@@ -160,7 +183,8 @@ A brief says only "dark and moody" (R8F13-AC05). A jazz brief has chromatic pass
   order of FR-004 and a `counts` object with the number of findings per severity and status; byte-identical across
   runs on the same input.
 - **FR-004**: The checks MUST run in the fixed order key, tempo, metre, register/role, form, pitch; inside a check,
-  findings are ordered by track index, then start tick, then note id.
+  findings are ordered by track index, then start tick, then note id. A check emits at most 100 findings per code and
+  then one advisory `findings.truncated` finding naming the code and the number left out.
 - **FR-005 (key, AC01/AC06)**: The key check MUST use only the notes-only key estimate (the chord map and declared key
   are never read for the verdict). Rules: undefined estimate → `not_estimable` with the estimate's reason; tie set with
   more than one key → `ambiguous` with the tied keys listed; third-degree share of the realised tonic below 5% of the
