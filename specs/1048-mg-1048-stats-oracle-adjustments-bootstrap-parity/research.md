@@ -67,3 +67,27 @@
 - S4: Divergence section shared with MG-1047's PROTOCOL.md (FR-018).
 - S5: product census from header declarations only (allowed reading; bodies not opened).
 - S9: protocol states the SE formula of R3 is frozen and the 0.02 x width floor is the binding term.
+
+## R10 Index matrix format (T001, 2026-12-10, after merging MG-1042 at e2d88721f)
+- Finding: MG-1042 (typed kit definitions, `mg_evidence kit validate | migrate | map | scaffold`) fixes no resample
+  index export, and the product exports none: `studio stats bootstrap` draws from its own generator and reports only the
+  interval row (MG-902 contract). The spec assumed MG-1042 would fix the format, and it does not.
+- Lead decision (reversible, recorded in the commit and reported to the lead): the oracle reads one plain-text format,
+  `mg.stats.indices/1`, which a future product export can adopt or which is mapped once one exists. The format is:
+  - Line 1: `mg.stats.indices/1 resamples=<B> units=<n>` for the unit bootstraps and BCa, or
+    `mg.stats.indices/1 resamples=<B> clusters=<k>` for the cluster bootstrap.
+  - Then B rows, 0-based. A unit row is n indices separated by single spaces. A cluster row is k groups separated by
+    ` | `, each group `<cluster>: <unit> <unit> ...`, with as many unit indices as that cluster has units (two-stage
+    resampling: clusters first, then units within each chosen cluster).
+  - `#` lines are comments.
+  - Refusals (exit 5): malformed header, a row count other than B, a wrong row length, an index out of range, an
+    empty cluster.
+- Consequence for US3: product-versus-oracle bootstrap bounds cannot be compared on the product's own draws until the
+  product exports them. Parity compares the bootstrap estimate. The bounds are checked by exact mode on hand matrices
+  and by Monte Carlo against the MG-721 exact distributions. The missing product export is reported as a follow-up.
+- Quantile rule (FR-014): MG-721's contract names it in the analysis seeds table
+  (`docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md:29`, `bootstrap` row: `quantile: "type7"`). This is
+  Hyndman and Fan 1996 type 7. For sorted values x_0..x_{B-1} and probability q: h = (B - 1) q,
+  value = x_floor(h) + (h - floor(h)) (x_floor(h)+1 - x_floor(h)). Bounds are taken at q = alpha/2 and 1 - alpha/2,
+  with alpha = 1 - level. The resample statistic is the mean of the resampled units (cluster: of all units in the
+  resample).

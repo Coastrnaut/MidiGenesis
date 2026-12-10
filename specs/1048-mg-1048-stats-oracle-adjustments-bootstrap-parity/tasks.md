@@ -15,7 +15,7 @@ any oracle code (T003-T008 before T009).
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the MG-1042 commit the lead names (`git merge --no-edit <sha>`, committed at once); record the index export format (file name, header, row layout, 0- or 1-based) as research R10 in `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/research.md` (pre-gate edit)
+- [X] T001 Merge the MG-1042 commit the lead names (`git merge --no-edit <sha>`, committed at once); record the index export format (file name, header, row layout, 0- or 1-based) as research R10 in `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/research.md` (pre-gate edit)
 - [ ] T002 Add the new sources, MG-721 quantile-rule quote and R2 rows to `tests/oracles/stats_methods/PROTOCOL.md`; add the cited constants to `constants.txt`: `6364136223846793005 | O'Neill 2014 | PCG32 multiplier`, `20261209 | this spec FR-004 | Monte Carlo seed`; add the BCa (Efron 1987; Efron and Tibshirani 1993 §14.3; Abramowitz and Stegun 26.2.2) and ICC (Shrout and Fleiss 1979; McGraw and Wong 1996) sources, the frozen MC SE formula with the 0.02 x width floor named as the binding term (S9), and the shared Divergence section (FR-018) if MG-1047 has not written it
 
 ## Phase 2: Foundational (test material before code)
