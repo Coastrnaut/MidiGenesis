@@ -7,6 +7,9 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QCoreApplication>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
@@ -53,6 +56,8 @@ private slots:
     void deadlines();
     void truncatedAlbumBibleIsRefused();
     void reservationCheckIsFast();
+    void twoProcessReservationsNeverPassTheCap();
+    void twoProcessChild();
 
 private:
     QTemporaryDir dir_;
@@ -259,6 +264,52 @@ void TestRealValidationBudget::reservationCheckIsFast() {
     for (const auto& x : r) QCOMPARE(QString::fromStdString(x.code), QString("ok"));
     qInfo("SC-007: %.3f ms per request with a 10,000-line spend file", perRequestMs);
     QVERIFY2(perRequestMs < 5.0, qPrintable(QString("%1 ms per request").arg(perRequestMs)));
+}
+
+void TestRealValidationBudget::twoProcessReservationsNeverPassTheCap() {
+    // T028 (SC-001): two processes of this test program (child mode, mock wire probe only) race over one temporary spend
+    // file with room for exactly one worst case; the named spend lock lets exactly one reserve and the other is refused.
+    const auto w = mgrv::testing::wireProbe(base(fresh("pw.jsonl"), fresh("pw-out")), 1, mgrv::testing::WireProbeMode::Answer);
+    const std::int64_t W = worstMicros(w[0].worstUsd);
+    for (int t = 0; t < 5; ++t) {
+        const QString spend = fresh("proc-race.jsonl");
+        QProcess p[2];
+        QString results[2];
+        for (int i = 0; i < 2; ++i) {
+            results[i] = fresh(QString("proc-result-%1.txt").arg(i));
+            QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+            env.insert("MG1079_CHILD_SPEND", spend);
+            env.insert("MG1079_CHILD_OUT", fresh(QString("proc-out-%1").arg(i)));
+            env.insert("MG1079_CHILD_CAP", micros(W));
+            env.insert("MG1079_CHILD_RESULT", results[i]);
+            p[i].setProcessEnvironment(env);
+            p[i].setProgram(QCoreApplication::applicationFilePath());
+            p[i].setArguments({"twoProcessChild"});
+        }
+        p[0].start();
+        p[1].start();
+        QStringList codes;
+        for (int i = 0; i < 2; ++i) {
+            QVERIFY2(p[i].waitForFinished(120000), "child did not finish in 120 s");
+            QCOMPARE(p[i].exitCode(), 0);
+            QFile f(results[i]);
+            QVERIFY(f.open(QIODevice::ReadOnly));
+            codes << QString::fromUtf8(f.readAll()).trimmed();
+        }
+        QVERIFY2(codes.count("ok") == 1 && codes.count("budget.over_share") == 1, qPrintable(QString("trial %1: %2").arg(t).arg(codes.join(" / "))));
+        QVERIFY(mgrv::testing::spendTotalMicrosOf(spend) <= W);
+    }
+}
+
+void TestRealValidationBudget::twoProcessChild() {
+    // Child mode of the two-process trial; a no-op in a normal run (the variables are set only by the parent above).
+    const QString spend = qEnvironmentVariable("MG1079_CHILD_SPEND");
+    if (spend.isEmpty()) return;
+    const auto r = mgrv::testing::wireProbe(base(spend, qEnvironmentVariable("MG1079_CHILD_OUT")) + QStringList{"--cap", qEnvironmentVariable("MG1079_CHILD_CAP")},
+                                            1, mgrv::testing::WireProbeMode::Answer);
+    QFile f(qEnvironmentVariable("MG1079_CHILD_RESULT"));
+    QVERIFY(f.open(QIODevice::WriteOnly));
+    f.write(r.empty() ? QByteArray("none") : QByteArray::fromStdString(r[0].code));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_budget, TestRealValidationBudget)

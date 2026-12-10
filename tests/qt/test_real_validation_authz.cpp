@@ -65,6 +65,8 @@ private slots:
     void optionTableIsComplete();
     void optionRowsPerCommand();
     void dryrunBenchAndAisongSendNothing();
+    void overShareRecordThroughTool();
+    void failingLocalNeverFallsBackToClaude();
 
 private:
     QTemporaryDir dir_;
@@ -287,6 +289,58 @@ void TestRealValidationAuthz::dryrunBenchAndAisongSendNothing() {
             QCOMPARE(d["transport_spy"][k].asInt(), std::int64_t(0));
         QVERIFY(!QFileInfo::exists(QDir(out).filePath("wire.jsonl")));
     }
+}
+
+void TestRealValidationAuthz::overShareRecordThroughTool() {
+    // T029 (SC-003): a paid record whose cap is one micro-USD above the research share (500 USD) is refused by the tool
+    // with auth.over_share, exit 3, before the share, the ledger or any chain (mock; temporary spend file; fake record).
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    const QString file = path("auth-over-share.json"), out = path("auth-out-over-share"), spend = path("over-share-spend.jsonl");
+    {
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record([](Json& j) {
+            j["mode"] = "paid";
+            j["provider"] = "claude";
+            j["model"] = "claude-opus-5-5";
+            j["share"] = "research";
+            j["cap_usd"] = "500.000001";
+        }));
+    }
+    const int rc = run("fullsong", {"--provider", "claude", "--model", "claude-opus-5-5", "--share", "research", "--mock", "yes",
+                                    "--require-authorization", "yes", "--authorization", file, "--spend-file", spend, "--windows",
+                                    "first-window-per-track", "--out", out});
+    mgrv::testing::setAuthorizationClock(std::nullopt);
+    QCOMPARE(rc, 3);
+    QVERIFY(spyZero());
+    const Json r = readJson(QDir(out).filePath("authorization-refused.json"));
+    QCOMPARE(QString::fromStdString(r["code"].asString()), QString("auth.over_share"));
+    QCOMPARE(QString::fromStdString(r["field"].asString()), QString("cap_usd"));
+    QVERIFY(!QFileInfo::exists(spend));
+}
+
+void TestRealValidationAuthz::failingLocalNeverFallsBackToClaude() {
+    // T030 (SC-005, FR-010): a mock fullsong run whose local provider fails every request builds no Claude chain and
+    // sends nothing to a cloud adapter; no transport is touched (scripted adapters only).
+    QCOMPARE(run("fullsong", {"--provider", "local", "--mock", "yes", "--mock-script", "no-such-script", "--out", path("lf-bad")}), 2);
+    QCOMPARE(run("fullsong", {"--provider", "local", "--mock-script", "local_fail", "--out", path("lf-nomock")}), 2);
+    const QString out = path("lf-out");
+    run("fullsong", {"--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--mock-script", "local_fail", "--windows",
+                     "first-window-per-track", "--repairs", "0", "--critique", "0", "--out", out, "--work", path("lf-work"), "--spend-file",
+                     path("lf-spend.jsonl")});
+    const auto s = mgrv::transportSpy();
+    QVERIFY(s.adapterSends > 0);  // the local mock was asked and failed
+    QCOMPARE(s.cloudChainBuilds, std::int64_t(0));
+    QCOMPARE(s.cloudAdapterSends, std::int64_t(0));
+    QCOMPARE(s.transportAttempts, std::int64_t(0));
+    QCOMPARE(s.hostLookups, std::int64_t(0));
+    QCOMPARE(s.networkObjects, std::int64_t(0));
+    QVERIFY(QFileInfo::exists(QDir(out).filePath("result.json")));
+    QFile rf(QDir(out).filePath("result.json"));
+    QVERIFY(rf.open(QIODevice::ReadOnly));
+    const QByteArray bytes = rf.readAll();
+    QVERIFY(!bytes.contains("scripted-claude-mock"));
+    QCOMPARE(QString::fromStdString(readJson(QDir(out).filePath("result.json"))["provider"].asString()), QString("local"));
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

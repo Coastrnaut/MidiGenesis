@@ -19,3 +19,6 @@ transport_attempts, host_lookups, network_objects} in `result.json` and `dry-run
 - `--consent granted|denied` (default granted; the authorization record is the owner's consent for the tool): denied
   stops a Claude run with `consent.denied` (exit 3) before any adapter; a local run is unaffected and never falls back
   to the cloud. Any other value is a usage error (exit 2).
+- `fullsong --mock-script ok|local_fail` (test seam, T030; `--mock yes` only, otherwise exit 2; any other value exit 2): a mock
+  fullsong builds its chains over the scripted adapters, never a transport; `local_fail` makes every local request fail
+  (http.500) so the test can show that no Claude chain is built and nothing reaches a cloud adapter (FR-010, SC-005).

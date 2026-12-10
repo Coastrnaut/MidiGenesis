@@ -168,6 +168,7 @@ namespace {
 // adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
 struct TransportSpyState {
     std::atomic<std::int64_t> chainBuilds{0}, wireSends{0}, adapterSends{0}, pinRefusals{0};
+    std::atomic<std::int64_t> cloudChainBuilds{0}, cloudAdapterSends{0};  // the Claude share of the two counts (FR-010)
     qt::TransportCounters base;
     bool plantDryRunSend = false;  // mgrv::testing::plantDryRunSend (tests only)
 } g_spy;
@@ -179,6 +180,8 @@ void resetSpy() {
     g_spy.wireSends = 0;
     g_spy.adapterSends = 0;
     g_spy.pinRefusals = 0;
+    g_spy.cloudChainBuilds = 0;
+    g_spy.cloudAdapterSends = 0;
     g_spy.base = qt::transportCounters();
 }
 
@@ -1322,14 +1325,19 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
         c["note"] = "local model, no price: nothing is charged";
         return c;
     }
-    const double committed = spendTotal(g_share.spendFile);
+    // MG-1079 T027: every limit decision in integer micro-USD with the wire guard's codes (the run worst case rounded up).
+    const std::int64_t committedMicros = spendTotalMicros(g_share.spendFile), capMicros = usdMicros(g_share.cap), runMicros = worstMicrosOf(runWorst);
+    const double committed = static_cast<double>(committedMicros) / 1e6;
     c["share"] = g_share.ring ? g_share.share : std::string();
     c["cap_usd"] = g_share.cap;
     c["committed_usd"] = committed;
     c["room_usd"] = std::max(0.0, g_share.cap - committed);
     if (!g_share.ring && !mock) reasons.push(Json("a real Claude run charges a Round 6 share: give --share research|engineering (chore C15)"));
-    if (committed + runWorst > g_share.cap + 1e-9)
-        reasons.push(Json("committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the cap " + usd6(g_share.cap) + " USD"));
+    if (committedMicros > capMicros)
+        reasons.push(Json("budget.cap_below_spent: cumulative cap " + usd6(g_share.cap) + " USD is below the share's spend " + usd6(committed) + " USD"));
+    else if (committedMicros + runMicros > capMicros)
+        reasons.push(Json("budget.over_share: committed " + usd6(committed) + " USD plus the run's worst case " + usd6(runWorst) +
+                          " USD exceeds the cumulative cap " + usd6(g_share.cap) + " USD"));
     if (g_share.ring) {
         const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
         c["combined_cap_usd"] = combinedCap;
@@ -1338,11 +1346,12 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
             c["key_ring_error"] = l.error().code;
             reasons.push(Json("key ring: " + l.error().code));
         } else {
-            const double used = static_cast<double>(l.value().combinedSpentMicros() + l.value().combinedReservedMicros()) / 1e6;
+            const std::int64_t usedMicros = l.value().combinedSpentMicros() + l.value().combinedReservedMicros();
+            const double used = static_cast<double>(usedMicros) / 1e6;
             c["combined_used_usd"] = used;
             c["combined_room_usd"] = std::max(0.0, combinedCap - used);
-            if (used + runWorst > combinedCap + 1e-9)
-                reasons.push(Json("the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
+            if (usedMicros + runMicros > ai::kCombinedCapMicros)
+                reasons.push(Json("budget.over_combined: the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
                                   usd6(combinedCap) + " USD"));
         }
         const bool stopped = ai::keyRingHardStopReached(nowUtc());
@@ -1533,6 +1542,7 @@ struct ChainBuilder {
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
+        if (provider == "claude") ++g_spy.cloudChainBuilds;
         if (wire) wire->requestTimeoutMs = static_cast<std::int64_t>(timeoutSeconds) * 1000;  // MG-1079 request deadline
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::SmokeTool;
@@ -2179,6 +2189,8 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
 
 void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after the scripted mock adapter
 
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script);
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -2190,13 +2202,16 @@ int cmdFullSong(const Args& a) {
     if (variantName == "tool_use") variant = orch::WorkflowVariant::ToolUse;
     else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
     else if (variantName != "plan_only") return 2;
+    // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
+    const bool mock = a.get("mock") == "yes";
+    const std::string mockScript = a.get("mock-script", "ok").toStdString();
+    if (mockScript != "ok" && mockScript != "local_fail") return 2;
 
     // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
     // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
     const auto dryRun = strictYesNo(a, "dry-run", false);
     if (!dryRun) return 2;
     if (*dryRun) {
-        const bool mock = a.get("mock") == "yes";
         auto refDry = orch::offlineReference();
         if (!refDry.ok()) return 4;
         const auto all = orch::studyWindows(refDry.value());
@@ -2266,6 +2281,7 @@ int cmdFullSong(const Args& a) {
     cb.effort = a.get("effort", provider == "claude" ? "low" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.wire = makeWire(a, provider, model, outDir);
+    if (mock) installMockAdapters(cb.factory, mockScript);
     if (variant != orch::WorkflowVariant::Offline && !cb.init(a.get("key-file"))) {
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
@@ -2388,7 +2404,7 @@ int cmdFullSong(const Args& a) {
 
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
-    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan)
+    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
@@ -2416,6 +2432,7 @@ public:
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         ++g_spy.adapterSends;
+        if (kind_ == ai::ProviderKind::Claude) ++g_spy.cloudAdapterSends;
         ++s_->calls;
         std::lock_guard<std::mutex> lk(s_->m);
         ai::StructuredResponse out;
@@ -2423,8 +2440,12 @@ public:
         out.providerKind = kind_;
         out.isMock = true;
         out.model = r.model;
-        out.ok = true;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
+        if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
+            out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
+            return out;
+        }
+        out.ok = true;
         out.usage.inputTokens = 100;
         out.usage.outputTokens = 20;
         out.usage.reported = true;
@@ -2452,6 +2473,13 @@ private:
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
+
+// MG-1078 T030: a mock fullsong run builds its provider chains over the scripted adapters (never a transport).
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script) {
+    auto state = std::make_shared<MockAdapterState>();
+    state->script = script;
+    factory.setAdapterBuilder([state](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, state); });
+}
 
 void plantedDryRunSend() {
     MockAdapter m(ai::ProviderKind::LocalCompatible, std::make_shared<MockAdapterState>());
@@ -4445,6 +4473,7 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     j["prompt_version"] = kPromptVersion;
     j["verdict"] = pf.accepted ? "accepted" : "refused";
     j["reasons"] = reasons;
+    if (g_share.allowanceMicros) j["limits"] = limitReport();  // MG-1079 T026 (FR-005): only with --allowance-usd
     j["utc"] = nowUtc();
     return pf;
 }
@@ -4462,6 +4491,12 @@ void printPreflight(const Preflight& pf) {
                     r["worst_usd_per_turn"].asDouble(), r["worst_usd"].asDouble(), r["title"].asString().c_str());
     std::printf("  Claude worst case: song %.6f USD, album bible %.6f USD (%s: %s)\n", j["claude_song_worst_usd"].asDouble(),
                 j["album"]["worst_usd"].asDouble(), j["album"]["included"].asBool() ? "included" : "left out", j["album"]["reason"].asString().c_str());
+    if (j.contains("limits")) {
+        const Json& l = j["limits"];
+        std::printf("  limits: cumulative cap %s USD, allowance %s, share spent %s USD, run spent %s USD, run reserved %s USD\n",
+                    l["cap_cumulative_usd"].asString().c_str(), l["allowance_usd"].asString().c_str(), l["share_spent_usd"].asString().c_str(),
+                    l["run_spent_usd"].asString().c_str(), l["run_reserved_usd"].asString().c_str());
+    }
     std::printf("  verdict: %s\n", j["verdict"].asString().c_str());
     for (const auto& r : j["reasons"].asArray()) std::printf("    - %s\n", r.asString().c_str());
     std::fflush(stdout);
@@ -5370,8 +5405,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "no-think", "repairs", "rich-tools", "target",
-                      "timeout", "windows", "work", "workers"}},
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "mock-script", "no-think", "repairs", "rich-tools",
+                      "target", "timeout", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
@@ -5468,6 +5503,8 @@ TransportSpyCounts transportSpy() {
     c.transportAttempts = s["transport_attempts"].asInt();
     c.hostLookups = s["host_lookups"].asInt();
     c.networkObjects = s["network_objects"].asInt();
+    c.cloudChainBuilds = g_spy.cloudChainBuilds.load();
+    c.cloudAdapterSends = g_spy.cloudAdapterSends.load();
     return c;
 }
 namespace testing {
