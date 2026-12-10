@@ -51,7 +51,6 @@ const char* kFixHint =
 
 // ---------------------------------------------------------------- sha256 (screenshot manifest hashes)
 
-std::string sha256Hex(const std::string& data) { return mg::sha256Hex(data); }  // MG-1026: product hash
 
 std::optional<std::string> readBytes(const fs::path& p) {
     std::ifstream in(p, std::ios::binary);
@@ -1075,7 +1074,7 @@ int cmdScreenshots(const fs::path& root, const std::vector<fs::path>& stages) {
             const fs::path src = out / pathFromUtf8(file);
             const auto data = readBytes(src);
             if (!data) throw UxError{notFoundError(src)};
-            if (sha256Hex(*data) != sget(entry, "sha256")) throw UxError{"hash mismatch for " + file};
+            if (mg::sha256Hex(*data) != sget(entry, "sha256")) throw UxError{"hash mismatch for " + file};
             const fs::path dest = data->size() <= kShotLimit ? shotDir : evidence;
             entry.set("location", PJ::string(rel(root, dest)));
             manifest.push(entry);
@@ -1237,7 +1236,7 @@ void stageShots(const fs::path& root, bool corrupt) {
     for (const auto& [file, data] : std::vector<std::pair<std::string, std::string>>{{"a.png", a}, {"big.png", big}}) {
         PJ e = PJ::obj();
         e.set("file", PJ::string(file));
-        e.set("sha256", PJ::string(corrupt && file == "a.png" ? std::string(64, '0') : sha256Hex(data)));
+        e.set("sha256", PJ::string(corrupt && file == "a.png" ? std::string(64, '0') : mg::sha256Hex(data)));
         m.push(std::move(e));
     }
     writeLf(root / "stage/windows/manifest.json", dumps(m, 2));
@@ -1517,7 +1516,7 @@ void selfTest(Cases& c, const Context&) {
         }
         c.expect(p.name, ok, "exit " + std::to_string(o.exit) + ", expected " + std::to_string(p.exit) + " with: " + p.needle);
     }
-    c.expect("sha256", sha256Hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    c.expect("sha256", mg::sha256Hex("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
 }
 
 }  // namespace

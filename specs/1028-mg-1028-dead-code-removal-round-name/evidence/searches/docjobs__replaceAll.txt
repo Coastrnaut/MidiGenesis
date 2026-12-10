@@ -1,0 +1,37 @@
+tools/repo_check/checks/docs_check.cpp:311:    h = lower(py::strip(docjobs::replaceAll(h, "`", "")));
+tools/repo_check/checks/docs_check.cpp:469:        const string out = docjobs::replaceAll(docjobs::decodeReplace(res->out) + "\n" + docjobs::decodeReplace(res->err), "\r\n", "\n");
+tools/repo_check/checks/docs_check.cpp:652:            const string want = docjobs::replaceAll(docjobs::readBytes(out), "\r\n", "\n");
+tools/repo_check/checks/docs_check.cpp:653:            const string have = docjobs::replaceAll(docjobs::readBytes(page), "\r\n", "\n");
+tools/repo_check/checks/docs_check.cpp:732:                    const fs::path target = pathPart.empty() ? doc : doc.parent_path() / pathFromUtf8(docjobs::replaceAll(pathPart, "%20", " "));
+tools/repo_check/checks/docs_check.cpp:1066:        docjobs::writeBytes(clean / "README.md", docjobs::replaceAll(kCleanReadme, "{n}", std::to_string(rows)));
+tools/repo_check/checks/fixture_manifest.cpp:679:            wantSections.emplace_back(docjobs::replaceAll(upperAscii(s["name"].str()), " ", "_"), s["bars"].integer());
+tools/repo_check/checks/fixture_manifest.cpp:832:         [&](auto r, auto) { editText(br(r, 1), [&](string t) { return docjobs::replaceAll(t, t1, "one hundred"); }); remanifest(r); },
+tools/repo_check/checks/holdout_sealed.cpp:149:            (data.find("\r\n") != string::npos && listed.count(sha256Hex(docjobs::replaceAll(data, "\r\n", "\n")))))
+tools/repo_check/checks/holdout_sealed.cpp:555:                ls[0] = docjobs::replaceAll(ls[0], "briefs/", "briefs\\");
+tools/repo_check/checks/holdout_sealed.cpp:579:            [](Synthetic& s) { plantData("docs/x.md", docjobs::replaceAll(s.data("briefs/brief-02.md"), "\n", "\r\n"))(s); },
+tools/repo_check/checks/journey_hygiene.cpp:134:        else if (ic != committed.end() && docjobs::replaceAll(ic->second, "\r\n", "\n") != bytes)
+tools/repo_check/checks/journey_hygiene.cpp:152:        {"iso8601 time stamp", docjobs::replaceAll(kClean, R"("x")", R"("x","at":"2026-12-04T14:00:00Z")")},
+tools/repo_check/checks/journey_hygiene.cpp:153:        {"absolute path", docjobs::replaceAll(kClean, R"("x")", R"("C:\\Users\\someone\\song.mgl")")},
+tools/repo_check/checks/journey_hygiene.cpp:154:        {"uuid-shaped id", docjobs::replaceAll(kClean, R"("x")", R"("123e4567-e89b-12d3-a456-426614174000")")},
+tools/repo_check/checks/mgl_grammar_doc.cpp:208:    return docjobs::replaceAll(doc, "`" + victim + "`", low);
+tools/repo_check/checks/migration_audit.cpp:157:string lf(string s) { return docjobs::replaceAll(std::move(s), "\r\n", "\n"); }
+tools/repo_check/checks/migration_audit.cpp:1875:         [](Inputs& x, const Fixture&) { x.archive = docjobs::replaceAll(lf(x.archive), "\n", "\r\n"); }, {}, {}},
+tools/repo_check/checks/migration_audit.cpp:1878:             setPlan(x, "active", docjobs::replaceAll(plan(x, "active"), string("#### MG-700") + EM, string("#### MG-70x") + EM));
+tools/repo_check/checks/migration_audit.cpp:1929:         [](Inputs& x, const Fixture&) { x.experiments = docjobs::replaceAll(lf(x.experiments), "\n", "\r\n"); }, {}, {}},
+tools/repo_check/checks/migration_audit.cpp:2134:                 t = docjobs::replaceAll(std::move(t), "\n\n", "\n  \n\n");
+tools/repo_check/checks/migration_audit.cpp:2135:                 t = docjobs::replaceAll(std::move(t), ". **Spec slug:** ", ".   **Spec slug:**  ");
+tools/repo_check/checks/migration_audit.cpp:2136:                 t = docjobs::replaceAll(std::move(t), string("#### MG-"), string("####   MG-"));
+tools/repo_check/checks/migration_audit.cpp:2137:                 t = docjobs::replaceAll(std::move(t), EM, string("  \xE2\x80\x94   "));
+tools/repo_check/checks/migration_audit.cpp:2138:                 return docjobs::replaceAll(std::move(t), "\n", "  \r\n");
+tools/repo_check/checks/migration_audit.cpp:2147:                 t = docjobs::replaceAll(std::move(t), ". **Scope:** ", ".\n**Scope:** ");
+tools/repo_check/checks/migration_audit.cpp:2148:                 return docjobs::replaceAll(std::move(t), " **Acceptance:** ", "\n    **Acceptance:** ");
+tools/repo_check/checks/migration_audit.cpp:2156:             string a = docjobs::replaceAll(plan(x, "active"), "| MG-", "|   MG-");
+tools/repo_check/checks/migration_audit.cpp:2157:             setPlan(x, "active", docjobs::replaceAll(std::move(a), " | pending |", "  |  pending    |"));
+tools/repo_check/checks/migration_audit.cpp:2165:             setPlan(x, "active", docjobs::replaceAll(plan(x, "active"), "\n\n", "\n \n\n"));
+tools/repo_check/checks/online_offer_docs.cpp:101:    docjobs::writeBytes(t.root() / pathFromUtf8(guide), docjobs::replaceAll(original, "always announced", "shown"));
+tools/repo_check/checks/release_docs.cpp:479:             f.put(kPackaging, docjobs::replaceAll(f.get(kPackaging), "\x01\n", ""));
+tools/repo_check/checks/studio_cli.cpp:469:    c.expect("const", verdict(docjobs::replaceAll(good, "mg.studio.cli/1", "mg.studio.cli/2")) == "$.schema: const mismatch");
+tools/repo_check/checks/studio_cli.cpp:470:    c.expect("unexpected key", verdict(docjobs::replaceAll(good, "\"ok\": true,", "\"ok\": true,\n  \"extra\": 1,")) == "$: unexpected key extra");
+tools/repo_check/checks/studio_cli.cpp:471:    c.expect("wrong type", verdict(docjobs::replaceAll(good, "\"warnings\": []", "\"warnings\": [1]")) == "$.warnings[0]: wrong type");
+tools/repo_check/checks/studio_cli.cpp:472:    c.expect("missing", verdict(docjobs::replaceAll(good, "  \"dry_run\": false\n", "  \"dry_run\": false,\n  \"x\": 0\n")) != "ok");
+tools/repo_check/checks/studio_cli.cpp:473:    c.expect("exclusivity", verdict(docjobs::replaceAll(good, "\"ok\": true", "\"ok\": false")) == "ok/result/error exclusivity");

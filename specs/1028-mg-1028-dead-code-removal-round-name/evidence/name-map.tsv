@@ -1,0 +1,30 @@
+kind	old	new	stable_id_kept
+file	tools/repo_check/checks/r6_274_text.h	tools/repo_check/checks/note_text.h	-
+file	tools/repo_check/checks/r6_277_jobs.h	tools/repo_check/checks/doc_jobs.h	-
+file	tools/repo_check/checks/r6_278_util.h	tools/repo_check/checks/register_util.h	-
+file	tools/repo_check/checks/r6_280_py.h	tools/repo_check/checks/py_values.h	-
+file	tools/repo_check/checks/r6_283_util.h	tools/repo_check/checks/gate_text.h	-
+file	tools/repo_check/checks/r6_284_util.h	tools/repo_check/checks/golden_util.h	-
+file	tools/repo_check/checks/round3_guides.cpp	tools/repo_check/checks/user_guides.cpp	-
+file	tools/repo_check/checks/round3_research.cpp	tools/repo_check/checks/human_factors_notes.cpp	-
+file	tools/repo_check/checks/round4_accessibility_gate.cpp	tools/repo_check/checks/accessibility_gate_report.cpp	-
+file	tools/repo_check/checks/round4_journeys.cpp	tools/repo_check/checks/scripted_journeys.cpp	-
+file	tools/repo_check/checks/round4_research.cpp	tools/repo_check/checks/onboarding_research.cpp	-
+file	tools/repo_check/checks/round5_handoff.cpp	tools/repo_check/checks/handoff_record.cpp	-
+file	tools/repo_check/checks/round5_research.cpp	tools/repo_check/checks/song_craft_register.cpp	-
+file	tools/repo_check/checks/round6_migration.cpp	tools/repo_check/checks/migration_audit.cpp	-
+namespace	mg::repo_check::r274	mg::repo_check::notetext	-
+namespace	mg::repo_check::r277	mg::repo_check::docjobs	-
+namespace	mg::repo_check::r278	mg::repo_check::regutil	-
+namespace	mg::repo_check::r6_280	mg::repo_check::pyvalues	-
+namespace	mg::repo_check::r6_283	mg::repo_check::gatetext	-
+namespace	mg::repo_check::r284	mg::repo_check::goldenutil	-
+namespace-alias	r277 (migration_audit.cpp)	docjobs	-
+registration	round3_guides	user_guides	subcommand round3-guides
+registration	round3_research	human_factors_notes	subcommand round3-research
+registration	round4_accessibility_gate	accessibility_gate_report	subcommand round4-accessibility-gate
+registration	round4_journeys	scripted_journeys	subcommand round4-journeys
+registration	round4_research	onboarding_research	subcommand round4-research
+registration	round5_handoff	handoff_record	subcommand round5-handoff
+registration	round5_research	song_craft_register	subcommand round5-research
+registration	round6_migration	migration_audit	subcommand round6-migration

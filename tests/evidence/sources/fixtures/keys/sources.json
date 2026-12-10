@@ -1,0 +1,12 @@
+{
+ "schema": "midigenesis.paper.sources.v1",
+ "note": "MG-1017 keys fixture (synthetic register)",
+ "summary": {"links_total": 0, "contrary_entries": 0, "counted_links": 0, "verdicts": {}},
+ "works": [
+  {"work_key": "doi:10.1000/known", "doi": "10.1000/known", "cache_file": "", "compared_system": false, "used_in": []},
+  {"work_key": "doi:10.2000/bibgap", "doi": "10.2000/bibgap", "cache_file": "", "compared_system": false, "used_in": []},
+  {"work_key": "doi:10.2000/sys", "doi": "10.2000/sys", "cache_file": "", "compared_system": "SysY", "used_in": []},
+  {"work_key": "doi:10.2000/con", "doi": "10.2000/con", "cache_file": "", "compared_system": false, "used_in": [{"claim": "C01", "reason": "C01-R1", "verdict": "contrary"}]},
+  {"work_key": "arxiv:2402.00002", "doi": "", "arxiv": "2402.00002", "cache_file": "", "compared_system": false, "used_in": []}
+ ]
+}

@@ -6,7 +6,7 @@
 
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mcp/workspace.h"
-#include "tool_support.h"
+#include "tools/tool_support.h"
 
 namespace mg::mcp {
 

@@ -1,0 +1,72 @@
+MG-1015 T015 (convergence, SC-003): ctest -R ^evidence\.r8_crosswalk_selftest$ -V via the test token, 2026-12-10 UTC
+    Start 1627: evidence.r8_crosswalk_selftest
+case base: ok
+case base_crlf: ok
+case missing_e09: ok
+case unknown_e12: ok
+case duplicate_e01: ok
+case empty_purpose: ok
+case empty_successor: ok
+case bad_disposition: ok
+case bad_approval: ok
+case approved_no_reviewer: ok
+case hash_drift: ok
+case feature_drift: ok
+case depends_drift: ok
+case provenance_drift: ok
+case semicolon: ok
+case kept_dash_not_retire: ok
+case retire_missing: ok
+case retire_pending: ok
+case retire_kit_op: ok
+case retire_research: ok
+case retire_rejected: ok
+case retire_unreachable: ok
+case retire_allowed: ok
+case retire_committed_E01: ok
+case retire_committed_E02: ok
+case retire_committed_E03: ok
+case retire_committed_E04: ok
+case retire_committed_E05: ok
+case retire_committed_E06: ok
+case retire_committed_E07: ok
+case retire_committed_E08: ok
+case retire_committed_E09: ok
+case retire_committed_E10: ok
+case retire_committed_E11: ok
+case retire_committed_E13: ok
+case retire_committed_E14: ok
+case retire_committed_E15: ok
+case retire_committed_E17: ok
+case retire_committed_E26: ok
+case retire_committed_E29: ok
+case retire_committed_E31: ok
+case retire_committed_E32: ok
+case retire_committed_E34: ok
+case retire_committed_E35: ok
+case retire_committed_E36: ok
+case retire_committed_E39: ok
+case retire_committed_E41: ok
+case retire_committed_E42: ok
+case retire_committed_E43: ok
+case retire_committed_E44: ok
+case retire_committed_E46: ok
+case retire_committed_E47: ok
+case retire_committed_E48: ok
+case retire_committed_E49: ok
+case retire_committed_E50: ok
+case retire_committed_E51: ok
+case retire_committed_E52: ok
+case retire_committed_E56: ok
+case retire_committed_E57: ok
+case retire_committed_E58: ok
+case retire_committed_E59: ok
+case retire_committed_E60: ok
+case retire_committed_E63: ok
+case retire_committed_E64: ok
+case retire_committed_E65: ok
+r8_crosswalk_selftest: OK
+1/1 Test #1627: evidence.r8_crosswalk_selftest ...   Passed   29.53 sec
+The following tests passed:
+	evidence.r8_crosswalk_selftest
+100% tests passed out of 1

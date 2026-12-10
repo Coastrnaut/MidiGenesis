@@ -154,8 +154,18 @@ add_library(mg_evidence_lib STATIC
     kit/promote/corpus.cpp
     kit/promote/regress.cpp
     kit/promote/promote.cpp
-    kit/promote/report.cpp)
+    kit/promote/report.cpp
+    sources.cpp)  # Round 8 F36 (MG-1017): sources check
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+# MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
+# source tree; --rule FILE replaces it for one run.
+file(READ "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json" MG_SOURCES_RULE_V1)
+string(REPLACE "
+" "
+" MG_SOURCES_RULE_V1 "${MG_SOURCES_RULE_V1}")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/sources/rule-v1.json")
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/sources/rule_v1.h.in" "${CMAKE_CURRENT_BINARY_DIR}/generated/sources_rule_v1.h" @ONLY)
+target_include_directories(mg_evidence_lib PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
 mg_apply_flags(mg_evidence_lib)

@@ -9,13 +9,13 @@
 // Exit 0 success, 1 one line per problem, 2 usage or unreadable export.
 #include <iostream>
 
-#include "r6_280_py.h"
+#include "py_values.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
 namespace {
 
-using namespace r6_280;
+using namespace pyvalues;
 
 constexpr const char* kExport = "docs/metrics/metric-registry.json";
 constexpr const char* kTableRel = "docs/lab/engineering/rounds/round6/metric-validity.md";

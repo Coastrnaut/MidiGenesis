@@ -1,4 +1,4 @@
-// SHA-256 and CRC-32 (forwards to mg_core since MG-1026) and the tiny PNG writer of batch R6-271 (MG-847); see shot_util.h.
+// SHA-256 (a forward to mg_core since MG-1026) and the tiny PNG writer of the screenshot inventory check; see shot_util.h.
 #include "shot_util.h"
 
 #include "midigenesis/core/hash.h"
@@ -25,8 +25,6 @@ std::optional<std::string> sha256File(const std::filesystem::path& p) {
     const std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
     return sha256Hex(data);
 }
-
-std::uint32_t crc32(std::string_view bytes) { return mg::crc32(bytes); }  // MG-1026: shared CRC-32
 
 std::string tinyPng(int seed, int w, int h) {
     std::string rows;
@@ -62,7 +60,7 @@ std::string tinyPng(int seed, int w, int h) {
         std::string out;
         be32(out, static_cast<std::uint32_t>(data.size()));
         out += tag + data;
-        be32(out, crc32(tag + data));
+        be32(out, mg::crc32(tag + data));
         return out;
     };
     std::string ihdr;
