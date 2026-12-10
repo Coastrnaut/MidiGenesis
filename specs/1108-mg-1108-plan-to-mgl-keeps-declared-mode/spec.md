@@ -96,6 +96,10 @@ no chord sounds, so a minor chord or a minor key gets a minor third and a major 
 - Non-heptatonic scales (pentatonic, blues): the scale's major third above the root if present, else its minor third,
   else none.
 - The swell's top note still obeys the track register; a dropped note is dropped as before.
+- Unknown key scale name: the engine's existing fallback (major scale) decides the key-scale third, as for every
+  other scale use in the engine.
+- Swell bar with a chord change inside the four bars: the chord sounding at the swell's first beat decides, as the
+  root already does.
 
 ## Requirements *(mandatory)*
 
@@ -113,8 +117,9 @@ no chord sounds, so a minor chord or a minor key gets a minor third and a major 
   flowing from the plan into the MGL `KEY` and the compiled score unchanged.
 - **FR-005**: The CLI test `cli.r6_lab_arm_minor_mode` MUST check, for arms A1 and A2 on P001 (prompt, genre hint and
   tempo hint from docs/lab/engineering/protocol/prompts/tuning.json) with seed 2026: F# share below 0.01 of the
-  duration-weighted pitch-class histogram, `declared` and stored key `D minor`, notes-only estimate D minor, and two
-  runs byte-identical.
+  duration-weighted pitch-class histogram (`key_report.pc_histogram[6]`), `key_report.declared` and
+  `key_report.stored` equal to `D minor`, `key_report.notes_only.key` tonic 2 and mode `minor` (so `mode_agrees` is
+  true), and two runs byte-identical (exit 0).
 - **FR-006**: The unit test slot `ambienceKeepsMode` in tests/unit/test_math.cpp MUST cover User Story 2 scenarios 1-4.
 - **FR-007**: Every committed golden hash or fixture that the change alters MUST be regenerated in this feature and
   listed with old and new values in tasks.md and the implement commit; none may be edited without the listed reason.
