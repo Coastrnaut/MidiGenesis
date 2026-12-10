@@ -15,6 +15,26 @@ MG-1013, then MG-1029/MG-1030, then MG-1081), S13 (`src/generators/edit.cpp`: MG
 S14 (`src/orchestration/variant_jobs.cpp`: MG-1030 move first), S20 (`src/cli/main.cpp` option table: MG-1030 first).
 Predecessor MG-1029, whose contracts (`specs/1029-*/contracts/checks.md`, data-model.md) are fixed for this feature.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which scoped error does the walkthrough trace? → A: A scoped regeneration request (regenerate a selection) whose
+  scope touches a locked track or locked notes, refused at the lock check; the reviewer also follows the success path
+  of the same request through candidate creation and commit.
+- Q: Who counts as a reviewer with no part in the change? → A: A fresh agent started only for the walkthrough, given
+  the written prompt and the repository at the post-move commit, with no access to this feature's conversation,
+  spec folder or notes; a person may replace it. The prompt names no file or function.
+- Q: May walkthrough fixes change program bytes? → A: No. Fixes in this feature are limited to comments and
+  documentation (program bytes stay equal, so FR-002 still holds after them); any rename, extraction or behaviour
+  change found is recorded as a follow-up with its owning feature.
+- Q: Where are the walkthrough prompt and notes kept? → A: In `evidence/walkthrough-prompt.md` and
+  `evidence/walkthrough-notes.md` of this feature folder; the ledger record's evidence names both files.
+- Q: When is a cluster moved rather than left flat? → A: As in MG-1029: a cluster of 3 or more files sharing one
+  responsibility moves when no file in it has a blocker; single files and mixed files stay at the subsystem root.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Generators and orchestration as named units, product unchanged (Priority: P1)
@@ -72,7 +92,7 @@ path; each finding has a disposition.
 1. **Given** the written walkthrough prompt, **When** the reviewer follows it, **Then** the notes locate validation,
    lock check, candidate creation and commit, and the error returned for the scoped failure.
 2. **Given** hidden state or over-abstracted code found by the reviewer, **When** the notes are reviewed, **Then**
-   each finding is fixed within mechanical scope (comment, name, folder) or recorded as a follow-up with an owner
+   each finding is fixed with a comment or documentation change or recorded as a follow-up with an owner
    feature; behaviour changes to `edit.cpp` are recorded for MG-1059, not made here.
 
 ### Edge Cases
@@ -97,7 +117,7 @@ path; each finding has a disposition.
   the comparison method of MG-1029 (programs, member list, normalised compile commands).
 - **FR-003**: The cli targets (midigenesis, mg_studio_cli, midigenesis_studio_core) and mcp targets (mg_mcp,
   midigenesis_mcp) MUST keep their names, link libraries and source sets; only source paths change.
-- **FR-004**: The source clusters named in the move map MUST move into capability folders: generators `engines/`,
+- **FR-004**: The source clusters (3 or more files with one responsibility and no blocker) named in the move map MUST move into capability folders: generators `engines/`,
   `textures/`, `regeneration/`; orchestration `specialists/`, `autonomy/`, `candidates/`, `critique/`, `tasks/`,
   `roles/`, `variants/`; cli `studio/` (all `studio_*` sources and headers and `studio_sources.cmake`); mcp `tools/`
   and `protocol/`. Legacy CLI sources (`main.cpp`, `mgl_cli.cpp`, `judge_cli.cpp`, `listen_cli.cpp`,
@@ -113,9 +133,10 @@ path; each finding has a disposition.
 - **FR-009**: `edit.cpp` (S13), `variant_jobs.cpp` (S14) and the `src/cli/main.cpp` option table (S20) MUST be moved
   or left in place without content change in this feature, so the later features edit them at their final paths.
 - **FR-010**: A beginner walkthrough MUST be performed by a reviewer with no part in the change, from a written prompt
-  kept in the feature evidence, tracing a scoped regeneration error through validation, lock check, candidate and
-  commit; the notes MUST name the file and function for each stage.
-- **FR-011**: Each walkthrough finding MUST get a disposition: fixed within mechanical scope (comment, name, folder),
+  kept in the feature evidence, tracing a scoped regeneration request that touches a locked track or notes (refused at the lock check) and its
+  success path through validation, lock check, candidate and commit; the notes MUST name the file and function for
+  each stage and the error returned.
+- **FR-011**: Each walkthrough finding MUST get a disposition: fixed with a comment or documentation change only (no program byte change),
   or recorded as a follow-up naming the owning feature (MG-1059 for `edit.cpp` behaviour).
 - **FR-012**: Compatibility tests of legacy projects, MGL, CLI and MCP public identifiers MUST pass unchanged; no CLI
   command, MCP tool name or exit code changes.
