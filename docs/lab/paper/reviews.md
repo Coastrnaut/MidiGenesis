@@ -352,8 +352,8 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 - **Dispositions.** Fixed: 59 edits (a620862bd); the three "MIDI cannot represent" phrasings and the C17 years
   (1cb810f3d, then 7e01158d3 for the last record); the SMF sentence now blames our writer, not the format
   (687eda93a); Okuda and Jo concept DOI (1cb810f3d); 7 record fixes for SCoRe, Tan and Angermeir (6ebfbb92d). Open:
-  the rerun on the filled manuscript (XR-23); one DOI not checkable offline. Settled: the 113 vs 115 narrowing count
-  (rev17-narrowing-count.md).
+  the rerun on the filled manuscript (XR-23). Settled: the 113 vs 115 narrowing count (rev17-narrowing-count.md, 113)
+  and the DOI not checkable offline (rev17-doi-check.md, a769c746b: concept DOI 10.5281/zenodo.8329764 confirmed).
 - **Headline.** Every found problem has a fix; a rerun after the rewrite is still owed.
 - **Working files.** `rev17-findings.csv`, `rev17-edits.json` (a620862bd), `rev17-leftovers.md` (1cb810f3d),
   `rev17-remaining-checks.md` (d97e22a0e), `rev17-leftover-fixes.md` (687eda93a), `rev17-delta-check.md`
@@ -543,7 +543,7 @@ Limitations that block nothing (for example REV-04's six raw-only numbers) are n
 | 1 | Fill all 42 entries with outcome, effective n, shrink counts and not_run reasons; run inventory with every attempt | REV-11; XR-12, XR-17 | X06 | Runs end, verified result files | Research |
 | 2 | Check the REV-06 reframe at closeout and fill RC1 slots A-J | REV-06; XR-07, XR-22 | X06 | Item 1 | Research |
 | 3 | Candidate-study register with RC1 cost per cell | REV-14; XR-21 | X06 | RP-031 report (XR-16) | Research |
-| 4 | REV-17 rerun on the filled manuscript; the 113 vs 115 count; the DOI not checkable offline | REV-17; XR-23 | X06 | Item 2 | Research |
+| 4 | REV-17 rerun on the filled manuscript (the 113 vs 115 count settled at 113 and the offline DOI settled, a769c746b, 2026-12-09) | REV-17; XR-23 | X06 | Item 2 | Research |
 | 5 | Same-host Track A label: a dated, owner-approved deviation row before any reproduction output | REV-13; XR-03 | X06 (Track A) | Owner via PM | Owner, research drafts |
 | 6 | Tracks A1 and B2 after the window | REV-13; XR-18, XR-19 | X06 | Item 5, custody copy | Engineering runs, research compares |
 | 7 | Track C1 record gaps: MG-963 ledger cites run 185826Z, not the gate on 3190b5597 | REV-13; 32c168faf | X06 record | PM | PM |
