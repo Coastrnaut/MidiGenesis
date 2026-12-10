@@ -1,0 +1,72 @@
+# MG-1045 planted SMF roundtrip: 3 note tracks of 8 notes (24 tuples) plus the conductor
+# hex bytes; '#' starts a comment; built by mg_kit_hex2bin at test time (never by product code)
+4d 54 68 64 00 00 00 06 00 01 00 04 01 e0   # MThd format 1, 4 tracks, division 480
+# track 0
+4d 54 72 6b 00 00 00 21   # MTrk, 33 bytes
+00 ff 03 09 63 6f 6e 64 75 63 74 6f 72   # @0 meta 03 'conductor'
+00 ff 51 03 07 a1 20                     # @0 tempo 500000 us/qn
+00 ff 58 04 04 02 18 08                  # @0 time signature 4/4
+bc 00 ff 2f 00                           # @7680 end of track
+# track 1
+4d 54 72 6b 00 00 00 5c   # MTrk, 92 bytes
+00 ff 03 01 61                           # @0 meta 03 'a'
+00 c0 00                                 # @0 program ch0 0
+00 90 3c 3c                              # @0 note on ch0 key 60 vel 60
+81 70 80 3c 40                           # @240 note off ch0 key 60
+81 70 90 3d 41                           # @480 note on ch0 key 61 vel 65
+81 70 80 3d 40                           # @720 note off ch0 key 61
+81 70 90 3e 46                           # @960 note on ch0 key 62 vel 70
+81 70 80 3e 40                           # @1200 note off ch0 key 62
+81 70 90 3f 4b                           # @1440 note on ch0 key 63 vel 75
+81 70 80 3f 40                           # @1680 note off ch0 key 63
+81 70 90 40 50                           # @1920 note on ch0 key 64 vel 80
+81 70 80 40 40                           # @2160 note off ch0 key 64
+81 70 90 41 55                           # @2400 note on ch0 key 65 vel 85
+81 70 80 41 40                           # @2640 note off ch0 key 65
+81 70 90 42 5a                           # @2880 note on ch0 key 66 vel 90
+81 70 80 42 40                           # @3120 note off ch0 key 66
+81 70 90 43 5f                           # @3360 note on ch0 key 67 vel 95
+81 70 80 43 40                           # @3600 note off ch0 key 67
+9f 70 ff 2f 00                           # @7680 end of track
+# track 2
+4d 54 72 6b 00 00 00 5c   # MTrk, 92 bytes
+00 ff 03 01 62                           # @0 meta 03 'b'
+00 c1 08                                 # @0 program ch1 8
+0a 91 30 3c                              # @10 note on ch1 key 48 vel 60
+82 0e 81 30 40                           # @280 note off ch1 key 48
+81 52 91 31 41                           # @490 note on ch1 key 49 vel 65
+82 0e 81 31 40                           # @760 note off ch1 key 49
+81 52 91 32 46                           # @970 note on ch1 key 50 vel 70
+82 0e 81 32 40                           # @1240 note off ch1 key 50
+81 52 91 33 4b                           # @1450 note on ch1 key 51 vel 75
+82 0e 81 33 40                           # @1720 note off ch1 key 51
+81 52 91 34 50                           # @1930 note on ch1 key 52 vel 80
+82 0e 81 34 40                           # @2200 note off ch1 key 52
+81 52 91 35 55                           # @2410 note on ch1 key 53 vel 85
+82 0e 81 35 40                           # @2680 note off ch1 key 53
+81 52 91 36 5a                           # @2890 note on ch1 key 54 vel 90
+82 0e 81 36 40                           # @3160 note off ch1 key 54
+81 52 91 37 5f                           # @3370 note on ch1 key 55 vel 95
+82 0e 81 37 40                           # @3640 note off ch1 key 55
+9f 48 ff 2f 00                           # @7680 end of track
+# track 3
+4d 54 72 6b 00 00 00 5c   # MTrk, 92 bytes
+00 ff 03 01 63                           # @0 meta 03 'c'
+00 c2 10                                 # @0 program ch2 16
+14 92 48 3c                              # @20 note on ch2 key 72 vel 60
+82 2c 82 48 40                           # @320 note off ch2 key 72
+81 34 92 49 41                           # @500 note on ch2 key 73 vel 65
+82 2c 82 49 40                           # @800 note off ch2 key 73
+81 34 92 4a 46                           # @980 note on ch2 key 74 vel 70
+82 2c 82 4a 40                           # @1280 note off ch2 key 74
+81 34 92 4b 4b                           # @1460 note on ch2 key 75 vel 75
+82 2c 82 4b 40                           # @1760 note off ch2 key 75
+81 34 92 4c 50                           # @1940 note on ch2 key 76 vel 80
+82 2c 82 4c 40                           # @2240 note off ch2 key 76
+81 34 92 4d 55                           # @2420 note on ch2 key 77 vel 85
+82 2c 82 4d 40                           # @2720 note off ch2 key 77
+81 34 92 4e 5a                           # @2900 note on ch2 key 78 vel 90
+82 2c 82 4e 40                           # @3200 note off ch2 key 78
+81 34 92 4f 5f                           # @3380 note on ch2 key 79 vel 95
+82 2c 82 4f 40                           # @3680 note off ch2 key 79
+9f 20 ff 2f 00                           # @7680 end of track

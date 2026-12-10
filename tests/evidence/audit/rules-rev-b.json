@@ -1,0 +1,90 @@
+{
+  "corpus": {
+    "rest_bridge_ticks": 960,
+    "run_notes": 16
+  },
+  "melody": {
+    "e3_chords": [
+      [
+        0,
+        4,
+        7
+      ],
+      [
+        0,
+        3,
+        7
+      ],
+      [
+        0,
+        3,
+        6
+      ],
+      [
+        0,
+        4,
+        8
+      ],
+      [
+        0,
+        4,
+        7,
+        10
+      ],
+      [
+        0,
+        4,
+        7,
+        11
+      ],
+      [
+        0,
+        3,
+        7,
+        10
+      ],
+      [
+        0,
+        3,
+        6,
+        10
+      ],
+      [
+        0,
+        3,
+        6,
+        9
+      ]
+    ],
+    "m2a_hard_notes": 8,
+    "m2a_review_notes": 7,
+    "m2b_chain_max": 9,
+    "m2b_chain_min": 6,
+    "m2b_review_notes": 10,
+    "m2c_window_notes": 12,
+    "window_notes": 6
+  },
+  "rules_doc_sha256": "ca10273367244cff3a0ec2a2bdb29c3c731287d1dfdf3fac2195fbb129202e74",
+  "rules_version": "rev 2026-12-09b (dev fixture of r14-audit-rules.md at c9160a445; provisional M2 lines)",
+  "schema": "mg.audit.rules/1",
+  "text": {
+    "line": [
+      1,
+      2
+    ],
+    "mask_steps": [
+      "key_of",
+      "key_quality",
+      "note_octave",
+      "digits",
+      "number_words",
+      "collapse"
+    ],
+    "t3_hard_min_words": 20,
+    "t5_enabled": true,
+    "t5_line": [
+      1,
+      2
+    ]
+  }
+}

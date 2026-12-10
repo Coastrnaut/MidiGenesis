@@ -1,0 +1,31 @@
+{
+  "schema": "mg.kit.locks/1",
+  "locks": [
+    {
+      "track": "lead"
+    },
+    {
+      "track": "bass"
+    }
+  ],
+  "scope": {
+    "start": 3840,
+    "end": 7680
+  },
+  "N_base": 40,
+  "N_scope": 10,
+  "scope_checks": [
+    {
+      "id": "sc1",
+      "pass": true
+    },
+    {
+      "id": "sc2",
+      "pass": true
+    },
+    {
+      "id": "sc3",
+      "pass": true
+    }
+  ]
+}

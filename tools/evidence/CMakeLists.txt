@@ -122,7 +122,40 @@ add_library(mg_evidence_lib STATIC
     entries/e65.cpp
     entries/e46.cpp
     entries/e06.cpp  # Round 7 M9 (MG-931)
-    sources.cpp)  # Round 8 F36 (MG-1017): sources check
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
+    # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
+    audit/audit_rules.cpp
+    audit/audit_text.cpp
+    audit/audit_melody.cpp
+    audit/audit_readers.cpp
+    audit/audit_commands.cpp
+    # Round 8 MG-1042: typed kit definitions (mg_evidence kit validate | migrate | map | scaffold)
+    kit/definition.cpp
+    kit/migrate.cpp
+    kit/kit_commands.cpp
+    # Round 8 MG-1043: kit operation registry, plan, run, parity, overhead
+    kit/ops/registry.cpp
+    kit/ops/operations.cpp
+    kit/run/plan.cpp
+    kit/run/run.cpp
+    kit/run/report.cpp
+    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    kit/records/record.cpp
+    kit/records/lineage.cpp
+    kit/records/integrity.cpp
+    kit/records/sanitize.cpp
+    kit/records/replay.cpp
+    kit/records/fidelity.cpp
+    # Round 8 MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
+    kit/verify/check.cpp
+    kit/verify/compare.cpp
+    kit/verify/paired.cpp
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.
