@@ -96,3 +96,27 @@ reuses proc.h and journal.h rather than copying them.
 ## Complexity Tracking
 
 None.
+
+## Divergence notes (implement, 2026-12-10)
+
+- MG-1042's reader interface: kit ids are lower-case simple ids, so the eight study arms are `b, c, a, r0, s, w,
+  s-nolock, d` (not B, C, A, R0, S, W, S-nolock, D). MG-1042's `Catalogs` gained `briefSetHash(id, version)` so
+  `kit plan` can check the briefs file against the catalog; the reader is otherwise used unchanged.
+- The plan also copies the validated definition and the briefs array, so `kit run` opens only the plan
+  (the open-file trace of a run lists one file). `brief_seed` is a decimal string, since it is a 64-bit unsigned value.
+- JSON objects are written with sorted keys (the canonical writer of mg_evidence), so the result's field order is the
+  sorted order, not the order listed in data-model.md; `kit parity` compares the sorted orders of both documents.
+  Result and journal lines carry a few extra fields beyond data-model.md: `checks` (result, for `kit overhead`),
+  `label` (`mock` or `native`), `processes_started` and, for a child, `exit_code` (journal lines).
+- The journal line after an artifact rename is the attempt's terminal `ok` line holding the artifact (no separate
+  `artifact_written` line); a kill between the `.part` write and that line leaves a `started` attempt that resume
+  records `failed` (`interrupted`) after removing the `.part` file.
+- Environment pins are made inside the env test from the run's own `environment.actual` with one field changed,
+  instead of eight fixture files, so the pins never go stale when the build id changes.
+- The old-runner parity input is a copy of the planted runner fixture `tests/evidence/runner/runs/d_clean/result.json`
+  (no `mg_evidence run` capture, which needs a studio binary and an entry); its 45 shape differences are listed with a
+  reason in `old_runner/approved.json` for the lead's review. The overhead old counts are hand-written (`old-run.json`).
+- The planted generate failure is brief 1's `null_base` (its `base_notes` is not a list); its position in run order
+  follows that brief's seeded arm order rather than a fixed k=3.
+- The CMake order oracle holds 64-bit values as four 16-bit limbs (not two 32-bit halves), so every product stays
+  below 2^40 in CMake's signed 64-bit `math`.

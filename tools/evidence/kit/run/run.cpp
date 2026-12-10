@@ -31,6 +31,7 @@ namespace {
     throw EvidenceError(kExitRefused, "evidence.kit." + code, message);
 }
 
+// planned and started are journal states, not terminal statuses (data-model.md)
 const std::set<std::string> kTerminal = {"ok", "failed", "timeout", "child_failed", "not_run", "not_sent", "cancelled"};
 
 struct Journal {
@@ -163,6 +164,10 @@ Command runCommand() {
             lines.push_back(l);
             last[l["attempt_id"].asString()] = l["status"].asString();
         };
+
+        // planned: one journal line per attempt not yet in the journal (a resumed run keeps its earlier lines)
+        for (const auto& at : attempts)
+            if (!last.count(at["attempt_id"].asString())) record(line(at["attempt_id"].asString(), "planned", mode));
 
         mg::Json env = mg::Json::object();
         const mg::Json actual = actualEnvironment();
