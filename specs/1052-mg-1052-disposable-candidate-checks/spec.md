@@ -43,6 +43,12 @@ The predecessors supply the inputs: MG-1009 `coverage-denominator` writes the pe
   packages are unavailable; the trace states that the system `py` launcher folder is not removed (a disclosed limit),
   and any Python found by the configure step fails the run (reversible default).
 - Q: MG-1007/MG-1008/MG-1009 are on the base; MG-1051 is in this group. → A: Used as they are, no change to them.
+- Q: Which tests does the disposable run execute by default? → A: The MG-1014 gate tier (label `tier_gate`), the full
+  default suite, so "native full paths" means everything a gate runs; the operator may narrow it with a test regex,
+  and the trace records the selection so a narrowed run is visible (reversible default).
+- Q: What counts as "docs" to remove? → A: The docs/ folder (all prose and research material); extra paths may be
+  listed by the operator and are recorded in the trace. Top-level README/LICENSE files stay: they are package files,
+  not docs inputs (reversible default).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -112,7 +118,7 @@ baseline's.
 ### Functional Requirements
 
 - **FR-001**: A disposable-run script MUST copy the candidate commit (default the checkout's HEAD) into a work folder
-  outside the checkout, remove docs/ there, and run configure, build and test steps with Python hidden (PATH folders
+  outside the checkout, remove docs/ (and any operator-listed extra paths) there, and run configure, build and test steps with Python hidden (PATH folders
   holding python or python3 removed; the configure step told Python is unavailable).
 - **FR-002**: The script MUST write a trace with the candidate commit, the removed paths, the PATH folders removed,
   the disclosed limits, each step with its exit code, and the test counts (passed, failed, not run).
