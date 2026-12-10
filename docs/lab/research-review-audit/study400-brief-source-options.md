@@ -1,8 +1,9 @@
 # 400 USD study: where the withheld briefs come from, with near-zero human hours
 
-Date: 2026-12-09 (EST). Rev 2026-12-09b (answers the red team
+Date: 2026-12-09 (EST). Rev 2026-12-09c (adds option (e), an exploratory study on research-written dev briefs,
+section 5A, as an alternative answer to Question 1). Rev 2026-12-09b answered the red team
 [study400-brief-source-options-redteam.md](study400-brief-source-options-redteam.md): 2 blockers, 7 majors, 12
-minors; change log and disposition table at the end). Author: research lead. Status: options paper for the owner,
+minors; change log and disposition table at the end. Option (e) has not been red-teamed. Author: research lead. Status: options paper for the owner,
 through the PM. It registers nothing, allocates no MG id, spends nothing and downloads nothing. No run output, RC1
 figure or study outcome was read. No randomness beacon was contacted. out/, the holdout, its backup and
 MidiGenesis-out were not opened or searched. No sealed file is edited here.
@@ -34,6 +35,7 @@ One correction to the brief this paper answers: the sealed rule counts sealed br
 | (b) Corpus-based briefs (OpenEWLD, Mutopia) | Owner about 0.5 h, plus a new licence decision and an owner exception | Generator plus a MusicXML/LilyPond-to-MGL converter (two ids) | Most genre labels cannot be filled; the model may know these tunes, which bears on W more than S; a new licence use | Not recommended |
 | (c) Existing dev and tuning prompts plus generated variants | 0 | Variant generator (one id) | Engineering tuned on these prompts; breaks the owner's binding "fresh briefs" decision; results hold only for the tuning set | Not recommended |
 | (d) (a) plus local Qwen paraphrase of each request | As (a) | As (a), plus a paraphrase step and a meaning check | More natural wording, but others can no longer re-derive the set byte for byte; one LLM's wording style replaces a template style | Possible variant of (a); not recommended now |
+| (e) No withheld set: the whole study runs as an exploratory comparison on research-written dev briefs (section 5A) | Owner about 0.25-0.5 h. No volunteers, no custodian; one listening-key holder | Probably no new id (0-4 h at most) | No confirmatory claim at all (F1 and F2); research picks every brief; overlap with tuning possible; novelty point D1 (c) lost; departs from the owner's "new withheld set" decision | Named fallback; not recommended over (a) |
 
 Recommendation: **(a)**. Amendment 005 (section 9) is sealed **before A5 starts**, in one commit with the grammar
 hash, the generator specification hash and the request-template hash (section 7). The random value is a drand round
@@ -289,6 +291,191 @@ The decisive reasons come first.
   pinned model file hash.
 - **Verdict.** Possible later variant. Not recommended for this study: re-derivation by anyone is (a)'s main strength.
 
+## 5A. Option (e): no withheld set; an exploratory study on research-written dev briefs (rev 2026-12-09c)
+
+### 5A.1 How it works
+
+1. The withheld-set confirmatory design is dropped. There is no sealed set, no custodian, no generator and no
+   public random value.
+2. Research writes the main-block briefs by hand (agent time), with the kit (r14-brief-authoring.md): the same
+   canonical JSON, the same 16 genre labels, scope kinds in equal thirds (O11), 2-4 checks from the closed list, W as
+   one request (O02). They are dev briefs in the sense of the sealed rule: research-written and seen by research.
+3. Each brief is checked once against REV-14 inclusion rules 1-4 offline (the same script the custodian would have
+   run) and against the outside sources with MG-1110 (RC1 tuning prompts, paper and experiment briefs, the product's
+   prompt kit and examples). A flagged or failing brief is revised or replaced before the list is frozen.
+4. **Brief list frozen by hash.** Research commits the sha256 of the brief list, the list order and the T_S, T_W and
+   S-nolock template text in one commit, before the paid pilot starts (proposed: before A5, if the list is ready).
+   The list text is held in MG-doc (as section 7 point 4) until P07, so engineering cannot fit Round 8 work to it.
+   This is not required for an exploratory label. It is cheap and keeps the list from changing after pilot data.
+5. The A5 briefs (nine, hand-written) and the 10 paid-pilot briefs stay separate from the main list. No brief is in
+   two of them.
+6. Arm order and the replicate subset (REV-14 section 8) use a seed fixed by rule: sha256("mg.study400.order/1" ||
+   brief-list sha256). No beacon is needed. Question 2 becomes moot.
+7. Size: the list holds enough briefs for n = 150 after inclusion. Because inclusion is checked before freezing, no
+   1.3 margin is needed: about 150-170 briefs written, the first 150 included ones kept in list order.
+
+### 5A.2 Human hours and engineering hours
+
+- Volunteers: 0. Brief custodian: none. One listening-key holder, as in (a) (REV-14 section 16 still needs one).
+- Owner: about 0.25-0.5 h. Answer Question 1 with (e), and give one dated exploratory spend decision with a USD
+  figure (section 5A.5). No beacon to read. Question 3 (holdout check) as for (a).
+- Research: writes about 150-170 briefs with the kit, runs inclusion and MG-1110, fixes flags, freezes the list.
+  Agent time, roughly 10-20 h. Not volunteer time. It can start now, in parallel with Round 8.
+- Engineering: **probably no new Round 8 id.** No generator, no `beacon-verify`, no BLS12-381 library and no licence
+  review. The ids every option needs stay (MG-1078, MG-1079, MG-1109, MG-1110, and the inclusion script that was
+  planned for the custodian). At most a small brief-list loader for the paid route, if MG-1109 does not already take
+  a list of canonical briefs: about 0-4 h, inside an existing id's scope.
+- No Release risk from a late generator: nothing new must pass on P07 for (e).
+
+### 5A.3 What (e) gives up, in plain words
+
+- **No confirmatory H2 or H3.** No Holm family is confirmatory: not the F2 primary family (H2, H3), not the F2
+  secondary family, not F1's primary (B vs C) or secondary (D vs C). F1 shares the brief set, so it loses its
+  confirmatory status too. Every p value is exploratory.
+- **Labelled exploratory, like RC1.** The paper would then hold two exploratory studies and no confirmatory one. The
+  owner's plan of 2026-12-09 named the 400 USD study as the step after the exploratory RC1, for a peer-reviewed
+  result. Under (e) it can still be submitted, but only as a pre-specified exploratory comparison.
+- **Research picks every brief.** In (a) research chose the kinds of brief, and chance chose each brief. In (e)
+  research writes and keeps each brief. That gives more room for unintended choices. Research knows the product,
+  the RC1 tuning prompts and the request templates. Briefs may lean toward what the product does well, and the
+  direction of any arm bias is unknown, as in (a) section 2.3.
+- **Overlap with tuning is possible.** MG-1110 catches text and melody likeness to the tuning sources. It cannot
+  catch a brief that is new in words but close in kind to what engineering tuned on.
+- **The novelty claim is weaker.** CAND D1 (c), "fresh briefs sealed outside engineering, under a registered
+  protocol", is lost. SeraEdit's tasks are author-written development tasks; this study's would be the same kind.
+  So the fresh-brief gap that D1 names stays open. D1 (a), the lock ablation at an identical request template, and
+  D1 (b), the oracle-counted preservation endpoint, remain, but only as exploratory evidence.
+- **Owner decision departed from.** REV-14's binding decision "Fresh briefs and a new withheld set" is broken in its
+  second half. The briefs are new, but none is withheld. This needs the owner's own words.
+- **Population.** Results hold for this list of research-written briefs that pass inclusion. No wider population is
+  claimed.
+
+### 5A.4 What (e) keeps
+
+- **Arms.** S, W and S-nolock in F2; B, C and D in F1. Same pairing, model, effort, route, repair limit and seeds.
+- **Endpoints and scoring.** E (primary in the analysis plan), P, D_lock, the closed scope-check list, the no-output
+  rule, the oracles and inclusion rules 1-4. Rule 5 reads MG-1110 flags against outside sources only.
+- **The analysis plan.** REV-14 section 11 runs as written, with the same tests and the same Holm structure, so the
+  numbers can be compared with a later confirmatory study. The report calls it "pre-specified exploratory".
+- **Pilots.** A5 unchanged (nine hand-written dev briefs, native, 0 USD). The paid pilot unchanged: 10
+  research-written dev briefs, option (f) order, the D step guard, within the **28 USD cap** of amendment 001. That
+  approval names dev briefs and is not tied to a withheld set, so it stands as written.
+- **T1-T4 and T6** are still computed from the pilot and A5 exactly as sealed, and recorded.
+- **Listening sub-study** (already exploratory), the deviation log and Tracks A and B.
+
+### 5A.5 Funding triggers under (e)
+
+**What the sealed rule gives.** T5 input (a) is "the custodian's sealing certificate". Under (e) it never exists. So
+T5 is unknown, and unknown counts as not met (sealed section 3). Step 1 of the decision table then gives **Release**:
+F2 and D are "not run", and the 80 USD reserve is not committed. This is the sealed rule working as written. No
+amendment is needed to reach it. It does not depend on T1-T4 or T6.
+
+**What Release means for the money.** Release means none of the held money is committed. It does not move to any
+other use. No part of the 400 USD (beyond the 28 USD pilot cap already approved) may be spent under (e) without a
+new, dated owner decision that names a USD figure. Research and the PM never treat sealed or held money as available.
+
+**Which route the new decision uses.** Sealed section 7 already has a route: "Any other choice is a dated deviation,
+and the part it changes is reported as exploratory." An exploratory block on dev briefs is such a choice. So (e)
+needs both of these, not one or the other:
+1. the sealed rule's Release for the confirmatory F2 family (and D), stated in advance; and
+2. a new owner decision with its own cap, inside the 400 USD, for an exploratory block, recorded as a dated
+   deviation under section 7.
+Budget activation at P08 (O17) is still needed before any paid call, as now.
+
+**Timing.** Item 1 below only narrows funding, so sealed section 9 allows it at any time, even after A5. Item 2 is
+a section 7 choice, not a change to the sealed text. A red team could still read it as widening against the rule.
+So the owner decision should be given **before A5**, or at the latest before the paid pilot's first send, so that
+no pilot record can be said to have shaped it. Unlike (a), nothing breaks if A5 has started; the paper then states
+the date.
+
+**Draft 1: amendment 005-e (narrowing note). File to create only if the owner chooses (e):**
+`study400-funding-triggers-amendment-005e.md`. Not created here.
+
+> # Amendment 005-e to the sealed funding-trigger rule (study400-funding-triggers.md)
+>
+> Date: [date] (EST). Made with no outcome seen. Owner decision, relayed verbatim by the PM session: "[owner's
+> words]". The sealed rule (aa9786350) and amendments 001 (35c4038c3), 002 (cee7b2dd0), 003 (d85fcbb1f) and 004
+> ([sha]) are not edited.
+>
+> 1. No withheld brief set will be made, sealed or certified. T5 input (a) will not exist. T5 is therefore unknown,
+>    and the decision table gives Release at step 1. F2 and D are "not run" as confirmatory families. The 80 USD
+>    reserve is not committed under this rule.
+> 2. The paid pilot runs as amendments 001-004 order, on 10 research-written dev briefs, within 28 USD. T1-T4 and T6
+>    are computed and recorded as sealed. They are reported as cost and validity checks.
+> 3. Effect. This narrows funding only. No threshold, formula, input rule or step of the decision table is changed.
+>    Under sealed section 9 it may be made after A5 has started.
+
+**Draft 2: owner exploratory spend decision (a separate dated record, not an amendment).** Proposed default text:
+
+> Exploratory block, owner decision of [date], relayed verbatim by the PM: "[owner's words]". A dated deviation under
+> sealed section 7. Every result of this block is exploratory.
+> - Cap: up to [X] USD from the 400 USD study, beyond the 28 USD pilot. [X] is at most 400 minus the pilot's actual
+>   spend. Proposed default: the same arithmetic as the sealed T1, so the room is 390 - 80 - P - R - K.
+> - Arms and n follow from arithmetic, as in the sealed rule, with T5 replaced by "the frozen brief list has at least
+>   n included briefs": the block runs only if T1 and T2 are met; arms by sealed section 5 (S-nolock only if T3 and T4
+>   are met; D by its own condition); n is T1's n_fit on those arms, capped by the included briefs in the list. The
+>   floor of 100 is lowered to 60, because no power target applies to an exploratory block.
+> - Briefs: the main list at sha256 [hash], committed [commit], in list order.
+> - The 80 USD reserve may be used only for replicates and in-flight stops, as before. It never raises n.
+
+The owner may instead give a smaller figure, or none. With none, F2 and D are "not run", F1 runs alone on the dev
+list (0 USD), and the paid money stays unspent.
+
+**Deviation log rows (text for the lead).** Two rows when (e) lands: one for amendment 005-e ("narrows; Release for
+F2 and D; no withheld set"), one for the exploratory spend decision ("section 7 deviation; exploratory; cap [X]
+USD"). Each names the owner's verbatim words, the time and whether A5 had started.
+
+### 5A.6 Cost and time against option (a)
+
+| | (a) generated briefs | (e) exploratory on dev briefs |
+|---|---|---|
+| Owner time | About 0.5 h (+0.5 h if the holdout check is kept) | About 0.25-0.5 h (+0.5 h if the holdout check is kept) |
+| Volunteers, custodian | None | None |
+| Research time (agent) | About 10-16 h: grammar, specification, goldens | About 10-20 h: write and check 150-170 briefs |
+| New engineering | One Round 8 id, about 16-30 h, incl. a BLS12-381 library and its licence review | Probably none; at most 0-4 h inside an existing id |
+| Sealed-rule change | Amendment 005: widens funding; departs from three sealed sentences; valid only before A5 | Amendment 005-e: narrows only; allowed any time; plus a section 7 owner deviation |
+| Deadline | C005 sealed before A5; generator pass on P07 by the decision moment | None hard; owner decision best before A5 |
+| Release risk | F2 released if the generator is late or fails | No generator risk; F2 is released by design and replaced by an exploratory block |
+| Public random value | drand round after the decision, owner reads it once | None |
+| Claim | Confirmatory H2/H3 (and F1), on grammar draws | Exploratory only, on one research-written list |
+| Paid money | Up to 400 USD under T1-T6 | 28 USD pilot, then only what a new owner decision names |
+
+Both options cost about the same research time and the same paid money. (e) saves about 16-30 h of engineering, the
+beacon step and the widening amendment. It pays for that with the confirmatory claim.
+
+### 5A.7 When (e) is the better choice
+
+- **If amendment 005 cannot be approved before A5.** After A5 has started, (a)'s widening amendment is not allowed.
+  The remaining choices are then the hand-written design the owner rejected, Release, or (e).
+- **If Round 8 cannot fit the generator.** If the generator id is unlikely to pass on P07 by the decision moment,
+  (a) ends in Release anyway. (e) still gives data for the money.
+- **If the owner values a fast, simple study over a claim.** The power check (h2-h3-power-check.md; REV-14 section
+  12) puts central power at about 0.26 for H2 and 0.19 for H3 at n = 100. A confirmatory test will likely end "not
+  distinguishable at this n". If the owner mainly wants effect sizes and intervals to plan a later confirmatory
+  study, (e) gives those at lower engineering cost.
+- **If the paper does not need novelty point D1 (c).** If the owner is content to cite this study as exploratory
+  design evidence beside RC1, the loss is small.
+
+(a) stays the better choice when the owner wants the 400 USD study to make a claim that RC1 cannot: a registered,
+confirmatory test on briefs nobody could pick. A registered null with a precise interval on fresh withheld briefs is
+still a publishable result. (e) cannot give it.
+
+**Fallback link.** (a) degrades into (e). If (a) is chosen and T5 fails (generator late, or a T5 unknown condition),
+the rule gives Release. The owner can then still fund an exploratory block by Draft 2, on dev briefs (generator-made
+at the dev seed if the generator exists, else research-written).
+
+### 5A.8 Other files that change if (e) is approved (not edited here)
+
+- REV-14: header (the "new withheld set" decision departed from, with the owner's words); sections 2 and 5 (frame
+  and population: the frozen dev list); 6 (inclusion before freezing; rule 5 against outside sources only); 8 (order
+  seed from the list hash); 9 (replaced by the frozen list, MG-1110 check and MG-doc custody); 11 (every family
+  pre-specified exploratory); 14 steps 8-9 (Release, then the owner's exploratory decision); 15 (list hash in place
+  of the sealed-set hash).
+- CAND section 1 ("Fresh briefs, written and sealed outside engineering and research") and section 9 D1 (c):
+  withdrawn; D1 stated as exploratory evidence for (a) and (b) only.
+- study400-readiness.md: custodian, sealing and beacon rows closed as not needed; one row for the list freeze.
+- study400-owner-packet-1.md: O03 withdrawn; O10 answered by Question 3.
+
 ## 6. The random value: which round, who reads it, who checks it
 
 Reading a public beacon is an outbound network call. So: **the product never reads it; no agent reads it.** The owner
@@ -404,6 +591,11 @@ Reasons:
 Timing condition: amendment 005 must be sealed **before A5 starts**. Sealed section 9 allows a change after A5 has
 started only if it narrows funding. Amendment 005 widens funding (without it T5 is unknown and F2 is released), so
 after A5 has started it could not be adopted. A5 has not started (readiness R06, "Blocked by the A5 run").
+
+Option (e) (section 5A) is the named fallback, not the recommendation. It saves about 16-30 h of engineering and the
+widening amendment, but it gives up every confirmatory claim, F1 included. That is the purpose the owner set for the
+400 USD study after the exploratory RC1. (e) becomes the better choice if amendment 005 cannot be approved before A5,
+if the generator cannot pass on P07 in time, or if the owner prefers effect sizes now to a claim (section 5A.7).
 
 ## 9. Draft: amendment 005 to the sealed funding-trigger rule (full text)
 
@@ -546,10 +738,29 @@ project should be able to see or pick them before the money is committed.
   Not recommended.
 - **The old tuning prompts and variants of them.** No new work. But the product was tuned on them, so it breaks your
   "fresh briefs" decision, and results would hold only for those prompts. Not recommended.
+- **No hidden test set: run the study as exploratory on cases research writes (fallback).**
+  - How: research writes about 150-170 new test cases by hand (agent time) and locks the list by a fingerprint before
+    the paid pilot. No program, no random number, no custodian. Same arms, same measures, same free practice run A5,
+    same paid pilot within the 28 USD cap.
+  - Your time: about 15-30 minutes. Engineering: probably no new feature (saves the 16-30 hours above).
+  - Cost 1: no result can be claimed as a confirmed finding. The whole study, the free comparison included, is
+    labelled exploratory, like RC1. The paper would have no confirmatory study.
+  - Cost 2: research writes and keeps every case, and knows what the product was tuned on. Cases may lean toward what
+    the product does well, in a direction we cannot know. A check against the tuning prompts catches close copies,
+    not close kinds.
+  - Cost 3: it drops the "new withheld set" part of your binding decision, and the paper loses one of its three
+    novelty points.
+  - Money: under the sealed rule, with no hidden set, the paid part is released (not run). Any paid spending beyond
+    the 28 USD pilot then needs a new written decision from you with a dollar figure, recorded as an exploratory
+    deviation. A short note (amendment 005-e) records the release in advance; it only narrows the rule, so it can be
+    made at any time.
+  - Better than the first choice only if the written change for the program cannot be approved before A5, if the
+    program cannot be finished in time, or if you prefer quick effect estimates to a claim.
 
 **Question 2. Which public random number should pick the test cases?**
 The number must be public, unpredictable and checkable. Reading it is a web lookup, so the app and the AI agents
-never fetch it. You read it once by hand and paste it into one record; a small offline tool then checks it.
+never fetch it. You read it once by hand and paste it into one record; a small offline tool then checks it. If you
+choose the exploratory fallback in Question 1, this question falls away: no random number is needed.
 - **drand, with a Bitcoin block as an outage fallback (Recommended).** drand is a free public randomness service run
   by many independent groups; no single group can predict or steer a value. Each value comes with a signature (a code
   anyone can check with a free tool against drand's published key). The round is fixed by a formula: noon EST on the
@@ -572,7 +783,18 @@ those prompts. Under the program design, nobody who wrote any request wording ha
 
 ## Change log
 
-- **Rev 2026-12-09b** (this revision). Answers every finding of the red team (2 blockers, 7 majors, 12 minors); see
+- **Rev 2026-12-09c** (this revision). Adds option (e), section 5A: the withheld-set confirmatory design is dropped
+  and the study runs as a pre-specified exploratory comparison on a frozen list of research-written dev briefs.
+  States its human and engineering hours (owner about 0.25-0.5 h; research agent time about 10-20 h; probably no new
+  engineering id), what it gives up (every confirmatory family, F1 included; research picks every brief; possible
+  overlap with tuning; D1 (c) lost; the "new withheld set" decision departed from) and what it keeps (arms,
+  endpoints, analysis plan, A5, the paid pilot and its 28 USD cap). Funding: with no custodian certificate T5 is
+  unknown and the sealed rule gives Release; paid money beyond the pilot needs a new owner decision with a USD figure
+  under sealed section 7, labelled exploratory. Drafts of a narrowing amendment 005-e and of that owner decision are
+  given; no sealed file is edited. Cost table against (a); when (e) is better; fallback link from (a) to (e). Added
+  to section 0, section 8 and as a fallback answer to Question 1; Question 2 notes it falls away under (e). (a)
+  stays recommended. Option (e) has not been red-teamed.
+- **Rev 2026-12-09b** (69a70833e). Answers every finding of the red team (2 blockers, 7 majors, 12 minors); see
   the disposition table. Main changes: C005 commit before A5 with grammar, generator-specification and template-text
   hashes (B1, B2, M3); closed defect list and no other grammar change (B2); round R after the decision moment, a
   dev-seed yield test for T5 (a) and a narrowing-only cut (M1); arm bias stated as unknown, "does not favour one arm"
