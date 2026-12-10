@@ -24,3 +24,11 @@ Never start `mg_real_run` against a provider.
   governance.lab_bin_drop, evidence.r6_fz01_freeze_tools passed; test_real_validation_connect failed in
   shareFlagsRefusedWithoutSending (an error-text expectation of the MG-1078/1079 option refusal on the paidroute branch,
   not touched by MG-1081; reported to the lead for the slot-2 group).
+- T015 (FR-009): the MG-1081 parts of the commits e03870ffc..6c6a1b306 touch CMakeLists.txt (one option), cmake/tier_manifest.cmake,
+  tests/cmake/{MidiGenesisTestRunners,real_run_split_test,tiers_test}.cmake, tests/build.cmake, tests/qt/CMakeLists.txt,
+  tests/qt/test_real_run_parity.cpp, tests/tools/real_validation_main.cpp, tests/fixtures/mg1081/*,
+  tests/evidence/freeze_tools/freeze_tools.cmake, tests/repo_check/r6-284/lab_bin_driver.cmake,
+  scripts/experiments/evidence.py (FREEZE_TOOLS) and tools/repo_check/checks/lab_bin.cpp (kExes). No src/ or include/
+  file and no product CMake target is touched, so midigenesis, midigenesis_ws, midigenesis_mcp, studio and mg_evidence
+  are unchanged; the src/ai/record_text and provider_audit edits in the shared commits belong to MG-1080. Besides
+  mg_qt_tests and mg_real_run, mg_repo_check changes only by the FR-007 lab_bin list (the reference FR-007 requires).
