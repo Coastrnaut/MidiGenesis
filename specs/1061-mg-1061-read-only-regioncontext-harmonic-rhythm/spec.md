@@ -147,12 +147,12 @@ missing side as unavailable and reading never goes outside the song.
   end (the earliest onset at or after the scope end on any other track within one beat), and the distance from the
   last in-scope onset to that accent.
 - **FR-005 (no claim)**: Diagnostics MUST be descriptive: they carry no score, ranking or winner between arms.
-- **FR-008 (option)**: The context arm MUST be chosen by a request option that is off by default; no studio, CLI or
-  MCP entry point changes in this feature.
 - **FR-006 (determinism and parity)**: Both arms MUST be deterministic for equal inputs; with the context mode off, the
   output MUST be byte-identical to MG-1059's regeneration.
 - **FR-007 (offline core)**: The context and diagnostics MUST live in the Qt-free core, with no provider, network or
   file access; tests use synthetic in-memory songs.
+- **FR-008 (option)**: The context arm MUST be chosen by a request option that is off by default; no studio, CLI or
+  MCP entry point changes in this feature.
 
 ### Key Entities
 
