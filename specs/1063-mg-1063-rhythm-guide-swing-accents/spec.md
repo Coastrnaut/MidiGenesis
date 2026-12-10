@@ -14,6 +14,27 @@ bass_interaction / rhythm_arrangement / song.cpp), §3.3 POP-02, §R8F18 and §6
 (independent SMF oracle), MG-1044 (kit attempt records, soft: paired DEV-X1 run), MG-1054 (finding record). Later id
 MG-1068 (recipes) will expose the coordinated flag defined here; it is not a predecessor.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions); recorded as lead-reviewable
+decisions in the commit.
+
+- Q: Which presets and seeds pin the default byte identity? → A: synthwave, progressive_trance, techno, jazz and
+  progressive_rock (every built-in preset with both Drums and Bass roles and distinct grooves), seeds 1 and 7; the
+  hashes are SHA-256 of the product SMF bytes, captured on this branch before any product change.
+- Q: Which pitch does a shared-accent bass note take? → A: The chord root nearest the previous bass pitch inside the
+  register (first note: nearest the lower third of the register); complementary notes take a chord tone within 7
+  semitones of the previous pitch (the existing bass-interaction rules), so pitch choice reuses existing rules.
+- Q: Does groove still apply to the coordinated bass? → A: Yes, the preset groove applies to both tracks as before
+  (it moves equal onsets equally); only bass timing humanization is switched off, and the test checks the final events.
+- Q: Which random stream does the guided bass use? → A: The same per-track, per-section substream the role's engine
+  would receive (`<track name>#<section index>`), so a coordinated song is reproducible from the seed and the
+  default route's streams are untouched.
+- Q: Is a guide's lifetime longer than one call? → A: No. A guide is built and consumed inside one synchronous call;
+  it is a value copy (no reference into the composition), so no dangling view can survive.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person building a pop song who wants the bass to lock with the kick drum, the later loop-to-song
@@ -101,7 +122,8 @@ events: every shared bass accent onset equals a final kick onset.
 **Acceptance Scenarios**:
 
 1. **Given** five presets with drums and bass and seeds 1 and 7, **When** composeSong runs without the flag,
-   **Then** every output hashes to the value pinned before the change.
+   **Then** every output hashes to the value pinned before the change (presets synthwave, progressive_trance, techno,
+   jazz, progressive_rock).
 2. **Given** the synthwave preset with the flag set, **When** composeSong runs, **Then** each section with drums and
    bass has a bass track whose final onsets include every final accented kick onset of that section, the track order
    and names are unchanged, and the report names the coordinated route.
@@ -133,7 +155,8 @@ events: every shared bass accent onset equals a final kick onset.
   keeps non-accented kick onsets as shared onsets with probability (1 - space), and adds complementary bass onsets on
   off-beat eighth positions without a kick, round(energy x free positions) per bar, at least one per bar when
   energy > 0 and a free position exists.
-- **FR-004**: The guided bass MUST be deterministic for the same guide, input, controls and seed; it MUST NOT read or
+- **FR-004**: The guided bass MUST be deterministic for the same guide, input, controls and seed (in the song route it
+  draws from the role's own `<track name>#<section index>` substream); it MUST NOT read or
   modify any other track, the tempo map or the meter.
 - **FR-005**: Energy (0..1, default 0.5) and space (0..1, default 0.25) MUST be explicit controls; values outside 0..1
   are refused (`rhythm_guide.bad_control`). Higher energy raises complementary density and velocity.
