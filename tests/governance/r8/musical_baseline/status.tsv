@@ -1,0 +1,6 @@
+# schema mg.f06b_status/1
+# MG-1010 staged acceptance; sign-off later under Q-R8-2 (needs_review), never self-certified.
+acceptance	status	detail	needs_review
+R8F06-AC04	measured	musical_baseline.tsv (development input, not auditioned)	yes
+R8F06-AC05	not evaluated	after the paid window, owner session with a real host	yes
+R8F06-AC06	not evaluated	after X06 closeout; authorized RC1 spend and attempt summaries only	yes
