@@ -168,7 +168,7 @@ fingerprint of its canonical source. A mismatch is refused before any change. Ea
 and a protected scope. Protected content is compared event by event after a preview, and any difference rolls back the
 whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The R1
 manuscript reports a constructed-error study over 9 fault families and 20 scores. All 180 invalid patches were
-rejected (after one detector fix; not checked against full text), including 20 of 20 stale-source and 20 of 20 protected-scope patches. But 3 of 20
+rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches (R1 manuscript Section 3.2 and the deposit's detection report). But 3 of 20
 valid controls were also rejected. The R1 manuscript also reports a run with one live model on development tasks.
 None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
 erroneously refused 34 of 110 executable tasks. These numbers are from the R1 manuscript and have not been checked
@@ -1399,9 +1399,9 @@ result; not billed spend); the P1a Claude arm added 1.21 USD.
 Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims. But this was shown
 for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters. It was not shown for
 note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Tool access by itself is not enough. One
-preprint studied long delegated document edits (52 domains, music notation among them). There, agentic use of generic
-file and Python tools did not improve results (Laban et al. 2026, abstract). In one music-analysis preprint, five models followed a tool's stated conclusion even when it was wrong.
-They failed more often as the reasoning left to them grew (Rajesh et al. 2026; not checked against full text). Musical diagnoses are untested, and
+preprint studied long delegated document edits (52 domains, music notation among them). There, four GPT-family models given a basic harness with generic
+file and Python tools degraded documents more than without tools, by 6% on average after 20 interactions (Laban et al. 2026, Section 4.2). In one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong.
+Most failed more often as the reasoning left to them grew (Rajesh et al. 2026). Musical diagnoses are untested, and
 validators err in both directions. Recorded action-observation traces let failures like these be classified coarsely
 by inspection. Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
 None of this tests whether tools help.

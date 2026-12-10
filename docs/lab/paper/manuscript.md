@@ -213,7 +213,7 @@ from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re
 | IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Target and argument checks before each mutation | Transactional revisions and rollback; no locks or stale check | Functional task success; no perceptual evaluation | No code link found |
 | WeaveMuse, MusicAgent | Tool calls | Trained neural tools | Not reported | Constraint schemas and structured decoding (WeaveMuse); none described (MusicAgent) | None | None reported | Released |
 | DAWZY | Scripts and tool calls | Scripts, tools, a trained beat model | Not reported | State refreshed before each mutation | Atomic scripts and undo; no locks | Task success; mean opinion score (MOS) from 21 participants | Anonymous code link |
-| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, not checked against full text); false refusals measured | Released |
+| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, R1 manuscript); false refusals measured | Released |
 
 ---
 
@@ -905,9 +905,10 @@ pin); output cut off by reasoning in the local model; tool use that varied with 
 diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023;
 Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. Tool access
 by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them),
-agentic use of generic file and Python tools did not improve results (Laban et al. 2026, abstract), and
-in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often
-as the reasoning left to them grew (Rajesh et al. 2026; not checked against full text). None of this tests
+four GPT-family models given a basic harness with file and Python tools degraded documents more than without tools (on
+average 6% more after 20 interactions; Laban et al. 2026, Section 4.2), and
+in one music-analysis preprint, five audio-language models followed a tool's stated conclusion even when it was wrong,
+and most failed more often as the reasoning left to them grew (Rajesh et al. 2026). None of this tests
 whether tools help.
 
 ### 5.12 Claims-versus-code audit
@@ -1174,8 +1175,8 @@ plans per arm (Section 5.8, measure 6). Energy-ramp ends and cadence goals were 
 (Section 9, item 9).
 
 **Tools (C05).** *Literature:* tool observations can ground a model in computed facts in search and arithmetic
-settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint agentic use of generic tools did not improve
-delegated document edits (Laban et al. 2026, abstract). *Product test:* role tools only read, analyse or propose, and tool changes are staged
+settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint four GPT-family models with generic file and Python
+tools degraded delegated document edits more than without them (Laban et al. 2026). *Product test:* role tools only read, analyse or propose, and tool changes are staged
 as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied with settings from 0 to 520 calls, and a
 diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
 plans accepted without repair had made tool calls (a count from the lost raw record; Section 5.8). *Untested
@@ -1227,7 +1228,7 @@ gives the result that would falsify the step's claim. No completed run in this r
 **Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, and so say
 nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, a general 4B LLM with
 no plan layer scored 0.160 on mixed constraints, and best-of-8 verifier reranking of its ABC output raised this to 0.393
-(Liu and Tang 2026; the 0.160 baseline is in the abstract; reranking, ABC and 0.393: full text not checked). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
+(Liu and Tang 2026, Table 3). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
 direct writing with the same checks (rerank or repair) reaches the plan route's constraint satisfaction, or in which
 the plan route scores lower.
 
@@ -1236,8 +1237,8 @@ no ablation holds the plan fixed (Section 9, item 8). The claim would be falsifi
 same generator receives the same form information either as an explicit upper layer or flat, and shows no gain on a
 perceptually validated structure measure or in a powered listening test.
 
-**Tools (C05).** Models can adopt a tool's wrong output: in one music-analysis preprint, models followed a tool's
-stated conclusion even when it was wrong (Rajesh et al. 2026; not checked against full text). The range of 0 to 520 tool calls is consistent with
+**Tools (C05).** Models can adopt a tool's wrong output: in one music-analysis preprint, five audio-language models followed a tool's
+stated conclusion even when it was wrong (Rajesh et al. 2026, Section 3). The range of 0 to 520 tool calls is consistent with
 settings rather than task need driving tool use (Section 5.11). The claim would be falsified if blindly labelled
 analyzer-grounded critiques held as many or more wrong statements about the score (key, chord or bar facts) as the
 same model's critiques without tools.
