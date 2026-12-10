@@ -12,3 +12,14 @@ MG-1042's export format (fixed when MG-1042 merges): resample count, row length,
 
 ## Parity row
 `method | source | case | product | python | native | tol | verdict` (verdict `agree`, `disagree`, `python-not-run`).
+
+## BCa case (FR-015)
+args `{diffs: [..], level?}` plus `indices` (exact) or `mc` -> expect `{estimate, low, high, z0, acceleration, nonzero,
+method}`; `method` is `bca` or `percentile_fallback` (with `reason`); tol rel:1e-12 (exact mode).
+
+## ICC case (FR-016)
+args `{groups: [[..], ..]}` -> expect `{icc}` (null with reason when the denominator is 0); refusals: fewer than 2
+groups, an empty group, N = k.
+
+## Coverage row (parity report, FR-009)
+`source (MG-721 id | product function) | covered_by (oracle method | none) | reason`.

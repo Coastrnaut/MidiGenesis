@@ -6,10 +6,11 @@
 ## Summary
 
 Extend MG-1047's `mg_oracle_stats_methods` with `holm`, `bh_fdr`, `percentile_bootstrap_ci` and
-`cluster_bootstrap_ci` (exact mode on the MG-1042 index export, Monte Carlo mode on an own PCG32), written from cited
-sources; add hand goldens, planted rows and two mutation switches to MG-1047's contract; add a Monte Carlo test
+`cluster_bootstrap_ci` (exact mode on the MG-1042 index export, Monte Carlo mode on an own PCG32), `bca_ci` (research
+objection 2026-12-09 via PM: paired mean difference, percentile fallback below 20 non-zero differences, own normal
+functions) and `icc_oneway` (research interim ruling: one-way ANOVA ICC(1) with n0), written from cited sources; add hand goldens, planted rows and two mutation switches to MG-1047's contract; add a Monte Carlo test
 against the MG-721 exact distributions; add a CMake three-way parity driver (product surfaces, `stats.py` on the
-pinned CPython, native oracle) over every committed case of the 13 methods, registered as
+pinned CPython, native oracle) over every committed case of the 17 methods, registered as
 `governance.r6_stats_parity_native` beside the unchanged Python test; extend the independence guard after MG-1047.
 
 ## Technical Context
@@ -17,7 +18,7 @@ pinned CPython, native oracle) over every committed case of the 13 methods, regi
 **Language/Version**: C++20 standard library only; CMake 3.25 script mode
 **Primary Dependencies**: MG-1047's oracle (`main.cpp`, `out.cpp`, contract driver); `metric_family/json.cpp`;
 MG-1042's index export format (merged before implement)
-**Storage**: new `tests/oracles/stats_methods/{adjust,bootstrap,pcg32}.h/.cpp`; goldens/planted/invalid added to
+**Storage**: new `tests/oracles/stats_methods/{adjust,bootstrap,bca,normal,icc,pcg32}.h/.cpp`; goldens/planted/invalid added to
 `contract/`; `tests/oracles/stats_methods/parity/ThreeWayParity.cmake`; `tests/oracles/stats_methods/StatsBootstrapMc.cmake`
 **Testing**: `oracle.stats_methods_contract` (extended), `oracle.stats_bootstrap_mc` (new, TIMEOUT 600),
 `governance.r6_stats_parity_native` (new, TIMEOUT 900), `governance.oracle_independence`, `^(governance|docs)\.`,
@@ -26,8 +27,9 @@ MG-1042's index export format (merged before implement)
 **Project Type**: test oracle and test registration
 **Performance Goals**: Monte Carlo 200,000 resamples per case on n <= 10 units: well under the 600 s timeout
 **Constraints**: author does not read product stats sources or `stats.py` bodies (MG-1047 FR-016); `stats.py` and
-MG-721 reference files unchanged; inputs are committed files only
-**Scale/Scope**: about 600 lines of C++, about 250 lines of CMake, at least 12 goldens
+MG-721 reference files unchanged; inputs are committed files only; no product compile definitions, forced includes,
+product include directories or product data reads in the oracle target (FR-017)
+**Scale/Scope**: about 900 lines of C++, about 300 lines of CMake, at least 19 goldens
 
 ## Constitution Check
 
