@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Plan-to-MGL realisation keeps the declared mode
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1054-1058-findings` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/1108-mg-1108-plan-to-mgl-keeps-declared-mode/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+The raised third in P001's A1/A2 realisation comes from the `ambient_texture` swell, which stacks a fixed major tenth
+(0, 7, 16) on the chord root or key tonic. The swell's third is chosen from the sounding chord (major third first,
+then minor), else from the key scale above the swell root (major first, then minor), else omitted. Major chords and
+major keys keep 16 semitones, so their output is byte-identical. Tests: a `test_math` slot for the engine rule and a
+CLI test for the FB-028 acceptance on P001 seed 2026.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, CMake presets)
+**Primary Dependencies**: mg_core (generators, theory); Qt Test for the unit slot; CMake script for the CLI test
+**Storage**: none (the CLI test writes only its work folder under the build tree)
+**Testing**: `test_math` (unit), `cli.r6_lab_arm_minor_mode` (new), touched areas (generators, MGL, lab CLI) and
+`^(governance|docs)\.` through the test token
+**Target Platform**: Windows x64 (runs of record); Linux/macOS builds unaffected (no platform code)
+**Project Type**: desktop app + Qt-free core library
+**Performance Goals**: no change (one extra chord/scale lookup per four-bar swell)
+**Constraints**: mg_core stays Qt-free; deterministic RNG order unchanged; offline; no provider
+**Scale/Scope**: one engine function, one unit slot, one CLI test, golden updates if any
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| Qt-free core | change is in src/generators (mg_core), no Qt include | PASS |
+| Determinism and fixture hashes | RNG draws unchanged; major output byte-identical; changed goldens listed (FR-007) | PASS |
+| Offline default | lab arm runs offline; no provider, no `--provider` | PASS |
+| Evidence honesty | acceptance measured on the real arm output; estimator gap reported, not tuned (Clarifications) | PASS |
+| Holdout never touched | tuning prompt P001 only; no out/ read | PASS |
+| No artist imitation, MIT | engine rule only | PASS |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1108-mg-1108-plan-to-mgl-keeps-declared-mode/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/ambient-swell.md
+└── tasks.md (speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+src/generators/math_engines.cpp                 # generateAmbience: swell third rule (FR-001..FR-003)
+tests/unit/test_math.cpp                        # slot ambienceKeepsMode (FR-006)
+tests/cli/studio/lab/r6_lab_arm_minor_mode.cmake  # CLI acceptance (FR-005)
+tests/cli/CMakeLists.txt                        # registers cli.r6_lab_arm_minor_mode beside cli.r6_lab_arm_key_report
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: fix at the engine (Clarifications Q1); `viaMgl`, planToJson, migrateJson and mgl::compile are
+unchanged (FR-004). No new files outside tests.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
