@@ -1,113 +1,63 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Documentation count and link checks
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1054-1058-findings` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1053-mg-1053-documentation-count-link-checks/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add the `mg_repo_check docs-count` subcommand: classify every repository file (document, exempt by rule, unknown,
+other), count documents against a limit (default 39) over the whole tree, check counted Markdown links offline
+(local file and anchor through the existing `brokenLinks` helper, plus source-commit ids in GitHub blob/tree/commit
+links), require spec absence and well-formed citations, and refuse product reads of counted documents from an MG-1006
+reads file. Proven by a self-test on planted TempTree roots and one disposable-git-repository CMake test for citation
+reachability. Not registered on the live tree (F43 wires that).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (mg_repo_check, Qt-free, standard library + mg_core JSON helpers)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: tools/repo_check helpers (listFiles, readText, markdownLinks, brokenLinks, TempTree,
+runCaptured, Reporter); MG-1006 `read-trace` reads.tsv format (`reader\tpath\tstatus\tdynamic_only`)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: none; optional `--out DIR/counted.txt`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: `governance.r8_docs_count_selftest` (mg_add_repo_check ... --self-test), `governance.r8_docs_spec_absence_fixture`
+(cmake -P script with git in a disposable repository under the build tree); both registered in
+`tests/repo_check/batches/r8-g12.cmake` (globbed, so no shared registration list is edited)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64, Linux, macOS (portable C++ and CMake; no cmd/powershell)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: repository tooling
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: a tree of 20,000 files classified in under 5 s (one pass, reads only candidate prose files)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline, no process start in the check, read-only except `--out`; never reads out/, build/, .git/,
+.claude/ build trees or r6-holdout* (listFiles pruning plus an explicit r6-holdout skip)
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: one new check source, one batch file, one CMake script
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Check | Status |
+|---|---|---|
+| C++/CMake tooling (no new Python) | check in C++, test driver in CMake | PASS |
+| Offline default | no network; external links listed as not checked | PASS |
+| Holdout never touched | walk prunes r6-holdout*; planted roots only | PASS |
+| Evidence honesty | live-tree count not claimed; planted proofs only | PASS |
+| Qt-free tooling | repo_check links no Qt | PASS |
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/repo_check/checks/docs_count.cpp          # new subcommand + self-test
+tests/repo_check/batches/r8-g12.cmake           # registrations (new batch, globbed)
+tests/governance/r8/docs_spec_absence.cmake     # disposable git repository: citation reachability
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one check file plus one batch and one script; disjoint from MG-1054..1058 and from the other
+G2/G12 files.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
