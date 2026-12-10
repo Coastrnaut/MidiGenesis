@@ -112,7 +112,7 @@ as invalid, owner and effort.
 
   | Case | Notes (one Piano track, velocity 80) | Expected |
   |---|---|---|
-  | K1 triad | C4, E4, G4, each 1920 ticks, onsets 0, 1920, 3840 | C major r = 5.4725 / 6.56346 = 0.83378; runner-up E minor r = 4.5625 / 6.00133 = 0.76025; margin 0.07353. A minor r = 0.36200. |
+  | K1 triad | C4, E4, G4, each 1920 ticks, onsets 0, 1920, 3840 | C major r = 5.4725 / 6.56346 = 0.83378; runner-up E minor r = 4.5625 / 6.00133 = 0.76025; margin 0.07353. A minor r = 0.390330 (corrected 2026-12-09; the earlier 0.36200 was a slip, found by the MG-1106 golden pass and rechecked by hand). The argmax and margin are unchanged. |
   | K2 white keys | C4 D4 E4 F4 G4 A4 B4, 480 each, consecutive | C major r = 5.6525 / 7.47288 = 0.75640; A minor 0.71213; G major 0.67744. |
   | K0 empty | Drums track only, 8 kicks | `defined = false`, reason "empty"; legacy key C major, score 0. |
   | K-flat | 12 chromatic pitches 60..71, 480 each | `defined = false`, reason "flat_distribution"; legacy C major. |
