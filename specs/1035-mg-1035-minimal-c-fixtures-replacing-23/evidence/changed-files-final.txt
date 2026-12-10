@@ -1,4 +1,5 @@
-# MG-1035 changed files (2026-12-10T08:00:11Z): union of the files of every MG-1035 commit on round8/mg-1033-1035-testlayout since 597bcf918, plus this evidence
+# MG-1035 changed files (2026-12-10T08:20:51Z, HEAD ccc9423e1): union of the files of every MG-1035 commit since 597bcf918
+specs/1033-mg-1033-capability-layout-moves-tests/evidence/targeted-tests.txt (the sibling MG-1033 evidence file written in the shared MG-1033/MG-1035 test-record commit; same group, not a forbidden path)
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/analyze.md
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/fixtures.md
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/checklists/requirements.md
@@ -11,6 +12,7 @@ specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/mutant.txt
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/mutation-groups.txt
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/open-entries.tsv
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/retirement-mapping.tsv
+specs/1035-mg-1035-minimal-c-fixtures-replacing-23/evidence/targeted-tests.txt
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/plan.md
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/quickstart.md
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/research.md
@@ -18,6 +20,7 @@ specs/1035-mg-1035-minimal-c-fixtures-replacing-23/spec.md
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/started.json
 specs/1035-mg-1035-minimal-c-fixtures-replacing-23/tasks.md
 tests/CMakeLists.txt
+tests/core/CMakeLists.txt
 tests/fixtures/native/cost.cmake
 tests/fixtures/native/e07_fixture.cpp
 tests/fixtures/native/e07_fixture_data.inc
@@ -25,8 +28,18 @@ tests/fixtures/native/e07_native.cmake
 tests/fixtures/native/gen_fixture_data.cmake
 tests/fixtures/native/mutation_groups.cmake
 tests/fixtures/native/native_fixtures.cmake
+tests/fixtures/pins-manifest.json
 tests/governance/r8/recorded_history.cmake
+tests/governance/r8/spec_readers.json
 tests/repo_check/batches/r8-g8.cmake
 
-## forbidden-path check (product src/, out/, .autonomy/, docs/lab/reference/, tests/r6/e*/recorded*, tests/r6/recorded-archives.json, tests/fixtures/pins-manifest.json, gated specs other than this feature)
-none
+## forbidden-path check (src/, out/, .autonomy/, docs/lab/reference/, tests/r6/e*/recorded*, tests/r6/recorded-archives.json, tests/governance/dispositions.json, other specs/)
+specs/1033-mg-1033-capability-layout-moves-tests/evidence/targeted-tests.txt (the sibling MG-1033 evidence file written in the shared MG-1033/MG-1035 test-record commit; same group, not a forbidden path)
+
+## shared lists: only additions by this feature's commits (removed lines must be 0)
+tests/fixtures/pins-manifest.json eb238289b: +12 -0
+tests/fixtures/pins-manifest.json 28382470f: +10 -0
+tests/governance/r8/spec_readers.json 8c143c901: +5 -0
+
+## archives, registry and archive manifests vs the branch start
+(no lines above = unchanged)

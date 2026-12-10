@@ -207,8 +207,9 @@ versus native writing for the same preset, including the honest result when the 
 - **SC-005**: 8 of 8 recorded E07 mutation cases have all their case files in the native folder
   (`governance.r8_e07_mutation_groups`).
 - **SC-006**: 10 cost samples recorded (5 per form) with disk and source bytes for both forms.
-- **SC-007**: 0 archives, registry rows, manifests, pins or frozen records changed by this feature (changed-files
-  proof); 22 entries and the prune listed open.
+- **SC-007**: 0 archives, registry rows, archive manifests, existing pins or frozen records changed by this feature
+  (changed-files proof); the only additions to shared lists are the FR-009 pins-manifest rules and rows and one
+  `tests/governance/r8/spec_readers.json` reader for the feature's own new files; 22 entries and the prune listed open.
 
 ## Assumptions
 
