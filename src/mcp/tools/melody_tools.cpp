@@ -6,6 +6,7 @@
 // randomness comes from the explicit seed. melody.apply_motif replaces a plan theme's motif as a workspace candidate through an
 // MGL replace_motif transaction (locks and base revision enforced by the transaction engine; nothing written to disk).
 #include <algorithm>
+#include <map>
 #include <cstdint>
 #include <numeric>
 #include <optional>
@@ -98,6 +99,55 @@ Json melodyResult(const char* tool, std::vector<Note> notes, const BuiltContext&
     prov["params"] = std::move(p);
     r["provenance"] = std::move(prov);
     for (const auto& [k, v] : extra) r[k] = v;
+    return r;
+}
+
+// MG-1071 FR-006: the relation of a variation to its input, from the notes: per onset tick, notes matched in pitch order
+// (kept = same pitch and duration, changed otherwise; unmatched input notes removed, unmatched output notes added);
+// contour_kept: the direction sequence of the highest notes at the input onsets present in both is unchanged;
+// inside_span: every output note lies inside the bar span and register.
+Json melodyRelation(const std::vector<Note>& in, const std::vector<Note>& out, const Span& s) {
+    std::map<Tick, std::vector<const Note*>> a, b;
+    for (const auto& n : in) a[n.start].push_back(&n);
+    for (const auto& n : out) b[n.start].push_back(&n);
+    auto byPitch = [](std::vector<const Note*>& v) {
+        std::stable_sort(v.begin(), v.end(), [](const Note* x, const Note* y) { return x->pitch < y->pitch; });
+    };
+    std::int64_t kept = 0, changed = 0, added = 0, removed = 0;
+    for (auto& [t, v] : a) byPitch(v);
+    for (auto& [t, v] : b) byPitch(v);
+    for (const auto& [t, v] : a) {
+        auto it = b.find(t);
+        const std::size_t m = it == b.end() ? 0 : std::min(v.size(), it->second.size());
+        for (std::size_t i = 0; i < m; ++i)
+            (v[i]->pitch == it->second[i]->pitch && v[i]->duration == it->second[i]->duration ? kept : changed) += 1;
+        removed += static_cast<std::int64_t>(v.size() - m);
+        if (it != b.end()) added += static_cast<std::int64_t>(it->second.size() - m);
+    }
+    for (const auto& [t, v] : b)
+        if (!a.count(t)) added += static_cast<std::int64_t>(v.size());
+    std::vector<int> ca, cb;
+    for (const auto& [t, v] : a) {
+        auto it = b.find(t);
+        if (it == b.end()) continue;
+        ca.push_back(v.back()->pitch);
+        cb.push_back(it->second.back()->pitch);
+    }
+    bool contour = true;
+    for (std::size_t i = 1; i < ca.size(); ++i) {
+        const int da = (ca[i] > ca[i - 1]) - (ca[i] < ca[i - 1]), db = (cb[i] > cb[i - 1]) - (cb[i] < cb[i - 1]);
+        if (da != db) contour = false;
+    }
+    bool inside = true;
+    for (const auto& n : out)
+        if (n.start < s.t0 || n.start + n.duration > s.t1 || n.pitch < s.low || n.pitch > s.high) inside = false;
+    Json r = Json::object();
+    r["kept"] = Json(kept);
+    r["changed"] = Json(changed);
+    r["added"] = Json(added);
+    r["removed"] = Json(removed);
+    r["contour_kept"] = Json(contour);
+    r["inside_span"] = Json(inside);
     return r;
 }
 
@@ -236,9 +286,19 @@ ToolOutcome vary(const Json& a, ToolContext&) {
     RandomStream rng(static_cast<std::uint64_t>(seed));
     std::vector<Note> out = gen::vary(in, bc.input.ctx, opt, rng);
     if (auto e = tooMany(out.size())) return *e;
-    return ok(melodyResult("melody.vary", std::move(out), bc, seed,
-                           {{"ornament", Json(opt.ornament)}, {"passing", Json(opt.passing)}, {"neighbor", Json(opt.neighbor)},
-                            {"syncopation", Json(opt.syncopation)}, {"octave", Json(opt.octave)}}));
+    Json r = melodyResult("melody.vary", std::move(out), bc, seed,
+                          {{"ornament", Json(opt.ornament)}, {"passing", Json(opt.passing)}, {"neighbor", Json(opt.neighbor)},
+                           {"syncopation", Json(opt.syncopation)}, {"octave", Json(opt.octave)}});
+    std::vector<Note> result;
+    for (const auto& n : r["notes"].asArray()) {
+        Note x;
+        x.start = n["start"].asInt();
+        x.duration = n["duration"].asInt();
+        x.pitch = static_cast<int>(n["pitch"].asInt());
+        result.push_back(x);
+    }
+    r["relation"] = melodyRelation(in, result, s);
+    return ok(std::move(r));
 }
 
 ToolOutcome counterpoint(const Json& a, ToolContext&) {
@@ -398,7 +458,10 @@ void registerMelodyTools(ToolRegistry& r) {
             melodyInput({{"notes", notesIn}, {"ornament", amount("ornament")}, {"passing", amount("passing tone")}, {"neighbor", amount("neighbour tone")},
                          {"syncopation", amount("syncopation")}, {"octave", amount("octave displacement")}},
                         {"notes"}),
-            melodyOutput({}), {"catalog.read"}, SideEffect::ReadOnly, vary);
+            melodyOutput({{"relation", parse(R"({"type":"object","required":["kept","changed","added","removed","contour_kept","inside_span"],
+                "properties":{"kept":{"type":"integer","minimum":0},"changed":{"type":"integer","minimum":0},"added":{"type":"integer","minimum":0},
+                "removed":{"type":"integer","minimum":0},"contour_kept":{"type":"boolean"},"inside_span":{"type":"boolean"}}})")}}),
+            {"catalog.read"}, SideEffect::ReadOnly, vary);
     Json cantus = Json::object();
     cantus["type"] = Json("array");
     cantus["minItems"] = Json(2);

@@ -96,16 +96,34 @@ Result<NoteFigure> figureFromNotes(const Composition& c, const SourceSelection& 
     if (ti < 0) return R::fail("motif.invalid", "unknown source track");
     if (s.begin < 0 || s.end <= s.begin) return R::fail("motif.invalid", "the source range must satisfy 0 <= begin < end");
     const Track& t = c.tracks[static_cast<std::size_t>(ti)];
-    std::map<Tick, const Note*> byOnset;
+    Voice voice = s.voice;
+    if (voice == Voice::Default) {
+        auto src = c.metadata.find("source");
+        voice = src != c.metadata.end() && src->second == "smf-import" ? Voice::Unset : Voice::Highest;
+    }
+    std::map<Tick, const Note*> byOnset, lowest;
+    bool shared = false;
     for (const auto& n : t.notes) {
         if (n.start < s.begin || n.start >= s.end) continue;
         if (s.low && n.pitch < *s.low) continue;
         if (s.high && n.pitch > *s.high) continue;
         auto it = byOnset.find(n.start);
-        if (it == byOnset.end()) byOnset[n.start] = &n;
-        else if (s.voice == Voice::Lowest ? n.pitch < it->second->pitch : n.pitch > it->second->pitch) it->second = &n;
+        if (it == byOnset.end()) { byOnset[n.start] = &n; lowest[n.start] = &n; continue; }
+        shared = true;
+        if (n.pitch > it->second->pitch) it->second = &n;
+        if (n.pitch < lowest[n.start]->pitch) lowest[n.start] = &n;
     }
     if (byOnset.empty()) return R::fail("motif.invalid", "no note in the source range");
+    if (shared && voice == Voice::Unset) {
+        auto describe = [](const std::map<Tick, const Note*>& m) {
+            int lo = 127, hi = 0;
+            for (const auto& [on, n] : m) { lo = std::min(lo, n->pitch); hi = std::max(hi, n->pitch); }
+            return std::to_string(lo) + "-" + std::to_string(hi) + " (" + std::to_string(m.size()) + " notes)";
+        };
+        return R::fail("motif.selection_ambiguous", "several notes start at the same tick; choose a voice or a pitch range: highest: " +
+                                                        describe(byOnset) + "; lowest: " + describe(lowest));
+    }
+    if (voice == Voice::Lowest) byOnset = lowest;
     NoteFigure f;
     f.begin = s.begin;
     f.track = s.track;
@@ -131,7 +149,7 @@ Result<NoteFigure> figureFromNotes(const Composition& c, const SourceSelection& 
         f.noteIds.push_back(n.id);
     }
     f.selection = "track '" + t.name + "' [" + std::to_string(s.begin) + "," + std::to_string(s.end) + ") " +
-                  (s.voice == Voice::Lowest ? "lowest" : "highest") + " note per onset" +
+                  (voice == Voice::Lowest ? "lowest" : "highest") + " note per onset" +
                   (s.low || s.high ? ", pitch " + std::to_string(s.low.value_or(0)) + ".." + std::to_string(s.high.value_or(127)) : "");
     return f;
 }
@@ -289,6 +307,10 @@ Dev alternateEnding(const Composition& c, const NoteFigure& f, const EndingSpec&
         if (f.figure.notes[i].locked) return Dev::fail("motif.locked", "a locked note lies in the final beats");
     for (std::size_t i : finals)
         if (intervalsOf(f.keys[i]).size() != 7) return Dev::fail("motif.invalid", "the ending needs a seven-note key");
+    if (e.landing) {
+        const Tick landingTick = f.begin + f.figure.notes[finals.back()].onset;
+        if (auto st = checkLandingConflict(c, f.track, landingTick, *e.landing, e.hard); !st) return st.error();
+    }
     std::vector<Note> out;
     RelationReport rep;
     rep.relation = e.landing ? "ending land " + std::to_string(*e.landing) : "ending open";
@@ -367,6 +389,84 @@ Result<edit::ScopedProposal> placeDevelopment(const Composition& base, std::stri
     t.sortEvents();
     scope.tracks = {track};
     return edit::makeScopedProposal(base, std::move(baseToken), std::move(result), std::move(scope), std::move(extraProtected));
+}
+
+Status checkLandingConflict(const Composition& c, StableId track, Tick landingTick, int landingDegree, bool hard) {
+    (void)track;
+    if (!hard) return okStatus();
+    const ChordEvent* chord = nullptr;
+    for (const auto& ch : c.chords)
+        if (ch.start <= landingTick && landingTick < ch.start + ch.duration) chord = &ch;
+    if (!chord) return okStatus();
+    bool locked = chord->locked;
+    if (!locked) {
+        auto locks = regionLocksOf(c);
+        if (!locks) return Status::fail("motif.conflict", "the song's region locks cannot be read (" + locks.error().message + ")");
+        for (const auto& l : locks.value())
+            if ((l.kinds & kRegionChords) && l.start <= chord->start && chord->start < l.end) locked = true;
+    }
+    if (!locked) return okStatus();
+    const KeySignature k = keyAt(c, landingTick);
+    const int pc = theory::pc(pitchOfStep(landingDegree - 1, 0, k));
+    if (std::find(chord->pitchClasses.begin(), chord->pitchClasses.end(), pc) != chord->pitchClasses.end()) return okStatus();
+    return Status::fail("motif.conflict", "landing degree " + std::to_string(landingDegree) + " at tick " + std::to_string(landingTick) +
+                                              " is not a tone of the locked chord " + chord->symbol + " (from tick " +
+                                              std::to_string(chord->start) + "); nothing was changed");
+}
+
+Result<AuditionPair> makeAuditionPair(const Composition& base, const NoteFigure& f, const std::vector<Note>& variation,
+                                      std::uint64_t seed) {
+    using R = Result<AuditionPair>;
+    if (f.figure.notes.empty() || variation.empty()) return R::fail("motif.invalid", "an audition pair needs a source and a variation");
+    auto song = [&](const std::vector<Note>& notes, Tick shift) {
+        Composition s;
+        s.title = "audition";
+        s.timeMap = base.timeMap;
+        s.key = base.key;
+        Track t;
+        t.id = s.allocateId();
+        t.name = "Audition";
+        t.role = TrackRole::Lead;
+        t.channel = 0;
+        t.program = 0;
+        for (Note n : notes) {
+            n.id = s.allocateId();
+            n.start -= shift;
+            n.locked = false;
+            n.motifId.clear();
+            t.notes.push_back(n);
+        }
+        t.sortEvents();
+        s.tracks = {t};
+        return s;
+    };
+    std::vector<Note> repetition;
+    for (std::size_t i = 0; i < f.figure.notes.size(); ++i)
+        repetition.push_back(noteAt(f.begin + f.figure.notes[i].onset, f.figure.notes[i].duration, f.pitches[i], f.figure.notes[i].velocity));
+    Tick shiftV = variation.front().start;
+    for (const auto& n : variation) shiftV = std::min(shiftV, n.start);
+    // The variation is placed relative to the same figure start when it lies inside the source range.
+    if (shiftV >= f.begin && shiftV < f.begin + f.figure.span) shiftV = f.begin;
+    Composition rep = song(repetition, f.begin), var = song(variation, shiftV);
+    Tick length = f.figure.span;
+    for (const Composition* x : {&rep, &var})
+        for (const auto& n : x->tracks[0].notes) length = std::max(length, n.start + n.duration);
+    // Equal file length: one section to the first bar line at or after the longer of the two.
+    int bars = 1;
+    while (base.timeMap.barToTick(bars) < length && bars < 100000) ++bars;
+    length = base.timeMap.barToTick(bars);
+    for (Composition* x : {&rep, &var}) x->sections = {{"audition", "custom", 0, bars, 0.5, 0.5, false}};
+    std::uint64_t z = seed + 0x9E3779B97F4A7C15ull;  // splitmix64
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    z ^= z >> 31;
+    AuditionPair p;
+    p.seed = seed;
+    p.lengthTicks = length;
+    p.order = (z & 1) ? "variation_first" : "repetition_first";
+    p.a = p.order == "repetition_first" ? rep : var;
+    p.b = p.order == "repetition_first" ? var : rep;
+    return p;
 }
 
 std::string relationReportText(const RelationReport& r) {

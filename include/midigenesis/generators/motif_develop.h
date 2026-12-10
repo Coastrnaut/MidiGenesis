@@ -6,6 +6,7 @@
 // finding). Every development returns a relation report measured from the notes; it reaches the song only as an
 // MG-1059 scoped proposal. Deterministic, Qt-free, no IO.
 // Contract: specs/1070-mg-1070-motif-identity-hook-answer-rhythmic/contracts/motif-develop.md.
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <utility>
@@ -17,13 +18,15 @@
 
 namespace mg::gen::motif {
 
-enum class Voice { Highest, Lowest, Range };
+// MG-1071 FR-001: Default resolves per song origin: Unset for an imported song (metadata source = smf-import), Highest
+// otherwise (MG-1070 behaviour). Unset refuses with motif.selection_ambiguous when several notes share an onset.
+enum class Voice { Default, Unset, Highest, Lowest, Range };
 
 struct SourceSelection {
     StableId track = 0;
     Tick begin = 0, end = 0;          // begin < end
     std::optional<int> low, high;     // optional pitch range
-    Voice voice = Voice::Highest;     // one note per onset: highest (default) or lowest; Range = highest inside low..high
+    Voice voice = Voice::Default;     // one note per onset: highest or lowest; Range = highest inside low..high
 };
 
 struct NoteFigure {
@@ -81,7 +84,8 @@ struct RelationReport {
     std::optional<analysis::Finding> landing;
 };
 
-// motif.invalid: unknown track, begin >= end, no note selected.
+// motif.invalid: unknown track, begin >= end, no note selected. motif.selection_ambiguous (MG-1071): Unset voice and
+// several notes at one onset; the message lists "highest: <low>-<high> (<n> notes); lowest: <low>-<high> (<n> notes)".
 Result<NoteFigure> figureFromNotes(const Composition& c, const SourceSelection& s);
 // motif.range: a note leaves [low, high] (names the first; with allowOctave the whole answer moves by whole octaves
 // towards the range, refused only when it still does not fit).
@@ -100,6 +104,22 @@ analysis::Finding landingFinding(const Composition& c, StableId track, const Not
 Result<edit::ScopedProposal> placeDevelopment(const Composition& base, std::string baseToken, StableId track,
                                               std::vector<Note> notes, edit::RegenScope scope,
                                               std::vector<StableId> extraProtected = {});
+// MG-1071 FR-004: a hard landing degree whose pitch class is not in the locked chord (or a chord under a chords-kind
+// region lock) sounding at `landingTick` -> motif.conflict naming the chord, its start and the landing tick. Soft or
+// unlocked: ok. alternateEnding calls it before computing any note.
+Status checkLandingConflict(const Composition& c, StableId track, Tick landingTick, int landingDegree, bool hard);
+
+// MG-1071 FR-005: a blind audition pair of the same source: the plain repetition and the variation, each a one-track
+// song (program 0, channel 0, the source velocities) of equal length starting at tick 0; order drawn from `seed`.
+struct AuditionPair {
+    Composition a, b;
+    std::string order;                // repetition_first | variation_first
+    std::uint64_t seed = 0;
+    Tick lengthTicks = 0;
+};
+Result<AuditionPair> makeAuditionPair(const Composition& base, const NoteFigure& f, const std::vector<Note>& variation,
+                                      std::uint64_t seed);
+
 // One line per pair: "<so> <sd> <sp> -> <ro> <rd> <rp> interval <i> offset <t> holds|fails[ chromatic_source]".
 std::string relationReportText(const RelationReport& r);
 

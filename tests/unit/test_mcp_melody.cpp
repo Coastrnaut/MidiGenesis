@@ -16,6 +16,9 @@
 #include "midigenesis/mcp/tool_registry.h"
 #include "midigenesis/mgl/transaction.h"
 
+#include <algorithm>
+#include <map>
+
 using namespace mg;
 namespace mcp = mg::mcp;
 using mgtest::args;
@@ -110,6 +113,7 @@ private slots:
     void counterpointRules();
     void narrowRegisterReportsDrops();
     void inputRefusals();
+    void varyRelation();
     void motifFeedsApplyMotif();
     void applyMotifRefusals();
 };
@@ -243,6 +247,52 @@ void TestMcpMelody::inputRefusals() {
     }
     auto r = f.call("melody.vary", with(base(s, 1), {{"notes", outside}}));
     QCOMPARE(r.structured["errors"].asArray()[0]["path"].asString(), std::string("/notes/1"));
+}
+
+// MG-1071 FR-006: melody.vary reports the relation of its output to the input, from the notes.
+void TestMcpMelody::varyRelation() {
+    mgtest::McpWorkspaceFixture f({});
+    const Setting& s = kSettings[0];
+    auto rel = [](const mgtest::ToolCall& r) { return r.structured["relation"]; };
+    auto text = [](const Json& j) {
+        return std::to_string(j["kept"].asInt()) + " " + std::to_string(j["changed"].asInt()) + " " + std::to_string(j["added"].asInt()) + " " +
+               std::to_string(j["removed"].asInt()) + " " + (j["contour_kept"].asBool() ? "contour" : "no-contour") + " " +
+               (j["inside_span"].asBool() ? "inside" : "outside");
+    };
+    // Fixture 1 (hand value): every amount 0 keeps the line: 8 notes kept, nothing else.
+    const Json zero = with(base(s, 3), {{"notes", lineIn(s)}, {"ornament", Json(0.0)}, {"passing", Json(0.0)}, {"neighbor", Json(0.0)},
+                                        {"syncopation", Json(0.0)}, {"octave", Json(0.0)}});
+    auto r0 = f.call("melody.vary", zero);
+    QVERIFY2(!r0.isError, r0.text.c_str());
+    QCOMPARE(text(rel(r0)), std::string("8 0 0 0 contour inside"));
+    // Fixture 2 (hand value): no input notes.
+    auto r1 = f.call("melody.vary", with(base(s, 3), {{"notes", Json(JsonArray{})}}));
+    if (!r1.isError)
+        QCOMPARE(text(rel(r1)), "0 0 " + std::to_string(r1.structured["notes"].asArray().size()) + " 0 contour inside");
+    // Fixture 3: an ornamented variation, recomputed here independently from the two note lists.
+    auto r2 = f.call("melody.vary", with(base(s, 7), {{"notes", lineIn(s)}, {"ornament", Json(0.6)}, {"octave", Json(0.5)}}));
+    QVERIFY2(!r2.isError, r2.text.c_str());
+    std::map<std::int64_t, std::vector<std::pair<std::int64_t, std::int64_t>>> in, out;
+    for (const auto& n : lineIn(s).asArray()) in[n["start"].asInt()].push_back({n["pitch"].asInt(), n["duration"].asInt()});
+    for (const auto& n : r2.structured["notes"].asArray()) out[n["start"].asInt()].push_back({n["pitch"].asInt(), n["duration"].asInt()});
+    std::int64_t kept = 0, changed = 0, added = 0, removed = 0;
+    for (auto& [t, v] : out) std::stable_sort(v.begin(), v.end(), [](auto& x, auto& y) { return x.first < y.first; });
+    for (auto& [t, v] : in) {
+        std::stable_sort(v.begin(), v.end(), [](auto& x, auto& y) { return x.first < y.first; });
+        const auto& w = out[t];
+        const std::size_t m = std::min(v.size(), w.size());
+        for (std::size_t i = 0; i < m; ++i) (v[i] == w[i] ? kept : changed)++;
+        removed += static_cast<std::int64_t>(v.size() - m);
+        added += static_cast<std::int64_t>(w.size() - m);
+    }
+    for (const auto& [t, w] : out)
+        if (!in.count(t)) added += static_cast<std::int64_t>(w.size());
+    QCOMPARE(rel(r2)["kept"].asInt(), kept);
+    QCOMPARE(rel(r2)["changed"].asInt(), changed);
+    QCOMPARE(rel(r2)["added"].asInt(), added);
+    QCOMPARE(rel(r2)["removed"].asInt(), removed);
+    QVERIFY(rel(r2)["inside_span"].asBool());
+    QCOMPARE(kept + changed + removed, static_cast<std::int64_t>(8));
 }
 
 void TestMcpMelody::motifFeedsApplyMotif() {

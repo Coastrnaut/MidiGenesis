@@ -55,3 +55,17 @@ target_link_libraries(mgl_fold_core_check PRIVATE mg_core)
 mg_apply_flags(mgl_fold_core_check)
 add_test(NAME core.mgl_fold_standalone COMMAND mg_core_tests mgl_fold_core_check)
 set_tests_properties(core.mgl_fold_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_fold_check: OK")
+
+# MG-1071 US1-US3: imported motif selection, development around a protected imported hook, landing conflicts, cancel,
+# and the blind audition pair; the imported-hook comparison is read only through the independent SMF oracle.
+mg_test_program(mg_core_tests motif_import_core_check core_standalone/motif_import_check.cpp)
+target_link_libraries(motif_import_core_check PRIVATE mg_core)
+mg_apply_flags(motif_import_core_check)
+add_test(NAME core.motif_import_standalone COMMAND mg_core_tests motif_import_core_check "${CMAKE_CURRENT_BINARY_DIR}/motif_import_work")
+set_tests_properties(core.motif_import_standalone PROPERTIES PASS_REGULAR_EXPRESSION "motif_import_check: OK")
+add_test(NAME core.motif_import_oracle COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DGOLDEN=${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_import/hook_golden.txt"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/motif_import_oracle"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_import/MotifImportOracle.cmake")
+set_tests_properties(core.motif_import_oracle PROPERTIES PASS_REGULAR_EXPRESSION "motif import oracle: OK" TIMEOUT 300)
