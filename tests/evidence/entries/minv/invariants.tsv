@@ -37,9 +37,9 @@ E49	parser fuzz negatives (for F10)	harness	research.r6_e49	-	MG-1085 (port befo
 E49	MGL grammar fuzz negatives	retained	core.r6_mgl_grammar_fuzz	-	MG-1016	partial
 E49	MGL grammar fuzz planted defects caught	retained	core.r6_mgl_grammar_fuzz_planted	-	MG-1016	partial
 E51	independent theory oracle boundary	harness	research.r6_e51	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
-E51	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages; the E51/E52 call sites still run the Python reference until the switch
+E51	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages, the E51/E52 call sites still run the Python reference until the switch
 E52	independent theory oracle boundary	harness	research.r6_e52	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
-E52	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages; the E51/E52 call sites still run the Python reference until the switch
+E52	independent theory oracle boundary	native-new	oracle.theory_entry_boundary	-	MG-1050 (call-site switch after the run window)	synthetic replay passages, the E51/E52 call sites still run the Python reference until the switch
 E60	stale revision refusal (for F14)	harness	research.r6_e60	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today
 E60	studio edit on a stale base revision refused (ws.service.stale), nothing written	retained	core.r6_studio_edit_ops	-	MG-1016	partial: studio edit path
 E64	null control cases (for F13)	harness	research.r6_e64	-	MG-1085 (port before retirement)	full invariant set proven in the entry harness today

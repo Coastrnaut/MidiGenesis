@@ -66,14 +66,14 @@ merge that commit first (T001). Builds and tests only through the token wrappers
 - [X] T020 [US1] Extend `cmake/OracleIndependence.cmake`: rule (a) forbidden header names for every oracle; strict-folder detection; rule (b) 8+ digit literals (comments stripped, normalised) vs the FR-013 product file list minus `constants.txt`; rule (c) PROTOCOL.md fields; defect texts per contracts/independence-rules.md
 - [X] T021 [US1] Register in `tests/oracles/CMakeLists.txt`: `include(.../oracles/stats_methods/Register.cmake)`; planted targets `mg_oracle_planted_header_name`, `mg_oracle_planted_constant`, `mg_oracle_planted_no_protocol` (LIST planted, EXCLUDE_FROM_ALL); pass regex of `governance.oracle_independence` 3/3 -> 6/6
 - [X] T022 [US1] Extend `tests/oracles/OracleIndependenceTest.cmake`: require `target=mg_oracle_stats_methods` in the real list; count the three new planted defects by their texts; final line `6/6 planted cases detected`
-- [ ] T023 [US1] Reconfigure; run `governance.oracle_independence` and `oracle.stats_methods_contract` through the test token; save logs to `specs/1047-mg-1047-stats-oracle-independence-paired-exact/evidence/`
+- [X] T023 [US1] Reconfigure; run `governance.oracle_independence` and `oracle.stats_methods_contract` through the test token; save logs to `specs/1047-mg-1047-stats-oracle-independence-paired-exact/evidence/`
 
 ## Phase 6: Polish
 
-- [ ] T024 Targeted tests (cycle-time rule 2): `^(governance|docs)\.`, `^oracle\.`, `governance.r8_oracle_contamination`, `governance.r6_test_honesty`, through the test token, -j 4 --timeout 900; record results in `evidence/targeted-tests.txt` (ignore only the 4 known round8/integ failures)
-- [ ] T025 Diff check for FR-015/SC-005: `git diff --stat <base>..HEAD -- src include scripts/experiments tests/governance/r8` is empty; record in `evidence/scope.txt`
-- [ ] T025a (research interim item 4, FR-020) Record in `evidence/scope.txt` that `tests/oracles/stats_methods/Register.cmake` sets no compile definitions, forced includes or product include directories (grep for `target_compile_definitions`, `/FI`, `-include`, `target_include_directories` naming src/ or include/) and that the oracle opens only files named on its command line
-- [ ] T026 Mark PROTOCOL.md "ready for research R7 review" and note in the commit that research's second PROTOCOL review (requested in the protocol review of 2026-12-09) and the goldens-sample check are pending; report the PROTOCOL.md path to the lead
+- [X] T024 Targeted tests (cycle-time rule 2): `^(governance|docs)\.`, `^oracle\.`, `governance.r8_oracle_contamination`, `governance.r6_test_honesty`, through the test token, -j 4 --timeout 900; record results in `evidence/targeted-tests.txt` (ignore only the 4 known round8/integ failures)
+- [X] T025 Diff check for FR-015/SC-005: `git diff --stat <base>..HEAD -- src include scripts/experiments tests/governance/r8` is empty; record in `evidence/scope.txt`
+- [X] T025a (research interim item 4, FR-020) Record in `evidence/scope.txt` that `tests/oracles/stats_methods/Register.cmake` sets no compile definitions, forced includes or product include directories (grep for `target_compile_definitions`, `/FI`, `-include`, `target_include_directories` naming src/ or include/) and that the oracle opens only files named on its command line
+- [X] T026 Mark PROTOCOL.md "ready for research R7 review" and note in the commit that research's second PROTOCOL review (requested in the protocol review of 2026-12-09) and the goldens-sample check are pending; report the PROTOCOL.md path to the lead
 
 ## Dependencies
 
@@ -89,3 +89,5 @@ merge that commit first (T001). Builds and tests only through the token wrappers
 
 MVP = US2 + the contract driver (paired goldens and tie defect); then US3; then US1 guard extension; one targeted
 test run at the end.
+
+Implementation notes (2026-12-10): T023/T024 ran through the test token. See `evidence/tests-feature.log`, `evidence/tests-gov.log` and `evidence/targeted-tests.txt`. `oracle.stats_methods_contract` and `governance.oracle_independence` passed. The governance/docs failures are all "blocked: integ link fix MG-1006/MG-1026" (mg_repo_check.exe is not linked on this branch). T026: research's second review closed S5 at 6000b4aa0 (addendum research/paper 7642e90e5). S3, the published anchors, stays open; research supplies them before the 400 USD study.

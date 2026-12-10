@@ -71,10 +71,10 @@ theory-header target, the header names and the theory comparison set wait with T
 
 ## Phase 8: Polish
 
-- [ ] T023 Reconfigure; run `oracle.theory_contract`, `governance.oracle_independence`, `^(governance|docs)\.`, `^oracle\.` and `core.r6_theory_voice_checkers` through the test token (-j 4 --timeout 900); save logs to `specs/1049-mg-1049-theory-oracle-key-finder-voice/evidence/`
-- [ ] T024 Scope check (FR-012/SC-004): no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/theory/`; record `evidence/scope.txt`
-- [ ] T024a (FR-014) Record in `evidence/scope.txt` that the oracle target sets no compile definitions, forced includes or product include directories and opens only command-line files
-- [ ] T025 Mark PROTOCOL.md ready for research's second review (protocol review 2026-12-09); list the remaining opens (primary-table read, second review) in the commit and report the PROTOCOL.md path to the lead; any oracle-versus-reference or oracle-versus-golden difference found in T018 is classified per the Divergence section and reported, never fixed silently
+- [X] T023 Reconfigure; run `oracle.theory_contract`, `governance.oracle_independence`, `^(governance|docs)\.`, `^oracle\.` and `core.r6_theory_voice_checkers` through the test token (-j 4 --timeout 900); save logs to `specs/1049-mg-1049-theory-oracle-key-finder-voice/evidence/`
+- [X] T024 Scope check (FR-012/SC-004): no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/theory/`; record `evidence/scope.txt`
+- [X] T024a (FR-014) Record in `evidence/scope.txt` that the oracle target sets no compile definitions, forced includes or product include directories and opens only command-line files
+- [X] T025 Mark PROTOCOL.md ready for research's second review (protocol review 2026-12-09); list the remaining opens (primary-table read, second review) in the commit and report the PROTOCOL.md path to the lead; any oracle-versus-reference or oracle-versus-golden difference found in T018 is classified per the Divergence section and reported, never fixed silently
 
 ## Dependencies
 
@@ -88,3 +88,5 @@ T002-T006 and T010 are disjoint files. T015 and T017 can be written in parallel 
 ## Implementation strategy
 
 MVP = US1 (key finder + writer + CLI); then US2, US3, US4; guard last (S18); one targeted test run.
+
+Implementation notes (2026-12-10): T023 ran through the test token. See `evidence/tests-feature.log`, `evidence/tests-gov.log` and `evidence/targeted-tests.txt`. `oracle.theory_contract`, `governance.oracle_independence` and `core.r6_theory_voice_checkers` (now through the native oracle) passed. The governance/docs failures are all "blocked: integ link fix MG-1006/MG-1026". T025: research's second review is PASS; the key.estimate R2 exception was accepted on three conditions, which are recorded in Divergence. Open: the primary profile-table read. T020-T022 stay parked behind MG-1048, as the lead decided.
