@@ -70,6 +70,6 @@ MVP is US1+US2 (they unblock S13/S14/S20 successors); US3 follows on the same br
 
 ## Phase 7: Convergence
 
-- [ ] T022 Write evidence/stay-list.tsv naming every source of src/generators, src/orchestration, src/cli and src/mcp that is not in a capability folder with its reason (cluster not moved, no cluster, legacy CLI, mcp/studio, blocker), and add the orchestration critique_check family to blockers.tsv as experiment-input (scripts/experiments/critique_templates.json) per SC-003/FR-005 (partial)
-- [ ] T023 State in spec.md FR-002 and SC-001 that equality uses the MG-1029 method including its listed non-code causes (anonymous-namespace path tokens, /Brepro fields; 0 other bytes) per FR-002/SC-001 (partial)
-- [ ] T024 Name the checked-doc blocker kind (a research-owned reference document whose source paths a CTest verifies) as a pinned record in spec.md FR-005 and data-model.md per FR-005 (partial)
+- [x] T022 Write evidence/stay-list.tsv naming every source of src/generators, src/orchestration, src/cli and src/mcp that is not in a capability folder with its reason (cluster not moved, no cluster, legacy CLI, mcp/studio, blocker), and add the orchestration critique_check family to blockers.tsv as experiment-input (scripts/experiments/critique_templates.json) per SC-003/FR-005 (partial)
+- [x] T023 State in spec.md FR-002 and SC-001 that equality uses the MG-1029 method including its listed non-code causes (anonymous-namespace path tokens, /Brepro fields; 0 other bytes) per FR-002/SC-001 (partial)
+- [x] T024 Name the checked-doc blocker kind (a research-owned reference document whose source paths a CTest verifies) as a pinned record in spec.md FR-005 and data-model.md per FR-005 (partial)
