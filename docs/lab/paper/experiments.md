@@ -296,7 +296,9 @@ number is in section 4.4. The metric registry and its tests cite "experiments.md
   cross-compiler or LLM-dependent outputs. No environment perturbation was tried. LLM results are recorded, not
   reproducible, and repetition on one machine is not replication, robustness or correctness. <!-- node: C20 -->
 - **Planned RC1 reproduction:** the order is Windows (step W), then Linux (Track A), then macOS (A-ind); see section
-  5.4. Only the macOS step uses an independent host. None has run.
+  5.4. Only the macOS step uses an independent host. None has run. The macOS step reruns RC1 offline entries, not X1
+  or X8, on another build and CPU architecture, under tolerances, not byte identity, so it would not test this
+  single-machine scope.
 
 #### X2 Brief-constraint adherence, prose vs structured (RQ01 and RQ17, offline path)
 - Every scored constraint was satisfied in both arms on all 24 briefs × 3 seeds.

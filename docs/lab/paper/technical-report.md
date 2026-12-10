@@ -1691,7 +1691,8 @@ paper:
 - **Statistics** (statistics). Pseudo-replication on one preset and the missing sample-size step are now named threats.
   "Reproducible" is defined as same-machine, same-build repeatability, and outside readers cannot yet re-execute the
   study. The planned RC1 reproduction keeps this line: step W and Linux Track A use the same host, and only the macOS
-  step uses an independent host (Section 11).
+  step uses an independent host (Section 11). That step reruns RC1 offline entries, not X1 or X8, on another build and
+  CPU architecture, under tolerances, not byte identity, so it would not test the single-machine determinism limit.
 - **Determinism across machines** (systems). The Gaussian sampler, the four chaotic maps and at least six further generator
   files call library transcendental functions, so byte identity holds for one binary and runtime library (manuscript Section 5.1, manuscript limitation 10);
   the second wave added that these calls reach default humanisation and `contour_wave`.

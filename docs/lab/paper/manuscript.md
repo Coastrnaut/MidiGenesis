@@ -7,8 +7,8 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
 AI-assisted pass. One team, one Windows host, no human participants and no listening. Everything from runs is
-exploratory and descriptive. The registered primary question is not answered here, and the later study planned under a
-400 USD hard cap (the "400 USD study") does not take it up either: it asks narrower questions about scoped regeneration
+exploratory and descriptive. The registered primary question is not answered here. The later study planned under a 400
+USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
 under locks and about declared context (Section 10.3). That study is staged: a paid pilot of up to 28 USD, then
 outcome-blind funding triggers decide whether its paid family runs. It cites this report only as design rationale, never
 as evidence. Section 9 lists the claims this report does not make.
@@ -102,13 +102,14 @@ or provider spending, the engines, plan compiler and decompiler, workspace and m
 of real models passed through them (X8). No experiment calls a language model: X8 replays plans that Claude and a local
 Qwen model wrote earlier, so it tests what the substrate does with model output, not the models.
 
-**Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of
-recorded LLM-written plans reproducible in the narrow sense of repeatable (same machine, same build, same inputs;
-repeatability in ACM's terms, not reproduction by others; the planned Windows, Linux and macOS steps, none run, are
-listed in the reproducibility statement): all 183 plans that an earlier build had accepted from Claude and Qwen (of 229
-recorded cells, after up to two validator-guided repair turns) remained valid, realised byte-identically on rerun and
-identically to the output recorded on the earlier build, and survived decompilation (serialisation of the notes into an engine-free plan, not recovery of the model's plan) and
-recompilation except for 8 same-pitch overlapping notes. Separately, as a description of what the models wrote rather than of the substrate, the
+**Thesis.** On one machine and the pinned build, MidiGenesis's deterministic substrate makes the realisation of recorded
+LLM-written plans reproducible in the narrow sense of repeatable (same machine, same build, same inputs; repeatability
+in ACM's terms, not reproduction by others). All 183 plans that an earlier build had accepted from Claude and Qwen (of
+229 recorded cells, after up to two validator-guided repair turns) remained valid and realised byte-identically on rerun
+and identically to the output recorded on the earlier build. They also survived decompilation (serialisation of the
+notes into an engine-free plan, not recovery of the model's plan) and recompilation except for 8 same-pitch overlapping
+notes. The planned Windows, Linux and macOS steps, none run, are listed in the reproducibility statement.
+Separately, as a description of what the models wrote rather than of the substrate, the
 176 plans scored copied the stated key and the hinted tempo into their metadata, and the 10 whose prompt stated a
 metre copied it; the compiler does not check these against the brief. Musical quality, and any advantage of plans
 over other designs, lie outside what we test.
@@ -166,9 +167,9 @@ run (technical report Section 1).
 **Table 1.** Closest-work comparison, condensed and cut along the review's axes: what the LLM writes, who writes the
 notes, seeding and replay, validation and repair, persistent edit state, evaluation and code availability (full table
 with roles, tools, edit transactions, evaluation and local models: technical report Table T1). The edit-state and
-evaluation cells were re-checked against the papers in REV-07 (except three counts and details: 15 professionals, 21
-participants, checker validated); the code column and parts of the validation column come from the novelty matrix
-(GitHub API and paper reads, 2026-12-03) and were not re-checked.
+evaluation cells were re-checked against the papers in REV-07 (except three details: ByteComposer's 15 professionals,
+DAWZY's 21 participants and StruSpec's "checker validated"). The code column and parts of the validation column come
+from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re-checked.
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair | Persistent edit state | Evaluation | Code |
 |---|---|---|---|---|---|---|---|
@@ -450,7 +451,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-35.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-40.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -460,7 +461,9 @@ registered pairs, and its logs were left unread (E47). Item 29: E32 part 2 was d
 32-35 fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n
 that the margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. Deviation items 36
 (the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
-appended on main on 2026-12-09. None of these items reports an RC1 result.
+appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route and order: step W, a same-host
+recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
+team (reproducibility statement). None has run, and none of these items reports an RC1 result.
 
 ### 4.6 Execution
 
@@ -639,7 +642,7 @@ extra Qwen plans at seed 99 enter the other measures only.
 | Step | Count | Source |
 |---|---|---|
 | Recorded cells (111 Claude, 118 Qwen; one model answer per cell) | 229 | committed results |
-| Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results |
+| Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results (total); breakdown by error strings from the lost raw record |
 | Accepted with no repair turn | 48 | lost raw record only; cannot be re-checked |
 | Accepted after one repair turn (the product's limit) | 77 | lost raw record only; cannot be re-checked |
 | Accepted after two repair turns (beyond the product's limit; the harness sent full diagnostics with hints, the product sends codes and locations only) | 58 | lost raw record only; cannot be re-checked |
@@ -673,7 +676,7 @@ parser-only proxies on the same prompts; and (6) construct usage. A same-team re
 in ACM's terms) reran the analysis,
 reproduced both result files byte for byte, and recompiled a random sample of plans (its report was a working note of
 that session; the research ledger records its outcome, not its runs). The planned step W (reproducibility statement;
-deviation item 40) is likewise a same-host repeatability check, not an independent reproduction.
+deviation item 40) covers RC1, not X8, and is also a same-host repeatability check, not an independent reproduction.
 
 **Table 8.** X8 measures 1-4 (counts per plan file).
 
@@ -1107,10 +1110,11 @@ This internal report does not claim:
 9. That realised plans have long-range or album-level structure that a listener would perceive.
 10. Determinism beyond one machine and build, or for the LLM step. LLM outputs are recorded but not shown to be
     reproducible: hosted API outputs often differ at temperature 0, and local Qwen repeatability is untested. The
-    planned macOS A-ind leg (deviation item 39) would test the single-machine part only once run; it has not run.
+    planned macOS A-ind leg (deviation item 39) has not run. It would not test this limit directly: it reruns RC1
+    offline entries, not X1 or X8, on another build and CPU architecture, under tolerances, not byte identity.
 11. Independent reproduction. Same-team reruns are repetitions, not reproduction. No independent-group reproduction
-    exists: every planned step (W, Linux Track A, macOS A-ind) is run by the same team, and A-ind is an independent
-    host, not an independent group.
+    exists: every planned step (W, Linux Track A, macOS A-ind) would be run by the same team, and A-ind is an
+    independent host, not an independent group.
 12. Edit safety beyond the paths tested (one CLI principal in X4), or safety of AI-proposed edits in general.
 13. A privacy guarantee, or that no data leaves the machine, beyond what a run observed.
 14. Tamper-evident provenance, or note-level attribution of who wrote what.
@@ -1128,8 +1132,9 @@ The "400 USD study" is the later study named in the abstract. Technical report S
 
 ## 10. Open tests and the planned 400 USD study
 
-Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study does not include them (Section
-10.3); they stay open for later work under a separate approval.
+Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study does not run these arms or reruns
+(Section 10.3). It scores its own endpoints on realised notes, which touches Section 10.2, item 3 only for its own
+briefs. The tests stay open for later work under a separate approval.
 
 ### 10.1 Arms that did not run
 
@@ -1143,9 +1148,9 @@ blocked.
 
 ### 10.2 Planned reruns and deferred tests
 
-1. Outside the 400 USD study, which does not include them: run the blocked provider arms (direct notes, roles,
-   tool-grounded diagnosis, model comparison) under a separately approved cap, with matched budgets, several runs per
-   cell, pinned model versions and the product's repair limit.
+1. Run the blocked provider arms (direct notes, roles, tool-grounded diagnosis, model comparison) under a separately
+   approved cap. Use matched budgets, several runs per cell, pinned model versions and the product's repair limit. The
+   400 USD study does not include them.
 2. Run the reruns of Table 10 under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
@@ -1156,21 +1161,23 @@ blocked.
 
 ### 10.3 Candidate questions
 
-This subsection is untested hypothesis throughout. The design is chosen but not registered, and no money is committed
-beyond a paid pilot of up to 28 USD. The owner approved a staged plan with two families on one sealed set of fresh
-briefs. F1 (CS-11) compares native basic regeneration (B) with the same generator given declared context (C), at 0 USD;
-its primary endpoint is chosen after a free nine-brief native pilot (A5). F2 (CS-1 with CS-2) is the paid family: scoped
-regeneration under locks (S) against whole-song regeneration (W) and against the same scoped request without locks
-(S-nolock). Its primary family is H2 (S vs W) and H3 (S vs S-nolock), both on the note edits needed to reach an
-acceptable export (E), Holm m = 2. Locked-material preservation (H1, S vs W) is a tested secondary. A paid planner arm D
-for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and D. Funding is staged. A paid pilot runs on
-10 development briefs. Six outcome-blind triggers (T1-T6), sealed before A5, then decide once, by arithmetic and before
-the withheld briefs are opened, between full F2, H2 alone and no F2, and whether D is added. They read cost, technical
-failure, within-arm noise, the lock-refusal rate, brief and engineering readiness, and A5's discordance share, never an
-arm contrast. T1 sets n, within the cap that T5 sets from the sealed brief count: 100-150 briefs when F2 is funded. F1
-keeps its full brief count in every outcome. The candidate register (`candidate-studies.md`) keeps the other questions
-below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in it, and
-endpoints would be measured on realised notes by an independent checker, never on declared metadata.
+The questions in this subsection are untested hypotheses. The design facts below describe a plan; no part of the study
+has run. The design is chosen but not registered. No money is committed. The owner approved a cap of up to 28 USD for a
+paid pilot, to be spent only after budget activation (O17). The owner approved a staged plan with two families on one
+sealed set of fresh briefs. F1 (CS-11) compares engine-only (no model) basic regeneration (B) with the same generator
+given declared context (C), at 0 USD; its primary endpoint is chosen after a free nine-brief engine-only pilot (A5). F2
+(CS-1 with CS-2) is the paid family: scoped regeneration under locks (S) against whole-song regeneration (W) and against
+the same scoped request without locks (S-nolock). Its primary family is H2 (S vs W) and H3 (S vs S-nolock), both on the
+note edits needed to reach an acceptable export (E), Holm m = 2. Locked-material preservation (H1, S vs W) is a tested
+secondary. A paid planner arm D for F1 is held until A5 and never runs unless F2 is funded. The study's arms B, C and D
+are not RC1's arms C and D. Funding is staged. A paid pilot runs on 10 development briefs. Six outcome-blind triggers
+(T1-T6), sealed before A5, give one outcome by arithmetic before the withheld briefs are opened: full F2, H2 alone or no
+F2, with or without D. The owner may accept that outcome or release the money, never widen it. The triggers read cost,
+technical failure, within-arm noise, the lock-refusal rate, brief and engineering readiness, and A5's discordance share,
+never an arm contrast. T1 sets n, within the cap that T5 sets from the sealed brief count: 100-150 briefs when F2 is
+funded. F1 keeps its full brief count in every outcome. The candidate register (`candidate-studies.md`) keeps the other
+questions below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in
+it, and endpoints would be measured on realised notes by an independent checker, never on declared metadata.
 
 | Candidate | Question | Status in the register |
 |---|---|---|
@@ -1184,7 +1191,7 @@ endpoints would be measured on realised notes by an independent checker, never o
 | CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Candidate; 0 USD; must finish before any paid study scores outcomes |
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
-| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if T6 and D's own pilot conditions hold |
+| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if F2 is funded and T6 and D's own pilot conditions hold |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
 choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
@@ -1194,16 +1201,17 @@ per album pair, so 10 albums exceed the cap); any confirmatory design under 60 b
 beside the chosen design; and using any outcome of the study itself to decide whether to fund its paid family. The paid
 family is funded only at n of at least 100.
 
-**What RC1 may inform.** RC1 may inform feasibility and mechanics, never which answer to expect. RC1 cost per cell,
-refusal shares and within-arm test-retest may appear only as labelled sensitivity rows beside the funding triggers and
-the power tables. They never change a trigger verdict and never set n. No contrast between RC1 arms, effect size, p
-value or sign of an effect is read. RC1 had no matched W or S-nolock arm. For planning, a paired two-sided test at α =
-0.025 with power 0.80 needs about 40 briefs for d_z 0.5 and about 111 for d_z 0.3. Under the protocol's central
-assumptions, with ties and no-output cells, both paid primaries are underpowered at any n the cap allows: H2 about 0.26
-at n = 100 and 0.38 at n = 150, H3 about 0.19 and 0.29. A modest share of refused scoped plans can cancel or reverse H2.
-A null result will mean "not distinguishable at this n", never equivalence. The free F1 contrast is limited by how few
-briefs differ between arms, not by money (central power 0.35 at n = 100). RC1 data are never a test set for the 400 USD
-study (Section 9, item 20).
+**What RC1 may inform.** RC1 may inform feasibility and mechanics, never which answer to expect. RC1 cost per cell, the
+share of cells the request guard refused (a cost refusal, not a lock refusal) and within-arm test-retest may appear only
+as labelled sensitivity rows beside the funding triggers and the power tables. They never change a trigger verdict and
+never set n. No contrast between RC1 arms, effect size, p value or sign of an effect is read. RC1 had no matched W or
+S-nolock arm. For planning, a paired two-sided test at α = 0.025 with power 0.80 needs about 40 briefs for d_z 0.5 and
+about 111 for d_z 0.3. Under the protocol's central assumptions, with ties and no-output cells, both paid primaries are
+underpowered at any n the cap allows: H2 about 0.26 at n = 100 and 0.38 at n = 150, H3 about 0.19 and 0.29 (each at
+two-sided α 0.025, the first Holm step). A modest share of refused scoped plans can cancel or reverse H2. A null result
+will mean "not distinguishable at this n", never equivalence. The free F1 contrast is limited by how few briefs differ
+between arms, not by money (central power 0.35 at n = 100, exact McNemar at α 0.05). RC1 data are never a test set for
+the 400 USD study (Section 9, item 20).
 
 ---
 
@@ -1222,16 +1230,17 @@ re-execute the study: run outputs are outside version control and the release ta
 same-machine repeatability. Technical report Section 11 gives the continuous-integration hash agreement, the fixture line-ending hashes, the artifact gaps and the licence classes.
 
 **Planned reproduction order.** The owner fixed the order Windows, then Linux, then macOS. None of the three steps has
-run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows,
-same frozen binaries; deviation item 40): it recomputes every reported RC1 number from the stored outputs
-with the frozen bin-root binaries, at zero paid cost, and requires exact equality; it is a repeatability check, not
-an independent one. Linux Track A (deviation item 38) runs on the same host, same commit, alternate OS and toolchain
-(Linux under WSL2), in three legs (dev fixtures, recomputation from the stored outputs, offline re-execution of the
-RC1 offline entries) under frozen tolerances; it is not independent. macOS A-ind (deviation item 39) is an independent
-host, cross-platform, same project team: the first independent-host leg, not an independent group. It uses an
-unpatched build; a build that needs a platform patch is reported as "not reproduced (platform patch needed)", and its
-cross-architecture tolerances are fixed before any output is produced. Only the macOS leg, once run, bears on the
-single-machine limit (Section 9, item 10); none of the three is an independent-group reproduction (item 11).
+run, and this report states or predicts no outcome for any of them. Step W is a same-host recomputation (Windows, same
+frozen binaries; deviation item 40). It would recompute every reported RC1 number from the stored outputs with the
+frozen bin-root binaries, at zero paid cost, and would require exact equality; it is a repeatability check, not an
+independent one. Linux Track A (deviation item 38) would run on the same host, same commit, alternate OS and toolchain
+(Linux under WSL2), under frozen tolerances; it is not independent. It has three legs: dev fixtures, recomputation from
+the stored outputs, and offline re-execution of the RC1 offline entries. macOS A-ind (deviation item 39) is an
+independent host, cross-platform, same project team: the first independent-host leg, not an independent group. It would
+use an unpatched build; a build that needs a platform patch would be reported as "not reproduced (platform patch
+needed)", and its cross-architecture tolerances are fixed before any output is produced. Only the macOS leg would run on
+a second machine. It changes the build and architecture too, and it does not rerun X1 or X8, so it would not settle the
+single-machine limit of Section 9, item 10. None of the three is an independent-group reproduction (item 11).
 
 ## Ethical considerations
 
