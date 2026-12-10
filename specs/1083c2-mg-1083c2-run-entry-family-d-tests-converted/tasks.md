@@ -9,8 +9,8 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Move Env, PlantOpts, Planted and the helpers they use from tests/r6/runner/runner_harness.cpp into tests/harness/plant_root.h (namespace mgh::plant, inline, unchanged behaviour); runner_harness.cpp includes it
-- [ ] T003 Build through the build token and run `^governance\.r6_` runner cases plus `^evidence\.r7_runner_` through the test token (-j 4); log in evidence/plant-move.txt
+- [X] T002 Move Env, PlantOpts, Planted and the helpers they use from tests/r6/runner/runner_harness.cpp into tests/harness/plant_root.h (namespace mgh::plant, inline, unchanged behaviour); runner_harness.cpp includes it
+- [X] T003 Build through the build token and run `^governance\.r6_` runner cases plus `^evidence\.r7_runner_` through the test token (-j 4); log in evidence/plant-move.txt
 
 ## Phase 3: User Story 1 - run entry (P1)
 
