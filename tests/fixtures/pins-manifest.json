@@ -8,6 +8,16 @@
   ],
   "rules": [
     {
+      "glob": "tests/oracles/stats_methods/contract/*",
+      "class": "input",
+      "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/theory/contract/*",
+      "class": "input",
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -6190,6 +6200,24 @@
       "class": "input",
       "count": 1,
       "why": "MG-1003 spec history citation driver: the all-zero sha256 is a planted wrong record digest written into a copied citation file (the verify negative case), test input only"
+    },
+    {
+      "path": "tests/oracles/stats_methods/contract/manifest.sha256",
+      "class": "input",
+      "count": 32,
+      "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/contract/manifest.sha256",
+      "class": "input",
+      "count": 73,
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/passage.cpp",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1049 (Round 8 F34) theory oracle: the sha256 of the theory definitions files (v1 and v2) that the Python reference reports in its output, reproduced as an input identity (provenance of the definitions read); checked byte for byte by oracle.theory_parity, not an output pin"
     },
     {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",
