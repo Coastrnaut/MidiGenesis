@@ -19,6 +19,9 @@ Pinned: `build_id`, `tool_version`, `platform`, `operation_versions` (map id →
 `{attempt_id, status, code, message, mode, spy: {mock_calls, real_sends}, layers, artifact: {name, bytes, sha256}|null,
 worst: {calls, max_output_bytes, worst_usd: "unpriced"}|null}`.
 Status set: `planned`, `started`, `ok`, `failed`, `timeout`, `child_failed`, `not_run`, `not_sent`, `cancelled`.
+The terminal set is closed by MG-1044 FR-002, which adds `refused`, `provider_error`, `uncertain`, `invalid_export`
+(written by later operations, e.g. MG-1109) and `incomplete` (recovery); `planned` and `started` are journal states,
+not terminal statuses.
 Transitions: planned → started → (ok | failed | timeout | child_failed | cancelled); planned → not_run | not_sent;
 a `started` without a terminal line becomes `failed` (`interrupted`) on resume.
 
