@@ -237,3 +237,61 @@ stays the class register; this file is the caveat register.
 - No register cell, registry entry, protocol, deviation log, fill sheet or report was edited.
 - No value, outcome or effective n was written or predicted.
 - No run folder, holdout path or private repository was opened, listed or searched.
+
+## 6. Carried into fill sheets
+
+Added 2026-12-09 to `rev11-fill-sheets.md`, one sheet per entry, matched by entry id and MG id. Each sheet got a new
+"Disclosures (pre-run)" field holding this register's sentence, caveat codes and direction call with its reason. E10,
+E15 and E59 (rated Yes) also got a new "Interpretation guard (pre-run)" field naming the sensitivity check that must
+agree before the result is read as a direction claim. No outcome field, registered field or existing pre-run declaration
+was changed. The RP-031 and paid-supplement sheets have no row here and were not changed.
+
+| Entry | Field added | Direction call |
+|---|---|---|
+| E01 (MG-772) | Disclosures (pre-run) | No |
+| E02 (MG-783) | Disclosures (pre-run) | Unknown |
+| E03 (MG-784) | Disclosures (pre-run) | Unknown |
+| E04 (MG-770) | Disclosures (pre-run) | Unknown |
+| E05 (MG-771) | Disclosures (pre-run) | No |
+| E06 (MG-775) | Disclosures (pre-run) | No |
+| E07 (MG-774) | Disclosures (pre-run) | No |
+| E08 (MG-773) | Disclosures (pre-run) | No |
+| E09 (MG-780) | Disclosures (pre-run) | No |
+| E10 (MG-781) | Disclosures (pre-run); Interpretation guard (pre-run) | Yes |
+| E11 (MG-782) | Disclosures (pre-run) | No |
+| E13 (MG-778) | Disclosures (pre-run) | No |
+| E14 (MG-777) | Disclosures (pre-run) | No |
+| E15 (MG-779) | Disclosures (pre-run); Interpretation guard (pre-run) | Yes |
+| E17 (MG-785) | Disclosures (pre-run) | Unknown |
+| E26 (MG-825) | Disclosures (pre-run) | No |
+| E29 (MG-787) | Disclosures (pre-run) | Unknown |
+| E31 (MG-788) | Disclosures (pre-run) | No |
+| E32 (MG-792) | Disclosures (pre-run) | No |
+| E34 (MG-793) | Disclosures (pre-run) | No |
+| E35 (MG-794) | Disclosures (pre-run) | No |
+| E36 (MG-797) | Disclosures (pre-run) | No |
+| E39 (MG-822) | Disclosures (pre-run) | No |
+| E41 (MG-798) | Disclosures (pre-run) | Unknown |
+| E42 (MG-799) | Disclosures (pre-run) | No |
+| E43 (MG-800) | Disclosures (pre-run) | No |
+| E44 (MG-801) | Disclosures (pre-run) | Unknown |
+| E46 (MG-802) | Disclosures (pre-run) | No |
+| E47 (MG-803) | Disclosures (pre-run) | No |
+| E48 (MG-804) | Disclosures (pre-run) | No |
+| E49 (MG-805) | Disclosures (pre-run) | No |
+| E50 (MG-806) | Disclosures (pre-run) | No |
+| E51 (MG-808) | Disclosures (pre-run) | Unknown |
+| E52 (MG-809) | Disclosures (pre-run) | Unknown |
+| E56 (MG-811) | Disclosures (pre-run) | Unknown |
+| E57 (MG-812) | Disclosures (pre-run) | Unknown |
+| E58 (MG-813) | Disclosures (pre-run) | Unknown |
+| E59 (MG-815) | Disclosures (pre-run); Interpretation guard (pre-run) | Yes |
+| E60 (MG-816) | Disclosures (pre-run) | No |
+| E63 (MG-817) | Disclosures (pre-run) | No |
+| E64 (MG-818) | Disclosures (pre-run) | Unknown |
+| E65 (MG-819) | Disclosures (pre-run) | No |
+
+Research lead acceptance (2026-12-09, about 20:00 EST, before any RC1 outcome was read). The three interpretation
+guards for E10, E15 and E59 are accepted as written. They are reading rules for the internal paper, not registered
+analyses. If a guard's check is not computed, the entry's primary gets no direction reading. They change no
+registered text.

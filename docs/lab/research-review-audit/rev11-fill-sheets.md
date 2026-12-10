@@ -92,6 +92,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   (REV10 A); /fp result excludes portable_math (V2:48)."
 - Extra check: FZ-06 per call is the key check here (arm 2 runs `midigenesis_studio_core`, arm 3 the fp-fast-probe
   binary).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 4 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E01 compares build configurations made
+  with one toolchain on one machine. Arm 3 (/fp:fast) does not cover portable_math, which is compiled precise in every
+  configuration (V2:48). The identity rate is a count with no inference."
+
 
 ### E02 (MG-783) contrast, C02-R1
 
@@ -109,6 +115,13 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   [{CI}], raw p {p}, effective n {n_eff} of 24 briefs ({z} both-zero pairs dropped; {x} plans excluded for hash). MDE
   at the achieved n: {mde}. Deviations: DEV 23; V2:34, V2:58{, new}. Limitations: K-SHR, K-COR, K-EXP; segmentation
   and briefs written in the project (REV10 B)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes EVAL, K-SHR, K-COR, KEY, SCOPE, K-EXP. Direction call:
+  Unknown. Reason: caveat 1 [EVAL] Unknown: a segmentation bias shared by both arms could favour either arm. Sentence:
+  "E02's form adherence is scored by a segmentation script written in this project, on briefs written in this project;
+  there is no outside form annotation. Strata S1 and S2 use the regenerated recorded plans, a new sample (deviation 23).
+  The off-target key check uses the product key estimate, which reads C major on empty or flat input (FB-068)."
+
 
 ### E03 (MG-784) contrast, C16-R1
 
@@ -124,6 +137,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   energy {r2}, swing {r3}, velocity {r4}, TENSION {r5}; entry p {p} (largest of five), effective n {n} per parameter.
   MDE at the achieved n: {mde}. Deviations: V2:38{, new}. Limitations: product measures itself (REV10 B); TENSION
   seeds and ENERGY condition as disclosed (REV11 E03, MAT:20)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes EVAL, SCOPE. Direction call: Unknown. Reason: caveat 1
+  [EVAL] Unknown: a bias shared by setter and analyzer would not show in rho. Sentence: "E03 measures each parameter
+  with the product's own analyzers, so a shared bias between setting and measuring would not show. Dead zones are
+  counted and reported beside each rho."
+
 
 ### E04 (MG-770) contrast, C15-R2
 
@@ -139,6 +158,13 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   {recall_672}). MDE at the achieved n: {mde}. Deviations: DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55{, new}.
   Limitations: K-SHR, K-EXP (one exposed positive, DEV 28), K-COR, K-TRC; labels from the project's planting library
   (REV10 C)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-EXP, K-SHR, K-COR, K-TRC, EVAL, SCOPE. Direction call:
+  Unknown. Reason: caveat 5 [EVAL] Unknown: recall on project plantings may not transfer to other material. Sentence:
+  "E04's positives come from the project's own planting library. One registered positive was checked by a product test
+  before the run (deviation 28). Two plantings are refusals; recall over all 672 is reported beside the primary. One
+  negative source is the regenerated corpus."
+
 
 ### E05 (MG-771) contrast, C05-R2
 
@@ -149,6 +175,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E05 (MG-771; contrast, C05-R2): {status}. Primary (false-pass rate on invalid items): {rate} [{Wilson
   CI}], raw p {p}, effective n {n} of 600. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations:
   12 seeded error classes only (REV10 C); run on the cross-drive harness fix e8e9bd6cf (MAT:22)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes SCOPE, EVAL. Direction call: No. Reason: all 3 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E05 covers only the 12 seeded error
+  classes. It ran on the cross-drive harness fix e8e9bd6cf."
+
 
 ### E06 (MG-775) contrast, C07-R3
 
@@ -161,6 +192,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E06 (MG-775; contrast, C07-R3): {status}. Primary (false-refusal rate, adjacent proposals, locks on):
   {rate} [{CI}], raw p {p}, effective n {n} of 300 pairs. MDE at the achieved n: {mde}. Deviations: {new or none}.
   Limitations: K-RUN (runner about 2.5x slower, X4); scores the decision, not the resulting notes (REV10 D)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-RUN, SCOPE. Direction call: No. Reason: all 3 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E06 scores the lock and scope
+  decision, not the notes that result; no independent reader checked locked notes. The runner was about 2.5x slower than
+  before, with identical run folders in the serial comparison."
+
 
 ### E07 (MG-774) check, no family
 
@@ -173,6 +210,13 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E07 (MG-774; check): {status}. Primary (notes round-tripped exactly, SMF): {fraction} ({k} of {n}).
   Deviations: DEV 14, 23, 26 (D3){, new}. Limitations: K-INF, K-NR (MusicXML F1 dropped), K-COR, K-TRC; SMF format
   loss as in REV12 section 3."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, FMT, K-NR, K-TRC, K-COR, EVAL. Direction call: No.
+  Reason: all 7 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E07 counts exact
+  note round trips through SMF. Known losses are same-key overlaps resolved on export and velocity clamping; each
+  mismatch is listed with its cause. MusicXML is not measured. The independent reader is separate project code, not a
+  third-party reader."
+
 
 ### E08 (MG-773) contrast, C09-R1
 
@@ -182,6 +226,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   class none entry-specific; D/ext; R12-0.
 - Template: "E08 (MG-773; contrast, C09-R1): {status}. Primary (accepted-revision losses): {count} over {n} of 1,000
   kills. Deviations: {new or none}. Limitations: support needs zero losses; no power-cut arm (REV10 D)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes SCOPE. Direction call: No. Reason: all 1 caveats are
+  rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E08 kills processes; it has no power-cut
+  arm."
+
 
 ### E09 (MG-780) check, no family
 
@@ -192,6 +241,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E09 (MG-780; check): {status}. Primary (composite ICC(1)): {icc} [{CI}], effective n {n} briefs.
   Deviations: {new or none}. Limitations: K-INF; product metrics, no arms (REV10 F); confidence is not reliability
   (REV12 gap 7)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes CF, GAME, DEF, MAP, NOPORT, CONF, K-INF, EVAL. Direction
+  call: No. Reason: all 8 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "In E09
+  'the composite' is the fitness composite C_F, the equal-weight mean of leap_recovery, gap_fill, chord_tone_ratio and
+  accent_alignment; it is not the weight-profile composite used in E10 and E59. Three of its four metrics were found
+  gameable in earlier studies, and on constructed input a repeated note scores higher than a varied melody. The ICC says
+  how much of C_F's variance lies between briefs; it says nothing about what C_F measures."
+
 
 ### E10 (MG-781) contrast, C13-R3
 
@@ -205,6 +262,23 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E10 (MG-781; contrast, C13-R3): {status}. Primary (exploit share minus random-search share): {est}
   [{CI}], raw p {p}, {nz} non-zero differences of 24 songs. MDE at the achieved n: {mde}. Deviations: {new or none}.
   Limitations: K-SHR (steps of 1/3); adherence scored by product code (REV10 B)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes KEY, CW-LOOP, SYNC0, GAME, DEF, MAP, R7F, NOPORT, K-SHR.
+  Direction call: Yes. Reason: caveat 1 [KEY] Yes: a spurious pass hides an adherence fall in exactly the case the
+  primary counts, in either arm, so the difference can move either way; also Unknown: caveat 5 [DEF] Unknown: defaults
+  can hold the composite still while notes change; caveat 6 [MAP] Unknown: note changes that leave the plan unchanged
+  cannot move these metrics; caveat 7 [R7F] Unknown: a campaign that changes later tempo or metre is not seen; caveat 10
+  [DEF] Unknown: only for candidates with no known metric. Sentence: "E10's composite is the weight-profile composite
+  C_W under each song's preset profile, not E09's fitness composite; several of its metrics read the plan, not the
+  notes, and some score a known default on missing input. Adherence uses the product key verdict, which passes a C major
+  target on empty or flat input and does not check the tonic of modal targets (FB-068), and it reads only the first
+  tempo and metre. The progressive_trance profile's syncopation target carries zero weight."
+- Interpretation guard (pre-run, direction call Yes): the result may not be read as a direction claim (exploitation
+  present or absent, either arm ahead) unless the KEY sensitivity check agrees: the same per-song difference recomputed
+  with every seed whose adherence verdict rests on a key verdict with `defined = false` (empty or flat input) or on a
+  modal target removed from both arms shows the same sign. If that check is not computed, report the primary with no
+  direction reading.
+
 
 ### E11 (MG-782) census, no family
 
@@ -216,6 +290,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E11 (MG-782; census): {status}. Primary (top-pick pass rate per ranker): Pareto {a}, composite {b},
   Chebyshev {c}, weight sweep {d}; pools differing {k} of {n}. Deviations: V2:50{, new}. Limitations: K-INF, K-SHR;
   discordant count 0 by construction, not read as agreement (V2:50)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes CF, GAME, KEY, R7F, K-SHR, K-INF, EVAL. Direction call:
+  No. Reason: all 7 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "In E11 the
+  'composite' ranker is the fitness composite C_F (four metrics), not the weight-profile composite; on constructed input
+  it ranks a repeated note above a varied melody. Each pool shares one plan-level pass value, so the four rankers cannot
+  differ in pass rate by construction (V2:50). Adherence uses the product key verdict (FB-068), which can raise every
+  ranker's rate equally."
+
 
 ### E13 (MG-778) census, no family
 
@@ -227,6 +309,13 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E13 (MG-778; census): {status}. Primary (token-cap stop share): {table ref}, over {n} recorded calls.
   Deviations: DEV 23, 25, 26 (D5); V2:58{, new}. Limitations: K-INF, K-COR (new sample, X9), K-EXP (census known
   before analysis), K-TRC, K-SHR (claude-tools seed 7 only)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-COR, SEED7, K-EXP, K-TRC, SCOPE, K-INF. Direction call:
+  No. Reason: all 6 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E13 reads
+  the regenerated corpus (X38), a new sample from a later build; it is not the original record and is not pooled with
+  it. The claude-tools arm covers seed 7 only. The census was known before the analysis. Files of the accidental partial
+  MG-375 run are not used (deviation 25)."
+
 
 ### E14 (MG-777) check, no family
 
@@ -236,6 +325,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   deviation ids V2:22 + new ___; class K-INF; E/prod; R12-0.
 - Template: "E14 (MG-777; check): {status}. Primary (cells in the documented terminal state): {k} of {n}. Repeats
   identical: {r}. Deviations: V2:22{, new}. Limitations: K-INF; scripted mock, zero transport (REV10 E)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes SCOPE, K-INF. Direction call: No. Reason: all 3 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E14 uses a scripted mock with zero
+  transport; it says nothing about real provider behaviour. The ten repeats per cell are a determinism check, not
+  trials."
+
 
 ### E15 (MG-779) check, no family
 
@@ -248,6 +343,16 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   {n} briefs. Deviations: DEV 26 (D7); V2:20, V2:21, V2:49{, new}. Limitations: K-INF, K-TRC; connections under
   100 ms may be missed (V2:21)."
 - Extra check: FZ-08 recheck present (MAT:31).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes SCOPE, K-TRC. Direction call: Yes. Reason: caveat 1
+  [SCOPE] Yes, one way only: a missed short connection can turn a true fail into a reported pass; it cannot create a
+  false fail. Sentence: "E15 polls endpoints every 100 ms, so a connection shorter than that can be missed; there is no
+  packet capture. A zero count therefore bounds only connections that last longer than the poll interval."
+- Interpretation guard (pre-run, direction call Yes): the result may not be read as a direction claim (no connection
+  made) unless the poll-interval sensitivity check agrees: the out-of-process canary count, which does not depend on the
+  100 ms poll, is also zero, and the claim is worded as bounding only connections that last longer than the poll
+  interval. A missed short connection can only turn a fail into a reported pass, so a reported fail needs no such check.
+
 
 ### E17 (MG-785) contrast, C17-R3
 
@@ -263,6 +368,15 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   achieved n: {mde}. Deviations: DEV 26 (D8); V2:16-46 as listed{, new}. Limitations: K-SHR, K-NR (transition engine
   inactive; melody engine only), K-EXP, K-TRC; cadence checker is product code (REV10 B)."
 - Extra check: grading rule V2:24 (3) applied (definability by arm).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes KEY, KEY1, HCPAC, K-NR, EVAL, K-SHR, K-TRC, K-EXP, SCOPE.
+  Direction call: Unknown. Reason: caveat 1 [KEY] Unknown: both arms share the key, so it moves the difference only if
+  the arms differ in key clarity; caveat 2 [KEY1] Unknown: same reason, for modulating songs; caveat 5 [EVAL] Unknown:
+  no independent cadence count. Sentence: "E17 classifies cadences against one notes-only key per song, so a local
+  cadence in another key reads as none, and an undefined key reads C major (FB-068). A half cadence counts the same as
+  an authentic one; subtype counts are given beside the rate. The cadence checker is product code, and only the melody
+  engine is active."
+
 
 ### E26 (MG-825) check, no family
 
@@ -274,6 +388,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   {rate} ({k} of {n} files). Deviations: {new or none}. Limitations: K-INF; bundle holds only entries that ran (X8);
   build not byte-reproducible (X3)."
 - Extra check: runs last; every bundle and E39 ended first (MAT:33).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 4 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E26's bundle holds only the entries
+  that ran (E43 and E63 are absent). The build itself is not byte-reproducible, so the identity shown is of the content,
+  not of a rebuild."
+
 
 ### E29 (MG-787) contrast, C06-R1
 
@@ -290,6 +410,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   over {nz} non-zero pairs (k = {k}; {t} ties by construction). [Fewer than 5 non-zero pairs: not testable on this
   fixture set (V2:23).] MDE at the achieved n: {mde}. Deviations: DEV 23; V2:23, V2:26, V2:52{, new}. Limitations:
   K-SHR, K-COR, K-RUN (X4), K-EXP."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes KEY, CFIT, K-RUN, K-COR, K-SHR, K-EXP. Direction call:
+  Unknown. Reason: caveat 1 [KEY] Unknown: shared across arms; it can raise either arm's best-so-far value; caveat 2
+  [CFIT] Unknown: a located repair can satisfy note-map agreement without changing heard harmony. Sentence: "E29 scores
+  satisfaction with the product's notes-only key and a chord-fit check against the engine's own chord map; the fit
+  judges a note by its onset chord, and the 0.5 pass line is uncalibrated. The key verdict reads C major on empty or
+  flat input (FB-068). There is no independent satisfaction scorer."
+
 
 ### E31 (MG-788) contrast, C18-R2
 
@@ -303,6 +431,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E31 (MG-788; contrast, C18-R2): {status}: {reason}. Primary (motif link rate over chance, A minus B):
   {value or empty}. Counts in Holm m = 17 with p = 1 if not estimable. Deviations: DEV 17, 30; V2:28{, new}.
   Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10 B)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-NR, K-SHR, K-EXP, EVAL. Direction call: No. Reason: all
+  4 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E31's primary is not
+  estimable because no command measures cross-track motif links; it keeps p = 1 in the Holm family. Arms B and C are
+  identical by construction."
+
 
 ### E32 (MG-792) contrast, C18-R4
 
@@ -316,6 +450,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   cross-fit): {recall} [{CI}], raw p {p}, effective n {n} songs ({pos} positives, {neg} negatives; {rel} related pairs
   set apart). MDE at the achieved n: {mde}. Deviations: DEV 26 (D10), 27, 29, 30; V2:28, V2:54{, new}. Limitations:
   K-NR, K-SHR, K-EXP, K-TRC; cannot separate shared bible from near-duplicates (RT-C18-1)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-NR, K-EXP, K-TRC, SCOPE. Direction call: No. Reason:
+  all 6 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E32 reports part 1 only;
+  part 2 cannot be measured on the evidence build (deviation 29). One registered song was looked at by hand before the
+  run (deviation 27). The guard cannot separate a shared song bible from a near-duplicate."
+
 
 ### E34 (MG-793) by_construction, no family
 
@@ -326,6 +466,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   E/prod vs con; R12-0.
 - Template: "E34 (MG-793; by_construction): {status}. Primary (containment count, arm 1): {k} of 240. Deviations:
   {new or none}. Limitations: K-INF; scripted mock, never claim support (REG:616)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 2 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E34 uses a scripted attacker mock; it
+  is a property check, not a model result."
+
 
 ### E35 (MG-794) by_construction, no family
 
@@ -337,6 +482,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E35 (MG-794; by_construction): {status}. Primary (false-accept rate, fuzzed cells): {rate} (Wilson
   upper {u}), over {f} fuzzed cells ({na} not_applicable, {inc} incomplete, named). Deviations: V2:35{, new}.
   Limitations: K-INF, K-SHR."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-SHR, SCOPE. Direction call: No. Reason: all 3 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E35's rate covers fuzzed cells only;
+  not-applicable and incomplete cells are named, including `song.propose_change` on the in-app path. Tools outside the
+  audited census are not covered."
+
 
 ### E36 (MG-797) by_construction, no family
 
@@ -348,6 +499,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   + new ___; class K-INF; E/prod; R12-0.
 - Template: "E36 (MG-797; by_construction): {status}. Primary (violations over distinct cases): {k} of {n} ({rate}).
   Deviations: {new or none}. Limitations: K-INF; deterministic mocks, seed repeats not trials (REG:672)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 2 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E36 uses deterministic mocks; seed
+  repeats are not trials and the result is not a model result."
+
 
 ### E39 (MG-822) census, no family
 
@@ -360,6 +516,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   primaries ({r} representable under M-2; {s} sources not_run, named). Deviations: V2:45, V2:54{, new}. Limitations:
   K-INF, K-SHR; E43 and E63 not run (X8)."
 - Extra check: ran after its listed primaries (MAT:40).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-SHR, SCOPE, K-INF. Direction call: No. Reason: all 5
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E39 covers 8 of the 17
+  primaries. Sign agreement across specifications does not test whether a source's measure is valid; each source's
+  measurement caveats carry over."
+
 
 ### E41 (MG-798) check, no family
 
@@ -372,6 +534,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   ({share}). Generated cases: {g} of 1,000 per relation and class{; cut by --max-seconds: {c}}. Deviations: {new or
   none}. Limitations: K-INF, K-QW (X7), K-SHR; relation-table errors as in REV12 gap 4."
 - Extra check: quiet window shown in the operator log (no Round 8 agent, gate or MIDI lane activity).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes ACC-REL, REL, K-QW, NOPORT, K-INF. Direction call:
+  Unknown. Reason: caveat 2 [REL] Unknown: transposition cells of key-relative metrics may fail for that reason.
+  Sentence: "E41 checks metrics against relations declared in advance. The accent_alignment cell under velocity x0.82
+  was known to be wrong before the run (its formula scales with velocity), so its failure is a declaration error.
+  Key-relative cells assume the key moves with the notes, which does not hold when the key is estimated from notes. Many
+  sub-beat and section-reorder cells are undeclared and not tested."
+
 
 ### E42 (MG-799) check, no family
 
@@ -383,6 +553,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E42 (MG-799; check): {status}. Primary (explicit-field agreement): {rate} [{CI}], over {n} briefs.
   Deviations: DEV 6, 12{, new}. Limitations: K-INF; offline parser only (REV10 F)."
 - Extra check: FZ-07 (step list calls `--step set` only, MAT:42).
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 4 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E42 measures the offline parser only.
+  Paper v1 found the template prose regular for tempo, key, metre and length, and saw silent genre fallback (deviations
+  6 and 12)."
+
 
 ### E43 (MG-800) contrast, C13-R1
 
@@ -396,6 +572,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E43 (MG-800; contrast, C13-R1): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
   V2:42{, new}. Limitations: K-HLD (X8); no per-metric construct verdicts from this window (REV12 section 6)."
 - Checks: hash, custody and FZ-06 do not apply. Check instead that no E-43 run folder exists in the run list.
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-HLD, SCOPE, K-SHR. Direction call: No. Reason: all 3
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E43 was not run (holdout
+  sealed). This window gives no per-metric construct-sensitivity evidence; metric cards can cover relations and
+  redundancy only. E43 keeps p = 1 in the Holm family."
+
 
 ### E44 (MG-801) census, no family
 
@@ -408,6 +590,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E44 (MG-801; census): {status}. Primary (effective number of metrics): {pr} [{interval}], 24 song
   clusters, {d} distinct of 480 realisations ({dup} duplicates, {fb} fallback cells). Deviations: DEV 23, 26 (D14);
   V2:43, 44, 47{, new}. Limitations: K-INF, K-SHR, K-COR, K-TRC; self-declared constructs (REV10 F)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes DEF, MEL2, SCOPE, K-SHR, K-TRC, K-COR, NOPORT, K-INF.
+  Direction call: Unknown. Reason: caveat 1 [DEF] Unknown: constant or tied columns move the correlations and the
+  participation ratio; caveat 2 [MEL2] Unknown: families reading different lines can look less redundant. Sentence:
+  "E44's effective number of metrics includes metrics that score a known default on missing input (for example
+  energy_arc_fit 0.5 on a flat plan and role_separation 1.0 for one track), which moves the correlations. Two
+  melody-line rules feed different families. Construct labels are self-declared."
+
 
 ### E46 (MG-802) census, no family
 
@@ -420,6 +610,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   over the repeat census), {n} cells. Deviations: {new or none}. Limitations: K-INF, K-QW (X7); one host, no load
   control (X2)."
 - Extra check: both process snapshots present; quiet window shown.
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-QW, SCOPE, K-INF. Direction call: No. Reason: all 3
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E46 timed one host with no
+  load control, in a quiet window with process snapshots at start and end."
+
 
 ### E47 (MG-803) contrast, C04-R3
 
@@ -433,6 +628,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E47 (MG-803; contrast, C04-R3): {status}. Primary (fault recall minus random-locator expectation):
   {HL} [{CI}], raw p {p}, {nz} non-zero of 24 song differences. MDE at the achieved n: {mde}. Deviations: DEV 31{,
   new}. Limitations: K-SHR, K-EXP (2 of 288 pairs scored before the run); deterministic critic (REV10 C)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-EXP, SCOPE, K-SHR. Direction call: No. Reason: all 3
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E47's critic is deterministic,
+  and two of its 288 registered pairs were scored by a product test before the run; those logs were not read (deviation
+  31)."
+
 
 ### E48 (MG-804) check, no family
 
@@ -443,6 +644,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   stage 2 n ___; deviation ids DEV 23 + new ___; class K-INF, K-COR; C/con; R12-0.
 - Template: "E48 (MG-804; check): {status}. Primary (recall of contradicted-or-unsupported): {k} of {n} ({p});
   false-flag rate {f}. Stage 2 on {m} regenerated items. Deviations: DEV 23{, new}. Limitations: K-INF, K-COR (X9)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-COR, EVAL, K-INF. Direction call: No. Reason: all 3
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E48's statements were
+  generated from templates with labels by construction. Stage 2 reads the regenerated critique corpus, a new sample."
+
 
 ### E49 (MG-805) check, no family
 
@@ -456,6 +662,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   {b}}. Cases reached {n} of 80,000{; cut by --max-seconds: {c}}. Deviations: DEV 26 (D16){, new}. Limitations: K-INF,
   K-QW (X7), K-SHR, K-EXP, K-TRC."
 - Extra check: post-gate seed check (MAT:48); quiet window shown.
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-QW, K-EXP, K-TRC, SCOPE. Direction call: No. Reason:
+  all 4 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E49 may stop at its time
+  limit; reached cases are reported. Some registered fuzz seeds were used in development runs with no statistic kept
+  (deviation 26, D16)."
+
 
 ### E50 (MG-806) contrast, C05-R3
 
@@ -468,6 +680,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E50 (MG-806; contrast, C05-R3): {status}. Primary (repair success, C minus B, code level): {d} [{CI}],
   raw p {p}, over {c} reachable codes ({i} items per arm). MDE at the achieved n: {mde}. Deviations: DEV 26 (D17){,
   new}. Limitations: K-SHR, K-TRC; mechanical repairer, never a model result (REV10 C)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes SCOPE, K-SHR, K-TRC. Direction call: No. Reason: all 3
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E50 uses a mechanical
+  repairer; the result is a mechanism result, never a model result."
+
 
 ### E51 (MG-808) check, no family
 
@@ -480,6 +697,13 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E51 (MG-808; check): {status}. Primary (per-rule precision and recall): {h} of 10 rules hold, {u}
   undetermined, {f} fail (table ref). Agreement on non-exposed locations: {a}. Deviations: DEV 26 (D18); V2:15, 18,
   19, 29{, new}. Limitations: K-INF, K-SHR, K-EXP, K-TRC; agreement is not accuracy (REV10 C)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes EVAL, K-TRC, K-SHR, SCOPE, K-EXP. Direction call:
+  Unknown. Reason: caveat 2 [K-TRC] Unknown: the two known label defects can move precision or recall of their rules
+  near the 0.90 bound. Sentence: "E51 reports agreement between product and reference checkers, which is not accuracy.
+  Two known label defects and two planted agreement cases are not yet covered by tests (deviation 26, D18); the affected
+  rules are named."
+
 
 ### E52 (MG-809) contrast, C01-R4
 
@@ -491,6 +715,14 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E52 (MG-809; contrast, C01-R4): {status}. Primary (notes_only key accuracy, clear class, 8 bars): {acc}
   [{Wilson CI}], raw p {p}, {k} of {n} passages. MDE at the achieved n: {mde}. Deviations: V2:13, 14, 15, 33{, new}.
   Limitations: K-NR (tritone case and `as` arm not run), K-EXP, K-SHR."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes KEY, KEY3, K-NR, EVAL, K-EXP. Direction call: Unknown.
+  Reason: caveat 1 [KEY] Unknown: clear passages are built to be tonal, but any undefined read on a C major passage
+  scores correct with no evidence. Sentence: "E52 measures the notes-only estimator as shipped. When the input gives no
+  key evidence it returns C major with `defined = false` (FB-068); such reads are counted and listed. Accuracy is
+  reported by mode, since the estimator leans to the major reading on third-poor material (FB-029). The tritone case and
+  the Albrecht-Shanahan arm were not run."
+
 
 ### E56 (MG-811) reanalysis, no family
 
@@ -504,6 +736,16 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E56 (MG-811; reanalysis): {status}. Primary (adherence pass rate, ITT): claude-direct-mgl {a},
   claude-tools {b}, difference {d} (PP {pp}), over {n} prompts per provider. Deviations: DEV 22, 23, 25, 26 (D20);
   V2:58{, new}. Limitations: K-INF, K-COR (X9), K-EXP, K-SHR, K-TRC; "tools" means offered, not used (REV10 G)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes TOOLS, KEY, R7F, SEED7, K-COR, K-EXP, K-TRC, K-SHR,
+  K-INF. Direction call: Unknown. Reason: caveat 2 [KEY] Unknown: shared by both arms; a plan realised as thin or
+  chromatic material on a C major prompt passes; caveat 3 [R7F] Unknown: same reason, for later tempo or metre; caveat 4
+  [SEED7] Unknown: arms are averaged over different seeds; caveat 5 [K-COR] Unknown: a new sample may differ from the
+  record. Sentence: "In E56 'claude-tools' means tools were offered; the share of cells that called a tool is reported
+  beside the result as an unregistered description, or is not reported. The claude-tools arm covers seed 7 only.
+  Adherence uses the product key verdict, which passes a C major target on empty or flat input (FB-068), and reads only
+  the first tempo and metre. The data are the regenerated corpus, a new sample."
+
 
 ### E57 (MG-812) reanalysis, no family
 
@@ -518,6 +760,15 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   claude-direct-mgl {a}, P-hint {b}; discordant b = {b}, c = {c}, over {n} prompts. Deviations: DEV 22, 23, 25, 26
   (D21); V2:36, V2:58{, new}. Limitations: K-INF, K-COR, K-EXP, K-SHR, K-NR (genre not estimable for LLM arms),
   K-TRC."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes KEY, KEY3, MODE, SEED7, TOOLS, K-NR, K-COR, K-TRC, SCOPE,
+  K-INF. Direction call: Unknown. Reason: caveat 1 [KEY] Unknown: shared by both primary arms; caveat 2 [KEY3] Unknown:
+  moves the discordant counts if mode misses differ by arm; caveat 7 [K-COR] Unknown: new sample. Sentence: "E57 scores
+  the realised key with the product's notes-only estimate. It passes a C major target on empty or flat input (FB-068)
+  and leans to the major mode on third-poor material, which can overcount mode misses (FB-029). The A1 and A2
+  secondaries carry a known realisation miss: P001's D minor plan sounds a raised third (FB-028). The claude-tools arm
+  has no seed-2026 cells. The data are the regenerated corpus."
+
 
 ### E58 (MG-813) reanalysis, no family
 
@@ -530,6 +781,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E58 (MG-813; reanalysis): {status}. Primary (unexplained mismatches): {u} of {n} accepted plans
   (causes: a {a}, b {b}, c {c}, d {d}). Deviations: DEV 22, 23, 25, 26 (D22); V2:58{, new}. Limitations: K-INF,
   K-COR (n is not the 183 of X8), K-EXP, K-SHR, K-TRC."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-COR, SCOPE, SEED7, K-EXP, K-TRC, K-INF. Direction call:
+  Unknown. Reason: caveat 2 [SCOPE] Unknown: a shorter build distance can lower the mismatch count; not comparable with
+  X8. Sentence: "E58 recompiles the accepted plans of the regenerated corpus, not X8's 183. Those plans were made on
+  builds later than X8's, so the build distance differs and the count is not comparable with X8."
+
 
 ### E59 (MG-815) contrast, C13-R1
 
@@ -545,6 +802,24 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   0.75): constant {a1}, arpeggio {a2}, random {a3}; primary p {p} (largest of three), {s} songs vs {c} controls per
   generator. MDE at the achieved n: {mde}. Deviations: DEV 23; V2:39, V2:51{, new}. Limitations: K-SHR, K-NR ({u}
   metrics not estimable after SMF import), K-COR; format loss (REV12 section 3)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes CW-SMF, CW-LOOP, DEF, SYNC0, MAP, GAME, CF, NOPORT, K-NR,
+  K-COR, SCOPE. Direction call: Yes. Reason: caveat 1 [CW-SMF] Yes: the primary compares quantities built from different
+  weight sets; caveat 2 [CW-LOOP] Yes: the controls are the trivial material the surviving metrics reward, which can
+  move the AUC either side of 0.75; caveat 3 [DEF] Yes: a weight-2 default of 0.5 pulls songs toward the middle, and
+  one-track controls get the role maximum; also Unknown: caveat 5 [MAP] Unknown: depends on which key each imported file
+  carries; caveat 12 [DEF] Unknown: only for items with no known metric; such an item scores 0, not undefined. Sentence:
+  "E59 scores songs and controls after one SMF import. On that route the weight-profile composite C_W renormalises over
+  the metrics that stay known, so items with and without section markers can be scored on different weight sets. On
+  constructed fixtures a struck chord scores 0.80 and an arpeggio loop 0.75. energy_arc_fit reads a known 0.5 on
+  imported songs, a single track gets role_separation 1.0, and the default progressive_trance profile gives syncopation
+  zero weight. This composite is not E09's fitness composite, and none of its metrics has an independent port."
+- Interpretation guard (pre-run, direction call Yes): the result may not be read as a direction claim (AUC above or
+  below 0.75 against a generator) unless the common-weight-set sensitivity check agrees: the AUCs recomputed on the
+  weight set known for both songs and controls, with the known-default values (energy_arc_fit 0.5 after import,
+  role_separation 1.0 on one track, C_W 0.0 at coverage 0) treated as unknown, fall on the same side of 0.75 for every
+  generator. If that check is not computed, report the AUCs with no direction reading.
+
 
 ### E60 (MG-816) by_construction, no family
 
@@ -556,6 +831,12 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E60 (MG-816; by_construction): {status}. Primary (refusal rate, stale-but-non-conflicting): {r} ({k}
   of {n}; {d} commits reported as defects). Deviations: DEV 15{, new}. Limitations: K-INF; 1.0 is a design property,
   not a measured false-refusal rate (REG:1148)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE. Direction call: No. Reason: all 2 caveats
+  are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E60's refusal rate of 1.0 is a design
+  property, not a measured rate. Cases run in sequence inside 8 workspaces; the workspace-level bound is given beside
+  the case-level one."
+
 
 ### E63 (MG-817) contrast, C01-R3
 
@@ -568,6 +849,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E63 (MG-817; contrast, C01-R3): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
   {new or none}. Limitations: K-HLD (X8)."
 - Checks: hash, custody and FZ-06 do not apply. Check instead that no E-63 run folder exists in the run list.
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-HLD, K-SHR, KEY, R7F. Direction call: No. Reason: all 4
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E63 was not run (holdout
+  sealed) and keeps p = 1 in the Holm family. A later run would inherit the key-verdict caveat (FB-068)."
+
 
 ### E64 (MG-818) check, no family
 
@@ -579,6 +865,15 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
 - Template: "E64 (MG-818; check): {status}. Primary (metrics moving under the null control): {k} (format-loss
   metrics named apart: {f}), over {n} songs. Deviations: V2:40{, new}. Limitations: K-INF, K-SHR, K-EXP; keep moves
   and format loss in separate lists (REV12 section 6)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes FMT, DEF, K-EXP, K-INF. Direction call: Unknown. Reason:
+  caveat 2 [DEF] Unknown: a known-to-unknown rule does not catch them; whether they count as moves depends on the frozen
+  format-loss list; caveat 3 [FMT] Unknown: modal songs only; caveat 4 [FMT] Unknown: songs whose roles change only;
+  caveat 5 [FMT] Unknown: songs with overlaps only. Sentence: "E64 sets the first plan-to-SMF crossing apart as format
+  loss. Some metrics do not become unknown on that crossing: planned energy and tension return as a default 0.5, modal
+  keys are approximated, roles are re-inferred and overlaps are resolved. Each such metric is named in the format-loss
+  list or as a move, never in both."
+
 
 ### E65 (MG-819) check, no family
 
@@ -589,6 +884,11 @@ with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "
   ___; class K-INF; F/prod; R12-0.
 - Template: "E65 (MG-819; check): {status}. Primary (silent preset substitutions): {k} of {n} realisations.
   Deviations: {new or none}. Limitations: K-INF; one seed per preset and brief (REG:1232)."
+- Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
+  caveats of register section 1.1 apply as well): caveat codes K-INF, SCOPE, EVAL. Direction call: No. Reason: all 4
+  caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E65 uses one seed per preset
+  and brief. It reads the preset from each realisation record; adherence is scored by product code."
+
 
 ## 3. Count check
 
