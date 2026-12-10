@@ -34,3 +34,10 @@ add_test(NAME build.ci_signal_policy
          COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_ci_signal_policy"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ci_signal_policy_test.cmake")
 set_tests_properties(build.ci_signal_policy PROPERTIES PASS_REGULAR_EXPRESSION "ci_signal_policy: OK" TIMEOUT 120)
+# MG-1012 (Round 8 F27-B): release-folder manifest tool (cmake/repro_manifest.cmake) on planted folders, the committed
+# bin-root manifest and the reproducible-paths option's source declaration
+# (specs/1012-mg-1012-byte-equal-release-folder-manifest/contracts/repro-manifest.md). Never reads out/r6-evidence.
+add_test(NAME build.repro_manifest
+         COMMAND ${CMAKE_COMMAND} "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_repro_manifest"
+                 -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/repro_manifest_test.cmake")
+set_tests_properties(build.repro_manifest PROPERTIES PASS_REGULAR_EXPRESSION "repro_manifest_test: OK" TIMEOUT 300)
