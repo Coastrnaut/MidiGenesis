@@ -1,0 +1,2 @@
+# Allowed validity differences between the product reader and the MG-1037 oracle: <fixture> <reason>.
+planted/corrupt_data_after_eot.mid the product stops reading a track at End Of Track and skips to the chunk end (SMF 1.0 readers ignore trailing bytes of a chunk), the oracle refuses them

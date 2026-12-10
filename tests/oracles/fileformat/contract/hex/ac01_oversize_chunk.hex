@@ -1,0 +1,4 @@
+# MG-1037 R8F11-AC01 negative: declared length 0xFFFFFFF0 with 4 bytes present; refused from the length alone.
+4D 54 68 64 00 00 00 06 00 01 00 01 01 E0                   # [0] MThd
+4D 54 72 6B FF FF FF F0                                     # [14] MTrk, declared length 4294967280
+00 FF 2F 00

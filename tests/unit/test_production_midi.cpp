@@ -295,7 +295,7 @@ private slots:
         QCOMPARE(entries, 1);  // no staging folder left behind
         auto meta = Json::parse(readFile(dir / "stems.json")).value();
         QCOMPARE(meta["format"].asString(), std::string("mg.stems"));
-        QCOMPARE(meta["version"].asInt(), std::int64_t(2));  // SMF export version 2 (owner 2026-12-01: "Fix both, versioned")
+        QCOMPARE(meta["version"].asInt(), std::int64_t(3));  // 2: SMF export version 2 (owner 2026-12-01: "Fix both, versioned"); 3: MG-1040 clips array
         QCOMPARE(meta["ppq"].asInt(), std::int64_t(480));
         QCOMPARE(meta["end_tick"].asInt(), std::int64_t(7680));
         QCOMPARE(meta["bars"].asInt(), std::int64_t(4));

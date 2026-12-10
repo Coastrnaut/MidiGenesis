@@ -17,7 +17,7 @@
 #include <set>
 #include <sstream>
 
-#include "midigenesis/core/hash.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -447,7 +447,7 @@ std::string riskOf(const Pattern& p) {
 int riskRank(const std::string& r) { return r == "high" ? 0 : r == "medium" ? 1 : r == "low" ? 2 : 3; }
 
 std::string digestOf(const Pattern& p) {
-    return mg::sha256Hex(std::string((p.dynamic ? "<dynamic>:" : "")) + p.text).substr(0, 12);
+    return mg::sha256Hex(std::string((p.dynamic ? "<dynamic>:" : "") + p.text)).substr(0, 12);
 }
 
 bool excludedPath(const std::string& rel) {
