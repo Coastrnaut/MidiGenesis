@@ -55,9 +55,9 @@ struct ProviderBudget {
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
     // Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, MIDI-lane 2x2 study; not RC1): the per-request output
-    // token cap of the roles that hold a literal cap (specialists and theorist 400, melody specialist 600). 0 = those
+    // token cap of the roles that hold a literal cap (specialist commentary and theorist 400, melody hooks request 600). 0 = those
     // literals. A value above a role's literal replaces it (and lifts askProvider's ceiling to it); a value at or below
-    // it keeps the literal, so 400 leaves every request byte-identical and the melody specialist keeps 600 unless set
+    // it keeps the literal, so 400 leaves every request byte-identical and the melody hooks request keeps 600 unless set
     // above 600. The coordinator sets it from SessionConfig::roleMaxTokens, bounded by the session's output tokens left.
     int roleMaxTokens = 0;
 };

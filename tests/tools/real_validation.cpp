@@ -65,7 +65,7 @@
 //   bench --mock yes              scripted adapter (tests only): every cell is marked mock and is never a result.
 // Reserve lane, unfrozen build only (owner 2026-12-09 23:09 EST, MIDI-lane 2x2 study; never RC1):
 //   aisong --role-max-tokens N    per-request output tokens of the specialist and theorist roles (400..4096, default
-//            400 = byte-identical requests; the melody specialist keeps 600 unless N > 600).
+//            400 = byte-identical requests; in the session every specialist, the melody one included, asks 400 today).
 //   aisong --role-tool-turns N    provider calls one role's tool loop may make (2..8, default 4; still within the
 //            session's calls and fair share). Both are recorded in result.json, dry-run.json and the checkpoint (a resume
 //            with other values is refused, exit 2, nothing sent); the dry run prices role calls at max(--max-tokens, N).
@@ -2780,8 +2780,8 @@ struct AiSongOptions {
     bool dryRun = false;
     // Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, "Both T1 and T2 (Recommended)"; MIDI-lane 2x2 study,
     // not RC1): --role-max-tokens N (400..4096, default 400: every request byte-identical to the build without it) is the
-    // per-request output token cap of the literal-capped roles (orch::SessionConfig::roleMaxTokens; the melody specialist
-    // keeps 600 unless N is above 600; lead composer and critic unchanged); --role-tool-turns N (2..8, default 4) is
+    // per-request output token cap of the literal-capped roles (orch::SessionConfig::roleMaxTokens; in the aisong session every specialist, melody included, asks
+    // 400 today, the melody hooks request 600 keeps 600 unless N > 600; lead composer and critic unchanged); --role-tool-turns N (2..8, default 4) is
     // RoleToolPolicy::maxTurnsPerRole (still within the coordinator's per-session calls and fair share).
     int roleMaxTokens = 400;
     int roleToolTurns = orch::kDefaultRoleToolTurns;

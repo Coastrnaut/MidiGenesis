@@ -121,9 +121,17 @@ Run runSession(const std::vector<std::string>& roles, int roleMaxTokens, std::sh
     Coordinator coord(*st.state, cfg);
     coord.run();
     Run r;
+    if (rec.seen.empty()) {  // diagnostics for a session that consulted nobody
+        std::printf("note: no request sent; error '%s'\n", coord.error().c_str());
+        for (const auto& e : coord.log().entries()) std::printf("  log %s %s: %s\n", e.role.c_str(), e.event.c_str(), e.message.c_str());
+    }
     for (const auto& q : rec.seen) {
         r.hashes.push_back(ai::requestHash(q));
-        if (!r.maxTok.count(q.role)) r.maxTok[q.role] = q.maxTokens;
+        // The specialists' commentary requests carry no role label: name them by their system prompt.
+        std::string who = q.role;
+        if (who.empty() && q.system.rfind("You are the Bass specialist", 0) == 0) who = "bass_specialist";
+        if (who.empty() && q.system.rfind("You are the Melody specialist", 0) == 0) who = "melody_specialist";
+        if (!r.maxTok.count(who)) r.maxTok[who] = q.maxTokens;
     }
     for (const auto& e : coord.log().entries())
         if (e.event == "tools") r.toolLog.push_back(e.role + ": " + e.message);
@@ -135,7 +143,7 @@ Run runSession(const std::vector<std::string>& roles, int roleMaxTokens, std::sh
 }  // namespace
 
 MG_TEST_MAIN(role_token_settings_check) {
-    const std::vector<std::string> roles{"harmony_specialist", "music_theorist", "melody_specialist"};
+    const std::vector<std::string> roles{"bass_specialist", "music_theorist", "melody_specialist"};
 
     // ---- defaults: 0 and 400 send byte-identical requests with the literal caps ----
     {
@@ -143,22 +151,24 @@ MG_TEST_MAIN(role_token_settings_check) {
         const Run four = runSession(roles, 400, nullptr, noTools(), 0, 8);
         check(zero.sends >= 3, "defaults: each of the three roles sent a request (got " + std::to_string(zero.sends) + ")");
         check(zero.hashes == four.hashes, "defaults: --role-max-tokens 400 gives the same request hashes as no setting");
-        check(zero.maxTok.count("harmony_specialist") && zero.maxTok.at("harmony_specialist") == 400, "defaults: specialist literal 400");
+        check(zero.maxTok.count("bass_specialist") && zero.maxTok.at("bass_specialist") == 400, "defaults: specialist literal 400");
         check(zero.maxTok.count("music_theorist") && zero.maxTok.at("music_theorist") == 400, "defaults: theorist literal 400");
-        check(zero.maxTok.count("melody_specialist") && zero.maxTok.at("melody_specialist") == 600, "defaults: melody specialist literal 600");
+        // In the coordinator session the melody specialist consults the provider through the shared specialist commentary
+        // (literal 400); its 600 request is the melody hooks generator's (melody_specialist.cpp), covered at the end.
+        check(zero.maxTok.count("melody_specialist") && zero.maxTok.at("melody_specialist") == 400, "defaults: melody specialist commentary 400");
         auto policy = std::make_shared<RoleToolPolicy>();
         const Run tz = runSession(roles, 0, policy, ai::claudeCapabilities(), 0, 16);
         const Run t4 = runSession(roles, 400, policy, ai::claudeCapabilities(), 0, 16);
         check(!tz.hashes.empty() && tz.hashes == t4.hashes, "defaults with tool loops: 400 gives the same request hashes as no setting");
     }
-    // ---- a raised cap: every literal-capped role asks for it; the melody specialist keeps 600 below 600 ----
+    // ---- a raised cap: every literal-capped role asks for it ----
     {
         const Run big = runSession(roles, 1500, nullptr, noTools(), 0, 8);
         for (const auto& r : roles)
             check(big.maxTok.count(r) && big.maxTok.at(r) == 1500, "1500: " + r + " asks for 1500 output tokens");
         const Run mid = runSession(roles, 500, nullptr, noTools(), 0, 8);
-        check(mid.maxTok.count("harmony_specialist") && mid.maxTok.at("harmony_specialist") == 500, "500: specialist asks for 500");
-        check(mid.maxTok.count("melody_specialist") && mid.maxTok.at("melody_specialist") == 600, "500: melody specialist keeps 600");
+        check(mid.maxTok.count("bass_specialist") && mid.maxTok.at("bass_specialist") == 500, "500: specialist asks for 500");
+        check(mid.maxTok.count("melody_specialist") && mid.maxTok.at("melody_specialist") == 500, "500: melody specialist commentary asks for 500");
     }
     // ---- a tool call that needs about 1200 output tokens fits at 1500 and is cut off at 400 ----
     {
