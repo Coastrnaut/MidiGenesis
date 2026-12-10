@@ -145,6 +145,8 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
 - **FR-007**: The freeze tool list, the lab binary check and the current runbooks MUST name `mg_real_run` as the paid
   client; historical records MUST stay byte-identical.
 - **FR-008**: Tests MUST be configure-time and mock only; none starts `mg_real_run` against a provider.
+- **FR-009**: Apart from `mg_qt_tests` (which loses one program) and the new `mg_real_run`, no built program's
+  sources, link inputs or outputs change (Windows byte identity of the other programs).
 
 ### Key Entities
 
