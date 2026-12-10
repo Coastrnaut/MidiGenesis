@@ -26,7 +26,7 @@
 **Goal**: R8F03-AC05. **Independent test**: `oracle isolation: OK (3/3 contaminated refused, 1/1 clean accepted, real list clean)`.
 
 - [ ] T007 [P] [US2] Write tests/governance/r8/oracle_project/CMakeLists.txt: includes the repository's cmake/MidiGenesisOracles.cmake (path passed in), an INTERFACE `mg_core` stand-in, planted targets `planted_link` (links `mg_core`), `planted_include` (include dir with a `midigenesis/` header folder), `planted_utility` (source including a header under a `src/` folder), all in list `planted`, and `clean_oracle` in list `clean`; with the fixture sources beside it
-- [ ] T008 [US2] Write tests/governance/r8/oracle_isolation.cmake: configure the project into `<work>/build` (fresh folder each run, generator of the caller), run cmake/OracleIndependence.cmake on the planted list (expect a defect line for each of the 3 targets), on the clean list (expect `0 defects`), and on the repository's real list `<build>/oracles/oracles.targets` (expect `0 defects`); print `oracle isolation: OK (...)` only when all hold
+- [ ] T008 [US2] Write tests/governance/r8/oracle_isolation.cmake: configure the project into `<work>/build` (fresh folder each run, generator of the caller), run cmake/OracleIndependence.cmake on the planted list (expect a defect line for each of the 3 targets), on the clean list (expect `0 defects`), and on the repository's real list `<build>/oracles/oracles.targets` (expect `0 defects`; a missing real list fails the driver, never a pass); pass `-DROOT=<repository>` to every OracleIndependence run so `src/` includes are recognised; print `oracle isolation: OK (...)` only when all hold
 
 ## Phase 5: User Story 3 - planted runners and run-honesty (P1)
 
