@@ -494,7 +494,7 @@ void TestAccessTaskPaths::focusCases() {
         auto* inspectorDock = w.findChild<QDockWidget*>(QStringLiteral("dockInspector"));
         QVERIFY(inspectorDock && w.dockWidgetArea(inspectorDock) == Qt::RightDockWidgetArea);
         QTRY_VERIFY(focus() && inspectorDock->isAncestorOf(focus()));
-        QWidget* inRight = focus();
+        QVERIFY(focus() != nullptr);  // focus inside a right panel
         QAction* foldRight = w.findChild<QAction*>(QStringLiteral("actionFoldRight"));
         QVERIFY(foldRight && !foldRight->shortcut().isEmpty());
         QTest::keySequence(focus(), foldRight->shortcut());
