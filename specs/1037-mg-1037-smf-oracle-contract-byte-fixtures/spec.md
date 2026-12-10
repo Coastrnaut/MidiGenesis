@@ -97,7 +97,7 @@ offset, track and status; the fixed-seed mutation run finishes with no crash and
    the meta cancelled), **Then** reason `running status without a previous channel status`, the offset of the data
    byte and status `none`.
 4. **Given** fixture `ac05_data_high_bit` (a note-on whose second data byte has the high bit set), **Then** reason
-   `data byte with high bit set`, the offset of the status byte's first data byte and status `0x90`.
+   `data byte with high bit set`, the offset of the bad data byte (the velocity byte here) and status `0x90`.
 5. **Given** fixtures `ac01_truncated_chunk` (an MTrk declaring more bytes than remain) and `ac01_oversize_chunk`
    (declared length 0xFFFFFFF0), **Then** both are refused with reason `chunk overruns file` at the offset of the chunk
    header, before any buffer of the declared size is made.

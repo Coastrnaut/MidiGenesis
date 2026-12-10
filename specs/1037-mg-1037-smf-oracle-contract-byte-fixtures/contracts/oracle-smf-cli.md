@@ -34,5 +34,12 @@ an odd digit count or a non-hex character, naming the line.
 COUNT copies, each with one byte XORed (LCG picks position and a non-zero mask). Prints
 `mutate <file>: <COUNT> inputs, <R> read, <F> refused, <B> bad offsets` and exits 0 only when B = 0.
 
-## --region START END TICK (helper exposed for tests)
-Prints `in` or `out` by the half-open rule on the onset tick.
+## --region FILE.mid START END
+One line per tuple `<pitch> onset <onset>: in|out` by the half-open rule on the onset, then
+`region [START, END): <n> in, <m> out`.
+
+## --spans FILE.mid
+Strict pairing (the unchanged `noteSpans`): one line per note `track T: on O off F key K vel V`, or
+`refused: <reason>` (exit 1) for an open or unmatched note.
+
+Refusal offsets lie in [0, file size]; the file size itself is used for faults found at the end (track count).
