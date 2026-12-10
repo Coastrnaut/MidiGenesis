@@ -47,7 +47,7 @@ description: "Tasks for MG-1088 DAW report schema 2 and exact comparator"
 
 - [X] T015 [P] In `tools/daw/reaper_import_check.lua` set `schema_version = 2` in `project_report` and add `note_list` / `event_list` to `take_report` (decoding per spec Clarifications: bend = msg3*128+msg2-8192, pressure msg2, poly key msg2 value msg3, cc msg2/msg3, program msg2; sorting as data-model.md); update the header comment (schema 2 note)
 - [X] T016 Update the header comment of `tools/repo_check/checks/daw_reports.cpp` (schema 2 checks)
-- [ ] T017 Build through the build token and run targeted tests through the test token: `^daw\.`, `^governance\.daw_`, `^(governance|docs)\.`, `^repo_check\.`; record results in quickstart.md "Results"
+- [X] T017 Build through the build token and run targeted tests through the test token: `^daw\.`, `^governance\.daw_`, `^(governance|docs)\.`, `^repo_check\.`; record results in quickstart.md "Results"
 
 ## Dependencies
 
