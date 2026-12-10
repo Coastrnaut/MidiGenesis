@@ -8,50 +8,53 @@ Ownership: `[x]` means the reviewer judged the requirement-quality criterion met
 
 ## Requirement Completeness
 
-- [ ] CHK001 - Are the cancel rules for push, pull-request and manual runs each stated separately? [Completeness, Spec §FR-001, §FR-002]
-- [ ] CHK002 - Is the set of jobs allowed to be non-blocking listed exhaustively? [Completeness, Spec §FR-003, §FR-004]
-- [ ] CHK003 - Are the recorded test job timeouts stated with their values per workflow and job? [Completeness, Spec §FR-008]
-- [ ] CHK004 - Is the content of the slowest-tests report (count, source of durations) specified? [Completeness, Spec §FR-005]
-- [ ] CHK005 - Are the queue-facts fields (wait, run time) and their data source defined? [Completeness, Spec §FR-006]
-- [ ] CHK006 - Are the Linux runtime report fields (glibc version, math runtime, pin set present or not) defined? [Completeness, Spec §FR-007]
-- [ ] CHK007 - Are all planted negative cases enumerated with the rule each must trigger? [Completeness, Spec §FR-009, contracts/ci-policy-check.md]
+- [x] CHK001 - Are the cancel rules for push, pull-request and manual runs each stated separately? [Completeness, Spec §FR-001, §FR-002]
+- [x] CHK002 - Is the set of jobs allowed to be non-blocking listed exhaustively? [Completeness, Spec §FR-003, §FR-004]
+- [x] CHK003 - Are the recorded test job timeouts stated with their values per workflow and job? [Completeness, Spec §FR-008]
+- [x] CHK004 - Is the content of the slowest-tests report (count, source of durations) specified? [Completeness, Spec §FR-005]
+- [x] CHK005 - Are the queue-facts fields (wait, run time) and their data source defined? [Completeness, Spec §FR-006]
+- [x] CHK006 - Are the Linux runtime report fields (glibc version, math runtime, pin set present or not) defined? [Completeness, Spec §FR-007]
+- [x] CHK007 - Are all planted negative cases enumerated with the rule each must trigger? [Completeness, Spec §FR-009, contracts/ci-policy-check.md]
 
 ## Requirement Clarity
 
-- [ ] CHK008 - Is "non-blocking" defined in terms of the run conclusion rather than left informal? [Clarity, Spec §FR-003, Assumptions]
-- [ ] CHK009 - Is "information only" defined by observable properties (name, continue-on-error, no exit on mismatch)? [Clarity, Spec Key Entities]
-- [ ] CHK010 - Is the compile step limit quantified relative to the job limit? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK011 - Is "test job" defined clearly enough to tell which jobs FR-004 covers? [Clarity, Spec §FR-004]
+- [x] CHK008 - Is "non-blocking" defined in terms of the run conclusion rather than left informal? [Clarity, Spec §FR-003, Assumptions]
+- [x] CHK009 - Is "information only" defined by observable properties (name, continue-on-error, no exit on mismatch)? [Clarity, Spec Key Entities]
+- [x] CHK010 - Is the compile step limit quantified relative to the job limit? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK011 - Is "test job" defined clearly enough to tell which jobs FR-004 covers? [Clarity, Spec §FR-004]
 
 ## Requirement Consistency
 
-- [ ] CHK012 - Do the "no timeout change" rule (FR-008) and the compile step limit (FR-003) avoid contradicting each other? [Consistency]
-- [ ] CHK013 - Is the least-privilege rule consistent with macos-ci's existing actions:write permission? [Consistency, Spec Clarifications]
-- [ ] CHK014 - Are the AC04 disclosure scope and the "no timing samples" constraint consistent? [Consistency, Spec Assumptions]
+- [x] CHK012 - Do the "no timeout change" rule (FR-008) and the compile step limit (FR-003) avoid contradicting each other? [Consistency]
+- [x] CHK013 - Is the least-privilege rule consistent with macos-ci's existing actions:write permission? [Consistency, Spec Clarifications]
+- [x] CHK014 - Are the AC04 disclosure scope and the "no timing samples" constraint consistent? [Consistency, Spec Assumptions]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 - Is every success criterion countable (numbers of jobs, cases, workflows)? [Measurability, Spec §SC-001..SC-006]
-- [ ] CHK016 - Is the success criterion that needs a real CI run marked as the lead's post-window confirmation? [Measurability, Spec §SC-004]
-- [ ] CHK017 - Are R8F27-AC04 and R8F27-AC05 each traced to a requirement and a test? [Traceability, Spec Assumptions, §FR-005, §FR-007, §FR-009]
+- [x] CHK015 - Is every success criterion countable (numbers of jobs, cases, workflows)? [Measurability, Spec §SC-001..SC-006]
+- [x] CHK016 - Is the success criterion that needs a real CI run marked as the lead's post-window confirmation? [Measurability, Spec §SC-004]
+- [x] CHK017 - Are R8F27-AC04 and R8F27-AC05 each traced to a requirement and a test? [Traceability, Spec Assumptions, §FR-005, §FR-007, §FR-009]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK018 - Is the failure of the job-records read (API error) covered? [Exception Flow, Spec US3 scenario 3]
-- [ ] CHK019 - Is the case of a compile shard never picked up by a runner addressed? [Edge Case, Spec Edge Cases]
-- [ ] CHK020 - Is the whole-run cancellation by a superseding push distinguished from a failure? [Edge Case, Spec Edge Cases]
-- [ ] CHK021 - Is a vacuous pass of the check (no jobs parsed, file missing) excluded? [Edge Case, contracts R0]
+- [x] CHK018 - Is the failure of the job-records read (API error) covered? [Exception Flow, Spec US3 scenario 3]
+- [x] CHK019 - Is the case of a compile shard never picked up by a runner addressed? [Edge Case, Spec Edge Cases]
+- [x] CHK020 - Is the whole-run cancellation by a superseding push distinguished from a failure? [Edge Case, Spec Edge Cases]
+- [x] CHK021 - Is a vacuous pass of the check (no jobs parsed, file missing) excluded? [Edge Case, contracts R0]
 
 ## Non-Functional, Constraints and Dependencies
 
-- [ ] CHK022 - Are the paid-window constraints (no push to main, no CI triggered) stated as requirements? [Constraint, Spec §FR-011]
-- [ ] CHK023 - Is "no change to Windows build outputs" stated with the files the change may touch? [Constraint, Spec §FR-010, §SC-006]
-- [ ] CHK024 - Are secrets and permissions requirements stated (no secret, least privilege)? [Security, Spec §FR-006, Clarifications]
-- [ ] CHK025 - Is the dependency on GitHub Actions semantics for continue-on-error and step timeouts recorded as an assumption? [Assumption, Spec Assumptions]
-- [ ] CHK026 - Is the out-of-scope slow-test fix (F10) named with its owner? [Scope, Spec Background, Assumptions]
-- [ ] CHK027 - Are the evidence logs of the feature named (check log, ctest output)? [Traceability, Gap]
+- [x] CHK022 - Are the paid-window constraints (no push to main, no CI triggered) stated as requirements? [Constraint, Spec §FR-011]
+- [x] CHK023 - Is "no change to Windows build outputs" stated with the files the change may touch? [Constraint, Spec §FR-010, §SC-006]
+- [x] CHK024 - Are secrets and permissions requirements stated (no secret, least privilege)? [Security, Spec §FR-006, Clarifications]
+- [x] CHK025 - Is the dependency on GitHub Actions semantics for continue-on-error and step timeouts recorded as an assumption? [Assumption, Spec Assumptions]
+- [x] CHK026 - Is the out-of-scope slow-test fix (F10) named with its owner? [Scope, Spec Background, Assumptions]
+- [x] CHK027 - Are the evidence logs of the feature named (check log, ctest output)? [Traceability, Gap]
 
 ## Notes
 
 - Generated by /speckit-checklist; items are evaluated by the feature agent before /speckit-analyze (CLAUDE.md lesson
   2026-12-03).
+- Review 2026-12-09 (feature agent): 27/27 met after fixes. Fixed: CHK011 (FR-004 now lists build and test jobs and
+  defines a test step), CHK012 (FR-008a separates the compile step limit from test job timeouts), CHK017 (acceptance
+  traceability table), CHK027 (FR-012 names the evidence).

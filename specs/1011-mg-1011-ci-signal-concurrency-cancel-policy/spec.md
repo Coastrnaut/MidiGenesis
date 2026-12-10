@@ -166,7 +166,9 @@ name and no exit on mismatch.
   step time limit of 20 minutes (job limit 28) and MUST NOT fail the job, and its cache save MUST run whatever the compile
   outcome.
 - **FR-004**: Every job that builds the product, runs tests or merges test results MUST stay blocking (no job-level or
-  test-step continue-on-error).
+  test-step continue-on-error). Build jobs: windows-ci build-release and build-debug, linux-ci build-release. Test
+  jobs: windows-ci test and test-summary, linux-ci test and test-summary, macos-ci core and qt. A test step is a step
+  whose command runs `ctest` to execute tests.
 - **FR-005**: windows-ci and linux-ci MUST write the 15 slowest tests of the run to the run summary; macos-ci core and
   qt jobs MUST each write their 15 slowest tests to the job summary; these steps MUST NOT fail a job.
 - **FR-006**: Each workflow MUST write, for every job of the run, its queue wait (start minus creation) and run time
@@ -183,8 +185,20 @@ name and no exit on mismatch.
   fail the job, changed test job timeout) and fail if any planted case is not refused.
 - **FR-010**: The change MUST NOT alter any Windows build output, preset, compiler flag or test membership; it edits
   workflow files and adds one check script and its registration only.
+- **FR-008a**: FR-008 covers test jobs only; the 20-minute compile step limit of FR-003 is a new step limit inside the
+  non-blocking cache job and changes no job limit.
 - **FR-011**: Workflow edits stay on round8 branches; nothing is pushed to main and no CI run is started before the
   paid window ends (Sat Dec 12 23:59 EST); the first real run is the lead's after the merge.
+- **FR-012**: Evidence: the ctest output of `build.ci_signal_policy` (the `ci_signal_policy: OK` line and the five
+  planted refusals) from the slot Release tree, named in the feature report with the branch head SHA.
+
+### Acceptance traceability
+
+| Acceptance id | Requirement | Test |
+|---|---|---|
+| R8F27-AC04 Mac runtime (disclosure part; profiling samples are WIN work) | FR-005, FR-008 | build.ci_signal_policy rules R5, R6 |
+| R8F27-AC05 Linux runtime/pin information, no RC1 veto | FR-007 | build.ci_signal_policy rule R8, planted case P4 |
+| Plan scope: concurrency/cancel, cancelled shard never red | FR-001..FR-004 | rules R1..R4, planted P1..P3 |
 
 ### Key Entities
 
