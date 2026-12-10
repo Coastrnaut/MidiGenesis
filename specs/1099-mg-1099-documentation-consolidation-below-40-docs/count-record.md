@@ -4,7 +4,7 @@
 - Rule: [contracts/counting-rule.md](contracts/counting-rule.md) version 1
 - Procedure: [quickstart.md](quickstart.md) (git objects only; no working-tree walk; nothing under `out/` read)
 - Lists: [disposition-list.tsv](disposition-list.tsv) (3,443 rows), [spec-folders.tsv](spec-folders.tsv) (1,143 rows)
-- TSV sha256 (LF bytes as committed): see section 7
+- TSV sha256 (LF bytes as committed): section 7; quickstart steps 1-3 reproduce both files byte for byte (checked 2026-12-10)
 
 **Nothing in this record has been applied.** No document was deleted, moved, renamed, retired or edited. Every
 "merge" or "retire" below is a proposal; it can be applied only after X06, after its readers are migrated, in a small
@@ -119,6 +119,6 @@ and `docs/lab/engineering/backlog.md`). They add to the count when merged and ne
 
 ## 7. Integrity
 
-- `disposition-list.tsv` sha256: recorded in the plan-step commit message and re-checked by quickstart step 3.
-- `spec-folders.tsv` sha256: as above.
+- `disposition-list.tsv` sha256 (LF, as committed): ca5f7451cac0abac24e0ecd945a0b86817cc5599904fb5e96c144b3005b463f5
+- `spec-folders.tsv` sha256 (LF, as committed): 064335207c2aca8b122594ba5d09c3246697234e7ca5d6880b647ed90db9a5ab
 - Invariants I1-I6 of the contract hold for version 1 (I4: 0 unknown).
