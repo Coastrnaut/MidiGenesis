@@ -28,7 +28,7 @@
 
 ## Phase 5: Polish
 
-- [ ] T008 Build mg_repo_check and run targeted tests `^(governance|docs)\.` plus governance.r8_stats_oracle_coverage(_selftest) and governance.r8_python_census(_selftest) through the token; record results in specs/1083e-mg-1083e-stats-oracle-tests/quickstart.md
+- [X] T008 Build mg_repo_check and run targeted tests `^(governance|docs)\.` plus governance.r8_stats_oracle_coverage(_selftest) and governance.r8_python_census(_selftest) through the token; record results in specs/1083e-mg-1083e-stats-oracle-tests/quickstart.md
 
 ## Dependencies
 
