@@ -109,23 +109,10 @@ set(S "${WORK}/s")
 file(MAKE_DIRECTORY "${S}")
 set(_root "C:/MG-Planted-Root/build")
 file(WRITE "${S}/u8.dll" "MZ xx ${_root}/src/a.cpp yy\n")
-string(REPLACE "/" "\\" _root_bs "${_root}")
-# UTF-16LE: CMake strings cannot hold zero bytes, so a host tool writes this one planted file (PowerShell on Windows,
-# printf elsewhere); the scan itself is pure CMake.
+# UTF-16LE: CMake strings cannot hold zero bytes, so the planted UTF-16LE file is a committed fixture holding
+# "MZ C:\MG-Planted-Root\build\src\b.cpp " (no host shell is started; governance.r6_tooling_portable).
 set(_u16 "${S}/u16.dll")
-if(CMAKE_HOST_WIN32)
-    find_program(_ps NAMES powershell pwsh)
-    execute_process(COMMAND "${_ps}" -NoProfile -NonInteractive -Command
-                    "[IO.File]::WriteAllBytes('${_u16}', [Text.Encoding]::Unicode.GetBytes('MZ ${_root_bs}\\src\\b.cpp '))"
-                    RESULT_VARIABLE _rc16 TIMEOUT 60)
-else()
-    # each character followed by the printf escape \0 (a zero byte)
-    string(REGEX REPLACE "(.)" "\\1\\\\0" _fmt "MZ ${_root}/src/b.cpp ")
-    execute_process(COMMAND printf "${_fmt}" OUTPUT_FILE "${_u16}" RESULT_VARIABLE _rc16 TIMEOUT 60)
-endif()
-if(NOT _rc16 EQUAL 0 OR NOT EXISTS "${_u16}")
-    _t_fail("T7 could not write the planted UTF-16LE file (rc ${_rc16})")
-endif()
+file(COPY_FILE "${CMAKE_CURRENT_LIST_DIR}/fixtures/repro_manifest_u16_planted.bin" "${_u16}")
 file(WRITE "${S}/clean.dll" "MZ nothing here\n")
 _run(rc out -DMODE=scan "-DDIR=${S}" "-DROOTS=${_root}")
 if(NOT rc EQUAL 0 OR NOT out MATCHES "LEAK u8[.]dll utf-8" OR NOT out MATCHES "LEAK u16[.]dll utf-16le"
