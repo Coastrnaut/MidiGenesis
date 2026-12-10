@@ -241,8 +241,9 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
                      stress(ledger, "optimised", path(folder + "/B"), kSends, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})};
         }
         const auto codes = runProcesses(lists);
-        QCOMPARE(codes, (std::vector<int>{0, 0}));
         const Json ra = readJson(path(folder + "/A/result.json")), rb = readJson(path(folder + "/B/result.json"));
+        QVERIFY2(codes == (std::vector<int>{0, 0}), (std::to_string(codes[0]) + "/" + std::to_string(codes[1]) + " A " + ra.dump().substr(0, 600) +
+                                                     " B " + rb.dump().substr(0, 600)).c_str());
         QCOMPARE(ra["sends_ok"].asInt(), std::int64_t(kSends));
         QCOMPARE(rb["sends_ok"].asInt(), std::int64_t(kSends));
         // The ledger parses and holds every charge exactly once; nothing stays reserved.

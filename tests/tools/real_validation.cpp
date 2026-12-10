@@ -387,6 +387,9 @@ bool seedOpeningBalance(const QString& path) {
 // stdout and to the Claude wire log as key_ring lines. Created by the first Claude chain of a key-ring run.
 bool ensureRing(std::string& error) {
     if (g_ring) return true;
+    // Reserve lane v2: read and seed under the ledger's lock, so two runs starting at once cannot both seed the file (a
+    // second seed entry repeats the seed source, which makes the file malformed and blocks every later key-ring run).
+    auto seedLock = takeLedgerLock(ledgerLockName(g_share.ledgerPath));
     OpeningBalance b = readOpeningBalance(g_share.balanceFile);
     if (b.error.empty() && !b.recorded) {
         if (!seedOpeningBalance(g_share.balanceFile)) {
@@ -400,6 +403,7 @@ bool ensureRing(std::string& error) {
         return false;
     }
     g_openingUsd = b.amountUsd;
+    seedLock.reset();  // released before the locked load below (a POSIX flock is not re-entrant)
     auto l = loadLedgerLocked(g_share.ledgerPath);
     if (!l.ok()) {
         error = "key ring: " + l.error().code;
