@@ -77,5 +77,7 @@ the wire record. T014: targeted tests 20/20 and the audit tests 22/22 passed.
 
 ## Phase 7: Convergence
 
-- [ ] T015 Record in quickstart.md that the mock fullsong takes no free-text input (fixed offline reference) and, in the `requests` case, register the planted values as session secrets for the fullsong run and assert none reaches its requests, per SC-001 (partial)
-- [ ] T016 Add the allow table (path findings only, each with a reason; the output folder name in console output) to tests/qt/test_real_validation_leaks.cpp and apply it to the `records` console scan, per FR-006 / SC-002 (partial)
+- [x] T015 Record in quickstart.md that the mock fullsong takes no free-text input (fixed offline reference) and, in the `requests` case, register the planted values as session secrets for the fullsong run and assert none reaches its requests, per SC-001 (partial)
+- [x] T016 Add the allow table (path findings only, each with a reason; the output folder name in console output) to tests/qt/test_real_validation_leaks.cpp and apply it to the `records` console scan, per FR-006 / SC-002 (partial)
+
+Implement pass (2026-12-10): T015 quickstart note and the planted values registered as session secrets for the fullsong run; T016 allow table (path findings only, with reasons) applied to the console scan, with a self-check that a secret or another path is never accepted; test_real_validation_leaks passed.
