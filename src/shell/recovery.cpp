@@ -106,7 +106,7 @@ RecoveryMessage recoveryMessage(std::string_view code, const RecoveryFacts& f) {
     else if (code == "bundle.swap")
         set("The new export could not be moved into place; any previous export was kept.", "Close programs using that folder, then export again.");
     else if (code == "bundle.cancelled")
-        set("The export was cancelled; the existing folder was not changed.", "Choose another folder, or export again and confirm replacing it.");
+        set("The export was cancelled, so nothing was written and the existing folder was not changed.", "Choose another folder, or export again and confirm replacing it.");
     else {
         m.generic = true;
         if (exportCode(code)) set("The export did not finish.", "Nothing was changed. Try again, or choose another folder.");

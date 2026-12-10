@@ -226,6 +226,31 @@ bool chordStep(Journey& j, const QString& step, const QKeySequence& keys, const 
     return s.outcome == QStringLiteral("passed");
 }
 
+// A step through menu access keys (Alt+letter, then one access key per menu level), checked by `ok`.
+bool menuStep(Journey& j, const QString& step, Qt::Key menuKey, const QList<Qt::Key>& keys, const std::function<bool()>& ok) {
+    QStringList spoken{QKeySequence(QKeyCombination(Qt::AltModifier, menuKey)).toString(QKeySequence::PortableText)};
+    QTest::keyClick(focus(), menuKey, Qt::AltModifier);
+    bool opened = QTest::qWaitFor([] { return QApplication::activePopupWidget() != nullptr; }, 2000);
+    for (Qt::Key k : keys) {
+        spoken << QKeySequence(k).toString(QKeySequence::PortableText);
+        if (!opened) break;
+        QWidget* menu = QApplication::activePopupWidget();
+        QTest::keyClick(menu, k);
+        QTest::qWait(50);
+    }
+    settle();
+    JourneyStep s{step, spoken.join(QStringLiteral(", "))};
+    s.focusObject = nameOf(focus());
+    s.accessibleName = accName(focus());
+    if (!opened || !ok()) {
+        s.outcome = QStringLiteral("failed");
+        s.detail = opened ? QStringLiteral("focus %1").arg(nameOf(focus())) : QStringLiteral("menu did not open");
+        if (QWidget* open = QApplication::activePopupWidget()) open->close();
+    }
+    j.steps << s;
+    return s.outcome == QStringLiteral("passed");
+}
+
 // Layout check of one critical control (MG-402 rules; MG-1076 scroll-area rule).
 Cell judge(MainWindow& w, Workspace ws, const QString& name, int scale) {
     Cell c;
@@ -252,6 +277,9 @@ Cell judge(MainWindow& w, Workspace ws, const QString& name, int scale) {
             settle();
             const QRect inView(ctl->mapTo(area->viewport(), QPoint(0, 0)), ctl->size());
             c.scrolled = area->viewport()->rect().contains(inView);
+            if (!c.scrolled.toBool())
+                qInfo().noquote() << "scroll" << name << "area" << area->objectName() << "view" << inView << "viewport" << area->viewport()->rect()
+                                  << "focus" << nameOf(focus()) << "enabled" << ctl->isEnabled() << "policy" << ctl->focusPolicy();
             if (before) before->setFocus(Qt::OtherFocusReason);
             settle();
             ctl->setFocus(Qt::TabFocusReason);  // judge it where focus left it
@@ -342,6 +370,12 @@ void TestAccessTaskPaths::journeyDevelopIdea() {
     QVERIFY(keyStep(j, QStringLiteral("track_selection"), w.trackPanel(), Qt::Key_Down));
     auto* lockTrack = sh->inspector() ? sh->inspector()->findChild<QPushButton*>(QStringLiteral("inspectorLockTrack")) : nullptr;
     QVERIFY(lockTrack);
+    // Enter activates the row (MG-527), which makes it the active track the inspector edits
+    QVERIFY2(chordStep(j, QStringLiteral("activate_track"), QKeySequence(Qt::Key_Return), [&] { return lockTrack->isEnabled(); }),
+             qPrintable(j.steps.last().detail));
+    // the Inspector shares its tab group with other Edit panels: View > Panels > Context inspector raises it
+    QVERIFY2(menuStep(j, QStringLiteral("open_inspector"), Qt::Key_V, {Qt::Key_P, Qt::Key_X}, [&] { return lockTrack->isVisible(); }),
+             qPrintable(j.steps.last().detail));
     QVERIFY2(keyStep(j, QStringLiteral("lock_track"), lockTrack), qPrintable(j.steps.last().detail));
     QVERIFY(doc->comp().tracks[0].locked);
     QVERIFY(chordStep(j, QStringLiteral("compose_page"), QKeySequence(Qt::CTRL | Qt::Key_1), [&] {
@@ -393,8 +427,7 @@ void TestAccessTaskPaths::focusCases() {
         settle();
         QVERIFY(tabTo(p->exportButton()) >= 0);
         // a new compose job started outside the button hides Export MIDI while it runs (a brief edit keeps Created)
-        QVERIFY(p->create());
-        settle();
+        QVERIFY(p->create());  // checked before the event loop runs: the offline job can finish within one settle()
         QVERIFY(!p->exportButton()->isVisible());
         QWidget* expected = w.studioShell()->focusRecovery()->targetAfterLoss(p->exportButton());
         QVERIFY(expected && expected != p->exportButton());
@@ -425,6 +458,8 @@ void TestAccessTaskPaths::focusCases() {
         QTest::keyClick(focus(), Qt::Key_Space);
         QVERIFY(asked);
         QVERIFY(keptInDialog);
+        // the offscreen platform has no window manager to hand activation back to the opener's window; do its part
+        if (!QTest::qWaitFor([&] { return w.isActiveWindow(); }, 1000)) w.activateWindow();
         QTRY_VERIFY(w.isActiveWindow());
         QTRY_VERIFY(focus() == panel->importButton());
         QVERIFY(record(w, QStringLiteral("dialog_closed"), panel->importButton()));
@@ -453,14 +488,13 @@ void TestAccessTaskPaths::focusCases() {
         QTRY_VERIFY(focus() == first);
         QVERIFY(record(w, QStringLiteral("workspace_switch"), first));
         // area_folded: focus in a right panel, fold the right area by its key -> the centre editor
-        auto* lockTrack = sh->inspector()->findChild<QPushButton*>(QStringLiteral("inspectorLockTrack"));
-        QWidget* inRight = lockTrack && lockTrack->isVisible() ? static_cast<QWidget*>(lockTrack) : nullptr;
-        if (!inRight)
-            for (QDockWidget* dk : w.findChildren<QDockWidget*>())
-                if (dk->isVisible() && !dk->isFloating() && w.dockWidgetArea(dk) == Qt::RightDockWidgetArea)
-                    if ((inRight = FocusRecovery::firstTabControl(dk))) break;
-        QVERIFY(inRight);
-        QVERIFY(tabTo(inRight) >= 0);
+        // setup: View > Panels > Context inspector (tested by keys in develop_idea) raises the Inspector and focuses its
+        // first control
+        w.showPanel(QStringLiteral("dockInspector"));
+        auto* inspectorDock = w.findChild<QDockWidget*>(QStringLiteral("dockInspector"));
+        QVERIFY(inspectorDock && w.dockWidgetArea(inspectorDock) == Qt::RightDockWidgetArea);
+        QTRY_VERIFY(focus() && inspectorDock->isAncestorOf(focus()));
+        QWidget* inRight = focus();
         QAction* foldRight = w.findChild<QAction*>(QStringLiteral("actionFoldRight"));
         QVERIFY(foldRight && !foldRight->shortcut().isEmpty());
         QTest::keySequence(focus(), foldRight->shortcut());

@@ -118,6 +118,26 @@ using shell::CommandSource;
 using shell::Workspace;
 
 namespace {
+// MG-1076 FR-005: a scroll area whose minimum height is one row of its content (the given control plus the
+// content's margins), so a focused control in it can always be scrolled fully into view at any text size.
+class RowScrollArea : public QScrollArea {
+public:
+    RowScrollArea(QWidget* row, QWidget* parent) : QScrollArea(parent), row_(row) {}
+    QSize minimumSizeHint() const override {
+        QSize m = QScrollArea::minimumSizeHint();
+        if (!row_) return m;
+        int margins = 0;
+        if (widget() && widget()->layout()) {
+            const QMargins cm = widget()->layout()->contentsMargins();
+            margins = cm.top() + cm.bottom();
+        }
+        m.setHeight(row_->sizeHint().height() + margins + 2 * frameWidth());
+        return m;
+    }
+
+private:
+    QPointer<QWidget> row_;
+};
 [[maybe_unused]] QString wsLabel(Workspace w) { return QString::fromUtf8(shell::workspaceLabel(w).data(), int(shell::workspaceLabel(w).size())); }
 QString wsAction(Workspace w) { return QString::fromStdString(shell::workspaceActionId(w)); }
 QString pgLabel(shell::StudioPage p) { return QString::fromUtf8(shell::pageLabel(p).data(), int(shell::pageLabel(p).size())); }
@@ -446,6 +466,7 @@ QWidget* StudioShell::buildEditPage(QWidget* legacyEditors) {
     ensureActive();
     connect(w_->trackPanel(), &TrackPanel::trackActivated, this, [this](StableId id) {
         if (rollEditor_) (void)rollEditor_->setActiveTrack(id);
+        (void)selection_.selectTrack(id);  // MG-1076 FR-006: the activated track is the one the inspector edits
     });
     editViews_->addTab(layered, tr("Layered roll"));
     if (legacyEditors) {
@@ -521,11 +542,13 @@ QWidget* StudioShell::buildCreatePage() {
     composePage_->setParent(page);
     column->addWidget(composePage_, 1);
     // MG-1075: the panel sits in a scroll area so the Compose page keeps its minimum size (1280x720, 150/200% scale).
-    auto* developScroll = new QScrollArea(page);
+    // MG-1076 FR-005: its minimum is one row of its buttons, so a focused control can be scrolled fully into view
+    // (with a one-pixel minimum the area was squeezed to one pixel under the form).
+    auto* developScroll = new RowScrollArea(developIdea_->importButton(), page);
+    developScroll->setObjectName(QStringLiteral("developScroll"));
     developScroll->setWidgetResizable(true);
     developScroll->setFrameShape(QFrame::NoFrame);
     developScroll->setWidget(developIdea_);
-    developScroll->setMinimumHeight(1);  // explicit (0 would fall back to the size hint), so it never raises the page minimum
     column->addWidget(developScroll);
     QWidget::setTabOrder(go, composePage_->promptEdit());
     exposeLabelTextTree(card);

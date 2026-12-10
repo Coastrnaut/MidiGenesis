@@ -217,7 +217,7 @@ void TestRecoveryMessages::wizardRefusals() {
     };
     composer::SongBrief filled;
     filled.prompt = "A bright acoustic morning song";
-    const QList<Setup> setups{{"composer.quickstart.title", QString(129, QLatin1Char('t')), filled, title},
+    const QList<Setup> setups{{"composer.quickstart.title", QStringLiteral("Morning") + QChar(0x07), filled, title},
                               {"composer.brief.empty", QStringLiteral("Morning"), composer::SongBrief{}, prompt}};
     for (const auto& s : setups) {
         title->setText(s.title);
