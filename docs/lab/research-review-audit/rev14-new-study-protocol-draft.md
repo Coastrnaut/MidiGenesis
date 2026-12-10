@@ -43,6 +43,16 @@ Later owner decisions and sealed amendments of 2026-12-09, relayed verbatim by t
 - Corpora: "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)". Both are approved with conditions. Essen,
   Nottingham and Ryan's are not approved. Section 9.3.
 
+Owner answers to owner packet 1 (study400-owner-packet-1.md), 2026-12-09, relayed verbatim by the PM
+(rev 2026-12-09f):
+- O02, W route: "One request, as S (Recommended)". W is one request, as for S (section 3).
+- O11, scope kinds: "Equal thirds, adjustable (Recommended)". Track, section and region in equal thirds, no
+  chord-only kind, with the adjustable rule of section 8.
+- O10: "Custodian, with conditions (Recommended)". Held pending the new brief design.
+- O03: "this is ridculous find a different experiment or something that doent reuire 70 hours of volunteer work".
+  This rejects hand-written volunteer briefs. The redesign is in study400-brief-source-options.md (rev 2026-12-09b).
+  Its owner questions Q1-Q3 are not yet answered. Section 9's volunteer and custodian text is suspended, not deleted.
+
 ## 1. Questions and hypotheses
 
 Q1. When a person asks for a change to one part of an existing song, does scoped regeneration keep the rest of the
@@ -95,7 +105,7 @@ drafts until integrated.
 - **Unit: one brief.** A brief has four parts, written before any output exists:
   1. a song description (genre, tempo, key, form, instrumentation);
   2. a base song, realised offline by the engine from the description at the brief's seed (0 USD);
-  3. a change request in plain words for one scope (a track, a section, or a chord or bar region);
+  3. a change request in plain words for one scope (a track, a section, or a bar region; no chord-only kind, O11);
   4. a lock set (everything outside the scope) and 2-4 machine-checkable scope checks (section 4.2).
 - **Sampling frame.** The sealed withheld set (section 9). The study estimates for that set, which is meant to
   stand for the kinds of scoped edit requests a user makes. It is not a random sample of real users.
@@ -116,10 +126,12 @@ drafts until integrated.
 | Q-S, Q-W | the S and W arms on local Qwen (loopback LM Studio), secondary stratum | no |
 
 - S, W and S-nolock use the same route family: one MGL plan request with at most 1 repair. This isolates scope
-  from route. The product's multi-role `aisong` route as W is an owner question (section 17).
+  from route. W is one request, as for S (owner O02, rev 2026-12-09f; section 17 question 2). Stated limit: W is
+  less like the product's multi-role `aisong` song route; the report says so and cites the multi-role and
+  matched-budget prior work.
 - W gets the base plan (rev 2026-12-09). Without it the model cannot keep anything the same, and S and W would
   differ in more than scope. W's request is S's request with the `scope` member removed; every other member has the
-  same bytes (design-gap-routes.md section 6.1). This holds only if W is the one-shot route (owner slot O02).
+  same bytes (design-gap-routes.md section 6.1). W is the one-request route (owner O02, rev 2026-12-09f).
 - Route (rev 2026-12-09b). S, W and S-nolock are modes of one scoped paid request builder (proposed MG-1109), run
   only from `mg_real_run` (MG-1081). S sends the scope payload under the lock table. W is scope mode `whole`, with no
   `scope` member and the base plan included. S-nolock sends the stored first-request bytes of the paired S cell, on a
@@ -222,8 +234,9 @@ An output is an **acceptable export** when all three hold:
 
 Scope checks are written with the brief, 2-4 per brief, from this closed list: key and mode of the scope
 (independent key-profile oracle), pitch range of a named track in the scope, note density range (notes per bar),
-GM program of a named track, bar count of the scope, and presence of a named chord at a named bar. Each check
-must fail on the base song (inclusion rule 4).
+GM program of a named track, and bar count of the scope. Each check must fail on the base song (inclusion rule
+4). (rev 2026-12-09f: the chord-at-a-bar check is withdrawn; the export carries no chord symbols, owner S-12, and
+no independent check exists.)
 
 **Edits needed** E, in note edit operations (insert = 1, delete = 1; changing any field of a note = delete +
 insert = 2):
@@ -322,7 +335,11 @@ section 4; the defect is reported.
 
 ## 8. Randomization, blocking and seeds
 
-- Blocks of 10 briefs, stratified by scope kind (track, section, region) in about equal thirds.
+- Blocks of 10 briefs, stratified by scope kind (track, section, region) in about equal thirds. No chord-only kind.
+  Adjustable rule (owner O11, "Equal thirds, adjustable (Recommended)", rev 2026-12-09f): if A5 picks the continuity
+  measure as the free family's main endpoint, the split becomes 2/5 section, 2/5 region and 1/5 track. The split is
+  fixed before the first batch of withheld briefs is sealed. Only the name of the endpoint A5 picks is read, never
+  which arm did better. A track change has no before-and-after window for continuity.
 - Within each brief, the order of all funded arms is seeded and interleaved (MG-1043 bench mode; rev 2026-12-09b,
   was "the three paid arms"). Briefs are run in block order, so drift over time is spread evenly across arms.
 - One master seed is drawn at registration (a public random beacon value or dice, recorded in the protocol). The
@@ -332,6 +349,13 @@ section 4; the defect is reported.
 - The Claude API takes no seed. Model sampling is not controlled, and the replicate block (section 13) measures it.
 
 ## 9. Withheld set: creation, sealing and overlap audit
+
+**Suspended (rev 2026-12-09f, 2026-12-09).** The owner rejected hand-written volunteer briefs (O03, relayed
+verbatim by the PM: "this is ridculous find a different experiment or something that doent reuire 70 hours of
+volunteer work"). The volunteer-authoring and custodian text below (9.1, and the custodian steps of 9.2 and 9.3) is
+suspended pending the brief-source decision (study400-brief-source-options.md rev 2026-12-09b, owner questions
+Q1-Q3, not yet answered). It is kept, not deleted. It is replaced or restored by the revision that records those
+answers.
 
 ### 9.1 Authors and custodian
 
@@ -706,11 +730,18 @@ that depend on it are unknown, and unknown counts as not met.
    n = 100 (d_z 0.3); H3's central power about 0.2-0.3; T4 may drop H3 before the main block.
    Earlier text (rev 2026-12-09b): "keep P and E as co-primaries (draft), or make E the single primary? OPEN", with
    H3-for-H1 as a third, optional answer and H1 + H2 as the default that research recommended.
-2. W route: the one-shot whole-song plan (draft; isolates scope, cheap), or the product's `aisong` route (more
-   realistic, planning price about 3.20 USD per W cell; only about 40-45 briefs would fit even with S and W alone,
-   rev 2026-12-09b, option3-400-proposal.md section 1.3)? The budget of section 13 assumes the one-shot route.
+2. W route. DECIDED (rev 2026-12-09f). Owner, 2026-12-09, relayed verbatim by the PM: "One request, as S
+   (Recommended)". W is one request, as for S: the description, the base plan and the change request, at most one
+   repair. MG-1109's W mode (scope mode `whole`, base plan included) stands. Stated limit in section 3.
+   Earlier text: "W route: the one-shot whole-song plan (draft; isolates scope, cheap), or the product's `aisong`
+   route (more realistic, planning price about 3.20 USD per W cell; only about 40-45 briefs would fit even with S and
+   W alone, rev 2026-12-09b, option3-400-proposal.md section 1.3)? The budget of section 13 assumes the one-shot
+   route."
 3. Who writes the withheld briefs, and who is custodian? Can the owner be custodian, or must it be someone outside
-   the project?
+   the project? REOPENED by the O03 rejection (rev 2026-12-09f); see the brief-source options
+   (study400-brief-source-options.md rev 2026-12-09b, owner questions Q1-Q3). Owner, 2026-12-09, relayed verbatim
+   by the PM: "this is ridculous find a different experiment or something that doent reuire 70 hours of volunteer
+   work". Hand-written volunteer briefs are rejected.
 4. n and the reserve. SET BY THE ADOPTED RULE, no separate owner answer (rev 2026-12-09d; research reading, the PM may confirm). Owner, 2026-12-09, relayed verbatim by the PM:
    "Approve both (Recommended)" (trigger rule T1-T6 adopted), with "Raise the pilot cap to $28 (Recommended)"
    (amendment 001) and "Add the guard (Recommended)" (amendment 003, corrected by 004). n comes from T1's formula:
@@ -726,8 +757,15 @@ that depend on it are unknown, and unknown counts as not met.
 8. Registration: private timestamped commit, or a public registry?
 9. Who is the independent research and statistical reviewer (P08)?
 10. May the custodian access the RC1 holdout prompts for the overlap audit, or should that source be skipped and
-    the gap stated?
-11. Scope kinds: are track, section and region the right three, or should chord-only edits be a stratum?
+    the gap stated? REOPENED by the O03 rejection (rev 2026-12-09f); see the brief-source options (Q3). Owner,
+    2026-12-09, relayed verbatim by the PM: "Custodian, with conditions (Recommended)". The answer is held pending
+    the new brief design; it assumed a volunteer custodian.
+11. Scope kinds. DECIDED (rev 2026-12-09f). Owner, 2026-12-09, relayed verbatim by the PM: "Equal thirds,
+    adjustable (Recommended)". Track, section and region in equal thirds; no chord-only kind. If A5 picks the
+    continuity endpoint, the split becomes 2/5 section, 2/5 region, 1/5 track (section 8). Stated gap: chord-only
+    edits are not studied.
+    Earlier text: "Scope kinds: are track, section and region the right three, or should chord-only edits be a
+    stratum?"
 12. Public corpora for the overlap audit. DECIDED (rev 2026-12-09d). Owner, 2026-12-09, relayed verbatim by the PM:
     "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)". OpenEWLD and Mutopia are approved with the conditions of
     section 9.3. Essen, Nottingham and Ryan's are not approved. The folk-song and fiddle-tune gap is stated.
@@ -759,8 +797,18 @@ of them."), verbatim as relayed by the PM:
   the reserve and whether S-nolock runs (questions 4 and 5).
 - Corpora (rev 2026-12-09d): "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)" (question 12).
 - Overlap-audit tool (rev 2026-12-09d): "Add MG-1110 (Recommended)" (question 13).
+- O02 (rev 2026-12-09f): "One request, as S (Recommended)" (question 2).
+- O11 (rev 2026-12-09f): "Equal thirds, adjustable (Recommended)" (question 11).
+- O10 (rev 2026-12-09f): "Custodian, with conditions (Recommended)". Held pending the new brief design; reopened
+  (question 10).
+- O03 (rev 2026-12-09f): "this is ridculous find a different experiment or something that doent reuire 70 hours of
+  volunteer work". Rejects hand-written volunteer briefs; reopened (question 3).
 
-Still open (rev 2026-12-09e; O15 removed: decided by the owner's doc-cut answer "Accept all recommended", Q6, 523bef346: the protocol is its own frozen file): O02, O03, O06-O12, O16 and O17. Earlier (rev 2026-12-09d): O02, O03, O06-O12 and O15-O17. O10 (custodian
+Still open (rev 2026-12-09f): O03 and O10 (reopened by the O03 rejection; see the brief-source options, owner
+questions Q1-Q3), O06-O09, O12, O16 and O17. O02 and O11 are decided. Earlier (rev 2026-12-09e): O02, O03, O06-O12,
+O16 and O17.
+
+Earlier still open (rev 2026-12-09e; O15 removed: decided by the owner's doc-cut answer "Accept all recommended", Q6, 523bef346: the protocol is its own frozen file): O02, O03, O06-O12, O16 and O17. Earlier (rev 2026-12-09d): O02, O03, O06-O12 and O15-O17. O10 (custodian
 access to the RC1 holdout prompts) is still open; the corpus decision does not answer it. O17 is still needed before
 any paid call, the pilot included. Earlier text (rev 2026-12-09c): "Still open: O02-O12 and O15-O17. O04 and O05 are
 now governed by the adopted trigger rule, but stay open for the owner's confirmation."
@@ -889,6 +937,25 @@ now governed by the adopted trigger rule, but stay open for the owner's confirma
   1. Section 4.3: new descriptive bullet "Lock cost beside E": failed repairs, lock refusals by `refusal_code` and
      E_max cells, per S, S-nolock and W; no test, in no Holm family.
   2. Section 11, expected-ceiling bullet: a result favouring S-nolock is reported as such, never reframed.
+- rev 2026-12-09f (owner packet 1 answers, research). Source: study400-owner-packet-1.md; owner answers of
+  2026-12-09 relayed verbatim by the PM. No run output was read.
+  1. Preamble: new block with the four answers verbatim (O02, O11, O10, O03).
+  2. Section 2, brief part 3: "a chord or bar region" is now "a bar region; no chord-only kind, O11". Old: "(a
+     track, a section, or a chord or bar region)".
+  3. Section 3, route bullets: W is one request, as for S; stated limit line added. Old: "The product's multi-role
+     `aisong` route as W is an owner question (section 17)." and "This holds only if W is the one-shot route (owner
+     slot O02)."
+  4. Section 4.2: the chord-at-a-bar scope check is withdrawn (owner S-12; the follow-up the packet named for O11).
+     Old list ended "bar count of the scope, and presence of a named chord at a named bar".
+  5. Section 8: equal thirds with the adjustable rule (2/5 section, 2/5 region, 1/5 track if A5 picks the continuity
+     endpoint, fixed before the first batch is sealed). Old: "Blocks of 10 briefs, stratified by scope kind (track,
+     section, region) in about equal thirds."
+  6. Section 9: dated suspension note for the volunteer-authoring and custodian text, pending the brief-source
+     decision. Nothing in 9.1-9.3 deleted or changed.
+  7. Section 17: question 2 (O02) and question 11 (O11) DECIDED with the owner's words; old text kept as "Earlier
+     text". Questions 3 (O03) and 10 (O10) reopened by the O03 rejection, with the owner's words; old question text
+     kept. Old state: all four open. O10's answer is held pending the new brief design.
+  8. Section 17, still open: O03, O06-O10, O12, O16, O17. Old (rev 2026-12-09e): O02, O03, O06-O12, O16 and O17.
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 

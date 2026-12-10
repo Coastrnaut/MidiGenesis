@@ -1,7 +1,7 @@
 # 400 USD study: readiness tracker up to the paid pilot and the protocol freeze (P06)
 
-Status: research tracker, 2026-12-09, rev 2026-12-09b (synced to the protocol draft rev 2026-12-09d and tonight's
-owner decisions). It lists every prerequisite that must be met before the study's protocol freeze (P06) and its paid
+Status: research tracker, 2026-12-09, rev 2026-12-09c (synced to the protocol draft rev 2026-12-09f and the owner's
+answers to owner packet 1; earlier rev 2026-12-09b synced to protocol rev 2026-12-09d). It lists every prerequisite that must be met before the study's protocol freeze (P06) and its paid
 pilot. It allocates no MG id, edits no plan or ledger and registers nothing. No run output was read. out/, the
 holdout, its backup and MidiGenesis-out were not opened or searched. Old values are in the change log at the end.
 
@@ -9,7 +9,8 @@ holdout, its backup and MidiGenesis-out were not opened or searched. Old values 
 
 | Source | Where | Pin |
 |---|---|---|
-| Protocol draft (rev 2026-12-09d; section 17 open questions and O-slots) | [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) | research/paper d565f3770 |
+| Protocol draft (rev 2026-12-09f; section 17 open questions and O-slots) | [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) | research/paper, this commit (rev 2026-12-09d was d565f3770) |
+| Owner packet 1 and the brief-source options (rev 2026-12-09b; owner questions Q1-Q3) | [study400-owner-packet-1.md](study400-owner-packet-1.md), [study400-brief-source-options.md](study400-brief-source-options.md) | research/paper 69a70833e (brief-source options) |
 | Sealed funding rule T1-T6 and amendments 001-004 | [study400-funding-triggers.md](study400-funding-triggers.md), amendments 001-004 beside it | aa9786350; 35c4038c3, cee7b2dd0, d85fcbb1f, 1bda1bbfc |
 | Round 8 hand-off for the study (MG-1044, MG-1079, MG-1109) | [round8-amendments-study400.md](round8-amendments-study400.md) | f28633904 |
 | Brief overlap-audit rules and their red team | [r14-audit-rules.md](r14-audit-rules.md), [r14-audit-rules-redteam.md](r14-audit-rules-redteam.md) | 85b29e809, 33c796aff |
@@ -86,7 +87,7 @@ holdout, its backup and MidiGenesis-out were not opened or searched. Old values 
 | R01 | S-6, FB-009: finish the golden-case file | research | none (feeds MG-1037, MG-1102, MG-1049) | open (research), one step left. Done: second pass (2150399d7), G22 confirmed (ruling A2, 2150399d7), G17 and G21 recheck (394183433), file pinned by sha256 in the fold register (41942816c). Left: G21d as a computed case, by specify amendment (finding 3) | Every case has a derivation line; G21d carries "computed, no published example"; the amendment sha256 is recorded in the fold register | A5 (before E04 implements) |
 | R02 | R7 spec reviews, one per oracle target, dated before its implement step (S11-2): MG-1037, MG-1102, MG-1049, MG-1050, MG-1047, MG-1103 | research | none | open (research). Blocked by E15 (amended scopes) | One dated review note per target, earlier than its implement commit; each names the R2 case and states that the author did not read the product function | A5 |
 | R03 | S-10 expected values per dev brief for N1-N4 and P1; hand-made P2 edits for 10 briefs | research | none (feeds MG-1103) | open (research). Blocked by R04 | Expected-value file committed before the first generator run; the generator's output equals it | A5 (N1, N3, P1); Pilot |
-| R04 | Dev briefs: the nine-brief A5 panel and the 10 pilot briefs, in the R14 kit format (abff6b94a). Never from the withheld set | research | none | open (research). Blocked by O11 (scope kinds) | Both sets committed with hashes; each brief has at least 16 locked notes and 2-4 closed scope checks; no overlap with the RC1 prompts | A5 |
+| R04 | Dev briefs: the nine-brief A5 panel and the 10 pilot briefs, in the R14 kit format (abff6b94a). Never from the withheld set | research | none | open (research). O11 answered (this commit), so no longer blocked by it. Research-written dev briefs are not affected by the O03 rejection | Both sets committed with hashes; each brief has at least 16 locked notes and 2-4 closed scope checks; no overlap with the RC1 prompts | A5 |
 | R05 | Design reconciliation memo (REV-14 arms vs master 7.3; pilots; mechanism map) | research | none | done (394183433; mechanism map 297361a3a). O13 then answered | Memo sent through the PM; arms map to mechanisms | P03 |
 | R06 | A5 analysis: brief-level discordance and its interval; choice of the F1 primary | research (engineering runs the 0 USD pilot) | none | open (research). Blocked by the A5 run (E01-E03, E09 N1/N3/P1, E10) | Dated note with estimate, interval and choice, earlier than any fresh brief is opened | P06 |
 | R07 | P01: RC1 design rationale in the candidate register (XC-24, old XR-21) | research | none | open (research). Blocked by XC-13 and XC-14 (RC1 closeout); register updated at cabef1cf8 | Every candidate has an RC1 cost per unit or "no RC1 measure"; no RC1 outcome used as confirmatory | P04 |
@@ -96,7 +97,7 @@ holdout, its backup and MidiGenesis-out were not opened or searched. Old values 
 | R11 | Confirm the four S-6 rulings (S11-19..22), with the second-pass refinements A1 (program-changed locked track gives no tuples to O) and A2 (G22 fixture) | research | none | open (research). Provisional; A1 and A2 at 2150399d7 | Dated ruling note; any changed case value is changed by amendment before E02 pins fixtures | Before E02 pins fixtures (A5) |
 | R12 | P06 protocol assembly: Part-3 edits, owner answers, every `<P06>` value, master-seed method, own frozen file (O15) | research | none | open (research). Draft at rev 2026-12-09d (d565f3770). Blocked by R06, R08, R09, R11, R15; E06, E07; the open O-slots | No `<P06>` placeholder left; every S9 and S11 clause present; analysis version names the MG-1047 and MG-1102 commits; protocol sha256 recorded | P06 |
 | R13 | S11-7 readiness note before the first paid call: gates A, B, C on the release SHA | research | none | open (research). Blocked by E01-E17 on the release SHA and P07 | Note holds the sha256 of the three gate logs, dated before the first wire-log line | Pilot |
-| R14 | P05 support: author template, closed scope-check list, overlap-audit method for the custodian | research | none | open (research). Kit done (abff6b94a, open points ff1444ba3). Blocked by R15 (audit method), O03 (custodian), O10 | Template and method committed; the custodian confirms receipt; research sees counts and hashes only | P05 |
+| R14 | P05 support: author template, closed scope-check list, overlap-audit method for the custodian | research | none | open (research). Kit done (abff6b94a, open points ff1444ba3). Blocked by R15 (audit method), O18 (brief source), O03 and O10 (reopened). The volunteer template may not be needed under the redesign | Template and method committed; the custodian confirms receipt; research sees counts and hashes only | P05 |
 | R15 | Overlap-audit rules file (r14-audit-rules.md): revise after the red team (2 blockers, 10 major, 11 minor) | research | none (feeds MG-1110 goldens) | open (research). Revision in progress | Every red-team finding has a disposition; the file is frozen when the custodian records its sha256 (B4) | P05 (before the first tranche audit) |
 | R16 | Corpus copy and fingerprints for OpenEWLD and Mutopia, under the owner's conditions | research | none (feeds MG-1110) | open (research). Procedure done (effb7789e, rulings D1-D4); nothing fetched. Blocked by R15 (M2a rules) and the MG-1110 work needing it | Private gitignored copy, fingerprints only; per-piece licence, URL and sha256 logged for Mutopia; nothing committed or shared | P05 |
 | R17 | Round 8 hand-off for the study: MG-1044 typed `refusal_code`, MG-1079 budget profile, MG-1109 dependencies and input | research | none | done (f28633904; folded on round8/integ 5c1c1828e) | Each item has mock or offline tests and a placement | Before the amendment window |
@@ -109,22 +110,23 @@ O-slot numbers match protocol section 17 (questions 1-11 are O01-O11).
 | Id | What | Owner | Round 8 wave, group | State | Acceptance test | Needed by |
 |---|---|---|---|---|---|---|
 | O01 | Primary endpoints | owner | none | done (b889f1ced). "H2 and H3 (Recommended)": F2 primary H2 + H3 on E, Holm m = 2; H1 a tested secondary; "H2 alone" at 0.025 | Recorded answer with time, relayed by the PM | P06 |
-| O02 | W route: one-shot whole-song plan or `aisong` | owner | none | owner decision (open) | Same | P03 |
-| O03 | Who writes the withheld briefs and who is custodian | owner | none | owner decision (open) | Same; names a custodian outside engineering and research, or states the exception | P05 |
+| O02 | W route: one-shot whole-song plan or `aisong` | owner | none | done (this commit). "One request, as S (Recommended)": W is one request, as for S; MG-1109's W mode stands | Same | P03 |
+| O03 | Who writes the withheld briefs and who is custodian | owner | none | owner decision (reopened, this commit). Owner: "this is ridculous find a different experiment or something that doent reuire 70 hours of volunteer work". Hand-written volunteer briefs rejected; see O18 | Same; names a custodian outside engineering and research, or states the exception | P05 |
 | O04 | n and the reserve | owner | none | done (d565f3770): set by the adopted funding rule through O14's answer, no separate owner answer. n from T1: 100-150 if F2 is funded, else Release; the 80 USD reserve only if F2 is funded. Research reading; the PM may confirm | Protocol section 17 question 4 | P04 |
 | O05 | Keep the S-nolock arm | owner | none | done (d565f3770): set by the adopted rule; S-nolock runs only if T3 and T4 are met, never dropped by cost | Protocol section 17 question 5 | P03 |
 | O06 | Model and effort | owner | none | owner decision (open) | Same; pinned model id in the protocol | P06 |
 | O07 | Listening volunteers, consent text, owner ratings apart | owner | none | owner decision (open) | Same | P06 |
 | O08 | Private timestamped commit or a public registry | owner | none | owner decision (open) | Same | P06 |
 | O09 | The independent research and statistical reviewer (P08) | owner | none | owner decision (open) | Same; reviewer named | P06 |
-| O10 | May the custodian read the RC1 holdout prompts for the overlap audit | owner | none | owner decision (open). The corpus decision does not answer it | Same; if no, the gap is stated | P05 |
-| O11 | Scope kinds (track, section, region; chord-only stratum or not) | owner | none | owner decision (open) | Same | P03 |
+| O10 | May the custodian read the RC1 holdout prompts for the overlap audit | owner | none | owner decision (reopened, this commit). Owner: "Custodian, with conditions (Recommended)", held pending the new brief design; it assumed a volunteer custodian. Asked again as O18's Q3 | Same; if no, the gap is stated | P05 |
+| O11 | Scope kinds (track, section, region; chord-only stratum or not) | owner | none | done (this commit). "Equal thirds, adjustable (Recommended)": track, section, region in equal thirds, no chord-only kind; 2/5 section, 2/5 region, 1/5 track if A5 picks the continuity endpoint | Same | P03 |
 | O12 | FB-008, S11-18: primary analysis on oracle values or product values | owner or P08 reviewer | none | owner decision (open) | Decision row in the protocol | P06 |
 | O13 | Study design and pilot order | owner | none | done (cabef1cf8). "i agree, as you recommneded": staged plan; F1 (master 7.3, B vs C, paid D) and F2 (REV-14, S vs W, S-nolock) on one sealed brief set; free A5 pilot first | Recorded choice with time | P03 |
 | O14 | Use of the headroom | owner | none | done (c6c5f71e1). "Approve both (Recommended)": T1-T6 adopted; they decide F2, D and n. No second paid study | Recorded choice | P04 |
 | O15 | XR-04 decision 6 (now XC-26): protocol as its own frozen file or a section | owner | none | done (523bef346). "Accept all recommended": Q6, its own frozen file. Protocol section 17 still lists it open (finding 2) | Recorded in the doc-cut packet, owner's words with time | P06 |
 | O16 | Secondary Holm family also under "measurement not agreed" | P08 reviewer or owner | none | owner decision (open) | Decision row in the protocol | P06 |
 | O17 | Separate owner activation of the 400 USD budget and keys | owner | none | owner decision (open) | Activation quoted with time, after P08, before any paid call (pilot included) | Pilot |
+| O18 | Brief-source decision after the O03 rejection: Q1 how the briefs are made (recommended: a program from fixed rules and a public random number), Q2 which public random number (recommended: drand, Bitcoin block fallback), Q3 whether to check against the RC1 holdout prompts (recommended: skip and state why) | owner | none (Q1's recommended answer needs one new Round 8 feature, about 16-30 h, and amendment 005) | owner decision (open). Questions in study400-brief-source-options.md section 12 (69a70833e) | Answers recorded verbatim with time, relayed by the PM | Q1, Q2 before A5; Q3 before P07 |
 | S-12 | Chord symbols | owner | none | done (owner, 2026-12-09, "No, not checked (Recommended)"; option B) | No export change; locked-chord count labelled "not independently checked" | A5 |
 
 Settled decisions with no slot (not counted below):
@@ -167,9 +169,9 @@ Order follows dependencies. Effort is remaining research hours, about.
 | 2 | R11 | Confirm the four S-6 rulings with A1 and A2 | nothing | 0.5 h |
 | 3 | R01 | G21d into the S-6 cases by specify amendment | R11 | 0.5 h |
 | 4 | R02 | R7 spec reviews, six targets | E15 (amendment window) | 3 h |
-| 5 | R04 | Nine-brief A5 panel and 10 pilot briefs | O11 | 3 h |
+| 5 | R04 | Nine-brief A5 panel and 10 pilot briefs | nothing (O11 done) | 3 h |
 | 6 | R03 | Control expected values; P2 edits | R04 | 2 h |
-| 7 | R14 | Hand the custodian the template, check list and audit method | R15, O03, O10 | 1 h |
+| 7 | R14 | Hand the custodian the template, check list and audit method | R15, O18, O03, O10 | 1 h |
 | 8 | R16 | Corpus copy and fingerprints | R15; MG-1110 work | not estimated |
 | 9 | R08 | Remaining literature reads and novelty text | nothing | 2 h |
 | 10 | R07 | RC1 rationale in the register (XC-24) | XC-13, XC-14 | 2 h |
@@ -184,29 +186,33 @@ R05, R10, R17 and R18 are done. X06 research work runs beside these steps in the
 ## 3. Owner decisions still open
 
 Through the PM, owner's words with time:
-- **Before A5 (P03):** O02 W route; O11 scope kinds.
-- **Before P05:** O03 brief authors and custodian; O10 custodian access to the RC1 holdout prompts.
+- **Before A5 (P03):** O18 Q1 and Q2, the brief source and the random number (brief-source options section 12).
+  O02 and O11 are done.
+- **Before P05:** O03 and O10, reopened by the O03 rejection; their answers follow from O18 (Q3 is O10 again).
+- **Before P07:** O18 Q3, the holdout-prompt check.
 - **Before P06:** O06 model and effort; O07 listening; O08 registration venue; O09 the P08 reviewer; O12 oracle or
   product values as primary (owner or P08); O16 secondary Holm rule (P08 or owner).
 - **Before the paid pilot:** O17 owner activation of the budget and keys.
 - **Conditional:** C01 strong or weaker R2 key case; C03 metric-validity scope; C15 anonymisation (release only).
 - **Optional confirmation:** the PM may confirm the research reading that O04 and O05 are set by the adopted rule.
 
-Decided tonight: O01, O04, O05 (by rule), O13, O14, O15. O03 still has the longest lead time: volunteers write the
-withheld briefs, and the custodian audits and seals them before P06.
+Decided tonight: O01, O02, O04, O05 (by rule), O11, O13, O14, O15. The owner rejected hand-written volunteer
+briefs (O03), so the brief source (O18) is now the most urgent open item.
 
 ## 4. Critical path to P06 and the paid pilot
 
 1. **Research first (now, 0 USD).** R15 (in progress), then R11 → R01 → R02. In parallel, E15: the lead applies the
    folds to the plan entries at the amendment window.
-2. **Owner scope choices.** O11 and O02. R04, R03 and the A5 pilot depend on O11.
+2. **Owner scope choices.** O11 and O02 done (this commit). Next: O18 Q1 and Q2 (brief source) before A5. R04
+   and R03 can start.
 3. **Wave 2 oracles and kit (Round 8 branches).** MG-1037 → MG-1102 and MG-1047 → MG-1049 → MG-1050;
    MG-1042 → MG-1043 → MG-1044 → MG-1045. MG-1103 N1 and N3 after MG-1102. MG-1110 has no dependency and can start
    once R15 fixes its goldens.
 4. **Wave 3.** MG-1054 → MG-1059 → MG-1103 control P1. The longest engineering chain to A5.
 5. **A5 native pilot (0 USD) → R06.** The F1 primary is chosen here, before any fresh brief is used.
 6. **P04 and P05 in parallel.** R07 and R09; the custodian collects, audits (MG-1110, frozen R15 rules, R16
-   corpora) and seals the withheld set (O03, O10, R14).
+   corpora) and seals the withheld set (O03, O10, R14). Under review: O18 may replace volunteer authors and the
+   custodian with generated briefs.
 7. **P06.** R12 assembles and freezes the protocol as its own file. It needs every open O-slot before P06, MG-1047
    for the analysis version and the MG-1044 checker for the rules-file hash.
 8. **After P06, before the paid pilot.** X06 sign-off (J01) → Round 8 merges into main → MG-1078, MG-1079 and
@@ -215,20 +221,39 @@ withheld briefs, and the custodian audits and seals them before P06.
 
 ## 5. Counts
 
-Main table (sections 1.1-1.4 plus S-12): 54 prerequisites (was 48).
+Main table (sections 1.1-1.4 plus S-12): 55 prerequisites (was 54).
 
 | State | Count | Ids |
 |---|---|---|
-| done | 11 | R05, R10, R17, R18, O01, O04, O05, O13, O14, O15, S-12 |
+| done | 13 | R05, R10, R17, R18, O01, O02, O04, O05, O11, O13, O14, O15, S-12 |
 | placed | 16 | E01-E14, E16, E17 |
 | open | 16 | E15, J01, R01-R04, R06-R09, R11-R16 |
-| owner decision | 11 | O02, O03, O06-O12, O16, O17 |
+| owner decision | 10 | O03, O06-O10, O12, O16-O18 |
 
 Section 1.5: 17 items. Placed 10 (C02, C06-C14); owner decision 3 (C01, C03, C15); open 2 (C16, C17); not
 triggered 2 (C04, C05).
 
 ## Change log
 
+- rev 2026-12-09c (research; owner answers to owner packet 1, relayed verbatim by the PM on 2026-12-09; protocol
+  draft rev 2026-12-09f, this commit). Old values below.
+  1. Status and pins: protocol pin now rev 2026-12-09f (this commit); owner packet 1 and the brief-source options
+     added. Old: protocol rev 2026-12-09d at d565f3770.
+  2. O02: old "owner decision (open)". New: done (this commit), "One request, as S (Recommended)".
+  3. O11: old "owner decision (open)". New: done (this commit), "Equal thirds, adjustable (Recommended)".
+  4. O03: old "owner decision (open)". New: reopened; owner's rejection quoted.
+  5. O10: old "owner decision (open). The corpus decision does not answer it". New: reopened; "Custodian, with
+     conditions (Recommended)" held pending the new brief design.
+  6. New row O18: the brief-source decision, owner questions Q1-Q3 of study400-brief-source-options.md (69a70833e).
+  7. R04: old "Blocked by O11 (scope kinds)". New: no longer blocked by O11. Section 2 step 5: old "Waits on O11".
+  8. R14: old "Blocked by R15 (audit method), O03 (custodian), O10". New: adds O18. Section 2 step 7: adds O18.
+  9. Section 3: old "Before A5 (P03): O02 W route; O11 scope kinds" and "Before P05: O03 ...; O10 ...", and
+     "Decided tonight: O01, O04, O05 (by rule), O13, O14, O15. O03 still has the longest lead time". New: O18 Q1-Q2
+     before A5, O03 and O10 reopened, O18 Q3 before P07; O02 and O11 added to the decided list.
+  10. Section 4 steps 2 and 6: O02 and O11 done; O18 noted. Old step 2: "O11 and O02. R04, R03 and the A5 pilot
+      depend on O11."
+  11. Counts: old 54 prerequisites; done 11, owner decision 11 (O02, O03, O06-O12, O16, O17). New: 55; done 13,
+      owner decision 10.
 - rev 2026-12-09b (research; sources: protocol draft d565f3770, round8/integ 4269488b7 and 1334e4b3b, commits
   listed per row). Old values below.
   1. Pins: added the protocol draft, funding rule and amendments, hand-off, audit rules and red team, fold register.
