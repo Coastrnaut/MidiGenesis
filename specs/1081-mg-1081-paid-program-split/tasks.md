@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record base outputs for parity (SC-004): with the branch-base build, capture stdout and exit code of `mg_qt_tests real_validation` (no args) and `spend-total --key-ring-ledger <temp mock ledger>` into tests/fixtures/mg1081/usage.txt and tests/fixtures/mg1081/spend_total.txt (mock ledger only, never a real ledger)
+- [ ] T001 Record base outputs for parity (SC-004): with the branch-base build, capture stdout and exit code of `mg_qt_tests real_validation` (no args) and `spend-total --key-ring-ledger <temp file created by this step; never run without the flag>` into tests/fixtures/mg1081/usage.txt and tests/fixtures/mg1081/spend_total.txt (mock ledger only, never a real ledger)
 
 ## Phase 2: Foundational
 
@@ -17,7 +17,7 @@
 
 - [ ] T003 [US1] Replace `mg_test_program(mg_qt_tests real_validation tools/real_validation_main.cpp)` with `if(MIDIGENESIS_BUILD_REAL_RUN) add_executable(mg_real_run tools/real_validation_main.cpp)` linked to `mg_real_validation`, `mg_apply_flags`, AUTOMOC off, runtime output beside the runners, in tests/qt/CMakeLists.txt (FR-001, FR-002, FR-003)
 - [ ] T004 [US1] Turn `MG_TEST_MAIN_ARGS(real_validation, ...)` into a plain `main` keeping the test main's process set-up (error mode, crash handling) in tests/tools/real_validation_main.cpp (FR-001)
-- [ ] T005 [US1] New CMake script test `build.real_run_split` in tests/cmake/real_run_split_test.cmake registered in tests/cmake/CMakeLists.txt (or the file that registers `cmake.*` script tests): runner program lists contain no `real_validation` (SC-001); `mg_real_run` usage and mock spend-total match tests/fixtures/mg1081/ (SC-004); no `install(TARGETS mg_real_run` in cmake/MidiGenesisInstall.cmake (FR-006)
+- [ ] T005 [US1] New CMake script test `build.real_run_split` in tests/cmake/real_run_split_test.cmake registered in tests/cmake/CMakeLists.txt (or the file that registers `cmake.*` script tests): configure-time facts only, never starting `mg_real_run`: runner program lists contain no `real_validation` (SC-001); the `mg_real_run` target exists when the option is ON; no `install(TARGETS mg_real_run` in cmake/MidiGenesisInstall.cmake (FR-006)
 
 ## Phase 4: User Story 2 - No test can start the paid program (P1)
 
@@ -40,7 +40,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
+- [ ] T014 Parity by hand (SC-004, not a CTest): run `mg_real_run` with no args and `spend-total --key-ring-ledger <temp mock>`, compare to tests/fixtures/mg1081/; then reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
 
 ## Dependencies
 
