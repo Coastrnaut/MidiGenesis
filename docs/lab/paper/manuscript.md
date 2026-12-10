@@ -728,7 +728,7 @@ two read-only MGL tools; its offline arms are those of Section 5.10. Its harness
 fallback off) sent the compiler's diagnostics back after a rejected plan and allowed up to two such repair turns,
 where the product allows one (Section 3.1). The repair content also differed: the harness returned the full
 diagnostics with hints, while the product's repair turn sends only diagnostic codes and locations, without the rejected
-plan (`src/orchestration/llm_song_plan.cpp:155-166` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1).
+plan (`src/orchestration/llm_song_plan.cpp:161-165` at f30c9b8d). It recorded each accepted plan's hash and MIDI hash (export version 1).
 Accepted plans exist for 183 of 229 recorded cells (54 Claude direct, 55 Claude with tools, 46 Qwen direct, 28 Qwen
 with tools); the 2 Claude and 44 Qwen cells that failed have no plan. Of these 46, 37, all Qwen, failed with no compiler diagnostic (by their error strings, on the output budget or the tool
 protocol; those strings were in the lost raw record). The other 9 ended on a compiler diagnostic at a repair turn,
@@ -1532,7 +1532,7 @@ symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17,
 30. **No people and no production use.** Apart from the one planned owner session (Section 8.2, item 22), no
     listener, musician or producer took part, and no use inside a DAW was tested. The render is inspection audio, not
     a production sound.
-31. **Later lines are outcome-informed.** T1b, T2, RR, O, O-min, plan16k and the production and cost lanes P1, P2,
+31. **Later lines are outcome-informed.** T1, T1b, T2, RR, O, O-min, plan16k and the production and cost lanes P1, P2,
     P3 and P5, and any E32 rerun, were designed or changed
     after earlier results were known. They are exploratory pilots for design input, not evidence for the paper's
     claims (see also item 26 and Section 8.2, item 23).
@@ -1616,7 +1616,7 @@ blocked.
 2. Run the reruns of Table 10 under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
-4. Add an in-process metric harness for all metrics in the current registry (124; 110 in the unpinned inventory), and repeat X1 and X8 across machines and compilers.
+4. Add an in-process metric harness for all metrics in the current registry (124 in `docs/metrics/metric-registry.json` on main, 2026-12-10, a count unchanged since fc78084ba of 2026-12-06; 110 at the pin f30c9b8d and in the unpinned inventory), and repeat X1 and X8 across machines and compilers.
 5. Run the deferred tests (crash injection, traffic capture, reference-overlap screening; for traffic, an
    operating-system egress capture of one offline and one declined-consent run is the cheapest test), and check SeraEdit and M6(GPT)3
    against their versions of record.

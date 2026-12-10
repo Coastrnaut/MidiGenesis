@@ -1393,7 +1393,8 @@ result; not billed spend); the P1a Claude arm added 1.21 USD.
    when no structured tempo was given, and the model followed it over the tempo stated in the prose, so neither
    accepted local-model song used the briefed tempo. In MG-607, one song had 20 bars for a 60-second brief.
 3. **Output cut off by reasoning.** Most local-model failures in MG-375 were output cut off by reasoning; reasoning
-   was 95% of output tokens in the P1a local arm and 7,524 of 8,208 in the MG-607 local run.
+   was 148,284 of 156,372 output tokens (94.8%, pooled over the four runs; `docs/lab/p1/RESULTS.md:14-17`, stated
+   as 94% at `:68`) in the P1a local arm and 7,524 of 8,208 in the MG-607 local run.
 4. **Tool use depends on settings.** Role tool calls ranged from 0 (Claude at effort low in MG-375; the local model in
    P1a and MG-607) to 520 in one MG-375 run, and in that run cost rose with tool use.
 5. **A misleading diagnosis tool.** An exploratory MCP trial found the diagnosis tool misleading on 2 of 4 songs.
@@ -1415,7 +1416,7 @@ run. Cells differ in model, settings, prompt version and build, so no row may be
 
 | Run | Model and settings | Outcome counts | Tool calls | Cost |
 |---|---|---|---|---|
-| P1a, 4 briefs | Qwen 3.8-27b, local, before engineering proposal EP-25 | 2 of 4 plans refused after one repair turn; 0 of 2 accepted songs at the briefed tempo (both 120 BPM); both at target length for the tempo used | 0 role tool calls; reasoning 95% of output tokens | 0 USD |
+| P1a, 4 briefs | Qwen 3.8-27b, local, before engineering proposal EP-25 | 2 of 4 plans refused after one repair turn; 0 of 2 accepted songs at the briefed tempo (both 120 BPM); both at target length for the tempo used | 0 role tool calls; reasoning 148,284 of 156,372 output tokens (94.8%; `docs/lab/p1/RESULTS.md:14-17`, 94% at `:68`) | 0 USD |
 | P1a, 2 briefs | Claude Opus 5.5, effort medium, after EP-25 | 2 of 2 plans accepted on the first attempt, at the briefed tempo and length | 31 and 36 role tool calls | 1.21 USD together |
 | MG-286 real arms (one sample per cell, matched subset of tuning prompts) | Claude, direct MGL | 54 accepted, 2 failed | - | part of the total below |
 | | Claude, 2 MGL tools | 55 accepted, 0 failed | 86 (lost raw record; deviation 23) | |
@@ -1735,7 +1736,7 @@ The notes below give the evidence behind some of these items. They are kept from
 1. Run the blocked provider arms (RQ01, RQ04, RQ05, RQ11) under an approved cap, with matched budgets, several runs
    per cell and pinned model versions.
 2. Replace template briefs with paraphrased and free-form briefs, scoring sections and requested chords as well.
-3. Add an in-process metric harness so all 110 metrics, including gap fill, can be measured; fix the interval-entropy
+3. Add an in-process metric harness so all 110 metrics (the registry at the pin f30c9b8d, `docs/metrics/metric-registry.json`; 124 in the current registry on main, 2026-12-10, since fc78084ba of 2026-12-06; manuscript Section 10.2), including gap fill, can be measured; fix the interval-entropy
    direction (and accent alignment's assignment) in future preregistrations.
 4. Extend X4 to concurrent writers, crash injection, the MCP and studio paths, and a false-refusal measure on
    realistic valid edits; add stale-but-non-conflicting edits, a commit that clears a lock and edits at once, a
