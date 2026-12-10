@@ -39,6 +39,10 @@ QStringList readLines(const QString& path) {
 // The scripted adapter answers every ring-stress request with 100 input and 20 output tokens: at the claude-opus-5-5
 // price (4 / 20 USD per million) that is 0.0008 USD = 800 micros, charged by the key ring and the wire guard alike.
 constexpr std::int64_t kChargeMicros = 800;
+// One line of r6-share-optimised-cap.jsonl.
+QByteArray capEntry(const char* capUsd, const char* source, const char* note) {
+    return QByteArray("{\"cap_usd\":") + capUsd + ",\"source\":\"" + source + "\",\"date\":\"2026-12-10\",\"note\":\"" + note + "\"}\n";
+}
 
 struct SpendFileCheck {
     bool allParse = true;
@@ -195,14 +199,13 @@ void TestRealValidationStreams::optimisedShareCapFile() {
     QVERIFY(l.ok());
     QCOMPARE(l.value().combinedSpentMicros() + l.value().combinedReservedMicros(), std::int64_t(0));
     // A malformed entry blocks the run (exit 3) before anything is built.
-    QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":-1,"source":"x","date":"2026-12-10","note":"n"})" "\n"));
+    QVERIFY(writeOptimisedCap(ledger, capEntry("-1", "x", "n")));
     QCOMPARE(run(stress(ledger, "optimised", path("o2"), 5, "o2", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
     QVERIFY(!QFileInfo::exists(QDir(path("o2")).filePath("result.json")));
-    QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":1001,"source":"x","date":"2026-12-10","note":"n"})" "\n"));
+    QVERIFY(writeOptimisedCap(ledger, capEntry("1001", "x", "n")));
     QCOMPARE(run(stress(ledger, "optimised", path("o3"), 5, "o3", {"--stream", "optimised", "--keys", "key-4,key-5"})), 3);
     // A valid entry (the last one counts) sets the cap; the spend goes to r6-share-optimised.jsonl and spend-total lists it.
-    QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":0,"source":"seed","date":"2026-12-10","note":"none yet"})" "\n"
-                                      R"({"cap_usd":5,"source":"owner 2026-12-10 (test)","date":"2026-12-10","note":"test cap"})" "\n"));
+    QVERIFY(writeOptimisedCap(ledger, capEntry("0", "seed", "none yet") + capEntry("5", "owner 2026-12-10 (test)", "test cap")));
     QCOMPARE(run(stress(ledger, "optimised", path("o4"), 10, "o4", {"--stream", "optimised", "--keys", "key-4,key-5"})), 0);
     QCOMPARE(readJson(QDir(path("o4")).filePath("result.json"))["sends_ok"].asInt(), std::int64_t(10));
     const SpendFileCheck sc = checkSpendFile(QDir(QFileInfo(ledger).absolutePath()).filePath("r6-share-optimised.jsonl"));
@@ -233,7 +236,7 @@ void TestRealValidationStreams::twoProcessesLoseNoUpdate() {
         if (round == 1) {
             lists = {stress(ledger, "engineering", path(folder + "/A"), kSends, "A"), stress(ledger, "engineering", path(folder + "/B"), kSends, "B")};
         } else {
-            QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":50,"source":"owner 2026-12-10 (test)","date":"2026-12-10","note":"test cap"})" "\n"));
+            QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
             lists = {stress(ledger, "engineering", path(folder + "/A"), kSends, "A", {"--keys", "key-1,key-2,key-3"}),
                      stress(ledger, "optimised", path(folder + "/B"), kSends, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})};
         }
@@ -299,7 +302,7 @@ void TestRealValidationStreams::jointCapTwoStreamsNeverOverrun() {
     constexpr std::int64_t kCap = 1'000'000, kPlanted = 900'000;
     const QString ledger = plantLedger("joint", std::vector<std::int64_t>(5, 200'000'000), kCap, {{"key-1", kPlanted}});
     QVERIFY(!ledger.isEmpty());
-    QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":50,"source":"owner 2026-12-10 (test)","date":"2026-12-10","note":"test cap"})" "\n"));
+    QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
     const auto codes = runProcesses({stress(ledger, "engineering", path("joint/A"), 1000, "A", {"--keys", "key-1,key-2,key-3"}),
                                      stress(ledger, "optimised", path("joint/B"), 1000, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})});
     QCOMPARE(codes, (std::vector<int>{3, 3}));
@@ -327,7 +330,7 @@ void TestRealValidationStreams::jointCapTwoStreamsNeverOverrun() {
 void TestRealValidationStreams::keySubsetNeverLeavesItsKeys() {
     const QString ledger = plantLedger("subset", {200'000'000, 200'000'000, 200'000'000, 20'000, 20'000}, ai::kCombinedCapMicros);
     QVERIFY(!ledger.isEmpty());
-    QVERIFY(writeOptimisedCap(ledger, R"({"cap_usd":50,"source":"owner 2026-12-10 (test)","date":"2026-12-10","note":"test cap"})" "\n"));
+    QVERIFY(writeOptimisedCap(ledger, capEntry("50", "owner 2026-12-10 (test)", "test cap")));
     const auto codes = runProcesses({stress(ledger, "engineering", path("subset/A"), 200, "A", {"--keys", "key-1,key-2,key-3"}),
                                      stress(ledger, "optimised", path("subset/B"), 1000, "B", {"--stream", "optimised", "--keys", "key-4,key-5"})});
     QCOMPARE(codes, (std::vector<int>{0, 3}));
