@@ -36,7 +36,8 @@ set(TMP "${_tmp_base}/mg_bl_${_rnd}")
 # Copies the baseline and the catalog fixtures to a fresh temporary root.
 function(set_up)
     file(REMOVE_RECURSE "${TMP}")
-    foreach(_rel "docs/lab/engineering/benchmarks/round1-baseline.json" "docs/catalog/fixtures.json")
+    foreach(_rel "docs/lab/engineering/benchmarks/round1-baseline.json" "docs/catalog/fixtures.json"
+                 "docs/lab/engineering/benchmarks/engine-version-changes.json")
         get_filename_component(_dir "${TMP}/${_rel}" DIRECTORY)
         file(MAKE_DIRECTORY "${_dir}")
         if(NOT EXISTS "${ROOT}/${_rel}")
@@ -104,7 +105,34 @@ else()
 endif()
 file(REMOVE_RECURSE "${TMP}")
 
+# ---- MG-1108: a value moved by a recorded engine version change passes only through its record
+set_up()
+if(SETUP_MISSING)
+    fail("BLT-008" "set-up copy failed: ${SETUP_MISSING}")
+else()
+    set(_rec "${TMP}/docs/lab/engineering/benchmarks/engine-version-changes.json")
+    file(READ "${_rec}" _r)
+    # Without the record the moved ambient_texture values are differences again.
+    file(REMOVE "${_rec}")
+    run_check(_rc _out)
+    string(FIND "${_out}" "DIFF strategies[2].fingerprint" _at)
+    if(NOT _rc EQUAL 1 OR _at LESS 0)
+        fail("BLT-009" "without the record: exit ${_rc}, expected 1 with 'DIFF strategies[2].fingerprint'
+${LAST_OUTPUT}")
+    endif()
+    # A record whose new value is not the regenerated one does not excuse the difference.
+    string(JSON _r SET "${_r}" changes 0 round1_baseline "strategies[2].pitch_max" new "79")
+    file(WRITE "${_rec}" "${_r}")
+    run_check(_rc _out)
+    string(FIND "${_out}" "DIFF strategies[2].pitch_max" _at)
+    if(NOT _rc EQUAL 1 OR _at LESS 0)
+        fail("BLT-010" "tampered record: exit ${_rc}, expected 1 with 'DIFF strategies[2].pitch_max'
+${LAST_OUTPUT}")
+    endif()
+endif()
+file(REMOVE_RECURSE "${TMP}")
+
 if(FAILURES GREATER 0)
     message(FATAL_ERROR "test_baseline_tool: FAILED ${FAILURES}")
 endif()
-message("test_baseline_tool: OK checks=2 tests")
+message("test_baseline_tool: OK checks=3 tests")

@@ -123,6 +123,10 @@ no chord sounds, so a minor chord or a minor key gets a minor third and a major 
 - **FR-006**: The unit test slot `ambienceKeepsMode` in tests/unit/test_math.cpp MUST cover User Story 2 scenarios 1-4.
 - **FR-007**: Every committed golden hash or fixture that the change alters MUST be regenerated in this feature and
   listed with old and new values in tasks.md and the implement commit; none may be edited without the listed reason.
+  The engine's catalog version goes from 1 to 2. Determinism pins keep the old value beside the new one. The frozen
+  benchmark records (round1-baseline.json, MG-141; round2-comparative-tuning.json, MG-286) are never edited: their
+  checks accept a moved value only when docs/lab/engineering/benchmarks/engine-version-changes.json names it with its
+  committed (old) and regenerated (new) value and the change id; any other movement still fails.
 
 ### Key Entities
 
