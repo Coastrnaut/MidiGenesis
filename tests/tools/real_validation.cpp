@@ -69,6 +69,11 @@
 //   aisong --role-tool-turns N    provider calls one role's tool loop may make (2..8, default 4; still within the
 //            session's calls and fair share). Both are recorded in result.json, dry-run.json and the checkpoint (a resume
 //            with other values is refused, exit 2, nothing sent); the dry run prices role calls at max(--max-tokens, N).
+//   aisong --session-output-tokens N   output tokens the whole coordinator session may use (orch::SessionBudget::
+//            outputTokensPerSession; 1024..65536, default 8192 = byte-identical requests; owner 2026-12-10 "Add the setting
+//            (Recommended)", research amendment A4 (b)). Recorded in result.json, dry-run.json and the checkpoint's
+//            aisong_settings line (a resume with another value is refused, exit 2, nothing sent; a checkpoint without it
+//            ran with 8192). Any other command given it exits 2 before anything runs.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QDateTime>
@@ -1213,6 +1218,8 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
         std::printf("  role settings: --role-max-tokens %lld --role-tool-turns %lld (role calls priced at max_tokens %lld)\n",
                     static_cast<long long>(j["role_max_tokens"].asInt()), static_cast<long long>(j["role_tool_turns"].asInt()),
                     static_cast<long long>(cells.asArray().back()["max_tokens"].asInt()));
+    if (j.contains("session_output_tokens"))  // reserve lane, A4 (b)
+        std::printf("  session settings: --session-output-tokens %lld\n", static_cast<long long>(j["session_output_tokens"].asInt()));
     const Json& caps = j["caps"];
     if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
@@ -2771,6 +2778,11 @@ Json metricsSummary(const Composition& c) {
 // '-', at most 64; without --brief it names a prompt of the bench tuning set, whose text becomes the brief; the kept song
 // is named <ID>_s<seed>), --hints yes|no (default no; yes needs a tuning-set brief and fills the brief's genre and tempo
 // from the prompt's bench hints, the genre only when it is a known genre profile, as the brief requires).
+// Reserve lane: --session-output-tokens bounds (the coordinator itself accepts 0..65536; the lane allows 1024..65536).
+constexpr int kDefaultSessionOutputTokens = 8192;
+static_assert(orch::SessionBudget{}.outputTokensPerSession == kDefaultSessionOutputTokens, "the coordinator default is 8192");
+constexpr int kMinSessionOutputTokens = 1024;
+constexpr int kMaxSessionOutputTokens = 65536;
 struct AiSongOptions {
     std::uint64_t seed = 1;
     std::string briefId;
@@ -2785,6 +2797,10 @@ struct AiSongOptions {
     // RoleToolPolicy::maxTurnsPerRole (still within the coordinator's per-session calls and fair share).
     int roleMaxTokens = 400;
     int roleToolTurns = orch::kDefaultRoleToolTurns;
+    // Reserve lane (owner 2026-12-10 "Add the setting (Recommended)", research amendment A4 (b)): --session-output-tokens N
+    // (1024..65536, default 8192, the coordinator default: every request byte-identical to the build without it) is
+    // orch::SessionBudget::outputTokensPerSession of the aisong session.
+    int sessionOutputTokens = kDefaultSessionOutputTokens;
 };
 // A strict decimal integer option in [lo, hi] (absent = def); nullopt after printing a usage line.
 std::optional<int> strictIntOption(const Args& a, const std::string& key, int lo, int hi, int def) {
@@ -2841,7 +2857,10 @@ int aisongOptions(const Args& a, AiSongOptions& o) {
     if (!hints || !dry) return 2;
     const auto roleTokens = strictIntOption(a, "role-max-tokens", orch::kMinRoleMaxTokens, orch::kMaxRoleMaxTokens, 400);
     const auto roleTurns = strictIntOption(a, "role-tool-turns", orch::kMinRoleToolTurns, orch::kMaxRoleToolTurns, orch::kDefaultRoleToolTurns);
-    if (!roleTokens || !roleTurns) return 2;
+    const auto sessionTokens =
+        strictIntOption(a, "session-output-tokens", kMinSessionOutputTokens, kMaxSessionOutputTokens, kDefaultSessionOutputTokens);
+    if (!roleTokens || !roleTurns || !sessionTokens) return 2;
+    o.sessionOutputTokens = *sessionTokens;
     o.roleMaxTokens = *roleTokens;
     o.roleToolTurns = *roleTurns;
     o.hints = *hints;
@@ -2920,6 +2939,7 @@ int cmdAiSong(const Args& a) {
         j["brief_hash"] = composer::briefHash(brief);
         j["role_max_tokens"] = opt.roleMaxTokens;
         j["role_tool_turns"] = opt.roleToolTurns;
+        j["session_output_tokens"] = opt.sessionOutputTokens;
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, provider, mock);
     }
@@ -2965,6 +2985,7 @@ int cmdAiSong(const Args& a) {
     out["max_tokens"] = cb.maxTokens;
     out["role_max_tokens"] = opt.roleMaxTokens;  // reserve lane (recorded for a resume's flag check)
     out["role_tool_turns"] = opt.roleToolTurns;
+    out["session_output_tokens"] = opt.sessionOutputTokens;
     out["effort"] = cb.effort.toStdString();
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
@@ -3006,9 +3027,13 @@ int cmdAiSong(const Args& a) {
             had["role_max_tokens"] = 400;
             had["role_tool_turns"] = orch::kDefaultRoleToolTurns;
         }
-        if (had.isObject() && (had["role_max_tokens"].asInt() != opt.roleMaxTokens || had["role_tool_turns"].asInt() != opt.roleToolTurns)) {
+        // A settings line without session_output_tokens (written by 854a9d5ec or earlier) ran with the default 8192.
+        if (had.isObject() && !had.contains("session_output_tokens")) had["session_output_tokens"] = kDefaultSessionOutputTokens;
+        if (had.isObject() && (had["role_max_tokens"].asInt() != opt.roleMaxTokens || had["role_tool_turns"].asInt() != opt.roleToolTurns ||
+                               had["session_output_tokens"].asInt() != opt.sessionOutputTokens)) {
             out["error"] = "checkpoint settings differ: the checkpoint ran with --role-max-tokens " + std::to_string(had["role_max_tokens"].asInt()) +
-                           " --role-tool-turns " + std::to_string(had["role_tool_turns"].asInt()) + "; nothing sent";
+                           " --role-tool-turns " + std::to_string(had["role_tool_turns"].asInt()) + " --session-output-tokens " +
+                           std::to_string(had["session_output_tokens"].asInt()) + "; nothing sent";
             out["checkpoint_settings"] = had;
             return finish(2);
         }
@@ -3017,6 +3042,7 @@ int cmdAiSong(const Args& a) {
             s["event"] = "aisong_settings";
             s["role_max_tokens"] = opt.roleMaxTokens;
             s["role_tool_turns"] = opt.roleToolTurns;
+            s["session_output_tokens"] = opt.sessionOutputTokens;
             s["utc"] = nowUtc();
             appendLine(checkpoint->path, s);
         }
@@ -3190,6 +3216,7 @@ int cmdAiSong(const Args& a) {
     cfg.provider = &p;
     cfg.model = model;
     cfg.tools = policy;
+    cfg.budget.outputTokensPerSession = opt.sessionOutputTokens;  // reserve lane, A4 (b) (8192 = the coordinator default)
     cfg.roleMaxTokens = opt.roleMaxTokens;      // reserve lane (400 = the role literals)
     policy->maxTurnsPerRole = opt.roleToolTurns;  // reserve lane (default 4)
     if (auto bad = orch::validateSessionConfig(cfg)) {
@@ -5021,6 +5048,12 @@ int run(const QStringList& args) {
         a.v[args[i].mid(2).toStdString()] = args[i + 1];
     }
     const QString cmd = args[1];
+    // Reserve lane, A4 (b): --session-output-tokens belongs to aisong only; any other command given it stops here (exit 2).
+    if (cmd != "aisong" && a.v.count("session-output-tokens")) {
+        std::fprintf(stderr, "usage: --session-output-tokens is an aisong option only (got it for '%s'); nothing run, nothing sent\n",
+                     cmd.toStdString().c_str());
+        return 2;
+    }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;

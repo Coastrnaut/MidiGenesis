@@ -11,6 +11,7 @@
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -82,6 +83,8 @@ private slots:
     void c33AisongSeedBriefIdAndHints();
     void c33KeepCopyCopiesAndVerifies();
     void reserveRoleFlags();
+    void reserveSessionOutputTokens();
+    void reserveSessionOutputTokensDefaultsIdentity();
 
 private:
     QTemporaryDir dir_;
@@ -1040,6 +1043,248 @@ void TestRealValidationConnect::reserveRoleFlags() {
         QVERIFY2(m.find("up to 2 provider call(s)") != std::string::npos, m.c_str());
     }
     QVERIFY(offered >= 1);
+}
+
+// Reserve lane (owner 2026-12-10 "Add the setting (Recommended)", research amendment A4 (b)): aisong
+// --session-output-tokens N (1024..65536, default 8192) sets the coordinator session's output-token total. Mock adapters only.
+void TestRealValidationConnect::reserveSessionOutputTokens() {
+    const QString repo = miniRepo();
+    QVERIFY(!repo.isEmpty());
+    // Range and form refusals: usage exit 2 before anything is written or sent.
+    const QStringList dry{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--repo", repo, "--dry-run", "yes"};
+    for (const char* v : {"1023", "65537", "0", "-8192", "abc", "", "8192.0", "+8192", "8192x", "99999999", " 8192", "0x2000"})
+        QCOMPARE(run(dry + QStringList{"--out", path("so-bad"), "--session-output-tokens", v}), 2);
+    QVERIFY(!QFileInfo::exists(QDir(path("so-bad")).filePath("dry-run.json")));
+    QCOMPARE(run({"aisong", "--out", path("so-bad-run"), "--work", path("so-bad-run-w"), "--provider", "local", "--local-url", "http://127.0.0.1:9/",
+                  "--mock", "yes", "--checkpoint", path("so-bad-run.jsonl"), "--session-output-tokens", "70000"}),
+             2);
+    QVERIFY(!QFileInfo::exists(QDir(path("so-bad-run")).filePath("wire.jsonl")) && !QFileInfo::exists(QDir(path("so-bad-run")).filePath("result.json")));
+    QVERIFY(!QFileInfo::exists(path("so-bad-run.jsonl")));
+    // The bounds and the T2 value are accepted and recorded in dry-run.json; absent records the default 8192.
+    for (const char* v : {"1024", "32768", "65536"}) {
+        const QString o = path(QStringLiteral("so-dry-%1").arg(v));
+        QCOMPARE(run(dry + QStringList{"--out", o, "--session-output-tokens", v}), 0);
+        QCOMPARE(readJson(QDir(o).filePath("dry-run.json"))["session_output_tokens"].asInt(), std::int64_t(QString(v).toInt()));
+    }
+    QCOMPARE(run(dry + QStringList{"--out", path("so-dry-def")}), 0);
+    QCOMPARE(readJson(QDir(path("so-dry-def")).filePath("dry-run.json"))["session_output_tokens"].asInt(), std::int64_t(8192));
+
+    // Every other command refuses the option (exit 2) before it runs.
+    const QString ledger = ringLedger("ring-so", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger}), 0);
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--session-output-tokens", "32768"}), 2);
+    for (const char* c : {"bench", "fullsong", "production", "connect", "resume", "resolve"}) {
+        const QString o = path(QStringLiteral("so-other-%1").arg(c));
+        QCOMPARE(run({c, "--out", o, "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes", "--session-output-tokens", "32768"}), 2);
+        QVERIFY2(!QFileInfo::exists(QDir(o).filePath("result.json")) && !QFileInfo::exists(QDir(o).filePath("wire.jsonl")), c);
+    }
+
+    // A run records the value in result.json and in the checkpoint's aisong_settings line.
+    const QStringList base{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"};
+    QCOMPARE(run(base + QStringList{"--out", path("so-32k"), "--work", path("so-32k-w"), "--checkpoint", path("so-32k.jsonl"), "--session-output-tokens",
+                                    "32768"}),
+             0);
+    QCOMPARE(readJson(QDir(path("so-32k")).filePath("result.json"))["session_output_tokens"].asInt(), std::int64_t(32768));
+    auto settingsOf = [&](const QString& cp) {
+        for (const auto& line : readLines(cp)) {
+            const Json o = Json::parse(line.toStdString()).value();
+            if (o["event"].asString() == "aisong_settings") return o;
+        }
+        return Json();
+    };
+    QCOMPARE(settingsOf(path("so-32k.jsonl"))["session_output_tokens"].asInt(), std::int64_t(32768));
+    QCOMPARE(run(base + QStringList{"--out", path("so-def"), "--work", path("so-def-w"), "--checkpoint", path("so-def.jsonl")}), 0);
+    QCOMPARE(settingsOf(path("so-def.jsonl"))["session_output_tokens"].asInt(), std::int64_t(8192));
+    QCOMPARE(readJson(QDir(path("so-def")).filePath("result.json"))["session_output_tokens"].asInt(), std::int64_t(8192));
+
+    // A resume with another value (or without the option against a recorded non-default) is refused, exit 2, nothing sent.
+    auto refused = [&](const QString& name, const QString& cp, const QStringList& extra) {
+        const int rc = run(base + QStringList{"--out", path(name), "--work", path(name + "-w"), "--checkpoint", cp} + extra);
+        const Json r = readJson(QDir(path(name)).filePath("result.json"));
+        return rc == 2 && r["mock_adapter_calls"].asInt() == 0 && r["error"].asString().find("checkpoint settings differ") != std::string::npos &&
+               r["error"].asString().find("--session-output-tokens") != std::string::npos;
+    };
+    QVERIFY(refused("so-res-absent", path("so-32k.jsonl"), {}));
+    QVERIFY(refused("so-res-16k", path("so-32k.jsonl"), {"--session-output-tokens", "16384"}));
+    QVERIFY(refused("so-res-def-32k", path("so-def.jsonl"), {"--session-output-tokens", "32768"}));
+    QCOMPARE(run(base + QStringList{"--out", path("so-res-ok"), "--work", path("so-res-ok-w"), "--checkpoint", path("so-32k.jsonl"), "--session-output-tokens",
+                                    "32768"}),
+             0);
+    QCOMPARE(readJson(QDir(path("so-res-ok")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));  // all replayed
+    // A checkpoint of the previous build (854a9d5ec: settings line without session_output_tokens) and one without any settings
+    // line (102204dcb) ran with 8192.
+    QStringList prev, legacy;
+    for (const auto& line : readLines(path("so-def.jsonl"))) {
+        const Json o = Json::parse(line.toStdString()).value();
+        if (o["event"].asString() == "aisong_settings") {
+            Json s = Json::object();
+            s["event"] = "aisong_settings";
+            s["role_max_tokens"] = o["role_max_tokens"];
+            s["role_tool_turns"] = o["role_tool_turns"];
+            s["utc"] = o["utc"];
+            prev << QString::fromStdString(s.dump());
+        } else {
+            prev << line;
+            legacy << line;
+        }
+    }
+    QVERIFY(!prev.join('\n').contains("session_output_tokens"));
+    for (const auto& [name, lines] : {std::pair{QStringLiteral("so-prev.jsonl"), prev}, std::pair{QStringLiteral("so-legacy.jsonl"), legacy}}) {
+        QFile f(path(name));
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write((lines.join('\n') + '\n').toUtf8());
+    }
+    QVERIFY(refused("so-prev-32k", path("so-prev.jsonl"), {"--session-output-tokens", "32768"}));
+    QVERIFY(refused("so-legacy-32k", path("so-legacy.jsonl"), {"--session-output-tokens", "32768"}));
+    QCOMPARE(run(base + QStringList{"--out", path("so-prev-ok"), "--work", path("so-prev-ok-w"), "--checkpoint", path("so-prev.jsonl")}), 0);
+    QCOMPARE(readJson(QDir(path("so-prev-ok")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(run(base + QStringList{"--out", path("so-legacy-ok"), "--work", path("so-legacy-ok-w"), "--checkpoint", path("so-legacy.jsonl")}), 0);
+    QCOMPARE(readJson(QDir(path("so-legacy-ok")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));
+    QCOMPARE(run(base + QStringList{"--out", path("so-res-def8192"), "--work", path("so-res-def8192-w"), "--checkpoint", path("so-def.jsonl"),
+                                    "--session-output-tokens", "8192"}),
+             0);  // explicit 8192 equals the recorded default
+    QCOMPARE(readJson(QDir(path("so-res-def8192")).filePath("result.json"))["mock_adapter_calls"].asInt(), std::int64_t(0));
+
+    // The total takes effect: with 1200-token tool calls (--mock-script long_tool) at --role-max-tokens 1500, the default
+    // session stops near 8192 output tokens, and 32768 lets the session spend more than 8192.
+    const QStringList lt = base + QStringList{"--mock-script", "long_tool", "--role-max-tokens", "1500"};
+    run(lt + QStringList{"--out", path("so-long-def"), "--work", path("so-long-def-w")});
+    run(lt + QStringList{"--out", path("so-long-32k"), "--work", path("so-long-32k-w"), "--session-output-tokens", "32768"});
+    const Json gd = readJson(QDir(path("so-long-def")).filePath("result.json"))["generation"];
+    const Json g32 = readJson(QDir(path("so-long-32k")).filePath("result.json"))["generation"];
+    const std::int64_t usedDef = gd["usage"]["output_tokens"].asInt(), used32 = g32["usage"]["output_tokens"].asInt();
+    QVERIFY2(usedDef > 0 && used32 > usedDef, (gd.dump() + "\n" + g32.dump()).c_str());
+    QVERIFY2(used32 > 8192 && used32 <= 32768 + 1500, g32.dump().c_str());
+}
+
+// Reserve lane, A4 (b): the same mock aisong run with the option absent and with an explicit 8192 writes byte-identical
+// files once the run-specific parts listed in kRules are normalised. Each file is compared; the report lists every file,
+// its raw and normalised sha256 for both runs and which rules applied. With MG_DEFAULTS_IDENTITY_DIR set, both runs and the
+// report are copied there (the lane's saved logs).
+void TestRealValidationConnect::reserveSessionOutputTokensDefaultsIdentity() {
+    struct Rule {
+        const char* name;
+        QRegularExpression re;
+        const char* reason;
+    };
+    const std::vector<Rule> kRules{
+        {"utc", QRegularExpression(R"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)"),
+         "wall-clock time of writing (the utc fields and the wire ids '<target>#N@<utc>')"},
+        {"uuidv7", QRegularExpression(R"([0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12})"),
+         "time-ordered UUIDv7 ids of the fresh per-process workspace (ses_, rev_, evt_ ...)"},
+        {"wall_ms", QRegularExpression(R"("wall_ms":\d+)"), "elapsed wall time of the run"},
+        {"run_utc", QRegularExpression(R"(\d{8}T\d{6}Z(?:-\d+)?)"), "the kept-songs run folder is named by the run's start time"},
+    };
+    const QStringList base{"aisong", "--provider", "local", "--local-url", "http://127.0.0.1:9/", "--mock", "yes"};
+    struct RunDirs {
+        QString out, work, cp;
+    };
+    const RunDirs A{path("soi-absent/out"), path("soi-absent/work"), path("soi-absent/checkpoint.jsonl")};
+    const RunDirs B{path("soi-8192/out"), path("soi-8192/work"), path("soi-8192/checkpoint.jsonl")};
+    QCOMPARE(run(base + QStringList{"--out", A.out, "--work", A.work, "--checkpoint", A.cp}), 0);
+    QCOMPARE(run(base + QStringList{"--out", B.out, "--work", B.work, "--checkpoint", B.cp, "--session-output-tokens", "8192"}), 0);
+
+    auto sha = [](const QByteArray& b) { return QString::fromLatin1(QCryptographicHash::hash(b, QCryptographicHash::Sha256).toHex()); };
+    auto readAll = [](const QString& f) {
+        QFile q(f);
+        return q.open(QIODevice::ReadOnly) ? q.readAll() : QByteArray();
+    };
+    // Run paths first (both slash forms and the JSON-escaped one), then the rules; .mid files are compared raw.
+    auto normalise = [&](QByteArray bytes, const QString& file, const RunDirs& d, QStringList& hits) {
+        if (file.endsWith(".mid")) return bytes;
+        QString t = QString::fromUtf8(bytes);
+        for (const auto& [p, tag] : {std::pair{d.out, QStringLiteral("<OUT>")}, std::pair{d.work, QStringLiteral("<WORK>")}, std::pair{d.cp, QStringLiteral("<CHECKPOINT>")}}) {
+            const QString fw = QDir::fromNativeSeparators(p), nat = QDir::toNativeSeparators(p), esc = QString(nat).replace("\\", "\\\\");
+            for (const QString& form : {fw, nat, esc})
+                if (t.contains(form)) {
+                    t.replace(form, tag);
+                    if (!hits.contains("run_path")) hits << "run_path";
+                }
+        }
+        for (const auto& r : kRules)
+            if (r.re.match(t).hasMatch()) {
+                t.replace(r.re, QStringLiteral("<%1>").arg(r.name));
+                hits << r.name;
+            }
+        return t.toUtf8();
+    };
+    auto files = [&](const RunDirs& d) {
+        std::map<QString, QString> m;  // normalised relative name -> absolute path
+        QDirIterator it(d.out, QDir::Files, QDirIterator::Subdirectories);
+        while (it.hasNext()) {
+            const QString f = it.next();
+            QString rel = "out/" + QDir(d.out).relativeFilePath(f);
+            rel.replace(kRules[3].re, "<run_utc>");
+            m[rel] = f;
+        }
+        m["checkpoint.jsonl"] = d.cp;
+        return m;
+    };
+    const auto fa = files(A), fb = files(B);
+    QStringList report;
+    report << "reserve lane defaults identity: aisong --mock yes (local, scripted adapter, nothing sent), option absent (A) vs --session-output-tokens 8192 (B)";
+    report << "A: " + QDir::fromNativeSeparators(A.out) + "  B: " + QDir::fromNativeSeparators(B.out);
+    report << "normalisation rules (only these parts may differ):";
+    report << "  run_path: each run writes into its own out, work and checkpoint paths";
+    for (const auto& r : kRules) report << QStringLiteral("  %1: %2").arg(r.name, r.reason);
+    report << "excluded: work/aisong.sqlite (SQLite workspace store of the fresh per-process workspace: its pages hold UUIDv7 ids and commit "
+              "times; the song it holds is compared through result.json's score hashes and the kept .mid/.mgproj/.mgl)";
+    report << "file | A raw sha256 | B raw sha256 | A normalised sha256 | B normalised sha256 | identical | rules";
+    QStringList names;
+    for (const auto& [k, v] : fa) names << k;
+    for (const auto& [k, v] : fb)
+        if (!fa.count(k)) names << k;
+    bool allSame = true;
+    for (const QString& n : names) {
+        if (!fa.count(n) || !fb.count(n)) {
+            report << n + " | missing in " + (fa.count(n) ? "B" : "A");
+            allSame = false;
+            continue;
+        }
+        const QByteArray ra = readAll(fa.at(n)), rb = readAll(fb.at(n));
+        QStringList ha, hb;
+        const QByteArray na = normalise(ra, n, A, ha), nb = normalise(rb, n, B, hb);
+        const bool same = na == nb;
+        allSame = allSame && same;
+        QStringList hits = ha;
+        for (const auto& h : hb)
+            if (!hits.contains(h)) hits << h;
+        report << QStringLiteral("%1 | %2 | %3 | %4 | %5 | %6 | %7").arg(n, sha(ra), sha(rb), sha(na), sha(nb), same ? "yes" : "NO",
+                                                                         hits.isEmpty() ? "none (raw bytes equal)" : hits.join(","));
+    }
+    // The setting itself is recorded identically in both runs.
+    const Json ja = readJson(QDir(A.out).filePath("result.json")), jb = readJson(QDir(B.out).filePath("result.json"));
+    report << QStringLiteral("result.json session_output_tokens: A %1, B %2; final score_hash A %3, B %4")
+                  .arg(ja["session_output_tokens"].asInt())
+                  .arg(jb["session_output_tokens"].asInt())
+                  .arg(QString::fromStdString(ja["final"]["score_hash"].asString()), QString::fromStdString(jb["final"]["score_hash"].asString()));
+    report << QStringLiteral("verdict: %1").arg(allSame ? "IDENTICAL (every file equal after the listed normalisation)" : "DIFFERENT");
+    const QString text = report.join('\n') + '\n';
+    QFile rf(path("soi-report.txt"));
+    QVERIFY(rf.open(QIODevice::WriteOnly));
+    rf.write(text.toUtf8());
+    rf.close();
+    const QByteArray saveDir = qgetenv("MG_DEFAULTS_IDENTITY_DIR");
+    if (!saveDir.isEmpty()) {
+        const QString dst = QString::fromLocal8Bit(saveDir);
+        QDir().mkpath(dst);
+        QFile::remove(QDir(dst).filePath("report.txt"));
+        QVERIFY(QFile::copy(path("soi-report.txt"), QDir(dst).filePath("report.txt")));
+        for (const auto& [tag, d] : {std::pair{QStringLiteral("absent"), A}, std::pair{QStringLiteral("explicit-8192"), B}})
+            for (const auto& [rel, f] : files(d)) {
+                // out/<path below the run's out folder, run folder name kept> or checkpoint.jsonl
+                const QString sub = rel.startsWith("out/") ? "out/" + QDir(d.out).relativeFilePath(f) : rel;
+                const QString to = QDir(dst).filePath(tag + "/" + sub);
+                QDir().mkpath(QFileInfo(to).absolutePath());
+                QFile::remove(to);
+                QVERIFY2(QFile::copy(f, to), qPrintable(to));
+            }
+    }
+    QVERIFY2(allSame, qPrintable(text));
+    QCOMPARE(ja["session_output_tokens"].asInt(), std::int64_t(8192));
+    QCOMPARE(jb["session_output_tokens"].asInt(), std::int64_t(8192));
+    QVERIFY(!ja["final"]["score_hash"].asString().empty());
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_connect, TestRealValidationConnect)
