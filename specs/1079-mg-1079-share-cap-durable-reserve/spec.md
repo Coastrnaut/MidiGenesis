@@ -10,7 +10,7 @@
 Master plan section R8F39 and acceptance R8F39-AC02 (budget), R8F39-AC03 (uncertain), R8F39-AC05 (truncation); master
 plan note on the cumulative `--cap` confusion; workload item W07 (album-bible 4096 output cap); fold register rows for
 MG-1079 (configurable cap, shares and end date per study; the Qt-free budget profile). Predecessor: MG-1078
-(authorization record, transport spy, provider pin). Files: `src/ai/budget.cpp`, `src/ai/key_ring.cpp`,
+(authorization record, transport spy, provider pin, exact decimal USD parser). Files: `src/ai/budget.cpp`, `src/ai/key_ring.cpp`,
 `src/workspace/provider_budget.cpp`, `src/workspace/provider_pause.cpp`, `src/workspace/provider_audit.cpp`, and the
 paid-route parts of `tests/tools/real_validation.*`.
 
@@ -209,9 +209,13 @@ object.
   `album_bible_max_tokens`; unknown fields, duplicate keys and inconsistent values MUST be refused
   (`budget.profile_invalid`). Without a profile the compiled constants MUST apply and outputs MUST be byte-identical.
 - **FR-010**: An owner-only share MUST open only through an append-only opening entry in the profile's ledger with an
-  owner quote and time; no flag and no profile field alone can open it (`budget.owner_only_share`).
+  owner quote and time; no flag and no profile field alone can open it (`budget.owner_only_share`). The owner quote is
+  kept only in that ledger entry; dispatch, result and wire lines carry the share name and the profile SHA-256, never the
+  quote.
 - **FR-011**: With a profile, every dispatch line MUST carry `budget_profile_sha256` (an optional dispatch field listed in
   `docs/guides/privacy-security.md`); without one the dispatch line is unchanged.
+- **FR-011a**: The `budget.*` codes MUST name run-, share- and combined-level refusals made by the tool; key-level
+  refusals and rollovers keep the key ring's existing `keyring.*` codes unchanged.
 - **FR-012**: A reply with stop reason `max_tokens` (or context window exceeded) MUST be recorded as truncated, charged,
   and never accepted as a stage output (`ab.truncated`, `stage.truncated`); the album-bible output limit MUST come from
   the profile when set (default 4096); no automatic repair (a repair is only the stage's existing bounded repair request
@@ -240,8 +244,10 @@ object.
   charged.
 - **SC-004**: the cumulative-cap confusion case is refused with a message that names the cap as cumulative, and the
   allowance case stops at the allowance (2 of 2).
-- **SC-005**: without a profile, the mock regression runs (`test_real_song_production`, the key-ring mock tests) give
-  byte-identical outputs to the pre-feature build.
+- **SC-005**: without a profile or allowance, the mock regression runs (`test_real_song_production`, the key-ring mock
+  tests) give byte-identical result, dry-run, spend and wire files (timestamps and durations masked as those tests do
+  today) to the branch base build.
+- **SC-007**: the reservation check takes under 5 ms per request with a 10,000-line spend file (Release build).
 - **SC-006**: all 17 test cases of FR-013 pass with no key, credential or network access.
 
 ## Assumptions
