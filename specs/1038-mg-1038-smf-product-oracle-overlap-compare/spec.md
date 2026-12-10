@@ -13,6 +13,28 @@ section 6). Predecessor MG-1037 (oracle note tuples, refusal offsets and byte fi
 `src/midi/smf.cpp`) lands before this feature's edit of the same file. Fold S-1 (fold register): the product-side
 compare of the note-tuple layer belongs here.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: How are product notes matched with oracle tuples when the product splits a file track by channel and renumbers
+  tracks? → A: As multisets of (track name, pitch, onset at 480, duration at 480, velocity); product track order and
+  ids are ignored; programs are compared per track name.
+- Q: Which events count as declared support for export and import? → A: Notes, program change, control change (all
+  controllers), pitch bend, channel pressure and poly pressure; SysEx and other meta events are not preserved and are
+  reported by the existing warnings `import.sysex_dropped` and `import.meta_unsupported` (explicit, not silent).
+- Q: What happens when the product and the oracle disagree on whether a file is valid (for example format 2, accepted
+  by the oracle and refused by the product)? → A: The offset table lists such pairs with the reason; they are allowed
+  differences, not failures, and are named in the test log.
+- Q: Which offset does the product give for limit refusals (file too large, too many tracks or events, tick or meta
+  limits)? → A: The offset of the byte where the limit was crossed (0 for the file-size limit, 10 for the track count,
+  the event's first byte for event and tick limits, the length byte for meta and SysEx limits).
+- Q: What planted wrong values prove each check can fail? → A: One per check: overlap new end 240 instead of 239,
+  a missing report line, an import velocity 100 for the 90 note, a program change on the drum track, a product offset
+  off by one.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same-pitch overlaps never vanish on export (Priority: P1)
@@ -141,7 +163,9 @@ message ends with ` at offset N`, where N equals the oracle's offset.
 - **FR-007**: Product reader refusals MUST append ` at offset N` (0-based file offset, the oracle's rule) to the
   message; error codes MUST NOT change.
 - **FR-008**: Expected values MUST be hand-written (from the rule text) before the code runs; a planted wrong value per
-  check MUST be rejected.
+  check (Clarifications list) MUST be rejected.
+- **FR-011**: Product and oracle notes MUST be compared as multisets keyed by track name (Clarifications); allowed
+  validity differences MUST be listed with a reason in the expectation table.
 - **FR-009**: No exported byte of any existing fixture or golden may change (no new export version).
 - **FR-010**: The checks MUST run as CTest `export.smf_contract` and use the MG-1037 oracle as a separate program
   (the product test never includes oracle code, the oracle never includes product code).
