@@ -251,3 +251,9 @@ not edited.
   (REV-12 construct checks, rev12-construct-checks.md). The primary analysis keeps the registered E63 rule unchanged. A
   sensitivity row recounts adherence with the key verdict set to not met wherever the realised song has no notes or a
   flat pitch-class distribution (confidence 0), and the report gives the number of such cells per arm.
+- **Truncated role answers** (added 2026-12-09, about 19:30 EST, during stage 2, before any adherence value):
+  in arm C, a role result can come back with HTTP 200 and stop_reason max_tokens (ok=false). An example is P014, with
+  one of 23 results. This is the route's own behaviour under its registered max_tokens. It is not a provenance,
+  transport or replay failure, so it neither stops the run nor changes the cell; the cell's outcome is what the route
+  produced. The report adds a descriptive column per arm C cell: role results with ok=false or stop_reason max_tokens.
+  Their cost counts as usual.
