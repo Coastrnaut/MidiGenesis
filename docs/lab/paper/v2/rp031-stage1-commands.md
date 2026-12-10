@@ -310,3 +310,12 @@ an evidence spend snapshot; a custody snapshot (bin-root against cddd8b152, each
 MANIFEST); and research's written verdict with a sha. Round 8 may merge into main only after that, and never inside
 the quiet window. This note changes the run order only, not the protocol's arms, caps, analysis or stop rules; the
 order change is proposed to the owner as a deviation row (the lead appends it with the owner's words).
+
+Runner note (2026-12-09, appended before R-1, research ruling): stages 1 and 2 ran through rv.sh, which records no
+per-invocation binary hash; binary provenance for them rests on rv.sh's fixed bin-root path and whole-bin-root
+re-hashes against cddd8b152 (stage 2 start 20:11, during stage 2 21:03 with 46/46, and at stage 2 close), with stage 1
+bracketed by the freeze manifest and the 20:11 check (disclosed, not a deviation). From R-1, R-1..R-6 and the offline
+lines run through rv2.sh, which differs from rv.sh only by hashing the executable before each invocation, logging
+binary_sha256 against the expected cddd8b152 value and refusing (exit 97, nothing run) on a mismatch; command lines
+and arguments are byte-identical. Exit 97 inside a block stops that block. Each block end also re-hashes all 46
+bin-root files. rv2.sh's sha256 and diff are checked by research before R-1.
