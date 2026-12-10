@@ -73,3 +73,7 @@ MVP: US1 + US2 (the paid program leaves the test runner and cannot come back). T
   are unchanged.
 - T013: `git grep "mg_qt_tests real_validation"` finds no current runbook line (docs/lab/engineering/rounds/round6/operator
   has none); the only hit is the Round 8 master plan, a planning record, left unchanged.
+
+## Phase 8: Convergence
+
+- [ ] T015 Record the FR-009 evidence in specs/1081-mg-1081-paid-program-split/quickstart.md: list the files changed by the MG-1081 commits and the programs whose sources they feed; product programs (midigenesis, midigenesis_ws, midigenesis_mcp, studio, mg_evidence) unchanged; mg_repo_check changes only by the FR-007 lab_bin list (a reference that FR-007 requires, so it is the one stated exception besides mg_qt_tests and mg_real_run) per FR-009 (partial)
