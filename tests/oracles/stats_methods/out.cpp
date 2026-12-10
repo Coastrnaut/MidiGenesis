@@ -10,6 +10,7 @@ namespace sm {
 Field num(double v) { Field f; f.kind = Field::Kind::Number; f.num = v; return f; }
 Field integer(std::int64_t v) { Field f; f.kind = Field::Kind::Integer; f.integer = v; return f; }
 Field text(const std::string& v) { Field f; f.kind = Field::Kind::Text; f.text = v; return f; }
+Field list(const std::vector<double>& v) { Field f; f.kind = Field::Kind::List; f.list = v; return f; }
 Field null() { return Field{}; }
 
 std::string formatNumber(double v) {
@@ -42,6 +43,11 @@ std::string fieldJson(const Field& f) {
     case Field::Kind::Number: return formatNumber(f.num);
     case Field::Kind::Integer: return std::to_string(f.integer);
     case Field::Kind::Text: return quote(f.text);
+    case Field::Kind::List: {
+        std::string o = "[";
+        for (std::size_t i = 0; i < f.list.size(); ++i) o += (i ? ", " : "") + formatNumber(f.list[i]);
+        return o + "]";
+    }
     case Field::Kind::Null: break;
     }
     return "null";

@@ -6,21 +6,24 @@
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace sm {
 
-// One result field: a number, an integer, a string or null.
+// One result field: a number, an integer, a string, a list of numbers (MG-1048 adjusted p) or null.
 struct Field {
-    enum class Kind { Null, Number, Integer, Text };
+    enum class Kind { Null, Number, Integer, Text, List };
     Kind kind = Kind::Null;
     double num = 0.0;
     std::int64_t integer = 0;
     std::string text;
+    std::vector<double> list;
 };
 
 Field num(double v);
 Field integer(std::int64_t v);
 Field text(const std::string& v);
+Field list(const std::vector<double>& v);
 Field null();
 
 // Result of one case: fields by name (printed in key order). A null value is accompanied by a `reason` text field.

@@ -1,4 +1,4 @@
-# Contract cases of mg_oracle_stats_methods (MG-1047)
+# Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048)
 
 - `goldens/<method>.json`: hand-worked cases (`{"method", "cases": [{"name", "args", "expect", "tol", "working",
   "published_anchor"}]}`), written before the oracle code. Each case shows its working: exact rational counting
@@ -8,9 +8,22 @@
   the contract requires `--check` to reject it naming that case and field.
 - `invalid/<name>.json`: one refused case plus `"expect_exit": 5` and `"expect_field"`; the oracle must exit 5 and
   print `oracle stats methods: <case>: <field>: <reason>`.
+- `indices/<name>.txt` (MG-1048): hand index matrices in the `mg.stats.indices/1` format (specs/1048-.../research.md
+  R10): header `mg.stats.indices/1 resamples=<B> units=<n>` (or `clusters=<k>`), then B rows of 0-based indices; a
+  cluster row is k groups `<cluster>: <unit> ...` separated by ` | `; `#` lines are comments. Exact-mode goldens name
+  their matrix in `args.indices`, relative to the golden file. The `bad_*.txt` files feed the refusal cases.
+- `pcg32_vector.txt` (MG-1048): seed, stream and the first output words of the PCG32 demo (O'Neill 2014); the contract
+  runs `--pcg32` and compares.
+- Mutation rows (MG-1048, in the contract driver): `--plant holm-step` must break the Holm goldens and
+  `--plant index-off-by-one` the exact-mode percentile, cluster and BCa goldens.
+- The MG-1048 goldens (`holm`, `bh_fdr`, `percentile_bootstrap_ci`, `cluster_bootstrap_ci`, `bca_ci`, `icc_oneway`)
+  show the working as the intermediate values of the published definitions, evaluated in double precision in the same
+  operation order the definition states; the BH 1995 and Shrout-Fleiss 1979 anchors are the values quoted with their
+  citations in the MG-721 reference files (the papers were not opened in this session).
 - Tolerance classes (declared per field before the first run, never widened): `exact`, `rel:1e-12` (closed forms,
   bisection, square roots), `rel:1e-10` (polynomial-method p values for 26..500 non-zero differences),
-  `published:<d>` (absolute half a unit of the d-th decimal of a cited table; none used yet: anchors not reached).
+  `published:<d>` (absolute half a unit of the d-th decimal of a cited table; MG-1048 uses it once, for the
+  Shrout-Fleiss .17).
 - `manifest.sha256`: sha256 of the LF-normalised text of every case file, sorted by path. After adding or editing a case
   (with the reason in the commit), rewrite it with
   `cmake -DDIR=tests/oracles/stats_methods/contract -DMODE=write-manifest -P tests/oracles/stats_methods/StatsMethodsContract.cmake`.

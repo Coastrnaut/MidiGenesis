@@ -1,10 +1,12 @@
 # oracle.stats_methods_contract (MG-1047), CMake script mode, judged by exit code:
 #   cmake -DORACLE=<mg_oracle_stats_methods> -DDIR=<tests/oracles/stats_methods/contract> [-DMETHODS=11] -P StatsMethodsContract.cmake
 #   cmake -DDIR=<contract dir> -DMODE=write-manifest -P StatsMethodsContract.cmake   (after adding or editing a case)
-# Steps: manifest check (sha256 over the LF-normalised text of every goldens/, planted/ and invalid/ file, so a CRLF
-# checkout hashes the same); every golden passes `--check` (including the polynomial cross-checks); every planted file
-# fails naming its planted case and field; `--plant ties-ordinal` on the Wilcoxon goldens fails; every refusal case exits 5
-# naming its case and field; `--list` prints METHODS ids. Any failure is FATAL_ERROR.
+# Steps: manifest check (sha256 over the LF-normalised text of every goldens/, planted/, invalid/ and indices/ file and
+# pcg32_vector.txt, so a CRLF checkout hashes the same); every golden passes `--check` (including the polynomial
+# cross-checks); every planted file fails naming its planted case and field; the mutation rows fail (`--plant
+# ties-ordinal` on the Wilcoxon goldens; MG-1048: `--plant holm-step` on the Holm goldens, `--plant index-off-by-one` on
+# the exact-mode bootstrap goldens); the PCG32 test vector (O'Neill 2014 demo seed) is reproduced; every refusal case
+# exits 5 naming its case and field; `--list` prints METHODS ids. Any failure is FATAL_ERROR.
 cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED DIR)
     message(FATAL_ERROR "usage: cmake -DORACLE=<exe> -DDIR=<contract dir> -P StatsMethodsContract.cmake")
@@ -18,7 +20,8 @@ if(NOT DEFINED METHODS)
 endif()
 
 function(manifest_text out)
-    file(GLOB_RECURSE files RELATIVE "${DIR}" "${DIR}/goldens/*.json" "${DIR}/planted/*.json" "${DIR}/invalid/*.json")
+    file(GLOB_RECURSE files RELATIVE "${DIR}" "${DIR}/goldens/*.json" "${DIR}/planted/*.json" "${DIR}/invalid/*.json"
+        "${DIR}/indices/*.txt" "${DIR}/pcg32_vector.txt")
     list(SORT files)
     set(text "")
     foreach(f IN LISTS files)
@@ -105,6 +108,40 @@ else()
     set(tie "tie defect missed")
 endif()
 
+# MG-1048 mutation rows: each test-only switch must break at least one golden
+set(mutations "")
+foreach(row IN ITEMS "holm|holm-step" "percentile_bootstrap_ci|index-off-by-one" "cluster_bootstrap_ci|index-off-by-one"
+        "bca_ci|index-off-by-one")
+    string(REPLACE "|" ";" row "${row}")
+    list(GET row 0 m)
+    list(GET row 1 plant)
+    execute_process(COMMAND "${ORACLE}" ${m} --check "${DIR}/goldens/${m}.json" --plant ${plant}
+        RESULT_VARIABLE rc OUTPUT_VARIABLE o ERROR_VARIABLE e TIMEOUT 240)
+    message("--- mutation ${plant} on ${m} ---
+${o}${e}")
+    if(rc STREQUAL "1" AND o MATCHES ": MISMATCH ")
+        list(APPEND mutations "${plant}/${m}")
+    else()
+        list(APPEND failures "mutation ${plant} not caught by the ${m} goldens (exit ${rc})")
+    endif()
+endforeach()
+list(LENGTH mutations nmut)
+
+# MG-1048 PCG32 test vector
+file(STRINGS "${DIR}/pcg32_vector.txt" vec REGEX "^[0-9]")
+string(REPLACE " " ";" vec "${vec}")
+list(POP_FRONT vec vseed vstream)
+list(LENGTH vec vcount)
+string(REPLACE ";" " " want_words "${vec}")
+execute_process(COMMAND "${ORACLE}" --pcg32 ${vseed} ${vstream} ${vcount} RESULT_VARIABLE rc OUTPUT_VARIABLE o TIMEOUT 60)
+string(STRIP "${o}" o)
+if(rc STREQUAL "0" AND o STREQUAL want_words)
+    set(pcg "PCG32 vector reproduced")
+else()
+    list(APPEND failures "PCG32 vector: got '${o}', want '${want_words}' (exit ${rc})")
+    set(pcg "PCG32 vector WRONG")
+endif()
+
 # Refusals
 file(GLOB invalid "${DIR}/invalid/*.json")
 set(nr 0)
@@ -137,4 +174,4 @@ if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
     message(FATAL_ERROR "oracle stats methods contract failed:\n  ${f}")
 endif()
-message("oracle stats methods contract: ${ngold} goldens (${ncases} cases), ${npok}/${np} planted rejected, ${tie}, ${nrok}/${nr} refusals")
+message("oracle stats methods contract: ${ngold} goldens (${ncases} cases), ${npok}/${np} planted rejected, ${tie}, ${nmut}/4 mutations caught, ${pcg}, ${nrok}/${nr} refusals")

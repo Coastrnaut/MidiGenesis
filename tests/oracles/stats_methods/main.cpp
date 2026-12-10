@@ -1,14 +1,24 @@
 // mg_oracle_stats_methods (MG-1047, R8F33): independent statistics oracle. Standard C++20 only; it links no product
 // library, includes no product header and reads only the files named on its command line (PROTOCOL.md).
 //
-//   mg_oracle_stats_methods <method> --in CASES.json [--plant ties-ordinal]
-//   mg_oracle_stats_methods <method> --check GOLDENS.json [--plant ties-ordinal]
+//   mg_oracle_stats_methods <method> --in CASES.json [--plant P] [bootstrap options]
+//   mg_oracle_stats_methods <method> --check GOLDENS.json [--plant P] [bootstrap options]
+//   mg_oracle_stats_methods <method> --mc-reference MG721_REFERENCE.json --mc-seed S --mc-stream T --mc-resamples B
+//   mg_oracle_stats_methods --parity ROWS.json        (MG-1048 three-way parity rows, written by ThreeWayParity.cmake)
+//   mg_oracle_stats_methods --pcg32 SEED STREAM COUNT (PCG32 output words, for the O'Neill 2014 demo vector)
 //   mg_oracle_stats_methods --list
+// Plants (test-only): ties-ordinal (MG-1047), holm-step, index-off-by-one (MG-1048). Bootstrap options (MG-1048):
+// --indices FILE (exact mode) or --mc-seed S --mc-stream T --mc-resamples B (Monte Carlo), --export-indices FILE.
 //
 // Exit codes: 0 ok, 1 check mismatch or internal error, 2 usage, 3 input/output, 5 validation (refused input).
 #include "../metric_family/json.h"
+#include "adjust.h"
+#include "bca.h"
+#include "bootstrap.h"
+#include "icc.h"
 #include "out.h"
 #include "paired.h"
+#include "pcg32.h"
 #include "proportion.h"
 
 #include <algorithm>
@@ -16,7 +26,9 @@
 #include <cstdint>
 #include <cstdio>
 #include <exception>
+#include <filesystem>
 #include <functional>
+#include <iomanip>
 #include <iostream>
 #include <map>
 #include <string>
@@ -30,6 +42,13 @@ using sm::Result;
 
 struct Options {
     bool tiesOrdinal = false;
+    bool holmStep = false;
+    bool indexOffByOne = false;
+    std::string caseDir;        // directory of the case file; `indices` arguments are relative to it
+    std::string indicesCli;     // --indices
+    bool mcCli = false;         // --mc-seed/--mc-stream/--mc-resamples given
+    sm::McSettings mc;
+    std::string exportIndices;  // --export-indices (Monte Carlo mode writes its draws here)
 };
 
 // ---- argument readers (refusals name the field)
@@ -88,6 +107,133 @@ double levelArg(const JValue& args) {
 
 void kWithinN(std::int64_t k, std::int64_t n, const std::string& kName) {
     if (k > n) throw Refusal(kName, "greater than n");
+}
+
+// ---- MG-1048 argument readers
+
+std::vector<double> numberList(const JValue& args, const std::string& key) {
+    const JValue* v = member(args, key);
+    if (v == nullptr) throw Refusal(key, "missing");
+    if (v->kind != JValue::Kind::Array) throw Refusal(key, "not an array");
+    std::vector<double> out;
+    for (std::size_t i = 0; i < v->arr.size(); ++i) out.push_back(number(v->arr[i], key + "[" + std::to_string(i) + "]"));
+    return out;
+}
+
+std::vector<double> pArg(const JValue& args) {
+    const std::vector<double> p = numberList(args, "p");
+    if (p.empty()) throw Refusal("p", "empty family");
+    for (std::size_t i = 0; i < p.size(); ++i)
+        if (!(p[i] >= 0.0 && p[i] <= 1.0)) throw Refusal("p[" + std::to_string(i) + "]", "outside [0, 1]");
+    return p;
+}
+
+double unitLevel(const JValue& args, const std::string& key, double fallback) {
+    const double v = numberArg(args, key, fallback, false);
+    if (!(v > 0.0 && v < 1.0)) throw Refusal(key, "outside (0, 1)");
+    return v;
+}
+
+std::vector<std::vector<double>> groupsArg(const JValue& args, const std::string& key) {
+    const JValue* v = member(args, key);
+    if (v == nullptr) throw Refusal(key, "missing");
+    if (v->kind != JValue::Kind::Array) throw Refusal(key, "not an array");
+    std::vector<std::vector<double>> out;
+    for (std::size_t i = 0; i < v->arr.size(); ++i) {
+        const std::string name = key + "[" + std::to_string(i) + "]";
+        const JValue& g = v->arr[i];
+        if (g.kind != JValue::Kind::Array) throw Refusal(name, "not an array");
+        if (g.arr.empty()) throw Refusal(name, "empty");
+        std::vector<double> row;
+        for (std::size_t j = 0; j < g.arr.size(); ++j) row.push_back(number(g.arr[j], name + "[" + std::to_string(j) + "]"));
+        out.push_back(std::move(row));
+    }
+    if (out.empty()) throw Refusal(key, "empty");
+    return out;
+}
+
+// Bootstrap mode: exact (an index file: --indices, else the case's `indices` relative to the case file) or Monte Carlo
+// (--mc-*, else the case's `mc` object {seed, stream, resamples}).
+struct BootMode {
+    bool exact = false;
+    std::string path;
+    sm::McSettings mc;
+};
+
+std::uint64_t u64Arg(const JValue& obj, const std::string& key, const std::string& field) {
+    const JValue* v = member(obj, key);
+    if (v == nullptr || v->kind != JValue::Kind::Number) throw Refusal(field, "missing or not a number");
+    if (v->num != std::floor(v->num) || v->num < 0.0 || v->num > 9.0e15) throw Refusal(field, "not a count");
+    return static_cast<std::uint64_t>(v->num);
+}
+
+void checkResamples(std::size_t b) {
+    if (b < 1 || b > 2000000) throw Refusal("mc.resamples", "outside 1..2000000");
+}
+
+BootMode bootMode(const JValue& args, const Options& opt) {
+    BootMode m;
+    if (!opt.indicesCli.empty()) {
+        m.exact = true;
+        m.path = opt.indicesCli;
+        return m;
+    }
+    if (opt.mcCli) {
+        m.mc = opt.mc;
+        checkResamples(m.mc.resamples);
+        return m;
+    }
+    if (const JValue* ix = member(args, "indices")) {
+        if (ix->kind != JValue::Kind::String || ix->str.empty()) throw Refusal("indices", "not a file name");
+        m.exact = true;
+        m.path = (std::filesystem::path(opt.caseDir) / ix->str).string();
+        return m;
+    }
+    if (const JValue* mc = member(args, "mc")) {
+        if (mc->kind != JValue::Kind::Object) throw Refusal("mc", "not an object");
+        m.mc.seed = u64Arg(*mc, "seed", "mc.seed");
+        m.mc.stream = u64Arg(*mc, "stream", "mc.stream");
+        m.mc.resamples = static_cast<std::size_t>(u64Arg(*mc, "resamples", "mc.resamples"));
+        checkResamples(m.mc.resamples);
+        return m;
+    }
+    throw Refusal("indices", "neither an index matrix nor Monte Carlo settings given");
+}
+
+std::vector<double> bootUnitMeans(const std::vector<double>& units, const JValue& args, const Options& opt) {
+    const BootMode mode = bootMode(args, opt);
+    sm::UnitMatrix m = mode.exact ? sm::readUnitIndices(mode.path, units.size(), opt.indexOffByOne)
+                                  : sm::drawUnits(units.size(), mode.mc);
+    if (!mode.exact && !opt.exportIndices.empty()) sm::writeUnitIndices(opt.exportIndices, m);
+    return sm::unitMeans(units, m);
+}
+
+std::vector<double> bootClusterMeans(const std::vector<std::vector<double>>& clusters, const JValue& args,
+                                     const Options& opt) {
+    std::vector<std::size_t> sizes;
+    for (const auto& c : clusters) sizes.push_back(c.size());
+    const BootMode mode = bootMode(args, opt);
+    sm::ClusterMatrix m = mode.exact ? sm::readClusterIndices(mode.path, sizes, opt.indexOffByOne)
+                                     : sm::drawClusters(sizes, mode.mc);
+    if (!mode.exact && !opt.exportIndices.empty()) sm::writeClusterIndices(opt.exportIndices, m);
+    return sm::clusterMeans(clusters, m);
+}
+
+std::vector<double> unitsArg(const JValue& args, const std::string& key) {
+    std::vector<double> u = numberList(args, key);
+    if (u.empty()) throw Refusal(key, "empty");
+    return u;
+}
+
+double pooledMean(const std::vector<std::vector<double>>& clusters) {
+    double s = 0.0;
+    std::size_t n = 0;
+    for (const auto& c : clusters)
+        for (double x : c) {
+            s += x;
+            ++n;
+        }
+    return s / static_cast<double>(n);
 }
 
 // ---- methods
@@ -162,6 +308,39 @@ const std::vector<std::pair<std::string, Method>>& methods() {
              const std::int64_t x = countArg(a, "a"), b = countArg(a, "b"), c = countArg(a, "c"), d = countArg(a, "d");
              return sm::newcombePairedScore(x, b, c, d);
          }},
+        // MG-1048
+        {"holm",
+         [](const JValue& a, const Options& o) { return sm::holm(pArg(a), unitLevel(a, "alpha", 0.05), o.holmStep); }},
+        {"bh_fdr", [](const JValue& a, const Options&) { return sm::bhFdr(pArg(a), unitLevel(a, "q", 0.05)); }},
+        {"percentile_bootstrap_ci",
+         [](const JValue& a, const Options& o) {
+             const std::vector<double> u = unitsArg(a, "units");
+             const double level = levelArg(a);
+             return sm::percentileInterval(sm::meanOf(u), bootUnitMeans(u, a, o), level);
+         }},
+        {"cluster_bootstrap_ci",
+         [](const JValue& a, const Options& o) {
+             const std::vector<std::vector<double>> c = groupsArg(a, "clusters");
+             const double level = levelArg(a);
+             sm::Result r = sm::percentileInterval(pooledMean(c), bootClusterMeans(c, a, o), level);
+             r["clusters"] = sm::integer(static_cast<std::int64_t>(c.size()));
+             return r;
+         }},
+        {"bca_ci",
+         [](const JValue& a, const Options& o) {
+             const std::vector<double> d = unitsArg(a, "diffs");
+             const double level = levelArg(a);
+             return sm::bcaCi(d, bootUnitMeans(d, a, o), level);
+         }},
+        {"icc_oneway",
+         [](const JValue& a, const Options&) {
+             const std::vector<std::vector<double>> g = groupsArg(a, "groups");
+             if (g.size() < 2) throw Refusal("groups", "fewer than 2 groups");
+             std::size_t n = 0;
+             for (const auto& x : g) n += x.size();
+             if (n == g.size()) throw Refusal("groups", "N equals k (no within-group variation can be estimated)");
+             return sm::iccOneway(g);
+         }},
     };
     return table;
 }
@@ -191,6 +370,11 @@ bool withinTolerance(double expected, double got, const std::string& tol, bool& 
 
 std::string shown(const JValue& v) {
     if (v.isNull()) return "null";
+    if (v.kind == JValue::Kind::Array) {
+        std::string o = "[";
+        for (std::size_t i = 0; i < v.arr.size(); ++i) o += (i ? ", " : "") + shown(v.arr[i]);
+        return o + "]";
+    }
     if (v.kind == JValue::Kind::String) return sm::quote(v.str);
     if (v.kind == JValue::Kind::Number) return sm::formatNumber(v.num);
     return "?";
@@ -206,6 +390,17 @@ std::string compareField(const std::string& field, const JValue& expected, const
     const std::string gotText = it == got.end() ? "missing" : sm::fieldJson(g);
     const std::string head = "MISMATCH " + field + " expected " + shown(expected) + " got " + gotText + " (" + tol + ")";
     if (expected.isNull()) return g.kind == sm::Field::Kind::Null ? "" : head;
+    if (expected.kind == JValue::Kind::Array) {
+        if (g.kind != sm::Field::Kind::List || g.list.size() != expected.arr.size()) return head;
+        for (std::size_t i = 0; i < g.list.size(); ++i) {
+            if (expected.arr[i].kind != JValue::Kind::Number) return head;
+            bool known = true;
+            const bool ok = withinTolerance(expected.arr[i].num, g.list[i], tol, known);
+            if (!known) return "MISMATCH " + field + " unknown tolerance class " + tol;
+            if (!ok) return head;
+        }
+        return "";
+    }
     if (expected.kind == JValue::Kind::String)
         return (g.kind == sm::Field::Kind::Text && g.text == expected.str) ? "" : head;
     if (expected.kind != JValue::Kind::Number) return head;
@@ -305,9 +500,251 @@ int runCases(const std::string& methodId, const Method& method, const JValue& do
     return allOk ? 0 : 1;
 }
 
+// ---- MG-1048 Monte Carlo check against an MG-721 exact bootstrap distribution (oracle.stats_bootstrap_mc)
+//
+// For each case with `exact_distribution` ([[value, probability], ...]): the exact quantile at q is the smallest value
+// whose cumulative probability reaches q; the Monte Carlo bound must lie within max(0.02 x exact width, 3 x SE),
+// SE = sqrt(q (1 - q) / B) / f, f = the value's probability / its gap ((next - previous) / 2, one-sided at an end)
+// (research R3, frozen before any run).
+int runMcReference(const Method& method, const JValue& doc, const Options& opt) {
+    const JValue* cases = member(doc, "cases");
+    if (cases == nullptr || cases->kind != JValue::Kind::Array) {
+        std::cerr << "oracle stats methods: io: no \"cases\" array\n";
+        return 3;
+    }
+    int bounds = 0, within = 0, used = 0;
+    for (const JValue& c : cases->arr) {
+        const JValue* dist = member(c, "exact_distribution");
+        if (dist == nullptr || dist->kind != JValue::Kind::Array || dist->arr.empty()) continue;
+        ++used;
+        const JValue* nameV = member(c, "name");
+        const std::string name = (nameV && nameV->kind == JValue::Kind::String) ? nameV->str : "?";
+        const JValue& args = *member(c, "args");
+        std::vector<std::pair<double, double>> d;
+        for (const JValue& e : dist->arr) d.emplace_back(e.arr.at(0).num, e.arr.at(1).num);
+        std::sort(d.begin(), d.end());
+        const double level = numberArg(args, "level", 0.95, false);
+        const Result got = method(args, opt);
+        auto exactAt = [&](double q) {
+            double cum = 0.0;
+            for (std::size_t i = 0; i < d.size(); ++i) {
+                cum += d[i].second;
+                if (cum >= q) return i;
+            }
+            return d.size() - 1;
+        };
+        const double alpha = 1.0 - level;
+        const double qs[2] = {alpha / 2.0, 1.0 - alpha / 2.0};
+        const std::size_t at[2] = {exactAt(qs[0]), exactAt(qs[1])};
+        const double width = d[at[1]].first - d[at[0]].first;
+        const char* names[2] = {"low", "high"};
+        for (int b = 0; b < 2; ++b) {
+            const std::size_t i = at[b];
+            const double prev = i > 0 ? d[i - 1].first : d[i].first;
+            const double next = i + 1 < d.size() ? d[i + 1].first : d[i].first;
+            double gap = (next - prev) / ((i > 0 && i + 1 < d.size()) ? 2.0 : 1.0);
+            const double f = gap > 0.0 ? d[i].second / gap : 0.0;
+            const double se = f > 0.0 ? std::sqrt(qs[b] * (1.0 - qs[b]) / static_cast<double>(opt.mc.resamples)) / f : 0.0;
+            const double tol = std::max(0.02 * width, 3.0 * se);
+            const double mc = got.at(names[b]).num;
+            const double diff = std::fabs(mc - d[i].first);
+            const bool ok = diff <= tol;
+            ++bounds;
+            if (ok) ++within;
+            std::cout << "case " << name << " " << names[b] << ": mc " << sm::formatNumber(mc) << " exact "
+                      << sm::formatNumber(d[i].first) << " diff " << sm::formatNumber(diff) << " tolerance "
+                      << sm::formatNumber(tol) << " (0.02 x width " << sm::formatNumber(0.02 * width) << ", 3 x SE "
+                      << sm::formatNumber(3.0 * se) << "): " << (ok ? "ok" : "OUTSIDE") << "\n";
+        }
+    }
+    std::cout << "oracle stats bootstrap mc: " << within << "/" << bounds << " bounds within tolerance over " << used
+              << " cases (seed " << opt.mc.seed << ", stream " << opt.mc.stream << ", " << opt.mc.resamples
+              << " resamples)\n";
+    return (used > 0 && within == bounds) ? 0 : 1;
+}
+
+// ---- MG-1048 three-way parity rows (governance.r6_stats_parity_native)
+//
+// ROWS.json: {"rows": [{"group", "method", "name", "args", "fields": {oracle_field: {"path", "tol"}}, "product",
+// "python" (null when the Python leg is Not Run), "planted" (optional)}]}. A path is slash-separated keys and array
+// positions; `*` maps over an array; a `count:` prefix counts the true entries. Every field is compared product with
+// native, Python with native and product with Python. A planted row must be flagged by product-vs-native and, when the
+// Python leg ran, by product-vs-Python.
+
+struct PValue {
+    bool missing = false;
+    bool null = false;
+    std::vector<double> v;
+};
+
+void collect(const JValue& node, const std::vector<std::string>& seg, std::size_t i, PValue& out) {
+    if (out.missing) return;
+    if (i == seg.size()) {
+        if (node.isNull()) out.null = true;
+        else if (node.kind == JValue::Kind::Number) out.v.push_back(node.num);
+        else if (node.kind == JValue::Kind::Bool) out.v.push_back(node.b ? 1.0 : 0.0);
+        else if (node.kind == JValue::Kind::Array)
+            for (const JValue& e : node.arr) collect(e, seg, i, out);
+        else out.missing = true;
+        return;
+    }
+    if (seg[i] == "*") {
+        if (node.kind != JValue::Kind::Array) { out.missing = true; return; }
+        for (const JValue& e : node.arr) collect(e, seg, i + 1, out);
+        return;
+    }
+    if (node.kind == JValue::Kind::Array) {
+        const std::size_t k = static_cast<std::size_t>(std::stoul(seg[i]));
+        if (k >= node.arr.size()) { out.missing = true; return; }
+        collect(node.arr[k], seg, i + 1, out);
+        return;
+    }
+    const JValue* next = member(node, seg[i]);
+    if (next == nullptr) { out.missing = true; return; }
+    collect(*next, seg, i + 1, out);
+}
+
+PValue extract(const JValue& root, std::string path) {
+    bool count = false;
+    if (path.rfind("count:", 0) == 0) {
+        count = true;
+        path = path.substr(6);
+    }
+    std::vector<std::string> seg;
+    for (std::size_t at; (at = path.find('/')) != std::string::npos; path = path.substr(at + 1)) seg.push_back(path.substr(0, at));
+    if (!path.empty()) seg.push_back(path);
+    PValue out;
+    collect(root, seg, 0, out);
+    if (count && !out.missing) {
+        double n = 0.0;
+        for (double x : out.v) n += x != 0.0 ? 1.0 : 0.0;
+        out.v = {n};
+        out.null = false;
+    }
+    if (out.null && !out.v.empty()) out.missing = true;  // mixed null and numbers: not comparable
+    return out;
+}
+
+PValue fromField(const Result& r, const std::string& field) {
+    PValue out;
+    const auto it = r.find(field);
+    if (it == r.end()) { out.missing = true; return out; }
+    const sm::Field& f = it->second;
+    if (f.kind == sm::Field::Kind::Null) out.null = true;
+    else if (f.kind == sm::Field::Kind::Number) out.v = {f.num};
+    else if (f.kind == sm::Field::Kind::Integer) out.v = {static_cast<double>(f.integer)};
+    else if (f.kind == sm::Field::Kind::List) out.v = f.list;
+    else out.missing = true;
+    return out;
+}
+
+std::string pshown(const PValue& p) {
+    if (p.missing) return "missing";
+    if (p.null) return "null";
+    if (p.v.size() == 1) return sm::formatNumber(p.v[0]);
+    std::string o = "[";
+    for (std::size_t i = 0; i < p.v.size(); ++i) o += (i ? ", " : "") + sm::formatNumber(p.v[i]);
+    return o + "]";
+}
+
+bool agree(const PValue& a, const PValue& b, const std::string& tol) {
+    if (a.missing || b.missing) return false;
+    if (a.null || b.null) return a.null && b.null;
+    if (a.v.size() != b.v.size()) return false;
+    for (std::size_t i = 0; i < a.v.size(); ++i) {
+        bool known = true;
+        if (!withinTolerance(a.v[i], b.v[i], tol, known) || !known) return false;
+    }
+    return true;
+}
+
+int runParity(const JValue& doc) {
+    const JValue* rows = member(doc, "rows");
+    if (rows == nullptr || rows->kind != JValue::Kind::Array) {
+        std::cerr << "oracle stats methods: io: no \"rows\" array\n";
+        return 3;
+    }
+    struct GroupCount { int rows = 0, values = 0, disagree = 0, pythonRows = 0, planted = 0, caught = 0; };
+    std::map<std::string, GroupCount> groups;
+    int disagreements = 0, missed = 0;
+    for (const JValue& row : rows->arr) {
+        const std::string group = member(row, "group")->str, methodId = member(row, "method")->str,
+                          name = member(row, "name")->str;
+        const JValue* plantedV = member(row, "planted");
+        const bool planted = plantedV != nullptr && plantedV->kind == JValue::Kind::Bool && plantedV->b;
+        const JValue* product = member(row, "product");
+        const JValue* python = member(row, "python");
+        const bool havePython = python != nullptr && !python->isNull();
+        GroupCount& g = groups[group];
+        const std::string tag = group + "/" + name + (planted ? " (planted)" : "");
+        const Method* m = findMethod(methodId);
+        Result native;
+        bool refused = false;
+        try {
+            if (m == nullptr) throw Refusal("method", "unknown " + methodId);
+            Options opt;
+            native = (*m)(*member(row, "args"), opt);
+        } catch (const Refusal& r) {
+            refused = true;
+            std::cout << "row " << tag << ": native refused " << r.field << ": " << r.reason << "\n";
+        }
+        if (planted) ++g.planted;
+        else {
+            ++g.rows;
+            if (havePython) ++g.pythonRows;
+        }
+        bool productFlagged = refused, pythonFlagged = !havePython || refused;
+        if (refused && !planted) { ++g.disagree; ++disagreements; }
+        if (!refused)
+            for (const auto& [field, spec] : member(row, "fields")->obj) {
+                const std::string path = member(spec, "path")->str, tol = member(spec, "tol")->str;
+                const PValue nv = fromField(native, field);
+                const PValue pv = product ? extract(*product, path) : PValue{true, false, {}};
+                const bool pn = agree(pv, nv, tol);
+                bool yn = true, py = true;
+                PValue yv;
+                if (havePython) {
+                    yv = extract(*python, path);
+                    yn = agree(yv, nv, tol);
+                    py = agree(pv, yv, tol);
+                }
+                if (!pn) productFlagged = true;
+                if (!py) pythonFlagged = true;
+                const bool ok = pn && yn && py;
+                if (!planted) {
+                    ++g.values;
+                    if (!ok) { ++g.disagree; ++disagreements; }
+                }
+                std::cout << "row " << tag << " " << field << ": product " << pshown(pv) << " python "
+                          << (havePython ? pshown(yv) : std::string("not run")) << " native " << pshown(nv) << " ("
+                          << tol << "): " << (ok ? "agree" : "DISAGREE") << "\n";
+            }
+        if (planted) {
+            const bool caught = productFlagged && pythonFlagged;
+            if (caught) ++g.caught;
+            else ++missed;
+            std::cout << "planted " << group << "/" << name << ": " << (caught ? "caught" : "MISSED") << "\n";
+        }
+    }
+    int total = 0, values = 0;
+    for (const auto& [name, g] : groups) {
+        std::cout << "parity group " << name << ": " << g.rows << " rows, " << g.values << " values, " << g.disagree
+                  << " disagreements, python leg " << (g.pythonRows == g.rows ? "run" : g.pythonRows == 0 ? "Not Run" : "partial")
+                  << ", planted " << g.caught << "/" << g.planted << " caught\n";
+        total += g.rows;
+        values += g.values;
+    }
+    std::cout << "oracle stats parity: " << total << " rows, " << values << " values, " << disagreements
+              << " disagreements, " << missed << " planted missed\n";
+    return (disagreements == 0 && missed == 0) ? 0 : 1;
+}
+
 int usage(const std::string& why) {
     std::cerr << "oracle stats methods: usage: " << why
-              << "\n  mg_oracle_stats_methods <method> (--in|--check) FILE [--plant ties-ordinal] | --list\n";
+              << "\n  mg_oracle_stats_methods <method> (--in|--check) FILE [--plant ties-ordinal|holm-step|index-off-by-one]"
+                 " [--indices FILE | --mc-seed S --mc-stream T --mc-resamples B] [--export-indices FILE]"
+                 "\n  mg_oracle_stats_methods <method> --mc-reference FILE --mc-seed S --mc-stream T --mc-resamples B"
+                 "\n  mg_oracle_stats_methods --parity ROWS.json | --pcg32 SEED STREAM COUNT | --list\n";
     return 2;
 }
 
@@ -320,13 +757,33 @@ int main(int argc, char** argv) {
             for (const auto& [name, m] : methods()) std::cout << name << "\n";
             return 0;
         }
+        if (args.size() == 2 && args[0] == "--parity") {
+            JValue doc;
+            try {
+                doc = oracle::readJsonFile(args[1]);
+            } catch (const std::exception& e) {
+                std::cerr << "oracle stats methods: io: " << e.what() << "\n";
+                return 3;
+            }
+            return runParity(doc);
+        }
+        if (args.size() == 4 && args[0] == "--pcg32") {
+            sm::Pcg32 rng(std::stoull(args[1]), std::stoull(args[2]));
+            const unsigned long count = std::stoul(args[3]);
+            for (unsigned long i = 0; i < count; ++i)
+                std::cout << (i ? " " : "") << "0x" << std::hex << std::setw(8) << std::setfill('0') << rng.next();
+            std::cout << std::dec << "\n";
+            return 0;
+        }
         if (args.empty()) return usage("no method");
         const std::string methodId = args[0];
         const Method* method = findMethod(methodId);
         if (method == nullptr) return usage("unknown method " + methodId);
         std::string file;
-        bool check = false, haveMode = false;
+        bool check = false, haveMode = false, mcReference = false;
+        int mcParts = 0;
         Options opt;
+        const bool boot = methodId == "percentile_bootstrap_ci" || methodId == "cluster_bootstrap_ci" || methodId == "bca_ci";
         for (std::size_t i = 1; i < args.size(); ++i) {
             if ((args[i] == "--in" || args[i] == "--check") && i + 1 < args.size() && !haveMode) {
                 check = args[i] == "--check";
@@ -337,17 +794,57 @@ int main(int argc, char** argv) {
                     return usage("--plant ties-ordinal applies to Wilcoxon, sign test and Hodges-Lehmann only");
                 opt.tiesOrdinal = true;
                 ++i;
+            } else if (args[i] == "--plant" && i + 1 < args.size() && args[i + 1] == "holm-step") {
+                if (methodId != "holm") return usage("--plant holm-step applies to holm only");
+                opt.holmStep = true;
+                ++i;
+            } else if (args[i] == "--plant" && i + 1 < args.size() && args[i + 1] == "index-off-by-one") {
+                if (!boot) return usage("--plant index-off-by-one applies to the bootstrap methods only");
+                opt.indexOffByOne = true;
+                ++i;
+            } else if (args[i] == "--mc-reference" && i + 1 < args.size() && !haveMode && boot) {
+                mcReference = true;
+                haveMode = true;
+                file = args[++i];
+            } else if (boot && args[i] == "--indices" && i + 1 < args.size()) {
+                opt.indicesCli = args[++i];
+            } else if (boot && args[i] == "--export-indices" && i + 1 < args.size()) {
+                opt.exportIndices = args[++i];
+            } else if (boot && (args[i] == "--mc-seed" || args[i] == "--mc-stream" || args[i] == "--mc-resamples") &&
+                       i + 1 < args.size()) {
+                const std::string& v = args[i + 1];
+                if (v.empty() || v.find_first_not_of("0123456789") != std::string::npos || v.size() > 19)
+                    return usage(args[i] + " needs a non-negative integer");
+                const std::uint64_t x = std::stoull(v);
+                if (args[i] == "--mc-seed") opt.mc.seed = x;
+                else if (args[i] == "--mc-stream") opt.mc.stream = x;
+                else opt.mc.resamples = static_cast<std::size_t>(x);
+                ++mcParts;
+                ++i;
             } else {
                 return usage("unknown option " + args[i]);
             }
         }
         if (!haveMode) return usage("--in or --check is required");
+        if (mcParts != 0 && mcParts != 3) return usage("--mc-seed, --mc-stream and --mc-resamples go together");
+        opt.mcCli = mcParts == 3;
+        if (opt.mcCli && !opt.indicesCli.empty()) return usage("--indices and --mc-* exclude each other");
+        if (mcReference && !opt.mcCli) return usage("--mc-reference needs --mc-seed, --mc-stream and --mc-resamples");
+        opt.caseDir = std::filesystem::path(file).parent_path().string();
         JValue doc;
         try {
             doc = oracle::readJsonFile(file);
         } catch (const std::exception& e) {
             std::cerr << "oracle stats methods: io: " << e.what() << "\n";
             return 3;
+        }
+        if (mcReference) {
+            try {
+                return runMcReference(*method, doc, opt);
+            } catch (const Refusal& r) {
+                std::cerr << "oracle stats methods: " << r.field << ": " << r.reason << "\n";
+                return 5;
+            }
         }
         return runCases(methodId, *method, doc, opt, check);
     } catch (const std::exception& e) {
