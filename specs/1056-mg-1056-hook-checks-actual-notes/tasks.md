@@ -19,7 +19,7 @@ through the token wrappers; targeted tests only.
 
 ## Phase 3: US1 - Up to three hooks from existing engines (P1)
 
-- [ ] T005 [US1] Write the `generate` cases: count 1..3 honoured; engines in order motif_repetition, motif_sequence_up, phrase_contrasting_period; slot seed = request seed + 1000*slot + attempt; refusals `hooks.count` (0, 4), `hooks.bars` (1, 5), `hooks.start` (start bar < 1), `hooks.range` (span 11, 37, outside 0..127); default range 60..78
+- [ ] T005 [US1] Write the `generate` cases: count 1..3 honoured; engines in order motif_repetition, motif_sequence_up, phrase_contrasting_period; slot seed = request seed + 1000*slot + attempt; refusals `hooks.count` (0, 4), `hooks.bars` (1, 5), `hooks.start` (start bar -1; 0 is valid), `hooks.range` (span 11, 37, outside 0..127); default range 60..78
 - [ ] T006 [US1] Implement `generateHooks` in `src/analysis/hook_checks.cpp` via `GeneratorRegistry::builtin().run(...)` with chord snap off, up to 3 extra attempts per slot; result counts requested/produced/rejected
 
 ## Phase 4: US2 - Checks on actual notes (P1)

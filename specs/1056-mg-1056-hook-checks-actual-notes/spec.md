@@ -106,7 +106,7 @@ reported, never silently moved or rejected.
 - **FR-002**: The declared range defaults to 60..78 and MAY be set by the caller
   (span 12..36 semitones, inside 0..127); otherwise the request is refused (`hooks.range`). The default is the fixed
   range 60..78 (MIDI pitches, 18 semitones inside the Lead window G3..A5 = 55..81), per the clarification. Other refusals: count outside 1..3
-  (`hooks.count`), bars outside 2..4 (`hooks.bars`), start bar below 1 (`hooks.start`), keep index outside the
+  (`hooks.count`), bars outside 2..4 (`hooks.bars`), negative start bar (`hooks.start`; the start bar is 0-based, as in the generator context), keep index outside the
   produced candidates (`hooks.keep`).
 - **FR-003**: Each candidate MUST be checked with MG-1054 findings: hard `hook.bounds` (one per note outside the
   range), hard `hook.length` (a note starting before or ending after the hook's bars, or no note), hard `hook.too_few`
@@ -123,7 +123,7 @@ reported, never silently moved or rejected.
 - **FR-004**: Strong-beat chord tones MUST use the engines' existing strong-beat rule and the chord sounding at each
   onset; non-chord tones are listed and located, never altered.
 - **FR-005**: A candidate is valid exactly when it has no hard finding. Invalid and identical candidates are rejected
-  with reasons; up to 3 extra seeds are tried to fill the requested count; the result reports requested, produced and
+  with reasons; up to 3 extra attempts per slot (seeds per the clarification) are tried to fill the requested count; the result reports requested, produced and
   rejected counts.
 - **FR-006**: No catchiness, quality or combined score is computed or reported; no text claims singability.
 - **FR-007**: The keep decision (one candidate index or none) is recorded on the result without changing candidates.
