@@ -14,6 +14,26 @@ Sources: `docs/lab/engineering/rounds/round8/round8-plan.md` entry MG-1042; `rou
 5.4 KIT-01) and section 6 (R8F29-AC01..AC06); the F46 planning note on `round8/plan-f27-f06`
 (`docs/lab/engineering/rounds/round8/planning/F46.md`, sections 3.1, 6, 8).
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Is a duplicate definition id checked only inside one file, or also across several definitions validated
+  together? → A: Both: `kit validate` accepts `--definition` more than once and refuses two files with the same `id`
+  (`evidence.kit.duplicate_id`, naming both files); inside one file arm, check and seed ids must be unique (FR-004).
+- Q: Which fields does `definition_sha256` cover? → A: The whole canonical definition, `question` text included
+  (any edit is a new content identity); catalog files are hashed separately and reported beside it.
+- Q: Where does the difference list of a successor record come from? → A: `kit map` writes one row per legacy field
+  with the disposition of the FR-009 table plus a required `--differences FILE` (`mg.kit.differences/1`, one
+  `{field, legacy, successor, note}` row per change written by a person); an empty list is refused
+  (`evidence.kit.differences_empty`), because "no difference" is an equivalence claim.
+- Q: How is "no docs read" observed at run time? → A: Every kit command takes `--trace-opens FILE`, which writes
+  the list of files the command opened (one canonical path per line); the test compares it with the expected list.
+  The option is off by default and writes nothing else.
+- Q: Before MG-1043 lands, where does the operation catalog come from? → A: An explicit `--operations FILE`
+  (`mg.kit.operations/1`); this feature ships a dev catalog under `tests/evidence/kit/`; MG-1043 later writes the
+  real catalog from its registry. The validator never hard-codes operation ids.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Validate a comparison written as data (Priority: P1)
@@ -167,12 +187,14 @@ the command has no network or process side effect.
   `checks`, `analysis`, `outputs`, `requested_mode`, `requested_budget_usd`; no other field).
 - **FR-002**: Every refusal MUST exit 5 (validation) with a code from the closed set `evidence.kit.missing_field`,
   `unknown_field`, `type`, `range`, `duplicate_id`, `duplicate_key`, `version_unknown`, `operation_unknown`,
-  `brief_set_unknown`, `path`, `mode_budget`, `too_large`, `encoding`, `draft` and the JSON field path of the first
+  `brief_set_unknown`, `path`, `mode_budget`, `too_large`, `encoding`, `draft`, `equivalence_unsigned`,
+  `legacy_unknown`, `differences_empty`, `exists` and the JSON field path of the first
   fault in document order; nothing is written on a refusal.
 - **FR-003**: Ids (definition id, arm ids, check ids, analysis ids, brief-set id) MUST be simple ids: 1-64 characters
   from `a-z`, `0-9`, `-`, `_`, `.`, starting with a letter or digit, with no `..`, `/` or `\`; anything else is
   refused with `evidence.kit.path` when it contains a path separator or `..`, otherwise `evidence.kit.range`.
-- **FR-004**: Arm ids MUST be unique within the definition, check ids unique within `checks`, seeds unique within
+- **FR-004**: Definition ids MUST be unique across the `--definition` files of one run (FR-001 allows the option
+  more than once); arm ids MUST be unique within the definition, check ids unique within `checks`, seeds unique within
   `seeds`; a repeat is refused with `evidence.kit.duplicate_id` naming the second occurrence.
 - **FR-005**: Each arm's `operation` and `version` MUST be listed in the operation catalog file (`mg.kit.operations/1`,
   id + version list); MG-1043 supplies the real catalog, and this feature ships a dev catalog fixture for tests.
@@ -193,11 +215,15 @@ the command has no network or process side effect.
 - **FR-010**: The definition reader and every kit command MUST open no file under any `docs/` folder; ids are never
   resolved against the file system except through the two catalog files; legacy `inputs` paths are copied as text
   into the migration block and never opened.
+- **FR-010a**: Every kit command MUST accept `--trace-opens FILE` and, when given, write the canonical path of each
+  file it opened, one per line; without the option it writes no trace.
 - **FR-011**: The kit source folder MUST be added to the docs-literal repository check introduced by MG-1022 (its
   scanned-file list), so a planted `docs/` literal in a kit source is reported with file and line.
 - **FR-012**: `kit map --registry FILE --entry ID --successor FILE --out FILE [--equivalence not_claimed|equivalent
   --signoff REF]` MUST write `mg.kit.successor/1` with legacy id, legacy `entry_sha256`, registry file sha256,
-  successor id and `definition_sha256`, the difference list, and `equivalence`; the default is `not_claimed`;
+  successor id and `definition_sha256`, the difference list (the per-field disposition rows plus the person-written
+  rows of the required `--differences FILE`, `mg.kit.differences/1`; an empty list is refused with
+  `evidence.kit.differences_empty`), and `equivalence`; the default is `not_claimed`;
   `equivalent` without `--signoff` is refused with `evidence.kit.equivalence_unsigned`; an unknown entry is
   `evidence.kit.legacy_unknown`.
 - **FR-013**: `kit migrate` and `kit map` MUST NOT modify the registry, `frozen.json` or any result folder; they
