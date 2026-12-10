@@ -84,7 +84,7 @@ bool showActive(QWidget& w) {
     w.activateWindow();
     return QTest::qWaitForWindowActive(&w);
 }
-QString text(std::string_view code, const shell::RecoveryFacts& f = {}) {
+QString catalogueText(std::string_view code, const shell::RecoveryFacts& f = {}) {
     return QString::fromStdString(shell::recoveryText(shell::recoveryMessage(code, f)));
 }
 shell::RecoveryFacts named(const QString& n) {
@@ -176,7 +176,7 @@ void TestRecoveryMessages::briefRefusals() {
         c.kept = p->promptEdit()->toPlainText() == s.prompt && tempo->value() == tempoBefore && length->value() == lengthBefore && style->currentIndex() == styleBefore;
         c.focused = focus() == p->promptEdit();
         c.songUnchanged = edit::canonicalEventHash(doc->comp()) == hash && doc->revisionToken() == token;
-        const bool ok = c.message == text(s.code.toStdString(), s.facts) && state->toolTip().contains(s.code) &&
+        const bool ok = c.message == catalogueText(s.code.toStdString(), s.facts) && state->toolTip().contains(s.code) &&
                         state->accessibleDescription().contains(s.code) && c.kept && c.focused && c.songUnchanged && p->flow().state() != FlowState::Creating;
         c.outcome = ok ? QStringLiteral("passed") : QStringLiteral("failed");
         g_brief << c;
@@ -230,7 +230,7 @@ void TestRecoveryMessages::wizardRefusals() {
         c.focused = focus() == s.field;
         c.songUnchanged = !doc.workspaceService() && QDir(songs.path()).isEmpty();
         QLabel* l = statusLabel();
-        const bool ok = c.message == text(s.code.toStdString()) && l && l->toolTip().contains(s.code) && c.kept && c.focused && c.songUnchanged;
+        const bool ok = c.message == catalogueText(s.code.toStdString()) && l && l->toolTip().contains(s.code) && c.kept && c.focused && c.songUnchanged;
         c.outcome = ok ? QStringLiteral("passed") : QStringLiteral("failed");
         g_brief << c;
         QVERIFY2(ok, qPrintable(QStringLiteral("%1: '%2' focus %3").arg(s.code, c.message, focus() ? focus()->objectName() : "none")));
@@ -330,7 +330,7 @@ void TestRecoveryMessages::exportFaults() {
             c.listingUnchanged = after == before;
             c.stagingAbsent = std::none_of(after.begin(), after.end(), [](const QString& e) { return e.contains(".partial-") || e.contains(".assistant-") || e.contains(".staging"); });
             const shell::RecoveryFacts facts = fault == QStringLiteral("missing_folder") ? named(parent) : fault == QStringLiteral("existing_destination") ? named(safe) : shell::RecoveryFacts{};
-            const QString expected = text(c.code.toStdString(), facts);
+            const QString expected = catalogueText(c.code.toStdString(), facts);
             const bool ok = c.message == expected && c.songUnchanged && c.listingUnchanged && c.stagingAbsent && c.attempts == 1 && afterOnce == 1;
             c.outcome = ok ? QStringLiteral("passed") : QStringLiteral("failed");
             g_faults << c;
