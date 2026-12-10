@@ -160,6 +160,10 @@ project or file.
   fallback runs): the fallback is reported in the manifest and on standard output, as the song engine already reports
   it; nothing is hidden.
 - `--out` path cannot be written: exit code 3, no manifest written.
+- Composing an invalid recipe (from `--file`): refused with exit 5 and the same findings `validate` prints; nothing
+  is composed or written.
+- MCP inputs arrive already parsed by the protocol layer (which refuses malformed JSON); the tool schema bounds the
+  document (string lengths, role and parameter counts), so oversize or malformed documents never reach validation.
 
 ## Requirements *(mandatory)*
 
@@ -173,8 +177,10 @@ project or file.
   (pitched roles), minimum section energy and strategy parameter values (optional).
 - **FR-003**: The built-in catalog MUST contain, in this order, first-sketch recipes for the five genres of the
   MIDI-for-Ableton briefs over existing strategies only: `pop_first_sketch`, `rock_first_sketch`, `lofi_first_sketch`,
-  `rnb_first_sketch`, `trap_first_sketch`, each version 1, each valid, each with a short form (about 16-32 bars) for a
-  first sketch. The catalog carries an explicit migration table, empty at first.
+  `rnb_first_sketch`, `trap_first_sketch`, each version 1, each valid, each with a short form of 16 to 32 bars for a
+  first sketch; their exact contents are the table in data-model.md ("Built-in recipes"). The table copies each
+  role's strategy and instrument from the existing preset of that genre; validation (not assumption) proves every
+  strategy serves its role. The catalog carries an explicit migration table, empty at first.
 - **FR-004**: Resolving an id MUST return the recipe with that exact id, or, when the id is only a migration source,
   the target recipe with a migration note (old id, new id, reason); otherwise `recipe.unknown`. No case folding,
   trimming, prefix or similarity matching.
@@ -184,10 +190,12 @@ project or file.
   case or description, or a non-printable byte), `recipe.unknown_preset`, `recipe.tempo_range`, `recipe.bad_key`,
   `recipe.bad_meter`, `recipe.bad_form`, `recipe.no_roles`, `recipe.duplicate_role`, `recipe.unknown_role`,
   `recipe.unknown_strategy`, `recipe.disabled_strategy`, `recipe.role_pairing` (the strategy does not declare the
-  role), `recipe.unknown_instrument`, `recipe.range`, `recipe.bad_param` (unknown name, out of range, fraction for an
-  integer parameter, duplicated), `recipe.silent_role`, `recipe.bad_migration` (catalog only), `recipe.unknown`
+  role), `recipe.unknown_instrument`, `recipe.range` (pitched role range: see data-model.md; the lane is the song
+  engine's default arrangement lane of the role, and a pitched role without a lane is bounded by its instrument only),
+  `recipe.bad_param` (unknown name, out of range, fraction for an integer parameter, and `min_energy` outside 0..1), `recipe.silent_role`, `recipe.bad_migration` (catalog only), `recipe.unknown`
   (resolution only) and `recipe.bad_json` (document shape: wrong type, unknown or missing member).
-- **FR-007**: Composing a recipe MUST use the existing song engine with the recipe's roles, strategies, instruments,
+- **FR-007**: Composing a recipe MUST use the existing song engine; the base preset supplies only the harmonic
+  grammar, bars per chord, groove and humanization settings; everything else comes from the recipe: roles, strategies, instruments,
   ranges, tempo, key, meter and form, and MUST pass each pitched role's declared range to its engine; after
   arrangement, any pitched note outside its role's declared range is moved by octaves into the range and the number of
   such moves is reported (never silent). Every existing compose path without a recipe MUST stay byte-identical.
@@ -197,12 +205,13 @@ project or file.
   [--json]` and `compose (ID | --file PATH) [--seed N] [--tempo BPM] [--title T] [--out FILE.mid] [--manifest
   FILE.json]`. Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or unknown id, 6 composition failure. Unknown
   options are usage errors naming the option.
-- **FR-010**: The compose manifest (`mg.recipe.compose/1`) MUST name recipe id, version, any migration note, seed,
+- **FR-010**: The compose manifest (`mg.recipe.compose/1`) MUST name the generator build version, recipe id, version, any migration note, seed,
   tempo, key, meter, form sections (label, start bar, bars), per role: strategy, instrument, declared range, actual
   lowest and highest pitch, note count and range moves, engine fallbacks, and the MIDI byte count and SHA-256.
 - **FR-011**: The MCP server MUST offer `recipe.list`, `recipe.describe` and `recipe.validate`: read-only, closed and
   bounded input schemas, capability `catalog.read`, typed errors; no tool composes, stores a candidate, writes a file
-  or connects anywhere. Existing tools, their schemas and their `tool_version` values are unchanged.
+  or connects anywhere. Existing tools, their schemas and their `tool_version` values are unchanged; the tool-count
+  goldens change only by these three tools.
 - **FR-012**: Recipe validation and composition MUST never contact a provider or the network and need no key or
   account.
 
@@ -222,14 +231,15 @@ project or file.
 - **SC-001**: All five built-in recipes validate with zero findings and compose for seeds 1, 7 and 42, and in 100% of
   those 15 songs the independent check of the MIDI file finds the recipe's roles, form sections, tempo and every
   pitched note inside its declared range.
-- **SC-002**: Each planted single-defect recipe (at least one per finding code of FR-006 that applies to a recipe) is
+- **SC-002**: Each planted single-defect recipe (at least one per finding code of FR-006 except `recipe.bad_migration`
+  and `recipe.unknown`, which concern catalogs and resolution and are covered by SC-003) is
   refused with exactly its expected code and field; zero planted recipes are accepted.
 - **SC-003**: An unknown recipe id is refused in 100% of the planted near-miss cases; a migration source resolves to
   its target with the migration reported in 100% of cases.
 - **SC-004**: Composing a recipe twice with the same seed gives identical MIDI bytes; every existing song-engine,
   pipeline and catalog fingerprint test passes unchanged.
-- **SC-005**: A first sketch from a recipe is written in under 10 seconds on the development machine with no key,
-  account or network.
+- **SC-005**: Composing and writing `pop_first_sketch` (seed 7, Release build, development machine with no other build
+  running) takes under 10 seconds of wall time, with no key, account or network.
 
 ## Assumptions
 

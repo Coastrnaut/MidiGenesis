@@ -8,7 +8,8 @@ midigenesis recipes compose (ID | --file PATH) [--seed N] [--tempo BPM] [--title
 ```
 
 - `list`: one line per recipe `ID\tvN\tNAME\tROLES(comma)\tUSE_CASE`, then `N recipes`; `--json`: `{"schema":"mg.recipe.list/1","recipes":[{id,version,name,use_case,roles}]}`.
-- `show`: the `mg.recipe/1` document (`--json`, two-space dump) or a readable summary; a migration prints
+- `show`: the `mg.recipe/1` document (`--json`, two-space dump) or a readable summary (the `list` line, then `tempo MIN/DEFAULT/MAX key TONIC SCALE meter N/D form FORM`,
+  then one `role ROLE strategy=.. instrument=.. range=L..H min_energy=E` line per role); a migration prints
   `migration: OLD -> NEW (REASON)` first (on stderr when `--json`).
 - `validate`: `valid ID vN` (exit 0) or one line per finding `[CODE] FIELD: MESSAGE` then `invalid: K findings` (exit
   5); `--json`: `{"schema":"mg.recipe.validation/1","valid":bool,"findings":[{code,field,message}]}` (exit 0/5).
