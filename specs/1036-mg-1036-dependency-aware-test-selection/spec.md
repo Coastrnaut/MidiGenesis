@@ -133,7 +133,8 @@ record reflects only the current changes, and the planted record has no effect.
 **Acceptance Scenarios**:
 
 1. **Given** a rename from `area_a/x.txt` to `area_b/x.txt`, **When** the selection runs, **Then** both the old and
-   new paths are evaluated and both areas' tests are selected.
+   new paths are evaluated and both areas' tests are selected; a rename whose new path is unmapped gives
+   `full-gate` (reason `unknown path`).
 2. **Given** a deleted file in a mapped area, **When** the selection runs, **Then** the old path is evaluated and the
    area's tests are selected; a deleted unmapped file gives `full-gate`.
 3. **Given** a selection record left by an earlier run (including one claiming a pass), **When** the selection runs
@@ -203,8 +204,8 @@ case missing from the results (early stop); verify the per-case lines and the ag
   aggregate `pass`, `fail` or `incomplete`; exit 0 only for `pass`.
 - **FR-008**: The full-gate fallback MUST run the MG-1014 gate tier (label `tier_gate`), which equals the full default
   run; the selection never changes tier labels, test registrations or the batch gate.
-- **FR-009**: Test presets for the selection MUST NOT be needed; the existing MG-1014 presets stay as they are
-  (CMakePresets.json, shared file S4, is touched only if a test preset is needed, and then after MG-1014's rows).
+- **FR-009**: The selection MUST NOT need a test preset: the script takes the build folder and configuration, and
+  CMakePresets.json (shared file S4) is not changed by this feature; the MG-1014 presets stay as they are.
 - **FR-010**: Planted self-test cases MUST cover the map rules, the declared-input rule, every full-gate reason, the
   refusals and every verifier status; a planted end-to-end check MUST run the script on a planted git repository and
   a planted test project (no compiler needed) for AC01 (leaf and mutant vs full run), AC02 (unknown resource), AC03
