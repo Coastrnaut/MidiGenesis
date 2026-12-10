@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+#include "midigenesis/core/text.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/decompiler.h"
 #include "midigenesis/mgl/diagnostic_registry.h"
@@ -30,9 +31,9 @@ std::string repeat(const std::string& s, int n) {
     return out;
 }
 
+// MG-1023: shared helper (every caller passes a non-empty needle, so the shared empty-needle rule never applies).
 std::string replaceAll(std::string s, const std::string& from, const std::string& to) {
-    for (std::size_t p = s.find(from); p != std::string::npos; p = s.find(from, p + to.size())) s.replace(p, from.size(), to);
-    return s;
+    return mg::text::replaceAll(std::move(s), from, to);
 }
 
 // A small, valid song used as context by several seeds (sections, harmony, theme and two tracks).

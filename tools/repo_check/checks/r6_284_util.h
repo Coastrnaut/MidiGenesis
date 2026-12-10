@@ -16,7 +16,7 @@
 #include <utility>
 #include <vector>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
 
@@ -40,7 +40,7 @@ inline std::string norm(std::string_view s) {
     return out;
 }
 
-inline std::string sha(std::string_view bytes) { return oracle::sha256Hex(bytes); }
+inline std::string sha(std::string_view bytes) { return mg::sha256Hex(std::string(bytes)); }
 
 // str(Path(p)) on the host: the preferred separator.
 inline std::string nativePath(const fs::path& p) {
