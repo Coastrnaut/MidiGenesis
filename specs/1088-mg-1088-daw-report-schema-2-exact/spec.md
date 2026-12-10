@@ -172,7 +172,10 @@ re-checked after it: same bytes, exit 0.
   finding applies to them.
 - **FR-009**: Native tests under `tests/daw/` MUST run without REAPER and without a Lua interpreter: CTest
   `daw.reaper_schema2_exact` (the agreeing fixture passes; each planted negative is detected with the expected check
-  and line) and `daw.reaper_schema1_unchanged` (schema 1 fixture, stored record unchanged).
+  and line) and `daw.reaper_schema1_unchanged` (schema 1 fixture, stored record unchanged). Planted negatives are made
+  at test time from the one committed agreeing report by exact text replacements, each required to match once.
+- **FR-013**: The run-root version gate (newest run at export version 2 or later) is unchanged; requiring schema 2 or
+  export version 3 for the newest run is MG-1091's scope.
 - **FR-010**: The planted negatives MUST keep the note count and pitch range of the agreeing report: one interior
   pitch, one note end, one velocity, one dropped duplicate note, one CC value, one pitch-bend value, one meter marker.
 - **FR-011**: No real host run is part of this feature; R8F22-AC01/AC03 host parts stay "not run" until an owner or
