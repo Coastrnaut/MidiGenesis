@@ -45,6 +45,18 @@ Defaults taken (no interaction): depth standard, audience reviewer.
 - [x] CHK019 Is the read rule for the author (no product stats bodies, no stats.py bodies) stated, and reconciled with the parity driver needing to call stats.py? [Assumption, Spec §FR-012]
 - [x] CHK020 Is keeping `stats.py` and the MG-721 files unchanged stated? [Constraint, Spec §FR-011]
 
+## Research objection, interim ruling and protocol review (2026-12-09 via PM)
+
+- [ ] CHK021 Is `bca_ci` fully defined (statistic, z0 rule, acceleration, adjusted levels, quantile rule, both modes, result fields)? [Completeness, Spec §FR-015]
+- [ ] CHK022 Are the percentile-fallback triggers (fewer than 20 non-zero, z0 not finite) and their output marking specified, with goldens at 19 and 20? [Edge Case, Spec §FR-015, §Clarifications]
+- [ ] CHK023 Is the BCa Monte Carlo check stated so it does not rely on an unenumerable exact distribution? [Clarity, Spec §Clarifications, §FR-015]
+- [ ] CHK024 Is `icc_oneway` defined with the unbalanced n0 term, refusals, an undefined case and a published anchor? [Completeness, Spec §FR-016]
+- [ ] CHK025 Is the not-in-oracle list built from both the MG-721 ids and the product's header declarations, with research's ruling as the reason for each id? [Coverage, Spec §FR-009]
+- [ ] CHK026 Is the product's BCa fallback difference recorded as a product finding rather than a tolerance change? [Consistency, Spec §Clarifications, §FR-009]
+- [ ] CHK027 Are the divergence classes and research's ruling role specified, with no silent golden or oracle edit? [Completeness, Spec §FR-018]
+- [ ] CHK028 Do method counts agree across user stories, FRs and SCs (17 methods, 13 with MG-721 cases, at least 19 goldens)? [Consistency, Spec §US3, §SC-001, §SC-003]
+- [ ] CHK029 Are the forbidden build and data paths stated as a requirement? [Constraint, Spec §FR-017]
+
 ## Notes
 
 - Evaluated before /speckit-tasks: 20/20 after fixes (CHK006 seed and stream in FR-004; CHK009 the not-in-oracle list is 8 named MG-721 ids plus BCa, and clopper_pearson_ci has no MG-721 case; CHK019 parity driver uses the existing test's call surface, not stats.py bodies).
