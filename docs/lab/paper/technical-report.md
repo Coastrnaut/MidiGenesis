@@ -677,7 +677,7 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
   deterministic checks over enumerated cases (X1 repetition, X4 fault classes) are reported as counts with the cases
   and fault types they cover, not as rates with intervals; the plan's Wilson intervals for them are in the run
   outputs. Differences of proportions get Newcombe intervals (promised, but computed
-  only post hoc; deviation 11).
+  only post hoc; deviation 11; method 10, computed by `docs/lab/paper/exp/posthoc_genre.py` at aee015257, not the stats library).
 - **Monotonicity (X3):** Spearman ρ between level and measure over 12 runs per strategy.
 - **Ranking agreement (X7):** Kendall τ against 200 random weight vectors drawn from Dirichlet(1).
 - **Multiple comparisons:** Holm-Bonferroni within each experiment family, α = 0.05, two-sided.
@@ -723,7 +723,8 @@ summary:
    return codes were not checked. The 360 logged runs of the same commands all exited 0. A reproduction must rerun
    these 360 commands with logging.
 10. **Accent alignment misassigned** to the X6 "should drop" list, like interval entropy.
-11. **Newcombe intervals** for differences of proportions were promised and are computed only post hoc.
+11. **Newcombe intervals** for differences of proportions were promised and are computed only post hoc (method 10,
+    computed by `docs/lab/paper/exp/posthoc_genre.py` at aee015257, not the stats library).
 12. **X2 genre fallback** (post hoc): the prose arm recognised 5 of 23 non-default genre names (6 of 24 briefs
     including the one that requested the default preset).
 13. **X3 integer truncation:** `density` is an integer in [1, 4]; the mapped levels sampled 1, 2, 2 and 3 and never 4.
@@ -854,7 +855,7 @@ replication, robustness or correctness.
 | Duration within ±10%, all seeds | 72 of 72 | not scored (no flag; preregistered) |
 | Paired difference per brief | 0 for every brief | |
 | Wilcoxon | no non-zero differences, p = 1 | |
-| Difference per constraint, seed 1 (post hoc Newcombe 95%) | 0 (-0.14 to 0.14) for tempo, key and metre | |
+| Difference per constraint, seed 1 (post hoc Newcombe 95%, method 10, computed by `docs/lab/paper/exp/posthoc_genre.py` at aee015257, not the stats library) | 0 (-0.14 to 0.14) for tempo, key and metre | |
 | *Genre preset as requested, seed 1 (post hoc, not scored)* | *6 of 24 (Wilson 0.12-0.45); 5 of 23 non-default* | *24 of 24 (0.86-1.00)* |
 
 On the scored attributes, every constraint was met in both arms on all 24 briefs and 3 seeds. This is a
@@ -889,7 +890,7 @@ duration from the template prose. But it produced the requested genre preset in 
 only 5 of the 23 non-default genre names. The other 18 fell back to the default preset. For example, "Jig
 instrumental in F# major ..." gave a progressive_trance project with a four-on-the-floor drum engine. The structured
 arm got 24 of 24. On genre the arms therefore differ (exact McNemar, b = 18, c = 0, p = 7.6e-6; difference 0.75,
-Newcombe 95% 0.51-0.88). The preregistered X2 result stands. But it should be read as "tied on the scored attributes;
+Newcombe 95% (method 10, computed by `docs/lab/paper/exp/posthoc_genre.py` at aee015257, not the stats library) 0.51-0.88). The preregistered X2 result stands. But it should be read as "tied on the scored attributes;
 different on the unscored genre".
 
 X2 does not show adherence for free-form prose or for LLM-written plans. A separate observation comes from a different
@@ -1146,7 +1147,7 @@ record before its loss (deviation 23); they cannot be re-verified.
 The committed files do not split the 37, or the 7 coded Qwen failures, between Qwen direct and Qwen tools: the
 taxonomy splits by source (`mg286-qwen` covers both Qwen arms), not by arm (rev04 section 3). The codes of the 9 coded
 failures follow by elimination (rev04 section 3a). The local provider has 9 records with a diagnostic
-(taxonomy:387-391). Two belong to pilot P1, not X8: `mgl.sem.duplicate_name` (Q1) and `mgl.arr.too_many_tracks` (Q3)
+(taxonomy:387-391). Two belong to the earlier pilot P1 (`docs/lab/p1`, before RC1), not X8: `mgl.sem.duplicate_name` (Q1) and `mgl.arr.too_many_tracks` (Q3)
 (`docs/lab/p1/RESULTS.md:14, 16`). The other 7 are X8's Qwen failures: `mgl.parse.expected` 1 and
 `mgl.parse.unexpected_token` 3 (taxonomy:91-131), and `mgl.sem.unknown_engine` 1, `mgl.sem.unknown_param` 1 and
 `mgl.arr.unknown_instrument` 1 (taxonomy:49-66, 177-215). The two Claude failures are both in Claude direct
@@ -1479,8 +1480,13 @@ in the round-level count (rule RL-1).
   only (rule RL-1); step 1.7 checks it against an independent m = 17 recompute, not against the family table;
 - claim-table status of the reason, from R6-242;
 - fallback used, from the deviations file of the result (modifier M-1);
-- E39 robustness label of the primary (modifier M-2);
-- E26 file-level identity for the entry's content files (modifier M-3).
+- E39 robustness label of the primary (modifier M-2); from E39's single-entry run over the staged records of record
+  (rulings §97). Where E39 has no curve for a primary, the row reads 'M-2 input: pending <entry> record', or 'not run
+  (holdout sealed)' for E43 and E63; if E39 is not run, 'M-2 input: not available (E39 not run)', handled as for M-3;
+- E26 file-level identity (modifier M-3): not available for any entry, because E26 was not run (rulings §98). The row
+  reads 'M-3 input: not available (E26 not run)'. How a missing M-3 input enters the grade is taken from
+  `v2/decision-rules.md` as written; if the rules do not cover it, the handling is a `v2/deviation-log.md` row (rule
+  D-1) written before any grade is computed.
 
 **Members with p = 1.** The 17 primaries enter the round-level Holm (m = 17, rule RL-1) in this order: E02, E03,
 E04, E05, E06, E08, E10, E17, E29, E31, E32, E43, E47, E50, E52, E59, E63. A member that is not run or not estimable
@@ -1489,8 +1495,8 @@ descriptive fallback (modifier M-1). Declared before the runs:
 
 - E31: its primary was declared not estimable, because no command measures cross-track motif links. If the result file
   confirms it, the row reads "was not estimable (reason)" and "keeps p = 1 in Holm" (rule O-5).
-- E43 and E63: registered not_run because the holdout stays sealed (OD-R8-1). If the run list confirms it, each row
-  reads "was not run (`holdout_sealed`)" and "keeps p = 1 in Holm" (rule O-6).
+- E43 and E63: not run (holdout sealed; registered code `holdout_sealed`; OD-R8-1). If the run list confirms it, each
+  row reads "not run (holdout sealed)" and "keeps p = 1 in Holm" (rule O-6).
 
 E31's B vs C (shared bible vs independent songs) secondary is not estimable as well: B and C are equal by construction
 on the frozen build (rulings §42), so it is never reported as "no shared-bible effect".
@@ -1507,6 +1513,9 @@ that value; Holm-adjusted p across the 17 primaries (m = 17, round-level count o
 reason state change; historical grade (G-1, G-2).
 
 **[TR SLOT 7.2, empty: historical grades under `v2/decision-rules.md` (plan section 8 item 1; not in the main text).]**
+
+Later exploratory studies and the production and cost lanes (P1, P2, P3, P5) are described in manuscript Section 6.4;
+none is an RC1 entry.
 
 ---
 
@@ -1954,7 +1963,10 @@ recomputes every reported RC1 number from the stored outputs with the frozen bin
 It makes no paid calls and requires exact equality (deviation item 40). It is a repeatability check, not an
 independent reproduction. Linux Track A is "same host, same commit, alternate OS and toolchain (Linux under WSL2)"
 (deviation item 38, `8d24fd057`). Its legs are A-L1 (dev fixtures), A-L2 (recompute from stored outputs) and A-L3
-(offline re-execution of the RC1 offline entries), under the REV-13 section 4 tolerances. It is not independent. The
+(offline re-execution of the RC1 offline entries), under the REV-13 section 4 tolerances. Re-execution uses
+single-entry invocations only, never `run-all` or another closure run. It covers only entries that have a run of
+record; E43 and E63 (holdout sealed), E26 (not run) and any other not-run entry are listed as not re-executed, and E39
+is re-run only over staged records, as in its run of record. It is not independent. The
 macOS step is "A-ind (macOS arm64): independent host, cross-platform, same project team" (deviation item 39,
 `cb74b0013`). It is the first independent-host leg, not an independent group. It uses an unpatched
 `macos-appleclang-release` build and cross-architecture tolerances. If a platform patch is needed, its legs are
