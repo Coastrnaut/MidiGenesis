@@ -74,3 +74,8 @@ findings (the request ids are planted as bare tokens: the boundary scanner does 
 as `req-ghp_...`; reported to the lead as a scanner observation, not changed here). T013 case `long`: 1 MB stored
 <= 400 bytes, 0 findings, well under 2 s (time printed); 9 MB withheld whole with `failure_message_withheld: true` in
 the wire record. T014: targeted tests 20/20 and the audit tests 22/22 passed.
+
+## Phase 7: Convergence
+
+- [ ] T015 Record in quickstart.md that the mock fullsong takes no free-text input (fixed offline reference) and, in the `requests` case, register the planted values as session secrets for the fullsong run and assert none reaches its requests, per SC-001 (partial)
+- [ ] T016 Add the allow table (path findings only, each with a reason; the output folder name in console output) to tests/qt/test_real_validation_leaks.cpp and apply it to the `records` console scan, per FR-006 / SC-002 (partial)
