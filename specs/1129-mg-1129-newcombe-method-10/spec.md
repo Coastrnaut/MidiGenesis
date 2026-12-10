@@ -141,13 +141,17 @@ function) and run the effects test, the oracle contract and both parity suites.
   id `newcombe_paired_score_m10`, fields phi and discordant), same n = 0 row and clamp.
 - **FR-003**: Tests MUST check both functions against the published Table III rows (four printed digits) and the
   exact goldens of the §36 set: (20,12,2,16), (35,14,0,1), (1,98,0,1), (27,0,0,27), (54,0,0,0), (0,30,0,0),
-  (2,97,1,0), computed independently in exact rational arithmetic with 60-digit square roots.
+  (2,97,1,0), computed independently in exact rational arithmetic with 60-digit square roots, plus one non-95% check
+  (T1's (34,20,1,5) at 90%: method 10 0.203371 to 0.422641, method 8 0.207473 to 0.419933, rulings §36.3).
 - **FR-004**: The effects test's hand computation MUST compute both phi forms independently and check each function
   against its own form on tables where they differ, so a method-8/10 mix-up fails.
 - **FR-005**: The Round 8 statistics oracle's `newcombe_paired_score` MUST compute corrected phi (method 10); its goldens
   MUST be replaced with the §36 set (plus the n = 0 case); a new oracle method `newcombe_paired_score_m8` (plain phi)
   with its own goldens MUST cover the unchanged product function in the three-way parity; the oracle stays written from
-  the paper, sharing no code with the product.
+  the paper, sharing no code with the product. The oracle names follow the paper and ruling §38 (the oracle's
+  `newcombe_paired_score` is the method-10 check), while the product id `newcombe_paired_score` stays method 8 for byte
+  identity (FR-001); the parity rows map product method 8 to `newcombe_paired_score_m8` and product method 10 to
+  `newcombe_paired_score`, and PROTOCOL.md states this mapping.
 - **FR-006**: The paired TOST (`tost_paired_proportions`) and the paired form of `studio stats proportion` MUST accept an
   optional `newcombe_method` (8 default, or 10); absent or 8 gives byte-identical output; 10 routes to the method-10
   function; any other value is refused.
