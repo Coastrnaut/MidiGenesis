@@ -159,8 +159,11 @@ folder, and must say clearly when no root is found.
 
 - **FR-001**: There MUST be one atomic-save routine for bytes and for text, usable without the core library, that
   writes a uniquely named temporary file in the target's folder, flushes it to the storage device, then replaces the
-  target in one step; with the backup option it first copies the old target to `<target>.bak`.
-- **FR-002**: On a failure at any step the routine MUST leave the old target byte-identical, MUST remove its temporary
+  target in one step; with the backup option it first copies the old target to `<target>.bak` (an existing `.bak` is
+  overwritten; no backup is made when the target does not exist yet). "Flushed to the storage device" means the
+  operating system's write-back to the device has completed for that file (Windows: file buffers flushed; POSIX:
+  file synchronised).
+- **FR-002**: On a failure at any step up to and including the replace, the routine MUST leave the old target byte-identical, MUST remove its temporary
   file, and MUST return a typed error with the existing code of that step (`io.open`, `io.write`, `io.backup`,
   `io.rename`); it never throws.
 - **FR-003**: After a successful replace the routine MUST make the replace durable (folder flush on POSIX; write-through
@@ -180,8 +183,9 @@ folder, and must say clearly when no root is found.
   components.
 - **FR-008**: There MUST be one repository-root finder taking a start folder and a marker file name, returning the
   folder or `io.not_found`.
-- **FR-009**: Product callers in `src/` whose current semantics are identical MUST be moved to the shared routines (the
-  list is in the plan); callers with different semantics (for example the empty-string reader in the platform layer,
+- **FR-009**: Product callers in `src/` whose current semantics are identical MUST be moved to the shared routines, and
+  the repository checker's root finder moves when its rule (marker `CMakePresets.json`, walk up from the absolute
+  normalized start) is identical (the list is in the plan); callers with different semantics (for example the empty-string reader in the platform layer,
   the case-insensitive workspace CLI check, the corpus proper-ancestor check) are kept and listed with the reason.
 - **FR-010**: The new error codes needed beyond MG-1023's registry (`io.open`, `io.backup`) MUST be appended to it.
 - **FR-011**: The only intended behaviour differences are the temporary file name and the added device flush; no
