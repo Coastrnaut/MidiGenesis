@@ -141,7 +141,11 @@ each "-" row of the coverage record with an estimate.
   proposed class, and in the feature's evidence file; stats.py, its reference files, its expected values and the product
   statistics MUST NOT change.
 - **FR-007**: The coverage record MUST name the covering parity method for each newly covered stats.py function, with a
-  note where only part of the function is compared (for example the estimate only).
+  note where only part of the function is compared (for example the estimate only). Newly covered rows:
+  `auc_mann_whitney` (mann_whitney_auc), `cliffs_delta` (cliffs_delta), `spearman_row` (spearman, estimate only),
+  `mcnemar_odds_ratio` (mcnemar_odds_ratio), `risk_difference` (newcombe_unpaired_score), `design_effect` and
+  `effective_n` (same names). `cluster_mean_t` and `cohen_kappa` are not called by the slice-e tests, so they count in
+  PROTOCOL.md and the parity run but not in the coverage record.
 - **FR-008**: PROTOCOL.md MUST list each new method (algorithm, citation, R2 case) and update the "Not in the oracle"
   rows of the newly covered product functions and the MG-721 ids ruled "oracle now".
 - **FR-009**: The evidence file MUST list each still-uncovered function with its reason and an hour estimate.
