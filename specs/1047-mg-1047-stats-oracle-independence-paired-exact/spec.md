@@ -39,7 +39,26 @@ or in `stats.py` changes.
 
 ## Clarifications
 
-(Filled by /speckit-clarify.)
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead decision under the owner's standing rule),
+to be confirmed by research's R7 review before implement.
+
+- Q: How is the two-sided exact p of the Wilcoxon signed-rank and sign tests formed? → A: Twice the smaller one-sided
+  tail, capped at 1 (FR-004, FR-005); this is the convention the MG-721 case argument/expect layout shows
+  (p_two_sided = 2 x p_greater in `wilcoxon_signed_rank_exact.json` case diffs_0), taken from the case files only.
+- Q: Do zero differences enter the Hodges-Lehmann estimate? → A: Yes. The estimate uses every difference, zeros
+  included, and for an even number of Walsh averages it is the mean of the two middle values (FR-006).
+- Q: What happens to Wilcoxon samples above the enumeration limit? → A: Refused (exit 5, field `diffs`, limit 25
+  non-zero differences); no approximation. The largest MG-721 paired case has 10 differences, so parity is not
+  limited (FR-004, Edge Cases).
+- Q: How precisely must the bisection intervals (Clopper-Pearson) converge so the 1e-12 tolerance is meaningful? →
+  A: Bisection runs until the bracket is no wider than 1e-15 relative (or 200 halvings), so the stated 1e-12
+  tolerance leaves margin and is never widened (FR-007, FR-010).
+- Q: Which tolerance applies to the "same p" comparison inside the two-sided small-p-value method (binomial,
+  Fisher)? → A: A probability counts as "no larger than the observed one" when it is at most the observed probability
+  times (1 + 1e-7), the convention of the cited R `binom.test`/`fisher.test` documentation; the factor is a cited
+  constant on the allow-list (FR-007).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -165,15 +184,18 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   validated method ids where one exists.
 - **FR-004**: The exact Wilcoxon signed-rank p values MUST be computed by full enumeration of all 2^n sign
   assignments over the (mid-)ranks (rule R2: a different algorithm from the product's recursion), for n up to 25
-  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values;
+  non-zero differences, with exact rational results reported as decimal numbers; mid-ranks for tied absolute values; two-sided p = twice the
+  smaller one-sided tail, capped at 1;
   two zero rules: `wilcox` (zeros dropped before ranking, the default) and `pratt` (zeros ranked, then excluded from
   the signed sum).
 - **FR-005**: The sign test MUST drop zeros and compute exact binomial(n, 1/2) tail probabilities by integer
   enumeration; the two-sided p is twice the smaller tail, capped at 1.
 - **FR-006**: The Hodges-Lehmann one-sample estimate MUST be the median of all n(n+1)/2 Walsh averages
-  (d_i + d_j)/2 for i <= j, computed by listing and sorting them (rule R2).
+  (d_i + d_j)/2 for i <= j over every difference (zeros included), computed by listing and sorting them (rule R2);
+  for an even count it is the mean of the two middle values.
 - **FR-007**: Wilson score interval at z = 1.959963984540054 (the 97.5% normal quantile, cited), Clopper-Pearson
-  exact interval at a given level (default 0.95) by bisection on the exact binomial tail sums, rule of three
+  exact interval at a given level (default 0.95) by bisection on the exact binomial tail sums until the bracket is at
+  most 1e-15 relative wide (at most 200 halvings), rule of three
   (upper = 3/n), exact binomial test (two-sided by the method of small p-values: the sum of the probabilities no
   larger than the observed one, with a relative tolerance of 1e-7 on that comparison, cited), exact McNemar (the
   binomial test on b of b + c at 1/2), Fisher's exact test on a two-by-two table by hypergeometric enumeration
