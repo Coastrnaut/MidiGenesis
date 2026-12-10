@@ -178,3 +178,40 @@ place.
   tick and tick-in-bar give different chord lookups. Research supplies its values with the amendment.
 - **Still open before pinning.** The G21 Temperley cross-check values (0.884 for both G21a and G21b) will be rechecked
   against the profile table in tests/oracles/theory, and the G17 byte files re-hashed.
+
+## G17 and G21 recheck
+
+Done 2026-12-09 with scratch `python -I` (standard library only, no repo modules imported). Both items agree; no value
+in s6-golden-cases.md changes. This closes the "Still open before pinning" item above.
+
+**G21 (Temperley cross-check).** tests/oracles has no theory profile table, so the profile and match method come from
+the independent reference `scripts/experiments/theory_reference/theory_reference.py`: `PROFILES` (lines 35-41;
+Temperley at lines 38-39), `MATCH["temperley"] = "pearson"`, `key_scores` and `rank` (lines 619-651), with a
+duration-weighted pitch-class vector. Every note lasts 480 ticks, so the vector is 480 times the counts and Pearson r
+equals the r of the counts. The counts in the file are right for both note sets.
+
+| Case | Profile | Top | r | Runner-up | r |
+|---|---|---|---|---|---|
+| G21a | KK | C major | 0.929823 | A minor | 0.691336 |
+| G21a | Temperley | C major | 0.883782 | G major | 0.599709 |
+| G21b | KK | A minor | 0.903335 | A major | 0.635961 |
+| G21b | Temperley | A minor | 0.883782 | F major | 0.552364 |
+
+All eight values agree with the file to three decimals (0.930, 0.691, 0.884, 0.600, 0.903, 0.636, 0.884, 0.552).
+The identical 0.884 is correct, not a copy error; the two Temperley scores are bit-for-bit equal
+(0.8837822038323185). Reason: the Temperley minor profile is the major profile with the entries at semitones 3/4 and 8/9 above the tonic swapped
+(major ... 2.0, 4.5 ... 2.0, 3.5; minor ... 4.5, 2.0 ... 3.5, 2.0; every other entry equal). Counted from the tonic,
+G21a is C: [5,0,1,0,2,1,0,3,0,2,0,2] and G21b is A: [5,0,1,2,0,1,0,3,2,0,0,2], the same vector with the same two
+swaps. Pearson r does not change when both vectors are permuted the same way, so r(G21a, C major) = r(G21b, A minor).
+The KK profiles lack that symmetry, which is why the KK values differ (0.930 and 0.903).
+
+One wording slip, left for the file's owner: the cross-check cites `theory_reference.py:34-37`, which covers the
+section comment and the KK rows only. The Temperley rows are at lines 38-39 (34-41 covers all profiles).
+
+**G17 (corrupt output files).** The file gives no hex or base64 byte strings for G17; it names the nine
+`tests/oracles/fileformat/planted/corrupt_*.mid` files and their sha256. Each file was hashed twice: the working-tree
+bytes at HEAD 2150399d7 (with `hashlib.sha256`) and the blob at the stated revision 55b47fcd7 (`git show | sha256sum`).
+All 18 hashes equal the stated values, and the files are unchanged between 55b47fcd7 and HEAD. Sizes in bytes:
+bad_magic 114, data_after_eot 30, five_byte_vlq 34, missing_data_byte 25, no_end_of_track 26, no_running_status 29,
+smpte 26, track_count 26, truncated_chunk 111. The files have the `binary` attribute, so line-ending conversion does
+not affect them.
