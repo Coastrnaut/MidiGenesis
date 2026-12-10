@@ -92,3 +92,14 @@ Every line: `bench --provider claude --model claude-opus-5-5 --share engineering
 - The dry-run W of L1, logged.
 
 ## 10. Amendments
+
+**B1 (2026-12-10, research, before any T1b send): wrapper pinned.**
+
+- **mw5.2.sh** sha256 fa944a6c8f01447047db954daed743351083b6c2f6e8706c728be8c7d9f7ce09 (C:/GIT/MidiGenesis-tmp).
+- **Research read its T1b path:**
+  - arms exactly claude-tools; repairs 1; prompts 30; a4 no; engineering share only;
+  - the line key (iterations:seed:effort) must be one of the six lines of section 3. This also enforces high only on L5-L6;
+  - the order is enforced through t1b-state.txt, and repeating the current line is allowed only as a resume;
+  - every `--cap` <= S0 + 120.00, where S0 is the engineering spent at the first T1b send. This is the study cap of section 4, bounded inside v5's min(S + W, 400).
+- **No-send tests.** 12 refusal cases, all rc 97 (mw5.2-tests.txt sha256 98f710f8608597f72e86f5a1bbf7d7efc6eae71eb188ed0303845684cac59ef2).
+- **High replicate on seed 4**, as in section 3.
