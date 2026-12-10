@@ -8,7 +8,7 @@ tests/governance/r8/source_paths.cmake	src/midi/planted_*.cpp	source_paths self-
 tests/governance/r8/source_paths.cmake	src/analysis/planted_gone.cpp	source_paths self-test case 4 (allowed missing path)
 tests/r6/boundary_transitions/heldout_check.cmake	src/analysis/*.h	comment naming where held-out functions may be declared; no private header exists there today
 tests/r6/seams/seam_contract_frozen.cmake	src/analysis/new_seam_helper.cpp	planted file of the seam contract self-test
-tests/r6/stats/r7/no_std_distributions.cmake	src/analysis/experiment_stats_planted.cpp	planted file of the no-std-distributions self-test
+tests/r6/stats/r7/no_std_distributions.cmake	src/analysis/stats/experiment_stats_planted.cpp	planted file of the no-std-distributions self-test
 tests/repo_check/parity/mg-866-seal.json	src/analysis/x.cpp	parity record of the holdout_sealed planted batch-rule case
 tests/repo_check/parity/mg-866-seal.json	src/ai/adherence.cpp	parity record of the holdout_sealed planted batch-rule case
 tools/repo_check/checks/holdout_sealed.cpp	src/analysis/x.cpp	planted batch-rule case of the holdout_sealed self-test
