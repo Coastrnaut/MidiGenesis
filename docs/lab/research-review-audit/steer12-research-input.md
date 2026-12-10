@@ -1,4 +1,47 @@
-# Research input to steer.md 12.3 (steering round 2)
+# Research input to steer.md 12.3 (steering round 2), rev b (PARTIAL)
+
+Rev b, 2026-12-09 about 23:05 EST. The owner set a 10-minute deadline ("less than 10 minutes left"). Rev a (sections 1-5
+below) is complete. The thorough review of all of section 12 is in progress in the files below. Each file is marked
+PARTIAL where it is unfinished, and each will be committed as it lands.
+
+## 0. Rev b status and new findings
+
+| Part | File | Status |
+|---|---|---|
+| OPP-01..09 review (evidence, user value, risk, cheaper variant, rank) | steer12-opp-01-09.md | in progress |
+| OPP-10..18 review | steer12-opp-10-18.md | in progress |
+| OPP-19..27 review, and every 12.2.4 external citation checked | steer12-opp-19-27-and-sources.md | in progress |
+| 12.2.1 repo-state claims, 12.2.2 backlog findings, Q1-Q10 recommendations | steer12-state-backlog-questions.md | in progress |
+| REAPER automation (existing route, ReaScript capabilities, licence, design) | steer12-reaper-automation.md | in progress |
+| N1-N5 and N2' as full proposals | steer12-new-idea-proposals.md | in progress |
+| New ranked ideas, with verified literature | steer12-new-ideas.md | in progress |
+
+Findings already settled (this session, all committed on research/paper):
+
+1. **Owner decisions applied.** "i dont want any manual steps in ableton" (22:25 EST): OPP-14 and the old N2 are dropped.
+   "automate daw work with reaper scripts" (about 22:30 EST): DAW checks become an automated REAPER round trip
+   (ReaScript import, scripted edits, export, render). The independent parser compares four files: the original,
+   the MidiGenesis-edited file, the REAPER round trip and the REAPER-edited file. There is no claim about Live.
+   OPP-21 can render with REAPER's built-in ReaSynth, which avoids the SoundFont rights question. It stays acoustic
+   QA with no quality claim. Owner decisions are needed on the REAPER licence, an install with no automatic
+   downloads, and the script language (Lua is plain; Python needs a rule amendment).
+2. **Test-honesty item (the lead's finding).** governance.daw_reaper_reports and governance.daw_ableton_reports pass
+   vacuously when no local evidence exists (daw_reports.cpp:534, "local evidence not available" gives PASS). The
+   reports were never committed, and SMF V3 was never imported into REAPER. Research agrees with routing this to
+   OD-R8-15. A test with no evidence must report not_run or skip, never PASS. The REAPER automation then supplies
+   real evidence.
+3. **Spend safety (OPP-01).** Engineering confirmed that `fullsong --dry-run` is still ignored by the binary. The
+   owner chose "Wrapper guard now (Recommended)". Research's review of the MIDI-lane wrapper mw.sh found one more
+   live path: `--preflight` runs the probe only on the exact value "yes" (real_validation.cpp:4943 at 102204dcb), so
+   any other value falls through to a sending aisong. OPP-01's acceptance must include strict values for every
+   no-send flag, not just presence. This belongs in the Round 8 fix (MG-1078..1081).
+4. **G11 oracles (MG-1047..1050).** The rulings are in r8-oracle-coverage-ruling.md, r8-oracle-protocol-review.md,
+   r8-key-profile-sources.md and oracle-independence-criteria.md.
+   - Key profiles: shared derivation, disclosed; all 48 values match three libraries, and no primary table was read.
+   - Four MG-721 methods need an oracle now.
+   - Three of the four methods the 400 USD study needs are missing from the stats oracle.
+   This bears on OPP-08: metric falsification needs these oracles first.
+
 
 2026-12-09, research lead. Reviewed: steer.md section 12.2 at round8/integ ee41ad5c1. This is advice to the PM for
 12.3. It authorizes nothing and allocates no IDs.
