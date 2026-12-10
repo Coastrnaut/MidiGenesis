@@ -142,10 +142,14 @@ Result fisherExact(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t 
     return r;
 }
 
-Result newcombePairedScore(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d) {
-    // Newcombe 1998, method 10: theta = (b - c) / n; Wilson limits (l1, u1) of p1 = (a + b) / n and (l2, u2) of
-    // p2 = (a + c) / n; phi the 2x2 correlation (0 when a marginal product is 0); low = theta - delta,
-    // high = theta + epsilon with the square-root combinations below.
+namespace {
+
+// Newcombe 1998 (Stat Med 17:2635-2650), paired data, p. 2639. Cells e, f, g, h = a, b, c, d; theta = (b - c) / n;
+// Wilson limits (l1, u1) of p1 = (a + b) / n and (l2, u2) of p2 = (a + c) / n with no continuity correction;
+// low = theta - delta, high = theta + epsilon. Method 8: phi = (ad - bc) / sqrt((a+b)(c+d)(a+c)(b+d)). Method 10 (MG-1129,
+// rulings 36): "as method 8 above, but with the numerator of phi replaced by max(eh - fg - n/2, 0) if eh > fg"; with
+// eh <= fg the numerator is unchanged (negative phi used as computed). Both: phi = 0 when the margin product is 0.
+Result newcombePaired(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d, bool method10) {
     Result r;
     const std::int64_t n = a + b + c + d;
     if (n == 0) {
@@ -161,9 +165,10 @@ Result newcombePairedScore(std::int64_t a, std::int64_t b, std::int64_t c, std::
     wilsonLimits(a + c, n, kZ975, l2, u2);
     const double product = static_cast<double>(a + b) * static_cast<double>(c + d) * static_cast<double>(a + c) *
                            static_cast<double>(b + d);
-    const double phi = product == 0.0 ? 0.0
-                                      : (static_cast<double>(a) * static_cast<double>(d) -
-                                         static_cast<double>(b) * static_cast<double>(c)) / std::sqrt(product);
+    // The numerator in exact integers: 2 (eh - fg) and, for method 10 with eh > fg, max(2 (eh - fg) - n, 0); halved last.
+    std::int64_t twice = 2 * (a * d - b * c);
+    if (method10 && twice > 0) twice = std::max<std::int64_t>(twice - n, 0);
+    const double phi = product == 0.0 ? 0.0 : (static_cast<double>(twice) / 2.0) / std::sqrt(product);
     const double theta = static_cast<double>(b - c) / nn;
     const double x1 = p1 - l1, y2 = u2 - p2, x2 = u1 - p1, y1 = p2 - l2;
     // x^2 - 2 phi x y + y^2 is evaluated as (x - y)^2 + 2 (1 - phi) x y (the same polynomial): both terms are >= 0 for
@@ -175,6 +180,16 @@ Result newcombePairedScore(std::int64_t a, std::int64_t b, std::int64_t c, std::
     r["high"] = num(theta + epsilon);
     r["phi"] = num(phi);
     return r;
+}
+
+}  // namespace
+
+Result newcombePairedScore(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d) {
+    return newcombePaired(a, b, c, d, true);
+}
+
+Result newcombePairedScoreM8(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d) {
+    return newcombePaired(a, b, c, d, false);
 }
 
 }  // namespace sm

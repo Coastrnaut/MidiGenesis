@@ -21,7 +21,8 @@ MG-1083k sources (same rule: no paper opened, written from the author's knowledg
 | exact_binomial | pmf by recurrence (integer counts / 2^n at p0 = 1/2); two-sided by small p-values | R `binom.test` documentation | one method |
 | exact_mcnemar | exact binomial on b of b + c at 1/2 | McNemar 1947; Agresti 2013 §11.1 | one method |
 | fisher_exact | hypergeometric support enumerated with integer counts; two-sided by small p-values | Fisher 1935; Agresti 2013 §3.5; R `fisher.test` documentation | one method |
-| newcombe_paired_score | Wilson limits of both marginals, phi, delta and epsilon | Newcombe 1998 method 10 | one method, from the paper |
+| newcombe_paired_score | Wilson limits of both marginals, phi, delta and epsilon; method 10 (MG-1129): phi numerator max(eh - fg - n/2, 0) when eh > fg, eh - fg otherwise, phi 0 when the margin product is 0 | Newcombe 1998 (paired, Stat Med 17:2635-2650) p. 2639, method 10; goldens are the rulings-36 Table III rows | one method, from the paper |
+| newcombe_paired_score_m8 (MG-1129) | as above with the plain phi (eh - fg) / sqrt(margin product): method 8, which the product's default paired interval computes | Newcombe 1998 (paired) p. 2639, method 8 | one method, from the paper (same oracle helper, flag off) |
 | holm (MG-1048) | stable sort by (p, index); running max of min(1, (m - j + 1) p_(j)); input order out; rejected = #{adjusted <= alpha} | Holm 1979 | one practical method; independence by authorship and goldens |
 | bh_fdr (MG-1048) | stable sort by (p, index); running min from the top of min(1, m p_(j) / j); rejected = #{adjusted <= q} | Benjamini and Hochberg 1995 | one practical method; independence by authorship and goldens |
 | percentile_bootstrap_ci (MG-1048) | resample means on an index matrix (exact mode) or on PCG32 draws (Monte Carlo); type 7 quantiles at alpha/2, 1 - alpha/2 | Efron and Tibshirani 1993 ch. 13; Hyndman and Fan 1996 type 7 (MG-721 rule) | separate check: exact mode checks the quantile arithmetic on given draws; Monte Carlo uses a different generator family (PCG32) and is compared with the MG-721 exact distribution |
@@ -90,7 +91,8 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | binomialExact | covered: `exact_binomial` |
 | experiment_stats.h | mcnemarExact | covered: `exact_mcnemar` |
 | experiment_stats.h | fisherExact | covered: `fisher_exact` |
-| experiment_stats.h | pairedRiskDifference | covered: `newcombe_paired_score` (Newcombe 1998 method 10) |
+| experiment_stats.h | pairedRiskDifference | covered: `newcombe_paired_score_m8` (Newcombe 1998 method 8, plain phi; MG-1129 corrected the earlier method-10 label) |
+| experiment_stats.h | pairedRiskDifferenceM10 | covered: `newcombe_paired_score` (Newcombe 1998 method 10; MG-1129, parity entries with `newcombe_method` 10) |
 | experiment_stats.h | riskDifference | covered: `newcombe_unpaired_score` (MG-1083j; estimate and both limits) |
 | experiment_stats.h | mcnemarOddsRatio | covered: `mcnemar_odds_ratio` (MG-1083j; estimate and both limits) |
 | experiment_stats.h | bcaCi | covered by `bca_ci` (MG-1048) on given draws; not compared with the product: the product exports no resample indices (research R10) |

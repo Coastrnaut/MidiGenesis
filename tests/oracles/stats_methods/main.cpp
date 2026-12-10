@@ -381,6 +381,12 @@ const std::vector<std::pair<std::string, Method>>& methods() {
              const std::int64_t x = countArg(a, "a"), b = countArg(a, "b"), c = countArg(a, "c"), d = countArg(a, "d");
              return sm::newcombePairedScore(x, b, c, d);
          }},
+        // MG-1129: method 8 (plain phi), the product's paired_risk_difference; newcombe_paired_score is method 10
+        {"newcombe_paired_score_m8",
+         [](const JValue& a, const Options&) {
+             const std::int64_t x = countArg(a, "a"), b = countArg(a, "b"), c = countArg(a, "c"), d = countArg(a, "d");
+             return sm::newcombePairedScoreM8(x, b, c, d);
+         }},
         // MG-1048
         {"holm",
          [](const JValue& a, const Options& o) { return sm::holm(pArg(a), unitLevel(a, "alpha", 0.05), o.holmStep); }},

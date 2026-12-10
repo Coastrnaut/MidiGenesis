@@ -18,6 +18,8 @@ Result ruleOfThree(std::int64_t n);
 Result exactBinomial(std::int64_t k, std::int64_t n, double p0);
 Result exactMcnemar(std::int64_t b, std::int64_t c, const std::string& alternative);
 Result fisherExact(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d);
+// Newcombe 1998 paired score at 95%: method 10 (corrected phi; MG-1129) and method 8 (plain phi).
 Result newcombePairedScore(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d);
+Result newcombePairedScoreM8(std::int64_t a, std::int64_t b, std::int64_t c, std::int64_t d);
 
 }  // namespace sm
