@@ -2589,6 +2589,18 @@
       "why": "MG-915 planted run folders: manifest entry and output digests the deviation report reads; test input"
     },
     {
+      "path": "tests/evidence/sources/fixtures/claims/evidence/literature/C01.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "path": "tests/evidence/sources/fixtures/recount/evidence/literature/C02.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
       "path": "tests/fixtures/catalog_baseline_118.json",
       "class": "determinism",
       "count": 118,
