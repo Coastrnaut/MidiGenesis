@@ -13,6 +13,24 @@ no-send, budgets and privacy) and acceptance R8F39-AC01 (dry-run) and R8F39-AC04
 refuses `paid` and `local_model` with `evidence.kit.authorization_missing` until an authorization record exists). Files:
 `tests/tools/real_validation.*`, `src/ai/consent_policy.cpp`, `src/qt/consent.cpp`, `src/qt/transport_counters.cpp`.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Which option names does every command accept, beside its own? → A: A common set accepted by every command (`out`,
+  `work`, `share`, `mock`, `preflight`, `key-ring-ledger`, `authorization`, `require-authorization`, `dry-run` where the
+  command has a dry run); every other name must be in the command's own list.
+- Q: What does a `fullsong --dry-run yes` with `--variant offline` report? → A: Zero provider windows, a run worst case of
+  0 USD, verdict accepted (exit 0); the spy still reads 0.
+- Q: How do tests read the spy counts? → A: In process (the tool is a library): the spy is reset at the start of each
+  command run and its counts are also written into `dry-run.json` and `result.json` as a `transport_spy` object.
+- Q: Which timestamp form does the record use? → A: UTC in the form `YYYY-MM-DDTHH:MM:SSZ` (optional `.mmm`
+  milliseconds); any other form, offset or local time is `auth.malformed`.
+- Q: Is a record whose `cap_usd` equals the share accepted? → A: Yes; only a cap above the share is refused
+  (`auth.over_share`), and the comparison is in exact micro-USD integers, never floating point.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the operators of paid and local-model runs (the engineering lead and the PM session running the
@@ -137,6 +155,7 @@ built; and a consent store that denies the cloud destination.
 - `--preflight yes` (chore C27) keeps its current no-send behaviour and also reports the record verdict.
 - The clock used for the validity window is the system UTC clock in real runs and an injected clock in tests; a record
   is never accepted when the clock cannot be read.
+- `fullsong --dry-run yes --variant offline` reports zero provider windows and a 0 USD worst case (exit 0).
 - `spend-total` (read-only) needs no record and accepts only its own names.
 
 ## Requirements *(mandatory)*
@@ -148,8 +167,8 @@ built; and a consent store that denies the cloud destination.
   before any provider, chain, key, spend file, key-ring ledger, checkpoint or wire log is opened or created. Exit 0 when
   accepted, 3 when refused.
 - **FR-002**: The tool MUST provide a transport spy for tests: it counts provider chain builds, adapter sends and the
-  process transport counters (attempts, host lookups, network objects) for one command run, and the run's result or
-  dry-run record MUST report those counts. In a dry run every count MUST be 0; a non-zero count MUST fail the run with
+  process transport counters (attempts, host lookups, network objects) for one command run (reset at the start of the
+  run, readable in process), and the run's result or dry-run record MUST report those counts as `transport_spy`. In a dry run every count MUST be 0; a non-zero count MUST fail the run with
   `real.dry_run_send`.
 - **FR-003**: A test-only planted-send switch MUST exist that makes the dry-run path send exactly one request to the mock
   adapter, so the spy check can be shown to fail; it MUST be unreachable from the command line.
@@ -158,7 +177,7 @@ built; and a consent store that denies the cloud destination.
   `provider` (`claude` or `local`), `model` (exact model id), `share` (`research` or `engineering` for `paid`; `none` for
   `local_model`), `cap_usd` (decimal string with at most 6 fraction digits, > 0 for `paid`, `0` for `local_model`),
   `commands` (non-empty list of command names), `not_before_utc` and `not_after_utc` (UTC timestamps,
-  `not_before < not_after`), `approved_by` (1..64 characters), `approval_quote` (1..2000 characters) and
+  `not_before < not_after`, form `YYYY-MM-DDTHH:MM:SSZ` with optional `.mmm`), `approved_by` (1..64 characters), `approval_quote` (1..2000 characters) and
   `approved_utc`. Any other field MUST be refused (`auth.unknown_field`), any missing field MUST be refused
   (`auth.missing_field`).
 - **FR-005**: Every command that can send to Claude or to a local model in a non-mock, non-dry-run, non-offline run MUST
@@ -168,10 +187,10 @@ built; and a consent store that denies the cloud destination.
 - **FR-006**: Mock runs MUST validate a record when one is given and MUST require one when `--require-authorization yes`
   is given, so every refusal is testable on the mock adapter without a real key.
 - **FR-007**: A record MUST NOT be able to raise a cap: `cap_usd` above the configured share for `share` MUST be refused
-  (`auth.over_share`); the run's effective cap is the minimum of the record's `cap_usd`, `--cap` and the share.
+  (`auth.over_share`; equal is accepted; compared in exact micro-USD integers); the run's effective cap is the minimum of the record's `cap_usd`, `--cap` and the share.
 - **FR-008**: The run's `result.json` (and `dry-run.json`) MUST name the record's `authorization_id`, its SHA-256 over
   the exact file bytes and the verdict; the record's approval quote MUST NOT be copied into wire logs.
-- **FR-009**: Every command MUST accept only its own option names; an unknown name MUST exit 2 with
+- **FR-009**: Every command MUST accept only the common option names (Clarifications) and its own option names; an unknown name MUST exit 2 with
   `real.unknown_option` and a repeated name with `real.duplicate_option`, before any other action.
 - **FR-010**: A run MUST NOT fall back from a local provider to Claude, nor switch between remote providers or models: a
   provider or model different from the one named on the command line and in the record MUST be refused before transport
