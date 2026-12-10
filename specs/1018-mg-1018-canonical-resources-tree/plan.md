@@ -22,7 +22,7 @@ with `orch.prompt.unknown`; the planner render uses it.
 mg_repo_check edits.
 **Primary Dependencies**: CMake `string(JSON)`, `string(SHA256)`, `file(READ ... HEX)`; existing `mg::Result`.
 **Storage**: `resources/MANIFEST.json` (`mg.resources.manifest/1`); generated sources in the build tree only.
-**Testing**: new CTest `governance.r8_resources_manifest` (planted manifests, 9 refusals + 1 pass, output folder stays
+**Testing**: new CTest `governance.r8_resources_manifest` (planted manifests, 11 refusals + 1 pass, output folder stays
 empty on refusal) and `governance.r8_resources_digests` (18 hand-entered SHA-256 values of the Git blob bytes, plus the
 generated sources compared with the bytes); extended `evidence.build_record` planted case `r_resinput`; existing
 `core.pianoroll_palette`, `core.shell_icons`, `core.shell_*`, `design.tokens`, `governance.ia_catalogue`,

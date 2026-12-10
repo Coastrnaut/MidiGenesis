@@ -30,9 +30,9 @@ contracts/resources-manifest.md, quickstart.md)
 
 ## Phase 4: User Story 2 - broken resource stops configure (P1)
 
-**Independent test**: governance.r8_resources_manifest reports 9 refusals and 1 pass, OUT empty on every refusal.
+**Independent test**: governance.r8_resources_manifest reports 11 refusals and 1 pass, OUT empty on every refusal.
 
-- [ ] T010 [US2] Add tests/resources/manifest_cases.cmake: planted scratch trees and manifests for missing file, digest mismatch, wrong manifest schema, unknown schema version, duplicate id, absolute path, traversal path, unknown mode, unlisted icon, plus the valid case; run the script mode for each, check exit code, the expected reason text and that OUT holds no file after a refusal; register `governance.r8_resources_manifest`
+- [ ] T010 [US2] Add tests/resources/manifest_cases.cmake: planted scratch trees and manifests for missing file, digest mismatch, wrong manifest schema, unknown schema version, duplicate id, bad id, absolute path, traversal path, unknown mode, unknown kind, unlisted icon (11 refusals), plus the valid case; run the script mode for each, check exit code, the expected reason text and that OUT holds no file after a refusal; register `governance.r8_resources_manifest`
 - [ ] T011 [US2] Add rows for governance.r8_resources_digests and governance.r8_resources_manifest to tests/governance/dispositions.json
 
 ## Phase 5: User Story 3 - build record (P2)
@@ -49,7 +49,7 @@ contracts/resources-manifest.md, quickstart.md)
 ## Phase 7: Polish
 
 - [ ] T017 Configure, build (agent-ninja-release, token) and run the feature tests plus `^(governance|docs)\.` and the touched areas (core shell/pianoroll, design, evidence build record, cli parity, gui catalogue tests); record results in this file's notes
-- [ ] T018 Confirm no tracked file is left under the old resource locations other than the generated docs views, and no edit touched .autonomy/evidence, the frozen MG-769 record, registration files or docs/lab/paper
+- [ ] T018 If a docs/link check reports a Markdown link to a moved file, repoint only that link (no other docs edit); confirm no tracked file is left under the old resource locations other than the generated docs views, and no edit touched .autonomy/evidence, the frozen MG-769 record, registration files or docs/lab/paper
 
 ## Dependencies
 

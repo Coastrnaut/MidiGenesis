@@ -196,9 +196,9 @@ credential in it.
 
 - **SC-001**: 18 resource files (1 token file, 16 icons, 1 catalogue) have SHA-256 values after the move equal to the 18
   hand-entered values recorded before it; 0 differ.
-- **SC-002**: 9 planted malformed manifests (missing file, digest mismatch, wrong manifest schema, unknown schema
-  version, duplicate id, absolute path, traversal path, unknown mode, unlisted icon) are each refused with the expected
-  reason; in all 9 the generated-output folder stays empty; the valid manifest passes.
+- **SC-002**: 11 planted malformed manifests (missing file, digest mismatch, wrong manifest schema, unknown schema
+  version, duplicate id, bad id, absolute path, traversal path, unknown mode, unknown kind, unlisted icon) are each
+  refused with the expected reason; in all 11 the generated-output folder stays empty; the valid manifest passes.
 - **SC-003**: 0 tracked files under the three old documentation locations are product resources after the change.
 - **SC-004**: every prompt catalogue entry keeps its pinned digest (0 changed); 2 unknown lookups are refused with
   `orch.prompt.unknown` and return no text.
