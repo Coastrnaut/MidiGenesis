@@ -36,11 +36,16 @@
 // closed) and then charges the MG-871 key ring: the studio's key-ring ledger and Credential Manager keys (labels only;
 // --key-file is not read), the combined cap 1000 USD over the ring's spent + reserved amounts (the recorded opening
 // balance is outside it; owner 2026-12-07, chore C32), the hard stop 2026-12-12 23:59 EST, the share's sub-cap
-// (research 500, engineering 400; --cap is clamped to it; the 100 USD reserve is owner-only and never selectable) and an
+// (research 500, engineering 400; --cap is clamped to it; the 100 USD reserve: --share reserve, see below) and an
 // announced rollover (a key_ring line in the wire log and on stdout before the first call on the next key). A request
 // whose worst case does not fit the share or the combined cap is refused before sending. `spend-total` prints the
 // opening balance, each share and the combined totals, read-only and without key material. --mock yes runs may give
 // --key-ring-ledger FILE (mock keys only); real runs always use the studio's ledger.
+// --share reserve selects the owner-only 100 USD reserve (cap kShareReserveUsd, same key ring, spend file
+// r6-share-reserve.jsonl beside the ledger). Owner 2026-12-09 (PM session, verbatim): 'yes, increase the midi batches to
+// use the leftover, its fine, spend the extra 100 on an unfrozen build if required'. Unfrozen build only; not RC1
+// evidence. One-off for the RC1 paid window only; NOT merged into main or round8/integ; X06 decides its fate. The proper
+// Round 8 design is MG-1079's budget profile.
 // --preflight yes (chore C27, any command with --share): the no-send real-path probe. It opens the key-ring ledger, seeds
 // the opening balance, checks the hard stop, the caps and the active key's credential (loaded, shown masked to the last 4
 // characters), writes result.json and STOPS before any chain or dispatch exists (exit 0 ready, 3 blocked).
@@ -4663,7 +4668,9 @@ QString shareFileFor(const QString& ledger, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("r6-share-" + share + ".jsonl"));
 }
 QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl"); }
-double shareCapOf(const std::string& share) { return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : 0.0; }
+double shareCapOf(const std::string& share) {
+    return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : share == "reserve" ? kShareReserveUsd : 0.0;
+}
 
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
 int resolveShare(const Args& a) {
@@ -4676,11 +4683,11 @@ int resolveShare(const Args& a) {
     g_share.cap = std::min(a.dbl("cap", kHardCapUsd), kHardCapUsd);
     const std::string share = a.get("share").toStdString();
     if (share.empty()) return 0;
-    if (share == "reserve") {
-        std::fprintf(stderr, "usage: the 100 USD reserve is owner-only and is never selected by a flag; give --share research|engineering\n");
-        return 2;
-    }
-    if (share != "research" && share != "engineering") {
+    // --share reserve: owner 2026-12-09 (PM session, verbatim): 'yes, increase the midi batches to use the leftover, its
+    // fine, spend the extra 100 on an unfrozen build if required'. Unfrozen build only; not RC1 evidence. One-off for the
+    // RC1 paid window only; NOT merged into main or round8/integ; X06 decides its fate. The proper Round 8 design is
+    // MG-1079's budget profile.
+    if (share != "research" && share != "engineering" && share != "reserve") {
         std::fprintf(stderr, "usage: --share research|engineering\n");
         return 2;
     }
@@ -4761,7 +4768,7 @@ int cmdSpendTotal(const Args& a) {
          (b.error.empty() ? "" : "; ERROR: " + b.error) + "; outside the combined cap)");
     Json shares = Json::object();
     double sharesSpent = 0;
-    for (const std::string share : {"research", "engineering"}) {
+    for (const std::string share : {"research", "engineering", "reserve"}) {
         const double spent = spendTotal(shareFileFor(ledger, share));
         const double cap = shareCapOf(share);
         sharesSpent += spent;
@@ -4774,12 +4781,8 @@ int cmdSpendTotal(const Args& a) {
         line("share " + share + ": spent " + ai::formatMicrosUsd(usdMicros(spent)) + " of " + ai::formatMicrosUsd(usdMicros(cap)) + ", remaining " +
              ai::formatMicrosUsd(usdMicros(std::max(0.0, cap - spent))));
     }
-    Json rj = Json::object();
-    rj["cap_usd"] = kShareReserveUsd;
-    rj["selectable"] = false;
-    shares["reserve"] = rj;
+    shares["reserve"]["selectable"] = true;  // --share reserve (owner 2026-12-09; unfrozen build only, not RC1 evidence)
     out["shares"] = shares;
-    line("share reserve: " + ai::formatMicrosUsd(usdMicros(kShareReserveUsd)) + " (owner-only; no flag selects it)");
     const double combinedCap = static_cast<double>(ai::kCombinedCapMicros) / 1e6;
     Json cj = Json::object();
     cj["cap_usd"] = combinedCap;

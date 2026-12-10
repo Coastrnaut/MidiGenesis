@@ -15,9 +15,13 @@ int run(const QStringList& args);
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop
 // 2026-12-12 23:59 EST) and one spending party's share: `--share research` (500 USD, Evidence) or `--share engineering`
-// (400 USD, MIDI). The 100 USD reserve (buffer) is owner-only and no flag selects it. --cap is clamped to the share. Each
+// (400 USD, MIDI). The 100 USD reserve (buffer) is owner-only; `--share reserve` selects it (below). --cap is clamped to the share. Each
 // share's durable spend is a spend file beside the key-ring ledger (r6-share-<share>.jsonl, same dispatch/result format
 // as --spend-file).
+// `--share reserve` selects the 100 USD reserve on the same key ring with its own r6-share-reserve.jsonl. Owner
+// 2026-12-09 (PM session, verbatim): 'yes, increase the midi batches to use the leftover, its fine, spend the extra 100
+// on an unfrozen build if required'. Unfrozen build only; not RC1 evidence. One-off for the RC1 paid window only; NOT
+// merged into main or round8/integ; X06 decides its fate. The proper Round 8 design is MG-1079's budget profile.
 inline constexpr double kShareResearchUsd = 500.0;
 inline constexpr double kShareEngineeringUsd = 400.0;
 inline constexpr double kShareReserveUsd = 100.0;

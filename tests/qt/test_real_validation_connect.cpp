@@ -74,6 +74,7 @@ private slots:
     void keyRingRolloverIsAnnouncedBeforeTheNextCall();
     void spendTotalShowsOpeningBalanceOutsideTheCombinedCap();
     void engineeringShareCapRefusesBeforeSending();
+    void shareReserveSelectableWithItsOwnCap();
     void combinedCapCountsTheKeyRingOnly();
     void preflightProbeStopsBeforeDispatch();
     void c33DryRunPricesWithoutSending();
@@ -417,10 +418,7 @@ void TestRealValidationConnect::capIsClamped() {
 void TestRealValidationConnect::shareFlagsRefusedWithoutSending() {
     const QString ledger = ringLedger("ring-flags", 200'000'000, 0);
     QVERIFY(!ledger.isEmpty());
-    // The reserve is owner-only: no flag selects it.
-    QStringList reserve = shareRun(ledger, path("share-reserve"));
-    reserve[reserve.indexOf("research")] = "reserve";
-    QCOMPARE(run(reserve), 2);
+    // --share reserve is selectable since owner 2026-12-09 (see shareReserveSelectableWithItsOwnCap); other names are not.
     QCOMPARE(run({"aisong", "--out", path("share-other"), "--work", path("share-other-w"), "--provider", "claude", "--share", "owner",
                   "--key-ring-ledger", ledger, "--mock", "yes"}),
              2);
@@ -526,7 +524,8 @@ void TestRealValidationConnect::spendTotalShowsOpeningBalanceOutsideTheCombinedC
     QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 500.0);
     QCOMPARE(t["shares"]["engineering"]["cap_usd"].asDouble(), 400.0);
     QCOMPARE(t["shares"]["reserve"]["cap_usd"].asDouble(), 100.0);
-    QCOMPARE(t["shares"]["reserve"]["selectable"].asBool(), false);
+    QCOMPARE(t["shares"]["reserve"]["selectable"].asBool(), true);  // --share reserve (owner 2026-12-09, unfrozen build only)
+    QCOMPARE(t["shares"]["reserve"]["spent_usd"].asDouble(), 0.0);
     QCOMPARE(mgrv::kShareResearchUsd + mgrv::kShareEngineeringUsd + mgrv::kShareReserveUsd, 1000.0);  // the shares fill the cap exactly
     const std::string all = t.dump();
     QVERIFY(all.find("sk-") == std::string::npos && all.find("keyring-ledger.json") == std::string::npos);  // no key text, no path
@@ -571,6 +570,48 @@ void TestRealValidationConnect::engineeringShareCapRefusesBeforeSending() {
     QCOMPARE(readLines(share).size(), 2);
     // The research share is separate: 0 spent there, so a research run still goes ahead on the same ring.
     QCOMPARE(run(shareRun(ledger, path("share-eng-research"))), 0);
+}
+
+// Owner 2026-12-09 (PM session, verbatim): 'yes, increase the midi batches to use the leftover, its fine, spend the extra
+// 100 on an unfrozen build if required'. Unfrozen build only; not RC1 evidence. One-off for the RC1 paid window only; NOT
+// merged into main or round8/integ; X06 decides its fate. The proper Round 8 design is MG-1079's budget profile.
+// MOCK keys, MOCK adapter, no network.
+void TestRealValidationConnect::shareReserveSelectableWithItsOwnCap() {
+    const QString ledger = ringLedger("ring-reserve", 200'000'000, 0);
+    QVERIFY(!ledger.isEmpty());
+    const QString folder = QFileInfo(ledger).absolutePath();
+    // Preflight (no send) reports each share's cap; --cap 500 is clamped to the share. The test vault prefix holds no
+    // entry (nothing is planted), so the probe may report blocked; only the caps are checked here.
+    const QString prefix = QStringLiteral("MidiGenesis/test/reserve-") + QString::number(QDateTime::currentMSecsSinceEpoch()) + QStringLiteral("/ring/");
+    auto probe = [&](const QString& share, const QString& out) {
+        const int code = run({"aisong", "--preflight", "yes", "--provider", "claude", "--share", share, "--key-ring-ledger", ledger, "--mock", "yes",
+                              "--vault-prefix", prefix, "--cap", "500", "--out", out});
+        return code == 0 || code == 3 ? readJson(QDir(out).filePath("result.json")) : Json();
+    };
+    const Json rr = probe("reserve", path("reserve-probe"));
+    QCOMPARE(QString::fromStdString(rr["share"].asString()), QString("reserve"));
+    QCOMPARE(rr["share_cap_usd"].asDouble(), 100.0);
+    QCOMPARE(rr["cap_usd"].asDouble(), 100.0);
+    QCOMPARE(rr["wire_log_totals"]["dispatched"].asInt(), std::int64_t(0));
+    QCOMPARE(probe("research", path("reserve-probe-research"))["share_cap_usd"].asDouble(), 500.0);
+    QCOMPARE(probe("engineering", path("reserve-probe-engineering"))["share_cap_usd"].asDouble(), 400.0);
+    // A mock run charges the reserve's own spend file; research and engineering stay untouched.
+    QStringList args = shareRun(ledger, path("share-reserve"));
+    args[args.indexOf("research")] = "reserve";
+    QCOMPARE(run(args + QStringList{"--cap", "500"}), 0);
+    const Json r = readJson(QDir(path("share-reserve")).filePath("result.json"));
+    QCOMPARE(r["cap_usd"].asDouble(), 100.0);  // --cap 500 is clamped to the reserve (100 USD)
+    QVERIFY(!readLines(QDir(folder).filePath("r6-share-reserve.jsonl")).isEmpty());
+    QVERIFY(!QFileInfo::exists(QDir(folder).filePath("r6-share-research.jsonl")));
+    QVERIFY(!QFileInfo::exists(QDir(folder).filePath("r6-share-engineering.jsonl")));
+    const QString totals = path("reserve-total.json");
+    QCOMPARE(run({"spend-total", "--key-ring-ledger", ledger, "--out", totals}), 0);
+    const Json t = readJson(totals);
+    QCOMPARE(t["shares"]["reserve"]["cap_usd"].asDouble(), 100.0);
+    QVERIFY(t["shares"]["reserve"]["spent_usd"].asDouble() > 0.0);
+    QCOMPARE(t["shares"]["research"]["cap_usd"].asDouble(), 500.0);
+    QCOMPARE(t["shares"]["engineering"]["cap_usd"].asDouble(), 400.0);
+    QCOMPARE(t["shares"]["research"]["spent_usd"].asDouble(), 0.0);
 }
 
 void TestRealValidationConnect::combinedCapCountsTheKeyRingOnly() {
