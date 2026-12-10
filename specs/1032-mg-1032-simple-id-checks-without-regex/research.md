@@ -24,7 +24,7 @@
 ## R4 Schema pattern bounds
 
 - Decision: keep `std::regex` for data-supplied patterns (a custom ECMAScript subset matcher is not simpler), but bound
-  pattern length (256), value length (4,096 bytes) and refuse back-references and nested quantified groups (the
+  pattern length (256), value length (4,096 bytes) and refuse back-references and repeated groups made only of repeated atoms (the
   catastrophic-backtracking shapes), and bound the cache (64).
 - Alternative: allow-list exact shipped patterns (too rigid for user-authored schemas).
 

@@ -130,8 +130,8 @@ fail.
 **Acceptance Scenarios**:
 
 1. **Given** the JSON-schema `pattern` keyword in MGL schema validation (patterns come from schema data, so they stay),
-   **When** a schema pattern is longer than 256 characters, contains a back-reference, or nests a quantified group
-   inside a quantified group, **Then** validation reports `mgl.jsonschema.unsupported` and does not run it; **When** a
+   **When** a schema pattern is longer than 256 characters, contains a back-reference, or has a repeated group whose content is all
+   repeated atoms (`(a+)+`, `(a*b+)*`), **Then** validation reports `mgl.jsonschema.unsupported` and does not run it; **When** a
    value longer than 4,096 characters is checked against a pattern, **Then** validation reports
    `mgl.jsonschema.pattern_bound` and does not run it.
 2. **Given** the patterns of every schema shipped in `resources/`, **When** the bound checks run, **Then** all are
@@ -166,8 +166,7 @@ fail.
   (today's pattern accepts them; this is the only stricter outcome, and no shipped record uses them).
 - **FR-006**: The prompt-minimization check MUST return the same result as today for every input, using explicit scans.
 - **FR-007**: MGL JSON-schema patterns MUST be bounded: pattern length at most 256, no back-reference (`\1`..`\9`,
-  `\k<`), no quantified group containing a quantifier (a parenthesised group directly followed by `*`, `+`, `?` or `{`
-  whose content, outside character classes and escapes, holds one of `*`, `+`, `?`, `{`) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
+  `\k<`), no a repeated group whose content is all repeated atoms (a group followed by `*`, `+` or `{n,}` in which every top-level atom, outside character classes and escapes, itself carries `*`, `+`, `?` or `{`; for example `(a+)+`, `(a*b+)*`, `(.*)*`; `(,[0-9]+)*` is accepted because `,` is required) (refused as `mgl.jsonschema.unsupported`), checked values at most 4,096 bytes
   (`mgl.jsonschema.pattern_bound`), and the compiled-pattern cache at most 64 entries.
 - **FR-008**: The regex census MUST support a reviewed-files option that fails when a pattern in a named file has no
   purpose row; the census governance test MUST use it for the four files of this feature, and the purpose table MUST

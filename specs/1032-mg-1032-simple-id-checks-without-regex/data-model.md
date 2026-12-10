@@ -24,7 +24,7 @@ joined by `\n`.
 | condition | outcome |
 |---|---|
 | pattern > 256 bytes | `mgl.jsonschema.unsupported` "pattern is longer than 256 characters" |
-| back-reference or nested quantified group | `mgl.jsonschema.unsupported` "pattern may take unbounded time" |
+| back-reference or repeated group of only repeated atoms | `mgl.jsonschema.unsupported` "pattern may take unbounded time" |
 | not valid ECMAScript | `mgl.jsonschema.unsupported` (today's message) |
 | value > 4,096 bytes | `mgl.jsonschema.pattern_bound` "value is longer than 4096 bytes for a pattern check" |
 | no match | `mgl.jsonschema.pattern` (today's message) |

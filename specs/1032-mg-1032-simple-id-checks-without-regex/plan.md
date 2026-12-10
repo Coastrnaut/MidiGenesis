@@ -19,7 +19,7 @@
    scans with today's exact semantics (`\b` before `sk-`, `\s` after `bearer`, `passw(or)?d`, `private\skey`), the
    credential word reported lower-cased as today.
 5. **Schema pattern bounds** (`src/mgl/schema.cpp`): before compiling, refuse patterns longer than 256 bytes, with a
-   back-reference (`\1`..`\9`, `\k<`), or with a quantified group that contains a quantifier (a small linear scan of the
+   back-reference (`\1`..`\9`, `\k<`), or with a repeated group whose content is all repeated atoms (a small linear scan of the
    pattern text, the same high-risk rule as the MG-1006 census); refuse values over 4,096 bytes with
    `mgl.jsonschema.pattern_bound`; the thread-local cache keeps at most 64 compiled patterns (cleared when full).
 6. **Retained-regex review** (`tools/repo_check/checks/regex_census.cpp`): option `--reviewed-files A,B,...`; a pattern
