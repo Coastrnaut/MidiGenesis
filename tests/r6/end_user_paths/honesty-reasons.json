@@ -419,6 +419,23 @@
         "mg_evidence_poll.exe"
       ],
       "reason": "MG-915 endpoint poller self-test: it opens a loopback listener and a loopback connection, polls for each, and sets the top-level outcome to failed when any expected endpoint was not seen; passed needs every case seen and not_supported is reported only when the host has no TCP tables, so the pass pattern names exactly the two honest outcomes and a failed run prints \"outcome\": \"failed\"."
+    },
+    {
+      "id": "r8-g1-drivers",
+      "programs": [
+        "citation.cmake",
+        "integration_allowed_paths.cmake",
+        "integration_cherry_picks.cmake",
+        "integration_ref_drift.cmake",
+        "later_id.cmake",
+        "missing.cmake",
+        "roundtrip_old.cmake",
+        "shallow.cmake",
+        "squash.cmake",
+        "stale.cmake",
+        "status_accounting.cmake"
+      ],
+      "reason": "Round 8 group G1 drivers (MG-1001 ledger roundtrip, stale writes, status accounting and later-id ordering; MG-1002 integration review; MG-1003 spec history). Each counts its cases and ends with message(FATAL_ERROR) (non-zero exit, no summary line) when any case failed; only a run where every case passed prints `<driver>.cmake: all N cases ok` as its last line, which is the pass pattern."
     }
   ]
 }
