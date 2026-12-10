@@ -17,7 +17,7 @@
 
 - [x] T005 [US1] Convert album_checks, recheck, budget, smf and lab families in tests/core/CMakeLists.txt to `mg_param_tests` (program declarations unchanged)
 - [x] T006 [US1] Convert the multikey family in tests/ai/multikey/multikey.cmake
-- [ ] T007 [US1] Reconfigure and build; compare before/after properties of the 17 cases into evidence/properties-compare.txt (names, commands, pass patterns equal; only ENVIRONMENT TEMP/TMP/TMPDIR and FIXTURES_REQUIRED added)
+- [x] T007 [US1] Reconfigure and build; compare before/after properties of the 17 cases into evidence/properties-compare.txt (names, commands, pass patterns equal; only ENVIRONMENT TEMP/TMP/TMPDIR and FIXTURES_REQUIRED added)
 
 ## Phase 4: User Story 2 - isolation (P1)
 
