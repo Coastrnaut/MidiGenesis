@@ -38,4 +38,4 @@ T001 → T002..T005; T006 → T007, T008. US2 and US1 are independent after T001
 
 ## Phase 6: Convergence
 
-- [ ] T011 Reconcile the install path requirement with the test: tests/r8/install/install_tree.cmake installs into a prefix with spaces only, while FR-005 and US2 require spaces and non-ASCII characters; amend FR-005/US2/SC-002 wording to the spaces-only prefix with the non-ASCII part handed to the lead as finding F-1020-1 (Qt attribution step, `mg_repo_check qt-attribution generate`, fails on a non-ASCII prefix; R8F07-AC05 unicode part open), in specs/1020-mg-1020-move-lua-ableton-host-scripts/spec.md per FR-005 (contradicts)
+- [X] T011 Reconcile the install path requirement with the test: tests/r8/install/install_tree.cmake installs into a prefix with spaces only, while FR-005 and US2 require spaces and non-ASCII characters; amend FR-005/US2/SC-002 wording to the spaces-only prefix with the non-ASCII part handed to the lead as finding F-1020-1 (Qt attribution step, `mg_repo_check qt-attribution generate`, fails on a non-ASCII prefix; R8F07-AC05 unicode part open), in specs/1020-mg-1020-move-lua-ableton-host-scripts/spec.md per FR-005 (contradicts)

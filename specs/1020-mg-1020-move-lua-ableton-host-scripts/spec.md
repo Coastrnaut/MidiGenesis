@@ -58,9 +58,9 @@ bytes (digest equal to the pre-move Git blob digest, hand-entered).
 
 ### User Story 2 - An installed MidiGenesis works with no checkout nearby (Priority: P1)
 
-A user installs MidiGenesis into a folder whose path has spaces and non-ASCII characters, opens a command prompt in an
-unrelated folder, and generates and exports a song offline. Nothing in the checkout or the Qt folder is on the path.
-(R8F07-AC05.)
+A user installs MidiGenesis into a folder whose path has spaces, opens a command prompt in an unrelated folder, and
+generates and exports a song offline. Nothing in the checkout or the Qt folder is on the path. (R8F07-AC05, spaces part;
+the non-ASCII part is open: finding F-1020-1, see Clarifications.)
 
 **Why this priority**: resources are embedded or installed; an installed product must never reach back into the
 source tree.
@@ -115,7 +115,7 @@ would be reported. (R8F07-AC04, product subset; the full trace belongs to the F4
 - **FR-003**: The no-Python-tooling rule MUST allow the Ableton host Python at its new folder with the same
   host-required reason, and no longer name the old folder; its self-test MUST use the new path.
 - **FR-004**: Product-facing references (DAW report check comments, scripts/README.md) MUST name the new paths.
-- **FR-005**: A test MUST install the product into a scratch folder whose path has spaces and non-ASCII characters and
+- **FR-005**: A test MUST install the product into a scratch folder whose path has spaces (non-ASCII: finding F-1020-1) and
   run the installed CLI from an unrelated folder with a search path holding only the operating system folders: offline
   generate (fixed preset and seed) and MIDI export exit 0, and the generated file equals the build-tree CLI's file.
 - **FR-006**: The test MUST write an installed-tree manifest (relative path, size, SHA-256 per file) in its scratch folder.
