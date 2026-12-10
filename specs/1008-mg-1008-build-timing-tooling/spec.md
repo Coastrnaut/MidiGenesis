@@ -148,8 +148,9 @@ a generation command whose declared output is missing.
   `build/timing-ninja-release`, Release, inheriting the Ninja preset) and a matching build preset, and nothing else.
 - **FR-010**: CTest `governance.r8_build_timing_fixture` MUST prove US1..US3 on the planted fixture project (copied
   into the build folder; never the product tree), and the existing `governance.r6_perf_runner_cmake` MUST still pass.
-- **FR-011**: No product timing sample is taken by this feature; the spec and manifest note say samples are taken
-  after the paid window in a quiet window.
+- **FR-011**: No product timing sample is taken by this feature; the manifest note and the runner's header say product
+  samples are taken only in a quiet window (the spec notes record that this means after the paid window, Sat Dec 12
+  23:59 EST; permanent files carry no date).
 
 ### Key Entities
 
