@@ -12,6 +12,7 @@
 ## Pending documentation list (core-only check)
 - docs/lab/engineering/rounds/round3/design/tokens.json
 - docs/lab/engineering/rounds/round3/design/icons/ (prefix)
+- docs/lab/engineering/rounds/round4/ux/ia-catalogue.json (found by the test-first run)
 Owner MG-1018; emptied when the resources move lands.
 
 ## Planted projects (in WORK)

@@ -18,7 +18,7 @@
 
 ## R4 Python and docs absent
 - Decision: `CMAKE_DISABLE_FIND_PACKAGE_Python3/Python=ON`; source copy without docs/ (inputs listed in the spec
-  Clarifications). The two known docs reads (tokens.json, icons/*.svg in src/CMakeLists.txt:52-70) are the pending list
+  Clarifications). The known docs reads (tokens.json, icons/*.svg, ia-catalogue.json in src/CMakeLists.txt:52-113; the IA catalogue was found by the test-first run) are the pending list
   for MG-1018. Note: a missing tokens.json makes `file(READ)` fail at configure; the check expects that failure to name
   only a pending path.
 - Alternatives: a fake empty tokens.json in the copy (rejected: would hide the dependency).

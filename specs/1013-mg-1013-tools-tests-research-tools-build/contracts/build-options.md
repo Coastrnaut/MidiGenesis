@@ -9,6 +9,8 @@
   target list (`cmake --build <dir> --target help` for Ninja, or the file API codemodel) -> requires mg_core,
   mg_ledger, mg_repo_check, mg_evidence; refuses any target named mg_*_tests or test_*.
 - Tool path: each tool's output path (from the codemodel `artifacts`) lies under its own binary dir.
+- Configure inputs (CMake file API cmakeFiles-v1) of A and B: every input under docs/ is on the pending list (catches
+  globbed inputs that vanish silently, such as the icons).
 - Docs-absent: copies the inputs (spec Clarifications) to WORK/src-nodocs, configures; every `docs/` path in the
   configure output must start with a pending-list entry; prints `pending docs read: <path>` per hit.
 - With research OFF: mg_evidence absent, mg_ledger present.

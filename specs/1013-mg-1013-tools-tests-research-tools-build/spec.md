@@ -187,8 +187,11 @@ check; the clean files pass.
   MIDIGENESIS_BUILD_RESEARCH_TOOLS OFF and require mg_evidence and mg_evidence_poll absent and mg_ledger present.
 - **FR-005a**: The core-only check MUST also configure from a source copy without docs/ and report every configure
   failure or read of a documentation path; it passes only when each such path is on the pending list
-  `docs/lab/engineering/rounds/round3/design/tokens.json` and `docs/lab/engineering/rounds/round3/design/icons/` (owner
-  MG-1018), and fails on any other documentation dependency. The list is stated in one place in the check.
+  `docs/lab/engineering/rounds/round3/design/tokens.json`, `docs/lab/engineering/rounds/round3/design/icons/` and
+  `docs/lab/engineering/rounds/round4/ux/ia-catalogue.json` (owner MG-1018: tokens, icons, IA catalogue), and fails on
+  any other documentation dependency. The same list also bounds every docs/ file among the core configure's recorded
+  inputs (file reads and configure dependencies, so a silently empty icon glob is still seen). The list is stated in
+  one place in the check.
 - **FR-005b**: The core-only check MUST offer a full-build mode that builds mg_core, mg_ledger and mg_evidence in both
   binary directories and runs each tool's no-argument usage or self check; this mode is not part of the default CTest
   registration (its tier is set by MG-1014).
