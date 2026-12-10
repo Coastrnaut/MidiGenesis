@@ -145,8 +145,9 @@ each by preset name instead of a hand-written pattern.
 - A tier entry names a test twice or in two tiers: configuration stops and names the duplicate.
 - The fast list names a test that is not registered in this configuration (for example a Qt test in a Qt-off build):
   ignored for that configuration only when the entry is marked conditional; otherwise configuration stops (stale entry).
-- Tests are registered after the tier block runs: the tier block runs last, after every other registration include, so
-  no test escapes it; a check confirms no test lacks a tier.
+- Tests are registered late (after tests/, for example by the top-level file): the tier pass runs once at the end of
+  configuring the whole tree, after every registration, so no test escapes it; the reconciliation confirms no test lacks
+  a tier.
 - A run of the extended tier with zero members: reported as "0 tests", which is the delivered state, not an error.
 
 ## Requirements *(mandatory)*
@@ -155,7 +156,8 @@ each by preset name instead of a hand-written pattern.
 
 - **FR-001**: Every registered test MUST carry exactly one primary tier label among `tier_gate`, `tier_extended` and
   `tier_release`; a test not named by any tier entry MUST get `tier_gate` (fail-safe).
-- **FR-002**: `tier_fast` MUST mark a subset of the gate: every `tier_fast` test MUST also carry `tier_gate`.
+- **FR-002**: `tier_fast` MUST mark a subset of the gate: every `tier_fast` test MUST also carry `tier_gate`. At
+  delivery `tier_fast` holds every test named `governance.*`, `docs.*` or `build.*` plus any fast tier entries.
 - **FR-003**: A tier entry moving a test to `tier_extended` or `tier_release` MUST name a disposition reference (the
   audit row id under OD-R8-15); an entry without one MUST stop configuration with an error naming the test.
 - **FR-004**: A tier entry naming an unregistered test, a duplicate entry, or a test placed in two primary tiers MUST
@@ -165,7 +167,9 @@ each by preset name instead of a hand-written pattern.
   argument `real_validation` MUST fail the membership reconciliation (FR-009); both errors name the test; paid runs are
   never tests.
 - **FR-006**: At delivery the extended and release tiers MUST have no members, and the gate tier MUST equal the default
-  full run in every configuration the reconciliation covers (no membership change before X06 and the audit).
+  full run in the agent Ninja Release configuration, the configuration the reconciliation check runs on (no
+  membership change before X06 and the audit). Other configurations (core, Linux, macOS) are reconciled when their
+  tier presets arrive after X06.
 - **FR-007**: Test presets MUST exist for each tier (fast, gate, extended, release) on the agent Ninja Release build and
   on the Windows gate Release builds (VS and Ninja), selecting members by tier label; the gate preset is the "full gate"
   preset. Linux and macOS tier presets come with the tier CI jobs after X06.
