@@ -1,13 +1,14 @@
 # oracle.lock_contract (MG-1102), CMake script mode, judged by exit code and the final line:
 #   cmake -DORACLE=<mg_oracle_lock> -DSMF=<mg_oracle_smf> -DTHEORY=<mg_oracle_theory> -DDIR=<tests/oracles/lock/contract>
-#         -DROOT=<tests/oracles> -DWORK=<scratch dir> [-DPRODUCT=<command>] -P LockContract.cmake
+#         -DROOT=<tests/oracles> -DWORK=<scratch dir> [-DPRODUCT=<mg_evidence>] -P LockContract.cmake
 #   cmake -DDIR=<contract dir> -DMODE=write-manifest -P LockContract.cmake   (after adding or editing a fixture)
 # Steps: (1) manifest (LF-normalised text of expected.json and hex/*.hex, raw bytes of mid/*.mid); (2) every mid/*.mid
 # re-derived from its hex listing with `mg_oracle_smf --hex2mid` is byte-identical; (3) the S-6 digest and the nine
 # G17 digests; (4) every case: `score` then `compare` (G21: `mg_oracle_theory check --profile kk` supplies the key
 # label; G17: the parse reason equals the one `mg_oracle_smf --check` gives, FR-018); (5) every planted value fails
 # `compare` naming its field; (6) every defect switch (`--plant`) makes at least one case fail. Any failure is
-# FATAL_ERROR. The product leg (S-3, MG-1045) runs only with -DPRODUCT; until MG-1045 lands it reports "not run".
+# FATAL_ERROR. The product leg (S-3, MG-1045 `mg_evidence kit check`) runs only with -DPRODUCT=<mg_evidence>
+# (ProductLeg.cmake; disagreements listed in product-divergences.json); without it the leg is reported "not run".
 cmake_minimum_required(VERSION 3.25)
 if(NOT DEFINED DIR)
     message(FATAL_ERROR "usage: cmake -DORACLE=<exe> -DSMF=<exe> -DTHEORY=<exe> -DDIR=<contract dir> -DROOT=<tests/oracles> -DWORK=<dir> -P LockContract.cmake")
@@ -250,8 +251,8 @@ file(APPEND "${LOG}" "G21d: pending research (O5 profile source, S-6 G21d)\n")
 
 set(product "not run (MG-1045)")
 if(DEFINED PRODUCT AND NOT PRODUCT STREQUAL "")
-    list(APPEND failures "a product command was given, but the product leg needs MG-1045's scoring command (S-3); not wired yet")
-    set(product "not wired (MG-1045)")
+    include("${CMAKE_CURRENT_LIST_DIR}/ProductLeg.cmake")
+    set(product "${product_line}")
 endif()
 
 set(line "oracle lock contract: ${s6_pass}/21 S-6 groups, G22 ${g22_pass}/1, ${planted_rejected}/${planted_total} planted values rejected, ${mut_caught}/${mut_total} mutations caught; product: ${product}")

@@ -12,7 +12,7 @@ Not read: the product SMF reader and writer (`src/midi/**`, `include/midigenesis
 | tuple (R-T1, R-P1, R-P2) | MG-1037's tuple layer: FIFO pairing per channel and key, ticks scaled by exact integer arithmetic, `ppq_not_integral` on a remainder | section 0 | separate code from the product reader (R1); no second published method, so anchored by the hand goldens G09, G10, G14 (R3) |
 | track identity (R-T2, ruling 1) | first track-name text; `track_id_ambiguous` on an unnamed or duplicate name of a track with notes | ruling 1 | rule taken from the research text, not from the product; goldens G11, G11b, G11c |
 | program on a locked track (ruling 2, A1) | `locked_program_changed`; the track's notes left out of O | ruling 2 | goldens G12a, G12b |
-| multisets, P and D_lock (R-M1, R-L0) | sorted merge of the sorted L and O tuple lists; P never reduced; 0/0 undefined | R-M1, ruling 4 | the product's method is not read; goldens G01-G08, G16, G22 |
+| multisets, P and D_lock (R-M1, R-L0) | sorted merge of the sorted L and O tuple lists; P never reduced; 0/0 undefined | R-M1, ruling 4 | the product side is MG-1045 `mg_evidence kit check` (its C++ not read; compared by the product leg below); goldens G01-G08, G16, G22 |
 | invalid or missing output (R-P3, ruling 3) | O empty, P = 0/|L|, D_lock = |L|, E = E_max | ruling 3 | goldens G10b, G10c, G17, G20 |
 | region membership (R-R1) | onset only, half-open | R-R1 | golden G15 |
 | edit cost and scope checks (R-E1) | N_base, N_scope, E_max, R_scope all-or-nothing, notes per bar as exact integer cross products | R-E1 | goldens G18, G18b, G19 |
@@ -52,7 +52,32 @@ least one case fail; the log names the cases (G14, G15, G08, G16 and others, G11
 
 - G21d: pending research (the O5 profile source, S-6 G21d).
 - Rulings 1-4 and A1/A2 are provisional until P04/P06; a changed ruling changes the affected expected values first.
-- The product leg (S-3) waits for MG-1045's scoring command; until then the test reports `product: not run (MG-1045)`.
+- Product divergences PL-01..PL-05 (`product-divergences.json`) wait for research rulings (see Product leg).
+
+## Product leg (S-3, MG-1102 T018-T022, 2026-12-10)
+
+Run with `-DPRODUCT=<mg_evidence>` (registered whenever `mg_evidence` is built). Written after MG-1045 was merged
+(origin/round8/mg-1042-1110-expkit at da5adfc94); the driver author read MG-1045's spec, contracts/cli.md,
+data-model.md, plan.md divergence notes and its test fixtures, not its C++ code. `mg_oracle_lock` is unchanged and links
+no product code; the product is only run as a separate process by `ProductLeg.cmake`.
+
+- Per case (G21 excluded: the product has no key check), the driver writes an `mg.kit.locks/1` file from the case: the
+  lock entries (a track-less range entry, G15, is given once per base track holding notes, names from
+  `mg_oracle_smf --tuples`), the scope range, and the brief inputs `N_base`, `N_scope` and the scope-check verdicts.
+  `kit check` takes those three as inputs and does not compute them, so they are taken from the oracle's result and
+  `N_base`, `N_scope`, `E_max` and the verdicts are not compared.
+- Compared (oracle -> product): `P_num`, `P_den`, `P_defined` -> `p_defined`, `D_lock`, `L` -> `L_size`, `O` -> `O_size`,
+  `R_scope`, `E`, `acceptable`, `round_trip_ok`; a field the oracle does not score (null) is skipped. Each planted
+  value of a compared field must not be what the product gives; `flag_count`, `O_list` and `key` plants are not in the
+  product.
+- `kit compare` runs over the same pairs as a cross-check; every mismatch it reports must be one the driver found.
+- First run (2026-12-10): 341 fields over 35 cases, 55 disagreements, all listed in `product-divergences.json` as
+  PL-01 (`R_scope` meaning: count of failing checks against S-6's all-or-nothing N_scope; E agrees), PL-02
+  (`ppq_not_integral` output scored instead of invalid, G10b/G10c; the product gives G10c's planted E = 4), PL-03
+  (track identity by name else index, no `track_id_ambiguous`, G11b/G11c), PL-04 (locked program change kept in O,
+  G12b; the product gives the planted D_lock = 0) and PL-05 (data after End Of Track accepted by the product reader,
+  G17_data_after_eot). Each is proposed with a class and waits for a research ruling; no expected value or tolerance
+  was changed. A listed entry that agrees again or is not observed fails the run.
 
 ## Divergence
 
