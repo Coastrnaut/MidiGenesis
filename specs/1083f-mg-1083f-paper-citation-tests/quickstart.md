@@ -1,0 +1,3 @@
+# Quickstart: MG-1083f
+Through the test token from the slot root: `ctest --preset agent-ninja-release -j 8 --timeout 900 -R "^^governance\.(r8_python_census^|r6_citations_^|r6_family_holm_once)"`.
+Expected: all pass; the census prints OK.
