@@ -31,6 +31,8 @@ inline constexpr std::string_view kJsonUtf8 = "json.utf8";
 inline constexpr std::string_view kProcStart = "proc.start";
 inline constexpr std::string_view kProcTimeout = "proc.timeout";
 inline constexpr std::string_view kProcOutputCap = "proc.output_cap";
+// MG-1024 (appended)
+inline constexpr std::string_view kJsonNotInt = "json.not_int";
 
 inline constexpr std::array<std::string_view, 3> kFamilies = {"io", "json", "proc"};
 
@@ -38,6 +40,7 @@ inline constexpr std::array<std::string_view, 3> kFamilies = {"io", "json", "pro
 inline constexpr std::array kRegisteredCodes = {
     kIoNotFound, kIoTooLarge, kIoRead, kIoWrite, kIoRename, kJsonDuplicateKey, kJsonIntRange, kJsonUtf8,
     kProcStart, kProcTimeout, kProcOutputCap,
+    kJsonNotInt,  // MG-1024
 };
 
 namespace detail {
