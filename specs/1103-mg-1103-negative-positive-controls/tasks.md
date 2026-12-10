@@ -18,7 +18,7 @@ Research commits the expectation files and P2 notes before the first generator r
 
 - [ ] T005 [US1] Implement N1 (base as output) and N3 (offline baseline output; first k locked notes by onset, track, pitch with pitch < 127, +1; k = 1, 2, 5; `too_few_locks` when fewer than k) in `tools/evidence/kit/controls/generate.cpp`
 - [ ] T006 [US1] Implement `kit controls compare` in `tools/evidence/kit/controls/compare.cpp`: rows with expected, product, oracle, verdict; exit 5 on any non-match naming control, brief, field, expected and observed; `expectation_changed` refusal
-- [ ] T007 [US1] Test mode `n1n3`: N1 P 20/20, D_lock 0, E 12, 3 checks fail; N3 P 19/20, 18/20, 15/20 and D_lock 2, 4, 10; product and oracle both match; a planted wrong product value fails naming the field
+- [ ] T007 [US1] Test mode `n1n3`: N1 P 20/20, D_lock 0, E 12, 3 checks fail; N3 P 19/20, 18/20, 15/20 and D_lock 2, 4, 10; product and oracle both match; a planted wrong product value fails naming the field; generating twice with the same seed gives equal output sha256 (FR-010); a locked note at pitch 127 is skipped and the next one used
 
 ## Phase 4: US2 N2 and N4 (P2)
 
