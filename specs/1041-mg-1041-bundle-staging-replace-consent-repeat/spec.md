@@ -139,6 +139,10 @@ identity contract.
   `manifest.json` MUST declare the identity contract of User Story 3 scenario 2.
 - **FR-007**: Each fault case (collision, reserved name, Unicode, invalid characters, traversal, missing or
   read-only parent, failure after the swap began) MUST have a test with the expected outcome typed by hand.
+- **FR-008**: Error codes MUST be: `bundle.exists` (target exists, folder or file, without replace),
+  `bundle.unsafe_name` (`..` segment), `bundle.no_parent` (parent missing), `bundle.io` (staging or file write failed;
+  staging of this call removed), `bundle.swap` (moving the old or new bundle failed; message says whether the previous
+  bundle was restored).
 
 ### Key Entities
 

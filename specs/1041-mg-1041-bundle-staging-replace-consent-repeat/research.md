@@ -15,3 +15,7 @@
 ## R5 Callers that might re-export into one folder
 - To check at implement: tests/cli/studio/parity/parity_check.cpp (guiDir "song" twice), studio_album_export, qt
   library batch; set replace only where the test intends a re-export.
+## R6 Readers of manifest.json
+- To check at implement: `midigenesis reproduce` and any test that hashes or compares manifest.json; the `identity`
+  block is additive (new key), so readers by key are unaffected; any pinned hash of a manifest is regenerated with a
+  reason or the block is placed to keep pinned fixtures valid.
