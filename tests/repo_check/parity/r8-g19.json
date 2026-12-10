@@ -1,0 +1,15 @@
+{
+  "batch": "R8-G19",
+  "mg": "MG-1087",
+  "note": "new Round 8 group G19 check (MG-1087 retirement record policy, R8F03-AC01), no old tool replaced",
+  "checks": [
+    {
+      "check": "retirement",
+      "tests": [
+        "governance.r8_retirement_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

@@ -9,7 +9,7 @@ add_test(NAME governance.r8_retirement COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_retirement"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/retirement_list.cmake")
 set_tests_properties(governance.r8_retirement PROPERTIES LABELS governance TIMEOUT 600
-    PASS_REGULAR_EXPRESSION "retirement: OK \(")
+    PASS_REGULAR_EXPRESSION "retirement: OK [(]")
 add_test(NAME governance.r8_retirement_tl009 COMMAND ${CMAKE_COMMAND} "-DROOT=${PROJECT_SOURCE_DIR}"
     "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_retirement_tl009"
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/retirement_tl009.cmake")
