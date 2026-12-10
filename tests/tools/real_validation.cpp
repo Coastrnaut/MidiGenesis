@@ -66,15 +66,42 @@
 // Reserve lane, unfrozen build only (owner 2026-12-09 23:09 EST, MIDI-lane 2x2 study; never RC1):
 //   aisong --role-max-tokens N    per-request output tokens of the specialist and theorist roles (400..4096, default
 //            400 = byte-identical requests; in the session every specialist, the melody one included, asks 400 today).
-//   aisong --role-tool-turns N    provider calls one role's tool loop may make (2..8, default 4; still within the
+//   aisong --role-tool-turns N    provider calls one role's tool loop may make (2..32, default 4; still within the
 //            session's calls and fair share). Both are recorded in result.json, dry-run.json and the checkpoint (a resume
 //            with other values is refused, exit 2, nothing sent); the dry run prices role calls at max(--max-tokens, N).
 //   aisong --session-output-tokens N   output tokens the whole coordinator session may use (orch::SessionBudget::
-//            outputTokensPerSession; 1024..65536, default 8192 = byte-identical requests; owner 2026-12-10 "Add the setting
+//            outputTokensPerSession; 1024..128000, default 8192 = byte-identical requests; owner 2026-12-10 "Add the setting
 //            (Recommended)", research amendment A4 (b)). Recorded in result.json, dry-run.json and the checkpoint's
 //            aisong_settings line (a resume with another value is refused, exit 2, nothing sent; a checkpoint without it
 //            ran with 8192). Any other command given it exits 2 before anything runs.
-// Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
+// Reserve lane quality options (owner 2026-12-10, PM session: "Build it now (Recommended)", "Go bigger" ("Allow more (e.g.
+// up to 32 tool calls, 5 repairs)")). Every one is off by default: without them every request and record is byte-identical.
+//   aisong --role-tool-turns N    now 2..32 (was 2..8). A loop's turns draw on the session's provider calls (--max-calls,
+//            at most 32), and the dry run already prices every one of those calls at its worst case, so W covers any N.
+//   aisong --aisong-repairs N     0..5, default 0: extra plan repair passes after the planner's built-in one. A reply that
+//            fails the plan validation (MGL parse, compile, lint errors) is sent back with the validator's reasons and lint
+//            report, up to N more times; a provider failure, refusal, cut-off or uncertain request is never repaired or
+//            resent. result.json records aisong_repairs, plan.repair_passes_used and plan.passes (each send's turn, kind
+//            and outcome with its reason codes); the dry run adds a <unit>|s<seed>|plan_repairs cell pricing N worst-case
+//            repair requests (the first plan request plus the largest reasons and lint report the planner sends back). A
+//            resume with another N is refused (exit 2, nothing sent).
+//   aisong --max-tokens N, --plan-max-tokens N   now strict, 1..128000; --session-output-tokens 1024..128000. 128000 is
+//            the documented maximum output of claude-opus-5-5 ("Max output 128K tokens", synchronous Messages API,
+//            https://platform.claude.com/docs/en/about-claude/models/overview, read 2026-12-10). The dry run prices the
+//            values given (plan cell at --plan-max-tokens, role cell at max(--max-tokens, --role-max-tokens)). The plan
+//            limit may not exceed the request limit (the chain's consent covers up to --max-tokens): exit 2 (7 from a
+//            preset) before anything is written. Requests are sent without streaming (timeout at most 600 s), and the docs
+//            advise streaming for large max_tokens: a long reply that times out is an uncertain request, never resent.
+//   aisong --preset-file PATH --preset-sha256 HEX   a JSON object with only the keys role_tool_turns, aisong_repairs,
+//            max_tokens, plan_max_tokens, session_output_tokens, role_max_tokens, effort, each checked as its flag. Read
+//            once before anything is sent; refused with exit 7 (nothing written, nothing sent) for a missing file or sha,
+//            a malformed sha, a sha that differs, a file that is not such an object, an unknown key, a wrong type, an
+//            out-of-range value or a key whose flag is also given. Its sha and contents are recorded in result.json and
+//            dry-run.json and priced in W like the flags. The file is hashed again when the run finishes: if it changed,
+//            result.json records preset_changed_during_run true and the run exits 8 (nothing is resent).
+//   These options (--aisong-repairs, --preset-file, --preset-sha256) belong to aisong; any other command exits 2.
+// Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 7 preset refused (aisong), 8 preset changed
+// during the run (aisong), 99 deliberate kill.
 #include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDateTime>
@@ -1284,6 +1311,9 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
                     static_cast<long long>(cells.asArray().back()["max_tokens"].asInt()));
     if (j.contains("session_output_tokens"))  // reserve lane, A4 (b)
         std::printf("  session settings: --session-output-tokens %lld\n", static_cast<long long>(j["session_output_tokens"].asInt()));
+    if (j.contains("aisong_repairs"))  // reserve lane quality options
+        std::printf("  plan repairs: --aisong-repairs %lld (priced in the plan_repairs cell)\n", static_cast<long long>(j["aisong_repairs"].asInt()));
+    if (j.contains("preset")) std::printf("  preset sha256 %s: %s\n", j["preset"]["sha256"].asString().c_str(), j["preset"]["contents"].dump().c_str());
     const Json& caps = j["caps"];
     if (caps.contains("cap_usd"))
         std::printf("  cap %.6f USD, committed %.6f, room %.6f%s\n", caps["cap_usd"].asDouble(), caps["committed_usd"].asDouble(), caps["room_usd"].asDouble(),
@@ -2221,6 +2251,12 @@ struct MockAdapterState {
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
+    // Reserve lane quality options (tests only): plan_bad:K answers the first K plan requests with a planted invalid MGL
+    // plan (after the first, a repair request is answered with the valid plan only when it carries the validator's checks
+    // back); plan_cut cuts every plan reply off (max_tokens); edit_preset changes the preset file (presetPath) during the
+    // first request.
+    int planBadSent = 0;
+    QString presetPath;
 };
 
 std::string mockPlanMgl() {
@@ -2263,8 +2299,25 @@ public:
         const bool followUp = !r.turns.empty() && !r.turns.back().toolResults.empty();
         bool offersSummary = false;
         for (const auto& t : r.tools) offersSummary = offersSummary || t.name == "song_summary";
+        if (s_->script == "edit_preset" && s_->calls.load() == 1 && !s_->presetPath.isEmpty()) {
+            QFile f(s_->presetPath);
+            if (f.open(QIODevice::Append)) f.write("\n");
+        }
+        int planBad = 0;
+        if (s_->script.rfind("plan_bad:", 0) == 0) planBad = std::atoi(s_->script.c_str() + 9);
+        const bool carriesChecks = !r.turns.empty() && r.turns.back().text.find(" | required: ") != std::string::npos;
         if (r.tools.empty() && s_->script == "plan_fail") {
             out.text = "No plan from this scripted mock.";
+        } else if (r.tools.empty() && s_->script == "plan_cut") {
+            // Reserve lane quality options: the plan reply is cut off (a provider failure, never repaired or resent).
+            out.ok = false;
+            out.usage.outputTokens = r.maxTokens;
+            out.stopReason = ai::StopReason::MaxTokens;
+            out.stopReasonRaw = "max_tokens";
+            out.failure = ai::makeFailure(ai::FailureKind::LimitExceeded, "response.truncated", "scripted mock: the plan did not fit the output limit", 200);
+        } else if (r.tools.empty() && planBad > 0 && !s_->planSent && (s_->planBadSent < planBad || !carriesChecks)) {
+            ++s_->planBadSent;
+            out.text = "MGL 1\nthis line is not MGL (planted invalid plan of the scripted mock)\n";
         } else if (r.tools.empty() && (!s_->planSent || s_->script == "plan_always")) {
             s_->planSent = true;
             out.text = mockPlanMgl();
@@ -2842,11 +2895,21 @@ Json metricsSummary(const Composition& c) {
 // '-', at most 64; without --brief it names a prompt of the bench tuning set, whose text becomes the brief; the kept song
 // is named <ID>_s<seed>), --hints yes|no (default no; yes needs a tuning-set brief and fills the brief's genre and tempo
 // from the prompt's bench hints, the genre only when it is a known genre profile, as the brief requires).
-// Reserve lane: --session-output-tokens bounds (the coordinator itself accepts 0..65536; the lane allows 1024..65536).
+// Reserve lane: --session-output-tokens bounds (the coordinator itself accepts 0..128000; the lane allows 1024..128000).
 constexpr int kDefaultSessionOutputTokens = 8192;
 static_assert(orch::SessionBudget{}.outputTokensPerSession == kDefaultSessionOutputTokens, "the coordinator default is 8192");
 constexpr int kMinSessionOutputTokens = 1024;
-constexpr int kMaxSessionOutputTokens = 65536;
+// Reserve lane quality options (owner 2026-12-10): the documented maximum output of claude-opus-5-5, "Max output 128K
+// tokens" (synchronous Messages API; https://platform.claude.com/docs/en/about-claude/models/overview and
+// https://platform.claude.com/docs/en/models/opus-5-5/overview, read 2026-12-10), taken as 128000 (the smaller reading of
+// "128K"). Upper bound of --max-tokens, --plan-max-tokens and --session-output-tokens (was 65536 for the last).
+constexpr int kDocumentedMaxOutputTokens = 128000;
+constexpr int kMaxSessionOutputTokens = kDocumentedMaxOutputTokens;
+static_assert(orch::kMaxOutputTokensPerSession >= kMaxSessionOutputTokens, "the coordinator accepts the lane's bound");
+constexpr int kMaxAisongRepairs = orch::kMaxLlmPlanExtraRepairTurns;  // 5
+constexpr int kPresetRefusedExit = 7;
+constexpr int kPresetChangedExit = 8;
+constexpr qint64 kMaxPresetBytes = 4096;
 struct AiSongOptions {
     std::uint64_t seed = 1;
     std::string briefId;
@@ -2857,14 +2920,27 @@ struct AiSongOptions {
     // Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, "Both T1 and T2 (Recommended)"; MIDI-lane 2x2 study,
     // not RC1): --role-max-tokens N (400..4096, default 400: every request byte-identical to the build without it) is the
     // per-request output token cap of the literal-capped roles (orch::SessionConfig::roleMaxTokens; in the aisong session every specialist, melody included, asks
-    // 400 today, the melody hooks request 600 keeps 600 unless N > 600; lead composer and critic unchanged); --role-tool-turns N (2..8, default 4) is
-    // RoleToolPolicy::maxTurnsPerRole (still within the coordinator's per-session calls and fair share).
+    // 400 today, the melody hooks request 600 keeps 600 unless N > 600; lead composer and critic unchanged); --role-tool-turns N (2..32, default 4) is
+    // RoleToolPolicy::maxTurnsPerRole (still within the coordinator's per-session calls and fair share; 2..32 since the
+    // quality options of 2026-12-10, was 2..8).
     int roleMaxTokens = 400;
     int roleToolTurns = orch::kDefaultRoleToolTurns;
     // Reserve lane (owner 2026-12-10 "Add the setting (Recommended)", research amendment A4 (b)): --session-output-tokens N
     // (1024..65536, default 8192, the coordinator default: every request byte-identical to the build without it) is
     // orch::SessionBudget::outputTokensPerSession of the aisong session.
     int sessionOutputTokens = kDefaultSessionOutputTokens;
+    // Reserve lane quality options (owner 2026-12-10): --aisong-repairs N (0..5, default 0) extra plan repair passes;
+    // --max-tokens / --plan-max-tokens (strict, 1..128000; absent = the defaults as before); a preset effort (absent = --effort
+    // as before). A preset file sets any of these and the role/session settings above.
+    int aisongRepairs = 0;
+    std::optional<int> maxTokens, planMaxTokens;
+    std::optional<QString> effort;
+    struct Preset {
+        QString path;
+        std::string sha256;  // lowercase hex of the bytes read
+        Json contents;       // the parsed object
+    };
+    std::optional<Preset> preset;
 };
 // A strict decimal integer option in [lo, hi] (absent = def); nullopt after printing a usage line.
 std::optional<int> strictIntOption(const Args& a, const std::string& key, int lo, int hi, int def) {
@@ -2879,6 +2955,87 @@ std::optional<int> strictIntOption(const Args& a, const std::string& key, int lo
     }
     return n;
 }
+// Reserve lane quality options: the preset file's settings and the flag that sets each one.
+struct PresetKey {
+    const char* key;
+    const char* flag;
+    int lo, hi;  // integer range (effort: a string)
+};
+const std::vector<PresetKey>& presetKeys() {
+    static const std::vector<PresetKey> k{
+        {"role_tool_turns", "role-tool-turns", orch::kMinRoleToolTurns, orch::kMaxRoleToolTurns},
+        {"aisong_repairs", "aisong-repairs", 0, kMaxAisongRepairs},
+        {"max_tokens", "max-tokens", 1, kDocumentedMaxOutputTokens},
+        {"plan_max_tokens", "plan-max-tokens", 1, kDocumentedMaxOutputTokens},
+        {"session_output_tokens", "session-output-tokens", kMinSessionOutputTokens, kMaxSessionOutputTokens},
+        {"role_max_tokens", "role-max-tokens", orch::kMinRoleMaxTokens, orch::kMaxRoleMaxTokens},
+        {"effort", "effort", 0, 0},
+    };
+    return k;
+}
+std::optional<QByteArray> readPresetBytes(const QString& path) {
+    QFile f(path);
+    if (!QFileInfo(path).isFile() || !f.open(QIODevice::ReadOnly)) return std::nullopt;
+    const QByteArray b = f.read(kMaxPresetBytes + 1);
+    return b;
+}
+// --preset-file PATH --preset-sha256 HEX: 0, 2 (usage) or kPresetRefusedExit after printing "preset refused: <code>: ...".
+int loadAisongPreset(const Args& a, AiSongOptions& o) {
+    const bool hasFile = a.v.count("preset-file") > 0, hasSha = a.v.count("preset-sha256") > 0;
+    if (!hasFile && !hasSha) return 0;
+    auto refuse = [](const std::string& code, const std::string& why) {
+        std::fprintf(stderr, "preset refused: %s: %s; nothing written, nothing sent\n", code.c_str(), why.c_str());
+        return kPresetRefusedExit;
+    };
+    if (!hasFile || a.get("preset-file").isEmpty()) return refuse("preset.missing_file", "--preset-sha256 needs --preset-file PATH");
+    if (!hasSha || a.get("preset-sha256").isEmpty())
+        return refuse("preset.missing_sha", "--preset-file needs --preset-sha256 HEX (the sha256 of the file's bytes)");
+    const std::string want = a.get("preset-sha256").toLower().toStdString();
+    bool hex = want.size() == 64;
+    for (const char c : want) hex = hex && ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'));
+    if (!hex) return refuse("preset.bad_sha", "--preset-sha256 takes 64 hexadecimal digits");
+    const QString path = a.get("preset-file");
+    const auto bytes = readPresetBytes(path);
+    if (!bytes) return refuse("preset.missing_file", "the preset file cannot be read");
+    if (bytes->size() > kMaxPresetBytes) return refuse("preset.too_large", "the preset file is larger than 4096 bytes");
+    const std::string got = sha256Hex(bytes->toStdString());
+    if (got != want) return refuse("preset.sha_mismatch", "the file's sha256 is " + got + ", not the given " + want);
+    auto parsed = Json::parse(bytes->toStdString());
+    if (!parsed.ok() || !parsed.value().isObject()) return refuse("preset.bad_json", "the preset must be one JSON object");
+    const Json j = parsed.value();
+    for (const auto& [k, v] : j.asObject()) {
+        const PresetKey* spec = nullptr;
+        for (const auto& pk : presetKeys())
+            if (k == pk.key) spec = &pk;
+        if (!spec) return refuse("preset.unknown_key", "unknown key '" + k.substr(0, 64) + "'");
+        if (a.v.count(spec->flag))
+            return refuse("preset.flag_conflict", "'" + k + "' is set by the preset and by --" + spec->flag + "; give it in one place");
+        if (k == "effort") {
+            if (!v.isString() || !qt::validateEffort(QString::fromStdString(v.asString())).ok())
+                return refuse("preset.out_of_range", "effort must be one of low, medium, high, xhigh, max");
+            continue;
+        }
+        if (!v.isInt() || v.asInt() < spec->lo || v.asInt() > spec->hi)
+            return refuse("preset.out_of_range", k + " must be an integer " + std::to_string(spec->lo) + ".." + std::to_string(spec->hi));
+    }
+    // Every value checked: apply them (the flags of these settings are absent).
+    if (j.contains("role_tool_turns")) o.roleToolTurns = static_cast<int>(j["role_tool_turns"].asInt());
+    if (j.contains("aisong_repairs")) o.aisongRepairs = static_cast<int>(j["aisong_repairs"].asInt());
+    if (j.contains("max_tokens")) o.maxTokens = static_cast<int>(j["max_tokens"].asInt());
+    if (j.contains("plan_max_tokens")) o.planMaxTokens = static_cast<int>(j["plan_max_tokens"].asInt());
+    if (j.contains("session_output_tokens")) o.sessionOutputTokens = static_cast<int>(j["session_output_tokens"].asInt());
+    if (j.contains("role_max_tokens")) o.roleMaxTokens = static_cast<int>(j["role_max_tokens"].asInt());
+    if (j.contains("effort")) o.effort = QString::fromStdString(j["effort"].asString());
+    o.preset = AiSongOptions::Preset{path, got, j};
+    return 0;
+}
+Json presetRecord(const AiSongOptions::Preset& p) {
+    Json r = Json::object();
+    r["sha256"] = p.sha256;
+    r["contents"] = p.contents;
+    return r;
+}
+
 int aisongOptions(const Args& a, AiSongOptions& o) {
     if (a.v.count("seed")) {
         const QString v = a.get("seed");
@@ -2927,6 +3084,17 @@ int aisongOptions(const Args& a, AiSongOptions& o) {
     o.sessionOutputTokens = *sessionTokens;
     o.roleMaxTokens = *roleTokens;
     o.roleToolTurns = *roleTurns;
+    // Reserve lane quality options: strict only when given (absent: exactly as before).
+    const auto repairs = strictIntOption(a, "aisong-repairs", 0, kMaxAisongRepairs, 0);
+    if (!repairs) return 2;
+    o.aisongRepairs = *repairs;
+    for (const auto& [key, slot] : {std::pair{"max-tokens", &o.maxTokens}, std::pair{"plan-max-tokens", &o.planMaxTokens}}) {
+        if (!a.v.count(key)) continue;
+        const auto v = strictIntOption(a, key, 1, kDocumentedMaxOutputTokens, 0);
+        if (!v) return 2;
+        *slot = *v;
+    }
+    if (const int code = loadAisongPreset(a, o); code != 0) return code;
     o.hints = *hints;
     o.dryRun = *dry;
     if (o.hints && !o.prompt) {
@@ -2960,7 +3128,17 @@ int cmdAiSong(const Args& a) {
                 if (QString::fromStdString(g.id).compare(QString::fromStdString(*opt.prompt->genreHint), Qt::CaseInsensitive) == 0) brief.genre = g.id;
         if (opt.prompt->tempoHint) brief.tempo = *opt.prompt->tempoHint;
     }
-    const int maxTokensOpt = a.num("max-tokens", provider == "local" ? ai::kLocalMaxRequestOutputTokens : 8192);
+    const int maxTokensOpt = opt.maxTokens.value_or(provider == "local" ? ai::kLocalMaxRequestOutputTokens : 8192);
+    const int planMaxTokens = opt.planMaxTokens.value_or(maxTokensOpt);  // the studio passes its derived limit
+    if (planMaxTokens > maxTokensOpt) {
+        // Reserve lane quality options: the chain's consent covers requests up to the request limit, so a larger plan limit
+        // would be refused there (consent.max_tokens) after the brief was saved; refused here before anything is written.
+        const bool fromPreset = opt.preset && (opt.preset->contents.contains("plan_max_tokens") || opt.preset->contents.contains("max_tokens"));
+        std::fprintf(stderr, "%s: the plan limit %d is above the request limit %d (--max-tokens; the consent check covers up to it); nothing written, "
+                             "nothing sent\n",
+                     fromPreset ? "preset refused: preset.out_of_range" : "usage", planMaxTokens, maxTokensOpt);
+        return fromPreset ? kPresetRefusedExit : 2;
+    }
     if (opt.dryRun) {
         // chore C33: the plan requests (MG-593 planner: the first request and at most one repair) and every coordinator
         // call of the session (--max-calls, at most 32) at their worst case; no workspace, no chain, nothing sent.
@@ -2968,7 +3146,7 @@ int cmdAiSong(const Args& a) {
         Json reasons = Json::array();
         const auto price = provider == "claude" ? claudePrice(model) : std::optional<Price>(Price{});
         if (!price) reasons.push(Json("no confirmed official price for " + model + ": the price table refuses an unknown model id"));
-        const int planMax = a.num("plan-max-tokens", maxTokensOpt);
+        const int planMax = planMaxTokens;
         const int calls = std::clamp(a.num("max-calls", 32), 0, 32);
         const auto planReq = orch::llmPlanRequest(composer::planDraftFromBrief(brief), model, planMax, {});
         const std::int64_t planFirst = ai::estimateInputTokensUpperBound(planReq) + 400;
@@ -2977,6 +3155,19 @@ int cmdAiSong(const Args& a) {
         // Reserve lane: role calls are priced at the larger of the request limit and --role-max-tokens (an upper bound).
         const int roleMax = std::max(maxTokensOpt, opt.roleMaxTokens);
         const double roleWorst = price ? dryCellUsd(kDryRoleFixedTokens + 400, calls, roleMax, *price) : 0.0;
+        // Reserve lane quality options: --aisong-repairs N prices N more plan requests, each from the first plan request
+        // plus the largest repair text the planner sends back (kMaxLlmPlanReasons reasons at their bounds and a full lint
+        // report), growing like every later request of a cell.
+        double repairWorst = 0.0;
+        std::int64_t repairFirst = 0;
+        if (opt.aisongRepairs > 0) {
+            const std::string big(orch::kMaxLlmPlanReasonBytes, 'x');
+            const std::vector<orch::PlanReason> worst(orch::kMaxLlmPlanReasons, orch::PlanReason{std::string(128, 'x'), std::string(128, 'x'), big, big});
+            const auto repairReq = orch::llmPlanRequest(composer::planDraftFromBrief(brief), model, planMax, worst, orch::PlanPromptOptions{},
+                                                        std::string(orch::kMaxPlanLintTextBytes, 'x'));
+            repairFirst = ai::estimateInputTokensUpperBound(repairReq) + 400;
+            repairWorst = price ? dryCellUsd(repairFirst, opt.aisongRepairs, planMax, *price) : 0.0;
+        }
         const std::string unit = opt.briefId.empty() ? std::string("aisong") : opt.briefId;
         Json cells = Json::array();
         Json pc = Json::object();
@@ -2993,6 +3184,15 @@ int cmdAiSong(const Args& a) {
         rc["max_tokens"] = roleMax;
         rc["worst_usd"] = roleWorst;
         cells.push(rc);
+        if (opt.aisongRepairs > 0) {
+            Json xc = Json::object();
+            xc["cell"] = unit + "|s" + std::to_string(opt.seed) + "|plan_repairs";
+            xc["requests"] = opt.aisongRepairs;
+            xc["first_input_tokens"] = repairFirst;
+            xc["max_tokens"] = planMax;
+            xc["worst_usd"] = repairWorst;
+            cells.push(xc);
+        }
         Json j = Json::object();
         j["command"] = "aisong";
         j["provider"] = provider;
@@ -3004,8 +3204,10 @@ int cmdAiSong(const Args& a) {
         j["role_max_tokens"] = opt.roleMaxTokens;
         j["role_tool_turns"] = opt.roleToolTurns;
         j["session_output_tokens"] = opt.sessionOutputTokens;
+        if (opt.aisongRepairs > 0) j["aisong_repairs"] = opt.aisongRepairs;  // reserve lane quality options (absent at 0)
+        if (opt.preset) j["preset"] = presetRecord(*opt.preset);
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
-        return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, provider, mock);
+        return finishDryRun(outDir, j, cells, planWorst + roleWorst + repairWorst, reasons, provider, mock);
     }
     QDir().mkpath(outDir);
     QDir().mkpath(workDir);
@@ -3029,12 +3231,13 @@ int cmdAiSong(const Args& a) {
     // As the studio derives it (MG-588): Claude a modest 8192; a local reasoning model with a large loaded context gets
     // up to 32768, since its hidden reasoning spends most of the output (the first Qwen run was cut off at 4096).
     cb.maxTokens = maxTokensOpt;
-    cb.effort = a.get("effort", provider == "claude" ? "medium" : "");
+    cb.effort = opt.effort ? *opt.effort : a.get("effort", provider == "claude" ? "medium" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.localEndpoint = QStringLiteral("http://127.0.0.1:%1/v1").arg(localPortOf(a.get("local-url", "http://127.0.0.1:1234")));
     cb.wire = makeWire(wa, provider, model, outDir);
     auto mockState = std::make_shared<MockAdapterState>();
     mockState->script = a.get("mock-script", "ok").toStdString();
+    if (opt.preset) mockState->presetPath = opt.preset->path;  // mock script edit_preset only
     if (mock)
         cb.factory.setAdapterBuilder([mockState](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> {
             return std::make_unique<MockAdapter>(s.kind, mockState);
@@ -3050,6 +3253,8 @@ int cmdAiSong(const Args& a) {
     out["role_max_tokens"] = opt.roleMaxTokens;  // reserve lane (recorded for a resume's flag check)
     out["role_tool_turns"] = opt.roleToolTurns;
     out["session_output_tokens"] = opt.sessionOutputTokens;
+    if (opt.aisongRepairs > 0) out["aisong_repairs"] = opt.aisongRepairs;  // reserve lane quality options (absent at 0)
+    if (opt.preset) out["preset"] = presetRecord(*opt.preset);
     out["effort"] = cb.effort.toStdString();
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
@@ -3057,6 +3262,19 @@ int cmdAiSong(const Args& a) {
         out["wire"] = wireSummary(*cb.wire);
         out["wire_log_totals"] = wireLogTotals(cb.wire->wireLog);
         if (mock) out["mock_adapter_calls"] = mockState->calls.load();
+        if (opt.preset) {
+            // Reserve lane quality options: the preset was read once; a file that changed since is recorded, never re-read.
+            const auto now = readPresetBytes(opt.preset->path);
+            const bool changed = !now || now->size() > kMaxPresetBytes || sha256Hex(now->toStdString()) != opt.preset->sha256;
+            out["preset"]["changed_during_run"] = changed;
+            out["preset_changed_during_run"] = changed;
+            if (changed) {
+                out["preset_error"] = "preset.changed_during_run: the preset file differs from the one read before the run (the run used the "
+                                      "values read then; nothing was resent)";
+                out["exit_code_before_preset_check"] = code;
+                code = kPresetChangedExit;
+            }
+        }
         out["utc"] = nowUtc();
         const std::string text = out.dump();
         writeFile(QDir(outDir).filePath("result.json"), text);
@@ -3093,11 +3311,14 @@ int cmdAiSong(const Args& a) {
         }
         // A settings line without session_output_tokens (written by 854a9d5ec or earlier) ran with the default 8192.
         if (had.isObject() && !had.contains("session_output_tokens")) had["session_output_tokens"] = kDefaultSessionOutputTokens;
+        // Reserve lane quality options: a settings line without aisong_repairs ran with 0 (the line holds it only when > 0).
+        const std::int64_t hadRepairs = had.isObject() ? had["aisong_repairs"].asInt(0) : 0;
         if (had.isObject() && (had["role_max_tokens"].asInt() != opt.roleMaxTokens || had["role_tool_turns"].asInt() != opt.roleToolTurns ||
-                               had["session_output_tokens"].asInt() != opt.sessionOutputTokens)) {
+                               had["session_output_tokens"].asInt() != opt.sessionOutputTokens || hadRepairs != opt.aisongRepairs)) {
             out["error"] = "checkpoint settings differ: the checkpoint ran with --role-max-tokens " + std::to_string(had["role_max_tokens"].asInt()) +
                            " --role-tool-turns " + std::to_string(had["role_tool_turns"].asInt()) + " --session-output-tokens " +
-                           std::to_string(had["session_output_tokens"].asInt()) + "; nothing sent";
+                           std::to_string(had["session_output_tokens"].asInt()) +
+                           (hadRepairs != 0 || opt.aisongRepairs != 0 ? " --aisong-repairs " + std::to_string(hadRepairs) : std::string()) + "; nothing sent";
             out["checkpoint_settings"] = had;
             return finish(2);
         }
@@ -3107,6 +3328,7 @@ int cmdAiSong(const Args& a) {
             s["role_max_tokens"] = opt.roleMaxTokens;
             s["role_tool_turns"] = opt.roleToolTurns;
             s["session_output_tokens"] = opt.sessionOutputTokens;
+            if (opt.aisongRepairs > 0) s["aisong_repairs"] = opt.aisongRepairs;
             s["utc"] = nowUtc();
             appendLine(checkpoint->path, s);
         }
@@ -3150,9 +3372,50 @@ int cmdAiSong(const Args& a) {
     // 2. LLM plan through the MG-593 planner (at most one repair turn; never the offline planner here).
     orch::SongSessionPlanner planner(song, ids);
     const orch::PlanDraft base = composer::planDraftFromBrief(brief);
-    auto planned = planner.run(p, base, ticket.value().hash, model, a.num("plan-max-tokens", cb.maxTokens));  // the studio passes its derived limit
+    Json passes = Json::array();
+    auto planOnce = [&]() -> Result<orch::LlmPlanOutcome> {
+        if (opt.aisongRepairs == 0) return planner.run(p, base, ticket.value().hash, model, planMaxTokens);
+        // Reserve lane quality options: --aisong-repairs N. The planner's begin/receive loop (as run() does it) with N extra
+        // repair turns; each send is recorded with its outcome. A repair is sent only after a definite reply that failed
+        // validation; a provider failure (an uncertain request included) ends the attempt and is never resent.
+        planner.setExtraRepairTurns(opt.aisongRepairs);
+        auto begun = planner.begin(base, ticket.value().hash, orch::labelOf(p, model), planMaxTokens);
+        if (!begun.ok()) return begun.error();
+        orch::PlanAsk ask = std::move(begun).take();
+        for (int sends = 0; sends <= ask.repairTurns; ++sends) {
+            const int turn = ask.turn;
+            const std::string digest = ask.digest;
+            const ai::StructuredResponse reply = p.send(ask.request);
+            auto step = planner.receive(ask, reply);
+            if (!step.ok()) return step.error();
+            Json ps = Json::object();
+            ps["turn"] = turn;
+            ps["kind"] = turn == 1 ? "first" : (turn - 1 <= orch::kMaxLlmPlanRepairTurns ? "builtin_repair" : "extra_repair");
+            ps["request_digest"] = digest;
+            ps["outcome"] = std::string(orch::llmPlanStatusName(step.value().status));
+            if (reply.ok && step.value().status != orch::LlmPlanStatus::Proposed && step.value().status != orch::LlmPlanStatus::ProviderFailed) {
+                const auto check = orch::checkLlmPlanReply(reply.text, base,
+                                                           orch::PlanCheckOptions{planner.promptOptions().version != orch::kPlanPromptVersionMg593,
+                                                                                  planner.promptOptions().enforceKit});
+                Json rc = Json::array();
+                for (const auto& r : check.reasons) rc.push(Json(r.code));
+                ps["reason_codes"] = rc;
+            }
+            passes.push(ps);
+            if (step.value().outcome) return *step.value().outcome;
+        }
+        return Error{"orch.llmplan.state", "the plan attempt did not finish within its repair budget"};
+    };
+    auto planned = planOnce();
     Json pj = Json::object();
     pj["offline_fallback_used"] = false;
+    if (opt.aisongRepairs > 0) {
+        std::int64_t extra = 0;
+        for (const auto& ps : passes.asArray()) extra += ps["kind"].asString() == "extra_repair" ? 1 : 0;
+        pj["repair_passes_used"] = extra;
+        pj["passes"] = passes;
+        out["repair_passes_used"] = extra;
+    }
     if (!planned.ok()) {
         pj["status"] = "error";
         pj["error"] = planned.error().code;
@@ -5500,6 +5763,12 @@ int run(const QStringList& args) {
                      cmd.toStdString().c_str());
         return 2;
     }
+    // Reserve lane quality options: --aisong-repairs and the preset belong to aisong only (exit 2 for any other command).
+    for (const char* k : {"aisong-repairs", "preset-file", "preset-sha256"})
+        if (cmd != "aisong" && a.v.count(k)) {
+            std::fprintf(stderr, "usage: --%s is an aisong option only (got it for '%s'); nothing run, nothing sent\n", k, cmd.toStdString().c_str());
+            return 2;
+        }
     if (cmd == "spend-total") return cmdSpendTotal(a);
     if (cmd == "stream-seed") return cmdStreamSeed(a);  // reserve lane v2: the optimised stream's own ledger folder
     if (const int code = resolveShare(a); code != 0) return code;

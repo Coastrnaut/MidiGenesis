@@ -192,6 +192,22 @@ MG_TEST_MAIN(role_token_settings_check) {
                 offered = offered || m.find("tool loop offered: up to " + std::to_string(turns) + " provider call(s)") != std::string::npos;
             check(offered, "turns " + std::to_string(turns) + ": the tool loop is offered up to " + std::to_string(turns) + " calls");
         }
+        // Reserve lane quality options (owner 2026-12-10 "Go bigger"): up to 32 turns, still within the session's calls.
+        for (int turns : {16, 32}) {
+            auto policy = std::make_shared<RoleToolPolicy>();
+            policy->maxTurnsPerRole = turns;
+            const Run r = runSession({"music_theorist"}, 0, policy, ai::claudeCapabilities(), 0, 32);
+            bool offered = false;
+            for (const auto& m : r.toolLog)
+                offered = offered || m.find("tool loop offered: up to " + std::to_string(turns) + " provider call(s)") != std::string::npos;
+            check(offered, "turns " + std::to_string(turns) + ": the tool loop is offered up to " + std::to_string(turns) + " calls");
+        }
+        RoleToolPolicy clamp;
+        check(clamp.turns() == kDefaultRoleToolTurns && kMaxRoleToolTurns == 32, "turns: default 4, upper bound 32");
+        clamp.maxTurnsPerRole = 33;
+        check(clamp.turns() == 32, "turns: 33 is clamped to 32");
+        clamp.maxTurnsPerRole = 1;
+        check(clamp.turns() == 2, "turns: 1 is clamped to 2");
     }
     // ---- the session config refuses out-of-range caps ----
     {

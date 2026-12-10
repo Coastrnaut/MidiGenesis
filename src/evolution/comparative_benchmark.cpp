@@ -416,7 +416,9 @@ const RealArm* findRealArm(const std::string& id) {
 }
 
 Status validateRealBudget(const RealArmBudget& b) {
-    if (b.maxTokens < 256 || b.maxTokens > 64000) return Status::fail("bench.bad_config", "max tokens must be 256..64000");
+    // Reserve lane quality options (owner 2026-12-10): the upper bound is the documented maximum output of claude-opus-5-5
+    // (128K tokens = 128000, platform.claude.com/docs/en/about-claude/models/overview); was 64000.
+    if (b.maxTokens < 256 || b.maxTokens > 128000) return Status::fail("bench.bad_config", "max tokens must be 256..128000");
     if (b.maxRepairs < 0 || b.maxRepairs > 4) return Status::fail("bench.bad_config", "repairs must be 0..4");
     if (b.maxToolIterations < 1 || b.maxToolIterations > 32) return Status::fail("bench.bad_config", "tool iterations must be 1..32");
     return okStatus();

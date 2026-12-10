@@ -2,7 +2,7 @@
 // Role tool use in a composer session (MG-611). Contract:
 // specs/611-mg-611-role-tool-sets-and-tool-use-prompting/contracts/role-tool-use.md.
 // A RoleToolPolicy says whether provider roles of a session may use their tools (default on), which roles are switched
-// off, how many provider calls one role's tool loop may make (default 4, 2..8; always within the session budget), where
+// off, how many provider calls one role's tool loop may make (default 4, 2..32; always within the session budget), where
 // registry-backed tools come from (a resolver injected by the MCP layer; the core never links it) and how a loop is run
 // (a runner seam: in memory by default, durable in the studio when a task record exists). A RoleToolSession is one role
 // step's binding: the session-binding tools of the role over the step's immutable snapshot, the proposals the propose
@@ -28,7 +28,9 @@ namespace mg::orch {
 
 inline constexpr int kDefaultRoleToolTurns = 4;
 inline constexpr int kMinRoleToolTurns = 2;
-inline constexpr int kMaxRoleToolTurns = 8;
+// Reserve lane quality options (owner 2026-12-10, PM session: "Go bigger", up to 32 tool calls): was 8. The default
+// stays 4 and a role's loop is still bounded by the session's provider calls (at most 32) and its fair share.
+inline constexpr int kMaxRoleToolTurns = 32;
 inline constexpr std::size_t kMaxToolProposalsPerRole = 4;
 
 // Runs one tool loop (role id for labelling and durable records). Must honour opts and never resend on its own.
@@ -40,7 +42,7 @@ using RegistryToolResolver = std::function<std::optional<ai::ClientTool>(const R
 struct RoleToolPolicy {
     bool enabled = true;
     std::set<std::string> disabledRoles;
-    int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..8
+    int maxTurnsPerRole = kDefaultRoleToolTurns;  // clamped to 2..32
     RegistryToolResolver registryTool;            // null: registry entries are not offered
     ToolLoopRunner runner;                        // null: ai::runToolLoop in memory
     std::string loopLabel = "in memory (not durable)";  // run-log wording of where turns are recorded
