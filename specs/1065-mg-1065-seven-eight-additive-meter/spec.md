@@ -87,9 +87,9 @@ A person applies the 2+2+3 accent groove to an existing eighth-note part.
 - **FR-001**: The system MUST build an additive drum pattern for bars [startBar, startBar + bars) from positive groups
   and a unit in ticks: kick (GM 36) on every group start (velocity 110 on the bar start, 96 on other group starts),
   snare (GM 38, velocity 100) on the last group start of each bar, closed hat (GM 42) on every unit (velocity 84 on
-  group starts, 66 elsewhere), each hit lasting min(60, unit) ticks; deterministic, no randomness.
+  group starts, 66 elsewhere), each hit lasting min(60, unit) ticks; output sorted by start, then pitch; deterministic, no randomness.
 - **FR-002**: For every requested bar the sum of groups x unit MUST equal the bar length of the time map; otherwise
-  `rhythm.meter_mismatch` naming the bar, with no output (no implicit 4/4 conversion). Empty or non-positive groups:
+  `rhythm.meter_mismatch` naming the bar, with no output (no implicit 4/4 conversion). Empty or non-positive groups, or a unit <= 0:
   `gen.bad_meter`; bars < 1 or startBar < 0: `rhythm.bad_span`.
 - **FR-003**: The system MUST apply an additive accent groove: each note whose start is exactly a group start of its
   bar gets velocity + accent (default 24, range 0..64, else `rhythm.bad_accent`), clamped to 1..127; other notes,
