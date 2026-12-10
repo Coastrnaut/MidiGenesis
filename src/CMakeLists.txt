@@ -4,12 +4,13 @@
 #   mg_qtsupport : Qt Core/Network/Sql/Multimedia services (AI client, library DB, playback)
 #   midigenesis_studio : Qt Widgets GUI, links mg_qtsupport + mg_core
 #   Inside mg_core, MG-1029 (R8F09-AC03) builds midi, ai, analysis and export as named OBJECT units (mg_midi, mg_ai,
-#   mg_analysis, mg_export) whose sources may sit in capability subfolders. Every other module is an internal OBJECT
+#   mg_analysis, mg_export) whose sources may sit in capability subfolders; MG-1030 (R8F10) adds generators and
+#   orchestration (mg_generators, mg_orchestration) at their old places. Every other module is an internal OBJECT
 #   unit mg_core_<module>: an archive lists objects of OBJECT units before a target's own sources, so only with every
 #   module a unit does mg_core keep its member order (modules in MG_CORE_MODULES order, then the generated sources).
 #   Each unit compiles with mg_core's exact settings, so mg_core, its link closure and the programs stay as before.
 set(MG_CORE_MODULES core midi theory generators ai analysis evolution export mgl orchestration workspace pianoroll timeline arrange shell composer)
-set(MG_CORE_UNITS midi ai analysis export)
+set(MG_CORE_UNITS midi generators ai analysis export orchestration)
 set(MG_CORE_SOURCES "")
 set(MG_CORE_UNIT_TARGETS "")
 foreach(mod IN LISTS MG_CORE_MODULES)
