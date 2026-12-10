@@ -55,3 +55,21 @@ add_test(NAME governance.r8_build_timing_fixture
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/build_timing_fixture.cmake")
 # Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
 set_tests_properties(governance.r8_build_timing_fixture PROPERTIES TIMEOUT 600 LABELS "governance")
+# MG-1009 (R8F06-AC01..AC03): timing summary and coverage denominator (planted inputs only; no timing sample of the
+# product) and the repeatable musical baseline (five development cases, offline, independent SMF reader).
+mg_add_repo_check(NAME governance.r8_timing_summary_selftest CHECK timing-summary ARGS --self-test
+    PASS_REGULAR_EXPRESSION "timing-summary self-test: OK")
+mg_add_repo_check(NAME governance.r8_coverage_denominator_selftest CHECK coverage-denominator ARGS --self-test
+    PASS_REGULAR_EXPRESSION "coverage-denominator self-test: OK")
+add_test(NAME governance.r8_baseline_fixture
+    COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$<TARGET_FILE:mg_repo_check>" "-DSOURCE=${PROJECT_SOURCE_DIR}"
+            "-DWORK=${CMAKE_BINARY_DIR}/r8_baseline_fixture"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/baseline_fixture.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(governance.r8_baseline_fixture PROPERTIES TIMEOUT 300 LABELS "governance")
+add_test(NAME governance.r8_baseline_repeatable
+    COMMAND ${CMAKE_COMMAND} -DMODE=test "-DCLI=$<TARGET_FILE:midigenesis>" "-DORACLE=$<TARGET_FILE:mg_oracle_smf>"
+            "-DOUT=${CMAKE_BINARY_DIR}/r8_baseline_repeatable"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/baseline_repeatable.cmake")
+# Judged by its exit code (the driver stops with FATAL_ERROR on any failure).
+set_tests_properties(governance.r8_baseline_repeatable PROPERTIES TIMEOUT 900 LABELS "governance")
