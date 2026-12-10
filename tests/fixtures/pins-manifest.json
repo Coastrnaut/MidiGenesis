@@ -919,6 +919,29 @@
       "why": "MG-830: SMF export version 3 bytes of clean_major.mgl seed 1 (pinned from main fed79d96): the export report never changes the MIDI writer"
     },
     {
+      "path": "tests/core/util/file_io_check.cpp",
+      "class": "determinism",
+      "count": 1,
+      "values": [
+        "96b9f6459c75d4da775df463f308060982b4e83a315d06a52eedd613451624a6"
+      ],
+      "why": "MG-1025: SHA-256 of the test's own old-content text, typed by hand; core.util_save_atomic_faults and core.util_save_atomic_kill check that a failed or killed save leaves the old file with this hash; never change in place"
+    },
+    {
+      "path": "tests/core/util/hash_check.cpp",
+      "class": "determinism",
+      "count": 6,
+      "values": [
+        "17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0",
+        "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1",
+        "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+        "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0",
+        "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "why": "MG-1026: published FIPS 180-4 SHA-256 vectors (empty, abc, 448-bit, 896-bit, one million a) and the 300 MiB zero-byte golden computed with CPython hashlib; core.util_hash_vectors and core.util_hash_large_file check mg_core's SHA-256 against them; never change in place"
+    },
+    {
       "path": "tests/core_standalone/mgl_directives_check.cpp",
       "class": "determinism",
       "count": 2,
