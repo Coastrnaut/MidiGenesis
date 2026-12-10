@@ -5,7 +5,7 @@
 #include <cstdlib>
 #include <map>
 
-#include "strategy_support.h"
+#include "../strategy_support.h"
 
 namespace mg::gen::bassint {
 

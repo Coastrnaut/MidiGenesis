@@ -35,7 +35,7 @@
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/transaction.h"
 #include "midigenesis/orchestration/state.h"
-#include "music_context.h"
+#include "../music_context.h"
 #include "tool_support.h"
 
 namespace mg::mcp {

@@ -1,4 +1,5 @@
 # MG-1030 T007: data-model move map minus blocked clusters (blockers.tsv); every moved cluster keeps 2 or more files
+# Correction at T010: role_ingestion.cpp matched the role_ prefix of the mcp/tools pattern but is on the data-model root list; it stays (70 files move).
 old	new	folder	blocker
 src/generators/algorithmic_form.cpp	src/generators/engines/algorithmic_form.cpp	generators/engines	-
 src/generators/canonic_forms.cpp	src/generators/engines/canonic_forms.cpp	generators/engines	-
@@ -133,7 +134,7 @@ src/mcp/inspection_tools.cpp	src/mcp/tools/inspection_tools.cpp	mcp/tools	-
 src/mcp/melody_tools.cpp	src/mcp/tools/melody_tools.cpp	mcp/tools	-
 src/mcp/mgl_tools.cpp	src/mcp/tools/mgl_tools.cpp	mcp/tools	-
 src/mcp/rhythm_tools.cpp	src/mcp/tools/rhythm_tools.cpp	mcp/tools	-
-src/mcp/role_ingestion.cpp	src/mcp/tools/role_ingestion.cpp	mcp/tools	-
+src/mcp/role_ingestion.cpp	src/mcp/role_ingestion.cpp	stays (data-model: mcp root list; not a tool module)	data-model-root
 src/mcp/role_tools.cpp	src/mcp/tools/role_tools.cpp	mcp/tools	-
 src/mcp/song_workspace_tools.cpp	src/mcp/tools/song_workspace_tools.cpp	mcp/tools	-
 src/mcp/tool_support.h	src/mcp/tools/tool_support.h	mcp/tools	-

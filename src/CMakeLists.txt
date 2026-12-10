@@ -127,8 +127,22 @@ mg_apply_flags(midigenesis)
 
 # MG-182+: MCP tool service (toolservice layer, ADR 0005). Links the core only: no Qt, no sockets, no process launches
 # (`mg_repo_check threat-model` surface policy). The stdio executable midigenesis_mcp is src/mcp/main.cpp.
-file(GLOB MG_MCP_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp")
-list(FILTER MG_MCP_SOURCES EXCLUDE REGEX "/main\\.cpp$")
+# MG-1030: the tool modules sit in mcp/tools and the protocol in mcp/protocol; mcp/studio belongs to mg_studio_cli and is
+# never listed here. Sorted by file name (the order of the former flat glob), so mg_mcp keeps its member order.
+file(GLOB _mg_mcp_globbed CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/mcp/*.cpp"
+     "${CMAKE_CURRENT_SOURCE_DIR}/mcp/tools/*.cpp" "${CMAKE_CURRENT_SOURCE_DIR}/mcp/protocol/*.cpp")
+list(FILTER _mg_mcp_globbed EXCLUDE REGEX "/mcp/main\\.cpp$")
+set(_mg_mcp_byname "")
+foreach(_f IN LISTS _mg_mcp_globbed)
+    get_filename_component(_n "${_f}" NAME)
+    list(APPEND _mg_mcp_byname "${_n}|${_f}")
+endforeach()
+list(SORT _mg_mcp_byname)
+set(MG_MCP_SOURCES "")
+foreach(_e IN LISTS _mg_mcp_byname)
+    string(REGEX REPLACE "^[^|]*\\|" "" _f "${_e}")
+    list(APPEND MG_MCP_SOURCES "${_f}")
+endforeach()
 file(GLOB MG_MCP_HEADERS CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/include/midigenesis/mcp/*.h")
 add_library(mg_mcp STATIC ${MG_MCP_SOURCES} ${MG_MCP_HEADERS})
 target_link_libraries(mg_mcp PUBLIC mg_core)

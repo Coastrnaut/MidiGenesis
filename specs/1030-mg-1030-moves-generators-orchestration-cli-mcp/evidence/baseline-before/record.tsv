@@ -1,6 +1,6 @@
 # schema mg.repeatable_baseline/1
-# build {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"e6ba1521b1957f6bdfd004d49bab776c4c963dd4-dirty"}
-# binary_sha256 4912e72164307820bc42ec94e25d2b8d5ee50c33fab23e6670f6687eecb5e42a
+# build {"buildType":"Release","compiler":"MSVC 19.51.36260.0","engineVersion":"midigenesis 0.1.0","fpMode":"precise","qt":true,"sourceCommit":"b7b298880f63b25a84d6d382fbd9377327503e18"}
+# binary_sha256 67e50e605026d6265fcfb118fba6f56df8d11b19cc6c86d9257fb54e73d3d7b6
 case	preset	seed	file_sha256_1	file_sha256_2	event_sha256_1	event_sha256_2	status
 lofi_hiphop	lofi_hiphop	2026	40bd0ec9408d23a6c910236d62fc99e53af5226e35475498c3f8a87a0c737ab0	40bd0ec9408d23a6c910236d62fc99e53af5226e35475498c3f8a87a0c737ab0	ce0290dec5ec51e9cddfdba106cfe5ba794ce8e4e592f0d77ea355c6f34c360b	ce0290dec5ec51e9cddfdba106cfe5ba794ce8e4e592f0d77ea355c6f34c360b	match
 pop	pop	2026	6d3038db94b8555cd088d2ad2b5a49f979cb98ffaf98306255b05a117ff90834	6d3038db94b8555cd088d2ad2b5a49f979cb98ffaf98306255b05a117ff90834	e244a4cdebf29ec4389e80dd9e45c85107ac401140fd141fe32828951503ea20	e244a4cdebf29ec4389e80dd9e45c85107ac401140fd141fe32828951503ea20	match

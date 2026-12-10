@@ -8,7 +8,7 @@
 
 #include "midigenesis/mgl/motif.h"
 #include "midigenesis/orchestration/role.h"
-#include "specialist_util.h"
+#include "specialists/specialist_util.h"
 
 namespace mg::orch {
 
