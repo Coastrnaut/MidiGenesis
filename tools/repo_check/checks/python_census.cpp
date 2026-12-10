@@ -37,6 +37,8 @@ const char* const kRecon = "tests/governance/r8/mg965_reconciliation.tsv";
 const char* const kRetained = "tests/governance/r7/thin_wrappers_retained.txt";
 const char* const kFamilyD = "tests/governance/r8/family_d.tsv";          // MG-1083 slice A
 const char* const kSlices = "tests/governance/r8/family_d_slices.tsv";
+const char* const kAudit = "tests/governance/r8/family_d_audit.tsv";       // MG-1083 US3, OD-R8-15 rows (rulings section 21)
+const std::vector<std::string> kDispositions = {"migrate", "keep-then-migrate", "keep"};
 const std::vector<std::string> kKinds = {"active-check", "historical-parity", "helper", "oracle"};
 const char* const kRoute = "extended-after-audit";
 const std::vector<std::string> kClasses = {"native", "exception", "pending", "historical"};
@@ -117,6 +119,7 @@ struct Inputs {
     std::function<std::optional<std::string>(const std::string&)> read;
     std::string census, recon, retained;  // repository-relative paths of the data files
     std::string familyD, slices;          // MG-1083 slice A
+    std::string audit;                    // MG-1083 US3 (OD-R8-15 audit rows)
 };
 
 struct Scan {
@@ -169,8 +172,10 @@ Scan scan(const Inputs& in) {
     const auto retainedText = in.read(in.retained);
     const auto familyText = in.read(in.familyD);
     const auto slicesText = in.read(in.slices);
+    const auto auditText = in.read(in.audit);
     const std::vector<std::pair<std::string, const std::optional<std::string>*>> inputs = {
-        {in.census, &censusText}, {in.recon, &reconText}, {in.retained, &retainedText}, {in.familyD, &familyText}, {in.slices, &slicesText}};
+        {in.census, &censusText}, {in.recon, &reconText}, {in.retained, &retainedText}, {in.familyD, &familyText}, {in.slices, &slicesText},
+        {in.audit, &auditText}};
     for (const auto& [path, t] : inputs) {
         if (!*t) {
             r.lines.push_back("ERROR cannot read " + path);
@@ -311,7 +316,7 @@ Scan scan(const Inputs& in) {
     std::set<std::string> familySet;
     for (const auto& [path, row] : census)
         if (row.cls == "pending" && row.successor == "MG-1083") familySet.insert(path);
-    std::set<std::string> mapped, usedSlices;
+    std::set<std::string> mapped, usedSlices, historical;
     std::map<std::string, int> kindCounts;
     for (const auto& [line, cells] : tsvRows(*familyText)) {
         if (cells.size() < 5) {
@@ -329,6 +334,7 @@ Scan scan(const Inputs& in) {
             continue;
         }
         ++kindCounts[kind];
+        if (kind == "historical-parity") historical.insert(path);
         if (kind == "historical-parity" && slice != kRoute) r.defect("map-route", path, "historical parity takes the extended-after-audit route");
         if ((kind == "active-check" || kind == "oracle") && slice == kRoute) r.defect("map-route", path, "an active check or oracle is converted in a slice");
         if (slice != kRoute) {
@@ -341,8 +347,35 @@ Scan scan(const Inputs& in) {
     for (const auto& [id, h] : sliceHours)
         if (!usedSlices.count(id)) r.defect("slice-unused", id, "a planned slice with no map row");
 
+    // ---- MG-1083 US3: OD-R8-15 audit rows, exactly one per historical-parity map row (research rulings section 21) ----
+    std::set<std::string> audited;
+    std::map<std::string, int> dispositionCounts;
+    for (const auto& [line, cells] : tsvRows(*auditText)) {
+        if (cells.size() < 4) {
+            r.defect("audit-row", in.audit + ":" + std::to_string(line), "expected path, disposition, condition, notes");
+            continue;
+        }
+        const std::string path = trim(cells[0]), disp = trim(cells[1]), cond = trim(cells[2]), notes = trim(cells[3]);
+        if (!audited.insert(path).second) {
+            r.defect("audit-duplicate", path, "more than one audit row");
+            continue;
+        }
+        if (!historical.count(path)) r.defect("audit-stale", path, "audit row for a file that is not a historical-parity map row");
+        if (std::find(kDispositions.begin(), kDispositions.end(), disp) == kDispositions.end()) {
+            r.defect("audit-disposition", path, "disposition '" + disp + "' is not migrate, keep-then-migrate or keep (no row is retire)");
+            continue;
+        }
+        ++dispositionCounts[disp];
+        if (disp == "migrate" && cond != "-") r.defect("audit-condition", path, "a migrate row has no condition (`-`)");
+        if (disp != "migrate" && (cond.empty() || cond == "-")) r.defect("audit-condition", path, "a " + disp + " row names the condition it waits for");
+        if (notes.empty()) r.defect("audit-row", path, "no notes");
+    }
+    for (const auto& h : historical)
+        if (!audited.count(h)) r.defect("audit-missing", h, "historical-parity file with no OD-R8-15 audit row");
+
     for (const auto& c : kClasses) r.lines.push_back("CLASS " + c + " " + std::to_string(counts[c]));
     for (const auto& k : kKinds) r.lines.push_back("FAMILY_D " + k + " " + std::to_string(kindCounts[k]));
+    for (const auto& d : kDispositions) r.lines.push_back("AUDIT " + d + " " + std::to_string(dispositionCounts[d]));
     if (r.defects) {
         r.lines.push_back("python census: FAIL (" + std::to_string(r.defects) + " defects)");
         r.exit = kExitDefects;
@@ -372,6 +405,7 @@ int run(const Context& ctx) {
     in.retained = orDefault(ctx, "--retained", kRetained);
     in.familyD = orDefault(ctx, "--family-d", kFamilyD);
     in.slices = orDefault(ctx, "--slices", kSlices);
+    in.audit = orDefault(ctx, "--audit", kAudit);
     const Scan r = scan(in);
     for (const auto& l : r.lines) std::cout << l << "\n";
     return r.exit;
@@ -387,6 +421,7 @@ struct Planted {
     std::string census, recon, retained;
     std::string familyD = std::string("path\tkind\ttests\tslice\treason\n") + "tests/t.py\tactive-check\tx.t\tMG-1083-B\tactive\n";
     std::string slices = "slice\tarea\ttests\tassertions\texpected\thours\nMG-1083-B\ttests\tx.t\tall\thand\t3\n";
+    std::string audit = "path\tdisposition\tcondition\tnotes\n";
 };
 
 // A clean planted tree: two modules (a.py imported by tests/t.py), one exception, one historical file.
@@ -422,6 +457,7 @@ Outcome runPlanted(const Planted& p) {
     t.write(kRetained, p.retained);
     t.write(kFamilyD, p.familyD);
     t.write(kSlices, p.slices);
+    t.write(kAudit, p.audit);
     Context k;
     k.root = t.root();
     return runCaptured(&run, k);
@@ -551,6 +587,30 @@ void selfTest(Cases& c, const Context&) {
         Planted p = clean();
         replaceFirst(p.slices, "\thand\t3", "\thand\t9");
         expectDefect("slice-hours", p, "DEFECT map-slice MG-1083-B: hours");
+    }
+    {  // MG-1083 US3 (OD-R8-15): a historical-parity map row needs exactly one audit row
+        Planted p = clean();
+        p.files["tests/h.py"] = "y = 3\n";
+        p.census += "tests/h.py\tpending\tMG-1083\thistorical parity\n";
+        p.familyD += "tests/h.py\thistorical-parity\tx.h\textended-after-audit\told vs native\n";
+        expectDefect("audit-missing", p, "DEFECT audit-missing tests/h.py");
+        Planted ok = p;
+        ok.audit += "tests/h.py\tmigrate\t-\tP cases native\n";
+        const auto o = runPlanted(ok);
+        c.expect("audit-pass", o.exit == kExitOk && o.contains("AUDIT migrate 1") && o.contains("AUDIT keep 0"),
+                 "one migrate audit row for the one historical-parity row passes");
+        Planted bad = p;
+        bad.audit += "tests/h.py\tretire\t-\tgone\n";
+        expectDefect("audit-disposition", bad, "DEFECT audit-disposition tests/h.py");
+        Planted nocond = p;
+        nocond.audit += "tests/h.py\tkeep\t-\tsealed\n";
+        expectDefect("audit-condition", nocond, "DEFECT audit-condition tests/h.py");
+        Planted stale = ok;
+        stale.audit += "tests/t.py\tmigrate\t-\tnot historical\n";
+        expectDefect("audit-stale", stale, "DEFECT audit-stale tests/t.py");
+        Planted dup = ok;
+        dup.audit += "tests/h.py\tkeep\tE43 run of record\tagain\n";
+        expectDefect("audit-duplicate", dup, "DEFECT audit-duplicate tests/h.py");
     }
     {  // unreadable input is an error, not a verdict
         TempTree t("python_census_err");
