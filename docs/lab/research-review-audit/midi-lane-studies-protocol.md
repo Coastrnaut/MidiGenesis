@@ -167,3 +167,25 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
   - The decision rules stay as frozen.
 - **Not chosen:** (c), lowering 1500 to 800. That changes the question, and 800 is still about 2x the cap that cut 70 of 491 role tool calls mid-write.
 - **Wrapper.** The T2 wrapper accepts only `--role-max-tokens` 400 or 1500 and `--role-tool-turns` 4 or 8 on the reserve pair, plus `--session-output-tokens` exactly 32768 under A4-b. Every song must match its t2-order.txt row.
+
+**A5 (2026-12-10, research, before any T2 send): the owner's choice of A4-b and the two-stream layout.**
+
+- **Owner's words** (relayed verbatim by the PM, PM session, Thu Dec 10 ~08:20 EST): "Add the setting (Recommended)" for the T2 session budget, and "Two at once (Recommended)" for the MIDI lane. A4-b applies; A4-a lapses.
+- **Session total per cell.** One value for all four cells: `--session-output-tokens 32768`. The 400 cells do not keep 8192.
+  - A total that differs between cells would put the session total back into the contrast, which A4 exists to remove.
+  - The (400, 4) cell is therefore the study baseline, not the product default. The product-default behaviour is the frozen build's songs. Those songs are referenced descriptively only and never enter a T2 estimand.
+- **Two streams.** T2 may run as two streams, A and B. The unit of assignment is the 4-cell block, never a row.
+  - Block b (1..24) has brief index i = ceil(b/2) and seed s. It goes to stream A when i + s is even and to stream B otherwise. Each stream then has 12 blocks, every brief once, and 6 blocks of each seed.
+  - Each stream runs its blocks in t2-order.txt order. Inside each block it runs the four rows in file order, one song at a time. All four songs of a block run on the same stream with no other T2 song between them on that stream.
+  - A parity split by row was rejected: it leaves the cells unbalanced across streams (400/8: 19 vs 5). It would also put one block's songs on two streams at different times.
+  - The stream id and the start and end times are logged per song. A stream may not start a block until its previous block has ended.
+- **Shared limits.** Both streams draw on the one reserve share.
+  - Each song's C is computed at its launch from the share's ledger, including the other stream's pending worst case: S = spent + pending, plus W.
+  - The binary's 100 USD reserve limit stays the hard stop.
+  - A key refusal in either stream switches the key under the owner's automatic key-switch rule. The song in flight is logged and not rerun, and both streams resume at their next song boundary.
+- **Stops and incomplete blocks.** When the reserve cap ends the study, each stream may leave one incomplete block (at most 2 in all). They are listed and excluded from the paired analysis, as before.
+- **Wrapper v6.** It enforces the block-to-stream rule above, the row order within each stream, `--session-output-tokens 32768` on every T2 song, and the A4 value set. It refuses any line that does not match its t2-order.txt row and stream.
+- **Still before the first send:**
+  - the new build's sha256 and its byte-identical record for an absent flag against explicit 8192, replacing A4's build line;
+  - the test-log path and sha256 in the out repo;
+  - the lead's deviation entry with the owner's words.
