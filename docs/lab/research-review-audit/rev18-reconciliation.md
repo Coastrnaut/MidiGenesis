@@ -62,7 +62,7 @@ grade, manuscript or MG/RP id was touched. Nothing was built or run. out/ and th
 | REV-14 | open | [../round7/study-draft.md](../round7/study-draft.md) is a draft. The closeout needs the candidate-study register; full protocols follow the reengineering. | G4, G6 | **Blocker (closeout)** for the register; protocols are not |
 | REV-15 | superseded (RC1) / open (new study) | Nothing from RC1 is published (G1). Raw outputs go to private MidiGenesis-out (OD-R8-2). A legal artifact manifest is owed for the new study only. | G1, G6 | Limitation |
 | REV-16 | open | The main-paper / technical-report split is replaced by the internal paper plus the doc cut. The architecture figure and acceptance flow table remain useful. | G1, G5 | Limitation |
-| REV-17 | open | [rev17-findings.csv](rev17-findings.csv), [rev17-edits.json](rev17-edits.json): first pass done. Still open: "which MIDI cannot represent" unqualified (3 places in manuscript.md), C17 years 2018-2021 vs 2018-2022, Okuda and Jo Zenodo id, SCoRe/Tan/Angermeir unchecked. Rerun after the internal rewrite. | G1, G7 | Limitation |
+| REV-17 | open | [rev17-findings.csv](rev17-findings.csv), [rev17-edits.json](rev17-edits.json): first pass done. Still open: "which MIDI cannot represent" unqualified (3 places in manuscript.md), C17 years 2018-2021 vs 2018-2022, Okuda and Jo Zenodo id. SCoRe, Tan and Angermeir are now checked and fixed ([rev17-remaining-checks.md](rev17-remaining-checks.md)). Rerun after the internal rewrite. | G1, G7 | Limitation |
 | REV-18 | done | This file. | G8, G9 | Neither |
 
 ## 4. Section 1.2: why major revision

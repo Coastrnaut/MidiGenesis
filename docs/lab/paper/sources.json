@@ -1,6 +1,6 @@
 {
  "schema": "midigenesis.paper.sources.v1",
- "generated": "2026-12-07",
+ "generated": "2026-12-09",
  "cache_roots": [
   "docs/lab/pdf",
   ".claude/worktrees/research-paper/out/paper-cache"
@@ -29,12 +29,12 @@
    "unreviewed": 2
   },
   "full_text": 657,
-  "with_pdf_url": 639,
+  "with_pdf_url": 640,
   "pdf_url_method": {
    "manual": 33,
    "cache-match": 241,
-   "none": 58,
-   "arxiv": 295,
+   "none": 57,
+   "arxiv": 296,
    "openalex-oa": 67,
    "acl": 3
   },
@@ -51,12 +51,12 @@
   },
   "venue_type": {
    "conference": 292,
-   "other": 62,
-   "preprint": 229,
+   "other": 61,
+   "preprint": 230,
    "journal": 108,
    "book/chapter": 6
   },
-  "preprint_share": 0.329,
+  "preprint_share": 0.33,
   "round": {
    "1": 208,
    "2": 489
@@ -34502,19 +34502,19 @@
   {
    "work_key": "openalex:w7242029918",
    "bibkey": null,
-   "authors": "",
-   "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench (Tan, Jia, Zhu, Han, Wang, He; arXiv 2612.00693 preprint)",
-   "year": "",
-   "venue": "",
-   "venue_type": "other",
+   "authors": "Yuanyuan Tan; Yingxin Jia; Youwen Zhu; Weijia Han; Shijin Wang; Jinming He",
+   "title": "Can Coding-Agent Leaderboards Tell Whether a Harness Advantage Is Model-Specific? An Audit of Terminal-Bench and SWE-bench",
+   "year": 2026,
+   "venue": "arXiv preprint (Agent Evaluation Science Symposium 2026)",
+   "venue_type": "preprint",
    "version": "",
-   "doi": "",
-   "arxiv": "",
+   "doi": "10.48550/arXiv.2612.00693",
+   "arxiv": "2612.00693",
    "openalex": "W7242029918",
-   "landing_url": "",
-   "pdf_url": "",
-   "pdf_url_method": "none",
-   "pdf_url_none_reason": "DOI not found in OpenAlex",
+   "landing_url": "https://arxiv.org/abs/2612.00693",
+   "pdf_url": "https://arxiv.org/pdf/2612.00693",
+   "pdf_url_method": "arxiv",
+   "pdf_url_none_reason": "",
    "license": null,
    "oa_status": null,
    "access": "abstract_only",
