@@ -44,4 +44,4 @@ MVP is US1 (AC04). AC05 and AC06 stay `not evaluated` until their sessions; thei
 
 ## Phase 6: Convergence
 
-- [ ] T010 Record a missing dump as `failed (no dump: generation or reading failed)` distinct from `failed (unreadable dump)` in tools/repo_check/checks/musical_baseline.cpp, with self-test expectations updated, per US1/AC5 (partial)
+- [X] T010 Record a missing dump as `failed (no dump: generation or reading failed)` distinct from `failed (unreadable dump)` in tools/repo_check/checks/musical_baseline.cpp, with self-test expectations updated, per US1/AC5 (partial)
