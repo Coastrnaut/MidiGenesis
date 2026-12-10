@@ -146,7 +146,7 @@ the engines do (`bass_octave`: octave bass on the chord roots; `drums_rock`: a r
 contradict A8. It has not been compiled. R04 compiles it with the pilot briefs (it may become a dev brief, never
 a withheld one).
 
-Checklist item 9 for this example: HOOK (E5 D5 B4, rest, G4 A4 B4) was written by hand for this file. It is a short,
+Checklist item 9 for this example: HOOK (E5 D5 B4, rest, G4 A4 B4) was written for this file by the research session (form AI; corrected 2026-12-09, old text: "was written by hand for this file"). It is a short,
 plain figure (a step and a third down, then two steps up) and imitates no known tune, hook or riff. No search against
 outside melodies was run for it, and the author's tick is not proof. The control is the custodian's overlap audit
 (section 3). Note that the rest splits HOOK into two 3-note runs, shorter than M2's 6-note fingerprint, so for this

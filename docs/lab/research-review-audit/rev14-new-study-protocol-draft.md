@@ -788,8 +788,8 @@ that depend on it are unknown, and unknown counts as not met.
   FluidSynth and SoundFont setup. Each item shows the change request in words.
 - Task, per brief: listen to the base, then the two outputs in random order with neutral labels; say which you
   would keep and edit, and whether you would keep it as is, edit it, or discard it.
-- Blinding: arm order and labels randomized per rater; the answer key stays with the custodian, outside the
-  listening folder.
+- Blinding: arm order and labels randomized per rater; the answer key stays with the engineering lead, outside the
+  listening folder (2026-12-09: design rev c, NS-10-7; old text: "stays with the custodian").
 - Analysis: share preferring S, with exact binomial CIs per rater and over raters (rater as a cluster). The
   owner's ratings are reported separately. No test claim; the results are exploratory, whatever n is reached.
 - Listening results never enter P, E or the primary family.
@@ -883,8 +883,9 @@ study key and an LM Studio terms review before the paid pilot (PM with the owner
 choices may be published (default: aggregates only; with O07); O07; O08; C01 (strong or weaker R2 key case); C15
 (anonymisation of the owner's handle).
 
-Still open (rev 2026-12-09f): O03 and O10 (reopened by the O03 rejection; see the brief-source options, owner
-questions Q1-Q3), O06-O09, O12, O16 and O17. O02 and O11 are decided. Earlier (rev 2026-12-09e): O02, O03, O06-O12,
+Still open (2026-12-09, after O18 "Exploratory, dev briefs"): O06-O09, O12, O16 and O17. O03 and O10 are dropped as
+moot (study400-readiness.md rows O03, O10). Old text (rev 2026-12-09f): "O03 and O10 (reopened by the O03 rejection;
+see the brief-source options, owner questions Q1-Q3), O06-O09, O12, O16 and O17". O02 and O11 are decided. Earlier (rev 2026-12-09e): O02, O03, O06-O12,
 O16 and O17.
 
 Earlier still open (rev 2026-12-09e; O15 removed: decided by the owner's doc-cut answer "Accept all recommended", Q6, 523bef346: the protocol is its own frozen file): O02, O03, O06-O12, O16 and O17. Earlier (rev 2026-12-09d): O02, O03, O06-O12 and O15-O17. O10 (custodian
