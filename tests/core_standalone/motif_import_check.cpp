@@ -72,16 +72,17 @@ int us1(const std::string& dir, bool write) {
     Composition c = std::move(imported).take();
     const Track* lead = byName(c, "Lead");
     CHECK(lead && byName(c, "Bass"));
+    const StableId leadId = lead->id;  // `lead` is not used after tracks are added
     for (int b = 0; b < 8; ++b) {  // the person states the harmony over the imported idea
         ChordEvent ch; ch.start = b * kBar; ch.duration = kBar; ch.symbol = "C"; ch.root = 0; ch.pitchClasses = {0, 4, 7};
         c.chords.push_back(ch);
     }
     c.sections = {{"a", "verse", 0, 8, 0.5, 0.5, false}};
     // Default voice on an imported song with shared onsets: ambiguous, both voices listed with ranges and counts.
-    auto amb = figureFromNotes(c, {lead->id, 0, 4 * kBar});
+    auto amb = figureFromNotes(c, {leadId, 0, 4 * kBar});
     CHECK(CODE(amb, "motif.selection_ambiguous"));
     CHECK(amb.error().message.find("highest: 71-77 (9 notes); lowest: 64-76 (9 notes)") != std::string::npos);
-    SourceSelection sel{lead->id, 0, 4 * kBar};
+    SourceSelection sel{leadId, 0, 4 * kBar};
     sel.voice = Voice::Highest;
     auto f = figureFromNotes(c, sel);
     CHECK(f.ok() && f.value().figure.notes.size() == 9);
@@ -111,16 +112,17 @@ int us1(const std::string& dir, bool write) {
     AnswerSpec a; a.targetBegin = 4 * kBar; a.semitones = -5; a.low = 48; a.high = 96;
     auto ans = answer(after, f.value(), a);
     CHECK(ans.ok() && ans.value().second.holds);
-    auto placed = placeDevelopment(after, "t1", lead->id, ans.value().first, edit::RegenScope{{lead->id}, 4 * kBar, 8 * kBar}, hookIds);
+    auto placed = placeDevelopment(after, "t1", leadId, ans.value().first, edit::RegenScope{{leadId}, 4 * kBar, 8 * kBar}, hookIds);
     if (!placed) std::fprintf(stderr, "%s: %s\n", placed.error().code.c_str(), placed.error().message.c_str());
     CHECK(placed.ok());
     const Composition out = placed.value().result;
     // Hook exact; no new note outside the scopes (Bass/Drums [0, bar 5), Lead [bar 5, bar 9)).
     for (StableId id : hookIds) {
-        const auto& bn = c.tracks[0].notes;
+        const auto& bn = byName(c, "Lead")->notes;
+        const auto& on = byName(out, "Lead")->notes;
         auto src = std::find_if(bn.begin(), bn.end(), [&](const Note& n) { return n.id == id; });
         CHECK(src != bn.end());
-        CHECK(std::find(out.tracks[0].notes.begin(), out.tracks[0].notes.end(), *src) != out.tracks[0].notes.end());
+        CHECK(std::find(on.begin(), on.end(), *src) != on.end());
     }
     int outside = 0;
     for (const auto& t : out.tracks) {
