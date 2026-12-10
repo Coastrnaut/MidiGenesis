@@ -48,7 +48,7 @@
 
 **Independent test**: `test_real_validation_authz` case `options`.
 
-- [ ] T020 [US3] One option table in `tests/tools/real_validation.cpp` (common names from contracts/cli.md + per-command names); `mgrv::run` refuses unknown names (`real.unknown_option`, exit 2) and repeated names (`real.duplicate_option`, exit 2) before anything else
+- [x] T020 [US3] One option table in `tests/tools/real_validation.cpp` (common names from contracts/cli.md + per-command names); `mgrv::run` refuses unknown names (`real.unknown_option`, exit 2) and repeated names (`real.duplicate_option`, exit 2) before anything else
 - [ ] T021 [US3] Tests: one unknown name per command (8 of 8), `--pin-model` on fullsong, a repeated name; exit 2, 0 counts, no file in out; plus a table-completeness test that every `a.get/num/dbl` name used by a command is in its table row (source scan of `tests/tools/real_validation.cpp` by the test)
 
 ## Phase 7: Polish
@@ -68,3 +68,15 @@ T006, T007, T008 in parallel (one file, separate cases, written before T005 comp
 ## Implementation strategy
 
 MVP = US1 (the dry-run defect, W01). Then US2 + US4 (the safety gate), then US3.
+
+## Progress notes (2026-12-10, agent)
+
+- Targeted tests through the test token on 6cd-built slot: core.auth_record_parse/check, core.consent_policy_table,
+  test_real_validation_authz (7/7: fullsong dry run 0 spy counts, offline 0 windows, planted send exit 3
+  real.dry_run_send, 7 refused records + auth.missing + clock unavailable + valid record reported, options),
+  test_real_song_production, qt.real_song_resume_commits_once: 6/6 passed.
+- T020 is done with one table of every option name (union); per-command rows (e.g. --pin-model refused on fullsong) are
+  still open under T021.
+- Open: T009/T011/T015 (transport_spy and authorization in result.json of every command), T013 (bench/aisong/production
+  dry-run spy assertions), T016 paid-mode cases (over_share, provider mismatch), US4 T017-T019 (provider pin,
+  consent.denied), T021-T024.
