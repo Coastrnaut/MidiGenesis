@@ -1,113 +1,47 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Doc-dependent critical checks to typed data, IA catalogue (MG-1021)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1018-1022-resources` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1021-mg-1021-doc-dependent-critical-checks-move/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+In tools/repo_check/checks/ia_catalogue.cpp: `planFeatures` (prose headings of round4-plan.md) is replaced by
+`round4Features`, which reads `.autonomy/ledger.json` (typed JSON, read only) and returns the ids `MG-n` of the feature
+list with `round4.baseline_count < n <= round5.baseline_count`; a missing or malformed ledger or missing counts adds
+`DEFECT input ledger: ...`. The feature defect becomes `DEFECT feature <id>: moved_by '<v>' is not a Round 4 feature
+recorded in .autonomy/ledger.json`. The `stale_md` rule runs only with a new `--docs-view` option (with `--write-md`
+still re-rendering); without it the check never opens the docs view. New CTest `docs.ia_catalogue_view` (batch
+r6-268.cmake) runs `ia-catalogue --docs-view`. Planted cases: the plant writes a ledger fixture instead of the plan;
+`stale_markdown` uses `--docs-view`; new cases `editorial_plan_reworded`, `editorial_plan_absent`,
+`editorial_view_renamed` (pass, exit 0), `ledger_missing` (DEFECT input ledger) and the field-reason check on
+`feature`. Disposition rows of the two governance tests updated.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (mg_repo_check), CMake registration.
+**Primary Dependencies**: repo_check `Io`, `ux_json` PJ parser.
+**Storage**: reads `.autonomy/ledger.json` (about 10 MB; parse once).
+**Testing**: governance.ia_catalogue, governance.ia_catalogue_negative (self-test, now 38 planted cases),
+docs.ia_catalogue_view (new), governance.r8_dispositions, governance.r6_repo_check_batch_parity (registration list).
+**Constraints**: no product change; the ledger is never written; the real catalogue verdict unchanged.
+**Scale/Scope**: one check file, one batch file, two dispositions rows, a parity record if the batch parity test lists
+registrations.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+Principle V (planted negatives, independent typed oracle), VII (records not rewritten; ledger read only), C++ tooling
+rule: PASS. Post-design: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tools/repo_check/checks/ia_catalogue.cpp          # feature rule from the ledger, --docs-view, planted cases
+tests/repo_check/batches/r6-268.cmake             # docs.ia_catalogue_view registration
+tests/repo_check/parity/r6-268.json               # if the batch parity check needs the new registration
+tests/governance/dispositions.json                # two rows updated
 ```
-
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.

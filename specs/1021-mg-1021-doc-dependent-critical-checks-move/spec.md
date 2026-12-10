@@ -26,9 +26,10 @@ which reviews the disposition table check by check.
 Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
 default.
 
-- Q: Does any ledger feature id count as a valid `moved_by`, or only Round 4 ids? → A: Any feature id recorded in the
-  ledger (the field records which feature moved the item; the old rule accepted any Round 4 plan heading, and every
-  current value is a Round 4 id, so behaviour on the real catalogue is unchanged).
+- Q: Does any ledger feature id count as a valid `moved_by`, or only Round 4 ids? → A: Only Round 4 feature ids, taken
+  from typed ledger data: a feature id `MG-n` in the ledger's feature list with `round4.baseline_count < n <=
+  round5.baseline_count` (today MG-582..MG-611, the same 30 ids the plan headings gave). The existing planted case
+  `feature_round3` (moved_by MG-406, a recorded Round 3 feature) keeps failing.
 - Q: How many rules does the check have for the assertion map? → A: 12 (orphan, owner, duplicate, missing, home,
   group, view_only, help, feature, stale_md, input, reachable); SC-004 counts 12.
 - Q: Does the docs-view test belong in the dispositions table? → A: No; the table holds governance.* tests only and
@@ -50,7 +51,7 @@ the check fails with that item, the field name `moved_by` and the value.
 **Acceptance Scenarios**:
 
 1. **Given** a catalogue item with `moved_by` naming no feature in the ledger, **When** the critical check runs,
-   **Then** it fails with `DEFECT feature <item id>: moved_by 'MG-999' is not a recorded feature (.autonomy/ledger.json)`.
+   **Then** it fails with `DEFECT feature <item id>: moved_by 'MG-999' is not a Round 4 feature recorded in .autonomy/ledger.json`.
 2. **Given** the real catalogue and ledger, **When** the critical check runs, **Then** it passes with 0 orphans and 0
    defects, as before the migration.
 
@@ -99,8 +100,8 @@ registered under the docs class.
 
 ### Functional Requirements
 
-- **FR-001**: The critical check's `feature` rule MUST take the allowed `moved_by` values from the ledger's feature
-  ids (read only), and its defect MUST name the item, the field `moved_by`, the value and the ledger.
+- **FR-001**: The critical check's `feature` rule MUST take the allowed `moved_by` values from the ledger's Round 4
+  feature ids (read only; range from the ledger's round4/round5 baseline counts), and its defect MUST name the item, the field `moved_by`, the value and the ledger.
 - **FR-002**: The critical check MUST NOT read the Round 4 plan or the catalogue's docs view.
 - **FR-003**: The docs-view freshness rule (`stale_md`) MUST run only with a docs-view option, registered as a separate
   test in the docs class (`docs.ia_catalogue_view`), and its `--write-md` behaviour stays.
@@ -114,7 +115,8 @@ registered under the docs class.
 ### Key Entities
 
 - **Assertion map**: per rule: name, input before, input after, class (critical / docs view).
-- **Ledger feature ids**: the `id` of every entry in the ledger's feature list.
+- **Round 4 feature ids**: ids `MG-n` of the ledger's feature list with round4.baseline_count < n <=
+  round5.baseline_count.
 
 ## Success Criteria *(mandatory)*
 
@@ -123,7 +125,8 @@ registered under the docs class.
 - **SC-001**: 1 of 1 structured mutant fails with the field reason.
 - **SC-002**: 3 of 3 editorial changes pass the critical check.
 - **SC-003**: the critical check on the real repository passes with the same item and coverage counts as before.
-- **SC-004**: every rule (12) appears in the assertion map; 0 rules read prose after the change.
+- **SC-004**: every rule (12) appears in the assertion map; 0 critical rules read prose after the change (the docs-view
+  rule reads only the generated view).
 
 ## Assumptions
 
