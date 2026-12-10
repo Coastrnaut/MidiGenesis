@@ -180,7 +180,11 @@ leak cases from MG-1078/1079/1080.
   with the `base_sha256` version label; W omits `scope`.
 - **FR-004**: The builder MUST return `first_request_sha256`, `request_template_sha256` (every slot replaced by the
   empty string; slots as design-gap-routes.md 2.1) and, for S, `scope_stripped_request_sha256`.
-- **FR-005**: T_S and T_W goldens MUST be checked in; T_W = T_S minus its `"scope":""` member byte for byte.
+- **FR-005**: T_S and T_W goldens MUST be checked in. Line 1 of T_W (the blanked first request) equals line 1 of T_S
+  with the bytes `,"scope":""` removed, byte for byte; the repair lines follow line 1: T_S carries the compile-error
+  line and then the lock-refusal line, T_W carries only the compile-error line, byte-equal to T_S's. (Wording note,
+  research rulings 2026-12-10 section 21, a5 item 6a: the earlier "T_W = T_S minus its `"scope":""` member byte for
+  byte" was literally false for the whole template file; no FR or SC id changes.)
 - **FR-006**: Requests MUST be built and stored once per brief before any arm of that brief is dispatched;
   S-nolock sends S's stored bytes; W's `first_request_sha256` must equal S's `scope_stripped_request_sha256`
   (`request_differs`).
