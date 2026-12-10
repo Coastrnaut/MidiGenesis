@@ -20,7 +20,7 @@
 
 ## Phase 4: User Story 2 - additive accents (P2)
 
-- [ ] T005 [US2] Write the accent section: fourteen eighths at velocity 80 over two 7/8 bars -> 104 at the six group starts, 80 elsewhere, onsets/durations unchanged; clamp at 127; off-grid note unchanged; 4/4 map refused (rhythm.meter_mismatch); accent 65 refused (rhythm.bad_accent)
+- [ ] T005 [US2] Write the accent section: fourteen eighths at velocity 80 over two 7/8 bars -> 104 at the six group starts, 80 elsewhere, onsets/durations unchanged; clamp at 127; off-grid note unchanged; 4/4 map refused (rhythm.meter_mismatch); accent 65 and -1 refused (rhythm.bad_accent); input unchanged after each refusal
 - [ ] T006 [US2] Implement applyAdditiveAccents in src/generators/textures/rhythm_guide.cpp
 
 ## Phase 5: Polish
