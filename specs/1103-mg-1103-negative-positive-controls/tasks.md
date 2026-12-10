@@ -74,3 +74,8 @@ MVP: US1 (N1 and N3, SC-001 rows). Then US2, US3.
     scope check (oracle label `theory`) needs the MG-1049 theory step, not wired: it fails by name.
 - Interim targeted run (build/logs/r8-1103-ct1.log): evidence.r8_kit_ctl_boundary and _dev pass (37 checks); n1n3,
   n2n4, p1p2, expect skipped (research fixtures absent).
+- Targeted run after the full Release build (build/logs/r8-1103-build2.log; ctest `^(governance|docs|evidence\.r8_kit_|oracle\.lock)`,
+  build/logs/r8-1103-ct2.log): 460 tests, 10 failed, all on the lead's known-failure list (r6_cli_reference_complete,
+  r6_evidence_build_record, r6_studio_client_catalog, r8_dispositions, r8_loc_census, r8_repo_check_subcommands,
+  r8_module_edges, r8_source_paths, r6_studio_catalog_docs, r6_studio_cli_reference); their output names no
+  controls file (build/logs/r8-1103-ct3.log). Skipped: the four fixture modes and the two host-skip corpus checks.
