@@ -15,6 +15,7 @@
 
 #include "adherence_util.h"
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -403,19 +404,19 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     const KeyEstimate shipped = estimateKey(score, KeyEvidence::NotesAndFinalChord);
     std::string rule = "tonic_and_mode";
     if (pt.key) {
-        const std::string fam = modeFamily(pt.key->scale);
-        bool ok = false;
-        if (fam == "major" || fam == "minor") {
-            ok = realised.key.tonic == pt.key->tonic && modeFamily(realised.key.scale) == fam;
-        } else {
-            rule = "pitch_class_set";
-            const auto want = scaleSet(*pt.key);
-            ok = !want.empty() && want == scaleSet(realised.key);
-        }
-        Json f = fieldJson(true, keyText(*pt.key), keyText(realised.key), ok, tonicDistance(pt.key->tonic, realised.key.tonic), "semitones",
-                           "notes-only realised key equals the plan key (rule)");
+        // MG-1054 (FR-006): the shared notes-only verdict; pass only when met (never on an undefined, tied or
+        // third-poor estimate), modal targets need the tonic too.
+        const KeyVerdict v = keyVerdictNotesOnly(*pt.key, score);
+        rule = v.rule;
+        Json f = fieldJson(true, keyText(*pt.key), keyText(realised.key), v.status == "met", tonicDistance(pt.key->tonic, realised.key.tonic),
+                           "semitones", "notes-only realised key equals the plan key (rule)");
         f["rule"] = Json(rule);
         f["evidence"] = Json("notes_only");
+        f["status"] = Json(v.status);
+        f["reason"] = Json(v.reason);
+        JsonArray tied;
+        for (const auto& k : v.tiedKeys) tied.emplace_back(keyText(k));
+        f["tied_keys"] = Json(std::move(tied));
         svp["key"] = std::move(f);
     } else {
         svp["key"] = notGiven(keyText(realised.key), "semitones", "notes-only realised key equals the plan key (rule)");
@@ -596,4 +597,58 @@ Result<RequestedForm> checkRequestedForm(const AdherenceTargets& brief, const Co
     return out;
 }
 
+// ---------------- MG-1054 notes-only key verdict ----------------
+std::string adherenceKeyText(const KeySignature& k) { return keyText(k); }
+
+KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c) {
+    KeyVerdict v;
+    const std::string fam = modeFamily(target.scale);
+    const bool family = fam == "major" || fam == "minor";
+    v.rule = family ? "tonic_and_mode" : "tonic_and_pitch_class_set";
+    KeyOptions o;
+    o.mode = KeyMode::NotesOnly;
+    const auto est = estimateKeyWith(c, o);  // default options are valid
+    if (!est.ok() || !est.value().defined || !est.value().key) {
+        v.status = "not_estimable";
+        v.reason = est.ok() ? est.value().reason : "empty";
+        return v;
+    }
+    const KeyEstimateResult& r = est.value();
+    v.realised = r.key;
+    v.realisedText = keyText(*r.key);
+    v.score = r.score;
+    v.margin = r.margin;
+    const auto wantSet = scaleSet(target);
+    auto matches = [&](const KeySignature& k) {
+        if (k.tonic != target.tonic) return false;
+        if (family) return modeFamily(k.scale) == fam;
+        return !wantSet.empty() && wantSet == scaleSet(k);
+    };
+    // Third share over the estimate's own weighted histogram (duration; Bass-role notes x bassWeight; pitched roles).
+    std::vector<double> h(12, 0.0);
+    double total = 0.0;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+        const double w = t.role == TrackRole::Bass ? o.bassWeight : 1.0;
+        for (const auto& n : t.notes) h[static_cast<std::size_t>(((n.pitch % 12) + 12) % 12)] += w * static_cast<double>(n.duration);
+    }
+    for (double x : h) total += x;
+    const int tonic = r.key->tonic;
+    v.thirdShare = total > 0 ? (h[static_cast<std::size_t>((tonic + 3) % 12)] + h[static_cast<std::size_t>((tonic + 4) % 12)]) / total : 0.0;
+    if (r.tied) {
+        v.status = "ambiguous";
+        v.reason = "tie";
+        v.tiedKeys = r.tiedKeys;
+        for (const auto& k : r.tiedKeys) v.targetInTie = v.targetInTie || matches(k);
+        return v;
+    }
+    if (v.thirdShare < kKeyThirdShareMin) {
+        v.status = "ambiguous";
+        v.reason = "third_poor";
+        v.realisedText = theory::spellPitchClass(tonic, false) + " undecided";
+        return v;
+    }
+    v.status = matches(*r.key) ? "met" : "violated";
+    return v;
+}
 }  // namespace mg::analysis

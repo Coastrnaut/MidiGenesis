@@ -1,0 +1,71 @@
+# Round 8 F14-F16 (MG-1059, MG-1060, MG-1061, MG-1070, MG-1071): scoped regeneration with locks, crossing notes, stale
+# revision refusal and determinism; proposals, reject and undo; region context; motif development. Included from
+# tests/CMakeLists.txt. Product checks link only mg_core (mg_core_tests); the independent comparison uses the separate
+# oracle program mg_oracle_smf (MG-1037) and hand-written expectations only.
+set(MG_REGEN_SCOPE "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/regen_scope")
+
+# MG-1059: AC01 locks and outside notes exact, planted changes refused with the MG-1054 location text; AC02 collision
+# and clip table; AC03 stale and out-of-scope refusals through compare-and-commit; AC05 determinism, diversity count,
+# stored strategy resolution and atomic refusal.
+mg_test_program(mg_core_tests regen_scope_core_check core_standalone/regen_scope_check.cpp)
+target_link_libraries(regen_scope_core_check PRIVATE mg_core)
+mg_apply_flags(regen_scope_core_check)
+add_test(NAME core.regen_scope_standalone COMMAND mg_core_tests regen_scope_core_check)
+set_tests_properties(core.regen_scope_standalone PROPERTIES PASS_REGULAR_EXPRESSION "regen_scope_check: OK")
+# MG-1059 FR-014: the exported base, result and planted files read by the oracle and compared with boundary_golden.txt.
+add_test(NAME core.regen_scope_oracle COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DGOLDEN=${MG_REGEN_SCOPE}/boundary_golden.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/regen_scope_oracle"
+    -P "${MG_REGEN_SCOPE}/RegenScopeOracle.cmake")
+set_tests_properties(core.regen_scope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "regen scope oracle: OK" TIMEOUT 300)
+
+# MG-1060: US1 audition and reject write nothing (also across a reopen), US2 accept, undo and redo exact, stale and
+# out-of-scope refusals, US3 the imported hook with study eligibility. "--write DIR" writes hook.mid and out.mid.
+mg_test_program(mg_core_tests regen_undo_core_check core_standalone/regen_undo_check.cpp)
+target_link_libraries(regen_undo_core_check PRIVATE mg_core)
+mg_apply_flags(regen_undo_core_check)
+add_test(NAME core.regen_undo_standalone COMMAND mg_core_tests regen_undo_core_check)
+set_tests_properties(core.regen_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "regen_undo_check: OK")
+# MG-1060 FR-007/FR-010: hook.mid and out.mid read only by the oracle, compared with the hand-written hook_golden.txt.
+add_test(NAME core.regen_import_oracle COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DGOLDEN=${MG_REGEN_SCOPE}/hook_golden.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/regen_import_oracle"
+    -P "${MG_REGEN_SCOPE}/RegenImportOracle.cmake")
+set_tests_properties(core.regen_import_oracle PROPERTIES PASS_REGULAR_EXPRESSION "regen import oracle: OK" TIMEOUT 300)
+
+# MG-1061: region context (read-only windows), the context arm's pickup and final-beat rules against hand tick tables,
+# the harmonic and rhythm join diagnostic on hand-made results, unavailable sides with the declared fallback, parity.
+mg_test_program(mg_core_tests region_context_core_check core_standalone/region_context_check.cpp)
+target_link_libraries(region_context_core_check PRIVATE mg_core)
+mg_apply_flags(region_context_core_check)
+add_test(NAME core.region_context_standalone COMMAND mg_core_tests region_context_core_check)
+set_tests_properties(core.region_context_standalone PROPERTIES PASS_REGULAR_EXPRESSION "region_context_check: OK")
+
+# MG-1070: motif identity from actual notes: answers, rhythm relations and endings against the hand-written tables in
+# core_standalone/motif_develop, landing as an MG-1054 finding, placement through the MG-1059 proposal path.
+mg_test_program(mg_core_tests motif_develop_core_check core_standalone/motif_develop_check.cpp)
+target_link_libraries(motif_develop_core_check PRIVATE mg_core)
+mg_apply_flags(motif_develop_core_check)
+add_test(NAME core.motif_develop_standalone COMMAND mg_core_tests motif_develop_core_check "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_develop")
+set_tests_properties(core.motif_develop_standalone PROPERTIES PASS_REGULAR_EXPRESSION "motif_develop_check: OK")
+
+# MG-1071 US5: the optional development fold diagnostic of the MGL compiler.
+mg_test_program(mg_core_tests mgl_fold_core_check core_standalone/mgl_fold_check.cpp)
+target_link_libraries(mgl_fold_core_check PRIVATE mg_core)
+mg_apply_flags(mgl_fold_core_check)
+add_test(NAME core.mgl_fold_standalone COMMAND mg_core_tests mgl_fold_core_check)
+set_tests_properties(core.mgl_fold_standalone PROPERTIES PASS_REGULAR_EXPRESSION "mgl_fold_check: OK")
+
+# MG-1071 US1-US3: imported motif selection, development around a protected imported hook, landing conflicts, cancel,
+# and the blind audition pair; the imported-hook comparison is read only through the independent SMF oracle.
+mg_test_program(mg_core_tests motif_import_core_check core_standalone/motif_import_check.cpp)
+target_link_libraries(motif_import_core_check PRIVATE mg_core)
+mg_apply_flags(motif_import_core_check)
+add_test(NAME core.motif_import_standalone COMMAND mg_core_tests motif_import_core_check "${CMAKE_CURRENT_BINARY_DIR}/motif_import_work")
+set_tests_properties(core.motif_import_standalone PROPERTIES PASS_REGULAR_EXPRESSION "motif_import_check: OK")
+add_test(NAME core.motif_import_oracle COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DGOLDEN=${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_import/hook_golden.txt"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/motif_import_oracle"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/core_standalone/motif_import/MotifImportOracle.cmake")
+set_tests_properties(core.motif_import_oracle PROPERTIES PASS_REGULAR_EXPRESSION "motif import oracle: OK" TIMEOUT 300)

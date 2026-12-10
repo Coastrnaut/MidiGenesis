@@ -1,0 +1,10 @@
+# MG-1037 S6 G14 output encoding: running status and 0x90 velocity-0 offs. T1 bytes verbatim from S6.
+4D 54 68 64 00 00 00 06 00 01 00 02 01 E0
+4D 54 72 6B 00 00 00 21                                     # T0 conductor (as B8, end of track at 1920), length 33
+00 FF 03 09 43 6F 6E 64 75 63 74 6F 72                      # t0 name "Conductor"
+00 FF 51 03 07 A1 20                                        # t0 tempo 500000
+00 FF 58 04 04 02 18 08                                     # t0 time signature 4/4
+8F 00 FF 2F 00                                              # t1920 end of track
+4D 54 72 6B 00 00 00 26                                     # T1, length 38
+00 FF 03 05 50 69 61 6E 6F | 00 C0 00 | 00 90 40 64 | 64 40 5A | 64 40 00 | 64 40 00 | 81 34 43 64 |
+83 60 43 00 | 87 40 FF 2F 00

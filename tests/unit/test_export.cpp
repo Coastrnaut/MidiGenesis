@@ -153,6 +153,7 @@ private slots:
         // partial failure must not overwrite an existing bundle
         auto before = readText(b.value().directory + "/manifest.json").value();
         BundleOptions failing = opt; failing.failAfterFile = "chord_progression.json";
+        failing.replace = true;  // MG-1041: a replace that fails while staging leaves the old bundle unchanged
         auto c2 = c; c2.title = "Changed";
         QVERIFY(!exportBundle(c2, &r, dir.path().toStdString(), "Composition_0001", failing).ok());
         QCOMPARE(readText(b.value().directory + "/manifest.json").value(), before);

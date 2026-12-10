@@ -73,6 +73,12 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r7/validity_sets/validity_sets.cmake")
 
 # MG-837 (R6-261): mg_ledger round trip, validate differential and harness negative tests.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
+# MG-1038 (Round 8 F11-2): product SMF writer/reader against the independent oracle (export.smf_contract).
+include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
+# MG-1041 (Round 8 F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
+include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
+# MG-1059..1071 (Round 8 F14-F16): scoped regeneration, proposals and undo, region context, motif development.
+include("${CMAKE_CURRENT_SOURCE_DIR}/regen_scope.cmake")
 # MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
 include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 
@@ -171,6 +177,14 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/round5_handoff.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/round5_register_planner.cmake")
 # Research mismatch items 11a and 12: brief adherence and the full-song revision loop as product routes.
 include("${CMAKE_CURRENT_SOURCE_DIR}/brief_adherence.cmake")
+# MG-1054: finding record and actual-event checks (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/findings.cmake")
+# MG-1056: hook candidates and their checks (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/hook_checks.cmake")
+# MG-1057: finding repair refused inside protected scope (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/findings_repair.cmake")
+# MG-1055: inspector findings (Qt-free).
+include("${CMAKE_CURRENT_SOURCE_DIR}/inspector_findings.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/revision_route.cmake")
 
 # Round 3 candidate comparison feedback (MG-502..MG-506): Qt-free checks in every preset.

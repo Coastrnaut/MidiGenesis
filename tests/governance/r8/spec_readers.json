@@ -35,6 +35,11 @@
       "reason": "MG-1035 reads the MG-978 E07 mutation case list specs/978-.../evidence/test_e07.mutation-cases.txt from the active tree (governance.r8_e07_mutation_groups)"
     },
     {
+      "path": "tests/governance/r8/docs_spec_absence.cmake",
+      "class": "fixture",
+      "reason": "MG-1053 disposable-repository fixture: plants and retires specs/001-x in a git repo under the build tree"
+    },
+    {
       "path": "tests/ledger_cpp/bind_diff.cmake",
       "class": "fixture",
       "reason": "bind expected-output cases plant specs/ folders in a scratch tree"
@@ -165,6 +170,11 @@
       "reason": "reads the MG-215 spec and amendment under specs/215-... from the active tree"
     },
     {
+      "path": "tools/repo_check/checks/docs_count.cpp",
+      "class": "operational",
+      "reason": "MG-1053 docs-count: --require-no-specs refuses any file under specs/ (spec absence after X06)"
+    },
+    {
       "path": "tools/repo_check/checks/freeze_pass.cpp",
       "class": "fixture",
       "reason": "self-test plants specs/769-x/tasks.md; the live run reads the spec_path from the ledger"
@@ -193,6 +203,11 @@
       "path": "tools/repo_check/checks/prompt_kit_ab.cpp",
       "class": "operational",
       "reason": "reads the MG-625 A/B protocol contract under specs/625-... from the active tree"
+    },
+    {
+      "path": "tools/repo_check/checks/read_trace.cpp",
+      "class": "operational",
+      "reason": "MG-1006 read-trace check classifies recorded file reads under docs/ and specs/ by prefix and plants a specs/ path in its self-test tree"
     },
     {
       "path": "tools/repo_check/checks/retired_checks.cpp",

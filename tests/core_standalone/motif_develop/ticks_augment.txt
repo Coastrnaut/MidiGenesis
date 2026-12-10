@@ -1,0 +1,5 @@
+# MG-1070 US2: half-bar phrase 60 62 64 65 (four 240-tick notes) in a one-bar span (1920), augmentation 3/2 fits.
+0 360 60
+360 360 62
+720 360 64
+1080 360 65

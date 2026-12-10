@@ -147,6 +147,7 @@
         "r6_energy_velocity_export.cmake",
         "r6_export_report_every_path.cmake",
         "r6_lab_arm_key_report.cmake",
+        "r6_lab_arm_minor_mode.cmake",
         "r6_metric_cards_results.cmake",
         "r6_param_integrity.cmake",
         "r6_studio_adherence.cmake",
@@ -231,7 +232,10 @@
         "evidence_slim.cmake",
         "no_duplicate_checks_test.cmake",
         "experiment_scripts_test.cmake",
-        "cli_reference_check.cmake"
+        "cli_reference_check.cmake",
+        "regenscopeoracle.cmake",
+        "regenimportoracle.cmake",
+        "motifimportoracle.cmake"
       ],
       "reason": "The script prints its pass line as its last message, after every step; a failing step either stops it with message(FATAL_ERROR) (directly or through its included helper file) or is counted so that the pass line is not printed, so no pass line follows a failure."
     },
