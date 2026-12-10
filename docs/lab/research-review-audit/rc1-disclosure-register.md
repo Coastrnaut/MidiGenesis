@@ -1167,7 +1167,7 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
       changes go with the post-run manuscript pass (b7).
 
 
-### Addendum 2026-12-10, part B continued: post-RC1 exploratory studies (items 43-54)
+### Addendum 2026-12-10, part B continued: post-RC1 exploratory studies (items 43-57)
 
 None of these lines is an RC1 entry or evidence of record. Each is labelled exploratory and never pooled with RC1.
 
@@ -1420,6 +1420,57 @@ None of these lines is an RC1 entry or evidence of record. Each is labelled expl
     - **Status:** closed. The lead's dated deviation note (new driver sha, the split, rulings §52) is a precondition of
       the first RR send under §52, not a register open item.
 
+55. **A second agent glimpse: cells.jsonl `status` values and a role-result token.**
+    - **What happened:** while collecting process fields for the block tallies, a research agent (b62) tallied the
+      cells.jsonl `"status"` values in six paid folders (R1-B2B4, its seg1 copy, R2-A-low, R2-A-high-n6, R2-A-high,
+      R5-D2). It also saw the "S2 truncated/failed role results" token on aisong end lines. Neither the counts nor the
+      token were recorded or used, and the research lead has not seen them. cells.jsonl `"status"` is not a process
+      field.
+    - **Disclosure line:** "While collecting process fields, a research agent tallied the per-cell status values of six
+      paid folders and saw a role-result token on song end lines; neither was recorded or used, and the research lead
+      has not seen them."
+    - **When:** ruling 12:06 EST (1eb1ad657), 2026-12-10.
+    - **Effect on evidence:** none. No rule changed after it.
+    - **Ruling:** rulings §65 (glimpse); alongside rulings §53 (item 54 (b)).
+    - **Status:** closed. Briefs now exclude cells.jsonl `status` and any role-result token, beside `result` and
+      `result_outcome`.
+
+56. **Silent offline fallback after a truncated role answer.**
+    - **What happened:** at 3190b5597, role.cpp:422 refuses a reply that stopped at max_tokens. The specialist then
+      falls back to the offline generator without saying so (specialist_util.cpp:161-163), and the song still ends
+      rc 0. A song recorded as model-written can therefore contain offline-generated parts, and no field records which.
+      This applies to RC1's paid lines (RP-031, R-1..R-6) as well as the post-RC1 lines; it is filed here in sequence.
+    - **Disclosure line:** "When a role answer was cut at the token limit, the product silently used its offline
+      generator for that part, so songs recorded as model-written may contain offline parts. Each line reports its
+      count of truncated role answers beside its result."
+    - **When:** lead fact and ruling 12:14 EST (6a715d265), 2026-12-10.
+    - **Effect on evidence:** measurement limit for every paid line that counts or scores model output (RP-031,
+      R-1..R-6, the MIDI lane, T1/T1b/T2, RR, O). No result is reclassified now. At T6 each line reports its count of
+      truncated role answers as a process field, with "includes offline fallback parts where roles were truncated"
+      (see item 10 for the RC1 truncation records).
+    - **Ruling:** rulings §70.
+    - **Status:** open. Per-line counts at T6; the per-role fallback count and an "all roles model-written" flag are
+      needed before the 400 USD study (b70 part 4 §5); the silent fallback goes to engineering as a product defect.
+
+57. **E44 not_run of record; owner-approved analysis-only rerun.**
+    - **What happened:** E44 (an RC1 offline census entry, filed here in sequence) ended with runner exit 7, not_run,
+      analysis_error (operator.log 12:11:51). The 491 recorded matrix calls and the gate (seq 492) exited 0. `entry
+      analyze` (seq 493) hit the runner's 900 s bound under load, with the M6b paid line and 6 Round 8 agents running.
+      Research recommended an analysis-only rerun on the recorded calls, as for E32-r3 (deviation item 46). Owner,
+      research session, about 12:13 EST, verbatim: "Yes, rerun it (Recommended)".
+    - **Disclosure line:** "E44 is not_run of record: its analysis step timed out at the 900 s bound under load. An
+      analysis-only rerun on the recorded calls, with the identical command and bound, was approved by the owner and
+      is reported beside the not_run, never in its place."
+    - **When:** not_run 12:11:51 EST; ruling 12:13 EST (8f87d42c1); owner approval about 12:13 EST (ee18fa352, time
+      corrected in 74fb36f0c), 2026-12-10.
+    - **Effect on evidence:** E44 stays not_run of record. It is not one of the 17 primaries, so no Holm term changes.
+      The rerun uses the frozen 3190b5597 mg_evidence (copied out, hash-checked), the identical registered command and
+      900 s bound, a new folder `E44-r2-analysis`, no studio call and no spend, at a low-load moment and never inside
+      the quiet window. A second timeout is reported as is; no longer bound is tried without a new ruling.
+    - **Ruling:** rulings §69 and its owner-approval line.
+    - **Status:** open. The rerun waits for the lead's deviation item with the owner's words and research GO on the
+      exact command line.
+
 
 ### Still open after this addendum (2026-12-10, about 12:05 EST)
 
@@ -1441,6 +1492,10 @@ New:
 9. MG-1129 (post-run sweep): relabel method 8, add method 10 with the §36 goldens, replace the Round 8 oracle
    goldens, fix the inherited labels and scripts/experiments/README.md:153; the 400 USD study's oracle row stays
    blocked until then (item 35).
+10. Silent offline fallback after truncated role answers (item 56, rulings §70): per-line truncated-role counts are
+    reported beside each paid line's result at T6; MG-1141 lands before the 400 USD study.
+11. E44 analysis-only rerun (item 57, rulings §69, §71): deviation item 49 with the owner's words, then the run and
+    its report beside the frozen not_run.
 
 Tracked as Round 8 backlog, not counted here: the `auto log` album-run product id and the new E31 entry id, the
 e31.cpp `meanOr0` fix (item 42), the e057 long-path test failure (item 51), and MG-1128 (item 46).
@@ -1450,5 +1505,6 @@ Closed by this merge: b8 open 5 (E04 part) and 6 (O-min choice); b32's new items
 §42); the T1 re-report (item 43); the O-min base-build condition (item 51, §47); and new open 8, the BS.1770 method check
 (rulings §50, agents-1210b/b43; the source-register entries are applied with the listening tool's MG id).
 
-**Count:** items 7-54 (48 items: Part A 26, items 7-24 and 35-42; Part B 22, items 25-34 and 43-54). Open: 8 (6
-carried from b8, 2 new; open 8 closed by §50).
+**Count:** items 7-57 (51 items: Part A 26, items 7-24 and 35-42; Part B 25, items 25-34 and 43-57; items 56 and
+57 also concern RC1 entries and are filed in Part B in sequence). Open: 10 (6 carried from b8, 4 new: 7, 9, 10, 11; open 8 closed by
+§50).

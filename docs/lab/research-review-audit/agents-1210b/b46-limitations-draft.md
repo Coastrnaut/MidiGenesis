@@ -1,5 +1,14 @@
 # B46: consolidated Limitations draft for the manuscript (RC1 and post-RC1)
 
+**Revision 1, 2026-12-10 (EST), doc-only research agent.** Brought current with rulings §50, §53, §56, §57, §62, §64,
+§65, §66, §67, §68 and b70 part 4. Added items 31-39 in a new group, "Added in revision 1". Marked items 10, 15, 18, 24
+and 30 as updated or superseded in part, with a pointer to the new item; their original text is kept. Section 3 counts
+are updated. Still outcome-blind: §55 (the T2 result) was not read, and no value from it, from a glimpse or from any
+result file appears here.
+
+**Revision 2, 2026-12-10 (EST), same agent.** Item 37 now states E44's not_run of record and the owner-approved
+analysis-only rerun (§69). Added item 40, the silent offline fallback after a truncated role answer (§70). Total 40.
+
 Doc-only research agent, 2026-12-10 (EST). Draft for the research lead. Nothing was built, run, sent or committed, and
 no existing file was edited. No sealed-set path was opened, listed or searched.
 **Outcome-blind.** This draft states no RC1 outcome, adherence value, rank, interval or count derived from results. It
@@ -86,7 +95,9 @@ symbolic metric used in RC1.
 10. **One General MIDI render.** Listening excerpts are rendered with FluidSynth and one SoundFont (FluidR3_GM). The
     renderer is an untested confound for symbolic music. Levels are matched by RMS, not by BS.1770 loudness; LUFS is a
     logged guard only until the method is checked against the standard.
-    <!-- source: rulings §34 (listening packet defaults), §44; b25 "Gaps found" and (1) RMS row -->
+    **[Updated in revision 1: §50 found the loudness method matches BS.1770-5 Annex 1, and §67 makes a 0.1 LU match to
+    reference values part of the packet tool's acceptance. The renderer confound stands. See item 34 for the build.]**
+    <!-- source: rulings §34 (listening packet defaults), §44; b25 "Gaps found" and (1) RMS row; rev 1: §50, §67 -->
 11. **One listener.** The only listening is one blind session by the system's owner, who built the system and knew two
     builds were compared. It reports counts only, with no test, and 45 s excerpts do not test form, endings or
     whole-song structure. It is not evidence about listeners in general. **[after T6: whether the session ran, and its
@@ -114,7 +125,9 @@ symbolic metric used in RC1.
     result, and a later rerun would be exploratory. E31's primary, its link-based secondaries, A's order percentile and
     the diversity check have no source on the frozen build, so claim C18 is not evaluated in RC1. **[after T6: the
     final list of not_run entries, including any quiet-window failure and E15 attempt 4.]**
-    <!-- source: manuscript.md :913-915, :924-927; rulings §25, §29 (status only), §37, §42, §46, §49; b38 §0, §3 -->
+    **[Updated in revision 1: §53 K5 scopes "not evaluated in RC1" to C18-R2 and the E31 B vs C contrast; C18-R4 keeps
+    E32 as its route, at p = 1 from the frozen not_run (§68.1). E44's halt is item 37.]**
+    <!-- source: manuscript.md :913-915, :924-927; rulings §25, §29 (status only), §37, §42, §46, §49; b38 §0, §3; rev 1: §53, §68 -->
 16. **No-source cells are not zeros.** E31's summary writes 0 for an arm with no values (`meanOr0`). We report those
     cells as "no source", from the per-cell nulls, never as 0 or "no effect".
     <!-- source: rulings §46; b38 §0 code fact -->
@@ -128,6 +141,8 @@ symbolic metric used in RC1.
     govern were read: the arm C cell rule for route failures, the attempt and refusal rules (G1-G5), the T2 field map
     and the corrected reduced-cap rule. Two exposures are disclosed: one agent's screen showed one stage-2 cell's
     metric fields, unrecorded, and T2's per-attempt commit counts were read while T2 ran; no rule changed after either.
+    **[Superseded in part by revision 1: "two exposures" is no longer the full list. Two more agent glimpses are
+    item 32.]**
     <!-- source: rulings §20 (outcome-blindness), §20.6, §34, §35, §38 (§35 note), §41; b37 items 14, 45, 46 -->
 19. **Intention to treat and missingness.** A refused or failed plan counts as 0 in arm C. A provider refusal before
     any answer is missing data, with a sensitivity row that counts it as 0. Arm C vs B per protocol is not estimable,
@@ -159,6 +174,8 @@ symbolic metric used in RC1.
 24. **Booked cost differs from billed cost.** The spend ledger books worst cases, and the key ring and the share book
     failed results differently. We report billed cost from the wire logs, with booked-not-billed amounts beside it.
     Ring spend alone understates billing.
+    **[Superseded in part by revision 1: part of the shares-minus-ring difference is explained and part is not; see
+    item 35.]**
     <!-- source: rulings §20.5, §31 (c), §34 G5, §45 (cost) -->
 25. **Lost or overwritten attempts and false stops.** Earlier R-5 D1 rank attempts wrote the same folders as the final
     run and were overwritten. R-3 had one 39 s false stop, and T2 one false stop with nothing sent; both came from
@@ -184,7 +201,78 @@ symbolic metric used in RC1.
 30. **Later lines are outcome-informed.** T1b, T2, RR, O, O-min, plan16k and any E32 rerun were designed or changed
     after earlier results were known. They are exploratory pilots for design input, not evidence for the paper's
     claims.
+    **[Updated in revision 1: T2's stop at 6 of 24 blocks is item 31; lane O's overlap with the frozen lines is item
+    33.]**
     <!-- source: rulings §25 (ii), §27, §39, §42; b40 §4 header "exploratory, not evidence" -->
+
+**Added in revision 1 (rulings §50-§68, b70 part 4)**
+
+31. **T2 closed at 6 of 24 blocks.** The launch command set blocks 1-6, so 24 of the 96 planned rows ran. No cap,
+    time stop or alarm cut it short. The range was set before any T2 result existed, but research read the 6-block
+    result before it learned the range was short, after a "complete" report. Blocks 7-24 are not run, because adding
+    them now would follow the result. T2 is reported as "24 of 96 planned rows; the block range was set at launch",
+    with this order of events disclosed. Its power is well below the protocol's plan.
+    <!-- source: rulings §56 (fact, ruling, lesson); §55 cited by number only, not read -->
+32. **Two more agent glimpses.** Two doc-only agents saw outcome fields while collecting process fields: one displayed
+    the `result_outcome` field of six registered entries, and another tallied cells.jsonl `status` values in six paid
+    folders and saw a role-result token. The values were not recorded or used, and the research lead has not seen
+    them. The six entries had their analysis frozen before they ran, so no rule could follow from the first glimpse.
+    Briefs now exclude these fields. Both are in the disclosure register. We cannot prove that no later wording choice
+    was touched by them; we can show that no registered rule changed after them.
+    <!-- source: rulings §53 (agent glimpse), §65 (glimpse, register item 55) -->
+33. **Lane O ran beside the frozen lines.** By the owner's choice, the exploratory O line ran in parallel with the
+    frozen paid lines, on its own run lock, key 5 only, under a joint credit gate, and never inside the quiet window.
+    The two lanes competed for the same host, network and provider. Timing, provider errors and retries in either lane
+    may reflect that load. Each O row logs the other lane's line, so the overlap is known per row, but its effect is
+    not measured. This is a disclosed limit, not a deviation.
+    <!-- source: rulings §63 (conditions), §64 -->
+34. **The listening packet uses a Round 8 build.** The packet tool (render, blinding, loudness) does not exist on the
+    frozen build or on main. It is a new Round 8 id built on a Round 8 branch, and the packet is made from a
+    hash-pinned copy of that build, labelled "exploratory listening; round8 build, not main". The songs themselves come
+    from the frozen and later lines; only the packaging and render path are newer. The listening session cannot start
+    until that tool passes its own tests. **[after T6: the build's commit and manifest sha256, and whether the session
+    ran.]**
+    <!-- source: rulings §66 G1, §67 -->
+35. **An unreconciled spend gap.** The research, engineering and reserve shares exceed the key-ring total by about
+    12.57 USD. About 4.20 of that is T2's 22 zero-token key-2 credit refusals, booked in the reserve share but never
+    billed. About 6.40 USD is still unexplained. It is reported as "unreconciled, under review", never as zero, until
+    the lead's per-send list closes it. Cost statements carry this gap. **[after T6: the per-send reconciliation.]**
+    <!-- source: rulings §62 (shares minus ring) -->
+36. **Route failures are classified by a rule.** A provider error after a plan was proposed (for example HTTP 503) is
+    a route failure, not a plan refusal. It is not resent and is not counted as a failed plan in the refusal tally. In
+    arm C it follows the §20.6 cell rule. Results depend on this classification, and a different rule would move cells
+    between the failed and route-failure counts.
+    <!-- source: rulings §65 (R-3 P010), §20.6 -->
+37. **E44 is not_run of record.** Its recorded calls and gate finished, but the analysis step hit the runner's 900 s
+    bound under load, with a paid MIDI line and Round 8 agents running. The not_run stands. The owner approved an
+    analysis-only rerun on the recorded calls, with the identical command and the identical 900 s bound, at a low-load
+    moment and outside the quiet window. It is reported beside the not_run, never in its place. If it times out
+    again, that is reported as is. E44 is a census entry, not a primary, so no Holm term changes. **[after T6: the
+    rerun's status.]**
+    <!-- source: rulings §69 (fact, terms, owner approval ~12:13 EST); §68.5; rulings §53 (T6 snapshot) -->
+38. **The follow-up study was redesigned.** The planned 400 USD study first used the share of eight-bar windows
+    accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm also calls,
+    so it partly measures compliance with the grader. Research's review proposes a binary endpoint instead: a complete
+    song that passes an independent oracle on the exported MIDI, under one equal resource ceiling for all arms. This is
+    research's position, not yet an owner decision. RC1 and the earlier pilots used the older, grader-based framing and
+    cannot answer the owner's complete-song question.
+    <!-- source: b70 part 4 §1 (verdict on (a)), §2, §5; b70-r4-research-input.md -->
+39. **What "tools" means depends on a flag.** In the frozen code the harness song readers and the draft check are
+    offered only with `--rich-tools yes`. With `--rich-tools no`, the tool arm gets only the three `evaluate_*`
+    critique tools, which return metric values and overlap with the guards. The tool set named in the earlier study
+    drafts does not exist under the flag they froze. Any statement about tool access, in RC1 or the earlier MG-375
+    runs, must name the flag and the offered list; the exact list for the 2026-12-02 medium run is unverified. No MCP
+    claim is made for these in-process tools.
+    <!-- source: b70 part 4 §6.3 (rv:2029, 2041-2044; fsw:396; durable_critique.cpp:428-447); midi-tooluse-evidence.md :36-39; b70 part 5-7-8-9-11 D2 -->
+40. **Songs called model-written may hold offline parts.** When a role answer stops at the token limit, the product
+    refuses it and the specialist falls back to the offline generator without saying so. The song still ends with
+    rc 0, and no field records which parts came from the fallback. This is a measurement limit for every paid line
+    that counts or scores model output: RP-031, R-1..R-6, the MIDI lane, T1, T1b, T2, RR and O. Where a role answer
+    was truncated, the song is not known to be fully model-written. No result is reclassified. At T6 each line
+    reports its count of truncated role answers beside its result, with the words "includes offline fallback parts
+    where roles were truncated". The silent fallback also breaks the product's own no-silent-fallback rule.
+    **[after T6: per-line truncated-role counts.]**
+    <!-- source: rulings §70 (role.cpp:422; specialist_util.cpp:161-163 at 3190b5597); disclosure register item 56 -->
 
 ## 3. Counts
 
@@ -195,9 +283,12 @@ symbolic metric used in RC1.
 | Analysis | 7 (13-19) | 1 (15) |
 | Process | 7 (20-26) | 3 (20, 22, 23) |
 | External validity | 4 (27-30) | 1 (27) |
-| **Total** | **30** | **6** |
+| Added in revision 1 (and 2) | 10 (31-40) | 4 (34, 35, 37, 40) |
+| **Total** | **40** | **10** |
 
-Plus two consistency edits outside Section 8, both [after T6] (section 1).
+Plus two consistency edits outside Section 8, both [after T6] (section 1). Revision 1 marks items 10, 15 and 30 as
+updated and items 18 and 24 as superseded in part; none is removed. When the lead places the new items, 31, 32, 35, 36
+and 37 may move into Process or Analysis, and 33 and 34 into Design or Measurement; renumber then.
 
 ## 4. Checks for the research lead before use
 
@@ -207,3 +298,7 @@ Plus two consistency edits outside Section 8, both [after T6] (section 1).
 - Item 28's "twenty MIDI-lane briefs" follows §27 (briefs 1-20) and §34 O-f (40 pairs, 2 seeds); confirm for M0-M4.
 - Nothing here states an RC1 outcome. Keep E32's re-analysis value, T1's interval, E52's cluster count and T2's commit
   counts in their source rulings.
+- Revision 1: item 38 states b70 part 4 as research's position; change it if the owner rules on the 400 USD design.
+  Item 39's "earlier MG-375 runs" relies on midi-tooluse-evidence.md, which marks the exact tool list unverified.
+  Item 37 follows §69 (revision 2); the rerun waits for the lead's deviation item and research GO on the command. The share figures in item 35 (12.57,
+  about 4.20 and about 6.40 USD) are process cost figures from §62, not outcomes.
