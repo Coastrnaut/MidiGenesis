@@ -100,6 +100,9 @@ inline constexpr Tick kMinCollisionRemainder = 30;
 // metadata and every protected note stay byte-identical. MG-1059 FR-005: validates everything first, builds the result
 // on a copy, verifies it (checkScopedResult) and mutates `c` only on success; it never commits a version.
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec);
+// MG-1062b: the same rules with strategies resolved and run from `registry` (internal seam; tests use a local registry).
+// The two-argument form above is this call with gen::GeneratorRegistry::builtin().
+Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, const gen::GeneratorRegistry& registry);
 
 // MG-1059 FR-003/FR-011: verifies `after` against `before` for a regeneration of `scope`: note-locked notes, notes
 // protected by a covering notes-kind region lock or a locked section, notes whose ids are in `extraProtected`, and
