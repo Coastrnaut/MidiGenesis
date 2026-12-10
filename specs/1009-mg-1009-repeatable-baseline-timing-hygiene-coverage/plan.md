@@ -29,7 +29,7 @@ Both commands live in one new source file, `tools/repo_check/checks/timing_summa
 the CMake driver.
 **Storage**: Files only: input manifests, catalog TSV, JUnit XML, mutation map TSV; outputs TSV in `--out DIR`.
 **Testing**: CTest: `governance.r8_timing_summary_selftest`, `governance.r8_coverage_denominator_selftest` (planted
-cases in C++), `governance.r8_baseline_timing_fixture` and `governance.r8_baseline_coverage_fixture` (planted files in
+cases in C++), `governance.r8_baseline_fixture` (planted files in
 `tests/governance/r8/baseline_fixture/`), `governance.r8_baseline_repeatable` (real CLI, five cases, plus planted
 compare negatives).
 **Target Platform**: Windows x64 primary; the code is portable (Linux, macOS development).
