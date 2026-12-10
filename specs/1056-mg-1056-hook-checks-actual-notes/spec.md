@@ -1,131 +1,126 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Hook checks on actual notes (POP-01)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1054-1058-findings` (group G13; spec folder `specs/1056-mg-1056-hook-checks-actual-notes`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1056 (Round 8, handle G3 hooks, group G13, wave 3). Plan entry "MG-1056 — G3 hooks" in
+`docs/lab/engineering/rounds/round8/round8-plan.md`; master plan `round8-master-plan.md` POP-01 "Spark" row and
+R8F13-AC03 (advisory part). Predecessor MG-1054 (finding record and location format). The draft predecessor MG-1068
+(recipes interface) has a later id: this feature does not depend on it, and the later recipe work calls these checks.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Up to three short hooks from the existing engines (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A person starting a pop song asks for a hook. The system offers up to three 2-4 bar candidate hooks made by the
+existing melody and motif engines over the song's key and chords, each with the facts about its actual notes.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: POP-01 is the first step of the pop vertical slice; every later step develops a chosen hook.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: generate candidates with a fixed seed over a fixed 4-bar progression; check count (1..3), bar
+length, determinism (same seed gives the same notes) and that each carries its check results.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** C major, a 4-bar progression C-Am-F-G, a hook length of 2 bars and seed 7, **When** three hooks are
+   requested, **Then** at most three distinct valid candidates are returned, each 2 bars long, each produced by a named
+   existing engine, and the same request gives identical notes.
+2. **Given** a requested count of 0 or above 3, or a length outside 2..4 bars, **Then** the request is refused with a
+   clear error and nothing is generated.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Each hook is checked on its actual notes (Priority: P1)
 
-[Describe this user journey in plain language]
+The person needs to know what each candidate actually does: its pitch span against the declared lead range, its
+phrase length, rhythm, contour, repetition and how many strong-beat notes are chord tones. Non-chord tones are
+reported, never silently moved or rejected.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: hand-written hook fixtures with known values; compare each check's finding with the hand value.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a declared range 60..77 (17 semitones) and a hook with a note at 79, **When** checked, **Then** a hard
+   `hook.bounds` finding locates that note and the candidate is marked invalid.
+2. **Given** the default declared range, **Then** its span is 18 semitones (centred on the lead window, adjustable by
+   the caller) and the result states that the range is declared, not a singability guarantee.
+3. **Given** a hook with 4 strong-beat onsets of which 3 are chord tones, **When** checked, **Then** an advisory
+   `hook.strong_beat_chord_tones` finding reports 3/4 and locates the non-chord-tone note; the candidate stays valid
+   (intentional non-chord tones allowed).
+4. **Given** a hook, **Then** advisory findings report: phrase length in bars and beats, number of onsets and distinct
+   durations (rhythm), pitch span and number of direction changes (contour), and the share of repeated interval cells
+   (repetition), all as measured values without a combined score.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+### User Story 3 - Invalid or identical candidates are rejected, unfamiliar ones are not (Priority: P1)
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** a candidate with no notes, fewer than 3 notes, notes outside its bars, or notes outside the declared
+   range, **Then** it is rejected with the reason (hard finding).
+2. **Given** a candidate whose onset-relative (start, duration, pitch) sequence equals an earlier candidate's, **Then**
+   it is rejected as `hook.identical` naming the earlier candidate; a transposed copy is also identical.
+3. **Given** a valid candidate with large leaps, unusual rhythm or many non-chord tones, **Then** it is not rejected;
+   those facts are only reported (advisory).
+4. **Given** the person keeps one hook or none, **Then** the result records the choice (index or none) and no score
+   or ranking is computed.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- No chord map: the strong-beat chord-tone check reports `not_estimable`; other checks still run.
+- Meter 6/8 or 3/4: strong beats follow the existing strong-beat rule of the engines.
+- Fewer valid candidates than requested after rejection: the result says how many were rejected and why; the system
+  retries at most a fixed number of extra seeds (3) and never loops without bound.
+- Declared range narrower than 12 semitones or invalid (low > high, outside 0..127): refused.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The analysis library MUST offer hook generation: count 1..3, length 2..4 bars, start bar, key, chord
+  map, time map, seed and declared range; candidates come from a fixed ordered list of existing melody/motif engines
+  (one engine per candidate slot, the slot's seed derived deterministically from the request seed).
+- **FR-002**: The declared range defaults to 18 semitones centred in the lead role window and MAY be set by the caller
+  (span 12..36 semitones, inside 0..127); otherwise the request is refused (`hooks.range`).
+- **FR-003**: Each candidate MUST be checked with MG-1054 findings: hard `hook.bounds` (one per note outside the
+  range), hard `hook.length` (a note starting before or ending after the hook's bars, or no note), hard `hook.too_few`
+  (fewer than 3 notes), hard `hook.identical`; advisory `hook.phrase`, `hook.rhythm`, `hook.contour`,
+  `hook.repetition`, `hook.strong_beat_chord_tones`.
+- **FR-004**: Strong-beat chord tones MUST use the engines' existing strong-beat rule and the chord sounding at each
+  onset; non-chord tones are listed and located, never altered.
+- **FR-005**: A candidate is valid exactly when it has no hard finding. Invalid and identical candidates are rejected
+  with reasons; up to 3 extra seeds are tried to fill the requested count; the result reports requested, produced and
+  rejected counts.
+- **FR-006**: No catchiness, quality or combined score is computed or reported; no text claims singability.
+- **FR-007**: The keep decision (one candidate index or none) is recorded on the result without changing candidates.
+- **FR-008**: Generation and checks are deterministic, offline and Qt-free; the results serialise to JSON
+  (`midigenesis.hooks/1`) byte-identically across runs.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Hook request**: count, bars, start bar, key, chords, time map, seed, declared range.
+- **Hook candidate**: notes, engine id, seed, findings, valid flag, rejection reason.
+- **Hook set**: requested/produced/rejected counts, candidates, kept index or none.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: On the hand fixtures every check value equals the hand value (bounds, length, onsets, distinct
+  durations, span, direction changes, repeated-cell share, strong-beat chord-tone count) in 100% of cases.
+- **SC-002**: Invalid fixtures (empty, 2 notes, out of bars, out of range, identical, transposed identical) are all
+  rejected; the unusual-but-valid fixture is kept (0 false rejections).
+- **SC-003**: Two generations with the same request give byte-identical results; the generated set has at most 3
+  candidates, each within its bars and range.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- The engine list is the existing phrase and motif strategies of the generator registry with chord snap off, so the
+  check, not the engine, reports chord tones.
+- "Audition over comparable backing" is a studio flow outside this feature; this feature provides the checked
+  candidates and records the keep decision.
+- Repeated interval cells: consecutive pairs of successive pitch intervals; share = repeated cells / all cells.
