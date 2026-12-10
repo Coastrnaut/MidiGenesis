@@ -12,6 +12,9 @@ Expected: `python census: OK (...)` with a `FAMILY_D` count line per kind, and `
   helpers with no starting test (confirm caller; may retire with MG-1085). Ids are placeholders for the lead.
 - Open item (US3, OD-R8-15): 34 historical-parity files started by the research.r7_equiv_* tests need audit
   DISPOSITION rows before their tier move; no tier or registration change here.
+  Closed 2026-12-10 by research's ruling (rulings section 21, a7 item 5): the rows are in
+  `tests/governance/r8/family_d_audit.tsv` (24 migrate, 8 keep-then-migrate, 2 keep), checked by the census (FR-007);
+  expected output adds `AUDIT migrate 24`, `AUDIT keep-then-migrate 8`, `AUDIT keep 2`.
 - Check: `python-census self-test: OK (24 cases)` (8 new planted: map-unknown, map-stale, map-kind, map-duplicate,
   map-slice, map-route, slice-unused, slice hours); real tree OK with FAMILY_D counts above.
 - Targeted: governance.r8_python_census, _selftest, governance.r7_thin_wrappers: 3/3 passed.
