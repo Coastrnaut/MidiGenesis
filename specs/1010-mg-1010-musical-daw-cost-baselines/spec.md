@@ -16,6 +16,22 @@ runs after the paid window in an owner session with a real host; the cost baseli
 RC1 records. Until then their records state `not evaluated` with the reason. No provider call, no DAW host run, no
 real_validation, no paid or registered run and no holdout access happens in this feature.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which requested tempo and key does each development case use? → A: lofi_hiphop 82 BPM A:minor, pop 104 C:major,
+  rnb 92 D:dorian, rock 128 E:minor, trap 140 F#:minor (seed 2026), in the committed case table.
+- Q: What scale is a note measured against when the generator changes key inside the song? → A: Always the requested
+  key; a generated key change shows up as out-of-scale notes. The file's key-signature and text events are generator
+  metadata and are not read.
+- Q: Does a large deviation fail the baseline? → A: No. The baseline records, it does not judge: any measured case
+  exits 0; only a failed case (generation or reading) or an input error makes the run fail.
+- Q: Where do the case table and the AC04-AC06 status record live? → A: Committed under
+  `tests/governance/r8/musical_baseline/` (cases.tsv, status.tsv); generated MIDI and the record stay in the build tree.
+- Q: How are note-name spellings with flats handled? → A: The case table uses sharp or natural spellings only (the CLI
+  accepts them); the measurement accepts C, C#, Db, D, D#, Eb, E, F, F#, Gb, G, G#, Ab, A, A#, Bb, B.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Musical baseline with objective deviations (Priority: P1)
@@ -108,9 +124,9 @@ attempt summaries only)`.
 
 - **FR-001**: The musical baseline MUST generate each development case once, offline (no provider, no network, no
   paid call), with the case's preset, requested tempo, requested key and seed 2026.
-- **FR-002**: The development cases MUST be the five development genre presets (lo-fi hip-hop, pop, R&B, rock, trap),
-  each with a requested tempo and key named in a committed case table; no holdout or registered experiment input is
-  read.
+- **FR-002**: The development cases MUST be the five development genre presets with their requested tempo and key:
+  lofi_hiphop 82 A:minor, pop 104 C:major, rnb 92 D:dorian, rock 128 E:minor, trap 140 F#:minor, named in the committed
+  case table `tests/governance/r8/musical_baseline/cases.tsv`; no holdout or registered experiment input is read.
 - **FR-003**: Tempo and notes MUST be read from the generated MIDI file by the independent file-format reader (MG-861
   oracle reader); the project file, plan or any generator metadata MUST NOT be read.
 - **FR-004**: For each case the record MUST list: case, preset, requested tempo, requested key, measured first tempo
@@ -133,6 +149,9 @@ attempt summaries only)`.
   distribution, uncertain charges, assumptions.
 - **FR-011**: The measurement MUST have planted self-test cases (known tempo, known off-scale notes, drums, no tempo
   event, no pitched notes, unsupported mode, unreadable file, duplicate case) and a CTest driver over the five cases.
+- **FR-013**: The scale reference MUST be the requested key for the whole file; key-signature and text events in the
+  file are not read. A measured case exits 0 whatever its deviation; only failed cases (exit 1) and input errors
+  (exit 2) fail the run.
 - **FR-012**: Outputs MUST be deterministic TSV with a schema line and no absolute checkout path.
 
 ### Key Entities
@@ -159,6 +178,6 @@ attempt summaries only)`.
 - The requested keys use the command-line tool's `NOTE:mode` form; the CLI accepts `--tempo` and `--key` with presets.
 - Pitched notes are channel messages note-on with velocity above 0 on channels other than 10 (index 9).
 - Tempo deviation = (measured − requested) / requested × 100.
-- The case table and the status record live under `tests/governance/r8/` (F06 Q1 default: test data, not docs); the
-  generated MIDI and the record stay in the build tree.
+- The case table and the status record live under `tests/governance/r8/musical_baseline/` (F06 Q1 default: test
+  data, not docs); the generated MIDI and the record stay in the build tree.
 - The operator checklist for AC05 and the cost fields for AC06 are named here; their tools come with the sessions.
