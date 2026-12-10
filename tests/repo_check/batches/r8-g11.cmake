@@ -10,8 +10,9 @@ add_test(NAME governance.r8_test_select_fixture
             "-DWORK=${CMAKE_BINARY_DIR}/r8_test_select" "-DGIT=${GIT_EXECUTABLE}" "-DCTEST=${CMAKE_CTEST_COMMAND}"
             "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_select.cmake")
+# Pass is the exit code (every failed case ends in FATAL_ERROR), so no pass pattern can hide a failure (MG-835 rule).
 set_tests_properties(governance.r8_test_select_fixture PROPERTIES TIMEOUT 600 LABELS "governance"
-    PASS_REGULAR_EXPRESSION "test_select_fixture: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:")
+    SKIP_REGULAR_EXPRESSION "SKIPPED:")
 # MG-1051 (R8F42-AC01, R8F45-AC03/AC05): typed release checklist and exact-candidate binding
 # (specs/1051-mg-1051-typed-release-checklist-exact-candidate/contracts/release-checklist.md).
 mg_add_repo_check(NAME governance.r8_release_checklist_selftest CHECK release-checklist ARGS --self-test
@@ -24,4 +25,4 @@ add_test(NAME governance.r8_release_candidate
             "-DWORK=${CMAKE_BINARY_DIR}/r8_release_candidate" "-DGIT=${GIT_EXECUTABLE}"
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/release_candidate.cmake")
 set_tests_properties(governance.r8_release_candidate PROPERTIES TIMEOUT 600 LABELS "governance"
-    PASS_REGULAR_EXPRESSION "release_candidate_fixture: OK" SKIP_REGULAR_EXPRESSION "SKIPPED:")
+    SKIP_REGULAR_EXPRESSION "SKIPPED:")
