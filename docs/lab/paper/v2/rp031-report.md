@@ -1,7 +1,7 @@
 # RP-031 and the paid evidence supplement: report (SKELETON, no results)
 
 Status: skeleton written by research on 2026-12-09 while the paid runs were in progress. No run output was read to write
-it. Every table is empty. The only run fact stated is the stage 1 arm B fact in section 9, already reported elsewhere.
+it. Every table is empty. The only run fact stated is the stage 1 arm B fact in section 9, already reported in the command file.
 Results are filled in only after the last paid line and the offline steps have ended.
 
 ## 1. Framing
@@ -95,6 +95,31 @@ Totals row (filled later): attempts, requests sent, charged USD, research share 
 All steps are offline and cost 0 USD. They run on the frozen binaries, outside every repository, after the last paid
 line. Adherence is computed only after the whole study ends (supplement §4). No step re-runs a paid line.
 
+**Pre-analysis rulings.** These are in `rp031-stage1-commands.md`. Each was committed before any adherence value,
+rank or realised song was computed or opened. The registered texts are not edited. The commit time is exact; the
+"about" times in the command file headings are approximate.
+- **Plan refusal under ITT** (1386e257b, 18:50 EST). An arm C plan refused after its repair turn is a run, failed
+  brief. It counts as 0 under ITT, at its charged cost, and is never resent. The run continues only when the plan
+  status is "refused", replay refused, uncertain and dispatched-without-result are all 0, every dispatch and result
+  names claude-opus-5-5, and no offline fallback was used. Any other rc 3 stops the run.
+- **Arm B as registered** (15883d90a, 19:08 EST). Arm B keeps `--tool-iterations 2`. Its `tool.loop_limit` cells are
+  failures, 0 under ITT.
+- **Test direction** (15883d90a). Each one-sided test has the alternative "C greater": arm C's per-brief value is
+  greater than the comparator's (C vs A, C vs B, C vs D). HL shifts and bootstrap intervals are two-sided.
+- **Engine seeds** (15883d90a). Seeds 1, 2, 3, 4 and 5 for every plan in every arm.
+- **Arm C cell source** (15883d90a). Arm C's cell is its committed MGL plan, realised offline at engine seeds 1-5,
+  with the seed mean as the value, as for every arm. The route's own final song is a sensitivity row only (T3).
+- **Hash re-check** (15883d90a). The index.csv re-check uses `cmake -E sha256sum` per file.
+- **Exploratory** (15883d90a). All results are exploratory (owner, 2026-12-09). Holm is applied as registered.
+- **Variance block statistic** (c0727899d, 19:13 EST). Only per-brief range and SD over the four arm A samples, and
+  their medians over briefs. No ICC and no test.
+- **Undefined realised key** (dd710290c, 19:25 EST). The primary analysis keeps the registered E63 rule unchanged. A
+  sensitivity row recounts adherence with the key verdict set to not met wherever the realised song has no notes or a
+  flat pitch-class distribution (confidence 0). The report gives the number of such cells per arm (T3b).
+- **Truncated role answers** (fcb838c67, 19:28 EST). An arm C role result with HTTP 200 and stop_reason max_tokens
+  (ok=false) is the route's own behaviour. It does not stop the run and does not change the cell. A descriptive
+  column counts such role results per arm C cell (T7). Their cost counts as usual.
+
 1. **Close the spend record.** `RV spend-total` once after the last line. Record share spent and reserved.
 2. **Custody check.** For each run folder, re-check every file's sha256 against its index.csv.
    - Ruled (15883d90a): no `mg_evidence` or `studio` command does this check on the frozen build. Use `cmake -E sha256sum <file>` per file and
@@ -120,6 +145,7 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
    - Record the failure code when it fails.
    - Ruled (15883d90a, before any adherence value): arm C's cell is its committed MGL plan realised at engine seeds
      1-5, as for every arm; the route's own final song is a sensitivity row only.
+   - Ruled (1386e257b): an arm C plan refusal with clean provenance is a failed cell, 0 under ITT.
 9. **Adherence** (E63 rule, realised notes). Per realised song:
    `WS studio lab attributes --brief scripts/experiments/prompt_attributes.json --prompt-id P0nn --score <song.mid> --mode e63 --json`.
    - No `--plan`: e63 uses the neutral plan, so verdicts come from notes, not declarations.
@@ -130,6 +156,11 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
      when none is stated). Also `all_met`, `key_met`, `tempo_pass`, `metre_pass`, `realised {key, tempo, metre}`,
      `rule` (`e63`), `prompt_id`, `inputs`. Cell value = mean of `share` over the 5 seeds.
    - ITT: a failed, uncertain or not-started cell is 0. Per-protocol: those cells are dropped, pairwise.
+   - Sensitivity, ruled (dd710290c): recount `share` with the key verdict set to not met wherever the realised song
+     has no notes or a flat pitch-class distribution (realised key confidence 0). Count such cells per arm. Fill T3b.
+     The primary values keep the registered E63 rule.
+   - Arm C truncation column, ruled (fcb838c67): per arm C and C2 cell, count role results with ok=false or
+     stop_reason max_tokens, from the cell's result.json. Descriptive only; the cell value is unchanged. Fill T7.
 10. **Descriptive tables.** Medians and ranges per arm (tables T1-T3, T6). Optional interval for a median:
     `WS studio stats bootstrap --params '{"method": "percentile", "statistic": "median", "units": [...]}' --json`.
 11. **Registered constants.** `WS studio stats describe --json`. Record bootstrap resamples, seed and method ids.
@@ -143,8 +174,8 @@ line. Adherence is computed only after the whole study ends (supplement §4). No
 14. **C2 block** (descriptive). Per brief, C2 - C on the ITT values. Median and range; share of briefs where the two
     samples differ in validity.
 15. **Variance block** (descriptive). Per brief, the four arm A samples (seed 1 and seeds 2-4). Per-brief range and SD
-    of adherence; median of those over briefs. Ruled (pre-analysis, see the run notes): no single test-retest
-    statistic is registered, so only these descriptive figures are reported; no ICC or test is added.
+    of adherence; median of those over briefs. Ruled (c0727899d): no single test-retest statistic is registered, so
+    only range and SD are reported; no ICC or test is added.
 16. **Cost for Round 7.** Per arm, cost per cell (median, range) from the wire logs. This is the RP-031 deliverable.
 17. **Write-up.** Fill the tables, then record the report's sha256 in the run notes. No prompt or answer text.
 
@@ -191,6 +222,22 @@ Counts out of the arm's cells. A cell realises when all 5 engine seeds give a so
 
 ITT: failed, uncertain and not-started cells count as 0. PP: only cells that realised.
 
+| Sensitivity row | ITT n | ITT median | ITT range | PP n | PP median | PP range |
+|---|---|---|---|---|---|---|
+| C (route's own final song; ruling 15883d90a) | | | | | | |
+
+### T3b. Undefined realised key (sensitivity, ruling dd710290c)
+
+| Arm | cells with no notes or flat pitch classes (confidence 0) | ITT median, key not met there | ITT range | PP median, key not met there | PP range |
+|---|---|---|---|---|---|
+| A | | | | | |
+| B | | | | | |
+| C | | | | | |
+| D | | | | | |
+| R (context) | | | | | |
+
+Descriptive. The primary rows (T3, T4) keep the registered E63 rule.
+
 ### T4. Registered comparisons, reported as exploratory (Holm family m = 3)
 
 | Comparison | analysis set | n pairs | zero differences | HL shift | HL 95% bootstrap interval | W statistic | raw p (one-sided) | Holm-adjusted p | achieved MDE (d) |
@@ -224,11 +271,12 @@ Differences are C minus the other arm, per brief. Holm applies to the ITT rows o
 
 ### T7. Per-brief table
 
-| Brief | A | B | C | D | R | C2 | var-A (4 samples) | notes |
-|---|---|---|---|---|---|---|---|---|
-| P001 ... P030 | | | | | | | | |
+| Brief | A | B | C | D | R | C2 | var-A (4 samples) | C truncated role answers | C2 truncated role answers | notes |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P001 ... P030 | | | | | | | | | | |
 
-Cells hold ITT adherence; a failed cell shows 0 and its class in notes.
+Cells hold ITT adherence; a failed cell shows 0 and its class in notes. The truncated columns count role results with
+ok=false or stop_reason max_tokens (ruling fcb838c67). They are descriptive and change no cell value.
 
 ### T8. Qwen stratum
 
@@ -267,6 +315,11 @@ Rulings are in `rp031-stage1-commands.md`.
 | R5 | stage 2: n = 30 (registered cap), cap 499.00, block order, checkpoint replay, C2 and variance block lines | command file | 50ee0f937 |
 | R6 | stage 2: an aisong plan refusal with clean provenance is a failed brief under ITT, not a stop | command file | 1386e257b |
 | R7 | pre-analysis rulings: one-sided direction C greater; engine seeds 1-5; arm C cell = committed plan at the 5 seeds, route's final song as sensitivity only; hash re-check with `cmake -E sha256sum` | command file, pre-analysis rulings | 15883d90a |
+| R8 | variance block reports per-brief range and SD only; no ICC or test | command file, pre-analysis rulings | c0727899d |
+| R9 | undefined realised key: sensitivity row with the key verdict not met on empty or flat realised notes; primary E63 rule unchanged | command file, pre-analysis rulings | dd710290c |
+| R10 | truncated arm C role answers (stop_reason max_tokens): descriptive column, no stop, cell unchanged | command file, pre-analysis rulings | fcb838c67 |
+
+The R8-R10 headings in the command file give approximate times; the commit times above are exact.
 
 Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W paths b26c8bcbb.
 
@@ -276,8 +329,9 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
    confirmatory evidence.
 2. **Arm order confounding.** `bench` runs A and B in its own loop. D and C are separate commands. Blocks go A+B, D, C,
    and C2 and the variance block come last. Provider drift over the run is confounded with arm.
-3. **Arm B at the registered tool bound.** Stage 1 arm B: 6/6 `tool.loop_limit`. Arm B ran as registered
-   (`--tool-iterations 2`). Its result reflects that bound, not the tools arm at a larger bound.
+3. **Arm B measures the registered limit.** Arm B reached its tool-loop limit in 6 of 6 stage 1 cells at
+   `--tool-iterations 2` (`rp031-stage1-commands.md`, ruling 15883d90a). Arm B ran as registered, and those cells
+   count as 0 under ITT. So arm B measures the registered limit, not tool use in general.
 4. **Arm C on measured cost.** Arm C was admitted on measured cost, not the registered worst case (D34). A brief could
    be stopped by the room rule or the cap. Such a brief counts as failed.
 5. **Model pinned without a live `connect` selection** (D35). The served id of every call is checked against the pin.
@@ -286,6 +340,13 @@ Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W path
 8. **No listener evidence.** Adherence is a rule on realised notes. It is not musical quality. No listening was done.
 9. **Ties.** Adherence takes few values, so ties lower the power of the Wilcoxon test. The achieved MDE is reported.
 10. **Qwen stratum not run** in this release.
+11. **Key verdict on no evidence.** On the frozen build the e63 key verdict can pass C major on empty or flat realised
+    notes. The notes-only key estimate keeps its legacy C major there (key_estimate.cpp:113-127), and
+    brief_adherence.cpp:717-739 emits that key with no defined check (rev12-construct-checks.md). A C major brief can
+    then be "met" on no evidence. A failed cell already counts as 0 under ITT, so this affects only cells that realise.
+    T3b reports the recount (ruling dd710290c).
+12. **Truncated role answers.** Some arm C role answers can stop at max_tokens. The cell keeps what the route produced
+    (ruling fcb838c67). T7 counts them.
 
 ## 10. Not in this report
 
