@@ -1,0 +1,19 @@
+{
+ "method": "mann_whitney_auc",
+ "expect_exit": 5,
+ "expect_field": "high[1]",
+ "cases": [
+  {
+   "name": "high_text",
+   "args": {
+    "high": [
+     1,
+     "x"
+    ],
+    "low": [
+     0
+    ]
+   }
+  }
+ ]
+}

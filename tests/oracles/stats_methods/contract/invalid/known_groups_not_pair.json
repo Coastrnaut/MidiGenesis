@@ -1,0 +1,25 @@
+{
+ "method": "known_groups_estimate",
+ "expect_exit": 5,
+ "expect_field": "songs[0]",
+ "cases": [
+  {
+   "name": "three_sides",
+   "args": {
+    "songs": [
+     [
+      [
+       1
+      ],
+      [
+       2
+      ],
+      [
+       3
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}

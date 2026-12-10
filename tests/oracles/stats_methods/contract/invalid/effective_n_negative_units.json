@@ -1,0 +1,13 @@
+{
+ "method": "effective_n",
+ "expect_exit": 5,
+ "expect_field": "units",
+ "cases": [
+  {
+   "name": "negative_units",
+   "args": {
+    "units": -3
+   }
+  }
+ ]
+}

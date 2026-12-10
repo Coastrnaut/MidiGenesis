@@ -1,0 +1,36 @@
+{
+ "method": "permutation_test_exact",
+ "planted_field": "mg721_exact_branch.p_two_sided",
+ "cases": [
+  {
+   "name": "mg721_exact_branch",
+   "args": {
+    "diffs": [
+     1.5,
+     -0.5,
+     2.0,
+     3.1,
+     0.7,
+     -1.2,
+     2.2,
+     1.1,
+     0.0,
+     0.9
+    ]
+   },
+   "expect": {
+    "p_two_sided": 0.0478515625,
+    "n": 10,
+    "nonzero": 9,
+    "mean": 0.98
+   },
+   "tol": {
+    "p_two_sided": "exact",
+    "n": "exact",
+    "nonzero": "exact",
+    "mean": "rel:1e-12"
+   },
+   "working": "S_obs = 9.8 of total |d| 13.2: a vector is at least as extreme when the negated subset of |d| sums to <= 1.7 or >= 11.5; subsets <= 1.7: {}, six singletons <= 1.7 (0.5, 0.7, 0.9, 1.1, 1.2, 1.5), {0.5,0.7}, {0.5,0.9}, {0.5,1.1}, {0.5,1.2} (= 1.7, a tie), {0.7,0.9} = 12; mirrored 12: 24 of 2^9 = 3/64 (the zero doubles both counts); MG-721 value 0.046875"
+  }
+ ]
+}

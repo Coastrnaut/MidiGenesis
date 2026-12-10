@@ -1,0 +1,35 @@
+{
+ "method": "mann_whitney_auc",
+ "planted_field": "groups_0_mg721.auc",
+ "cases": [
+  {
+   "name": "groups_0_mg721",
+   "args": {
+    "high": [
+     3,
+     5,
+     7,
+     9
+    ],
+    "low": [
+     1,
+     4,
+     5,
+     6,
+     2
+    ]
+   },
+   "expect": {
+    "auc": 0.7751,
+    "n_high": 4,
+    "n_low": 5
+   },
+   "tol": {
+    "auc": "rel:1e-12",
+    "n_high": "exact",
+    "n_low": "exact"
+   },
+   "working": "20 pairs: 15 high > low, 1 tie (5, 5), 4 high < low; AUC = (15 + 1/2) / 20 = 31/40 = 0.775"
+  }
+ ]
+}
