@@ -776,3 +776,9 @@ the funding decision. It runs after X06, because it needs the scoped request bui
 condition 1 in the PM message said "about 60 USD is released now"; the approved amount is 20 USD, and nothing else
 is released before the funding decision. The precise dated rule (study400-funding-triggers.md) is sealed by its
 commit before A5.
+
+### Pilot cap raised (2026-12-09 evening, owner via the PM session, verbatim)
+
+Owner: "Raise the pilot cap to $28 (Recommended)". The paid pilot plus the T3 retest may use up to 28 USD of the 400
+USD study budget, after X06, in place of 20 USD. Recorded as amendment 001 to the sealed trigger rule
+(research-review-audit/study400-funding-triggers-amendment-001.md); the sealed file at aa9786350 is not edited.
