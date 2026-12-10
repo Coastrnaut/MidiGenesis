@@ -1,113 +1,76 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Path, link, device-name and Unicode tests
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1062-1093-faults` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Six new cases of MG-1092's `reliability` family in one new source `tests/reliability/paths/rel_paths.cpp`, linked into
+the same `reliability_check` program (which then also links the Qt-free `mg_mcp`). The fault map's row F40-17 becomes
+covered and R8F40-AC04 joins the map check's required ids. No product change; findings go to the evidence file for F08.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC of record; GCC/Clang compile it)
+**Primary Dependencies**: `mg_core` (`mg::isInsideDir`, `exporter::safeFileName`, `ws::validateArchiveEntryName`,
+`platform::saveAtomic`/`readLimited`, `saveProject`/`loadProject`), `mg_mcp` (`mcp::WorkspaceSessions`), the test harness
+**Storage**: the case's TEMP folder under `<build>/test-temp/` only
+**Testing**: CTest through `mg_param_tests`; skip code 3 registered as `SKIP_RETURN_CODE`
+**Target Platform**: Windows x64 of record; Linux/macOS informative
+**Constraints**: no privilege, registry or machine-wide change; links only inside TEMP; ASCII test names
+**Scale/Scope**: 6 cases, >= 20 containment rows, 4 link rows, 4 root entries, ~60 device rows, >= 8 Unicode names
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass: C++/CMake. |
+| II Offline, deterministic | Pass: no network; fixed tables. |
+| III Modular engines | Pass: `mg_mcp` is Qt-free and already linked by core-runner tests (MG-361). |
+| V Test-first | Pass: hand-written expected tables. |
+| VI Honest quality | Pass: skipped is CTest "not run", findings are listed, never silently passed. |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/reliability/paths/rel_paths.cpp   # paths_contain, paths_links, paths_root, paths_device_names,
+                                        # paths_unicode, paths_unicode_cut (new)
+tests/reliability/rel_support.h         # declarations of the six entry points (edit)
+tests/reliability/reliability_check.cpp # dispatch the six modes (edit)
+tests/reliability/CMakeLists.txt        # add the source, link mg_mcp, add the cases, SKIP_RETURN_CODE 3 (edit)
+tests/reliability/fault-map.tsv         # F40-17 covered, F40-18 junction gap (edit)
+tests/reliability/rel_fault_map.cpp     # R8F40-AC04 required (edit)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+1. **paths_contain**: real folders `<tmp>/root/a/b`, `<tmp>/outside`, `<tmp>/Root2`; rows (path, folder, rule,
+   expected, windowsOnly) for: the folder itself; `root/a/../x`; `root/a/../../outside/x`; `root/./a`; `root/../root/a`;
+   trailing separator on folder and on path; `root` vs `rootx` (prefix by characters, not components); `ROOT/a` under
+   exact (outside on case-sensitive file systems... compare components exactly: outside) and insensitive (inside);
+   relative forms against the current folder; a not-yet-existing deep path; Windows-only `root\a`, `root/a\..\..\outside`.
+2. **paths_links**: try `create_directory_symlink(<tmp>/outside, <tmp>/root/escape)`; on error print
+   `SKIPPED: <error>` and exit 3. Rows: `root/escape/song.mid` outside; `root/inner -> root/a` inside; chain
+   `root/c1 -> root/c2 -> outside` outside; dangling `root/dead -> <tmp>/missing` outside or not-found, no crash.
+3. **paths_root**: `<tmp>/root/song.mgl` (valid MGL from `modelExamples()`), `<tmp>/above.mgl`,
+   `<tmp>/outside/far.mgl`; links `root/linkdir -> outside` and `root/linkfile.mgl -> outside/far.mgl` (skipped rows
+   when links fail; then exit 3 after the non-link checks pass); `WorkspaceSessions::create({root})`, `openSession`,
+   `listProjects`: names == {"song.mgl"}; also `create` with a root of `<tmp>/root/../root` lists the same; a root that
+   does not exist is refused `mcp.workspace.bad_root`.
+4. **paths_device_names**: table rows {name, documentedExport, documentedImport}; export rule: the result's base (up to
+   the first '.') upper-cased is not a reserved name and contains no `\/:*?"<>|`; import rule: `ws.archive.path` for
+   documented rows; undocumented rows print `FINDING <rule> <name> <outcome>`; count findings; also print rows where
+   the two rules disagree (export renames a name the import accepts, or vice versa) as `FINDING shared_rule ...`.
+5. **paths_unicode**: names: NFC `caf\u00e9`, NFD `cafe\u0301`, CJK, Cyrillic, emoji, RLM + Latin, Hangul jamo
+   combining, Devanagari; each saved as `<name>.mid` with `saveAtomic` and read with `readLimited` (bytes equal), two
+   as `.mgproj` via `saveProject`/`loadProject`, each as `<name>.mgl` in `<tmp>/uroot`; the MCP listing returns every
+   `.mgl` name byte for byte (or, on a normalizing file system, the stored name is reported).
+6. **paths_unicode_cut**: names of 50 x 2-byte, 50 x 3-byte, 30 x 4-byte characters, plus mixed; `safeFileName`;
+   checks: size <= 100 (fail otherwise), valid UTF-8 (finding otherwise, printed with the cut position).
+7. Skip handling: `rel_support.h` `skip()` already sets the state; the dispatcher returns 3; CMake sets
+   `SKIP_RETURN_CODE 3` on every case (also MG-1092's `process_tree`).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
