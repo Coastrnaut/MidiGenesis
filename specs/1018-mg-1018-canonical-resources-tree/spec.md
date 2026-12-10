@@ -21,6 +21,27 @@ literal search), so it does not use the read-trace contract and does not merge G
 the literal-path list; MG-1006's dynamic trace remains the census of record and is re-run by the lead after both
 groups reach round8/integ.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Which bytes does the manifest SHA-256 cover, given that Windows checkouts convert LF to CRLF? → A: The digest is
+  taken over the file bytes with every CRLF pair replaced by LF (equal to the Git blob bytes of these text files); the
+  build keeps embedding the working-copy bytes unchanged, so each platform embeds exactly what it embedded before the
+  move (Windows outputs byte-identical). No `.gitattributes` rule is added for `resources/` in this feature.
+- Q: How is each icon listed: one row per icon or one row for the folder? → A: One row per icon, id
+  `design.icon.<file stem>`; the embed keeps the sorted file-name order of the old folder glob.
+- Q: What stable id format is allowed? → A: Lower-case dotted words, each `[a-z0-9][a-z0-9-]*`, for example
+  `design.tokens`, `design.icon.not-saved`, `ux.ia-catalogue`; any other id is refused.
+- Q: Which schema versions are known? → A: `schema_version` 1 for every resource kind in this feature (design tokens,
+  icon, IA catalogue); any other value is refused as unknown.
+- Q: Where does the manifest validation run so that its refusals can be tested without a product build? → A: In one
+  CMake module whose validation step can also run as a script (`cmake -P`) on a given manifest and output folder; the
+  product configure and the negative tests call the same code.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Product resources live in one canonical tree (Priority: P1)
@@ -139,7 +160,8 @@ credential in it.
   `resources/design/icons/*.svg` and the IA catalogue at `resources/ux/ia-catalogue.json`, moved with their bytes
   unchanged, and MUST NOT keep a copy at the old documentation paths.
 - **FR-002**: `resources/MANIFEST.json` (schema `mg.resources.manifest/1`) MUST list every product resource once with
-  `id`, `path` (relative, forward slashes), `schema_version`, `sha256`, `consumer` and `mode` (`embed` or `install`).
+  `id` (lower-case dotted words), `path` (relative, forward slashes), `schema_version` (1), `sha256` (over the bytes
+  with CRLF folded to LF), `consumer` and `mode` (`embed` or `install`); each icon has its own row.
 - **FR-003**: Configure MUST validate the whole manifest before writing any generated source and MUST fail, naming the
   row and id, on: missing file, SHA-256 mismatch, wrong manifest schema, unknown `schema_version`, duplicate id,
   absolute path, `..` segment, unknown mode, and a file in an embedded folder that no row lists.
