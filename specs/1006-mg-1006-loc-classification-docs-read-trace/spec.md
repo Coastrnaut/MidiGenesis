@@ -14,6 +14,30 @@ on this feature: MG-1013 (link graph), MG-1018 and MG-1003 (reader list), MG-102
 code), MG-1031 (regex census), MG-1036 (test selection), MG-1053 (documentation count). Planning note
 `F05-whole-repo-census.md` on `round8/plan-g1-census` §3-§4 (folded in here).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Does the repository-wide LOC run fail its CTest when a tracked file has no class? → A: Yes. The CTest runs
+  `loc-census` on the tracked file list and fails on any `unknown` file, so a new folder gets a reviewed class row in
+  the same change; the class table covers every current top-level path.
+- Q: How is a file's language chosen for the comment rules? → A: By name: `.c .cc .cpp .cxx .h .hh .hpp .hxx .inl`
+  C/C++; `CMakeLists.txt`, `.cmake` CMake; `.py` Python; `.sh .ps1 .yml .yaml .toml .gitignore .gitattributes`
+  hash-comment; everything else `text` (no comment rule).
+- Q: What is one regex census row: every regex call or every pattern? → A: Every pattern construction (a `std::regex`
+  or `std::wregex` object or temporary, a CMake `MATCHES`, `string(REGEX ...)` or `list(FILTER ... REGEX ...)`). Calls
+  of `regex_match`/`regex_search`/`regex_replace` on an existing object are counted per file in the summary, not as
+  rows, so one pattern is reviewed once.
+- Q: What does the dependency-graph CTest need from the host, and what happens where it is missing? → A: The fixture
+  comparison needs CMake, Ninja and the C++ compiler of the configured build (the build's own `CMAKE_MAKE_PROGRAM`
+  when it is Ninja, else `ninja` on PATH). Where Ninja is missing the test reports `SKIPPED: no ninja` and CTest marks
+  it skipped (never passed). The repository run of `dep-graph` uses the build's `compile_commands.json`, which exists
+  for Ninja and Makefile builds; under the Visual Studio generator it is absent and that part is skipped the same way.
+- Q: How does a strace log name its reader, since strace lines carry no program name? → A: Per file: `--strace
+  <reader>=<file>`; record-format traces carry the reader in each line (`--trace <file>`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Classified line counts with unknown paths flagged (Priority: P1)
@@ -148,7 +172,8 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
 - **FR-003**: The LOC census MUST write a per-file TSV (path, class, language, physical, nonblank, noncomment) and a
   summary per class and per language with totals, sorted, deterministic.
 - **FR-004**: `mg_repo_check regex-census` MUST list every `std::regex`/`std::wregex` construction and
-  `regex_match`/`regex_search`/`regex_replace` call site in tracked C/C++ files, and every CMake `MATCHES`,
+  (one row per pattern; `regex_match`/`regex_search`/`regex_replace` calls are counted per file in the summary) in
+  tracked C/C++ files, and every CMake `MATCHES`,
   `string(REGEX ...)` and `list(FILTER ... REGEX ...)` in tracked CMake files, with file, line, engine, pattern
   literal (adjacent literals joined) or `<dynamic>`, pattern digest, risk class (rules in US2) and purpose.
 - **FR-005**: Purposes MUST come only from the committed purpose table (`file`, pattern digest, purpose, reviewer);
@@ -166,11 +191,12 @@ records the read under `MG_TRACE_READS`, plus planted strace and record-format t
   census-named resources; otherwise `full-gate` with each reason (`unknown edge`, `unresolved include`, `product
   target`).
 - **FR-010**: The graph MUST write a snapshot (edges TSV with a digest) so a later run can be compared.
-- **FR-011**: A CTest driver MUST configure and build a three-unit fixture project with the Ninja generator, touch its
+- **FR-011**: A CTest driver MUST configure and build a three-unit fixture project with the Ninja generator (skipped, never passed, with
+  `SKIPPED: no ninja` where Ninja is absent), touch its
   shared header, ask Ninja for the planned rebuild without running it (`-n`), and require the planned objects to
   equal the graph's affected units.
-- **FR-012**: `mg_repo_check read-trace` MUST read traces in the record format (`<reader>\t<absolute path>[\t<status>]`)
-  and the strace `open`/`openat` format, list reads under `docs/` and `specs/` per reader with `ok` or `attempted`,
+- **FR-012**: `mg_repo_check read-trace` MUST read traces in the record format (`--trace <file>`, lines `<reader>\t<absolute path>[\t<status>]`)
+  and the strace `open`/`openat` format (`--strace <reader>=<file>`), list reads under `docs/` and `specs/` per reader with `ok` or `attempted`,
   mark `dynamic-only` when the reader's source files (`--reader <name>=<src>[;<src>...]`) do not contain the path text
   relative to the checkout, and report listed readers without a trace line as `not traced`.
 - **FR-013**: Read-trace output MUST never print a path outside the checkout (`<outside>`) or below an excluded name
