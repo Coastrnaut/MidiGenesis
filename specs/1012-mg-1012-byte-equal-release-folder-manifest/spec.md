@@ -55,6 +55,12 @@ Autonomous run (CLAUDE.md: no blocking questions); each answer is the recommende
 - Q: How is "the record's file list equals the 46-file manifest" shown without reading the bin-root? → A: The check
   mode parses the committed bin-root manifest (46 entries, header accepted) and compares it with a manifest the tool
   writes; on real folders this runs after the window. The planted tests prove the comparison and refusal logic.
+- Q: In what order are manifest lines sorted? → A: By the relative path's bytes (ASCII order, upper case before lower
+  case), as in the committed bin-root manifest (Qt6Core.dll before avcodec-61.dll); "/" separates folders.
+- Q: Does the repro job fail when the scan finds a root string but the manifests are equal? → A: No. Only manifest
+  equality decides the job; the scan of both roots is printed as information to guide the WIN localisation.
+- Q: Does the repro job use the compiler cache? → A: No. Both builds compile from scratch without a cache, so a cached
+  object can never hide a difference; the job limit is 240 minutes and it runs only on manual request.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -161,8 +167,8 @@ appear only in the repro block and no optimisation, /fp or warning flag changes.
   changed DLL, missing file and extra file refused by check; UTF-8 and UTF-16LE root strings named by scan; Qt version
   6.11.1 read from a planted Qt6Core; the committed bin-root manifest parsed as 46 sorted entries; refused folder under
   out/r6-evidence (path only, never created or read); default configure has the option OFF.
-- **FR-009**: windows-ci MUST gain a manual-only repro job that checks out one commit into two folders of different
-  path lengths, builds Release in each with the option ON, writes and compares the manifests, and uploads both
+- **FR-009**: windows-ci MUST gain a manual-only repro job (limit 240 minutes, no compiler cache) that checks out one
+  commit into two folders of different path lengths, builds Release in each with the option ON, writes and compares the manifests, and uploads both
   manifests and the differing-path list; it is not a test job of push runs and does not run on push.
 - **FR-010**: The gate's repro action and the MG-769 record, amendments and frozen bin-root manifest are not changed.
 
