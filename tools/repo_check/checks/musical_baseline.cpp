@@ -138,6 +138,11 @@ struct Measure {
 
 Measure measure(const fs::path& dump, const Case& c) {
     Measure m;
+    std::error_code ec;
+    if (!fs::exists(dump, ec)) {
+        m.why = "no dump: generation or reading failed";
+        return m;
+    }
     std::string err;
     const auto j = readJson(dump, &err);
     if (!j || !j->isObject() || !(*j)["tracks"].isArray()) {
@@ -347,10 +352,13 @@ void musicalSelfTest(Cases& c, const Context&) {
     const Outcome bad = runCases("broken.tsv", head + "broken\tpop\t120\tC:major\nmissing\tpop\t120\tC:major\n");
     const std::string badRec = readText(t.root() / "o-broken.tsv" / "musical_baseline.tsv").value_or("");
     c.expect("failed-exit1", bad.exit == kExitDefects && bad.contains("DEFECT broken unreadable dump") &&
-                                 bad.contains("DEFECT missing unreadable dump"),
+                                 bad.contains("DEFECT missing no dump: generation or reading failed"),
              joined(bad));
     c.expect("failed-row", badRec.find("broken\tpop\t120\tC:major\t\t\t\t\t\t\t\tfailed (unreadable dump)") !=
                                std::string::npos,
+             badRec);
+    c.expect("missing-row", badRec.find("missing\tpop\t120\tC:major\t\t\t\t\t\t\t\tfailed (no dump: generation or "
+                                        "reading failed)") != std::string::npos,
              badRec);
     c.expect("unknown-identity", badRec.find("# build unknown\n# binary_sha256 unknown\n") != std::string::npos);
     c.expect("bad-mode-exit2", runCases("mode.tsv", head + "planted\tpop\t120\tC:blues\n").exit == kExitError);

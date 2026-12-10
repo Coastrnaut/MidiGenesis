@@ -4,7 +4,7 @@
 mg_repo_check musical-baseline --cases FILE --dumps DIR [--identity FILE] --out DIR
 mg_repo_check musical-baseline --self-test
 ```
-- Reads `DIR/<case>.json` (oracle dump) for each case; a missing or unparsable dump → row `failed (unreadable dump)`.
+- Reads `DIR/<case>.json` (oracle dump) for each case; a missing dump → row `failed (no dump: generation or reading failed)`; an unparsable dump → `failed (unreadable dump)`.
 - `--identity` file: first line version JSON, second line binary SHA-256 (copied into the record header); absent →
   `unknown`.
 - Writes `OUT/musical_baseline.tsv`.
