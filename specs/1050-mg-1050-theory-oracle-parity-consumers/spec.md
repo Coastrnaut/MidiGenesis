@@ -16,6 +16,24 @@ C++": the reference is kept until research retires it). The entry call sites in 
 only after the run window (crosswalk start "PRE (entry call sites: WIN)"); this feature prepares and tests the
 boundary on synthetic replay now.
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which passages make up the parity grid, given a version 1 set (415) and a version 2 set (158)? → A: The 415
+  version 1 passages under definitions 1 and 2, and the 158 version 2 passages under definitions 2, each with `kk` and
+  `temperley`: 1,976 runs per program (415 x 2 x 2 + 158 x 2).
+- Q: How is the Python reference run in the parity test, one process per passage or a batch script? → A: One `check`
+  process per run through its command line, exactly as consumers call it (no new Python file); the test's timeout is
+  1,800 s and it is marked RUN_SERIAL-free but PROCESSORS 2.
+- Q: Where is the parity test driver written? → A: A CMake script driver beside the oracle (tests/oracles/theory),
+  judged by exit code, as MG-1037/MG-1049 (owner rule: test harnesses in C++/CMake, no new Python).
+- Q: What does the E51/E52 boundary test compare against? → A: Hand-written expected findings for 6 synthetic replay
+  passages (3 per entry, built from the entries' own passage shapes, not from experiment outputs), plus two planted
+  oracle failures (a stub that exits 5 and one that prints invalid JSON).
+- Q: Does "product link denied" need a new guard case? → A: No new case: the existing planted product-link case of the
+  guard covers it; this feature requires `mg_oracle_theory` in the guard's real list and the guard green.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Whole-set parity with the Python reference (Priority: P1)
@@ -29,11 +47,11 @@ passage, both definition versions and both supported key profiles, before any co
 
 **Acceptance Scenarios**:
 
-1. **Given** the 415 development passages, **When** both programs run `check` under definitions 1 and 2 with profiles
-   `kk` and `temperley` (1,660 runs each), **Then** the outputs are byte-identical, or differ only in the correlation
+1. **Given** the 415 version 1 development passages (definitions 1 and 2) and the 158 version 2 development passages
+   (definitions 2), **When** both programs run `check` with profiles `kk` and `temperley` (1,976 runs each), **Then** the outputs are byte-identical, or differ only in the correlation
    fields named in the predeclared fallback (key `score`, `margin`, runner-up `score`) by at most relative 1e-12, and
    the test reports the count of byte-identical runs and fallback runs separately.
-2. **Given** the committed development manifest, **When** the parity test starts, **Then** it checks the passage set
+2. **Given** the committed development manifests (version 1 and version 2), **When** the parity test starts, **Then** it checks the passage set
    against the manifest's sha256 list first and refuses (fails) on a missing, extra or changed file.
 3. **Given** the frozen file list of the Python reference (its protocol), **When** the parity test starts, **Then** it
    requires the reference files to match the frozen list, so parity is measured against the frozen reference only.
@@ -112,8 +130,8 @@ the run window is a small, already-tested change.
 
 ### Functional Requirements
 
-- **FR-001**: A parity test runs the native oracle and the Python reference on every development passage under
-  definitions 1 and 2 and profiles `kk` and `temperley` and compares the outputs byte for byte.
+- **FR-001**: A parity test runs the native oracle and the Python reference (each through its `check` command, one
+  process per run) on the parity grid of the Clarifications (1,976 runs) and compares the outputs byte for byte.
 - **FR-002**: The only allowed difference is the predeclared fallback: the key `score`, `margin` and runner-up
   `score` values may differ by at most relative 1e-12; every such run is counted and reported; any other difference
   fails the test naming passage, version, profile and the first differing field.
@@ -126,11 +144,11 @@ the run window is a small, already-tested change.
   command as the oracle; it reports which oracle ran; an oracle error fails the test.
 - **FR-007**: The product check test's registration passes `--oracle` when the oracle target is built and no longer
   requires Python in that case.
-- **FR-008**: A boundary test calls the oracle as a separate process on synthetic replay passages, compares the
-  per-passage findings with the expected findings written for those passages, and propagates any oracle failure as a
+- **FR-008**: A boundary test calls the oracle as a separate process on 6 synthetic replay passages (3 shaped as E51
+  passages, 3 as E52), compares the per-passage findings with the expected findings written by hand for them, and propagates any oracle failure as a
   non-zero exit naming the passage.
-- **FR-009**: The oracle links no product library and includes no product header; the independence guard proves it,
-  including a planted product-link case.
+- **FR-009**: The oracle links no product library and includes no product header; the independence guard proves it
+  (`mg_oracle_theory` in its real list; the existing planted product-link case shows the rule fires).
 - **FR-010**: The E51/E52 rows of the entries crosswalk and invariant list name the new retained tests; the call-site
   switch is recorded as deferred to after the run window.
 - **FR-011**: No file under `src/`, `include/`, `scripts/experiments/` (including the Python reference) or
@@ -150,13 +168,14 @@ the run window is a small, already-tested change.
 
 ### Measurable Outcomes
 
-- **SC-001**: 1,660 of 1,660 parity runs agree (byte-identical or within the fallback), with the fallback count
+- **SC-001**: 1,976 of 1,976 parity runs agree (byte-identical or within the fallback), with the fallback count
   reported; target 0 fallback runs.
 - **SC-002**: 4 of 4 mutation switches disagree with the reference on at least one passage.
 - **SC-003**: The product check test passes with the native oracle and without Python.
-- **SC-004**: The boundary test passes on every synthetic replay passage and fails, as required, on each planted
-  oracle failure (bad exit, invalid JSON).
-- **SC-005**: No diff under the folders listed in FR-011; each test finishes within its 300 s timeout (no timing is
+- **SC-004**: The boundary test matches 6 of 6 synthetic replay passages and detects 2 of 2 planted oracle failures
+  (bad exit, invalid JSON).
+- **SC-005**: No diff under the folders listed in FR-011; the parity test finishes within 1,800 s and the others
+  within 300 s (no timing is
   measured while experiment runs use the machine).
 
 ## Assumptions
