@@ -13,6 +13,11 @@
       "why": "MG-1037 (Round 8 F11-1) SMF oracle contract: manifest.sha256 pins the hand-typed fixture bytes (contract/mid) and the nine G17 corrupt files with the S6 values, and README.md cites the S6 source digest; provenance of test input checked by oracle.smf_contract, not an output pin"
     },
     {
+      "glob": "tests/daw/fixtures/*/inputs/manifest.json",
+      "class": "input",
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -1297,6 +1302,18 @@
         "e95805643ac5e1fa84f872ae57c22db08a7625cf0ec156a224db388a901f5d63"
       ],
       "why": "applied workspace schema migration hashes: a migration is immutable once shipped"
+    },
+    {
+      "path": "tests/daw/fixtures/odd_meter_schema1/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
+    },
+    {
+      "path": "tests/daw/fixtures/odd_meter_schema2/inputs/manifest.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1088 (Round 8 F22-1) DAW report fixture: inputs/manifest.json names the SHA-256 of the hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
     },
     {
       "path": "tests/evidence/build_record/build_record.cmake",
@@ -14571,12 +14588,13 @@
     {
       "path": "tests/r8/install/install_tree.cmake",
       "class": "determinism",
-      "count": 2,
+      "count": 3,
       "values": [
+        "2b7681c5fe9d525ab8c4fdaab2f6f8e3d197ae1042db650b11ac04a4d6799b88",
         "2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb",
         "b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a"
       ],
-      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place"
+      "why": "MG-1020 DAW host scripts moved to tools/daw: SHA-256 (CRLF folded to LF) of the two scripts taken before the move; the moved and installed scripts must keep these bytes, a value never changes in place. MG-1088 appends the digest of reaper_import_check.lua with report schema 2 (a deliberate content change on shared file S10); the move digest stays"
     },
     {
       "path": "tests/repo_check/r6-281/golden/Qt-third-party-attributions.html",

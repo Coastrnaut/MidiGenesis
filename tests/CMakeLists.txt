@@ -74,6 +74,8 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/ledger_cpp/CMakeLists.txt")
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/smf_contract/CMakeLists.txt")
 # MG-1041 (Round 8 F11-5): bundle staging, replace consent, safe names, repeat identity (export.bundle_safety).
 include("${CMAKE_CURRENT_SOURCE_DIR}/export/bundle_safety/CMakeLists.txt")
+# MG-1088 (Round 8 F22-1): REAPER report schema 2, exact note/event comparator (daw.reaper_schema2_exact).
+include("${CMAKE_CURRENT_SOURCE_DIR}/daw/CMakeLists.txt")
 # MG-906 (Round 7 G1): mg_evidence skeleton and guard (later G1/G2/G6/OA-OD commands add their tests there).
 include("${CMAKE_CURRENT_SOURCE_DIR}/evidence/CMakeLists.txt")
 

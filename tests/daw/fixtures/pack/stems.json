@@ -1,0 +1,75 @@
+{
+  "format": "mg.stems",
+  "version": 3,
+  "smf_export_version": 3,
+  "title": "Pack song",
+  "ppq": 480,
+  "bars": 4,
+  "end_tick": 5280,
+  "tempos": [
+    {
+      "tick": 0,
+      "us_per_quarter": 500000,
+      "bpm": 120.0,
+      "bar": 1
+    },
+    {
+      "tick": 1680,
+      "us_per_quarter": 600000,
+      "bpm": 100.0,
+      "bar": 2
+    }
+  ],
+  "meters": [
+    {
+      "tick": 0,
+      "numerator": 7,
+      "denominator": 8,
+      "bar": 1
+    },
+    {
+      "tick": 3360,
+      "numerator": 4,
+      "denominator": 4,
+      "bar": 3
+    }
+  ],
+  "song": {
+    "file": "pack_song.mid",
+    "tracks": 3
+  },
+  "stems": [
+    {
+      "index": 1,
+      "name": "Keys",
+      "file": "stems/01-Keys.mid"
+    },
+    {
+      "index": 2,
+      "name": "Bass",
+      "file": "stems/02-Bass.mid"
+    }
+  ],
+  "clips": [
+    {
+      "name": "Outro",
+      "folder": "outro",
+      "start_bar": 3,
+      "bars": 1,
+      "start_tick": 3360,
+      "end_tick": 5280,
+      "length_ticks": 1920,
+      "files": [
+        {
+          "track": 1,
+          "file": "clips/outro/01-Keys.mid"
+        },
+        {
+          "track": 2,
+          "file": "clips/outro/02-Bass.mid"
+        }
+      ],
+      "empty": []
+    }
+  ]
+}

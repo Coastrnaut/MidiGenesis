@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "pack": true,
+  "input": "pack fixture (hand-made, no host run)",
+  "reaper_version": "fixture (no host run)",
+  "tempo_timesig_markers": [
+    {"index": 0, "qn": 0.0, "sec": 0.0, "bpm": 120.0, "timesig_num": 7, "timesig_den": 8},
+    {"index": 1, "qn": 3.5, "sec": 1.75, "bpm": 100.0, "timesig_num": 0, "timesig_den": 0},
+    {"index": 2, "qn": 7.0, "sec": 3.85, "bpm": 100.0, "timesig_num": 4, "timesig_den": 4}
+  ],
+  "project_markers": [],
+  "tracks": [
+    {"index": 0, "name": "Keys", "items": [
+      {"source": "stems/01-Keys.mid", "position_qn": 0.0, "end_qn": 11.0, "is_midi": true, "take_name": "Keys", "midi": {
+        "note_list": [
+          {"channel": 0, "pitch": 60, "velocity": 90, "start_ppq": 0, "end_ppq": 240, "start_qn": 0.0, "end_qn": 0.5, "muted": false},
+          {"channel": 0, "pitch": 64, "velocity": 80, "start_ppq": 240, "end_ppq": 480, "start_qn": 0.5, "end_qn": 1.0, "muted": false},
+          {"channel": 0, "pitch": 67, "velocity": 70, "start_ppq": 480, "end_ppq": 720, "start_qn": 1.0, "end_qn": 1.5, "muted": false},
+          {"channel": 0, "pitch": 62, "velocity": 85, "start_ppq": 720, "end_ppq": 960, "start_qn": 1.5, "end_qn": 2.0, "muted": false},
+          {"channel": 0, "pitch": 72, "velocity": 100, "start_ppq": 960, "end_ppq": 1200, "start_qn": 2.0, "end_qn": 2.5, "muted": false},
+          {"channel": 0, "pitch": 65, "velocity": 75, "start_ppq": 1200, "end_ppq": 1440, "start_qn": 2.5, "end_qn": 3.0, "muted": false},
+          {"channel": 0, "pitch": 60, "velocity": 90, "start_ppq": 1680, "end_ppq": 2160, "start_qn": 3.5, "end_qn": 4.5, "muted": false},
+          {"channel": 0, "pitch": 60, "velocity": 90, "start_ppq": 1680, "end_ppq": 2160, "start_qn": 3.5, "end_qn": 4.5, "muted": false},
+          {"channel": 0, "pitch": 64, "velocity": 95, "start_ppq": 2400, "end_ppq": 2640, "start_qn": 5.0, "end_qn": 5.5, "muted": false},
+          {"channel": 0, "pitch": 67, "velocity": 80, "start_ppq": 3360, "end_ppq": 3840, "start_qn": 7.0, "end_qn": 8.0, "muted": false},
+          {"channel": 0, "pitch": 69, "velocity": 70, "start_ppq": 3840, "end_ppq": 4320, "start_qn": 8.0, "end_qn": 9.0, "muted": false},
+          {"channel": 0, "pitch": 60, "velocity": 60, "start_ppq": 4320, "end_ppq": 4800, "start_qn": 9.0, "end_qn": 10.0, "muted": false}
+        ],
+        "event_list": []
+      }}
+    ]},
+    {"index": 1, "name": "Bass", "items": [
+      {"source": "stems/02-Bass.mid", "position_qn": 0.0, "end_qn": 11.0, "is_midi": true, "take_name": "Bass", "midi": {
+        "note_list": [
+          {"channel": 1, "pitch": 43, "velocity": 90, "start_ppq": 1680, "end_ppq": 3360, "start_qn": 3.5, "end_qn": 7.0, "muted": false},
+          {"channel": 1, "pitch": 40, "velocity": 80, "start_ppq": 3360, "end_ppq": 4800, "start_qn": 7.0, "end_qn": 10.0, "muted": false},
+          {"channel": 1, "pitch": 36, "velocity": 85, "start_ppq": 4800, "end_ppq": 5280, "start_qn": 10.0, "end_qn": 11.0, "muted": false}
+        ],
+        "event_list": []
+      }}
+    ]},
+    {"index": 2, "name": "Outro Keys", "items": [
+      {"source": "clips/outro/01-Keys.mid", "position_qn": 7.0, "end_qn": 11.0, "is_midi": true, "take_name": "Outro Keys", "midi": {
+        "note_list": [
+          {"channel": 0, "pitch": 67, "velocity": 80, "start_ppq": 0, "end_ppq": 480, "start_qn": 7.0, "end_qn": 8.0, "muted": false},
+          {"channel": 0, "pitch": 69, "velocity": 70, "start_ppq": 480, "end_ppq": 960, "start_qn": 8.0, "end_qn": 9.0, "muted": false},
+          {"channel": 0, "pitch": 60, "velocity": 60, "start_ppq": 960, "end_ppq": 1440, "start_qn": 9.0, "end_qn": 10.0, "muted": false}
+        ],
+        "event_list": []
+      }}
+    ]},
+    {"index": 3, "name": "Outro Bass", "items": [
+      {"source": "clips/outro/02-Bass.mid", "position_qn": 7.0, "end_qn": 11.0, "is_midi": true, "take_name": "Outro Bass", "midi": {
+        "note_list": [
+          {"channel": 1, "pitch": 40, "velocity": 80, "start_ppq": 0, "end_ppq": 1440, "start_qn": 7.0, "end_qn": 10.0, "muted": false},
+          {"channel": 1, "pitch": 36, "velocity": 85, "start_ppq": 1440, "end_ppq": 1920, "start_qn": 10.0, "end_qn": 11.0, "muted": false}
+        ],
+        "event_list": []
+      }}
+    ]}
+  ],
+  "track_count": 4
+}
