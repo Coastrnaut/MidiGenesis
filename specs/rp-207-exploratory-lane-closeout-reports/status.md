@@ -32,3 +32,10 @@ share one file; written in sequence).
 ## T008 (research lead, 2026-12-10 18:59 EST)
 
 P1 reference field list committed at 9aeddb55b: docs/lab/research-review-audit/lanes/p1-scale-reference-fields.md, blob 63656dceb6bfdaceae95751bb16e7823f405806f, sha256 (LF blob) begins b1293e2edef4d507. Fixed from this commit; any later change is a new dated version.
+
+## H3 protocols (lead)
+
+- P5: docs/lab/engineering/runs/p5-protocol.md (main beedadd2d, sha 6b5b274e), order p5-order.txt (f2b3e1f1).
+- P2: p2-protocol.md and p2-order.txt (main c58e70a8d, sha 8472403c).
+- O (febea772): to be committed unchanged as docs/lab/engineering/runs/o-protocol.md on main; commit owed.
+- RP-209: the lead is merging the delta (424 rows, RT family, RP 232, RT 50) on chore/cr19-living-backlog, reaching main with the G-R8-1 candidate.
