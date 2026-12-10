@@ -121,7 +121,13 @@ add_library(mg_evidence_lib STATIC
     entries/e41.cpp
     entries/e65.cpp
     entries/e46.cpp
-    entries/e06.cpp)  # Round 7 M9 (MG-931)
+    entries/e06.cpp  # Round 7 M9 (MG-931)
+    # Round 8 MG-1110: the brief overlap audit (mg_evidence audit measure | overlap | fingerprint)
+    audit/audit_rules.cpp
+    audit/audit_text.cpp
+    audit/audit_melody.cpp
+    audit/audit_readers.cpp
+    audit/audit_commands.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_features(mg_evidence_lib PUBLIC cxx_std_20)
 target_link_libraries(mg_evidence_lib PUBLIC mg_core mg_ledger_lib)
