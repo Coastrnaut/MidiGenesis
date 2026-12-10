@@ -36,3 +36,7 @@ Parallel: T003 and T005 are in the same file (sequential); T004 and T006 same fi
 ## Implementation strategy
 
 MVP = US1 (the drum unit MG-1067 uses); US2 adds the groove.
+
+## Phase 6: Convergence
+
+- [ ] T009 Record the negative-start refusal `rhythm.bad_tick` of the accent groove in contracts/additive.md and include/midigenesis/generators/rhythm_guide.h and test it in tests/core_standalone/additive_meter_check.cpp, per FR-003 (unrequested)
