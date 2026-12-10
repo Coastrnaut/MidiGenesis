@@ -1,113 +1,91 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Motif identity - hook answer, rhythmic variation and phrase ending
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1059-1071-regen` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
+**Input**: Feature specification from `specs/1070-mg-1070-motif-identity-hook-answer-rhythmic/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+A new Qt-free unit `generators/motif_develop` builds a `NoteFigure` from actual notes (`figureFromNotes`: exact
+pitches, scale degrees in the sounding key, relative onsets, the selected range as span) and offers three developments
+with a per-pair relation report: `answer` (real or diatonic, range refusal or allowed octave alternative),
+`varyRhythm` (displacement, dotted pairing, rational augmentation/diminution, rotation; reusing the MG-223 time
+transforms through an index-as-degree figure so pitches never round) and `alternateEnding` (deterministic seedless
+final-beat rewrite with an MG-1054 `motif.landing` finding). Results are placed into the song only through MG-1059's
+`makeScopedProposal` with a tick-range scope. `motif_transforms.*` gains only `dottedPairs` (new function, not in the
+catalog) so MG-223 outputs stay byte-identical.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20, Qt-free mg_core
+**Primary Dependencies**: motif_transforms (MG-223: validate, displace, augmentRational, diminishRational,
+rotateRhythm), core TimeMap/KeySignature/theory scales, MG-1054 `analysis::Finding`, `locateNotes`, `locationText`
+(edge generators -> analysis already recorded), MG-1059 `makeScopedProposal`, `RegenScope`
+**Storage**: none
+**Testing**: `core.motif_develop_standalone` (new): hand note-pair table (AC01), worked tick tables (AC02), ending
+boundary records and landing findings (AC03); `unit.motif_transforms` and catalog fixtures rerun unchanged
+**Target Platform**: Windows x64 of record
+**Project Type**: core library addition
+**Constraints**: MG-223 catalog/test bytes unchanged (FR-007); no new module edge; implement after MG-1059 (API) and
+MG-1054
+**Scale/Scope**: about 350 lines product, about 400 lines test
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| II Deterministic core | Pass: no seed needed; all operations deterministic. |
+| IV Verified MIDI correctness | Pass: relations measured on note pairs, not labels. |
+| V Test-first | Pass: hand tables written before code. |
+| VI Honest quality | Pass: landing finding from notes; advisory for open endings. |
+| VII No artist imitation | Pass: synthetic hooks written in the test. |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+include/midigenesis/generators/motif_develop.h   # SourceSelection, NoteFigure, AnswerSpec, RhythmRelation,
+                                                 # EndingSpec, RelationPair, RelationReport, functions (new)
+src/generators/motif_develop.cpp                 # (new; added to the generators unit sources)
+include/midigenesis/generators/motif_transforms.h  # + Result<Figure> dottedPairs(const Figure&)
+src/generators/motif_transforms.cpp              # + dottedPairs (no catalog entry)
+tests/core_standalone/motif_develop_check.cpp    # (new)
+tests/core_standalone/motif_develop/*.txt        # hand tables (pairs, ticks, endings)
+tests/regen_scope.cmake                          # registration line
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. **figureFromNotes(song, selection)**: selection = track, [begin, end), optional pitch range, voice choice (MG-1071
+   adds the ambiguity refusal; here: highest note per onset when several notes share an onset). Notes with onset in
+   range; `NoteFigure{figure (MG-223 Figure, degree = note index), pitches, scaleDegrees, chromatic flags, begin}`;
+   span = end - begin; refuses `motif.invalid` for no notes.
+2. **answer(nf, AnswerSpec{targetBegin, real semitones | diatonic steps, allowOctave, low, high})**: per note pitch' =
+   pitch + semitones, or degreePitch(deg + steps) + chromatic offset (degree below for chromatic notes, key at onset);
+   onset' = targetBegin + rel. Range check over all notes; if out and allowOctave: shift all by the smallest k*12 that
+   fits (k minimal |k|, toward the range), else `motif.range` naming the first offending note. Report pairs.
+3. **varyRhythm(nf, RhythmRelation)**: kinds displacement(offset), dotted, augment(p, q), diminish(p, q),
+   rotate(k). Implemented on `nf.figure` with MG-223 functions (`displace`, `dottedPairs`, `augmentRational`,
+   `diminishRational`, `rotateRhythm`); pitches restored by index; post-check: last note end <= span else
+   `motif.overrun`, duration < 30 or <= 0 `motif.invalid`, locked note changed `motif.locked` (MG-223 errors pass
+   through). Contour check: pitch sequence by onset order equals the source order (else refuse `motif.contour`).
+4. **alternateEnding(nf, EndingSpec{beats = 2, landingDegree | open})**: boundary = span - beats*beat; notes before
+   kept; final notes keep onsets/durations; pitches step by scale steps from the last kept note toward the landing
+   degree (nearest octave), last = landing degree nearest previous; `open` = each final note +1 scale step.
+   Landing evaluation `landingFinding(song, track, lastNote, spec)` → `analysis::Finding{code "motif.landing",
+   severity hard|advisory, status met|violated, requested "degree N" | "open", actual "degree M" from the notes,
+   location via locateNotes}`.
+5. **Placement**: `placeDevelopment(base, token, track, notes, scope)` → copy base, remove unlocked notes of the track
+   starting in scope, insert developed notes (new ids), then `makeScopedProposal(base, token, result, scope)` so
+   locks and outside notes are post-checked (MG-1059).
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Tests
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
-
-## Complexity Tracking
-
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Scenario | Check |
+|---|---|
+| US1-1/2, SC-001 | 4-bar hook (C major, 480 PPQ) locked; real +5 at bar 5 and diatonic +3: pairs equal `pairs_*.txt`; hook unchanged in the proposal result |
+| US1-3 | answer +24 leaving the Lead range: `motif.range`; with allowOctave: shift reported |
+| US2, SC-002 | one-bar phrase: displacement 240, dotted, augment 3/2 (refused overrun on a full bar), diminish 1/2, rotate 1 - each equals `ticks_*.txt`; duration+rest sum = 1920 |
+| US2-2/3 | locked note under displacement: `motif.locked`; overrun: `motif.overrun`; zero duration: `motif.invalid` |
+| US3, SC-003 | repeated 2-bar motif, ending landing 1: met; planted last note degree 2: violated; open: advisory |
+| SC-004 | `unit.motif_transforms` + catalog fixtures unchanged |
