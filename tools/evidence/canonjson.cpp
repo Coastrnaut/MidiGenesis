@@ -82,7 +82,9 @@ void dumpString(std::string& out, std::string_view s, bool ascii) {
     out.push_back('"');
 }
 
-void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
+// The JSON-pointer-like path of the value being written ("" for the document root, "/secondary/thresholds/A/k"),
+// built only while writing, so a non-finite number names where it sits (the old message did not; E32 RC1, 2026-12-10).
+void dumpValue(std::string& out, const mg::Json& v, Form form, int level, std::string& path) {
     const bool pretty = form == Form::Pretty || form == Form::PrettyUnicode || form == Form::Indent1;
     const bool ascii = form != Form::Compact && form != Form::PrettyUnicode;
     const int width = form == Form::Indent1 ? 1 : 2;
@@ -95,7 +97,11 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
         case mg::Json::Type::Null: out += "null"; break;
         case mg::Json::Type::Bool: out += v.asBool() ? "true" : "false"; break;
         case mg::Json::Type::Int: out += std::to_string(v.asInt()); break;
-        case mg::Json::Type::Double: out += pyFloatRepr(v.asDouble()); break;
+        case mg::Json::Type::Double:
+            if (!std::isfinite(v.asDouble()))
+                throw CanonError(std::string("non-finite number (Python allow_nan=False) at ") + (path.empty() ? "/" : path));
+            out += pyFloatRepr(v.asDouble());
+            break;
         case mg::Json::Type::String: dumpString(out, v.asString(), ascii); break;
         case mg::Json::Type::Array: {
             const auto& a = v.asArray();
@@ -107,7 +113,10 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
             for (std::size_t k = 0; k < a.size(); ++k) {
                 if (k) out += spaced ? ", " : ",";
                 if (pretty) newline(level + 1);
-                dumpValue(out, a[k], form, level + 1);
+                const std::size_t mark = path.size();
+                path += "/" + std::to_string(k);
+                dumpValue(out, a[k], form, level + 1, path);
+                path.resize(mark);
             }
             if (pretty) newline(level);
             out.push_back(']');
@@ -127,7 +136,10 @@ void dumpValue(std::string& out, const mg::Json& v, Form form, int level) {
                 if (pretty) newline(level + 1);
                 dumpString(out, k, ascii);
                 out += pretty || spaced ? ": " : ":";
-                dumpValue(out, x, form, level + 1);
+                const std::size_t mark = path.size();
+                path += "/" + k;
+                dumpValue(out, x, form, level + 1, path);
+                path.resize(mark);
             }
             if (pretty) newline(level);
             out.push_back('}');
@@ -194,7 +206,8 @@ std::string pyFloatRepr(double d) {
 
 std::string dumps(const mg::Json& v, Form form) {
     std::string out;
-    dumpValue(out, v, form, 0);
+    std::string path;
+    dumpValue(out, v, form, 0, path);
     if (form == Form::Pretty) out.push_back('\n');
     return out;
 }

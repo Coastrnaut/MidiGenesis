@@ -1,0 +1,26 @@
+{
+ "method": "newcombe_unpaired_score",
+ "planted_field": "k12_20_k5_20.low",
+ "cases": [
+  {
+   "name": "k12_20_k5_20",
+   "args": {
+    "k1": 12,
+    "n1": 20,
+    "k2": 5,
+    "n2": 20
+   },
+   "expect": {
+    "estimate": 0.35,
+    "low": 0.0445,
+    "high": 0.5778448205440446
+   },
+   "tol": {
+    "estimate": "rel:1e-12",
+    "low": "rel:1e-12",
+    "high": "rel:1e-12"
+   },
+   "working": "Wilson limits at z = 1.959963984540054 of 12/20 and 5/20; d = 0.35; low = d - sqrt((p1-l1)^2 + (u2-p2)^2), high = d + sqrt((u1-p1)^2 + (p2-l2)^2) at 60 digits"
+  }
+ ]
+}

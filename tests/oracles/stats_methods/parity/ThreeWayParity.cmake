@@ -162,18 +162,25 @@ foreach(p RANGE ${plast})
     endif()
     string(JSON nr LENGTH "${doc}" entries ${found} rows)
     math(EXPR rlast "${nr} - 1")
+    set(phits 0)
     foreach(r RANGE ${rlast})
         string(JSON fields GET "${doc}" entries ${found} rows ${r} fields)
         string(REGEX REPLACE "/[0-9]+(/|$)" "/*\\1" pattern "${ppath}")
         string(FIND "${fields}" "\"${pattern}\"" hit)
-        if(hit EQUAL -1)
+        string(FIND "${fields}" "\"${ppath}\"" literal_hit)  # MG-1083j: field paths with a fixed index
+        if(hit EQUAL -1 AND literal_hit EQUAL -1)
             continue()
         endif()
+        math(EXPR phits "${phits} + 1")
         string(JSON m GET "${doc}" entries ${found} rows ${r} method)
         string(JSON rn GET "${doc}" entries ${found} rows ${r} name)
         string(JSON args GET "${doc}" entries ${found} rows ${r} args)
         list(APPEND rows "{\"group\": \"${pg}\", \"method\": \"${m}\", \"name\": \"${rn}\", \"args\": ${args}, \"fields\": ${fields}, \"product\": ${planted_product}, \"python\": ${py}, \"planted\": true}")
     endforeach()
+    # MG-1083j: a planted path that reaches no row would otherwise be skipped without a word; fail instead.
+    if(phits EQUAL 0)
+        list(APPEND failures "planted ${pg}: path ${ppath} of entry ${pentry} matches no row field path")
+    endif()
 endforeach()
 string(JOIN ",\n" rows ${rows})
 file(WRITE "${WORK}/rows.json" "{\"rows\": [\n${rows}\n]}\n")
@@ -188,7 +195,7 @@ string(REGEX MATCH "oracle stats parity: [^\n]*" summary "${o}")
 if(DEFINED EVIDENCE AND NOT EVIDENCE STREQUAL "")
     file(MAKE_DIRECTORY "${EVIDENCE}")
     string(REPLACE "\n" ";" lines "${o}")
-    foreach(g paired proportion adjust bootstrap association)
+    foreach(g paired proportion adjust bootstrap association power)
         set(plog "python leg: ${python_note}\n")
         set(mlog "")
         foreach(line IN LISTS lines)
@@ -235,12 +242,12 @@ if(uncovered)
 endif()
 message("coverage: ${ndecl} declarations of experiment_stats.h and paired_stats.h, each listed in PROTOCOL.md (covered or with a reason)")
 foreach(row IN ITEMS
-        "cluster_mean_t|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "spearman|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "mann_whitney_auc|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "cohen_kappa|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
+        "cluster_mean_t|covered since MG-1083j (oracle method cluster_mean_t)"
+        "spearman|covered since MG-1083j (oracle method spearman)"
+        "mann_whitney_auc|covered since MG-1083j (oracle method mann_whitney_auc)"
+        "cohen_kappa|covered since MG-1083j (oracle method cohen_kappa)"
         "tost|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
-        "permutation_test|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
+        "permutation_test|exact branch covered since MG-1083k (oracle method permutation_test_exact); the sampled branch above 16 non-zero differences is not compared (no exported draws, research R10)"
         "kendall_tau_b|research ruling: no oracle")
     string(REPLACE "|" ";" row "${row}")
     list(GET row 0 id)
@@ -257,7 +264,7 @@ set(pin_reasons
     "math.json|excluded: pins the product's portable math functions, not an oracle method result"
     "multiverse.json|excluded: multiverse rows (bootstrap intervals on the product's draws), no exported indices"
     "multiverse_decisions.json|excluded: multiverse decision shares, not an oracle method"
-    "power.json|excluded: sizing and power helpers (PROTOCOL.md Not in the oracle)"
+    "power.json|excluded: pins the product's Monte Carlo power and search helpers; the exact McNemar power and the half-widths are compared by value through power rows (MG-1083k), not through this pin"
     "repr.json|excluded: number formatting, not statistics"
     "rng.json|excluded: the product generator streams, the oracle uses its own PCG32"
     "sum.json|excluded: summation order pins of the product port, not an oracle method")

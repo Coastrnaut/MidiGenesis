@@ -1,0 +1,77 @@
+{
+ "method": "spearman_halfwidth",
+ "cases": [
+  {
+   "name": "n30_rho03",
+   "args": {
+    "n": 30,
+    "rho": 0.3
+   },
+   "expect": {
+    "value": 0.33858821677716205
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "se = sqrt(1.045 / 27); (tanh(atanh 0.3 + z se) - tanh(atanh 0.3 - z se)) / 2, 50 digits"
+  },
+  {
+   "name": "n4_rho0",
+   "args": {
+    "n": 4,
+    "rho": 0
+   },
+   "expect": {
+    "value": 0.9610870825606609
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "se = 1, atanh 0 = 0: tanh(z) = 0.96108708..., 50 digits"
+  },
+  {
+   "name": "n25_rho_neg05_level09",
+   "args": {
+    "n": 25,
+    "rho": -0.5,
+    "level": 0.9
+   },
+   "expect": {
+    "value": 0.27549043230361847
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "z = Phi^-1(0.95) = 1.6448536269514727; se = sqrt(1.125 / 22), 50 digits"
+  },
+  {
+   "name": "n3_undefined",
+   "args": {
+    "n": 3,
+    "rho": 0.4
+   },
+   "expect": {
+    "value": null
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "n - 3 = 0: no standard error, null"
+  },
+  {
+   "name": "rho_minus_one",
+   "args": {
+    "n": 25,
+    "rho": -1,
+    "level": 0.9
+   },
+   "expect": {
+    "value": null
+   },
+   "tol": {
+    "value": "rel:1e-12"
+   },
+   "working": "atanh(-1) is infinite: null"
+  }
+ ]
+}

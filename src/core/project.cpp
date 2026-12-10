@@ -120,7 +120,8 @@ Status writeTextAtomic(const std::string& path, const std::string& text, bool ke
     const Error& e = st.error();
     if (e.code == "io.open") return Status::fail("io.open", "cannot create temporary file for '" + path + "'");
     if (e.code == "io.write") return Status::fail("io.write", "write failed; original preserved");
-    if (e.code == "io.backup") return Status::fail("io.backup", "cannot create backup; original preserved");
+    // MG-1092b (F40-19): names the target, in the form of the io.open message above.
+    if (e.code == "io.backup") return Status::fail("io.backup", "cannot create backup of '" + path + "'; original preserved");
     // io.rename: the system message of the shared result, as std::error_code::message() gave it before.
     const std::string prefix = "cannot replace '" + mg::pathToUtf8(target) + "': ";
     const bool own = e.message.rfind(prefix, 0) == 0;
