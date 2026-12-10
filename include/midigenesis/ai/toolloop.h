@@ -55,7 +55,13 @@ struct ToolLoopOptions {
     std::size_t maxResultChars = 16000;
     std::string correlationId;       // empty -> generated ("toolloop-<n>")
     ToolLoopJournal* journal = nullptr;  // MG-494: durability hooks (must outlive the call); null = MG-174 behaviour
+    // MG-1101: when the provider-call limit is reached, send ONE final request to the same provider with the whole
+    // conversation, no tools and nothing else new (iteration maxIterations + 1, through the journal like every other
+    // request). Off unless the caller sets it (the tool-safety probe and the studio role tasks); no paid route sets it.
+    bool finalTurnWithoutTools = false;
 };
+// MG-1101: what happened at the provider-call limit.
+enum class FinalTurn { None, Answered, Invalid, Refused, NotSent };
 
 struct ToolLoopEvent {
     int iteration = 0;
@@ -83,10 +89,16 @@ struct ToolLoopResult {
     int providerCalls = 0;
     int replayedTurns = 0;
     int replayedToolResults = 0;
+    // MG-1101: the limit was reached; the final turn's outcome (None before the limit, NotSent with the option off) and
+    // its reason ("" | tool_call | truncated | malformed | refusal | the provider's failure code).
+    bool limitReached = false;
+    FinalTurn finalTurn = FinalTurn::None;
+    std::string finalTurnReason;
 };
 
 // Codes: tool.unsupported, tool.definition, tool.schema_unsupported, tool.unknown, tool.bad_id, tool.too_many_calls,
-// tool.invalid_input, tool.protocol, tool.truncated, tool.loop_limit, plus provider failure codes.
+// tool.invalid_input, tool.protocol, tool.truncated, tool.loop_limit, tool.final_turn_invalid (MG-1101), plus provider
+// failure codes.
 ToolLoopResult runToolLoop(ModelProvider& provider, StructuredRequest req, const std::vector<ClientTool>& tools, const ToolLoopOptions& opts = {});
 
 }  // namespace mg::ai

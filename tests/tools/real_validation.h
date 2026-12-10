@@ -47,6 +47,19 @@ struct WireProbeResult {
 std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
 // The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
 std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// MG-1080 T006: the mock adapters record every request they receive (system, turns, tool calls and results, flattened
+// to one string per request) while recording is on; recordRequests(true) also clears the list. Tests only.
+void recordRequests(bool on);
+std::vector<std::string> recordedRequests();
+// MG-1080: one request (system, user text, one tool result) through a fresh Claude wire guard over a mock adapter that
+// echoes the given values back (a failure message when failureMessage is not empty, else the reply text) with the given
+// request id and stop reason. Mock runs only (--mock yes, temporary --spend-file, --out); returns the result code
+// ("ok" when answered). The wire log and spend file are written as in a run.
+struct WireEcho {
+    std::string failureMessage, requestId, replyText, stopReasonRaw = "end_turn";
+};
+std::string wireSendEcho(const QStringList& options, const std::string& system, const std::string& user, const std::string& toolResult,
+                         const WireEcho& echo);
 // The UTC clock the authorization check uses: nullopt = the system clock; a value holding nullopt = "unavailable".
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis);
 // The provider pin of the wire guard: true when a request for requestModel reaching Claude (or not) is refused as

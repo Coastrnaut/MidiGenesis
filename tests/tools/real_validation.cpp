@@ -104,6 +104,7 @@
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/record_text.h"
+#include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/ai_song_flow.h"
@@ -183,6 +184,37 @@ void resetSpy() {
     g_spy.cloudChainBuilds = 0;
     g_spy.cloudAdapterSends = 0;
     g_spy.base = qt::transportCounters();
+}
+// MG-1080 T006: request recorder of the mock adapters (tests only): the system text, every turn's text, tool-call
+// inputs and tool results of each request that reaches a mock adapter, flattened to one string per request.
+struct RequestRecorder {
+    std::mutex m;
+    bool on = false;
+    std::vector<std::string> requests;
+} g_recorder;
+void recordRequest(const ai::StructuredRequest& r) {
+    std::lock_guard<std::mutex> lk(g_recorder.m);
+    if (!g_recorder.on) return;
+    std::string s = "system: " + r.system + "\n";
+    for (const auto& t : r.turns) {
+        s += t.role + ": " + t.text + "\n";
+        for (const auto& c : t.toolCalls) s += "tool_call " + c.name + ": " + c.input.dump() + "\n";
+        for (const auto& tr : t.toolResults) s += "tool_result: " + tr.content + "\n";
+    }
+    g_recorder.requests.push_back(std::move(s));
+}
+// MG-1080 T007 (FR-003): every request the paid route sends passes the privacy redaction (paths, e-mails, secrets,
+// credential fields, session secrets) in the wire guard, the one place every chain's adapter is reached through: the
+// system text, each turn's text and each tool result. Tool-call ids, names and inputs are the model's own and stay.
+ai::StructuredRequest minimisedRequest(const ai::StructuredRequest& in) {
+    ai::StructuredRequest r = in;
+    const ai::PrivacyPolicy p{};
+    r.system = ai::redactText(r.system, p);
+    for (auto& t : r.turns) {
+        t.text = ai::redactText(t.text, p);
+        for (auto& tr : t.toolResults) tr.content = ai::redactText(tr.content, p);
+    }
+    return r;
 }
 
 constexpr const char* kQwenModel = "qwen/qwen3.8-27b";
@@ -504,8 +536,9 @@ public:
     bool isMock() const override { return inner_.isMock(); }
     ai::ProviderCapabilities capabilities() const override { return inner_.capabilities(); }
     void cancel() override { inner_.cancel(); }
-    ai::StructuredResponse send(const ai::StructuredRequest& req) override {
+    ai::StructuredResponse send(const ai::StructuredRequest& original) override {
         ++g_spy.wireSends;
+        const ai::StructuredRequest req = minimisedRequest(original);  // MG-1080 T007
         double worst = 0;
         std::int64_t worstMicros = 0;
         int index = 0;
@@ -657,7 +690,7 @@ public:
         o["ok"] = r.ok;
         o["request_id"] = ai::boundedRedacted(r.requestId, ai::kRecordIdBytes);  // MG-1080
         o["response_model"] = r.model;
-        o["stop_reason"] = r.stopReasonRaw;
+        o["stop_reason"] = ai::boundedRedacted(r.stopReasonRaw, ai::kRecordIdBytes);  // MG-1080: provider text, bounded
         o["usage_reported"] = r.usage.reported;
         o["input_tokens"] = r.usage.inputTokens;
         o["output_tokens"] = r.usage.outputTokens;
@@ -679,6 +712,8 @@ public:
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
             o["failure_message"] = ai::boundedRedacted(r.failure.message, ai::kRecordMessageBytes);  // MG-1080: redact, then cut on a UTF-8 boundary
+            // MG-1080 FR-007: text over the scanner's bound is withheld whole, and the record says so.
+            if (r.failure.message.size() > ai::secretscan::kMaxRedactBytes) o["failure_message_withheld"] = true;
             o["http_status"] = r.failure.httpStatus;
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }
@@ -808,11 +843,11 @@ Json responseToJson(const ai::StructuredResponse& r) {
     j["model"] = r.model;
     j["provider_name"] = r.providerName;
     j["provider_kind"] = static_cast<std::int64_t>(r.providerKind);
-    j["request_id"] = r.requestId;
+    j["request_id"] = ai::boundedRedacted(r.requestId, ai::kRecordIdBytes);  // MG-1080 T009 (checkpoint)
     Json fl = Json::object();
     fl["kind"] = static_cast<std::int64_t>(r.failure.kind);
     fl["code"] = r.failure.code;
-    fl["message"] = r.failure.message;
+    fl["message"] = ai::boundedRedacted(r.failure.message, ai::kRecordMessageBytes);
     fl["http_status"] = r.failure.httpStatus;
     j["failure"] = fl;
     return j;
@@ -1250,7 +1285,7 @@ int finishKeepCopy(const QString& dir, const QString& outDir, const std::vector<
     j["columns"] = std::string(kKeepCopyHeader);
     auto written = writeKeepCopy(dir, rows);
     if (!written.ok()) {
-        j["error"] = written.error().message;
+        j["error"] = ai::boundedRedacted(written.error().message, ai::kRecordTextBytes);  // MG-1080 T009
         j["verified"] = false;
     } else {
         j["copied"] = written.value();
@@ -2384,7 +2419,7 @@ int cmdFullSong(const Args& a) {
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
     if (!r.ok()) {
         out["error"] = r.error().code;
-        out["error_message"] = r.error().message;
+        out["error_message"] = ai::boundedRedacted(r.error().message, ai::kRecordTextBytes);  // MG-1080 T009
     } else {
         orch::FullSongReport rep = r.value();
         rep.realRun = variant == orch::WorkflowVariant::Offline ? std::string("offline (no provider)")
@@ -2432,6 +2467,7 @@ public:
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         ++g_spy.adapterSends;
+        recordRequest(r);
         if (kind_ == ai::ProviderKind::Claude) ++g_spy.cloudAdapterSends;
         ++s_->calls;
         std::lock_guard<std::mutex> lk(s_->m);
@@ -3253,7 +3289,7 @@ int cmdAiSong(const Args& a) {
         return done(4);
     }
     Json bj = Json::object();
-    bj["prompt"] = brief.prompt;
+    bj["prompt"] = ai::boundedRedacted(brief.prompt, ai::kRecordTextBytes);  // MG-1080 T009: the record keeps the redacted brief
     bj["duration_seconds"] = *brief.durationSeconds;
     bj["hash"] = ticket.value().hash;
     if (!opt.briefId.empty()) bj["id"] = opt.briefId;  // chore C33 (absent without --brief-id)
@@ -4270,7 +4306,7 @@ Result<std::string> offlineStage(State& s, const orch::CampaignStepContext& c) {
                 chs.push_back(orch::CriticDiffChange{x["op"].asString(), x["statement"].asString(), x["new"].asString(), {}, x["expected"].asString()});
             auto applied = applyDiff(basePlanForCritique(c.outputs), chs);
             if (!applied.ok()) {
-                rev["reason"] = applied.error().message;
+                rev["reason"] = ai::boundedRedacted(applied.error().message, ai::kRecordTextBytes);  // MG-1080 T009
             } else {
                 auto [plan, why] = checkPlan(s, out("S0"), applied.value());
                 if (plan) {
@@ -4423,11 +4459,14 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
     const double allowance = std::min(budget, remaining);
     pf.stopLine = kStopShare * allowance;
     Json reasons = Json::array();
+    // MG-1079 T029 (FR-006): every limit decision in integer micro-USD (worst cases rounded up).
+    const std::int64_t songM = worstMicrosOf(song), albumM = worstMicrosOf(album), stopM = usdMicros(pf.stopLine), capM = usdMicros(cap),
+                       committedM = usdMicros(committed);
     if (!price) reasons.push(Json("no confirmed official price for " + s.st.claudeModel));
-    if (song > pf.stopLine)
+    if (songM > stopM)
         reasons.push(Json("the song's worst case " + std::to_string(song) + " USD exceeds the stop line " + std::to_string(pf.stopLine) +
                           " USD (80% of the run allowance " + std::to_string(allowance) + " USD)"));
-    if (committed + song > cap)
+    if (committedM + songM > capM)
         reasons.push(Json("committed " + std::to_string(committed) + " USD plus the song's worst case " + std::to_string(song) +
                           " USD exceeds the hard cap " + std::to_string(cap) + " USD"));
     pf.accepted = reasons.asArray().empty();
@@ -4440,9 +4479,9 @@ Preflight preflight(State& s, double cap, double committed, double budget, bool 
         albumReason = "decided when the campaign was created (resume)";
     } else if (!albumRequested) {
         albumReason = "switched off (--album no)";
-    } else if (song + album > pf.stopLine) {
+    } else if (songM + albumM > stopM) {
         albumReason = "the song and the album bible together would pass the stop line";
-    } else if (committed + song + album > cap) {
+    } else if (committedM + songM + albumM > capM) {
         albumReason = "the song and the album bible together would pass the hard cap";
     } else {
         pf.album = true;
@@ -4549,6 +4588,7 @@ public:
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         ++g_spy.adapterSends;
+        recordRequest(r);
         ++s_->calls;
         const std::string stage = s_->run ? s_->run->stage : std::string();
         ai::StructuredResponse out;
@@ -4805,7 +4845,7 @@ int cmdProduction(const Args& a) {
         spec.claudeLimits = spec.limits;
         auto created = campaign.create(spec);
         if (!created.ok()) {
-            summary["error"] = "campaign: " + created.error().code + " " + created.error().message;
+            summary["error"] = ai::boundedRedacted("campaign: " + created.error().code + " " + created.error().message, ai::kRecordTextBytes);
             return finishSummary(4);
         }
         campaignId = created.value();
@@ -4828,7 +4868,8 @@ int cmdProduction(const Args& a) {
         const auto st2 = campaign.resolve(campaignId, a.get("resolve").toStdString(),
                                           choice == "retry" ? orch::CampaignChoice::Retry : orch::CampaignChoice::Abandon, ws::Actor::user(),
                                           a.get("acknowledge-duplicate-charge") == "yes");
-        std::printf("resolve %s: %s\n", qPrintable(choice), st2.ok() ? "recorded" : (st2.error().code + " " + st2.error().message).c_str());
+        std::printf("resolve %s: %s\n", qPrintable(choice),
+                    st2.ok() ? "recorded" : ai::boundedRedacted(st2.error().code + " " + st2.error().message, ai::kRecordTextBytes).c_str());
         return st2.ok() ? 0 : 3;
     }
 
@@ -4844,7 +4885,7 @@ int cmdProduction(const Args& a) {
     summary["wall_ms"] = static_cast<std::int64_t>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count());
     summary["transport_attempts_delta"] = static_cast<std::int64_t>(qt::transportCounters().attempts - before.attempts);
     if (!report.ok()) {
-        summary["error"] = "campaign run: " + report.error().code + " " + report.error().message;
+        summary["error"] = ai::boundedRedacted("campaign run: " + report.error().code + " " + report.error().message, ai::kRecordTextBytes);
         return finishSummary(4);
     }
     summary["campaign"] = report.value().toJson();
@@ -4943,7 +4984,8 @@ int cmdProduction(const Args& a) {
                                         "; the song was finished offline from the accepted plan (S1, seed 1) without critique, revision or selection.";
             } else {
                 songJ["source"] = "none";
-                songJ["announcement"] = "The campaign stopped because " + why + "; the accepted plan did not compile (" + ex.error().message + ").";
+                songJ["announcement"] = "The campaign stopped because " + why + "; the accepted plan did not compile (" +
+                                     ai::boundedRedacted(ex.error().message, ai::kRecordTextBytes) + ").";
             }
         } else {
             songJ["source"] = "none";
@@ -5522,6 +5564,7 @@ public:
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& req) override {
         ++g_spy.adapterSends;
+        recordRequest(req);
         if (mode_ == WireProbeMode::CrashAfterDispatch) throw std::runtime_error("probe: process stopped after the dispatch line");
         ai::StructuredResponse r;
         r.providerName = name();
@@ -5596,6 +5639,71 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
     return out;
 }
 std::int64_t spendTotalMicrosOf(const QString& spendFile) { return spendTotalMicros(spendFile); }
+void recordRequests(bool on) {
+    std::lock_guard<std::mutex> lk(g_recorder.m);
+    g_recorder.on = on;
+    if (on) g_recorder.requests.clear();
+}
+std::vector<std::string> recordedRequests() {
+    std::lock_guard<std::mutex> lk(g_recorder.m);
+    return g_recorder.requests;
+}
+std::string wireSendEcho(const QStringList& options, const std::string& system, const std::string& user, const std::string& toolResult,
+                         const WireEcho& echo) {
+    Args a;
+    for (int i = 0; i + 1 < options.size(); i += 2) a.v[options[i].mid(2).toStdString()] = options[i + 1];
+    if (a.get("mock") != "yes") return "usage.mock_only";
+    resetSpy();
+    if (resolveShare(a) != 0) return "usage.share";
+    const std::string model = a.get("model", "claude-opus-5-5").toStdString();
+    const QString outDir = a.get("out");
+    QDir().mkpath(outDir);
+    ai::StructuredRequest req;
+    req.model = model;
+    req.system = system;
+    ai::ChatTurn first{"user", user, {}, {}};
+    ai::ChatTurn call{"assistant", "", {ai::ToolCall{"call-1", "song_summary", Json::object()}}, {}};
+    ai::ChatTurn result{"user", "", {}, {ai::ToolResult{"call-1", toolResult, false}}};
+    req.turns = {first, call, result};
+    req.maxTokens = 1024;
+    class EchoAdapter : public ai::ModelProvider {
+    public:
+        explicit EchoAdapter(const WireEcho& e) : e_(e) {}
+        std::string name() const override { return "echo-claude-mock"; }
+        bool isMock() const override { return true; }
+        ai::ProviderCapabilities capabilities() const override { return ai::claudeCapabilities(); }
+        void cancel() override {}
+        ai::StructuredResponse send(const ai::StructuredRequest& r) override {
+            ++g_spy.adapterSends;
+            recordRequest(r);
+            ai::StructuredResponse out;
+            out.providerName = name();
+            out.providerKind = ai::ProviderKind::Claude;
+            out.isMock = true;
+            out.model = r.model;
+            out.requestId = e_.requestId;
+            out.usage.inputTokens = 100;
+            out.usage.outputTokens = 20;
+            out.usage.reported = true;
+            out.stopReasonRaw = e_.stopReasonRaw;
+            if (!e_.failureMessage.empty()) {
+                out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", e_.failureMessage, 500);
+                return out;
+            }
+            out.ok = true;
+            out.stopReason = ai::StopReason::EndTurn;
+            out.text = e_.replyText;
+            return out;
+        }
+
+    private:
+        WireEcho e_;
+    } adapter(echo);
+    auto w = makeWire(a, "claude", model, outDir);
+    WireGuard guard(adapter, w);
+    const auto resp = guard.send(req);
+    return resp.ok ? std::string("ok") : resp.failure.code;
+}
 void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
 bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel) {
     return pinRefuses(runProvider, runModel, requestReachesClaude ? ai::ProviderKind::Claude : ai::ProviderKind::LocalCompatible, requestModel);
