@@ -206,3 +206,13 @@ share's remaining room (about 265-370, read after stage 2) be used?
    rest of the research share stays unspent.
 3. **Package plus long-form in the MIDI lane.** As option 1 for research, and engineering runs album or long-form sets
    under its own 400 share. Research lists their cost and failure counts descriptively as context, not evidence.
+
+## Owner decision and protocol status (2026-12-09 evening)
+
+Owner, verbatim via the PM session: "Full ranked package (Recommended)". Ranks 1-6 plus the 50 USD reserve, cut from
+the bottom to fit research's real room R0 = min(370, 499.00 - S0), with S0 read from `spend-total` once stage 2
+closes. The 100 USD reserve stays unspent. Every condition in this file applies as written. The key ring allows one
+paid stream, so research lines alternate with the engineering MIDI batches M0-M5 in an order agreed with the lead
+and recorded in rp031-stage1-commands.md before the first call. This file, at the commit that adds this section, is
+the frozen protocol of the RC1 exploratory supplement: its sha256 is recorded in rp031-stage1-commands.md before any
+call, and any later change is a dated deviation. All results are exploratory; none is confirmatory.
