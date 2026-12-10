@@ -83,13 +83,9 @@ void writeReal() {
         expect(!st.ok(), what + ": refused");
         if (!st.ok()) std::cout << what << " code=" << st.error().code << "\n";
         expect(!st.ok() && !st.error().code.empty() && st.error().code.rfind("io.", 0) == 0, what + ": typed io.* code");
-        // Known finding (F08): saveProject replaces the writer's io.backup message with one that names no path
-        // (src/core/project.cpp, "cannot create backup; original preserved"). Reported, not failed; any other
-        // pathless message fails.
-        if (!namesPath(st, target) && !st.ok() && st.error().code == "io.backup" && what.rfind("project save", 0) == 0)
-            std::cout << "FINDING write_message " << what << " io.backup message names no path: " << st.error().message << "\n";
-        else
-            expect(namesPath(st, target), what + ": message names the path");
+        // MG-1092b (F40-19): every refusal names the path, including the project save's io.backup refusal.
+        expect(namesPath(st, target), what + ": message names the path");
+        if (!st.ok()) std::cout << what << " message=" << st.error().message << "\n";
         expect(!fs::exists(recordOf(target)), what + ": no success record");
         expect(readFile(blocker) == "i am a file\n", what + ": the blocking file is unchanged");
         expect(fs::is_directory(folder) && readFile(folder / "inside.txt") == "keep\n", what + ": the folder is unchanged");

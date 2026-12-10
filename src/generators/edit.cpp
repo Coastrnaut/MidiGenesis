@@ -330,6 +330,10 @@ Status checkScopedResult(const Composition& before, const Composition& after, co
 }
 
 Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
+    return regenerateRegion(c, spec, gen::GeneratorRegistry::builtin());
+}
+
+Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec, const gen::GeneratorRegistry& reg) {
     using R = Result<RegenReport>;
     if (spec.startBar < 0 || spec.endBar <= spec.startBar) return R::fail("regen.bad_region", "region must satisfy 0 <= start < end");
     if (spec.tracks.empty()) return R::fail("regen.no_tracks", "select at least one track");
@@ -339,7 +343,6 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
     if (hasRegister && (!spec.registerLow || !spec.registerHigh || *spec.registerLow < 0 || *spec.registerHigh > 127 ||
                         *spec.registerLow > *spec.registerHigh))
         return R::fail("regen.bad_register", "a hard register needs 0 <= low <= high <= 127");
-    const auto& reg = gen::GeneratorRegistry::builtin();
     RegenReport rep;
     for (StableId id : spec.tracks) {
         const Track* t = findTrackC(c, id);

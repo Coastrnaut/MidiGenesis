@@ -7,6 +7,8 @@
 // US2: a 3-semitone register refuses the 12-semitone motif (regen.context_conflict, event hash and song unchanged);
 // the chord conflict and the octave shift on hand-made fresh notes through the same step; context-only options without
 // the context arm (regen.context_required) and a bad register (regen.bad_register).
+// MG-1062b: the same chord refusal through regenerateRegion with a test-only fixed-note strategy in a local registry
+// (song unchanged on refusal; register [60,67] places the last-beat note on G tone 62).
 // US4: the native variant generator with default options equals the no-argument one; the context mode places the motif.
 // SC-004: options off equals the context arm of MG-1061 (same event hash).
 #include "mg_test_main.h"
@@ -17,6 +19,7 @@
 
 #include "midigenesis/core/project.h"
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/generators/math.h"
 #include "midigenesis/generators/motif_context.h"
 #include "midigenesis/generators/region_context.h"
 #include "midigenesis/orchestration/variant_jobs.h"
@@ -224,6 +227,56 @@ MG_TEST_MAIN(motif_continuity_check) {
             std::printf("us2: %d of 160 strategy/seed runs refused on the final-beat chord, hash unchanged\n", chordRefusals);
             // Descriptive only: the built-in strategies rarely end a fresh note in the final beat with a pitch class
             // the 4-semitone register keeps, so the count may be 0; the step-level chord case above is the refusal proof.
+        }
+        {
+            // MG-1062b: the final-beat chord refusal through regenerateRegion itself. A test-only strategy in a registry
+            // local to this program (the built-in catalog is untouched) returns hand-chosen notes, the same for every
+            // seed: pitch 64 at the region start and pitch 64 on the region's last beat (one beat each).
+            gen::GeneratorRegistry testReg;
+            gen::StrategyInfo info;
+            info.id = "test_final_beat_64";
+            info.name = "Test final beat 64";
+            info.category = "test";
+            info.roles = {TrackRole::Lead};
+            info.description = "MG-1062b fixture: fixed notes ending on the region's last beat";
+            info.provenance = "MG-1062b test fixture, hand-chosen notes";
+            CHECK(testReg.add(info, [](const gen::StrategyInput& in, RandomStream&) -> Result<std::vector<Note>> {
+                const Tick s = in.ctx.timeMap.barToTick(in.startBar), e = in.ctx.timeMap.barToTick(in.startBar + in.bars);
+                Note n1, n2;
+                n1.start = s; n1.duration = 480; n1.pitch = 64; n1.velocity = 90;
+                n2.start = e - 480; n2.duration = 480; n2.pitch = 64; n2.velocity = 90;
+                return std::vector<Note>{n1, n2};
+            }).ok());
+            Composition d = fixture();
+            const std::string h0 = canonicalEventHash(d), t0 = projectText(d);
+            RegenSpec r = contextSpec(d, false);
+            r.strategy = "test_final_beat_64";
+            r.registerLow = 63;
+            r.registerHigh = 66;
+            auto out = regenerateRegion(d, r, testReg);
+            CHECK(!out.ok() && out.error().code == "regen.context_conflict");
+            CHECK(out.error().message.find("chord G") != std::string::npos && out.error().message.find("[63,66]") != std::string::npos);
+            CHECK(canonicalEventHash(d) == h0 && projectText(d) == t0);
+            std::printf("us2: full-path chord conflict -> %s: %s; song unchanged\n", out.error().code.c_str(), out.error().message.c_str());
+            // Control: the same request with register [60,67] succeeds; the last-beat note takes G tone 62.
+            r.registerLow = 60;
+            r.registerHigh = 67;
+            auto ok = regenerateRegion(d, r, testReg);
+            CHECK(ok.ok());
+            int lastPitch = -1;
+            for (const auto& n : d.tracks.front().notes)
+                if (n.start == b - 480) lastPitch = n.pitch;
+            CHECK(lastPitch == 62);
+            std::printf("us2: full-path control [60,67] -> last-beat pitch %d\n", lastPitch);
+            // An unknown strategy through the same registry is refused and changes nothing.
+            Composition u = fixture();
+            const std::string hu = canonicalEventHash(u);
+            RegenSpec q = contextSpec(u, false);
+            q.strategy = "no_such_strategy";
+            q.registerLow = 63;
+            q.registerHigh = 66;
+            auto unk = regenerateRegion(u, q, testReg);
+            CHECK(!unk.ok() && unk.error().code == "regen.unknown_strategy" && canonicalEventHash(u) == hu);
         }
         {
             // Drums: rhythm only; each placed note keeps its own pitch.
