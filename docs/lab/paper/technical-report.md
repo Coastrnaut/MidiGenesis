@@ -21,6 +21,8 @@ appearance (T13 in Section 2.1, T14 and T15 in Section 6.8).
 the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
 against the reference list of `manuscript.md`. This report has no reference list of its own.
 
+**Terminology.** Rounds were the project's former planning batches; work is now tracked in one living backlog.
+
 ---
 
 ## 1. Related work in full
