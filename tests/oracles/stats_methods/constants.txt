@@ -1,0 +1,2 @@
+# Cited constants allowed in this strict oracle folder (guard rule (b)): <literal> | <citation> | <reason>
+1.959963984540054 | Phi^-1(0.975), double precision (standard normal quantile) | Wilson z and the Hodges-Lehmann interval z

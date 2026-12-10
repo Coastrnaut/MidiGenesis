@@ -21,8 +21,8 @@ merge that commit first (T001). Builds and tests only through the token wrappers
 
 ## Phase 1: Setup
 
-- [ ] T001 Merge the commit the lead names for MG-1026 (4a43f9d37, merged as 25c94514d) into `round8/mg-1047-1050-oracles` in one go and commit the merge; confirm `tests/governance/r8/oracle_contamination.cmake` exists and is untouched afterwards
-- [ ] T002 Create `tests/oracles/stats_methods/` with `contract/{goldens,planted,invalid}/` and write `tests/oracles/stats_methods/PROTOCOL.md` (Author, Date, Sources read: the citations of research.md R2, Not read: the FR-016 list, plus the method -> R2 case -> citation table from research.md R2) and `tests/oracles/stats_methods/constants.txt` (`1.959963984540054 | Phi^-1(0.975), double precision | Wilson z`, `1e-7`-style factors need no entry: under 8 digits); PROTOCOL.md also gets the sections of data-model.md (Shared code naming `tests/oracles/metric_family/json.cpp`; Published anchors; Divergence per FR-019; Conventions: two-sided per HWC 2014 §3.1, 1 + 1e-7 "convention of R, secondary")
+- [X] T001 Merge the commit the lead names for MG-1026 (4a43f9d37, merged as 25c94514d) into `round8/mg-1047-1050-oracles` in one go and commit the merge; confirm `tests/governance/r8/oracle_contamination.cmake` exists and is untouched afterwards
+- [X] T002 Create `tests/oracles/stats_methods/` with `contract/{goldens,planted,invalid}/` and write `tests/oracles/stats_methods/PROTOCOL.md` (Author, Date, Sources read: the citations of research.md R2, Not read: the FR-016 list, plus the method -> R2 case -> citation table from research.md R2) and `tests/oracles/stats_methods/constants.txt` (`1.959963984540054 | Phi^-1(0.975), double precision | Wilson z`, `1e-7`-style factors need no entry: under 8 digits); PROTOCOL.md also gets the sections of data-model.md (Shared code naming `tests/oracles/metric_family/json.cpp`; Published anchors; Divergence per FR-019; Conventions: two-sided per HWC 2014 §3.1, 1 + 1e-7 "convention of R, secondary")
 
 ## Phase 2: Foundational (test material before code)
 
