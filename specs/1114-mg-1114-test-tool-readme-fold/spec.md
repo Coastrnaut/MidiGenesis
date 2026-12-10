@@ -15,6 +15,18 @@
 - MG-1100 writes the manual volumes (the testing volume is the fold target); the manual's Wave 0 is the alternative home if MG-1100 is not ready. `v2/equivalence-checklist.md` from the paper also goes to this testing volume (MG-1121 note), but its fold is MG-1121's, not this feature's.
 - Two stages: fold (copy content into the testing volume with provenance) after the experiments end; removal of the source files only after X06.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered with the recommended option as a reversible agent decision, reported to the lead in the hand-back.
+
+- Q: How is a README under `tests/` told apart as prose (folded) or test input (kept)? → A: By count record 1's written rule (MG-1099 FR-013): a `README*`/`SOURCE*`/`NOTES*` file under a folder named `fixtures`, `planted`, `expected`, `golden`, `recorded` or `data`, or one a test passes to a checker as input, is test input; every other one is prose. The implementation base currently has 66 such names under tests/, scripts/, examples/; the rule decides which are the prose set (48 at count record 1).
+- Q: Is anything left at the source path between the fold and the post-X06 removal, such as a pointer stub? → A: No stub; the source files stay byte-unchanged until removal (a stub would still count and would change bytes for nothing).
+- Q: CLAUDE.md says no product build or test reads `manual/`; how is the provenance of folded sections checked? → A: Split the check. CTest `governance.r8_readme_fold` reads only the tracked tree outside `manual/` (no prose left after removal, no readers, fold table complete against the source list). The section-provenance comparison (path, commit, body equal to `git show <commit>:<path>` after listed rewrites) runs as a read-only adapter in the docs CI job and the one local docs command, never as a CTest test or build step.
+- Q: In what order are sections placed in the testing volume? → A: One section per source file, ordered by source path, grouped under the top-level test area (`tests/cli`, `tests/core`, `tests/r6`, ..., then `scripts/`, `examples/`).
+- Q: Where is the fold table kept? → A: In this spec folder as `fold-table.tsv` (source path, commit, section anchor, rewrites, kind), so it is not a new counted document.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One testing volume holds the test notes (Priority: P1)
@@ -82,7 +94,8 @@ After X06, the 48 source files are removed in one wave with the owner's approval
 | Acceptance item | Test |
 |---|---|
 | 0 README/SOURCE/NOTES prose under tests/, scripts/, examples/ (SC-003) | `governance.r8_docs_count_selftest` plus the recorded recount with `mg_repo_check docs-count` on the removal commit; new CTest `governance.r8_readme_fold` (fails on any such prose file not listed as test input) |
-| Each folded section names source path and commit (SC-001) | `governance.r8_readme_fold` (every source path of the fold table has a section heading with path and 40-hex commit, and the body matches `git show <commit>:<path>` after the listed rewrites) |
+| Fold table complete (SC-001, part 1) | `governance.r8_readme_fold` (every prose source path has exactly one fold-table row with a 40-hex commit; reads `fold-table.tsv`, never `manual/`) |
+| Each folded section names source path and commit, body equal (SC-001, part 2) | the read-only fold-provenance adapter in the docs CI job (section heading with path and commit; body equals `git show <commit>:<path>` after the listed rewrites); not a CTest test (CLAUDE.md: no test reads `manual/`) |
 | No test reads a README (SC-002) | `governance.r8_readme_fold` reader search over tests, tools, cmake, scripts, .github |
 | Suites unchanged (SC-004) | the touched suites (for example `tests/cli/studio/docs`, `tests/cli/studio/corpus`, `tests/cli/studio/core`) |
 
