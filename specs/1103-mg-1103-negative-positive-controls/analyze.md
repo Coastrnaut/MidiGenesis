@@ -15,3 +15,13 @@ Coverage 100% (10 FR, 4 SC, 14 tasks). Unmapped tasks: none. Ambiguity 1 (P3), d
 Constitution: no conflict.
 
 Next: implement after MG-1045, MG-1050, MG-1102 (P1 after MG-1059); pipelined, not in this run.
+
+## Re-analysis 2026-12-10 (research fixtures a6)
+
+| ID | Severity | Finding | Disposition |
+|----|----------|---------|-------------|
+| U1 | LOW | fixture-mode runs pass no `--expect-commit`, so `expectation_commit` is null | Accepted: the recorded sha256 is the binding check (expectation_changed); the commit ed662c690 is named in Clarifications 2026-12-10 |
+| C1 | MEDIUM | SC-003 needs P2 for 10 briefs; research supplied 1 | Recorded in Clarifications; T011 runs the supplied file; SC-003 is met only with research's 9 more |
+| C2 | LOW | T006, T007, T009, T011, T012, T014 open | Implement now that the fixtures exist |
+
+No constitution conflict; 0 critical.
