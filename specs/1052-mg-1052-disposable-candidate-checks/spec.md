@@ -112,6 +112,7 @@ baseline's.
 - Malformed data files (wrong schema line, repeated group or target): input error naming file and line.
 - A retired entry without a reason: input error.
 - The disposable folder exists from an earlier run: removed first, so no earlier result is reused.
+- A work folder inside the source checkout: refused before anything is copied (it would make the checkout dirty).
 
 ## Requirements *(mandatory)*
 
@@ -125,7 +126,8 @@ baseline's.
   exit code, and the test counts (passed, failed, not run).
 - **FR-003**: A `candidate-checks trace` mode MUST derive the status from a trace: `technical_pass` when docs were
   removed, Python hidden and every step ran with exit 0; `blocker` naming each failed step; `not_run` when a step was
-  not run.
+  not run. Tests skipped by the run are counted and listed but do not change the status (an environment skip is not a
+  docs or Python read).
 - **FR-004**: A `candidate-checks mutation` mode MUST read the run's mutation status report and the tracked critical
   group list and give `blocker` for a missing or uncovered group, `not_run` for an empty list, else `technical_pass`.
 - **FR-005**: A `candidate-checks performance` mode MUST read the timing summary and the tracked targets and list each
@@ -137,7 +139,8 @@ baseline's.
   file, write its report there (rewritten each run); input errors exit 2.
 - **FR-008**: The typed checklist MUST gain the kinds candidate_run (area native_kit), mutation_map (area
   tests_build) and performance (area speed_readability), recorder engineering; the disposable-run script binds its
-  trace through the MG-1051 binding script when an evidence folder is given.
+  trace through the MG-1051 binding script when an evidence folder is given and the copied commit is the checkout's
+  HEAD; for any other commit it reports "not bound (commit is not HEAD)".
 - **FR-009**: Planted checks MUST cover every status of every mode and the clean, docs-read and Python-needed
   disposable runs, and check that the source checkout is unchanged.
 - **FR-010**: Nothing here reads docs as a build or test step, takes timing samples, changes MG-1007/1008/1009 or the
