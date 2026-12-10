@@ -5232,6 +5232,9 @@ int cmdRingStress(const Args& a) {
         out["error"] = "blocked: " + cb.error;
         return finish(3);
     }
+    // Test control only: MG_RINGSTRESS_NO_SYNC=1 switches the v2 disk sync off (one in-memory ledger per process, as before
+    // v2) so the cross-process test can show what the sync prevents. Honoured by ring-stress alone, which is mock only.
+    if (qEnvironmentVariable("MG_RINGSTRESS_NO_SYNC") == "1" && g_ring) g_ring->setDiskSync({}, {});
     auto chainR = cb.build(cb.wire->cap - spendTotal(cb.wire->spendFile));
     if (!chainR.ok()) {
         out["error"] = "chain: " + chainR.error().code;

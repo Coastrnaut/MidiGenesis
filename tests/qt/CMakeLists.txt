@@ -170,6 +170,9 @@ if(MIDIGENESIS_BUILD_QT)
     target_link_libraries(test_real_validation_connect PRIVATE mg_real_validation)
     # Uses the real Windows Credential Manager (unique test target) and the shared tool code: serial.
     set_tests_properties(test_real_validation_connect PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
+    # Reserve lane v2: the parallel optimised stream (two real_validation processes on one temporary ledger; mock only).
+    target_link_libraries(test_real_validation_streams PRIVATE mg_real_validation)
+    set_tests_properties(test_real_validation_streams PROPERTIES RUN_SERIAL TRUE TIMEOUT 900)
     # MG-642: the real song production mode of the same tool, mock adapters only (shares the tool code: serial).
     target_link_libraries(test_real_song_production PRIVATE mg_real_validation)
     set_tests_properties(test_real_song_production PROPERTIES RUN_SERIAL TRUE TIMEOUT 300)
