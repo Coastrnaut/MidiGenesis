@@ -16,6 +16,30 @@ they stay only because the r7 checks import them. Method of MG-1083c1 and MG-108
 Python tests and the new compiled tests run side by side on the same planted inputs and mutants, all agreeing, before
 the Python files are removed. Acceptance R8F35-AC02.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What is a mutant for the side-by-side proof, given that the subject is a built binary? → A: a copy of the
+  evidence.r7_oracle_runner export with one planted change in its scripts/experiments/evidence.py (an exit code, a
+  report or manifest key, a reproduce outcome word, a release step name, a check outcome, a run-all result byte); both
+  the old and the new test run against each copy (MG_R7_ORACLE_RUNNER pointed at it) and must give the same verdict per
+  test.
+- Q: The tracks test has no oracle counterpart for its labels; how are its label checks proven? → A: oracle mutants
+  reach it through the committed root (the setup runs through the oracle), and paired expected-value mutants (the same
+  planted change of one hand-written expected label, cause or exit in the old and the new source) must make both fail
+  the same check; ids reached by neither are named in the map.
+- Q: Do the setup steps (clean run, claims holm and table, tables render) keep running through the oracle? → A: yes, as
+  in the old tests; only the compared `reproduce` and `release` calls run both tools.
+- Q: How are reports compared after normalization? → A: the same transforms as before (output folder name blanked,
+  timing list removed, the declared run_environment and excluded_keys removed, citation step fields blanked), then a
+  structural comparison of the parsed documents; a document that does not parse is compared as bytes (CRLF folded).
+- Q: Is the argument contract kept? → A: the three tests keep their names and pass lines; the program takes `--case
+  reproduce|tracks|release` with the shared `--mg-evidence --midigenesis --studio-core --python --source` options of the
+  converted pipeline tests.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, who merges and gates the slice, QA and research reviewers, who must see that no
