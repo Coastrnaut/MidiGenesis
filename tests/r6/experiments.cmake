@@ -539,6 +539,25 @@ foreach(_mg_r6x IN ITEMS rebuilds planted_difference timing_tolerated wrong_buil
 endforeach()
 endif()
 
+# MG-1083c3 (Round 8): evidence.r7_reproduce, evidence.r7_reproduce_tracks and evidence.r7_release (registered in
+# tests/evidence/CMakeLists.txt) converted from tests/r6/r7/reproduce_check.py and release_check.py (and the helpers
+# test_reproduce.py and test_release.py they imported) to the C++ program r7_repro_harness. The old evidence.py
+# (tests/r6/runner/oracle_evidence.py prints its launcher) stays the old side; `mg_evidence reproduce|release` the new.
+# Assertion maps: specs/1083c3-mg-1083c3-reproduce-release-family-d-tests-converted/evidence/.
+if(TARGET mg_evidence)
+mg_r7_converted_test(
+    NAME "evidence.r7_reproduce;evidence.r7_reproduce_tracks;evidence.r7_release"
+    PROGRAM r7_repro_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/repro_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures
+    OLD_HARNESS tests/r6/r7/reproduce_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+endif()
+
 # MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy
 # of docs/lab/paper/manuscript.md plus the synthetic MG-821 fragments of tests/r6/paper/drift/fixtures/tables/; the
 # planted case is the former E27 study (8 x 40 edits, 4 x 40 benign, report-golden.json); offline, never of record.
