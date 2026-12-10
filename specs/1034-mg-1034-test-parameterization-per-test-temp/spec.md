@@ -15,6 +15,27 @@ verified; no shared state leaks; fault log) in round8-master-plan.md section 6. 
 bodies being parameterized. Shared file S7 (test registration lists). Predecessor MG-1033 (the moved capability
 folders, same branch).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Where is the family list kept and how does the check read the registered cases? → A: The declaration writes
+  `<build>/test-families.tsv` at configure time (family, case, test name, temporary folder); the check compares it with
+  the build's own `ctest --show-only=json-v1` list (no test runs), so a case lost after declaration (or a declaration
+  edited by hand) is caught.
+- Q: Which environment variables form the temporary folder? → A: `TEMP`, `TMP` and `TMPDIR`, all set to
+  `<build>/test-temp/<test name>` (dots kept); existing ENVIRONMENT entries of a case are kept after them.
+- Q: How does the reset run before the cases, also when one case is selected alone? → A: As one new test
+  `governance.r8_test_temp_reset` marked as a setup fixture that every converted case requires; it empties only
+  folders under `<build>/test-temp/` and prints the number of removed entries.
+- Q: What counts as the "crash" in the isolation self-test? → A: A child process started by the self-test that writes
+  files into its own temporary folder and then ends abnormally (non-zero exit without cleaning up); the self-test runs
+  it beside a healthy child with a different folder.
+- Q: Is the family declaration allowed to change a case's command or pass pattern? → A: No; it builds the same command
+  and pass pattern from the case input, proven by the before/after properties comparison of MG-1033's method.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A family of cases is declared once, with its expected count (R8F24-AC02) (Priority: P1)
