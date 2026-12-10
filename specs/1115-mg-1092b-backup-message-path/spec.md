@@ -8,6 +8,14 @@
 
 **Input**: User description: "MG-1092b: follow-up to MG-1092 finding F08 / fault map gap row F40-19. When a project save fails at the backup step (for example the target path is an existing folder), the refusal replaces the shared writer's message with 'cannot create backup; original preserved', which names no file. The refusal must name the target path in the same form as the other refusal of the same save; the reliability test turns its printed FINDING into an assertion; fault map row F40-19 becomes covered."
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Should the path in the backup refusal be shortened or redacted (for example the file name only)? → A: No: the full path exactly as the caller gave it, the same form as the `io.open` refusal of the same save (lead default; local-only message, no telemetry).
+- Q: Should the `io.write` message of the same save ("write failed; original preserved") also gain the path in this feature? → A: No: only the `io.backup` message changes (the F40-19 finding); other messages stay byte-identical (FR-003); a wider message review would be its own id.
+- Q: Where is the closure of MG-1092's finding 1 recorded? → A: In this feature's own evidence (`evidence/findings-closure.md`) and in the fault map row; MG-1092's spec folder is not edited (its record stays as gated).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The backup refusal tells the person which file failed (Priority: P1)
@@ -58,8 +66,8 @@ contains the target path, and the folder and its contents are unchanged.
   `FINDING write_message ...` MUST be removed.
 - **FR-005**: Fault map row F40-19 MUST read `covered`, list `core.r8_reliability_write_real` as its test and carry no
   gap reason; `governance.r8_fault_map` MUST pass with it.
-- **FR-006**: MG-1092's findings record MUST note that finding 1 is closed by MG-1092b (append-only note; the gated
-  record text above it is not rewritten).
+- **FR-006**: The closure of MG-1092's finding 1 MUST be recorded in this feature's `evidence/findings-closure.md`
+  (finding, old and new message, test that now asserts it, fault map row); MG-1092's spec folder is not edited.
 
 ### Key Entities
 
