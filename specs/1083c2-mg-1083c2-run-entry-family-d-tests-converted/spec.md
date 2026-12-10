@@ -77,7 +77,7 @@ or exit code, both the old and the new test fail.
 ### User Story 2 - Run rendering equivalence runs without its Python harness (Priority: P1)
 
 A reviewer runs evidence.r7_run_rendering and gets the same verdicts: every result-document rendering branch, the
-wording guard, the raw table record, the evidence-dir copy (with its declared command field, with no home, dev-bin or
+wording guard, the raw table record, the evidence-dir copy (its runner-run.json `command` field and that file's manifest.json hash are declared differences, blanked in both trees before the comparison; no home, dev-bin or
 absolute path in any written file, also when the home folder is pointed at the dev-bin's parent), the new-only
 non-finite (exit 5) and unwritable evidence dir (exit 3) cases, and the wording guard of `result wording` against the
 old wording check over every committed result.md.
