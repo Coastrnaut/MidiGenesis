@@ -20,8 +20,11 @@ std::string distinctKey(const Composition& c, const std::optional<IngestScope>& 
 // One write transaction: one MG-509 candidate.rejected event (schema mg.rejection/1) per selection, one commit. All or
 // none. Errors: ws.service.read_only, ws.service.not_permitted, cand.reject.text, cand.reject.already (re-read inside
 // the transaction), ws.store.*.
+// Implement note: targets are RejectionTarget {candidate version, candidate hash, record hash}, not MG-507's
+// CandidateSelection, because candidate_branch.h includes candidate_store.h (no include cycle).
+struct RejectionTarget { ws::RevisionId candidate; std::string candidateHash; std::string recordHash; };
 Status rejectCandidatesAtomically(ws::WorkspaceService& service, ws::IdGenerator& ids,
-                                  const std::vector<CandidateSelection>& selections, const std::string& rationale,
+                                  const std::vector<RejectionTarget>& targets, const std::string& rationale,
                                   const ws::Actor& caller, ws::UtcTime at);
 ```
 
