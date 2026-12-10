@@ -103,6 +103,7 @@
 #include "../core_standalone/session_mode_fixture.h"
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/budget_profile.h"
 #include "midigenesis/ai/record_text.h"
 #include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/ai/claude_connect.h"
@@ -414,6 +415,11 @@ struct ShareConfig {
     std::string nowUtcArg;                        // --now-utc of a mock run (the deadline clock)
 };
 ShareConfig g_share;
+// MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
+std::optional<ai::BudgetProfile> g_profile;
+QString profileShareFileFor(const QString& ledger, const std::string& profileId, const std::string& share) {
+    return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("budget-" + profileId + "-share-" + share + ".jsonl"));
+}
 // MG-1079: this run's own reserved and spent Claude amounts over every wire of the run (micro-USD).
 struct RunSpend {
     std::mutex m;
@@ -487,7 +493,12 @@ bool seedOpeningBalance(const QString& path) {
 // stdout and to the Claude wire log as key_ring lines. Created by the first Claude chain of a key-ring run.
 bool ensureRing(std::string& error) {
     if (g_ring) return true;
-    OpeningBalance b = readOpeningBalance(g_share.balanceFile);
+    // MG-1079b: with a budget profile the opening balance comes from the profile; the RC1 balance file is not touched.
+    OpeningBalance b = g_profile ? OpeningBalance{} : readOpeningBalance(g_share.balanceFile);
+    if (g_profile) {
+        b.recorded = true;
+        b.amountUsd = static_cast<double>(g_profile->openingBalanceMicros) / 1e6;
+    }
     if (b.error.empty() && !b.recorded) {
         if (!seedOpeningBalance(g_share.balanceFile)) {
             error = "could not record the opening balance";
@@ -520,6 +531,7 @@ bool ensureRing(std::string& error) {
                 appendLine(w->wireLog, j);
             }
         });
+    if (g_profile) g_ring->setHardStop(g_profile->endUtc, g_profile->endUtc + " (budget profile " + g_profile->profileId + ")");
     return true;
 }
 
@@ -599,6 +611,28 @@ public:
                     appendLine(s_->wireLog, r);
                     return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, capCode, capWhy));
                 }
+                // MG-1079b: with a budget profile, this profile's own spend (all its share files, spent plus open
+                // reservations at their worst case) plus this request's worst case stays within its combined cap.
+                if (g_share.ring && g_profile) {
+                    std::int64_t profileMicros = s_->inflightMicros + worstMicros;
+                    for (const auto& [name, sh] : g_profile->shares)
+                        profileMicros += spendTotalMicros(profileShareFileFor(g_share.ledgerPath, g_profile->profileId, name));
+                    if (profileMicros > g_profile->combinedCapMicros) {
+                        s_->halted = true;
+                        s_->haltReason = "combined_cap";
+                        Json r = Json::object();
+                        r["event"] = "refused";
+                        r["target"] = s_->target;
+                        r["worst_usd"] = worst;
+                        r["committed_usd"] = static_cast<double>(profileMicros - worstMicros) / 1e6;
+                        r["inflight_usd"] = s_->inflight;
+                        r["cap_usd"] = static_cast<double>(g_profile->combinedCapMicros) / 1e6;
+                        r["utc"] = nowUtc();
+                        appendLine(s_->wireLog, r);
+                        return ai::failedResponse(*this, ai::makeFailure(ai::FailureKind::LimitExceeded, "budget.over_combined",
+                                                                         "the worst case would exceed the budget profile's combined cap; nothing was sent"));
+                    }
+                }
                 // Key-ring route: the ring's spent and reserved amounts (this request's worst case was reserved by the
                 // key_ring layer just outside) must stay within the combined cap. The opening balance is outside it
                 // (owner 2026-12-07, chore C32).
@@ -653,6 +687,7 @@ public:
             d["system_chars"] = static_cast<std::int64_t>(req.system.size());
             d["worst_usd"] = worst;
             d["utc"] = nowUtc();
+            if (g_profile) d["budget_profile_sha256"] = g_profile->sha256;  // MG-1079b FR-007 (optional dispatch field)
             appendLine(s_->wireLog, d);
             if (s_->provider == "claude") appendLine(s_->spendFile, d);
         }
@@ -1333,6 +1368,7 @@ Json dryAssumptions() {
 std::optional<std::int64_t> campaignEndMillis() {
     if (g_testCampaignEnd) return g_testCampaignEnd;
     if (!g_share.ring) return std::nullopt;
+    if (g_profile) return g_profile->endMillis;  // MG-1079b: the profile's end
     return ai::parseUtcTimestamp(ai::kKeyRingHardStopUtc);
 }
 std::optional<std::int64_t> deadlineNowMillis() {
@@ -1388,6 +1424,23 @@ Json dryCaps(const std::string& provider, double runWorst, bool mock, Json& reas
             if (usedMicros + runMicros > ai::kCombinedCapMicros)
                 reasons.push(Json("budget.over_combined: the key ring's " + usd6(used) + " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds the combined cap " +
                                   usd6(combinedCap) + " USD"));
+        }
+        if (g_profile) {  // MG-1079b: the profile's combined cap over its own share files, and its end
+            std::int64_t profileMicros = 0;
+            for (const auto& [name, sh] : g_profile->shares)
+                profileMicros += spendTotalMicros(profileShareFileFor(g_share.ledgerPath, g_profile->profileId, name));
+            c["budget_profile_sha256"] = g_profile->sha256;
+            c["profile_combined_cap_usd"] = static_cast<double>(g_profile->combinedCapMicros) / 1e6;
+            c["profile_used_usd"] = static_cast<double>(profileMicros) / 1e6;
+            if (profileMicros + runMicros > g_profile->combinedCapMicros)
+                reasons.push(Json("budget.over_combined: the budget profile's " + usd6(static_cast<double>(profileMicros) / 1e6) +
+                                  " USD plus the run's worst case " + usd6(runWorst) + " USD exceeds its combined cap " +
+                                  usd6(static_cast<double>(g_profile->combinedCapMicros) / 1e6) + " USD"));
+            const bool ended = ai::keyRingHardStopReached(nowUtc(), g_profile->endUtc);
+            c["hard_stop"] = g_profile->endUtc;
+            c["hard_stop_reached"] = ended;
+            if (ended) reasons.push(Json("budget.campaign_ended: the budget profile's end " + g_profile->endUtc + " has passed"));
+            return c;
         }
         const bool stopped = ai::keyRingHardStopReached(nowUtc());
         c["hard_stop"] = std::string(ai::kKeyRingHardStopText);
@@ -3637,7 +3690,11 @@ std::vector<orch::CampaignStage> stageTable(bool album, int qwenTokens) {
         {"S7b", "Judge, second candidate shown first (Qwen)", L::Qwen, qwenTokens, 0},
         {"S8", "Export the selected song", L::Offline, 2048, 0},
     };
-    if (album) s.push_back({"AB", "Album bible (Claude)", L::Claude, 4096, 0});
+    // MG-1079b FR-008: the album-bible output limit from the budget profile (4096 otherwise); the request and the
+    // worst-case pricing both read it from this table.
+    const int abTokens = g_profile && g_profile->albumBibleMaxTokens ? static_cast<int>(*g_profile->albumBibleMaxTokens)
+                                                                     : static_cast<int>(ai::kDefaultAlbumBibleMaxTokens);
+    if (album) s.push_back({"AB", "Album bible (Claude)", L::Claude, abTokens, 0});
     return s;
 }
 
@@ -5066,7 +5123,32 @@ QString shareFileFor(const QString& ledger, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("r6-share-" + share + ".jsonl"));
 }
 QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).absolutePath()).filePath("r6-opening-balance.jsonl"); }
-double shareCapOf(const std::string& share) { return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : 0.0; }
+double shareCapOf(const std::string& share) {
+    if (g_profile) {  // MG-1079b: a profile's shares replace the compiled research/engineering shares
+        const auto it = g_profile->shares.find(share);
+        return it == g_profile->shares.end() ? 0.0 : static_cast<double>(it->second.capMicros) / 1e6;
+    }
+    return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : 0.0;
+}
+
+// MG-1079b: reads and parses --budget-profile into g_profile. 0 = none given or accepted; 2 = refused (printed).
+int loadBudgetProfile(const Args& a, bool quiet = false) {
+    g_profile.reset();
+    if (!a.v.count("budget-profile")) return 0;
+    QFile f(a.get("budget-profile"));
+    if (!f.open(QIODevice::ReadOnly)) {
+        if (!quiet) std::fprintf(stderr, "budget.profile_invalid: file: the budget profile cannot be read; nothing was reserved or sent\n");
+        return 2;
+    }
+    const QByteArray bytes = f.readAll();
+    auto p = ai::parseBudgetProfile(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
+    if (!p.ok()) {
+        if (!quiet) std::fprintf(stderr, "%s: %s; nothing was reserved or sent\n", p.error().code.c_str(), p.error().message.c_str());
+        return 2;
+    }
+    g_profile = std::move(p).take();
+    return 0;
+}
 
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
 // MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
@@ -5127,6 +5209,7 @@ int authorizationGate(Args& a, const QString& cmd) {
     q.command = cmd.toStdString();
     std::optional<std::int64_t> now = QDateTime::currentMSecsSinceEpoch();
     if (g_testClock) now = *g_testClock;
+    (void)loadBudgetProfile(a, true);  // MG-1079b: a profile's share caps (errors are reported by resolveShare)
     const std::int64_t shareMicros = static_cast<std::int64_t>(std::llround(shareCapOf(q.share) * 1e6));
     const auto v = ai::checkAuthorization(rec.value(), q, now, shareMicros);
     if (!v.ok) return refuse(v.code, v.field, v.message);
@@ -5189,13 +5272,25 @@ int resolveShare(const Args& a) {
     }
     const double capArg = capMicros ? static_cast<double>(*capMicros) / 1e6 : -1.0;
     g_share.cap = std::min(capMicros ? capArg : kHardCapUsd, kHardCapUsd);
+    if (const int code = loadBudgetProfile(a); code != 0) return code;
     const std::string share = a.get("share").toStdString();
-    if (share.empty()) return 0;
-    if (share == "reserve") {
+    if (share.empty()) {
+        if (g_profile) {
+            std::fprintf(stderr, "usage: --budget-profile needs --share NAME (one of the profile's shares)\n");
+            return 2;
+        }
+        return 0;
+    }
+    if (g_profile) {
+        if (!g_profile->shares.count(share)) {
+            std::fprintf(stderr, "usage: --share must name one of the budget profile's shares (usage.share)\n");
+            return 2;
+        }
+    } else if (share == "reserve") {
         std::fprintf(stderr, "usage: the 100 USD reserve is owner-only and is never selected by a flag; give --share research|engineering\n");
         return 2;
     }
-    if (share != "research" && share != "engineering") {
+    if (!g_profile && share != "research" && share != "engineering") {
         std::fprintf(stderr, "usage: --share research|engineering\n");
         return 2;
     }
@@ -5221,9 +5316,44 @@ int resolveShare(const Args& a) {
     g_share.share = share;
     g_share.shareCapUsd = shareCapOf(share);
     g_share.ledgerPath = ledger;
-    g_share.balanceFile = balanceFileFor(ledger);
-    g_share.spendFile = shareFileFor(ledger, share);
+    g_share.balanceFile = g_profile ? QString() : balanceFileFor(ledger);
+    g_share.spendFile = g_profile ? profileShareFileFor(ledger, g_profile->profileId, share) : shareFileFor(ledger, share);
     g_share.cap = std::min(capMicros ? capArg : g_share.shareCapUsd, g_share.shareCapUsd);
+    if (g_profile) {
+        // MG-1079b FR-003: an owner-only share opens only through an entry in the profile's own ledger (beside the
+        // key-ring ledger) naming this share and this profile's SHA-256. The quote is checked, never copied.
+        std::vector<ai::ShareOpening> openings;
+        QFile pl(QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString(g_profile->ledgerName)));
+        if (pl.exists()) {
+            if (!pl.open(QIODevice::ReadOnly)) {
+                std::fprintf(stderr, "budget.profile_invalid: ledger: the profile ledger cannot be read; nothing was reserved or sent\n");
+                return 2;
+            }
+            const QByteArray lb = pl.readAll();
+            auto o = ai::parseShareOpenings(std::string_view(lb.constData(), static_cast<std::size_t>(lb.size())));
+            if (!o.ok()) {
+                std::fprintf(stderr, "%s: %s; nothing was reserved or sent\n", o.error().code.c_str(), o.error().message.c_str());
+                return 2;
+            }
+            openings = std::move(o).take();
+        }
+        if (const Status st = ai::checkShareOpen(*g_profile, share, openings); !st.ok()) {
+            std::fprintf(stderr, "%s: %s\n", st.error().code.c_str(), st.error().message.c_str());
+            return 2;
+        }
+        // FR-006: a usable key whose label the profile does not list stops the run before anything is reserved.
+        auto rl = ai::loadKeyRingLedger(ledger.toStdString());
+        if (rl.ok()) {
+            for (const auto& k : rl.value().keys) {
+                if (k.removed) continue;
+                if (std::find(g_profile->keyLabels.begin(), g_profile->keyLabels.end(), k.label) == g_profile->keyLabels.end()) {
+                    std::fprintf(stderr, "budget.profile_key_label: the key ring holds key '%s', which the budget profile does not list; nothing was reserved or sent\n",
+                                 k.label.c_str());
+                    return 2;
+                }
+            }
+        }
+    }
     return 0;
 }
 

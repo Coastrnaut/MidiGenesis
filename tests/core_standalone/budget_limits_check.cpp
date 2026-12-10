@@ -7,6 +7,11 @@
 //   provider_budget_crash        a reservation (and a dispatched one) left open by a "crash" (the ledger handle is
 //                                dropped without settling) is recovered by a new handle as uncertain, stays charged at its
 //                                worst case and is never settled again
+//   profile_parse                MG-1079b: a good budget profile, and each malformed class of FR-001 refused with
+//                                budget.profile_invalid naming its field (FR-013 case 17)
+//   share_open                   MG-1079b: owner-only share closed, opened by a ledger line for this profile's sha,
+//                                closed again for another sha or share; malformed ledger lines; the key-ring hard stop
+//                                taken from a profile end (setHardStop)
 // All values are fake. Nothing is read from disk and nothing is sent.
 #include "mg_test_main.h"
 
@@ -15,8 +20,11 @@
 #include <memory>
 #include <string>
 #include <thread>
+#include <vector>
 
 #include "midigenesis/ai/budget.h"
+#include "midigenesis/ai/budget_profile.h"
+#include "midigenesis/ai/key_ring.h"
 #include "midigenesis/workspace/provider_budget.h"
 #include "midigenesis/workspace/service.h"
 
@@ -123,6 +131,139 @@ void crashCase() {
     expect(restarted.reserve(worstCase(5'000'000)).ok(), "exact room admitted after recovery");
 }
 
+
+// ---- MG-1079b ----------------------------------------------------------------------------------------------------
+const char* kGoodProfile = R"({"schema":"mg.budget_profile/1","profile_id":"study-400","combined_cap_usd":"400",)"
+                           R"("shares":{"study":{"cap_usd":"300","owner_only":false},"reserve":{"cap_usd":"100.5","owner_only":true}},)"
+                           R"("end_utc":"2027-01-31T04:59:00Z","opening_balance_usd":"0","key_labels":["s1","s2"],)"
+                           R"("ledger_name":"study-400-ledger.jsonl","album_bible_max_tokens":8192})";
+
+std::string withField(const std::string& key, const std::string& value) {
+    // Replaces the value of one top-level field of the good profile (the field's text up to the next top-level comma).
+    std::string s = kGoodProfile;
+    const std::string k = "\"" + key + "\":";
+    const auto a = s.find(k);
+    if (a == std::string::npos) return s.substr(0, s.size() - 1) + ",\"" + key + "\":" + value + "}";
+    std::size_t b = a + k.size();
+    int depth = 0;
+    bool inStr = false;
+    for (; b < s.size(); ++b) {
+        const char c = s[b];
+        if (inStr) { if (c == '"') inStr = false; continue; }
+        if (c == '"') inStr = true;
+        else if (c == '{' || c == '[') ++depth;
+        else if ((c == '}' || c == ']') && depth > 0) --depth;
+        else if ((c == ',' || c == '}') && depth == 0) break;
+    }
+    return s.substr(0, a + k.size()) + value + s.substr(b);
+}
+std::string without(const std::string& key) {
+    std::string s = withField(key, "0");
+    const auto a = s.find("\"" + key + "\":0");
+    std::size_t len = key.size() + 4;
+    if (s[a - 1] == ',') return s.erase(a - 1, len + 1);
+    return s.erase(a, len + (s[a + len] == ',' ? 1 : 0));
+}
+
+void profileParseCase() {
+    auto good = ai::parseBudgetProfile(kGoodProfile);
+    expect(good.ok(), "good profile accepted: " + (good.ok() ? std::string() : good.error().message));
+    if (good.ok()) {
+        const auto& p = good.value();
+        expect(p.combinedCapMicros == 400'000'000 && p.shares.size() == 2 && p.shares.at("reserve").ownerOnly &&
+                   p.shares.at("reserve").capMicros == 100'500'000 && p.albumBibleMaxTokens == 8192 && p.keyLabels.size() == 2 &&
+                   p.sha256.size() == 64 && p.endMillis > 0,
+               "good profile values");
+    }
+    auto noAlbum = ai::parseBudgetProfile(without("album_bible_max_tokens"));
+    expect(noAlbum.ok() && !noAlbum.value().albumBibleMaxTokens, "album limit optional");
+    struct Bad { const char* name; std::string text; const char* field; };
+    const std::vector<Bad> bad = {
+        {"not json", "{", "json"},
+        {"duplicate key", std::string(kGoodProfile).substr(0, std::string(kGoodProfile).size() - 1) + R"(,"profile_id":"x"})", "json"},
+        {"array", "[]", "json"},
+        {"wrong schema", withField("schema", R"("mg.budget_profile/2")"), "schema"},
+        {"unknown field", withField("extra", "1"), "unknown field extra"},
+        {"missing field", without("end_utc"), "end_utc"},
+        {"bad profile id", withField("profile_id", R"("a b")"), "profile_id"},
+        {"long profile id", withField("profile_id", "\"" + std::string(65, 'a') + "\""), "profile_id"},
+        {"combined cap 0", withField("combined_cap_usd", R"("0")"), "combined_cap_usd"},
+        {"combined cap above 1000", withField("combined_cap_usd", R"("1000.000001")"), "combined_cap_usd"},
+        {"combined cap a number", withField("combined_cap_usd", "400"), "combined_cap_usd"},
+        {"seven fraction digits", withField("combined_cap_usd", R"("400.0000001")"), "combined_cap_usd"},
+        {"no shares", withField("shares", "{}"), "shares"},
+        {"nine shares", withField("shares", R"({"a":{"cap_usd":"1","owner_only":false},"b":{"cap_usd":"1","owner_only":false},"c":{"cap_usd":"1","owner_only":false},"d":{"cap_usd":"1","owner_only":false},"e":{"cap_usd":"1","owner_only":false},"f":{"cap_usd":"1","owner_only":false},"g":{"cap_usd":"1","owner_only":false},"h":{"cap_usd":"1","owner_only":false},"i":{"cap_usd":"1","owner_only":false}})"), "shares"},
+        {"bad share name", withField("shares", R"({"Study":{"cap_usd":"1","owner_only":false}})"), "shares.Study"},
+        {"share cap 0", withField("shares", R"({"s":{"cap_usd":"0","owner_only":false}})"), "shares.s"},
+        {"share owner_only not bool", withField("shares", R"({"s":{"cap_usd":"1","owner_only":"yes"}})"), "shares.s"},
+        {"share unknown field", withField("shares", R"({"s":{"cap_usd":"1","owner_only":false,"x":1}})"), "shares.s"},
+        {"caps above combined", withField("shares", R"({"s":{"cap_usd":"300","owner_only":false},"t":{"cap_usd":"100.000001","owner_only":false}})"), "shares"},
+        {"bad end", withField("end_utc", R"("2027-01-31 04:59")"), "end_utc"},
+        {"negative opening", withField("opening_balance_usd", R"("-1")"), "opening_balance_usd"},
+        {"no labels", withField("key_labels", "[]"), "key_labels"},
+        {"six labels", withField("key_labels", R"(["a","b","c","d","e","f"])"), "key_labels"},
+        {"label like a key", withField("key_labels", R"(["sk-fake"])"), "key_labels"},
+        {"duplicate label", withField("key_labels", R"(["a","a"])"), "key_labels"},
+        {"ledger name with separator", withField("ledger_name", R"("a/b")"), "ledger_name"},
+        {"ledger name dotdot", withField("ledger_name", R"("..")"), "ledger_name"},
+        {"album 1023", withField("album_bible_max_tokens", "1023"), "album_bible_max_tokens"},
+        {"album 32001", withField("album_bible_max_tokens", "32001"), "album_bible_max_tokens"},
+    };
+    for (const Bad& b : bad) {
+        auto r = ai::parseBudgetProfile(b.text);
+        const bool ok = !r.ok() && r.error().code == "budget.profile_invalid" && r.error().message.rfind(b.field, 0) == 0;
+        expect(ok, std::string("malformed class '") + b.name + "' refused naming " + b.field + " (got " +
+                       (r.ok() ? std::string("ok") : r.error().code + " " + r.error().message) + ")");
+    }
+    std::printf("profile_parse: %zu malformed classes\n", bad.size());
+}
+
+std::string openingLine(const std::string& share, const std::string& sha) {
+    return R"({"schema":"mg.share_opening/1","share":")" + share + R"(","profile_sha256":")" + sha +
+           R"(","owner_quote":"FAKE owner quote for a test","quoted_utc":"2026-12-10T12:00:00Z","recorded_utc":"2026-12-10T12:01:00Z"})";
+}
+
+void shareOpenCase() {
+    auto p = ai::parseBudgetProfile(kGoodProfile);
+    if (!p.ok()) { expect(false, "good profile"); return; }
+    const auto& prof = p.value();
+    const std::string other(64, 'a');
+    expect(codeOf(ai::checkShareOpen(prof, "study", {})) == "ok", "ordinary share open without entries");
+    expect(codeOf(ai::checkShareOpen(prof, "reserve", {})) == "budget.owner_only_share", "owner-only closed without entries");
+    expect(codeOf(ai::checkShareOpen(prof, "nope", {})) == "usage.share", "unknown share");
+    auto led = ai::parseShareOpenings(openingLine("reserve", prof.sha256) + "\r\n\n");
+    expect(led.ok() && led.value().size() == 1, "one opening line parsed");
+    if (led.ok()) expect(codeOf(ai::checkShareOpen(prof, "reserve", led.value())) == "ok", "owner-only opened for this sha");
+    auto otherSha = ai::parseShareOpenings(openingLine("reserve", other));
+    if (otherSha.ok()) expect(codeOf(ai::checkShareOpen(prof, "reserve", otherSha.value())) == "budget.owner_only_share", "other sha stays closed");
+    auto otherShare = ai::parseShareOpenings(openingLine("study", prof.sha256));
+    if (otherShare.ok()) expect(codeOf(ai::checkShareOpen(prof, "reserve", otherShare.value())) == "budget.owner_only_share", "other share stays closed");
+    // Editing the profile changes its sha and closes the share again.
+    auto edited = ai::parseBudgetProfile(withField("opening_balance_usd", R"("1")"));
+    if (edited.ok() && led.ok()) expect(codeOf(ai::checkShareOpen(edited.value(), "reserve", led.value())) == "budget.owner_only_share", "edited profile closes");
+    for (const std::string& badLine : {std::string("not json"), openingLine("reserve", "ABC"), openingLine("Reserve", prof.sha256),
+                                       R"({"schema":"mg.share_opening/1","share":"reserve"})",
+                                       openingLine("reserve", prof.sha256).replace(openingLine("reserve", prof.sha256).find("FAKE owner quote for a test"), 27, "")}) {
+        auto r = ai::parseShareOpenings(openingLine("study", prof.sha256) + "\n" + badLine + "\n");
+        expect(!r.ok() && r.error().code == "budget.profile_invalid" && r.error().message.rfind("ledger: line 2", 0) == 0,
+               "malformed ledger line refused: " + badLine.substr(0, 40));
+    }
+    std::string many;
+    for (int i = 0; i < 10000; ++i) many += openingLine("study", other) + "\n";
+    auto big = ai::parseShareOpenings(many);
+    expect(big.ok() && big.value().size() == 10000, "10,000-line ledger");
+    // Key-ring hard stop from a profile end (FR-005).
+    std::string now = "2026-12-20T00:00:00.000Z";
+    ai::KeyRingSession s(ai::KeyRingLedger{}, [](const ai::KeyRingLedger&) { return okStatus(); }, {}, {}, [&now] { return now; });
+    expect(codeOf(s.checkHardStop()) == "keyring.hard_stop", "compiled hard stop passed on 2026-12-20");
+    s.setHardStop(prof.endUtc, "2027-01-30 23:59 EST");
+    expect(codeOf(s.checkHardStop()) == "ok", "profile end not reached on 2026-12-20");
+    now = "2027-01-31T04:59:00.000Z";
+    const Status st = s.checkHardStop();
+    expect(codeOf(st) == "keyring.hard_stop" && st.error().message.find("2027-01-30 23:59 EST") != std::string::npos,
+           "profile end reached, named in the message");
+}
+
 }  // namespace
 
 MG_TEST_MAIN_ARGS(budget_limits_check, int argc, char** argv) {
@@ -130,8 +271,10 @@ MG_TEST_MAIN_ARGS(budget_limits_check, int argc, char** argv) {
     if (which == "deadline") deadlineCase();
     else if (which == "provider_budget_concurrency") concurrencyCase();
     else if (which == "provider_budget_crash") crashCase();
+    else if (which == "profile_parse") profileParseCase();
+    else if (which == "share_open") shareOpenCase();
     else {
-        std::printf("usage: budget_limits_check deadline|provider_budget_concurrency|provider_budget_crash\n");
+        std::printf("usage: budget_limits_check deadline|provider_budget_concurrency|provider_budget_crash|profile_parse|share_open\n");
         return 2;
     }
     if (g_fail) return 1;

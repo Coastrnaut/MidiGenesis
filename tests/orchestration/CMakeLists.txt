@@ -120,7 +120,11 @@ mg_apply_flags(budget_limits_check)
 add_test(NAME core.budget_deadline COMMAND mg_core_tests budget_limits_check deadline)
 add_test(NAME core.provider_budget_concurrency COMMAND mg_core_tests budget_limits_check provider_budget_concurrency)
 add_test(NAME core.provider_budget_crash COMMAND mg_core_tests budget_limits_check provider_budget_crash)
-set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash PROPERTIES
+# MG-1079b: the budget profile reader (17 malformed classes) and owner-only share openings, key-ring hard stop override.
+add_test(NAME core.budget_profile_parse COMMAND mg_core_tests budget_limits_check profile_parse)
+add_test(NAME core.budget_share_open COMMAND mg_core_tests budget_limits_check share_open)
+set_tests_properties(core.budget_deadline core.provider_budget_concurrency core.provider_budget_crash
+                     core.budget_profile_parse core.budget_share_open PROPERTIES
                      PASS_REGULAR_EXPRESSION "budget_limits_check: OK")
 # MG-1080: bounded redacted record text and the leak check of paid-route records (Qt-free).
 mg_test_program(mg_core_tests leak_check_check core_standalone/leak_check_check.cpp)

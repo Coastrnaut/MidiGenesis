@@ -100,6 +100,9 @@ inline constexpr const char* kWireResultFields[] = {"event",          "id",     
                                                     "utc"};
 inline constexpr const char* kWireResultOptionalFields[] = {"tool_names",   "window",      "failure_code", "failure_kind",
                                                             "failure_message", "http_status", "failed_before_sending"};
+// MG-1079b FR-007: optional dispatch-line fields, written only when they apply (the budget profile's SHA-256, only with
+// --budget-profile). Listed in docs/guides/privacy-security.md ("Recorded fields").
+inline constexpr const char* kWireDispatchOptionalFields[] = {"budget_profile_sha256"};
 // Key-ring notice line (chore C15): written before the first call on the next key when the ring rolls over or stops;
 // `text` holds key labels, the reason and amounts only.
 inline constexpr const char* kWireNoticeFields[] = {"event", "kind", "text", "utc"};
