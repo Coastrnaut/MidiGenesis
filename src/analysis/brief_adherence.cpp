@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/analysis/key_estimate.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/mgl/compiler.h"
 #include "midigenesis/mgl/editor.h"
@@ -81,7 +82,7 @@ Result<std::string> stringFrom(const Json& j, const std::string& field, std::siz
 Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
     const std::string at = "sections[" + std::to_string(index) + "]";
     if (!j.isObject()) return bad("type", at + " must be an object");
-    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "key"};
+    static const std::set<std::string, std::less<>> known = {"label", "bars", "energy", "required_roles", "excluded_roles", "motif_return", "key", "silent"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", at + ": unknown field '" + k + "'");
     SectionRequest s;
@@ -117,7 +118,34 @@ Result<SectionRequest> sectionFrom(const Json& j, std::size_t index) {
         if (!k.ok()) return k.error();
         s.key = k.value();
     }
+    if (j.contains("silent")) {  // MG-1054
+        if (!j["silent"].isBool()) return bad("type", at + ".silent must be a boolean");
+        s.silent = j["silent"].asBool();
+    }
     return s;
+}
+
+// MG-1054 role_ranges: [{role, low, high}], every key required, MIDI 0..127, low <= high.
+Result<std::vector<RoleRange>> roleRangesFrom(const Json& j) {
+    if (!j.isArray()) return bad("type", "role_ranges must be an array of {role, low, high} objects");
+    std::vector<RoleRange> out;
+    for (std::size_t i = 0; i < j.asArray().size(); ++i) {
+        const Json& e = j.asArray()[i];
+        const std::string at = "role_ranges[" + std::to_string(i) + "]";
+        if (!e.isObject()) return bad("type", at + " must be an object {role, low, high}");
+        for (const auto& [k, v] : e.asObject())
+            if (k != "role" && k != "low" && k != "high") return bad("value", at + ": unknown key '" + k + "'");
+        if (!e.contains("role") || !e.contains("low") || !e.contains("high")) return bad("value", at + " needs role, low and high");
+        if (!e["role"].isString()) return bad("type", at + ".role must be a role name");
+        auto role = roleFromName(e["role"].asString());
+        if (!role.ok()) return bad("value", at + ": unknown role '" + e["role"].asString() + "'");
+        if (!e["low"].isInt() || !e["high"].isInt()) return bad("type", at + ".low and .high must be integers");
+        const std::int64_t lo = e["low"].asInt(), hi = e["high"].asInt();
+        if (lo < 0 || lo > 127 || hi < 0 || hi > 127) return bad("value", at + ": low and high must lie in 0..127");
+        if (lo > hi) return bad("value", at + ": low must not exceed high");
+        out.push_back(RoleRange{role.value(), static_cast<int>(lo), static_cast<int>(hi)});
+    }
+    return out;
 }
 
 Json regionJson(const AdherenceRegion& r) {
@@ -133,7 +161,8 @@ Json regionJson(const AdherenceRegion& r) {
 Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
     if (!j.isObject()) return bad("type", "the brief must be a JSON object");
     static const std::set<std::string, std::less<>> known = {"schema", "prompt", "tempo", "key", "meter", "duration_seconds", "genre", "instruments", "plan",
-                                                             "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance"};
+                                                             "sections", "required_roles", "excluded_roles", "excluded_pitch_classes", "energy_tolerance",
+                                                             "role_ranges", "chromaticism"};
     for (const auto& [k, v] : j.asObject())
         if (!known.count(k)) return bad("field", "unknown brief field '" + k + "'");
     if (j.contains("schema") && j["schema"].asString() != kBriefSchema)
@@ -235,6 +264,17 @@ Result<AdherenceBrief> adherenceBriefFromJson(const Json& j) {
         if (!t.ok()) return t.error();
         sr.energyTolerance = t.value();
         anyStructure = true;
+    }
+    if (j.contains("role_ranges")) {  // MG-1054
+        auto rr = roleRangesFrom(j["role_ranges"]);
+        if (!rr.ok()) return rr.error();
+        b.roleRanges = rr.value();
+    }
+    if (j.contains("chromaticism")) {  // MG-1054
+        if (!j["chromaticism"].isString()) return bad("type", "chromaticism must be a string");
+        const std::string ch = j["chromaticism"].asString();
+        if (ch != "none" && ch != "passing" && ch != "free") return bad("value", "chromaticism must be none, passing or free");
+        b.chromaticism = ch;
     }
     if (anyPrompt) b.prompt = q;
     if (anyStructure) b.structure = sr;
@@ -718,19 +758,19 @@ Result<Json> adherenceInstrumentJson(const AdherenceTargets* brief, const Instru
     const KeyEstimate shipped = estimateKey(score, KeyEvidence::NotesAndFinalChord);
     std::string rule = "tonic_and_mode";
     if (pt.key) {
-        const std::string fam = modeFamily(pt.key->scale);
-        bool ok = false;
-        if (fam == "major" || fam == "minor") {
-            ok = realised.key.tonic == pt.key->tonic && modeFamily(realised.key.scale) == fam;
-        } else {
-            rule = "pitch_class_set";
-            const auto want = scaleSet(*pt.key);
-            ok = !want.empty() && want == scaleSet(realised.key);
-        }
-        Json f = fieldJson(true, keyText(*pt.key), keyText(realised.key), ok, tonicDistance(pt.key->tonic, realised.key.tonic), "semitones",
-                           "notes-only realised key equals the plan key (rule)");
+        // MG-1054 (FR-006): the shared notes-only verdict; pass only when met (never on an undefined, tied or
+        // third-poor estimate), modal targets need the tonic too.
+        const KeyVerdict v = keyVerdictNotesOnly(*pt.key, score);
+        rule = v.rule;
+        Json f = fieldJson(true, keyText(*pt.key), keyText(realised.key), v.status == "met", tonicDistance(pt.key->tonic, realised.key.tonic),
+                           "semitones", "notes-only realised key equals the plan key (rule)");
         f["rule"] = Json(rule);
         f["evidence"] = Json("notes_only");
+        f["status"] = Json(v.status);
+        f["reason"] = Json(v.reason);
+        JsonArray tied;
+        for (const auto& k : v.tiedKeys) tied.emplace_back(keyText(k));
+        f["tied_keys"] = Json(std::move(tied));
         svp["key"] = std::move(f);
     } else {
         svp["key"] = notGiven(keyText(realised.key), "semitones", "notes-only realised key equals the plan key (rule)");
@@ -1233,6 +1273,61 @@ Result<Json> labAttributeVerdicts(AttributeRule rule, const Json& attrs, const J
     out["share"] = stated ? Json(static_cast<double>(met) / static_cast<double>(stated)) : Json();
     out["all_met"] = Json(stated > 0 && met == stated);
     return out;
+}
+
+// ---------------- MG-1054 notes-only key verdict ----------------
+std::string adherenceKeyText(const KeySignature& k) { return keyText(k); }
+
+KeyVerdict keyVerdictNotesOnly(const KeySignature& target, const Composition& c) {
+    KeyVerdict v;
+    const std::string fam = modeFamily(target.scale);
+    const bool family = fam == "major" || fam == "minor";
+    v.rule = family ? "tonic_and_mode" : "tonic_and_pitch_class_set";
+    KeyOptions o;
+    o.mode = KeyMode::NotesOnly;
+    const auto est = estimateKeyWith(c, o);  // default options are valid
+    if (!est.ok() || !est.value().defined || !est.value().key) {
+        v.status = "not_estimable";
+        v.reason = est.ok() ? est.value().reason : "empty";
+        return v;
+    }
+    const KeyEstimateResult& r = est.value();
+    v.realised = r.key;
+    v.realisedText = keyText(*r.key);
+    v.score = r.score;
+    v.margin = r.margin;
+    const auto wantSet = scaleSet(target);
+    auto matches = [&](const KeySignature& k) {
+        if (k.tonic != target.tonic) return false;
+        if (family) return modeFamily(k.scale) == fam;
+        return !wantSet.empty() && wantSet == scaleSet(k);
+    };
+    // Third share over the estimate's own weighted histogram (duration; Bass-role notes x bassWeight; pitched roles).
+    std::vector<double> h(12, 0.0);
+    double total = 0.0;
+    for (const auto& t : c.tracks) {
+        if (t.role == TrackRole::Drums || t.role == TrackRole::Percussion) continue;
+        const double w = t.role == TrackRole::Bass ? o.bassWeight : 1.0;
+        for (const auto& n : t.notes) h[static_cast<std::size_t>(((n.pitch % 12) + 12) % 12)] += w * static_cast<double>(n.duration);
+    }
+    for (double x : h) total += x;
+    const int tonic = r.key->tonic;
+    v.thirdShare = total > 0 ? (h[static_cast<std::size_t>((tonic + 3) % 12)] + h[static_cast<std::size_t>((tonic + 4) % 12)]) / total : 0.0;
+    if (r.tied) {
+        v.status = "ambiguous";
+        v.reason = "tie";
+        v.tiedKeys = r.tiedKeys;
+        for (const auto& k : r.tiedKeys) v.targetInTie = v.targetInTie || matches(k);
+        return v;
+    }
+    if (v.thirdShare < kKeyThirdShareMin) {
+        v.status = "ambiguous";
+        v.reason = "third_poor";
+        v.realisedText = theory::spellPitchClass(tonic, false) + " undecided";
+        return v;
+    }
+    v.status = matches(*r.key) ? "met" : "violated";
+    return v;
 }
 
 }  // namespace mg::analysis
