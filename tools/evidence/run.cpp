@@ -690,7 +690,13 @@ Outcome runEntryCommand(const Args& a) {
         const std::string type = ex->get("type") ? pyStrO(*ex->get("type")) : "Exception";
         const std::string text = ex->get("text") ? pyStrO(*ex->get("text")) : "";
         after.deviations.push(mg::Json("analysis raised " + type + ": " + text));
-        return finishWith(after, refusal("analysis_error: " + type), kExitRefused, checks, rawTables);
+        // The reason keeps its registered form "analysis_error: <type>"; reason_detail carries the message (its first
+        // line, at most 500 bytes), so result.json names what failed (Round 8 backlog: analysis errors carry the message).
+        OValue r = refusal("analysis_error: " + type);
+        std::string detail = text.substr(0, text.find('\n'));
+        if (detail.size() > 500) detail = detail.substr(0, 497) + "...";
+        if (!detail.empty()) r.set("reason_detail", OValue{type + ": " + detail});
+        return finishWith(after, std::move(r), kExitRefused, checks, rawTables);
     }
     const OValue res = report->get("result") ? *report->get("result") : OValue{};
     // check_cluster_counts
