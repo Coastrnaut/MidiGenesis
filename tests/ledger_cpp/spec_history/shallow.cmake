@@ -5,7 +5,8 @@ cmake_minimum_required(VERSION 3.28)
 set(DRIVER shallow.cmake)
 include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
 
-# The ordinary query `summary` needs the full ledger form and the plan; the live ledger and plan are copied (read only).
+# The ordinary query `summary` needs the full ledger form and the plan files; the live ledger and plan files are
+# copied (read only) into the disposable repository.
 set(R "${SCRATCH}/full")
 file(READ "${SOURCE_ROOT}/.autonomy/ledger.json" LIVE)
 _sh_init("${R}" LEDGER_FILE "${SOURCE_ROOT}/.autonomy/ledger.json")
@@ -25,6 +26,10 @@ endif()
 _sh_commit("${R}" "old spec" "${F}/spec.md" "old spec\n")
 set(C_OLD "${head}")
 _sh_commit("${R}" "later work 1" README.txt "one\n")
+# the plan files `summary` reads, copied read-only from this checkout into the newest commit
+file(MAKE_DIRECTORY "${R}/docs/lab/engineering/rounds")
+file(COPY "${SOURCE_ROOT}/docs/lab/engineering/autocreator.md" DESTINATION "${R}/docs/lab/engineering")
+file(COPY "${SOURCE_ROOT}/docs/lab/engineering/rounds/archive" DESTINATION "${R}/docs/lab/engineering/rounds")
 _sh_commit("${R}" "later work 2" README.txt "two\n")
 set(CIT "${SCRATCH}/cit.json")
 _sh_run("${R}" map --feature "${FID}" --out "${CIT}")
@@ -50,9 +55,7 @@ execute_process(COMMAND "${GIT}" -C "${S}" cat-file -e "${C_OLD}^{commit}" RESUL
 _sh_check("cited commit absent in the clone" NOT present EQUAL 0)
 
 _sh_state("${S}" _before)
-set(ENV{MG_PLAN_PATH} "${SOURCE_ROOT}/docs/lab/engineering/autocreator.md")
 execute_process(COMMAND "${MG_LEDGER}" --root "${S}" summary RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
-unset(ENV{MG_PLAN_PATH})
 _sh_check("ordinary query summary succeeds in the shallow clone" rc EQUAL 0)
 _sh_has("summary prints states" "states:")
 _sh_state("${S}" _after)
