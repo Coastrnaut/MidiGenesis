@@ -133,14 +133,16 @@ the naming record, entry folder left for F31/F25, later move with reason).
 - **FR-003**: Every moved test MUST give the same result before and after, shown by running the moved tests in both
   trees.
 - **FR-004**: Every active reference to a moved path (build lists, tools, tests, scripts, CI, product sources; comments
-  included) MUST be updated in the same change; `specs/`, `docs/` and the ledger are history and MUST NOT be edited.
+  included; the full `tests/...` form and the form relative to the tests folder after a build variable, such as
+  `${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey`) MUST be updated in the same change; `specs/`, `docs/` and the ledger are history and MUST NOT be edited.
 - **FR-005**: A folder named by a frozen or pinned record (pins manifest entry, freeze, deviation, seal or registration
   path, a research-owned checked guide under `docs/lab/reference/`, the recorded-archives list) MUST NOT move; it MUST
   be listed with the naming record.
 - **FR-006**: Per-experiment entry folders (`tests/r6/eNN`) and their shared runners MUST NOT move here; they are
   listed for F31 and MG-1035.
-- **FR-007**: A stale test-path check MUST fail when an active file names a moved-away path, or a move's new folder is
-  missing, and pass otherwise; it MUST have a self-test with planted cases and be registered under the governance
+- **FR-007**: A stale test-path check MUST fail when an active file names a moved-away path (either form of FR-004; a
+  different folder with the same tail, such as `tests/fixtures/r7/smf`, is not a reference), when a move's new folder is
+  missing or when a moved-away old folder still exists, and pass otherwise; it MUST have a self-test with planted cases and be registered under the governance
   label.
 - **FR-008**: The capability catalog (MG-1007) MUST keep each moved test's origin through a taxonomy row per new folder; the capability of a moved test MAY
   change to its new capability and every such change MUST be listed.
