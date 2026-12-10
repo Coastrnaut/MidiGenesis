@@ -2356,6 +2356,72 @@
       "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
     },
     {
+      "path": "tests/evidence/kit/promote/brief-sets.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/kit-dev-v2.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-broad.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-notcompared.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-retire.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-score.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-stale.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-supersedes.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-uncited.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-v2.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
+      "path": "tests/evidence/kit/promote/record-valid.json",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1046 dev fixtures: the kit-dev corpus hashes (v1 shipped, v2 planted; sha256 of the compact canonical JSON without the sha256 field) in the test brief-set catalog and v2 corpus, and the corpus and definition hashes cited by the planted promotion records; evidence.r8_kit_prom_* reads them as inputs, and a changed corpus is a new version"
+    },
+    {
       "path": "tests/evidence/kit/records.cmake",
       "class": "input",
       "count": 2,
