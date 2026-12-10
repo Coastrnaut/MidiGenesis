@@ -34,6 +34,15 @@ Engineering plans, round folders, release, security, research register and repor
   steps calling those commands (about 50-120 lines). Python stays only for those scripts, the stats parity oracle until
   `governance.r6_stats_parity` covers every method, the independent theory reference, and citations.py. Every move is
   proven equivalent on dev, synthetic and planted inputs only before the old Python is removed (round7-plan.md).
+  Owner amendment 2026-12-09 (steer.md 11.10 Q2 "A Narrow Python (Rec.)"; confirmed in the lead session, "Yes, add it",
+  then "Align to 11.10 (Recommended)"): the documentation system is a second named Python exception, replacing DOCMOD-05.
+  Sphinx, MyST and Sphinx-Needs (Sphinx-Test-Reports only if its fixture pilot passes, 11.10 Q1) run only in one locked
+  docs environment (pinned versions and wheel hashes, licences recorded, no automatic downloads) used by a separate docs CI
+  job and one local docs command. It holds only Sphinx configuration and small read-only adapters (ledger JSON, existing
+  JUnit and manifest artifacts, and the versioned test-to-requirement mapping file of 11.10 Q4). It never builds the
+  product, runs CTest, calls a provider or writes ledger status. Documentation is never a CMake target, build step,
+  test-preset step or gate step, and no product build, test or runtime reads `manual/`. It applies from the owner's Wave 0
+  activation after the evidence lane; no other Python is added under it.
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -223,7 +232,19 @@ Engineering plans, round folders, release, security, research register and repor
   earlier cap of 3 Round 8 build agents; the build/test token pools and gate.lock still cap concurrent builds), Round 8 on round8/* branches only with no merge into main, no full gates,
   and quiet windows for E46/E41/E49. Owner 2026-12-09 (lead session, "Yes, apply both"): until the X06 closeout, Round 8
   ledger allocations, binds and records live only on `round8/integ` (a branch-local pending ledger); main's
-  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main.
+  Owner amendment 2026-12-09 (~20:45 EST, PM session; confirmed in the lead session, "Yes, amend it"): "round8 can merge
+  into main after the experiments are done, while the midi run is happening. so focus on finishing the epxeriments plan and
+  completing those runs first, so we can merge ronud8 into main and start gating again". The paid lane runs all evidence
+  first (RP-031 stage 2, then the supplement blocks R-1..R-6 back to back, the 35 non-quiet offline entries beside them,
+  then one quiet window for E06/E29/E41/E46/E49 with nothing else on the machine) and the MIDI lane after it. Once the
+  experiments are done (RP-031 stage 2, R-1..R-6 and all 40 offline entries recorded, E43/E63 not_run holdout_sealed,
+  with research's verdict that its last evidence line has ended), Round 8 merges into main through batch gates while the
+  MIDI lane runs: the round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main
+  gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
+  change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
+  binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
@@ -255,6 +276,12 @@ Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). 
 **Run the full Spec Kit skill workflow for every feature**: bind it (`mg_ledger bind MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the eight skills and the
+canonical `specs/NNN-…` folders stay unchanged. The manual holds a read-only shadow projection of them. Any change to Spec
+Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
+the constitution's canonical-folder rule is reviewed then. Historical spec folders are retired only after X06 and an
+explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
+an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
 but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
