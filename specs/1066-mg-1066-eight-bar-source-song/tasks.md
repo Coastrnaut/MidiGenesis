@@ -15,7 +15,7 @@
 
 ## Phase 3: User Story 1 - 64 bars from an 8-bar locked hook (P1)
 
-- [ ] T005 [US1] Write the hand source (locked Lead hook, Chords track, chord list over 8 bars, 4/4 at 480 PPQ) and the US1 case in tests/core_standalone/song_from_source_check.cpp: 64 bars, 5 sections in order with labels/bars/energies, no note past bar 64, chords every 8 bars against an independent per-bar tick table, protected hook copies exact and locked in every carrying section; refusals bad_source (7 bars; a note past bar 8), no_harmony, bar_mismatch, bad_sections (0 sections, 0 bars, unknown transition, transition into the first section)
+- [ ] T005 [US1] Write the hand source (locked Lead hook, Chords track, chord list over 8 bars, 4/4 at 480 PPQ) and the US1 case in tests/core_standalone/song_from_source_check.cpp: 64 bars, 5 sections in order with labels/bars/energies, no note past bar 64, chords every 8 bars against an independent per-bar tick table, protected hook copies exact and locked in every carrying section; refusals bad_source (7 bars; a note past bar 8), no_harmony, bar_mismatch, bad_sections (0 sections, 0 bars, unknown transition, transition into the first section); the same request twice gives identical SMF bytes (FR-010)
 - [ ] T006 [US1] Implement validation, time map, tiled chords, source copy and generated roles via the shared runner in src/arrange/song_from_source.cpp
 - [ ] T007 [US1] Implement repeatOnly and the truncated / repeat_only / protected_changed checks of diagnoseArrangement in src/arrange/song_from_source.cpp; test: clean song has 0 findings, 56-bar cut -> arrangement.truncated, repeatOnly -> arrangement.repeat_only
 
