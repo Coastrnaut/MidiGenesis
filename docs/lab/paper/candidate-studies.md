@@ -765,3 +765,14 @@ Times are EST.
   yield estimates.
 - `option3-400-redteam.md`: not committed. Pending: red-team findings on option 3 and their dispositions.
 - `design-gap-routes.md` section 6 (Route C, W whole-song template): in the working tree, not committed. Pending.
+
+### O14 decided: funding triggers and pilot cap (2026-12-09 evening, owner via the PM session, verbatim)
+
+Owner: "Approve both (Recommended)". The trigger criteria T1-T6 in
+`docs/lab/research-review-audit/discordance-yield.md` (commit 4af3bc467) are adopted as written: the paid family F2 is
+funded only if T1-T5 all hold, T6 governs arm D, and an unknown trigger counts as not met. A cap of up to 20 USD from
+the 400 USD study is approved for the paid pilot (16 USD) and the test-retest sample (3 USD) on dev briefs, before
+the funding decision. It runs after X06, because it needs the scoped request builder. Correction: research's
+condition 1 in the PM message said "about 60 USD is released now"; the approved amount is 20 USD, and nothing else
+is released before the funding decision. The precise dated rule (study400-funding-triggers.md) is sealed by its
+commit before A5.
