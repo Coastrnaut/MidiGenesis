@@ -14,6 +14,21 @@ Sources: round8-plan.md (MG-1020 entry), round8-master-plan.md R8F07 and R8F07-A
 `F07-canonical-resources.md` on `round8/plan-f07-f08` §2.4, §3.0 layout, §4 item 5, §8 AC04/AC05 and open question 5
 (folded in). The fold register has no row naming MG-1020.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Which song does the install test generate? → A: The `techno` preset, seed 7 (a shipped preset, fast to generate);
+  the build-tree CLI makes the reference file with the same arguments in the same test.
+- Q: Is the install test part of every test run or a manual step? → A: A registered test (`cli.r8_install_tree_offline`,
+  timeout 900 s) in the normal suite; it installs into its own scratch folder under the build folder, so it never
+  shares files with other tests.
+- Q: Which export does "exports MIDI" mean? → A: `midigenesis midi-export` of the generated file into a scratch folder;
+  pass means exit 0 and at least one `.mid` file written there.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The owner runs the DAW import checks from tools/daw (Priority: P1)
@@ -52,8 +67,8 @@ search path, and compare its output with the build-tree CLI.
 
 **Acceptance Scenarios**:
 
-1. **Given** an install into `<scratch>/mg install é`, **When** the installed CLI generates a song offline (fixed preset
-   and seed) from an unrelated folder, **Then** it exits 0 and the MIDI file equals byte for byte the file the build-tree
+1. **Given** an install into `<scratch>/mg install é`, **When** the installed CLI generates a song offline (preset
+   `techno`, seed 7) from an unrelated folder, **Then** it exits 0 and the MIDI file equals byte for byte the file the build-tree
    CLI makes with the same arguments.
 2. **Given** that song, **When** the installed CLI exports it to MIDI files in a folder, **Then** it exits 0 and the
    export folder holds the exported MIDI file.
