@@ -1,3 +1,16 @@
 # MG-1033 (R8F24-AC04) move map of test folders: old<TAB>new<TAB>capability, paths from the repository root.
 # Checked by tests/governance/r8/test_paths.cmake (governance.r8_test_paths): no active file names an old folder, every
 # new folder exists and no old folder is left. Rows are added by the move commits; history (specs/, docs/) keeps old paths.
+tests/r7/analysis_outputs	tests/cli/studio/analyze_outputs	cli
+tests/r7/corpus	tests/cli/studio/corpus	cli
+tests/r7/lab	tests/cli/studio/lab/check	cli
+tests/r7/plan	tests/cli/studio/plan/check	cli
+tests/r7/smf	tests/cli/studio/smf	cli
+tests/r7/theory_fixtures	tests/theory/fixtures	theory
+tests/r6/album_checks	tests/album/checks	album
+tests/r6/audit	tests/ai/audit	ai-provider
+tests/r6/budget	tests/ai/budget	ai-provider
+tests/r6/multikey	tests/ai/multikey	ai-provider
+tests/r6/recheck	tests/orchestration/recheck	orchestration
+tests/r6/revision	tests/orchestration/revision	orchestration
+tests/r6/semantic_merge	tests/workspace/semantic_merge	song-workspace

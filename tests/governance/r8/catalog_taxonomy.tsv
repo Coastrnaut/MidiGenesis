@@ -29,6 +29,9 @@ reg:tests/qt/	studio-ui
 reg:tests/qt_headless/	studio-ui
 reg:tests/r6/	r6-experiments
 reg:tests/r7/	r7-evidence
+reg:tests/cli/studio/analyze_outputs/	cli	r7
+reg:tests/theory/fixtures/	theory	r7
+reg:tests/ai/multikey/	ai-provider	r6
 reg:tests/regression/	regression
 reg:tests/repo_check/	governance-tooling
 reg:tests/scripts/	governance-tooling

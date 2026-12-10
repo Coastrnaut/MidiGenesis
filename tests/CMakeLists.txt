@@ -55,7 +55,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/provider/provider.cmake")
 # MG-692 (R6-113): tool contract audit.
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/toolsafety/toolsafety.cmake")
 # MG-871: multi-key Claude key ring and announced key rollover.
-include("${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey/multikey.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey/multikey.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/keys/keys.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/roles/roles.cmake")  # MG-688
 include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/critique/critique.cmake")  # MG-731
@@ -194,7 +194,7 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/r6_screen.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/r6_campaign_guards.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/qt_headless.cmake")
 # Round 7 G4 (MG-920..MG-923): analysis-output commands (form score, seam table, lock cases, auto trace, attributes).
-include("${CMAKE_CURRENT_SOURCE_DIR}/r7/analysis_outputs/analysis_outputs.cmake")
+include("${CMAKE_CURRENT_SOURCE_DIR}/cli/studio/analyze_outputs/analysis_outputs.cmake")
 # Round 7 group L3 (MG-989..MG-991): Linux Qt services and hosts on the platform seams.
 include("${CMAKE_CURRENT_SOURCE_DIR}/r7/linux_qt/linux_qt.cmake")
 

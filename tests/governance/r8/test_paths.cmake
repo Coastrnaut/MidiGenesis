@@ -3,8 +3,8 @@
 # MAP is tab separated (old folder, new folder, capability), '#' lines are comments, paths relative to ROOT.
 # Scans the text files of cmake/, tools/, tests/, scripts/, .github/, src/ and every CMakeLists.txt (comments
 # included). A reference is the old folder as `tests/<tail>` or as `}/<tail>` (the form relative to the tests folder
-# after a build variable, e.g. `${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey`), followed by '/', the end of the line or a
-# character that cannot continue a path; another folder with the same tail (tests/fixtures/r7/smf) is not one.
+# after a build variable, e.g. `${CMAKE_CURRENT_SOURCE_DIR}/r6/<name>`), followed by '/', the end of the line or a
+# character that cannot continue a path; another folder with the same tail (tests/fixtures/r7/planted_smf) is not one.
 #   - fail: test paths: STALE <file>:<line> <old>   |   test paths: MISSING <new> (move <old>)
 #           test paths: PRESENT <old>
 #   - pass: test paths: OK <m> moves, <f> files scanned
@@ -130,35 +130,35 @@ if(SELF_TEST)
     set(_base "${WORK}/test_paths_selftest")
     file(REMOVE_RECURSE "${_base}")
     set(_map "${_base}/tests/governance/r8/test-moves.tsv")
-    file(WRITE "${_map}" "# planted\ntests/r7/smf\ttests/cli/studio/smf\tcli\n")
-    file(WRITE "${_base}/tests/cli/studio/smf/smf_cli.cmake" "# moved\n")
+    file(WRITE "${_map}" "# planted\ntests/r7/planted_smf\ttests/cli/studio/planted_smf\tcli\n")
+    file(WRITE "${_base}/tests/cli/studio/planted_smf/smf_cli.cmake" "# moved\n")
     set(_failed "")
     # 1. a clean move passes; a fixture folder with the same tail is not a reference
     file(WRITE "${_base}/tests/core/CMakeLists.txt"
-         "add_test(NAME a COMMAND x \"\${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_cli.cmake\")\n"
-         "add_test(NAME b COMMAND x \"\${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/o.json\")\n")
+         "add_test(NAME a COMMAND x \"\${PROJECT_SOURCE_DIR}/tests/cli/studio/planted_smf/smf_cli.cmake\")\n"
+         "add_test(NAME b COMMAND x \"\${PROJECT_SOURCE_DIR}/tests/fixtures/r7/planted_smf/expected/o.json\")\n")
     test_paths_check("${_base}" "${_map}" _s _sum)
     if(_s OR NOT _sum MATCHES "OK 1 moves")
         list(APPEND _failed "clean move: '${_s}' '${_sum}'")
     endif()
     # 2. a stale full reference fails with file and line
-    file(WRITE "${_base}/tests/cli/CMakeLists.txt" "\n# see tests/r7/smf/smf_cli.cmake\n")
+    file(WRITE "${_base}/tests/cli/CMakeLists.txt" "\n# see tests/r7/planted_smf/smf_cli.cmake\n")
     test_paths_check("${_base}" "${_map}" _s _sum)
-    if(NOT _s MATCHES "STALE tests/cli/CMakeLists.txt:2 tests/r7/smf")
+    if(NOT _s MATCHES "STALE tests/cli/CMakeLists.txt:2 tests/r7/planted_smf")
         list(APPEND _failed "stale full reference not detected: '${_s}'")
     endif()
     file(REMOVE "${_base}/tests/cli/CMakeLists.txt")
     # 3. a stale relative reference fails
-    file(WRITE "${_base}/tests/CMakeLists.txt" "include(\"\${CMAKE_CURRENT_SOURCE_DIR}/r7/smf/smf.cmake\")\n")
+    file(WRITE "${_base}/tests/CMakeLists.txt" "include(\"\${CMAKE_CURRENT_SOURCE_DIR}/r7/planted_smf/smf.cmake\")\n")
     test_paths_check("${_base}" "${_map}" _s _sum)
-    if(NOT _s MATCHES "STALE tests/CMakeLists.txt:1 tests/r7/smf")
+    if(NOT _s MATCHES "STALE tests/CMakeLists.txt:1 tests/r7/planted_smf")
         list(APPEND _failed "stale relative reference not detected: '${_s}'")
     endif()
     file(REMOVE "${_base}/tests/CMakeLists.txt")
     # 4. a reference inside an excluded folder (root out, build, .claude, node_modules, r6-holdout*) is never read
     foreach(_x "out/CMakeLists.txt" "tests/build/x.cmake" ".claude/worktrees/s/tests/x.cmake"
                "tests/node_modules/x.cmake" "tests/R6-HOLDOUT-copy/x.cmake")
-        file(WRITE "${_base}/${_x}" "set(x tests/r7/smf/a.cmake)\n")
+        file(WRITE "${_base}/${_x}" "set(x tests/r7/planted_smf/a.cmake)\n")
     endforeach()
     test_paths_check("${_base}" "${_map}" _s _sum)
     if(_s)

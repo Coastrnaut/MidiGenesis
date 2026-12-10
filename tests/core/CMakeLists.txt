@@ -112,7 +112,7 @@ set_tests_properties(core.r6_pin_model PROPERTIES PASS_REGULAR_EXPRESSION "r6_pi
 # MG-677 (R6-043): Qt-free check core.r6_audit_fields: local-model telemetry fields on every audit record written from
 # mock calls (provider_class, runtime, weight_format, quantisation beside the format 2 fields), redaction, older audits,
 # and the content-free, deterministic exportAudit (every preset incl. core-only; mock only, 0 USD).
-mg_test_program(mg_core_tests r6_audit_fields_check ${PROJECT_SOURCE_DIR}/tests/r6/audit/r6_audit_fields_check.cpp)
+mg_test_program(mg_core_tests r6_audit_fields_check ${PROJECT_SOURCE_DIR}/tests/ai/audit/r6_audit_fields_check.cpp)
 target_link_libraries(r6_audit_fields_check PRIVATE mg_core)
 mg_apply_flags(r6_audit_fields_check)
 add_test(NAME core.r6_audit_fields COMMAND mg_core_tests r6_audit_fields_check)
@@ -132,7 +132,7 @@ mg_apply_flags(r6_theory_fixtures_v2_load_check)
 add_test(NAME core.r6_theory_fixtures_v2_load COMMAND mg_core_tests r6_theory_fixtures_v2_load_check "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures-v2")
 set_tests_properties(core.r6_theory_fixtures_v2_load PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_fixtures_v2_load_check: OK")
 # Round 7 G5a (MG-924..MG-926): the C++ theory fixture generator checks.
-include("${PROJECT_SOURCE_DIR}/tests/r7/theory_fixtures/core_tests.cmake")
+include("${PROJECT_SOURCE_DIR}/tests/theory/fixtures/core_tests.cmake")
 # MG-736 (R6-177): single key-estimate module. core.r6_key_shipped_equivalence: legacy fields bit-identical to the golden
 # record of the estimator before MG-736 (24 songs, 415 dev .mid, 360 dev .mgl, 7 baseline compositions x 2 modes).
 mg_test_program(mg_core_tests r6_key_shipped_equivalence_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/key/key_shipped_equivalence_check.cpp)
@@ -225,12 +225,12 @@ mg_apply_flags(r6_engine_family_check)
 add_test(NAME core.r6_engine_family COMMAND mg_core_tests r6_engine_family_check "${PROJECT_SOURCE_DIR}/tests/fixtures/album")
 set_tests_properties(core.r6_engine_family PROPERTIES PASS_REGULAR_EXPRESSION "r6_engine_family_check: OK" TIMEOUT 600)
 # MG-745 (R6-030): semantic merge check (planted clashes flagged, clean merges pass) and the scripted approval.
-mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_check.cpp)
+mg_test_program(mg_core_tests r6_semantic_merge_check ${PROJECT_SOURCE_DIR}/tests/workspace/semantic_merge/semantic_merge_check.cpp)
 target_link_libraries(r6_semantic_merge_check PRIVATE mg_core)
 mg_apply_flags(r6_semantic_merge_check)
 add_test(NAME core.r6_semantic_merge COMMAND mg_core_tests r6_semantic_merge_check)
 set_tests_properties(core.r6_semantic_merge PROPERTIES PASS_REGULAR_EXPRESSION "r6_semantic_merge_check: OK" TIMEOUT 300)
-mg_test_program(mg_core_tests r6_semantic_merge_approval_check ${PROJECT_SOURCE_DIR}/tests/r6/semantic_merge/semantic_merge_approval_check.cpp)
+mg_test_program(mg_core_tests r6_semantic_merge_approval_check ${PROJECT_SOURCE_DIR}/tests/workspace/semantic_merge/semantic_merge_approval_check.cpp)
 target_link_libraries(r6_semantic_merge_approval_check PRIVATE mg_core)
 mg_apply_flags(r6_semantic_merge_approval_check)
 add_test(NAME core.r6_semantic_merge_scripted_approval COMMAND mg_core_tests r6_semantic_merge_approval_check)
@@ -483,7 +483,7 @@ set_tests_properties(core.r6_simrepr_deterministic PROPERTIES PASS_REGULAR_EXPRE
 # order profile against every (or 10,000 seeded) shuffled orders, and the cross-track duplication screen on the MG-743
 # interval representation. Fixtures: the frozen R6-004 songs and hand-built readings; every preset incl. core-only.
 foreach(_albumcheck album_palette_check album_arc_shuffle_check album_dup_screen_check)
-  mg_test_program(mg_core_tests ${_albumcheck} "${PROJECT_SOURCE_DIR}/tests/r6/album_checks/${_albumcheck}.cpp")
+  mg_test_program(mg_core_tests ${_albumcheck} "${PROJECT_SOURCE_DIR}/tests/album/checks/${_albumcheck}.cpp")
   target_link_libraries(${_albumcheck} PRIVATE mg_core)
   mg_apply_flags(${_albumcheck})
 endforeach()
@@ -532,7 +532,7 @@ set_tests_properties(core.r6_mgl_fixits_no_new_errors PROPERTIES PASS_REGULAR_EX
 # the critique iteration re-checks each round) and the scriptable plan-brief approval (conflict reported, brief kept by
 # default, acceptPlanValue takes the plan value, decisions recorded). Mock replies only; every preset incl. core-only.
 foreach(_mg674 IN ITEMS recheck_gate plan_brief_conflict plan_brief_scripted_approval)
-    mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/r6/recheck/${_mg674}_check.cpp)
+    mg_test_program(mg_core_tests r6_${_mg674}_check ${PROJECT_SOURCE_DIR}/tests/orchestration/recheck/${_mg674}_check.cpp)
     target_link_libraries(r6_${_mg674}_check PRIVATE mg_core)
     mg_apply_flags(r6_${_mg674}_check)
     add_test(NAME core.r6_${_mg674} COMMAND mg_core_tests r6_${_mg674}_check)
@@ -549,7 +549,7 @@ set_tests_properties(core.r6_metric_catalog_comment PROPERTIES PASS_REGULAR_EXPR
 # MG-678 (R6-045): cap hits per call class (plus the dde52f17 retry regression), the multi-call plan precheck against the
 # role's share and the requested-form completion check. Mock providers and a fake clock; every preset incl. core-only.
 foreach(_mg678 IN ITEMS cap_hits plan_budget_precheck requested_form)
-    mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/r6/budget/${_mg678}_check.cpp)
+    mg_test_program(mg_core_tests r6_${_mg678}_check ${PROJECT_SOURCE_DIR}/tests/ai/budget/${_mg678}_check.cpp)
     target_link_libraries(r6_${_mg678}_check PRIVATE mg_core)
     mg_apply_flags(r6_${_mg678}_check)
     add_test(NAME core.r6_${_mg678} COMMAND mg_core_tests r6_${_mg678}_check)
@@ -606,7 +606,7 @@ add_test(NAME core.r6_mgl_fmt_keyword_theme COMMAND mg_core_tests r6_mgl_fmt_key
 set_tests_properties(core.r6_mgl_fmt_keyword_theme PROPERTIES PASS_REGULAR_EXPRESSION "r6_mgl_fmt_keyword_theme: OK" TIMEOUT 120)
 # MG-682 (R6-037): located repair and resample revision arms at matched evaluation budget on scripted failed-constraint
 # cases (R6-004 songs and their brief sidecars), span-hash and MG-674 re-check refusals. Offline engines; every preset.
-mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/r6/revision/revision_arms_check.cpp)
+mg_test_program(mg_core_tests r6_revision_arms_check ${PROJECT_SOURCE_DIR}/tests/orchestration/revision/revision_arms_check.cpp)
 target_link_libraries(r6_revision_arms_check PRIVATE mg_core)
 mg_apply_flags(r6_revision_arms_check)
 add_test(NAME core.r6_revision_arms COMMAND mg_core_tests r6_revision_arms_check "${PROJECT_SOURCE_DIR}")
@@ -1178,14 +1178,14 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 
 # MG-917 (Round 7 G3): the studio smf event model against values pinned from the Python it replaces (synthetic and
 # planted inputs only).
-mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/r7/smf/smf_check.cpp)
+mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
 target_link_libraries(r7_smf_check PRIVATE mg_core)
 mg_apply_flags(r7_smf_check)
 add_test(NAME core.r7_smf_dump COMMAND mg_core_tests r7_smf_check dump "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 add_test(NAME core.r7_smf_write COMMAND mg_core_tests r7_smf_check write "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json")
 set_tests_properties(core.r7_smf_dump core.r7_smf_write PROPERTIES PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
 # MG-913 (Round 7 G6): the corpus module against corpus.py outputs pinned on planted roots and a synthetic seal stand-in.
-mg_test_program(mg_core_tests r7_corpus_check ${PROJECT_SOURCE_DIR}/tests/r7/corpus/corpus_check.cpp)
+mg_test_program(mg_core_tests r7_corpus_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/corpus/corpus_check.cpp)
 target_link_libraries(r7_corpus_check PRIVATE mg_core)
 mg_apply_flags(r7_corpus_check)
 add_test(NAME core.r7_corpus COMMAND mg_core_tests r7_corpus_check corpus "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/corpus" "${PROJECT_SOURCE_DIR}"
@@ -1195,7 +1195,7 @@ set_tests_properties(core.r7_corpus core.r7_corpus_taxonomy PROPERTIES PASS_REGU
 
 # MG-918 (Round 7 G3): the plan-text rewrites of studio mgl ablate and plan set against texts pinned from E02/E03
 # (development, synthetic and planted plans only).
-mg_test_program(mg_core_tests r7_plan_check ${PROJECT_SOURCE_DIR}/tests/r7/plan/plan_check.cpp)
+mg_test_program(mg_core_tests r7_plan_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/plan/check/plan_check.cpp)
 target_link_libraries(r7_plan_check PRIVATE mg_core)
 mg_apply_flags(r7_plan_check)
 add_test(NAME core.r7_mgl_ablate COMMAND mg_core_tests r7_plan_check ablate "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/plan/expected/oracle.json" "${PROJECT_SOURCE_DIR}")
@@ -1204,7 +1204,7 @@ set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR
 
 # MG-919 (Round 7 G3): the E59 controls, E64 perturbations (with the random.Random port) and the E02 swap against values
 # pinned from the Python (real-studio development songs and synthetic songs only).
-mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/r7/lab/lab_check.cpp)
+mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_check.cpp)
 target_link_libraries(r7_lab_check PRIVATE mg_core)
 mg_apply_flags(r7_lab_check)
 add_test(NAME core.r7_lab_control COMMAND mg_core_tests r7_lab_check control "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json" "${PROJECT_SOURCE_DIR}")

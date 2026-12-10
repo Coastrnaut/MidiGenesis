@@ -1,6 +1,6 @@
 # MG-871: multi-key Claude key ring and announced key rollover. Included by tests/CMakeLists.txt, so
 # CMAKE_CURRENT_SOURCE_DIR is tests/. Offline: in-process provider doubles and fake keys only, 0 USD.
-set(_mg871_dir "${CMAKE_CURRENT_SOURCE_DIR}/r6/multikey")
+set(_mg871_dir "${CMAKE_CURRENT_SOURCE_DIR}/ai/multikey")
 
 # Qt-free checks (every preset, the core-only one included).
 mg_test_program(mg_core_tests r6_multikey_check "${_mg871_dir}/multikey_check.cpp")

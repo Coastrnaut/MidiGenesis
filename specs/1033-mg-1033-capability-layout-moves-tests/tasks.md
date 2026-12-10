@@ -22,9 +22,9 @@
 
 **Independent test**: name list equal; moved tests' results equal.
 
-- [ ] T006 [US1] Pure `git mv` commit of the 13 folders of the data-model move map (tests/r7/{analysis_outputs,corpus,lab,plan,smf,theory_fixtures}, tests/r6/{album_checks,audit,budget,multikey,recheck,revision,semantic_merge})
-- [ ] T007 [US1] Update every active consumer (tests/CMakeLists.txt, tests/cli/CMakeLists.txt, tests/core/CMakeLists.txt, tests/governance/**, tests/fixtures/runtime-pins/record.cmake, tests/r6/end_user_paths/honesty-reasons.json, moved files' own self-references, tools/repo_check/checks/* if any), full and relative forms; add the 13 rows to tests/governance/r8/test-moves.tsv
-- [ ] T008 [US1] Add catalog origin rows for the new folders to tests/governance/r8/catalog_taxonomy.tsv (research R4)
+- [x] T006 [US1] Pure `git mv` commit of the 13 folders of the data-model move map (tests/r7/{analysis_outputs,corpus,lab,plan,smf,theory_fixtures}, tests/r6/{album_checks,audit,budget,multikey,recheck,revision,semantic_merge})
+- [x] T007 [US1] Update every active consumer (tests/CMakeLists.txt, tests/cli/CMakeLists.txt, tests/core/CMakeLists.txt, tests/governance/**, tests/fixtures/runtime-pins/record.cmake, tests/r6/end_user_paths/honesty-reasons.json, moved files' own self-references, tools/repo_check/checks/* if any), full and relative forms; add the 13 rows to tests/governance/r8/test-moves.tsv
+- [x] T008 [US1] Add catalog origin rows for the new folders to tests/governance/r8/catalog_taxonomy.tsv (research R4)
 - [ ] T009 [US1] Reconfigure and build; save evidence/ctest-after-names.txt and ctest-after.json; compare names (equal) and moved tests' properties (equal after old->new path replacement) into evidence/list-compare.txt
 - [ ] T010 [US1] Run the moved tests after the moves into evidence/run-after.txt (same results as run-before), plus governance.r8_test_paths*, governance.r8_capability_catalog*, ^(governance|docs)\. targeted set
 
