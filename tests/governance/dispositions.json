@@ -3327,6 +3327,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.r8_resources_digests",
+      "invariant": "MG-1018: the embedded product resources (design tokens, 16 icons, IA catalogue) keep their bytes after the move to resources/ (hand-entered digests; generated sources equal the file bytes)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_resources_manifest",
+      "disposition": "keep",
+      "reason": "protects a build invariant (embedded product bytes); new in Round 8 (MG-1018)"
+    },
+    {
+      "test": "governance.r8_resources_manifest",
+      "invariant": "MG-1018: a malformed resources manifest (11 planted classes) is refused with its row and reason and nothing is embedded",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_resources_manifest",
+      "disposition": "keep",
+      "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in Round 8 (MG-1018)"
+    },
+    {
       "test": "governance.r8_run_honesty",
       "invariant": "governance.r8_run_honesty (MG-1004, R8F03-AC06): planted runners (exit before any assertion, misleading OK, pass on a retry, honest) run with `cmake -P`; each captured log goes through `mg_repo_check run-honesty`; the three dishonest runners are refused with their finding and the honest one is accepted. Every refusa...",
       "consumers": [

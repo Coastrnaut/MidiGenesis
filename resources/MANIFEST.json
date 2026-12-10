@@ -1,0 +1,24 @@
+{
+  "schema": "mg.resources.manifest/1",
+  "note": "MG-1018 (Round 8 F07-1): every product resource the build embeds or installs. sha256 is taken over the file bytes with CRLF folded to LF (the Git blob bytes); cmake/MidiGenesisResources.cmake refuses a mismatch, a missing file, a bad row or an unlisted icon before writing any generated source. Edit a resource and its sha256 here in the same change.",
+  "resources": [
+    {"id": "design.tokens", "kind": "design.tokens", "path": "resources/design/tokens.json", "schema_version": 1, "sha256": "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.accepted", "kind": "design.icon", "path": "resources/design/icons/accepted.svg", "schema_version": 1, "sha256": "c4c29cd92e8c19eeb248fc05149941967415c5aa9278cc8105457cc40465e9f7", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.alternative", "kind": "design.icon", "path": "resources/design/icons/alternative.svg", "schema_version": 1, "sha256": "5d7066f11a5ad2ebb1824ff03282547503c0272c47f63e46f67207a8f9d47aa7", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.draft", "kind": "design.icon", "path": "resources/design/icons/draft.svg", "schema_version": 1, "sha256": "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.lock", "kind": "design.icon", "path": "resources/design/icons/lock.svg", "schema_version": 1, "sha256": "d6e896b49be766c912fab1e9734ca1b1f374e4ee9156ea706e9c502f7ac01e30", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.loop", "kind": "design.icon", "path": "resources/design/icons/loop.svg", "schema_version": 1, "sha256": "ede90d197759c9c6995e32bdfa5eef80809591b771a2cb9426a905d736f4edc2", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.not-saved", "kind": "design.icon", "path": "resources/design/icons/not-saved.svg", "schema_version": 1, "sha256": "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.offline", "kind": "design.icon", "path": "resources/design/icons/offline.svg", "schema_version": 1, "sha256": "ca974f346cf70c6369c1e6f093fa3061a31d68e76cb787a38429bdec140b4bb5", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.play", "kind": "design.icon", "path": "resources/design/icons/play.svg", "schema_version": 1, "sha256": "c55cdbe84e5e6c1773a82d7c2600e06557e1a73865a676a2a0a550d83e3b1f5e", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.proposal", "kind": "design.icon", "path": "resources/design/icons/proposal.svg", "schema_version": 1, "sha256": "53d48330593c5ee704b4c3b5ca951e022280949a2d23ec28f1dc95bdb0ae1f70", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.save-failed", "kind": "design.icon", "path": "resources/design/icons/save-failed.svg", "schema_version": 1, "sha256": "efa64ca91e7b2fcc54050e790f451476198dab36db5c5967cf2e4f6be56966bd", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.saved", "kind": "design.icon", "path": "resources/design/icons/saved.svg", "schema_version": 1, "sha256": "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.saving", "kind": "design.icon", "path": "resources/design/icons/saving.svg", "schema_version": 1, "sha256": "f19bb2349f2da46c1a06197eafd12d21d91ecbe6b5f440e24b252d7a983dc819", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.search", "kind": "design.icon", "path": "resources/design/icons/search.svg", "schema_version": 1, "sha256": "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.stop", "kind": "design.icon", "path": "resources/design/icons/stop.svg", "schema_version": 1, "sha256": "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.task", "kind": "design.icon", "path": "resources/design/icons/task.svg", "schema_version": 1, "sha256": "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53", "consumer": "mg_core", "mode": "embed"},
+    {"id": "design.icon.uncertain", "kind": "design.icon", "path": "resources/design/icons/uncertain.svg", "schema_version": 1, "sha256": "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e", "consumer": "mg_core", "mode": "embed"},
+    {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1", "consumer": "mg_core", "mode": "embed"}
+  ]
+}
