@@ -160,3 +160,20 @@ land after the runs and X06.
 | Q2: experiments-r6.md stays permanently | none | research |
 | Q3: keep 6 v2/ records, merge 14 | none | research |
 | Q5: locator table in the paper README | none | research |
+
+## governance.r6_evidence_build_record on Round 8 branches (PM ruling 2026-12-09)
+
+Expected failure on round8/* branches until X06, cause "post-freeze build-input change on a Round 8 branch"; any other failure of the
+test is a real failure; X06 cannot close with it failing.
+
+| Fold | Into | Notes |
+|---|---|---|
+| Teach the check about post-freeze rounds (a Round 8 build-input change on a round8/* branch is accepted with its round recorded; a post-freeze build-input change on main without a new freeze record is still refused) or re-scope the evidence build record; planted tests for both cases; never merely disabled | MG-1000 (governance) | owner of the fix before X06 |
+
+## MG-1110 scope additions (research `docs/lab/research-review-audit/r14-corpus-procedure.md` at effb7789e, sha256 afe2ff2df17c6d290a4eb1a39f0b8de8e7be96a512b5416de6a96e15f43c7afb)
+
+| Fold | Into | Notes |
+|---|---|---|
+| Corpus input: reads MusicXML (OpenEWLD lead sheets), MIDI (Mutopia) or a plain note list; corpus and brief fingerprints come from ONE canonical token string | MG-1110 | otherwise the hashes never match |
+| Keyed fingerprints: HMAC with a custodian-only key, never in the repo, read from outside the tree at run time; planted test that the key never appears in any output or log | MG-1110 | |
+| No network: MG-1110 never downloads anything; research fetches the two owner-approved corpora | MG-1110 | |
