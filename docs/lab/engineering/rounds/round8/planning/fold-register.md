@@ -83,3 +83,29 @@ example READMEs, which are folded into ONE engineering testing volume (target ab
 keeps 17). Excluded: specs/ (to 0 on main per plan), test fixtures and tool config (.claude, .specify). Research's
 count: `docs/lab/research-review-audit/doc-count-40.md` at 77123960a (sha256 69886796945b78a3a66689bb04f1c7c38e116e0409c09d27c973f58ae3315824). Applies to MG-1053 (count check: 39 passes, 40 fails, README scope included),
 MG-1099 and MG-1100 (F43); the plan entries take this text in the next amendment window.
+
+## 400 USD study staging (owner decision)
+
+Owner, PM session 2026-12-09, verbatim: "i agree, as you recommneded". No study budget is committed now; the split is
+decided after the A5 pilot. New id MG-1109 (scoped paid request builder: S, W and S-nolock request templates on a new
+paid route; today the only paid route is the whole-song bench, comparative_benchmark.cpp:425/441), placed with
+MG-1043/1044, lands at X06. Inputs on origin/research/paper: `docs/lab/research-review-audit/option3-400-proposal.md`
+at f0037281d (sha256 a80a147074ba418b32e46d98c935c6f2d6c5d71302f7f87532783fba481b06e7) and
+`docs/lab/research-review-audit/design-gap-routes.md` at d00a009aa (sha256
+b62a66b92256ea846e549105f13abbe62f8ceaf684194b22f264b3df7e3b0fdc). Held with no ids until A5 shows the need: the
+arm-D planner path and the independent continuity oracle.
+
+| Fold | Into | Source |
+|---|---|---|
+| Eight-arm seeded order (extends FB-011) | MG-1043 | option3-400-proposal.md |
+| First-request hash (with M7/M8 above) | MG-1044 | option3-400-proposal.md, design-gap-routes.md |
+| Native arm A | MG-1062 | option3-400-proposal.md |
+
+## MG-1109 specify input (design-gap-routes.md §6)
+
+`docs/lab/research-review-audit/design-gap-routes.md` at d00a009aa (sha256 b62a66b92256ea846e549105f13abbe62f8ceaf684194b22f264b3df7e3b0fdc), section 6, the same pin as the staging section, for
+MG-1109. W is a mode (scope `whole`) of the new builder, not the RC1 bench route; the bench route stays unchanged
+(acceptance: comparative_benchmark's paid route is byte-unchanged in behaviour, so RC1 records and reproduction are
+untouched). S records `scope_stripped_request_sha256`; W's first-request hash must equal it (failure code
+request_differs), checked in MG-1044. About 16.5 h: MG-1109 is split at its specify step under cycle-time rule 7 and the
+layout is reported to the PM. Arm D stays held with no id until A5. Research owns the P06 text.
