@@ -43,6 +43,7 @@ Engineering plans, round folders, release, security, research register and repor
   product, runs CTest, calls a provider or writes ledger status. Documentation is never a CMake target, build step,
   test-preset step or gate step, and no product build, test or runtime reads `manual/`. It applies from the owner's Wave 0
   activation after the evidence lane; no other Python is added under it.
+  Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it").
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -244,6 +245,13 @@ Engineering plans, round folders, release, security, research register and repor
   gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
   change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
   binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Owner amendment 2026-12-10 (~13:20 EST, PM session: "use key 5 to run a five dollar pilot, we need the steering get
+  development and all branches consolidated so we start gaating again", then "Now, beside the runs (Rec.)"; confirmed in
+  the lead session, "Yes, amend and start"): Round 8 consolidation into main starts now, beside the paid runs, instead of
+  after the experiments. round8/integ, integ-next and the other round8/* branches merge into main through batch gates; the
+  round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main gates. Gates and builds
+  never touch the frozen bin-root, the freeze worktree, the reserve-build binaries or the MidiGenesis-out run folders, and
+  they pause during quiet windows (E13, E06, E29, E41, E46, E49). The paid runs keep priority on the machine.
   Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
@@ -258,6 +266,11 @@ Engineering plans, round folders, release, security, research register and repor
   refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
   log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
   reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+  Owner amendment 2026-12-10 (PM session 14:58 EST, "7A per-lane keys (Rec.)"; confirmed in the lead session, "Yes, amend
+  it"): keys are mapped per lane, replacing the 2->3->4->5 ring switch above. The frozen ring uses key 3, then key 5 only
+  after its logged release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that
+  lane: the refused cell is kept and reruns only as the same cell on a later approved key. A 429 rate limit never switches
+  keys. No lane writes to another lane's key or ledger.
 - **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
   the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
   lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
@@ -277,6 +290,24 @@ Engineering plans, round folders, release, security, research register and repor
   the highest-value ready work (paid-run and T6 path first, then the ready backlog: paused agents, queued ids, open
   research asks); match the work to the budget rather than idling, and keep research's requests answered so its lane
   never stalls on engineering.
+  Owner, PM session 12:58 EST (confirmed in the lead session, "Yes, add it"): "if we are at 40% usage with 4 hours left,
+  why did research just add new agents, that will make us hit the session usage limit early. learn the lesson, remember it
+  and commit it claude". Pacing decisions use the required pace = (100 - used%) / hours left, from `get_usage`, against
+  the slope of the last 30 minutes or more; never a window of 15 minutes or less, and never the whole-window average.
+  Add agents only when that slope is clearly under the required pace (at least 3 points per hour), one agent at a time,
+  waiting a heartbeat to see the effect. Cut at once when over. Count the PM's own heavy drafting as load: while it
+  runs, no session adds agents. When unsure, hold.
+  Owner, lead session 2026-12-10 ~13:35 EST ("remember this, learn the lesson and commit it to claude"): "the tokens
+  pace needs to consider the total usage already used. adding a new agent now is not a good idea bc we have already used
+  so much. we need to pace". Lesson: at 13:32 the lead added an agent from a 34-minute slope of ~10.6%/h under the
+  ~17%/h required, with 44% already used and 3h18m left; it was stopped. The total already used comes first: add an agent
+  only when the used percent is clearly behind the elapsed share of the window (for example under 35% used at the
+  half-way point), never from a quiet slope alone. Once a large share is spent, hold the agent count and pace the rest;
+  a new task goes to an existing agent or the lead, not a new agent.
+  Owner, PM session 13:38 EST (confirmed in the lead session, "Yes, add it"): "the only exception for extra agents is
+  for the fsteering rounds, that is slloerd, remember this snd learn the lesson and commit to claude". Exception: steering
+  rounds (the steer.md §13 exchanges) may use extra agents in engineering and research to prepare their inputs, even
+  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed. Owner, PM session 2026-12-10 15:17 EST ("are we working hard enough? looks like we might be under utilizing the usage. learn the lesson, remember it and commit it claude"; confirmed in the lead session, "Yes, add it"): the pacing check is two-sided at every heartbeat. When the total used is clearly behind the elapsed share and the 30-minute slope is under the required pace, add agents in both sessions at once, several in one step when the gap is large. After a steering round or other burst, re-plan the count against the window right away: the paced level is what the window needs, not a minimum.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
@@ -307,7 +338,7 @@ converge — before gating. Never substitute scripts that write spec artifacts d
 Owner amendment 2026-12-09 (steer.md 11.10 Q5/Q6, owner: "Align to 11.10 (Recommended)"): the eight skills and the
 canonical `specs/NNN-…` folders stay unchanged. The manual holds a read-only shadow projection of them. Any change to Spec
 Kit output (for example writing needs pages or temporary spec folders) needs a pilot and a separate owner amendment, and
-the constitution's canonical-folder rule is reviewed then. Historical spec folders are retired only after X06 and an
+the constitution's canonical-folder rule is reviewed then. Spec files have one home: `specs/NNN-…` (until an owner-approved pilot moves them into the manual). The manual reads them in place at build time; rendered output stays in the build folder and is never committed, and no spec file is copied or mirrored elsewhere (owner 2026-12-10, PM session 15:14 EST "Yes, make it explicit": "i dont want to copy spec kit files into two places, that seems redundant"; confirmed in the lead session, "Yes, add it"). Historical spec folders are retired only after X06 and an
 explicit amendment: readers are migrated first, each record's exact commit, path and bytes stay preserved and verifiable,
 an archive tag is authorized separately, and eligible folders retire in signed waves. Unresolved or live-pinned folders stay.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
