@@ -82,6 +82,11 @@
       "why": "MG-1044 records driver: planted lock and first-request hashes written into the sanitize fixture to show the view keeps them"
     },
     {
+      "glob": "tests/evidence/kit/verify/midi.sha256",
+      "class": "input",
+      "why": "MG-1045 planted SMF fixtures: sha256 of the bytes mg_kit_hex2bin builds from each commented hex listing under tests/evidence/kit/verify (rev10 S-1/S-2 cases, round trip, faults, packet sources); evidence.r8_kit_ver_* refuses a built fixture that does not match"
+    },
+    {
       "glob": "tests/evidence/kit/goldens/generate.sha256",
       "class": "determinism",
       "why": "MG-1043 kit generate_strategy/1 golden: sha256 of song.mid for dev-gen brief 0 seed 5 (strategy motif_sequence_up, 2 bars, master seed 11); evidence.r8_kit_ops_generate runs the plan twice and compares both artifacts with it, so a change needs a new golden with a reason, never an edit in place"
