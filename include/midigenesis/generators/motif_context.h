@@ -23,7 +23,7 @@ struct MotifRequest {
 
 struct MotifApplication {
     int placed = 0;
-    std::string unavailable;  // "" | no_hook | song_start | empty_window (motif requested but not placed)
+    std::string unavailable;  // "" | no_hook | no_fresh_notes | song_start | empty_window (motif requested but not placed)
     int octaveShift = 0;      // semitones applied to the whole motif (multiple of 12)
     int folded = 0;           // other fresh notes moved by octaves into the register
     int leftOut = 0;          // fresh notes left out: after the placed motif's start span, or no register fit

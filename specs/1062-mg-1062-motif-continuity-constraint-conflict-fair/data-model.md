@@ -2,7 +2,7 @@
 
 - RegenSpec (+): `motif` bool (default false), `registerLow`, `registerHigh` optional ints 0..127, low <= high; both
   require `contextAware`.
-- RegenReport (+): `motifPlaced` int, `motifUnavailable` string ("" | no_hook | song_start | empty_window),
+- RegenReport (+): `motifPlaced` int, `motifUnavailable` string ("" | no_hook | no_fresh_notes | song_start | empty_window),
   `motifOctaveShift` int (semitones, multiple of 12), `registerFolded` int, `leftOutRegister` int.
 - Errors: `regen.context_required`, `regen.bad_register`, `regen.context_conflict` (message names the motif span or the
   chord and the register).

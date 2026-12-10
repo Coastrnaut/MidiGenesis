@@ -127,7 +127,8 @@ list(LENGTH bad nb)
 check_eq("${nb}" "3" "params: the basic arm refuses a context-only parameter in each of its 3 attempts")
 
 # ---- anonymous listening pair ----
-math(EXPR parity "${SEED_0_basic} % 2")
+string(REGEX MATCH "[0-9]$" lastdigit "${SEED_0_basic}")  # brief seeds exceed CMake integer range
+math(EXPR parity "${lastdigit} % 2")
 if(parity EQUAL 0)
     set(A basic)
     set(B context)

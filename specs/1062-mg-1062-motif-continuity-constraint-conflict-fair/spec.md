@@ -135,7 +135,7 @@ and motif on, the patch's in-region notes match the hook relation.
   require the context option (`regen.context_required` otherwise) and a register must satisfy 0 <= low <= high <= 127
   (`regen.bad_register`). With neither set, results are byte-identical to MG-1061.
 - **FR-002**: The hook MUST be the track's own notes with an onset in the bar before the region (MG-1061's before
-  window), in onset order; fewer than 2 notes means motif unavailable (reason `no_hook`, or MG-1061's side reason).
+  window), in onset order; fewer than 2 notes means motif unavailable (reason `no_hook`, or MG-1061's side reason); when the generator gives no fresh note the reason is `no_fresh_notes`.
 - **FR-003**: With motif on, the first k = min(hook size, fresh notes) fresh notes in onset order MUST take onset =
   region start + (hook onset - window start), length = hook length (clipped to the region), pitch = anchor + (hook pitch
   - first hook pitch), where the anchor is the first fresh note's pitch; later fresh notes starting before the end of
