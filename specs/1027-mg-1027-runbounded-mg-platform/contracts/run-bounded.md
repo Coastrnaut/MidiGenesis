@@ -19,7 +19,8 @@ BoundedJson runBoundedJson(const std::string& program, const std::vector<std::st
                            const platform::BoundedOptions& options = {});
 }
 ```
-Never throws. The whole child tree is stopped on timeout.
+Never throws. The whole child tree is stopped on timeout, and any process left in it after a normal exit is stopped
+when the run ends. A Windows loader failure (0xC0000142 / 0xC000012D, no output) is start_failed with exitCode kept.
 
 ## CTest
 | Test | Child mode | Expected |
