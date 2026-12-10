@@ -1,113 +1,74 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Build and generation timing tooling
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1008-mg-1008-build-timing-tooling/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Extend the Round 6 build timing runner (CMake script) with Ninja/timing presets, `warm-rebuild`, `edit` (stale check),
+`generate-sketch|variant|export` (output hashes) and a test-set map, and write a sample manifest
+`<LABEL>.manifest.json` (schema `mg.timing_sample/1`) beside the unchanged report. Shared helpers (host id, token
+probe, file hash, microsecond timestamps) go into `cmake/perf_runner_common.cmake`. One configure and one build preset
+`timing-ninja-release` are added to `CMakePresets.json`. A new fixture test proves the behaviour on a planted
+project; no product timing sample is taken (timing samples: after the window).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: CMake 3.25+ scripts (`cmake -P`)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: CMake, CTest; no compiler for the fixture (LANGUAGES NONE)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: report and manifest JSON plus one log per step in `OUT_DIR`
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `governance.r8_build_timing_fixture` (new) and `governance.r6_perf_runner_cmake` (existing, unchanged)
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (dev)
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: build tooling scripts
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the fixture test finishes in well under its 600 s timeout; no product timing claim
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: report fields and refusal texts unchanged (Round 6 parity); host name never written; token probe
+never waits
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 150 added lines in build_timing.cmake, 60 in perf_runner_common.cmake, 2 presets, one driver
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains: CMake only, portable (no OS API). PASS
+- II Offline/deterministic: no network; timing values are measurements, the manifest structure is deterministic. PASS
+- III Modular: helpers in the shared include; presets inherit the Ninja preset. PASS
+- V Test-first: fixture driver written before the runner changes (tasks). PASS
+- VI Honest: stale samples fail; uncomparable samples are marked; no product samples during the paid window. PASS
+- VII Privacy: host id is a hash; the host name is never written. PASS
+- Scope: S4 first writer (two presets only); no ledger, no S11 edit. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1008-mg-1008-build-timing-tooling/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/timing-runner.md
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+cmake/build_timing.cmake                       # steps, presets, manifest
+cmake/perf_runner_common.cmake                 # pr_host_id, pr_token_probe, pr_mtime_us, pr_file_sha256
+CMakePresets.json                              # timing-ninja-release (configure + build)
+tests/governance/r8/build_timing_fixture.cmake # new driver (planted project copied into the build folder)
+tests/repo_check/batches/r8-g2.cmake           # + governance.r8_build_timing_fixture
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: extend the existing runner rather than add a second one, keeping its report stable.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
