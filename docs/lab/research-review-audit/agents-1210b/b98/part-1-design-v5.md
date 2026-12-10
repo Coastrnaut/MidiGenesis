@@ -50,6 +50,25 @@ and the b89 conflict rows it settles.
   pilot briefs come from disjoint streams (v4 4.2-4.4 carried; custodian per pending owner 3).
 - Arm order inside a pair rotates by a sealed rule; one worker, concurrency 1 (v4 2.3 row 19).
 
+### 3.1 Brief writer (owner, PM session ~13:3x EST 2026-12-10: "Yes, add it"; prospective, design only)
+
+- **Who:** one separate, isolated agent session writes the study's fresh briefs from the frozen brief grammar (F0a-2).
+  The study's operators, the arms and the analysts never edit a brief's text.
+- **What it never sees:** the 30 tuning prompts, any run result or arm output, any sealed set or holdout, RC1
+  or exploratory prompt lists, or this design's endpoint details (Q1-Q11, Q9 thresholds, the matched-resource table).
+  Its only inputs are the frozen grammar, the F16 form table and the originality rules.
+- **Pool:** one brief per pair for the core (n_G) plus reserve briefs for the extension and replacements, and the pilot
+  briefs from a separate stream. Counts are fixed at F0a-2 before writing.
+- **Checks before sealing:** every brief passes a copying check (no lyrics, titles or quoted melodies of existing works)
+  and an artist-imitation check (no named artist, band or "in the style of" cue), plus the grammar's field validation. A
+  failed brief is replaced from the reserve stream, and the replacement is logged.
+- **Sealing:** each brief is hashed, and the whole pool goes into a sealed salted order before any pilot. Pilot, core
+  and reserve briefs come from disjoint streams (section 3).
+- **Limitation, stated:** the briefs are Claude-written and the arms are Claude, so the briefs may favour Claude's own
+  style. That affects both arms alike, but it limits generalisation to human-written briefs (section 16 wording and
+  manuscript limitations).
+- **Scope now:** doc and design only. The briefs are written during F0, after this rule is frozen, with nothing registered.
+
 ## 4. F16 form (v4 2.6-2.7; R7 F0a-2)
 
 - 4 roles (drums, bass, harmony, lead), 4/4, 32 bars in 2-3 sections of 8 or 16 bars, 16 eight-bar windows written by
@@ -268,6 +287,8 @@ local Qwen optional for plumbing only. Research-specific acceptance values:
 3. Reservation stop, uncached counter, held-reservation accounting and prefix-equivalence pass on planted logs.
 4. GEN census and Q9 tool screen pass; Q9 thresholds frozen by hash on synthetic calibration only.
 5. MG-1101 conformance proven or the item stays BLOCKED (no pilot).
+6. F0a-2 also fixes the brief-writer rule (section 3.1): the grammar, the pool sizes, the isolation inputs list and the
+   copying and imitation checks, all hashed before any brief is written.
 F0 PASS means "eligible to request a pilot", never authorisation.
 
 ## 22. Independent review
