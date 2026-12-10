@@ -3,10 +3,11 @@
 
 #include <cstdint>
 #include <map>
-#include <regex>
+#include <string_view>
 #include <utility>
 
 #include "midigenesis/core/score.h"
+#include "midigenesis/core/simple_id.h"
 #include "midigenesis/generators/math.h"
 #include "midigenesis/mcp/permissions.h"
 #include "midigenesis/mcp/tool_registry.h"
@@ -289,14 +290,21 @@ std::optional<ReadResult> readResource(const Json& uriJson, WorkspaceSessions* w
         }
         return ReadResult{content(r.uri, r.mimeType, r.text), false};
     }
-    static const std::regex summary("^midigenesis://session/(s_[0-9a-f]{32})/project/(p_[0-9a-f]{32})/summary$");
-    std::smatch m;
-    if (!workspace || !std::regex_match(uri, m, summary)) {
+    // MG-1032: midigenesis://session/<s_ + 32 lower hex>/project/<p_ + 32 lower hex>/summary, exact length (was a regex).
+    static constexpr std::string_view kSessionPart = "midigenesis://session/", kProjectPart = "/project/", kSummaryPart = "/summary";
+    constexpr std::size_t kIdLength = 34;
+    const std::string_view u = uri;
+    const std::size_t pidAt = kSessionPart.size() + kIdLength + kProjectPart.size();
+    const bool shaped = u.size() == pidAt + kIdLength + kSummaryPart.size() && u.substr(0, kSessionPart.size()) == kSessionPart &&
+                        ids::isPrefixedHex(u.substr(kSessionPart.size(), kIdLength), "s_", 32) &&
+                        u.substr(kSessionPart.size() + kIdLength, kProjectPart.size()) == kProjectPart &&
+                        ids::isPrefixedHex(u.substr(pidAt, kIdLength), "p_", 32) && u.substr(pidAt + kIdLength) == kSummaryPart;
+    if (!workspace || !shaped) {
         error = notFound(uri);
         return std::nullopt;
     }
-    Session* s = workspace->session(m[1].str());
-    const std::string pid = m[2].str();
+    Session* s = workspace->session(std::string(u.substr(kSessionPart.size(), kIdLength)));
+    const std::string pid(u.substr(pidAt, kIdLength));
     if (!s || !s->projects.count(pid) || !s->open.count(pid)) {
         error = notFound(uri);
         return std::nullopt;
@@ -370,14 +378,13 @@ std::optional<Json> getPrompt(const Json& nameJson, const Json& arguments, Resou
             error = argumentError("missing required argument", a.first);
             return std::nullopt;
         }
-    static const std::regex sid("^s_[0-9a-f]{32}$"), pid("^p_[0-9a-f]{32}$"), cid("^c_[0-9a-f]{32}$");
     for (const auto& [k, v] : values) {
         bool ok = false;
         if (k == "goal") ok = validText(v, kMaxPromptGoalChars);
         else if (k == "style") ok = validText(v, kMaxPromptStyleChars);
-        else if (k == "session_id") ok = std::regex_match(v, sid);
-        else if (k == "project_id") ok = std::regex_match(v, pid);
-        else if (k == "candidate_id") ok = std::regex_match(v, cid);
+        else if (k == "session_id") ok = ids::isPrefixedHex(v, "s_", 32);  // MG-1032: no regex
+        else if (k == "project_id") ok = ids::isPrefixedHex(v, "p_", 32);
+        else if (k == "candidate_id") ok = ids::isPrefixedHex(v, "c_", 32);
         if (!ok) {
             error = argumentError("argument value is empty, too long, malformed or contains control characters", k);
             return std::nullopt;

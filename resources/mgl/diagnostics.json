@@ -729,6 +729,15 @@
       "template": "value does not match ^[A-Za-z_][A-Za-z0-9_]*$"
     },
     {
+      "code": "mgl.jsonschema.pattern_bound",
+      "hint": "never",
+      "rule": "jsonschema checks",
+      "severity": "error",
+      "stage": "jsonschema",
+      "template": "value is longer than {n} bytes for a pattern check",
+      "unreachable": "MG-1032 bound: raised only for a string over 4,096 bytes checked against a schema pattern; not seeded, so the quality census sample is unchanged"
+    },
+    {
       "code": "mgl.jsonschema.range",
       "example": "{\"mgl_version\":1,\"sections\":[{\"name\":\"A\",\"bars\":3000000000}]}",
       "example_kind": "jsonschema",
@@ -2115,6 +2124,6 @@
       "unreachable": "needs a workspace project to apply the transaction against; the census only loads transaction JSON"
     }
   ],
-  "count": 219,
+  "count": 220,
   "schema": "midigenesis.mgl.diagnostics.v1"
 }
