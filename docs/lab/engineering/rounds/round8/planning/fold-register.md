@@ -146,3 +146,17 @@ Folded now; the plan entries change at the amendment window.
 | FB-075: the export writes each MGL track name as the SMF track-name meta event (brief locks match tracks by name), and every engine note stays within its declared register (the RANGE checks rely on it); tests for both | MG-1059 / MG-1050 (at specify) | consistent with the track-identity rule above (key on the track-name meta text) |
 | FB-078: a blind pair-count mode for T3 that prints only the discordant count and n_pairs, never a per-brief field; planted test that no per-brief field is printed | MG-1102 | falls back to the kit operations if MG-1102 is too full at specify; the PM is told |
 | Holm fill uses the existing `studio stats adjust` (MG-902) | none | no change needed |
+
+## Documentation cut decisions (research `docs/lab/research-review-audit/doc-cut-decision-packet.md` at 6154a8f17, sha256 d7666902da7cd9428bcbab3c7a9459ef65a04064804170fe8f8d039bdcb80e45)
+
+Owner, PM session 2026-12-09, verbatim: "Accept all recommended". Planned total 34 documents under the cap of 39. Engineering parts
+land after the runs and X06.
+
+| Fold | Into | Owner of the change |
+|---|---|---|
+| Q1: move the E17 variant files unchanged into tests/fixtures/; fold their README into the one engineering testing volume | MG-1053 / MG-1099 / MG-1100 (the docs features; placed at specify) | engineering |
+| Q7: repoint help.json's default away from p1/RESULTS.md and re-record help.json | MG-1053 / MG-1099 / MG-1100 (placed at specify) | engineering |
+| Q6: the 400 USD study protocol is one frozen file, counted in the 34 | MG-1109 and the docs count check | engineering count, research text |
+| Q2: experiments-r6.md stays permanently | none | research |
+| Q3: keep 6 v2/ records, merge 14 | none | research |
+| Q5: locator table in the paper README | none | research |
