@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/hash.h"
 #include "midigenesis/workspace/workbench_bridge.h"
 
 namespace mg::orch {
@@ -334,6 +335,38 @@ Result<ws::CommitResult> approveCandidate(ws::DocumentBridge& person, const Cand
                                           const ws::TransactionHook& alsoInTransaction) {
     return ws::acceptStoredCandidate(person, record.candidateRevision, record.candidateHash, record.baseToken, std::move(label), record.branch,
                                      alsoInTransaction);
+}
+
+// MG-1072 distinctness key (contracts/distinctness-and-reject-all.md).
+std::string canonicalEventLines(const Composition& c, const std::optional<IngestScope>& scope, TrackKeying keying) {
+    std::vector<std::string> lines;
+    for (std::size_t i = 0; i < c.tracks.size(); ++i) {
+        const Track& t = c.tracks[i];
+        if (scope && !scope->tracks.empty() && std::find(scope->tracks.begin(), scope->tracks.end(), t.name) == scope->tracks.end()) continue;
+        const std::string key = keying == TrackKeying::StableId ? std::to_string(t.id) : std::to_string(i);
+        for (const auto& n : t.notes) {
+            if (scope && !scope->wholeSong) {
+                const int bar = c.timeMap.tickToBar(n.start).bar + 1;
+                if (bar < scope->fromBar || bar > scope->toBar) continue;
+            }
+            lines.push_back("n|" + key + "|" + std::to_string(t.channel) + "|" + std::to_string(n.start) + "|" + std::to_string(n.duration) + "|" +
+                            std::to_string(n.pitch) + "|" + std::to_string(n.velocity));
+        }
+    }
+    for (const auto& x : c.timeMap.tempos()) lines.push_back("t|" + std::to_string(x.tick) + "|" + std::to_string(x.microsPerQuarter));
+    for (const auto& m : c.timeMap.meters())
+        lines.push_back("m|" + std::to_string(m.bar) + "|" + std::to_string(m.numerator) + "/" + std::to_string(m.denominator));
+    std::sort(lines.begin(), lines.end());
+    std::string out;
+    for (std::size_t i = 0; i < lines.size(); ++i) {
+        if (i) out += '\n';
+        out += lines[i];
+    }
+    return out;
+}
+
+std::string distinctKey(const Composition& c, const std::optional<IngestScope>& scope, TrackKeying keying) {
+    return std::string(kDistinctKeyPrefix) + sha256Hex(canonicalEventLines(c, scope, keying));
 }
 
 }  // namespace mg::orch

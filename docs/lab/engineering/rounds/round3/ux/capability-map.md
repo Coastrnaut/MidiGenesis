@@ -648,6 +648,9 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `abAuditionLeadOut` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-501 bars of lead-out after the loop |
 | `abAuditionLoopApply` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-501 loop the chosen bars with lead-in and lead-out |
 | `abAuditionLoopClear` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab | 2 | MG-501 stop looping; nothing else changes |
+| `abAuditionStartBar` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+U) | 2 | MG-1073 both sides start at this bar's first beat |
+| `abAuditionStop` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+S) | 2 | MG-1073 releases every note, all-notes-off, back to the start bar |
+| `abAuditionCancel` | control | View > Compare candidates > A/B (Compare dock) | Compose | Both | View menu > Compare candidates > A/B tab (Alt+Q or Escape) | 2 | MG-1073 cancel: stop and unload the pair |
 
 | `compareMetricsPanel` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 Compare metrics panel |
 | `compareMetricsInputs` | control | View > Compare candidates > Metrics (Compare dock) | Compose | Both | View menu > Compare candidates > Metrics tab | 2 | MG-502 candidates being compared |
@@ -755,6 +758,7 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `compareDock` | control | View > Compare candidates (Compare dock contents) | Compose | Both | View menu > Compare candidates | 1 | Follow-up of MG-511: the MG-497..506 comparison panels in one dock; A/B through the single transport |
 | `compareTabs` | control | View > Compare candidates (Compare dock tabs) | Compose | Both | View menu > Compare candidates | 1 | Candidates, Differences, Side by side, A/B, Metrics, Notes, Preferences, Revision, Ranking |
 | `compareOpenDecisions` | control | View > Compare candidates (Compare dock button) | Compose | Both | View menu > Compare candidates > Candidate decisions... (Alt+D) | 2 | Opens the MG-507..510 Candidate decisions window |
+| `compareSideA` | control | View > Compare candidates (Compare dock) | Compose | Both | View menu > Compare candidates > Side A | 2 | MG-1073 side A = base version or another candidate of the task |
 | `compareStatus` | control | View > Compare candidates (Compare dock status) | Compose | Both | View menu > Compare candidates | 1 | What was opened for the chosen candidate; nothing is changed |
 | `variantRankingLow` | control | View > Compare candidates > Ranking (Compare dock) | Compose | Both | View menu > Compare candidates > Ranking tab | 2 | MG-506 lower end of a target band (0..1) |
 | `variantRankingHigh` | control | View > Compare candidates > Ranking (Compare dock) | Compose | Both | View menu > Compare candidates > Ranking tab | 2 | MG-506 upper end of a target band (0..1) |
@@ -1217,6 +1221,8 @@ request vs session token budget; gate status vs mode summary) and both stay visi
 | `variantMaxSeconds` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantMaxTokens` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantResults` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
+| `variantSummary` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 | MG-1073 distinct count |
+| `variantUseOffline` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants (Alt+U) | 2 | MG-1073 explicit switch to the offline engine |
 | `variantSeed` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantStatus` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |
 | `variantTask` | control | Generate variants panel (standalone composer control; studio placement MG-466) | Compose | Both | Compose workspace > AI composer > Generate variants | 2 |  |

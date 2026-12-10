@@ -5,10 +5,13 @@
 
 #include <algorithm>
 #include <chrono>
+#include <map>
 #include <set>
 
 #include "midigenesis/generators/edit.h"
+#include "midigenesis/orchestration/candidate_rejection.h"
 #include "midigenesis/orchestration/candidate_store.h"
+#include "midigenesis/orchestration/guided_mode.h"
 #include "midigenesis/orchestration/parallel_roles.h"
 #include "midigenesis/orchestration/task_assignment.h"
 
@@ -98,6 +101,9 @@ Json resultToJson(const ws::EventId& job, const VariantResult& r) {
     j["tokens"] = r.tokens ? Json(*r.tokens) : Json(nullptr);
     j["countedTokens"] = r.countedTokens;
     j["elapsedMs"] = r.elapsedMs;
+    // MG-1072: written only when set, so records without them stay byte-identical.
+    if (r.distinctKey) j["distinct"] = *r.distinctKey;
+    if (r.distinctAs) j["distinctAs"] = *r.distinctAs;
     return j;
 }
 
@@ -124,6 +130,8 @@ Result<VariantResult> resultFromJson(const Json& j) {
     if (j["tokens"].isInt()) r.tokens = j["tokens"].asInt();
     r.countedTokens = j["countedTokens"].asInt();
     r.elapsedMs = j["elapsedMs"].asInt();
+    if (j.contains("distinct")) r.distinctKey = j["distinct"].asString();
+    if (j.contains("distinctAs")) r.distinctAs = static_cast<int>(j["distinctAs"].asInt());
     if (r.outcome == VariantOutcome::Stored && r.candidate.empty()) return fail("orch.variant.record", "stored variant without candidate");
     return r;
 }
@@ -220,6 +228,29 @@ Result<SessionView> sessionOfTask(ws::WorkspaceService& song, SessionService& se
     return sessions.load(session);
 }
 
+// MG-1072: the distinctness key of a stored candidate version under the work scope (StableId); nullopt when unknown.
+std::optional<std::string> keyOfCandidate(ws::WorkspaceService& song, const std::string& recordHash, const IngestScope& scope) {
+    auto loaded = loadCandidate(song, recordHash);
+    if (!loaded.ok()) return std::nullopt;
+    return distinctKey(loaded.value().envelope.score, scope, TrackKeying::StableId);
+}
+
+// MG-1072: derives a missing key of stored rows for the view only (never writes).
+void deriveKeys(ws::WorkspaceService& song, SessionService& sessions, VariantJobView& v) {
+    std::optional<IngestScope> scope;
+    for (auto& row : v.rows) {
+        if (row.state != VariantRowState::Stored || !row.result || row.result->distinctKey) continue;
+        if (!scope) {
+            auto view = sessionOfTask(song, sessions, v.spec.task);
+            if (!view.ok()) return;
+            const auto* t = view.value().task(v.spec.task);
+            if (!t) return;
+            scope = ingestScopeOf(t->assignment);
+        }
+        row.result->distinctKey = keyOfCandidate(song, row.result->candidate, *scope);
+    }
+}
+
 }  // namespace
 
 std::string_view variantOutcomeName(VariantOutcome o) {
@@ -283,6 +314,26 @@ int VariantJobView::stored() const {
     int n = 0;
     for (const auto& r : rows)
         if (r.state == VariantRowState::Stored) ++n;
+    return n;
+}
+
+std::vector<DistinctGroup> VariantJobView::distinctGroups() const {
+    std::vector<DistinctGroup> out;
+    for (const auto& r : rows) {
+        if (r.state != VariantRowState::Stored || !r.result || !r.result->distinctKey) continue;
+        auto it = std::find_if(out.begin(), out.end(), [&](const DistinctGroup& g) { return g.key == *r.result->distinctKey; });
+        if (it == out.end()) out.push_back(DistinctGroup{*r.result->distinctKey, {r.index}});
+        else it->members.push_back(r.index);
+    }
+    return out;
+}
+
+int VariantJobView::distinctCount() const { return static_cast<int>(distinctGroups().size()); }
+
+int VariantJobView::unknownKeys() const {
+    int n = 0;
+    for (const auto& r : rows)
+        if (r.state == VariantRowState::Stored && r.result && !r.result->distinctKey) ++n;
     return n;
 }
 
@@ -445,7 +496,11 @@ Result<VariantJobView> VariantJobService::load(const ws::EventId& job) {
     if (!reader.ok()) return reader.error();
     auto evs = reader.value()->eventsFor(task.value().str());
     if (!evs.ok()) return evs.error();
-    return buildView(job, evs.value());
+    auto v = buildView(job, evs.value());
+    reader.value().reset();  // no reader stays open while candidates are loaded
+    if (!v.ok()) return v.error();
+    deriveKeys(*song_, *sessions_, v.value());
+    return v;
 }
 
 Result<std::vector<VariantJobView>> VariantJobService::list(const ws::TaskId& task) {
@@ -460,6 +515,8 @@ Result<std::vector<VariantJobView>> VariantJobService::list(const ws::TaskId& ta
         if (!v.ok()) return v.error();
         out.push_back(std::move(v).take());
     }
+    reader.value().reset();
+    for (auto& v : out) deriveKeys(*song_, *sessions_, v);
     return out;
 }
 
@@ -590,6 +647,18 @@ Result<VariantResult> VariantJobService::finish(const VariantWork& work, const R
                     break;
                 }
             }
+            // MG-1072: the distinctness key of the stored version (work scope, stable ids) and the earliest earlier
+            // stored index with the same key; a key that cannot be computed leaves both unset.
+            r.distinctKey = keyOfCandidate(*song_, r.candidate, work.scope);
+            if (r.distinctKey) {
+                for (const auto& row : view.rows) {
+                    if (row.index >= work.index || !row.result || row.result->outcome != VariantOutcome::Stored) continue;
+                    if (row.result->distinctKey == r.distinctKey) {
+                        r.distinctAs = row.index;
+                        break;
+                    }
+                }
+            }
         }
     }
     r.countedTokens = r.tokens ? *r.tokens : spec.tokensPerVariant;
@@ -611,6 +680,95 @@ Result<VariantJobView> VariantJobService::run(const ws::EventId& job, const Vari
         if (!r.ok()) return r.error();
     }
     return load(job);
+}
+
+Result<RejectAllResult> VariantJobService::rejectAll(const ws::TaskId& task, const std::optional<ws::EventId>& job, const std::string& rationale,
+                                                    const ws::Actor& caller) {
+    // Read-only and actor refusals come first, before anything is read.
+    if (auto s = rejectCandidatesAtomically(*song_, *ids_, {}, rationale, caller, now()); !s.ok()) return s.error();
+    auto stored = listCandidates(*song_, task);
+    if (!stored.ok()) return stored.error();
+    std::vector<std::string> order;
+    if (job) {
+        auto v = load(*job);
+        if (!v.ok()) return v.error();
+        if (v.value().spec.task != task) return fail("orch.variant.unknown_job", job->str() + " is not a variant job of task " + task.str());
+        for (const auto& row : v.value().rows)
+            if (row.state == VariantRowState::Stored && row.result && std::find(order.begin(), order.end(), row.result->candidate) == order.end())
+                order.push_back(row.result->candidate);
+    } else {
+        for (const auto& c : stored.value())
+            if (std::find(order.begin(), order.end(), c.recordHash) == order.end()) order.push_back(c.recordHash);
+    }
+    // Newest patch decision per candidate of the task's session.
+    std::map<std::string, DecisionChoice> decided;
+    {
+        auto session = sessionOfTask(*song_, *sessions_, task);
+        if (!session.ok()) return session.error();
+        auto rd = song_->store().read();
+        if (!rd.ok()) return rd.error();
+        auto ds = sessionDecisions(*rd.value(), session.value().record.id);
+        if (!ds.ok()) return ds.error();
+        for (const auto& d : ds.value())
+            if (d.subject == DecisionSubject::Patch && !d.candidate.empty()) decided[d.candidate] = d.choice;
+    }
+    RejectAllResult out;
+    std::vector<RejectionTarget> targets;
+    for (const auto& hash : order) {
+        auto rec = std::find_if(stored.value().begin(), stored.value().end(), [&](const StoredCandidate& c) { return c.recordHash == hash; });
+        if (rec == stored.value().end()) return fail("cand.record", "candidate " + hash + " is not stored for task " + task.str());
+        if (auto d = decided.find(hash); d != decided.end()) {
+            out.skipped.push_back(RejectAllSkip{hash, d->second == DecisionChoice::Approve ? "approved" : d->second == DecisionChoice::Revise ? "revise" : "rejected"});
+            continue;
+        }
+        auto disp = candidateDisposition(*song_, rec->record.candidateRevision);
+        if (!disp.ok()) return disp.error();
+        if (disp.value().rejected) {
+            out.skipped.push_back(RejectAllSkip{hash, "already_rejected"});
+            continue;
+        }
+        targets.push_back(RejectionTarget{rec->record.candidateRevision, rec->record.candidateHash, hash});
+        out.rejected.push_back(hash);
+    }
+    if (targets.empty()) return out;
+    if (auto s = rejectCandidatesAtomically(*song_, *ids_, targets, rationale, caller, now()); !s.ok()) return s.error();
+    return out;
+}
+
+Result<VariantDifference> VariantJobService::difference(const VariantResult& stored) {
+    if (stored.outcome != VariantOutcome::Stored || stored.candidate.empty())
+        return fail("orch.variant.not_stored", "the variant has no stored candidate");
+    auto loaded = loadCandidate(*song_, stored.candidate);
+    if (!loaded.ok()) return loaded.error();
+    const auto& rec = loaded.value().record;
+    VariantDifference d;
+    d.added = rec.evaluation.added;
+    d.removed = rec.evaluation.removed;
+    d.modified = rec.evaluation.modified;
+    auto base = song_->snapshotAt(rec.baseRevision.str());
+    if (!base.ok()) return base.error();
+    const Composition& cand = loaded.value().envelope.score;
+    const Composition& baseScore = base.value().envelope.score;
+    auto touch = [&](const Composition& c, Tick tick) {
+        const int bar = c.timeMap.tickToBar(tick).bar + 1;
+        d.fromBar = d.fromBar == 0 ? bar : std::min(d.fromBar, bar);
+        d.toBar = std::max(d.toBar, bar);
+    };
+    auto startOf = [](const Composition& c, StableId id) -> std::optional<Tick> {
+        for (const auto& t : c.tracks)
+            for (const auto& n : t.notes)
+                if (n.id == id) return n.start;
+        return std::nullopt;
+    };
+    const auto& patch = loaded.value().patch;
+    for (const auto& a : patch.add) touch(cand, a.start);
+    for (const auto id : patch.remove)
+        if (auto t = startOf(baseScore, id)) touch(baseScore, *t);
+    for (const auto& m : patch.modify) {
+        if (auto t = startOf(cand, m.id)) touch(cand, *t);
+        else if (m.start) touch(cand, *m.start);
+    }
+    return d;
 }
 
 }  // namespace mg::orch
