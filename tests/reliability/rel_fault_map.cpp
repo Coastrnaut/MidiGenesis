@@ -17,7 +17,7 @@
 namespace mgrel {
 namespace {
 
-const std::vector<std::string> kRequired = {"R8F40-AC01", "R8F40-AC02", "R8F40-AC03", "R8F40-MAL", "R8F40-PROC"};
+const std::vector<std::string> kRequired = {"R8F40-AC01", "R8F40-AC02", "R8F40-AC03", "R8F40-AC04", "R8F40-MAL", "R8F40-PROC"};
 
 std::vector<std::string> split(const std::string& s, char sep) {
     std::vector<std::string> out;

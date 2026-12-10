@@ -10,19 +10,27 @@ mg_test_program(mg_core_tests reliability_check
     "${CMAKE_CURRENT_LIST_DIR}/rel_write.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/rel_malformed.cpp"
     "${CMAKE_CURRENT_LIST_DIR}/rel_process.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/rel_fault_map.cpp")
-target_link_libraries(reliability_check PRIVATE mg_core mg_test_harness)
+    "${CMAKE_CURRENT_LIST_DIR}/rel_fault_map.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/paths/rel_paths.cpp")
+# MG-1093: the path cases also use the Qt-free MCP workspace listing (mg_mcp).
+target_link_libraries(reliability_check PRIVATE mg_core mg_mcp mg_test_harness)
 target_include_directories(reliability_check PRIVATE "${CMAKE_CURRENT_LIST_DIR}")
 mg_apply_flags(reliability_check)
 
 set(MG_RELIABILITY_CASES crash_loop crash_paused race_service race_queue write_faults write_real malformed_smf
-    malformed_mgl malformed_json process_tree process_temp)
+    malformed_mgl malformed_json process_tree process_temp
+    # MG-1093 (F40-B): path, link, device-name and Unicode cases.
+    paths_contain paths_links paths_root paths_device_names paths_unicode paths_unicode_cut)
 mg_param_tests(FAMILY reliability NAME core.r8_reliability_@CASE@ CASES ${MG_RELIABILITY_CASES}
     COMMAND mg_core_tests reliability_check @CASE@
     PASS_REGULAR_EXPRESSION "reliability_check @CASE@: OK" TIMEOUT 600)
 # Kill-timing cases run alone so machine load cannot stretch a child's start past its bounds.
 set_tests_properties(core.r8_reliability_crash_loop core.r8_reliability_crash_paused core.r8_reliability_process_tree
     PROPERTIES RUN_SERIAL TRUE)
+# A case that cannot run (no link privilege, no lock) exits 3 after "SKIPPED: <reason>": CTest shows it Not Run.
+foreach(_case IN LISTS MG_RELIABILITY_CASES)
+    set_tests_properties(core.r8_reliability_${_case} PROPERTIES SKIP_RETURN_CODE 3)
+endforeach()
 
 # The map check reads the CTest list of this build tree, which also holds the Qt fault tests the map names; it is a
 # governance check (excluded from the Qt-free core presets, where those tests are not registered).

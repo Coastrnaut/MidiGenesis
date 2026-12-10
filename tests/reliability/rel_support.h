@@ -128,5 +128,12 @@ int spawnTree(int argc, char** argv);
 int holdLock(int argc, char** argv);
 void faultMap(int argc, char** argv);
 void faultMapPlanted(int argc, char** argv);
+// MG-1093 (tests/reliability/paths/rel_paths.cpp).
+void pathsContain();
+void pathsLinks();
+void pathsRoot();
+void pathsDeviceNames();
+void pathsUnicode();
+void pathsUnicodeCut();
 
 }  // namespace mgrel

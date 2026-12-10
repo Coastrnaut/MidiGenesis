@@ -150,7 +150,8 @@ outcome of each long name; a split sequence is a finding, not a silent pass).
   letter-case differences under both rules; every row MUST match.
 - **FR-002**: A link case MUST create, inside its temporary folder only, a link to a folder outside the checked folder,
   a link to a folder inside it, a chain of two links and a dangling link, and MUST check containment of paths through
-  each (outside, inside, outside, no crash and outside or not-found).
+  each (outside, inside, outside; for the dangling link: no crash, a write through it fails and creates nothing, and an
+  "inside" answer is printed as a finding for F08 because the write would land outside once the target exists).
 - **FR-003**: When a link cannot be created, the affected rows MUST be reported `SKIPPED: <reason>`, the case MUST not
   print OK and MUST end with the skip code registered as the test's skip return code (CTest shows it not run); no privilege, registry or machine-wide setting is changed to make it possible.
 - **FR-004**: An allowed-root case MUST list projects through the MCP workspace listing over a root holding one ordinary

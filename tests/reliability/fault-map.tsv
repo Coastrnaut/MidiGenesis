@@ -15,7 +15,8 @@ F40-13	Child process that started a grandchild is stopped on a timeout	process t
 F40-14	Temporary files of the command runner after many runs and failing children	command runner	R8F40-PROC	core.r8_reliability_process_temp	covered		pending
 F40-15	Build and job runner stopped: every process it started ends	job runner (mg_job_run)	R8F40-PROC	governance.job_run	covered		pending
 F40-16	Power loss or device flush failure during a save	storage device	R8F40-AC01		not_applicable	process kills only; no power-cut rig exists in the test environment and none is claimed	pending
-F40-17	Path traversal, links, device names and Unicode names on import and export	path handling	R8F40-AC04		gap	MG-1093 adds the path, link, device-name and Unicode cases	pending
+F40-17	Path traversal, links, device names and Unicode names on import and export	path handling	R8F40-AC04	core.r8_reliability_paths_contain;core.r8_reliability_paths_links;core.r8_reliability_paths_root;core.r8_reliability_paths_device_names;core.r8_reliability_paths_unicode;core.r8_reliability_paths_unicode_cut	covered		pending
+F40-18	Directory junction inside an allowed folder pointing outside it (Windows)	path handling	R8F40-AC04		gap	no standard-library junction constructor; creating one needs Win32 reparse-point code in a test (MG-1093 research R2)	pending
 R3-01	Studio killed before a provider request is dispatched	studio, request journal	MG-558	test_crash_before_dispatch	covered		pending
 R3-02	Studio killed after a request was dispatched	studio, request journal	MG-559	test_crash_after_dispatch	covered		pending
 R3-03	Studio killed after a candidate arrived	studio, candidate store	MG-560	test_crash_after_candidate	covered		pending

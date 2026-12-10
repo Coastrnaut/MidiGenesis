@@ -42,6 +42,12 @@ MG_TEST_MAIN_ARGS(reliability_check, int argc, char** argv) {
     else if (mode == "process_temp") processTemp(launcher);
     else if (mode == "fault_map") faultMap(argc, argv);
     else if (mode == "fault_map_planted") faultMapPlanted(argc, argv);
+    else if (mode == "paths_contain") pathsContain();
+    else if (mode == "paths_links") pathsLinks();
+    else if (mode == "paths_root") pathsRoot();
+    else if (mode == "paths_device_names") pathsDeviceNames();
+    else if (mode == "paths_unicode") pathsUnicode();
+    else if (mode == "paths_unicode_cut") pathsUnicodeCut();
     else {
         std::cerr << "usage: reliability_check <case> [args] (see tests/reliability/CMakeLists.txt)\n";
         return 2;
