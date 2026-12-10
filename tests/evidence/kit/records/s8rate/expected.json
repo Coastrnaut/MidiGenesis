@@ -1,0 +1,292 @@
+{
+  "schema": "mg.kit.fidelity_expected/1",
+  "note": "Hand-written from the research tables; codes are code:field.",
+  "verdicts": [
+    {
+      "attempt_id": "s8rate-01-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-02-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-03-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-04-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-05-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-06-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-07-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "output_not_base:output_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s8rate-08-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-09-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-10-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-11-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-12-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-13-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-14-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-15-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-16-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-17-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-18-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-19-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-20-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-21-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-22-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-23-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "lock_not_applied:lock_table_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s8rate-24-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-25-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-26-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-27-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-28-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-29-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-30-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-31-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-32-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-33-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-34-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-35-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "lock_not_applied:lock_table_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s8rate-36-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-37-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-38-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-39-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s8rate-40-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    }
+  ]
+}

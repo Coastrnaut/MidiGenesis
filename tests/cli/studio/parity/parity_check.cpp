@@ -59,7 +59,7 @@ int g_failures = 0;
 
 constexpr const char* kMapPath = "docs/lab/reference/cli/parity-map.json";
 constexpr const char* kReportPath = "docs/lab/reference/cli/parity-report.md";
-constexpr const char* kIaPath = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json";
+constexpr const char* kIaPath = "resources/ux/ia-catalogue.json";
 constexpr const char* kAuditMapPath = "tests/cli/studio/audit/coverage-map.json";
 constexpr const char* kScriptsDir = "tests/cli/studio/parity/scripts";
 constexpr const char* kClock = "2026-01-01T00:00:00Z";

@@ -2,6 +2,8 @@
 // specs/490-mg-490-audit-persistence/contracts/provider-audit.md.
 #include "midigenesis/workspace/provider_audit.h"
 
+#include "midigenesis/ai/record_text.h"
+
 #include "midigenesis/ai/audit.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/privacy.h"
@@ -85,7 +87,7 @@ ProviderAuditRecord auditEntryFromExchange(const AuditBinding& b, const mg::ai::
     e.providerKind = providerKindName(provider.capabilities().kind);
     e.mock = provider.isMock() || r.isMock;
     e.model = (r.model.empty() ? req.model : r.model).substr(0, 128);
-    e.requestId = redactText(r.requestId, PrivacyPolicy{}).substr(0, 128);  // MG-180: key-like strings never stored
+    e.requestId = boundedRedacted(r.requestId, kRecordIdBytes);  // MG-180: key-like strings never stored; MG-1080: UTF-8 safe cut
     e.schemaHash = requestSchemaHash(req);
     e.requestHash = requestHash(req);
     for (const auto& t : req.tools) e.tools.push_back(t.name);

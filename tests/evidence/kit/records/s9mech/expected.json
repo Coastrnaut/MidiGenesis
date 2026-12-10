@@ -1,0 +1,159 @@
+{
+  "schema": "mg.kit.fidelity_expected/1",
+  "note": "Hand-written from the research tables; codes are code:field.",
+  "verdicts": [
+    {
+      "attempt_id": "s9mech-01-s",
+      "arm": "s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-02-w",
+      "arm": "w",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-03-s-nolock",
+      "arm": "s-nolock",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-04-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-05-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-06-q-s",
+      "arm": "q-s",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-07-b",
+      "arm": "b",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-08-c",
+      "arm": "c",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-09-a",
+      "arm": "a",
+      "first": true,
+      "pass": true,
+      "codes": []
+    },
+    {
+      "attempt_id": "s9mech-10-s",
+      "arm": "s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "lock_not_applied:lock_table_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-11-w",
+      "arm": "w",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "template_mismatch:request_template_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-12-s-nolock",
+      "arm": "s-nolock",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "lock_applied:lock_table_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-13-r0",
+      "arm": "r0",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "output_not_base:output_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-14-e0",
+      "arm": "e0",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "provider_called:provider_calls"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-15-q-s",
+      "arm": "q-s",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "non_loopback:endpoint_host"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-16-c",
+      "arm": "c",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "context_mismatch:context_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-17-a",
+      "arm": "a",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "scope_not_whole:regen_scope_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-18-b",
+      "arm": "b",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "context_given:context_sha256"
+      ]
+    },
+    {
+      "attempt_id": "s9mech-19-c",
+      "arm": "c",
+      "first": true,
+      "pass": false,
+      "codes": [
+        "route_mismatch:route"
+      ]
+    }
+  ]
+}

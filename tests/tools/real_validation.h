@@ -5,12 +5,53 @@
 // then "--key value" pairs.
 #include <QStringList>
 
+#include <cstdint>
+#include <optional>
+#include <set>
+#include <string>
+#include <vector>
+
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
 // 2026-12-03 (MG-642 and the Round 5 prompt A/Bs): another 20 USD on top of the earlier 71.711733 USD cap. Any --cap is
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+// MG-1078: every option name the commands read (one table); any other name is refused with real.unknown_option.
+const std::set<std::string>& optionNames();
+// MG-1078 T026: the names one command accepts (the common names + that command's row); empty for an unknown command.
+std::set<std::string> optionNamesFor(const std::string& command);
+
+// MG-1078: counts of the last (or running) command, reset at the start of every run(): chains built, scripted mock
+// adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.
+struct TransportSpyCounts {
+    std::int64_t chainBuilds = 0, adapterSends = 0, wireSends = 0, transportAttempts = 0, hostLookups = 0, networkObjects = 0;
+};
+TransportSpyCounts transportSpy();
+namespace testing {
+// Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
+void plantDryRunSend(bool on);
+// MG-1079: the campaign end of the deadline check (nullopt = the key ring's hard stop on the key-ring route, none otherwise).
+void setCampaignEnd(std::optional<std::int64_t> utcMillis);
+// MG-1079 wire probe: resolves the share from `options` (mock runs only: --mock yes, temporary --spend-file or
+// --key-ring-ledger, --cap, --allowance-usd, --timeout, --out), then sends `sends` fixed fake requests through a fresh
+// Claude wire guard per thread over a scripted mock adapter. Each result holds the refusal code ("ok" when answered,
+// "crashed" when the adapter stopped after the dispatch line), the request's worst case and the run's adapter sends.
+enum class WireProbeMode { Answer, TimeoutAfterDispatch, CrashAfterDispatch };
+struct WireProbeResult {
+    std::string code;
+    double worstUsd = 0;
+    std::int64_t adapterSends = 0;
+};
+std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, WireProbeMode mode, int threads = 1);
+// The share spend file's durable total (dispatched requests at their worst case until a result line), in micro-USD.
+std::int64_t spendTotalMicrosOf(const QString& spendFile);
+// The UTC clock the authorization check uses: nullopt = the system clock; a value holding nullopt = "unavailable".
+void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis);
+// The provider pin of the wire guard: true when a request for requestModel reaching Claude (or not) is refused as
+// auth.provider_swap in a run of runProvider/runModel.
+bool providerPinRefuses(const std::string& runProvider, const std::string& runModel, bool requestReachesClaude, const std::string& requestModel);
+}  // namespace testing
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
 // key ring (combined cap 1000 USD over the ring's spent + reserved amounts only, announced rollover, hard stop

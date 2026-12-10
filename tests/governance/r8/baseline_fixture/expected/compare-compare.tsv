@@ -1,0 +1,6 @@
+# schema mg.timing_compare/1
+host_id	preset	configuration	jobs	kind	step	baseline_median	candidate_median	ratio	flag
+a1b2c3d4e5f60718	timing-ninja-release	Release	8	clean	clean-build	310.000	155.000	0.500	
+a1b2c3d4e5f60718	timing-ninja-release	Release	8	edit	edit	10.000	8.000	0.800	insufficient samples
+a1b2c3d4e5f60718	timing-ninja-release	Release	8	list	ctest-list	4.000	3.000	0.750	insufficient samples
+a1b2c3d4e5f60718	timing-ninja-release	Release	8	warm	warm-rebuild	101.000	50.000	0.495	

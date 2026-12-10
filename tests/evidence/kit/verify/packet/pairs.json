@@ -1,0 +1,166 @@
+{
+  "schema": "mg.kit.pairs/1",
+  "note": "6 planted pairs; track names, text, markers, sequencer-specific and SysEx events name the arm",
+  "build": "build-r8dev",
+  "version": "kit-ver-1.0",
+  "pairs": [
+    {
+      "a": {
+        "attempt_id": "pk-alpha-01",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-01.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-01",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-01.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "render_a": "src/render-a.wav",
+      "render_b": "src/render-b.wav"
+    },
+    {
+      "a": {
+        "attempt_id": "pk-alpha-02",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-02.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-02",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-02.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    },
+    {
+      "a": {
+        "attempt_id": "pk-alpha-03",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-03.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-03",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-03.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    },
+    {
+      "a": {
+        "attempt_id": "pk-alpha-04",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-04.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-04",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-04.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    },
+    {
+      "a": {
+        "attempt_id": "pk-alpha-05",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-05.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-05",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-05.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    },
+    {
+      "a": {
+        "attempt_id": "pk-alpha-06",
+        "arm": "alpha-arm",
+        "file": "src/pk-alpha-06.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      },
+      "b": {
+        "attempt_id": "pk-beta-06",
+        "arm": "beta-arm",
+        "file": "src/pk-beta-06.mid",
+        "brief_id": "pk-brief",
+        "render": {
+          "soundfont": "dev-gm",
+          "sample_rate": 48000
+        },
+        "build": "build-r8dev",
+        "version": "kit-ver-1.0"
+      }
+    }
+  ]
+}

@@ -225,6 +225,7 @@ Instances: 3575 hand-written seed variants, 30 MG-726 invalid-mode cases.
 | `mgl.fmt.unrepresentable` | format | no plan that loads has a value the canonical text cannot express; kept as a defensive formatter guard |
 | `mgl.harm.locked` | harmony | raised by the harmony apply API on a composition with locked chords, not by plan input |
 | `mgl.harm.transpose_range` | harmony | raised by the harmony transpose API, not by plan input |
+| `mgl.jsonschema.pattern_bound` | jsonschema | MG-1032 bound: raised only for a string over 4,096 bytes checked against a schema pattern; not seeded, so the quality census sample is unchanged |
 | `mgl.jsonschema.ref` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
 | `mgl.jsonschema.too_deep` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |
 | `mgl.jsonschema.unsupported` | jsonschema | raised only for a malformed schema; the published MGL JSON Schema has none |

@@ -1,0 +1,4 @@
+# schema mg.mutation_map/1
+group	killers	note
+midi.read.off-by-one	midi.read;midi.write	planted group
+gen.drums.swap	gen.drums;gen.bass	planted group

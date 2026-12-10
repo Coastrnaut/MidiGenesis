@@ -1,10 +1,14 @@
-// real_validation developer tool entry point; the commands live in real_validation.cpp (library mg_real_validation).
-#include "mg_test_main.h"
+// mg_real_run: the paid-run client (MG-1081), its own executable, never a program of a test runner. The commands live in
+// real_validation.cpp (library mg_real_validation, also driven in process by the mock-only tests).
+//   mg_real_run resume|resolve|fullsong|bench|connect|aisong|production|spend-total --key value ...
+// Same process set-up as the test runners' main (mg_headless.h): no critical-error, fault or abort dialogs, offscreen Qt.
 #include <QCoreApplication>
 
+#include "mg_headless.h"
 #include "real_validation.h"
 
-MG_TEST_MAIN_ARGS(real_validation, int argc, char** argv) {
+int main(int argc, char** argv) {
+    mg::test::prepareHeadlessStart(argc, argv);
     QCoreApplication app(argc, argv);
     return mgrv::run(app.arguments());
 }

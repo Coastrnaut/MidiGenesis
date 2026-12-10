@@ -36,7 +36,7 @@ using r284::nativePath;
 using r284::opt;
 using r284::flag;
 
-const std::vector<std::string> kExes = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "mg_qt_tests"};
+const std::vector<std::string> kExes = {"midigenesis", "midigenesis_ws", "midigenesis_mcp", "mg_qt_tests", "mg_real_run"};  // MG-1081: the paid-run client
 struct Capture {
     std::string exe;
     std::vector<std::string> args;

@@ -1,0 +1,17 @@
+{
+  "schema": "mg.kit.locks/1",
+  "locks": [
+    {
+      "track": 1,
+      "ranges": [
+        [
+          960,
+          1920
+        ]
+      ]
+    }
+  ],
+  "N_base": 0,
+  "N_scope": 0,
+  "scope_checks": []
+}

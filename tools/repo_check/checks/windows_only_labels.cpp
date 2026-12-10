@@ -19,12 +19,6 @@ namespace {
 
 constexpr std::size_t kMinReason = 10;
 
-std::string argValue(const Context& ctx, std::string_view name) {
-    for (std::size_t i = 0; i + 1 < ctx.args.size(); ++i)
-        if (ctx.args[i] == name) return ctx.args[i + 1];
-    return {};
-}
-
 struct TestInfo {
     std::string name;
     bool label = false;
@@ -58,17 +52,17 @@ TestInfo readTest(const mg::Json& t) {
 }
 
 int run(const Context& ctx) {
-    const std::string ctestArg = argValue(ctx, "--ctest-json");
-    const std::string registryArg = argValue(ctx, "--registry");
-    const std::string platform = argValue(ctx, "--platform");
+    const std::string ctestArg = optionValue(ctx, "--ctest-json");
+    const std::string registryArg = optionValue(ctx, "--registry");
+    const std::string platform = optionValue(ctx, "--platform");
     if (ctestArg.empty() || registryArg.empty() || (platform != "windows" && platform != "posix")) {
         std::cout << "windows-only-labels: --ctest-json FILE --registry FILE --platform windows|posix are required\n";
         return kExitError;
     }
     const bool windows = platform == "windows";
     std::string err;
-    const auto ctest = readJson(pathFromUtf8(ctestArg), &err);
-    if (!ctest || !(*ctest)["tests"].isArray()) {
+    const auto ctest = readCtestListing(pathFromUtf8(ctestArg), &err);  // shared reader (MG-1005)
+    if (!ctest) {
         std::cout << "windows-only-labels: cannot read the CTest list " << ctestArg << " " << err << "\n";
         return kExitError;
     }

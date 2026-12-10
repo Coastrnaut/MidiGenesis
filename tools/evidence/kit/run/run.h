@@ -1,0 +1,34 @@
+// MG-1043: kit plan, kit run, kit parity, kit overhead and kit operations (contract:
+// specs/1043-mg-1043-kit-operation-registry/contracts/cli.md).
+#pragma once
+
+#include "../kit.h"
+#include "cli.h"
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+namespace mgevidence::kit {
+
+inline constexpr const char* kPlanSchema = "mg.kit.plan/1";
+inline constexpr const char* kResultSchema = "mg.kit.result/1";
+inline constexpr const char* kOrderGenerator = "mg.kit.order/1";
+inline constexpr const char* kBriefsSchema = "mg.kit.briefs/1";
+inline constexpr const char* kEnvironmentSchema = "mg.kit.environment/1";
+
+// mg.kit.order/1 (normative, contracts/cli.md): SplitMix64 seeded with master XOR (briefIndex * 0x9E3779B97F4A7C15).
+struct OrderGen {
+    std::uint64_t s;
+    OrderGen(std::uint64_t master, std::uint64_t briefIndex);
+    std::uint64_t next();
+};
+// The arm order of one brief (indices into the definition's arm list) and the brief seed of each definition seed.
+std::vector<std::size_t> armOrder(OrderGen& g, std::size_t arms);
+
+// The plan's sha256: sha256 of the compact canonical plan without plan_sha256, plus LF.
+std::string planSha256(const mg::Json& plan);
+
+std::vector<Command> runCommands();  // kit plan | run | parity | overhead | operations
+
+}  // namespace mgevidence::kit

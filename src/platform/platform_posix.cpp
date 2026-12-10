@@ -213,4 +213,62 @@ bool NamedProcessLock::held() const {
     return impl_->fd >= 0;
 }
 
+// ---- atomic save (MG-1025) ---------------------------------------------------------------------------------------
+namespace detail {
+
+unsigned long currentProcessId() { return static_cast<unsigned long>(getpid()); }
+
+int writeNewFileDurably(const std::filesystem::path& tmp, std::string_view bytes, SaveStep failAt, std::string& sys) {
+    const auto lastError = [&sys]() { sys = std::generic_category().message(errno); };
+    if (failAt == SaveStep::Create) return 1;
+    const int fd = ::open(tmp.c_str(), O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0666);
+    if (fd < 0) {
+        lastError();
+        return 1;
+    }
+    std::size_t done = 0;
+    while (done < bytes.size() && failAt != SaveStep::Write) {
+        const ssize_t n = ::write(fd, bytes.data() + done, bytes.size() - done);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) {
+            lastError();
+            ::close(fd);
+            return 2;
+        }
+        done += static_cast<std::size_t>(n);
+    }
+    if (failAt == SaveStep::Write) {
+        ::close(fd);
+        return 2;
+    }
+    if (failAt == SaveStep::Flush || ::fsync(fd) != 0) {
+        if (failAt != SaveStep::Flush) lastError();
+        ::close(fd);
+        return 3;
+    }
+    if (::close(fd) != 0) {
+        lastError();
+        return 3;
+    }
+    return 0;
+}
+
+int replaceDurably(const std::filesystem::path& tmp, const std::filesystem::path& target, std::string& sys) {
+    if (std::rename(tmp.c_str(), target.c_str()) != 0) {
+        sys = std::generic_category().message(errno);
+        return 1;
+    }
+    const std::filesystem::path dir = target.parent_path().empty() ? std::filesystem::path(".") : target.parent_path();
+    const int fd = ::open(dir.c_str(), O_RDONLY | O_CLOEXEC);
+    if (fd < 0 || ::fsync(fd) != 0) {
+        sys = std::generic_category().message(errno);
+        if (fd >= 0) ::close(fd);
+        return 2;
+    }
+    ::close(fd);
+    return 0;
+}
+
+}  // namespace detail
+
 }  // namespace mg::platform

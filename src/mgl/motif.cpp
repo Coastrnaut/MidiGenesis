@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <set>
 
+#include "midigenesis/core/hash.h"
 #include "midigenesis/mgl/semantic.h"
 
 namespace mg::mgl {
@@ -35,11 +36,7 @@ std::string motifContent(const std::vector<MotifNote>& notes) {
 }
 
 std::string motifIdentity(const std::vector<MotifNote>& notes) {
-    std::uint64_t h = 14695981039346656037ull;  // FNV-1a 64 offset basis
-    for (unsigned char c : motifContent(notes)) {
-        h ^= c;
-        h *= 1099511628211ull;  // FNV-1a 64 prime
-    }
+    const std::uint64_t h = fnv1a64(motifContent(notes), kStdFnvBasis);  // MG-1026: published FNV-1a 64 basis
     char buf[32];
     std::snprintf(buf, sizeof buf, "mot1-%016llx", static_cast<unsigned long long>(h));
     return buf;

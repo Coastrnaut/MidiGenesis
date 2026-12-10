@@ -21,6 +21,7 @@
 #include "studio_core.h"
 
 #include "midigenesis/analysis/analysis.h"
+#include "midigenesis/core/paths.h"
 #include "midigenesis/analysis/metric_registry.h"
 #include "midigenesis/analysis/registry_report.h"
 #include "midigenesis/composer/album.h"
@@ -83,17 +84,8 @@ Json revisionJson(const ws::Snapshot& s) {
 }
 
 // ---------------- output helpers ----------------
-bool insideDir(const fs::path& target, const fs::path& dir) {
-    std::error_code ec;
-    const fs::path t = fs::weakly_canonical(fs::absolute(target, ec), ec);
-    const fs::path d = fs::weakly_canonical(fs::absolute(dir, ec), ec);
-    auto ti = t.begin();
-    for (auto di = d.begin(); di != d.end(); ++di, ++ti) {
-        if (di->empty()) continue;
-        if (ti == t.end() || *ti != *di) return false;
-    }
-    return true;
-}
+// MG-1025: the shared containment rule (component prefix after weakly_canonical(absolute), exact case).
+bool insideDir(const fs::path& target, const fs::path& dir) { return mg::isInsideDir(target, dir, mg::CaseRule::Exact); }
 
 // The --out folder: must exist; never inside the project.
 Result<fs::path> outFolder(Invocation& inv) {

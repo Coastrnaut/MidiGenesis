@@ -288,4 +288,9 @@ private:
 // validation, budget, cancellation before sending). Conservative: anything else counts as sent.
 bool failedBeforeSending(const ProviderFailure& f);
 
+// MG-1079: a request's own deadline against the run's campaign end, both as UTC milliseconds. budget.campaign_ended when
+// now >= end (every dispatch stops); budget.deadline_after_end when now + requestTimeoutMs > end (the request could
+// still be running after the end); ok otherwise. A negative timeout counts as 0.
+Status checkDeadline(std::int64_t nowMillis, std::int64_t requestTimeoutMs, std::int64_t campaignEndMillis);
+
 }  // namespace mg::ai
