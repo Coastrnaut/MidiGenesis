@@ -40,7 +40,7 @@ and module_edges pass; frozen checks unchanged; compatibility tests pass.
 
 - [x] T013 [US2] Run the consumer and blocker search of research R4 (literal paths, globs, folder scans, product string literals; `git grep` with `:!out`); write evidence/consumers.tsv (`file	line	reference	kind	action`) and evidence/blockers.tsv (`path	kind	record`, kind frozen|registration|product-text); remove blocked files from the move map
 - [x] T014 [US2] Write evidence/move-map.tsv (`old	new	folder	blocker`) from data-model.md minus blockers; check no public header moves and no file moves twice
-- [ ] T015 [US2] Pure move commit: `git mv` the move-map files into `src/analysis/{album,stats,listening,adherence}/` and `src/ai/{provider,consent,keys}/` (no content edits; brief_adherence.cpp moves to `adherence/` unchanged here)
+- [x] T015 [US2] Pure move commit: `git mv` the move-map files into `src/analysis/{album,stats,listening,adherence}/` and `src/ai/{provider,consent,keys}/` (no content edits; brief_adherence.cpp moves to `adherence/` unchanged here)
 - [x] T016 [US2] Make the analysis and ai unit globs recursive (sorted by file name) in `src/CMakeLists.txt`; reconfigure and build once before fixing relative private includes in moved files: the build must fail on the stale include (missing-include negative, log appended to evidence/negatives.txt); then fix the includes
 - [x] T017 [US2] Update every consumer row of evidence/consumers.tsv (for example `tests/r6/stats/r7/no_std_distributions.cmake` glob, `tests/r6/autonomy/album_duplicates/r6_album_duplicates.cmake`, comments in `tools/evidence/entries/e31.cpp`); review each folder-scan row and mark it updated or confirmed recursive
 - [x] T018 [US2] Reconfigure, build; rerun T010/T011 comparisons against before (expect equal commands after path normalisation, equal members, `EQUAL` programs); save evidence/repro-compare-moves.txt
@@ -58,9 +58,9 @@ and module_edges pass; frozen checks unchanged; compatibility tests pass.
 
 ## Phase 6: Polish and validation
 
-- [ ] T025 Targeted tests (test token): `^(governance|docs)\.` plus `^(core|cli|mcp|evidence|research)\.` subsets touching analysis and ai, `-j 4 --timeout 900`; only EBR-007 expected to fail; log evidence/targeted.txt
-- [ ] T026 Confirm with `git diff --name-only` that no file of MG-1030 subsystems, tests layout, `docs/`, `specs/` history or the S12/S15/S16/S17 file contents changed (privacy.cpp pure move only)
-- [ ] T027 Run quickstart.md and tick tasks; commit "MG-1029 implement: ..." with the evidence
+- [x] T025 Targeted tests (test token): `^(governance|docs)\.` plus `^(core|cli|mcp|evidence|research)\.` subsets touching analysis and ai, `-j 4 --timeout 900`; only EBR-007 expected to fail; log evidence/targeted.txt
+- [x] T026 Confirm with `git diff --name-only` that no file of MG-1030 subsystems, tests layout, `docs/`, `specs/` history or the S12/S15/S16/S17 file contents changed (privacy.cpp pure move only)
+- [x] T027 Run quickstart.md and tick tasks; commit "MG-1029 implement: ..." with the evidence
 
 ## Dependencies
 

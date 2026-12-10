@@ -17,3 +17,4 @@ cannot be read". REAL defect in this feature's check: the root pattern "<root>/C
 matched every CMakeLists.txt in the tree, so the check walked build/ and out/ against its own documented rule; it read
 a build file a parallel test was rewriting. Fixed: the root CMakeLists.txt is added on its own (no recursive glob).
 ## Run 3: governance.r8_source_paths(+selftest) after the fix
+governance.r8_source_paths: Passed (4.66 s); governance.r8_source_paths_selftest: Passed. Remaining failures are only the expected EBR-007 and the three integ items logged by the lead.

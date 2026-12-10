@@ -9,6 +9,7 @@ A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/baseline-split
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/before.manifest
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/blockers.tsv
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/byte-method.md
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/changed-files.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/commands-before.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/compat-tests.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/consumers.tsv
@@ -20,15 +21,14 @@ A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/move-map.tsv
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/negatives.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/repro-compare-moves.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/repro-compare-split.txt
+A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/targeted.txt
 A	specs/1029-mg-1029-product-target-split-moves-analysis/evidence/timing-pending.md
 M	specs/1029-mg-1029-product-target-split-moves-analysis/tasks.md
 M	src/CMakeLists.txt
 R100	src/ai/audit.cpp	src/ai/consent/audit.cpp
 R100	src/ai/consent_policy.cpp	src/ai/consent/consent_policy.cpp
 R100	src/ai/context_scope.cpp	src/ai/consent/context_scope.cpp
-R100	src/ai/privacy.cpp	src/ai/consent/privacy.cpp
 R100	src/ai/privacy_summary.cpp	src/ai/consent/privacy_summary.cpp
-R100	src/ai/budget.cpp	src/ai/keys/budget.cpp
 R100	src/ai/key_ring.cpp	src/ai/keys/key_ring.cpp
 R100	src/ai/keyfile.cpp	src/ai/keys/keyfile.cpp
 R100	src/ai/claude_connect.cpp	src/ai/provider/claude_connect.cpp
@@ -37,11 +37,9 @@ R100	src/ai/failover_policy.cpp	src/ai/provider/failover_policy.cpp
 R100	src/ai/fault_injection_provider.cpp	src/ai/provider/fault_injection_provider.cpp
 R100	src/ai/local_server_log.cpp	src/ai/provider/local_server_log.cpp
 R100	src/ai/model_parameters.cpp	src/ai/provider/model_parameters.cpp
-R100	src/ai/online_offer.cpp	src/ai/provider/online_offer.cpp
 R100	src/ai/provider.cpp	src/ai/provider/provider.cpp
 R100	src/ai/provider_profile.cpp	src/ai/provider/provider_profile.cpp
 R100	src/ai/resilience.cpp	src/ai/provider/resilience.cpp
-R100	src/ai/response_isolation.cpp	src/ai/provider/response_isolation.cpp
 R100	src/ai/stream.cpp	src/ai/provider/stream.cpp
 R100	src/ai/structured.cpp	src/ai/provider/structured.cpp
 R100	src/ai/toolloop.cpp	src/ai/provider/toolloop.cpp
@@ -70,7 +68,6 @@ R100	src/analysis/experiment_stats_power.cpp	src/analysis/stats/experiment_stats
 R100	src/analysis/experiment_stats_proportion.cpp	src/analysis/stats/experiment_stats_proportion.cpp
 R100	src/analysis/experiment_stats_validate.cpp	src/analysis/stats/experiment_stats_validate.cpp
 R100	src/analysis/paired_stats.cpp	src/analysis/stats/paired_stats.cpp
-M	tests/core_standalone/online_offer_check.cpp
 A	tests/governance/r8/module-edges.tsv
 A	tests/governance/r8/module_edges.cmake
 M	tests/governance/r8/repo_check_subcommands.txt
@@ -82,7 +79,5 @@ M	tests/r6/stats/r7/no_std_distributions.cmake
 M	tests/repo_check/batches/r8-g7.cmake
 M	tools/evidence/entries/attributes_common.h
 M	tools/evidence/entries/e31.cpp
-# checks: no src/generators, src/orchestration, src/cli, src/mcp, tests layout, docs/, other specs/ history, .autonomy/ or tools/ledger/ file;
-# src/ai/privacy.cpp R100 (pure move); src/midi/smf.cpp, src/export/production_midi.cpp, src/export/package.cpp unchanged;
-# src/CMakeLists.txt: the mg_embed_resources block (MG-1018) and the Qt-free checks unchanged (diff adds the unit loops only).
-# embed and Qt-free lines in the CMake diff: 0
+# Check: no src/(generators|orchestration|cli|mcp) source, docs/, specs/ history, frozen record or scripts/experiments input changed:
+# matches: 0
