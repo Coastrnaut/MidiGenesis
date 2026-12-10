@@ -100,3 +100,7 @@ MVP = US1 (AC02). Then US2, US3, US4. One WIP commit per phase.
   (build inputs changed after the MG-769 freeze; expected on every Round 8 branch with build input).
 - T024: `git diff --stat e688885ba` shows no change under tools/evidence, tools/ledger, tests/harness or
   src/CMakeLists.txt and none in the kept copies of research R6; platform.cpp readBytes/writeBytes unchanged.
+
+## Phase 8: Convergence
+
+- [ ] T025 Keep the forwards' old results for a folder path per FR-011/FR-006 (contradicts): MSVC `file_size` on a folder succeeds with 0 (checked 2026-12-09 with a one-off cl build), so before MG-1025 `readText` returned an empty success and `midi::readFileBytes` returned `io.open` "cannot open '<p>'" for a folder on Windows, while both now return `io.not_found` through `readLimited`'s folder check; make each forward give its old result for a folder (readLimited itself keeps io.not_found) and add a `read` case row for each
