@@ -15,7 +15,8 @@
   `ux_inventory.cpp`, `py::floatRepr` in `helpers/py_json.h` and the `floatRepr` forward in `ux_json.cpp` (both over
   `pyjson::repr`), `findRoot` in `helpers/paths.cpp` (over `mg::findRepoRoot`); (b) text helpers in the checker that
   duplicate `mg::text` (trim, split, join, lower, replaceAll, CRLF) where semantics are identical; (c) functions in the
-  14 renamed files with no caller (compiler unused-function warnings plus a name search). The exact list is fixed
+  14 renamed files with no caller: `inline` header functions and non-static functions by name search (unused static
+  and anonymous-namespace functions cannot exist: mg_apply_flags turns C4505/C5245 into errors under /WX). The exact list is fixed
   after the G6 merge and recorded in caller-map.tsv.
 - Rationale: these became dead or duplicate because of MG-1023..1026, which is why they are predecessors.
 - Alternatives: a new automatic dead-code tool (rejected: over scope; MG-1006 gives no dead-symbol list, and the

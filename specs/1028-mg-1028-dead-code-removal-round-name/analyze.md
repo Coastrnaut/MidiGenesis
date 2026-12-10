@@ -5,7 +5,7 @@ implementation. Findings were fixed in the same commit where the disposition say
 
 | ID | Category | Severity | Location | Summary | Disposition |
 |----|----------|----------|----------|---------|-------------|
-| F1 | Inconsistency | MEDIUM | plan.md Summary/Scale, tasks.md T011 vs data-model.md | Plan and T011 said nine registration identifiers; data-model lists eight (the nine round files minus none: 8 `.cpp` files register one each) | fixed: eight in plan and T011 |
+| F1 | Inconsistency | MEDIUM | plan.md Summary/Scale, tasks.md T011 vs data-model.md | Plan and T011 said nine registration identifiers; data-model lists eight (each of the 8 round-named `.cpp` files registers one subcommand) | fixed: eight in plan and T011 |
 | U1 | Underspecification | MEDIUM | tasks.md T015, research R2 | "unused functions from a /W4 build log" cannot find anything: C4505/C5245 are already errors under /WX, so unused static and anonymous-namespace functions cannot exist; the real candidates are `inline` header functions and non-static functions | fixed: T015 and R2 search header `inline` and non-static functions by name |
 | A1 | Ambiguity | LOW | data-model.md recorded list, tasks.md T003 | "base revision" of the recorded subcommand list not tied to a commit | fixed: T003 names the T001 merge commit (same base as T020) |
 | C1 | Coverage/Order | LOW | tasks.md T007 | The real-tree name check is committed red until the renames land | fixed: T007 states T008..T013 follow in the same session; no report with it red |
