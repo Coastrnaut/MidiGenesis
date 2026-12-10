@@ -19,12 +19,12 @@ How to read the clauses:
   engineering name and keeps the meaning. That is a wording change, not a rule change.
 - `<P06>` marks a value fixed when the protocol is registered.
 - Arm names follow the REV-14 draft (S, W, S-nolock, R0, E0, Q-S, Q-W). Rules are keyed on mechanisms (S9-5), so they
-  survive a change of arm names at P03/P06.
+  survive a change of arm names at P03/P06. S9-5 also maps the master 7.3 arms (A, B, C, optional D).
 
 ## Part 1. S-9: treatment-fidelity rules per arm
 
 **S9-1. Scope.** The fidelity check runs on every attempt of every cell: the paid pilot, the main block, the
-replicate block and the 0 USD arms (R0, E0, Q-S, Q-W).
+replicate block and the 0 USD arms (R0, E0, Q-S, Q-W; under master 7.3: B, C and native A).
 Record: the fidelity checker output for each block lists every attempt id of the attempt ledger. Its attempt count
 equals the ledger's attempt count for that block.
 
@@ -53,8 +53,10 @@ same form and stored as `lock_set_sha256` in the brief manifest.
 Record: the protocol states the canonical form and the empty-table hash. The brief manifest has `lock_set_sha256`
 for every included brief.
 
-**S9-5. Mechanisms and the arm map.** Rules are written per mechanism. The protocol maps each final arm to one or
-two mechanisms.
+**S9-5. Mechanisms and the arm map (map valid for either design).** Rules are written per mechanism. The protocol
+maps each final arm to exactly one mechanism. The map below covers both candidate designs: REV-14 and master plan
+section 7.3. It does not choose between them. That is the owner's choice. At P06 the registered protocol keeps the
+rows of the chosen design and drops the others.
 
 | Mechanism | Meaning |
 |---|---|
@@ -64,10 +66,66 @@ two mechanisms.
 | M4 null | The output is the base song. No provider call. |
 | M5 offline locked | No provider call. Locks applied as in M1. |
 | M6 loopback | Every provider call goes to a loopback host. |
+| M7 declared context, locked | Locks applied as in M1. The generator or planner also gets the brief's declared context (adjacent notes, motif, other roles' onsets). The route (none or paid) is fixed per arm in the map. |
+| M8 offline unlocked whole-song | No provider call. No lock is applied. The engine regenerates the whole song. |
 
-Arm map (REV-14 names): S = M1; W = M2; S-nolock = M3; R0 = M4; E0 = M5; Q-S = M6 + M1; Q-W = M6 + M2. If P06 uses
-the master plan names, the map is filled there (tentative: B and C = M1, A = M2, D at P06).
-Record: the arm map table in the registered protocol. Every arm in the attempt ledger appears in it.
+Arm map:
+
+| Design | Arm | Mechanism | Route | Rule clause |
+|---|---|---|---|---|
+| REV-14 | S | M1 | paid | S9-7 |
+| REV-14 | W | M2 | paid | S9-8 |
+| REV-14 | S-nolock | M3 | paid | S9-9 |
+| REV-14 | R0 | M4 | none | S9-10 |
+| REV-14 | E0 | M5 | none | S9-11 |
+| REV-14 | Q (Q-S, Q-W) | M6 | loopback | S9-12 |
+| master 7.3 | B | M5 | none | S9-11 |
+| master 7.3 | C | M7 | none | S9-12a |
+| master 7.3 | A | M8 | none | S9-12b |
+| master 7.3 | D (optional) | M7 | paid | S9-12a |
+
+Notes on the map:
+- B and E0 are the same mechanism (MG-1059 scoped regeneration, locks applied, no model). They share rule S9-11.
+- Q stays one mechanism. M6 carries the loopback rule, and S9-12 names the paired rule each Q sub-arm also meets
+  (Q-S: S9-7; Q-W: S9-8). A D run on local Qwen, if registered, is a Q sub-arm the same way: M6, also meeting S9-12a.
+- A is mapped as master 7.3 describes it: a native technical control. If P06 makes A a paid LLM whole-song plan, the
+  row becomes A = M2 (route paid, S9-8). A is never both.
+- B, C and native A make no provider call, so none of them is M1 or M2.
+
+Added record fields. These join the S9-2 list and are written before dispatch on every attempt of every arm:
+- `route`: `none`, `paid` or `loopback`, as in the arm map;
+- `context_sha256`: canonical hash of the context payload given to the generator or planner. With no context it is
+  the empty-context hash, fixed in the protocol: `<P06>`;
+- `regen_scope_sha256`: canonical hash of the region the arm regenerates (a scope, or the whole song).
+The brief manifest adds `declared_context_sha256` (never the empty-context hash), `scope_sha256` and
+`whole_song_scope_sha256` for every included brief, hashed in the S9-4 form.
+
+Rules for the added fields, on every arm:
+- `route` equals the arm's route in the map. Code `route_mismatch`. A route of `none` also needs `provider_calls` = 0
+  (code `provider_called`).
+- An arm not on M7 has `context_sha256` equal to the empty-context hash. Code `context_given`. This is what keeps B
+  and C apart for the checker.
+
+Planted-record test per mechanism. Notation: L = brief's `lock_set_sha256`; L0 = empty lock-table hash; K = brief's
+`declared_context_sha256`; K0 = empty-context hash; T_S, T_W, T_D = registered S, W and D template hashes; G = brief's
+`whole_song_scope_sha256`; X = brief's `scope_sha256`. Each pass record also holds every other S9-2 field with valid
+values. Each fail record differs from its pass record in the one field named.
+
+| Mechanism | Required fields beyond S9-2 core | Pass rule | Planted pass record | Planted fail record (expected code) |
+|---|---|---|---|---|
+| M1 | `lock_table_sha256`, refusal log | S9-6, S9-7 | route paid, lock L, context K0, 1 call, model pinned = served | lock L0 (`lock_not_applied`) |
+| M2 | `lock_table_sha256`, `request_template_sha256` | S9-6, S9-8 | route paid, lock L0, template T_W, context K0 | template T_S (`template_mismatch`) |
+| M3 | `lock_table_sha256`, `request_template_sha256`, paired S `brief_id` | S9-6, S9-9 | route paid, lock L0, template T_S, same brief as paired S | lock L (`lock_applied`) |
+| M4 | `base_sha256`, `output_sha256`, `provider_calls` | S9-10 | route none, output = base, 0 calls, context K0 | output differs from base (`output_not_base`) |
+| M5 | `lock_table_sha256`, `provider_calls` | S9-11 | route none, lock L, 0 calls, context K0 | 1 call (`provider_called`) |
+| M6 | `endpoint_host`, `model_served`, paired-arm fields | S9-12 | route loopback, host 127.0.0.1, model = pinned Qwen id, paired rule met | host api.anthropic.com (`non_loopback`) |
+| M7 | `lock_table_sha256`, `context_sha256`, `regen_scope_sha256`, `route`; D also `request_template_sha256` | S9-12a | C: route none, lock L, context K, scope = paired B's scope X, 0 calls | C: context K0 (`context_mismatch`) |
+| M8 | `lock_table_sha256`, `context_sha256`, `regen_scope_sha256`, `provider_calls` | S9-12b | route none, lock L0, context K0, scope G, 0 calls | scope X (`scope_not_whole`) |
+
+The route and context rules get their own planted rows too: a B (M5) record with context K (`context_given`), and a
+C (M7) record with route paid (`route_mismatch`).
+Record: the arm map table in the registered protocol, with only the chosen design's rows. Every arm in the attempt
+ledger appears in it. The checker's planted-test log (S9-13) passes every row of the planted table above.
 
 **S9-6. Global rules for every paid cell.** Each rule has a failure code.
 - (a) `model_requested` = `model_pinned` = `model_served` on every call. Code `model_mismatch`. Record: attempt
@@ -115,14 +173,36 @@ Record: attempt ledger; no wire-log line for the attempt.
 **S9-12. Arms Q-S and Q-W (M6).**
 - Every `endpoint_host` is loopback (`127.0.0.0/8`, `::1` or `localhost`). Code `non_loopback`.
 - `model_served` equals the pinned Qwen id. Code `model_mismatch`.
-- Q-S also meets S9-7. Q-W also meets S9-8.
+- Q-S also meets S9-7. Q-W also meets S9-8. A registered Qwen run of D also meets S9-12a, with the paid-route items
+  read for the loopback route.
 Record: attempt ledger, wire log.
+
+**S9-12a. Arms C and D (M7).** The check for master 7.3's question: with identical locks, only the declared context
+may differ from B.
+- `lock_table_sha256` equals the brief's `lock_set_sha256`. Code `lock_not_applied`.
+- `context_sha256` equals the brief's `declared_context_sha256`. Code `context_mismatch`. The manifest value is never
+  the empty-context hash. Code `context_empty`.
+- C only: `route` = `none` and `provider_calls` = 0. `brief_id`, `brief_seed`, `lock_table_sha256` and
+  `regen_scope_sha256` equal those of the paired B cell. Code `pair_differs`.
+- D only: `route` = `paid`, S9-6 applies, and `request_template_sha256` equals the registered D template hash
+  `<P06>`. Code `template_mismatch`. Every lock refusal carries `ws.service.locked`. Code `refusal_code_missing`.
+Record: attempt ledger, brief manifest, the context payload file per attempt; for D, the wire log and the workspace
+refusal log.
+
+**S9-12b. Arm A, native (M8).**
+- `provider_calls` = 0. Code `provider_called`.
+- `lock_table_sha256` equals the empty-table hash. Code `lock_applied`.
+- `context_sha256` equals the empty-context hash. Code `context_given`.
+- `regen_scope_sha256` equals the brief's `whole_song_scope_sha256`. Code `scope_not_whole`.
+Record: attempt ledger, brief manifest; no wire-log line for the attempt.
 
 **S9-13. Checker and rules file.** The per-arm rules are a data file, not code. Its sha256 is in the protocol:
 `<P06>`. Before the paid pilot, the checker passes every row of the S-8 planted table (`rev10-round8-handoff.md`
 section 9: ten planted records, eight failure codes and the 1-in-20 and 2-in-20 rate cases). Each new failure code
-in S9-6 to S9-12 (`field_missing`, `effort_mismatch`, `seed_mismatch`, `record_pin_mismatch`, `resend_uncertain`,
-`rollover_unannounced`, `repair_limit`, `refusal_code_missing`, `template_mismatch`) gets one more planted record.
+in S9-5 to S9-12b (`field_missing`, `effort_mismatch`, `seed_mismatch`, `record_pin_mismatch`, `resend_uncertain`,
+`rollover_unannounced`, `repair_limit`, `refusal_code_missing`, `template_mismatch`, `route_mismatch`,
+`context_given`, `context_mismatch`, `context_empty`, `pair_differs`, `scope_not_whole`) gets one more planted
+record. The S9-5 per-mechanism planted table is part of this test.
 Record: the checker's planted-test log on the release SHA; each block report names the checker version and the
 rules-file sha256.
 
@@ -349,3 +429,29 @@ The draft is not edited here. At P06 these clauses change it as follows.
 3. **P08 reviewer.** S11-13 applies "measurement not agreed" to the primary family only, as rev10 item 9 does.
    Should the secondary Holm family get the same rule? Research recommends yes, with the same test on secondary Holm
    rejections. Until decided, secondary results show their disagreement counts (S11-17) and no label.
+
+## Revision 2026-12-09
+
+S9-5 mechanism map fixed for the native arms, after the R05 design memo
+(`docs/lab/research-review-audit/r05-design-memo.md` section 5, 394183433). The old tentative line was wrong: native
+B and C make no provider call, so they cannot be M1, and native A fits no mechanism. The design is not chosen here;
+the clause is marked "map valid for either design".
+
+Old lines (S9-5):
+- "The protocol maps each final arm to one or two mechanisms."
+- "Arm map (REV-14 names): S = M1; W = M2; S-nolock = M3; R0 = M4; E0 = M5; Q-S = M6 + M1; Q-W = M6 + M2. If P06 uses
+  the master plan names, the map is filled there (tentative: B and C = M1, A = M2, D at P06)."
+
+New lines (S9-5):
+- "The protocol maps each final arm to exactly one mechanism."
+- Arm map: REV-14: S = M1; W = M2; S-nolock = M3; R0 = M4; E0 = M5; Q (Q-S, Q-W) = M6. Master 7.3: B = M5; C = M7
+  (route none); A = M8 (A = M2 only if P06 makes A a paid LLM plan); optional D = M7 (route paid).
+
+Other changes in this revision:
+- M1-M6 unchanged. Added M7 (declared context, locked) and M8 (offline unlocked whole-song).
+- Added fields `route`, `context_sha256`, `regen_scope_sha256`, and manifest fields `declared_context_sha256`,
+  `scope_sha256`, `whole_song_scope_sha256`.
+- Added rules S9-12a (C, D) and S9-12b (native A); S9-12 covers a Qwen run of D.
+- Added codes `route_mismatch`, `context_given`, `context_mismatch`, `context_empty`, `pair_differs`,
+  `scope_not_whole` to S9-13, and a planted pass and fail record per mechanism M1-M8.
+- S9-1 scope names the native 0 USD arms.
