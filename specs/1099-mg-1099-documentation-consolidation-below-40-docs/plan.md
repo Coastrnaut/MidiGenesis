@@ -115,7 +115,7 @@ retire and merge waves, final count check). Execution waits until the experiment
 deletions and folds wait for X06. The lead allocates ids and edits the ledger.
 
 1. Review: research reconciles the research-owned rows with its MAP and decision packet (`research/paper`); the PM
-   and owner review the protected set and the cap question (count-record.md section 5).
+   and owner review the protected set and the cap question (count-record.md sections 9-12; section 5 is superseded).
 2. Reader migration (MG-1018 F02 resources, MG-1053, MG-1086, MG-1087): readers of `docs/` paths move to resource
    paths before any affected file can retire.
 3. Retirement waves after X06: small batches tied to feature delivery, each path approved by the owner, each wave
