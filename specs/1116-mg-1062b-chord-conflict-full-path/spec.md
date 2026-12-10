@@ -94,4 +94,5 @@ project text are unchanged, and the wider-register control succeeds with the fin
   it adds no command, tool or setting.
 - The test strategy's notes are hand-chosen, not musical output; they are not evidence of musical quality.
 - Fixture timing: 4/4, 1920 ticks per bar, region bars 2-3 (ticks 1920-5760); the last beat starts at tick 5280.
+- All changed code is in the Qt-free core and its Qt-free check; nothing goes online and no provider is called.
 - No ledger change on main; MG-1062b is recorded only on the Round 8 branch per the 2026-12-09 rules.
