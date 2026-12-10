@@ -1,0 +1,13 @@
+{
+  "schema": "mg.kit.briefs/1",
+  "briefs": [
+    {
+      "id": "fb1",
+      "text": "Synthetic fidelity brief one."
+    },
+    {
+      "id": "fb2",
+      "text": "Synthetic fidelity brief two (planted empty declared context)."
+    }
+  ]
+}

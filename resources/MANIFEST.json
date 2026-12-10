@@ -19,6 +19,8 @@
     {"id": "design.icon.stop", "kind": "design.icon", "path": "resources/design/icons/stop.svg", "schema_version": 1, "sha256": "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb", "consumer": "mg_core", "mode": "embed"},
     {"id": "design.icon.task", "kind": "design.icon", "path": "resources/design/icons/task.svg", "schema_version": 1, "sha256": "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53", "consumer": "mg_core", "mode": "embed"},
     {"id": "design.icon.uncertain", "kind": "design.icon", "path": "resources/design/icons/uncertain.svg", "schema_version": 1, "sha256": "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e", "consumer": "mg_core", "mode": "embed"},
+    {"id": "kit.definition-schema", "kind": "kit.schema", "path": "resources/kit/definition-1.schema.json", "schema_version": 1, "sha256": "b0ab13abcb24ede3dc45c26026ba0e79c36897dce8c84f05238ba43da830969d", "consumer": "mg_evidence", "mode": "data"},
+    {"id": "kit.fidelity-rules-dev", "kind": "kit.rules", "path": "resources/kit/fidelity-rules-dev.json", "schema_version": 1, "sha256": "f0592f7807141da9a02369132e4a6accde64a32308b176244d35cdb7f5076868", "consumer": "mg_evidence", "mode": "data"},
     {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "184ab944e140fd97902b54f61d33e8badc20d3d1ed33087479d1238fcadf9b3d", "consumer": "mg_core_tests", "mode": "data"},
     {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1", "consumer": "mg_core", "mode": "embed"}
   ]
