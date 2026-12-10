@@ -16,7 +16,7 @@ any oracle code (T003-T008 before T009).
 ## Phase 1: Setup
 
 - [X] T001 Merge the MG-1042 commit the lead names (`git merge --no-edit <sha>`, committed at once); record the index export format (file name, header, row layout, 0- or 1-based) as research R10 in `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/research.md` (pre-gate edit)
-- [ ] T002 Add the new sources, MG-721 quantile-rule quote and R2 rows to `tests/oracles/stats_methods/PROTOCOL.md`; add the cited constants to `constants.txt`: `6364136223846793005 | O'Neill 2014 | PCG32 multiplier`, `20261209 | this spec FR-004 | Monte Carlo seed`; add the BCa (Efron 1987; Efron and Tibshirani 1993 §14.3; Abramowitz and Stegun 26.2.2) and ICC (Shrout and Fleiss 1979; McGraw and Wong 1996) sources, the frozen MC SE formula with the 0.02 x width floor named as the binding term (S9), and the shared Divergence section (FR-018) if MG-1047 has not written it
+- [X] T002 Add the new sources, MG-721 quantile-rule quote and R2 rows to `tests/oracles/stats_methods/PROTOCOL.md`; add the cited constants to `constants.txt`: `6364136223846793005 | O'Neill 2014 | PCG32 multiplier`, `20261209 | this spec FR-004 | Monte Carlo seed`; add the BCa (Efron 1987; Efron and Tibshirani 1993 §14.3; Abramowitz and Stegun 26.2.2) and ICC (Shrout and Fleiss 1979; McGraw and Wong 1996) sources, the frozen MC SE formula with the 0.02 x width floor named as the binding term (S9), and the shared Divergence section (FR-018) if MG-1047 has not written it
 
 ## Phase 2: Foundational (test material before code)
 
@@ -27,7 +27,7 @@ any oracle code (T003-T008 before T009).
 - [X] T005 [P] Write `contract/planted/` (one wrong field per new method) and `contract/invalid/` (empty family, p = 1.5, p non-number, index out of range, wrong row length, malformed header, empty cluster, one ICC group, an empty ICC group, N = k)
 - [X] T006 Add mutation rows to the contract cases (`holm-step` must fail `holm` goldens; `index-off-by-one` must fail bootstrap exact goldens) and regenerate `contract/manifest.sha256`
 - [X] T007 [P] [US2] Write `tests/oracles/stats_methods/StatsBootstrapMc.cmake` (each MG-721 `percentile_bootstrap_ci` / `cluster_bootstrap_ci` case with `exact_distribution`: exact quantile, oracle Monte Carlo with seed 20261209 stream 54 and 200,000 resamples, tolerance max(0.02 x width, 3 x SE) per research R3; FATAL on any bound outside)
-- [ ] T008 [P] [US3] Write `tests/oracles/stats_methods/parity/ThreeWayParity.cmake` (legs and call surfaces from `tests/r6/runner/test_stats_parity.py`; case sources MG-721 13 ids + D/S/P + pins + the R7 BCa captures (only with exported indices and >= 20 non-zero) for the 17 methods; tolerance classes exact, `ulp:4`/`rel:1e-12`; planted product value per group in the driver's copy; Python leg Not Run on an unpinned CPython; coverage report (FR-009): the 7 MG-721 ids with research's ruling as reason, one row per public function declared in `include/midigenesis/analysis/experiment_stats.h` and `paired_stats.h` (declarations only, listed by a CMake regex over the headers) mapped to an oracle method or a reason, and the BCa fallback-band product finding; logs per group to the evidence folder)
+- [X] T008 [P] [US3] Write `tests/oracles/stats_methods/parity/ThreeWayParity.cmake` (legs and call surfaces from `tests/r6/runner/test_stats_parity.py`; case sources MG-721 13 ids + D/S/P + pins + the R7 BCa captures (only with exported indices and >= 20 non-zero) for the 17 methods; tolerance classes exact, `ulp:4`/`rel:1e-12`; planted product value per group in the driver's copy; Python leg Not Run on an unpinned CPython; coverage report (FR-009): the 7 MG-721 ids with research's ruling as reason, one row per public function declared in `include/midigenesis/analysis/experiment_stats.h` and `paired_stats.h` (declarations only, listed by a CMake regex over the headers) mapped to an oracle method or a reason, and the BCa fallback-band product finding; logs per group to the evidence folder)
 
 ## Phase 3: User Story 1 - adjustments (P1)
 
@@ -42,12 +42,12 @@ any oracle code (T003-T008 before T009).
 
 ## Phase 5: User Story 3 - three-way parity (P2)
 
-- [ ] T013 [US3] Run the parity driver by hand; every disagreement is classified per FR-018 (product defect, oracle defect, spec ambiguity), proposed in `evidence/divergences.md` and reported to the lead for research's ruling; an oracle defect is fixed only under a dated deviation entry with every leg rerun; no silent golden or oracle edit; never a tolerance change
-- [ ] T014 [US3] Register `governance.r6_stats_parity_native` in `tests/governance/CMakeLists.txt` next to `governance.r6_stats_parity` (unchanged), TIMEOUT 900, judged by exit code (S11: after the predecessors' edits in this branch)
+- [X] T013 [US3] Run the parity driver by hand; every disagreement is classified per FR-018 (product defect, oracle defect, spec ambiguity), proposed in `evidence/divergences.md` and reported to the lead for research's ruling; an oracle defect is fixed only under a dated deviation entry with every leg rerun; no silent golden or oracle edit; never a tolerance change
+- [X] T014 [US3] Register `governance.r6_stats_parity_native` in `tests/governance/CMakeLists.txt` next to `governance.r6_stats_parity` (unchanged), TIMEOUT 900, judged by exit code (S11: after the predecessors' edits in this branch)
 
 ## Phase 6: Polish
 
-- [ ] T015 Extend `cmake/OracleIndependence.cmake` comparison set for the new files (S18, after MG-1047's guard commit); run `governance.oracle_independence`
+- [X] T015 Extend `cmake/OracleIndependence.cmake` comparison set for the new files (S18, after MG-1047's guard commit); run `governance.oracle_independence`
 - [ ] T016 Run `oracle.stats_methods_contract`, `oracle.stats_bootstrap_mc`, `governance.r6_stats_parity_native`, `governance.r6_stats_parity`, `governance.oracle_independence` and `^(governance|docs)\.` through the test token (-j 4 --timeout 900); logs to `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/evidence/`
 - [ ] T016a (FR-017) Record in `evidence/scope.txt` that the oracle target has no compile definitions, forced includes or product include directories and that only the parity driver reads committed case files
 - [ ] T017 Scope check: no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/stats/reference/`; record `evidence/scope.txt`

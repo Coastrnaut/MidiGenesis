@@ -1,9 +1,9 @@
 # Protocol: independent statistics oracle `mg_oracle_stats_methods` (MG-1047, MG-1048)
 
 Author: G12 agent session (Round 8 group G11, independent oracles); did not write the Round 7 product port (MG-898..905) or `stats.py`
-Date: 2026-12-09
-Sources read: repository files only (listed at the end of this line); no paper or book was opened in this session, the methods are written from the author's knowledge of the cited literature, which research may check: Wilcoxon 1945; Pratt 1959 (zero rule); Hollander, Wolfe and Chicken 2014, Nonparametric Statistical Methods, 3rd ed., §3.1 (signed-rank test, two-sided convention), §3.2 (Hodges-Lehmann estimate and large-sample interval), §3.4 (sign test); Hodges and Lehmann 1963; Wilson 1927; Clopper and Pearson 1934; Hanley and Lippman-Hand 1983 (rule of three); McNemar 1947; Agresti 2013 §3.5 and §11.1; Fisher 1935; Newcombe 1998 (Statistics in Medicine 17:2635-2650, method 10); R `binom.test` and `fisher.test` documentation (method of small p-values). Repository files read: the MG-721 reference case files' argument names (`tests/r6/stats/reference/*.json`); product header declarations only (`include/midigenesis/analysis/experiment_stats.h`, `include/midigenesis/analysis/paired_stats.h`, the argument mapping of `referenceCall`); a literal-only grep (`grep -o` of 8+ digit decimals) of the product headers named in the guard rule, used to pick the planted constant
-Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/paired_stats.cpp`, `src/core/portable_math.cpp`, `scripts/experiments/stats.py`, `tests/r6/stats/stats_reference.py`, MG-863's `tests/oracles/stats/stats.cpp`, and the product lines research named for the paired Newcombe interval and the Hodges-Lehmann interval
+Date: 2026-12-09 (MG-1047); 2026-12-10 (MG-1048 additions)
+Sources read: repository files only (listed at the end of this line); no paper or book was opened in this session, the methods are written from the author's knowledge of the cited literature, which research may check: Wilcoxon 1945; Pratt 1959 (zero rule); Hollander, Wolfe and Chicken 2014, Nonparametric Statistical Methods, 3rd ed., §3.1 (signed-rank test, two-sided convention), §3.2 (Hodges-Lehmann estimate and large-sample interval), §3.4 (sign test); Hodges and Lehmann 1963; Wilson 1927; Clopper and Pearson 1934; Hanley and Lippman-Hand 1983 (rule of three); McNemar 1947; Agresti 2013 §3.5 and §11.1; Fisher 1935; Newcombe 1998 (Statistics in Medicine 17:2635-2650, method 10); R `binom.test` and `fisher.test` documentation (method of small p-values). MG-1048 (same rule, no paper opened): Holm 1979 (Scand J Statist 6:65-70, step-down); Benjamini and Hochberg 1995 (J R Stat Soc B 57:289-300, step-up); Efron and Tibshirani 1993, An Introduction to the Bootstrap, ch. 13 (percentile interval) and §14.3 (BCa); Efron 1987 (JASA 82:171-185); Abramowitz and Stegun 1964, 26.2.2 and 7.1.2 (Phi through erfc); Hyndman and Fan 1996 (Am Stat 50:361-365, quantile type 7); O'Neill 2014 (PCG, HMC-CS-2014-0905, PCG32 XSH RR 64/32 and its demo output); Shrout and Fleiss 1979 (Psychol Bull 86:420-428, ICC(1)); McGraw and Wong 1996 (Psychol Methods 1:30-46, n0 with unequal groups). Repository files read: the MG-721 reference case files' argument names (`tests/r6/stats/reference/*.json`); product header declarations only (`include/midigenesis/analysis/experiment_stats.h`, `include/midigenesis/analysis/paired_stats.h`, the argument mapping of `referenceCall`); a literal-only grep (`grep -o` of 8+ digit decimals) of the product headers named in the guard rule, used to pick the planted constant; MG-1048: the MG-721 contract text naming the bootstrap quantile rule (`docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md` line 29, `bootstrap` row, `quantile: "type7"`) and the MG-721 spec/plan wording of the two-stage cluster bootstrap (`specs/721-mg-721-statistics-library-validation/plan.md` D2); the MG-721 reference files in full for `holm`, `bh_fdr`, `icc_oneway`, `percentile_bootstrap_ci` and `cluster_bootstrap_ci` (their expected values and exact distributions, which the parity and Monte Carlo tests use; the BH 1995 and Shrout-Fleiss anchors are taken from their citations there); `tests/r6/runner/test_stats_parity.py` for its call surface (the `studio stats` command lines, `clean`, the `*_cases` and `*_expected` builders; FR-012 allows it); the MG-899..902 command contracts and data models (`specs/899..902/contracts`, `data-model.md`); the product's command outputs, observed by running `midigenesis_studio_core studio stats ...` on sample params
+Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/paired_stats.cpp`, `src/core/portable_math.cpp`, `scripts/experiments/stats.py`, `tests/r6/stats/stats_reference.py`, MG-863's `tests/oracles/stats/stats.cpp`, and the product lines research named for the paired Newcombe interval and the Hodges-Lehmann interval; MG-1048: the bodies of the product's `holm`, `bh`, `percentileBootstrapCi`, `clusterBootstrapCi`, `bcaCi`, `icc1`, `quantile7`, `RandomStream` and `PyRandom`, and the stats.py functions they port
 
 ## Methods (rule R2 case per method)
 
@@ -20,6 +20,36 @@ Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/pai
 | exact_mcnemar | exact binomial on b of b + c at 1/2 | McNemar 1947; Agresti 2013 §11.1 | one method |
 | fisher_exact | hypergeometric support enumerated with integer counts; two-sided by small p-values | Fisher 1935; Agresti 2013 §3.5; R `fisher.test` documentation | one method |
 | newcombe_paired_score | Wilson limits of both marginals, phi, delta and epsilon | Newcombe 1998 method 10 | one method, from the paper |
+| holm (MG-1048) | stable sort by (p, index); running max of min(1, (m - j + 1) p_(j)); input order out; rejected = #{adjusted <= alpha} | Holm 1979 | one practical method; independence by authorship and goldens |
+| bh_fdr (MG-1048) | stable sort by (p, index); running min from the top of min(1, m p_(j) / j); rejected = #{adjusted <= q} | Benjamini and Hochberg 1995 | one practical method; independence by authorship and goldens |
+| percentile_bootstrap_ci (MG-1048) | resample means on an index matrix (exact mode) or on PCG32 draws (Monte Carlo); type 7 quantiles at alpha/2, 1 - alpha/2 | Efron and Tibshirani 1993 ch. 13; Hyndman and Fan 1996 type 7 (MG-721 rule) | separate check: exact mode checks the quantile arithmetic on given draws; Monte Carlo uses a different generator family (PCG32) and is compared with the MG-721 exact distribution |
+| cluster_bootstrap_ci (MG-1048) | two-stage: k clusters with replacement, then each chosen cluster's units with replacement; mean of all resampled units | MG-721 plan D2 (two-stage); Efron and Tibshirani 1993 | as above |
+| bca_ci (MG-1048) | z0 = Phi^-1(#{theta* < theta_hat} / B); jackknife acceleration; alpha_k = Phi(z0 + (z0 + z_k) / (1 - a (z0 + z_k))); type 7 at alpha_k; percentile fallback below 20 non-zero differences or with z0 undefined | Efron 1987; Efron and Tibshirani 1993 §14.3; A and S 26.2.2 | one method from the sources; Phi^-1 by bisection on erfc, no rational approximation |
+| icc_oneway (MG-1048) | one-way ANOVA MSB, MSW; n0 = (N - sum n_i^2 / N) / (k - 1); (MSB - MSW) / (MSB + (n0 - 1) MSW); null with a reason at a zero denominator | Shrout and Fleiss 1979 case 1; McGraw and Wong 1996 | one method, from the sources |
+
+### MG-1048 rules
+
+- Quantile rule (FR-014): the MG-721 contract text names it in `docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md`
+  line 29, `bootstrap` row: `{seed: 20261203, resamples: 10000, level: 0.95, quantile: "type7", statistic: "mean"}`.
+  Type 7 (Hyndman and Fan 1996): for ascending x_0..x_{B-1}, h = (B - 1) q, value x_floor(h) + (h - floor(h))
+  (x_floor(h)+1 - x_floor(h)).
+- Index matrix (exact mode): `mg.stats.indices/1` (specs/1048-.../research.md R10; MG-1042 fixed no product export, lead
+  decision, reversible): header `mg.stats.indices/1 resamples=<B> units=<n>` or `... clusters=<k>`, then B rows of
+  0-based indices; malformed headers, wrong row counts or lengths and out-of-range indices are refused (exit 5).
+- Monte Carlo generator: PCG32 XSH RR 64/32 (O'Neill 2014), multiplier on constants.txt, checked against the demo
+  vector (`contract/pcg32_vector.txt`); seed 20261209, stream 54, 200,000 resamples (FR-004).
+- Monte Carlo tolerance, frozen before any run (research R3, S9): per bound |mc - exact| <= max(0.02 x exact interval
+  width, 3 x SE), SE = sqrt(q (1 - q) / B) / f(x_q), f = the exact probability of the value at x_q divided by its gap to
+  the neighbouring values. The SE formula is frozen; the 0.02 x width floor is the binding term (it was the larger term
+  on every bound of the first run).
+- Ties (Holm, BH): stable by original index; adjusted values reported in input order.
+- Test-only plants: `holm-step` (multiplier m - i for the 1-based rank i), `index-off-by-one` (each unit index v read as
+  v - 1, cyclic); each breaks at least one golden (contract mutation rows).
+- Three-way parity (`governance.r6_stats_parity_native`, `parity/ThreeWayParity.cmake`): product command results,
+  stats.py through `test_stats_parity.py`'s builders (pinned CPython only, else Not Run) and this oracle on the cases of
+  `parity/cases.json`; tolerance exact for counts and decisions, rel:1e-12 for continuous values (it dominates 4 ULP);
+  bootstrap rows compare the estimate only (no product index export); classified differences awaiting research's
+  ruling are listed in `parity/divergences.json` (reported KNOWN, never a tolerance change).
 
 ## Not in the oracle (research second review S5)
 
@@ -45,11 +75,11 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | pairedRiskDifference | covered: `newcombe_paired_score` (Newcombe 1998 method 10) |
 | experiment_stats.h | riskDifference | not in the oracle: unpaired Newcombe difference; follow-up |
 | experiment_stats.h | mcnemarOddsRatio | not in the oracle: follow-up |
-| experiment_stats.h | bcaCi | not in the oracle yet: `bca_ci` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
-| experiment_stats.h | bcaCi percentile fallback below 20 non-zero differences | not in the oracle yet: part of `bca_ci` in MG-1048 (FR-015, the fallback-band product finding) |
-| experiment_stats.h | percentileBootstrapCi, clusterBootstrapCi, bootValues, bootIndexed, bootClusterIndexed, limits, quantile7 | not in the oracle yet: `percentile_bootstrap_ci`, `cluster_bootstrap_ci` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
-| experiment_stats.h | holm, bh, adjustFamilies | not in the oracle yet: `holm`, `bh_fdr` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands; `adjustFamilies` (registry plumbing) stays out |
-| experiment_stats.h | icc1 | not in the oracle yet: ICC(1) planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| experiment_stats.h | bcaCi | covered by `bca_ci` (MG-1048) on given draws; not compared with the product: the product exports no resample indices (research R10) |
+| experiment_stats.h | bcaCi percentile fallback below 20 non-zero differences | `bca_ci` falls back below 20 non-zero differences or with z0 undefined (FR-015); product finding: the product falls back only below 2 units (fallback band, reported by the parity driver) |
+| experiment_stats.h | percentileBootstrapCi, clusterBootstrapCi, bootValues, bootIndexed, bootClusterIndexed, limits, quantile7 | covered by `percentile_bootstrap_ci`, `cluster_bootstrap_ci` (MG-1048): estimate compared three-way; bounds checked on given draws and by Monte Carlo against the MG-721 exact distributions (no product index export) |
+| experiment_stats.h | holm, bh, adjustFamilies | `holm`, `bh` covered by `holm`, `bh_fdr` (MG-1048); `adjustFamilies` (registry plumbing) not in the oracle |
+| experiment_stats.h | icc1 | covered by `icc_oneway` (MG-1048), the estimate; its cluster-bootstrap interval is not compared |
 | experiment_stats.h | permutationTest | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle before first primary use |
 | experiment_stats.h | tostPaired | not in the oracle: research ruling, follow-up, oracle before first primary use |
 | experiment_stats.h | cohenKappa | not in the oracle: research ruling, follow-up, oracle before first primary use |
@@ -66,7 +96,7 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | registeredConstants, validatedMethods, methodBindings, referenceCall, checkReference, validatedMethodsDocument, normalizeEntryId, entryField, isPyNumber, pyNumber, pyRepr, pyFormatG, pyReprString, pyJsonDumps, pyFormatFixed, htmlEscape, pyStr, pyReprJson, sha256Text | not in the oracle: registry, formatting and I/O plumbing, not statistics |
 | paired_stats.h | wilcoxonSignedRank (paired_stats) | covered: `wilcoxon_signed_rank_exact` |
 | paired_stats.h | rankBiserial, bootstrapRankBiserial | not in the oracle: effect size and its percentile bootstrap; follow-up |
-| paired_stats.h | holm (paired_stats) | not in the oracle yet: `holm` planned in MG-1048 (waits on MG-1042); not in the oracle until it lands |
+| paired_stats.h | holm (paired_stats) | covered by `holm` (MG-1048) through the same definition; compared three-way through `studio stats adjust` |
 | paired_stats.h | quantile7, mean, median (paired_stats) | not in the oracle as separate methods: helpers (quantile rule with MG-1048's bootstrap) |
 
 ## Shared code
@@ -82,12 +112,21 @@ published value per group before the 400 USD study). No published table or worke
 was read in this session, so every golden is hand-worked (exact rational counting or written closed forms) and no
 golden carries a `citation` to a table. Open item for research: one cited value per group.
 
+MG-1048 (S3): `bh_fdr` carries the Benjamini and Hochberg 1995 section 4 result (four rejections of the 15 p values)
+and `icc_oneway` the Shrout and Fleiss 1979 Table 2 ICC(1,1) = .17 (tolerance published:2), both as quoted with their
+citations in the MG-721 reference files; the papers were not opened in this session, so research may check them. Holm:
+no worked example reached (hand goldens only). Bootstrap and BCa on fixed indices: hand-worked only, no published
+table exists for given draws.
+
 ## Divergence
 
 A difference between this oracle and the product, the MG-721 reference or a golden is classified as one of: product
 defect, oracle defect, spec ambiguity. Engineering proposes the class with the written definition and the evidence;
 research rules. An oracle defect is fixed only under a dated deviation entry, and every leg (goldens, planted rows,
 parity) is rerun. No silent golden or oracle edit; no tolerance widening after a failure.
+Differences found by the MG-1048 parity run are recorded with the proposed class in
+`parity/divergences.json` (and `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/evidence/divergences.md`)
+until research rules; the parity test reports them KNOWN and fails when one agrees again (stale entry).
 
 ## Conventions
 

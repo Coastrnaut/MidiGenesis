@@ -566,7 +566,9 @@ int runMcReference(const Method& method, const JValue& doc, const Options& opt) 
 // ---- MG-1048 three-way parity rows (governance.r6_stats_parity_native)
 //
 // ROWS.json: {"rows": [{"group", "method", "name", "args", "fields": {oracle_field: {"path", "tol"}}, "product",
-// "python" (null when the Python leg is Not Run), "planted" (optional)}]}. A path is slash-separated keys and array
+// "python" (null when the Python leg is Not Run), "planted" (optional), "known" (optional {field: divergence id})}]}.
+// A `known` field (parity/divergences.json, classified under FR-018, awaiting research's ruling) that disagrees is
+// reported KNOWN and not counted; one that agrees again is a stale entry and fails the run. A path is slash-separated keys and array
 // positions; `*` maps over an array; a `count:` prefix counts the true entries. Every field is compared product with
 // native, Python with native and product with Python. A planted row must be flagged by product-vs-native and, when the
 // Python leg ran, by product-vs-Python.
@@ -664,9 +666,9 @@ int runParity(const JValue& doc) {
         std::cerr << "oracle stats methods: io: no \"rows\" array\n";
         return 3;
     }
-    struct GroupCount { int rows = 0, values = 0, disagree = 0, pythonRows = 0, planted = 0, caught = 0; };
+    struct GroupCount { int rows = 0, values = 0, disagree = 0, pythonRows = 0, planted = 0, caught = 0, known = 0; };
     std::map<std::string, GroupCount> groups;
-    int disagreements = 0, missed = 0;
+    int disagreements = 0, missed = 0, stale = 0;
     for (const JValue& row : rows->arr) {
         const std::string group = member(row, "group")->str, methodId = member(row, "method")->str,
                           name = member(row, "name")->str;
@@ -674,6 +676,7 @@ int runParity(const JValue& doc) {
         const bool planted = plantedV != nullptr && plantedV->kind == JValue::Kind::Bool && plantedV->b;
         const JValue* product = member(row, "product");
         const JValue* python = member(row, "python");
+        const JValue* known = member(row, "known");
         const bool havePython = python != nullptr && !python->isNull();
         GroupCount& g = groups[group];
         const std::string tag = group + "/" + name + (planted ? " (planted)" : "");
@@ -711,13 +714,24 @@ int runParity(const JValue& doc) {
                 if (!pn) productFlagged = true;
                 if (!py) pythonFlagged = true;
                 const bool ok = pn && yn && py;
+                const JValue* knownId = (known && !planted) ? member(*known, field) : nullptr;
+                std::string verdict = ok ? "agree" : "DISAGREE";
                 if (!planted) {
                     ++g.values;
-                    if (!ok) { ++g.disagree; ++disagreements; }
+                    if (knownId && !ok) {
+                        verdict = "KNOWN " + knownId->str + " (pending ruling, PROTOCOL.md Divergence)";
+                        ++g.known;
+                    } else if (knownId && ok) {
+                        verdict = "STALE known divergence " + knownId->str + " (agrees now; remove the entry)";
+                        ++stale;
+                    } else if (!ok) {
+                        ++g.disagree;
+                        ++disagreements;
+                    }
                 }
                 std::cout << "row " << tag << " " << field << ": product " << pshown(pv) << " python "
                           << (havePython ? pshown(yv) : std::string("not run")) << " native " << pshown(nv) << " ("
-                          << tol << "): " << (ok ? "agree" : "DISAGREE") << "\n";
+                          << tol << "): " << verdict << "\n";
             }
         if (planted) {
             const bool caught = productFlagged && pythonFlagged;
@@ -730,13 +744,16 @@ int runParity(const JValue& doc) {
     for (const auto& [name, g] : groups) {
         std::cout << "parity group " << name << ": " << g.rows << " rows, " << g.values << " values, " << g.disagree
                   << " disagreements, python leg " << (g.pythonRows == g.rows ? "run" : g.pythonRows == 0 ? "Not Run" : "partial")
-                  << ", planted " << g.caught << "/" << g.planted << " caught\n";
+                  << ", planted " << g.caught << "/" << g.planted << " caught, " << g.known << " known divergences\n";
         total += g.rows;
         values += g.values;
     }
+    int known = 0;
+    for (const auto& [name, g] : groups) known += g.known;
     std::cout << "oracle stats parity: " << total << " rows, " << values << " values, " << disagreements
-              << " disagreements, " << missed << " planted missed\n";
-    return (disagreements == 0 && missed == 0) ? 0 : 1;
+              << " disagreements, " << known << " known divergences, " << stale << " stale, " << missed
+              << " planted missed\n";
+    return (disagreements == 0 && missed == 0 && stale == 0) ? 0 : 1;
 }
 
 int usage(const std::string& why) {

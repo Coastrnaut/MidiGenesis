@@ -15,6 +15,9 @@
 #       not on the folder's constants.txt allow-list;
 #   (c) a missing PROTOCOL.md, or one lacking a non-empty Author:, Date:, Sources read: or Not read: line or the
 #       method -> R2 case table.
+#   MG-1048 (S18, after the MG-1047 guard): the new statistics oracle sources (adjust, pcg32, bootstrap, normal, bca,
+#   icc) sit in the strict stats folder and are checked by (a)-(c) as they are; the product comparison set already
+#   holds every src/analysis/experiment_stats*.cpp file, which includes the product's adjustment and bootstrap code.
 #   Known limits (research interim ruling 2026-12-09, separate backlog row): compile definitions, forced includes, data
 #   reads and subfolders are not checked here; links are judged by the mg_ prefix only.
 # One line per defect: `oracle independence: <target>: <defect>`; success: `oracle independence: <n> targets, 0 defects`.

@@ -1,2 +1,4 @@
 # Cited constants allowed in this strict oracle folder (guard rule (b)): <literal> | <citation> | <reason>
 1.959963984540054 | Phi^-1(0.975), double precision (standard normal quantile) | Wilson z and the Hodges-Lehmann interval z
+6364136223846793005 | O'Neill 2014 (PCG, HMC-CS-2014-0905) | PCG32 multiplier (64-bit LCG), pcg32.cpp
+20261209 | specs/1048 FR-004 | Monte Carlo seed of oracle.stats_bootstrap_mc (CMake driver and parity cases, not in the sources)
