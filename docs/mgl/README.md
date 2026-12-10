@@ -64,9 +64,9 @@ More detail on section overrides, engine parameters, section tension and cadence
 
 ## Grammar bundle
 
-[grammar/](grammar/mgl-1.ebnf) holds the machine-readable grammar bundle: the grammar as EBNF and JSON, its schema and
-the diagnostic registry ([diagnostics.json](grammar/diagnostics.json), every code with stage, severity, message
-template, hint and an example). Agents and experiment scripts reach the same bundle through the studio CLI, with JSON
+[grammar/](grammar/mgl-1.ebnf) holds the machine-readable grammar bundle: the grammar as EBNF and JSON and its schema.
+The diagnostic registry ([diagnostics.json](../../resources/mgl/diagnostics.json), every code with stage, severity,
+message template, hint and an example) lives with the other product resources under resources/mgl. Agents and experiment scripts reach the same bundle through the studio CLI, with JSON
 in and out and the usual studio exit codes:
 
 ```

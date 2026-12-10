@@ -5,9 +5,10 @@
 #
 # Rules (contract: specs/1018-mg-1018-canonical-resources-tree/contracts/resources-manifest.md): schema
 # mg.resources.manifest/1; per row id ([a-z0-9][a-z0-9-]* words joined by '.', unique), kind (design.tokens,
-# design.icon, ux.ia-catalogue), path (relative, under resources/, forward slashes, no '..'), schema_version 1, sha256
+# design.icon, ux.ia-catalogue, mgl.diagnostics), path (relative, under resources/, forward slashes, no '..'), schema_version 1, sha256
 # (64 lower-case hex over the bytes with CRLF folded to LF, so one manifest serves LF and CRLF checkouts; the build
-# embeds the working-copy bytes unchanged), consumer, mode (embed or install). Every .svg in a folder that holds an
+# embeds the working-copy bytes unchanged), consumer, mode (embed, install or data; MG-1019: a data row is validated and digest-checked
+# here, never embedded or installed). Every .svg in a folder that holds an
 # icon row must have a row. Problems are collected as `resources: row <n> (<id>): <reason>` or `resources: <reason>`
 # and reported together; nothing is written unless there is none (no partial registration).
 #
@@ -66,7 +67,7 @@ function(mg_resources_validate manifest root out_problems out_rows)
             else()
                 list(APPEND ids "${v_id}")
             endif()
-            if(NOT v_kind MATCHES "^(design\\.tokens|design\\.icon|ux\\.ia-catalogue)$")
+            if(NOT v_kind MATCHES "^(design\\.tokens|design\\.icon|ux\\.ia-catalogue|mgl\\.diagnostics)$")
                 list(APPEND problems "${where}: unknown kind ${v_kind}")
                 set(row_ok FALSE)
             endif()
@@ -74,7 +75,7 @@ function(mg_resources_validate manifest root out_problems out_rows)
                 list(APPEND problems "${where}: unknown schema_version ${v_schema_version}")
                 set(row_ok FALSE)
             endif()
-            if(NOT v_mode MATCHES "^(embed|install)$")
+            if(NOT v_mode MATCHES "^(embed|install|data)$")
                 list(APPEND problems "${where}: unknown mode ${v_mode}")
                 set(row_ok FALSE)
             endif()

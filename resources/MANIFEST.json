@@ -1,6 +1,6 @@
 {
   "schema": "mg.resources.manifest/1",
-  "note": "MG-1018 (Round 8 F07-1): every product resource the build embeds or installs. sha256 is taken over the file bytes with CRLF folded to LF (the Git blob bytes); cmake/MidiGenesisResources.cmake refuses a mismatch, a missing file, a bad row or an unlisted icon before writing any generated source. Edit a resource and its sha256 here in the same change.",
+  "note": "MG-1018 (Round 8 F07-1): every product resource the build embeds or installs (MG-1019: mode data = listed and digest-checked, neither embedded nor installed). sha256 is taken over the file bytes with CRLF folded to LF (the Git blob bytes); cmake/MidiGenesisResources.cmake refuses a mismatch, a missing file, a bad row or an unlisted icon before writing any generated source. Edit a resource and its sha256 here in the same change.",
   "resources": [
     {"id": "design.tokens", "kind": "design.tokens", "path": "resources/design/tokens.json", "schema_version": 1, "sha256": "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093", "consumer": "mg_core", "mode": "embed"},
     {"id": "design.icon.accepted", "kind": "design.icon", "path": "resources/design/icons/accepted.svg", "schema_version": 1, "sha256": "c4c29cd92e8c19eeb248fc05149941967415c5aa9278cc8105457cc40465e9f7", "consumer": "mg_core", "mode": "embed"},
@@ -19,6 +19,7 @@
     {"id": "design.icon.stop", "kind": "design.icon", "path": "resources/design/icons/stop.svg", "schema_version": 1, "sha256": "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb", "consumer": "mg_core", "mode": "embed"},
     {"id": "design.icon.task", "kind": "design.icon", "path": "resources/design/icons/task.svg", "schema_version": 1, "sha256": "13e81e20dc747eb31378a55d35ee3432b9fe4eb0f4ac5730293b2e7dcb9a8b53", "consumer": "mg_core", "mode": "embed"},
     {"id": "design.icon.uncertain", "kind": "design.icon", "path": "resources/design/icons/uncertain.svg", "schema_version": 1, "sha256": "2a8415d7621f8716ef0437d65b7100acdc2987e43f3b2b6fe0a2ff0690b5a98e", "consumer": "mg_core", "mode": "embed"},
+    {"id": "mgl.diagnostics", "kind": "mgl.diagnostics", "path": "resources/mgl/diagnostics.json", "schema_version": 1, "sha256": "22e3505fc9702945cefbf15a877f36417eaffae75c1992b560c1f30f66237243", "consumer": "mg_core_tests", "mode": "data"},
     {"id": "ux.ia-catalogue", "kind": "ux.ia-catalogue", "path": "resources/ux/ia-catalogue.json", "schema_version": 1, "sha256": "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1", "consumer": "mg_core", "mode": "embed"}
   ]
 }
