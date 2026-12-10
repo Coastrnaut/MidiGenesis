@@ -1,0 +1,7 @@
+# schema mg.coverage_denominator/1
+scope	registered	executed	passed	failed	skipped	not_run
+generation	4	1	1	0	2	1
+governance	1	1	1	0	0	0
+midi-io	2	2	1	1	0	0
+CRITICAL	2	2	2	0	0	0
+TOTAL	7	4	3	1	2	1
