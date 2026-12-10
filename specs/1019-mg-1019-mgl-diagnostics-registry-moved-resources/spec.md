@@ -100,6 +100,8 @@ tracks) compiles to the SMF digest already pinned in the Linux build check, and 
   Windows and Linux.
 - Older run records and recorded help captures that print the old default path are history and are not rewritten.
 - `--registry` given explicitly still wins over the default.
+- Tests use only committed synthetic fixtures (the r7 corpus fixture copied to a scratch folder) and never read
+  out/r6-holdout or the recorded corpus.
 
 ## Requirements *(mandatory)*
 
