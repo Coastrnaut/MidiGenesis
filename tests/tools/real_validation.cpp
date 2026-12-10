@@ -104,6 +104,7 @@
 #include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/record_text.h"
+#include "midigenesis/ai/secret_scan.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/model_parameters.h"
 #include "midigenesis/composer/ai_song_flow.h"
@@ -711,6 +712,8 @@ public:
             o["failure_code"] = r.failure.code;
             o["failure_kind"] = ai::failureKindName(r.failure.kind);
             o["failure_message"] = ai::boundedRedacted(r.failure.message, ai::kRecordMessageBytes);  // MG-1080: redact, then cut on a UTF-8 boundary
+            // MG-1080 FR-007: text over the scanner's bound is withheld whole, and the record says so.
+            if (r.failure.message.size() > ai::secretscan::kMaxRedactBytes) o["failure_message_withheld"] = true;
             o["http_status"] = r.failure.httpStatus;
             o["failed_before_sending"] = ai::failedBeforeSending(r.failure);
         }

@@ -215,6 +215,18 @@ void TestRealValidationLeaks::longText() {
     QVERIFY(withheld.size() <= ai::kRecordTextBytes);
     QVERIFY(withheld.find(values[1]) == std::string::npos);
     QVERIFY(withheld.find(std::string(64, 'y')) == std::string::npos);  // the marker, not a cut of the text
+    // Through the wire record: withheld, and the record says so.
+    const QString hugeOut = path("huge-out");
+    mgrv::testing::wireSendEcho({"--mock", "yes", "--spend-file", path("huge.jsonl"), "--out", hugeOut}, "system", "user", "{}", {huge, "req-huge", "", "end_turn"});
+    bool sawWithheld = false;
+    for (const auto& line : QString::fromStdString(readAll(QDir(hugeOut).filePath("wire.jsonl"))).split(QChar('\n'), Qt::SkipEmptyParts)) {
+        auto j = Json::parse(line.toStdString());
+        if (j.ok() && j.value()["failure_message_withheld"].asBool()) {
+            sawWithheld = true;
+            QVERIFY(j.value()["failure_message"].asString().find(values[1]) == std::string::npos);
+        }
+    }
+    QVERIFY(sawWithheld);
 }
 
 void TestRealValidationLeaks::adapters() {
