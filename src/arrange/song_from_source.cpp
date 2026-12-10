@@ -383,10 +383,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         }
     }
     if (!pickups.notes.empty()) c.tracks.push_back(std::move(pickups));
-    std::size_t total = 0;
-    for (const auto& t : c.tracks) total += t.notes.size();
-    if (total > req.maxNotes)
-        return R::fail("song_from_source.too_large", "the song needs " + std::to_string(total) + " notes, above the limit of " + std::to_string(req.maxNotes));
+    std::size_t noteCount = 0;
+    for (const auto& t : c.tracks) noteCount += t.notes.size();
+    if (noteCount > req.maxNotes)
+        return R::fail("song_from_source.too_large", "the song needs " + std::to_string(noteCount) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
     finish(c, channels);
