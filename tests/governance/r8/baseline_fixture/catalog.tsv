@@ -1,0 +1,10 @@
+# schema mg.capability_catalog/1
+name	config	platform	capability	origin	critical	flags	needs_review	reason
+midi.read	Release	windows	midi-io	core	yes			
+midi.write	Release	windows	midi-io	core				
+gen.melody	Release	windows	generation	core	yes		yes	critical
+gen.bass	Release	windows	generation	core				
+gen.drums	Release	windows	generation	core				
+gen.disabled	Release	windows	generation	core		disabled	yes	flagged
+gov.docs	Release	windows	governance	core				
+midi.read	Debug	windows	midi-io	core	yes			
