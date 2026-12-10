@@ -556,6 +556,23 @@ mg_r7_converted_test(
     FIXTURES tests/r6/pipeline/orchestrator/fixtures
     OLD_HARNESS tests/r6/r7/reproduce_check.py
     SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# MG-1083c5 (Round 8): evidence.r7_cleanroom and evidence.r7_run_all (tests/evidence/CMakeLists.txt) converted from
+# tests/r6/r7/cleanroom_check.py and run_all_check.py (and the helpers cleanroom_common.py and
+# test_cleanroom_planted_diff.py they imported) to the C++ program r7_pipeline_harness; the old evidence.py stays the old
+# side. Assertion maps: specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/.
+mg_r7_converted_test(
+    NAME "evidence.r7_cleanroom;evidence.r7_run_all"
+    PROGRAM r7_pipeline_harness RUNNER mg_core_tests
+    SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/pipeline_harness.cpp"
+    SUBJECT_HEADERS
+    SUBJECT_LIBS
+    ALLOW_INCLUDES tests/r6/hb/hb_evidence.h tests/r6/hb/hb_pipeline_root.h tests/r6/hb/hb_zip.h
+    ALLOW_LINKS hb_test_support
+    FIXTURES tests/r6/pipeline/orchestrator/fixtures tests/r6/pipeline/bundle/fixture-run
+    OLD_HARNESS tests/r6/r7/cleanroom_check.py
+    SUBPROCESS_SCRIPTS tests/r6/runner/oracle_evidence.py scripts/experiments/run_experiment.py)
+# the shared clean-room steps (cleanroom::run/replace/rewrite) live beside the MG-970 conversions
+target_include_directories(r7_pipeline_harness PRIVATE "${CMAKE_CURRENT_LIST_DIR}/pipeline/cleanroom")
 endif()
 
 # MG-824 (R6-083): manuscript drift check (evidence.py drift-check) on fixture manuscripts built from a read-only copy

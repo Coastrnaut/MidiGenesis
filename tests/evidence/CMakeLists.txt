@@ -196,10 +196,13 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
                          PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"
                          FAIL_REGULAR_EXPRESSION "r7_run_rendering: FAIL")
     # MG-953: `mg_evidence cleanroom` against evidence.py cleanroom (compare pairs, dev clean rooms, planted failures)
+    # MG-1083c5: evidence.r7_cleanroom and evidence.r7_run_all converted to `mg_core_tests r7_pipeline_harness` (declared
+    # in tests/r6/experiments.cmake; assertion maps in specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/).
     add_test(NAME evidence.r7_cleanroom
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/cleanroom_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_pipeline_harness --case cleanroom
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_cleanroom PROPERTIES LABELS evidence TIMEOUT 900
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_cleanroom: OK"
                          FAIL_REGULAR_EXPRESSION "FAIL ")
@@ -238,9 +241,10 @@ if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AN
     # MG-950: `mg_evidence run-all` against evidence.py run-all (dry-run plan of the registry, planted pipeline root,
     # journal cases); the resume and kill-point census for both tools is in tests/r6/experiments.cmake.
     add_test(NAME evidence.r7_run_all
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_all_check.py"
-                     --evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
-                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_pipeline_harness --case run_all
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --midigenesis "$<TARGET_FILE:midigenesis>"
+                     --studio-core "$<TARGET_FILE:midigenesis_studio_core>" --python "${Python3_EXECUTABLE}"
+                     --source "${PROJECT_SOURCE_DIR}")
     set_tests_properties(evidence.r7_run_all PROPERTIES LABELS evidence TIMEOUT 1800
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen" PASS_REGULAR_EXPRESSION "r7_run_all: OK")
 endif()
