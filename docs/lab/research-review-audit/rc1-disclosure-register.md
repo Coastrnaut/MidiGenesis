@@ -806,9 +806,22 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
     - **Effect on evidence:** none on any result. It bears on the "experiments done" item 2 (every record saved to
       MidiGenesis-out with its sha256 index).
     - **Ruling:** none yet. The final secret sweep (§19) scans this bundle inside the zip.
-    - **Status:** open. E32-r2's bundle needs a recorded sha256 and a stated storage place outside the repository, or
-      an exclusion note. The same storage problem arose for E52-r2's bundle and the E03/E31 songs; those are closed
-      (item 40).
+    - **Update (research, 2026-12-10 12:39 EST, agents-1210b/b53 §1, b83 B1):** storage route stated; item closed.
+      The whole `rc1/offline/E32-r2/bundle.zip` (375,654,142 bytes, sha256
+      4ff48fcd18fa7f848d90281015cbd48bdaed6e514da0eff852037b9e919e9eef, re-hashed by research 11:57 EST: equal) is
+      excluded from MidiGenesis-out by `.git/info/exclude` because it is over GitHub's 100 MB file limit. Its
+      byte-exact content is in git as 4 tracked parts (`bundle.zip.part-00` to `-03`, 94,371,840 x 3 + 92,538,622 =
+      375,654,142 bytes), each with its sha256 in the tracked `bundle.zip.parts.sha256`; the tracked
+      `bundle.zip.sha256` records the whole file's sha256, size and mtime (01:07:45 EST) and the exclusion. Rejoin:
+      `cat bundle.zip.part-* > bundle.zip` in name order, then compare the whole sha256. The whole file is also kept on
+      disk at its run path and in the lead's backup folder C:/GIT/MidiGenesis-evidence-large/rc1/offline/E32-r2/.
+      Tracked at MidiGenesis-out 2b0788763 (sha files since 5d4fef48b; unchanged at e8e876d1a). E52-r2's bundle uses
+      the same route (147,566,147 bytes, sha256 473bea03…e434, 2 parts), as do E03-r2 and E08-r2 (item 40). E32 stays
+      recorded not_run (analysis_error); its record does not rest on the bundle. The MG-1031 sweep scans the whole zip
+      (or the rejoined parts) inside the archive (§19).
+    - **Status:** closed. Earlier (before this update): open; E32-r2's bundle needed a recorded sha256 and a stated
+      storage place outside the repository, or an exclusion note. The same storage problem arose for E52-r2's bundle
+      and the E03/E31 songs; those are closed (item 40).
 
 24. **Fill-ins for the runner binary provenance addendum (line 2).**
     - **What happened:** rv2.sh sha256 `a7d15e0ca236026af05d42313564fc11dfdf98470e88cdc21f9b50656977f600`; me2.sh
@@ -1479,7 +1492,9 @@ Carried from b8:
 2. D1 exact command line per run (item 17; rulings §20.9 (c)).
 3. Per-entry overlap list of paid lines for offline entries run before the E04 pass, now also for E08-E52 (items 22,
    41).
-4. E32-r2 bundle.zip sha256 and storage place outside the repository, or an exclusion note (item 23).
+4. ~~E32-r2 bundle.zip sha256 and storage place outside the repository, or an exclusion note (item 23).~~ Closed
+   2026-12-10 (item 23 update, agents-1210b/b53 §1): sha256 in the tracked index, whole file excluded, content
+   tracked as 4 hashed parts, on-disk copies named.
 5. E15 attempt 4, last in the quiet window (items 19, 37).
 6. Request times of the T2 rows 3-24 refusals, from T2-run.log (item 28); and, per rulings §50 (b41), each T2 run's
    starting key, folder suffix and the MIDI batch beside each block, from the lead's process records (otherwise
@@ -1506,5 +1521,5 @@ Closed by this merge: b8 open 5 (E04 part) and 6 (O-min choice); b32's new items
 (rulings §50, agents-1210b/b43; the source-register entries are applied with the listening tool's MG id).
 
 **Count:** items 7-57 (51 items: Part A 26, items 7-24 and 35-42; Part B 25, items 25-34 and 43-57; items 56 and
-57 also concern RC1 entries and are filed in Part B in sequence). Open: 10 (6 carried from b8, 4 new: 7, 9, 10, 11; open 8 closed by
+57 also concern RC1 entries and are filed in Part B in sequence). Open: 9 (5 carried from b8, 4 new: 7, 9, 10, 11; open 4 closed by the item 23 update, open 8 closed by
 §50).
