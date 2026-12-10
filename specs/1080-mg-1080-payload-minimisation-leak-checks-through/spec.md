@@ -15,6 +15,24 @@ log, result and manifest writers (`tests/tools/real_validation.cpp`), the reques
 `src/workspace/provider_audit.cpp`), the provider adapters' failure messages (`src/qt/claude.cpp`, `src/qt/llm.cpp`) and
 the context builder (`src/ai/context_scope.cpp`).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Is the leak check a product command or a test helper? → A: A small Qt-free core helper (`leak_check`) that counts the
+  scanner's findings in a text and reports file/line/kind; used by the tests only; the scanner itself is not changed.
+- Q: Does an e-mail finding mean the planted address only? → A: Any e-mail address the scanner detects counts as a
+  finding.
+- Q: How is console output captured in the in-process tests? → A: stdout and stderr are redirected to temporary files for
+  the duration of the command run, then scanned.
+- Q: Are the studio adapters (`src/qt/claude.cpp`, `src/qt/llm.cpp`) exercised with network objects? → A: No; their
+  error-message redaction is tested through their existing offline formatting paths and the mock adapter; no network
+  object is created.
+- Q: What length bounds apply to stored fields? → A: `failure_message` 400 bytes (today), request ids 128 bytes (today),
+  every other free-text record field 2000 bytes; all cut after redaction on a UTF-8 boundary.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the people whose work goes to a provider and the reviewers of run records. Everything a paid or local run
@@ -101,14 +119,15 @@ MG-1031 adversarial shapes.
 - **FR-001**: Every text field the paid route writes (wire dispatch/result/notice lines, `result.json`,
   `dry-run.json`, manifests, checkpoint entries, stage evidence, console output) MUST pass the F10 scanner (`redactText`
   with the run's registered session secrets) before it is written; key material MUST also pass `redactKey`.
-- **FR-002**: Bounding MUST happen after redaction and MUST cut on a UTF-8 character boundary.
+- **FR-002**: Bounding MUST happen after redaction and MUST cut on a UTF-8 character boundary; bounds are
+  `failure_message` 400 bytes, request ids 128 bytes, every other free-text record field 2000 bytes.
 - **FR-003**: Outgoing requests MUST hold only the consented categories; every free-text field of the composition, the
   brief and tool results MUST pass `redactText` before it enters a request (today's context builder rule, extended to
   the brief and tool results in the developer tool path).
 - **FR-004**: Outgoing requests MUST NOT hold user, host or OS names, absolute output paths or project file names.
 - **FR-005**: The transport spy (MG-1078) MUST be able to record outgoing requests in tests (request text, system text,
   tool results; never sent anywhere).
-- **FR-006**: A leak check MUST scan files and captured console output with the scanner's detection counts (secrets,
+- **FR-006**: A Qt-free leak-check helper (tests only) MUST scan files and captured console output with the scanner's detection counts (secrets,
   e-mails, paths) and report each finding with file, line and kind (never the value); an allow table lists accepted
   path findings with reasons.
 - **FR-007**: Text over the scanner's size bound MUST be withheld with the withheld placeholder and the record MUST say
