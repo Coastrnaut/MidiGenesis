@@ -15,8 +15,8 @@
 
 **Independent test**: governance.r8_test_paths passes with an empty map; its self-test reports 6 cases.
 
-- [ ] T004 [US2] Write tests/governance/r8/test_paths.cmake per contracts/checks.md (prunes `.git`, `.claude`, `build`, `node_modules`, root `out`, `r6-holdout*` any case before descending; self-test of 6 planted cases)
-- [ ] T005 [US2] Create tests/governance/r8/test-moves.tsv (header and comments only) and register governance.r8_test_paths and governance.r8_test_paths_selftest in tests/repo_check/batches/r8-g8.cmake, included next to r8-g7.cmake
+- [x] T004 [US2] Write tests/governance/r8/test_paths.cmake per contracts/checks.md (prunes `.git`, `.claude`, `build`, `node_modules`, root `out`, `r6-holdout*` any case before descending; self-test of 6 planted cases)
+- [x] T005 [US2] Create tests/governance/r8/test-moves.tsv (header and comments only) and register governance.r8_test_paths and governance.r8_test_paths_selftest in tests/repo_check/batches/r8-g8.cmake, included next to r8-g7.cmake
 
 ## Phase 4: User Story 1 - Moves (P1)
 

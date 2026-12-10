@@ -1,0 +1,3 @@
+# MG-1033 (R8F24-AC04) move map of test folders: old<TAB>new<TAB>capability, paths from the repository root.
+# Checked by tests/governance/r8/test_paths.cmake (governance.r8_test_paths): no active file names an old folder, every
+# new folder exists and no old folder is left. Rows are added by the move commits; history (specs/, docs/) keeps old paths.
