@@ -39,7 +39,8 @@ All inputs are committed to research/paper in one commit before the tool runs (b
 sha256 columns of index files only. No song is opened, played or scored to choose items.
 
 - **Part A (at most 20 pairs, one per brief).** Rows are the protocol O F/O pairs: 20 briefs x seed labels 4 and 5. F
-  points into M3, O into the O folders. A row is `complete` only when both rc are 0 and both songs were committed. Per
+  points into M3, O into the O folders. A row is `complete` only when both rc are 0, both songs were committed and both are indexed `.mid` files (§34 O-d;
+  b64 step 2). Per
   brief: two complete rows give one pick by `below(2)` on the draw stream; one complete row is used; none drops the
   brief. More than 20 briefs: pinned partial Fisher-Yates of 20, re-sorted by brief id.
 - **Part B (10 items, stratified by lane).** Lanes in config order: `M` (every frozen-build `midi/M*` batch with a
@@ -47,7 +48,7 @@ sha256 columns of index files only. No song is opened, played or scored to choos
   §67). There are no O production folders (§67), so `O-prod` has no rows. O comparison and O-min songs are out (§34).
   Undrawn songs of other arms stay out (§66 G2). `.mid` rows only; part A songs (either side) dropped; a sha256 seen in
   two lanes kept under the first. One pick per present lane, then a fill to 10 from the rest; all songs if fewer than 10.
-- `pool.csv` is derived from the lane `index.csv` files in `lp-config.json` (tool refuses a mismatch, §66 G5); drawn
+- `pool.csv` is derived from the lane `index.csv` files in `lp-config.json` (§66 G5; the tool refuses a mismatch, `listen.pool_mismatch`, per MG-1140 T017); drawn
   songs are re-hashed before use. No cherry-picking: nothing is added, removed, swapped or re-drawn after the draw; a
   refusal stops the packet (b64 §9) and it is rebuilt from the same committed inputs and seeds, never new seeds.
 
@@ -58,7 +59,10 @@ sha256 columns of index files only. No song is opened, played or scored to choos
   shuffled to A01..An; part B picks (stratum, then fill) shuffled to B01..Bm; codes A01..An then B01..Bm, 6 characters
   from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, a used code redrawn whole.
 - Names `A07_K4TQ9M_A.wav` / `_B.wav` (one code per trial), `B03_X8RW2C.wav`; no arm, lane, brief, seed, build,
-  commit, branch, version or section label in any name or file. Digests: `selection_sha256` (songs) and
+  commit, branch, version or section label in any name or file. Digests: `selection_sha256` = sha256 of the ASCII bytes of
+  `json.dumps({"part_a": [...], "part_b": [...]}, sort_keys=True)` with default `", "` / `": "` separators, part A =
+  the chosen `pair_id` strings in code-point order (a string sort: `"10"` before `"2"`, pinned by G1/G2), part B = the
+  picked source sha256 strings sorted (`b64/draw_codes.py`; the MG-1140 contract writes only `[..]`); and
   `mapping_sha256` (sorted `<name>TAB<source sha256>` lines, LF, final LF); packet id `lp1-` + its first 16 hex.
 - **Cross-check (b64 step 9):** research's `draw_codes.py` on the same CSVs, key outside the packet, must print the
   tool's `mapping_sha256`; if not, stop and hand nothing over.
@@ -71,6 +75,7 @@ sha256 columns of index files only. No song is opened, played or scored to choos
 | Excerpt | 45.0 s from the first bar line at or after 30% of the song length (bar 1 when the song is under 60 s); padded with silence if short (`pad_seconds`) |
 | Fades | 15 ms linear fade-in (662 frames; length still unverified against a primary source, §66 G7); 1 s linear fade-out |
 | Level | RMS gain to -23.0 dBFS, -1.0 dBFS peak ceiling (`peak_limited`); any clipped sample fails the build |
+| Silence | RMS at or below -119 dBFS kept as silence, gain 0, flag `silent`; a song with no notes is rendered as 45 s of silence, flag `no_notes`; loudness undefined for both (b5 §5, §5.1; b64 §5). `garbage` includes silent |
 | Format | 16-bit PCM WAV, 1,984,500 frames, 7,938,044 bytes, 44-byte header, no metadata chunk; one shared file time |
 | Loudness log | BS.1770-5 Annex 1 on the decoded 16-bit samples, K-weighting at 44.1 kHz from b5 §5.3 constants, gates -70 LUFS and -10 LU; stored to 0.01 LU |
 
@@ -96,7 +101,7 @@ the label. These live only in the key folder; `mg_evidence listening-check` scan
 | `provenance` | `owner-run` (fixtures use `synthetic-test`, which never counts as owner listening) |
 | `session_start_est`, `pause_start_est`, `pause_end_est`, `session_end_est`; `part_b_stopped_after` | clock times, Eastern; blank or the last part B item reached |
 | per item `choice` (A) / `rating` (B) | `A`, `B`, `none` (valid; do not guess) / `usable`, `weak`, `garbage` (unmusical, broken or silent); blank = not rated |
-| per item `time_est`, `reason` | `HH:MM:SS` when the answer is entered; optional one line, at most 200 characters |
+| per item `time_est`, `reason` | `HH:MM:SS` asked (README) when the answer is entered, `HH:MM` accepted, 24 h Eastern; a malformed or out-of-order time is counted (`time_invalid`, `time_order_break`), never refused (b5 §9); optional one line, at most 200 characters |
 
 ## 8. When the key is opened
 
@@ -110,7 +115,7 @@ packet id and a non-`owner-run` sheet. If the session never runs, the key is nev
 - Counts only, each with its n: part A O preferred / F preferred / no preference / not rated (n = pairs); side A
   chosen; the same for the first and second halves; part B usable / weak / garbage / not rated, overall and per lane
   (n = items); LUFS-flagged pairs; same-section-type pairs; session, pause and stop facts.
-- No test, p-value, interval, effect size, ranking or pooling. The committed `limitation.txt` line goes beside every
+- No test, p-value, interval, effect size, ranking or pooling ("counts only", O4 item 5; no MG-632 ranking, §34). The committed `limitation.txt` line goes beside every
   report of the counts, unchanged. Label: "one listener's preferences (owner), exploratory; garbage screen".
 - Each `garbage` item is a process-defect follow-up (lane, build, brief, seed, path, sha256, flags), not a quality
   estimate. Counts go to the O report on research/paper; key, log, sheet and draw key go to MidiGenesis-out.
@@ -161,6 +166,14 @@ odd n, empty lanes, a cross-lane duplicate (kept in M), pool under 10, non-`.mid
 pinned collision set; research's view: no seed search is owed (about 2M order seeds per hit at 30 codes); S1 plants a stream that repeats a code and checks the
 whole code is redrawn (US1 scenario 4), as `new_code()` does; engineering decides). SC-001: tool equals oracle on G1-G5 by both digests.
 
+Set names vs MG-1140 T003 (`round8/specs-mg1140` at c43d9a8a0, `git show`): **G1 = A** (20 briefs, 14 two-seed, 4
+one-seed, 2 none); **G2 = B** (25 briefs); **G4 = D** (pool of 7 `.mid` rows, 6 kept after the cross-lane duplicate);
+**C** is covered only jointly: G1's pool has the 6 lanes, the one-song lane (RR) and the non-`.mid` rows, the cross-lane
+duplicate is only in G4's pool, so no single G set has all three (open: engineering either accepts the split or research
+supplies one combined C set); **G3** (order seed only, T005's selection-unchanged test) and **G5** (n = 0) are extra;
+**E** (collision) is open (above). SC-001/T005 also compare codes, sides and order: b119 gives them in full for G4 only;
+for G1-G3 and G5 they come from the oracle key at the pinned commit (T004).
+
 ## 11. Open points (none blocks drafting)
 
 - §67 wants the packet manifest to name branch, commit and manifest sha256; the MG-1140 spec puts them in
@@ -169,3 +182,4 @@ whole code is redrawn (US1 scenario 4), as `new_code()` does; engineering decide
   to confirm they are one path. G7 (15 ms fade-in source) stays open and does not block.
 
 - 2026-12-10 ~16:10 EST: b125 non-writer review applied (F1 key path in MidiGenesis-out uncommitted, F2 collision test as an open engineering point, F3 unsourced exception removed); fixtures G1-G5 reproduced independently, unchanged. Minors F4-F10 open.
+- 2026-12-10 ~16:16 EST: b125 minors applied (wording only, no fixture value changed): F4 `.mid` in `complete` (§3); F5 `listen.pool_mismatch` cited to MG-1140 T017 (§3); F6 Silence row (§5); F7 `time_est` parser rule (§7); F8 exact `selection_sha256` content (§4); F9 G1-G5 to T003 A-E mapping, C split across G1/G4 and E open (§10); F10 sources beside the no-test list (§9). All F1-F10 closed or listed open.
