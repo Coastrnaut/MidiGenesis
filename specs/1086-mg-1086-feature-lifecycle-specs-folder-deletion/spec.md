@@ -49,7 +49,17 @@ default unless it restates an owner rule.
 - Q: How is lifecycle state reported? → A: `mg_ledger spec-lifecycle status --citations FILE` prints one line per
   ledger feature with a spec_path: `active` (folder in tree, no reachable citation), `cited` (folder in tree, citation
   reachable and digests equal: eligible), `retired` (folder absent, citation reachable), `blocked` (folder absent and
-  no reachable citation, or a digest drift), then counts. Exit 1 when any is blocked.
+  no citation that verifies at HEAD), then counts. Exit 1 when any is blocked.
+- Q: Which tracked files count as a reader of a folder in the plan's reader search? → A: every tracked file at HEAD
+  outside `specs/` that names the folder path, except the ledger (`.autonomy/ledger.json`, whose spec_path stays as
+  the historical citation key) and the citation and plan files given on the command line when they are tracked; no
+  other exemption.
+- Q: When an apply has both an authorization problem and a plan problem, which wins? → A: authorization is checked
+  first, after argument parsing and before the plan's content is evaluated or any Git write; a refused apply always
+  exits 3 with `SPEC_DELETE_UNAUTHORIZED` and makes no Git call that writes.
+- Q: What is a folder present in the tree whose bytes differ from its citation? → A: `active` (still being edited,
+  not eligible) in status, and `SPEC_DRIFT` in plan; `blocked` is reserved for an absent folder without a citation
+  that verifies at HEAD (unreachable, unavailable, missing or wrong digest at the cited commit).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -144,20 +154,21 @@ that does not exist refuses the same way and the real tree's state is unchanged.
 ### Functional Requirements
 
 - **FR-001**: `mg_ledger spec-lifecycle status --citations FILE [--rev REV]` MUST report one state per ledger feature
-  with a spec_path (`active`, `cited`, `retired`, `blocked`) and counts; exit 1 when any feature is blocked.
+  with a spec_path (`active`, `cited`, `retired`, `blocked`, as defined in Clarifications) and counts; exit 1 when any
+  feature is blocked. A folder present with bytes differing from its citation is `active`, never `cited`.
 - **FR-002**: `mg_ledger spec-lifecycle plan --citations FILE --feature ID [--feature ID ...] --out FILE` MUST list
   only files `<cited folder>/<record>` whose citation is reachable from HEAD and whose HEAD blob and working-tree bytes
   equal the cited SHA-256, and MUST write the plan (schema `mg.r8.spec_deletion_plan/1`: head, features, files with
   id, path and sha256, sorted) only when nothing blocks.
 - **FR-003**: plan MUST block (exit 1, no plan written) on an uncited, unreachable or absent folder
   (`SPEC_NOT_ELIGIBLE`), a file in the folder not in the citation (`SPEC_UNKNOWN`), bytes that differ from the citation
-  (`SPEC_DRIFT`), a modified or untracked file under the folder (`SPEC_DIRTY`), or a tracked file outside `specs/` and
-  outside `.autonomy/ledger.json` that names the folder (`SPEC_READER`).
+  (`SPEC_DRIFT`), a modified or untracked file under the folder (`SPEC_DIRTY`), or a tracked file outside `specs/`
+  that names the folder, other than the ledger and the given citation/plan files (`SPEC_READER`).
 - **FR-004**: `mg_ledger spec-lifecycle dry-run --plan FILE` MUST compare the plan's path list with `git rm
   --dry-run` of exactly those paths and report `SPEC_DIFF` lines for any difference; it MUST NOT change refs, HEAD,
   the index or the working tree.
 - **FR-005**: `mg_ledger spec-lifecycle apply --plan FILE --authorization FILE` MUST refuse (exit 3,
-  `SPEC_DELETE_UNAUTHORIZED <reason>`) before touching anything unless the authorization record is tracked and
+  `SPEC_DELETE_UNAUTHORIZED <reason>`), checked first and before any Git write or plan evaluation, unless the authorization record is tracked and
   unmodified at HEAD, has schema `mg.r8.spec_retirement_authorization/1`, non-empty `amendment`, `wave`,
   `approved_by` and `x06_closeout`, a `plan_sha256` equal to the SHA-256 of the plan file and `features` equal to the
   plan's feature ids.
