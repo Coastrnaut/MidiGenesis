@@ -87,6 +87,7 @@ After X06, the 48 source files are removed in one wave with the owner's approval
 - **FR-005**: The source files MUST NOT be removed before X06; after X06 they MUST be removed in one wave with the owner's approval for the wave, and the recount MUST drop by exactly the number removed.
 - **FR-006**: Test-input files that happen to be named README (fixture data) MUST stay and be listed by path with the reason "test input".
 - **FR-007**: The feature MUST NOT edit test behaviour: the touched suites pass unchanged before and after.
+- **FR-009**: The fold MUST NOT start before the owner's Wave 0 activation of the documentation environment (CLAUDE.md, steer 11.10), because the testing volume and the provenance adapter exist only there; until then the feature stays at analyze and the sources stay unchanged.
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item (test map below).
 
 ### Test map
