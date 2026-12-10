@@ -10,3 +10,13 @@ From the slot root, through the tokens:
 Expected: `r7_op_plan: OK`, `r7_op_transcript: OK`, `r7_op_replay: OK`, `r7_op_new_experiment: OK`.
 Evidence: evidence/op_check.assertion-map.md, evidence/old-run.txt, evidence/new-run.txt, evidence/mutation-run.cmake,
 evidence/mutation-log.txt, evidence/root-compare.txt.
+
+## Run record (2026-12-10)
+
+Old side (evidence/old-run.txt): 4/4 Python tests passed. New side (evidence/new-run.txt): 4/4 passed. Root
+comparison (evidence/root-compare.txt): 21/21 files equal. Mutation runs (evidence/mutation-log*.txt): 52/52 old/new
+verdict pairs agree. Targeted run (evidence/targeted.txt, 406 tests at -j 8, `^(governance|docs)\.` and
+`^evidence\.r7_op_`): 401 passed. Four failures are on the brief's known list (r6_evidence_build_record,
+r8_dispositions, r8_spec_readers, r8_loc_census). The fifth, governance.r8_python_census, had one defect: T009 consumers
+lacked tests/r6/r7/op_harness.cpp. That is fixed in the reconciliation record, and the census rerun waits for the lead's
+"builds resume" (builds and tests paused 2026-12-10 for process-start failures under load; further ctest runs use -j 4).
