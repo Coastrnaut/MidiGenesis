@@ -98,5 +98,5 @@ which MG-1073's panels call).
 
 ## Phase 7: Convergence
 
-- [ ] T023 Add the dev variant job's stored results (index, key, group, note count, first differing line or "same as group N") to `event-report.txt` beside the recipe seeds in tests/core_standalone/variant_distinct_check.cpp per FR-006 (partial)
-- [ ] T024 Add a case to tests/core_standalone/variant_distinct_check.cpp where a stored result's candidate cannot be loaded (key not derivable): the view reports it in `unknownKeys()` and never counts it in `distinctCount()` per FR-005 (partial)
+- [X] T023 Add the dev variant job's stored results (index, key, group, note count, first differing line or "same as group N") to `event-report.txt` beside the recipe seeds in tests/core_standalone/variant_distinct_check.cpp per FR-006 (partial)
+- [X] T024 Add a case to tests/core_standalone/variant_distinct_check.cpp where a stored result's candidate cannot be loaded (key not derivable): the view reports it in `unknownKeys()` and never counts it in `distinctCount()` per FR-005 (partial)

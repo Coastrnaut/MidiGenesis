@@ -345,19 +345,63 @@ std::string jobDuplicates() {
         auto tx = w.store.write().take();
         VD_CHECK(tx->appendEvent(EventRecord{oldJob, kVariantJobEvent, t.str(), jobPayload, utcNow()}).ok());
         VD_CHECK(tx->appendEvent(EventRecord{w.ids.next<IdKind::Event>().take(), kVariantResultEvent, t.str(), old, utcNow()}).ok());
+        // FR-005: a second older record whose candidate cannot be loaded: its key cannot be derived (unknown).
+        std::string lost = std::regex_replace(old, std::regex("\"index\":2"), "\"index\":0");
+        lost = std::regex_replace(lost, std::regex(r2.candidate), std::string(64, '0'));
+        VD_CHECK(lost != old);
+        VD_CHECK(tx->appendEvent(EventRecord{w.ids.next<IdKind::Event>().take(), kVariantResultEvent, t.str(), lost, utcNow()}).ok());
         VD_CHECK(tx->commit().ok());
     }
     auto oldView = w.jobs->load(oldJob);
     VD_CHECK(oldView.ok());
     const auto& oldRow = oldView->rows[2];
     VD_CHECK(oldRow.result && oldRow.result->distinctKey && *oldRow.result->distinctKey == *r2.distinctKey);
-    VD_CHECK(oldView->distinctCount() == 1 && oldView->unknownKeys() == 0);
+    VD_CHECK(oldView->rows[0].state == VariantRowState::Stored && !oldView->rows[0].result->distinctKey);
+    VD_CHECK(oldView->distinctCount() == 1 && oldView->unknownKeys() == 1);  // unknown, never distinct
     {  // the stored bytes are untouched by load
         auto evs = w.store.read().take()->eventsFor(t.str()).value();
         bool same = false;
         for (const auto& e : evs)
             if (e.kind == kVariantResultEvent && e.payload == old) same = true;
         VD_CHECK(same);
+    }
+    // FR-006: the job's stored results join the event report (appended after the recipe seeds).
+    {
+        std::ofstream out(std::filesystem::path(g_work) / "event-report.txt", std::ios::binary | std::ios::app);
+        VD_CHECK(out.good());
+        out << "dev variant job " << job->id.str() << " (planted duplicate), key " << kDistinctKeyPrefix << " (stable track ids, task scope)\n";
+        const auto jobGroups = done->distinctGroups();
+        std::string firstLines;
+        for (const auto& row : done->rows) {
+            auto cand = loadCandidate(*w.song, row.result->candidate);
+            VD_CHECK(cand.ok());
+            std::size_t notes = 0;
+            for (const auto& tr : cand->envelope.score.tracks) notes += tr.notes.size();
+            std::size_t g = 0;
+            while (g < jobGroups.size() && jobGroups[g].key != *row.result->distinctKey) ++g;
+            VD_CHECK(g < jobGroups.size());
+            const std::string lines = canonicalEventLines(cand->envelope.score);
+            out << "index " << row.index << " | " << *row.result->distinctKey << " | group " << (g + 1) << " | notes " << notes << " | ";
+            if (jobGroups[g].members.front() != row.index) {
+                out << "same as group " << (g + 1) << "\n";
+            } else if (g == 0) {
+                firstLines = lines;
+                out << "reference\n";
+            } else {
+                std::size_t a = 0, b = 0;
+                std::string la, lb;
+                while (true) {
+                    const auto ea = firstLines.find('\n', a), eb = lines.find('\n', b);
+                    la = firstLines.substr(a, ea == std::string::npos ? std::string::npos : ea - a);
+                    lb = lines.substr(b, eb == std::string::npos ? std::string::npos : eb - b);
+                    if (la != lb || ea == std::string::npos || eb == std::string::npos) break;
+                    a = ea + 1;
+                    b = eb + 1;
+                }
+                out << "first difference: " << lb << " (group 1: " << la << ")\n";
+            }
+        }
+        out << "distinct " << jobGroups.size() << " of " << done->stored() << " stored\n";
     }
     std::printf("variant_distinct_check: R8F20-AC02 job duplicates marked (2 distinct of 3 stored), difference bars 5-6\n");
     return {};
