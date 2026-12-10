@@ -206,18 +206,18 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 
 | Wave | Group | Items | Branch | Slot (roster) |
 |---|---|---|---|---|
-| 1 | G1 governance tools (tools/ledger, new repo_check checks) | 5: MG-1000..MG-1004 | `round8/mg-1000-1004-governance` | slot-1 (done; slot now G5) |
+| 1 | G1 governance tools (tools/ledger, new repo_check checks) | 5: MG-1000..MG-1004 | `round8/mg-1000-1004-governance` (all five converged; waits for the integ merge) | done |
 | 1 | G2 census and baseline | 6: MG-1005..MG-1010 | `round8/mg-1005-1010-census` | slot-2 |
 | 1 | G3 build and CI | 4: MG-1011..MG-1014 | `round8/mg-1011-1014-buildci` | slot-3 |
 | 1 | G4 experiment catalog and offline sources (partly research-decided; small builds) | 3: MG-1015..MG-1017 | `round8/mg-1015-1017-crosswalk` | slot-5 |
 | 1b | G5 canonical resources | 5: MG-1018..MG-1022 | `round8/mg-1018-1022-resources` | slot-1 |
-| 1b | G6 shared utilities | 5: MG-1023..MG-1027 | `round8/mg-1023-1027-errors-helpers` | slot-8 |
-| 2 | G7 layout and bounded parsers | 5: MG-1028..MG-1032 | not started | none yet |
-| 2 | G8 test layout and selection | 4: MG-1033..MG-1036 | not started | none yet |
-| 2 | G9 SMF contract and export pack (F11 with F12) | 5: MG-1037..MG-1041 | not started | none yet |
-| 2 | G10 native experiment kit (F46, absorbs F29, F30, F32, F37) | 8: MG-1042, MG-1043, MG-1044, MG-1045, MG-1046, MG-1103, MG-1109, MG-1110 | not started | none yet |
-| 2 | G11 independent oracles | 6: MG-1047, MG-1048, MG-1049, MG-1050, MG-1102, MG-1106 | not started | none yet |
-| 2 | G12 readiness tooling | 3: MG-1051..MG-1053 | not started | none yet |
+| 1b | G6 shared utilities | 5: MG-1023..MG-1027 | `round8/mg-1023-1027-errors-helpers` (MG-1023..1026 done at 4a43f9d37, MG-1026 T016 open by design; MG-1027 held) | done; slot-8 now G9 |
+| 2 | G7 layout and bounded parsers | 5: MG-1028..MG-1032 | MG-1028..1030 implementing on `round8/mg-1028-1030-split` (slot-5); MG-1031/1032 through analyze on `round8/mg-1031-1032-scanner` (slot-1), MG-1031 implement after MG-1029 | slot-5, slot-1 |
+| 2 | G8 test layout and selection | 4: MG-1033..MG-1036 | MG-1036 implementing with MG-1051/1052 on `round8/mg-1036-1052-select-release` (slot-3); MG-1033..1035 not yet assigned | slot-3 |
+| 2 | G9 SMF contract and export pack (F11 with F12) | 5: MG-1037..MG-1041 | MG-1037 done; MG-1038..1041 implementing on `round8/mg-1037-1041-smf` | slot-8 |
+| 2 | G10 native experiment kit (F46, absorbs F29, F30, F32, F37) | 8: MG-1042, MG-1043, MG-1044, MG-1045, MG-1046, MG-1103, MG-1109, MG-1110 | MG-1110 implemented and converged; the other seven through analyze on `round8/mg-1042-1110-expkit` (2a98ef97e); MG-1042 implement after MG-1032 | paused (slot freed) |
+| 2 | G11 independent oracles | 6: MG-1047, MG-1048, MG-1049, MG-1050, MG-1102, MG-1106 | MG-1047/1049/1050 implementing on `round8/mg-1047-1050-oracles` (research scope changes applied); MG-1048 after MG-1042; MG-1102/1106 not started | slot-2 |
+| 2 | G12 readiness tooling | 3: MG-1051..MG-1053 | MG-1051/1052 implementing on `round8/mg-1036-1052-select-release` (slot-3); MG-1053 not started | slot-3 |
 | 3 | G13 actual-note intent and inspector (F13 with F21) | 8: MG-1054, MG-1055, MG-1056, MG-1057, MG-1058, MG-1104, MG-1105, MG-1107 | not started | none yet |
 | 3 | G14 scoped and contextual regeneration | 4: MG-1059..MG-1062 | not started | none yet |
 | 3 | G15 groove and loop-to-song | 5: MG-1063..MG-1067 | not started | none yet |
