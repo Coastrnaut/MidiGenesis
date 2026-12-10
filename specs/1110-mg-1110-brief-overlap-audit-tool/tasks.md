@@ -57,7 +57,7 @@ data-model.md, contracts/cli.md, quickstart.md)
 
 - [ ] T022 [US3] Implement the note-list, MusicXML subset (research R9) and SMF skyline (research R10) readers in tools/evidence/audit/audit_readers.cpp; `.mxl` refused (`evidence.validation.input_format`)
 - [ ] T023 [US3] Implement `audit fingerprint` (m2a.txt, map.tsv, manifest.json; refuse a non-empty out folder) and `--corpus` reading in `audit overlap` (manifest sha256 and rules sha256 checked; `M2-corpus` per corpus id) in tools/evidence/audit/audit_commands.cpp
-- [ ] T024 [US3] Write tests/evidence/audit/melody.txt, melody.xml and melody.mid (one planted melody of 20 notes in three forms) and the corpus MODE in audit.cmake: three byte-identical fingerprint folders (except the manifest's input sha256), and a brief copying 16 notes of it gives one `M2-corpus` review flag
+- [ ] T024 [US3] Write tests/evidence/audit/melody.txt, melody.xml and melody.mid (one planted melody of 20 notes in three forms) and the corpus MODE in audit.cmake: three byte-identical `m2a.txt` files and equal item hashes in `map.tsv` (the source-file sha256 column differs by design), and a brief copying 16 notes of it gives one `M2-corpus` review flag
 
 ## Phase 9: Polish
 

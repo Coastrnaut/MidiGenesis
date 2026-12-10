@@ -96,7 +96,7 @@ fingerprint files; a brief theme copying a planted corpus melody gives one M2-co
 **Acceptance Scenarios**:
 
 1. **Given** one melody in the three input forms, **When** each is fingerprinted with the same key, **Then** the three
-   fingerprint files are byte-identical.
+   `m2a.txt` files are byte-identical and the keyed item hashes in `map.tsv` are equal (only the source-file sha256 column differs).
 2. **Given** a planted corpus folder and a brief whose theme contains a 16-note run of a corpus melody, **When** the
    audit runs with that folder, **Then** the report counts one `M2-corpus` review flag for that corpus id.
 
@@ -244,7 +244,7 @@ FB-076: the report names the rules sha256.
   and tier: 100% of rows, 0 accepted differences (RULES 8).
 - **SC-002**: The three FB-076 motif pairs give the stated verdicts (transposed copy flagged, one-note change not
   flagged in all 6 positions, scale run exempt), 3 of 3.
-- **SC-003**: The same melody in three input forms gives byte-identical fingerprint files, 3 of 3.
+- **SC-003**: The same melody in three input forms gives byte-identical `m2a.txt` files and equal keyed item hashes, 3 of 3.
 - **SC-004**: A planted key appears 0 times in all outputs, files and logs of every command; a key inside a repository
   is refused 1 of 1.
 - **SC-005**: A rules sha256 mismatch and a tampered rules file are refused 2 of 2 before any brief is read.
