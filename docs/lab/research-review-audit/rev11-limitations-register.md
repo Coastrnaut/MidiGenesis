@@ -13,6 +13,12 @@ limitations with actual outcome and effective sample size."
   matrix, the two deviation logs and the baseline-readiness note.
 - Where this register and a source differ, the source wins. The registry (docs/lab/round6/experiments-r6.md) is never
   edited.
+- Update 2026-12-09, late evening (closeout update, still before any outcome was read). The section "Closeout update"
+  at the end adds the limitations written after the first version: rev18's "Limitation" rows, tonight's disclosures
+  (rc1-disclosure-register.md addenda; deviation items 36-42), the reproduction scope and the exploratory 400 USD
+  study. Each row gives a one-line statement, its source, and whether the manuscript states it or a proposal does
+  (rev11-manuscript-proposals.md). Rows that need RC1 outputs name the fill-sheet field. The master register and the
+  per-entry detail above are kept as written before the runs; where the update corrects them, it says so.
 
 ## Sources and line references
 
@@ -485,3 +491,223 @@ For each entry, from the verified result file only:
   distinct realisations, codes, fuzzed cells, prompts present);
 - the MDE at the achieved n where the entry is a contrast;
 - the deviation items cited beside the result.
+
+## Closeout update (2026-12-09, late evening)
+
+Written before any RC1 outcome was read. No run folder, result file, wire log, holdout path or private run repository
+was opened, listed or searched. No registered text, deviation item or frozen file was changed. Proposed manuscript
+wording is in [rev11-manuscript-proposals.md](rev11-manuscript-proposals.md) ("P" numbers below). Post-run fields are
+in [rev11-fill-sheets.md](rev11-fill-sheets.md), sheets and section 6.
+
+### Pins and short names
+
+| Short name | File | Read at |
+|---|---|---|
+| MS | docs/lab/paper/manuscript.md | 084b19890 (unchanged at e1a3f60dc) |
+| R18 | rev18-reconciliation.md | research/paper e1a3f60dc |
+| DREG | rc1-disclosure-register.md (all addenda) | research/paper e1a3f60dc |
+| DEV | docs/lab/paper/deviations.md, items 36-41 | research/paper e1a3f60dc (read only) |
+| DEV42 | docs/lab/paper/deviations.md:257, item 42 | main 74acb434b (not yet on research/paper; read only) |
+| S400 | study400-exploratory-design.md rev b | 6f54dedb2 |
+| RP13 | rev13-reproduction-plan.md | research/paper e1a3f60dc |
+| TAC | trackA-commands.md (draft rev 2) | research/paper e1a3f60dc |
+
+Columns:
+- **MS status.** "Stated" means the manuscript already says it, at the MS lines given. "Proposed" means it does not
+  yet, and the P number gives the wording (some P entries point to a proposal file another REV item already wrote).
+- **Post-run field.** The fill-sheet field that needs RC1 outputs, or "none".
+
+### U1. Cross-cutting limitations X1-X15: manuscript status and corrections
+
+| Id | One-line statement | Source | MS status | Post-run field |
+|---|---|---|---|---|
+| X1 | No RC1 result is confirmatory. | X1 above (BRN:4, BRN:9) | Stated: MS:9-10, MS:824-826, MS:1141-1142 | none |
+| X2 | One host, one operator, one installed toolchain. | X2 above | Stated: MS:9, MS:1050, MS:1065-1066 | none |
+| X3 | The build is not byte-reproducible (7 of 8 rebuilt binaries differ); the frozen bin-root bytes are the only identity. | X3 above; RP13:93, RP13:333 | Proposed: P19 | none |
+| X4 | runner_slim is about 2.5x slower; run folders were identical in the serial comparison. | X4 above | Proposed: P10 (E06, E29 sentences) | E06, E29: "runner wall time ___" |
+| X5 | Arm C admitted on measured cost, not the per-cell worst case. | DEV:233 (item 34) | Stated: MS:876 | RP-031: "cost per cell ___"; paid supplement: "arm D median USD per brief vs C ___" |
+| X6 | 600 s timeout with no resend; a 1.00 USD margin can only lower stage 2's n. | DEV:227, DEV:230 (items 32, 33) | Stated: MS:874-875 | paid sheets: "failed / uncertain / refused cells ___" |
+| X7 (corrected) | E06, E29, E41, E46 and E49 run together in one quiet window after the other 35 entries; E46 has process snapshots. Correction: there is no `--max-seconds` at 3190b5597. E41 and E49 bound each call with the analysis TIMEOUT (3600 s) and turn a slow call into an exclusion. | X7 above; DREG:310-324; TAC:450-453; 3190b5597:tools/evidence/entries/e41.cpp:62, e49.cpp:84 | Proposed: P15 | E41, E49: "calls excluded by the analysis TIMEOUT ___"; section 6.1: "quiet window intact ___" |
+| X8 | Holdout sealed: E43 and E63 not run. | X8 above | Stated: MS:844-845, MS:855-856 | see L33, L38 |
+| X9 | The X38 corpus is a new sample from a later build, not a restore. Its RC1 use is superseded by item 42 (L44): no RC1 entry reads it. | X9 above; DEV42 | Stated: MS:866, MS:1105-1106 (item 42 itself: L44) | see L44 |
+| X10 | Track C compared old and new code on development, synthetic and planted inputs only. | X10 above | Stated: MS:471-472, MS:868 | none |
+| X11 | FZ-06 call provenance is a compensating per-run check, not a mutation test. | X11 above | Proposed: P20 | section 6.1: "1.3 check 3 (FZ-06) passed ___" |
+| X12 | Threshold-adjacent p values and BCa endpoints are reported with a higher-precision value beside them. | X12 above | Proposed: P21 | section 6.1: "threshold-adjacent value and its higher-precision value ___" |
+| X13 | Holm over m = 17; a not-run or not-estimable member keeps p = 1. | X13 above | Stated: MS:109, MS:840 | step 1.7: "Holm-adjusted p ___" and "MDE ___" in the 17 contrast sheets |
+| X14 | Metrics are diagnostics; no listening, no human participants. | X14 above | Stated: MS:9, MS:280, MS:496 | none |
+| X15 | Paper v1 recorded only "MSVC"; the evidence build records MSVC 19.51.36260.0. | X15 above | Stated: MS:430-431 | none |
+
+### U2. Limitations added by this update (L01-L69)
+
+#### Review, literature and writing (rev18 "Limitation" rows)
+
+| Id | One-line statement | Source | MS status | Post-run field |
+|---|---|---|---|---|
+| L01 | The literature audit covers the counted and contrary links, not all 547 paper files or all 807 cached PDFs; the owner has not yet accepted that narrower scope. | R18:202, R18:204, R18:206, R18:241, R18:252 | Proposed: P01 | none |
+| L02 | Reviews, red teams and source audits were AI-assisted and internal, not external peer review. | R18:50, R18:77, R18:203, R18:242 | Stated: MS:8-9, MS:1060, MS:1143, MS:1288-1290 | none |
+| L03 | One file in the private copy of the PDF cache (neto2026.pdf in MG-doc) is empty; the owner replaces it. | R18:49, R18:263 | Proposed: P02 | none |
+| L04 | X8's repair-turn split, tool-call counts and "125 within one turn" come from the lost raw MG-286 record; X8 is conditioned on earlier acceptance (183 of 229 cells). | R18:52, R18:74, R18:136, R18:238, R18:253 | Stated: MS:666, MS:1103-1106, MS:1120-1121 (remaining REV-04 wording: rev04-manuscript-proposals.md) | none |
+| L05 | Wording is "repeatable on one machine and build", not "reproducible"; plans may carry explicit notes (PATCH). | R18:53, R18:130, R18:131 | Stated: MS:47, MS:116, MS:285, MS:584 | none |
+| L06 | Novelty is integration; the code column and parts of the validation column of the comparison table were not re-checked. | R18:55, R18:73, R18:132 | Stated: MS:187-189 (the Okuda and Jo id is checked: rev17-tonight-recheck.md:178-180) | none |
+| L07 | Literature bears on this system by analogy; link counts are not support; five reasons are background only. | R18:56, R18:75, R18:90, R18:91 | Stated: MS:88-89, MS:1093-1096, MS:1140 | none |
+| L08 | The rule that lets indirect links count is not in the manuscript; 392 counted links exceed the stated 120-300 bounds; two unreviewed links need a stated status. | R18:57, R18:86-88; research-review.md:69 | Proposed: P04 (wording in rev09-manuscript-proposals.md, P1) | none |
+| L09 | The final audit's older counts are kept as written, not regenerated; the regeneration belongs to the REV-17 rerun (XC-25). The C08 phrasing, C17 years and Okuda and Jo id are checked (rev17-tonight-recheck.md:173-180). | R18:65, R18:89, R18:108, R18:117, R18:254 | Proposed: P05 | none |
+| L10 | RC1 evaluators are product code or labels from construction; no independent oracle, treatment-fidelity check or negative control was added beyond the registered ones; the four validity predicates and the empty-plan control are untested. | R18:58, R18:76, R18:208, R18:240, R18:259 | Proposed: P06 | none |
+| L11 | Metric documentation is incomplete; 8 of 124 metrics have construct evidence. | R18:60, R18:256 | Stated: MS:1097-1102 | none |
+| L12 | No public release: run outputs are private and the release tag is on hold; a legal artifact manifest is owed for the new study only. | R18:63, R18:79, R18:261 | Stated: MS:1255-1256 | none |
+| L13 | The manuscript has no figure with units at every pipeline boundary. | R18:64, R18:133, R18:262; rev16-pipeline-diagram.md (f852632a8) | Proposed: P07 (proposed Figure 2 in rev16-pipeline-diagram.md) | none |
+| L14 | X1-X8's compiler identity was not recorded and was recovered post hoc; RC1 records MSVC 19.51.36260.0. | R18:134, R18:211 | Stated: MS:430-431, MS:669-670 | none |
+| L15 | X1's identity results are counts over enumerated inputs; no interval generalises them. | R18:209; research-review.md:658 | Stated: MS:507-509 | none |
+| L16 | X2's plan states a directional question but a two-sided family rule, and calls metre prose-only although both arms score it. | R18:210; research-review.md:659 | Proposed: P08 (wording in tr-x2-hashscope-proposals.md, P1) | none |
+| L17 | Git blob ids, register PDF sha256, archive index sha256 and the bin-root manifest are different objects; the manuscript does not keep them apart. | R18:212; research-review.md:661 | Proposed: P09 (wording in tr-x2-hashscope-proposals.md) | none |
+| L18 | X2, X3 and X7 were near a ceiling or a null by design; the X7 null is kept. | R18:114, R18:135 | Stated: MS:147, MS:767-781 | none |
+| L19 | The main negative result (validated is not realised) stands beside the positive one. | R18:137 | Stated: MS:47-49, MS:128 | none |
+| L20 | For C01-C20 only the wording was narrowed; the tests each claim block asks for did not run in RC1. | R18:96-122 | Stated: MS:985-1029, MS:1150-1154 | none (C04, C06, C10, C13, C16, C18 go through L35, L30, L28, L37 and L33, L24, L31) |
+| L21 | The seven scientific priorities (hybrid contrast, plan vs engine, matched roles, grounding and repair, metric validity, interoperability and reproduction, album) are not tested here. | R18:182-195 | Stated: MS:1091-1092, MS:1117, MS:1122-1123, MS:1209-1219 | none |
+| L22 | RP-031 is exploratory, capped at 40 USD and descriptive, with no significance test. | R18:180 | Stated: MS:852-853 | RP-031 sheet: "status ___; briefs complete ___; adherence median and range per arm ___; cost per cell ___; failed / uncertain / refused cells ___" |
+| L69 | The review and audit records cited here may leave the working tree in the Round 8 documentation cut; their history stays in Git. | R18:29 (G5), R18:258 | Proposed: P25 | none |
+
+#### Entry threats (R18 section 8.2; each value needs RC1 outputs)
+
+| Id | One-line statement | Source | MS status | Post-run field (sheet: field) |
+|---|---|---|---|---|
+| L23 | E02: the flat arm may score 0 on every song (both-zero pairs dropped); FOLLOW HARMONY is not ablated; the segmentation is project code. | R18:161; REV11 E02 | Proposed: P10 | E02: "both-zero pairs dropped ___; plans excluded for hash ___; MDE ___" |
+| L24 | E03: TENSION ran on off-list seeds; the ENERGY condition applies; the product measures itself. | R18:116, R18:162 | Proposed: P10 | E03: "median rho per parameter (5) ___; entry raw p (largest of 5) ___" |
+| L25 | E04 and E32: labels come from the project's planting; one E04 positive and one E32 song were seen before the run; E32 part 2 not run. | R18:163 | Stated: MS:855-856, MS:869-871 | E04: "refusals excluded ___; sensitivity over 672 ___"; E32: "part 2 status ___; related pairs set apart ___" |
+| L26 | E05, E06, E08: seeded classes and a kill schedule only; E06 scores the decision, not the notes; no power-cut arm. | R18:164 | Proposed: P10 | E05: "effective n of 600 invalid items ___"; E06: "effective n of 300 pairs ___"; E08: "rule-of-three bound (if no loss) ___" |
+| L27 | E10: equal evaluations and the same product proxy in both arms; the KEY caveat can move the direction. | R18:165; DREG:116 | Proposed: P10 (guard stated MS:845-847) | E10: "non-zero differences ___; guard check computed (yes/no) ___; agrees (yes/no) ___" |
+| L28 | E15: the 100 ms poll can miss short connections; FZ-08 recheck. | R18:110, R18:166 | Proposed: P10 (guard stated MS:836-838) | E15: "guard check computed (yes/no) ___; agrees (yes/no) ___"; FZ-08 recheck present |
+| L29 | E17: 24 songs, melody engine only; transition variants exploratory; undefined boundaries count 0. | R18:167 | Proposed: P10 | E17: "defined boundaries per arm ___; defined-only secondary n ___; MG-766-off check computed or not ___" |
+| L30 | E29: most L-minus-O pairs may tie; below 5 non-zero pairs the primary is not testable. | R18:106, R18:168 | Proposed: P10 | E29: "k ___; non-zero pairs ___; by-construction ties ___" |
+| L31 | E31: primary not estimable (no `album links`); arms B and C identical by construction. | R18:118, R18:169 | Proposed: P10 (not-estimable status stated MS:842-844; B = C not stated) | E31: "status ___; reason code ___; secondary values ___" |
+| L32 | E39: 8 of 17 primaries representable; nine primaries default to mixed. | R18:170 | Proposed: P10 | E39: "primaries covered (of 8 representable, of 17) ___; sources not_run ___" |
+| L33 | E43 not run (holdout sealed); no construct-sensitivity evidence from RC1. | R18:113, R18:171 | Stated: MS:844-845, MS:855 | E43: "status ___; reason code ___" |
+| L34 | E44: 24 song clusters, not 480 independent units; default-valued metrics enter the matrix. | R18:172 | Proposed: P10 | E44: "distinct realisations of 480 ___; duplicates ___; fallback cells ___" |
+| L35 | E47 and E50: a deterministic checker and a mechanical repairer, not a live LLM. | R18:104, R18:173 | Proposed: P10 | E47: "zero song differences dropped ___"; E50: "reachable codes ___" |
+| L36 | E51 and E52: the reference is separate code by procedure only; agreement is not accuracy; the tritone case and the `as` arm did not run. | R18:174 | Proposed: P10 | E51: "rules undetermined ___; agreement on all vs non-exposed locations ___"; E52: "effective n of 240 passages ___" |
+| L37 | E59: the composite changes weight set across the SMF import; trivial controls; interpretation guard. | R18:113, R18:175 | Proposed: P10 (guard stated MS:845-847) | E59: "metrics not estimable after import ___; guard check computed ___; agrees ___" |
+| L38 | E63 not run (holdout sealed). | R18:176 | Stated: MS:844-845, MS:855 | E63: "status ___; reason code ___" |
+| L39 | E64: the format-loss list was fixed before cell 1; moves and format loss are kept apart. | R18:177 | Proposed: P10 | E64: "format-loss metrics named apart ___" |
+| L40 | E26: the bundle holds only the entries that ran; it shows content identity, not a rebuild. | R18:178 | Proposed: P10 | E26: "effective n (files in the bundle) ___" |
+
+#### Tonight's disclosures (DREG addenda; deviation items 36-42)
+
+| Id | One-line statement | Source | MS status | Post-run field |
+|---|---|---|---|---|
+| L41 | The offline entries ran from a detached worktree at the freeze-record commit 3b30d4a9b (manifests record root_head 3b30d4a9b), not at 3190b5597; the bin-root was reached through a directory junction; the freeze-env compare ran at a 3190b5597 root. A registration gap: contract item 1 cannot meet the runner checks at the freeze SHA itself. | DREG:399-422, DREG:424-445 | Proposed: P11 | section 6.1: "root_head ___" |
+| L42 | In that worktree evidence-build.json is checked out with CRLF (sha256 053d6c96...); the committed blob is LF (43dd397e...). The runner parses it as JSON; freeze-env hashed the LF bytes. | DREG:447-452 | Proposed: P11 | section 6.1: "record hashes logged before the entry (CRLF, LF) ___" |
+| L43 | E15, E04, E32, E08, E03, E31, E52 and E17 were first refused before execution (wrong_build) and ran in Exx-r2; E15 was refused twice (wrong_build, dirty_tree) and ran as E15-r3. The operator log first recorded the refusals as rc 0; a correction line records each from summary.json. | DREG:401-418, DREG:442 | Proposed: P11 | section 6.1: "first-attempt folder and refusal code ___"; slot C: "refused first attempts ___" |
+| L44 | Item 42: the frozen build has no route to the X38 corpus. E02, E04, E07, E13, E29, E44, E48, E56, E57, E58 and E59 ran as frozen; their recorded-corpus parts are not_estimable with a coverage table (E13, E56, E57 and E58 entirely). Item 23's "run on the regenerated corpus" is not met in RC1. | DEV42 | Proposed: P12 | section 6.2: "recorded-corpus part status ___; coverage table ___" (11 sheets) |
+| L45 | E48's stored arm is not runnable at 3190b5597 (moved import; the rebuilt stored manifest was never made). | DEV42 | Proposed: P12 | section 6.2, E48: "stored arm (stage 2) status ___; reason ___" |
+| L46 | RP-031 stages 1 and 2 recorded no per-invocation binary hash; provenance rests on rv.sh's fixed bin-root path and bin-root checks against cddd8b152. From R-1, rv2.sh and me2.sh hash the executable before every call. | DREG:380-397 | Proposed: P13 | section 6.4: "stage 2 close re-hash ___; rv2.sh sha256 ___; MidiGenesis-out commit ___"; section 6.1: "me2.sh sha256 ___; per-invocation hash lines ___" |
+| L47 | The 100 USD reserve was spent on an unfrozen build (102204dcb, branch chore/reserve-share-midi), for the MIDI lane only, never for RC1. Every RC1 operator line records a binary sha256 matching cddd8b152. | DEV:242 (item 37); commit 102204dcb; DREG:326-339 | Proposed: P14 (item 37 stated in part MS:479-481) | section 6.6: "reserve build manifest sha256 ___; spend start condition met (after last evidence line or after the mock check) ___; RC1 lines with a non-matching binary sha256 ___" |
+| L48 | The 35 non-quiet entries ran in matrix order beside paid lines (item 41 sets the paid order: stage 2, R-1 to R-6, the quiet window, then MIDI); each operator line names the concurrent paid line. The five quiet-window entries ran together after the 35, not in matrix order, with no paid line in flight. A broken window is disclosed, never rerun. | DREG:299-324; DEV:254 (item 41, paid order) | Proposed: P15 | section 6.1: "concurrent paid line and agent count ___; quiet window intact ___"; section 6.6: "E26 last among the 35 ___" |
+| L49 | The MG-769 pass record was reopened and re-recorded (ledger-only correction, 6834610c2); no frozen input, binary or registration changed. | DREG:341-378 | Proposed: P16 | none |
+| L50 | Round 8 may merge into main once research rules that the last evidence line has ended, while the MIDI lane still runs; evidence and reproduction use only 3190b5597, the bin-root and the stored outputs. | DEV:254 (item 41) | Proposed: P17 | section 6.6: "research verdict that the last evidence line ended (date, time EST) ___" |
+| L51 | MIDI-lane batches from the leftover research share are not evidence and are never pooled. | DEV:242 (item 37); DREG:326-332 | Stated: MS:479-481 | none |
+| L52 | The RC1 exploratory supplement R-1 to R-6 holds extra paid cells, reported apart and never pooled. | DEV:239 (item 36) | Stated: MS:878 | fill sheets section 6.5 (R-1 to R-6 sheet) |
+
+#### Reproduction scope
+
+| Id | One-line statement | Source | MS status | Post-run field |
+|---|---|---|---|---|
+| L53 | Step W is a same-host recomputation with the frozen binaries and exact equality: a repeatability check, never independent. | DEV:251 (item 40); RP13:20; TAC:294-300 | Stated: MS:1258-1262 | section 6.7: "W verdict counts ___" |
+| L54 | Linux Track A runs on the same host and commit with another OS and toolchain under frozen tolerances; it is not independent. | DEV:245 (item 38); RP13:21 | Stated: MS:1262-1264 | section 6.7: "A-L1 to A-L3 verdict counts ___; distribution, kernel, compiler, standard library, Qt ___" |
+| L55 | macOS A-ind is an independent host of the same team, under cross-architecture tolerances; a needed patch makes it "not reproduced". | DEV:248 (item 39); RP13:22 | Stated: MS:1264-1267 | section 6.7: "M-L1 to M-L3 verdict counts ___; macOS, Xcode/clang, Qt ___" |
+| L56 | No planned step settles the single-machine limit: W and Linux use the evidence PC; macOS changes build and architecture and does not rerun X1 or X8. | DEV:245-251; RP13:20-22 | Stated: MS:1022-1027, MS:1128-1131, MS:1267-1269 | none |
+| L57 | No independent-group reproduction exists; every step is run by the same team. | DEV:248 | Stated: MS:1132-1134 | none |
+| L58 | Reproduction cannot cover paid calls (recompute only), timing (never compared) or the pre-run looks (items 27, 28, 30, 31; D16 seeds). E26 is not re-executed on Linux or macOS (registered-only pipeline). An E41 or E49 host timeout there counts as a mismatch and is never rerun. | RP13:315-336; TAC:450-453, TAC:459-463 | Proposed: P18 | section 6.7: "not reproduced (reason) per leg ___; host-timeout mismatches ___" |
+| L59 | `--timeout 600` has no stored field at 3190b5597; the timeout part of the provenance check rests on the run notes. | TAC:653 (O5) | Proposed: P18 | section 6.4: "run-notes file and line that record --timeout 600 per paid line ___" |
+
+#### The exploratory 400 USD study
+
+| Id | One-line statement | Source | MS status | Post-run field |
+|---|---|---|---|---|
+| L60 | Every brief is written by the project's research session (an AI agent); there is no withheld set; results hold for this list only. | S400:43-46, S400:178-180 | Stated: MS:1184-1186, MS:1203 | none |
+| L61 | The briefs and the model under test come from the same model family; the direction of any effect is unknown. | S400:181-183 | Stated: MS:1186-1187 | none |
+| L62 | The brief author has read RC1's results and knows the Round 8 changes. | S400:184-189 | Stated: MS:1187-1188 | none |
+| L63 | The briefs are not checked against the RC1 holdout prompts. | S400:227-230 | Stated: MS:1188-1190 | none |
+| L64 | The author could compute the order hash before freezing and so steer order or inclusion. | S400:255-256 | Stated: MS:1192-1193 | none |
+| L65 | No main-list brief carries a THEME, so user-written themes are not covered. | S400:195-198 | Proposed: P23 | none |
+| L66 | Exploratory only: no Holm family and no alpha; p values are descriptive; intervals, not tests. | S400:43-45 | Stated: MS:1197-1199, MS:1233-1234 | none |
+| L67 | Any paid block depends on the owner's funding decision; below 60 included briefs it does not run. | S400:269 | Stated: MS:1200-1202, MS:1228 | none |
+| L68 | Briefs are written before Round 8 and re-checked on the P07 engine; a brief that fails is dropped, never replaced, so n can shrink. | S400:258-269 | Proposed: P24 | none |
+
+### U3. Crosswalk: every rev18 "Limitation" row
+
+| R18 line(s) | Row | Register id |
+|---|---|---|
+| 49 | REV-01 | L03 |
+| 50 | REV-02 | L02, L08 |
+| 52 | REV-04 | L04 |
+| 53 | REV-05 | L05 |
+| 55 | REV-07 | L06 |
+| 56 | REV-08 | L07 |
+| 57 | REV-09 | L08 |
+| 58 | REV-10 | L10 |
+| 60 | REV-12 | L11 |
+| 61 | REV-13 | X3, L53-L57 |
+| 63 | REV-15 | L12 |
+| 64 | REV-16 | L13 |
+| 65 | REV-17 | L09 |
+| 73 | 1.2-2 | L06 |
+| 74 | 1.2-3 | L04 |
+| 75 | 1.2-4 | L07 |
+| 76 | 1.2-5 | L10 |
+| 77 | 1.2-6 | L01, L02 |
+| 79 | 1.2-8 | L12, L53-L57 |
+| 86-88 | 2.1-b, 2.1-c, 2.1-d | L08 |
+| 89 | 2.1-e | L09 |
+| 90, 91 | 2.2, 2.3-a | L07 |
+| 101-120 | C01-C20 | L20; C04 L35, C06 L30, C08 L09, C10 L28, C13 L33 and L37, C16 L24, C17 L09, C18 L31, C20 L56 |
+| 130, 131 | 5.1-c, 5.1-d | L05 |
+| 132 | 5.2 | L06 |
+| 133 | 5.3-a | L13 |
+| 134 | 5.3-b | L14 |
+| 135 | 5.4-a | L18 |
+| 136 | 5.4-b | L04 |
+| 137 | 5.5-a | L19 |
+| 150 | 6.1-5 | L53-L55 |
+| 161-178 | entry threats | L23-L40, in row order |
+| 179 | Holm family, p = 1, achieved power | X13 |
+| 180 | RP-031 exploratory, cap 40 USD | L22 |
+| 189-195 | priorities 7-1 to 7-7 | L21 |
+| 202, 204, 206 | 10.5-2, 10.5-4, 10.5-6 | L01 |
+| 203 | 10.5-3 | L02 |
+| 208 | 10A.4-2 | L10 |
+| 209 | 10A.4-3 | L15 |
+| 210 | 10A.4-4 | L16 |
+| 211 | 10A.4-5 | L14 |
+| 212 | 10A.4-6 | L17 |
+| 238-242 | section 13 list | L04; X3 and L53-L57; L10; L01; L02 |
+| 252-263 | section 14 items 5-16 | 5 L01; 6 L04; 7 L09; 8 L08; 9 L11; 10 L14-L16; 11 L69; 12 L10; 13 L53-L57; 14 L12; 15 L13; 16 L03 |
+
+Every rev18 row classed "Limitation" (83 rows in sections 3-10) and the seven section 9 priorities map to at least one
+id. Section 13 and 14 rows repeat earlier rows, except section 14 item 11 (L69).
+
+### U4. Corrections to the master register and the per-entry detail (pre-run text kept above)
+
+1. **Item 42 (L44, L45).** "Planned effective n" and the K-COR kind above assume the regenerated corpus. In RC1 the
+   recorded-corpus parts of E02, E04, E07, E13, E29, E44, E48, E56, E57, E58 and E59 are not_estimable with a
+   coverage table; E13, E56, E57 and E58 are expected to be not_estimable as a whole, and E48's stored arm is not
+   runnable. Each status is confirmed from the result file. X9's "Applies to" list now describes the X38 sample only.
+2. **No `--max-seconds` at 3190b5597 (X7).** K-QW, E41 and E49 above say "`--max-seconds` stops". The frozen code has
+   no such option; E41 and E49 bound each call with the analysis TIMEOUT of 3600 s and record a slow call as an
+   exclusion. "Generated cases may stop at `--max-seconds`" reads "calls may be excluded by the analysis TIMEOUT".
+3. **Quiet window (X7, L48).** The grouping ruling puts five entries in the quiet window (E06, E29, E41, E46, E49).
+   The K-QW count of 3 above is the registration's count; K-RUN (E06, E29) is unchanged.
+4. **E26 (L40).** E26 runs last among the 35 non-quiet entries (DREG:306-307), not last of all 40.
+
+### U5. Counts (this update)
+
+| Group | Rows | Stated | Proposed | Post-run field |
+|---|---|---|---|---|
+| X1-X15 (cross-cutting, status added) | 15 | 10 | 5 | 7 (X4, X5, X6, X7, X11, X12, X13) |
+| L01-L22, L69 (review, literature, writing) | 23 | 14 | 9 | 1 (L22) |
+| L23-L40 (entry threats) | 18 | 3 | 15 | 18 |
+| L41-L52 (tonight's disclosures) | 12 | 2 | 10 | 10 (all but L49, L51) |
+| L53-L59 (reproduction) | 7 | 5 | 2 | 5 (L53, L54, L55, L58, L59) |
+| L60-L68 (400 USD study) | 9 | 7 | 2 | 0 |
+| **Total** | **84** | **41** | **43** | **41** |
+
+The 42 per-entry rows of the master register are not counted again: each is filled through its fill sheet.

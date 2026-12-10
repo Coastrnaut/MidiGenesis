@@ -6,7 +6,9 @@ the paid runs end. One sheet per RC1 entry (42), one for RP-031 and one for the 
 Status: written 2026-12-09 on research/paper. No run folder, result file, wire log, holdout file or private run
 repository was opened. No outcome is written or predicted. Every value field below stays empty until it is filled
 from a verified result file. Amended later on 2026-12-09 by `rc1-fill-fixes.md` (status mapping 1.1a, labels 1.6,
-Holm step 1.7, guard fields, neutral wording); still no value filled.
+Holm step 1.7, guard fields, neutral wording); still no value filled. Amended again late on 2026-12-09 by section 6
+(closeout update: fields for the limitations added to the register, item 42, the E41/E49 TIMEOUT correction, the
+R-1 to R-6 sheet and the reproduction sheet); still no value filled.
 
 Sources (read only): `rev11-limitations-register.md` (REV11), `rev10-fidelity-and-oracles.md` (REV10),
 `rev12-metric-validity.md` (REV12), `docs/lab/round7/run-readiness-matrix-2026-12-08.md` (MAT),
@@ -24,7 +26,7 @@ Where a sheet and a source differ, the source wins.
 | ran | The run of record ended and its result file holds an outcome (support, null, contrary, or a check/census result). |
 | not run | The runner refused, or the entry was not started (for example `not_run: holdout_sealed`, `not_run: wrong_build`, `not_run / provenance_mismatch`). Give the reason code. |
 | not estimable | The run ended, but the data the primary needs do not exist (`not_estimable: <reason>` in the result file). Give the reason. |
-| excluded by timeout guard | A declared guard stopped the run or part of it: `--max-seconds` (E41, E49), the per-request `--timeout 600` (paid), or a technical timeout listed in attempts.jsonl. Give the guard, and the share of units it cut. |
+| excluded by timeout guard | A declared guard stopped the run or part of it: the analysis TIMEOUT per call (E41, E49; 3600 s; there is no `--max-seconds` at 3190b5597, section 6.3), the per-request `--timeout 600` (paid), or a technical timeout listed in attempts.jsonl. Give the guard, and the share of units it cut. |
 
 A "ran" entry may still have units cut by a guard. Then the status stays "ran" and the cut count goes in the shrink
 field.
@@ -613,11 +615,12 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 
 - Primary (REG:731): "Count and share of metric-relation pairs with declared `invariant` or `equivariant` expectation
   that hold on all cases."
-- Evidence: common files; relation table hash (R6-138); the `--max-seconds` stop record; the quiet-window note.
-- Fill: status ___; primary value (count, share) ___; generated cases reached per relation ___; cut by
-  `--max-seconds` ___; deviation ids none + new ___; class K-INF, K-QW, K-SHR; F/prod; R12-MV.
+- Evidence: common files; relation table hash (R6-138); the exclusion record of calls that hit the analysis TIMEOUT
+  (section 6.3); the quiet-window note.
+- Fill: status ___; primary value (count, share) ___; generated cases reached per relation ___; calls
+  excluded by the analysis TIMEOUT ___; deviation ids none + new ___; class K-INF, K-QW, K-SHR; F/prod; R12-MV.
 - Template: "E41 (MG-798; check): {status}. Primary (declared relations that hold on all cases): {k} of {n}
-  ({share}). Generated cases: {g} of 1,000 per relation and class{; cut by --max-seconds: {c}}. Deviations: {new or
+  ({share}). Generated cases: {g} of 1,000 per relation and class{; calls excluded by the analysis TIMEOUT: {c}}. Deviations: {new or
   none}. Limitations: K-INF, K-QW (X7), K-SHR; relation-table errors as in REV12 gap 4."
 - Extra check: quiet window shown in the operator log (no Round 8 agent, gate or MIDI lane activity).
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
@@ -747,11 +750,11 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Primary (REG:927): "Bounded-failure rate: share of all cases with no exception, no stage over the 2 s per-case
   budget and bounded sanitized diagnostics, as a count and proportion, with the rule-of-three bound stated when no
   failure occurs."
-- Evidence: common files; arm per case; the `--max-seconds` stop record; seed list (SEED0 20261203, no SEED_SHIFT).
-- Fill: status ___; primary value (count, proportion, bound) ___; cases reached of 80,000 ___; cut by `--max-seconds`
-  ___; deviation ids DEV 26 (D16) + new ___; class K-INF, K-QW, K-SHR, K-EXP, K-TRC; E/prod; R12-0.
+- Evidence: common files; arm per case; the exclusion record of calls that hit the analysis TIMEOUT; seed list (SEED0 20261203, no SEED_SHIFT).
+- Fill: status ___; primary value (count, proportion, bound) ___; cases reached of 80,000 ___; calls excluded by the
+  analysis TIMEOUT ___; deviation ids DEV 26 (D16) + new ___; class K-INF, K-QW, K-SHR, K-EXP, K-TRC; E/prod; R12-0.
 - Template: "E49 (MG-805; check): {status}. Primary (bounded-failure share): {k} of {n} ({p}){; rule-of-three bound
-  {b}}. Cases reached {n} of 80,000{; cut by --max-seconds: {c}}. Deviations: DEV 26 (D16){, new}. Limitations: K-INF,
+  {b}}. Cases reached {n} of 80,000{; calls excluded by the analysis TIMEOUT: {c}}. Deviations: DEV 26 (D16){, new}. Limitations: K-INF,
   K-QW (X7), K-SHR, K-EXP, K-TRC."
 - Extra check: post-gate seed check (MAT:48); quiet window shown.
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
@@ -1049,3 +1052,114 @@ E56-E60, E63-E65). This matches REV11's master register.
 - No register cell, registry entry, protocol, deviation log or report was edited.
 - No value, outcome or effective n was written or predicted.
 - No run folder, holdout path or private repository was opened, listed or searched.
+
+## 6. Closeout update (2026-12-09, late evening): fields for the added limitations
+
+Added with the closeout update of `rev11-limitations-register.md` (ids X1-X15 and L01-L69 there). Written before any
+RC1 outcome was read; no value is filled or predicted. Every field below is filled only from a verified file, after
+the checks of section 1.3. Where a sheet above and this section differ, this section wins; where this section and a
+source differ, the source wins. Sources: `rc1-disclosure-register.md` (DREG), `docs/lab/paper/deviations.md` items
+36-41 (DEV) and item 42 (main 74acb434b, line 257; DEV42), `trackA-commands.md` (TAC),
+`rev13-reproduction-plan.md` (RP13).
+
+### 6.1 Fields added to every offline sheet that ran (the 40 entries; not E43, E63)
+
+- root_head in the run manifest (L41; expected 3b30d4a9b, DREG:436-442) ___
+- record hashes logged before the entry, CRLF (053d6c96...) and LF (43dd397e...) (L42; DREG:447-452) ___
+- me2.sh sha256 ___; per-invocation hash lines: count ___; all equal to the cddd8b152 values (yes/no) ___ (L46;
+  DREG:392-395)
+- first-attempt folder and refusal code ___; folder of record ___ (L43; only E03, E04, E08, E15, E17, E31, E32 and
+  E52; E15 has two refusals and the folder of record E15-r3; DREG:414-415, :442)
+- concurrent paid line (name or "none") and active agent count, from the operator line ___ (L48; DREG:306-307)
+- quiet window intact (yes/no; the break, if any) ___ (X7, L48; E06, E29, E41, E46 and E49 only)
+- section 1.3 check 3 (FZ-06) passed (yes/no) ___ (X11)
+- contrast and interval sheets only: threshold-adjacent value and its higher-precision value, or "none" ___ (X12)
+
+Paste beside the entry's template sentence, once the fields confirm it, DREG disclosure line 5 (DREG:436-442) and its
+CRLF addition (DREG:447-452). For the eight refused entries, also DREG disclosure lines 2 and 3 (DREG:414-417).
+
+Counting (research reading, reversible): a refused first attempt that was rerun is listed in slot C as "refused
+before execution, rerun", with its folder and code. The entry's status and its section 1.1a counts come from the run
+of record, so each entry counts once.
+
+### 6.2 Item 42: entries run without the regenerated corpus (L44, L45)
+
+DEV42: the frozen build reads recorded sources only through `scripts/experiments/corpus_sources.json`, which names
+the lost originals; it has no route to the X38 corpus. The parts below are expected to be not_estimable with a
+coverage table. Confirm each status from the result file; do not assume it.
+
+| Sheet | Part that reads the recorded corpus | Fields |
+|---|---|---|
+| E02 | strata S1 and S2 | "S1, S2 status ___; reason ___; coverage table ___" |
+| E04 | the regenerated-LLM negative source | "negative source status ___; reason ___; coverage table ___" |
+| E07 | the secondary on recorded plans | "secondary status ___; reason ___; coverage table ___" |
+| E13 | the whole entry | "status ___; reason ___; coverage table ___" (slot H) |
+| E29 | the recorded-plan stratum | "stratum status ___; reason ___; coverage table ___" |
+| E44 | the recorded-plan rows | "recorded-plan rows status ___; reason ___; coverage table ___" |
+| E48 | stage 2, the stored arm (not runnable at 3190b5597: moved import; the rebuilt stored manifest was never made) | "stored arm status ___; reason ___" |
+| E56 | the whole entry | "status ___; reason ___; coverage table ___" (slot H, not slot F) |
+| E57 | the whole entry | "status ___; reason ___; coverage table ___" (slot H, not slot F) |
+| E58 | the whole entry | "status ___; reason ___; coverage table ___" (slot H, not slot F) |
+| E59 | the recorded-plan secondaries | "secondaries status ___; reason ___; coverage table ___" |
+
+In these 11 sheets, "regenerated corpus", "K-COR (X9)", "Stage 2 on regenerated MG-642 items" and "Stage 2 on {m}
+regenerated items" describe the registration, not what ran. Write instead: "{Entry} ran as frozen, without the
+regenerated corpus (deviation 42); its recorded-corpus part was {status} ({reason}; coverage {table ref})."
+
+### 6.3 E41 and E49: there is no `--max-seconds` at 3190b5597 (X7)
+
+The frozen code has no `--max-seconds` option (TAC:450-453). E41 and E49 bound each call with the analysis TIMEOUT
+(3600 s; `tools/evidence/entries/e41.cpp:62` and `e49.cpp:84` at 3190b5597) and record a slow call as an exclusion.
+The E41 and E49 sheets and the status table of section 1.1 now name that guard. Field (both sheets): "calls excluded
+by the analysis TIMEOUT ___".
+
+### 6.4 Fields added to the two paid sheets (RP-031 stage 1; paid supplement)
+
+- binary provenance basis (L46; DREG:386-391): rv.sh sha256 db1bc9f5...3633, fixed bin-root path; bin-root checks at
+  17:32:11 (manifest), 20:11:17 (executable), 21:03:40 (46/46); stage 2 close re-hash (time, result) ___
+- run-notes file and line form that record `--timeout 600` for each paid line (L59; TAC:653, open item O5) ___
+
+Paste DREG disclosure line 1 (DREG:386-391) beside the RP-031 and paid-supplement sentences.
+
+### 6.5 New sheet: RC1 exploratory supplement R-1 to R-6 (item 36)
+
+- Family: none. Exploratory, reported apart from the registered cells, never pooled into a registered estimate
+  (DEV:239). Protocol: `rc1-supplement-spend-plan.md` at 943095e2f (sha256 0802454d...).
+- Evidence (MidiGenesis-out, names only): the block run folders; per line `result.json`, the redacted wire log,
+  `index.csv`; the spend ledger; the operator log; the rv2.sh hash log.
+- Fill: status per block (R-1 to R-6) ___; cells planned, attempted, completed, valid, failed, skipped per block ___;
+  cost per block ___; rv2.sh sha256 ___; MidiGenesis-out commit ___; per-invocation hash lines all equal to the
+  cddd8b152 values (yes/no) ___; block-end 46-file re-hash ___; C2 model-id check passed ___; deviation ids DEV 32-36
+  + new ___; class X1, X5, X6; I/prod.
+- Template: "RC1 exploratory supplement (R-1 to R-6; exploratory, not registered, never pooled): {status per block}.
+  {cells} cells over {blocks} blocks; cost {cost}. Deviations: DEV 32-36{, new}. Limitations: X1, X5, X6; binary
+  hashed before every call through rv2.sh (sha256 {x})."
+- Checks: as for RP-031 (section 4), plus the rv2.sh log check.
+
+### 6.6 Record and execution fields (slots B and C)
+
+- freeze facts for slot B (no output needed; L49): freeze 3190b5597; freeze record 3b30d4a9b; bin-root manifest
+  cddd8b152; MG-769 re-recorded pass at 6834610c2 after a ledger-only reopen (DREG:341-378).
+- reserve build (L47): manifest sha256 ___; its spend started after research's last evidence line, or after the mock
+  or dry-run check (which, with time) ___; RC1 operator lines with a binary sha256 that does not match cddd8b152
+  (expected 0) ___.
+- E26 ran last among the 35 non-quiet entries (yes/no) ___ (DREG:306-307).
+- research verdict that the last evidence line ended (date, time EST) ___ (L50; DEV:254).
+- refused first attempts (entry, folder, code) ___ (L43; section 6.1).
+
+### 6.7 Reproduction sheet (step W, Linux Track A, macOS A-ind)
+
+Filled only after each step has run and research has reviewed it (TAC section 9). Never pooled with the record or
+with each other.
+
+- Per step (W; A-L1, A-L2, A-L3; M-L1, M-L2, M-L3): status (run / not run, with reason) ___; verdict counts by label
+  (TAC section 8: reproduced, reproduced within tolerance, failed (cause), not reproduced (reason), not run in the
+  record, out of scope, W finding) ___; report file and commit ___.
+- Linux: distribution, kernel, compiler, standard library and Qt versions ___ (DEV:245). macOS: macOS, Xcode/clang
+  and Qt versions ___ (DEV:248).
+- Not reproduced (reason) per leg, including E26 in A-L3 and M-L3 (registered-only pipeline; TAC:459-463) ___;
+  E41 or E49 host-timeout mismatches ___ (TAC:450-453) (L58).
+- Paid outputs (recompute only; RP13:320-327): P-1 to P-12 labels per step ___.
+- Template: "Step {W | Linux Track A | macOS A-ind} ({label as in deviation item 40 | 38 | 39}): {status}. {counts by
+  label} over {n} entries; not reproduced: {list with reasons}. Same team; {not independent | independent host, not
+  an independent group}."
