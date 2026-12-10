@@ -25,6 +25,34 @@ Sources (all read with `git show` on origin/research/paper; never edited here):
   (FluidSynth backend), MG-284 (blind stimulus prep), MG-632 (owner A/B loop, key-outside check), MG-1012 (release
   folder manifest format used for the bin-manifest).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Resolved by the doc-only agent with reversible defaults (no blocking questions; each is a lead decision the owner or
+research may reverse).
+
+- Q: Where do the build branch, commit, bin-manifest sha256 and the label "exploratory listening; round8 build, not
+  main" go, given that b5 keeps build words out of the listener folder and the brief's acceptance forbids a build or
+  version leak there? → A: In `provenance.json` and `build.log` in the key folder, which also hold the sha256 of the
+  listener's `packet-manifest.json`; the listener manifest keeps b5's content (names, sizes, WAV sha256). This
+  satisfies §67 ("the packet manifest names branch, commit and manifest sha256") through the provenance record that
+  pins the listener manifest, and keeps the listener folder blind.
+- Q: Does this feature extend MG-1045's `mg_evidence kit packet` or add the b5 commands? → A: It adds `studio listen
+  packet|unblind` and `mg_evidence listening-check` as b5 §12 names them; MG-1045's MIDI-only `kit packet` stays
+  unchanged. Shared rules (key outside, leak scan, path checks) are reused from MG-632/MG-1045 code, not copied twice.
+- Q: How do product tests check agreement with research's draw_codes.py without adding Python to the product? → A:
+  The planted CSV sets live in the product test resources; their expected `selection_sha256`, `mapping_sha256` and
+  per-item codes/sides/order are pinned in an expectations file whose values come from one run of draw_codes.py at a
+  named research/paper commit (recorded in the file, with the script's sha256). CTest never runs Python; research
+  re-runs draw_codes.py independently (runbook step 9).
+- Q: When may `studio listen unblind` accept a sheet that is not `owner-run`? → A: By default it accepts
+  `synthetic-test` sheets and labels `counts.json` synthetic; with `--of-record` it refuses anything but `owner-run`
+  (`listen.not_owner_run`).
+- Q: Where does the "build" of a garbage item's source song come from? → A: From an optional `build` field per lane in
+  `lp-config.json` (for example `frozen 3190b5597` or a v2 sha) and the arm for part A songs; when absent the defect row
+  says `unknown`. The tool never infers it from song content.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Draw the packet exactly as research's oracle does (Priority: P1)
@@ -303,17 +331,18 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
 
 **Unblind (b5 §10)**
 
-- **FR-022**: `studio listen unblind --packet-id ID --key-dir DIR --sheet FILE --locked-sha256 H [--json]` MUST refuse a
-  sheet whose sha256 differs from H (`listen.sheet_changed`), a limitation or report-table file whose sha256 differs
-  from the key header (`listen.limitation_changed`), a non-`owner-run` provenance when a report of record is asked
-  (`--of-record`), and a sheet violating the b5 §9 strict rules (choice in part B, rating in part A, unknown values or
-  items, duplicates, missing provenance with filled cells; `listen.sheet`). Malformed or out-of-order time stamps are
-  counted, never refused.
+- **FR-022**: `studio listen unblind --packet-id ID --key-dir DIR --sheet FILE --locked-sha256 H [--of-record] [--json]`
+  MUST refuse a sheet whose sha256 differs from H (`listen.sheet_changed`), a limitation or report-table file whose
+  sha256 differs from the key header (`listen.limitation_changed`), a packet id other than the key's
+  (`listen.packet_id`), and a sheet violating the b5 §9 strict rules (choice in part B, rating in part A, unknown values
+  or items, duplicates, missing provenance with filled cells; `listen.sheet`). Without `--of-record` a `synthetic-test`
+  sheet is accepted and `counts.json` is labelled synthetic; with it, a non-`owner-run` sheet is refused
+  (`listen.not_owner_run`). Malformed or out-of-order time stamps are counted, never refused.
 - **FR-023**: Unblind MUST write only `results.csv` and `counts.json` beside the key, with the b5 §10 item 4 counts
   (including halves, `half_split`, LUFS, section, time stamp and pause counts, `limitation` copied unchanged) and the
   label "one listener's preferences (owner), exploratory; garbage screen"; no sign test, p-value, interval or pooling.
-  Each `garbage` item becomes a process-defect row (lane, build of the source song as given in the lane config, brief,
-  seed, path, sha256, flags).
+  Each `garbage` item becomes a process-defect row (lane, build of the source song from the lane's optional `build`
+  config field or `unknown`, brief, seed, path, sha256, flags).
 
 **Constraints**
 
@@ -365,8 +394,8 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
 - MG-1045's `kit packet` (mg_evidence, MIDI-only, X/Y labels) stays as it is. This feature reuses its key-outside rule,
   leak-scan approach and SMF metadata stripping idea, but the audio packet is a separate command family per b5 §12; the
   MG-1045 packet is not changed.
-- research's `draw_codes.py` stays on research/paper as an independent oracle; product tests read only its published
-  expected digests (written into fixture files by research or computed by hand), never import or run it in CTest.
+- research's `draw_codes.py` stays on research/paper as an independent oracle; product tests read only the expected
+  values pinned from it (Clarifications Q3), never import or run it in CTest.
 - The 15 ms fade-in length stays unverified against a primary source (rulings §66 G7, b5 §16 item 6).
 - Source register: S883 upgrade and one new libebur128 entry (b43 drafts) are added by this feature at implement.
 - The bin-manifest is the MG-1012 release-manifest format (`<sha256>  <size>  <path>` lines).
