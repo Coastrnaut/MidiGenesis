@@ -1118,7 +1118,24 @@ Research recommends A for every question, with Q3 settled by the REAPER automati
 - retiring the Ableton control-surface Python;
 - the three pending research questions (the 400 USD study's money and pilot rules, the listening key, the literature scope).
 
-### 12.4 Owner decisions (reserved)
+### 12.4 Owner decisions (Wed 2026-12-09, 23:15 EST, PM session)
+
+The PM put the ten questions of 12.5.4 to the owner together, each with its recommended option first. The owner answered: "All recommended (A x10)". The question as asked: "Approve the ten steering decisions (12.5.4) as recommended: A for all ten, with Q9's refinement (T1 tonight already covers the tool-use pilot)? Q4's Lua exception also needs your words in the lead session to amend CLAUDE.md. No spending is authorized by this."
+
+| Q | Decision (option A of 12.5.4) | Spend or rule change |
+|---|---|---|
+| 1 | REAPER: the owner installs a pinned, lawful local REAPER (no automatic download). Its licence eligibility and terms for automated use are checked before use. A licence purchase comes back for a separate dated USD approval (60 discounted or 225 commercial). | No spend now |
+| 2 | A dedicated, isolated portable REAPER profile with preset preferences. The exact preference keys are found in a disposable profile first. A run fails closed on any dialog or mismatch. The owner's ordinary profile is never touched. | None |
+| 3 | File write-back is verified on scratch copies first. If it is not dialog-free, a native independent C++ writer builds the file from the host's event report, labelled export_not_host. It is never a host-export pass. There are no manual steps. | None |
+| 4 | A narrow Lua exception, for the tools/daw/*.lua REAPER scripts and their test fixtures only. Comparator and runner stay in C++ and CMake. No network, no other Lua. | CLAUDE.md amendment: needs the owner's words in the lead session |
+| 5 | The Ableton control-surface Python is retired only path by path, after X06. Each path is individually inventoried and unprotected, and needs the owner's approval for that path plus proof that its readers and citations are preserved (11.10 signed waves). The documented import rules stay. | None |
+| 6 | Fold into existing scope wherever possible. The FIRST ten go first, then the pop slice, then section-form editing and the album workflow. New features only for distinct contracts. | None |
+| 7 | FluidSynth: a rights and packaging feasibility study only, after X06. The current optional, user-installed behaviour stays until a separate no-bundle amendment and release approval. ReaSynth is used for external acoustic QA. | None |
+| 8 | Research: R-A calibration together with W as prescribed, then offline eligible N1, N3 and N5, then the other RP proposals. The rev-c design is preserved. O19 and O20, listening-key handling and literature scope are settled with research before that study. | No new spend |
+| 9 | $0 mock and local work first. If needed, one dated proposal for a feasibility cap of at most USD 20 (which may include the USD 10 cascade), separate from the USD 400 study. Refinement: tonight's T1 study (frozen bench, tools vs direct, funded from the owner's existing 800) already covers the tool-use feasibility question. | No new spend |
+| 10 | Measure the critical path, then optimise justified serial and shared-setup cases with assertion, fixture and negative coverage preserved. No percentage is promised. The existing Windows, Linux and macOS packages are qualified after the creative and safety prerequisites. | None |
+
+These answers authorize planning choices only. Any dispatch, purchase, implementation start or release still needs its own recorded authorization.
 
 ### 12.5 Independent review, second pass (ChatGPT, 2026-12-09 EST, round8/integ SHA 04f65486ea5e3f119615b5836f49ceb23a6b54fd, research SHA 322862a25b6df7648c326cc0ca834ed623fdafe9, backlog SHA c007d75bcf3311657a9fa674a35972071ad8b3c8)
 
