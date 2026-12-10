@@ -1,7 +1,7 @@
 # Data model: MG-1061
 
 ## ContextSide
-- available: bool; reason: "" | `song_start` | `song_end` | `empty`.
+- available: bool; reason: "" | `song_start` | `song_end` | `empty_window`.
 - window: [begin, end) ticks. chord: optional (start, duration, symbol, pitch classes).
 - nearestNote: optional Note of the regenerated track (last before a / first at or after b).
 - otherOnsets: sorted unique ticks of other tracks in the window.

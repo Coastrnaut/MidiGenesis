@@ -132,7 +132,7 @@ missing side as unavailable and reading never goes outside the song.
   the song, and MUST read only the window of one bar before the scope start and one bar after the scope end (clamped
   to the song). It contains, per side: the chord sounding at the boundary, the regenerated track's nearest note, the
   onsets of other tracks inside the window, and availability (`available`, or `unavailable` with reason `song_start`,
-  `song_end` or `empty`).
+  `song_end` or `empty_window`).
 - **FR-002 (two arms, one rule set)**: The basic arm is today's regeneration (MG-1059). The context arm MUST use the
   same strategy, seed, scope, protected notes and collision rules, and differ only by applying the context: (a) a fresh
   note that starts before a crossing pickup of the same track ends is delayed to the pickup end when at least 30 ticks
