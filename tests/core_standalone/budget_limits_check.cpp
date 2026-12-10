@@ -241,9 +241,11 @@ void shareOpenCase() {
     // Editing the profile changes its sha and closes the share again.
     auto edited = ai::parseBudgetProfile(withField("opening_balance_usd", R"("1")"));
     if (edited.ok() && led.ok()) expect(codeOf(ai::checkShareOpen(edited.value(), "reserve", led.value())) == "budget.owner_only_share", "edited profile closes");
-    for (const std::string& badLine : {std::string("not json"), openingLine("reserve", "ABC"), openingLine("Reserve", prof.sha256),
-                                       R"({"schema":"mg.share_opening/1","share":"reserve"})",
-                                       openingLine("reserve", prof.sha256).replace(openingLine("reserve", prof.sha256).find("FAKE owner quote for a test"), 27, "")}) {
+    std::string emptyQuote = openingLine("reserve", prof.sha256);
+    emptyQuote.replace(emptyQuote.find("FAKE owner quote for a test"), 27, "");
+    const std::vector<std::string> badLines = {"not json", openingLine("reserve", "ABC"), openingLine("Reserve", prof.sha256),
+                                               R"({"schema":"mg.share_opening/1","share":"reserve"})", emptyQuote};
+    for (const std::string& badLine : badLines) {
         auto r = ai::parseShareOpenings(openingLine("study", prof.sha256) + "\n" + badLine + "\n");
         expect(!r.ok() && r.error().code == "budget.profile_invalid" && r.error().message.rfind("ledger: line 2", 0) == 0,
                "malformed ledger line refused: " + badLine.substr(0, 40));

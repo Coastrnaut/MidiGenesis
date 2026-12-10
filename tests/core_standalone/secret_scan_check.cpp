@@ -82,6 +82,34 @@ int golden() {
         {"task-antenna", "task-antenna", "task-antenna"},
         {"sk-antique", "sk-antique", "sk-antique"},
         {"short sk-ant-", kAnt + "x", kAnt + "x"},
+        // MG-1031b: keys glued to a prefix (planted fakes); the prefix is kept.
+        {"glued req-ghp_", "req-" + gh('p'), "req-[secret]"},
+        {"glued token_gho_", "token_" + gh('o'), "token_[secret]"},
+        {"glued letter ghu_", "abc" + gh('u'), "abc[secret]"},
+        {"glued digit ghs_", "9" + gh('s'), "9[secret]"},
+        {"glued x-ghr_", "x-" + gh('r'), "x-[secret]"},
+        {"glued token_AKIA", "token_" + kAkia, "token_[secret]"},
+        {"glued letter AKIA", "id" + kAkia, "id[secret]"},
+        {"glued digit AKIA", "7" + kAkia, "7[secret]"},
+        {"glued id-xoxb-", "id-" + slack('b'), "id-[secret]"},
+        {"glued letter xoxa-", "slack" + slack('a'), "slack[secret]"},
+        {"glued a_xoxp-", "a_" + slack('p'), "a_[secret]"},
+        {"glued digit xoxr-", "1" + slack('r'), "1[secret]"},
+        {"glued a-xoxs-", "a-" + slack('s'), "a-[secret]"},
+        {"glued x_sk-", "x_" + kSk, "x_[secret]"},
+        {"glued req-sk-", "req-" + kSk, "req-[secret]"},
+        {"glued mid-sentence", "see req-" + gh('p') + " now", "see req-[secret] now"},
+        {"glued at text start", gh('p') + "-tail", "[secret]-tail"},
+        {"glued at text end", "x req-" + gh('p'), "x req-[secret]"},
+        {"glued in JSON string", "{\"u\":\"req-" + gh('p') + "\"}", "{\"u\":\"req-[secret]\"}"},
+        {"glued in URL query", "?token=a-" + gh('p') + "&x=1", "?token=a-[secret]&x=1"},
+        {"glued after placeholder", "[secret]req-" + gh('p'), "[secret]req-[secret]"},
+        // MG-1031b: kept words (no key): generic sk- after a letter, bodies one short of the minimum.
+        {"kept task-and-proposal", "task-and-proposal-command-name", "task-and-proposal-command-name"},
+        {"kept risk-full-and-access", "risk-full-and-access-fail-xx", "risk-full-and-access-fail-xx"},
+        {"kept ghp_ 19", "req-" + std::string("gh") + "p_" + kGhBody.substr(0, 19), "req-" + std::string("gh") + "p_" + kGhBody.substr(0, 19)},
+        {"kept AKIA 15", "id" + kAkia.substr(0, 19), "id" + kAkia.substr(0, 19)},
+        {"kept x_sk- 19", "x_" + kSk.substr(0, 22), "x_" + kSk.substr(0, 22)},
         {"bearer alone", "bearer", "bearer"},
         {"Bearerx", "Bearerx abcdefghij", "Bearerx abcdefghij"},
         {"bearer token", "Authorization: Bearer abcDEF123.xyz", "Authorization: [secret]"},
@@ -157,6 +185,12 @@ int golden() {
         for (auto& t : threads) t.join();
         mg::ai::clearSessionSecrets();
         for (int t = 0; t < 4; ++t) expectTrue("thread output equals single-thread output", ok[t] == 1);
+    }
+    // MG-1031b: one secret counted per glued key.
+    {
+        RedactionReport r3;
+        redact("req-" + gh('p') + " id-" + slack('b') + " x_" + kSk, &r3);
+        expectTrue("three glued keys count three secrets", r3.secrets == 3);
     }
     return 0;
 }
@@ -243,6 +277,12 @@ int adversarial() {
         {"api_key= repeated", repeat("api" + std::string("_key= "), kMb)},
         {"invisible run", kAnt + "a" + repeat(kZw, kMb)},
         {"file: repeated", repeat("file:/ ", kMb)},
+        // MG-1031b glued prefixes, each failing its minimum (no rescans of the same run).
+        {"_sk- repeated", repeat("_sk-", kMb)},
+        {"xoxa- repeated", repeat("xo" + std::string("xa-"), kMb)},
+        {"aghp_ repeated", repeat("agh" + std::string("p_"), kMb)},
+        {"-AKIA repeated", repeat("-AK" + std::string("IA"), kMb)},
+        {"a-xoxb- repeated", repeat("a-xo" + std::string("xb-"), kMb)},
     };
     double worst = 0;
     for (const auto& in : inputs) {

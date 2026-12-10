@@ -417,6 +417,7 @@ struct ShareConfig {
 ShareConfig g_share;
 // MG-1079b: the budget profile of this run (--budget-profile), its share files beside the key-ring ledger.
 std::optional<ai::BudgetProfile> g_profile;
+std::string g_shareRefusal;  // MG-1079b: the budget.* code of the last resolveShare refusal (the wire probe reports it)
 QString profileShareFileFor(const QString& ledger, const std::string& profileId, const std::string& share) {
     return QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString("budget-" + profileId + "-share-" + share + ".jsonl"));
 }
@@ -5138,12 +5139,14 @@ int loadBudgetProfile(const Args& a, bool quiet = false) {
     QFile f(a.get("budget-profile"));
     if (!f.open(QIODevice::ReadOnly)) {
         if (!quiet) std::fprintf(stderr, "budget.profile_invalid: file: the budget profile cannot be read; nothing was reserved or sent\n");
+        g_shareRefusal = "budget.profile_invalid";
         return 2;
     }
     const QByteArray bytes = f.readAll();
     auto p = ai::parseBudgetProfile(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
     if (!p.ok()) {
         if (!quiet) std::fprintf(stderr, "%s: %s; nothing was reserved or sent\n", p.error().code.c_str(), p.error().message.c_str());
+        g_shareRefusal = "budget.profile_invalid";
         return 2;
     }
     g_profile = std::move(p).take();
@@ -5248,6 +5251,7 @@ void stampRecords(const QString& outDir, const QDateTime& started) {
 
 int resolveShare(const Args& a) {
     g_share = ShareConfig{};
+    g_shareRefusal.clear();
     g_ring.reset();
     g_ringWire.reset();
     g_openingUsd = 0;
@@ -5326,18 +5330,21 @@ int resolveShare(const Args& a) {
         QFile pl(QDir(QFileInfo(ledger).absolutePath()).filePath(QString::fromStdString(g_profile->ledgerName)));
         if (pl.exists()) {
             if (!pl.open(QIODevice::ReadOnly)) {
+                g_shareRefusal = "budget.profile_invalid";
                 std::fprintf(stderr, "budget.profile_invalid: ledger: the profile ledger cannot be read; nothing was reserved or sent\n");
                 return 2;
             }
             const QByteArray lb = pl.readAll();
             auto o = ai::parseShareOpenings(std::string_view(lb.constData(), static_cast<std::size_t>(lb.size())));
             if (!o.ok()) {
+                g_shareRefusal = o.error().code;
                 std::fprintf(stderr, "%s: %s; nothing was reserved or sent\n", o.error().code.c_str(), o.error().message.c_str());
                 return 2;
             }
             openings = std::move(o).take();
         }
         if (const Status st = ai::checkShareOpen(*g_profile, share, openings); !st.ok()) {
+            g_shareRefusal = st.error().code;
             std::fprintf(stderr, "%s: %s\n", st.error().code.c_str(), st.error().message.c_str());
             return 2;
         }
@@ -5347,6 +5354,7 @@ int resolveShare(const Args& a) {
             for (const auto& k : rl.value().keys) {
                 if (k.removed) continue;
                 if (std::find(g_profile->keyLabels.begin(), g_profile->keyLabels.end(), k.label) == g_profile->keyLabels.end()) {
+                    g_shareRefusal = "budget.profile_key_label";
                     std::fprintf(stderr, "budget.profile_key_label: the key ring holds key '%s', which the budget profile does not list; nothing was reserved or sent\n",
                                  k.label.c_str());
                     return 2;
@@ -5730,7 +5738,7 @@ std::vector<WireProbeResult> wireProbe(const QStringList& options, int sends, Wi
         std::lock_guard<std::mutex> rl(g_runSpend.m);
         g_runSpend.reservedMicros = g_runSpend.spentMicros = 0;
     }
-    if (const int code = resolveShare(a); code != 0) return {WireProbeResult{"usage.share", 0, 0}};
+    if (const int code = resolveShare(a); code != 0) return {WireProbeResult{g_shareRefusal.empty() ? "usage.share" : g_shareRefusal, 0, 0}};
     const std::string model = a.get("model", "claude-opus-5-5").toStdString();
     const QString outDir = a.get("out");
     QDir().mkpath(outDir);

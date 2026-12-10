@@ -292,6 +292,57 @@ std::size_t thirdPartyKeyAt(std::string_view s, std::size_t k, bool ext) {
     return 0;
 }
 
+// MG-1031b: keys glued to a prefix (`req-ghp_...`, `token_AKIA...`, `id-xoxb-...`, `x_sk-...`). Second stage only, after
+// the boundary pass, so it sees only starts whose previous byte is a key character ([A-Za-z0-9_-]). GitHub, AWS and Slack
+// keys start after any such byte; a generic `sk-` key only after '-' or '_' (after a letter or digit it is a word such as
+// `task-...`: 28 repository lines, specs/1112-mg-1031b-glued-key-boundary/evidence/false-positives.md). A failed scan
+// remembers where its body ended per family, so a later start inside the same body (which would end there too and be
+// shorter) is not scanned again: linear on `xoxa-` or `_sk-` repeated.
+std::string gluedKeys(std::string_view s, int* count) {
+    Out o(s);
+    std::size_t slackSkip = 0, skSkip = 0, ghSkip = 0;
+    std::size_t p = 1;
+    while (p < s.size()) {
+        const unsigned char prev = at(s, p - 1);
+        std::size_t e = 0;
+        if (keyClass(prev)) {
+            std::size_t n = 0;
+            const unsigned char c = at(s, p);
+            if (c == 'g' && p >= ghSkip && exactAt(s, p, "gh")) {
+                const unsigned char t = at(s, p + 2);
+                if ((t == 'p' || t == 'o' || t == 'u' || t == 's' || t == 'r') && at(s, p + 3) == '_' && p + 3 < s.size()) {
+                    const std::size_t end = scanToken(s, p + 4, alnum, &n, true);
+                    if (n >= 20) e = end;
+                    else ghSkip = end;
+                }
+            } else if (c == 'A' && exactAt(s, p, "AKIA") && p + 20 <= s.size()) {
+                bool ok = true;
+                for (std::size_t i = p + 4; i < p + 20 && ok; ++i) ok = digit(at(s, i)) || (at(s, i) >= 'A' && at(s, i) <= 'Z');
+                if (ok) e = p + 20;
+            } else if (c == 'x' && p >= slackSkip && exactAt(s, p, "xox")) {
+                const unsigned char t = at(s, p + 3);
+                if ((t == 'a' || t == 'b' || t == 'p' || t == 'r' || t == 's') && at(s, p + 4) == '-' && p + 4 < s.size()) {
+                    const std::size_t end = scanToken(s, p + 5, slackClass, &n, true);
+                    if (n >= 10) e = end;
+                    else slackSkip = end;
+                }
+            } else if (c == 's' && (prev == '-' || prev == '_') && p >= skSkip && exactAt(s, p, "sk-")) {
+                const std::size_t end = scanToken(s, p + 3, keyClass, &n, true);
+                if (n >= 20) e = end;
+                else skSkip = end;
+            }
+        }
+        if (e) {
+            o.replace(p, e, kSecret);
+            ++*count;
+            p = e;
+            continue;
+        }
+        ++p;
+    }
+    return o.finish();
+}
+
 // Passes with a kept boundary character, `(^|[boundary])FORM`: at each position the text start (position 0 only)
 // is tried first, then a boundary byte followed by the form. `formAt(k)` returns the form's end or 0.
 template <class Boundary, class Form>
@@ -592,6 +643,7 @@ std::string redactPatterns(std::string_view text, RedactionReport& r) {
             const std::string_view v = t;
             t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets);
         }
+        if (ext) t = gluedKeys(t, &r.secrets);  // MG-1031b: second stage only
         t = bearer(t, &r.secrets, ext);
         return apiKeyForms(t, &r.secrets, ext);
     };
