@@ -1,131 +1,123 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: One bounded child-process runner in the platform seam
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `round8/mg-1023-1027-errors-helpers`
+**Created**: 2026-12-09
 **Status**: Draft
-
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1027 (Round 8, F08-5, group G6). Acceptance R8F08-AC04 (process result), round8-master-plan.md section 6;
+planning note F08-shared-utilities.md §2.2 AC04, §3.3 Process, §6 AC04. Depends on MG-1023 (error registry).
+WIN-tagged: implementation starts only after Sat Dec 12 23:59 EST, because it edits the evidence poller used by the
+RC1 runs; specify..analyze now. Shared-file order S9 (tools/evidence/**): MG-1023, then MG-1027 (poll), then MG-1022.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A child process can never hang the caller or exhaust its memory (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A tool that runs another program (a query, a studio call, a version-control command) needs every run to end in one
+clearly named outcome: the child exited (with its code), the time limit passed (the whole child tree was stopped), the
+child could not be started, or its output passed the size limit (the rest was discarded, nothing grew without bound).
+Today the product's command runner has no time limit and no output limit, and the bounded runners that exist are in
+the test harness (which must stay independent) and in the repository checker.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: R8F08-AC04: "typed status separates exit, timeout, parse and resource cap; no swallowed error,
+no unbounded allocation".
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: A small test child program is run in four modes (exit with code 3; sleep past the limit; print
+text that is not valid JSON; write 64 MiB to its error stream) and each run gives the expected outcome.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a child that prints "x" and exits with code 3, **When** it is run with a 30 s limit, **Then** the outcome is
+   `exited`, the code is 3, the output is "x" and nothing is marked truncated.
+2. **Given** a child that starts its own grandchild and sleeps 120 s, **When** it is run with a 2 s limit, **Then** the
+   outcome is `timeout`, no exit code is reported, and neither the child nor the grandchild is still running afterwards.
+3. **Given** a child that prints `{"a":` and exits 0, **When** its output is read as JSON through the runner's JSON
+   form, **Then** the run outcome is `exited` with code 0 and the JSON step reports a parse failure (code
+   `json.parse`) distinct from every run outcome.
+4. **Given** a child that writes 64 MiB to its error stream with a 1 MiB error limit, **When** it is run, **Then** the
+   outcome is `output_cap`, the error text kept is exactly 1 MiB, `truncated` is true, the child's exit code is still
+   reported, and the caller's memory for that run stays near the limits rather than the 64 MiB written.
+5. **Given** a program path that does not exist, **When** it is run, **Then** the outcome is `start_failed` with a
+   message naming the program, and no exception escapes.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - The evidence poller's one-shot runs use the shared runner (Priority: P2, after the paid window)
 
-[Describe this user journey in plain language]
+The evidence poller runs a few programs one-shot (a port query with a time limit; the command under test on platforms
+without connection tables; the plain exec mode) through a private child class borrowed from the repository checker. A
+maintainer needs these one-shot runs on the shared runner with the poller's recorded outputs unchanged. The watched
+run (the poller observes the running child's process id and connections) keeps its current class, because it needs the
+running child, not just the result.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: removes the poller's dependence on checker internals for batch runs; scheduled after the RC1
+runs (WIN tag).
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The poller's existing tests (exec mode, bound query, non-Windows path) give the same records.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-### User Story 3 - [Brief Title] (Priority: P3)
-
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
-
-**Acceptance Scenarios**:
-
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the poller's exec and bound-query modes, **When** their existing tests run after the move, **Then** every
+   written record (exit code, outcome, timeout handling, stdout/stderr files) is unchanged.
+2. **Given** a timed-out exec, **When** it is recorded, **Then** the exit code is null as today.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Output limit reached on standard output while standard error stays small (and the reverse): each stream has its own
+  limit; either one reaching its limit gives `output_cap`.
+- Both a time limit and an output limit are hit: the time limit wins (`timeout`), output kept up to the limits.
+- A child that closes its streams but keeps running: the limit still applies to the process, not to stream end.
+- Text to the child's standard input is written and the input is closed, so a child reading to the end does not hang.
+- Arguments with spaces, quotes or non-ASCII characters reach the child unchanged.
+- A limit of zero bytes keeps no output but still reports `output_cap` only if the child wrote something.
+- The existing command runner keeps its behaviour for its callers (no limits) unless a caller is moved explicitly.
+- A Windows start failure that printed nothing under machine load (0xC0000142) is reported as `start_failed` with that
+  code; the shared runner does not retry by itself (retry is a caller decision).
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The platform seam MUST offer one bounded runner taking a program, its arguments and options (time limit,
+  output limit and error limit in bytes, working folder, text for standard input, added environment entries) and
+  returning an outcome (`exited`, `timeout`, `start_failed`, `output_cap`), the exit code when the child exited,
+  the kept output and error text, a `truncated` flag and a message.
+- **FR-002**: On `timeout` the runner MUST stop the child and every process it started (Windows: the whole job; POSIX:
+  the whole process group) before returning.
+- **FR-003**: The runner MUST keep reading both streams to the end after a limit is reached, discarding the excess, so
+  the child is never blocked on a full pipe and the caller's memory stays bounded by the limits.
+- **FR-004**: The runner MUST never throw; every failure is an outcome with a message.
+- **FR-005**: A JSON form MUST run the child and parse its standard output, reporting a parse failure with code
+  `json.parse` (registered in MG-1023's registry if not already there) separately from the run outcome.
+- **FR-006**: The test harness runner and the checker's child class MUST stay independent: the shared runner is a
+  separate product implementation and neither is edited by this feature, except that the evidence poller's one-shot
+  runs (port query, non-Windows exec, plain exec) move to the shared runner after the paid window.
+- **FR-007**: The evidence poller's recorded outputs MUST be unchanged by the move (same JSON records, files and exit
+  codes, timeout recorded as a null exit code).
+- **FR-008**: The existing command runner MUST keep its signature and behaviour; its callers are not moved by this
+  feature.
+- **FR-009**: The tests MUST use a separate small test child program (not a shell builtin) so the four modes are the
+  same on Windows, Linux and macOS.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Run options**: time limit (seconds), output limit, error limit (bytes), working folder, standard input text,
+  environment additions.
+- **Run result**: outcome, exit code (only for `exited` and `output_cap`), output, error, truncated, message.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 5 of 5 child modes (exit 3, timeout with grandchild, malformed JSON, 64 MiB error stream, missing
+  program) give the expected outcome on the record platform.
+- **SC-002**: After the timeout case, 0 processes of the child tree remain.
+- **SC-003**: In the 64 MiB case the kept error text is exactly the limit and the caller's peak memory for the run
+  stays under 4 times the sum of the limits (checked by the test through the size of what it holds, not timing).
+- **SC-004**: The evidence poller's existing tests pass unchanged after the move (post-window).
+- **SC-005**: 0 edits to the test harness runner and the checker's child class.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Implementation of the runner itself could be done before the window, but the whole feature is implemented after
+  Dec 12 23:59 EST to keep the RC1 binaries' sources untouched in one place (WIN tag, conservative).
+- No timing measurements are taken (paid window); time limits in tests are generous (2 s limit vs 120 s sleep).
