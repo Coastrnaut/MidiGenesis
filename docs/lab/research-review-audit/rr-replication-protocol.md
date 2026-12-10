@@ -82,3 +82,14 @@ The owner answered in this research session: "yea draft the repeat studies as re
 - **No evidence lines reopened.** RR lines are not RC1 entries. They do not reopen the evidence lane or change research's verdict for deviation item 41 (Round 8 merge), and they are not quiet-window entries.
 - **One paid lane.** They share the paid lane with the MIDI lane, T1b and T2, between lines only.
 - **Money.** The research share's MIDI room falls by whatever RR spends. With a 150 cap, at least 129.49 USD stays released to the MIDI lane.
+
+## 6. Owner approval and freeze
+
+- **Owner's words** (this research session, 2026-12-10 13:46 EST): "Yes, cap 150", in answer to "Do you approve running the repeat studies with a 150 USD cap from the leftover research money?"
+- **Cap:** 150.00 USD from the research share. This text is frozen from this commit. Later changes come only by dated amendments below, never because of a result.
+- **Still before the first send:**
+  - the lead's wrapper and driver for exactly the five lines, with sha256 and no-send refusal tests, reviewed by research;
+  - the lead's confirmation that seed labels 6, 7 and 21-30 are unused by earlier A/B/C/D lines;
+  - the lead's deviation entry with the owner's words, reversing T4's release for up to 150.00 USD.
+
+## 7. Amendments
