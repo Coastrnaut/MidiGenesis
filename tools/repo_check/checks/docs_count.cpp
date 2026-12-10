@@ -383,8 +383,7 @@ int run(const Context& ctx) {
         }
     }
     info.push_back("docs-count: " + std::to_string(counted.size()) + " of max " + std::to_string(maxDocs));
-    for (const auto& l : info) std::cout << l << "
-";
+    for (const auto& l : info) std::cout << l << "\n";
     return rep.finish();
 }
 
