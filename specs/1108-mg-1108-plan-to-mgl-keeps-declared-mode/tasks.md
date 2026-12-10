@@ -22,7 +22,7 @@
 
 **Independent test**: `test_math` slot `ambienceKeepsMode`.
 
-- [ ] T005 [US2] Add slot `ambienceKeepsMode` to tests/unit/test_math.cpp: (1) D minor, no chords, 64 bars: no F# note and swell thirds are F; (2) C major, no chords: notes equal the old 0/7/16 rule, computed in the test from the same seed; (3) D minor with a D major chord: swell third F#; (4) D power chord (root and fifth only) in a scale without a third above D (for example a user scale {0, 2, 5, 7, 9}): swells have root and fifth only
+- [ ] T005 [US2] Add slot `ambienceKeepsMode` to tests/unit/test_math.cpp: (1) D minor, no chords, 64 bars: no F# note and swell thirds are F; (2) C major, no chords: notes equal the old 0/7/16 rule, computed in the test from the same seed; (3) D minor with a D major chord: swell third F#; (4) a `D5` power chord (pitch classes D and A) in key D `in_sen` (built-in scale {0, 1, 5, 7, 10}, no third above D): swells have root and fifth only; (5) key D `blues` without chords: swell third F (the scale's minor third)
 - [ ] T006 [US2] Use the T002 helper in the swell loop of `generateAmbience` (src/generators/math_engines.cpp): intervals {0, 7} plus 12 + third when present; keep RNG order, velocities, register checks and note order
 
 ## Phase 5: Polish and cross-cutting
