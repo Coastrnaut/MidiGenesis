@@ -114,13 +114,17 @@ A script or agent runs the adherence check and asks for the located findings too
 
 ### Edge Cases
 
-- A dangling note whose position cannot be matched to exactly one closed note: the finding is located at the track
-  and tick from the import report with no note id, still hard.
+- A dangling note whose position cannot be matched to exactly one closed note: the finding is reported song-wide at
+  the warning tick with `smf_track`, with no track and no note id, still hard (as FR-001; research rulings 2026-12-10
+  section 21, a7 D1: the import splits one SMF track into one composition track per channel and the import report has
+  no SMF-to-composition map).
 - No import report (song not imported from a MIDI file): the hanging-note check reports one `note.hanging` finding
   with status `not_estimable` and no location, never a silent skip.
 - One pitched track only: no register clash.
 - Brief absent: only the inspector checks of stories 1 and 3 run; no brief-based finding.
-- `--findings` given twice: usage error (exit 2) as other repeated options.
+- `--findings` given twice: usage error (exit 2). (Research rulings 2026-12-10 section 21, a7 D2: the earlier "as
+  other repeated options" was false; a repeated `--brief` or `--prompt` is accepted and the last one wins. Refusing
+  those too would change CLI exit codes and is a backlog item under a new id, not this feature.)
 
 ## Requirements *(mandatory)*
 
