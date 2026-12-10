@@ -1,7 +1,7 @@
 # Data model: MG-1060
 
 ## ProposalSet
-- members: ordered list of (id: ProposalId 1.., proposal: ScopedProposal, state).
+- members: ordered list of (id: ProposalId 1.., proposal: ScopedProposal, seed: uint64 given to add, state).
 - state: `pending` -> `rejected` (reject, rejectAll) | `accepted` (accept) ; on accept every other `pending` -> `stale`.
 - Invariants: at most one `accepted`; `rejected`, `stale`, `accepted` are final.
 

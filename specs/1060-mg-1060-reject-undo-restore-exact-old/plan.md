@@ -58,9 +58,8 @@ tests/regen_scope.cmake                        # registration (file created by M
    `rejectAll() -> count`, `get(id)`; `markAccepted(id)` sets accepted and every other pending member `stale`
    (state name `stale`; acceptance of a stale or rejected member refused before any service call with
    `ws.service.stale` / `regen.proposal_rejected`). Pure value class, no IO.
-2. **Audition**: preview is `DocumentBridge` free: the test "previews" by reading `get(id).result` (and, for the
-   cancel case, `EditAutosave::beginPreview/cancelPreview` is not needed since the core preview never writes; the
-   assertion is that the store's version count and head are unchanged).
+2. **Audition**: preview is reading `get(id).result`; nothing is written, so the check is that the store's version
+   count, head and undo availability are unchanged.
 3. **Accept**: `ws::acceptFromSet(service, set, id, branch, actor)` → `acceptScopedProposal` then `markAccepted`.
 4. **Undo/redo**: `DocumentBridge::attach(service).undo()` / `.redo()`; checks read `revisionMetadata(head).target`
    and `history(branch, 3)` for the lineage A, B, undo-of-B.
