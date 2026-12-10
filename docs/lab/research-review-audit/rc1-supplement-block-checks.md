@@ -88,12 +88,12 @@ that rule, so it is a STOP at E2. The second A-high line replays the first 6 cel
 | K11 | Run records | The sha256 of each result.json, wire log, checkpoint and index.csv that research computes equals the value the lead logs. |
 | K12 | Fresh, no resend | Each checkpoint and `--work` folder did not exist before its line (except the second A-high line's shared checkpoint). No cell or brief appears twice. Nothing was resent. |
 | K13 | Time stops | Every bench line started before Sat 2026-12-12 22:00 EST. Every aisong brief started before 22:30 EST. No dispatch after 23:59 EST. |
-| K14 | Quiet windows | No line of the block, and no dispatch, falls inside a logged quiet window for E46, E41 or E49. The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". |
+| K14 | Quiet windows | No line of the block, and no dispatch, falls inside the logged quiet window (E06, E29, E41, E46, E49; E29 confirmed back in by the PM 2026-12-09 after deviation item 42). The five quiet entries ran in a hand-over gap with no paid line in flight, after research's "research quiet". |
 | K15 | Research stayed blind | Research ran only the section 5 commands. It opened no .mid, .mgl, plan, song, adherence, metric or rank file, and read only the path and sha256 columns of index.csv. |
 
 Order note (2026-12-09, owner via PM). New paid-lane order: RP-031 stage 2, then R-1..R-6 back to back with no MIDI
 block between them, then the quiet window (E06, E29, E41, E46, E49 in one gap with no paid line in flight), then MIDI
-M0-M5, leftover and reserve. The 35 non-quiet offline entries run beside the evidence lane. This replaces the
+M0-M5, leftover and reserve. The 35 non-quiet offline entries run beside the evidence lane (count as of 2026-12-09: 35 non-quiet, of which the 11 corpus entries ran only after deviation item 42). This replaces the
 interleaved order in K08 and the "M-k" steps in section 7 and T3: after R-k the next block is R-k+1, and after R-6
 the quiet window. K08 checks this order. A deviation row for it is proposed to the owner, not yet on main.
 Applied on 2026-12-09 to K08, section 7 (new steps 7.0 and the PASS and STOP messages) and templates T1 to T5; T6
