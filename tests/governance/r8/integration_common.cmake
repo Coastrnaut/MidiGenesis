@@ -108,7 +108,7 @@ function(_ir_review_file path)
 endfunction()
 # _ir_state(repo out): refs, HEAD, index and work tree state
 function(_ir_state repo out)
-    _ir_git("${repo}" for-each-ref --format=%(refname)%20%(objectname))
+    _ir_git("${repo}" for-each-ref "--format=%(refname) %(objectname)")
     set(s "${git_out}")
     _ir_git("${repo}" rev-parse HEAD)
     string(APPEND s "\nHEAD ${git_out}")
