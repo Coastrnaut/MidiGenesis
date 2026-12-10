@@ -147,3 +147,23 @@ Nothing else changes: arms, cells, order, estimand, interval, decision rules and
 - **Still to record before the first T2 send:**
   - the optimised build's sha256, with its test record showing both defaults byte-identical;
   - the lead's deviation entry.
+
+**A4 (2026-12-10, research, before any T2 send): the session output-token total, the build and the failure definition.**
+
+- **Build.** chore/reserve-share-midi 854a9d5ec (base 102204dcb); binaries in MidiGenesis-out `reserve-build/854a9d5ec/release`, 35 files, manifest sha256 86189d24…505f5f; mg_qt_tests.exe sha256 8c846ad338bef9502859687187f3ccd2056cf7e3396b7a2803d76a287809dc23; label "unfrozen build 854a9d5ec, MIDI lane".
+  - **Defaults:** the lead reports that the default flags are byte-identical to explicit 400/4 (request hashes and final score hash, core and Qt).
+  - **Before the first send,** the test logs are copied into the out repo and their path and sha256 are added here.
+  - **Unchanged:** the lead composer's 1024 and the critic's 800. The melody hooks request stays at 600 unless the role cap exceeds 600; at 1500 it follows the role cap. This applies equally to both 1500 cells and is reported.
+- **The co-factor.** Every aisong session has a fixed output-token total of 8192 (`outputTokensPerSession`). At 1500 it can run out after about 5 long answers. Later roles then get a smaller cap, are truncated, or are refused unsent (`budget.tokens`). Left as it is, the 1500 cells would partly measure session starvation. Worse, the frozen primary outcome would not count those refusals.
+- **Failure definition (applies in every case below).** A role loop also counts as failed when its request is refused unsent for `budget.tokens`, or when its granted output cap is below the cell's role cap because the session total ran low. `budget.tokens` refusals and reduced caps are logged per song and reported per cell.
+- **A4-b (if the owner approves the build change):** `--session-output-tokens`, default 8192, byte-identical when absent.
+  - All four cells run with the same session total of **32768**, so the only factors are role cap and turns.
+  - Check: at 32768, `budget.tokens` refusals and reduced caps should be 0 in the 400 cells. If any appear in any cell, the report states their count per cell.
+  - The 400 cells then differ from the product default only in the session total; the report says so.
+  - The new build's sha256 and its byte-identical-defaults record replace the build line above before the first send.
+- **A4-a (if the owner does not approve the build change):** run the build as it is, with the session total 8192 in all cells.
+  - Under the widened failure definition, the 1500 cells answer a narrower question: "longer role answers within the product's current session budget".
+  - The report names the session total as a co-factor and gives `budget.tokens` refusals and reduced caps per cell.
+  - The decision rules stay as frozen.
+- **Not chosen:** (c), lowering 1500 to 800. That changes the question, and 800 is still about 2x the cap that cut 70 of 491 role tool calls mid-write.
+- **Wrapper.** The T2 wrapper accepts only `--role-max-tokens` 400 or 1500 and `--role-tool-turns` 4 or 8 on the reserve pair, plus `--session-output-tokens` exactly 32768 under A4-b. Every song must match its t2-order.txt row.
