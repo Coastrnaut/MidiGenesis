@@ -52,3 +52,24 @@ Only process fields were read: arm, prompt, seed, status, error, repairs, reques
 - 5 of 60 tools cells still stopped at the limit. The frozen rule asks for at most 3, so the limit is still binding.
 - None of this is evidence: one exploratory study, one model, one effort level (medium), one corpus of 30 prompts.
 - The frozen verdict stands as written. The size of the acceptance gain is reported beside it and does not replace it.
+
+## Follow-up: backlog item for a configurable tool-iteration limit (owner "Yes, add it", relayed by the PM 2026-12-10)
+
+- **What exists at 3190b5597.** The bench already accepts `--tool-iterations`: default 6 (tests/tools/real_validation.cpp:2262), any value 1..32 (src/evolution/comparative_benchmark.cpp:421). The backlog item therefore does two things:
+  1. It narrows the bench and lab surface to a pre-set value set.
+  2. It names that setting in the run record (`tool_iterations` is already written at :2307 and :2434).
+
+  It does not change the in-app role loops. Those have their own turn limit (default 4, range 2..8), which T2 studies.
+- **Value set: {6, 9, 12}.**
+  - 6 is the default and the T1 value.
+  - 9 and 12 are 1.5x and 2x. 12 also stays well inside the current 1..32 validation.
+  - The dry-run worst case grows linearly, as requests = (1 + repairs) x iterations (:2285). At 12 the tools arm's W is about twice that at 6. Actual cost grows only for cells that would otherwise hit the limit.
+- **Study that could justify a default change (T1b):**
+  - **Design:** the frozen T1 design, paired tools@6 vs tools@12 on the same 30 prompts, with new seeds (4 and 5) so T1's seeds are not reused.
+  - **Effort:** medium, plus a high-effort replicate of at least 30 pairs, because T1 covered medium only.
+  - **Change the default to 12 only if all three hold:**
+    - (a) loop_limit at 12 is at most 3 of 60;
+    - (b) acceptance at 12 minus at 6 has a point estimate >= 0 and a 90% paired Newcombe lower bound > -0.05;
+    - (c) USD per accepted plan at 12 is <= 1.25 x that at 6.
+  - **9** is chosen only if 12 fails (c) and 9 meets (a)-(c).
+  - The study needs an owner cap. As an exploratory study it informs a default; it is not evidence for the paper.
