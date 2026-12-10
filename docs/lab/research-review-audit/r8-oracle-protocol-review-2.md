@@ -89,3 +89,17 @@ The conditions:
   - the three minors in section 1 are needed;
   - S3 stays open, with research supplying the anchors (section 3) before the 400 USD study.
 - **No re-review needed for the S5 section.** If its rows are built from the two headers with a reason each, research checks the list at the next gate record.
+
+## 6. Addendum (2026-12-10): S5 closure check at 6000b4aa0
+
+- **Method.** I listed every function declared in `experiment_stats.h` and `paired_stats.h` at 6000b4aa0 (a declaration scan) and checked each name against the new "Not in the oracle (research second review S5)" table. **All declared names appear**, each with a covering oracle method or a reason. S5 is **closed**.
+- **Coverage of the 400 USD study's three estimates:**
+  - **Paired Newcombe** (`pairedRiskDifference`): covered by `newcombe_paired_score`.
+  - **BCa and the percentile fallback below 20:** named as not in the oracle until MG-1048's `bca_ci` lands.
+  - **HL interval:** correctly separated. `hlExactInterval` (exact interval, default level 0.90, experiment_stats.h:167) is not covered, and `hodges_lehmann_ci` is the normal-approximation interval at 0.95.
+- **One item for the study's readiness, not for the oracle.** The study text uses the Wilcoxon-inverted interval with ranks from the normal approximation, at 95% (study400:104-106). That matches the oracle's `hodges_lehmann_ci`, but no product function is named for it.
+  - Before the study, its analysis must name the product function it calls for the HL interval, and its level.
+  - If that is `hlExactInterval`, the text (normal approximation, 95%) and the code (exact, 0.90 default) disagree, and the interval has no oracle.
+  - **Fix, by the study's amendment:** either use `hlExactInterval` at level 0.95 and add an exact HL interval to the oracle, or state the normal-approximation interval and the product function that computes it.
+  - This goes on the study400 readiness list (`study400-readiness.md`) as a check before the funding decision.
+- **Still open:** S3 (published anchors; research supplies them before the study). The other items are closed.
