@@ -14,6 +14,7 @@
 #include <string>
 #include <string_view>
 
+#include "midigenesis/core/hash.h"
 #include "midigenesis/core/json.h"
 #include "midigenesis/core/result.h"
 #include "midigenesis/core/score.h"
@@ -149,8 +150,9 @@ Result<std::optional<WorkspaceId>> projectIdOf(const Composition& c);
 template <>
 struct std::hash<mg::ws::Uuid> {
     std::size_t operator()(const mg::ws::Uuid& u) const noexcept {
-        std::uint64_t h = 1469598103934665603ULL;  // FNV-1a over the 16 bytes
-        for (auto b : u.bytes) h = (h ^ b) * 1099511628211ULL;
+        // FNV-1a over the 16 bytes (MG-1026: shared helper, project basis)
+        const std::uint64_t h = mg::fnv1a64Update(
+            mg::kMgFnvBasis, std::string_view(reinterpret_cast<const char*>(u.bytes.data()), u.bytes.size()));
         return static_cast<std::size_t>(h);
     }
 };

@@ -17,6 +17,8 @@
 #include <system_error>
 #include <vector>
 
+#include "midigenesis/core/result.h"
+
 #if defined(_WIN32)
 #define MG_PLATFORM_WINDOWS 1
 #else
@@ -91,6 +93,30 @@ std::filesystem::path noFollowOpenPath(const std::filesystem::path& path, std::s
 // is writable by this process and the sidecar is not; returns the sidecars changed (empty when nothing was needed or
 // possible). Windows: nothing, returns empty (no mode bits; the read-only attribute is not copied to sidecars).
 std::vector<std::filesystem::path> restoreSqliteSidecarWriteAccess(const std::filesystem::path& database);
+
+// ---- atomic save and bounded read (MG-1025) ----------------------------------------------------------------------
+// One durable atomic writer. saveAtomic writes `bytes` to a new temporary file `.<target name>.<pid>-<counter>.tmp` in
+// the target's folder, flushes it to the device (Windows: FlushFileBuffers on the handle; POSIX: fsync), optionally
+// copies the old target to `<target>.bak` (overwriting an older one; nothing when the target does not exist), then
+// replaces the target (Windows: MoveFileExW REPLACE_EXISTING | WRITE_THROUGH; POSIX: rename, then fsync of the
+// folder). On every failure the temporary file is removed and the old target is left as it was. Codes: io.open (the
+// temporary file cannot be created), io.write (write or flush failed), io.backup, io.rename (replace failed; POSIX also
+// when the folder flush fails after the replace, message "replaced, but the folder could not be flushed: <path>").
+// Messages name the path; a system message, if any, follows ": ". Never throws.
+enum class SaveStep { None, Create, Write, Flush, Backup, Replace };
+struct SaveOptions {
+    bool keepBackup = false;
+    // Test switches only (no product caller sets them): fail at this step as if the system call had failed, or block
+    // forever just before the replace (the kill test's child).
+    SaveStep failAt = SaveStep::None;
+    bool pauseBeforeReplace = false;
+};
+mg::Status saveAtomic(const std::filesystem::path& target, std::string_view bytes, const SaveOptions& options = {});
+
+// Reads a whole regular file of at most maxBytes. io.not_found (missing, not a regular file or size unknown),
+// io.too_large (no content read), io.open, io.read (short read). An empty file is an empty success; a failure is never
+// returned as "".
+mg::Result<std::string> readLimited(const std::filesystem::path& path, std::size_t maxBytes);
 
 // ---- process start -------------------------------------------------------------------------------------------------
 // Quotes one argument for the platform shell the C runtime pipe uses; nullopt when that cannot be done safely

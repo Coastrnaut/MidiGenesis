@@ -20,7 +20,7 @@
 namespace mg::repo_check {
 namespace {
 
-const char* kIa = "docs/lab/engineering/rounds/round4/ux/ia-catalogue.json";
+const char* kIa = "resources/ux/ia-catalogue.json";
 const char* kMcp = "tests/fixtures/mcp/interop/tools.catalog.txt";
 const char* kExperiments = "docs/lab/round6/experiments-r6.md";
 const char* kMap = "tests/cli/studio/audit/coverage-map.json";

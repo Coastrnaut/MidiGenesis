@@ -16,16 +16,27 @@
 #include <string_view>
 #include <vector>
 
+#include "midigenesis/core/exit_codes.h"
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/result.h"
 
 namespace mg::repo_check {
 
 namespace fs = std::filesystem;
 
-// Exit codes of every subcommand.
+// Exit codes of every subcommand. A separate table from the canonical one (MG-1023): CTest relies on 1 = defects
+// found, so the checker does not use the canonical 1 = internal.
 inline constexpr int kExitOk = 0;
 inline constexpr int kExitDefects = 1;
 inline constexpr int kExitError = 2;
+static_assert(mg::exitcode::kRepoCheckTable[0].code == kExitOk && mg::exitcode::kRepoCheckTable[0].key == "ok" &&
+              mg::exitcode::kRepoCheckTable[1].code == kExitDefects &&
+              mg::exitcode::kRepoCheckTable[1].key == "defects" &&
+              mg::exitcode::kRepoCheckTable[2].code == kExitError && mg::exitcode::kRepoCheckTable[2].key == "error");
+
+// MG-1023: the one mapping of a helper error (mg::err registry) to this tool's exit code: always kExitError, never a
+// defect verdict and never success.
+inline int exitForHelperError(const mg::Error&) { return kExitError; }
 
 // Owner 2026-12-05: gate and run evidence under .autonomy/evidence/ is local only (gitignored, not in git). A recorded
 // path there whose file is absent from this checkout (fresh clone, CI) is not a defect; checks verify such files only
