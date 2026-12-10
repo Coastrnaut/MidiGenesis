@@ -18,6 +18,28 @@ F27-speed-first-build-ci-tiers.md §2 (build graph facts), §4 P6, §7, §9 on r
 MG-1013 (S5 after MG-1012, S6 first). Predecessor MG-1006 (dependency graph, `mg_repo_check dep-graph`) is done (lead,
 2026-12-09) and merged into this branch.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Where do the new checks run? → A: build.core_only (configure level), build.oracle_warnings and
+  build.incremental_graph are registered in tests/build.cmake for every preset that builds tests; the core-only
+  full-build mode is not registered by default (manual, later the extended tier of MG-1014).
+- Q: How is "Python absent" produced without touching the machine's Python? → A: configure with
+  `-DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON` and no Python3_EXECUTABLE; PATH and
+  installed Pythons are not changed.
+- Q: How is the documentation tree made absent? → A: the check copies the source inputs a core configure needs
+  (top-level CMakeLists.txt and CMakePresets.json, cmake/, include/, src/, tools/, plugins/, tests/oracles/) into its
+  work directory, without docs/, and configures that copy; the real tree is never renamed or edited.
+- Q: Which warning set do oracles get, and what if an oracle source already warns? → A: the product's warning level
+  and warnings-as-errors setting through a warning-only helper shared with mg_apply_flags (no product link, include
+  or define); an existing oracle warning is fixed in the oracle source, never silenced with a new suppression.
+- Q: What does the incremental check compare? → A: Ninja dry-run plans (`ninja -n` output lines naming outputs) on the
+  planted project, compared to hand-written expected output sets; the dependency-graph query uses the build's
+  compile_commands.json and the `dep-graph --changed` verdict; no timing is taken (timing is R8F28-AC02, MG-1008).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Governance and evidence tools without the test tree (Priority: P1)
@@ -185,6 +207,8 @@ check; the clean files pass.
   real tree must pass.
 - **FR-011**: No test, script or check of this feature reads out/r6-evidence, out/r6-holdout, the freeze worktree or the
   bin-root; planted projects live under the test's work directory.
+- **FR-005c**: Python absence MUST be produced by disabling the Python package lookup at configure time; the source
+  copy for the docs-absent run MUST contain only the inputs named in the Clarifications.
 - **FR-012**: Evidence: the feature report lists the configure/build logs of the core-only check (both binary dirs),
   the oracle-warning and incremental-graph logs, the FP planted-tree log and the targeted test results.
 
