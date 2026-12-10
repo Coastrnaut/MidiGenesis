@@ -2,15 +2,15 @@
 
 # MidiGenesis RC1: technical report (companion to the internal RC1 report)
 
-**Status.** Draft pending the REV-16 split. Internal RC1 exploratory research: not submitted, not peer reviewed (every
-review was a simulated, AI-assisted pass), one team, one Windows host, no human participants and no listening.
-Everything from runs is exploratory and descriptive. This report is the companion to `manuscript.md` (the internal RC1
-report) and holds the full related work, system details, design rationale, post-pin changes, method and results detail,
-blocked arms, threats, limitations and claims in full, the simulated review record, reproducibility detail and
-verification notes. It was assembled from `manuscript.md` (sha256
-`bc702df7e3158e926ffe9c95874e3d4c8c15f6a93f12a8a27a274dd6d32bb6e4`) by the REV-16 split map
-(`docs/lab/research-review-audit/rev16-split-map.md`). Until the split commit, the same text also stands in
-`manuscript.md`, which is the authoritative copy.
+**Status.** Companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. Internal RC1 exploratory
+research: not submitted, not peer reviewed (every review was a simulated, AI-assisted pass), one team, one Windows
+host, no human participants and no listening. Everything from runs is exploratory and descriptive. The split moved the
+detail out of the manuscript into this report, which now holds it: the full related work, system details, design
+rationale, post-pin changes, method and results detail, blocked arms, threats, limitations and claims in full, the
+simulated review record, reproducibility detail and verification notes. This report is the only copy of that moved
+text. It was assembled by the REV-16 split map (`docs/lab/research-review-audit/rev16-split-map.md`) from the
+manuscript at commit 51932a979, carries the fix-pass edits of commit 738e97a45, and the split commit febaab8dd removed
+the moved text from `manuscript.md`.
 
 **Numbering.** Unprefixed section and table numbers refer to this report; its tables carry a T prefix (Tables T1-T11).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
@@ -98,7 +98,7 @@ replayable engines, not the plan-plus-engines idea. Relative to the Strudel and 
 that the plan level leaves the notes to generative engines. A direct-notes path also exists in the product, but this
 paper does not compare the two (manuscript Section 10.1).
 
-<!-- from manuscript.md HEAD lines 128-162 (old manuscript Section 2.1); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.1 What the language model writes"; overlaps the text above until the content merge -->
 
 **Notes directly.** ComposerX (Deng et al. 2024) and CoComposer (Xing, Plaat and van Stein 2025) have role agents
 write ABC notation; ChatMusician (Yuan et al. 2024) is a fine-tuned 7B model that writes ABC; Libretto (Xu 2026)
@@ -155,7 +155,7 @@ part-by-part tools (Wu, Terry and Cai 2022; Louie et al. 2020), but automated at
 14.2% of failure logs (Zhang et al. 2025), so we conceded this reason. MidiGenesis has 20 role profiles, but only 9
 run in its AI song flow, and we did not test roles against a single agent (manuscript Section 10.1).
 
-<!-- from manuscript.md HEAD lines 164-174 (old manuscript Section 2.2); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.2 Roles and multiple agents"; overlaps the text above until the content merge -->
 
 Evidence on role agents is mixed. In CoComposer's comparison a single GPT-4o agent scored above ComposerX on an
 automatic audio-aesthetics predictor (Xing, Plaat and van Stein 2025). At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).
@@ -186,7 +186,7 @@ have no false-refusal or completion measure (manuscript Section 8). SeraEdit's p
 persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair
 loop has a related guard: a repair is accepted only if every previously satisfied obligation stays satisfied.
 
-<!-- from manuscript.md HEAD lines 176-193 (old manuscript Section 2.3); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.3 Edits, transactions and safety" (with its co-creation paragraph); overlaps the text above until the content merge -->
 
 IteraSong commits edits as revisions and reports 40 of 40 safe rejections; it describes no locks or stale check.
 SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch, and it protects declared scopes per
@@ -222,7 +222,7 @@ SeraEdit reports constructed-error
 detection, false refusals and a same-reviewer task review. IteraSong reports functional task success and no perceptual
 evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and MusicAgent report no evaluation.
 
-<!-- from manuscript.md HEAD lines 195-200 (old manuscript Section 2.4); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.4 Objective evaluation"; overlaps the text above until the content merge -->
 
 Seven of the sixteen systems report listening tests or expert ratings; several add objective measures, and StruSpec validates its own
 checker. None of the sixteen reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such
@@ -236,7 +236,7 @@ Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. 
 supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment. Most systems release code, though several repositories have no licence file. MidiGenesis is
 offline by default by design and in repository tests (no traffic was captured), can use a local Qwen model through LM Studio on the loopback interface, and is MIT-licensed.
 
-<!-- from manuscript.md HEAD lines 202-205 (old manuscript Section 2.5); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.5 Local models"; overlaps the text above until the content merge -->
 
 Several compared systems use open or local models, others hosted ones (Table T1). MidiGenesis is offline by default by design and in repository tests (no traffic was captured, manuscript Section 3.4)
 and can use a local Qwen model on the loopback interface.
@@ -261,7 +261,7 @@ above, is narrow: a general-purpose LLM is the intended author of a plan in a sc
 seeded engines that the LLM does not control note by note, and the realisation can be replayed. We have not yet
 compared MGL with specific pre-LLM composition languages; that comparison needs a verified reading of those works.
 
-<!-- from manuscript.md HEAD lines 207-221 (old manuscript Section 2.6 prose); overlaps the text above until the content merge -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.6 Pre-LLM composition formalisms" (prose only); overlaps the text above until the content merge -->
 
 Composition knowledge has long been formalised as rules and constraints over musical symbols, and systems have imposed
 cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see
@@ -1266,7 +1266,7 @@ stated conclusion even when it was wrong and failed more often as the reasoning 
 let failures like these be classified coarsely by inspection, although automated attribution to a specific step is
 still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this tests whether tools help.
 
-<!-- from manuscript.md HEAD lines 1292-1311 (old Appendix B, Exploratory provider-run counts) -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->
 
 **Table T10.** Counts behind the failure modes of manuscript Section 5.11. Each cell is one configuration, mostly one run; cells
 differ in model, settings, prompt version and build, so no row may be compared with another.
@@ -1485,10 +1485,10 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
   training data, and reference and licence labels are user declarations checked only for form. The app version is
   stored per workspace, not per revision.
 
-<!-- from manuscript.md HEAD line 1005 (second sentence) to 1038 (evidence notes behind the old manuscript Section 9 claims list) -->
+<!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "9. Claims not made": the evidence notes behind its claims list, from the second sentence of the paragraph after the list -->
 
 The notes below give the evidence behind some of
-these items; they are kept from the earlier text of this section.
+these items; they are kept from the pre-split manuscript's "9. Claims not made" (commit 738e97a45).
 
 - **No better music, quality, coherence or creativity,** absolutely or against any system in manuscript Table 1.
 - **Not that a plan language beats direct LLM notes.** The direct-notes arm is blocked, and X8 compares plans only with
