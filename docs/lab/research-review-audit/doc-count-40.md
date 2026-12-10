@@ -138,3 +138,10 @@ Other readings, for scale:
 3. Take reading 2 and keep the READMEs. The target is missed at 75 unless the cap changes.
 4. Lower the research share. With overrides on decisions 2 C and 3 C, research is 12, and the packet case falls by 5
    under either reading. This needs the owner's words against the never-delete rule.
+
+## Owner decision (2026-12-09 evening, PM session, verbatim: "Also count tool READMEs")
+
+This is option 2. The test, script and example READMEs count toward the under-40 target, folded into one engineering
+testing volume. That lands at about 32. Excluded: specs/, test fixtures and tool config (.claude, .specify). The
+Round 8 plan's "12-14 total" is replaced by the hard cap of 39. The PM routes this to the lead for the docs feature
+that owns the cut.
