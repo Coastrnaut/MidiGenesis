@@ -18,3 +18,10 @@ matched every CMakeLists.txt in the tree, so the check walked build/ and out/ ag
 a build file a parallel test was rewriting. Fixed: the root CMakeLists.txt is added on its own (no recursive glob).
 ## Run 3: governance.r8_source_paths(+selftest) after the fix
 governance.r8_source_paths: Passed (4.66 s); governance.r8_source_paths_selftest: Passed. Remaining failures are only the expected EBR-007 and the three integ items logged by the lead.
+
+## Lead follow-up (2026-12-10): pruning walk and guard
+source_paths.cmake now walks the tree once with pruning (no GLOB_RECURSE): it never descends into a symlink or an
+excluded name (MG-1053 rule: .git .claude build node_modules r6-holdout*, ASCII case-insensitive, and out at the root).
+Self-test case 5 plants stale references in out/, out/r6-holdout, build/, tests/build, .claude/worktrees, node_modules,
+.git, r6-holdout, tests/r6-holdout-copy, tests/R6-HOLDOUT and Build/ (none seen) and in a nested tests/out (seen).
+governance.r8_source_paths: Passed (OK 73 references, 21 allowed); governance.r8_source_paths_selftest: OK (5 cases).

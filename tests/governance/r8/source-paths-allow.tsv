@@ -14,3 +14,5 @@ tests/repo_check/parity/mg-866-seal.json	src/ai/adherence.cpp	parity record of t
 tools/repo_check/checks/holdout_sealed.cpp	src/analysis/x.cpp	planted batch-rule case of the holdout_sealed self-test
 tools/repo_check/checks/holdout_sealed.cpp	src/ai/adherence.cpp	planted batch-rule case of the holdout_sealed self-test
 tools/repo_check/checks/threat_model.cpp	src/ai/net.cpp	planted raw-socket file of the threat_model self-test
+tests/governance/r8/source_paths.cmake	src/midi/planted_excluded.cpp	self-test case 5 (guard: planted in excluded folders)
+tests/governance/r8/source_paths.cmake	src/midi/planted_nested_out.cpp	self-test case 5 (nested tests/out is scanned)
