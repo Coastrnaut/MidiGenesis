@@ -97,6 +97,9 @@ census and map rows of both files are unchanged; the open items are recorded.
   same input, mapped one to one (assertion map in evidence).
 - **FR-002**: Migration versions and their sha256 values, the table set, the application id and the durability payload
   keys MUST be hand-written constants in the oracle; the oracle MUST NOT read src/workspace at run time.
+- **FR-008**: The Python check of old line 72 (product migration files equal its own DDL list) MUST map to a check that
+  the pinned list is versions 1..10 without gaps; drift between src/workspace/schema and the pins is caught by WSO-080
+  (the rows the product recorded differ from the pins) and WSO-074 (user_version differs from the highest pin).
 - **FR-003**: The oracle's build entry MUST declare its include and link allow-list (Qt Core, Qt Sql, test support) and no
   workspace header or library (governance.r7_test_oracle_allowlist).
 - **FR-004**: A planted mode MUST copy the written workspace and (i) change one recorded migration hash, (ii) overwrite
