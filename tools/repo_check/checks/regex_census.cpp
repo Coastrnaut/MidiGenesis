@@ -601,11 +601,13 @@ std::vector<std::string> rowsOf(const std::string& tsv, const std::string& file)
 }
 
 std::string cellAt(const std::string& row, int n) {
-    std::stringstream ss(row);
-    std::string c;
-    for (int i = 0; i <= n; ++i)
-        if (!std::getline(ss, c, '\t')) return "<absent>";
-    return c;
+    std::size_t start = 0;
+    for (int i = 0; i < n; ++i) {
+        const auto tab = row.find('\t', start);
+        if (tab == std::string::npos) return "<absent>";
+        start = tab + 1;
+    }
+    return row.substr(start, row.find('\t', start) == std::string::npos ? std::string::npos : row.find('\t', start) - start);
 }
 
 std::string rowAtLine(const std::vector<std::string>& rows, const std::string& line) {

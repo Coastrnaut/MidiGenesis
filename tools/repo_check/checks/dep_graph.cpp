@@ -379,11 +379,15 @@ int run(const Context& ctx) {
                 objects.insert(g.units[i].output);
                 targets.insert(g.units[i].target);
             }
+            std::vector<std::string> product;
             for (const auto& t : targets) {
                 const auto names = testsOfTarget(t);
-                if (names.empty()) why = "product target " + t;
+                if (names.empty()) product.push_back(t);
                 myTests.insert(names.begin(), names.end());
             }
+            if (!product.empty())
+                why = "product target " + product.front() +
+                      (product.size() > 1 ? " and " + std::to_string(product.size() - 1) + " more" : "");
         } else {
             bool unresolved = false;
             for (const auto& name : g.unresolvedNames)
@@ -399,7 +403,10 @@ int run(const Context& ctx) {
         if (!why.empty()) reasons.insert(why + " (" + p + ")");
         tests.insert(myTests.begin(), myTests.end());
         std::string tl;
-        for (const auto& t : targets) tl += (tl.empty() ? "" : ",") + t;
+        std::size_t shown = 0;
+        for (const auto& t : targets)
+            if (shown++ < 8) tl += (tl.empty() ? "" : ",") + t;
+        if (targets.size() > 8) tl += ",+" + std::to_string(targets.size() - 8);
         query.push_back("changed " + p + ": units=" + std::to_string(hit.size()) + " targets=" + (tl.empty() ? "-" : tl) +
                         " tests=" + std::to_string(myTests.size()) + (why.empty() ? "" : " full-gate: " + why));
     }
