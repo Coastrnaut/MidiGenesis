@@ -61,3 +61,7 @@ MVP: US1 for the three "oracle now" methods plus their parity rows; then the eff
   r8_loc_census (known list of the brief) and governance.r6_pin_manifest (contract manifest count 69 -> 98: fixed by
   `cmake -DCLASS=pins -P cmake/goldens_update.cmake`, tests/fixtures/pins-manifest.json count 98). Rerun after the fix:
   r6_pin_manifest, r8_stats_oracle_coverage and its self-test 3/3 pass (a short direct ctest run, outside the token).
+
+## Phase 7: Convergence
+
+- [ ] T015 Add a cliffs_delta refusal case (tests/oracles/stats_methods/contract/invalid/cliffs_delta_missing_low.json, field `low` missing), rewrite contract/manifest.sha256 and the pins-manifest count, rerun oracle.stats_methods_contract and governance.r6_pin_manifest per FR-002 (partial)
