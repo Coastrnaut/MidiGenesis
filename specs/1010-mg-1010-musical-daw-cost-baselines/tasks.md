@@ -41,3 +41,7 @@ T001 and T002 in parallel; T003/T004 (C++) in parallel with T005 (CMake) once th
 ## Strategy
 
 MVP is US1 (AC04). AC05 and AC06 stay `not evaluated` until their sessions; their tooling is a later feature.
+
+## Phase 6: Convergence
+
+- [ ] T010 Record a missing dump as `failed (no dump: generation or reading failed)` distinct from `failed (unreadable dump)` in tools/repo_check/checks/musical_baseline.cpp, with self-test expectations updated, per US1/AC5 (partial)
