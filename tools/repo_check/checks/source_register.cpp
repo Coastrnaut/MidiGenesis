@@ -302,7 +302,7 @@ std::string utf8Error(const std::string& raw) {
 using Files = std::map<std::string, std::string>;  // relative posix path -> raw bytes (sorted like sorted(files))
 
 std::vector<Record> recordsFromFiles(const Files& files, Report& rep) {
-    static const std::regex fileSource(R"(sources/(S\d{3,4})\.json)"), fileFeature(R"(feature-map/(MG-\d{3})\.json)");
+    static const std::regex fileSource(R"(sources/(S\d{3,4})\.json)"), fileFeature(R"(feature-map/(MG-(?:\d{3}|[1-9]\d{3}))\.json)");  // four digits: chore 2026-12-09
     std::vector<Record> out;
     for (const auto& [path, raw] : files) {
         std::smatch ms, mf;

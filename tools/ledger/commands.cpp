@@ -3,6 +3,7 @@
 // round_records, id_map_notes, proposal_notes, build_record, build_manifest, _id_problems) and premerge_check.py
 // (frozen_findings, resolve, blob_ids, wording_ok, note_names) so the two can be read side by side.
 #include "commands.h"
+#include "mgid.h"
 
 #include "canon.h"
 #include "clock.h"
@@ -156,15 +157,12 @@ void fillStarted(Value& f, const fs::path& root) {
     }
 }
 
-// _fnum / premerge num: int of MG-(\d+), -1 otherwise
+// _fnum / premerge num: the number of a canonical MG id (tools/ledger/mgid.h), -1 otherwise. MG-1001 (four-digit
+// chore QA note b): a leading zero or five or more digits is not an id (it was read as a number before).
 long long fnum(const Value* fid) {
     if (!truthyOpt(fid)) return -1;
     if (!fid->isString()) throw PythonError("TypeError: expected string");
-    const std::string& s = fid->text;
-    if (s.size() < 4 || s.compare(0, 3, "MG-") != 0) return -1;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return -1;
-    return pyIntOfString(s.substr(3));
+    return ledgerIdNumber(fid->text);
 }
 
 std::string mg(long long n) {
@@ -299,6 +297,14 @@ int cmdSet(const Paths& P, const SetArgs& a) {
         }
         notesSetdefault(f).arr.push_back(
             Value::str("owner reopen " + nowIso() + " (pass -> " + a.state + "): " + reason));
+    }
+    // MG-1001 (R8F01-AC03): a retired feature keeps its original state; it is never newly passed
+    if (a.state == "pass" && !pyEq(old, Value::str("pass"))) {
+        if (const Value* r = pyGet(f, "retired")) {
+            printLine("REFUSED " + a.id + ": retired features are never newly passed (" +
+                      (r->isString() ? r->text : std::string()) + ")");
+            return 1;
+        }
     }
     f.set("state", Value::str(a.state));
     if (a.blocker) f.set("blocker", Value::str(*a.blocker));
@@ -727,6 +733,35 @@ std::optional<RoundCfg> roundCfg(long long r, const Paths& P) {
                         "re-append.",
                         "docs/lab/engineering/rounds/round6/id-map.json", am};
     }
+    if (r == 8) {
+        // Four-digit chore 2026-12-09 (owner "Authorize the chore (Recommended)", round8-master-plan.md 12.1 item 1).
+        // Round 8 takes every plan entry from MG-1000 up (four-digit ids, mgid.h); the prior records are the plan
+        // entries below MG-1000, MG-001..MG-993 today (Round 6, its amendments and Round 7). MG-994..MG-999 stay
+        // reserved by Round 7: a later Round 7 amendment may still take them (they then count as prior records), the
+        // Round 8 path never allocates them. Nothing is appended by this declaration; `extend --round 8` stays a lead
+        // step on the isolated branch.
+        long long baseline = 0, last = mgid::kFourDigitFirst - 1;
+        for (const auto& f : parseSpec(P)) {
+            const auto n = mgid::number(f.id);
+            if (!n) continue;
+            if (*n < mgid::kFourDigitFirst) ++baseline;
+            else last = std::max(last, *n);
+        }
+        const long long count = last - mgid::kFourDigitFirst + 1;
+        return RoundCfg{8, mgid::kFourDigitFirst, last, baseline,
+                        "docs/lab/engineering/rounds/round8/round8-plan.md",
+                        "docs/lab/engineering/autocreator.md",
+                        "docs/lab/engineering/rounds/round8/ledger-append.json",
+                        "docs/lab/engineering/rounds/round8/round8-master-plan.md",
+                        "midigenesis.round8.ledger_append_provenance", "round6", "mg_ledger validate",
+                        "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the " +
+                            std::to_string(baseline) +
+                            " prior records are preserved exactly as data (digest baseline_records_sha256 at "
+                            "baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by "
+                            "Round 8; " + std::to_string(count) +
+                            " new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+                        "", {}};
+    }
     return std::nullopt;
 }
 
@@ -852,12 +887,8 @@ idMapNotes(const RoundCfg& cfg, const std::vector<std::string>& ids, const Paths
     return {by, errs};
 }
 
-bool mgIdAtLeast3(const std::string& s) {
-    if (s.size() < 6 || s.compare(0, 3, "MG-") != 0) return false;
-    for (size_t i = 3; i < s.size(); ++i)
-        if (!isPyDigit(static_cast<unsigned char>(s[i]))) return false;
-    return true;
-}
+// MG-1001 (four-digit chore QA note b): canonical MG ids only (mgid.h), no leading zero, at most four digits.
+bool mgIdAtLeast3(const std::string& s) { return mgid::isCanonical(s); }
 
 // round_records(plan, prior_ids, cfg)
 std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::vector<PlanFeature>& plan,
@@ -879,6 +910,31 @@ std::pair<std::vector<Value>, std::vector<std::string>> roundRecords(const std::
     std::vector<std::string> got, expected;
     for (auto* e : entries) got.push_back(e->id);
     for (long long i = cfg.first; i <= cfg.last; ++i) expected.push_back(mg(i));
+    if (cfg.round >= 8) {  // four-digit chore 2026-12-09: rounds from 8 on (rounds 4-6 unchanged)
+        if (expected.empty()) {
+            errs.push_back("the plan has no Round " + std::to_string(cfg.round) + " entry (" + mg(cfg.first) +
+                           " and up)");
+            return {{}, errs};
+        }
+        // a reserved id in the plan that is not a prior record (or that sits among the new entries) is refused
+        std::set<std::string> prior;
+        for (const auto& v : priorIds)
+            if (v.isString()) prior.insert(v.text);
+        std::set<std::string> said;
+        auto refuse = [&](const std::string& id) {
+            if (said.insert(id).second)
+                errs.push_back(id + " is reserved by Round 7 (MG-994..MG-999); Round " + std::to_string(cfg.round) +
+                               " never allocates it");
+        };
+        for (const auto& e : plan) {
+            const auto num = mgid::number(e.id);
+            if (num && mgid::isReserved(*num) && !prior.count(e.id)) refuse(e.id);
+        }
+        for (auto* e : entries) {
+            const auto num = mgid::number(e->id);
+            if (num && mgid::isReserved(*num)) refuse(e->id);
+        }
+    }
     auto ip = idProblems(got, expected, "the Round " + std::to_string(cfg.round) + " plan");
     errs.insert(errs.end(), ip.begin(), ip.end());
     std::set<std::string> known;
@@ -915,9 +971,15 @@ Value buildManifest(const std::vector<Value>& records, const RoundCfg& cfg) {
     m.set("cumulative_count", Value::integer(cfg.baseline + static_cast<long long>(records.size())));
     m.set("plan", Value::str(cfg.plan));
     m.set("owner_plan", Value::str(cfg.ownerPlan));
-    m.set("warning", Value::str("Applied once by the lead with `python scripts/ledger.py extend --round " +
+    m.set("warning", Value::str((cfg.round >= 8 ? std::string("Applied once by the lead with `mg_ledger extend --round ")
+                                                : std::string("Applied once by the lead with `python scripts/ledger.py "
+                                                              "extend --round ")) +
                                 std::to_string(cfg.round) +
                                 "`; never re-append. Historical entries are authoritative in .autonomy/ledger.json."));
+    if (cfg.round >= 8) {  // four-digit chore 2026-12-09 (rounds 4-6 manifests unchanged)
+        m.set("first_id", Value::str(mg(cfg.first)));
+        m.set("reserved_ids", Value::str(mg(mgid::kReservedFirst) + ".." + mg(mgid::kReservedLast)));
+    }
     Value f = emptyArray();
     f.arr = records;
     m.set("features", std::move(f));
@@ -964,6 +1026,16 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
         errs.push_back(later.size() == 1 ? later[0] + " already in the ledger"
                                          : later.front() + ".." + later.back() + " already in the ledger (" +
                                                std::to_string(later.size()) + " records)");
+    if (cfg.round >= 8) {  // four-digit chore 2026-12-09: a reserved plan id the ledger lacks is never Round 8's
+        std::set<std::string> have;
+        for (const auto& i : ids)
+            if (i.isString()) have.insert(i.text);
+        for (const auto& e : plan) {
+            const auto num = mgid::number(e.id);
+            if (num && mgid::isReserved(*num) && !have.count(e.id))
+                errs.push_back(e.id + " is reserved by Round 7 (MG-994..MG-999); Round " + R + " never allocates it");
+        }
+    }
     if (later.empty() && !listEq(ids, mgRange(1, n)))
         errs.push_back("prior ledger is not MG-001.." + mg(n) + " in order (" + std::to_string(ids.size()) + " records)");
     if (!cfg.requiresRound.empty()) {
@@ -1036,6 +1108,10 @@ std::pair<std::optional<Value>, std::vector<std::string>> planExtend(const Value
     blk.set("append_manifest", Value::str(cfg.manifest));
     blk.set("owner_plan", Value::str(cfg.ownerPlan));
     blk.set("scope_note", Value::str(cfg.scopeNote));
+    if (cfg.round >= 8) {  // four-digit chore 2026-12-09: ids no longer follow the count (MG-994..MG-999 skipped)
+        blk.set("first_id", Value::str(mg(cfg.first)));
+        blk.set("reserved_ids", Value::str(mg(mgid::kReservedFirst) + ".." + mg(mgid::kReservedLast)));
+    }
     out.set(key, std::move(blk));
     for (const auto& e : validateLedger(out, P)) errs.push_back("validator: " + e);
     const Value& nf = *out.find("features");
@@ -1082,7 +1158,7 @@ std::optional<Value> readJsonFile(const fs::path& p, const std::string& shown, s
 int cmdExtend(const Paths& P, const ExtendArgs& a) {
     auto cfgOpt = roundCfg(a.round, P);
     if (!cfgOpt) {
-        std::fprintf(stderr, "extend: only --round 4 or 5 or 6 is supported (got %lld)\n", a.round);
+        std::fprintf(stderr, "extend: only --round 4, 5, 6 or 8 is supported (got %lld)\n", a.round);
         return 2;
     }
     const RoundCfg& cfg = *cfgOpt;
@@ -1158,6 +1234,9 @@ int cmdExtend(const Paths& P, const ExtendArgs& a) {
                              pyStr(pyItem(nf.arr.back(), "id"));
     if (a.dryRun) {
         printLine("dry run: would append " + std::to_string(newCount) + " records (" + span + "); nothing written");
+        if (cfg.round >= 8)  // four-digit chore 2026-12-09: the declaration that the append would add, baseline digest included
+            printLine("dry run: round" + std::to_string(cfg.round) + " declaration " +
+                      dumpCompact(*out->find("round" + std::to_string(cfg.round)), false, false));
         return 0;
     }
     saveLedger(P.ledger, *out, L.crlf, nowIso());
@@ -1275,6 +1354,104 @@ int cmdSummary(const Paths& P) {
     printArgs({"states:", countsJson(counts)});
     printArgs({"real-validation:", countsJson(real)});
     return 0;
+}
+
+
+// ------------------------------------------------------------------------------------------- MG-1001 id helpers
+
+long long ledgerIdNumber(const std::string& id) {
+    const auto n = mgid::number(id);
+    return n ? *n : -1;
+}
+
+std::vector<std::string> laterIdOrdering(const std::string& scope) {
+    static const std::string kMarker = "Later-id ordering (kept out of the Dependency line):";
+    std::vector<std::string> out;
+    const size_t at = scope.find(kMarker);
+    if (at == std::string::npos) return out;
+    size_t i = at + kMarker.size();
+    // a list of ids separated by ", " (or " and "), ended by the first other text
+    while (true) {
+        while (i < scope.size() && (scope[i] == ' ' || scope[i] == ',')) ++i;
+        if (scope.compare(i, 4, "and ") == 0) i += 4;
+        if (scope.compare(i, 3, "MG-") != 0) break;
+        size_t e = i + 3;
+        while (e < scope.size() && scope[e] >= '0' && scope[e] <= '9') ++e;
+        const std::string id = scope.substr(i, e - i);
+        if (!mgid::isCanonical(id)) break;
+        out.push_back(id);
+        i = e;
+    }
+    return out;
+}
+
+
+bool laterIdSoft(const std::string& scope, const std::string& pred) {
+    return scope.find(pred + " (soft") != std::string::npos;
+}
+
+std::vector<LaterIdEdge> laterIdEdges(const Value& features) {
+    std::map<std::string, std::vector<std::string>> graph;  // feature -> features it waits on
+    std::vector<LaterIdEdge> edges;
+    if (!features.isArray()) return edges;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        auto& g = graph[id->text];
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) g.push_back(x.text);
+        const Value* sc = f.find("scope");
+        if (!sc || !sc->isString()) continue;
+        for (const auto& to : laterIdOrdering(sc->text)) edges.push_back({id->text, to, laterIdSoft(sc->text, to), true});
+    }
+    for (const auto& e : edges)
+        if (!e.soft) graph[e.from].push_back(e.to);
+    auto reaches = [&](const std::string& from, const std::string& target) {
+        std::set<std::string> seen;
+        std::vector<std::string> todo{from};
+        while (!todo.empty()) {
+            std::string u = todo.back();
+            todo.pop_back();
+            if (u == target) return true;
+            if (!seen.insert(u).second) continue;
+            if (auto it = graph.find(u); it != graph.end())
+                for (const auto& v : it->second) todo.push_back(v);
+        }
+        return false;
+    };
+    // a soft ordering edge whose predecessor already waits on the feature is not enforced (it would deadlock both);
+    // every other soft edge is enforced like a hard one
+    for (auto& e : edges) {
+        if (!e.soft) continue;
+        if (reaches(e.to, e.from)) e.enforced = false;
+        else graph[e.from].push_back(e.to);
+    }
+    return edges;
+}
+
+bool laterIdCycle(const Value& features, const std::string& from, const std::string& to) {
+    std::map<std::string, std::vector<std::string>> graph;
+    for (const Value& f : features.arr) {
+        const Value* id = f.isObject() ? f.find("id") : nullptr;
+        if (!id || !id->isString()) continue;
+        if (const Value* p = f.find("predecessors"); p && p->isArray())
+            for (const Value& x : p->arr)
+                if (x.isString()) graph[id->text].push_back(x.text);
+    }
+    for (const auto& e : laterIdEdges(features))
+        if (e.enforced) graph[e.from].push_back(e.to);
+    std::set<std::string> seen;
+    std::vector<std::string> todo{to};
+    while (!todo.empty()) {
+        std::string u = todo.back();
+        todo.pop_back();
+        if (u == from) return true;
+        if (!seen.insert(u).second) continue;
+        if (auto it = graph.find(u); it != graph.end())
+            for (const auto& v : it->second) todo.push_back(v);
+    }
+    return false;
 }
 
 }  // namespace mgledger

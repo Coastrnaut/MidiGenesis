@@ -1,4 +1,5 @@
 #include "midigenesis/core/json.h"
+#include "midigenesis/core/text.h"
 
 #include <charconv>
 #include <cmath>
@@ -243,6 +244,10 @@ private:
             std::int64_t i = 0;
             auto r = std::from_chars(b, e, i);
             if (r.ec == std::errc() && r.ptr == e) { out = Json(i); return true; }
+            if (r.ec == std::errc::result_out_of_range && lim_.strictIntegers) {  // MG-1024
+                p_ = start;
+                return fail("json.int_range", "integer out of 64-bit range");
+            }
         }
         double d = 0;
         auto r = std::from_chars(b, e, d);
@@ -273,6 +278,19 @@ private:
         ++p_;  // opening quote
         while (true) {
             if (p_ >= s_.size()) return fail("json.truncated", "unterminated string");
+            if (lim_.strictUtf8 && static_cast<unsigned char>(s_[p_]) >= 0x80) {  // MG-1024: raw bytes must be UTF-8
+                std::size_t end = p_;
+                while (end < s_.size() && static_cast<unsigned char>(s_[end]) >= 0x80) ++end;
+                const std::string_view run = s_.substr(p_, end - p_);
+                const auto bad = text::firstInvalidUtf8(run);
+                if (bad != std::string_view::npos) {
+                    p_ += bad;
+                    return fail("json.utf8", "invalid UTF-8 in string");
+                }
+                out.append(run);  // validated once, copied whole, skipped past
+                p_ = end;
+                continue;
+            }
             char c = s_[p_++];
             if (c == '"') return true;
             if (static_cast<unsigned char>(c) < 0x20) return fail("json.syntax", "control character in string");
@@ -357,5 +375,25 @@ private:
 }  // namespace
 
 Result<Json> Json::parse(std::string_view text, const Limits& limits) { return Parser(text, limits).run(); }
+
+Result<Json> Json::parseStrict(std::string_view text) {
+    Limits l;
+    l.strictIntegers = true;
+    l.strictUtf8 = true;
+    return parse(text, l);
+}
+
+Result<std::int64_t> Json::asIntExact() const {
+    if (type() == Type::Int) return std::get<std::int64_t>(v_);
+    static const char* const names[] = {"null", "bool", "int", "double", "string", "array", "object"};
+    return Result<std::int64_t>::fail("json.not_int",
+                                      std::string("not an integer value (") + names[static_cast<int>(type())] + ")");
+}
+
+Result<Json> Json::fromUint64(std::uint64_t v) {
+    if (v > static_cast<std::uint64_t>(INT64_MAX))
+        return Result<Json>::fail("json.int_range", "unsigned value above the signed 64-bit maximum");
+    return Json(static_cast<std::int64_t>(v));
+}
 
 }  // namespace mg

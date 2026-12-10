@@ -22,7 +22,7 @@
 #include <regex>
 #include <set>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "checks/r6_278_util.h"
 
 namespace mg::repo_check {
@@ -118,7 +118,7 @@ std::string osError(const fs::path& p) {
 std::string shaFile(const fs::path& p) {
     auto raw = readBytes(p);
     if (!raw) throw ProtocolError("cannot read " + sreg::nativeStr(p) + ": " + osError(p));
-    return oracle::sha256Hex(py::replaceAll(*raw, "\r\n", "\n"));
+    return mg::sha256Hex(std::string(py::replaceAll(*raw, "\r\n", "\n")));
 }
 
 // json.loads(p.read_text(encoding="utf-8-sig")); ProtocolError("cannot read <p>: <e>") on failure.
@@ -663,7 +663,7 @@ int run(const Context& ctx);
 Value basePrereg(const Tree& t) {
     Value pre = js(kPrereg);
     const auto text = py::readText(t.root / pathFromUtf8(std::string(kP) + "prompts/holdout.json"));
-    pre.set("holdout_sha256", Value::string(oracle::sha256Hex(text ? *text : std::string())));
+    pre.set("holdout_sha256", Value::string(mg::sha256Hex(std::string(text ? *text : std::string()))));
     return pre;
 }
 

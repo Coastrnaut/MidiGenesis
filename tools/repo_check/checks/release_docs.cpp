@@ -294,7 +294,7 @@ vector<string> check(const fs::path& root) {
         if (!anyClean || !allHyperv)
             errs.push_back("ERROR OWN " + string(kPackaging) + ": the clean Windows VM row must name " + kHyperv);
         static const std::regex scriptRef(R"(docs/lab/engineering/owner-tools/[\w./-]+\.ps1|cmake/owner/[\w.-]+\.cmake)", kS);
-        static const std::regex gateRef(R"(\bMG-\d{3}\b)", kS);
+        static const std::regex gateRef(R"(\bMG-(?:\d{3}|[1-9]\d{3})\b)", kS);  // three or four digits (chore 2026-12-09)
         for (const auto& r : rows) {
             for (std::sregex_iterator it(r.begin(), r.end(), scriptRef), end; it != end; ++it) {
                 std::error_code ec;

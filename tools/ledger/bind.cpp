@@ -17,6 +17,7 @@
 
 #include "clock.h"
 #include "ledger.h"
+#include "mgid.h"
 #include "output.h"
 #include "process.h"
 #include "pyfmt.h"
@@ -88,12 +89,13 @@ bool startsWith(const std::u32string& s, size_t at, std::u32string_view p) {
     return s.size() >= at + p.size() && std::u32string_view(s).substr(at, p.size()) == p;
 }
 
-// HEADING = ^#### (MG-\d{3}) (?:—|-) (.+)$  -> (id, name stripped)
+// HEADING = ^#### (MG-(?:\d{3}|[1-9]\d{3})) (?:—|-) (.+)$  -> (id, name stripped)
+// Four-digit chore 2026-12-09: canonical three- or four-digit ids (mgid.h); three-digit headings match as before.
 bool matchHeading(const std::u32string& line, std::string& id, std::string& name) {
     if (!startsWith(line, 0, U"#### MG-")) return false;
-    size_t i = 8;
-    for (int k = 0; k < 3; ++k, ++i)
-        if (i >= line.size() || !isPyDigit(line[i])) return false;
+    const size_t nd = mgid::digitsAt(line, 8);
+    if (nd == 0) return false;
+    size_t i = 8 + nd;
     if (i >= line.size() || line[i] != U' ') return false;
     ++i;
     if (i >= line.size() || (line[i] != U'—' && line[i] != U'-')) return false;
@@ -101,7 +103,7 @@ bool matchHeading(const std::u32string& line, std::string& id, std::string& name
     if (i >= line.size() || line[i] != U' ') return false;
     ++i;
     if (i >= line.size()) return false;  // (.+) needs one character
-    id = u32ToWtf8(line.substr(5, 6));
+    id = u32ToWtf8(line.substr(5, 3 + nd));
     name = u32ToWtf8(pyStrip(line.substr(i)));
     return true;
 }

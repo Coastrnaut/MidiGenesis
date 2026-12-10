@@ -1117,7 +1117,34 @@ string auditLedger(const Inputs& x, const vector<Value>& mf, const PlanMap& plan
                    const std::map<string, vector<Value>>& amf, const Scope& S, const fs::path& root, Ancestry& anc) {
     const Value& ledger = x.ledger;
     const auto& ams = S.amendments;
-    const vector<Value> feats = items(get(ledger, "features"));
+    // Round 8 allocation 2026-12-09: the records after round8.baseline_count are Round 8's (MG-1000 and up, checked
+    // by mg_ledger validate); the Round 6 migration covers the records before them.
+    const vector<Value> feats = [&] {
+        vector<Value> all = items(get(ledger, "features"));
+        const Value* r8 = ledger.isObject() ? ledger.find("round8") : nullptr;
+        const Value* bc = r8 && r8->isObject() ? r8->find("baseline_count") : nullptr;
+        if (bc && bc->kind == Value::Kind::Int && bc->text.find('-') == string::npos) {
+            const size_t n = static_cast<size_t>(std::stoull(bc->text));
+            // MG-1001 (research QA item 1): prove the split the cut relies on. Records before baseline_count are
+            // MG-993 or lower, records from it on are MG-1000 or higher, and the count equals the ids up to MG-993.
+            size_t low = 0;
+            for (size_t i = 0; i < all.size(); ++i) {
+                const long long id = numV(get(all[i], "id"));
+                if (id >= 0 && id <= 993) ++low;
+                if (i < n && id > 993)
+                    r.problems.push_back("round8 split: " + str(get(all[i], "id")) + " is before baseline_count " +
+                                         std::to_string(n) + " but is above MG-993");
+                if (i >= n && id < 1000)
+                    r.problems.push_back("round8 split: " + str(get(all[i], "id")) + " is after baseline_count " +
+                                         std::to_string(n) + " but is below MG-1000");
+            }
+            if (low != n)
+                r.problems.push_back("round8 baseline_count " + std::to_string(n) + " does not equal the " +
+                                     std::to_string(low) + " records up to MG-993");
+            if (n < all.size()) all.resize(n);
+        }
+        return all;
+    }();
     vector<Value> ids;
     std::set<string> idSet;
     for (const auto& f : feats) {
@@ -1745,7 +1772,20 @@ void selfTest(Cases& c, const Context& ctx) {
     c.expect("live repository passes", live.exit == kExitOk, live.lines.empty() ? "" : live.lines.back());
 
     Fixture F;
-    const Value repo = L.x.ledger;
+    // Round 8 allocation 2026-12-09: the fixtures are Round 6 ledgers, so the live ledger's round8 block and its
+    // records (MG-1000 and up) are left out.
+    const Value repo = [&] {
+        Value o{Value::Kind::Object};
+        for (const auto& m : L.x.ledger.obj)
+            if (m.key != "round8") o.obj.push_back(m);
+        if (const Value* fs = L.x.ledger.find("features")) {
+            Value fv{Value::Kind::Array};
+            for (const auto& f : items(*fs))
+                if (numV(get(f, "id")) < 1000) fv.arr.push_back(f);
+            o.set("features", fv);
+        }
+        return o;
+    }();
     F.pre = cutLedger(repo, HIST, false, false);
     if (F.pre.find("current") && numV(get(F.pre, "current")) > HIST) F.pre.set("current", S_("MG-643"));
     Value prior{Value::Kind::Array};
@@ -1808,6 +1848,19 @@ void selfTest(Cases& c, const Context& ctx) {
         setPlan(x, "active", replaceOnce(a, b, replaceOnce(b, "**Scope:** ", "**Scope:** Drifted. ")));
     };
 
+    // MG-1001 (research QA item 1): a Round 8 block on the amended fixture; the split assertion of auditLedger
+    auto round8 = [amended](Inputs& x, const Fixture& f, long long baseline, const string& extraId) {
+        amended(x, f);
+        Value& fs = *x.ledger.find("features");
+        const long long n = baseline < 0 ? static_cast<long long>(fs.arr.size()) : baseline;
+        Value extra = fs.arr.back();
+        extra.set("id", S_(extraId));
+        fs.arr.push_back(extra);
+        Value b{Value::Kind::Object};
+        b.set("baseline_count", I(n));
+        b.set("first_id", S_("MG-1000"));
+        x.ledger.set("round8", b);
+    };
     vector<Case> cases = {
         {"pre_extend_passes", [](Inputs&, const Fixture&) {}, {},
          {"state: pre-extend", "round1 136, round2 165, round3 280, round4 30, round5 32, active " + std::to_string(n6)}},
@@ -1973,6 +2026,14 @@ void selfTest(Cases& c, const Context& ctx) {
         {"amended_passes", amended, {},
          {"state: amended (" + std::to_string(last) + " records MG-001.." + mg3(last) + "; amendment rp178 MG-828..MG-835",
           "round6: " + std::to_string(n6) + " records match the manifests"}},
+        {"round8_split_passes", [round8](Inputs& x, const Fixture& f) { round8(x, f, -1, "MG-1000"); }, {}, {}},
+        {"round8_below_1000_after_baseline", [round8](Inputs& x, const Fixture& f) { round8(x, f, -1, "MG-994"); },
+         {"round8 split: MG-994 is after baseline_count"}, {}},
+        {"round8_wrong_baseline_count",
+         [round8](Inputs& x, const Fixture& f) {
+             round8(x, f, static_cast<long long>(items(get(f.amended, "features")).size()) - 1, "MG-1000");
+         },
+         {"round8 baseline_count"}, {}},
         {"amended_progress_allowed",
          [&](Inputs& x, const Fixture& f) {
              amended(x, f);
