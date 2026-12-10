@@ -86,7 +86,7 @@ Importing or checking a MIDI file (`midigenesis validate`, `midigenesis_ws impor
 ## Adherence
 
 ```text
-midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT)
+midigenesis adherence FILE.mid|FILE.mgproj (--brief BRIEF.json|BRIEF.mgl | --prompt TEXT) [--findings]
 ```
 
 Compares the piece with a brief and prints one `midigenesis.adherence/1` JSON document: the prompt items (tempo, key,
@@ -98,12 +98,19 @@ estimated from the notes.
 The brief is either a JSON object (`schema` `midigenesis.brief/1`, all fields optional: `prompt`, `tempo`, `key` such
 as `"D minor"`, `meter` such as `"3/4"`, `duration_seconds`, `genre`, `instruments`, `plan` (a song plan object),
 `sections` (`label`, `bars`, `energy`, `required_roles`, `excluded_roles`, `motif_return`, `key`), `required_roles`,
-`excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
+`excluded_roles`, `excluded_pitch_classes`, `energy_tolerance`, `role_ranges` (`[{role, low, high}]`), `chromaticism`
+(`none`, `passing`, `free`), and `silent` in a section) or an MGL plan file (its KEY, TEMPO, METER, SECTIONs and
 track ROLEs). `--prompt TEXT` checks a prompt alone; the prompt is compiled offline and nothing contacts a model.
 
 Violations are reported in the JSON with exit 0. Exit 2 means usage, 3 an unreadable file, 4 a malformed brief, 5 an
 invalid brief value (for example an unknown field, `adherence.brief.field`). Over MCP the same check is
 `evaluate.adherence`.
+
+`--findings` adds a `findings` member (`midigenesis.findings/1`): each finding names its code, hard or advisory, status,
+requested and actual values and its location (`T<track>:<bar.beat.tick> [<start>,<end>)` or `song:...`). It holds the
+brief checks on the actual notes and event maps (key, tempo, metre, register and roles, form, pitch) and the inspector
+checks (hanging notes from a MIDI file's import report, advisory register clashes). Without the flag the output is
+unchanged.
 
 ## `midigenesis_ws` commands
 
