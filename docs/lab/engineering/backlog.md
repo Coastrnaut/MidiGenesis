@@ -99,6 +99,7 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | FB-032 | Part C, "Not placed" | held until E65's result |
 | R8F38 optional research network utility | Part B §6 (R8F38, deferred) | deferred, not allocated |
 | CLAUDE.md "Authoritative scope" still names the master plan path; repoint it to this file | this chore | lead edit (engineering section of CLAUDE.md) |
+| Rerun the 11 corpus entries (E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59) on the X38 regenerated corpus on a later build (Round 8 or the 400 USD study), labelled as such; needs a corpus route the frozen runner lacks, and E48's rebuilt stored manifest | deviation item 42 (74acb434b); owner 'Run as frozen (Recommended)', PM session 2026-12-09 21:44 EST | backlog; Round 8 or the 400 USD study |
 | DV-01..DV-12 documentation system (proposed handles) | steer.md 11.8.4 re-scope; owner answers in 11.10 (2026-12-09, supersede 11.9) | Wave P planning only; not authorized for allocation (steer 11.10); Wave 0 needs owner activation after the evidence lane |
 
 ## Waves at a glance
