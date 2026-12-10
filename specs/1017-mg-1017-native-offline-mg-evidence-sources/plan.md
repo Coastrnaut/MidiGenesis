@@ -1,113 +1,88 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Native offline `mg_evidence sources check` (MG-1017, F36)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1015-1017-crosswalk` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Input**: Feature specification from `specs/1017-mg-1017-native-offline-mg-evidence-sources/spec.md`
 
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Implementation gate**: implement starts only after the lead reports MG-1013 (research-tools build option) done and
+its branch is merged into this one; specify..analyze run now.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add one `mg_evidence` command group `sources` with the verb `check`: a C++ port of citations.py's keys, recount and
+cache checks, with the counting rule as embedded JSON data, plus a claims map and a `--public` redaction pass. Tests
+are fixture-fed (planted roots) C++/CMake tests under `tests/evidence/sources/`, including an equivalence test that
+runs citations.py with `python -I` on the MG-663 planted roots, and a caller/disposition record with its check.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 for the command (in `mg_evidence_lib`); CMake 3.25+ for embed and checks.
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_evidence's existing command framework (`Command`, `Args`, `EvidenceError`, JSON via
+`mg::Json`, `files.h` helpers, sha256 from mg_core); no new library.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: read-only inputs (bibliography.bib, sources.json, SOURCES.md, manuscript.md,
+evidence/literature/C##.json and review-*.json, evidence-register.json); optional `--out-dir` outputs.
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `evidence.r8_sources_keys`, `_recount`, `_claims`, `_privacy`, `_equivalence`,
+`_dispositions`, `_no_network`.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux/macOS (CI).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool (research tooling inside mg_evidence).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: the planted roots finish in seconds; no target beyond the 300 s test timeout.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: offline (no network library: `mg_assert_qt_free(mg_evidence)` already refuses one at configure;
+`evidence.r8_sources_no_network` reads the link closure of mg_evidence to prove it), read-only paper folder,
+deterministic output, Qt-free, built only with MG-1013's research-tools option ON.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 700-900 lines of C++ (sources.cpp/.h), 1 data file, about 6 small fixture roots, 7 tests.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
-
-[Gates determined based on constitution file]
+| Principle | Status | Note |
+|---|---|---|
+| I Native toolchains | PASS | C++/CMake; Python only as the existing oracle until X06. |
+| II Offline deterministic core | PASS | No core change; output sorted and path-relative. |
+| III Safe integrations | PASS | No network; redaction for public views. |
+| V Test-first evidence | PASS | Golden hand dataset, planted negatives, equivalence with the historical tool. |
+| VI Honest claims | PASS | Historical goldens untouched; method mismatch reported, not hidden. |
+| VII Provenance/privacy | PASS | `--public` redaction with counted marks. |
+| Qt-free mg_core | PASS | No Qt; mg_evidence guard holds. |
+| Research boundary | PASS | No docs/lab/paper edit; research owns dispositions as data. |
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1017-mg-1017-native-offline-mg-evidence-sources/
+├── plan.md, research.md, data-model.md, quickstart.md, contracts/sources-check.md, checklists/, tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/
+├── sources.h, sources.cpp        # new: the `sources check` command (keys, recount, cache, claims, redaction)
+├── sources/rule-v1.json          # new: counting rule data (embedded)
+├── commands.cpp                  # +1 line: register sourcesCommands()
+└── CMakeLists.txt                # +sources.cpp in mg_evidence_lib (inside the research-tools option of MG-1013),
+                                  #  embed rule-v1.json as a generated header
+tests/evidence/sources/           # new
+├── CMakeLists.txt
+├── fixtures/                     # hand roots: recount-golden, claims, privacy (and their goldens)
+├── dispositions.tsv              # caller/disposition record
+├── sources_check_test.cmake      # keys, recount, claims, privacy cases (cmake -P driving mg_evidence)
+├── equivalence_test.cmake        # native vs citations.py on the MG-663 planted roots
+└── dispositions_check.cmake      # callers exist at the named lines
+tests/evidence/CMakeLists.txt     # +1 include line
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the command lives with the other mg_evidence commands (same envelope, exit codes, tests
+style); data and tests are new files. citations.py, tests/r6/paper/citations and release.cpp stay unchanged.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No violations.
