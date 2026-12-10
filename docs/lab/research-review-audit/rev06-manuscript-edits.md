@@ -509,3 +509,7 @@ the slot by number.
   were recomputed the same way until their inputs were lost (deviation 23), and can be recomputed again only from a
   hash-verified restore;". Reason: the open item the REV-04 pass left; the old sentence claimed a recompute that is
   no longer possible. No number changed.
+- L02, Section 3.8 (anchor "MIDI export rewrites same-pitch overlaps without a count."): "A standard MIDI file also
+  drops plan fields:" became "MIDI export also drops plan fields. A standard MIDI file has no event type for them, and
+  our writer does not store them in text or sequencer-specific meta events or a sidecar file:". Reason: REV-17 leftover
+  fix 4 (rev17-leftover-fixes.md); the loss is our writer's choice, not a format limit.

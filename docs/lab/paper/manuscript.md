@@ -336,7 +336,7 @@ temperament, major or minor functional tonality, chord labels and a regular metr
 
 An export bundle can be replayed with `reproduce`. MusicXML export drops percussion with a notice, and without one
 writes only the first tempo and one key, drops duplicate pitches and gives every chord note the longest member's
-duration; MIDI export rewrites same-pitch overlaps without a count. A standard MIDI file also drops plan fields: the
+duration; MIDI export rewrites same-pitch overlaps without a count. MIDI export also drops plan fields. A standard MIDI file has no event type for them, and our writer does not store them in text or sequencer-specific meta events or a sidecar file: the
 chord map, motif records and note motif tags, planned section energy and tension, and planned-tension metadata are not
 written, so re-import leaves them empty or at defaults (energy and tension 0.5), and track roles are guessed from the
 GM program and channel. No export was opened in a DAW or notation editor.
