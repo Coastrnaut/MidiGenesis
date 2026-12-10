@@ -58,7 +58,7 @@ only through the build/test token wrappers from the slot root (`-DMODE=try`, `-j
 
 - [ ] T020 Build Release through the build token (`cmake --build --preset agent-ninja-release -j 8`)
 - [ ] T021 Targeted tests through the test token: `^core\.util_`, `^core\.r6_(studio_exit_codes|exit_table_unified|studio_envelope)$`, catalog tests, `^(governance|docs)\.` (only the four known round8/integ failures allowed); record results in the implement commit
-- [ ] T022 Confirm no file under `tools/evidence/poll/`, `tests/tools/real_validation*`, `tools/ledger/` or `src/CMakeLists.txt` changed (`git diff --stat round8/integ`), and no `#include <Q` in the new headers
+- [ ] T022 Confirm no file under `tools/evidence/poll/`, `tests/tools/real_validation*`, `tools/ledger/` or `src/CMakeLists.txt` changed (`git diff --stat round8/integ`), no `{code,message}` error struct definition changed (FR-013), and no `#include <Q` in the new headers
 
 ## Dependencies & Execution Order
 

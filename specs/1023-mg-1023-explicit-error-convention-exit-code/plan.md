@@ -108,7 +108,8 @@ tests/core/CMakeLists.txt               registration of the four tests (append)
 ```
 
 **Structure Decision**: header-only additions in the shared include folder, so no target, library source list or
-shared CMake file (S2, S6) changes; the only CMake edit is the test registration appended to `tests/core/CMakeLists.txt`.
+shared CMake file (S2, S6) changes; the only CMake edit is the test registration appended to `tests/core/CMakeLists.txt` (append-only; the S7
+layout moves, first writer MG-1014, carry it along).
 
 ## Complexity Tracking
 

@@ -225,9 +225,9 @@ empty separators and lone carriage returns.
 
 - **SC-001**: 100% of the 11 registered error codes pass the format, uniqueness and family test, and every helper of
   FR-003 matches its hand-written expected value.
-- **SC-002**: The agreement check covers all 7 exit tables (canonical, legacy, workspace, workspace CLI constants,
-  evidence, parameter parser, MGL) plus the documented repository-checker table, passes on the real tables, and fails
-  on each of at least 2 planted mismatches.
+- **SC-002**: The agreement check covers all 8 exit tables (core canonical, studio run-time rows, legacy, workspace,
+  workspace CLI constants, evidence, parameter parser, MGL) plus the documented repository-checker table, passes on
+  the real tables, and fails on each of at least 2 planted mismatches.
 - **SC-003**: 0 existing exit codes, error code strings or fixture hashes change: the existing studio core, catalog and
   MGL exit tests pass with no edit to their expectations.
 - **SC-004**: Each boundary mapping is tested for all 11 registered codes and at least one unregistered code, with 0
