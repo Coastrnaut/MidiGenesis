@@ -255,7 +255,19 @@ set(_cfg "")
 if(CONFIG)
     set(_cfg -C "${CONFIG}")
 endif()
-execute_process(COMMAND "${CTEST}" ${_cfg} --show-only=json-v1 WORKING_DIRECTORY "${BUILD_DIR}"
+# Only the declared tests are listed (-R with their exact names): parsing the whole suite's JSON in CMake is too slow.
+# A registered test outside the list cannot use a case folder unless it names it, and the SHARED check covers every
+# declared case; a declared name that is not registered is absent from the listing and reported MISSING.
+file(STRINGS "${LIST}" _rows ENCODING UTF-8)
+set(_names "")
+foreach(_row IN LISTS _rows)
+    if(_row MATCHES "^[^#	][^	]*	[^	]+	([^	]+)	" AND NOT _row MATCHES "^family	")
+        string(REGEX REPLACE "([.+*?()^$|\[])" "\\1" _q "${CMAKE_MATCH_1}")
+        list(APPEND _names "${_q}")
+    endif()
+endforeach()
+list(JOIN _names "|" _re)
+execute_process(COMMAND "${CTEST}" ${_cfg} --show-only=json-v1 -R "^(${_re})$" WORKING_DIRECTORY "${BUILD_DIR}"
                 OUTPUT_VARIABLE _json RESULT_VARIABLE _rc ERROR_VARIABLE _err)
 if(NOT _rc EQUAL 0)
     message(FATAL_ERROR "test families: ctest --show-only failed (${_rc}): ${_err}")

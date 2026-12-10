@@ -1,0 +1,5 @@
+before 2105 tests, after 2108 tests; added 3, removed 0
+ADDED governance.r8_test_families
+ADDED governance.r8_test_families_selftest
+ADDED governance.r8_test_temp_reset
+moved tests compared 51, property/command differences after path normalisation 0
