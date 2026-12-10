@@ -9,6 +9,27 @@ independently computed single-event delta; the host's own project MIDI export re
 script; host version, settings and input/output hashes recorded. A custom file writer or report is not a host export.
 Unexplained loss blocks support. Depends on MG-1088 (report schema 2) and MG-1089.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (lead brief: no blocking questions).
+
+- Q: Where does the host-free delta check live? → A: As a standalone independent test program built from `tests/daw/`
+  (`mg_oracle_daw_delta`, oracle family: oracle JSON reader only), beside the MG-1089 pack check; the plan entry's host
+  files (`tools/daw/reaper_import_check.lua`, `cmake/owner/*.cmake`) hold only the host step.
+- Q: How is the edit description written? → A: One argument `TRACK|INDEX|FIELD|AMOUNT` (for example `Keys|0|pitch|+1`;
+  FIELD one of pitch, velocity, start, end; AMOUNT a signed integer in semitones, velocity steps or ticks), or `none`
+  for no change.
+- Q: Which edit does the host script make? → A: Pitch +1 on note 0 of the first track that has notes (pitch -1 when the
+  note is at pitch 127): deterministic, inside the note range, and it moves no note in time.
+- Q: Is the host step (Lua edit mode, host export, owner record) implemented in this feature now? → A: No. The lead's
+  brief allows only a cleanly separated host-free part before the owner's REAPER install; the host step is specified,
+  planned and tasked, and its tasks stay open (owner step) after analyze. Only the delta check is implemented.
+- Q: How are host notes matched to ticks? → A: As in MG-1088: quarter notes times the file's ticks per quarter, given as
+  `--ppq N` (default 480, the product's export resolution), within 1e-6 QN, else "off grid"; start and end amounts are
+  in those ticks.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Only the intended edit changed (Priority: P1)
@@ -88,15 +109,17 @@ steps and the record fields.
 - **FR-001**: A delta check MUST compare two schema 2 reports (before, after) with an edit description and print
   `edit agree` or `edit DIFFER - <lines>`, then a summary line; exit 0 on agree, 1 on any difference or unreadable or
   non-schema-2 input, 2 on usage errors.
-- **FR-002**: The edit description MUST name the track (by name), the note (by index in that track's sorted note list in
-  the before report) and exactly one change: pitch, velocity, start or end by a signed tick or semitone amount; an empty
-  description means "no change".
+- **FR-002**: The edit description MUST be `TRACK|INDEX|FIELD|AMOUNT`: the track by name, the note by index in that
+  track's sorted note list in the before report (sorted by start, pitch, end, velocity, channel), and exactly one change
+  (FIELD pitch, velocity, start or end; AMOUNT a signed integer); `none` means "no change". A malformed description, an
+  unknown track, an index out of range or a result outside the MIDI range (pitch/velocity 0..127, end not after start)
+  is a usage error (exit 2).
 - **FR-003**: The expected after notes MUST be computed independently from the before report and the edit description
   (not read from the host), and compared with the after report as sorted multisets per track; every missing, extra or
   changed note is a difference line.
 - **FR-004**: Tempo/meter markers and track names MUST also be equal between the two reports; a difference is reported.
 - **FR-005**: The same check with an empty edit description MUST serve the after-versus-reimport comparison.
-- **FR-006**: The host step (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
+- **FR-006**: The host step (deterministic edit: pitch +1 on note 0 of the first track with notes, -1 at pitch 127) (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
   MUST be an owner step: without the host it reports SKIPPED and starts nothing; it never downloads anything, never
   touches a user project and never runs during the paid window or a gate.
 - **FR-007**: The owner record MUST name the host version, the edit description, the export method (scripted or owner
