@@ -1,5 +1,29 @@
 # REV-13: reproduction plan for the RC1 exploratory runs (draft, research, 2026-12-09)
 
+## Order 2026-12-09 (W, Linux, macOS)
+
+The owner set the order. The PM relayed it verbatim on 2026-12-09: "ok first reporduce on windows, then on linux,
+then on macos".
+
+Research's ruling:
+
+- Step W replaces the "Windows recompute check (diagnostic)" of the owner route below. It is reported as the first
+  reproduction step. It is a same-host repeatability check. It is never called independent.
+- No Linux leg runs before W is complete and reviewed by research. The Linux build may happen earlier, outside the
+  quiet window and outside E13 and E26.
+- The macOS step is the new A-ind. It replaces the earlier "independent second Windows host" (sections 1, 6, 8 and
+  the route table below).
+- Commands: [trackA-commands.md](trackA-commands.md), written separately. This plan holds no commands.
+
+| Step | Label | Legs | Inputs | Tolerance set | Row status | Gate to the next step |
+|---|---|---|---|---|---|---|
+| W | "same-host recomputation (Windows, same frozen binaries)" | W (the old A1, section 3): recompute every reported RC1 number from the stored outputs | The frozen bin-root binaries (manifest cddd8b152, 46 files), checked first. The same inputs as A-L2: stored outputs of the 40 offline entries, the RP-031 stages and R-1 to R-6 (paid part after research's last evidence line). Zero paid calls. | Exact equality on every compared value (section 3, A1 column, on the record's ucrtbase). No tolerance. | Owner approved 20:34 EST ("Approve the entry (Recommended)"); row pending the lead's append (item 40 / row 39) | W complete and reviewed by research before any Linux leg runs |
+| Linux | "same host, same commit, alternate OS and toolchain (Linux under WSL2)" (Track A) | A-L1, A-L2, A-L3 | Linux build of 3190b5597, no patch. A-L1 dev fixtures; A-L2 as W; A-L3 offline entries only. | Section 4 tolerances | On main at 8d24fd057 (deviations.md item 38, v2/deviation-log.md row 37) | A-L1 to A-L3 reported and reviewed by research before any macOS leg runs |
+| macOS | "A-ind (macOS arm64): independent host, cross-platform, same project team" | M-L1, M-L2, M-L3 | Unpatched build of 3190b5597 with macos-appleclang-release. Same input sets as A-L1, A-L2, A-L3. A needed patch makes every leg "not reproduced (platform patch needed)". | Cross-architecture tolerances (x64 to arm64), written down before any M-leg output | On main at cb74b0013 (item 39 / row 38, byte-checked) | Last step. Then custody after reproduction and the slot fills (X06 checklist XC-32, XC-20) |
+
+Every step: zero paid, MIDI lane and holdout excluded (E43, E63), outputs in a new folder, the record read-only
+(section 2). Steps are never pooled with the record or with each other.
+
 ## Owner route 2026-12-09 (deviation item 38 / row 37 on main at 8d24fd057)
 
 The owner chose the post-run reproduction route. The PM relayed it verbatim on 2026-12-09: "reproduce the results
@@ -18,6 +42,8 @@ Research's reading (sent to the PM):
 - The old Windows legs: A1 becomes the zero-cost "Windows recompute check (diagnostic)". The owner approved it,
   relayed verbatim by the PM on 2026-12-09: "Yes, diagnostic only (Recommended)". It runs after the window on the
   same machine and is never counted as a reproduction. A2 and A3 are dropped.
+  *Superseded 2026-12-09 by "Order 2026-12-09" above: the diagnostic is now step W, run first and reported as the
+  first reproduction step (same-host repeatability, never independent).*
 
 Input set by leg (PM, 2026-12-09):
 
@@ -42,11 +68,11 @@ reproduction-rules.md) is still needed before any output.
 | B2, recompute from stored outputs on Linux | A-L2, recompute on Linux from the stored Windows outputs (40 offline entries, RP-031 stages, R-1 to R-6) | planned; after A-L1 is reported; paid part after research's last evidence line |
 | B3, offline re-execution on Linux (optional) | A-L3, offline re-execution on Linux (offline entries only) | planned; after A-L2 |
 | Linux build of 3190b5597, no patch (old XC-18) | build step of XC-17 (lead) | planned; a needed patch makes every leg "not reproduced (platform patch needed)" |
-| A1, Windows recompute, frozen bin-root (section 3) | "Windows recompute check (diagnostic)" (XC-19) | approved by the owner ("Yes, diagnostic only (Recommended)"); after the window; never counted as a reproduction |
+| A1, Windows recompute, frozen bin-root (section 3) | ~~"Windows recompute check (diagnostic)" (XC-19)~~ superseded 2026-12-09: step W, "same-host recomputation (Windows, same frozen binaries)" (XC-19) | first step; owner approved 20:34 EST, row pending the lead's append; the earlier "diagnostic only" status is superseded |
 | A2, Windows offline re-execution | none | dropped |
 | A3, Windows rebuilt binaries | none | dropped |
 | Section 1 label "same host, frozen binaries, recomputation" and edit 2 (A3 leg) | the new label above, in the new deviation row | superseded |
-| A-ind, independent second Windows host | A-ind | not done (unchanged) |
+| A-ind, independent second Windows host | A-ind (macOS arm64), legs M-L1 to M-L3 (superseded 2026-12-09, see "Order 2026-12-09") | third step; row on main at cb74b0013 |
 | Track C (C1 done, C2 optional) | Track C | unchanged |
 
 Superseded parts below are marked "Superseded 2026-12-09". They stay as the record.
@@ -119,7 +145,8 @@ Track A on the frozen bytes. These are different claims, so:
 
 > Superseded 2026-12-09: Track A is now the Linux track (section 4 legs, renamed A-L1 to A-L3). A1 below survives
 > only as the "Windows recompute check (diagnostic)", approved by the owner, never counted as a reproduction. A2 and
-> A3 are dropped.
+> A3 are dropped. Superseded again 2026-12-09 ("Order 2026-12-09"): A1 is step W, the first reproduction step, with
+> exact equality. The "diagnostic" label no longer applies.
 
 ### Inputs
 
@@ -304,7 +331,8 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 - **The pre-run looks** (items 27, 28, 30, 31) and the seed overlap of D16: reproduction cannot remove them. They
   stay disclosed beside the results.
 - **Binary identity after a rebuild**: not possible on this commit (T017). Only the frozen bytes are exact.
-- **An independent second Windows host** (A-ind): not available now. It is listed as not done.
+- **An independent second Windows host** (A-ind): not available now. It is listed as not done. (Superseded
+  2026-12-09: A-ind is now the macOS arm64 step, "Order 2026-12-09".)
 
 ## 7. Order and owners
 
@@ -312,6 +340,8 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 > folders, then C1. (3) The lead builds 3190b5597 on Linux under WSL2 with no patch and runs A-L1, A-L2, A-L3.
 > (4) The lead runs the Windows diagnostic (approved). (5) Research compares under section 4 and writes
 > `v2/reproduction-A.md`, then hashes the record folders again.
+> Superseded again 2026-12-09 by "Order 2026-12-09" at the top: W first (reviewed by research), then the Linux legs,
+> then the macOS legs M-L1 to M-L3. The Linux build may come earlier, outside the quiet window and E13/E26.
 
 1. PM: approves the two dated rule edits of section 1 through the owner. Schedules tracks after Sat 2026-12-12
    23:59 EST, when no run of record is in progress.
@@ -329,6 +359,7 @@ docs/lab/engineering/rounds/round7/equivalence-report.md). Deviation item 26 lis
 - (A3 is dropped since 2026-12-09.) With it, A3 would become byte-equal on the binaries, not only on the outputs. A rebuild from source would then
   prove the same binary, and custody would not rest on one stored folder.
 - A-ind (a second Windows host) could then start from source and still check binary identity against the record.
+  (Since 2026-12-09 A-ind is macOS arm64, so this point applies only to a future second Windows host.)
 - It would not make Track B (since 2026-12-09, the Linux Track A) byte-equal. Linux uses a different compiler and libraries, so the tolerances stay.
 - It applies to builds after Round 8. It cannot make the 3190b5597 bytes reproducible after the fact. The RC1 record
   keeps its stored bin-root as the identity.
