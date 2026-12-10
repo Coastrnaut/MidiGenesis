@@ -47,6 +47,13 @@ Defaults taken (no interaction): depth standard, audience reviewer.
 - [x] CHK020 Is the data boundary (committed files only; never out/, experiment outputs or the holdout) stated? [Constraint, Spec §FR-012]
 - [x] CHK021 Is keeping the Python reference (not deleted) stated as a requirement? [Constraint, Spec §FR-011]
 
+## Research protocol review (2026-12-09 via PM)
+
+- [ ] CHK022 Are divergence rows, their proposed classes and research's ruling role specified, with no silent edit of oracle, goldens or tolerances? [Completeness, Spec §FR-013]
+- [ ] CHK023 Is the shared fixture-generator input disclosed as a requirement on the log and the protocol? [Completeness, Spec §FR-014]
+- [ ] CHK024 Is the claim of a green parity result limited to port fidelity, with the frozen file list named? [Clarity, Spec §FR-014]
+- [ ] CHK025 Do the Assumptions and Clarifications agree that the fixture-generator ruling is made (no longer open)? [Consistency, Spec §Assumptions]
+
 ## Notes
 
 - Evaluated before /speckit-tasks: 21/21 after fixes (CHK004 FR-010 names invariants.tsv rows and leaves entries.tsv; CHK006 stdout and rejection comparison; CHK011 and CHK019 shared files and the test-only subcommand in Assumptions; CHK016 boundary test without Python; research R7 wording fixed).
