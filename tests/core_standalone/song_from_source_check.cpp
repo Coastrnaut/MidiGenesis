@@ -218,7 +218,7 @@ int caseDropout() {
     mn.erase(std::remove_if(mn.begin(), mn.end(), [](const Note& n) { return n.start >= 16 * kBar && n.start < 32 * kBar; }), mn.end());
     auto f1 = diagnoseArrangement(missing, req);
     CHECK(std::any_of(f1.begin(), f1.end(), [](const analysis::Finding& f) {
-        return f.code == "arrangement.role_missing" && f.requested == "Drums in chorus";
+        return f.code == "arrangement.role_missing" && f.requested == roleName(T::Drums) + " in chorus";
     }));
     Composition planted = song;
     planted.tracks[static_cast<std::size_t>(di)].notes.push_back(Note{planted.allocateId(), 34 * kBar, 60, 36, 100});

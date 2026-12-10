@@ -2,6 +2,7 @@
 #include "midigenesis/arrange/song_from_source.h"
 
 #include <algorithm>
+#include <chrono>
 #include <limits>
 #include <map>
 #include <set>
@@ -10,6 +11,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/validate.h"
 #include "midigenesis/generators/generators.h"
+#include "midigenesis/generators/rhythm_guide.h"
 #include "midigenesis/generators/song.h"
 #include "midigenesis/midi/smf.h"
 
@@ -62,6 +64,67 @@ std::vector<T> tile(const std::vector<T>& items, const TimeMap& tm, int startBar
 
 std::vector<Note> tileNotes(const std::vector<Note>& notes, const TimeMap& tm, int startBar, int bars) {
     return tile(notes, tm, startBar, bars, [](Note& n) -> Tick& { return n.start; }, [](Note& n) -> Tick& { return n.duration; });
+}
+
+bool intoNext(const SongFromSourceRequest& req) { return req.pickupPolicy == "into_next" && req.pickupTicks > 0; }
+
+// Start bars (> 0) of every carried source cycle whose section lists `role`.
+std::vector<int> carriedCycleStarts(const SongFromSourceRequest& req, TrackRole role) {
+    std::vector<int> out;
+    int bar = 0;
+    for (const auto& s : req.sections) {
+        if (s.carriesSource && lists(s, role))
+            for (int k = 0; k * kSourceBars < s.bars; ++k)
+                if (bar + k * kSourceBars > 0) out.push_back(bar + k * kSourceBars);
+        bar += s.bars;
+    }
+    return out;
+}
+
+// The whole-song copy of one source track: the MG-1066 tiling in every carrying section that lists its role; with the
+// MG-1067 into_next policy the tiled copies drop the pickup notes, which are then placed before every carried cycle.
+std::vector<Note> sourceCopy(const Track& t, const SongFromSourceRequest& req, const TimeMap& tm) {
+    const Tick srcEnd = req.source.timeMap.barToTick(kSourceBars);
+    const bool into = intoNext(req);
+    std::vector<Note> body;
+    for (const auto& n : t.notes)
+        if (!into || n.start < srcEnd - req.pickupTicks) body.push_back(n);
+    std::vector<Note> out;
+    int bar = 0;
+    for (const auto& s : req.sections) {
+        if (s.carriesSource && lists(s, t.role)) {
+            auto v = tileNotes(body, tm, bar, s.bars);
+            out.insert(out.end(), v.begin(), v.end());
+        }
+        bar += s.bars;
+    }
+    if (into)
+        for (int cb : carriedCycleStarts(req, t.role)) {
+            const Tick shift = tm.barToTick(cb) - srcEnd;
+            for (auto n : t.notes)
+                if (n.start >= srcEnd - req.pickupTicks) {
+                    n.start += shift;
+                    out.push_back(n);
+                }
+        }
+    return out;
+}
+
+// Pickup windows [cycle start - pickupTicks, cycle start) of the into_next policy (empty otherwise).
+bool inPickupWindow(const SongFromSourceRequest& req, const TimeMap& tm, TrackRole role, Tick t) {
+    if (!intoNext(req)) return false;
+    for (int cb : carriedCycleStarts(req, role)) {
+        const Tick e = tm.barToTick(cb);
+        if (t >= e - req.pickupTicks && t < e) return true;
+    }
+    return false;
+}
+
+std::vector<int> defaultGroups(int numerator) {
+    if (numerator == 5) return {2, 3};
+    if (numerator == 7) return {2, 2, 3};
+    if (numerator == 9) return {2, 2, 2, 3};
+    return {};
 }
 
 std::vector<Section> toSections(const std::vector<SourceSection>& in) {
@@ -193,19 +256,56 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         return R::fail("song_from_source.bar_mismatch", "the sections add up to " + std::to_string(total) + " bars, not the requested " + std::to_string(req.requestedBars));
     auto preset = gen::findPreset(req.preset);
     if (!preset) return preset.error();
+    // MG-1067: one meter for the whole source; no implicit meter conversion.
+    const MeterChange meter = src.timeMap.meterAtBar(0);
+    for (const auto& m : src.timeMap.meters())
+        if (m.numerator != meter.numerator || m.denominator != meter.denominator)
+            return R::fail("song_from_source.bad_source", "the source changes meter at bar " + std::to_string(m.bar + 1) + "; give a source in one meter");
+    if (req.targetMeter && (req.targetMeter->first != meter.numerator || req.targetMeter->second != meter.denominator))
+        return R::fail("song_from_source.meter_conversion_unsupported",
+                       "the source is in " + std::to_string(meter.numerator) + "/" + std::to_string(meter.denominator) + "; converting it to " +
+                           std::to_string(req.targetMeter->first) + "/" + std::to_string(req.targetMeter->second) + " is not supported");
+    std::vector<int> groups;
+    if (!req.additiveGroups.empty()) {
+        int sum = 0;
+        for (int g : req.additiveGroups) {
+            if (g <= 0) return R::fail("song_from_source.bad_groups", "additive groups must be positive");
+            sum += g;
+        }
+        if (meter.denominator != 8 || sum != meter.numerator)
+            return R::fail("song_from_source.bad_groups", "additive groups must sum to the numerator of an x/8 source meter");
+        groups = req.additiveGroups;
+    } else if (meter.denominator == 8) {
+        groups = defaultGroups(meter.numerator);
+    }
+    if (req.pickupTicks < 0 || req.pickupTicks > src.timeMap.ticksPerBar(kSourceBars - 1))
+        return R::fail("song_from_source.bad_pickup", "the pickup must be 0..one bar of ticks");
+    if (req.pickupPolicy != "repeat" && req.pickupPolicy != "into_next")
+        return R::fail("song_from_source.bad_pickup", "unknown pickup policy '" + req.pickupPolicy + "'");
+    // MG-1067 run limits: checked between steps only, so the output never depends on time.
+    auto clock = req.clockMs ? req.clockMs : [] {
+        return static_cast<std::int64_t>(
+            std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count());
+    };
+    const std::int64_t t0 = req.deadlineMs > 0 ? clock() : 0;
+    int step = 0;
+    auto stop = [&]() -> std::optional<Error> {
+        if (req.onStep) req.onStep(step);
+        ++step;
+        if (req.cancel && req.cancel->cancelled()) return Error{"song_from_source.cancelled", "cancelled; no partial song is returned"};
+        if (req.deadlineMs > 0 && clock() - t0 > req.deadlineMs)
+            return Error{"song_from_source.timeout", "the deadline of " + std::to_string(req.deadlineMs) + " ms passed; no partial song is returned"};
+        return std::nullopt;
+    };
 
     Composition c = skeleton(src, req.sections);
     std::vector<int> channels;
     std::set<TrackRole> sourceRoles;
     // Source tracks: copied where the section carries the source and lists the role; locked ones stay locked.
     for (const auto& t : src.tracks) {
+        if (auto e = stop()) return *e;
         Track o = emptyLike(t);
-        for (std::size_t si = 0; si < c.sections.size(); ++si) {
-            const auto& s = c.sections[si];
-            if (!req.sections[si].carriesSource || !lists(req.sections[si], t.role)) continue;
-            auto v = tileNotes(t.notes, c.timeMap, s.startBar, s.bars);
-            o.notes.insert(o.notes.end(), v.begin(), v.end());
-        }
+        o.notes = sourceCopy(t, req, c.timeMap);
         sourceRoles.insert(t.role);
         channels.push_back(t.channel);
         c.tracks.push_back(std::move(o));
@@ -230,6 +330,18 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         for (std::size_t si = 0; si < c.sections.size(); ++si) {
             const auto& s = c.sections[si];
             if (!lists(req.sections[si], rs.role)) continue;
+            if (auto e = stop()) return *e;
+            if (rs.role == TrackRole::Drums && !groups.empty()) {
+                // MG-1067: x/8 drums on the MG-1065 additive unit (eighth = unit), scaled like every generated part.
+                gen::AdditiveDrumSpec spec{groups, c.timeMap.ppq() / 2, s.startBar, s.bars};
+                auto pat = gen::additiveDrumPattern(spec, c.timeMap);
+                if (!pat) return pat.error();
+                for (const auto& n : gen::scaleSectionVelocity(pat.value(), s.energy)) t.notes.push_back(n);
+                continue;
+            }
+            if (rs.role == TrackRole::Drums && meter.denominator == 8)
+                rep.notes.push_back("section " + s.label + ": no additive grouping for " + std::to_string(meter.numerator) +
+                                    "/8; drums use the role engine");
             auto in = gen::roleSectionInput(rs, info, ctx, s, lane, {});
             auto run = gen::runWithFallback(reg, rs.strategy, in, root.substream(t.name + "#" + std::to_string(si)));
             if (run.fallback) rep.notes.push_back(gen::describeFallback(*run.fallback, t.name, s.label));
@@ -249,6 +361,7 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
     pickups.program = 0;
     for (const auto& [si, w] : transitionWindows(c.timeMap, req.sections)) {
         const auto& prev = req.sections[si - 1];
+        if (auto e = stop()) return *e;
         gen::TransitionSpec ts{w.kind, c.sections[si].startBar, 4};
         auto tr = root.substream("transition#" + std::to_string(si));
         auto notes = gen::generateTransition(ts, ctx, c.key, tr);
@@ -270,6 +383,10 @@ Result<Composition> songFromSource(const SongFromSourceRequest& req, SongFromSou
         }
     }
     if (!pickups.notes.empty()) c.tracks.push_back(std::move(pickups));
+    std::size_t total = 0;
+    for (const auto& t : c.tracks) total += t.notes.size();
+    if (total > req.maxNotes)
+        return R::fail("song_from_source.too_large", "the song needs " + std::to_string(total) + " notes, above the limit of " + std::to_string(req.maxNotes));
     c.metadata["arrangement"] = std::string("song_from_source");
     c.metadata["preset"] = req.preset;
     finish(c, channels);
@@ -341,7 +458,7 @@ std::vector<analysis::Finding> diagnoseArrangement(const Composition& song, cons
             for (const auto& n : t.notes)
                 if (n.start >= a && n.start < b) {
                     any = true;
-                    if (!inWindow(n.start)) ids.push_back(n.id);
+                    if (!inWindow(n.start) && !(fromSource && inPickupWindow(req, tm, t.role, n.start))) ids.push_back(n.id);
                 }
             if (listed && !any)
                 out.push_back(finding("arrangement.role_missing", roleName(t.role) + " in " + rs.label, "no note", "a listed role is silent in the section",
@@ -354,7 +471,7 @@ std::vector<analysis::Finding> diagnoseArrangement(const Composition& song, cons
         if (rs.carriesSource)
             for (const auto& st : req.source.tracks) {
                 if (!st.locked || !lists(rs, st.role)) continue;
-                const auto expected = keysOf(tileNotes(st.notes, tm, bar, rs.bars), a, b);
+                const auto expected = keysOf(sourceCopy(st, req, tm), a, b);
                 auto it = std::find_if(song.tracks.begin(), song.tracks.end(), [&](const Track& t) { return t.name == st.name; });
                 const int ti = it == song.tracks.end() ? -1 : static_cast<int>(it - song.tracks.begin());
                 bool lockedAll = true;
