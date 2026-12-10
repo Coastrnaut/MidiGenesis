@@ -1,21 +1,21 @@
-**Internal RC1 exploratory research - not for submission.**
+**Internal RC1 exploratory research. Not for submission.**
 
 # MidiGenesis RC1: technical report (companion to the internal RC1 report)
 
-**Status.** Companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. Internal RC1 exploratory
-research: not submitted, not peer reviewed (every review was a simulated, AI-assisted pass), one team, one Windows
-host, no human participants and no listening. Everything from runs is exploratory and descriptive. The split moved the
-detail out of the manuscript into this report, which now holds it: the full related work, system details, design
-rationale, post-pin changes, method and results detail, blocked arms, threats, limitations and claims in full, the
-simulated review record, reproducibility detail and verification notes. This report is the only copy of that moved
-text. It was assembled by the REV-16 split map (`docs/lab/research-review-audit/rev16-split-map.md`) from the
-manuscript at commit 51932a979, carries the fix-pass edits of commit 738e97a45, and the split commit febaab8dd removed
-the moved text from `manuscript.md`.
+**Status.** This is the companion to `manuscript.md` (the internal RC1 report) after the REV-16 split. It is internal
+RC1 exploratory research. It was not submitted and not peer reviewed; every review was a simulated, AI-assisted pass.
+One team worked on one Windows host, with no human participants and no listening. Everything from runs is exploratory
+and descriptive. The split moved the detail out of the manuscript into this report. The report now holds the full
+related work, system details, design rationale, post-pin changes, method and results detail, blocked arms, threats,
+limitations and claims in full, the simulated review record, reproducibility detail and verification notes. It is the
+only copy of that moved text. The REV-16 split map (`docs/lab/research-review-audit/rev16-split-map.md`) assembled it
+from the manuscript at commit 51932a979. It carries the fix-pass edits of commit 738e97a45. The split commit febaab8dd
+removed the moved text from `manuscript.md`.
 
-**Numbering.** Unprefixed section and table numbers refer to this report; its tables carry a T prefix (Tables T1-T11).
+**Numbering.** Unprefixed section and table numbers refer to this report. Its tables carry a T prefix (Tables T1-T11).
 "Manuscript Section N", "manuscript Table N" and "manuscript limitation N" refer to `manuscript.md` as numbered after
-the split. Literature is cited author-year against the reference list of `manuscript.md`; this report has no reference
-list of its own.
+the split. Manuscript limitations are the numbered list in manuscript Section 8.2. Literature is cited author-year
+against the reference list of `manuscript.md`. This report has no reference list of its own.
 
 ---
 
@@ -28,9 +28,9 @@ Text2Score, WeaveMuse, DAWZY) were added during the first comparison because the
 local-model or tool-use side. Five were added after an adversarial review of our first draft: M6(GPT)3 and MusicAgent,
 which the review flagged, and StruSpec, Decomposer and Okuda and Jo, found by an arXiv and OpenAlex search
 (2026-12-03) for work in which an LLM writes code in a music or live-coding language. We read fifteen of the sixteen in
-full text (main body; some appendices were not read). SeraEdit (Gao 2026) we read from the author's deposit on Zenodo
+full text (main body; some appendices were not read). We read SeraEdit (Gao 2026) from the author's deposit on Zenodo
 (doi:10.5281/zenodo.23117392): the R1 manuscript and the source code. That manuscript is a preparation-stage snapshot,
-**not the published version of record**, which we could not reach; its abstract matches the published abstract word for
+**not the published version of record**, which we could not reach. Its abstract matches the published abstract word for
 word, but section wording and numbers may differ from the journal text. Statements about SeraEdit below cite the R1
 manuscript or its code. No matched comparison with any of these systems was run.
 
@@ -40,46 +40,61 @@ manuscript or its code. No matched comparison with any of these systems was run.
 from a plan. CoComposer (Xing, Plaat and van Stein 2025) also writes ABC directly. ChatMusician (Yuan et al. 2024) is a
 fine-tuned LLaMA2-7B that writes ABC. Libretto (Xu 2026) defines an LLM-native note grammar (bar blocks, chord labels,
 pitch at onset slot with duration). The grammar renders to MIDI by direct encoding, so the notes still come from the
-model. In all of these, converting the LLM's text to MIDI is deterministic; what differs from MidiGenesis is that no
+model. In all of these, converting the LLM's text to MIDI is deterministic. What differs from MidiGenesis is that no
 generative engine adds notes the LLM did not write.
 
-How well general-purpose LLMs meet explicit constraints when they write notes directly has now been measured; all
-three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630 of
-single-constraint items but on 0.044 of four-constraint items (each count pools a different item suite, 354 to 700 items, so this is not a controlled stacking effect), and it wrote a parseable score for 0.970 of mixed items
-while satisfying all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs did far worse on the metre family, which checks the requested time signature and every bar's duration (at most 0.248), and on length (at most 0.281) than the two strongest did on a key check that accepts the relative major or minor (0.719 and 0.767); a 4B model trained on the benchmark's deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026). An 8B instruction model editing a persistent ABC score was
-admissible to an operation checker in 29.37% of 1,750 attempts, partly through format failures (Fernandes et al.
-2026). On 40 twelve-tone briefs with four paired models, a pipeline that compiles the brief to a structured
-specification, plans, assigns pitch content symbolically and verifies raised schedule-relaxed constraint-checked delivery from 13.3% to
-48.1% of 480 runs against raw one-shot LLM writing (7.9% to 35.4% on the stricter blueprint check); the components, and about 157x the tokens, are not isolated (C. Dai et al. 2026).
+How well general-purpose LLMs meet explicit constraints when they write notes directly has now been measured. All
+three works below are preprints. On MusicConstraintBench, Llama-3.1-70B writing ABC satisfied every constraint on 0.630
+of single-constraint items, but on 0.044 of four-constraint items. Each count pools a different item suite (354 to 700
+items), so this is not a controlled stacking effect. The same model wrote a parseable score for 0.970 of mixed items,
+but satisfied all their constraints on only about 0.38 (Liu and Tang 2026). Across families, zero-shot general LLMs did
+far worse on metre and length than the two strongest did on key. The metre family checks the requested time signature
+and every bar's duration; on it, these models scored at most 0.248. On length they scored at most 0.281. The key check accepts the
+relative major or minor; the two strongest scored 0.719 and 0.767 on it. A 4B model trained on the benchmark's
+deterministic verifiers, with no plan layer, reached 0.580 all-satisfied over all items (Liu and Tang 2026). An 8B
+instruction model editing a persistent ABC score was admissible to an operation checker in 29.37% of 1,750 attempts,
+partly through format failures (Fernandes et al. 2026). One pipeline compiles the brief to a structured specification,
+plans, assigns pitch content symbolically and verifies. On 40 twelve-tone briefs with four paired models, it raised
+schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against raw one-shot LLM writing (7.9% to
+35.4% on the stricter blueprint check). The components, and about 157x the tokens, are not isolated (C. Dai et al.
+2026).
 
-**Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs; a bounded,
+**Code in a music language.** StruSpec (Ding 2026, a preprint) has LLMs write Strudel live-coding programs. A bounded,
 deterministic subset is executed by the pinned official runtime and checked against typed contracts, with
 counterexample-guided repair. Decomposer (Kim et al. 2026) has frontier LLMs and fine-tuned open Qwen3 models write
-Strudel programs that a deterministic headless runtime renders to MIDI; random modifiers are forbidden to keep rendering
-deterministic. Okuda and Jo (2023) had a fine-tuned GPT-3 write TidalCycles code that ChatGPT then modified during live
-performance. A validated code language between the LLM and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts). In these works the
-program's expressions denote the notes and their repetitions, so the LLM still writes the patterns that become notes.
-StruSpec also shows that admission is not correctness: of 4,000 generations from four models, 81.03% compiled but only
-15.98% met every hard constraint, and showing the correct contract before generation lowered first-attempt success
-(23.17% without it, 18.67% with it).
+Strudel programs. A deterministic headless runtime renders them to MIDI. Random modifiers are forbidden, to keep
+rendering deterministic. Okuda and Jo (2023) had GPT models write TidalCycles code: a fine-tuned GPT-3 wrote it, and
+ChatGPT then modified it during live performance. A validated code language between the LLM and the rendered notes is
+therefore not new. StruSpec admits only a bounded, deterministic Strudel subset and checks it against typed contracts.
+But in these works the program's expressions denote the notes and their repetitions. So the LLM still writes the
+patterns that become notes. StruSpec also shows that admission is not correctness. Of 4,000 generations from four
+models, 81.03% compiled, but only 15.98% met every hard constraint. Showing the correct contract before generation
+lowered first-attempt success (23.17% without it, 18.67% with it).
 
-**A plan or attributes, executed by another stage.** M6(GPT)3 (Poćwiardowski et al. 2025) is the closest of the sixteen on the
-plan side. An LLM writes a JSON song template (sections, tempo, metre, scales, tracks with instruments, chord
-progressions, repeats, valence-arousal points), which the user can have the LLM revise. A genetic algorithm, Markov
-chains and rules then write melody, bass, motif, chord and drum tracks of a multi-minute, multitrack MIDI song. Its
-engines are randomised, and no seed or replay test is reported. This is the same architecture class as an MGL plan
-compiled by engines. Its listening test (hand-picked pieces, 23 listeners, no significance test) is the only
-comparison we found, among the works read, of an LLM plan plus a training-free realiser against LLM-only output, so whether such realisers
-complement an LLM planner is unmeasured. ByteComposer (Liang et al. 2024) has an expert LLM choose musical attributes; the generator is
-GPT-4 writing ABC or a trained TunesFormer-Plus sampler. MuseCoco (Lu et al. 2023) maps text to attributes with a
-fine-tuned BERT classifier, not a generative LLM, and a trained transformer samples the notes. Text2Score (Bhandari et
-al. 2026) has an LLM write a structured bar-wise plan (instruments, range, density, tempo, metre, key, pitch-class
-harmony, dynamics). A trained decoder with a plan encoder generates ABC. Text2Score also reports a matched comparison of
-its plan-then-execute approach against direct LLM composition (ComposerX re-run with a newer model), in its favour, and
-tests open-weight planners. In that comparison ComposerX produced valid output for only half of the prompts, but on
-its valid outputs it matched the requested key and time signature every time, the key significantly more often than
-the plan route; the mechanism behind the plan route's advantage is not isolated. Any general statement that plans beat direct notes is therefore Text2Score's result, about trained executors and mainly validity, bar bookkeeping and instrument match, and not ours.
-
+**A plan or attributes, executed by another stage.** The two pre-split texts merged here rank M6(GPT)3 (Poćwiardowski
+et al. 2025) differently. The pre-split manuscript's Appendix D.1 calls it the closest of the sixteen on the plan side,
+and it names IteraSong the closest on the tool side (below). The pre-split manuscript's Section 2.1 calls M6(GPT)3 the
+closest of the sixteen, with no qualifier. In M6(GPT)3, an LLM writes a JSON song template (sections, tempo, metre,
+scales, tracks with instruments, chord progressions, repeats, valence-arousal points). The user can have the LLM revise
+it. A genetic algorithm, Markov chains and rules then expand the template into a multi-minute, multitrack MIDI song.
+They write its melody, bass, motif, chord and drum tracks. Its engines are randomised, and no seed or replay test is
+reported. This is the same architecture class as an MGL plan compiled by engines. Its listening test used hand-picked
+pieces and 23 listeners, with no significance test. Among the works read, it is the only comparison we found of an LLM
+plan plus a training-free realiser against LLM-only output. So whether such realisers complement an LLM planner is
+unmeasured. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a
+plan or attributes to a later stage. The pre-split Section 2.1 calls all three of those stages trained generators. The
+pre-split Appendix D.1 is more specific for ByteComposer: an expert LLM chooses musical attributes, and the generator
+is GPT-4 writing ABC or a trained TunesFormer-Plus sampler. MuseCoco maps text to attributes with a fine-tuned BERT
+classifier, not a generative LLM, and a trained transformer samples the notes. Text2Score has an LLM write a structured
+bar-wise plan (instruments, range, density, tempo, metre, key, pitch-class harmony, dynamics). A trained decoder with a
+plan encoder generates ABC. Text2Score also tests open-weight planners. It reports a matched comparison of its
+plan-then-execute approach against direct LLM composition (ComposerX re-run with a newer model). The comparison favours
+the plan route, mainly on validity, bar bookkeeping and instrument match (83.15% against 55.07% on valid files).
+ComposerX produced valid output for only half of the prompts. But on its valid outputs it matched the requested key and
+time signature every time. It matched the key significantly more often than the plan route did. The mechanism behind
+the plan route's advantage is not isolated. Any general statement that plans beat direct notes is therefore
+Text2Score's result, not ours. It is about trained executors, and mainly about validity, bar bookkeeping and instrument
+match.
 
 **Tool calls.** IteraSong (Lu et al. 2026) is the closest of the sixteen on the tool side. A single LLM agent (hosted Qwen-Max)
 calls MCP editing primitives at global, track, section and bar or note level on a persistent multitrack project. A
@@ -88,122 +103,117 @@ tool graphs to neural generators. MusicAgent (Yu et al. 2023) has an LLM task pl
 subtasks and select music tools, mostly trained neural models. DAWZY (Elkins et al. 2025) generates Lua scripts and MCP
 calls for a digital audio workstation, mainly for audio, effects and track operations.
 
-**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score, which deterministic
-operations apply. Its code also has a small composition path (the R1 manuscript only mentions an LLM-refined high-level plan, §2.2): an LLM fills a schema-constrained
-JSON plan, and a seeded local realizer writes pitches for existing notes of a selection.
+**Edits.** SeraEdit (Gao 2026) has an LLM write JSON patch operations on an existing MusicXML score. Deterministic
+operations apply them. Its code also has a small composition path: an LLM fills a schema-constrained JSON plan, and a
+seeded local realizer writes pitches for existing notes of a selection. The R1 manuscript only mentions an LLM-refined
+high-level plan (its §2.2).
 
-MidiGenesis writes a schema- and range-validated plan language with sections, arrangement, engine choices and optional explicit theme notes,
-and seeded engines compile that plan. Relative to M6(GPT)3 the difference is a schema- and range-validated language and seeded,
-replayable engines, not the plan-plus-engines idea. Relative to the Strudel and TidalCycles works, the difference is
-that the plan level leaves the notes to generative engines. A direct-notes path also exists in the product, but this
-paper does not compare the two (manuscript Section 10.1).
+In MidiGenesis the LLM writes a plan in a schema- and range-validated language. The plan has sections, arrangement,
+engine choices and optional explicit theme notes. Seeded engines compile that plan. Relative to M6(GPT)3, the
+difference is a schema- and range-validated language and seeded, replayable engines, not the plan-plus-engines idea.
+Relative to the Strudel and TidalCycles works, the difference is that the plan level leaves the notes to generative
+engines. A direct-notes path also exists in the product, but this paper does not compare the two (manuscript Section
+10.1).
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.1 What the language model writes"; overlaps the text above until the content merge -->
 
 **Notes directly.** ComposerX (Deng et al. 2024) and CoComposer (Xing, Plaat and van Stein 2025) have role agents
-write ABC notation; ChatMusician (Yuan et al. 2024) is a fine-tuned 7B model that writes ABC; Libretto (Xu 2026)
+write ABC notation. ChatMusician (Yuan et al. 2024) is a fine-tuned 7B model that writes ABC. Libretto (Xu 2026)
 encodes an LLM-native note grammar directly. In all of them the model writes every note. Measurements of how well
-general-purpose LLMs meet explicit constraints this way are preprints. On MusicConstraintBench, a 70B
-model writing ABC satisfied every constraint on 0.630 of single-constraint items but on 0.044 of four-constraint items, slices that pool different item suites, so the drop is not a controlled stacking effect
-(Liu and Tang 2026). An 8B model editing a persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes
-et al. 2026). A pipeline that compiles a twelve-tone brief to a specification, plans, assigns pitches symbolically and
-verifies raised schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs against one-shot LLM writing (7.9% to 35.4% on the stricter blueprint check), with the
-components, and many more calls, not isolated (C. Dai et al. 2026).
+general-purpose LLMs meet explicit constraints this way are preprints. On MusicConstraintBench, a 70B model writing ABC
+satisfied every constraint on 0.630 of single-constraint items, but on 0.044 of four-constraint items. These slices
+pool different item suites, so the drop is not a controlled stacking effect (Liu and Tang 2026). An 8B model editing a
+persistent ABC score was admissible in 29.37% of 1,750 attempts (Fernandes et al. 2026). One pipeline compiles a
+twelve-tone brief to a specification, plans, assigns pitches symbolically and verifies. Against one-shot LLM writing,
+it raised schedule-relaxed constraint-checked delivery from 13.3% to 48.1% of 480 runs (7.9% to 35.4% on the stricter
+blueprint check). The components, and many more calls, are not isolated (C. Dai et al. 2026).
 
-**Code in a music language.** StruSpec (Ding 2026) and Decomposer (Kim et al. 2026) have LLMs write Strudel programs
-that a deterministic runtime renders; Okuda and Jo (2023) had GPT models write TidalCycles code. A validated code language between the model and the rendered notes is therefore not new (StruSpec admits only a bounded, deterministic Strudel subset), but there the program's expressions denote the notes.
-StruSpec also shows that admission is not correctness: of 4,000 generations, 81.03% compiled and 15.98% met every
-hard constraint.
-
-**A plan or attributes, executed by another stage.** M6(GPT)3 (Poćwiardowski et al. 2025) is the closest of the sixteen: an LLM
-writes a JSON song template that a genetic algorithm, Markov chains and rules expand into a multitrack MIDI song. Its
-engines are randomised, and no seed or replay test is reported. It is the same architecture class as MGL compiled by
-engines. ByteComposer (Liang et al. 2024), MuseCoco (Lu et al. 2023) and Text2Score (Bhandari et al. 2026) hand a plan
-or attributes to trained generators. Text2Score's matched comparison favours its plan route mainly on validity, bar bookkeeping and instrument match (83.15% against 55.07% on valid files); direct LLM writing (ComposerX) was valid for half of the prompts, but on those it matched the requested key and time signature every time.
-Outside music, LLM-written formal artefacts run by a deterministic program are established. PAL has the model write
-a program that an interpreter runs (L. Gao et al. 2023); Logic-LM translates problems for a symbolic solver, and
-translation is the weak step (GPT-4 formulations were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems; Pan
-et al. 2023); grammar-constrained decoding prevents malformed output at decoding time (Geng et al. 2023), which we did
-not compare. The LLM-Modulo position argues against one-way translator-plus-solver pipelines and for external critics
-in a loop (Kambhampati et al. 2024). MidiGenesis is a music instance of the translate-then-execute pattern; what differs among the sixteen systems compared
-is the instance and its audit, not the pattern.
+**Outside music.** LLM-written formal artefacts run by a deterministic program are established. PAL has the model write
+a program that an interpreter runs (L. Gao et al. 2023). Logic-LM translates problems for a symbolic solver, and
+translation is the weak step: GPT-4 formulations were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems (Pan
+et al. 2023). Grammar-constrained decoding prevents malformed output at decoding time (Geng et al. 2023); we did not
+compare it. The LLM-Modulo position argues against one-way translator-plus-solver pipelines and for external critics
+in a loop (Kambhampati et al. 2024). MidiGenesis is a music instance of the translate-then-execute pattern. What differs
+among the sixteen systems compared is the instance and its audit, not the pattern.
 
 **Tool calls and edits.** IteraSong (Lu et al. 2026), WeaveMuse (Karystinaios 2025), MusicAgent (Yu et al. 2023) and
-DAWZY (Elkins et al. 2025) route model requests to tools or scripts; SeraEdit (Gao 2026) has an LLM write JSON patches
+DAWZY (Elkins et al. 2025) route model requests to tools or scripts. SeraEdit (Gao 2026) has an LLM write JSON patches
 that deterministic operations apply to a MusicXML score. MusiChat (Liao, Liao and Zhang 2026, preprint) routes
-conversational edit requests to a deterministic symbolic engine; requested feature edits were applied in 61 of 64
-single-turn and 36 of 36 multi-turn cases, and three realisers did not differ in a 35-listener rating.
+conversational edit requests to a deterministic symbolic engine. Requested feature edits were applied in 61 of 64
+single-turn and 36 of 36 multi-turn cases. Three realisers did not differ in a 35-listener rating.
 
 ### 1.2 Roles and multiple agents
 
 ComposerX, CoComposer and WeaveMuse use several role or specialist agents. ByteComposer uses staged modules rather
 than peer roles, MusicAgent one LLM in planner and selector steps, and Okuda and Jo two models in a loop. The evidence
-on benefit is mixed. In CoComposer's own comparison (its Table 2), a single GPT-4o agent scored above ComposerX on all
-four axes of an automatic audio-aesthetics predictor, and close to CoComposer on three of them; on production
-complexity CoComposer reports an advantage over the single agent. In Text2Score's comparison, ComposerX's multi-agent
-output was valid for only half of the prompts. In the wider literature, role prompts partition a task into
-subproblems, and one agent can follow the same partition. That evidence comes from code and symbolic-music agents and
-is not budget-matched: roles come bundled with extra calls, review loops or demonstrations (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).
+on benefit is mixed. CoComposer's own comparison is in its Table 2 (Xing, Plaat and van Stein 2025). There a single
+GPT-4o agent scored above ComposerX on all four axes of an automatic audio-aesthetics predictor. It scored close to
+CoComposer on three of them. On production complexity, CoComposer reports an advantage over the single agent. In
+Text2Score's comparison, ComposerX's multi-agent output was valid for only half of the prompts. In the wider
+literature, role prompts partition a task into subproblems, and one agent can follow the same partition. That evidence
+comes from code and symbolic-music agents, and it is not budget-matched. Roles come bundled with extra calls, review
+loops or demonstrations (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At the same workload, two coding agents
+that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua
+et al. 2026). Holding agents, call budget and evaluator fixed, removing role instructions did not lower first-pass
+accuracy. A reviewer role that withheld approval reduced recovery (C.-H. Yang et al. 2026, preprint, exploratory). An
+audit of nine multi-agent studies found a mean difference of -0.042 against sampled or budget-matched baselines
+(Sajjadi Mohammadabadi 2026, preprint).
 
 A separate critic exposes errors mainly when it brings information or capability the generator lacks (Olausson et
-al. 2024; Stechly et al. 2025, where a sound verifier plus resampling, not critique content, carried the gain). Du et al. (2024) report that multi-agent debate raised accuracy above single-agent
-reflection, rising with up to four rounds, at several times the calls. But see Huang et al. (2024): there, multi-agent
-debate did worse than self-consistency with an equal number of responses, so reported multi-agent gains may come from
-larger inference budgets. For the reason that explicit staged workflows make
-failures attributable to a stage or role, support is partial: people traced errors to a step in chained or
-part-by-part tools (Wu, Terry and Cai 2022; Louie et al. 2020), but automated attribution found the decisive step in
-14.2% of failure logs (Zhang et al. 2025), so we conceded this reason. MidiGenesis has 20 role profiles, but only 9
-run in its AI song flow, and we did not test roles against a single agent (manuscript Section 10.1).
+al. 2024; Stechly et al. 2025). In Stechly et al. a sound verifier plus resampling, not critique content, carried the
+gain. Du et al. (2024) report that multi-agent debate raised accuracy above single-agent reflection, rising with up to
+four rounds, at several times the calls. But see Huang et al. (2024). There, multi-agent debate did worse than
+self-consistency with an equal number of responses. So reported multi-agent gains may come from larger inference
+budgets. One reason for roles is that explicit staged workflows make failures attributable to a stage or role. Support
+for it is partial. People traced errors to a step in chained or part-by-part tools (Wu, Terry and Cai 2022; Louie et
+al. 2020). But automated attribution found the decisive step in 14.2% of failure logs (Zhang et al. 2025). So we
+conceded this reason. MidiGenesis has 20 role profiles, but only 9 run in its AI song flow. We did not test roles
+against a single agent (manuscript Section 10.1). We claim role partitioning only as an organisational device.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.2 Roles and multiple agents"; overlaps the text above until the content merge -->
-
-Evidence on role agents is mixed. In CoComposer's comparison a single GPT-4o agent scored above ComposerX on an
-automatic audio-aesthetics predictor (Xing, Plaat and van Stein 2025). At the same workload, two coding agents that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua et al. 2026).
-Du et al. (2024) report debate above single-agent reflection at several times the calls; but see Huang et al.
-(2024), where debate trailed self-consistency at equal responses.
-Holding agents, call budget and evaluator fixed, removing role instructions did not lower first-pass accuracy, and a
-reviewer role that withheld approval reduced recovery (C.-H. Yang et al. 2026, preprint, exploratory); an audit of nine
-multi-agent studies found a mean difference of -0.042 against sampled or budget-matched baselines (Sajjadi
-Mohammadabadi 2026, preprint). MidiGenesis has 20 role profiles, of which 9 run, and we did not test roles; we claim
-role partitioning only as an organisational device.
 
 ### 1.3 Edits, transactions, safety and co-creation
 
 IteraSong commits edits as revisions, validates targets and arguments before mutation, leaves state unchanged on
 failure, and supports undo, redo and rollback. It reports 40 of 40 safe rejections and 200 of 200 state-consistency
 checks over 20 ten-turn sessions. It does not describe locks or a stale-base check. DAWZY uses atomic scripts with
-undo and refreshes state before mutation; it does not describe locks or revision checks either.
+undo and refreshes state before mutation. It does not describe locks or revision checks either.
 
 SeraEdit covers the stale case, which our first draft left open. Each patch is bound to the score and to a SHA-256
-fingerprint of its canonical source, and a mismatch is refused before any change. Each patch also declares a target
-scope and a protected scope; protected content is compared event by event after a preview, and any difference rolls
-back the whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The
-R1 manuscript reports a constructed-error study over 9 fault families and 20 scores in which all 180 invalid patches
-were rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches, and 3
-of 20 valid controls were also rejected. It also reports that, with one live model on development tasks, none of the 73 scores the full SeraEdit pipeline produced had a measured non-target change, but the pipeline erroneously refused 34 of 110 executable tasks. These numbers are from the
-R1 manuscript and have not been checked against the version of record. SeraEdit therefore measures the trade-off between protection and completion. We
-have no false-refusal or completion measure (manuscript Section 8). SeraEdit's protected scopes are declared per patch; we found no
-persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting case. StruSpec's repair
-loop has a related guard: a repair is accepted only if every previously satisfied obligation stays satisfied.
+fingerprint of its canonical source. A mismatch is refused before any change. Each patch also declares a target scope
+and a protected scope. Protected content is compared event by event after a preview, and any difference rolls back the
+whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The R1
+manuscript reports a constructed-error study over 9 fault families and 20 scores. All 180 invalid patches were
+rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches. But 3 of 20
+valid controls were also rejected. The R1 manuscript also reports a run with one live model on development tasks.
+None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
+erroneously refused 34 of 110 executable tasks. These numbers are from the R1 manuscript and have not been checked
+against the version of record. SeraEdit therefore measures the trade-off between protection and completion. We have no
+false-refusal or completion measure (manuscript Section 8.2, limitation 5). SeraEdit's protected scopes are declared
+per patch; we found no persistent lock state in its code. Like X4, its stale check has no stale-but-non-conflicting
+case. StruSpec's repair loop has a related guard: a repair is accepted only if every previously satisfied obligation
+stays satisfied.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.3 Edits, transactions and safety" (with its co-creation paragraph); overlaps the text above until the content merge -->
 
-IteraSong commits edits as revisions and reports 40 of 40 safe rejections; it describes no locks or stale check.
-SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch, and it protects declared scopes per
-patch. Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix, 3 of 20 valid controls also rejected, and 34 of 110 live-model tasks wrongly refused. SeraEdit thus measures the trade-off between protection and completion; we have no
-false-refusal measure. Outside music, RevGuard (Chen et al. 2026, preprint) binds LLM edits of LaTeX repositories to
-versions and scopes: its version-bound scoped contracts committed none of the injected out-of-scope and preservation
-faults, against 132 and 120 for unguarded patching, while whole-file replacement, the closest analogue of our
-whole-score commit, completed 8 of 179 tasks. The mechanisms are standard; RevGuard measures them for LLM edits with
-injected faults, and X4 measures neither completion nor model-made faults.
+IteraSong commits edits as revisions and reports 40 of 40 safe rejections. It describes no locks or stale check.
+SeraEdit binds each patch to a fingerprint of its source and refuses a mismatch. It protects declared scopes per
+patch. Its R1 manuscript reports all 180 constructed invalid patches rejected after one detector fix. It also reports
+3 of 20 valid controls rejected and 34 of 110 live-model tasks wrongly refused. SeraEdit thus measures the trade-off
+between protection and completion. We have no false-refusal measure. Outside music, RevGuard (Chen et al. 2026,
+preprint) binds LLM edits of LaTeX repositories to versions and scopes. Its version-bound scoped contracts committed
+none of the injected out-of-scope and preservation faults. Unguarded patching committed 132 and 120 of them.
+Whole-file replacement, the closest analogue of our whole-score commit, completed 8 of 179 tasks. The mechanisms are
+standard. RevGuard measures them for LLM edits with injected faults. X4 measures neither completion nor model-made
+faults.
 
-**Human-AI co-creation.** People steer generation in parts and stages. In Cococo, novices built pieces voice by voice
-and rated steering tools above a conventional infill interface for expressing creative goals (Louie et al. 2020); AI
-Song Contest teams abandoned one end-to-end model for smaller models aligned with song parts (Huang et al. 2020);
-chaining LLM steps made outcomes more transparent and controllable for users (Wu, Terry and Cai 2022); and creative
+**Human-AI co-creation.** People steer generation in parts and stages. In Cococo, novices built pieces voice by voice.
+They rated steering tools above a conventional infill interface for expressing creative goals (Louie et al. 2020). AI
+Song Contest teams abandoned one end-to-end model for smaller models aligned with song parts (Huang et al. 2020).
+Chaining LLM steps made outcomes more transparent and controllable for users (Wu, Terry and Cai 2022). Creative
 practitioners kept versions as a palette of alternatives rather than one main line (Sterman, Nicholas and Paulos 2022).
-MidiGenesis's plans, locks and branches are meant to serve such practice; none of these effects was tested with
-people here.
+MidiGenesis's plans, locks and branches are meant to serve such practice. None of these effects was tested with people
+here.
 
 ### 1.4 Objective evaluation
 
@@ -215,31 +225,36 @@ automatic audio-aesthetics predictor. Decomposer reports onset and instrument F1
 StruSpec reports typed constraint checks over 4,000 generations and validates its checker itself (runtime
 differential, metamorphic relations and blind review). Libretto uses 29 corpus-percentile structural axes, calibrated
 gates, a copy-risk check and a revise loop, and it checks its axes for redundancy and genre signal. Neither Libretto nor
-StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks are standard
-construct-validity practice, so our X6 and MG-287 tests are a methodological difference, not a new method; they test
-the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).
-SeraEdit reports constructed-error
-detection, false refusals and a same-reviewer task review. IteraSong reports functional task success and no perceptual
-evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and MusicAgent report no evaluation.
+StruSpec reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such checks
+are standard construct-validity practice. So our X6 and MG-287 tests are a methodological difference, not a new method.
+They test the system's own metrics, which capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).
+SeraEdit reports constructed-error detection, false refusals and a same-reviewer task review. IteraSong reports
+functional task success and no perceptual evaluation. Okuda and Jo give a qualitative performance report. WeaveMuse and
+MusicAgent report no evaluation.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.4 Objective evaluation"; overlaps the text above until the content merge -->
 
-Seven of the sixteen systems report listening tests or expert ratings; several add objective measures, and StruSpec validates its own
-checker. None of the sixteen reports invariance, known-groups or gaming tests of symbolic metrics meant as quality diagnostics. Such
-checks are standard construct-validity practice, so our X6 is a methodological difference, not a new method, and it
-tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al. 2025).
+Seven of the sixteen systems report listening tests or expert ratings. Several add objective measures, and StruSpec
+validates its own checker. None of the sixteen reports invariance, known-groups or gaming tests of symbolic metrics
+meant as quality diagnostics. Such checks are standard construct-validity practice. So our X6 is a methodological
+difference, not a new method. It tests metrics that capture selected constructs only (Yang and Lerch 2020; Lerch et al.
+2025).
 
 ### 1.5 Local models and availability
 
 WeaveMuse runs local quantized models. ChatMusician is an open 7B model. ByteComposer uses a LLaMA2-70B variant.
 Text2Score tests open-weight planners. Decomposer fine-tunes open Qwen3 models. SeraEdit states that local processing
-supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent and Okuda and Jo use hosted models, and StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude Sonnet 4.6) without describing a local deployment. Most systems release code, though several repositories have no licence file. MidiGenesis is
-offline by default by design and in repository tests (no traffic was captured), can use a local Qwen model through LM Studio on the loopback interface, and is MIT-licensed.
+supports offline use, with optional remote models; no local LLM is described. M6(GPT)3, MusicAgent and Okuda and Jo
+use hosted models. StruSpec names four frontier model profiles (DeepSeek V4 Pro, GLM-5.2, GPT-5.6-terra and Claude
+Sonnet 4.6) and describes no local deployment. Most systems release code, though several repositories have no licence
+file. MidiGenesis is offline by default, by design and in repository tests (no traffic was captured). It can use a
+local Qwen model through LM Studio on the loopback interface. It is MIT-licensed.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.5 Local models"; overlaps the text above until the content merge -->
 
-Several compared systems use open or local models, others hosted ones (Table T1). MidiGenesis is offline by default by design and in repository tests (no traffic was captured, manuscript Section 3.4)
-and can use a local Qwen model on the loopback interface.
+Several compared systems use open or local models, and others use hosted ones (Table T1). MidiGenesis is offline by
+default, by design and in repository tests (no traffic was captured; manuscript Section 3.4). It can use a local Qwen
+model on the loopback interface.
 
 ### 1.6 Pre-LLM formalisms and works not compared
 
@@ -249,33 +264,36 @@ companion in which an agent writes Strudel layers (abstract only), a closed-acce
 a chat model that replies in ABC or chord symbols for clips (abstract only; notation-level), reinforcement-learning
 agents that write TidalCycles mini-notation (no LLM), and a Max/MSP programming demo (title only). They are listed in
 our novelty matrix and are not counted among the sixteen. We found no work in which an LLM writes music21, LilyPond,
-Csound, ChucK, Faust or SuperCollider code as its composition output; absence from two indexes is not proof of absence.
-Rule-based and procedural algorithmic composition is decades old. Composition knowledge has long been formalised
-as rules and constraints over musical symbols, increasingly in constraint-satisfaction formalisms, and systems have
-imposed cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017).
-But see Hadjeres et al. (2017), who report, about an earlier rule-based chorale system (Ebcioğlu's), the effort such
-rule bases take and their limited stylistic fidelity; this contrary evidence is second-hand. Typed and declarative
-composition languages, grammars and constraint systems that drive generative engines therefore predate LLMs, and MGL
-is not new as a language of that kind. What remains different, relative to that work and to the sixteen systems
-above, is narrow: a general-purpose LLM is the intended author of a plan in a schema- and range-validated language whose notes come from
-seeded engines that the LLM does not control note by note, and the realisation can be replayed. We have not yet
-compared MGL with specific pre-LLM composition languages; that comparison needs a verified reading of those works.
+Csound, ChucK, Faust or SuperCollider code as its composition output. Absence from two indexes is not proof of absence.
+
+Rule-based and procedural algorithmic composition is decades old. Composition knowledge has long been formalised as
+rules and constraints over musical symbols, increasingly in constraint-satisfaction formalisms. Systems have imposed
+cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017). But see
+Hadjeres et al. (2017). They report, about an earlier rule-based chorale system (Ebcioğlu's), the effort such rule
+bases take and their limited stylistic fidelity. This contrary evidence is second-hand. Typed and declarative
+composition languages, grammars and constraint systems that drive generative engines therefore predate LLMs. MGL is
+not new as a language of that kind. What remains different, relative to that work and to the sixteen systems above, is
+narrow. A general-purpose LLM is the intended author of a plan in a schema- and range-validated language. The plan's
+notes come from seeded engines that the LLM does not control note by note. The realisation can be replayed. We have not
+yet compared MGL with specific pre-LLM composition languages. That comparison needs a verified reading of those works.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "2.6 Pre-LLM composition formalisms" (prose only); overlaps the text above until the content merge -->
 
-Composition knowledge has long been formalised as rules and constraints over musical symbols, and systems have imposed
-cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017); but see
-Hadjeres et al. (2017) on the effort such rule bases take. Three pre-LLM works state the property and its limits.
-In Strasheela every solution of a musical constraint problem is consistent with all its rules, at the price of
-formalising the theory in full (Anders 2007). Constraint solvers satisfy textbook harmony rules in every solution, yet
-rule compliance is only syntactic and entering the rules is hard (Pachet and Roy 2001); that survey also describes
-harmonisers that first compute a harmonisation plan and then realise the chords with a simple constraint system, a
-plan-then-realise pattern. Impro-Visor realises jazz lines from a hand-weighted grammar whose length in beats and approach-tone resolution hold
-by construction, while range and interval limits are soft, with quality judged informally (Keller and Morrison 2007). Embedded music languages such as Euterpea
-also give music a typed representation with algebraic laws (Hudak 2012). MGL is therefore not new as a typed
-composition language, nor is plan-then-realise new. What we found different, among the works read and the sixteen systems of manuscript Table 1, is narrow: a general-purpose LLM is the
-intended author of a plan in a schema- and range-validated language whose notes come from seeded engines it does not control note by note, and
-the realisation can be replayed. No pre-LLM language was compared experimentally.
+Composition knowledge has long been formalised as rules and constraints over musical symbols. Systems have imposed
+cadences, recurrent patterns and form as hard constraints (Fernández and Vico 2013; Herremans et al. 2017). But see
+Hadjeres et al. (2017) on the effort such rule bases take. Three pre-LLM works state the property and its limits. In
+Strasheela every solution of a musical constraint problem is consistent with all its rules. The price is formalising
+the theory in full (Anders 2007). Constraint solvers satisfy textbook harmony rules in every solution. Yet rule
+compliance is only syntactic, and entering the rules is hard (Pachet and Roy 2001). That survey also describes
+harmonisers that first compute a harmonisation plan and then realise the chords with a simple constraint system. This
+is a plan-then-realise pattern. Impro-Visor realises jazz lines from a hand-weighted grammar. Their length in beats and
+approach-tone resolution hold by construction, while range and interval limits are soft. Quality was judged informally
+(Keller and Morrison 2007). Embedded music languages such as Euterpea also give music a typed representation with
+algebraic laws (Hudak 2012). MGL is therefore not new as a typed composition language, nor is plan-then-realise new.
+What we found different is narrow, among the works read and the sixteen systems of manuscript Table 1. A
+general-purpose LLM is the intended author of a plan in a schema- and range-validated language. The plan's notes come
+from seeded engines that the LLM does not control note by note. The realisation can be replayed. No pre-LLM language
+was compared experimentally.
 
 ### 1.7 Full comparison table (Table T1)
 
@@ -283,10 +301,11 @@ Table T1 condenses the comparison. "Level of the LLM output" is *notation* (the 
 (a music-language program whose expressions denote the notes), *plan* (parameters or directives; an engine writes notes
 the LLM did not write), *edits* or *tool calls*. "Who writes the notes" separates deterministic transcription or
 interpretation of the LLM's text from a generative engine that adds notes. The third column records whether that
-generative step is seeded and whether a replay test is reported; for notation and pattern code the conversion is
+generative step is seeded and whether a replay test is reported. For notation and pattern code the conversion is
 deterministic by construction ("n/a").
 
-**Table T1.** Closest-work comparison (full; Table 1 in manuscript Section 2 is condensed) (from our novelty matrix, where the evidence locations are given).
+**Table T1.** Closest-work comparison, full version. Manuscript Table 1 (manuscript Section 2) is the condensed
+version. The rows come from our novelty matrix, which gives the evidence locations.
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Roles | Tool use | Edit transactions / locks | Evaluation | Local model |
 |---|---|---|---|---|---|---|---|---|
@@ -316,15 +335,15 @@ This section keeps the first revision's fuller system text, with code locations;
 
 ### 2.1 Provenance of counts, repository gate and architecture
 
-The last full repository gate at a known commit ran on `8e738030`, the parent of the pin, with a clean tree: the
-Release suite passed 1,059 of 1,059 tests and the core-only suite passed 468 of 468. The pin is the record commit
+The last full repository gate at a known commit ran on `8e738030`, the parent of the pin, with a clean tree. The
+Release suite passed 1,059 of 1,059 tests, and the core-only suite passed 468 of 468. The pin is the record commit
 that follows that gate. The strategy, genre-preset and MGL-construct counts in this section were taken from the pinned
-Release binary (`midigenesis.exe`, sha256 `d5590d71...`; commands `strategies`, `presets` and `mgl coverage`) and equal
-the earlier inventory values. The pinned build has no command that lists metrics, mutation operators, crossover
-kinds, arrangement templates or MCP tools, and the paper build tree contains no MCP server executable. Those counts
-come from the baseline inventory (MCP `metrics.catalog` and `tools/list` over stdio, and `midigenesis_mcp
---print-catalog`), taken on a main-checkout Release binary with uncommitted engineering edits, and are marked as such
-below (manuscript Section 8, limitation 8).
+Release binary (`midigenesis.exe`, sha256 `d5590d71...`; commands `strategies`, `presets` and `mgl coverage`). They
+equal the earlier inventory values. The pinned build has no command that lists metrics, mutation operators, crossover
+kinds, arrangement templates or MCP tools. The paper build tree contains no MCP server executable. Those counts come
+from the baseline inventory (MCP `metrics.catalog` and `tools/list` over stdio, and `midigenesis_mcp
+--print-catalog`). The inventory was taken on a main-checkout Release binary with uncommitted engineering edits. Its
+counts are marked as such below (manuscript Section 8.2, limitation 8).
 
 The core library is free of Qt and of networking by design (an architecture decision record). It holds the plan
 language, engines, analysis, evolution and export. A separate service layer holds provider transport. The MCP tool
@@ -344,45 +363,48 @@ The AI song flow has these steps:
 
 MGL describes sections, arrangement, harmony and metre timelines, named themes and motifs, engine choices with
 parameters, patches and explicit notes. The pinned build lists 126 constructs (`mgl coverage`). Of these, 101 change
-the compiled notes, 9 are validated only, and 16 are recorded only. The first figure is generous by at least one:
+the compiled notes, 9 are validated only, and 16 are recorded only. The first figure is generous by at least one.
 `section.tension` is counted as compiled because it is stored on the section and measured by a metric
-(`tension.curve_correlation`), but no engine reads it, so it changes no notes. Recorded constructs, such as energy
-ramp ends, the DEVELOPMENT and VARIATION intents and voicing, are kept in the plan but do not change notes (explicit theme
-transforms such as TRANSFORM and THEME B FROM A do, on engine-less theme tracks); cadence goals are only
-validated against a harmony's last two chords. In the pinned build the written grammar contract (MG-149) named 32 of
-the 53 lexer keywords, so there was no single written grammar of the accepted language. A validator checks
+(`tension.curve_correlation`). But no engine reads it, so it changes no notes. Recorded constructs are kept in the plan
+but do not change notes. Examples are energy ramp ends, the DEVELOPMENT and VARIATION intents and voicing. Explicit
+theme transforms such as TRANSFORM and THEME B FROM A do change notes, on engine-less theme tracks. Cadence goals are
+only validated against a harmony's last two chords. In the pinned build the written grammar contract (MG-149) named 32
+of the 53 lexer keywords. So there was no single written grammar of the accepted language. A validator checks
 semantics, and the compiler takes a seed. A decompiler turns a project back into MGL. Material the plan cannot carry
-is written as explicit notes, and the decompiler reports it; same-pitch overlapping notes are dropped with a counted
+is written as explicit notes, and the decompiler reports it. Same-pitch overlapping notes are dropped with a counted
 warning (manuscript Section 5.5). The repository has 78 MGL-named tests.
 
 The layer exists to give the generator explicit, checkable targets and to expose malformed model output to a
-validator (Lu et al. 2023; Yuan et al. 2024). The comparisons with direct LLM note writing are three preprints whose
-mechanisms are not isolated: MuseCoco on 21 unmatched prompts with a trained second-stage realiser (Lu et al. 2023), a twelve-tone plan-and-verify
-harness on 40 briefs that bundles the plan with repair and many more calls (C. Dai et al. 2026) and Text2Score (Section 1.1). We do not test whether
-LLM-written MGL is better than LLM-written notes. Section 3.1 gives the fuller rationale and its counterevidence.
+validator (Lu et al. 2023; Yuan et al. 2024). The comparisons with direct LLM note writing are three preprints, and
+none isolates its mechanism. MuseCoco used 21 unmatched prompts with a trained second-stage realiser (Lu et al. 2023).
+A twelve-tone plan-and-verify harness used 40 briefs and bundles the plan with repair and many more calls (C. Dai et
+al. 2026). The third is Text2Score (Section 1.1). We do not test whether LLM-written MGL is better than LLM-written
+notes. Section 3.1 gives the fuller rationale and its counterevidence.
 
 ### 2.3 Procedural engines (implemented, tested-X1, tested-X3)
 
 The engines are seeded C++ generators. The pinned catalog lists 292 strategies (`strategies`) and 52 genre profiles
 (`presets`). The baseline inventory (unpinned binary, see above) also lists 66 mutation operators, 5 crossover kinds
 and 108 arrangement templates. Strategies expose typed parameters with declared ranges. An exploratory lab sweep found
-that 5 of 7 lead engines largely ignore the chord under each note, and that fractional values for integer parameters
-are truncated without warning; the same truncation shaped X3 (manuscript Section 5.3). Genre tempo ranges were handled
-inconsistently: generation treats them as soft, the genre specialist checks tempo against the preset range with a
-0.01 BPM tolerance and proposes a clamp, and the AI layer warns only beyond ±10%. The engines need no model training. Rules
-encode known constraints, so written constraints hold by design, whenever the engine returns a result, when encoded as hard constraints, at the cost of
-encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Section 3.2 summarises the evidence on parameter control.
-Manuscript Section 5.3 shows how far parameter control holds for two of our parameters.
+that 5 of 7 lead engines largely ignore the chord under each note. It also found that fractional values for integer
+parameters are truncated without warning. The same truncation shaped X3 (manuscript Section 5.3). Genre tempo ranges
+were handled inconsistently. Generation treats them as soft. The genre specialist checks tempo against the preset
+range with a 0.01 BPM tolerance and proposes a clamp. The AI layer warns only beyond ±10%. The engines need no model
+training. Rules encode known constraints. Constraints written as hard constraints therefore hold by design whenever the
+engine returns a result. The cost is encoding them by hand (Fernández and Vico 2013; Herremans et al. 2017). Section
+3.2 summarises the evidence on parameter control. Manuscript Section 5.3 shows how far parameter control holds for two
+of our parameters.
 
 ### 2.4 Provider layer (implemented, tested-repo, observed)
 
 A provider-neutral factory serves Claude through its official API and a local Qwen model through LM Studio on the
 loopback interface. The logs we cite used one model version each: `claude-opus-5-5` and `qwen/qwen3.8-27b`. The Claude
-connect step selects the newest Opus model available to the key, so versions are recorded, not pinned (recorded names
-can be aliases, and the pinned snapshots on offer were not used), and no check compares the requested with the served
-model. When a non-Claude provider does not report structured-output or tool-use support, the build assumes it and turns
-it off only after the server rejects a request (`model_parameters.cpp:242-246`). The run records keep the Claude effort
-setting but not the sampling parameters, a checksum of the local weights file or the LM Studio and llama.cpp version.
+connect step selects the newest Opus model available to the key. So versions are recorded, not pinned. Recorded names
+can be aliases, and the pinned snapshots on offer were not used. No check compares the requested with the served
+model. When a non-Claude provider does not report structured-output or tool-use support, the build assumes it. It turns
+the support off only after the server rejects a request (`model_parameters.cpp:242-246`). The run records keep the
+Claude effort setting. They do not keep the sampling parameters, a checksum of the local weights file or the LM Studio
+and llama.cpp version.
 The layer is designed to enforce the following project requirements:
 - an offline default, with no outbound connection until the person accepts;
 - recorded consent for cloud use;
@@ -394,180 +416,216 @@ The layer is designed to enforce the following project requirements:
   HTTP/1.1 is untested);
 - no silent switch between remote providers.
 
-These parts are tested in the repository. Request redaction covered the system text, turn text and tool descriptions
-but not the content of tool results, so track names, which the prompt withholds by default, reached the provider
-through the `song.summary` and `song.notes` tool results; `song.notes` also sent each note's bar, tick, duration,
-pitch and velocity, up to 200 notes per call. Nothing checks that the local server binds to loopback. On
-the shipped paths, automatic resend after a provider failure is limited to rate-limit refusals and one exception:
-with a key file of several accounts, a 401 or 403 rejection resends the same request with the next account's key
+These parts are tested in the repository. Request redaction covered the system text, turn text and tool descriptions.
+It did not cover the content of tool results. So track names, which the prompt withholds by default, reached the
+provider through the `song.summary` and `song.notes` tool results. `song.notes` also sent each note's bar, tick,
+duration, pitch and velocity, up to 200 notes per call. Nothing checks that the local server binds to loopback.
+
+On the shipped paths, automatic resend after a provider failure is limited to rate-limit refusals and one exception.
+With a key file of several accounts, a 401 or 403 rejection resends the same request with the next account's key
 (`src/ai/keyfile.cpp:373-392`, wired through `src/qt/provider_factory.cpp:258` and `src/gui/mainwindow.cpp:1342`).
-A 401 or 403 is a known refusal, so a call whose outcome is uncertain is still never resent automatically. A durable
-retry policy in the workspace library would retry HTTP 500, 502 and 503 (and a 408 or an unresolved host name) at
-most twice and hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:60-76`, `:94`),
-but only tests call it. The product's per-call records held token usage, cache counts, a cost estimate from
-user-entered prices and a normalised stop reason, but no latency (`AuditRecord` in `include/midigenesis/ai/audit.h`,
-`AttemptRecord` in `include/midigenesis/ai/budget.h`); the app kept only the last exchange's elapsed time, and only
-the developer wire log of the real-provider validation tool (`tests/tools/real_validation.cpp`) recorded each call's
-wall time and the provider's stop reason. By default the audit stores hashes, identities, counts and outcomes, not
-prompt or reply text; redacted text is kept only with opt-in transcripts. This covers MidiGenesis's own records only; with the local Qwen arm, LM Studio may
-keep its own plaintext prompt log (sensitive-data logging was on in the default configuration of the one installation
-measured, LM Studio 0.4.21 on Linux; Ibrahim et al. 2026). With transcripts, `ReplayProvider`
-(`src/ai/audit.cpp`) feeds the recorded answers back offline and stops with `replay.diverged` when a request's hash
-differs from the recorded one (commit 72aae59f, before the pin). Capability checks use the capabilities each
-provider declares and the per-model parameters from the provider's model list and a documented capability table
-(`src/ai/provider.cpp:184-187`, `src/ai/claude_connect.cpp:175`, `src/ai/model_parameters.cpp:94-123`); no empirical
-capability probe is shipped. There is no traffic capture, so we claim no privacy guarantee. The provider layer is
-design rationale, not an evaluated result; no study we found evaluates such a layer. Section 3.3 gives one reason per
-mechanism.
+A 401 or 403 is a known refusal. So a call whose outcome is uncertain is still never resent automatically. The
+workspace library has a durable retry policy. It would retry HTTP 500, 502 and 503 (and a 408 or an unresolved host
+name) at most twice. It hands timeouts, 504 and network errors to the person (`src/workspace/retry_policy.cpp:60-76`,
+`:94`). But only tests call it.
+
+The product's per-call records held token usage, cache counts, a cost estimate from user-entered prices and a
+normalised stop reason. They held no latency (`AuditRecord` in `include/midigenesis/ai/audit.h`, `AttemptRecord` in
+`include/midigenesis/ai/budget.h`). The app kept only the last exchange's elapsed time. Only the developer wire log of
+the real-provider validation tool (`tests/tools/real_validation.cpp`) recorded each call's wall time and the
+provider's stop reason. By default the audit stores hashes, identities, counts and outcomes, not prompt or reply text.
+Redacted text is kept only with opt-in transcripts. This covers MidiGenesis's own records only. With the local Qwen
+arm, LM Studio may keep its own plaintext prompt log. Sensitive-data logging was on in the default configuration of
+the one installation measured (LM Studio 0.4.21 on Linux; Ibrahim et al. 2026). With transcripts, `ReplayProvider`
+(`src/ai/audit.cpp`) feeds the recorded answers back offline. It stops with `replay.diverged` when a request's hash
+differs from the recorded one (commit 72aae59f, before the pin).
+
+Capability checks use the capabilities each provider declares. They also use the per-model parameters from the
+provider's model list and a documented capability table (`src/ai/provider.cpp:184-187`,
+`src/ai/claude_connect.cpp:175`, `src/ai/model_parameters.cpp:94-123`). No empirical capability probe is shipped.
+There is no traffic capture, so we claim no privacy guarantee. The provider layer is design rationale, not an
+evaluated result. No study we found evaluates such a layer. Section 3.3 gives one reason per mechanism.
 
 ### 2.5 Roles and tools (implemented, tested-repo, observed)
 
 There are 20 role profiles. The coordinator's runnable list has 9 of them, so the other 11 (the melody, harmony, bass,
 rhythm, percussion, orchestrator, counterpoint, expression, form and genre specialists, and the coordinator profile
-itself) never run as roles in the AI song flow. Each role gets a
-curated subset of at most 16 tools from the MCP registry (`kMaxRoleTools`; a provider request carries at most 20 strict tools). The tools only read, analyze or propose. Tool
-changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline inventory
-(unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants); the README states
-69. The paper build tree has no MCP server executable, so this count was not re-taken on the pinned build and the
-discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls depending on settings (manuscript Section 5.11).
+itself) never run as roles in the AI song flow. Each role gets a curated subset of at most 16 tools from the MCP
+registry (`kMaxRoleTools`). A provider request carries at most 20 strict tools. The tools only read, analyze or
+propose. Tool changes are staged as proposals. No role gets shell, network, file or code tools. In the baseline
+inventory (unpinned binary) the MCP server listed 70 tool contracts (65 distinct operations and 5 variants). The README
+states 69. The paper build tree has no MCP server executable. So this count was not re-taken on the pinned build, and
+the discrepancy is unresolved. In exploratory logs, tool use ranged from 0 to 520 calls, depending on settings
+(manuscript Section 5.11).
 
 ### 2.6 Song workspace (implemented, tested-repo, tested-X4)
 
 The workspace holds the score with persistent revisions and branches. Commits are atomic and validated. A commit
 that names an older base revision is refused (`ws.service.stale`). A commit that changes a locked track is refused
 (`ws.service.locked`). The workspace command line returns exit code 7 for these refusals. An edit through
-`change.commit` supplies a whole replacement score; there is no operation that names a track or note by reference.
-Section locks guarded only section metadata at commit, so a whole-score edit to a locked section's notes passed; X4
-did not test section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and
-archives meant to be portable (transfer tested on one machine; Section 3.4). These are covered by 13 recovery and archive tests in the repository, but not by experiments in
-this paper. The design reasons come, by analogy, from transaction, recovery and groupware work, where these
-mechanisms are standard: commit-time validation detects proposals invalidated by intervening commits, but only at
-the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995). Section 3.4 gives the fuller
-rationale. No experiment here tests recovery, restoration, branching or transfer.
+`change.commit` supplies a whole replacement score. No operation names a track or note by reference. Section locks
+guarded only section metadata at commit. So a whole-score edit to a locked section's notes passed. X4 did not test
+section locks. The workspace also has a request journal, periodic checkpoints, startup recovery and archives meant to
+be portable (transfer tested on one machine; Section 3.4). These are covered by 13 recovery and archive tests in the
+repository, but not by experiments in this paper. The design reasons come, by analogy, from transaction, recovery and
+groupware work, where these mechanisms are standard. Commit-time validation detects proposals invalidated by
+intervening commits, but only at the granularity of what is checked (Kung and Robinson 1981; Berenson et al. 1995).
+Section 3.4 gives the fuller rationale. No experiment here tests recovery, restoration, branching or transfer.
 
 ### 2.7 Evaluation layer (implemented, tested-repo, tested-X6, tested-X7)
 
 The metric registry lists 110 metrics with directions and validity tooling (baseline inventory, unpinned binary; the
 pinned CLI has no metric-listing command). The command line `analyze` of the pinned build reports 39 of them
-(Section 5.2, deviation 5). A ranking module provides non-dominated sorting and crowding distance; inside a front it orders
-candidates by the weighted preference score first and uses crowding distance only to break ties, and it then keeps a
-small diversity archive (up to five candidates at least 0.05 apart in root-mean-square objective distance;
-`src/analysis/ranking.cpp:142-157`). A candidate with an unknown objective is incomparable for dominance, so it stays
-in the first front, and is ordered by a score averaged over its known objectives only. Other components handle
-unknown values differently: the composite excludes them and rescales, and the diversity search imputes 0.5
-(`src/evolution/diversity_search.cpp:187`); the claims-versus-code audit (manuscript Section 5.12), read on the main branch,
-counts four different rules. The discovery lab's shortlist skips semantic near-duplicates in rank order; MCP
-`evolve.search` does not use the archive and evaluates at most 64 candidates (population at most 16, at most 8
+(Section 5.2, deviation 5). A ranking module provides non-dominated sorting and crowding distance. Inside a front it
+orders candidates by the weighted preference score first. It uses crowding distance only to break ties. It then keeps
+a small diversity archive: up to five candidates at least 0.05 apart in root-mean-square objective distance
+(`src/analysis/ranking.cpp:142-157`). A candidate with an unknown objective is incomparable for dominance. So it stays
+in the first front, and it is ordered by a score averaged over its known objectives only. Other components handle
+unknown values differently. The composite excludes them and rescales. The diversity search imputes 0.5
+(`src/evolution/diversity_search.cpp:187`). The claims-versus-code audit (manuscript Section 5.12), read on the main
+branch, counts four different rules. The discovery lab's shortlist skips semantic near-duplicates in rank order. MCP
+`evolve.search` does not use the archive. It evaluates at most 64 candidates (population at most 16, at most 8
 generations). The command-line `campaign`, by contrast, evolves on the composite score alone
-(`src/evolution/campaign.cpp:159`), so this ranking rule does not cover it. This is not NSGA-II crowded-comparison
-selection: crowding does not keep diversity in the order itself. A composite score is also
-reported; it is a fixed weighted sum over the analyzer's metrics, with a weight profile chosen by the project's genre
-preset. Two analyzer limits matter for interpretation: the analyzer reads only the first lead track, and the theme
-recurrence metric is unknown (not measured) for MGL songs because their themes are not tagged, and the composite
-leaves it out. Metrics capture selected constructs
-only (Yang and Lerch 2020; Lerch et al. 2025), so we treat all metrics as diagnostics, not as quality measures: each
-needs a matched reference and can be exploited under strong optimisation, and agreement with listeners at the level of
-systems would not license judging the individual candidates that MidiGenesis ranks.
+(`src/evolution/campaign.cpp:159`). So this ranking rule does not cover it. This is not NSGA-II crowded-comparison
+selection: crowding does not keep diversity in the order itself.
+
+A composite score is also reported. It is a fixed weighted sum over the analyzer's metrics, with a weight profile
+chosen by the project's genre preset. Two analyzer limits matter for interpretation. First, the analyzer reads only the
+first lead track. Second, the theme recurrence metric is unknown (not measured) for MGL songs, because their themes are
+not tagged; the composite leaves it out. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
+2025). So we treat all metrics as diagnostics, not as quality measures. Each needs a matched reference and can be
+exploited under strong optimisation. Agreement with listeners at the level of systems would not license judging the
+individual candidates that MidiGenesis ranks.
 
 ### 2.8 Reproduction and export (implemented, tested-repo, observed, tested-X1)
 
 An export bundle can be replayed with `reproduce`. During the baseline inventory, `generate --preset
-progressive_trance --seed 2026` matched the README's stated result exactly (160 bars, 7 tracks, 6,970 notes), and
-`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists; it drops percussion tracks and says so, but, without listing them, it also drops tempo changes after the
-first tick, key changes and duplicate pitches and unifies the durations within one chord to the longest, and MIDI export
-rewrites same-pitch overlaps without a count. We therefore claim neither deterministic nor lossless roundtrip through
-these formats.
+progressive_trance --seed 2026` matched the README's stated result exactly (160 bars, 7 tracks, 6,970 notes).
+`reproduce` reported identical canonical MIDI. MusicXML 4.0 export exists. It drops percussion tracks and says so. But
+it also drops, without listing them, tempo changes after the first tick, key changes and duplicate pitches. It unifies
+the durations within one chord to the longest. MIDI export rewrites same-pitch overlaps without a count. We therefore
+claim neither deterministic nor lossless roundtrip through these formats.
 
 ---
 
 ## 3. Design rationale by component
 
-This section holds the literature behind each design choice of manuscript Section 3. The reasons motivate the design; they
-are not evidence that it works. Each paragraph follows the revised reason wording of the matching argument node.
+This section holds the literature behind each design choice of manuscript Section 3. The reasons motivate the design.
+They are not evidence that it works. Each paragraph follows the revised reason wording of the matching argument node.
 
 ### 3.1 Plan language
 
-Explicit intermediate attributes give a generator checkable targets. The comparisons with
-direct LLM note writing are three preprints whose mechanisms are not isolated: MuseCoco on 21 unmatched prompts with a trained second-stage realiser (Lu
-et al. 2023), the twelve-tone harness, which bundles the plan with verify-repair and many more calls (C. Dai et al. 2026) and Text2Score (Section 1.1). See also von Rütte et al. (2023)
-for fine-grained attribute control, close for instruments and time signature but partial for chords, from descriptions extracted from existing pieces and without an LLM comparison. Music-trained generators are the stronger comparator class; they lie outside our comparison by design, and nothing
-here shows that plans beat them. For general-purpose LLMs without music training, a
-plan's expected advantage lies mainly where direct writing fails structurally: validity, and bar-duration and
-bar-count bookkeeping (Section 1.1). A plan-free LLM reads an explicitly requested key and time signature as well.
-Checking or verifier training can raise adherence without a plan. The plan's fidelity to the brief is lossy and
-unmeasured, and the compiler's advantage over direct writing is untested, as is the compiler's own correctness beyond repository tests. Direct LLM symbolic
-output contains malformed content (unparseable, unresolved or out of range, though not semantic errors) that a grammar or parse check detects, and typed output exposes such errors to a
-validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where strict output
-formats lowered LLM accuracy on reasoning tasks.
+Explicit intermediate attributes give a generator checkable targets. The comparisons with direct LLM note writing are
+three preprints, and none isolates its mechanism. MuseCoco used 21 unmatched prompts with a trained second-stage
+realiser (Lu et al. 2023). The twelve-tone harness bundles the plan with verify-repair and many more calls (C. Dai et
+al. 2026). The third is Text2Score (Section 1.1). See also von Rütte et al. (2023) for fine-grained attribute control.
+Control there was close for instruments and time signature but partial for chords. Its descriptions were extracted
+from existing pieces, and it has no LLM comparison. Music-trained generators are the stronger comparator class. They
+lie outside our comparison by design, and nothing here shows that plans beat them. Consider general-purpose LLMs
+without music training. For them, a plan's expected advantage lies mainly where direct writing fails structurally:
+validity, and bar-duration and bar-count bookkeeping (Section 1.1). A plan-free LLM reads an explicitly requested key
+and time signature as well. Checking or verifier training can raise adherence without a plan. The plan's fidelity to
+the brief is lossy and unmeasured. The compiler's advantage over direct writing is untested. So is the compiler's own
+correctness beyond repository tests. Direct LLM symbolic output contains malformed content that a grammar or parse
+check detects: unparseable, unresolved or out-of-range content, though not semantic errors. Typed output exposes such
+errors to a validator (Yuan et al. 2024; Poesia et al. 2022; Scholak et al. 2021). But see Tam et al. (2024), where
+strict output formats lowered LLM accuracy on reasoning tasks.
 
-Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. In trained symbolic generators, hierarchical or cascaded generation conditioned on a whole-song structure layer (a form or a bar-relation graph) is associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022, against an unconditioned baseline and with repeated bars copied by construction); form labels alone, given to a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated, rate few samples per model (three selected samples in Wang et al. 2024), use unvalidated structure measures, and none tests
-LLM-written form plans. The support is not uniform: in Zou et al. (2022), a generator conditioned on its own generated structure graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported) and slightly above it with a real-song graph (2.54), so an explicit structure layer is not shown to be sufficient by itself. Explicitly given themes make their recurrence countable, by construction in a constraint-based system (Herremans and Chew 2019) and only as a learned tendency, without control over when the theme recurs, in one theme-conditioned architecture, a plainer theme-conditioned model having done worse than an unconditioned baseline (Shih et
-al. 2023); recurrence is not development. In real pop songs (major mode only), phrase and section ends carry cadential harmony, and long notes mark mainly section ends (S. Dai et al. 2020), and the melodic tonic is more frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase
-positions marks boundaries more often than its ablations, though still less clearly than real songs (Naruse et al.
-2022); all three pop results come from one corpus, POP909. The same generator did not make phrases with a repeated label alike, so naming a section does not by itself
-produce recurrence. Section plans therefore state schematic targets (section sequence, recurrence, boundaries, length) and
-arrangement targets (tracks, density, static energy per section) that can be checked outside the generator; formal
-functions, dramaturgy and arrangement automation lie outside them; whether
-LLM-authored plans improve brief adherence or the music is untested.
+Hierarchy (sections, named motifs, timelines) is meant to expose form and recurrence. Some trained symbolic generators
+condition hierarchical or cascaded generation on a whole-song structure layer (a form or a bar-relation graph). This is
+associated with better whole-song structure than flat generation (Wang et al. 2024; Zou et al. 2022). Zou et al.
+compared against an unconditioned baseline, and repeated bars were copied by construction. Form labels alone, given to
+a flat generator, did not produce it (Wang et al. 2024). The studies are few and unreplicated. They rate few samples
+per model (three selected samples in Wang et al. 2024) and use unvalidated structure measures. None tests LLM-written
+form plans. The support is not uniform. In Zou et al. (2022), a generator conditioned on its own generated structure
+graph (PopMNet) was rated slightly below an unconditioned baseline on structure (2.31 against 2.41; no test reported).
+With a real-song graph it was rated slightly above (2.54). So an explicit structure layer is not shown to be
+sufficient by itself. Explicitly given themes make their recurrence countable. In a constraint-based system this holds
+by construction (Herremans and Chew 2019). In one theme-conditioned architecture it holds only as a learned tendency,
+without control over when the theme recurs. A plainer theme-conditioned model did worse there than an unconditioned
+baseline (Shih et al. 2023). Recurrence is not development. In real pop songs (major mode only), phrase and section
+ends carry cadential harmony, and long notes mark mainly section ends (S. Dai et al. 2020). The melodic tonic is more
+frequent at phrase ends than elsewhere (S. Dai et al. 2022). A generator given explicit phrase positions marks
+boundaries more often than its ablations, though still less clearly than real songs (Naruse et al. 2022). All three
+pop results come from one corpus, POP909. The same generator did not make phrases with a repeated label alike. So
+naming a section does not by itself produce recurrence. Section plans therefore state schematic targets (section
+sequence, recurrence, boundaries, length). They also state arrangement targets (tracks, density, static energy per
+section). Both can be checked outside the generator. Formal functions, dramaturgy and arrangement automation lie
+outside them. Whether LLM-authored plans improve brief adherence or the music is untested.
 
 ### 3.2 Engines
 
-"Training-free" here describes the engines only; the planner is a pretrained LLM whose training data
-we do not know. In small studies, some explicit parameters of training-free procedural generators, such as affect
-settings or target tension profiles, shifted output or ratings in the intended direction (Herremans and Chew 2019, one tension example fitted to a template's own profile; Wallis et al. 2011; Agres
-et al. 2023, correlations over pooled trials and regressions on five level means); none tests a freely chosen setting. Parameters interact, and such checks certify compliance, not quality. The one direct measurement we found splits
-the same way: in a training-free counterpoint generator, the rules written as hard constraints held by construction,
-while no reported result of a 2,304-run experiment satisfied all 38 rules written as soft objectives (Herremans
-and Sörensen 2013). Measured gains in text-to-music
-adherence mostly come from trained models. A checked or verifier-trained LLM is an alternative to a procedural
-realiser, and the two have never been compared.
+"Training-free" here describes the engines only. The planner is a pretrained LLM whose training data we do not know.
+In small studies, some explicit parameters of training-free procedural generators shifted output or ratings in the
+intended direction. Examples are affect settings and target tension profiles (Herremans and Chew 2019, one tension
+example fitted to a template's own profile; Wallis et al. 2011; Agres et al. 2023, correlations over pooled trials and
+regressions on five level means). None tests a freely chosen setting. Parameters interact, and such checks certify
+compliance, not quality. The one direct measurement we found splits the same way. It used a training-free
+counterpoint generator. The rules written as hard constraints held by construction. But no reported result of a
+2,304-run experiment satisfied all 38 rules written as soft objectives (Herremans and Sörensen 2013). Measured gains in
+text-to-music adherence mostly come from trained models. A checked or verifier-trained LLM is an alternative to a
+procedural realiser. The two have never been compared.
 
 ### 3.3 Provider layer
 
-One reason per mechanism. Work on the offline path issues no provider request, so it sends no data to a remote operator (Kleppmann et
-al. 2019, a design argument about where data is stored; no counted source captures traffic); a local model server may still keep its own plaintext
-prompt log (Ibrahim et al. 2026). Free text sent to an LLM can carry inferable personal information (Staab et al. 2024). Default-deny destinations narrow exfiltration channels that LLM-integrated applications could otherwise expose (Greshake et al. 2023, who present such channels as possible and demonstrate disclosure in single sessions), provided the allowed hosts do not relay or redirect. Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound, agent costs can differ by almost two orders of magnitude at similar accuracy and are rarely reported, and evaluations should control cost (Kapoor et al. 2025); so the caller caps spend before dispatch. After an uncertain failure the caller cannot know whether a remote call executed (Birrell and Nelson 1984, for RPC, whose remedy is callee-side duplicate suppression; no counted source studies LLM API calls), so refusing automatic resend avoids silent duplicate execution.
-These boundaries can reduce unnecessary disclosure (fewer requests, fewer content categories in prompt and turn text,
-fewer destinations); at the pin, tool-using role tasks also sent note content and track names through `song.notes`,
-which 11 of 20 role tool sets include. Minimization does not bound what can be inferred from what is sent, and after
-consent the accepted provider receives what is sent under its own retention and training terms, which consent does
-not cover. Consent records the person's agreement to send; it does not record that the person holds the rights to the
-material sent. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared output by
-construction; the money bound is an estimate, and overruns are recorded after the call. They expose detectable incompleteness through stop reasons. They cost completion, throughput and interactive latency (unmeasured: the pinned audit records
-no latency) and miss
-runs that end normally but incomplete, which agents often produce and report as complete (Smyth et al. 2026; W. Yang et
-al. 2026), and no gain in overall predictability was measured. The
-common task contract, capability checks and per-call records can make comparisons of stated configurations (model
-version, precision, runtime, hardware, provider) more interpretable. They do not make comparisons of local against
+One reason per mechanism. Work on the offline path issues no provider request. So it sends no data to a remote
+operator (Kleppmann et al. 2019, a design argument about where data is stored; no counted source captures traffic). A
+local model server may still keep its own plaintext prompt log (Ibrahim et al. 2026). Free text sent to an LLM can
+carry inferable personal information (Staab et al. 2024). Default-deny destinations narrow exfiltration channels that
+LLM-integrated applications could otherwise expose (Greshake et al. 2023). Greshake et al. present such channels as
+possible and demonstrate disclosure in single sessions. The narrowing holds provided the allowed hosts do not relay or
+redirect. Agent designs that retry or sample repeatedly can raise LLM call costs without a natural bound. Agent costs
+can differ by almost two orders of magnitude at similar accuracy, and they are rarely reported. Evaluations should
+control cost (Kapoor et al. 2025). So the caller caps spend before dispatch. After an uncertain failure the caller
+cannot know whether a remote call executed (Birrell and Nelson 1984). That work concerns RPC, and its remedy is
+callee-side duplicate suppression; no counted source studies LLM API calls. Refusing automatic resend avoids silent
+duplicate execution.
+
+These boundaries can reduce unnecessary disclosure: fewer requests, fewer content categories in prompt and turn text,
+and fewer destinations. At the pin, tool-using role tasks also sent note content and track names through `song.notes`.
+Of the 20 role tool sets, 11 include that tool. Minimization does not bound what can be inferred from what is sent. After
+consent, the accepted provider receives what is sent under its own retention and training terms. Consent does not
+cover those terms. Consent records the person's agreement to send. It does not record that the person holds the rights
+to the material sent. Caps, per-role shares and at-most-once dispatch bound the request count and each call's declared
+output by construction. The money bound is an estimate, and overruns are recorded after the call. These bounds expose
+detectable incompleteness through stop reasons. They cost completion, throughput and interactive latency (unmeasured:
+the pinned audit records no latency). They miss runs that end normally but incomplete. Agents often produce such runs
+and report them as complete (Smyth et al. 2026; W. Yang et al. 2026). No gain in overall predictability was measured.
+The common task contract, capability checks and per-call records can make comparisons of stated configurations more
+interpretable (model version, precision, runtime, hardware, provider). They do not make comparisons of local against
 hosted execution interpretable, and this is untested.
 
 ### 3.4 Workspace
 
-The workspace applies standard transaction, recovery and groupware mechanisms to a music score.
-Commit-time validation against the state a proposal was based on detects proposals invalidated by intervening
-commits, but only at the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson
-et al. 1995). Atomic commit avoids partial changes only when it is correctly implemented on the actual storage stack.
-But see Pillai et al. (2014), who found 60 crash vulnerabilities in the update protocols of 11 widely used
-applications, including SQLite and Git. Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked unit, and lock granularity trades concurrency against locking overhead (Gray et al. 1976); by analogy, a coarser lock also refuses more permitted edits. A refused proposal is never applied to the committed store, so rejection leaves accepted state
-unchanged. This follows from the previous mechanisms and is not independent evidence of benefit; it holds only at the
-checked granularity and costs refused valid proposals, which we did not measure. Logged
-transactions with crash recovery are designed to return storage to the last transaction-consistent state, provided
-the device, file system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983).
-Never-overwriting revision history keeps earlier committed states addressable (Maddox et al. 2016). The history records
-workspace changes, not their causes, and restoring a stored state is not regenerating it. These are design properties
-checked by repository tests. Archive transfer is between MidiGenesis installations and was tested on one machine;
-history, branches, locks and provenance do not survive export to a DAW.
+The workspace applies standard transaction, recovery and groupware mechanisms to a music score. Commit-time validation
+against the state a proposal was based on detects proposals invalidated by intervening commits. But it does so only at
+the granularity of what is checked, and it misses write skew (Kung and Robinson 1981; Berenson et al. 1995). Atomic
+commit avoids partial changes only when it is correctly implemented on the actual storage stack. But see Pillai et al.
+(2014). They found 60 crash vulnerabilities in the update protocols of 11 widely used applications, including SQLite
+and Git. Locks on hierarchical units, such as a track over its notes, keep other actors from modifying the locked
+unit. Lock granularity trades concurrency against locking overhead (Gray et al. 1976). By analogy, a coarser lock also
+refuses more permitted edits. A refused proposal is never applied to the committed store. So rejection leaves accepted
+state unchanged. This follows from the previous mechanisms and is not independent evidence of benefit. It holds only
+at the checked granularity. It costs refused valid proposals, which we did not measure. Logged transactions with crash
+recovery are designed to return storage to the last transaction-consistent state. This holds provided the device, file
+system, fsync handling and transaction scope behave as assumed (Haerder and Reuter 1983). Never-overwriting revision
+history keeps earlier committed states addressable (Maddox et al. 2016). The history records workspace changes, not
+their causes. Restoring a stored state is not regenerating it. These are design properties checked by repository
+tests. Archive transfer is between MidiGenesis installations and was tested on one machine. History, branches, locks
+and provenance do not survive export to a DAW.
 
 ---
 
 ## 4. Changes after the pinned build (Table T2)
 
-Every experiment ran on the pinned build `f30c9b8d`, which manuscript Section 3 describes. The rows below record behaviour and
-documentation that changed on the main branch afterwards (the first ten rows 2026-12-03, the next eight 2026-12-04 and the last four 2026-12-05, UTC), from the
-claims-versus-code audit (manuscript Section 5.12; item numbers refer to its list in Section 6.10). None of them changes an X1-X8
-number. The 22 rows cover 21 audit item numbers and seven changes without one; 21 rows are fixes, and after the
-later rows only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album layer was merged
-after the pin rather than fixed.
+Every experiment ran on the pinned build `f30c9b8d`, which manuscript Section 3 describes. The rows below record
+behaviour and documentation that changed on the main branch afterwards. The first ten rows date from 2026-12-03, the
+next eight from 2026-12-04 and the last four from 2026-12-05 (UTC). They come from the claims-versus-code audit
+(manuscript Section 5.12). Item numbers refer to the audit's item list, which Section 6.10 describes. None of the rows
+changes an X1-X8 number. The 22 rows cover 21 audit item numbers and seven changes without one. Of the 22 rows, 21
+are fixes.
+After the later rows, only items 8 and 13 remain partly open. Item 1 is listed for completeness, because the album
+layer was merged after the pin rather than fixed.
 
 **Table T2.** Changes after the pinned build.
 
@@ -625,9 +683,9 @@ paired tests. X3 uses the strategy as its unit, a deviation from the brief unit 
 
 ### 5.2 Deviations (all 22 entries)
 
-The deviations file has 22 entries. Entries 1-7 were written during the runs; entries 8-16 were added after the
-adversarial review and disclose departures the first draft had missed; entries 17-21 were added later the same day
-(19 and 20 updated on 2026-12-04, UTC); entry 22, for X8, was added after its run. Entries 19-21 record the literature
+The deviations file has 22 entries. Entries 1-7 were written during the runs. Entries 8-16 were added after the
+adversarial review; they disclose departures the first draft had missed. Entries 17-21 were added later the same day
+(19 and 20 updated on 2026-12-04, UTC). Entry 22, for X8, was added after its run. Entries 19-21 record the literature
 process and a wording correction; the other 19 concern experiments. None changes a preregistered result. In
 summary:
 1. **Key spelling check (before the runs).** The `--key NOTE:scale` flag was checked on a non-paper preset for F#,
@@ -646,15 +704,15 @@ summary:
    genre (entry 12).
 7. **X4 procedure.** Because an edit replaces the whole score, a dangling reference to a nonexistent track or note
    cannot be expressed. The invalid-edit faults were instead an unallocated note id, a duplicate note id and a
-   duplicate track id, across 10 invalid types taken from the validator code; the harness that fixes them was
+   duplicate track id, across 10 invalid types taken from the validator code. The harness that fixes them was
    committed only after the run (entry 8). Refusals with exit code 4 (`ws.command.param`) count as refused under the
-   preregistered rule (an explicit refusal with `ok: false`); the stricter exit-5/7-only rate is reported beside it.
+   preregistered rule (an explicit refusal with `ok: false`). The stricter exit-5/7-only rate is reported beside it.
    The log stores full command output. A harness smoke test ran once on a brief outside the X4 set before the
-   recorded run, and no case was changed after it. Locked-track cases lock the target track first if needed (41
-   setup commits, all accepted).
+   recorded run. No case was changed after it. Locked-track cases lock the target track first if needed (41 setup
+   commits, all accepted).
 8. **Internal preregistration; X4 harness committed after the X4 run** (manuscript Section 4.1).
-9. **Unlogged analyze runs.** X6 and X7 values come from 360 second `analyze` runs that were not logged and whose
-   return codes were not checked; the 360 logged runs of the same commands all exited 0. A reproduction must rerun
+9. **Unlogged analyze runs.** X6 and X7 values come from 360 second `analyze` runs. They were not logged, and their
+   return codes were not checked. The 360 logged runs of the same commands all exited 0. A reproduction must rerun
    these 360 commands with logging.
 10. **Accent alignment misassigned** to the X6 "should drop" list, like interval entropy.
 11. **Newcombe intervals** for differences of proportions were promised and are computed only post hoc.
@@ -667,52 +725,54 @@ summary:
     now report X4 as enumerated counts (manuscript Section 5.4).
 16. **X7 interpretation corrected:** the τ endpoint does not vary the composite's own weights, and the 0.68 endpoint
     has a random-ranking expectation of 0.70.
-17. **RQ18 blocking reason superseded:** the plan blocks RQ18 for want of an album layer; that held for the pinned
-    build, and an album layer has since been merged on the main branch (Section 4). RQ18 is still not run.
-18. **Compiler version not recorded:** the plan promised it, the manifest records only "MSVC". It was recovered post
-    hoc from the build tree (manuscript Section 4.2). CI (Visual Studio 2022) and local builds (Visual Studio 2026) run the same
-    pinned-hash tests; that implicit cross-compiler agreement holds for green runs only and is not reported as a
-    result.
-19. **Keyless OpenAlex calls in two literature red teams** (C09, C11), against the project rule; results disclosed and
-    re-run with the key on 2026-12-04 (UTC), with identical totals and matching identities. No experiment is affected.
-20. **Two cached full-text files re-rendered by Europe PMC** (version change, content unchanged); hashes updated, no
-    verdict changed.
+17. **RQ18 blocking reason superseded:** the plan blocks RQ18 for want of an album layer. That held for the pinned
+    build. An album layer has since been merged on the main branch (Section 4). RQ18 is still not run.
+18. **Compiler version not recorded:** the plan promised it, but the manifest records only "MSVC". It was recovered
+    post hoc from the build tree (manuscript Section 4.2). CI (Visual Studio 2022) and local builds (Visual Studio
+    2026) run the same pinned-hash tests. That implicit cross-compiler agreement holds for green runs only and is not
+    reported as a result.
+19. **Keyless OpenAlex calls in two literature red teams** (C09, C11), against the project rule. Results were disclosed
+    and re-run with the key on 2026-12-04 (UTC), with identical totals and matching identities. No experiment is
+    affected.
+20. **Two cached full-text files re-rendered by Europe PMC** (version change, content unchanged). Hashes were updated;
+    no verdict changed.
 21. **Latency wording narrowed:** the pinned build's product audit records no latency, but the validation tool's
     developer wire log does (manuscript Section 3.4). No result uses latency.
-22. **X8 analysis script written after its run.** The X8 plan was committed before any measurement, but
-    `x8_analyze.py` was first committed with the results, about 3 minutes after the last command; the scoring rules
+22. **X8 analysis script written after its run.** The X8 plan was committed before any measurement. But
+    `x8_analyze.py` was first committed with the results, about 3 minutes after the last command. The scoring rules
     were fixed by the plan, and a later edit only added a duplicate-key guard. The post hoc additions are listed in
-    Section 6.8; tempo p values against P-text were removed (decided by design), and the key p values moved from the
-    main text to Section 6.8. No planned X8 measure changed.
+    Section 6.8. Tempo p values against P-text were removed (decided by design). The key p values moved from the main
+    text to Section 6.8. No planned X8 measure changed.
 
 ### 5.3 Execution
 
 The X1, X2, X3 and X5-X7 runs issued 1,096 logged commands (336 for X1/X2, 144 for X3 and 616 for X5-X7). All exited
-with code 0. Each logged command records its arguments and wall time; total logged wall time was about 27 seconds
+with code 0. Each logged command records its arguments and wall time. Total logged wall time was about 27 seconds
 (26.8 s, so about 25 ms per command). In addition, X5-X7 ran each of its 360 `analyze` commands a second time,
 unlogged, to capture full output (deviation 9). X4 was scripted through the shipped `midigenesis_ws command`
-interface; its 2,387 logged requests (including setup, export and validation) took 132 seconds in total. The post hoc
-analyses (manuscript Sections 5.2, 5.3, 5.5 and 5.7) read the saved outputs; two of them also re-ran the pinned binary offline
-(`mgl decompile` on the 44 X5 inputs, and `preview` level maps for X3).
+interface. Its 2,387 logged requests (including setup, export and validation) took 132 seconds in total. The post hoc
+analyses (manuscript Sections 5.2, 5.3, 5.5 and 5.7) read the saved outputs. Two of them also re-ran the pinned binary
+offline (`mgl decompile` on the 44 X5 inputs, and `preview` level maps for X3).
 
 ### 5.4 Analysis plan, build and briefs
 
-The analysis plan (`preregistration.json`) is internal and written by the same team; we do not call it a
-preregistration in the registry sense, and "preregistered" below means only "fixed in that plan". It was committed to the repository at
-8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first logged run (04:47 UTC), and was not lodged with any
-third-party registry. It fixes the experiments, units, endpoints, tests, multiple-comparison policy, interval methods
-and missing-data rules. It does not name the X4 fault types or their order; the X4 harness (`exp/x4_run.py`) that
-fixes them was committed after the X4 run. The rule on tuning is strict: no brief, seed, parameter level or threshold
-may change after the first run. Every departure is recorded in an append-only deviations file with its reason and
-timing (manuscript Section 4.5). Analyses added after the adversarial review are labelled post hoc and exploratory.
+The analysis plan (`preregistration.json`) is internal and was written by the same team. We do not call it a
+preregistration in the registry sense. "Preregistered" below means only "fixed in that plan". It was committed to the
+repository at 8e671c2c (2026-12-03 04:36 UTC), 11 minutes before the first logged run (04:47 UTC). It was not lodged
+with any third-party registry. It fixes the experiments, units, endpoints, tests, multiple-comparison policy, interval
+methods and missing-data rules. It does not name the X4 fault types or their order. The X4 harness (`exp/x4_run.py`)
+that fixes them was committed after the X4 run. The rule on tuning is strict: no brief, seed, parameter level or
+threshold may change after the first run. Every departure is recorded in an append-only deviations file with its
+reason and timing (manuscript Section 4.5). Analyses added after the adversarial review are labelled post hoc and
+exploratory.
 
 The source was pinned at commit `f30c9b8df05c47f5569f60d12fd0d29c05294b0a`. The paper worktree carried only
-paper-document commits on top of the pin. A diff of all source, test and build paths against the pin was empty, so the
+paper-document commits on top of the pin. A diff of all source, test and build paths against the pin was empty. So the
 built source equals the pin. We built the Release configuration with the `windows-msvc` preset (MSVC, Qt 6.11.1
-msvc2022_64) on Windows 11 x64 (10.0.26300). The analysis plan promised the compiler version in the artifact
-manifest, which records only "MSVC" (deviation 18). Recovered post hoc from the build tree's CMake files, whose
-binaries still match the manifest hashes, the compiler was MSVC 19.51.36260.0 from Visual Studio 2026 (version 18)
-Community; this value is not in the manifest. Analysis scripts ran on Python 3.12.10. The executables were:
+msvc2022_64) on Windows 11 x64 (10.0.26300). The analysis plan promised the compiler version in the artifact manifest.
+The manifest records only "MSVC" (deviation 18). We recovered the version post hoc from the build tree's CMake files,
+whose binaries still match the manifest hashes. The compiler was MSVC 19.51.36260.0 from Visual Studio 2026 (version
+18) Community. This value is not in the manifest. Analysis scripts ran on Python 3.12.10. The executables were:
 - `midigenesis.exe`, sha256 `d5590d71cc7a0a892859617780ce7884d2b655ed5f3c4d27b0dcfc7dbe5f67b7`;
 - `midigenesis_ws.exe`, sha256 `69333a7542cf4e28f24ae5fbb7b989f1f5e6beee280eb569f89e361be0e83371`.
 
@@ -723,19 +783,19 @@ We wrote 24 new briefs with a deterministic generator (seed 20261203) before any
 52 genre presets without replacement. It also samples a key (12 tonics, major or minor), a tempo (the preset default
 scaled by a factor in [0.8, 1.2], rounded and clamped to 40-200 BPM), the preset's metre, and a target duration of 60,
 90, 120 or 180 seconds. The prose comes from a fixed template, for example "Jig instrumental in F# major at 111 BPM,
-6/8 time, about 180 seconds long." The prose names the genre by the preset's display name, and the brief's metre is
-the preset's metre by construction, so the structured arm's metre (and, through flags, its tempo and key) is satisfied
-by construction. We did not reuse the sealed holdout set of an earlier protocol, which is reserved for a separate
+6/8 time, about 180 seconds long." The prose names the genre by the preset's display name. The brief's metre is the
+preset's metre by construction. So the structured arm's metre (and, through flags, its tempo and key) is satisfied by
+construction. We did not reuse the sealed holdout set of an earlier protocol, which is reserved for a separate
 evaluation.
 
-The X4-X7 material is the prose arm's output. Because the offline parser mapped 18 of the 23 non-default genre
-names to its default preset (manuscript Section 5.2), 19 of the 24 seed-1 prose projects are `progressive_trance`; the material is therefore
-far less varied in genre than the 24 sampled presets suggest.
+The X4-X7 material is the prose arm's output. The offline parser mapped 18 of the 23 non-default genre names to its
+default preset (manuscript Section 5.2). So 19 of the 24 seed-1 prose projects are `progressive_trance`. The material
+is therefore far less varied in genre than the 24 sampled presets suggest.
 
 The MGL fixtures are 20 files written for earlier lab studies (four EP pilot songs and 16 song-trial plans), hashed in
 the manifest. All 20 were written by the research session, an LLM coding agent (Claude Code) acting as songwriter
-under the authors' direction: in the song-trial H variants it wrote the melodies note by note, and the E variants
-give the melody to an engine. None was written by the product's in-app provider, and no model was called during the
+under the authors' direction. In the song-trial H variants it wrote the melodies note by note. The E variants give the
+melody to an engine. None was written by the product's in-app provider, and no model was called during the
 experiments.
 
 In X1 and X2, `generate --prompt` reads the prose with the product's **offline** parser. No language model is
@@ -745,7 +805,8 @@ involved. The experiments therefore test the deterministic path, not LLM plannin
 
 ## 6. Results detail: offline audit and X8
 
-Full X1-X7 result text of the first revision (manuscript Sections 5.1-5.7 summarise it), the X8 detail, the earlier negative results, the earlier provider-run text and the claims-versus-code audit list.
+This section holds the full X1-X7 result text of the first revision; manuscript Sections 5.1-5.7 summarise it. It also
+holds the X8 detail, the earlier negative results, the earlier provider-run text and the claims-versus-code audit.
 
 ### 6.1 X1: Determinism (RQ20, RQ01, RQ03)
 
@@ -754,24 +815,25 @@ Full X1-X7 result text of the first revision (manuscript Sections 5.1-5.7 summar
 - Canonical note events were identical in all of these pairs.
 - Seed sensitivity: every one of the 24 briefs gave 3 distinct outputs for seeds 1-3.
 
-These are counts over enumerated inputs, not a sampled rate: a deterministic path either repeats for a given input
-or does not, so we give no interval.
+These are counts over enumerated inputs, not a sampled rate. A deterministic path either repeats for a given input or
+does not, so we give no interval.
 
 This is determinism for one build, one input and one seed on one machine, re-run seconds later in the same working
 directory and environment. No perturbation was tried: no other working directory, environment, locale, thread count,
 build directory or machine. The 20 MGL fixtures were written by the research session, not by the product's provider
 path. Distinct hashes across seeds show only that outputs differ, not by how much. X1 says nothing about other
-machines or compilers, where missing dependencies and environment drift are measured leading causes of failed
-re-execution (Trisovic et al. 2022; Pimentel et al. 2021), nor about the model step, where in contrast to the engine
-hosted LLMs varied across runs even at temperature 0 (Atil et al. 2025, accuracy by up to 15% over 10 runs; Ouyang et
-al. 2025, no equal test outputs for 48% to 76% of code tasks over five requests), so LLM results are recorded but not
-shown to be reproducible (by default as hashes and the musical result; prompt and reply text only with opt-in
-transcripts, manuscript Section 3.4). In one preprint, API-served models repeated their own temperature-0 outputs in
-22.1% of 4,104 runs and locally deployed models in 95.6% (Rover et al. 2026, abstract only, not peer reviewed); in
-another, two 7-8B models repeated exactly, one of them hosted, so the hosted path often fails to repeat, not always
-(Khatchadourian and Franco 2025). Whether the local Qwen path repeats under fixed hardware, software and settings is
-untested here: self-hosted serving can be made deterministic (LLM-42, Gond et al. 2026), but LM Studio is not such a
-design. Repetition on one machine is not replication, robustness or correctness.
+machines or compilers. There, missing dependencies and environment drift are measured leading causes of failed
+re-execution (Trisovic et al. 2022; Pimentel et al. 2021). X1 also says nothing about the model step. In contrast to
+the engine, hosted LLMs varied across runs even at temperature 0. Atil et al. (2025) found accuracy varying by up to
+15% over 10 runs. Ouyang et al. (2025) found no equal test outputs for 48% to 76% of code tasks over five requests. So
+LLM results are recorded but not shown to be reproducible. By default they are recorded as hashes and the musical
+result; prompt and reply text are kept only with opt-in transcripts (manuscript Section 3.4). In one preprint,
+API-served models repeated their own temperature-0 outputs in 22.1% of 4,104 runs, and locally deployed models in
+95.6% (Rover et al. 2026, abstract only, not peer reviewed). In another, two 7-8B models repeated exactly, one of them
+hosted (Khatchadourian and Franco 2025). So the hosted path often fails to repeat, but not always. Whether the local
+Qwen path repeats under fixed hardware, software and settings is untested here. Self-hosted serving can be made
+deterministic (LLM-42, Gond et al. 2026), but LM Studio is not such a design. Repetition on one machine is not
+replication, robustness or correctness.
 
 ### 6.2 X2: Brief-constraint adherence, prose vs structured (RQ01, RQ17; offline path)
 
@@ -788,37 +850,37 @@ design. Repetition on one machine is not replication, robustness or correctness.
 | *Genre preset as requested, seed 1 (post hoc, not scored)* | *6 of 24 (Wilson 0.12-0.45); 5 of 23 non-default* | *24 of 24 (0.86-1.00)* |
 
 On the scored attributes, every constraint was met in both arms on all 24 briefs and 3 seeds. This is a
-**ceiling result** (deviation 6), and it is partly built into the design: the brief's metre is the preset's metre,
-and tempo and key reach the structured arm as flags, so the structured arm meets them by construction. Key was scored, as preregistered, from the project's declared key,
-not estimated from the notes (Section 9.1.1). In the
-structured arm the durations are the preset defaults (for example 77.8 s for a 180 s request), and duration was not
-scored there, as preregistered.
+**ceiling result** (deviation 6). It is partly built into the design. The brief's metre is the preset's metre, and
+tempo and key reach the structured arm as flags. So the structured arm meets them by construction. Key was scored, as
+preregistered, from the project's declared key, not estimated from the notes (Section 9.1.1). In the structured arm
+the durations are the preset defaults (for example 77.8 s for a 180 s request). As preregistered, duration was not
+scored there.
 
-**Post hoc, exploratory: genre** (`exp/posthoc_genre.py`; deviation 12). Genre could have
-separated the arms, but it was not a scored constraint. The project metadata shows that the offline parser read tempo,
-key, metre and duration from the template prose but produced the requested genre preset in only 6 of 24 briefs at
-seed 1 (18 of 72 over seeds 1-3). One of the six, B12, requested `progressive_trance`, the parser's default, so the
-parser recognised only 5 of the 23 non-default genre names. The other 18 fell back to the default preset; for example
-"Jig instrumental in F# major ..." gave a progressive_trance project with a four-on-the-floor drum engine. The
-structured arm got 24 of 24. On genre the arms therefore differ (exact McNemar, b = 18, c = 0, p = 7.6e-6; difference
-0.75, Newcombe 95% 0.51-0.88). The preregistered X2 result stands, but it should be read as "tied on the scored
-attributes; different on the unscored genre".
+**Post hoc, exploratory: genre** (`exp/posthoc_genre.py`; deviation 12). Genre could have separated the arms, but it
+was not a scored constraint. The project metadata shows what the offline parser did. It read tempo, key, metre and
+duration from the template prose. But it produced the requested genre preset in only 6 of 24 briefs at seed 1 (18 of
+72 over seeds 1-3). One of the six, B12, requested `progressive_trance`, the parser's default. So the parser recognised
+only 5 of the 23 non-default genre names. The other 18 fell back to the default preset. For example, "Jig
+instrumental in F# major ..." gave a progressive_trance project with a four-on-the-floor drum engine. The structured
+arm got 24 of 24. On genre the arms therefore differ (exact McNemar, b = 18, c = 0, p = 7.6e-6; difference 0.75,
+Newcombe 95% 0.51-0.88). The preregistered X2 result stands. But it should be read as "tied on the scored attributes;
+different on the unscored genre".
 
-X2 does not show adherence for free-form prose or for LLM-written plans. Separately, and only as an exploratory
-observation on a different evidence class, the P1a pilot (manuscript Section 5.11) found a brief attribute lost in the LLM plan
-path: a default `Tempo: 120 BPM` line overrode the tempo stated in the prose. That defect was fixed after the pin
+X2 does not show adherence for free-form prose or for LLM-written plans. A separate observation comes from a different
+evidence class and is only exploratory. The P1a pilot (manuscript Section 5.11) found a brief attribute lost in the LLM
+plan path: a default `Tempo: 120 BPM` line overrode the tempo stated in the prose. That defect was fixed after the pin
 (Section 4).
 
 ### 6.3 X3: Parameter control (RQ16, RQ03)
 
 **`density`** is exposed by 6 strategies, all `contour_*` lead engines. It is an **integer** parameter (catalog: min
-1, max 4). Our preregistered levels 0.2-0.8 were mapped onto that range as 1.6, 2.2, 2.8 and 3.4, which the engine
-truncates to 1, 2, 2 and 3 without warning (deviation 13). The test therefore sampled three integer levels and never
-level 4; levels 0.4 and 0.6 gave identical output in every strategy and seed. Over the sampled levels, all 6
-strategies had Spearman ρ ≥ 0.8 between level and notes per bar (ρ 0.88-0.89; Wilson 0.61-1.00), with means of about
-3.3, 6.3 and 9.35 notes per bar; the change from the lowest to the highest sampled level was 12 to 51 times the
-pooled between-seed SD. The "step function" of our first draft is this truncation, not a property of the
-engine, and the test does not establish whether `density` gives finer control than its four integer settings.
+1, max 4). Our preregistered levels 0.2-0.8 were mapped onto that range as 1.6, 2.2, 2.8 and 3.4. The engine
+truncates these to 1, 2, 2 and 3 without warning (deviation 13). The test therefore sampled three integer levels and
+never level 4. Levels 0.4 and 0.6 gave identical output in every strategy and seed. Over the sampled levels, all 6
+strategies had Spearman ρ ≥ 0.8 between level and notes per bar (ρ 0.88-0.89; Wilson 0.61-1.00). The means were about
+3.3, 6.3 and 9.35 notes per bar. The change from the lowest to the highest sampled level was 12 to 51 times the pooled
+between-seed SD. The "step function" of our first draft is this truncation, not a property of the engine. The test
+does not establish whether `density` gives finer control than its four integer settings.
 
 *Post hoc, exploratory* (`exp/posthoc_x3_levels.py`, pinned binary, offline, seeds 1-3, 8 bars): the integer levels
 1-4 give four distinct outputs in every strategy, at about 3.2-3.5, 6.1-6.6, 9.2-9.5 and 12.0-13.0 notes per bar
@@ -826,30 +888,31 @@ engine, and the test does not establish whether `density` gives finer control th
 
 **`energy`** (6 drum strategies, range 0-1; exploratory, deviation 2):
 - Notes per bar: ρ ≥ 0.8 in only 1 of 6 (ρ 0.26-0.89). The ρ endpoint ignores magnitude. The one "passing" strategy,
-  `drums_ambient_pulse`, changed by 0.125 notes per bar (2%), while `drums_four_on_floor` changed by 2.2 notes per bar
-  (19%) and "failed". Across the six strategies the change from the lowest to the highest level was 1-19% of the
-  starting density, or 0.5 to 9 times the pooled between-seed SD (`drums_ambient_pulse` has no seed variation);
-`drums_rock`, for example, went from 13.6 to 14.6 notes per bar.
+  `drums_ambient_pulse`, changed by 0.125 notes per bar (2%). `drums_four_on_floor` changed by 2.2 notes per bar
+  (19%) and "failed". Across the six strategies, the change from the lowest to the highest level was 1-19% of the
+  starting density. That is 0.5 to 9 times the pooled between-seed SD (`drums_ambient_pulse` has no seed variation).
+  `drums_rock`, for example, went from 13.6 to 14.6 notes per bar.
 - Mean velocity: ρ ≥ 0.8 in 0 of 6.
-- Post hoc, every value from 0 to 0.5 gave byte-identical output in all six strategies, and the 11 values 0-1.0 gave
-  only 2 to 4 distinct outputs per strategy. `energy` acts as a few thresholds, mostly above 0.5.
+- Post hoc, every value from 0 to 0.5 gave byte-identical output in all six strategies. The 11 values 0-1.0 gave only
+  2 to 4 distinct outputs per strategy. `energy` acts as a few thresholds, mostly above 0.5.
 
-Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density and does not control
-velocity. Velocity
-and timing, with articulation, which MidiGenesis does not measure, carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018; Oore et al. 2020), so this
-dimension is left uncontrolled by `energy`. A monotone response, where it exists, is not evidence that the change is
-musically useful: in a deterministic engine, explicit parameters make attributes settable and measurable by
-construction, in the sense that each accepted value maps deterministically. The distinct levels are not stated to the
-plan author: the X8 plans wrote 6 of 21 PARAM energy values and 468 of 899 section ENERGY values at 0.5 or lower,
-where drum output is identical, and the targets they meet are style- and tempo-relative ranges set by hand.
+Measured in isolated 8-bar previews, `energy` is a weak, thresholded control of density. It does not control velocity.
+Velocity and timing, with articulation, carry performance variation (Gillick et al. 2019; Cancino-Chacón et al. 2018;
+Oore et al. 2020). MidiGenesis does not measure articulation. So this dimension is left uncontrolled by `energy`. A
+monotone response, where it exists, is not evidence that the change is musically useful. In a deterministic engine,
+explicit parameters make attributes settable and measurable by construction: each accepted value maps
+deterministically. The distinct levels are not stated to the plan author. The X8 plans wrote 6 of 21 PARAM energy
+values and 468 of 899 section ENERGY values at 0.5 or lower, where drum output is identical. The targets they meet are
+style- and tempo-relative ranges set by hand.
 
 ### 6.4 X4: Transactional edit safety (RQ07)
 
 X4 used 8 workspaces (briefs B01-B08, prose arm, seed 1) and 10 cases per class per workspace, in a fixed order:
-controls, then stale, then invalid, then locked. Control, stale and locked edits each changed one note's velocity by a random
-nonzero amount (-20 to +20, drawn per case and kept within 1-127); invalid edits made no velocity change and injected
-one of 10 field or id faults instead, so the stale and locked classes differ from the controls only in their fault. Every commit came from one command-line principal; no AI actor and no
-actor or permission distinction was exercised.
+controls, then stale, then invalid, then locked. Control, stale and locked edits each changed one note's velocity by a
+random nonzero amount (-20 to +20, drawn per case and kept within 1-127). Invalid edits made no velocity change.
+Instead they injected one of 10 field or id faults. So the stale and locked classes differ from the controls only in
+their fault. Every commit came from one command-line principal. No AI actor and no actor or permission distinction was
+exercised.
 
 **Table T4.** X4 results.
 
@@ -861,16 +924,16 @@ actor or permission distinction was exercised.
 | Control (valid edit) | 80 (8) | 80 accepted, state changed | 1 (one velocity change) | - |
 
 All 41 lock-setup steps succeeded, and `validate` returned 0 for every workspace at the end. These are outcomes of
-deterministic checks over enumerated cases, so we report counts and coverage rather than rates: the 240 faults
-exercise 12 fault types and four refusal paths (the stale check, the lock check, the score reader's range checks
-and the envelope id check). The cases are sequential within a workspace and the lock set accumulates, so they are not 80
-independent trials per class; the analysis plan's Wilson intervals, which treat them as such, are kept only in the
-run outputs (deviation 15).
+deterministic checks over enumerated cases. So we report counts and coverage rather than rates. The 240 faults
+exercise 12 fault types and four refusal paths: the stale check, the lock check, the score reader's range checks and
+the envelope id check. The cases are sequential within a workspace, and the lock set accumulates. So they are not 80
+independent trials per class. The analysis plan's Wilson intervals treat them as such; they are kept only in the run
+outputs (deviation 15).
 
 What the three fault classes test is narrower than their names:
 - **Stale:** each stale edit is a whole older score plus one velocity change, sent with the older revision token. It
-  would also revert every intervening commit, so any check (token equality or content comparison) refuses it. No
-  stale-but-non-conflicting edit was sent, so X4 does not test whether a stale check refuses too much.
+  would also revert every intervening commit. So any check (token equality or content comparison) refuses it. No
+  stale-but-non-conflicting edit was sent. So X4 does not test whether a stale check refuses too much.
 - **Locked:** the lock is a flag (`locked: true`) carried inside the submitted whole score. Not tested: a commit that
   clears the flag and edits in the same request, a `lock_change` from a non-person actor, and edits to an unlocked
   track while another track is locked.
@@ -879,21 +942,21 @@ What the three fault classes test is narrower than their names:
   not semantic faults. If only exit codes 5 and 7 counted as refusals, the invalid class would be 24 of 80. The 56
   exit-4 cases return `ok: false` with an explicit code, which meets the preregistered rule.
 
-So X4 shows that the command line refused whole-score replacements sent with a non-head token, edits to tracks
-flagged locked in the submitted score, and schema-invalid scores, and accepted one kind of valid edit. All controls
-ran before any lock existed, so false refusals under locks are untested. Scope: single process, sequential commands,
-one machine, command-line path only. Concurrent writers, crash recovery, and the studio and MCP paths were not
-tested.
+So X4 shows three refusals and one acceptance. The command line refused whole-score replacements sent with a non-head
+token. It refused edits to tracks flagged locked in the submitted score. It refused schema-invalid scores. It accepted
+one kind of valid edit. All controls ran before any lock existed, so false refusals under locks are untested. Scope:
+single process, sequential commands, one machine, command-line path only. Concurrent writers, crash recovery, and the
+studio and MCP paths were not tested.
 
 ### 6.5 X5: Roundtrip compile → decompile → compile (RQ08)
 
 The main X5 finding is an engine defect that the roundtrip exposed. The engines emit same-pitch overlapping notes on
 one track. A standard MIDI file cannot pair such notes unambiguously, because a note-off does not say which same-key
-note it ends. They did so in 22 of the 24 generated projects: 2,505 of their 57,529
-canonical note events (4.4%), from 24 to 302 events per affected piece (median over all 24 projects 84.5; 1.8-6.2% of
-an affected piece's events). MIDI export rewrites these overlaps without a count (manuscript Section 3.8), and the decompiler
-drops them with a counted warning. A breakdown by engine was not computed. The MGL fixtures are a weaker test: their
-roundtrip mostly exercises explicit-note serialisation (below), so their 19 of 20 says little about the engines.
+note it ends. They did so in 22 of the 24 generated projects. That is 2,505 of their 57,529 canonical note events
+(4.4%), from 24 to 302 events per affected piece (median over all 24 projects 84.5; 1.8-6.2% of an affected piece's
+events). MIDI export rewrites these overlaps without a count (manuscript Section 3.8). The decompiler drops them with
+a counted warning. A breakdown by engine was not computed. The MGL fixtures are a weaker test. Their roundtrip mostly
+exercises explicit-note serialisation (below), so their 19 of 20 says little about the engines.
 
 **Table T5.** X5 results.
 
@@ -905,30 +968,29 @@ roundtrip mostly exercises explicit-note serialisation (below), so their 19 of 2
 
 **What is lost** (post hoc, `exp/posthoc_x5_losses.py`; deviation 14). Across the 23 non-identical roundtrips, 2,521
 note events were lost and none were added. All 2,521 lost events overlap another note of the same pitch on the same
-track: the decompiler drops same-pitch overlapping notes, whose note-offs a standard MIDI file cannot pair
-unambiguously. In `02_long_watch` this is 16
-pad notes; in the five largest generated losses it is 302 (B01), 245 (B17, B23), 210 (B04) and 171 (B07). The
-decompiler reports these drops: a warning `mgl.decompile.overlap` states the number of dropped notes, and over the 23
-pieces its counts sum to exactly 2,521. Our run log, however, kept only a 300-character tail of the decompiler output,
-which cut that warning off, and the first draft attributed the losses to recorded engine tracks, metadata entries and
-chord splits. That attribution was wrong: `01_ignition` gets the same "recorded engines kept" note and is identical,
-and chord splits act on chord symbols, not note events. We re-captured the full messages post hoc with the pinned
-binary; the re-run decompiled files are byte-identical to the run's in 44 of 44.
+track. The decompiler drops same-pitch overlapping notes, whose note-offs a standard MIDI file cannot pair
+unambiguously. In `02_long_watch` this is 16 pad notes. In the five largest generated losses it is 302 (B01), 245
+(B17, B23), 210 (B04) and 171 (B07). The decompiler reports these drops. A warning `mgl.decompile.overlap` states the
+number of dropped notes, and over the 23 pieces its counts sum to exactly 2,521. Our run log, however, kept only a
+300-character tail of the decompiler output, which cut that warning off. The first draft attributed the
+losses to recorded engine tracks, metadata entries and chord splits. That attribution was wrong. `01_ignition` gets
+the same "recorded engines kept" note and is identical. Chord splits act on chord symbols, not note events. We
+re-captured the full messages post hoc with the pinned binary. The re-run decompiled files are byte-identical to the
+run's in 44 of 44.
 
-The losses are therefore reported by the decompiler, but only as a count in a warning; the preregistered
+The losses are therefore reported by the decompiler, but only as a count in a warning. The preregistered
 categorisation of reported unsupported semantics was not done in the run. For the MGL fixtures, the roundtrip mostly
 exercises explicit-note serialisation, because the decompiler writes recorded engine output back as explicit notes.
 The preregistered MIDI export and re-import roundtrip and the tempo and metre map comparisons were not run. Measuring
-loss after canonicalization follows score-diff and optical music recognition work,
-where normalizing encodings to a canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016;
-Mayer et al. 2024). Such counts differ between diff tools and between metrics and only moderately track human-judged
-severity, so our counts hold for one canonical comparison (note events) only; that work does not concern generator
-roundtrips.
+loss after canonicalization follows score-diff and optical music recognition work. There, normalizing encodings to a
+canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016; Mayer et al. 2024). Such counts
+differ between diff tools and between metrics, and they only moderately track human-judged severity. So our counts
+hold for one canonical comparison (note events) only. That work does not concern generator roundtrips.
 
 ### 6.6 X6: Metric behaviour under predeclared perturbations (RQ13)
 
 X6 replicates the tests of the earlier MG-287 study on new material: the 24 prose-arm pieces at seed 1. The
-perturbations were tempo ×1.3, velocity ×0.82, transposition +5 semitones, and a within-track pitch shuffle (seed
+perturbations were tempo ×1.3, velocity ×0.82, transposition +5 semitones and a within-track pitch shuffle (seed
 20261203). A metric passes invariance if at least 90% of pieces change by at most 0.05. It passes known groups if at
 least 70% of pieces are lower after the shuffle, with Wilcoxon p ≤ 0.05 (Holm over metrics) and r < 0.
 
@@ -945,38 +1007,39 @@ least 70% of pieces are lower after the shuffle, with Wilcoxon p ≤ 0.05 (Holm 
 | rhythm.accent_alignment | yes / **no (11/24)** / yes | 0/24 (24 unchanged) | 0 | - | 1 | misassigned (rhythm metric) |
 | interval.gap_fill | not measurable through the CLI (39 of 110 metrics reported; deviation 5) | - | - | - | - | missing |
 
-In summary: **5 of 5 testable pitch metrics passed** the known-groups test; 2 metrics were misassigned by our
-analysis plan; 1 was not measurable. Zero differences are dropped by the Wilcoxon test, so phrase development's
-r = -1.00 is over 19 pieces; 5 of 24 did not change.
+In summary: **5 of 5 testable pitch metrics passed** the known-groups test. Our analysis plan misassigned 2 metrics.
+One metric was not measurable. The Wilcoxon test drops zero differences. So phrase development's r = -1.00 is over 19 pieces;
+5 of 24 did not change.
 
 Readings:
 - **Interval entropy** rises when pitches are shuffled, as an entropy measure should. Listing it among the metrics
   that "should drop" was a design error in our analysis plan. We report it as it is.
-- **Accent alignment** cannot change under a pitch shuffle, because it is a rhythm metric, and MG-287 had already
-  reported it unchanged. Listing it among the metrics that "should drop" was the same kind of design error (deviation
-  10). It is not invariant to velocity scaling: 13 of 24 pieces moved by more than 0.05. In MG-287, its 36 pieces
-  stayed within tolerance (maximum change 0.046). This replication is a partial failure for velocity invariance.
-- **A low bar, and a confound.** A full within-track pitch shuffle is a blunt manipulation, and engines that place
-  chord tones on strong beats make chord-tone ratio easy to lower. The base was analysed from the original file and
-  every perturbation from a re-serialised file, so each invariance result and each known-groups change mixes the
-  perturbation with any effect of re-serialisation. There was no identity re-serialisation (null perturbation) to
-  separate the two, and no graded degradation. Accent alignment's velocity failure could therefore be partly a
-  serialisation effect; this is untested. The material is also narrow: 19 of the 24 pieces share one preset.
+- **Accent alignment** cannot change under a pitch shuffle, because it is a rhythm metric. MG-287 had already reported
+  it unchanged. Listing it among the metrics that "should drop" was the same kind of design error (deviation 10). It is
+  not invariant to velocity scaling: 13 of 24 pieces moved by more than 0.05. In MG-287, its 36 pieces stayed within
+  tolerance (maximum change 0.046). This replication is a partial failure for velocity invariance.
+- **A low bar, and a confound.** A full within-track pitch shuffle is a blunt manipulation. Engines that place chord
+  tones on strong beats make chord-tone ratio easy to lower. The base was analysed from the original file, and every
+  perturbation from a re-serialised file. So each invariance result and each known-groups change mixes the perturbation
+  with any effect of re-serialisation. There was no identity re-serialisation (null perturbation) to separate the two,
+  and no graded degradation. Accent alignment's velocity failure could therefore be partly a serialisation effect;
+  this is untested. The material is also narrow: 19 of the 24 pieces share one preset.
 - **Agreement with MG-287:** leap recovery passes here but failed in MG-287 (19% lower). Phrase development passes
-  here (79% lower) but narrowly failed there (69%). Material, n and generator differ, and 19 of our 24 pieces share one
+  here (79% lower) but narrowly failed there (69%). Material, n and generator differ. Of our 24 pieces, 19 share one
   preset (`progressive_trance`), so genre diversity cannot explain the difference. Its cause is unknown.
 
 These are construct checks only. No metric here is a quality measure.
 
 ### 6.7 X7: Pareto vs a single score (RQ14)
 
-For each brief, the pool was 10 prose-arm generations (seeds 1-10), scored on five objectives: chord-tone ratio,
-motif recurrence, groove consistency, role separation, and the negative of register collisions (pitch-range
-overlaps and part crossings in the score; tuning of pitched drums and spectral masking after rendering are outside it).
+For each brief, the pool was 10 prose-arm generations (seeds 1-10). They were scored on five objectives: chord-tone
+ratio, motif recurrence, groove consistency, role separation, and the negative of register collisions. Register
+collisions are pitch-range overlaps and part crossings in the score. Tuning of pitched drums and spectral masking after
+rendering are outside the measure.
 
 The composite score is the `analyze` composite: a fixed weighted sum over the analyzer's metrics, with a weight
-profile chosen by the project's genre preset. Because of the genre fallback (manuscript Section 5.2), 190 of the 240 composites
-used the `progressive_trance` profile. Its weights were never varied.
+profile chosen by the project's genre preset. Because of the genre fallback (manuscript Section 5.2), 190 of the 240
+composites used the `progressive_trance` profile. Its weights were never varied.
 
 - Non-dominated candidates per brief: median 8 of 10 (range 5-10).
 - **Of the non-dominated candidates, a mean 0.68 lay outside the composite score's top 3** (cluster-bootstrap 95%
@@ -998,47 +1061,49 @@ used the `progressive_trance` profile. Its weights were never varied.
   rests on 10 candidates.
 
 Read with these references, the composite's top 3 kept non-dominated candidates no better and no worse than a random
-ranking would, and the composite agreed only moderately with weighted sums of the five objectives, somewhat less than
-two random weightings agree with each other. The τ endpoint compares different objectives (the composite's metrics
-and weights against the five X7 objectives); it does not measure how much the composite depends on its own weights.
-With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated selection
-returns a set of trade-off alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026;
-Freitas and Guimaraes 2011), and musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et al.
-2017, measured across training variants rather than within a candidate pool), though here the correlations were small. Nondominated selection with diversity maintenance can retain
-trade-offs that one fixed weighted sum discards only when a few objectives genuinely conflict and the pool is large
-enough to populate the front; X7 missed that condition (nearly unrelated objectives, pools of 10, composite weights
-never varied), so it shows nothing that a few weightings would miss. X7 does not show that Pareto search finds better
-music. Because most
-candidates are non-dominated, Pareto filtering is also of limited use on pools this small, consistent with Allmendinger
-et al. (2022), where the share of non-dominated solutions grows quickly with the number of objectives.
+ranking would. The composite agreed only moderately with weighted sums of the five objectives. It agreed somewhat less
+than two random weightings agree with each other. The τ endpoint compares different objectives: the composite's
+metrics and weights against the five X7 objectives. It does not measure how much the composite depends on its own
+weights. With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated
+selection returns a set of trade-off alternatives, where a weighted sum returns one point per weighting (Akhter et al.
+2026; Freitas and Guimaraes 2011). Musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et
+al. 2017, measured across training variants rather than within a candidate pool). Here, though, the correlations were
+small. Nondominated selection with diversity maintenance can retain trade-offs that one fixed weighted sum discards.
+But it does so only when a few objectives genuinely conflict and the pool is large enough to populate the front. X7
+missed that condition (nearly unrelated objectives, pools of 10, composite weights never varied). So it shows nothing
+that a few weightings would miss. X7 does not show that Pareto search finds better music. Because most candidates are
+non-dominated, Pareto filtering is also of limited use on pools this small. This is consistent with Allmendinger et
+al. (2022), where the share of non-dominated solutions grows quickly with the number of objectives.
 
 ### 6.8 X8 detail
 
-All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), except the repair-turn and code-distance paragraphs, which come from the MG-286 `cells.jsonl`, `real-run-meta.json` and git (post hoc, pass 3). The repair-turn paragraph, the tool-call counts and the generation timestamps cannot be re-verified: their source
-files were lost (deviation 23). The code-distance paragraph comes from git and can still be checked. The plan is
-`exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe` 69333a75...e83371, both
-hash-verified and not rebuilt; only `midigenesis.exe` was run. Plan commit 0f939fec (2026-12-03T18:53:39-05:00);
-first command 23:54:48Z, last 23:55:14Z; 1,036 commands, 0 with a non-zero exit; 0 USD, 0 provider calls (the run and
-analysis scripts contain no provider or network path); 187 inputs hashed (183 plans, two `cells.jsonl` files, the
-MG-286 comparative report and the prompt set).
+All values are from `exp/x8-results.json` and `exp/x8-results.md` (generated by `x8_analyze.py`), with two
+exceptions. The repair-turn and code-distance paragraphs come from the MG-286 `cells.jsonl`, `real-run-meta.json` and
+git (post hoc, pass 3). The repair-turn paragraph, the tool-call counts and the generation timestamps cannot be
+re-verified, because their source files were lost (deviation 23). The code-distance paragraph comes from git and can
+still be checked. The plan is `exp/x8-plan.md`. Binaries: `midigenesis.exe` d5590d71...f67b7 and `midigenesis_ws.exe`
+69333a75...e83371, both hash-verified and not rebuilt. Only `midigenesis.exe` was run. Plan commit 0f939fec
+(2026-12-03T18:53:39-05:00). First command 23:54:48Z, last 23:55:14Z. 1,036 commands, 0 with a non-zero exit. 0 USD and
+0 provider calls; the run and analysis scripts contain no provider or network path. 187 inputs hashed (183 plans, two
+`cells.jsonl` files, the MG-286 comparative report and the prompt set).
 
 **Inputs per arm.** Recorded cells / accepted / plan files / plan sha256 equal to the record: Claude direct 56 / 54 / 54
 / 54; Claude with tools 55 / 55 / 55 / 55; Qwen direct 59 / 46 / 46 / 46; Qwen with tools 59 / 28 / 28 / 28 (229 cells,
 all keys unique). Qwen direct and Qwen with tools include 4 seed-99 cells each from a first pass (4 and 3 accepted).
 
 **Repair turns** (added in pass 3; post hoc). In the MG-286 `cells.jsonl`, `repairs` counts the further attempts after
-a plan the compiler rejected: the benchmark's real-arm loop (`bench::generateRealArm` in
-`src/evolution/comparative_benchmark.cpp` at d1a4b24a) increments it before each new attempt and sends the compiler
+a plan the compiler rejected. The benchmark's real-arm loop (`bench::generateRealArm` in
+`src/evolution/comparative_benchmark.cpp` at d1a4b24a) increments it before each new attempt. It sends the compiler
 diagnostics back with "Answer again with the complete corrected MGL 1 document only", for at most `maxRepairs = 2`
-(`real-run-meta.json`: `"repairs": 2`); `requests` = `repairs` + 1 for direct cells. In the tool arms the model could
-also call `mgl_check` (parse and compile with the cell seed) inside the tool loop, which is not counted as a repair,
-and a tool-loop failure ended the cell without a repair turn. The product's song-session planner allows one repair
+(`real-run-meta.json`: `"repairs": 2`). For direct cells, `requests` = `repairs` + 1. In the tool arms the model could
+also call `mgl_check` (parse and compile with the cell seed) inside the tool loop. That call is not counted as a
+repair. A tool-loop failure ended the cell without a repair turn. The product's song-session planner allows one repair
 turn (`kMaxLlmPlanRepairTurns = 1` in `include/midigenesis/orchestration/llm_song_plan.h` at f30c9b8d). Accepted cells
 with 0 / 1 / 2 repair turns: Claude direct 0 / 12 / 42; Claude with tools 14 / 41 / 0 (6 of the 14 with tool calls);
-Qwen direct 6 / 24 / 16; Qwen with tools 28 / 0 / 0 (all 28 with tool calls); in all 48 / 77 / 58. Within the product's
-limit of one repair turn, 125 of the 183 were accepted. Because the harness's repair message carried full diagnostics
-with hints and the product's carries only codes and locations without the rejected plan, this figure does not estimate
-how often the product would accept these plans.
+Qwen direct 6 / 24 / 16; Qwen with tools 28 / 0 / 0 (all 28 with tool calls); in all 48 / 77 / 58. Within the
+product's limit of one repair turn, 125 of the 183 were accepted. The harness's repair message carried full
+diagnostics with hints. The product's carries only codes and locations, without the rejected plan. So this figure does
+not estimate how often the product would accept these plans.
 
 **Generation build and code distance to the pin.** The Claude cells' first request (2026-12-01 21:43:34 UTC) came one
 minute after commit d1a4b24a; the Qwen cells ran 2026-12-02 11:37-18:08 UTC on the same branch, whose head moved from
@@ -1071,10 +1136,10 @@ plans carrying the note (energy-ramp ends and cadence goals validated but not ge
 come from qwen_local-llm-tools_P012_2026 (275 of 278 kept, 3 overlaps dropped) and qwen_local-llm-tools_P025_7 (3,061
 of 3,066 kept, 5 dropped); none was added.
 
-**Census rule.** If a realisation has no same-pitch overlap within any track, MIDI export versions 1 and 2 are equal and
-the CLI bytes are compared with the recorded hash directly (181 plans). Otherwise a Python re-encoder is used, trusted
-only because in version-2 mode it reproduced the CLI bytes for all 183 realisations (2 plans; their CLI version-2 bytes
-equal the recorded hash in 0 cases, as expected). Drift rows 0; not comparable 0.
+**Census rule.** If a realisation has no same-pitch overlap within any track, MIDI export versions 1 and 2 are equal.
+The CLI bytes are then compared with the recorded hash directly (181 plans). Otherwise a Python re-encoder is used (2
+plans). It is trusted only because in version-2 mode it reproduced the CLI bytes for all 183 realisations. The CLI
+version-2 bytes of those 2 plans equal the recorded hash in 0 cases, as expected. Drift rows 0; not comparable 0.
 
 **Table T7.** Stated attributes, satisfied / cells with the attribute stated (ITT) and / realised cells (PP).
 
@@ -1156,32 +1221,37 @@ as substrings.
 | ROLE | 54/54 | 55/55 | 45/46 | 28/28 |
 | Median SECTION / TRACK count | 5 / 5 | 5 / 5 | 5 / 5 | 5 / 5 |
 
-**Same-team repetition.** A separate read-only review (an agent session; its working note is not in the repository, and its fixes are commit 660fa39a) reran `x8_analyze.py` and obtained byte-identical
-`x8-results.json` and `x8-results.md`; recompiled 10 randomly drawn plans plus 3 Qwen direct plans and 1 overlap plan
-twice in separate processes (all pairs byte-identical and equal to the run's hashes); repeated 3 roundtrips (values
-equal to the run's); and checked the plan's commit order, the input counts and that no measure, arm, exclusion or
-test departed from the plan. Its presentation fixes (post hoc labels, removal of tempo p values against P-text, one key
-p per pairing, b and c counts, the parser-coverage reading) are applied above and in manuscript Section 5.8.
+**Same-team repetition.** A separate read-only review ran in an agent session. Its working note is not in the
+repository, and its fixes are commit 660fa39a. It did four things:
+- it reran `x8_analyze.py` and obtained byte-identical `x8-results.json` and `x8-results.md`;
+- it recompiled 10 randomly drawn plans plus 3 Qwen direct plans and 1 overlap plan twice in separate processes (all
+  pairs byte-identical and equal to the run's hashes);
+- it repeated 3 roundtrips (values equal to the run's);
+- it checked the plan's commit order and the input counts, and that no measure, arm, exclusion or test departed from
+  the plan.
+
+Its presentation fixes are applied above and in manuscript Section 5.8: post hoc labels, removal of tempo p values
+against P-text, one key p per pairing, b and c counts and the parser-coverage reading.
 
 ### 6.9 Earlier negative results
 
-Two earlier computational studies in the repository ran under their own protocols, not under this paper's
-analysis plan. We report them because they are negative, and negative findings delimit hypotheses only for the configurations tested (Dacrema et al.
-2019; Melis et al. 2018; Musgrave et al. 2020).
+Two earlier computational studies in the repository ran under their own protocols, not under this paper's analysis
+plan. We report them because they are negative. Negative findings delimit hypotheses only for the configurations
+tested (Dacrema et al. 2019; Melis et al. 2018; Musgrave et al. 2020).
 
 **MG-286 offline benchmark (tuning set, 0 USD; the offline arms of the plan benchmark whose real-provider arms X8
-replays).** Arm A1 (MGL with algorithmic critique) was compared with arm A0
-(the earlier procedural generator) on the primary objective O3 (`longform.energy_arc_fit`). The mean difference was
--0.152 with r = -0.920, and the Holm-corrected test rejected the null. The direction was **opposite to the
-preregistered hypothesis H2**. Removing critique (A2 vs A1) gave an O3 difference not distinguishable from zero.
-Objectives O1 and O2 were unknown for the MGL arms because they had no chord map. The sealed holdout evaluation of
-that protocol was never run. The critique fitness of arm A1 includes two metrics that MG-287 later found gameable
-(leap recovery and accent alignment), so this result is also partly circular. No experiment in this paper tests
-revision. The literature supports bounded revision only with a sound deterministic check the reviser cannot edit, with
-gains that depend on the model and with resampling as a competitive baseline in code and math studies; the product's reviser instead reseeds a
-window against the window's distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
-`src/analysis/localization.cpp:136-147`), the default studio session runs one pass, and the multi-round loop runs only
-in tests. This is the pinned build's behaviour; a later documentation-only change is listed in Section 4.
+replays).** Arm A1 (MGL with algorithmic critique) was compared with arm A0 (the earlier procedural generator) on the
+primary objective O3 (`longform.energy_arc_fit`). The mean difference was -0.152 with r = -0.920, and the
+Holm-corrected test rejected the null. The direction was **opposite to the preregistered hypothesis H2**. Removing
+critique (A2 vs A1) gave an O3 difference not distinguishable from zero. Objectives O1 and O2 were unknown for the MGL
+arms because they had no chord map. The sealed holdout evaluation of that protocol was never run. The critique fitness
+of arm A1 includes two metrics that MG-287 later found gameable (leap recovery and accent alignment). So this result
+is also partly circular. No experiment in this paper tests revision. The literature supports bounded revision only
+with a sound deterministic check the reviser cannot edit. Even then, gains depend on the model, and resampling is a
+competitive baseline in code and math studies. The product's reviser instead reseeds a window against the window's
+distance from the song's own median (`src/orchestration/revision_specialist.cpp:192-214`,
+`src/analysis/localization.cpp:136-147`). The default studio session runs one pass. The multi-round loop runs only in
+tests. This is the pinned build's behaviour. A later documentation-only change is listed in Section 4.
 
 **MG-287 metric validity study.** The material was 36 original synthetic pieces in three styles, plus the MG-286
 tuning report. No human data was used. The study recorded **11 failures**:
@@ -1196,21 +1266,24 @@ tuning report. No human data was used. The study recorded **11 failures**:
   O5 0.49. Only O4 gave a stable full ranking.
 
 Its conclusion was that every studied metric remains a diagnostic and none is a quality proxy. Under strong
-optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023; Jaques et al. 2017); MG-287 applied
-only weak pressure (40 random single-metric mutations), so it shows that two metrics can be inflated, not that
-optimizing them harms anything. The product's evolutionary search, however, iterates selection on such metrics, so
-exploitation remains a live risk there. The unknown values above change how the remaining results can be read (Sterne et al. 2009), and the unstable bootstrap rankings above show that point comparisons of these metrics need interval estimates (Agarwal et al. 2021).
+optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023; Jaques et al. 2017).
+MG-287 applied only weak pressure (40 random single-metric mutations). So it shows that two metrics can be inflated,
+not that optimizing them harms anything. The product's evolutionary search, however, iterates selection on such
+metrics. So exploitation remains a live risk there. The unknown values above change how the remaining results can be
+read (Sterne et al. 2009). The unstable bootstrap rankings above show that point comparisons of these metrics need
+interval estimates (Agarwal et al. 2021).
 
 ### 6.10 Claims-versus-code audit
 
-After the first draft, the paper's statements were read against the code, as a check of the paper rather than of the
-product. **Method.** A separate planning session listed every place where a statement in the manuscript, an
-argument node or the analysis plan rested on design text, documentation or node wording, and re-read the cited code
-on the main branch of the day (inventory and re-reads at commits f008bc68 to b7fdcf55); the research lead added items
-from the literature review rounds and from its own code checks. Each item names the statement, the code locations
-and the fix. The list is kept with the round-6 planning documents (`paper-code-mismatches.md`).
+After the first draft, the paper's statements were read against the code. This was a check of the paper rather than
+of the product. **Method.** A separate planning session listed every place where a statement in the manuscript, an
+argument node or the analysis plan rested on design text, documentation or node wording. It re-read the cited code on
+the main branch of the day (inventory and re-reads at commits f008bc68 to b7fdcf55). The research lead added items from
+the literature review rounds and from its own code checks. Each item names the statement, the code locations and the
+fix. The numbered item list is kept with the round-6 planning documents (`paper-code-mismatches.md`).
 
-**Result.** The audit found 23 items; three extend earlier ones, so 20 distinct issues (two further items, 24 and 25, were added on 2026-12-04 UTC from the X8 analysis; Section 4):
+**Result.** The audit found 23 items. Three extend earlier ones, so there are 20 distinct issues. Two further items, 24
+and 25, were added on 2026-12-04 UTC from the X8 analysis (Section 4). The 23 items fall into four groups:
 - 10 paper statements that the code contradicted (for example, the absence of an album layer; resend only after rate
   limits; pinned model versions; section locks that also protect notes; redaction of every provider-bound text; an
   enumerable list of export differences);
@@ -1222,27 +1295,28 @@ and the fix. The list is kept with the round-6 planning documents (`paper-code-m
 - 2 items from code verification (a key estimate that partly reads the declared chord map; a written grammar that
   covered 32 of 53 keywords).
 
-Every item except one is now stated in the manuscript for the pinned build; the exception (item 17) concerns how
-work not yet gated is cited, and no sentence depends on it. Engineering has since fixed 20 of items 1-23 on
-the main branch (items 8 and 13 in part; items 6 and 12 in documentation, item 12 later also by a product route), and
-items 24 and 25; items 16 and 17 need no code change (a cross-compiler signal and a citation rule), and item 1 is
-stated rather than fixed because the album layer was merged after the pin (Section 4). The fixes landed on 2026-12-03
-and 2026-12-04 (UTC); Table T2 dates each by commit. No item changed an X1-X7 number: the experiments ran on the pinned build, and no X number depends on a
-corrected statement. The audit is itself a finding about method. In a system paper whose components were first
-described from design documents, 23 statements needed correction or scoping once the code was read, which is why
-Manuscript Section 3 labels every component with what was read, tested in the repository, tested here, or only observed.
+Every item except one is now stated in the manuscript for the pinned build. The exception (item 17) concerns how work
+not yet gated is cited, and no sentence depends on it. Engineering has since fixed 20 of items 1-23 on the main
+branch, and items 24 and 25. Items 8 and 13 are fixed in part. Items 6 and 12 are fixed in documentation, and item 12
+later also by a product route. Items 16 and 17 need no code change (a cross-compiler signal and a citation rule). Item
+1 is stated rather than fixed, because the album layer was merged after the pin (Section 4). The fixes landed on
+2026-12-03 and 2026-12-04 (UTC); Table T2 dates each by commit. No item changed an X1-X7 number. The experiments ran
+on the pinned build, and no X number depends on a corrected statement. The audit is itself a finding about method.
+This is a system paper whose components were first described from design documents. Once the code was read, 23
+statements needed correction or scoping. That is why manuscript Section 3 labels every component with what was read,
+tested in the repository, tested here, or only observed.
 
 ### 6.11 Exploratory provider observations (Table T10)
 
 The runs in this subsection are **exploratory**. They were not preregistered by this paper. Each used a single model
-version, mostly **one run per cell**, and none is a matched comparison. None used the pinned build of X1-X7: the P1a
-pilot's Claude arm ran on a build that includes a post-pin prompt fix (Section 4), and the earlier engineering runs
-used the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. The counts
-are below (Table T10); the cells differ in model, settings, prompt version and build, so the counts must not
-be read as Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from the P1a pilot (the
-product's AI song flow on four briefs from the earlier lab EP pilot) and from earlier owner-approved engineering
-runs (MG-286 real arms, MG-375 full-song windows, MG-607 connect plus one song each; total Claude spend about 62.24
-USD).
+version, mostly **one run per cell**, and none is a matched comparison. None used the pinned build of X1-X7. The P1a
+pilot's Claude arm ran on a build that includes a post-pin prompt fix (Section 4). The earlier engineering runs used
+the builds of their time. We therefore report them as a catalogue of failure modes, not as rates. The counts are below
+(Table T10). The cells differ in model, settings, prompt version and build. So the counts must not be read as
+Claude-vs-Qwen, plan-vs-notes or tools-vs-no-tools comparisons. The runs come from two sources. One is the P1a pilot:
+the product's AI song flow on four briefs from the earlier lab EP pilot. The other is earlier owner-approved
+engineering runs: MG-286 real arms, MG-375 full-song windows, and MG-607 connect plus one song each. Total Claude spend
+was about 62.24 USD.
 
 1. **Plans refused by deterministic checks.** Invalid plans were refused after one repair turn rather than passed
    on. In P1a, two local-model plans were refused, one with seven duplicate-name errors and one that ran out of MIDI
@@ -1256,20 +1330,21 @@ USD).
    P1a and MG-607) to 520 in one MG-375 run, and in that run cost rose with tool use.
 5. **A misleading diagnosis tool.** An exploratory MCP trial found the diagnosis tool misleading on 2 of 4 songs.
 
-Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims, but this was
-shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not for note inspection (Yao et al. 2023; Gou et al. 2024; Schick et
-al. 2023). Tool access by itself is not enough: in one preprint on long delegated document edits (52 domains, music
-notation among them), four GPT models given generic file and Python tools damaged documents more than without tools,
-and no tool checked the content (Laban et al. 2026); in one music-analysis preprint, five models followed a tool's
-stated conclusion even when it was wrong and failed more often as the reasoning left to them grew (Rajesh et al.
-2026). Musical diagnoses are untested, and validators err in both directions. Recorded action-observation traces
-let failures like these be classified coarsely by inspection, although automated attribution to a specific step is
-still unreliable (Cemri et al. 2025; Zhang et al. 2025). None of this tests whether tools help.
+Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims. But this was shown
+for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters. It was not shown for
+note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Tool access by itself is not enough. One
+preprint studied long delegated document edits (52 domains, music notation among them). There, four GPT models given
+generic file and Python tools damaged documents more than without tools, and no tool checked the content (Laban et
+al. 2026). In one music-analysis preprint, five models followed a tool's stated conclusion even when it was wrong.
+They failed more often as the reasoning left to them grew (Rajesh et al. 2026). Musical diagnoses are untested, and
+validators err in both directions. Recorded action-observation traces let failures like these be classified coarsely
+by inspection. Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
+None of this tests whether tools help.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "Appendix B. Exploratory provider-run counts" -->
 
-**Table T10.** Counts behind the failure modes of manuscript Section 5.11. Each cell is one configuration, mostly one run; cells
-differ in model, settings, prompt version and build, so no row may be compared with another.
+**Table T10.** Counts behind the failure modes of manuscript Section 5.11. Each cell is one configuration, mostly one
+run. Cells differ in model, settings, prompt version and build, so no row may be compared with another.
 
 | Run | Model and settings | Outcome counts | Tool calls | Cost |
 |---|---|---|---|---|
@@ -1339,26 +1414,29 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
   Lerch et al. 2025), and no metric was validated against listeners.
 - **The analysis plan contained two construct errors.** We expected interval entropy to drop under pitch shuffle;
   it rises, as an entropy measure should. We also listed accent alignment, a rhythm metric, as one that should drop.
-- **Circularity.** Chord context defines measurable pitch relations (Yeh et al. 2021; Choi et al. 2021). Separately,
-  and as our own argument rather than a literature finding, measures such as chord-tone ratio and motif recurrence can
-  rise because a plan or engine hard-codes them, not because the music has the property a listener would recognize.
-  The system's own metrics were tested on the system's own output. Such checks are guards that need human-referenced
-  bands; MidiGenesis's bands are self-calibrated, so they show consistency with the engine's output, not with human
-  practice. No reference group from outside the system was tested (for example a
-  random-pitch, random-onset floor, or plans written by other authors), so each X6 pass licenses only a narrow
-  reading: chord-tone ratio falls when on-beat notes lose the chord membership the engines place; stepwise ratio
-  falls when the melody's steps are scrambled into larger intervals; motif recurrence falls when recurring
-  four-interval figures are destroyed; leap recovery falls when leaps are no longer answered by a contrary step; and
-  phrase development falls when consecutive two-bar phrases stop being related. Leap recovery and phrase development
-  failed the same test in MG-287. None of these passes says that a higher value marks better music.
+- **Circularity.** Chord context defines measurable pitch relations (Yeh et al. 2021; Choi et al. 2021). A separate
+  point is our own argument rather than a literature finding. Measures such as chord-tone ratio and motif recurrence
+  can rise because a plan or engine hard-codes them. They need not rise because the music has the property a listener
+  would recognize. The system's own metrics were tested on the system's own output. Such checks are guards that need
+  human-referenced bands. MidiGenesis's bands are self-calibrated. So they show consistency with the engine's output,
+  not with human practice. No reference group from outside the system was tested (for example a random-pitch,
+  random-onset floor, or plans written by other authors). So each X6 pass licenses only a narrow reading:
+  - chord-tone ratio falls when on-beat notes lose the chord membership the engines place;
+  - stepwise ratio falls when the melody's steps are scrambled into larger intervals;
+  - motif recurrence falls when recurring four-interval figures are destroyed;
+  - leap recovery falls when leaps are no longer answered by a contrary step;
+  - phrase development falls when consecutive two-bar phrases stop being related.
+
+  Leap recovery and phrase development failed the same test in MG-287. None of these passes says that a higher value
+  marks better music.
 - **Brief adherence was scored on stated attributes only** (tempo, key, metre, duration). Sections, requested chords
   and structure were in scope but were not scored in X2. The key was the project's declared key, not a key realised in
   the notes. The product's own adherence scorers (`promptAdherence`, `evaluateStructureAdherence`) are reachable only
-  from test tools, and an accepted LLM plan's tempo and metre replace the brief's without a comparison. In the pinned
-  build the product's own key estimate was not a clean note-only alternative: it multiplied
-  the weight of the chord map's final root by 1.25, and per section it used the song's final chord (`estimateKey` in
-  `src/analysis/analysis.cpp`; `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). A later
-  notes-only option is listed in Section 4; its accuracy is unmeasured, so the scored key remains the declared key.
+  from test tools. An accepted LLM plan's tempo and metre replace the brief's without a comparison. In the pinned build
+  the product's own key estimate was not a clean note-only alternative. It multiplied the weight of the chord map's
+  final root by 1.25, and per section it used the song's final chord (`estimateKey` in `src/analysis/analysis.cpp`;
+  `evaluateStructureAdherence` in `src/analysis/structure_adherence.cpp`). A later notes-only option is listed in
+  Section 4. Its accuracy is unmeasured, so the scored key remains the declared key.
 
 #### 9.1.2 Internal validity
 
@@ -1383,12 +1461,12 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
 
 #### 9.1.3 External validity
 
-- **One machine, one build, one compiler** (MSVC 19.51, recovered post hoc; deviation 18). X1 says nothing about other platforms; missing dependencies and
-  environment drift are measured leading causes of failed re-execution (Trisovic et al. 2022; Samuel and Mietchen
-  2024).
-- **Offline path only.** No X1-X7 experiment called a language model, although the 20 MGL fixtures were written
-  earlier by an LLM coding agent (Claude Code; manuscript Section 4.3). The product's LLM-planning path is covered by exploratory
-  logs and by X8's offline replay of recorded plans (manuscript Section 5.8); no model is called.
+- **One machine, one build, one compiler** (MSVC 19.51, recovered post hoc; deviation 18). X1 says nothing about
+  other platforms. Missing dependencies and environment drift are measured leading causes of failed re-execution
+  (Trisovic et al. 2022; Samuel and Mietchen 2024).
+- **Offline path only.** No X1-X7 experiment called a language model. The 20 MGL fixtures, however, were written
+  earlier by an LLM coding agent (Claude Code; manuscript Section 4.3). The product's LLM-planning path is covered by
+  exploratory logs and by X8's offline replay of recorded plans (manuscript Section 5.8). No model is called.
 - **Material.** The briefs sample 24 of 52 presets with template prose, but 19 of the 24 seed-1 prose projects used
   for X4-X7 are `progressive_trance`. The MGL fixtures were written by one LLM coding agent (Claude Code). Neither set
   represents real users' requests.
@@ -1416,26 +1494,24 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
    concurrent writers, crash recovery, studio or MCP path, no stale-but-non-conflicting edits, and no edits under
    locks that should have been accepted.
 6. **No false-refusal measure.** We measured protection, not completion. SeraEdit's R1 manuscript reports measured
-   false refusals (34 of 110 live-model tasks; 3 of 20 valid controls; not checked against the version of record), and IteraSong reports task completion; our lack of either is a
-   gap, not a strength. That refused proposals leave accepted
-   state unchanged follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987); it says
+   false refusals: 34 of 110 live-model tasks and 3 of 20 valid controls (not checked against the version of record).
+   IteraSong reports task completion. Our lack of either is a gap, not a strength. Refused proposals leave accepted
+   state unchanged; this follows from deferred-update designs (Kung and Robinson 1981; Bernstein et al. 1987). It says
    nothing about how often valid work is refused.
 7. **Literature is mostly indirect.** The reasons for transactional edits (C07) and persistence (C09) rest on
    transaction, recovery and groupware literature by analogy. The network boundaries (C10) and the provider layer
-   (C11) are design rationale, and persistence (C09) is designed, not measured. For role
-   specialization (C04), the in-domain comparisons found are mixed and unmatched, and the one single-agent comparison is
-   mixed on an automatic aesthetics predictor (the single agent beat ComposerX on all four axes but not CoComposer;
-   Xing, Plaat and van Stein 2025); support
-   for the reason that staged workflows make failures attributable to a stage or role is partial (people trace errors
-   to a step; automated attribution is unreliable), and the reason is conceded.
-
+   (C11) are design rationale. Persistence (C09) is designed, not measured. For role specialization (C04), the
+   in-domain comparisons found are mixed and unmatched. The one single-agent comparison is mixed on an automatic
+   aesthetics predictor: the single agent beat ComposerX on all four axes but not CoComposer (Xing, Plaat and van Stein
+   2025). One reason for roles is that staged workflows make failures attributable to a stage or role. Support for it
+   is partial (people trace errors to a step; automated attribution is unreliable), and the reason is conceded.
 8. **No human evaluation.** No listening, rating or usability data exist for this paper. Owner listening notes in
    lab files are excluded.
 9. **Some counts come from an unpinned binary.** Strategies (292), genre presets (52) and MGL constructs (126) were
    re-taken from the pinned Release binary and match the earlier inventory. Metrics (110), mutation operators (66),
    crossover kinds (5), arrangement templates (108) and MCP tool contracts (70) have no listing command in the pinned
-   build, whose tree has no MCP server executable; they come from a main-checkout binary with uncommitted edits. The
-   MCP count (70 there vs 69 in the README) is unresolved.
+   build. Its tree has no MCP server executable. These counts come from a main-checkout binary with uncommitted edits.
+   The MCP count (70 there vs 69 in the README) is unresolved.
 10. **Single model versions.** All provider observations used one Claude version and one Qwen version. Hosted model
     versions cannot be pinned by the platform.
 11. **The direct-notes path and 11 of the 20 roles are untested** in any experiment here.
@@ -1464,8 +1540,8 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
   an LLM plans and a generator writes the notes, including non-neural generators (M6(GPT)3, ByteComposer, Text2Score);
   not the first in which an LLM writes music-language code that is rendered deterministically (StruSpec, Decomposer,
   Okuda and Jo); not the first local-model music agent (WeaveMuse); and not the first open multitrack LLM composer.
-  Our statements are limited to the sixteen works in manuscript Section 2 and Section 1, and are worded "not found among the sixteen systems
-  examined".
+  Our statements are limited to the sixteen works in manuscript Section 2 and in Section 1 of this report. They are
+  worded "not found among the sixteen systems examined".
 - **Not that tools improve outcomes.** Tool use ranged from 0 to 520 calls with settings, LLM tool-grounded diagnosis
   is blocked, and the diagnosis tool misled on 2 of 4 songs in an exploratory trial.
 - **Not that metrics measure quality.** X6 and MG-287 are construct checks with failures. X7 shows that most
@@ -1478,17 +1554,16 @@ First-revision text (X1-X7); manuscript Sections 8-9 summarise it and add X8.
   measure. Persistent locks across actors are design only.
 - **Not that the plan/engine separation causes any result.** No ablation tested it.
 - **Not originality or legal non-infringement.** Similarity measures can flag near-literal overlap with stated
-  references (Yin et al. 2022;
-  Malandrino et al. 2022), at an error rate we did not measure; but see Velardo et al. (2016): melodic similarity has
-  no agreed definition or shared ground truth, so a flag is not proof of copying. Screening exists in the core but
-  was not tested here. Neither provenance records nor such a screen trace material a language model imports from its
-  training data, and reference and licence labels are user declarations checked only for form. The app version is
-  stored per workspace, not per revision.
+  references (Yin et al. 2022; Malandrino et al. 2022), at an error rate we did not measure. But see Velardo et al.
+  (2016): melodic similarity has no agreed definition or shared ground truth, so a flag is not proof of copying.
+  Screening exists in the core but was not tested here. Neither provenance records nor such a screen trace material a
+  language model imports from its training data. Reference and licence labels are user declarations checked only for
+  form. The app version is stored per workspace, not per revision.
 
 <!-- source: manuscript.md at commit 738e97a45 (before the REV-16 split), heading "9. Claims not made": the evidence notes behind its claims list, from the second sentence of the paragraph after the list -->
 
-The notes below give the evidence behind some of
-these items; they are kept from the pre-split manuscript's "9. Claims not made" (commit 738e97a45).
+The notes below give the evidence behind some of these items. They are kept from the pre-split manuscript
+(commit 738e97a45), section "9. Claims not made".
 
 - **No better music, quality, coherence or creativity,** absolutely or against any system in manuscript Table 1.
 - **Not that a plan language beats direct LLM notes.** The direct-notes arm is blocked, and X8 compares plans only with
@@ -1506,18 +1581,18 @@ these items; they are kept from the pre-split manuscript's "9. Claims not made" 
 - **Not that realised plans have long-range structure.** No long-range structure measure was computed on realised
   plans against a human reference, and the plan route was not compared with learned full-song generators.
 - **Not that generated melodies are free of memorised material.** MGL's `THEME ... MOTIF` carries literal pitch
-  sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them; the
-  only screen compares output with a user-approved library, not with any model's training material. The 137 sequences
-  were not screened against any melody collection; an offline screen against public-domain tune corpora would give a
-  lower bound only.
+  sequences written by the model (137 of the 183 replayed plans contain one), and the compiler realises them. The only
+  screen compares output with a user-approved library, not with any model's training material. The 137 sequences were
+  not screened against any melody collection. An offline screen against public-domain tune corpora would give a lower
+  bound only.
 - **Not tamper-evident provenance or note-level attribution.** The record is inspectable by its user, but it lives in a
-  user-writable file; the model label is kept only on agent patches and approvals, and records are per revision of the
+  user-writable file. The model label is kept only on agent patches and approvals. Records are per revision of the
   whole score, so they do not show which notes a person or a model wrote.
 - **Not originality or legal non-infringement.** Similarity screens can flag near-literal overlap with stated
-  references (Yin et al. 2022; Malandrino et al. 2022; studies with no copying ground truth or with cutoffs fitted on the authors' own cases); but see Velardo et al. (2016): melodic similarity has no
-  agreed definition or shared ground truth. Similarity and diversity measures are corpus-relative diagnostics, not legal
-  tests; a similarity screen is not a sound check and must not become a revision target. The screen was not tested
-  here.
+  references (Yin et al. 2022; Malandrino et al. 2022; studies with no copying ground truth or with cutoffs fitted on
+  the authors' own cases). But see Velardo et al. (2016): melodic similarity has no agreed definition or shared ground
+  truth. Similarity and diversity measures are corpus-relative diagnostics, not legal tests. A similarity screen is not
+  a sound check and must not become a revision target. The screen was not tested here.
 
 ### 9.4 Future work (first revision)
 
@@ -1544,45 +1619,47 @@ these items; they are kept from the pre-split manuscript's "9. Claims not made" 
 
 ### 9.5 Conclusion (first revision)
 
-MidiGenesis is designed so that a language model writes a plan in a schema- and range-validated language, seeded engines write the notes, and every
-change goes through one revisioned workspace. This paper tested the deterministic substrate of that design, offline,
-at one pinned build on one machine, with no language model. On that path, X1 found byte-identical repetition (same machine and build) for
-fixed inputs and seeds. X4 found that the command line refused every injected stale-token, locked-flag and invalid
-whole-score edit and accepted one kind of valid edit, made before any lock existed. X5 found that MGL fixtures
-roundtripped almost without loss, while engine-generated projects lost same-pitch overlapping notes, which the
-decompiler drops with a counted warning. No ablation tested whether the plan/engine separation causes any of these
-results. The same experiments also show limits. Our template briefs tied the arms on the scored attributes, partly
-by design, and the offline parser mapped most genre names to one default preset (X2, post hoc). The density test
-sampled only three
-integer levels, and an energy parameter acted only as a few thresholds (X3). Several metrics failed or were
-misassigned in construct checks (X6, MG-287). The composite score's top three kept non-dominated candidates at the
-rate of a random ranking (X7). An earlier benchmark went against its own hypothesis (MG-286). An adversarial review
-found several of these points after our first analysis; we report them as corrections.
+MidiGenesis is designed so that a language model writes a plan in a schema- and range-validated language. Seeded
+engines write the notes. Every change goes through one revisioned workspace. This paper tested the deterministic
+substrate of that design, offline, at one pinned build on one machine, with no language model. On that path, X1 found
+byte-identical repetition (same machine and build) for fixed inputs and seeds. X4 found that the command line refused
+every injected stale-token, locked-flag and invalid whole-score edit. It accepted one kind of valid edit, made before
+any lock existed. X5 found that MGL fixtures roundtripped almost without loss. Engine-generated projects, by contrast,
+lost same-pitch overlapping notes, which the decompiler drops with a counted warning. No ablation tested whether the
+plan/engine separation causes any of these results. The same experiments also show limits. Our template briefs tied
+the arms on the scored attributes, partly by design. The offline parser mapped most genre names to one default preset
+(X2, post hoc). The density test sampled only three integer levels, and an energy parameter acted only as a few
+thresholds (X3). Several metrics failed or were misassigned in construct checks (X6, MG-287). The composite score's top
+three kept non-dominated candidates at the rate of a random ranking (X7). An earlier benchmark went against its own
+hypothesis (MG-286). An adversarial review found several of these points after our first analysis. We report them as
+corrections.
 
 The paper does not test the questions that matter most for an LLM-first composition tool: whether plans beat notes,
-whether roles or tools help, and how models compare. Those arms are specified and
-blocked. When they run, replay removes engine variance from those comparisons, because everything after the
-model's output can be re-executed on the same build and machine. Pinning and
-archiving a complete environment is expected to address a leading cause of
-failed re-execution, though not data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et al. 2021; no cited study compares pinned with unpinned environments),
-and available code, documented settings and recorded derivation trails make it possible for reviewers to inspect how
-results were produced, which does not mean that they do (Pineau et al. 2021; Raji et al. 2020). LLM results remain
-recorded but not shown to be reproducible; local Qwen repeatability is untested.
+whether roles or tools help, and how models compare. Those arms are specified and blocked. When they run, replay
+removes engine variance from those comparisons. Everything after the model's output can be re-executed on the same
+build and machine. Pinning and archiving a complete environment is expected to address a leading cause of failed
+re-execution. It is not expected to address data, path or nondeterminism failures (Trisovic et al. 2022; Pimentel et
+al. 2021; no cited study compares pinned with unpinned environments). Available code, documented settings and recorded
+derivation trails make it possible for reviewers to inspect how results were produced. That does not mean that they
+do (Pineau et al. 2021; Raji et al. 2020). LLM results remain recorded but not shown to be reproducible. Local Qwen
+repeatability is untested.
 
 ---
 
 ## 10. Simulated review waves and fact audit
 
-Earlier, while a submission was still planned, we ran two review waves and a fact audit, all **done by LLM agents, not people**. In the first wave, a review panel that was **simulated by LLM agents, not people**. Six agent referees, each
-given the lens of one field (music information retrieval, LLM agents, human-computer interaction, evaluation
-statistics, software systems, and ethics and creative practice), read the claims assigned to their field, searched
+Earlier, while a submission was still planned, we ran two review waves and a fact audit. All were **done by LLM
+agents, not people**. The first wave used a review panel **simulated by LLM agents, not people**. Six agent referees
+each took the lens of one field: music information retrieval, LLM agents, human-computer interaction, evaluation
+statistics, software systems, and ethics and creative practice. Each read the claims assigned to its field, searched
 the literature through a metered scholarly index and read open-access full texts. They raised 63 objections, 29 of
-them major. Separate agent verifiers re-read every cited work; a work entered the paper's evidence only on a verifier's
-"supports" verdict, and they caught 14 false or overstated referee statements. We answered 5 objections with verified
-counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim, 20 by concession, and recorded 2 as
-already answered; none was dropped. Thirteen supporting links and 30 contrary or context entries were added.
-The record is in `docs/lab/paper/archive/review-wave1/` (reports, verifications, decisions, and a claim-strength register
-graded before and after). The first wave's major objections and where they changed the paper:
+them major. Separate agent verifiers re-read every cited work. A work entered the paper's evidence only on a
+verifier's "supports" verdict. The verifiers caught 14 false or overstated referee statements. We answered 5
+objections with verified counter-evidence, 2 with evidence plus narrower wording, 34 by narrowing a claim and 20 by
+concession. We recorded 2 as already answered. None was dropped. Thirteen supporting links and 30 contrary or context
+entries were added. The record is in `docs/lab/paper/archive/review-wave1/`: reports, verifications, decisions, and a
+claim-strength register graded before and after. The first wave's major objections, and where they changed the
+paper:
 
 - **Novelty of the pattern** (agents). A model writing a formal artefact that a deterministic program executes is
   established outside music (Section 1.1). We now say MidiGenesis is a music instance of that pattern; what differs among the sixteen systems compared is
@@ -1608,11 +1685,14 @@ graded before and after). The first wave's major objections and where they chang
   output; the money bound is an estimate, and resend below the application layer is untested (manuscript Section 3.4).
 - **Editability and export losses** (HCI). "Editable" became "standard-format"; no export was opened in a DAW or
   notation editor, and MusicXML export losses are listed (manuscript Section 3.8).
-- **Disclosure through tools** (ethics). Tool-using role tasks sent note content (manuscript Section 3.4, Section 3.3).
+- **Disclosure through tools** (ethics). Tool-using role tasks sent note content (manuscript Section 3.4; Section 3.3
+  of this report).
 - **Memorised melodies, cultural scope, AI involvement, effects on musicians** (ethics). Model-written motifs reach
-  the notes unscreened (manuscript Section 9); the musical scope is Western and twelve-tone (manuscript limitation 9); the statement on AI
-  assistance now lists the agent work; and a short section on ethical considerations was added.
-- **Missing co-creation and closest-work literature** (HCI, systems). Added to manuscript Section 2 and Section 1.
+  the notes unscreened (manuscript Section 9). The musical scope is Western and twelve-tone (manuscript limitation 9).
+  The statement on AI assistance now lists the agent work. A short section on ethical considerations was added
+  (manuscript "Ethical considerations").
+- **Missing co-creation and closest-work literature** (HCI, systems). Added to manuscript Section 2 and to Section 1
+  of this report.
 - **Album claim** (MIR). Kept, as the project's claim set requires, but marked as a design proposal: no study of
   generated albums exists and RQ18 has not run; album coherence also rests on thematic and lyrical threads that a MIDI
   plan does not represent.
@@ -1621,24 +1701,25 @@ Under a fixed rubric, the first wave left 3 claims at grade A, 12 at B, 5 at C a
 was 4, 11, 5 and 0. One claim fell from A to B (the spend bound).
 
 **Citation health.** Every work in the source register with an identifier (644 of 665; 21 without one or not indexed)
-was looked up in a scholarly index for retraction, type, date and a version of record: none was retracted, and none of
-the works we label as preprints has a version of record we could match by first author and title. For the 302 works
+was looked up in a scholarly index for retraction, type, date and a version of record. None was retracted. None of the
+works we label as preprints has a version of record we could match by first author and title. For the 302 works
 behind counted links, the newest citing works seeded the second wave.
 
-**Fact audit.** Five agents checked 586 statements of the manuscript, every number, every finding attributed to a
-cited work and every statement about the code, against the committed result files, the code at the pin and the
-verified findings: 531 were verified, 30 were wrong and 5 could not be verified. The wrong and unverifiable statements were
-fixed or softened, and one was kept with a stated reason (`archive/review-wave2/fact-fixes.md`);
-none changed a measured X1-X8 result. They were stale post-pin counts, author lists, section cross-references and
-descriptive statements, for example the description of X4's edits and the number of fixed audit items.
+**Fact audit.** Five agents checked 586 statements of the manuscript: every number, every finding attributed to a
+cited work and every statement about the code. They checked them against the committed result files, the code at the
+pin and the verified findings. Of these, 531 were verified, 30 were wrong and 5 could not be verified. The wrong and
+unverifiable statements were fixed or softened, and one was kept with a stated reason
+(`archive/review-wave2/fact-fixes.md`). None changed a measured X1-X8 result. They were stale post-pin counts, author
+lists, section cross-references and descriptive statements. Examples are the description of X4's edits and the number
+of fixed audit items.
 
-**Second wave.** Five further agent referees took lenses the first wave lacked (computational creativity and
+**Second wave.** Five further agent referees took lenses the first wave lacked: computational creativity and
 composition, programming languages, research software engineering, music copyright and licensing, and DAW production
-practice), each reading 8 claims so that every claim had two readers. They raised 49 objections, 20 of them major;
-verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
-verified evidence, 32 by narrowing and 14 by concession; seven counted links and 31 contrary or context entries were
-added. The record is in
-`docs/lab/paper/archive/review-wave2/`. The major objections and where they changed the paper:
+practice. Each read 8 claims, so that every claim had two readers. They raised 49 objections, 20 of them major.
+Verifiers checked 58 candidate works and caught 14 false or overstated referee statements. We answered 3 with
+verified evidence, 32 by narrowing and 14 by concession. Seven counted links and 31 contrary or context entries were
+added. The record is in `docs/lab/paper/archive/review-wave2/`. The major objections, and where they changed the
+paper:
 
 - **"Typed" and "roundtrip"** (programming languages). MGL is now called schema- and range-validated, with what is
   checked stated (manuscript Section 3.2); the roundtrip is note serialisation into an engine-free plan, not recovery of the plan
@@ -1656,31 +1737,37 @@ added. The record is in
   send, not rights to the material (manuscript Sections 3.8, 9, Ethical considerations).
 - **Production practice** (DAW). The stale-edit guarantee is stated for turn-taking or branch-based work; articulation
   and per-note expression are outside the controlled parameters; section plans state arrangement targets but no
-  automation; MidiGenesis runs outside any DAW (manuscript Sections 2 and 3.6; Sections 1 and 6.3).
+  automation; MidiGenesis runs outside any DAW (manuscript Sections 2 and 3.6; Sections 1 and 6.3 of this report).
 
-After the second wave the rubric, now counting a claim-level concession like a conceded reason, gives 0 claims at A,
-15 at B, 5 at C and none at D: C06, C15 and C16 fell to B because each now states an unmeasured weakness of its own
-mechanism (`archive/review-wave1/claim-strength.md`, Round 2). Simulated waves do not replace review by people with standing in
-these fields; they can miss what such people would see and agree with themselves more than independent referees
-would.
+After the second wave the rubric now counts a claim-level concession like a conceded reason. It gives 0 claims at A,
+15 at B, 5 at C and none at D. C06, C15 and C16 fell to B, because each now states an unmeasured weakness of its own
+mechanism (`archive/review-wave1/claim-strength.md`, Round 2). Simulated waves do not replace review by people with
+standing in these fields. They can miss what such people would see, and they can agree with themselves more than
+independent referees would.
 
 ---
 
 ## 11. Reproducibility and artifact detail
 
-Continuous-integration (windows-2022, Visual Studio 2022, Qt 6.8.3) and study (Visual Studio 2026, Qt 6.11.1) builds pass
-the same pinned MIDI hashes when CI is green: 21 SMF hashes of the MGL corpus (2 using `contour_wave`) and 26 song hashes
-through default humanisation. This is agreement across two toolchains on one operating system family, not a
-cross-machine study (deviation 18); we did not check whether any CI run failed on a hash alone, and running the X1
-census in CI is future work.
+Continuous-integration builds (windows-2022, Visual Studio 2022, Qt 6.8.3) and study builds (Visual Studio 2026, Qt
+6.11.1) pass the same pinned MIDI hashes when CI is green. These are 21 SMF hashes of the MGL corpus (2 using
+`contour_wave`) and 26 song hashes through default humanisation. This is agreement across two toolchains on one
+operating system family, not a cross-machine study (deviation 18). We did not check whether any CI run failed on a hash
+alone. Running the X1 census in CI is future work.
 
-The fixture hashes are of files with LF line endings and fail on a default Windows checkout that converts them to
-CRLF (0 of 20; 20 of 20 after LF normalisation), and X1 kept booleans, not output hashes, for the fixture compiles.
-The artifact is not yet ready for an artifact evaluation. This report will not be submitted; the later 400 USD study needs its own artifact. Known gaps: no persistent
-identifier; run outputs in a folder outside version control; X8 outside `artifact-manifest.json` and recorded with
-absolute paths; the X4 command line not filled in; no compiler version recorded; and no generator for the manifest.
-Licences differ by class: the code is MIT; the model-written plans and their outputs fall under the providers' output
-terms; SoundFonts used for listening renders keep their own licences. A per-class licence statement will accompany the
+The fixture hashes are of files with LF line endings. They fail on a default Windows checkout that converts them to
+CRLF (0 of 20; 20 of 20 after LF normalisation). X1 kept booleans, not output hashes, for the fixture compiles. The
+artifact is not yet ready for an artifact evaluation. This report will not be submitted. The later 400 USD study needs
+its own artifact. Known gaps:
+- no persistent identifier;
+- run outputs in a folder outside version control;
+- X8 outside `artifact-manifest.json` and recorded with absolute paths;
+- the X4 command line not filled in;
+- no compiler version recorded;
+- no generator for the manifest.
+
+Licences differ by class. The code is MIT. The model-written plans and their outputs fall under the providers' output
+terms. SoundFonts used for listening renders keep their own licences. A per-class licence statement will accompany the
 release.
 
 ---
@@ -1688,10 +1775,10 @@ release.
 ## 12. Verification notes
 
 This section holds the drafting metadata removed from the text: the argument-node tags that mapped each passage to
-the claims C01-C20, and the verification and citation notes. Section numbers in the first column of Section 12.1 and
-at the start of the Section 12.2 bullets are those of the first revision, whose text now sits in Sections 1-3, 5, 6, 8
-and 9 of this report (Section 3 rewritten per component). The first revision's draft status note (old Appendix J.1)
-was cut in the split; its text stays in git.
+the claims C01-C20, and the verification and citation notes. Some section numbers here are those of the first
+revision: the first column of Section 12.1 and the start of the Section 12.2 bullets. The first revision's text now
+sits in Sections 1-3, 5, 6, 8 and 9 of this report (Section 3 rewritten per component). The first revision's draft
+status note (old Appendix J.1) was cut in the split. Its text stays in git.
 
 ### 12.1 Argument-node tags by passage
 
