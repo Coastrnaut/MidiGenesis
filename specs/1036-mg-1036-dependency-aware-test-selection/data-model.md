@@ -17,7 +17,8 @@ change <kind> <path> rows=<n> inputs=<n>
 reason <text>                 # one per full-gate reason
 select <test name> <reason>   # map:<line> or input:<declared value>; repeated per reason
 ```
-Plus `<OUT>/selected.txt` (one test name per line, sorted, unique).
+Plus `<OUT>/selected.txt` (selected test names, sorted, unique; empty on full-gate) and `<OUT>/run.txt` (every
+name the run must report: selected + smoke, or the gate set). The record also has `run <names|gate-label|all> smoke=<on|off>`.
 
 ## Verify result (stdout)
 `case <name> <pass|fail|not-run>` per selected case, `extra <name> <status>`, last line

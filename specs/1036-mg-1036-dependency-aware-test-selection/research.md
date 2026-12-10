@@ -29,10 +29,12 @@
 - Rationale: most core/cli tests have no label (F27 note §2), so names are needed; labels cover tiers.
 
 ## R6 Running the selection
-- Decision: selected names are run with one `-R` regex built from the escaped names (`^(a|b)$`), plus `-L ^tier_fast$`
-  as a second ctest invocation when SMOKE is on; full-gate runs `-L ^tier_gate$`. Each invocation writes its own
-  JUnit file; the verifier reads all of them.
-- Rationale: a single combined filter cannot OR a name regex with a label regex in ctest.
+- Decision: test-select writes run.txt (selected tests plus the smoke set `tier_fast`, or the gate set on full-gate);
+  the driver runs one ctest: `--tests-from-file run.txt` (CMake 3.29+, exact names, no command-line length limit)
+  for `selected`/`no-changes`, `-L ^tier_gate$` for full-gate (no filter when no test has tier labels), with
+  `--output-junit OUT/junit-1.xml`; the verifier checks every name of run.txt.
+- Rationale: one invocation avoids running a test twice when it is both selected and in the smoke set; a name regex
+  could exceed the Windows command-line limit with hundreds of tests. Fixture setup tests ctest adds are `extra`.
 
 ## R7 Too many changes
 - Decision: more than 200 changed paths (MAX_CHANGES) gives full-gate. Rationale: a large change is a merge or a move,

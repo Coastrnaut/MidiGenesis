@@ -7,8 +7,9 @@ mg_repo_check test-select --check-map --map FILE --listing JSON
 mg_repo_check test-select --verify --selection DIR --junit FILE [--junit FILE ...]
 mg_repo_check test-select --self-test
 ```
-- Select: writes DIR/selection.txt and DIR/selected.txt (DIR files removed first); last line
-  `test-select: OK verdict=<v> selected=<n> changes=<n>`. Exit 0 for any verdict; 2 on input error (unreadable map,
+- Select: writes DIR/selection.txt, DIR/selected.txt and DIR/run.txt (removed first); last line
+  `test-select: OK verdict=<v> selected=<n> run=<n> changes=<n>`; `--build-root` excludes build-tree paths from
+  declared inputs; `--no-smoke` leaves the smoke set out of run.txt. Exit 0 for any verdict; 2 on input error (unreadable map,
   listing or changes; malformed map line, with `<file>:<line>`).
 - Full-gate reasons: `unknown path <p>`, `mapped full <p> (map:<line>)`, `stale map row map:<line> (<selector>)`,
   `too many changes <n> > <max>`.
@@ -26,8 +27,9 @@ cmake -DSOURCE=<repo> -DBUILD_DIR=<build> [-DCONFIG=Release] -DOUT=<dir> -DREPO_
       -P cmake/test_select.cmake
 ```
 Steps each run: remove OUT/selection.txt, selected.txt, changes.txt, listing.json, junit-*.xml; compute changes (git);
-write listing (`ctest --show-only=json-v1`); run test-select; unless DRY_RUN run ctest (selected names + smoke, or
-`-L ^tier_gate$`) with `--output-junit`; run verify. Prints `test_select: <verdict> ... aggregate=<a>` and exits
+write listing (`ctest --show-only=json-v1`); run test-select; refuse when run.txt is empty; unless DRY_RUN run one
+ctest (`--tests-from-file run.txt`, or `-L ^tier_gate$` on full-gate) with `--output-junit OUT/junit-1.xml`; run verify
+(OUT/verify.txt). Prints `test_select: <verdict> ... aggregate=<a>` and exits
 non-zero when the verify aggregate is not pass or on any refusal (`test_select: REFUSED <why>`).
 
 ## CTest
