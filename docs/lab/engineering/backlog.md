@@ -70,6 +70,7 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | FB-032 | Part C, "Not placed" | held until E65's result |
 | R8F38 optional research network utility | Part B §6 (R8F38, deferred) | deferred, not allocated |
 | CLAUDE.md "Authoritative scope" still names the master plan path; repoint it to this file | this chore | lead edit (engineering section of CLAUDE.md) |
+| DV-01..DV-12 documentation system | steer.md 11.6, 11.8.4, 11.9 (owner "all recommended", 2026-12-09) | Wave 0 below; MG ids at the next amendment window; implementation after Round 8 reaches main |
 
 ## Waves at a glance
 
@@ -97,6 +98,7 @@ Not yet items with ids. Each needs an owner decision quote and an `mg_ledger ext
 | 4 | G20 DAW qualification (F22) | 4: MG-1088..MG-1091 | not started | none yet |
 | 4 | G21 reliability (F40) | 3: MG-1092..MG-1094 | not started | none yet |
 | 5 | G22 qualification and final documents | 6: MG-1095..MG-1100 | not started | none yet |
+| 0 (docs) | W0 documentation system (V-model, Sphinx + sphinx-needs) | 12: DV-01..DV-12 (no MG ids yet) | not started; implementation after Round 8 reaches main | none yet |
 
 ## Status
 
@@ -350,6 +352,56 @@ Branch `round8/mg-1023-1027-errors-helpers`, slot-8: in progress (MG-1027 Window
 | MG-1098 | F41-D Final readiness | pending | MG-1002, MG-1097 | `specs/1098-mg-1098-final-readiness/` (not created yet) | R8F45-AC01, AC02, AC06, R8F42-AC03 (Part B §6) |
 | MG-1099 | F43-a Documentation consolidation below 40 docs | pending | MG-1018, MG-1053, MG-1086, MG-1087 | `specs/1099-mg-1099-documentation-consolidation-below-40-docs/` (not created yet) | R8F43-AC06 (Part B §6) |
 | MG-1100 | F43-b The 14 final documents | pending | MG-1097, MG-1099 | `specs/1100-mg-1100-14-final-documents/` (not created yet) | R8F43-AC01..AC05 (Part B §6) |
+
+### Wave 0: documentation system (V-model, Sphinx + sphinx-needs)
+
+Owner, PM session 2026-12-09 (about 21:24 EST), verbatim: "all recommended". Every DOC-V1..DOC-V12 decision in
+`docs/lab/engineering/steer.md` section 11.5 takes its option (A); recorded in steer.md 11.9 on main at 36923330e.
+The items are the handles DV-01..DV-12 of steer.md 11.6, re-scoped in 11.8.4.
+
+- **Not started, and not yet items.** DV-01..DV-12 have no MG ids and no ledger records. Each gets an MG id at the
+  next amendment window, through the "How a new item is added" steps above (owner quote, append to the feature list,
+  `mg_ledger extend` on `round8/integ`).
+- **No Wave 0 implementation until Round 8 reaches main.** That is after the evidence lane is done and Round 8 merges
+  into main (deviation item 41; DOC-V12). Until then Wave 0 is doc-only planning on `round8/integ`: no docs
+  environment, no CI job, no tag, no test-registration change.
+- **No spec-folder deletion until X06 and the archive tag.** No `specs/` folder is deleted before the X06 closeout
+  and the annotated archive tag. The tag needs separate owner words (steer.md 11.9, item 3). The first retirement wave
+  (DV-11) also waits for DV-10 and the DV-12 loss audit. Folders cited by research registrations or the RC1 freeze
+  record are deleted only after research confirms the citation resolves through the tag (DOC-V7).
+- **Docs are not part of the build (DOC-V2).** The manual is never a CMake target and never a build or gate step. Its
+  checks run only in a separate docs CI job and a local docs command. There is no `mg_docs` C++ tool: DOCMOD-05 is
+  superseded.
+- **Wave numbers.** "Wave 0" is the documentation system's own first wave. The numbers are those of steer.md 11.5
+  DOC-V10 and do not order it before the product Waves 1-5 above. Later documentation waves follow the backlog waves:
+  each wave ships its code and docs, and retires its spec folders (DOC-V10).
+- **Approved option first.** The 11.8 independent review qualifies several options (for example DOC-V5 and DOC-V6).
+  Its column below is acceptance guidance only. Where it differs from the approved (A) option, the option governs
+  unless the owner revisits it.
+- **Two CLAUDE.md changes still need the owner's words in the lead session (steer.md 11.9):**
+  - the Python exception for the locked Sphinx docs environment (DOC-V1/V2), before DV-02;
+  - the Spec Kit retarget (DOC-V6), before DV-09.
+
+#### W0 documentation system
+
+| Id | Title | Status | Dependencies | Acceptance | Implements | 11.8.4 wave hint |
+|---|---|---|---|---|---|---|
+| DV-01 | Docs metamodel: need types (need, req, design, test, evidence, decision, limitation), link types, four V levels, mandatory fields; one versioned metamodel in one place in `manual/` | unallocated (MG id at the next amendment window) | Round 8 in main (item 41) | steer.md 11.6 DV-01; 11.8.3 "Recommended reverse-V method" (typed endpoints, cardinality); 11.8.4 DV-01 (minimal typed metamodel and rule fixtures) | DOC-V1, DOC-V4, DOC-V8 | 0 |
+| DV-02 | Locked docs environment (Sphinx, MyST, Sphinx-Needs, Sphinx-Test-Reports; pinned versions, hashes, licences) and the Python exception record | unallocated (MG id at the next amendment window) | Round 8 in main; owner's CLAUDE.md words for the docs Python exception | steer.md 11.6 DV-02; 11.8.3 tool table (licences, lock, no automatic downloads); 11.8.4 DV-02 | DOC-V1, DOC-V2 | 0 |
+| DV-03 | Docs CI job: its own workflow (warnings-as-errors, needs checks, offline internal link check), a local docs command, an input allowlist and a negative test that no product build or gate step runs docs | unallocated (MG id at the next amendment window) | DV-01, DV-02 | steer.md 11.6 DV-03; 11.8.3 "Artifact-only test and build contract"; 11.8.4 DV-03 (performance budgets) | DOC-V2 | 0 |
+| DV-04 | CTest requirement-id labels or properties, `ctest --output-junit` export, Sphinx-Test-Reports import; the docs job never builds or runs tests | unallocated (MG id at the next amendment window) | DV-01, DV-03; the OD-R8-15 per-test audit (Part B §1.1) for any label change | steer.md 11.6 DV-04; 11.8.3 CTest and Sphinx-Test-Reports rows and the artifact-only contract; 11.8.4 DV-04 | DOC-V5 | 0-1 |
+| DV-05 | Read-only ledger JSON adapter: the manual reads `.autonomy/ledger.json` as data, never writes status, shows stale or missing as such | unallocated (MG id at the next amendment window) | DV-01, DV-03 | steer.md 11.6 DV-05; 11.8.2 DOC-V9 row; 11.8.4 DV-05 | DOC-V9 | 0 |
+| DV-06 | Wave 0 user needs for the musical platform (studio, MGL, generators, AI providers, MIDI I/O), recovered top-down from the running product | unallocated (MG id at the next amendment window) | DV-01, DV-03 | steer.md 11.6 DV-06; 11.5 DOC-V10 (A) scope; 11.8.3 reverse-V method and V-layer table; 11.8.4 DV-06 | DOC-V3, DOC-V4, DOC-V10 | 1 |
+| DV-07 | Wave 0 system requirements, with still-valid Spec Kit FR/SC linked in as `derived_from` and every other obligation given a disposition | unallocated (MG id at the next amendment window) | DV-06 | steer.md 11.6 DV-07; 11.5 DOC-V3 (A); 11.8.3 reverse-V method; 11.8.4 DV-07 | DOC-V3, DOC-V4, DOC-V10 | 1 |
+| DV-08 | Architecture level (arc42 skeleton, component interfaces) | unallocated (MG id at the next amendment window) | DV-07 | steer.md 11.6 DV-08; 11.8.3 arc42/Diátaxis/ADR row; 11.8.4 DV-08 | DOC-V4 | 1 and 4 |
+| DV-09 | Spec Kit retarget: the eight skills stay; templates write needs pages in `manual/`; `specs/NNN/` becomes temporary working space | unallocated (MG id at the next amendment window) | DV-01, DV-07; owner's CLAUDE.md words for the Spec Kit rule | steer.md 11.6 DV-09; 11.5 DOC-V6 (A); 11.8.2 DOC-V6 row (compatibility proof on a planted feature); 11.8.4 DV-09 | DOC-V6 | 1 and 5 |
+| DV-10 | Archive tag and retirement procedure: per-record catalog (commit, path, blob, sha256), retired-spec resolver in the ledger validators, planted positive and negative tests | unallocated (MG id at the next amendment window) | DV-05; owner authorization of the annotated archive tag | steer.md 11.6 DV-10; 11.8.3 "Spec retirement protocol"; 11.8.4 DV-10 | DOC-V7 | 2 |
+| DV-11 | First retirement wave of spec folders fully covered by the manual | unallocated (MG id at the next amendment window) | DV-07, DV-10, DV-12; X06 closeout; the archive tag | steer.md 11.6 DV-11; 11.5 DOC-V7 (A), DOC-V10 (A); 11.8.4 wave 3 row and DV-11 | DOC-V7, DOC-V10, DOC-V12 | 3-4 |
+| DV-12 | Independent loss audit (DOCMOD AC-021) before each retirement, and the doc-count check (`manual/` counted as one system) | unallocated (MG id at the next amendment window) | DV-07; repeats before every retirement wave | steer.md 11.6 DV-12; 11.5 DOC-V8 (A); 11.8.4 DV-12 | DOC-V3, DOC-V8 | all |
+
+DOC-V11 (paper and research records stay out of the manual, which links to them) and DOC-V12 (timing) shape the scope
+and the dependencies above; they add no item of their own. Part D re-scopes DOCMOD's DM-001..DM-060 against these
+rows and lists the conflicts with existing rows for the lead.
 
 ## Part B. Contracts, decisions and acceptance (folded from the former master plan)
 
