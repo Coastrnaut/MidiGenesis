@@ -71,3 +71,7 @@ T004, T005, T011, T016 (fixtures) together; US5 alongside US1.
 ## Implementation strategy
 
 MVP: US1 + US2 (product side and compare, the S-3 acceptance). Then US3, US5, US4.
+
+## Phase 10: Convergence
+
+- [ ] T028 Add MG-1045-owned verify cases (hand hex listings pinned in verify/midi.sha256) for an output with bytes after End Of Track (`import_failed`, `midi.data_after_eot`, E = E_max), with `ppq_not_integral` and with an unnamed note track (`track_id_ambiguous`), each scored O empty and `round_trip_ok` false, per FR-002/SC-006 (partial; today covered only by MG-1102's product leg)
