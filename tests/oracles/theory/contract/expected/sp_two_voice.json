@@ -1,0 +1,13 @@
+{
+ "working": "section 7: no pair in a two-voice passage: not applicable, reason no_upper_pair",
+ "absent": [
+  "vl.spacing_upper"
+ ],
+ "not_applicable": [
+  {
+   "rule_id": "vl.spacing_upper",
+   "reason": "no_upper_pair"
+  }
+ ],
+ "tol": {}
+}

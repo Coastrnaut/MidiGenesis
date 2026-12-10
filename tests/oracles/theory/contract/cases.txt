@@ -1,0 +1,43 @@
+# case | notes | definitions | profile | expected | plant  (MG-1049 contract; mutation rows must fail compare)
+key_12a | notes/key_12a.notes.json | 1 | kk | expected/key_12a.json |
+key_12c | notes/key_12c.notes.json | 1 | temperley | expected/key_12c.json |
+key_12d | notes/key_12d.notes.json | 1 | kk | expected/key_12d.json |
+key_empty | notes/key_empty.notes.json | 1 | kk | expected/key_empty.json |
+key_flat | notes/key_flat.notes.json | 1 | kk | expected/key_flat.json |
+key_metadata_trap | notes/key_metadata_trap.notes.json | 1 | kk | expected/key_metadata_trap.json |
+key_dorian | notes/key_dorian.notes.json | 1 | kk | expected/key_dorian.json |
+vl_parallel_fifths | notes/vl_parallel_fifths.notes.json | 1 | kk | expected/vl_parallel_fifths.json |
+vl_parallel_octaves | notes/vl_parallel_octaves.notes.json | 1 | kk | expected/vl_parallel_octaves.json |
+vl_oblique | notes/vl_oblique.notes.json | 1 | kk | expected/vl_oblique.json |
+vl_contrary | notes/vl_contrary.notes.json | 1 | kk | expected/vl_contrary.json |
+vl_hidden_outer | notes/vl_hidden_outer.notes.json | 1 | kk | expected/vl_hidden_outer.json |
+vl_crossing | notes/vl_crossing.notes.json | 1 | kk | expected/vl_crossing.json |
+sp_7a | notes/sp_7a.notes.json | 1 | kk | expected/sp_7a.json |
+sp_7b | notes/sp_7b.notes.json | 1 | kk | expected/sp_7b.json |
+sp_7c | notes/sp_7c.notes.json | 1 | kk | expected/sp_7c.json |
+sp_two_voice | notes/sp_two_voice.notes.json | 1 | kk | expected/sp_two_voice.json |
+sp_pop_v2 | notes/sp_pop_v2.notes.json | 2 | kk | expected/sp_pop_v2.json |
+sp_chorale_v2 | notes/sp_chorale_v2.notes.json | 2 | kk | expected/sp_chorale_v2.json |
+cad_pac | notes/cad_pac.notes.json | 1 | kk | expected/cad_pac.json |
+cad_iac_soprano | notes/cad_iac_soprano.notes.json | 1 | kk | expected/cad_iac_soprano.json |
+cad_dc | notes/cad_dc.notes.json | 1 | kk | expected/cad_dc.json |
+cad_pc | notes/cad_pc.notes.json | 1 | kk | expected/cad_pc.json |
+cad_hc | notes/cad_hc.notes.json | 1 | kk | expected/cad_hc.json |
+cad_pac_v2 | notes/cad_pac_v2.notes.json | 2 | kk | expected/cad_pac_v2.json |
+cad_iac_soprano_v2 | notes/cad_iac_soprano_v2.notes.json | 2 | kk | expected/cad_iac_soprano_v2.json |
+cad_dc_v2 | notes/cad_dc_v2.notes.json | 2 | kk | expected/cad_dc_v2.json |
+cad_pc_v2 | notes/cad_pc_v2.notes.json | 2 | kk | expected/cad_pc_v2.json |
+cad_hc_v2 | notes/cad_hc_v2.notes.json | 2 | kk | expected/cad_hc_v2.json |
+cad_unknown_chord | notes/cad_unknown_chord.notes.json | 1 | kk | expected/cad_unknown_chord.json |
+cad_no_chord_map | notes/cad_no_chord_map.notes.json | 1 | kk | expected/cad_no_chord_map.json |
+cad_no_key | notes/cad_no_key.notes.json | 1 | kk | expected/cad_no_key.json |
+cad_no_phrase_end | notes/cad_no_phrase_end.notes.json | 1 | kk | expected/cad_no_phrase_end.json |
+mut_interval | notes/vl_parallel_fifths.notes.json | 1 | kk | expected/vl_parallel_fifths.json | interval
+mut_rotation | notes/key_12d.notes.json | 1 | kk | expected/key_12d.json | rotation
+mut_voice_order | notes/vl_crossing.notes.json | 1 | kk | expected/vl_crossing.json | voice-order
+mut_cadence_order | notes/cad_pac.notes.json | 1 | kk | expected/cad_pac.json | cadence-order
+exit | exit_profile_as | notes/key_12a.notes.json --profile as | 2
+exit | exit_performed_v1 | notes/key_12a.notes.json --performed | 2
+exit | exit_missing_file | notes/does_not_exist.notes.json | 3
+exit | exit_not_json | notes/bad_not_json.notes.json | 5
+exit | exit_overlap_v1 | notes/bad_overlap.notes.json | 5

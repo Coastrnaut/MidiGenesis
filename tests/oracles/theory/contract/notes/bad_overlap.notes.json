@@ -1,0 +1,33 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "bad_overlap",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 960,
+     "pitch": 60
+    },
+    {
+     "tick": 480,
+     "dur": 480,
+     "pitch": 62
+    }
+   ]
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

@@ -1,0 +1,9 @@
+{
+ "working": "E4/A3 (7) -> G4/C3 (19, class 7): S +3, B -9: contrary, no parallel fifths (section 3)",
+ "absent": [
+  "vl.parallel_fifths",
+  "vl.parallel_octaves_unisons",
+  "vl.hidden_outer"
+ ],
+ "tol": {}
+}
