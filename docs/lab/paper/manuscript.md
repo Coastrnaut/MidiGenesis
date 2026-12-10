@@ -7,9 +7,11 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 
 **Status.** Internal report. It will not be submitted. It is not peer reviewed: every review of it was a simulated,
 AI-assisted pass. One team, one Windows host, no human participants and no listening. Everything from runs is
-exploratory and descriptive. The registered primary question is not answered here; it passes unchanged to a later
-study of about 400 run slots on a 400 USD cap (the "400 USD study"), which cites this report only as design rationale,
-never as evidence. Section 9 lists the claims this report does not make.
+exploratory and descriptive. The registered primary question is not answered here, and the later study planned under a
+400 USD hard cap (the "400 USD study") does not take it up either: it asks narrower questions about scoped regeneration
+under locks and about declared context (Section 10.3). That study is staged: a paid pilot of up to 28 USD, then
+outcome-blind funding triggers decide whether its paid family runs. It cites this report only as design rationale, never
+as evidence. Section 9 lists the claims this report does not make.
 
 ---
 
@@ -17,10 +19,12 @@ never as evidence. Section 9 lists the claims this report does not make.
 
 This is an internal exploratory report, not for submission. The registered primary question asks whether combining
 general-purpose LLMs, the MGL plan language and deterministic engines brings advantages or disadvantages under matched
-tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each other, at a
-matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans designed to
-match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is held in Section 6. The question passes unchanged to a later 400 USD study.
-What follows describes one system and what its deterministic substrate did with plans it was given.
+tasks and resources. This report does not answer it: no arm compared plans with direct note writing, or models with each
+other, at a matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans
+designed to match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is
+held in Section 6. The question stays open; the later 400 USD study asks narrower questions about scoped regeneration
+and declared context (Section 10.3). What follows describes one system and what its deterministic substrate did with
+plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
 language (MGL), seeded C++ engines compile it to multitrack MIDI, and a revisioned, lock-checked workspace guards
@@ -64,13 +68,15 @@ design; they are not evidence that it works.
 **What this report answers, and what it does not.** The registered primary question (`researchquestions.md`) is
 comparative: "Under matched tasks and resource constraints, what measurable controllability, structural adherence,
 validity and reproducibility advantages or disadvantages arise from combining general-purpose LLM agents, MGL and
-deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other, at a matched budget.
-The one contrast of roles against one-shot plans registered as a matched-budget contrast (paid supplement arm C against arm D) is
-part of RC1, is exploratory, and is held in Section 6. The question passes, with its wording unchanged, to the later 400 USD study. The
-question this report can answer is narrower: what the deterministic substrate does with plans it is given, on one
-machine and build, and which of its mechanisms worked, failed or could not be measured as built. Its most useful
-results are failures, listed with counts. Literature motivates each design choice, often by analogy from other
-fields; it is not evidence about this system.
+deterministic symbolic engines?" This report does not answer it. No arm compares plans with direct note writing, or
+models with each other, at a matched budget. The one contrast of roles against one-shot plans registered as a
+matched-budget contrast (paid supplement arm C against arm D) is part of RC1, is exploratory, and is held in Section 6.
+The question stays open, with its wording unchanged. The later 400 USD study does not test it; it asks narrower
+questions about scoped regeneration under locks and about declared context (Section 10.3). The question this report can
+answer is narrower: what the deterministic substrate does with plans it is given, on one machine and build, and which of
+its mechanisms worked, failed or could not be measured as built. Its most useful results are failures, listed with
+counts. Literature motivates each design choice, often by analogy from other fields; it is not evidence about this
+system.
 
 **Status of results.** This is an internal exploratory report, not for submission. Results from runs are
 exploratory and descriptive. Registered entries keep their registered names ("primary", "family") as facts about
@@ -158,7 +164,10 @@ run (technical report Section 1).
 
 **Table 1.** Closest-work comparison, condensed and cut along the review's axes: what the LLM writes, who writes the
 notes, seeding and replay, validation and repair, persistent edit state, evaluation and code availability (full table
-with roles, tools, edit transactions, evaluation and local models: technical report Table T1). The edit-state and evaluation cells were re-checked against the papers in REV-07; the code column and parts of the validation column come from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re-checked.
+with roles, tools, edit transactions, evaluation and local models: technical report Table T1). The edit-state and
+evaluation cells were re-checked against the papers in REV-07 (except three counts and details: 15 professionals, 21
+participants, checker validated); the code column and parts of the validation column come from the novelty matrix
+(GitHub API and paper reads, 2026-12-03) and were not re-checked.
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair | Persistent edit state | Evaluation | Code |
 |---|---|---|---|---|---|---|---|
@@ -441,15 +450,16 @@ restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) con
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
 **Summary of items 26-35.** Item 26: the move of the analyses from Python to C++ was compared old against new on
-development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries.
-Items 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was
-run once by hand on one registered song, with no statistic computed (E32). A product test planted one registered
-positive, one of 672, and its pass or fail was checked on every test run, with no statistic kept (E04). The album loop ran 30 times on one
-registered brief during development, and only exit codes were seen (E31, E32). A core test scored 2 of 288 registered
-pairs, and its logs were left unread (E47). Item 29: E32 part 2 was declared not run before the freeze. Items 32-35
-fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n that the
-margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. Deviation items 36 and 37 (the
-RC1 exploratory supplement and the MIDI-lane reallocation, not evidence) were appended on main on 2026-12-09. None of these items reports an RC1 result.
+development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
+27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
+by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
+672, and its pass or fail was checked on every test run, with no statistic kept (E04). The album loop ran 30 times on
+one registered brief during development, and only exit codes were seen (E31, E32). A core test scored 2 of 288
+registered pairs, and its logs were left unread (E47). Item 29: E32 part 2 was declared not run before the freeze. Items
+32-35 fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n
+that the margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. Deviation items 36
+(the RC1 exploratory supplement, reported apart and never pooled) and 37 (the MIDI-lane reallocation, not evidence) were
+appended on main on 2026-12-09. None of these items reports an RC1 result.
 
 ### 4.6 Execution
 
@@ -843,6 +853,7 @@ categories are kept as a record outside the main text (technical report Section 
 | 33 | Stage 2's n uses the share balance less a 1.00 USD margin, capped at 30; it can only lower n | SLOT G |
 | 34 | Arm C admitted on measured cost, not the per-cell worst case; results exploratory | SLOT G |
 | 35 | RP-031 and the paid supplement: the model was pinned by id (`claude-opus-5-5`, the newest Opus in the official model list on 2026-12-09) at the preflight and on every paid command line, with a per-line check that every requested and served model id equals the pin, instead of a live `connect` selection; results exploratory | SLOT G |
+| 36 | RC1 exploratory supplement: owner-approved extra paid cells beyond the registered RP-031 and paid-supplement plans, fixed before any call; reported apart from the registered cells and never pooled into a registered estimate | SLOT G |
 | new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches; SLOT J |
 
 ---
@@ -871,13 +882,13 @@ genre for 18 of 23 non-default names without notice (Section 5.2), and 79 of 183
 compiler validates but does not generate (Section 5.8). The experiments also show the limits of our own plan: a
 ceiling, a truncated parameter test and a ranking endpoint that a random ranking matches.
 
-**Scope.** None of this says
-the music is good, that plans beat notes, or that roles, tools or models differ. When those arms run, replay lets the
-engine stage be re-executed exactly for each plan and seed on the same binary and runtime library, so engine output can be held fixed or sampled
-deliberately. Recorded trails make inspection possible without ensuring it (Pineau et al. 2021; Raji et al. 2020),
-and LLM results remain recorded but not shown to be reproducible (hosted outputs often differ at temperature 0; local
-Qwen repeatability is untested). The registered primary question stays unanswered here and passes
-unchanged to the later 400 USD study, which cites this report only as design rationale.
+**Scope.** None of this says the music is good, that plans beat notes, or that roles, tools or models differ. If those
+arms are run in later work, replay lets the engine stage be re-executed exactly for each plan and seed on the same
+binary and runtime library, so engine output can be held fixed or sampled deliberately. Recorded trails make inspection
+possible without ensuring it (Pineau et al. 2021; Raji et al. 2020), and LLM results remain recorded but not shown to be
+reproducible (hosted outputs often differ at temperature 0; local Qwen repeatability is untested). The registered
+primary question stays unanswered here. The later 400 USD study does not test it (Section 10.3); that study cites this
+report only as design rationale.
 
 ### 7.2 Per pipeline step
 
@@ -921,9 +932,10 @@ test-validated self-repair of code gained little at matched budget. *Product tes
 with codes and locations and then refuses; a commit on a stale base revision or a locked item is refused (Sections 3.1,
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
-after two, with full diagnostics rather than the product's codes (Section 5.8; counts from the lost raw record).
-*Untested hypothesis:* that a located repair fixes more than an equal-budget resample is untested in this report (the registered RC1 entry E29 is held in Section 6), and false refusals
-of valid proposals were not measured (Section 5.4; Section 8.2, item 5).
+after two, with full diagnostics and hints rather than the product's codes and locations (Section 5.8; counts from the
+lost raw record). *Untested hypothesis:* that a located repair fixes more than an equal-budget resample is untested in
+this report (the registered RC1 entry E29 is held in Section 6), and false refusals of valid proposals were not measured
+(Section 5.4; Section 8.2, item 5).
 
 **Metrics (C13).** *Literature:* symbolic metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023).
@@ -1106,7 +1118,10 @@ The "400 USD study" is the later study named in the abstract. Technical report S
 
 ---
 
-## 10. What the 400 USD study should test
+## 10. Open tests and the planned 400 USD study
+
+Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study does not include them (Section
+10.3); they stay open for later work under a separate approval.
 
 ### 10.1 Arms that did not run
 
@@ -1120,8 +1135,9 @@ blocked.
 
 ### 10.2 Planned reruns and deferred tests
 
-1. Run the blocked provider arms (direct notes, roles, tool-grounded diagnosis, model comparison) under an approved
-   cap, with matched budgets, several runs per cell, pinned model versions and the product's repair limit.
+1. Outside the 400 USD study, which does not include them: run the blocked provider arms (direct notes, roles,
+   tool-grounded diagnosis, model comparison) under a separately approved cap, with matched budgets, several runs per
+   cell, pinned model versions and the product's repair limit.
 2. Run the reruns of Table 10 under a new plan committed before the runs, and extend X6 and X7 to X8's recorded plans
    and to a random floor as outside reference groups.
 3. Score realised (not declared) attributes and the sections and chords a brief requests.
@@ -1132,35 +1148,54 @@ blocked.
 
 ### 10.3 Candidate questions
 
-This subsection is untested hypothesis throughout. It lists the questions the 400 USD study may choose from, as kept
-in the candidate register (`candidate-studies.md`). Nothing in it is registered, approved or funded. In every
-candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in it, and endpoints would be measured on
-realised notes by an independent checker, never on declared metadata.
+This subsection is untested hypothesis throughout. The design is chosen but not registered, and no money is committed
+beyond a paid pilot of up to 28 USD. The owner approved a staged plan with two families on one sealed set of fresh
+briefs. F1 (CS-11) compares native basic regeneration (B) with the same generator given declared context (C), at 0 USD;
+its primary endpoint is chosen after a free nine-brief native pilot (A5). F2 (CS-1 with CS-2) is the paid family: scoped
+regeneration under locks (S) against whole-song regeneration (W) and against the same scoped request without locks
+(S-nolock). Its primary family is H2 (S vs W) and H3 (S vs S-nolock), both on the note edits needed to reach an
+acceptable export (E), Holm m = 2. Locked-material preservation (H1, S vs W) is a tested secondary. A paid planner arm D
+for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and D. Funding is staged. A paid pilot runs on
+10 development briefs. Six outcome-blind triggers (T1-T6), sealed before A5, then decide once, by arithmetic and before
+the withheld briefs are opened, between full F2, H2 alone and no F2, and whether D is added. They read cost, technical
+failure, within-arm noise, the lock-refusal rate, brief and engineering readiness, and A5's discordance share, never an
+arm contrast. T1 sets n, within the cap that T5 sets from the sealed brief count: 100-150 briefs when F2 is funded. F1
+keeps its full brief count in every outcome. The candidate register (`candidate-studies.md`) keeps the other questions
+below. In every candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in it, and
+endpoints would be measured on realised notes by an independent checker, never on declared metadata.
 
 | Candidate | Question | Status in the register |
 |---|---|---|
-| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration keep the rest intact and need fewer edits to reach an acceptable export than regenerating the whole song? | Primary in the REV-14 draft; protocol drafted, not registered; a paid family, added only if an outcome-blind trigger is met |
-| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Candidate; nested in CS-1 |
-| CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Candidate; needs a direct-notes arm and its validator |
+| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration under locks need fewer note edits to reach an acceptable export than regenerating the whole song (H2, primary), and does it keep locked material intact more often (H1, tested secondary)? | Family F2 (paid). Primary H2 on E; protocol drafted, not registered; runs only if triggers T1, T2 and T5 hold after the paid pilot |
+| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Family F2, primary H3 (S vs S-nolock on E); runs only if triggers T3 and T4 also hold, else "not run" and H2 is tested alone at two-sided α 0.025 |
+| CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set); needs a direct-notes arm and its validator |
 | CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Candidate; a 0 USD option |
-| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Candidate |
-| CS-6 Tool grounding | Do read-only tools help the model locate planted musical faults better than no tools, or than the same facts pasted into the prompt? | Candidate |
+| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
+| CS-6 Tool grounding | Do read-only tools help the model locate planted musical faults better than no tools, or than the same facts pasted into the prompt? | Not in the 400 USD study; a second paid study beside the chosen design is rejected (not affordable, needs its own engineering and brief set) |
 | CS-7 Roles vs single agent | Do coordinated role agents reduce cross-track constraint errors compared with one agent following the same role partition at the same token budget? | Precision study only; rejected as confirmatory (over the cap) |
 | CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Candidate; 0 USD; must finish before any paid study scores outcomes |
 | CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
 | CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
-| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Candidate; the working target; its primary costs 0 USD |
+| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Family F1 (0 USD primary, exact McNemar, endpoint chosen after A5); paid arm D held until A5 and added only if T6 and D's own pilot conditions hold |
 
-**Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory
-evidence; choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as
-evaluation briefs; counting seeds, files or repair turns as independent units; product metrics as primary endpoints
-without an independent checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary; an album study (about 45
-USD per album pair, so 10 albums exceed the cap); and any confirmatory design under 60 briefs.
+**Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory evidence;
+choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as evaluation briefs;
+counting seeds, files or repair turns as independent units; product metrics as primary endpoints without an independent
+checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary; an album study (about 45 USD
+per album pair, so 10 albums exceed the cap); any confirmatory design under 60 briefs; n above 150; a second paid study
+beside the chosen design; and using any outcome of the study itself to decide whether to fund its paid family. The paid
+family is funded only at n of at least 100.
 
-**What RC1 may inform.** RC1 may inform feasibility, mechanics, cost per cell and variance, never which answer to
-expect. RC1 effect estimates may inform conservative power sensitivity only. For planning, a paired two-sided test at
-α = 0.025 with power 0.80 needs about 40 briefs for d_z 0.5 and about 111 for d_z 0.3. RC1 data are never a test set
-for the 400 USD study (Section 9, item 20).
+**What RC1 may inform.** RC1 may inform feasibility and mechanics, never which answer to expect. RC1 cost per cell,
+refusal shares and within-arm test-retest may appear only as labelled sensitivity rows beside the funding triggers and
+the power tables. They never change a trigger verdict and never set n. No contrast between RC1 arms, effect size, p
+value or sign of an effect is read. RC1 had no matched W or S-nolock arm. For planning, a paired two-sided test at α =
+0.025 with power 0.80 needs about 40 briefs for d_z 0.5 and about 111 for d_z 0.3. Under the protocol's central
+assumptions, with ties and no-output cells, both paid primaries are underpowered at any n the cap allows: H2 about 0.26
+at n = 100 and 0.38 at n = 150, H3 about 0.19 and 0.29. A modest share of refused scoped plans can cancel or reverse H2.
+A null result will mean "not distinguishable at this n", never equivalence. The free F1 contrast is limited by how few
+briefs differ between arms, not by money (central power 0.35 at n = 100). RC1 data are never a test set for the 400 USD
+study (Section 9, item 20).
 
 ---
 
