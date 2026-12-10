@@ -1,4 +1,4 @@
-// mg_oracle_stats_methods (MG-1047, R8F33): independent statistics oracle. Standard C++20 only; it links no product
+// mg_oracle_stats_methods (MG-1047, R8F33; MG-1048; MG-1083j): independent statistics oracle. Standard C++20 only; it links no product
 // library, includes no product header and reads only the files named on its command line (PROTOCOL.md).
 //
 //   mg_oracle_stats_methods <method> --in CASES.json [--plant P] [bootstrap options]
@@ -13,8 +13,10 @@
 // Exit codes: 0 ok, 1 check mismatch or internal error, 2 usage, 3 input/output, 5 validation (refused input).
 #include "../metric_family/json.h"
 #include "adjust.h"
+#include "association.h"
 #include "bca.h"
 #include "bootstrap.h"
+#include "effects.h"
 #include "icc.h"
 #include "out.h"
 #include "paired.h"
@@ -236,6 +238,32 @@ double pooledMean(const std::vector<std::vector<double>>& clusters) {
     return s / static_cast<double>(n);
 }
 
+// ---- MG-1083j argument readers
+
+std::vector<std::string> textList(const JValue& args, const std::string& key) {
+    const JValue* v = member(args, key);
+    if (v == nullptr) throw Refusal(key, "missing");
+    if (v->kind != JValue::Kind::Array) throw Refusal(key, "not an array");
+    std::vector<std::string> out;
+    for (std::size_t i = 0; i < v->arr.size(); ++i) {
+        if (v->arr[i].kind != JValue::Kind::String) throw Refusal(key + "[" + std::to_string(i) + "]", "not a string");
+        out.push_back(v->arr[i].str);
+    }
+    return out;
+}
+
+double iccArg(const JValue& args) {
+    const double icc = numberArg(args, "icc", 0.3, false);
+    if (!(icc >= -1.0 && icc <= 1.0)) throw Refusal("icc", "outside [-1, 1]");
+    return icc;
+}
+
+double clusterSizeArg(const JValue& args, bool required) {
+    const double m = numberArg(args, "cluster_size", 1.0, required);
+    if (!(m >= 1.0)) throw Refusal("cluster_size", "below 1");
+    return m;
+}
+
 // ---- methods
 
 using Method = std::function<Result(const JValue& args, const Options& opt)>;
@@ -340,6 +368,50 @@ const std::vector<std::pair<std::string, Method>>& methods() {
              for (const auto& x : g) n += x.size();
              if (n == g.size()) throw Refusal("groups", "N equals k (no within-group variation can be estimated)");
              return sm::iccOneway(g);
+         }},
+        // MG-1083j
+        {"spearman",
+         [](const JValue& a, const Options&) {
+             const std::vector<double> x = numberList(a, "x"), y = numberList(a, "y");
+             if (x.size() != y.size()) throw Refusal("y", "length differs from x");
+             if (x.size() < 2) throw Refusal("x", "fewer than 2 pairs");
+             return sm::spearman(x, y);
+         }},
+        {"mann_whitney_auc",
+         [](const JValue& a, const Options&) { return sm::mannWhitneyAuc(numberList(a, "high"), numberList(a, "low")); }},
+        {"cliffs_delta",
+         [](const JValue& a, const Options&) { return sm::cliffsDelta(numberList(a, "high"), numberList(a, "low")); }},
+        {"cluster_mean_t",
+         [](const JValue& a, const Options&) {
+             return sm::clusterMeanT(groupsArg(a, "clusters"), numberArg(a, "mu", 0.0, false));
+         }},
+        {"cohen_kappa",
+         [](const JValue& a, const Options&) {
+             const std::vector<std::string> r1 = textList(a, "rater1"), r2 = textList(a, "rater2");
+             if (r1.size() != r2.size()) throw Refusal("rater2", "length differs from rater1");
+             if (r1.empty()) throw Refusal("rater1", "empty");
+             return sm::cohenKappa(r1, r2);
+         }},
+        {"mcnemar_odds_ratio",
+         [](const JValue& a, const Options&) {
+             const std::int64_t b = countArg(a, "b"), c = countArg(a, "c");
+             return sm::mcnemarOddsRatio(b, c, levelArg(a));
+         }},
+        {"newcombe_unpaired_score",
+         [](const JValue& a, const Options&) {
+             const std::int64_t k1 = countArg(a, "k1"), n1 = countArg(a, "n1"), k2 = countArg(a, "k2"),
+                                n2 = countArg(a, "n2");
+             kWithinN(k1, n1, "k1");
+             kWithinN(k2, n2, "k2");
+             return sm::newcombeUnpairedScore(k1, n1, k2, n2, levelArg(a));
+         }},
+        {"design_effect",
+         [](const JValue& a, const Options&) { return sm::designEffect(clusterSizeArg(a, true), iccArg(a)); }},
+        {"effective_n",
+         [](const JValue& a, const Options&) {
+             const double units = numberArg(a, "units", 0.0, true);
+             if (units < 0.0) throw Refusal("units", "negative");
+             return sm::effectiveN(units, clusterSizeArg(a, false), iccArg(a));
          }},
     };
     return table;
