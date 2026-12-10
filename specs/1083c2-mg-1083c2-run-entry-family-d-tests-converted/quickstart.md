@@ -7,3 +7,7 @@
    -DWORK=<scratch> -DLOG=<log> -P evidence/mutation-run.cmake` (before the harness files are deleted): every line
    `agree`.
 4. Census: `^governance\.(r8_python_census|r6_no_python_tooling)` pass.
+
+## Run record (T016, 2026-12-10)
+
+Targeted run of 459 tests: 455 pass. The 4 failures are the known base failures. One new failure (the holdout-name scan flagged a harness comment) was fixed and rerun green. See evidence/targeted.txt.

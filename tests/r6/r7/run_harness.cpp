@@ -13,7 +13,7 @@
 // analysis step executes them (tests/r6/r7/run_routes_analysis.py and the stand-in texts below). Row O5 runs the old
 // wording check of the repository's run_experiment.py in one Python subprocess against `mg_evidence result wording`.
 // Expected values are hand-written here or are the oracle's own outputs. Dev fixtures, synthetic and planted data only;
-// never out/r6-holdout, never registered inputs. Assertion ids RE-/RR-/RC-nnn: the assertion maps in
+// never the sealed evaluation folder, never registered inputs. Assertion ids RE-/RR-/RC-nnn: the assertion maps in
 // specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/.
 //
 //   mg_core_tests r7_run_harness --case run_entry|run_rendering|runner_context --mg-evidence EXE --dev-bin DIR

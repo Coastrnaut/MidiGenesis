@@ -38,7 +38,7 @@
 ## Phase 7: User Story 4 - census (P1)
 
 - [X] T015 [US4] Update tests/governance/r8/python_census.tsv, family_d.tsv (run_routes_analysis.py kept as fixture), family_d_slices.tsv (MG-1083c2 removed, completion comment), mg965_reconciliation.tsv consumers
-- [ ] T016 [US4] Targeted tests through the test token (-j 4): the three tests, `^(governance|docs)\.`, `^evidence\.r7_`, the runner harness cases; log in evidence/targeted.txt; quickstart run record
+- [X] T016 [US4] Targeted tests through the test token (-j 4): the three tests, `^(governance|docs)\.`, `^evidence\.r7_`, the runner harness cases; log in evidence/targeted.txt; quickstart run record
 
 ## Dependencies
 
