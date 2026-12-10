@@ -265,6 +265,11 @@ Engineering plans, round folders, release, security, research register and repor
   refused song as the same cell (row, brief, seed, settings, order) on the next key as attempt 2, keeping the attempt-1
   log. Zero-token refusals are operational, not study failures; their worst-case bookings are corrected in the
   reconciliation. Ledger caps are not account balances. The lane stops and reports only when every remaining key refuses.
+  Owner amendment 2026-12-10 (PM session 14:58 EST, "7A per-lane keys (Rec.)"; confirmed in the lead session, "Yes, amend
+  it"): keys are mapped per lane, replacing the 2->3->4->5 ring switch above. The frozen ring uses key 3, then key 5 only
+  after its logged release; P1 uses key 4 only; O, P5 and P2 use key 5. A spend refusal on a lane's last key stops that
+  lane: the refused cell is kept and reruns only as the same cell on a later approved key. A 429 rate limit never switches
+  keys. No lane writes to another lane's key or ledger.
 - **Token budget (owner 2026-12-10, lesson from the 12-10 pace)**: owner, PM session 12:19 EST: "learn the lesson, remember
   the lesson and commit it to memory so we dont hit 5 hour session limits"; 12:21 "yea update claude too"; confirmed in the
   lead session 12:22 EST ("Yes, add it"). The 5-hour plan window is shared by every session. At every heartbeat and before any
@@ -291,6 +296,17 @@ Engineering plans, round folders, release, security, research register and repor
   Add agents only when that slope is clearly under the required pace (at least 3 points per hour), one agent at a time,
   waiting a heartbeat to see the effect. Cut at once when over. Count the PM's own heavy drafting as load: while it
   runs, no session adds agents. When unsure, hold.
+  Owner, lead session 2026-12-10 ~13:35 EST ("remember this, learn the lesson and commit it to claude"): "the tokens
+  pace needs to consider the total usage already used. adding a new agent now is not a good idea bc we have already used
+  so much. we need to pace". Lesson: at 13:32 the lead added an agent from a 34-minute slope of ~10.6%/h under the
+  ~17%/h required, with 44% already used and 3h18m left; it was stopped. The total already used comes first: add an agent
+  only when the used percent is clearly behind the elapsed share of the window (for example under 35% used at the
+  half-way point), never from a quiet slope alone. Once a large share is spent, hold the agent count and pace the rest;
+  a new task goes to an existing agent or the lead, not a new agent.
+  Owner, PM session 13:38 EST (confirmed in the lead session, "Yes, add it"): "the only exception for extra agents is
+  for the fsteering rounds, that is slloerd, remember this snd learn the lesson and commit to claude". Exception: steering
+  rounds (the steer.md §13 exchanges) may use extra agents in engineering and research to prepare their inputs, even
+  when the total used is ahead of the window's share. The count returns to the paced level when the round is committed.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
