@@ -47,7 +47,9 @@ scripts/experiments/corpus.py                     # REGISTRY_FILE constant
 include/midigenesis/mgl/diagnostic_registry.h, tests/core/CMakeLists.txt   # comments
 tests/r6/mgl/diagnostics/fresh_check.cpp          # path, manifest digest, planted stale digest
 tests/r6/mgl/cli/mgl_diagnostics.cmake            # path
-tests/r8/resources/corpus_registry.cmake (new), registration in tests/governance/CMakeLists.txt beside MG-1018's
+tests/r7/corpus/registry_refusal.cmake (new; copies tests/fixtures/r7/corpus/planted to WORK, never names the
+                                                  # source list, so governance.r7_corpus_single_reader needs no change),
+tests/cli/CMakeLists.txt                          # registers cli.r8_corpus_registry_refusal beside cli.r7_corpus
 tests/governance/dispositions.json                # row for any new governance test (the new test is cli.*: none)
 ```
 
