@@ -77,3 +77,14 @@ MVP: Phase 2 + US1 (G01-G08 on the oracle side). Then US2, US3 (driver, the acce
 - [X] T020 Final line `product: <p>/<p> cases, <q>/<q> planted` (agreeing cases counting KNOWN divergences, planted values the product does not reproduce), with the divergence count named per FR-013, contracts/expected-json.md (partial)
 - [X] T021 Register the product run in `tests/oracles/lock/Register.cmake` (`-DPRODUCT=$<TARGET_FILE:mg_evidence>` when the target exists; oracle target still links no product code) per FR-011, FR-016 (partial)
 - [X] T022 Update `tests/oracles/lock/PROTOCOL.md` (R2 row: product method named by MG-1045; product inputs that are not product computations: N_base, N_scope, check verdicts; divergence list and open items) and run the targeted tests (`oracle.`, `governance.oracle_independence`, `evidence.r8_kit_`, `^(governance|docs)\.`) with logs in evidence/ per FR-014 (partial)
+
+## Phase 9: Research positions a6 (2026-12-10)
+
+Source: `docs/lab/research-review-audit/agents-1210/a6-r8-1102-1103-1083h-draft.md` at research/paper c2b002b01
+(rulings-2026-12-10.md section 23).
+
+- [X] T023 Spec and plan updated: section "Research positions a6", G21d clarification, FR-013, FR-014, SC-002 (30 planted values), Assumptions
+- [ ] T024 Type `tests/oracles/lock/contract/hex/g21d.hex` (G21 form, 8 notes 62 69 67 64 62 69 67 69, 2 bars), derive `mid/g21d.mid` with `mg_oracle_smf --hex2mid`, add the G21d case to `expected.json` (pc counts, D major, planted D minor), rewrite `manifest.sha256`, update the pin count in `tests/fixtures/pins-manifest.json`, and the 30-planted check and G21d log line in `LockContract.cmake`
+- [X] T025 PROTOCOL.md: SMF 1.0 named as the tuple layer's one-route standard; the multisets row says the product method is not known to the oracle author; the key row names the `key.estimate` R2 exception; a "Not compared" list in the product leg citing S11-8; research positions and open items
+- [ ] T026 After MG-1045's a6 fixes: move PL-01..PL-05 to `resolved` in `product-divergences.json` (the driver reads only `divergences`) and confirm the product leg agrees on every compared field
+- [ ] T027 Run `oracle.lock_contract` (with the product leg), `governance.oracle_independence`, `governance.r6_pin_manifest`, `^oracle\.` and `^(governance|docs)\.` through the test token; record the results here

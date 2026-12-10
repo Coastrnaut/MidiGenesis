@@ -27,7 +27,7 @@ label, and reports the product leg as not run until MG-1045 supplies a product c
 `^(governance|docs)\.`, `^oracle\.`
 **Target Platform**: Windows x64 of record; Linux/macOS build the same code
 **Project Type**: test oracle (tests/ tree)
-**Performance Goals**: about 60 oracle runs plus 29 planted comparisons and 5 x cases defect runs, well under 300 s
+**Performance Goals**: about 60 oracle runs plus 30 planted comparisons and 5 x cases defect runs, well under 300 s
 **Constraints**: no product code read or linked (the product SMF reader and writer, lock and export code, MG-1045);
 MG-1037's files read, not edited; goldens and planted values before code; exact integer arithmetic only
 **Scale/Scope**: about 500 lines of C++, about 25 hex fixtures, about 40 case entries
