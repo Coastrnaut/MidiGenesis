@@ -174,6 +174,10 @@ the command has no network or process side effect.
   (`evidence.kit.mode_budget`); a definition never grants authorization in any mode.
 - Money is an exact decimal string with at most 6 decimals; a JSON number for money is refused.
 - A parameter object holds only scalars and lists of scalars; nested objects in `params` are refused.
+- A legacy registry file that is unreadable, not JSON, or has no `entries` list is refused before any output
+  (`evidence.io.read` exit 3, or `evidence.kit.type` exit 5 naming `entries`).
+- `kit scaffold` with an operation catalog of fewer than two operations or an empty brief-set catalog is refused
+  with `evidence.kit.range` naming the catalog; nothing is written.
 - The same file validated under Windows and Linux line endings gives the same canonical bytes (canonical form is
   re-serialised, not the input bytes).
 
@@ -189,7 +193,8 @@ the command has no network or process side effect.
   `unknown_field`, `type`, `range`, `duplicate_id`, `duplicate_key`, `version_unknown`, `operation_unknown`,
   `brief_set_unknown`, `path`, `mode_budget`, `too_large`, `encoding`, `draft`, `equivalence_unsigned`,
   `legacy_unknown`, `differences_empty`, `exists` and the JSON field path of the first
-  fault in document order; nothing is written on a refusal.
+  fault in document order (the order of the input bytes; for cross-file rules, the later file); nothing is
+  written on a refusal.
 - **FR-003**: Ids (definition id, arm ids, check ids, analysis ids, brief-set id) MUST be simple ids: 1-64 characters
   from `a-z`, `0-9`, `-`, `_`, `.`, starting with a letter or digit, with no `..`, `/` or `\`; anything else is
   refused with `evidence.kit.path` when it contains a path separator or `..`, otherwise `evidence.kit.range`.
@@ -235,8 +240,12 @@ the command has no network or process side effect.
   `paid`; `requested_budget_usd` is an exact decimal string (`0` or up to 6 decimals); `offline_development`,
   `mock`, `replay` and `dry_run` require budget `0` (`evidence.kit.mode_budget` otherwise). The definition records a
   request only: no command of this feature grants or checks authorization (that is MG-1043 and MG-1078).
-- **FR-016**: Inputs MUST be bounded: definition file at most 1 MiB, JSON depth at most 16, at most 16 arms, 1024
+- **FR-016**: Inputs MUST be bounded: `question` 1-500 characters, every other string 1-256 characters except
+  `note` texts (at most 1000); definition file at most 1 MiB, JSON depth at most 16, at most 16 arms, 1024
   seeds, 64 checks and 32 parameters per arm; strict UTF-8 with no BOM; duplicate object keys refused.
+- **FR-016a**: The schema document `resources/kit/definition-1.schema.json` MUST list exactly the fields, types and
+  enumerations the validator accepts; a test compares the two and fails on any difference, so the document cannot
+  drift from the reader.
 - **FR-017**: The kit code MUST stay Qt-free and network-free (mg_evidence link guard) and use the shared error,
   JSON precision and simple-id helpers of MG-1023, MG-1024 and MG-1032 instead of local copies.
 - **FR-018**: Tests MUST use planted dev fixtures only (definitions, catalogs, a planted copy of two legacy registry

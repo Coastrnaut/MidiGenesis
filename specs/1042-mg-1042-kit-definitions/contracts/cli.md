@@ -5,6 +5,9 @@ accepts `--trace-opens FILE`. Order of checks: usage, then each input file in ar
 parse, schema), then cross-file rules; nothing is written before every check passes; outputs are written atomically
 and an existing output is refused (`evidence.kit.exists`, exit 5).
 
+No kit command grants, checks or records authorization: `requested_mode` and `requested_budget_usd` are requests that
+MG-1043/MG-1078 compare with a separate authorization record.
+
 ## kit validate
 
 `--definition FILE` (repeatable), `--operations FILE`, `--brief-sets FILE`.
