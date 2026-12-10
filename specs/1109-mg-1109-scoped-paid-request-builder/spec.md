@@ -19,6 +19,26 @@ at f28633904 (sha256 9e26955354882ee2fb83381ef9c5d4def67638a7fb5762874561d2e5a4e
 `option3-400-proposal.md` at f0037281d; `t4-refusal-code-check.md` at f7dbb4411 section 4. Owner decision relayed
 by the PM: "i agree, as you recommneded".
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Where do the builder and the arm operations live? → A: The pure request builder (bytes and hashes only) is
+  Qt-free in `src/evolution/scoped_request.{h,cpp}` beside the bench route, in mg_core; the S, S-nolock and W apply
+  steps are kit operations under `tools/evidence/kit/ops/scoped/` (MG-1043) that `mg_real_run` calls.
+- Q: How is the about 16.5 h of work split under cycle-time rule 7? → A: Six slices, each 3 h or less, as study400
+  3.6: (a) builder, system constant, T_S golden; (c1) `whole` mode, T_W, scope-stripped hash, tests 2 and 4 (lands
+  with a); (b1) stored-once request, S-nolock pairing, test 3; (b2) lock-free copy, no promotion, tests 6-8; (s) S
+  operation, `refusal_code`, test 5; (c2) W operation, planted rows, tests 1 and 9-13. They stay one MG id with one
+  tasks.md phase per slice; the layout is reported to the PM (no new ids allocated by this agent).
+- Q: What is the lock-refusal repair line of T_S? → A: One fixed line naming `ws.service.locked` and the refused
+  lock, taken from design-gap-routes.md 2.1 at implement time; it is part of T_S and absent from T_W.
+- Q: Where do model id, effort and max tokens come from? → A: From the registered study profile (MG-1079), which
+  must equal the bench route's pinned model and effort; a difference is refused before send
+  (`model_mismatch`/`effort_mismatch`). The builder does not hard-code them.
+- Q: What is the request size limit? → A: `max_request_bytes` in the study profile (default 400000 bytes of
+  canonical first request); a larger request is refused before send (`request_too_large`) with its size.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - One builder makes the S request and its template hash (Priority: P1)
@@ -144,7 +164,8 @@ leak cases from MG-1078/1079/1080.
   (`base_plan_missing`); the `transaction` reply kind is not built here.
 - An arm D request, `declared_context` member or T_D template is never built under this feature (held until A5).
 - A failed S cell is never replaced by an S-nolock, W, E0, bench or Qwen output (no silent switch).
-- A request whose canonical bytes exceed the provider's input limit is refused before send with the measured size.
+- A request whose canonical bytes exceed the study profile's `max_request_bytes` (default 400000) is refused
+  before send (`request_too_large`) with the measured size.
 
 ## Requirements *(mandatory)*
 
