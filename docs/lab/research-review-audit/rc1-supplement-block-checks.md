@@ -230,3 +230,66 @@ When research holds a block only for the `OS/songs` open item:
 5. Interpretations confirmed: re-size n = min(30, floor(allocation / (2 x m6))), never below 6; allocations from
    the section 3 planning figures (A-low 9.89, A-high 19.77, C-low 46.17, C-high 92.34); for R-4 the room check
    uses the larger of the per-level and block-wide maxima.
+
+## Message templates (2026-12-09)
+
+Ready to send during the RC1 run window. Sender: the research session. To: the lead. Cc: the PM. Fill every
+`{placeholder}`; leave no brace in a sent message. Times are EST. Figures are copied from `RV spend-total` and the
+lead's evidence (section 4), never estimated. Sources: X06 checklist XC-01 to XC-05 (XC-03 for the released-room
+fields); the spend plan §4 at 943095e2f; the disclosure register's last two sections and experiments.md rule D for
+the quiet window; deviation item 37 on main for the released room.
+
+### T1. "research quiet" (XC-01)
+
+Send after the lead reports a hand-over gap is coming (last side's "lock free" line, no paid line in flight).
+
+> From research to the lead, cc PM. Research quiet at {yyyy-mm-dd hh:mm} EST, research/paper at {sha}.
+> From now on research runs nothing on this machine: no research agent, no build, no ctest, no build or test token,
+> no gate, no hashing and no `find`. Research holds no token.
+> The window is for the five quiet entries only: E06, E29, E41, E46 and E49, in matrix order, each in its own fresh
+> process and output folder. It needs no paid line in flight, no gate, no build and no agents (rule D).
+> Research stays quiet until the lead reports the window closed. A broken window is disclosed, never rerun.
+
+### T2. Fit-log acknowledgement, before R-1 (XC-02b, F1-F6)
+
+> From research to the lead, cc PM. Fit log check before R-1: {PASS | STOP at F{n}: <reason>} at {hh:mm} EST.
+> S0 = {spent} + {reserved} = {S0} (spend-total after stage 2, nothing in flight).
+> R0 = min(370.00, 499.00 - S0) = {R0}. CAPS = S0 + R0 = {CAPS} (at most 499.00); the same on every line.
+> Reserve: {50.00 | 10.00}. Included ranks: {R-1..R-k}{; R-j cut to n = <n> from P001 | ; none cut}.
+> Allocations: {R-1 21.55; R-2 29.66 (A-low 9.89, A-high 19.77); R-3 46.17; R-4 138.51 (C-low 46.17, C-high 92.34);
+> R-5 49.23; R-6 23.09 | the logged cut figures}.
+> Protocol: rc1-supplement-spend-plan.md at 943095e2f, blob sha256
+> 0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205; later deviation rows: {none | item <n>, dated <t>}.
+> Lines checked flag by flag against section 2: {yes | difference at <line>: <flag>}. {R-1 may start. | R-1 does not start.}
+
+### T3. Per-block result (XC-02c)
+
+> From research to the lead, cc PM. Block check R-{k} ({block}): {PASS | STOP at {Id}: <reason in one line>} at
+> {hh:mm} EST.
+> Checks: {passed}/{n} ({15 | 17 | 18 | 21 | 16 | 18}). Spend delta {d} = charged cells {sum} (before {spent+reserved},
+> after {spent+reserved}); reserved after {0}.
+> Holdout path count in rc1-supp/{block} and rc1-supp/songs: {0} (index.csv paths naming r6-holdout or the holdout
+> backup, refused unhashed; any count above 0 is a STOP).
+> {PASS: The next block in the order may start. | STOP: under §4 item 7 the line stops and nothing is resent; no
+> further research block starts until the PM rules{; K07/K08 failed, so M-k does not start either}.}
+> Research listed and hashed files only and read no music outcome.
+
+### T4. Released room (XC-03; deviation item 37)
+
+> From research to the lead, cc PM. Research's last evidence line, R-{k} ({block}), ended at {yyyy-mm-dd hh:mm} EST.
+> Every included block has a status line. Research evidence lines are over; no further research line will run.
+> Research share from spend-total at {hh:mm}: spent {spent}, reserved {reserved} (must be 0). CAPS was {CAPS}.
+> Room released to the MIDI lane under item 37: 499.00 - {spent} - {reserved} = {room} USD.
+> Conditions still in force: `--share research`, never above 499.00; label "MIDI lane, owner reallocation of research
+> share 2026-12-09, not evidence"; not an RC1 entry, not evidence, not pooled; one paid stream and the process lock;
+> the route's hard stop, 23:59 Sat 2026-12-12 EST.
+> The unfrozen reserve-share build may spend from now (item 37, part 2), outside the frozen bin-root, with its own
+> manifest and label "unfrozen build <sha>, MIDI lane". No RC1 line may use it.
+
+### T5. Window closed acknowledgement (XC-01 end)
+
+> From research to the lead, cc PM. Received "window closed" at {hh:mm} EST (window opened {hh:mm}).
+> Research ran nothing between "research quiet" at {hh:mm} and now: no agent, build, ctest, token, gate, hash or `find`.
+> Research resumes its read-only checks now; the next is {block check R-k | XC-04 merge | none pending}.
+> For the operator record and the K-QW sheets: {all five quiet entries ran in the window | window broken at <hh:mm>
+> by <cause>; disclosed, not rerun}.

@@ -158,11 +158,11 @@ run (technical report Section 1).
 
 **Table 1.** Closest-work comparison, condensed and cut along the review's axes: what the LLM writes, who writes the
 notes, seeding and replay, validation and repair, persistent edit state, evaluation and code availability (full table
-with roles, tools, edit transactions, evaluation and local models: technical report Table T1).
+with roles, tools, edit transactions, evaluation and local models: technical report Table T1). The edit-state and evaluation cells were re-checked against the papers in REV-07; the code column and parts of the validation column come from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re-checked.
 
 | System | Level of the LLM output | Who writes the notes | Seeded; replay tested | Validation and repair | Persistent edit state | Evaluation | Code |
 |---|---|---|---|---|---|---|---|
-| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal | Revisioned workspace; stale-revision and lock refusal at commit (X4: one command-line principal) | Own metrics and checks only; no listening | Internal repository, MIT licence; release tag on hold |
+| MidiGenesis | Plan in a schema- and range-validated language (MGL) | Non-neural seeded engines | Seeded; replay tested on 20 plans written by an LLM coding agent (X1) and on 183 recorded plans from the product's benchmark harness (X8) | Syntax, names and ranges; one repair turn with codes and locations, then refusal | Revisioned workspace; stale-revision and lock refusal at commit (X4: one command-line principal) | Own metrics and checks only; no listening | Internal repository for this report, MIT licence; release tag on hold |
 | ComposerX, CoComposer, ChatMusician | Notation (ABC) | The LLM | n/a | No validator described; CoComposer's revision agent fixes ABC timing and format | None | Objective and listening (ComposerX, ChatMusician); an audio-aesthetics predictor, no listening (CoComposer) | Released |
 | Libretto | Notation (note grammar) | The LLM (direct encoding) | n/a | Generate-measure-revise loop with calibrated gates; keeps the best candidate | None | 29 structural axes and gates; no listening | Released |
 | ByteComposer | Attributes + notation | The LLM, or a trained sampler | Sampling; no replay test | Evaluation tools (music21, an ABC parser) and a voter module | A state memory tree; no transactions | Objective error rates; ratings by 15 professionals | No code link found |
@@ -444,12 +444,12 @@ names each one beside the slot it touches. Table 11 also lists items 22, 23 and 
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries.
 Items 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was
 run once by hand on one registered song, with no statistic computed (E32). A product test planted one registered
-positive, one of 672, and its pass or fail was seen on every test run (E04). The album loop ran 30 times on one
+positive, one of 672, and its pass or fail was checked on every test run, with no statistic kept (E04). The album loop ran 30 times on one
 registered brief during development, and only exit codes were seen (E31, E32). A core test scored 2 of 288 registered
 pairs, and its logs were left unread (E47). Item 29: E32 part 2 was declared not run before the freeze. Items 32-35
 fix rules for the paid supplement and RP-031 before any paid call: a 600 s timeout with no resend, a stage-2 n that the
-margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. None of these items reports an
-RC1 result.
+margin rule can only lower, arm C admitted on measured cost, and the model pinned by id. Deviation items 36 and 37 (the
+RC1 exploratory supplement and the MIDI-lane reallocation, not evidence) were appended on main on 2026-12-09. None of these items reports an RC1 result.
 
 ### 4.6 Execution
 
@@ -631,7 +631,7 @@ extra Qwen plans at seed 99 enter the other measures only.
 | Failed, no plan (37 without diagnostics; 4 syntax, 3 names, 2 other) | 46 | committed results |
 | Accepted with no repair turn | 48 | lost raw record only; cannot be re-checked |
 | Accepted after one repair turn (the product's limit) | 77 | lost raw record only; cannot be re-checked |
-| Accepted after two repair turns (beyond the product's limit; the harness sent full diagnostics, the product sends codes only) | 58 | lost raw record only; cannot be re-checked |
+| Accepted after two repair turns (beyond the product's limit; the harness sent full diagnostics with hints, the product sends codes and locations only) | 58 | lost raw record only; cannot be re-checked |
 | Accepted and replayed on the pinned build (conditioned on earlier acceptance; not a success rate) | 183 | committed results |
 | Scored for stated attributes (seeds 2026 and 7) | 176 | committed results |
 | Seed 99, measures 1-4 and 6 only | 7 | committed results |
@@ -853,7 +853,7 @@ categories are kept as a record outside the main text (technical report Section 
 
 MidiGenesis puts a schema- and range-validated plan language, seeded engines and one revisioned workspace between a language model and the
 notes. We audited that substrate offline on one pinned build. The principal positive and negative findings stand side
-by side below; both are observed counts on that build.
+by side below; both rest on observed counts on that build.
 
 **Principal positive finding (observed).** The strongest result concerns model output: the 183
 plans an earlier build had accepted from Claude and Qwen (of 229 recorded cells, 58 (a count from the raw record, which was lost and cannot be re-checked) after a
@@ -865,7 +865,7 @@ pipelines met the stated key in 23 and 13 prompts against the parser's 20, which
 coverage, not the models. Seven planned experiments add that the engines repeated exactly on one machine and build, and
 that the workspace refused every injected stale, locked and invalid whole-score edit.
 
-**Principal negative finding (observed).** The audit found defects at each stage. The engines emit same-pitch
+**Principal negative finding (observed).** The audit found defects in the engines, the metrics, the parser and the compiler. The engines emit same-pitch
 overlaps MIDI cannot hold, and several metrics fail or were misassigned. The rule parser fell back to its default
 genre for 18 of 23 non-default names without notice (Section 5.2), and 79 of 183 replayed plans held constructs the
 compiler validates but does not generate (Section 5.8). The experiments also show the limits of our own plan: a
@@ -882,25 +882,25 @@ unchanged to the later 400 USD study, which cites this report only as design rat
 ### 7.2 Per pipeline step
 
 Each paragraph below takes one pipeline step and its focus claim, and splits what we can say by evidence label. Claim
-C04 (roles) stays an open question here; its one matched-cost contrast is part of RC1 (Section 6).
+C04 (roles) stays an open question here; its one registered contrast, arm C against arm D designed to match arm C's median cost, is held for RC1 (Section 6).
 
 **Plan (C01).** *Literature:* Bhandari et al. (2026) report that an LLM-only baseline (ComposerX) matched the
-requested key and time signature on every valid output but wrote valid ABC for only half the prompts, against a plan
-executed by a trained decoder. Ding (2026) reports that 81.03% of LLM-written music programs compiled and 15.98% met
+requested key and time signature on every valid output, and the key significantly more often than their plan executed
+by a trained decoder, but wrote valid ABC for only half the prompts. Ding (2026) reports that 81.03% of LLM-written music programs compiled and 15.98% met
 every hard constraint. Neither tests an LLM plan compiled by seeded engines. *Product test:* the validator rejects by
 construction plans with syntax, name or range errors, and checks nothing more (Section 3.2). *Observed:* 183 of 229
 recorded cells produced an accepted plan; of the 46 failures, 37 failed on the output budget or the tool protocol and
-4 on syntax. In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). *Exploratory
-association:* key adherence was higher in this sample for the LLM arms than for the parser: in paired prompts at seed
-2026, the LLM arm alone met the stated key in 10, 10, 7 and 4 prompts and the parser alone in none (Section 5.8).
-*Post-hoc explanation:* the parser's key phrasing coverage may explain that contrast, since every parser miss lies in
-two phrasings. *Untested hypothesis:* that a plan meets more constraints than direct note writing at matched budget is
+4 on syntax (by error strings from the lost raw record). In 79 of 183 plans the compiler validated constructs it does not generate (Section 5.8). In per-protocol
+pairs at seed 2026, the LLM arm alone met the stated key in 10, 10, 7 and 4 prompts and the parser alone in none
+(Section 5.8); this is a count, not a sampled effect. *Post-hoc explanation:* the parser's key phrasing coverage may
+explain that contrast, since every parser miss lies in two
+phrasings. *Untested hypothesis:* that a plan meets more constraints than direct note writing at matched budget is
 untested (Section 10.1).
 
 **Structure (C02).** *Literature:* work on trained generators reports mixed results for explicit structure. Theme
 Transformer repeated its theme without developing it, by its authors' account (Shih et al. 2023), and Dai, Yu and
 Dannenberg (2022) found interactions between structure and melody, rhythm and harmony that pasting phrases into a
-repetition template misses. These are trained systems, so they bear on MGL only by analogy. *Observed:* the models
+repetition template misses. Both concern trained generators, so they bear on MGL only by analogy. *Observed:* the models
 wrote structure into their plans: the median plan had 5 sections and 5 tracks, and named themes appeared in 17-54
 plans per arm (Section 5.8, measure 6). Energy-ramp ends and cadence goals were validated but not generated (Sections
 3.2, 5.8). *Untested hypothesis:* that the plan's upper layer gives structure a listener would perceive is untested
@@ -922,16 +922,16 @@ with codes and locations and then refuses; a commit on a stale base revision or 
 3.6). *Observed:* in X4, 240 of 240 injected stale, locked and invalid edits were refused with state unchanged, and 80
 of 80 controls were accepted (Section 5.4). The X8 harness accepted 48 plans with no repair turn, 77 after one and 58
 after two, with full diagnostics rather than the product's codes (Section 5.8; counts from the lost raw record).
-*Untested hypothesis:* that a located repair fixes more than an equal-budget resample is untested, and false refusals
-of valid proposals were not measured (Sections 5.4, 10.2).
+*Untested hypothesis:* that a located repair fixes more than an equal-budget resample is untested in this report (the registered RC1 entry E29 is held in Section 6), and false refusals
+of valid proposals were not measured (Section 5.4; Section 8.2, item 5).
 
 **Metrics (C13).** *Literature:* symbolic metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023).
 *Observed:* in X6, five of five testable pitch metrics moved as predicted, our plan misassigned two, and accent
 alignment failed velocity invariance (Section 5.6); the earlier metric study recorded 11 failures over 36 synthetic
 pieces (Section 5.10). *Exploratory association:* in X7, a mean 0.68 of non-dominated candidates lay outside the
-composite's top 3 (bootstrap 95% 0.64-0.71), which did not differ from the 0.70 a random ranking gives in expectation
-(permutation 95% 0.66-0.74; Section 5.7). *Post-hoc explanation:* nearly unrelated objectives (median |ρ| ≤ 0.22) are
+composite's top 3 (bootstrap 95% 0.64-0.71), which lay inside the range of a random ranking (0.70 in expectation,
+permutation 95% 0.66-0.74; Section 5.7). *Post-hoc explanation:* nearly unrelated objectives (median |ρ| ≤ 0.22) are
 consistent with most candidates being non-dominated, as chance predicts. *Untested hypothesis:* that any metric tracks
 what listeners hear is untested; no listening study was run (Section 8.2, item 16).
 
@@ -950,10 +950,10 @@ what RC1 adds, written only after slots C-H are filled.]**
 ### 7.3 Alternative explanations and falsifying conditions
 
 For each step, the opening sentences give an alternative reading of the evidence in Section 7.2, and the closing one
-gives the result that would falsify the step's claim. No run has tested any of them.
+gives the result that would falsify the step's claim. No completed run in this report has tested any of them; registered RC1 entries that bear on them are held in Section 6.
 
-**Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, not with a
-benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, best-of-8 verifier
+**Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, and so say
+nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, best-of-8 verifier
 reranking raised a general 4B LLM writing ABC from 0.160 to 0.393 on a constraint score, with no plan layer (Liu and
 Tang 2026). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
 direct writing with the same checks (rerank or repair) reaches the plan route's constraint satisfaction, or in which
@@ -966,7 +966,7 @@ perceptually validated structure measure or in a powered listening test.
 
 **Tools (C05).** Models can adopt a tool's wrong output: in one music-analysis preprint, models followed a tool's
 stated conclusion even when it was wrong (Rajesh et al. 2026). The range of 0 to 520 tool calls is consistent with
-settings, not task need, driving tool use (Section 5.11). The claim would be falsified if blindly labelled
+settings rather than task need driving tool use (Section 5.11). The claim would be falsified if blindly labelled
 analyzer-grounded critiques held as many or more wrong statements about the score (key, chord or bar facts) as the
 same model's critiques without tools.
 
@@ -984,8 +984,8 @@ would be falsified by a per-piece study in which a hand-crafted symbolic metric,
 and genres, predicts independent listener ratings out of sample. The exploitation risk would be falsified for this
 system by an equal-budget search that raises our metrics without lowering endpoints hidden from it.
 
-**Re-execution (C20).** Cross-build identity is consistent with the small code distance between the builds, not with
-robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
+**Re-execution (C20).** Cross-build identity is consistent with the small code distance between the builds, and so
+says nothing about robustness of the design (Section 5.8). The claim would be falsified if the X1 and X8 censuses, run from the pinned
 build on a second machine with the same binary and runtime library, gave a hash mismatch, or if an outside party
 following the pinned build instructions could not build or run it.
 
@@ -1134,27 +1134,27 @@ blocked.
 
 This subsection is untested hypothesis throughout. It lists the questions the 400 USD study may choose from, as kept
 in the candidate register (`candidate-studies.md`). Nothing in it is registered, approved or funded. In every
-candidate the unit is one brief; seeds, repairs, tracks and files are nested in it, and endpoints would be measured on
+candidate the unit is one brief (or one album); seeds, repairs, tracks and files are nested in it, and endpoints would be measured on
 realised notes by an independent checker, never on declared metadata.
 
 | Candidate | Question | Status in the register |
 |---|---|---|
-| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration keep the rest intact and need fewer edits to reach an acceptable export than regenerating the whole song? | Kept; protocol drafted; a paid family, added only if an outcome-blind trigger is met |
-| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Kept; nested in CS-1 |
-| CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Kept; needs a direct-notes arm and its validator |
-| CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Kept; a 0 USD option |
-| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Kept |
-| CS-6 Tool grounding | Do read-only tools help the model locate planted musical faults better than no tools, or than the same facts pasted into the prompt? | Kept |
-| CS-7 Roles vs single agent | Do coordinated role agents reduce cross-track constraint errors compared with one agent at the same token budget? | Precision study only; rejected as confirmatory (over the cap) |
-| CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Kept; 0 USD; needed before any study scores metrics |
-| CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Kept; 0 USD |
-| CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Kept; 0 USD |
-| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Kept; the working target; its primary costs 0 USD |
+| CS-1 Scoped vs whole-song regeneration | When a user asks to change one part of a song, does scoped regeneration keep the rest intact and need fewer edits to reach an acceptable export than regenerating the whole song? | Primary in the REV-14 draft; protocol drafted, not registered; a paid family, added only if an outcome-blind trigger is met |
+| CS-2 Locks vs scope instruction only | Is any scoped benefit due to the workspace locks, or only to telling the model the scope? | Candidate; nested in CS-1 |
+| CS-3 Plan-first vs direct notes | Do briefs meet more independent explicit constraints when the LLM writes an MGL plan that the engines realise than when it writes notes directly? | Candidate; needs a direct-notes arm and its validator |
+| CS-4 Plan vs seed vs engine | How much note-level variation comes from the plan, the seed and the engine family? | Candidate; a 0 USD option |
+| CS-5 Located repair vs resampling | After a failed plan, does one located repair fix more independently checked constraints than a generic repair or a fresh sample at equal cost? | Candidate |
+| CS-6 Tool grounding | Do read-only tools help the model locate planted musical faults better than no tools, or than the same facts pasted into the prompt? | Candidate |
+| CS-7 Roles vs single agent | Do coordinated role agents reduce cross-track constraint errors compared with one agent following the same role partition at the same token budget? | Precision study only; rejected as confirmatory (over the cap) |
+| CS-8 Metric validity | Which metrics respond to their stated construct, stay invariant where declared, and agree with an independent checker on material the system did not write? | Candidate; 0 USD; must finish before any paid study scores outcomes |
+| CS-9 MIDI interoperability | Do exports read back identically through independent parsers and named applications, and which events are lost? | Candidate; 0 USD |
+| CS-10 Workspace integrity | Under crashes, stale revisions and concurrent edits, does the workspace refuse what it should, accept legal edits and recover every committed revision? | Candidate; 0 USD |
+| CS-11 Basic vs contextual regeneration | With identical locks and the same generator, does contextual regeneration do the requested edit better than basic lock-and-replace? | Candidate; the working target; its primary costs 0 USD |
 
 **Rejected designs.** The register rejects pooling RC1 with the new study or using RC1 effects as confirmatory
 evidence; choosing questions by RC1 p values or by attractive songs; reusing RC1 tuning or holdout prompts as
-evaluation briefs; counting seeds, files or repair turns as independent units; product metrics or an LLM judge as
-primary endpoints without an independent checker; human listening as a confirmatory primary; an album study (about 45
+evaluation briefs; counting seeds, files or repair turns as independent units; product metrics as primary endpoints
+without an independent checker; an LLM judge as the primary endpoint; human listening as a confirmatory primary; an album study (about 45
 USD per album pair, so 10 albums exceed the cap); and any confirmatory design under 60 briefs.
 
 **What RC1 may inform.** RC1 may inform feasibility, mechanics, cost per cell and variance, never which answer to
