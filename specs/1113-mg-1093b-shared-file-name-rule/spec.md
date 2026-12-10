@@ -130,7 +130,7 @@ other link rows (outside, inside, chain) keep their answers.
   the 7 long names of `paths_unicode_cut`, and the edge cases above.
 - **FR-007**: The folder-containment check MUST answer outside for a target path any of whose existing components below
   the folder is a link whose target (followed through any chain) does not exist, whatever the link points to and in both
-  letter-case modes.
+  letter-case modes. A chain longer than 40 links is also judged outside.
 - **FR-008**: The containment answers for paths without a dangling link MUST stay as they are (MG-1093's 27 containment
   rows and its outside, inside and chain link rows).
 - **FR-009**: Names without any of the forms above MUST be exported byte for byte as today, so existing exports, golden
@@ -156,7 +156,8 @@ other link rows (outside, inside, chain) keep their answers.
 
 - **Device-name rule**: the set of FR-001 and the comparison (part before the first `.`, trailing spaces removed, ASCII
   case ignored).
-- **Export name**: the result of the export name rule; at most 100 bytes, valid UTF-8, no device name.
+- **Export name**: the result of the export name rule; valid UTF-8, no device name, at most 100 bytes before the `_`
+  prefix that FR-002 adds to a device name (so at most 101 bytes, as today).
 - **Archive entry name**: a `/`-separated name checked by the import rule (unchanged limits: 240 bytes, UTF-8, no
   control or reserved characters, no empty, `.` or `..` component, no component ending in a dot or space).
 
