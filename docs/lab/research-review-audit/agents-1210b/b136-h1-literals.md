@@ -46,3 +46,11 @@ reports both the exposure literals and this note verbatim.
 ## History
 
 - 2026-12-10 18:03 EST: the owner restated the X exposure literal (PM session, verbatim choice "Restate: yes, costs known (Rec.)"). It supersedes the 17:50 literal `X exposure: no; facts: none; recorded 2026-12-10 17:50 EST`, which is kept here as superseded. The floor exposure line (set 14:58, stated 17:50) is unchanged: the two figures came after 14:58.
+
+## Added 2026-12-10 18:19 EST (owner, PM session, verbatim labels)
+
+```
+L2 = "Accept as proposed (Rec.)": label Exploratory; statistics reviewer = a fresh independent Claude review session with no access to the design's writers, named before the freeze; its hash published before the first paid pilot send; recorded 2026-12-10 18:19 EST
+L3 = "Accept as proposed (Rec.)": custodian = a fresh PM-started session, owner fallback; PM holds the salt; recorded 2026-12-10 18:19 EST
+L6 = "Newest Opus, effort medium": exact model id pinned at the freeze; effort medium; recorded 2026-12-10 18:19 EST
+```
