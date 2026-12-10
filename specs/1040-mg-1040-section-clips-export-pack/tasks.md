@@ -14,30 +14,30 @@
 - [X] T003 [P] Hand-type `tests/export/smf_contract/expected/clips_timebase.txt`: clip bars 5-6 with tempo 90 from bar 3 and 3/4 at bar 6 (conductor: 666667 and the current meter at local 0, 3/4 at the local tick of bar 6)
 - [X] T004 [P] Hand-type `tests/export/smf_contract/expected/clips_invalid.txt`: start 0, bars 0, bars -1, end after bar 16, unknown section `bridge`, duplicate name → `production.clip_range` each, destination absent, no `.partial-` folder left
 - [X] T005 Write planted files `tests/export/smf_contract/planted/clips_tail_not_cut.txt`, `clips_pickup_written.txt`, `clips_wrong_length.txt`
-- [ ] T006 Commit inputs (WIP) before code
+- [X] T006 Commit inputs (WIP) before code
 
 ## Phase 3: User Story 1 - clips with the crossing-note policy (P1)
 
-- [ ] T007 [US1] Add `struct ClipRequest { name; startBar (>= 1); bars (>= 1); section }`, `ProductionOptions::clips` and `ProductionResult::clips` (records per data-model.md) in `include/midigenesis/export/production_midi.h`
-- [ ] T008 [US1] Implement the clip builder (conductor state at local 0, half-open region, tails cut at the end, pickups skipped and listed, CC64 edges per FR-005, other controllers in-region only with state reported, end-of-track at length) in `src/export/production_midi.cpp`
-- [ ] T009 [US1] Write `clips/<safe name>/NN-<track>.mid` in the staging folder and add the v3 `clips` array and `version` 3 to stems.json, plus the checklist clip section (bars, length, policy) in `src/export/production_midi.cpp`
-- [ ] T010 [US1] Extend the production oracle to accept versions 1, 2, 3 (old failure texts unchanged for 1 and 2) and check v3 clips (files, length, pairing, events before length, notes vs song region, pickups and tails derived from the song) in `tests/oracles/fileformat/production.cpp`
-- [ ] T011 [US1] Add `pack-clips <case> DIR NAME:START:BARS|NAME:@label ...` in `tests/export/smf_contract/smf_contract_tool.cpp`
-- [ ] T012 [US1] Write `tests/export/smf_contract/SmfPackClips.cmake` (export, `--tuples` and `--dump` on each clip file, compare with expected, run the production oracle, check the checklist clip section (FR-010); reject planted files) and register `export.smf_pack_clips` (TIMEOUT 300, exit code) in `tests/export/smf_contract/CMakeLists.txt`
+- [X] T007 [US1] Add `struct ClipRequest { name; startBar (>= 1); bars (>= 1); section }`, `ProductionOptions::clips` and `ProductionResult::clips` (records per data-model.md) in `include/midigenesis/export/production_midi.h`
+- [X] T008 [US1] Implement the clip builder (conductor state at local 0, half-open region, tails cut at the end, pickups skipped and listed, CC64 edges per FR-005, other controllers in-region only with state reported, end-of-track at length) in `src/export/production_midi.cpp`
+- [X] T009 [US1] Write `clips/<safe name>/NN-<track>.mid` in the staging folder and add the v3 `clips` array and `version` 3 to stems.json, plus the checklist clip section (bars, length, policy) in `src/export/production_midi.cpp`
+- [X] T010 [US1] Extend the production oracle to accept versions 1, 2, 3 (old failure texts unchanged for 1 and 2) and check v3 clips (files, length, pairing, events before length, notes vs song region, pickups and tails derived from the song) in `tests/oracles/fileformat/production.cpp`
+- [X] T011 [US1] Add `pack-clips <case> DIR NAME:START:BARS|NAME:@label ...` in `tests/export/smf_contract/smf_contract_tool.cpp`
+- [X] T012 [US1] Write `tests/export/smf_contract/SmfPackClips.cmake` (export, `--tuples` and `--dump` on each clip file, compare with expected, run the production oracle, check the checklist clip section (FR-010); reject planted files) and register `export.smf_pack_clips` (TIMEOUT 300, exit code) in `tests/export/smf_contract/CMakeLists.txt`
 
 ## Phase 4: User Story 2 - refusals (P1)
 
-- [ ] T013 [US2] Validate clips before staging (name non-empty and unique after safe-name, start >= 1, bars >= 1, end <= last bar, section found) returning `production.clip_range: clip '<name>': <reason>` in `src/export/production_midi.cpp`
-- [ ] T014 [US2] Driver rows for `clips_invalid` (code, message, destination absent, no staging left) in `tests/export/smf_contract/SmfPackClips.cmake`
+- [X] T013 [US2] Validate clips before staging (name non-empty and unique after safe-name, start >= 1, bars >= 1, end <= last bar, section found) returning `production.clip_range: clip '<name>': <reason>` in `src/export/production_midi.cpp`
+- [X] T014 [US2] Driver rows for `clips_invalid` (code, message, destination absent, no staging left) in `tests/export/smf_contract/SmfPackClips.cmake`
 
 ## Phase 5: User Story 3 - timebase in clips (P2)
 
-- [ ] T015 [US3] Driver rows for `clips_timebase` (conductor at local 0 and inside) in `tests/export/smf_contract/SmfPackClips.cmake`
+- [X] T015 [US3] Driver rows for `clips_timebase` (conductor at local 0 and inside) in `tests/export/smf_contract/SmfPackClips.cmake`
 
 ## Phase 6: Polish
 
-- [ ] T016 Driver row: export the same case with and without clips; song and stem bytes identical; without clips stems.json has `version` 3 and `clips: []`; the historical byte identity of the song file stays covered by `cli.midi_export` and the Qt production test (T018)
-- [ ] T017 Build through the build token (agent-ninja-release, -j 8, below normal)
+- [X] T016 Driver row: export the same case with and without clips; song and stem bytes identical; without clips stems.json has `version` 3 and `clips: []`; the historical byte identity of the song file stays covered by `cli.midi_export` and the Qt production test (T018)
+- [X] T017 Build through the build token (agent-ninja-release, -j 8, below normal)
 - [ ] T018 Run through the test token: `export.smf_pack_clips`, `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `governance.r6_oracle_smf_parity`, `cli.midi_export`, `-R production`, Studio export tests, `^(governance|docs)\.`
 - [ ] T019 Record results in `specs/1040-mg-1040-section-clips-export-pack/quickstart.md` and commit
 
