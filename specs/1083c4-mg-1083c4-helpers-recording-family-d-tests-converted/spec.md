@@ -42,9 +42,9 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
   runner mutants reach the new side of the comparison (a changed call line or recorded listing); paired expected-value
   mutants (the same planted change of one hand-written expected value, such as the call order or the accepted verdict,
   in the old and the new source) prove the rest; ids reached by neither are named in the map.
-- Q: Does the compiled program keep the old argument contract? → A: it is a case of the shared converted-test program
-  with the shared options (--mg-evidence --midigenesis --studio-core --python --source); the registration passes the
-  same binaries as before.
+- Q: Does the compiled program keep the old argument contract? → A: it keeps the old options (--midigenesis
+  --studio-core --evidence) and adds --python, --git and --repo (the source tree, a scratch clone for mutants), which
+  the registration passes; the test name, label, timeout and environment are unchanged.
 
 ## User Scenarios & Testing *(mandatory)*
 
