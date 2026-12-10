@@ -28,7 +28,7 @@ contracts/musical-baseline-cli.md, quickstart.md)
 
 ## Phase 5: Polish
 
-- [ ] T009 Build through the build token; run the self-test from a copied binary; run `^governance\.r8_musical_baseline` and `^(governance|docs)\.` through the test token (no timing recorded); fix and tick
+- [X] T009 Build through the build token; run the self-test from a copied binary; run `^governance\.r8_musical_baseline` and `^(governance|docs)\.` through the test token (no timing recorded); fix and tick
 
 ## Dependencies
 
