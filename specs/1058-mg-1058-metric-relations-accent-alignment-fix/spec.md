@@ -16,6 +16,25 @@ relation table is frozen by its sha256 in the E41 entry, so specify..analyze run
 run is done and its quiet window has closed (lead message); RC1 reports keep the old cell as run and disclose it.
 Successor MG-1104 (composite names) waits on this feature.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: Is the corrected cell a new reason key or an edit of `mg287_vel_acc`? → A: A new reason key
+  `mg287_vel_acc_toward_half` (known-change, direction text "does not move away from 0.5"); `mg287_vel_acc` stays in
+  the dictionary for the other rows that use it, so only the accent_alignment row changes.
+- Q: Does any other row use the same wrong cell? → A: The declaration check computes the change on the A1 fixture for
+  every row that names `mg287_vel_acc`; any row that also breaks is reported in the analyze step and fixed in this
+  feature only if its own hand values exist, otherwise listed as a follow-up for research.
+- Q: Is the zero-weight target fixed by removing the target or adding a weight? → A: Removing the target: it never
+  contributed, so composites stay identical; adding weight would change every progressive_trance composite.
+- Q: Where do the planted relation fixtures live? → A: In the existing relation declaration check source, built in
+  memory (no new data file), with their hand values from R12 §3.5 copied verbatim and the source cited.
+- Q: Who writes the E41 deviation note? → A: The lead, in the E41 entry's deviation file after the window closes; this
+  feature's implement step prints the old and new table sha256 for that note and changes no registered E41 file.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The accent_alignment velocity relation states what the formula does (Priority: P1)
@@ -81,8 +100,8 @@ target is never used (R12 §3.4 failure mode 4).
 ### Functional Requirements
 
 - **FR-001**: The (rhythm.accent_alignment, MG-287 velocity x0.82) declaration MUST change from "invariant, tolerance
-  0.05" to known-change with direction "toward 0.5 (|value - 0.5| does not increase)", with a reason derived from the
-  formula (0.5 + d/64, d scales by 0.82 before rounding and clamping).
+  0.05" to known-change with direction "does not move away from 0.5" (|value - 0.5| does not increase) through a new
+  reason key `mg287_vel_acc_toward_half`, with a reason derived from the formula (0.5 + d/64, d scales by 0.82 before rounding and clamping).
 - **FR-002**: The relation declaration check MUST include the A1, A1 x0.82 (both roundings), A3 and A4 fixtures with
   hand values and assert the new declaration on each; it records the old declaration's failure on A1 as the
   counterexample.
