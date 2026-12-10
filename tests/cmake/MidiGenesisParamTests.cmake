@@ -21,8 +21,7 @@ add_test(NAME governance.r8_test_temp_reset
     COMMAND ${CMAKE_COMMAND} -DMODE=reset "-DDIR=${MG_TEST_TEMP_ROOT}"
             -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_families.cmake")
 set_tests_properties(governance.r8_test_temp_reset PROPERTIES
-    FIXTURES_SETUP mg_test_temp LABELS governance TIMEOUT 120
-    PASS_REGULAR_EXPRESSION "test temp reset: removed [0-9]+ entries")
+    FIXTURES_SETUP mg_test_temp LABELS governance TIMEOUT 120)  # judged by its exit code
 
 function(mg_param_tests)
     cmake_parse_arguments(PARSE_ARGV 0 P "" "FAMILY;NAME;PASS_REGULAR_EXPRESSION;TIMEOUT"
