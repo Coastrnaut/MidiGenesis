@@ -19,6 +19,12 @@ differ, the owner's question should govern, and several b47 sections must be rep
 them). One code fact also breaks b19/b47 as written: with `--rich-tools no`, arm T does not get the six tools they name
 (section 6.3).
 
+Relation to b75 (revision b84, 12-10): `b75-study400-design-v3.md` (9af7b329b) is the detailed design draft that follows
+this part (its section 11 list of replaced and carried b47 sections). This part states research's position; v3 is its
+working protocol text and is corrected to this part where they differ, unless the lead rules otherwise after the b82
+red team of v3, which is pending. Neither this part nor v3 has yet had an independent red team that has been
+dispositioned (L8). The planned v4 is `b87-study400-design-v4.md`.
+
 ---
 
 ## 1. (a) The owner's question versus b19's window-acceptance share
@@ -65,14 +71,14 @@ hash-checked, or its inequality must be the named treatment.
 | 4 | Initial state | identical empty song (section 3); no reference notes |
 | 5 | Validator diagnostics | identical messages between attempts in both arms (full issue text, not codes for one arm and text for the other) |
 | 6 | Revision opportunities inside an attempt | P may revise across the same request ceiling N as T (b47's P+ shape), with no forced wasted calls |
-| 7 | Repairs after a failed attempt | identical count (2) |
+| 7 | Repairs after a failed attempt | identical count (2, the b47 F16 value; 13.R3 says at most one and the product limit is one repair turn, part 3 T05; open, part 11 D10) |
 | 8 | Max output tokens per request | identical (3000) |
 | 9 | Cumulative generated-token ceiling per song | identical |
 | 10 | Cumulative input-token ceiling per song (tool definitions and tool results count) | identical |
 | 11 | Provider request ceiling per window and per song (tool turns and the MG-1101 final turn count) | identical |
 | 12 | Wall-clock ceiling per song | identical |
 | 13 | USD ceiling per song (booked, uncached-equivalent) | one value for all arms |
-| 14 | Critique rounds | identical (0) |
+| 14 | Critique rounds | identical (0; `--critique 0` set explicitly, the default is 1, rv:2031) |
 | 15 | Native fill | none in either arm |
 | 16 | Final pipeline: compile, ingest, merge, export, oracle | identical code path and commit |
 | 17 | Provider-side rerun rule, key switching, no resend of uncertain requests | identical |
@@ -113,10 +119,10 @@ Three different things that the design documents and steer text sometimes call "
    accounting, calling the stdio server. This is a different system under test, not a transport detail.
 
 Rule for the study: name the arm "typed musical tool access" (or "read-only song tools" if the set stays harness-only).
-No sentence may say MCP tools, MCP transport or "over MCP" unless **MG-1135** (proposed, not allocated; steer 13.4 H2:
+No sentence may say MCP tools, MCP transport or "over MCP" unless **MG-1135** (proposed, not allocated; steer 13.R4 H2:
 "in-app adapter vs stdio MCP parity, pinned allowlist/schema/handler digests, transport label") is recorded pass on the
 study build. Even then parity licenses only "the same handlers and schemas as the stdio MCP server"; it does not
-license any claim about Claude Code over MCP. The agreed-direction line in steer 13.4 item 3 ("do the MCP tools improve
+license any claim about Claude Code over MCP. The agreed-direction line in steer 13.R4 item 3 ("do the MCP tools improve
 full MIDI songs?") must be reworded in the amendment.
 
 ## 5. (e) The binary qualification endpoint
@@ -137,7 +143,7 @@ log, at a commit pinned before the pilot.
 | Q7 | Section coverage | Every required role has at least one onset in every section the form marks it required in (rule table fixed before the pilot) |
 | Q8 | Declared hard ranges | Pitches inside the role's declared range table, velocity 1-127, duration > 0, no same-pitch overlap on a track (stuck notes) |
 | Q9 | No reference or protected material | Exact note-sequence and pitch-interval n-gram overlap with the MG-060 reference and dev fixtures below a fixed threshold; planted copied tracks must fail |
-| Q10 | Provenance | Every exported note traceable to an accepted model answer in this run's wire log; no native-filled note |
+| Q10 | Provenance | Every exported note traceable to an accepted model answer in this run's wire log; no native-filled note; no offline fallback part (MG-1141 flag, rulings 70 item 4) |
 
 Kept out of the primary on purpose: in-key share, density, harmony, novelty and every metric guard (13.R3: no soft score
 as quality). They stay descriptive. Checks for the endpoint as a whole: positive and negative planted fixtures per
@@ -183,10 +189,11 @@ assistance" (generator, melody, rhythm and harmony generators), which is a legit
 ### 6.3 A factual break in b19/b47
 
 b19 2.2/2.7 and b47 2.3/2.4 freeze `--rich-tools no` and say arm T gets the six read-only tools. At 3190b5597 (and on
-`origin/chore/reserve-share-midi-quality`, line 2088 onwards) the harness readers and `window_check_draft` are added
+`origin/chore/reserve-share-midi-quality` @ 3df1337d6, the branch head at writing, line 2088 onwards) the harness readers and `window_check_draft` are added
 **only** when `--rich-tools yes` (rv:2029, 2041-2044). With `--rich-tools no`, T gets only the three `evaluate_*`
 critique tools (fsw:396), which return metric values of any family (`durable_critique.cpp:428-447`) and so reopen the
-guard-overlap problem (b15 F1(a)). Either FS-D/MG-1133 builds a new fixed-subset flag, or the protocol must say
+guard-overlap problem (b15 F1(a)). Either MG-1133 (FS-B: fixed tool subset, turn bound, brief inputs) plus the unallocated FS-D
+strict removal of `metrics_catalog` and `evaluate_*` builds a new fixed-subset flag, or the protocol must say
 `--rich-tools yes` and then also remove `metrics_catalog` and the `evaluate_*` tools by a strict flag. b47's
 "[engineering confirms]" list must add this.
 
@@ -245,14 +252,19 @@ Critique:
   overruns, reruns and `uncertain` reservations, and unused money unused. Two arms at b47's mid price (P+ 1.325, T
   2.466; pair 3.79 USD per brief, no rerun share) give about 300 / 3.79 = 79 pairs, rounded down to 70; at the low
   price (0.6 x) about 131 -> 130; at the high price (2 x) about 39 -> no-go under the 60 floor. Engineering's T2
-  aisong figure (0.6-1.0 USD per tools-on song, steer 13.4 Q4) is a different route and a hint only.
+  aisong figure (0.6-1.0 USD per tools-on song, steer 13.R4 Q4) is a different route and a hint only.
+- b47 prices are from the reference-edit window route. The new route (empty start, base facts inline, Q10 provenance,
+  one ceiling) is unpriced until the 0 USD mock census and the pilot.
 - n is set from the all-attempt cost of the pilot (conservative per-arm allowance, for example the 80% upper limit of
   the mean, or 13.R3's 1.5 x largest eligible charge as a check), never from pilot outcome differences. Discordance
   from 8 pilot pairs is too noisy to size n (a 95% interval on a share from 8 pairs spans roughly 0.05-0.65).
 
 ## 9. (i) n, power and precision for the paired binary endpoint
 
-Simulation with `python -I` (standard library only), 10,000 replicates per cell, seed 20261210. Model: per pair,
+Simulation with `python -I` (standard library only), 10,000 replicates per cell, seed 20261210. The script was not
+committed with this part (no path, commit or sha256), so the table is **unverified until lane L4 (b88) recomputes it**
+with an independent script whose path, commit and sha256 are stated. b74 spot-checked the normal-approximation n
+values below (233, 102 and 56 pairs at D = 0.30). Model: per pair,
 T-only success b = (D + diff)/2, P-only c = (D - diff)/2, both-success = both-fail = (1 - D)/2. "Power m10" = share of
 replicates whose Newcombe method 10 95% lower limit is above 0. "Power McN" = exact conditional McNemar two-sided at
 0.05 with b > c. "Half-width" = median of (U - L)/2 of the method 10 interval. The implementation reproduces the

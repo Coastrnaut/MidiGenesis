@@ -23,14 +23,19 @@ result is.
   b29 §1 records research's acceptance of the A-D classification; the 13.R3 task R19-09 (steer.md line 811) asks for
   "one row per entry; four validity dimensions with evidence; counts by disposition and unknown; no made-up useful
   percentage".
-- **RUL** = `rulings-2026-12-10.md` §1-§54 and §56-§64 (§55 skipped). **REG** = `rc1-disclosure-register.md` (§1.2
+- **RUL** = `rulings-2026-12-10.md` §1-§54 and §56-§64 (§55 skipped) @ bf62f47d6; the b84 revision adds §69-§71 @
+  531a64398 (E44, silent fallback). **REG** = `rc1-disclosure-register.md` @ 77abdce13 (§1.2
   caveat codes, §3.1-§3.3 counts and direction answers, addenda items 7-54, "Still open" list).
-- **b33** E31 notes and exits; **b38** E31 paper impact; **b46** limitations draft (30 items); **b40** the earlier
-  A-D (design-reuse) classes and crosswalk L01-L53; **b49** T6 status snapshot (11:49 EST, process fields only).
+- **b33** E31 notes and exits (@ f018dd0a5); **b38** E31 paper impact (@ 9cc1ed6d4); **b46** limitations draft (30
+  items, @ d4f159ca3); **b40** (@ 812556feb) the earlier
+  A-D (design-reuse) classes and crosswalk L01-L53; **b49** T6 status snapshot (11:49 EST, process fields only, @
+  3aee0fd16); **b80** merged T6/X06 checklist (@ dba6bbd4c, E44 and offline status only); **b81** MG-1141 acceptance (@
+  375d33afd).
 - **REGTXT** = `docs/lab/round6/experiments-r6.md`, read for each entry's title, evidence weight, primary-metric name
-  and registered units only (no results exist there).
+  and registered units only (no results exist there), @ 1af4e2482.
 - **s2** = `steer13/s2-midi-lane.md` (M-batch attempt counts); **T1B** = `t1b-protocol.md`; **MLP** =
-  `midi-lane-studies-protocol.md` (T1, T2 design); **RRP** = `rr-replication-protocol.md` (via RUL §22, §52, §58).
+  `midi-lane-studies-protocol.md` (T1, T2 design); **RRP** = `rr-replication-protocol.md` (via RUL §22, §52, §58). These
+  four are read as at research/paper bf62f47d6, the tree this part was written from.
 
 ## 1. The definitions, and how b40's classes map to them
 
@@ -64,12 +69,12 @@ B "fix needed" stays a follow-up, not a class.
 5. A row is **final** only when no later event can change its class (rule 1 facts, a closed line, a confound fixed by
    process). Every other row is **(prov.)**: its class is the one the row takes if the entry completes as registered
    and passes research's post-run checks (XC-09, T6). A failed run moves a provisional row to D. Provisional rows are
-   listed, never counted or turned into proportions.
+   counted only as a number awaiting T6, never as a share.
 
 **Dimension codes** (DEF's four dimensions, with methodological and measurement validity split as the brief asks):
 P pass, Pa partial, F fail, U unknown. Columns: **Prov** traceable identity and denominator; **Meth** methodological
 validity; **Meas** measurement validity; **Rep** reproduction status; **Rel** relevance to the next question (the 400
-USD prospective full-song tools comparison, design v2, b19). U is the honest value for any run that has not ended.
+USD prospective full-song tools comparison, the part 4 design). U is the honest value for any run that has not ended.
 
 Reproduction status for every RC1 offline entry is the same and is not repeated per row: no exact recomputation or
 cross-platform leg has run yet; the order is Windows, then WSL, then macOS, after T6 (rev13-reproduction-plan.md;
@@ -110,7 +115,7 @@ operator records (b49; RUL §5, §19, §38). "r2" is the offline driver's second
 | E41 | check | queued, quiet window | 24 songs x 3 seeds x relations + 1,000 generated cases | 0 | U | P | Pa (ACC-REL declared wrong before the run; REL "Unknown") | U | medium (metric invariances) |
 | E42 | check | ran, complete (r2, untracked at snapshot) | 240 brief-paraphrase pairs | 1 (r2) | P (manifest) | P | P | U | medium (offline parser, P arm) |
 | E43 | contrast | not_run, sealed (OD-R8-1; registered disposition) | n = 12 songs (registered) | 0 | P (disposition recorded) | n/a | n/a | n/a | medium (construct sensitivity; kept under OD-R8-15) |
-| E44 | census | running at 11:44 (r2) | 24 song clusters | 1 (running) | U | P | Pa (DEF, MEL2 "Unknown") | U | medium |
+| E44 | census | recorded not_run, analysis_error (runner exit 7; `entry analyze` hit the 900 s bound under load, RUL §69) | 24 song clusters | 1 (r2) | P (process record) | P | Pa (DEF, MEL2 "Unknown") | n/a (see §4, E44 line 2) | medium |
 | E46 | census | queued, quiet window | 35 cells x 7 stages x 30 iterations | 0 | U | P | Pa (K-QW load) | U | low |
 | E47 | contrast | queued | n = 24 songs, 288 planted pairs | 0 | U | Pa (two registered pairs exposed by a product test, MAT row 31) | P | U | medium (critique recall) |
 | E48 | check | queued | 600 labelled statements | 0 | U | P | Pa (EVAL) | U | medium |
@@ -139,7 +144,7 @@ system or methods description; "limit" = limitation and design hypothesis only; 
 | Entry | Disposition | b40 | Pub | Eng | Limits (REG codes; b46 items) | Follow-up |
 |---|---|---|---|---|---|---|
 | E01 | B (prov.) | A (prov.) | methods (determinism scope) | determinism scope for C20 | X2 one toolchain, one machine; arm 3 excludes portable_math | Cross-platform legs after T6 |
-| E02 | A (prov.) | A (prov.) | prior | plan-ablation design input for P vs P+ | K-EXP, K-COR (regenerated corpus); EVAL | XC-09 check; slot fill after T6 |
+| E02 | A (prov.) | A (prov.) | prior | plan-ablation design input (P vs P+ side table only) | K-EXP, K-COR (regenerated corpus); EVAL | XC-09 check; slot fill after T6 |
 | E03 | A (prov.) | A | prior | parameter adherence of the engines | EVAL; one "Unknown" caveat | XC-09 check |
 | E04 | B (prov.) | B (prov.) | methods (detector recall) | L44 corpus source; PB-44 | source c not_estimable (corpus absent, RUL §19) | Name the corpus source (PB-44, unallocated) |
 | E05 | B (prov.) | A (prov.) | methods | validator false-pass rate for the route | EVAL | none beyond run |
@@ -147,7 +152,7 @@ system or methods description; "limit" = limitation and design hypothesis only; 
 | E07 | B (prov.) | A (prov.) | methods | SMF export loss for song keeping | FMT; K-NR part | none beyond run |
 | E08 | B (prov.) | A | methods (fault injection) | durability evidence | kill moments are design timeouts (b20) | XC-09 check |
 | E09 | B (prov.) | A (prov.) | methods (metric variance) | seed variance for sample-size planning | CF composite; GAME; DEF | Name C_F in every report (REG top caveat 3) |
-| E10 | C (prov.) | A (prov.) | limit | metric gaming lesson | KEY rated "Yes" (a spurious key pass can hide an adherence fall) | Independent key check before any reuse (L29 group; MG-1129 unrelated) |
+| E10 | C (prov.) | A (prov.) | limit | metric gaming lesson | KEY rated "Yes" (a spurious key pass can hide an adherence fall) | Independent key check before any reuse (L29 group; not covered by MG-1129, which is the Newcombe fix) |
 | E11 | A (prov.) | B (prov.) | prior (descriptive) | ranker choice | pools are seeds of one plan (weight census); CF, GAME | Pools from independent plans for any reuse |
 | E13 | B (prov.) | B (prov.) | methods (token-cap stop census) | L11-L13, MG-1128 | K-EXP census known before analysis; K-COR; SEED7 | none beyond run |
 | E14 | B (prov.) | A (prov.) | methods (mock fault grid) | provider fault states | mock only; no real transport | none beyond run |
@@ -164,7 +169,7 @@ system or methods description; "limit" = limitation and design hypothesis only; 
 | E41 | B (prov.) | A (prov.) | methods (metamorphic census) | relation declarations | ACC-REL declared wrong before run; REL; quiet window | Correct the velocity relation before reuse |
 | E42 | B (prov.) | A (prov.) | methods (parser robustness) | offline parser for P arm | brief cluster bootstrap scope | XC-09 check |
 | **E43** | **D (final)** | A | none in RC1 | design kept (OD-R8-15 "keep") | not run (registered disposition) | Reuse only under OD-R8-15 conditions |
-| E44 | B (prov.) | A (prov.) | methods (metric dimensionality) | metric selection | DEF, MEL2 "Unknown"; K-COR | none beyond run |
+| **E44** | **D (final)** | A (prov.) | registered record only; see §4 for the analysis-only rerun | metric selection | not_run of record (operational timeout under contention, not a property of the method, §69); DEF, MEL2 "Unknown"; K-COR | E44-r2-analysis beside the not_run, never in its place (§69, §71) |
 | E46 | B (prov.) | A (prov.) | methods (timing) | performance scaling | one host; load (quiet window) | Quiet window |
 | E47 | B (prov.) | B (prov.) | methods (critique recall on planted faults) | L42 | two registered pairs exposed before the run | Fresh pairs for any reuse |
 | E48 | B (prov.) | A (prov.) | methods | checker validity | EVAL | none beyond run |
@@ -189,17 +194,25 @@ is stated. Intended denominators are cells as registered; attempted = cells disp
 | Line | Run status | Intended | Attempted (process) | Prov | Meth | Meas | Rep | Rel | Disposition | b40 | Pub / Eng | Limits / follow-up |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | RP-031 stage 1 | ended 12-09 | arms A-D on the tuning prompts | per stage-1 logs | Pa (two held reservations not traceable to a request, RUL §24) | P | P | U | high | B (prov.) | B | methods; L19 (PB-36 reservation journal) | Held reservations disclosed; journal is backlog |
-| RP-031 stage 2 | recorded PASS (block end 22:18:02 EST 12-09) | P001-P030 x arms A, B, C, D (k = 10) | all cells; plan-refused cells 0 under ITT (RUL §20.1, §20.6) | P | Pa (arm C cell rule settled mid-lane, before any adherence value, §20.6) | P | U | high | A (prov.) | B | prior (bench, tuning prompts); L14, L15 | RUL §20.7: per-protocol C vs B not estimable; stated as such, no substitute |
+| RP-031 stage 2 | recorded PASS (block end 22:18:02 EST 12-09) | P001-P030 x arms A, B, C, D (k = 10) | all cells; plan-refused cells 0 under ITT (RUL §20.1, §20.6) | P | Pa (arm C cell rule settled mid-lane, before any adherence value, §20.6) | P | U | high | A (prov.) | B | prior (bench, tuning prompts); L14, L15 | RUL §20.7: per-protocol C vs B not estimable; stated as such, no substitute. MG-1141: truncated roles fell back to offline silently (rc 0); per-song model-written share unknown until the b81 retroactive bound is applied; class stays provisional on it (RUL §70). |
 | R-1 (B2-B4) | recorded PASS (T3) | arm B, seeds 2-4 | 2 end-check files, 0 FAIL | P | Pa (tool bound 2 under the registered limit) | P | U | high | B (prov.) | C | methods (route-limit behaviour); L14, MG-1101 | No per-protocol row (§20.7); v2 uses N = 3 with MG-1101 inside N |
 | R-2 (A-low, A-high) | recorded PASS (T3) | arm A at two effort levels | 3 end-check files, 0 FAIL | P | **F for the effort contrast** (levels ran after the medium cells: drift confounded with effort) | P | U | medium | C (prov.) | B | limit; L36 | Interleave effort levels (v2 NE6' rotation) |
-| R-3 (C3) | recorded PASS (T3) | arm C extra sample, P001-P030 | 30 end-check files, 1 FAIL allowed under amended K07 | P | Pa (three segments after a 39 s false stop; two M1 songs inside the pause, RUL §20.8) | P | U | high | A (prov.) | B | prior; L23 own-PID rule | Disclosed; segments do not change cells |
-| R-4 (C-low, C-high) | recorded PASS (T3) | arm C at two effort levels | 60 end-check files, 0 FAIL | P | P (order alternated by brief, S4) | P | U | medium | A (prov.) | B | prior; plan-refusal class (MG-1128) | Per-effort plan refusals are descriptive only (RUL §4) |
+| R-3 (C3) | recorded PASS (T3) | arm C extra sample, P001-P030 | 30 end-check files, 1 FAIL allowed under amended K07 | P | Pa (three segments after a 39 s false stop; two M1 songs inside the pause, RUL §20.8) | P | U | high | A (prov.) | B | prior; L23 own-PID rule | Disclosed; segments do not change cells. MG-1141: truncated roles fell back to offline silently (rc 0); per-song model-written share unknown until the b81 retroactive bound is applied; class stays provisional on it (RUL §70). |
+| R-4 (C-low, C-high) | recorded PASS (T3) | arm C at two effort levels | 60 end-check files, 0 FAIL | P | P (order alternated by brief, S4) | P | U | medium | A (prov.) | B | prior; plan-refusal class (MG-1128) | Per-effort plan refusals are descriptive only (RUL §4). MG-1141: truncated roles fell back to offline silently (rc 0); per-song model-written share unknown until the b81 retroactive bound is applied; class stays provisional on it (RUL §70). |
 | R-5 (D2) + D1 rank | recorded PASS (T3); D1 audited PASS | arm D retest draw; 30 offline rank lines | 1 end-check file; 5 rank runs on the same folders | Pa (earlier rank outputs overwritten; final outputs audited, RUL §23) | P | P | U | medium | A (prov.) | B | prior; L25 one folder per attempt | D1 exact command line still open (REG open 2) |
-| R-6 (C4) | recorded PASS (T3), clean end | arm C, P001-P015 | 15 end-check files, 0 FAIL; re-hash 46/46 | P | P | P | U | high | A (prov.) | A | prior | Counted in slot A, named apart (RUL §60 U-10) |
+| R-6 (C4) | recorded PASS (T3), clean end | arm C, P001-P015 | 15 end-check files, 0 FAIL; re-hash 46/46 | P | P | P | U | high | A (prov.) | A | prior | Counted in slot A, named apart (RUL §60 U-10). MG-1141: truncated roles fell back to offline silently (rc 0); per-song model-written share unknown until the b81 retroactive bound is applied; class stays provisional on it (RUL §70). |
 
 Spend for the evidence lane reconciles to the wire logs with difference 0.000000 (RUL §20.2); the later share-minus-
 ring residue (about 6.40 USD) is "unreconciled, under review" (RUL §62). That residue is a provenance limit for the
 cost tables, not for any cell.
+
+**Silent offline fallback (MG-1141; RUL §70 @ 6a715d265; REG item 56).** At 3190b5597 a role reply truncated at
+max_tokens is refused (role.cpp:422), the specialist falls back to the offline generator without saying so
+(specialist_util.cpp:161-163) and the song still ends rc 0. A song counted as model-written can therefore contain
+offline-generated parts, and no field records which. RUL §70 makes this a measurement limit for every paid line that
+counts or scores model output (RP-031, R-1..R-6, the MIDI lane, T1/T1b/T2, RR and O); REG item 10 lists 39 truncated
+role answers in RC1. No class is changed now (§70 item 3); the A (prov.) classes of the paid lines stay provisional on
+the b81 retroactive bound (truncated sends per cell, an upper bound on fallen-back roles), applied at T6.
 
 ## 4. Post-RC1 lines, E32 lines and the MIDI lane
 
@@ -211,10 +224,11 @@ All lines here are exploratory and are never pooled with RC1 (RUL §1, §60 U-6)
 | T1b | tools@6 vs tools@12 | L1 ended; L2 onward queued (RUL §27, §52, §58) | L1-L6 (60 medium + 30 high pairs, T1B) | L1: 30 cells | Pa (driver pin replaced by a read credit-gate change, RUL §23) | P | P | U | medium | A (prov.) | B | prior; L22 | Cap stop ends the study (T1B); verdict wording RUL §45, §49 addendum |
 | T2 | role tokens x role turns, reserve build | **closed at 6 of 24 blocks** (24 of 96 rows; range set at launch; RUL §56) | 96 rows | 24 rows; rows 3-24 rerun as the same cells after a 0-token credit refusal (RUL §31, §32) | Pa (key and folder facts per run partly "unknown", RUL §50) | Pa (driver replaced twice; reduced-cap rule corrected before reading, §41) | Pa (several fields not recorded, §35) | U | medium | **C (final)** | B | limit (incomplete planned rows); L17, L24, MG-1128 | Blocks 7-24 not run (outcome-informed extension refused, §56) |
 | RR | replication of T1 (RR-1a, RR-1b, RR-2..RR-5) | GO after item 47 (RUL §58); not started at the sources' time | RR-1: 2 arms x 30 prompts x 2 seeds | 0 sends (gap-test refusal, nothing sent, §52) | P (drivers read, shas pinned) | Pa (split by seed changes order only, §52) | P | n/a (it is the replication leg) | high | A (prov.) | B | prior; MG-1129 | Same briefs, new seed labels: not independent of T1 (DEF R row) |
-| O (F vs O) | optimised settings vs frozen, MIDI lane | GO (RUL §61, §63, §64); runs in parallel on key-5 | 40 O songs (80-row order file with O-min) | not in the sources | P (wrapper, driver, order file shas) | **F for isolating a factor** (several settings bundled, §27) | Pa (form guard reports only, §34 O-g) | U | medium | C (prov.) | C | limit; design input (PB-59), v2 splits P, P+, T | Labelled exploratory; contention with frozen lines disclosed (§64) |
+| O (F vs O) | optimised settings vs frozen, MIDI lane | GO (RUL §61, §63, §64); runs in parallel on key-5 | 40 O songs (80-row order file with O-min) | not in the sources | P (wrapper, driver, order file shas) | **F for isolating a factor** (several settings bundled, §27) | Pa (form guard reports only, §34 O-g) | U | medium | C (prov.) | C | limit; design input (PB-59); the part 4 design has two arms (T vs P+), P vs P+ only as a 0 USD side table | Labelled exploratory; contention with frozen lines disclosed (§64) |
 | O-min (T0) | tools-off pilot on development briefs | GO with O | 40 songs | not in the sources | P (binary 65bcd68d7, §39, §47) | Pa (role-turn context can differ between arms, §39) | P | U | high | C (prov.) | B | limit; FS-D hash-matched prompts (L37) | Skipped rows under cap priority are missing, not failures (§61) |
 | E32 line 2 | corrected-build re-analysis (deviation item 46) | recorded, verified (RUL §28, §29) | E32-r2's recorded inputs | 1 analysis-only run (+1 rc 5 attempt for missing fixtures, disclosed) | P (3,682 inputs hash-verified; route envelope equal) | P (registered rule, RUL §25) | P | P (byte-identical on finite fixtures, §28) | medium | **C (final)** | B | limit beside the frozen not_run; writer fix c268946b9 | "Corrected or changed route" by definition; never a frozen-build result |
 | E32 line 3 | exploratory rerun after MG-1111 | planned (RUL §25 (ii), §29 correction) | as registered | 0 | n/a | n/a | n/a | n/a | medium | not classed (not started) | B | MG-1111; b35 rerun protocol | Dated constants note before the run; labelled exploratory |
+| E44 line 2 | analysis-only rerun E44-r2-analysis on the recorded calls (deviation item 49) | approved (owner ~12:13 EST, RUL §69; script GO, §71); not run at b80's check; runs at the driver's E13 boundary with builds held (§71 addendum) | E44-r2's recorded calls | 0 | n/a | n/a | n/a | n/a | medium | not classed (not started) | - | frozen 3190b5597 mg_evidence, identical command and 900 s bound | Reported beside the frozen not_run, never in its place; a second timeout is reported as is (§69) |
 | M0-M4 (F) | frozen-build MIDI production | ended (s2 table) | 136 attempts across M0, M1+M1c, M2, M3, M4 | 136 (2 + 30 + 24 + 40 + 40) | P (run logs, out-repo backup) | n/a (production, no contrast) | P (attempt status codes) | U | high (failure classes, cost) | **B (final)** | B | methods (plan-limit and budget failure, W vs actual cost); L11-L13, MG-1128 | Also the F baseline of O (counts reused there, not re-classed) |
 | M5a | plan16k first song at the 47.00 bound | stopped; refused at dry run, nothing sent (RUL §27) | 1 song | 1 dry run, 0 sends | P | n/a | n/a | n/a | low | **D (final)** | - | L12 (cap from the pilot, not W) | Superseded by M6a/M6b |
 | M6a/M6b (plan16k) | plan limit 16000 on the frozen build | queued after T2 and the RR gap test (RUL §27) | 20 songs (brief 1 + briefs 2-20, seed 8) | not in the sources | P (mw7, mrun7 shas) | P (isolates the plan limit, §27) | P | U | high (MG-1128 limit) | B (prov.) | B | methods; descriptive only, no verdict (§60 U-5) | Never pooled with 8192 batches |
@@ -222,35 +236,35 @@ All lines here are exploratory and are never pooled with RC1 (RUL §1, §60 U-6)
 ## 5. Counts (completed assessments only)
 
 A row counts here only when its disposition is final (rule 5). Each experiment or line is counted once; E32's
-registered entry is counted with the offline entries, and its line 2 with the post-RC1 lines.
+registered entry is counted with the offline entries, and its line 2 with the post-RC1 lines; E44 the same way.
 
-| Group | Rows | Final | A | B | C | D | Provisional (not counted) | Not classed |
+| Group | Rows | Final | A | B | C | D | Provisional (awaiting T6) | Not classed |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| RC1 offline entries | 42 | 5 | 0 | 0 | 0 | 5 | 37 | 0 |
+| RC1 offline entries | 42 | 6 | 0 | 0 | 0 | 6 | 36 | 0 |
 | RC1 paid lines | 8 | 0 | 0 | 0 | 0 | 0 | 8 | 0 |
-| Post-RC1, E32 lines 2-3, MIDI lane | 11 | 5 | 1 | 1 | 2 | 1 | 5 | 1 |
-| **All** | **61** | **10** | **1** | **1** | **2** | **6** | **50** | **1** |
+| Post-RC1, E32 lines 2-3, E44 line 2, MIDI lane | 12 | 5 | 1 | 1 | 2 | 1 | 5 | 2 |
+| **All** | **62** | **11** | **1** | **1** | **2** | **7** | **49** | **2** |
 
-Final rows: E31 D, E32 (frozen line) D, E43 D, E52 D, E63 D; T1 A, T2 C, E32 line 2 C, M0-M4 B, M5a D.
+Final rows: E31 D, E32 (frozen line) D, E43 D, E44 D (§69), E52 D, E63 D; T1 A, T2 C, E32 line 2 C, M0-M4 B, M5a D.
 
 Every final D rests on a process fact fixed before or independently of any result (registered not_run dispositions,
-a primary without a source on the build, a registered method guard, a dry-run refusal). The final A, B and C rows rest
+a primary without a source on the build, a registered method guard, a runner timeout of record, a dry-run refusal). The final A, B and C rows rest
 on completeness, design and provenance facts (method corrected and disclosed; production lane ended; a run closed
 at its launched range; a corrected route), never on the direction of a result. No percentage of "usable" or
 "publishable" work is given (DEF line 722; R19-09).
 
 **Provisional rows by class** (listed so T6 can confirm or move each one; no totals):
 - A (prov.): E02, E03, E06, E11, E17, E29, E50; RP-031 stage 2, R-3, R-4, R-5, R-6; T1b, RR.
-- B (prov.): E01, E04, E05, E07, E08, E09, E13, E14, E15, E26, E34, E35, E36, E41, E42, E44, E46, E47, E48, E49, E51,
+- B (prov.): E01, E04, E05, E07, E08, E09, E13, E14, E15, E26, E34, E35, E36, E41, E42, E46, E47, E48, E49, E51,
   E58, E60, E64, E65; RP-031 stage 1, R-1; M6a/M6b.
 - C (prov.): E10, E39, E56, E57, E59; R-2; O, O-min.
 - Unknown-dimension cells: every queued entry has Prov U and Rep U until it runs; every row has Rep U except E32
   line 2 (P) and the rows where reproduction is not applicable.
 
-**Change from b40.** b40 counted 28 A, 28 B, 4 C, 1 D over the same 61 rows on its design-reuse scale, with
-provisional rows inside the totals. This note counts only the 10 final rows, on DEF's evidence scale. The largest
+**Change from b40.** b40 counted 28 A, 28 B, 4 C, 1 D over the rows it held (M5a and E44 line 2 have no b40 class) on its design-reuse scale, with
+provisional rows inside the totals. This note counts only the 11 final rows, on DEF's evidence scale. The largest
 shift is that most check, census and by-construction entries move from b40 A (reusable as is) to DEF B (technical or
-methods result), and the entries whose primary is not estimable or not run (E31, E43, E52, E63) are D here whatever
+methods result), and the entries whose primary is not estimable or not run (E31, E43, E44, E52, E63) are D here whatever
 their design reuse.
 
 ## 6. Notes for the research lead
@@ -265,8 +279,8 @@ their design reuse.
    plans on seen tuning prompts, never a full-song effect. RR does not make it independent.
 4. **T2 as C (final)** rests on §56 (24 of 96 planned rows, range set at launch) and on the unrecorded fields of §35.
    Neither depends on the §55 result.
-5. **Open process facts that could move provisional rows:** E15 attempt 4; the six quiet-window entries; E44 (running
-   at the snapshot); D1's command line (REG open 2); the 6.40 USD share-ring residue (§62); RR, O and M6 run records.
+5. **Open process facts that could move provisional rows:** E15 attempt 4; the six quiet-window entries; the E44-r2-analysis
+   record (line 2 only; the registered E44 row is final); D1's command line (REG open 2); the 6.40 USD share-ring residue (§62); RR, O and M6 run records; the b81 retroactive truncation bound per paid line (MG-1141, RUL §70).
 
 ## 7. Could a separate technical or methods contribution later justify its own paper?
 
