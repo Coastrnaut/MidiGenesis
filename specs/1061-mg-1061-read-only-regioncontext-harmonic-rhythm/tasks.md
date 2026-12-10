@@ -20,10 +20,10 @@
 
 **Goal**: the context arm's last note lands on a chord tone of the chord sounding at its onset; both arms keep locks and outside notes exact. **Independent test**: cadence fixture, both arms, hand diagnostic values.
 
-- [ ] T005 [US1] Write the US1 cases first in tests/core_standalone/region_context_check.cpp: cadence fixture (G7 locked bar 8, C bar 9), seed 7, both arms; MG-1059 `checkScopedResult` passes for both; context last note pc in {G, B, D, F}; harmonic diagnostic fields (prepared, resolved, interval, markers) equal hand values for both arms; no score or winner field
+- [ ] T005 [US1] Write the US1 cases first in tests/core_standalone/region_context_check.cpp: cadence fixture (G7 locked bar 8, C bar 9), seed 7, both arms; MG-1059 `checkScopedResult` passes for both; context last note pc in {G, B, D, F}; harmonic diagnostic fields (prepared, resolved, interval, markers) equal hand values for both arms; no score or winner field; a range-blocked retarget reports `target_skipped` and keeps the basic note
 - [ ] T006 [US1] Implement `buildRegionContext` (one-bar windows, chord at a and at b, own notes, other onsets; reads only, never past the song) in src/generators/region_context.cpp
 - [ ] T007 [US1] Implement the harmonic half of `joinDiagnostic` and `joinDiagnosticText` in src/generators/region_context.cpp
-- [ ] T008 [US1] Implement the final-beat retarget of `applyContext` (beat = 4*PPQ/denominator at the position; nearest chord tone, tie to lower; range or retained-collision -> `target_skipped`) and call it from `regenerateRegion` only when `contextAware` in src/generators/edit.cpp
+- [ ] T008 [US1] Implement the final-beat retarget of `applyContext` (beat = 4*PPQ/denominator at the position; nearest chord tone, tie to lower; range or retained-collision -> `target_skipped`; no retarget on drum tracks) and call it from `regenerateRegion` only when `contextAware` in src/generators/edit.cpp
 - [ ] T009 [US1] Build and run `core.region_context_standalone` through the tokens; fix until green
 
 ## Phase 4: User Story 2 - enter after a pickup, land on the accent (P1)
@@ -39,7 +39,7 @@
 
 **Goal**: missing sides are reported, nothing invented, context result equals basic. **Independent test**: three negative fixtures.
 
-- [ ] T014 [US3] Write the US3 cases: scope at bar 1 (`song_start`), scope ending at the song end (`song_end`), empty window (`empty_window` both sides) -> context result byte-equal to basic, `context_unavailable`, same lock rules; meter change inside the window and a sub-beat scope (edge cases)
+- [ ] T014 [US3] Write the US3 cases: scope at bar 1 (`song_start`), scope ending at the song end (`song_end`), empty window (`empty_window` both sides) -> context result byte-equal to basic, `context_unavailable`, same lock rules; meter change inside the window, a sub-beat scope, and a drums track (no retarget, pickup rule applied) (edge cases)
 - [ ] T015 [US3] Implement the unavailable reasons and the declared fallback in src/generators/region_context.cpp
 - [ ] T016 [US3] Run the targeted tests through the test token; fix until green
 

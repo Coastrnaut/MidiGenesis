@@ -61,7 +61,7 @@ tests/regen_scope.cmake                           # registration line (file of M
 3. **applyContext(fresh, ctx, track range, retained)**: (a) for each fresh note with onset < pickupEnd (pickup = same
    track note starting in the before window with end > a): delay to pickupEnd if `next fresh onset - pickupEnd >= 30`
    (duration trimmed to keep the next onset), else drop; counts `delayed`, `dropped`. (b) last fresh note with onset >=
-   lastBeatStart (beat = 4*PPQ/denominator of the signature at b): pitch -> nearest chord tone of the chord sounding at
+   lastBeatStart (beat = 4*PPQ/denominator of the signature sounding at the last-beat position): pitch -> nearest chord tone of the chord sounding at
    its onset (tie -> lower), only if inside the track range and not colliding with a retained same-pitch note; else
    `target_skipped`. (c) both sides unavailable/empty: return fresh unchanged, flag `context_unavailable`.
 4. **joinDiagnostic(song, scope, track)**: FR-003/FR-004 fields; `no_chord`, `no_following_note` markers; accent =
