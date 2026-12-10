@@ -12,6 +12,31 @@ section 6). Predecessors MG-1040 and MG-1025. Shared-file order S17 (`src/export
 MG-1068, then MG-1077. Planning note F11 sections 2.2 and 3.3 and open question 5 (default: the GUI asks, the CLI
 refuses without `--replace`).
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default.
+
+- Q: Which names are refused as traversal and which are only made safe? → A: A name with a `..` segment (between
+  separators or at either end, e.g. `..\..\escape`, `../escape`, `..`) is refused with `bundle.unsafe_name`; other
+  separators alone are turned into `_` as today (title `AC/DC` gives `AC_DC`). After cleaning, the final path must be
+  a direct child of the parent, checked again before writing.
+- Q: Which other callers of the bundle export get the replace choice? → A: Only the CLI `export` command
+  (`--replace`) and the Studio export (prompt). The library batch export and the studio album export keep their
+  behavior by writing into fresh folders; if their target exists they now get `bundle.exists` and report it.
+  Test programs that re-export into the same folder pass replace explicitly.
+- Q: What is the token in the staging and previous folder names? → A: The same unique token rule the production MIDI
+  export uses (process id, time and a counter), so two exports never share a helper folder; tests never depend on its
+  value.
+- Q: How does the Studio prompt read? → A: "A bundle named <name> already exists in <folder>. Replace it? The old
+  bundle is removed only after the new one is complete." Buttons Replace and Cancel (default Cancel); Cancel writes
+  nothing and says so in the status bar.
+- Q: Which files are in the identity contract? → A: `byte_identical`: `*.mid`, `*.json` (manifest, composition,
+  chord_progression, musical_structure, quality_report, export_report, generation_settings, originality_screen),
+  `score.musicxml`; `build_dependent`: `generation_settings.json` fields engineVersion, build, environment.compiler;
+  `audio`: `preview.wav` depends on the audio backend and is outside the MIDI identity.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - An existing folder is never replaced without consent (Priority: P1)
@@ -58,8 +83,8 @@ and an empty name; each bundle is inside the parent with the documented safe nam
 1. **Given** the name `CON`, **Then** the folder is `_CON`; **Given** `aux.txt`, **Then** `_aux.txt`.
 2. **Given** `Café Ünïcode`, **Then** the folder keeps the letters (UTF-8 name) and the export succeeds.
 3. **Given** `a:b*c?`, **Then** the folder is `a_b_c`.
-4. **Given** a name containing a path separator or `..` segments that would leave the parent, **Then** the export is
-   refused with `bundle.unsafe_name` and nothing is written outside or inside the parent.
+4. **Given** `..\..\escape`, `../escape` or `..`, **Then** the export is refused with `bundle.unsafe_name` and nothing
+   is written outside or inside the parent; **Given** `AC/DC`, **Then** the folder is `AC_DC`.
 5. **Given** a read-only or missing parent, **Then** the export fails with `bundle.no_parent` or `bundle.io` and
    leaves nothing behind.
 
@@ -107,8 +132,9 @@ identity contract.
   the old bundle MUST be restored.
 - **FR-004**: The command-line bundle export MUST accept `--replace`; without it an existing target is refused. The
   Studio export MUST ask before replacing.
-- **FR-005**: Names MUST be made safe (invalid characters to `_`, reserved Windows names prefixed with `_`, Unicode
-  letters kept); a name that would resolve outside the parent MUST be refused with `bundle.unsafe_name`.
+- **FR-005**: Names MUST be made safe (invalid characters and separators to `_`, reserved Windows names prefixed with
+  `_`, Unicode letters kept); a name with a `..` segment MUST be refused with `bundle.unsafe_name`, and the final
+  path MUST be a direct child of the parent (Clarifications).
 - **FR-006**: Repeat export on one build MUST be byte-identical for every MIDI, JSON and MusicXML file, and
   `manifest.json` MUST declare the identity contract of User Story 3 scenario 2.
 - **FR-007**: Each fault case (collision, reserved name, Unicode, invalid characters, traversal, missing or
