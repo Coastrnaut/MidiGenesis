@@ -141,7 +141,9 @@ number.
 - Profile end time before now: every dispatch refused with `budget.campaign_ended`, as with the compiled end.
 - Profile combined cap above the compiled 1000 USD cap: refused (`budget.profile_invalid`, field `combined_cap_usd`);
   a profile can lower the money limits, never raise them above the compiled ones.
-- Profile given together with `--spend-file` or without `--share`: the same usage rules as today's share runs apply.
+- Profile given together with `--spend-file`: refused with usage exit 2, as for today's share runs.
+- Profile given without `--share`: refused with usage exit 2 (`usage.share`); a profile always names the share it
+  charges, so a profile run never falls back to the legacy unshared spend file.
 
 ## Requirements *(mandatory)*
 
@@ -165,7 +167,8 @@ number.
   compiled constants (combined cap 1000 USD, shares research/engineering, hard stop 2026-12-12 23:59 EST, album limit
   4096), and MUST apply the key ring's hard stop at the profile's end time. The profile's combined cap MUST be compared
   with this profile's own spend (all its share spend files, spent plus reserved, plus the request's worst case,
-  `budget.over_combined`); the key ring's compiled combined cap still applies beside it. Share spend MUST be kept in
+  `budget.over_combined`); the key ring's compiled combined cap still applies beside it. At and after the profile end the tool refuses with
+  `budget.campaign_ended` before the key ring is asked; the key ring's own `keyring.hard_stop` uses the same instant. Share spend MUST be kept in
   `budget-<profile_id>-share-<share>.jsonl` beside the key-ring ledger, and the RC1 share and opening-balance files MUST
   NOT be read or written while a profile is given.
 - **FR-006**: With a profile, the selected share MUST be one of the profile's shares (`usage.share` otherwise), and a
@@ -177,8 +180,9 @@ number.
   `album_bible_max_tokens` when set and 4096 otherwise, and the preflight worst case MUST price that limit.
 - **FR-009** (MG-1079 SC-005): Without `--budget-profile`, every output of the tool MUST be byte-identical to the
   predecessor commit's output for the same mock run.
-- **FR-010**: The owner quote MUST appear only in the profile ledger: dispatch, result, preflight, summary and wire lines
-  carry the share name and the profile SHA-256, never the quote.
+- **FR-010**: The owner quote MUST appear only in the profile ledger: no dispatch, result, preflight, summary, dry-run or
+  wire line contains it. The profile SHA-256 appears on dispatch lines (FR-007); the share name appears where it does
+  today.
 - **FR-011** (MG-1079 FR-013 cases 11, 12, 13, 14, 16, 17): tests MUST be mock and offline (no key, no credential store
   entry, no network, no provider): (11) no profile byte-identical; (12) profile cap and end enforced; (13) owner-only
   share closed, then opened by an entry quoting the owner, refused again for another profile hash; (14) profile SHA-256
