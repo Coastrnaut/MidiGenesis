@@ -84,7 +84,7 @@ build): each malformed case is refused with the expected reason and location, an
 **Acceptance Scenarios**:
 
 1. **Given** a manifest row whose file is missing, **When** configure validates the manifest, **Then** it fails with
-   `resources: <id>: missing file <path>` and writes no generated file.
+   `resources: row <n> (<id>): missing file <path>` and writes no generated file.
 2. **Given** a file whose bytes differ from the manifest SHA-256, **When** validated, **Then** it fails with the id,
    the path and both digests.
 3. **Given** a manifest with the wrong schema string, a row with an unknown schema version, a duplicate stable id, an
@@ -164,7 +164,9 @@ credential in it.
   with CRLF folded to LF), `consumer` and `mode` (`embed` or `install`); each icon has its own row.
 - **FR-003**: Configure MUST validate the whole manifest before writing any generated source and MUST fail, naming the
   row and id, on: missing file, SHA-256 mismatch, wrong manifest schema, unknown `schema_version`, duplicate id,
-  absolute path, `..` segment, unknown mode, and a file in an embedded folder that no row lists.
+  absolute path, `..` segment, unknown mode, unknown kind, an id outside the id format, and a file in an embedded
+  folder that no row lists. Each problem line has the form `resources: row <n> (<id>): <reason>` (manifest-level
+  problems: `resources: <reason>`); every problem is reported, not only the first.
 - **FR-004**: The embedded token, icon and catalogue data MUST keep the same generated symbol names, byte contents,
   icon names and icon order as before the move.
 - **FR-005**: Editing a listed resource or the manifest MUST re-run configure (configure dependency), as the old embed
@@ -177,7 +179,7 @@ credential in it.
   version) for an unknown id or version, and the product's internal prompt renders MUST use it instead of
   dereferencing a missing entry; no fallback text is produced.
 - **FR-009**: The structured prompt payload of every existing prompt MUST stay byte-identical (text digests pinned in
-  the existing prompt kit test unchanged).
+  the existing prompt kit test unchanged), and a mock provider request MUST carry no API key or credential value.
 - **FR-010**: The change MUST NOT edit the frozen MG-769 record, `.autonomy/evidence`, registration files, the paper
   folder or any gated spec folder.
 
