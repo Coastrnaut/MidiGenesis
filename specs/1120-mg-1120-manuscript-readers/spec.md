@@ -17,6 +17,17 @@
   - `governance.r6_tables_render`, `_deterministic`, `_all_outcomes` (tests/r6/experiments.cmake) run the tables output.
 - At the design base (round8/integ-next) the manuscript holds 0 `r6:table`/`r6:num` markers, none of them in an appendix.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Which manuscript do the tests run on before research's rewrite exists? → A: A fixture copy of the base manuscript with everything from `## Appendix A.` to the end removed, kept under `tests/r6/paper/drift/fixtures/` with the base SHA; the real rewritten file replaces it as input once MG-1121 lands, and both runs must pass.
+- Q: Where does the topic-3 marker check look when topic 3 does not exist yet? → A: Only the manuscript's appendix sections; the topic-3 path is added by a wording note when research's map names the file.
+- Q: Does the new marker check belong to C++ tooling or a CMake script? → A: C++, as a `mg_repo_check manuscript-markers` check (registered as `governance.r8_manuscript_markers`), consistent with the C++-first tooling rule.
+- Q: What counts as "verdict counts equal" for the drift tests? → A: The per-case pass/fail and the counts of planted edits caught and benign edits passed, as the tests report them today.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Drift check still works on the rewritten manuscript (Priority: P1)
