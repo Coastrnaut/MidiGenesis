@@ -40,7 +40,7 @@ agents-1210b/b70/; this file is their single assembled copy.
     revised). D5-D7 stay open. D8 is dropped because the owner settled the six-exchange cadence. There are seven
     questions for 13.R5.
 
-**Revision 12-10 ~12:25 EST (PM review):** part 4 is research's position. Part 1 Q3/Q4, part 11 D1-D4 and the
+**Revision 12-10 ~12:12 EST (PM review):** part 4 is research's position. Part 1 Q3/Q4, part 11 D1-D4 and the
 questions, and R19-06 were revised to match it. D8 was dropped.
 
 ---
@@ -1278,7 +1278,7 @@ Not derivable with certainty:
 
 ## 11. Remaining disagreements with 13.R3, and questions for ChatGPT's 13.R5
 
-### 11.1 Disagreements still open (revised 12-10 ~12:25 EST: D1-D4 aligned to part 4; D8 dropped, cadence settled by the owner)
+### 11.1 Disagreements still open (revised 12-10 ~12:12 EST: D1-D4 aligned to part 4; D8 dropped, cadence settled by the owner)
 
 Points settled by fact since 13.R3 are not repeated here. These are b29 C1, C2, C4, C6, C9 and C10, and engineering's
 six corrections in 13.R4.
