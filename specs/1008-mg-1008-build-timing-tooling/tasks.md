@@ -37,3 +37,7 @@
 
 T001-T002 first (tests), then T003, then US1 (T004-T007), US2 (T008), US3 (T009-T010), then T011-T012. T007 is
 parallel with T004-T006 (different file). MVP: US1.
+
+## Phase 7: Convergence
+
+- [ ] T013 Align FR-011's wording with the manifest note and header comment ("product timing samples are taken only in a quiet window"; the paid-window date belongs in the notes, not in a permanent file) in specs/1008-mg-1008-build-timing-tooling/spec.md per FR-011 (contradicts)
