@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Explicit error convention, one exit-code table and no-throw helpers
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1023-1027-errors-helpers` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1023-mg-1023-explicit-error-convention-exit-code/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add three small header-only, Qt-free headers under `include/midigenesis/core/` (the include folder that both
+`mg_platform` and `mg_core` export, so `mg_ledger` can include them without linking mg_core):
+
+- `errors.h`: the written convention, the registry of helper error codes (`io`, `json`, `proc` families, 11 codes) and
+  no-throw helpers (`makeError`, `inFamily`, `withContext`, `valueOr`, `isWellFormedCode`, `isRegistered`).
+- `exit_codes.h`: the canonical exit-code table (0..10, number and meaning key) as `constexpr` data, a
+  `constexpr` lookup, an agreement function used by the unit test, and the documented repository-checker table
+  (0 ok, 1 defects, 2 error) as a separate named table.
+- `text.h`: ASCII string helpers (`asciiLower`, `trim`, `split`, `join`, `replaceAll`, `crlfToLf`).
+
+The existing tables then refer to the canonical one: the studio `ExitCode` enumerators take their values from it;
+`ws_cli.h`, `param_parse.h`, `mgl/exit_codes.h`, `tools/evidence/cli.h` and `tools/repo_check/repo_check.h` gain
+`static_assert`s (numbers and meaning keys) and no value changes. Two boundary mappings are added header-only:
+`tools/evidence/error_map.h` (`fromHelperError` builds an `EvidenceError` without throwing) and
+`exitForHelperError` in `repo_check.h`. A new unit-test program `tests/core/util/errors_text_check.cpp` registers
+`core.util_errors`, `core.util_text`, `core.util_exit_table_agree` and `core.util_error_boundaries`. Seven local string
+copies in `src/mgl` and `src/mcp` move to `text.h` after a byte-identity review.
+
+No new CMake target, no new library source file and no edit of `src/CMakeLists.txt` (S6) or of `tools/ledger` (S2).
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (MSVC on Windows of record; GCC/Clang/Apple Clang on the dev platforms)
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: standard library only (`<array>`, `<string>`, `<string_view>`, `<vector>`);
+`include/midigenesis/core/result.h` (existing, header-only)
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: N/A
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: one CTest program in the `mg_core_tests` runner (`mg_test_program`), hand-written expectations; existing
+`core.r6_studio_exit_codes`, `core.r6_exit_table_unified`, catalog and MGL CLI tests stay unchanged
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux x64 and macOS arm64 (dev); no platform-specific code
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: shared library headers and command-line tool boundaries
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none (no timing measured; paid window)
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free and network-free; header-only (no target edits); no change to any exit number, error code
+string, help text, catalog output or fixture hash; RC1 paths (`tools/evidence/poll`, `real_validation`,
+registered-run rules) not edited
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: 3 new headers, 1 new boundary header, 6 edited headers (static_asserts / enum initialisers), 7 call
+sites in `src/` moved to `text.h`, 1 new test file and its registration
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- I Native toolchains: C++20 headers, no platform macro, builds on all three platforms. PASS
+- II Local-first, offline, deterministic core: no I/O, no network, no Qt in the new headers; Qt-free guards
+  (`governance.qt_free_core`, configure link check) unchanged. PASS
+- III Modular engines: helpers are additive; existing callers keep compiling; boundary mappings are opt-in. PASS
+- IV Verified MIDI correctness: no MIDI code path changes; the moved string helpers are byte-identical (FR-010),
+  covered by the existing MGL and MCP tests. PASS
+- V Test-first, evidence-backed: unit tests with hand-written expectations and planted mismatches are written before
+  the headers are used (tasks order); the agreement check is both compile-time and run-time. PASS
+- VI Honest quality: SC numbers are counts of checked items, no timing claim. PASS
+- VII Provenance and privacy: `withContext` takes only a path or field name; the convention forbids secrets in
+  messages (FR-004). PASS
+- Scope: no ledger edit, no gated spec, shared-file orders respected (S9: MG-1023 is the first writer of
+  `tools/evidence/**`, only `cli.h` static_asserts and the new `error_map.h`; S6/S2 untouched). PASS
+
+Post-design re-check (after Phase 1): unchanged, all PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1023-mg-1023-explicit-error-convention-exit-code/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/
+│   └── errors-exit-text.md
+├── checklists/
+└── tasks.md            (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+include/midigenesis/core/
+├── errors.h            NEW  convention, registry, no-throw helpers
+├── exit_codes.h        NEW  canonical exit table, repo_check table, agreement function
+└── text.h              NEW  ASCII string helpers
+include/midigenesis/mgl/exit_codes.h   static_asserts on CliExit (values unchanged)
+src/cli/studio_core.h                   ExitCode enumerators initialised from mg::exitcode constants
+src/cli/param_parse.h                   static_asserts
+src/cli_ws/ws_cli.h                     static_asserts
+src/mgl/{parser,fixits,editor,diagnostic_census}.cpp   local lower/replaceAll -> text.h (after review)
+src/mcp/{tool_registry,host_config,inspection_tools}.cpp local lower -> text.h (after review)
+tools/evidence/cli.h                    static_asserts (values unchanged)
+tools/evidence/error_map.h              NEW  fromHelperError (header-only, unused by existing commands)
+tools/repo_check/repo_check.h           comment, static_asserts, exitForHelperError
+tests/core/util/errors_text_check.cpp   NEW  unit tests
+tests/core/CMakeLists.txt               registration of the four tests (append)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: header-only additions in the shared include folder, so no target, library source list or
+shared CMake file (S2, S6) changes; the only CMake edit is the test registration appended to `tests/core/CMakeLists.txt`.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violations.
