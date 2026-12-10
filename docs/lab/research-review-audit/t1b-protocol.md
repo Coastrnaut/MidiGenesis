@@ -103,3 +103,13 @@ Every line: `bench --provider claude --model claude-opus-5-5 --share engineering
   - every `--cap` <= S0 + 120.00, where S0 is the engineering spent at the first T1b send. This is the study cap of section 4, bounded inside v5's min(S + W, 400).
 - **No-send tests.** 12 refusal cases, all rc 97 (mw5.2-tests.txt sha256 98f710f8608597f72e86f5a1bbf7d7efc6eae71eb188ed0303845684cac59ef2).
 - **High replicate on seed 4**, as in section 3.
+
+**B2 (2026-12-10, research, before any T1b send): tail alarms.**
+
+- **Wording corrected.** Section 4's "6.00 USD per-cell tail alarm" was imprecise. T1 used a 1.00 USD per-cell watcher that only logs. 6.00 is the MIDI per-song alarm.
+- **Rule for T1b:**
+  - (1) T1's 1.00 USD per-cell watcher stays, log only, listed in the line summary.
+  - (2) A cell charged above 6.00 USD does not stop its line, so nothing is cut mid-line. It does pause the study after that line: the next line starts only after research reviews the alarm cell's process fields and writes GO. This is an added pause between lines, ruled before any send. It is not a stop: the line's cells count as run.
+- **Driver t1brun.sh e1d632de…7111.** Its cap rule, cap stop, other-rc stop and 22:30 stop match sections 4 and 7. Before L1 it needs two fixes:
+  - the line label must read "T1b", not "T1";
+  - the header must cite this protocol (amendment B2), not T1's A2 seed-half wording.
