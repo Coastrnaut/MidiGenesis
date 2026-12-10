@@ -123,6 +123,7 @@ captured log. Case lines and the retry rule follow the Clarifications.
 - `docs.*` tests and tests only labelled governance are out of scope (name prefix `governance.` only); the table may
   not hold rows for them.
 - A validator log with a failed case line and the final line present is still refused (`FAILED-CASE`).
+- An empty runner log yields `NO-ASSERTIONS` and `MISSING-LAST-CHECK` (exit 1), never an acceptance.
 - The oracle negative configure runs in a disposable build folder under the build tree; it never configures or touches
   the slot or gate build trees.
 
@@ -133,11 +134,11 @@ captured log. Case lines and the retry rule follow the Clarifications.
 - **FR-001**: `tests/governance/dispositions.json` (schema `mg.r8.dispositions/1`) MUST hold one row per registered
   `governance.*` CTest test with: `test`, `invariant` (non-empty), `consumers` (non-empty list from: `gate`, `ci`,
   `ledger-record`, `preset:<name>`, `label:<name>`, `test:<name>`), `mutation_group` (a non-empty name of the planted
-  case or self-test that proves the check can fail, or `none`), `disposition` (`keep`, `migrate-to-typed-data`,
-  `retire-candidate`, `undecided`) and `reason` (non-empty).
+  case or self-test that proves the check can fail, or `none`), `disposition` (`keep`, `migrate-to-typed-data`, `retire-candidate`, `undecided`) and `reason` (non-empty). Rows MUST
+  be sorted by `test` (byte order); a row out of order is reported `BAD <test>: order`.
 - **FR-002**: `mg_repo_check dispositions --tests <ctest json-v1 file>` MUST report `MISSING`, `STALE` and `BAD <test>:
   <field>` defects (exit 1), list `NO-MUTATION <test>` rows (informational), and end with the summary line of US1
-  scenario 1 (exit 0). Input errors (missing or unreadable list or table, not json-v1, zero governance tests) exit 2.
+  scenario 1 (exit 0). Input errors (missing or unreadable list or table, not json-v1, zero governance tests) exit 2 naming the file.
 - **FR-003**: The check MUST have a `--self-test` with planted cases for every defect and input error of FR-002 and the
   accepting case.
 - **FR-004**: The CTest registration MUST produce the json-v1 list from the build's own CTest registry for each run
@@ -149,7 +150,8 @@ captured log. Case lines and the retry rule follow the Clarifications.
 - **FR-006**: `mg_repo_check run-honesty --log <file> --last <regex>` MUST read a captured runner log and report
   `NO-ASSERTIONS` (no case line: after an optional `-- `, a line starting `ok ` or `FAIL `), `FAILED-CASE <name>`, `MISSING-LAST-CHECK` (the last non-empty line
   does not match `--last`) and `RETRY-PASS` (an `attempt <n>` marker with n >= 2, or a CTest Failed result line followed by a Passed one for the same test), exit 1 on any, exit 0
-  otherwise; it MUST have a planted `--self-test`.
+  otherwise; a missing or unreadable log or an invalid `--last` pattern is an input error (exit 2). It MUST have a
+  planted `--self-test`.
 - **FR-007**: The test honesty driver (R8F03-AC06) MUST run planted fixture runners (exit before assertions, misleading
   OK, pass on retry, honest), capture each log, run `run-honesty` on it, print each per-case result, and keep each
   refused log with the validator output as `<build tree>/governance/r8_run_honesty/<case>/failure.txt`.
@@ -190,5 +192,8 @@ captured log. Case lines and the retry rule follow the Clarifications.
   the invariant is a document hash or path; changing a disposition is a data edit reviewed under MG-1021/MG-1087.
 - The mutation group of a check with a companion `<test>_selftest` test is that self-test; otherwise the driver's
   planted-case name when the driver has planted cases; otherwise `none`.
+- Every later Round 8 change that adds, renames or removes a `governance.*` test adds, moves or removes its row in the
+  same change; until it does, `governance.r8_dispositions` reports `MISSING`/`STALE` after the merge (intended: no
+  undisposed check). The G1 report tells the lead so the other groups' briefs carry it.
 - The oracle negative configure reuses the repository's existing independence check rather than a new guard
   (R8F03: "Use existing native checks and CTest").
