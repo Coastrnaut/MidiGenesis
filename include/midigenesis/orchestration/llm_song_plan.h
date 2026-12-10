@@ -60,6 +60,9 @@ inline constexpr std::size_t kMaxLlmPlanReplyBytes = 65536;
 inline constexpr std::size_t kMaxLlmPlanReasons = 20;
 inline constexpr std::size_t kMaxLlmPlanReasonBytes = 300;
 inline constexpr int kMaxLlmPlanRepairTurns = 1;
+// Reserve lane quality options (owner 2026-12-10, "Go bigger": up to 5 repairs): extra repair turns a planner may be given
+// (setExtraRepairTurns) after its built-in one; each sends the validator's reasons of the refused reply back. Default 0.
+inline constexpr int kMaxLlmPlanExtraRepairTurns = 5;
 inline constexpr int kDefaultLlmPlanMaxTokens = 4096;
 inline constexpr const char* kPlanSourceModel = "model";
 inline constexpr const char* kPlanSourceOffline = "offline_fallback";
@@ -194,7 +197,7 @@ struct PlanProvenance {
     std::string provider, providerKind, model;
     bool mock = false;
     int attempts = 0;     // sends (0 for offline)
-    int repairTurns = 0;  // 0 or 1
+    int repairTurns = 0;  // 0 or 1 (up to 1 + kMaxLlmPlanExtraRepairTurns with extra repair turns)
     std::int64_t inputTokens = 0, outputTokens = 0;
     bool usageReported = false;  // false: unknown, never read as zero
     std::vector<std::string> requestDigests;
@@ -210,7 +213,8 @@ struct PlanProvenance {
 
 struct PlanAsk {
     std::string attempt;  // id of the first request event
-    int turn = 1;         // 2 = repair
+    int turn = 1;         // 2 = repair (3.. = extra repair turns)
+    int repairTurns = kMaxLlmPlanRepairTurns;  // repair turns this attempt may send (built-in one + the planner's extra)
     ai::StructuredRequest request;
     std::string digest;
     PlanDraft base;
@@ -305,6 +309,11 @@ public:
     Result<std::optional<PlanProvenance>> provenanceOf(std::string_view plan);
     // MG-625: prompt version, kit enforcement and local reasoning of the requests this planner builds.
     void setPromptOptions(PlanPromptOptions options) { options_ = std::move(options); }
+    // Reserve lane: extra repair turns after the built-in one (clamped to 0..kMaxLlmPlanExtraRepairTurns; default 0 keeps every
+    // request and record unchanged). A repair is sent only after a definite reply that failed validation, never after a
+    // provider failure or an uncertain request.
+    void setExtraRepairTurns(int n) { extraRepairTurns_ = n < 0 ? 0 : (n > kMaxLlmPlanExtraRepairTurns ? kMaxLlmPlanExtraRepairTurns : n); }
+    int extraRepairTurns() const { return extraRepairTurns_; }
     const PlanPromptOptions& promptOptions() const { return options_; }
 
 private:
@@ -314,6 +323,7 @@ private:
     ws::IdGenerator* ids_;
     Clock clock_;
     PlanPromptOptions options_;
+    int extraRepairTurns_ = 0;
     std::optional<std::vector<PlanValueDecision>> pendingDecisions_;  // MG-674: recorded by the next adoption
 };
 

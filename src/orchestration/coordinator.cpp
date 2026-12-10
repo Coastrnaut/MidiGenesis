@@ -134,7 +134,7 @@ std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
     if (b.maxSteps < 1 || b.maxSteps > kMaxSessionSteps) return "maxSteps must be 1..32";
     if (b.providerCallsPerRole < 0 || b.providerCallsPerRole > 4) return "providerCallsPerRole must be 0..4";
     if (b.providerCallsPerSession < 0 || b.providerCallsPerSession > 32) return "providerCallsPerSession must be 0..32";
-    if (b.outputTokensPerSession < 0 || b.outputTokensPerSession > 65536) return "outputTokensPerSession must be 0..65536";
+    if (b.outputTokensPerSession < 0 || b.outputTokensPerSession > kMaxOutputTokensPerSession) return "outputTokensPerSession must be 0..128000";
     if (b.proposalsPerRole < 1 || b.proposalsPerRole > 8) return "proposalsPerRole must be 1..8";
     if (b.proposalsPerSession < 1 || b.proposalsPerSession > 32) return "proposalsPerSession must be 1..32";
     if (b.findingsPerSession < 1 || b.findingsPerSession > 1024) return "findingsPerSession must be 1..1024";

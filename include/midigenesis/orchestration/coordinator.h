@@ -52,11 +52,14 @@ std::optional<SessionStage> coordinatorStage(std::string_view roleId);
 std::vector<std::string> coordinatorRoles();     // runnable role ids in stage order
 std::vector<std::string> defaultSessionRoles();  // the default session (without lead_composer)
 
+// Reserve lane quality options (owner 2026-12-10): the session output-token total may reach the documented maximum
+// output of claude-opus-5-5 (128K tokens = 128000, platform.claude.com/docs/en/about-claude/models/overview); was 65536.
+inline constexpr std::int64_t kMaxOutputTokensPerSession = 128000;
 struct SessionBudget {
     int maxSteps = 16;                         // 1..32 role steps (the review step is always run and not counted)
     int providerCallsPerRole = 1;              // 0..4
     int providerCallsPerSession = 4;           // 0..32
-    std::int64_t outputTokensPerSession = 8192;  // 0..65536
+    std::int64_t outputTokensPerSession = 8192;  // 0..kMaxOutputTokensPerSession (128000)
     int proposalsPerRole = 4;                  // 1..8
     int proposalsPerSession = 16;              // 1..32
     int findingsPerSession = 256;              // 1..1024

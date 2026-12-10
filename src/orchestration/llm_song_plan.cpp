@@ -605,6 +605,7 @@ Result<PlanAsk> SongSessionPlanner::begin(const PlanDraft& base, std::string bri
     ask.briefHash = std::move(briefHash);
     ask.who = who;
     ask.options = options_;
+    ask.repairTurns = kMaxLlmPlanRepairTurns + extraRepairTurns_;
     ask.request = llmPlanRequest(base, who.model, maxTokens, {}, ask.options);
     ask.digest = llmPlanRequestDigest(ask.request);
     auto id = recordRequest(*song_, *ids_, now(), "", 1, ask.digest, ask.briefHash, who);
@@ -661,8 +662,8 @@ Result<PlanStep> SongSessionPlanner::receive(PlanAsk& ask, const ai::StructuredR
             out.draft = std::move(check.draft);
             out.mgl = std::move(check.mgl);
             out.divergences = std::move(check.divergences);
-        } else if (ask.turn <= kMaxLlmPlanRepairTurns) {
-            // One repair turn: the new request is recorded before it is handed back for sending.
+        } else if (ask.turn <= ask.repairTurns) {
+            // One repair turn (more with the planner's extra repair turns): the new request is recorded before it is handed back for sending.
             ai::StructuredRequest next = llmPlanRequest(ask.base, ask.who.model, ask.request.maxTokens, check.reasons, ask.options, check.lintText);
             const std::string digest = llmPlanRequestDigest(next);
             auto rec = recordRequest(*song_, *ids_, now(), ask.attempt, ask.turn + 1, digest, ask.briefHash, ask.who);
@@ -736,7 +737,7 @@ Result<LlmPlanOutcome> SongSessionPlanner::run(ai::ModelProvider& provider, cons
     auto ask = begin(base, std::move(briefHash), labelOf(provider, std::move(model)), maxTokens);
     if (!ask.ok()) return ask.error();
     PlanAsk a = std::move(ask).take();
-    for (int sends = 0; sends <= kMaxLlmPlanRepairTurns; ++sends) {
+    for (int sends = 0; sends <= a.repairTurns; ++sends) {
         const ai::StructuredResponse reply = provider.send(a.request);
         auto step = receive(a, reply);
         if (!step.ok()) return step.error();
