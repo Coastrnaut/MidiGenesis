@@ -309,25 +309,25 @@
     },
     {
       "test": "governance.ia_catalogue",
-      "invariant": "MG-584 Round 4 IA catalogue covers the UX inventories",
+      "invariant": "MG-584 Round 4 IA catalogue covers the UX inventories; every moved_by names a Round 4 feature recorded in .autonomy/ledger.json (MG-1021)",
       "consumers": [
         "gate",
         "ci"
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "reviewed under MG-1021 (R8F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger Round 4 feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.ia_catalogue_negative",
-      "invariant": "MG-584 Round 4 IA catalogue covers the UX inventories (planted self-test cases of the check)",
+      "invariant": "MG-584 Round 4 IA catalogue covers the UX inventories (planted self-test cases of the check, incl. the MG-1021 moved_by field-reason mutant and three editorial changes that pass)",
       "consumers": [
         "gate",
         "ci"
       ],
       "mutation_group": "governance.ia_catalogue_negative",
       "disposition": "keep",
-      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+      "reason": "reviewed under MG-1021 (R8F03-AC02): kept as a critical check after its migration to typed data; it reads the catalogue, the UX inventory JSON, the GUI/source scan and the ledger Round 4 feature ids, no planning prose and no docs view (the view moved to docs.ia_catalogue_view)"
     },
     {
       "test": "governance.job_run",
@@ -3325,6 +3325,28 @@
       "mutation_group": "planted cases in tests/governance/r8/oracle_isolation.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_resources_digests",
+      "invariant": "MG-1018: the embedded product resources (design tokens, 16 icons, IA catalogue) keep their bytes after the move to resources/ (hand-entered digests; generated sources equal the file bytes)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_resources_manifest",
+      "disposition": "keep",
+      "reason": "protects a build invariant (embedded product bytes); new in Round 8 (MG-1018)"
+    },
+    {
+      "test": "governance.r8_resources_manifest",
+      "invariant": "MG-1018: a malformed resources manifest (11 planted classes) is refused with its row and reason and nothing is embedded",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_resources_manifest",
+      "disposition": "keep",
+      "reason": "protects a build invariant (no partial or silent resource registration); planted cases are its own mutants; new in Round 8 (MG-1018)"
     },
     {
       "test": "governance.r8_run_honesty",

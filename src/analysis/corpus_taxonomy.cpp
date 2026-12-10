@@ -300,10 +300,21 @@ Result<Json> taxonomy(const std::string& rootText, const std::string& sourcesPat
         const fs::path regPath = registryPath.empty() ? (root / kRegistryFile).lexically_normal() : absoluteOf(registryPath);
         guardPath(regPath);
         if (!fs::is_regular_file(regPath, ec)) fail("corpus.source", "registry " + utf8Of(regPath.filename()) + " not found");
+        // MG-1019: a malformed registry is refused (corpus.registry, the file and the reason) instead of giving a
+        // taxonomy with every code unknown.
         std::map<std::string, Json> reg;
-        const Json regDoc = readJson(regPath);
-        if (regDoc["codes"].isArray())
-            for (const auto& code : regDoc["codes"].asArray()) reg[pyStr(code["code"])] = code;
+        const std::string regName = utf8Of(regPath.filename());
+        auto regParsed = Json::parse(readTextLf(regPath));
+        if (!regParsed.ok()) fail("corpus.registry", regName + ": not valid JSON");
+        const Json regDoc = regParsed.value();
+        if (!regDoc.isObject() || !regDoc["codes"].isArray()) fail("corpus.registry", regName + ": no codes array");
+        std::size_t regIndex = 0;
+        for (const auto& code : regDoc["codes"].asArray()) {
+            ++regIndex;
+            if (!code.isObject() || !code["code"].isString())
+                fail("corpus.registry", regName + ": codes[" + std::to_string(regIndex) + "] has no string code");
+            reg[code["code"].asString()] = code;
+        }
         auto loaded = load(rootText, sourcesPath.empty() ? utf8Of(sources) : sourcesPath);
         if (!loaded.ok()) fail(loaded.error().code, loaded.error().message);
         const Corpus& corpus = loaded.value();

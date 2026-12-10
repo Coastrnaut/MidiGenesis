@@ -53,7 +53,9 @@ const std::array<const char*, 4> kViews = {"normal", "protan", "deutan", "tritan
 constexpr const char* kBegin = "<!-- contrast:begin -->";
 constexpr const char* kEnd = "<!-- contrast:end -->";
 constexpr const char* kSvgNs = "{http://www.w3.org/2000/svg}";
-constexpr const char* kDesignRel = "docs/lab/engineering/rounds/round3/design";
+constexpr const char* kDesignRel = "docs/lab/engineering/rounds/round3/design";  // design-system.md (generated view)
+// MG-1018: tokens.json and icons/ live in the canonical resources tree.
+constexpr const char* kResourceRel = "resources/design";
 // Generator named in the generated section of design-system.md.
 constexpr const char* kGenerator = "mg_repo_check design-tokens report";
 
@@ -147,7 +149,8 @@ struct Paths {
 };
 Paths paths(const fs::path& root) {
     const fs::path d = root / pathFromUtf8(kDesignRel);
-    return {d / "tokens.json", d / "design-system.md", d / "icons"};
+    const fs::path r = root / pathFromUtf8(kResourceRel);
+    return {r / "tokens.json", d / "design-system.md", r / "icons"};
 }
 
 [[maybe_unused]] const Value& colors(const Value& tok, const std::string& theme) { return tok["themes"][theme]["colors"]; }
@@ -733,20 +736,24 @@ Value referenceDump(const Value& tok) {
 
 void selfTest(Cases& c, const Context& ctx) {
     const fs::path src = ctx.root / pathFromUtf8(kDesignRel);
+    const fs::path res = ctx.root / pathFromUtf8(kResourceRel);
     std::error_code ec;
-    if (!fs::is_directory(src, ec)) {
-        c.expect("design-folder-present", false, "no " + std::string(kDesignRel) + " below --root");
+    if (!fs::is_directory(src, ec) || !fs::is_directory(res, ec)) {
+        c.expect("design-folder-present", false, "no " + std::string(kDesignRel) + " or " + kResourceRel + " below --root");
         return;
     }
-    const auto realTok = py::loads(py::readText(src / "tokens.json").value_or(""));
+    const auto realTok = py::loads(py::readText(res / "tokens.json").value_or(""));
     if (!realTok) {
         c.expect("tokens-readable", false, "tokens.json is not readable");
         return;
     }
-    const auto fresh = [&](TempTree& t) { py::copyTree(src, t.root() / pathFromUtf8(kDesignRel)); };
-    const auto tokPath = [](const TempTree& t) { return t.root() / pathFromUtf8(kDesignRel) / "tokens.json"; };
+    const auto fresh = [&](TempTree& t) {
+        py::copyTree(src, t.root() / pathFromUtf8(kDesignRel));
+        py::copyTree(res, t.root() / pathFromUtf8(kResourceRel));
+    };
+    const auto tokPath = [](const TempTree& t) { return t.root() / pathFromUtf8(kResourceRel) / "tokens.json"; };
     const auto iconPath = [](const TempTree& t, const char* name) {
-        return t.root() / pathFromUtf8(kDesignRel) / "icons" / name;
+        return t.root() / pathFromUtf8(kResourceRel) / "icons" / name;
     };
     // mutate(): rewrite tokens.json as json.dumps(d, indent=2) and refresh the generated table (report=True).
     const auto mutate = [&](TempTree& t, const std::function<void(Value&)>& fn, bool report) {
