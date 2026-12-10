@@ -52,8 +52,8 @@ compare `index.csv` and every artifact sha256; read the spy counts; plan with co
 
 **Acceptance Scenarios**:
 
-1. **Given** corpus `kit-dev` version 1 (12 briefs), **When** the baseline runs twice, **Then** both runs list 12 x
-   (seeds) attempts, every artifact sha256 is equal and real sends are 0.
+1. **Given** corpus `kit-dev` version 1 (12 briefs), **When** the baseline runs twice, **Then** both runs list 8 dev briefs x
+   3 seeds = 24 attempts, every artifact sha256 is equal and real sends are 0.
 2. **Given** a definition naming `kit-dev` version 9, **When** `kit plan` runs, **Then** it refuses with
    `evidence.kit.corpus_unknown` naming the id and version.
 3. **Given** a corpus file whose content does not match its recorded sha256, **When** it is loaded, **Then** it is
@@ -126,10 +126,10 @@ over runs on both versions; plan a tuning definition on the withheld split.
 
 **Acceptance Scenarios**:
 
-1. **Given** v1 (12 briefs) and v2 (14 briefs, 1 edited), **When** `kit corpus diff` runs, **Then** the change record
+1. **Given** v1 (12 briefs: 8 dev, 4 withheld) and v2 (14 briefs: 2 dev briefs added, 1 dev brief edited), **When** `kit corpus diff` runs, **Then** the change record
    lists 2 added and 1 edited brief by id with their sha256 values.
-2. **Given** runs on v1 and v2, **When** `kit report` runs, **Then** it shows two rows with denominators 12 and 14
-   and never a combined row.
+2. **Given** runs on v1 and v2, **When** `kit report` runs, **Then** it shows two groups whose denominators are each
+   run's planned units (8 x 3 = 24 and 10 x 3 = 30) and never a combined row.
 3. **Given** a definition with `purpose: tuning` that names the withheld split, **When** `kit plan` runs, **Then** it
    refuses (`evidence.kit.withheld_tuning`).
 4. **Given** an edited brief that keeps its id but not its content, **When** the corpus is loaded under the old
@@ -179,10 +179,11 @@ over runs on both versions; plan a tuning definition on the withheld split.
 - **FR-010**: `kit plan` MUST refuse a definition with `purpose: tuning` that references the `withheld` split.
 - **FR-011**: The promotion record MUST be readable by F19's lifecycle table by record id (the file name is the
   record's sha256); this feature writes no lifecycle state itself.
-- **FR-013**: `kit regress` diagnostics MUST follow the Clarifications definitions (melody-role notes crossing their
-  section end; drum-role onsets off the sixteenth grid in a section's first bar).
 - **FR-012**: All commands MUST be Qt-free, network-free, deterministic; tests use the dev corpus and planted
   operations only.
+
+- **FR-013**: `kit regress` diagnostics MUST follow the Clarifications definitions (melody-role notes crossing their
+  section end; drum-role onsets off the sixteenth grid in a section's first bar).
 
 ### Key Entities
 
@@ -202,8 +203,8 @@ over runs on both versions; plan a tuning definition on the withheld split.
   0 findings; 0 preference fields in the report.
 - **SC-003** (R8F37-AC04): the valid record validates; the too-broad claim, the score field and the uncited
   listening claim are refused (3 of 3).
-- **SC-004** (R8F37-AC05): the change record lists 2 added and 1 edited; the report has 2 rows (12, 14) and no
-  combined row; the withheld tuning definition is refused.
+- **SC-004** (R8F37-AC05): the change record lists 2 added and 1 edited; the report has 2 groups (24, 30 planned units)
+  and no combined row; the withheld tuning definition is refused.
 
 ## Assumptions
 
