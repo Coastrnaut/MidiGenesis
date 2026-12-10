@@ -117,7 +117,9 @@ path; each finding has a disposition.
 - **FR-001**: generators and orchestration MUST each become a named build unit inside the core library, with the same
   rules as MG-1029 (same flags, includes and definitions; core member order unchanged).
 - **FR-002**: The programs built from `src/` MUST be byte-equal before and after the unit split and the moves, with
-  the comparison method of MG-1029 (programs, member list, normalised compile commands).
+  the comparison method of MG-1029 (programs, member list, normalised compile commands); as in MG-1029, a program that differs only in
+  MSVC anonymous-namespace path tokens and the /Brepro hash fields that follow them, with 0 other differing bytes, counts
+  as equal, and each such difference is listed by cause in evidence/repro-compare-moves.txt.
 - **FR-003**: The cli targets (midigenesis, mg_studio_cli, midigenesis_studio_core) and mcp targets (mg_mcp,
   midigenesis_mcp) MUST keep their names, link libraries and source sets; only source paths change.
 - **FR-004**: The source clusters (2 or more files with one responsibility and no blocker) named in the move map MUST move into capability folders: generators `engines/`,
@@ -127,7 +129,9 @@ path; each finding has a disposition.
   `adherence_cli.cpp`, `version_cli.cpp`, `param_parse.*`, `option_table.h`) and `src/mcp/studio` stay where they are.
 - **FR-005**: A file MUST stay in place when it is named by a frozen or pinned record, a ledger registration path,
   product text (for example `src/evolution/lab.cpp` names `src/generators/catalog.cpp`), or is owned by a
-  concurrently running group not sequenced after MG-1030; each such file is listed with its blocker.
+  concurrently running group not sequenced after MG-1030; each such file is listed with its blocker. Pinned records include
+  research-owned reference documents whose source paths a CTest verifies (blocker kind `checked-doc`, MG-1029 FR-006)
+  and experiment inputs under `scripts/experiments/` (kind `experiment-input`).
 - **FR-006**: Public headers under `include/midigenesis/` MUST NOT move.
 - **FR-007**: Every active test, tool, CMake and CI reference to a moved path (literal path, glob or folder scan)
   MUST be updated in the same change.
@@ -155,7 +159,7 @@ path; each finding has a disposition.
 
 ### Measurable Outcomes
 
-- **SC-001**: 100% of programs built from `src/` compare equal before and after the moves.
+- **SC-001**: 100% of programs built from `src/` compare equal before and after the moves (equal as defined in FR-002: 0 differing bytes other than listed path-token and /Brepro causes).
 - **SC-002**: 0 stale references and 0 new dependency edges reported by the MG-1029 checks over the eight subsystems.
 - **SC-003**: Every source of the four subsystems is either in a capability folder or listed with a reason to stay
   (cluster not moved, legacy CLI, blocker).

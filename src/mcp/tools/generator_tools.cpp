@@ -26,6 +26,8 @@ using namespace music;
 
 constexpr int kToolVersion = 1;
 
+// The generator strategy registry (the process-wide gen::GeneratorRegistry::builtin() singleton); not the MCP
+// ToolRegistry the server dispatches through.
 const gen::GeneratorRegistry& registry() { return gen::GeneratorRegistry::builtin(); }
 
 Json strategyIdSchema() { return stringSchema(1, 64, "registered strategy id (see engines.search)", "^[a-z][a-z0-9_]{0,63}$"); }
@@ -208,6 +210,9 @@ ToolOutcome apply(const Json& a, ToolContext& ctx) {
         regen.from = static_cast<int>(a["from_bar"].asInt());
         regen.to = static_cast<int>(a["to_bar"].asInt());
     }
+    // adjust_track is op 0, so a locked track is refused there first: the message names adjust_track
+    // ("mgl.tx.locked_track: adjust_track: ..."); regenerate_phrase then refuses a locked section and keeps locked
+    // notes. The input candidate_id is the base candidate to start from; the result's candidate_id is the new one.
     tx.ops = {adjust, regen};
     auto c = ctx.workspace->createCandidate(a["session_id"].asString(), a["project_id"].asString(), tx, a["candidate_id"].asString(""));
     if (!c.ok()) return fail(c.error());

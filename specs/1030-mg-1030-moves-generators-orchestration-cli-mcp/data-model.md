@@ -1,6 +1,9 @@
 # Data model: MG-1030
 
-Formats of move-map, blockers, consumers and the allow list: MG-1029 data-model.md (unchanged).
+Formats of move-map, blockers, consumers and the allow list: MG-1029 data-model.md (unchanged). Blocker kinds include
+`checked-doc` (a research-owned reference document whose source paths a CTest verifies, MG-1029 FR-006) and
+`experiment-input` (a file under `scripts/experiments/` that names the source path). `evidence/stay-list.tsv`
+(`path	reason`) lists every source of the four subsystems left outside a capability folder (SC-003).
 
 ## Move map (planning; re-verified at implement)
 

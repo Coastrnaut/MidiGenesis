@@ -51,3 +51,7 @@ src/orchestration/task_dag.cpp	checked-doc	docs/lab/reference/guides/ai-composer
 # Not blockers (checked at implement): .autonomy/ledger.json features/notes and scope (history prose, no registration path);
 # tools/ledger/repath.cpp registration paths (none name a move-map file); scripts/experiments (critique_templates.json names
 # only the orchestration critique_check family, which is not in the map); product string literals (none; src/include hits are comments).
+src/orchestration/critique_check.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
+src/orchestration/critique_check_consistency.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
+src/orchestration/critique_check_guard.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)
+src/orchestration/critique_check_match.cpp	experiment-input	scripts/experiments/critique_templates.json:7 (names the src/orchestration/critique_check prefix; the critique/ cluster stays whole, Clarification Q5)

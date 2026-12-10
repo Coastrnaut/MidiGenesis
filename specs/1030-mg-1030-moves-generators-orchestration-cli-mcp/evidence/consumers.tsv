@@ -26,3 +26,4 @@ tools/evidence/entries/e36.cpp	14	src/cli/studio_toolsafety.cpp	consumer	updated
 docs/lab/reference/metrics/ranking.md	89	src/mcp/evolution_tools.cpp	research-doc	untouched (research-owned, no check reads it; follow-up for research: src/mcp/tools/evolution_tools.cpp)
 docs/lab/** (round6, eng-support, process, macos.md, paper, engineering rounds)	-	moved paths	history	untouched (historical records and plans; docs/lab/paper never edited)
 .autonomy/ledger.json	-	moved paths in features/notes and scope	history	untouched (ledger edited only through mg_ledger)
+docs/lab/engineering/rounds/round3/architecture/edit-paths.md	22,29,39	src/mcp/song_workspace_tools.cpp, src/orchestration/candidate_branch.cpp	consumer	updated (engineering-owned live inventory checked by governance.edit_paths against the tree, not hash-pinned; found by the T019 run, missed by the T006 search, which checked only docs/lab/reference for checked documents)
