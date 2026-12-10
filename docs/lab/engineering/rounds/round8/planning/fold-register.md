@@ -51,3 +51,35 @@ Owner decisions cited below were given in the PM session on 2026-12-09 and relay
 
 Not placed in Round 8: FB-030 (later round); FB-032 held until E65's result. RC1-visible metric value changes land
 only at X06, with a version bump where goldens change.
+
+## Golden pins (fixed specify inputs for G11)
+
+Agents verify each file's sha256 (committed LF bytes, read with `git show origin/research/paper:<path>`) before use
+and refuse a mismatch.
+
+| File (docs/lab/research-review-audit/) | sha256 | Commit |
+|---|---|---|
+| s6-golden-cases.md | 9fad50fa81aa470d30534d5d94f85d395de802cd299e9d40206251d6fb65ff6c | 41942816c |
+| mg1106-port-rules-goldens.md | 05bfa312270a296dc88a4346e2ab620cd011ffb73fd0c5e4f699e5805b1b492d | 3c4062bd6 |
+| mg1106-amendment-001.md (rulings F1, A1-A5; 6/8 case CT68: 11/12 expected, a tick-in-bar lookup gives 8/12) | 55cca955079bcbbaca42404dc5c0ee7e7bb1c3dc3bbd6218e1364d521ea4f08e | 4e2b21aff |
+
+Rulings in goldens-second-pass.md (2150399d7): a locked track with a changed program contributes no tuples to O
+(S-6 G12b); G22 is base B0, an empty lock set and output B0. The second pass agreed on all 66 sampled cases.
+
+## MG-1044 protocol clauses (declared context)
+
+Specify input for MG-1044, valid for either O13 design: `docs/lab/research-review-audit/s9-s11-protocol-clauses.md` at 297361a3a (sha256 a65e156ed4f0e3f373364ca4b69ee4ded1dc7eeb36087e407b88abc4702b8d7c), clauses S9-12a and S9-12b and
+the mechanism table S9-5. New mechanisms M7 (declared context, locked; native C and paid D) and M8 (offline unlocked
+whole-song; native A); native B maps to M5 as E0. Pre-dispatch record fields on every arm: `route`,
+`context_sha256`, `regen_scope_sha256`; brief manifest adds `declared_context_sha256`, `scope_sha256`,
+`whole_song_scope_sha256`. Failure codes route_mismatch, context_mismatch, context_empty, context_given,
+pair_differs, scope_not_whole; one passing and one failing planted record per mechanism.
+
+## Documentation count scope (owner decision)
+
+Owner, PM session 2026-12-09, verbatim: "Also count tool READMEs". The docs target is a hard cap of 39 counted
+documents; it replaces the plan's "12-14 total". Counted: docs/, root and legal files, and the 43 test, script and
+example READMEs, which are folded into ONE engineering testing volume (target about 32 engineering documents; research
+keeps 17). Excluded: specs/ (to 0 on main per plan), test fixtures and tool config (.claude, .specify). Research's
+count: `docs/lab/research-review-audit/doc-count-40.md` at 77123960a (sha256 69886796945b78a3a66689bb04f1c7c38e116e0409c09d27c973f58ae3315824). Applies to MG-1053 (count check: 39 passes, 40 fails, README scope included),
+MG-1099 and MG-1100 (F43); the plan entries take this text in the next amendment window.
