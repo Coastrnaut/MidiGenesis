@@ -1,0 +1,94 @@
+# T1b protocol: bench tool-iteration limit 6 vs 12 on the frozen build (exploratory, not evidence)
+
+Frozen by research on 2026-12-10, before any send.
+
+- **Owner's words** (relayed verbatim by the PM, PM session, Thu Dec 10): "Yes, run T1b", with the cap "$120" (engineering share, inside the 800).
+- **Basis:**
+  - design: t1-report.md, Follow-up (2d3384181);
+  - design check: rulings-2026-12-10.md §4b (886e186f3);
+  - backlog item: chore/r8-living-backlog 3401c7d67.
+- **Label:** "MIDI lane exploratory study T1b, engineering share; not evidence".
+
+## 1. Question
+
+Does raising the bench's validator tool loop from 6 to 12 iterations remove the binding limit seen in T1 (5 of 60 cells at `tool.loop_limit`) without lowering acceptance or raising the cost per accepted plan by more than a quarter?
+
+## 2. Binary, wrapper and share
+
+- **Binary.** The frozen 3190b5597 bin-root (manifest cddd8b152), re-hashed 46/46 before each line.
+- **Wrapper.** mw5.2, sha256 recorded below before the first send. It accepts:
+  - `--arms claude-tools` only;
+  - `--tool-iterations` exactly 6 or 12;
+  - `--seeds` exactly 4 or 5;
+  - `--effort` exactly medium, or high on lines L5-L6 only;
+  - `--repairs` exactly 1, `--prompts` exactly 30, `--a4` exactly no;
+  - `--share` exactly engineering.
+
+  It refuses anything else with exit 97.
+- **Bench default.** `--tool-iterations` defaults to 6 (real_validation.cpp:2262), and the valid range is 1..32 (comparative_benchmark.cpp:421).
+
+## 3. Lines, in this order
+
+Every line: `bench --provider claude --model claude-opus-5-5 --share engineering --cap C --timeout 600 --repo W --arms claude-tools --prompts 30 --repairs 1 --a4 no --effort E --seeds s --tool-iterations k --checkpoint <fresh> --keep-copy <T1b>/songs --out <T1b>/L<n>`
+
+| Line | Effort | Seed | Iterations |
+|---|---|---|---|
+| L1 | medium | 4 | 6 |
+| L2 | medium | 4 | 12 |
+| L3 | medium | 5 | 12 |
+| L4 | medium | 5 | 6 |
+| L5 | high | 4 | 6 |
+| L6 | high | 4 | 12 |
+
+- The order is fixed and alternates by seed half, so neither limit always runs first.
+- Cell order within a line is the binary's own.
+- Frozen MIDI batches may run between lines, never inside a line. One paid run at a time.
+
+## 4. Spending
+
+- **Study cap: 120.00 USD** charged to the engineering share over L1-L6, measured from the share's spent value before L1.
+- **Per-line cap.** C = S + min(W, 120.00 - study spend so far), where S is the share's spent value read just before the line and W is that line's `--dry-run yes` worst case. Both are logged.
+- **Stopping at the cap.** A line stopped by its cap ends the study: the remaining lines are not run, and the cut is reported.
+- **Other rules.** The standing per-line credit gate and the automatic key-switch rule apply as on every paid line. The 6.00 USD per-cell tail alarm stays.
+
+## 5. Unit, outcome and estimand
+
+- **Pair.** (prompt, seed, effort) with a cell in both the @6 line and the @12 line: 60 medium pairs (L1-L4) and 30 high pairs (L5-L6).
+- **Accepted** means the bench cell's `status == "ok"` (A1 of midi-lane-studies-protocol.md). The integer `accepted` field is a refinement count and is not used.
+- **Primary estimand (medium).** The paired difference in acceptance, @12 minus @6, over complete medium pairs, with a 90% two-sided paired Newcombe hybrid score interval (Newcombe 1998, method 10).
+- **High replicate.** The same estimand over the 30 high pairs. It is reported beside the primary one and is not a decision rule (see 6).
+- **Secondary outcomes:**
+  - `tool.loop_limit` cells per line;
+  - requests, repairs and tool calls per cell;
+  - USD per accepted cell per limit (charged USD of the limit's lines / its accepted cells);
+  - the failure codes of failed cells, by count.
+
+## 6. Decision rules (medium pairs; frozen)
+
+- **(a) Limit no longer binding:** at most 3 of the 60 medium @12 cells end in `tool.loop_limit`. If fewer than 60 ran, the threshold is 5% of those run.
+- **(b) Not worse:** the @12 minus @6 point estimate is >= 0 and the 90% lower bound is > -0.05.
+- **(c) Cost:** USD per accepted plan at 12 is <= 1.25 x that at 6, over the medium lines.
+- **All three hold:** "12 supports a default change". If the high replicate's point estimate is < 0, the report adds: "not supported at high effort", and the default stays 6.
+- **(a) fails:** "12 still binding".
+- **(a) holds and (b) or (c) fails:** "no gain per USD shown at 12".
+- **The 9 rule.** 9 is not run in T1b. If 12 fails only (c), the report says "12 not cost-effective; 9 untested". A default of 9 would need its own frozen study.
+
+## 7. Exclusions and stops
+
+- **Provider-refused cells.** Pairs with a provider-refused cell are excluded from the primary analysis and listed. A sensitivity analysis counts the refused cell as not accepted.
+- **Return codes.** Any rc other than 0 stops the study, except a pre-ruled key-switch cause or a cap stop under 4. Nothing is resent. A resume on the same checkpoint follows the standing key rule.
+- **Cut study.** If the study is cut, the complete pairs are analysed and the cut is reported with the number of pairs per effort.
+- **Time stop.** Sat 2026-12-12 22:30 EST: no line starts after it.
+
+## 8. Records and analysis
+
+- **Kept outputs.** cells.jsonl, result.json, checkpoint and kept plans per line in MidiGenesis-out under midi/T1b/, with sha256.
+- **Analysis.** Research analyses process fields only: arm, prompt, seed, status, error, repairs, requests, tool_calls and usd. The interval is computed by research's script, as in T1.
+
+## 9. Before the first send
+
+- mw5.2 sha256: (filled in by research from the lead's message, by amendment below).
+- The lead's deviation entry with the owner's words.
+- The dry-run W of L1, logged.
+
+## 10. Amendments
