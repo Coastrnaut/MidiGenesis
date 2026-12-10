@@ -25,6 +25,12 @@ on:
       - '*.md'
       - '.autonomy/**'
   workflow_dispatch:
+    inputs:
+      repro:
+        # MG-1012: manual byte-reproducibility check (job repro-release); off unless chosen, so no push runs it.
+        description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
+        type: boolean
+        default: false
   # Debug-nightly variant (NOT active; owner decision pending): see docs/lab/engineering/process/ci-debug-nightly-proposal.md.
 permissions:
   contents: read
@@ -463,3 +469,82 @@ jobs:
         if: always()
         shell: pwsh
         run: sccache --show-stats
+
+  # MG-1012 (Round 8 F27-B, FB-013): byte reproducibility of the Release folder. Manual only (workflow_dispatch with
+  # repro = true); never on push or pull request. Two clean builds of the same commit in two checkout folders of
+  # different length, with no compiler cache and the opt-in MIDIGENESIS_REPRODUCIBLE_PATHS. Each Release folder gets a
+  # manifest (cmake/repro_manifest.cmake: every file except build by-products, with its SHA-256, size and the Qt version
+  # string); the two manifests must be byte-equal. The scan of both folders for both checkout roots is information only:
+  # it says where a difference comes from, the compare decides.
+  repro-release:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.repro }}
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: a
+      - uses: actions/checkout@v4
+        with:
+          path: repro-second-checkout-b
+      - name: Install Qt 6.8 (MSVC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: MSVC developer environment (Ninja needs vcvars64)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+          }
+      - name: Python 3.12 for configure (preinstalled on the runner)
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python" -Directory | Where-Object Name -like '3.12.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $py) { throw "no preinstalled Python 3.12 under $env:RUNNER_TOOL_CACHE\Python" }
+          "MG_PYTHON3=$((Join-Path (Join-Path $py.FullName 'x64') 'python.exe') -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Build Release in both folders (no compiler cache, reproducible paths)
+        shell: pwsh
+        run: |
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            Push-Location $d
+            cmake --preset windows-msvc-ci-ninja -DMIDIGENESIS_SCCACHE=OFF -DMIDIGENESIS_REPRODUCIBLE_PATHS=ON "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cmake --build --preset windows-msvc-ci-ninja-release -j 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Pop-Location
+          }
+      - name: Manifests of both Release folders
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force repro | Out-Null
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" -P a/cmake/repro_manifest.cmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Where the checkout roots occur in the binaries (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $roots = "$env:GITHUB_WORKSPACE\a|$env:GITHUB_WORKSPACE\repro-second-checkout-b"
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            cmake "-DMODE=scan" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DROOTS=$roots" -P a/cmake/repro_manifest.cmake 2>&1 | Tee-Object -Append repro/scan.txt
+          }
+          exit 0
+      - name: Compare the two manifests (decides this job)
+        shell: pwsh
+        run: |
+          cmake "-DMODE=compare" "-DA=repro/manifest-a.txt" "-DB=repro/manifest-repro-second-checkout-b.txt" -P a/cmake/repro_manifest.cmake 2>&1 | Tee-Object repro/compare.txt
+          exit $LASTEXITCODE
+      - name: Upload the manifests, scan and compare report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-release
+          path: repro/
+          retention-days: 30
