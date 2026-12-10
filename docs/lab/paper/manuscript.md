@@ -353,7 +353,10 @@ fixed weighted sum with a weight profile chosen by the genre preset; the profile
 developers' preferences and are not fitted to listeners. The analyzer reads only the first lead track, and
 theme recurrence is unknown (not measured) for MGL songs, because their themes are not tagged as motifs. Metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
 2025), so we treat every metric as a diagnostic, not a quality measure. The pitch measures assume twelve-tone equal
-temperament, major or minor functional tonality, chord labels and a regular metre.
+temperament, major or minor functional tonality, chord labels and a regular metre. Except the audio descriptors of
+the built-in preview render, metrics read notated values (ticks, MIDI note numbers, velocities), not sound. No metric
+is declared invariant to a change of instrument, and metrics that take the melody from the lead track read track
+roles, which an imported MIDI file infers from its program numbers.
 
 ### 3.8 Reproduction and export (implemented, tested-repo, tested-X1)
 
@@ -654,15 +657,18 @@ most 0.05, and known groups if at least 70% fall after the shuffle with Holm-cor
 
 Five of five testable pitch metrics passed, but leap recovery and phrase development failed the same test in the
 earlier study, for unknown reasons. Our plan misassigned two metrics: interval entropy rises under shuffle, as an entropy should, and
-accent alignment is a rhythm metric. Accent alignment also failed velocity invariance, where it had passed in the earlier study.
+accent alignment is a rhythm metric. Accent alignment also failed velocity invariance, where it had passed in the earlier study. Its formula, the on-beat
+minus off-beat mean velocity divided by 64, scales with velocity, so a ×0.82 change exceeds the 0.05 tolerance
+whenever that gap exceeds about 18 velocity steps; how many of the 24 pieces had such a gap was not recorded.
 Two limits weaken every row: the base was analysed from the original file and each perturbation from a re-serialised
-one, with no identity control, so perturbation and serialisation effects are confounded (the velocity failure could
-partly be a serialisation effect); and the material is narrow and comes from the system itself (Section 8.1). Each row is a sensitivity screen (one full shuffle, a fixed 0.05 tolerance), not an equivalence test.
+one, with no identity control, so perturbation and serialisation effects are confounded (the velocity failure is
+expected from the formula for such pieces, and a serialisation effect may add to it); and the material is narrow and comes from the system itself (Section 8.1). Each row is a sensitivity screen (one full shuffle, a fixed 0.05 tolerance), not an equivalence test.
 These are construct checks, not quality measures.
 
 ### 5.7 X7: Pareto vs a single score
 
-For each brief, 10 generations (seeds 1-10) were scored on five objectives. A mean 0.68 of non-dominated candidates lay
+For each brief, 10 generations (seeds 1-10) were scored on five objectives (chord-tone ratio, motif
+recurrence, groove consistency, role separation and the negative of register collisions; each a ratio from 0 to 1). A mean 0.68 of non-dominated candidates lay
 outside the composite score's top 3 (bootstrap 95% 0.64-0.71). *Post hoc*, a ranking that is random with respect to
 dominance gives 0.70 in expectation (permutation 95% 0.66-0.74), with a floor of 0.59, so the endpoint cannot tell the
 composite from a random ranking. The composite agreed only moderately with 200 random weightings of the five objectives
@@ -1095,7 +1101,9 @@ and Lerch 2020; Lerch et al. 2025), none validated against listeners, and our pl
 system's metrics were tested on the system's own output with no outside reference group (a random-pitch floor, or
 plans by other authors), so each X6 pass licenses only a narrow reading; for example, chord-tone ratio falls when
 on-beat notes lose the chord membership the engines place. X8's recorded plans are outside material, but X8 ran no
-metric on them. X2 and X8 scored declared metadata, not attributes realised in the notes.
+metric on them. X2 and X8 scored declared metadata, not attributes realised in the notes. Several metrics also read the plan
+rather than the notes: chord-tone ratio, cadence strength and final resolution read the chord map the engines wrote,
+and the energy fit reads the planned section energy, so they measure agreement with the plan.
 
 **Internal validity.** X2's ceiling is a design artefact; the post hoc analyses were added after a review had seen the
 results and correct interpretations rather than add claims. X4's cases are enumerated and sequential, so no refusal
@@ -1161,7 +1169,9 @@ Beyond the threats above (full list of the earlier limitations in technical repo
    and X6. Every metric check so far used
    the system's own outputs only, with no outside reference material. Our MIDI export does not write the chord
    map, motif records, planned section energy and tension, or track roles (Section 3.8), so metrics that read them
-   lose or change their input after export and re-import. No metric has listener evidence; no listening study was run.
+   lose or change their input after export and re-import. After re-import every section has the default planned
+   energy, so the energy-fit metric returns a known middle value (0.5) instead of unknown, and the composite counts it;
+   metrics that read the chord map return unknown, and the composite is then a weighted mean over fewer metrics. No metric has listener evidence; no listening study was run.
 17. **The X8 inputs are lost.** The raw MG-286 record, from which X8's plans came, was found missing on 2026-12-07.
    X8's committed counts stand as recorded but cannot be recomputed. The repair-turn split (48, 77, 58), the
    tool-call counts, the 125 (48 + 77) accepted within the product's one-turn limit and the reasons for the 37
@@ -1247,8 +1257,8 @@ paid pilot, to be spent only after budget activation (O17). The owner approved a
 set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
 also wrote the request templates. That agent is of the same model family as the model under test, so briefs and answers
-may share wording habits; the direction of any effect is unknown. The same session wrote this report and knows the
-planned Round 8 changes, and will write the briefs knowing both; the direction of that bias is unknown. Before the freeze the briefs will be checked for overlap with RC1's tuning prompts, the
+may share wording habits, and it wrote this report, knows the planned Round 8 changes and will write the briefs
+knowing both; the direction of either effect is unknown. Before the freeze the briefs will be checked for overlap with RC1's tuning prompts, the
 product's prompt kit and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs
 of record allow it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any
 case before it reads any A5 output and before the first paid pilot call; the report gives the freeze date against A5.
@@ -1257,7 +1267,10 @@ principle have reworded briefs to change the order or which briefs fall inside n
 compares engine-only (no model) basic regeneration (B) with the same generator given declared context (C), at 0 USD; its
 endpoint is chosen after A5, a free nine-brief engine-only pilot. F2 (CS-1 with CS-2) is the paid family: scoped
 regeneration under locks (S) against whole-song regeneration (W) and against the same scoped request without locks
-(S-nolock), on the note edits needed to reach an acceptable export (E). Each contrast is reported as a paired difference
+(S-nolock), on the note edits needed to reach an acceptable export (E). E counts note insertions and deletions, a
+changed note counting two. It is a fixed repair price, not a model of an editor's effort. P and E compare exact note
+tuples (track, pitch, onset, duration, velocity), so a one-step velocity change counts, while tempo, controller and
+chord-symbol changes are not seen. Each contrast is reported as a paired difference
 with a 95% interval, led by the difference in the share of acceptable exports; p values are descriptive, with no
 multiplicity family. A paid planner arm D for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and
 D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then gives "Release": under it no paid
