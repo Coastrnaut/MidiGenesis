@@ -1636,10 +1636,12 @@ as labelled sensitivity rows beside the funding triggers. They never change a tr
 between RC1 arms, effect size, p value or sign of an effect is read. RC1 had no matched W or S-nolock arm. The study
 reports intervals, not tests. Under the protocol's assumptions (not data; the true values are unknown), at n = 100 the
 95% interval for the difference in the share of acceptable exports would be about 0.09 to 0.25 wide in all (about plus
-or minus 0.05 to 0.13), depending on how often the arms differ. A modest share of refused scoped plans can move the H2
+or minus 0.05 to 0.13), depending on how often the arms differ (discordance D of about 0.07 to 0.43; normal half-width
+1.96 sqrt(D/n), which tracks the Newcombe method 10 mean half-width within about 0.006: research grid in
+agents-1210b/b85r6/part-7-8.md section 8.2 and agents-1210b/b98/part-2-stats.md). A modest share of refused scoped plans can move the H2
 estimate to zero or past it. An interval that includes zero will be reported as compatible with no difference and with
 differences up to its ends, never as equivalence. The free F1 contrast is limited by how few briefs differ between arms,
-not by money: at n = 100 its interval would be about 0.05 to 0.14 wide under the same assumptions. RC1 data are never a
+not by money: at n = 100 its interval would be about 0.05 to 0.14 wide under the same assumptions (D of about 0.02 to 0.13, same formula). RC1 data are never a
 test set for the 400 USD study (Section 9, item 20). The same holds for the later exploratory studies of Section 6.4:
 they inform feasibility and mechanics only, and the study uses fresh briefs and seeds.
 
