@@ -33,4 +33,4 @@
 
 - Product-facing names (CLI commands `midigenesis recipes status`, `mg_evidence kit recipe-decide`, `kit recipe-callers`, document schemas, refusal codes)
   are constitution- or contract-level names, not implementation details (CLAUDE.md Spec Kit note).
-- Validation pass 1: all items pass; one ambiguity (the generator version a stale check compares against) is left to `/speckit-clarify`.
+- Validation pass 1: all items pass; one ambiguity (the generator version a stale check compares against) was resolved in `/speckit-clarify` (strategy versions).

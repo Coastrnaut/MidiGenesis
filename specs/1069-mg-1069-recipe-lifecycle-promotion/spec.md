@@ -15,6 +15,29 @@ document and `mg.recipe.compose/1` manifest) and MG-1044 (kit attempt records, `
 folder layout). Plan scope: role-specific promotion, evidence grade, retirement with external callers, version-change
 pairs, a separate lifecycle table, promotion writes through the kit.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: What makes recorded evidence stale besides a changed recipe document? → A: A change in the versions of the
+  strategies the recipe uses (each role's `strategy@version` as recorded in the decision). The product build version
+  alone does not make evidence stale; it is recorded for reference only.
+- Q: Where does the lifecycle table live, and what does a reader see without one? → A: The kit commands take the table
+  path explicitly (`--table FILE`); no table ships with the product. `recipes status` without `--table` reports every
+  built-in recipe as "no decision".
+- Q: What is an approved migration for retirement, given the built-in catalog is code? → A: A migration approval file
+  (`mg.recipe.migration/1`: from `id@version`, to `id@version`, non-empty reason, reviewer, date) cited by the retire
+  decision. Because retirement never removes the document, a retired version still resolves directly; the approval
+  tells callers where to move.
+- Q: Which status changes are allowed? → A: `candidate`, `promote` and `demote` decisions apply from any status except
+  `retired`; `retired` is final for that (recipe, version, use case) in this feature (a returning recipe gets a new
+  version). A decision that would not change anything (same status, grade and evidence hash) is still recorded.
+- Q: Who and when is recorded, and from where? → A: Every decision takes `--reviewer` (a simple id, 1..48 of
+  `[a-z0-9_.-]`) and `--date YYYY-MM-DD` as inputs; neither is read from the machine (user name or clock), so records
+  stay deterministic and carry no machine identity.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the catalog and research reviewers who decide which recipe versions are offered as defaults for which
@@ -151,7 +174,8 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
 - **FR-001 Separate lifecycle table**: Lifecycle state lives in one table document (`mg.recipe.lifecycle/1`), separate
   from recipe documents and from the built-in catalog; no recipe document gains a status, grade or score member. The
   table holds one entry per (recipe id, version, use case) with: roles (non-empty subset of the recipe's roles),
-  status, grade, the recipe document sha256 and generator version the evidence was recorded against, and the latest
+  status, grade, the recipe document sha256 and each role's `strategy@version` the evidence was recorded against, the
+  generator build version (reference only), and the latest
   decision record's file name and sha256. Its members are closed; entries are sorted by recipe id, version, use case.
 - **FR-002 Status set**: The closed status set is `candidate`, `promoted`, `demoted`, `retired`. A version with no
   entry for a use case has status "no decision". A reader also derives `stale` (FR-006) at read time; `stale` is never
@@ -173,9 +197,10 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   evidence for a recipe version is the set of indexed `mg.recipe.compose/1` manifests naming it, each with its indexed
   MIDI file (manifest `midi.sha256` equals the indexed sha256).
 - **FR-006 Staleness**: An entry is `stale` when its recorded recipe document sha256 differs from the current
-  document's sha256 for the same id and version, or when its recorded generator version differs from the version
-  being checked against. A promotion whose evidence manifests name another document hash or generator version is
-  refused (`recipe.lifecycle.stale_evidence`).
+  document's sha256 for the same id and version, or when any recorded role `strategy@version` differs from the
+  current strategy version. A promotion whose evidence manifests name another document hash, another recipe version
+  or another strategy version is refused (`recipe.lifecycle.stale_evidence`). The generator build version is recorded
+  for reference and does not by itself make evidence stale.
 - **FR-007 Version discipline**: A decision for an id and version whose current document hash differs from the hash
   in its existing entry is refused (`recipe.lifecycle.version_unchanged`); a changed recipe must carry a new version.
 - **FR-008 Technical checks**: For each evidence song: the MIDI file re-reads; it has one note track per recipe role
@@ -184,7 +209,8 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   demotes it (FR-011).
 - **FR-009 Retirement**: Retiring a version requires (a) a caller map produced by the caller audit for that version
   (FR-012) and (b) when the map lists any caller, an approved migration from the version to a replacement recipe
-  version (a migration entry with a non-empty reason and an approval naming the reviewer and date) and a regression
+  version (a migration approval file `mg.recipe.migration/1` with from and to `id@version`, a non-empty reason, the
+  reviewer and the date) and a regression
   map: a paired comparison of the old and the replacement versions on the same seeds (FR-010). Missing parts refuse
   with `recipe.lifecycle.callers_unmigrated` or `recipe.lifecycle.unpaired`. A retired entry keeps its recipe document
   in the catalog and stays resolvable (directly or through the migration).
@@ -199,6 +225,9 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   projects, at most 10000 files, each at most 8 MiB) and lists each file that references the recipe id and version
   (a manifest's `recipe` object, or a project's `recipe` metadata `id@version`), with its relative path and sha256, in
   path order. It writes the caller map (`mg.recipe.callers/1`) and changes nothing else.
+- **FR-018 Transitions and identity**: `candidate`, `promote` and `demote` apply from any status except `retired`,
+  which is final for its (recipe, version, use case). Each decision takes the reviewer (1..48 of `[a-z0-9_.-]`) and the
+  date (`YYYY-MM-DD`) as inputs; a decision on a retired entry is refused (`recipe.lifecycle.retired`).
 - **FR-013 No deletion**: No decision removes a table entry, a decision record or a recipe document; a request to do
   so is refused (`recipe.lifecycle.no_delete`).
 - **FR-014 Decision record**: Each accepted decision writes one decision record (`mg.recipe.decision/1`, refused if
@@ -208,7 +237,8 @@ pair; a run where the seeds differ or one side is missing is refused; a weak res
   migration when present, the reviewer and the decision date. The table is then replaced atomically; a failure after
   the record is written leaves the previous table unchanged and reports the orphan record path.
 - **FR-015 Read-only status for the product**: The product reads the table without changing it: `midigenesis recipes
-  status [--table FILE] [--use-case ID] [--json]` lists each entry with its status (or `stale`), grade and label;
+  status [--table FILE] [--use-case ID] [--json]` lists each entry with its status (or `stale`), grade and label
+  (without `--table`, every built-in recipe reads "no decision"; no table ships with the product);
   `recipes list` is unchanged. Decisions and the caller audit are kit commands (`mg_evidence kit recipe-decide`,
   `mg_evidence kit recipe-callers`), so the product never writes the lifecycle.
 - **FR-016 Offline and deterministic**: No command here calls a provider or opens a connection; the same inputs give
