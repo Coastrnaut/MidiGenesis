@@ -141,3 +141,18 @@ All steps are $0 unless marked, exploratory unless already registered, run only 
 13. **Renderer-independent checks:** symbolic and event-level only; acoustic checks stay product QA (OPP-21).
 
 **Paid work:** none in this order. The 400 USD rev-c study stays separate (O19/O20).
+
+## 6. Addendum: the owner's answers (all A)
+
+Owner, verbatim via the PM session, 23:15 EST 2026-12-09: "All recommended (A x10)". Recorded in steer.md 12.4 at round8/integ b5af6d19b. Research's input now assumes all-A. These are planning choices only, and no spend is authorized.
+
+- **Q9 = A.** It replaces research's C.
+  - It is compatible with section 3: T1 covers the tool-use pilot, so a ≤20 USD feasibility proposal would be for something else, if needed.
+  - Such a proposal would come only after T1/T2 and the offline findings report, as its own dated decision.
+  - It would not use the 400 USD study's briefs.
+- **Q7 = A.** It replaces research's B. Rights feasibility only, after X06, with ReaSynth for QA. No research objection: research makes no audio claim either way.
+- **Q8 = A.**
+  - **Order:** R-A plus W first, then N1/N3/N5, then the other RPs, matching section 5.
+  - **Listening wording:** O19/O20, listening-key handling and literature scope are settled with research before the 400 USD study. So the O20 point in section 2, item 5 is handled there and is no longer a wording change for 12.6. Research still asks that "no listening study" be read as "no participant study".
+- **Q5 = A.** As in section 4.
+- **Unchanged by the owner's answers:** sections 1 and 2 (row verdicts and errors) and the T1/T2 points on rows 27, 31 and 38.
