@@ -1,8 +1,11 @@
 # 400 USD study: where the withheld briefs come from, with near-zero human hours
 
-Date: 2026-12-09 (EST). Author: research lead. Status: options paper for the owner, through the PM. It registers
-nothing, allocates no MG id, spends nothing and downloads nothing. No run output, RC1 figure or study outcome was
-read. out/, the holdout, its backup and MidiGenesis-out were not opened or searched. No sealed file is edited here.
+Date: 2026-12-09 (EST). Rev 2026-12-09b (answers the red team
+[study400-brief-source-options-redteam.md](study400-brief-source-options-redteam.md): 2 blockers, 7 majors, 12
+minors; change log and disposition table at the end). Author: research lead. Status: options paper for the owner,
+through the PM. It registers nothing, allocates no MG id, spends nothing and downloads nothing. No run output, RC1
+figure or study outcome was read. No randomness beacon was contacted. out/, the holdout, its backup and
+MidiGenesis-out were not opened or searched. No sealed file is edited here.
 
 Why this exists. The owner rejected the hand-written brief design (volunteer authors plus a custodian, about 50-70
 author hours and about 10 custodian hours). Owner, relayed verbatim by the PM: "this is ridculous find a different
@@ -10,14 +13,15 @@ experiment or something that doent reuire 70 hours of volunteer work". The owner
 O02 "One request, as S (Recommended)"; O11 "Equal thirds, adjustable (Recommended)"; O10 "Custodian, with conditions
 (Recommended)", held until this design exists.
 
-Sources read: [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) (REV-14) sections 2-9, 13, 14,
-16, 17; [study400-funding-triggers.md](study400-funding-triggers.md) (sealed rule, aa9786350) and amendments
+Sources read: [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) (REV-14) sections 2-9, 13-17;
+[study400-funding-triggers.md](study400-funding-triggers.md) (sealed rule, aa9786350, "SEALED") and amendments
 [001](study400-funding-triggers-amendment-001.md), [002](study400-funding-triggers-amendment-002.md),
 [003](study400-funding-triggers-amendment-003.md), [004](study400-funding-triggers-amendment-004.md);
 [r14-brief-authoring.md](r14-brief-authoring.md) (the kit); [r14-audit-rules.md](r14-audit-rules.md) rev 2026-12-09b;
 [r14-corpus-licences.md](r14-corpus-licences.md); [r14-corpus-procedure.md](r14-corpus-procedure.md);
-[../paper/candidate-studies.md](../paper/candidate-studies.md); [h2-h3-power-check.md](h2-h3-power-check.md);
-[study400-owner-packet-1.md](study400-owner-packet-1.md).
+[design-gap-routes.md](design-gap-routes.md) (request templates T_S, T_D, T_W and the S-nolock clause);
+[study400-readiness.md](study400-readiness.md); [../paper/candidate-studies.md](../paper/candidate-studies.md)
+("CAND"); [h2-h3-power-check.md](h2-h3-power-check.md); [study400-owner-packet-1.md](study400-owner-packet-1.md).
 
 One correction to the brief this paper answers: the sealed rule counts sealed briefs in **T5** ("N_sealed is at least
 130"; cap n <= N_sealed / 1.3), not T4. T4 is the lock-refusal trigger and reads pilot cells only.
@@ -26,32 +30,38 @@ One correction to the brief this paper answers: the sealed rule counts sealed br
 
 | Option | Human hours | New engineering | Main validity cost | Verdict |
 |---|---|---|---|---|
-| (a) Procedurally generated briefs from a committed generator and a public random value | Owner about 0.5 h. No volunteers, no custodian | One Round 8 tooling id (generator) | Requests are templated, not written by users; plans come from templates; the template space is known to whoever writes it | **Recommended** |
-| (b) Corpus-based briefs (OpenEWLD, Mutopia) | Owner about 0.5 h, plus a new licence decision | Generator plus a MusicXML/LilyPond-to-MGL converter (two ids) | Breaks the project rule against copied music; genre skew; the model may know these tunes, which bears on W more than S; licence approval covers fingerprints only | Not recommended |
+| (a) Briefs generated from a committed grammar and a public random value | Owner about 0.5 h. No volunteers, no brief custodian; one listening-key holder | One Round 8 id (generator plus offline beacon check), about 16-30 h | Requests and plans are templated; the arm-bias direction of templates is unknown; research wrote the grammar and the request templates, so the briefs are no longer written outside research | **Recommended** |
+| (b) Corpus-based briefs (OpenEWLD, Mutopia) | Owner about 0.5 h, plus a new licence decision and an owner exception | Generator plus a MusicXML/LilyPond-to-MGL converter (two ids) | Most genre labels cannot be filled; the model may know these tunes, which bears on W more than S; a new licence use | Not recommended |
 | (c) Existing dev and tuning prompts plus generated variants | 0 | Variant generator (one id) | Engineering tuned on these prompts; breaks the owner's binding "fresh briefs" decision; results hold only for the tuning set | Not recommended |
-| (d) (a) plus local Qwen paraphrase of each request | As (a) | As (a), plus a paraphrase step and a meaning check | More natural wording, but the brief set can no longer be re-derived byte for byte by others; an LLM wording style replaces a template style | Possible variant of (a); not recommended now |
+| (d) (a) plus local Qwen paraphrase of each request | As (a) | As (a), plus a paraphrase step and a meaning check | More natural wording, but others can no longer re-derive the set byte for byte; one LLM's wording style replaces a template style | Possible variant of (a); not recommended now |
 
-Recommendation: **(a)**, with the random value read once by the owner from a drand round named in advance
-(section 6), the generator and grammar committed by hash before the freeze point of section 7, and amendment 005
-(section 9) sealed **before A5 starts**.
+Recommendation: **(a)**. Amendment 005 (section 9) is sealed **before A5 starts**, in one commit with the grammar
+hash, the generator specification hash and the request-template hash (section 7). The random value is a drand round
+published **after the decision moment**, named by a sealed formula and checked offline by a tool (section 6). Before
+the decision, T5 reads a yield test at a dev seed fixed by rule; after the value, n can only be cut (section 9,
+items 2 and 3).
 
 ## 1. What every option keeps
 
 These do not depend on the brief source:
 - **Hypotheses.** H2 (W vs S on E) and H3 (S-nolock vs S on E), Holm m = 2 (O01). H1 on P stays a tested secondary.
-- **n.** Still set by T1 at the decision moment: 100-150 when F2 is funded, otherwise Release. T5's cap still applies.
+- **n.** Still set by T1 at the decision moment: 100-150 when F2 is funded, otherwise Release. Under (a), a
+  narrowing-only cut after the value is known can lower n or release F2 (section 9 item 3). It never raises n.
 - **Power.** The figures in h2-h3-power-check.md rest on assumed discordance values, not on the brief source. They
-  carry over as assumptions. Nothing here changes them or predicts which case holds.
-- **Scoring.** E, P, D_lock, the closed scope-check list, the no-output rule, the oracles and the inclusion rules of
-  REV-14 section 6 (rules 1-4) are unchanged.
+  carry over as assumptions. Nothing here changes them or predicts which case holds. Section 2.3 notes that
+  templates may change the true discordance in either direction.
+- **Scoring.** E, P, D_lock, the closed scope-check list (six check kinds, REV-14 section 4.2), the no-output rule,
+  the oracles and the inclusion rules of REV-14 section 6 are unchanged. Rule 5 changes only if the holdout check is
+  kept (Question 3).
 - **O02 and O11.** W is one request, as S. Scope kinds are track, section and region in equal thirds, adjustable
   (the 2/5, 2/5, 1/5 shift if A5 picks the continuity measure). A generator applies either split exactly.
 - **The base song was always engine-made.** In the hand-written design the author wrote an MGL plan and the frozen
   engine realised the notes at the brief's seed (REV-14 section 2, kit 1.5). So "the product's engine makes the base
   notes" is not a new cost. What is new in (a) is that the **plan** (form, harmony, tracks, engines) also comes from
   a template, not a person.
-- **Pilots.** A5 stays as planned: nine research-written dev briefs, native, 0 USD. The paid pilot stays 10 dev briefs
-  (amendment 002).
+- **Pilots.** A5 stays as planned: nine research-written dev briefs, written by hand (the generator does not exist
+  before A5), native, 0 USD. The paid pilot stays 10 dev briefs (amendment 002); under (a) they come from the
+  generator at a dev seed fixed by rule (section 2.4).
 
 ## 2. Option (a): procedurally generated briefs
 
@@ -59,36 +69,72 @@ These do not depend on the brief source:
 
 1. Research writes a **grammar file**: the 16 genre labels (audit rules 4.1), form templates per genre, track sets
    (3-6 tracks, roles, GM programs, registers, engines), key and tempo ranges, the three scope kinds, the rules that
-   pick 2-4 scope checks from the closed list with parameters that fail on the base by construction, and the
-   change-request templates (several phrasings per check kind and per scope kind). It contains no artist, work or
-   brand name.
-2. Engineering builds a **generator** (a Qt-free `mg_evidence` command, one new Round 8 id). Input: the grammar file
-   (by sha256), one 256-bit seed and the slot count (210, as now). Output, per slot: a brief in the kit's canonical
-   JSON (`mg.study400.brief/1`), with the base plan in MGL, the lock set, scope, checks and request text. It runs the
-   kit's pre-seal feasibility step and REV-14 inclusion rules 1-4 at the brief seed, offline, on the frozen engine. A
-   slot that fails takes the next sub-draw of its own seed stream (at most 8). It writes counts and hashes to a
-   derivation record and the briefs to a separate folder.
-3. The slot design of the audit rules section 4.2 moves into the generator unchanged: scope kind in equal thirds per
+   pick 2-4 scope checks from the closed list, and the change-request templates (the same number of phrasings for
+   every check kind and scope kind). It contains no artist, work or brand name. Every free weight is set by the
+   mechanical rule of section 2.5. The grammar's sha256 is committed with amendment 005, before A5.
+2. Research writes a **generator specification**: the derivation algorithm, the named random streams, the sub-draw
+   rule, the canonical output, the closed defect list of the validator (section 7) and golden vectors on planted
+   grammars. The golden vectors cover the stream bytes, the draws and the canonical plan text before the engine
+   realises notes. Research computes them from the specification with a standard sha256 tool; it writes no product
+   code. The specification's sha256 is committed with the grammar hash.
+3. Engineering builds the **generator** (a Qt-free `mg_evidence` command, one new Round 8 id). Input: the grammar file
+   (by sha256), one 256-bit seed, a stream label and the slot count (210, as now). Output, per slot: a brief in the
+   kit's canonical JSON (`mg.study400.brief/1`), with the base plan in MGL, the lock set, scope, checks and request
+   text. It runs REV-14 inclusion rules 1-4 at the brief seed, offline, on the P07 engine. The kit's separate
+   feasibility step at check seed 0 (kit section 4 item 4) is dropped under (a): there is no author to send its
+   result to, and inclusion at the brief seed is the stricter test. A slot that fails inclusion takes the next
+   sub-draw of its own stream (at most 8). The generator writes counts and hashes to a derivation record and the
+   briefs to a separate folder. Its pass record must reproduce the specification's golden vectors byte for byte.
+4. The slot design of the audit rules section 4.2 moves into the generator unchanged: scope kind in equal thirds per
    block of 10, genre in seeded cycles of 16. Balance holds by construction for every prefix.
-4. The **seed** is one public random value from a source named in advance by round or height and time (section 6).
-   Its value does not exist until after the freeze point and after registration. A person (the owner) reads it once,
-   by hand, and records it with its signature or proof. No product code and no agent fetches it.
-5. Anyone can re-derive the set: the same generator source, grammar and seed give the same bytes. Each re-derivation
-   is checked against the committed set hash.
+5. The **seed** for the withheld set comes from one drand round whose time is after the decision moment (section 6).
+   Its value does not exist until the funding decision is made. The owner reads it once, by hand, and records the
+   round's signature. A tool checks the signature offline. No product code and no agent fetches it.
+6. Anyone can re-derive the set: the same generator, P07 engine, grammar and seed give the same bytes. Each
+   re-derivation is checked against the recorded set hash.
 
 ### 2.2 Human hours
 
-- Volunteers: 0. Custodian for briefs: none.
-- Owner: about 0.5 h. Approve the design, read the random value once and paste it with its proof into one dated
-  record. Optionally run the holdout check (2.5).
-- Research: writes the grammar (agent time, about 6-10 h, not volunteer time) and the generator's brief for the lead.
-- Engineering: one Round 8 id, proposed as the next free id after MG-1111 (the lead allocates). Estimated 4-6 h:
-  grammar reader, seeded derivation with the protocol's specified generator, sub-draw rule, canonical output, a
-  grammar validator that prints counts only, goldens on planted grammars, and byte-identical output on Windows and
-  Linux. It needs MG-1110 for the outside-source checks (2.5). Research does not implement it.
+- Volunteers: 0. Brief custodian: none. One listening-key holder (section 2.4).
+- Owner: about 0.5 h. Answer the three questions of section 11, read the drand signature once after its time and
+  paste it into one dated record. If the round is late, check two relays once at T + 24 h (section 6). If Question 3
+  keeps the holdout check, add about 0.5 h for that run.
+- Research: writes the grammar, the generator specification and its goldens, and the generator's brief for the lead
+  (agent time, about 10-16 h, not volunteer time). Holds the grammar text until P07 (section 7).
+- Engineering: one Round 8 id, proposed as the next free id after MG-1111 (the lead allocates). Estimate **16-30 h**:
+  grammar reader and validator with the closed defect list (4-6 h); seeded streams, sub-draws and canonical output
+  against the goldens (4-8 h); base-plan emission, compile and inclusion at each brief seed through the existing
+  engine (3-6 h); the offline drand check `mg_evidence beacon-verify`, which needs a vendored BLS12-381 library and
+  its licence review (4-8 h); Windows and Linux byte identity (1-2 h). It needs MG-1110 for the outside-source
+  checks. Research does not implement it.
+- **Release risk if late.** Amendment 005 item 4 makes this id a required pass record for T5. If it is not recorded
+  pass on the qualified release (P07) by the decision moment, T5 is unknown and F2 is released (not run). F1 is not
+  affected.
 
 ### 2.3 Validity and independence cost, in plain words
 
+- **Not written outside research.** CAND section 1 promised "Fresh briefs, written and sealed outside engineering and
+  research", and REV-14 section 9.1 put authors and custodian outside both. Under (a) research writes the grammar,
+  which decides every brief's form, tracks, checks and request wording. Research still cannot see or pick any single
+  withheld brief before the decision, but it chose the kinds of brief. This is a departure from the registered plan.
+  It is named in Question 1, and CAND's bounded-novelty claim D1 (c) is reworded (section 10).
+- **One session wrote both sides.** The same research session wrote the request templates T_S and T_W and the
+  S-nolock clause (design-gap-routes.md sections 2 and 4) and writes the brief grammar. So the grammar can echo the
+  templates' wording without anyone intending it. The template text is hashed with the grammar (section 7), and the
+  P08 independent reviewer checks the grammar against T_S and T_W for fitted wording.
+- **Arm bias, direction unknown.** Every arm gets the same base song and request. That does not mean the same effect,
+  because the arms use the request differently. Templated requests and plans can change the S - W and S - S-nolock
+  gaps, and the direction is unknown. Three examples:
+  - A template request always names the scope exactly. W gets that in words; S gets it also as a structured payload
+    under locks. Real requests are vaguer, so templates probably help W more than real requests would. This can
+    shrink H2.
+  - Template plans are simple and regular. A simple whole-song plan is easier for W to echo unchanged, which lowers
+    W's D_lock.
+  - The grammar's mix of check kinds sets the size of the required change. A key-and-mode check invites W to
+    transpose the whole song; a density check does not. So the grammar's weights move the S - W gap. A precise scope
+    can also make lock refusals rarer, which moves T4 and H3.
+  Mitigations (section 2.5): weights fixed by a mechanical rule, a P08 review for arm-favouring features, and
+  pre-registered results per scope kind and per check kind. They limit the bias. They do not remove it.
 - **Requests are templated.** Real users write vague, mixed or partly wrong requests. Template requests are always
   complete and consistent with the checks. The study then measures scoped vs whole-song editing on clean, explicit
   requests. It says nothing direct about messy ones.
@@ -96,63 +142,79 @@ These do not depend on the brief source:
   warned of this for a plan converter (kit decision D1: "every base plan would look alike"). The spread of songs is
   the grammar's spread, no wider.
 - **Engine circularity.** The base plan and notes are the product's own kind of song. Results hold for edits of songs
-  of that kind. Every arm gets the same base song, so this is shared by the arms, not given to one of them. For F1
-  (B vs C, both native on the same engine) it is stronger than for F2, and the report says so.
-- **The template space is known to its author.** Research writes the grammar and also proposes Round 8 product
-  changes. Whoever knows the grammar could, on purpose or not, fit prompts or the editing path to it. Section 7 limits
-  this by timing and by keeping the grammar private until the frozen build exists. It cannot be removed.
+  of that kind. For F1 (B vs C, both native on the same engine) this is stronger than for F2, and the report says so.
 - **What it gains.** The sampling frame becomes exact: a random draw from a fixed, published distribution. No person,
-  research included, can see or choose a brief before registration. The volunteer design's frame was "the kinds of
-  edit a few volunteers wrote", which REV-14 section 2 already said is not a random sample of real users. Neither
-  design samples real users.
+  research included, can see or pick a single withheld brief before the funding decision. The volunteer design's
+  frame was "the kinds of edit a few volunteers wrote", which REV-14 section 2 already said is not a random sample of
+  real users. Neither design samples real users.
 
 ### 2.4 What happens to the parts of the plan
 
 - **H2 and H3.** Unchanged hypotheses. They generalise to the grammar's population of scoped edit requests (16 genre
-  labels, three scope kinds, five check kinds, templated wording), not to user-written requests. The paper states
+  labels, three scope kinds, six check kinds, templated wording), not to user-written requests. The paper states
   this in the abstract's scope line.
-- **n.** Set by T1. With 210 slots and the sub-draw rule, the T5 cap (N_sealed / 1.3) is designed not to bind below
-  150. If many slots fail all 8 sub-draws, the cap binds as sealed.
-- **Pilot.** A5 unchanged. The paid pilot's 10 dev briefs may be made by research with the committed generator at a
-  named dev seed (published, never the study seed), so the pilot looks like the main set. Amendment 005 item 6 says
-  this counts as research-written. The dev briefs join the overlap sources as now.
-- **Custodian.** Not needed for writing, holding or sealing briefs. The derivation record and the public value replace
-  the sealing certificate. Two small roles remain: the optional holdout check (below) and the listening key.
-- **O10.** The owner's answer "Custodian, with conditions (Recommended)" was for a person who holds human-written
-  briefs. Under (a) nobody who wrote any brief text has seen the holdout prompts (research never has), so the copying
-  risk the check guarded against is gone. A chance likeness of a template sentence to a holdout prompt remains. Two
-  ways to treat it:
-  - **Recommended: O10 becomes moot.** Skip the holdout source and state why: the briefs were written by a generator
-    whose author never saw the holdout. Overlap with RC1 tuning prompts and the product kit, which the product was
-    tuned on, is still checked (2.5).
-  - Or keep it: the owner, under the O10 conditions, runs MG-1110 once on the derived set against the holdout prompts,
-    offline, counts only. A flagged brief is **kept and counted**, not replaced: replacing it would reveal, through the
-    public generator and the slot number, which text resembled a holdout prompt (the RT-M9 concern).
+- **Estimand population.** It becomes "grammar draws that pass inclusion rules 1-5 at their brief seed on the P07
+  engine", not the grammar as a whole. The sub-draw rule drops draws that fail. REV-14 section 5 gets one line. The
+  audit's M4 diversity measure (audit rules section 2.5) is dropped: briefs are independent draws, so diversity is
+  the grammar's, and the paper says so.
+- **n.** Set by T1. T5 reads a yield test before the decision and a cut after the value (amendment 005 items 2-3).
+  In practice the yield count will almost always pass and the cap will not bind (section 9, item 10).
+- **Pilots.** A5 unchanged (nine hand-written dev briefs). The paid pilot's 10 dev briefs come from the committed
+  generator at the dev seed of amendment 005 item 6, stream `dev/pilot`. Research does not choose the seed. They join
+  the overlap sources as now.
+- **Brief custodian.** Not needed. The derivation record and the public value replace the sealing certificate.
+- **O10 (holdout check).** Asked again as its own question (Question 3). Under (a) nobody who wrote brief text has
+  seen the holdout prompts (research never has). A chance likeness of a template sentence to a holdout prompt
+  remains. Recommended: skip the holdout source and state why. Alternative: the owner, under the O10 conditions, runs
+  MG-1110 once on the derived set against the holdout prompts, offline, counts only. A flagged brief is kept and
+  counted, not replaced: replacing it would reveal, through the public generator and the slot number, which text
+  resembled a holdout prompt. That conflicts with REV-14 inclusion rule 5, so rule 5 would be amended for holdout
+  flags only.
 - **Listening answer key (REV-14 section 16).** Still needed in every option. The key is the per-rater label order.
-  Make it from a separate seed whose sha256 is committed before the listening folders are built; the seed is revealed
-  after the last rating. Whoever holds it does not rate. If the owner rates, the owner does not hold it.
+  - Holder and folder builder: one non-rater, proposed the engineering lead session. It builds the listening folders
+    from a separate key seed and holds that seed. It never collects ratings; research collects them.
+  - The key seed's sha256 is committed before the folders are built.
+  - Ratings close on a date fixed at registration, or when the registered rater count is reached, whichever is
+    first. The holder does not choose when rating ends.
+  - After closing, the seed is revealed. A check re-derives every folder from it and compares the hashes.
+  - The owner rates and so never holds the key.
 - **Overlap audit (r14-audit-rules.md).** Most brief-against-brief parts become moot, because one grammar makes every
   brief and template text would flag every pair:
   - Moot between briefs: T1-T3 and T5 (text), M1 (plan text), M2 brief-brief melody lines, M3, M4, section 2.7
     calibration of the brief-brief lines, section 3 exemptions, M5 on briefs (checked once on the grammar instead),
     and the dispositions REVISE and KEEP of section 6 (no author to revise; replacement is the sub-draw rule).
   - Replaced: T4 exact duplicates becomes a duplicate test on the whole brief tuple (genre, form, tracks, scope,
-    checks, request); a duplicate takes the next sub-draw. Section 4.2 (slot-seeded genre and scope balance) moves
-    into the generator unchanged.
-  - Still applies, and is stronger: every template string and every expansion pattern is checked once, before the
-    grammar hash is committed, against RC1 tuning prompts, paper and experiment briefs, the product's prompt kit and
-    examples (T1-T3, T4, M5). After derivation, MG-1110 checks the derived set against the same sources and the dev
-    and pilot briefs (counts only).
+    checks, request); a duplicate takes the next sub-draw. Section 4.2 moves into the generator unchanged.
+  - Still applies, and is stronger: every template string and expansion pattern is checked once, before the grammar
+    hash is committed, against RC1 tuning prompts, paper and experiment briefs, the product's prompt kit and examples
+    (T1-T3, T4, M5). After derivation, MG-1110 checks each derived set (yield, pilot, withheld) against the same
+    sources and the dev and pilot briefs (counts only).
   - Optional: the M2-corpus check can run on the engine-made base melodies against OpenEWLD and Mutopia fingerprints,
     under the existing approval, as a report only.
 
-### 2.5 Funding triggers
+### 2.5 Fixing the grammar's weights by rule, and reporting by kind
+
+- **Mechanical weights.** Scope kind: equal thirds by slot (O11). Genre: seeded cycles of 16 (audit 4.2). Number of
+  checks: uniform over 2, 3, 4. Check kind: uniform over the six kinds of the closed list, without repeats in one
+  brief. Change size: each check's target is the nearest value that fails on the base by one fixed step per kind
+  (for example one key step on the circle of fifths, one octave of range, one GM program family away, plus or minus
+  2 bars, plus or minus 25% density, one named chord changed). Phrasing: uniform over the same number of phrasings
+  per check kind and scope kind. No weight is set by judgment.
+- **P08 review.** Before the grammar hash, the P08 independent reviewer reads the grammar and T_S, T_W and the
+  S-nolock clause. The reviewer lists features that could favour one arm (for example scope wording that repeats the
+  structured payload word for word, or a check kind that invites whole-song changes) and wording fitted to the
+  templates. Research fixes or justifies each item before the hash. The review note is committed with the hash.
+- **Pre-registered by-kind results.** Descriptive S - W and S - S-nolock results on E (and D_lock) per scope kind and
+  per check kind, with counts. They are reported, not tested, and are not part of the Holm family.
+
+### 2.6 Funding triggers
 
 T1-T4 and T6 read pilot and A5 records only. They are unchanged. T5 needs a new input, because its input (a) is "the
-custodian's sealing certificate". Amendment 005 (section 9) replaces it with the derivation record, keeps the 130
-threshold and the cap, and adds the generator's id to T5's required pass records. Sealed sections 2 (steps 4 and 7) and
-3 ("Dev material only") name the custodian's certificate or the opening of the set, and need matching lines.
-Amendments 001-004 need no change: none of them mentions brief authorship, sealing or T5.
+custodian's sealing certificate". Amendment 005 (section 9) replaces it with a yield test before the decision, adds a
+narrowing-only cut after the value, and adds the generator's id to T5's required pass records. Sealed sections 2
+(steps 4 and 7) and 3 ("Dev material only") name the custodian's certificate or the opening of the set, and need
+matching lines. Amendment 003 line 19 says "T1-T5 are read from the S, W, S-nolock and retest cells"; amendment 005
+governs over that line for T5. Amendments 001, 002 and 004 do not mention T5, brief authorship or sealing.
 
 ## 3. Option (b): corpus-based briefs
 
@@ -164,26 +226,28 @@ edit task (scope kind, scope, checks, request template) is drawn from the public
 
 ### 3.2 Human hours and engineering
 
-- Owner: about 0.5 h, plus a **new licence decision** (3.3). Research: download, logging and source selection under the
-  corpus procedure (agent time, several hours).
+- Owner: about 0.5 h, plus a **new licence decision** and an owner exception (3.3). Research: download, logging and
+  source selection under the corpus procedure (agent time, several hours).
 - Engineering: the generator of (a) plus a converter (MusicXML and LilyPond or MIDI to MGL, melody extraction from
   polyphonic Mutopia files). Two Round 8 ids. Larger than (a).
 
 ### 3.3 Validity, licence and rule cost, in plain words
 
-- **Project rule.** CLAUDE.md says "No copied music/corpora" and "no copied songs". Briefs built on existing pieces
-  copy music by design. This needs an owner exception to a project rule, not just a study choice.
-- **Licence scope.** The owner approved these corpora for private fingerprints only: "nothing is committed or shared:
-  not the files, the melodies or the fingerprints" (REV-14 9.3, r14-corpus-licences.md). Base material would send the
-  melodies to the provider's API and store them in study outputs and possibly a public release. That is a new use.
-  OpenEWLD's public-domain status is the maintainer's assertion, not checked per file.
-- **Genre skew.** The material is song-form standards and classical themes. Most of the 16 genre labels (hip_hop,
+The decisive reasons come first.
+- **Genre coverage.** The material is song-form standards and classical themes. Most of the 16 genre labels (hip_hop,
   electronic, funk, rnb, reggae and others) cannot be filled. The genre balance of the audit rules section 4.2 is
   impossible.
 - **Training-data exposure.** Well-known public-domain tunes are likely in the model's training data. W rewrites the
   whole song, including locked material, so familiarity can change what W keeps or rewrites. S's locks are enforced by
   the workspace whatever the model knows. This bears on H2 and much less on H3. Its direction is unknown, and it
   cannot be measured inside the study.
+- **New licence use.** The owner approved these corpora for private fingerprints only: "nothing is committed or
+  shared: not the files, the melodies or the fingerprints" (REV-14 9.3, r14-corpus-licences.md). Base material would
+  send the melodies to the provider's API and store them in study outputs and possibly a public release. OpenEWLD's
+  public-domain status is the maintainer's assertion, not checked per file.
+- **Project rule.** CLAUDE.md's research rule says "No copied music/corpora". The owner already allowed one
+  exception, for private fingerprints. Base material would need a second, wider owner exception, as the fingerprint
+  use did.
 - **Conversion.** Lead sheets and scores do not map cleanly to the product's plan format (chord symbols, repeats,
   pickup bars, polyphony). Conversion choices become part of the stimulus, and converter errors become brief defects.
 - **Still partly engine-made.** Accompaniment and arrangement come from the engine, so (b) keeps most of (a)'s
@@ -192,10 +256,10 @@ edit task (scope kind, scope, checks, request template) is drawn from the public
 ### 3.4 What happens to the parts of the plan
 
 - H2 and H3 generalise to edits of arranged public-domain melodies in a few genres. n is set by T1; the corpus size
-  is not limiting. Pilot as (a). Custodian and O10 as (a).
+  is not limiting. Pilot, custodian, O10 and the random value as (a).
 - Overlap audit: the corpus check inverts (the briefs are corpus items), so M2-corpus is moot; brief-brief melody
   measures become a duplicate test on source item ids. The rest as (a).
-- Funding triggers: as (a), amendment 005 with "derivation record" also naming the corpus manifest hash.
+- Funding triggers: as (a), with amendment 005's records also naming the corpus manifest hash.
 
 ## 4. Option (c): existing dev and tuning prompts plus generated variants
 
@@ -216,7 +280,8 @@ edit task (scope kind, scope, checks, request template) is drawn from the public
 - **How.** After derivation, local Qwen (loopback LM Studio, 0 USD) rewrites each templated request in looser words. A
   check confirms that every scope-check target (track names, bar numbers, key name, instrument, range, density) is
   still named; a failed paraphrase keeps the template text.
-- **Gain.** Less uniform wording. Request surface varies more.
+- **Gain.** Less uniform wording. Request surface varies more. It would also soften the arm bias of exact scope
+  wording (section 2.3), in a direction that is also unknown.
 - **Costs, in plain words.** Local model output is not reliably the same across machines and versions, so outsiders
   can check the stored paraphrases by hash but cannot regenerate them. A paraphrase can change meaning in ways the
   token check misses. The wording style becomes one LLM's style, which is not users' style either. Someone must run
@@ -224,169 +289,324 @@ edit task (scope kind, scope, checks, request template) is drawn from the public
   pinned model file hash.
 - **Verdict.** Possible later variant. Not recommended for this study: re-derivation by anyone is (a)'s main strength.
 
-## 6. The random value: who reads it, and which source
+## 6. The random value: which round, who reads it, who checks it
 
 Reading a public beacon is an outbound network call. So: **the product never reads it; no agent reads it.** The owner
-reads it once, by hand, after its publication time, and records in one dated, verbatim record: the source, the round
-number or block height named in advance, the value, and its signature or proof. The source, the round or height and
-its expected time are named in the registered protocol and in amendment 005 before the value exists.
+reads it once, by hand, after its time. A tool then checks it offline.
 
 | Source | Unpredictable before the named time? | Verifiable by anyone later? | How easy to bias? | Network |
 |---|---|---|---|---|
-| **drand quicknet round** (League of Entropy; one round every 3 s) | Yes. The value is a threshold signature that no single operator can compute alone | Yes. Each round carries a signature that anyone checks against the network's published public key | Very hard: a threshold of independent operators would have to collude. The value is unique per round, so nobody can pick among several | Owner reads one web page, once |
+| **drand quicknet round** (League of Entropy; one round every 3 s) | Yes. The value is a threshold signature that no single operator can compute alone | Yes. Each round's signature is checked against the network's published public key | Very hard: a threshold of independent operators would have to collude. Quicknet is unchained: each round's value is fixed by its number, so a late round still has the same value | Owner reads one web page, once |
 | NIST Randomness Beacon 2.0 pulse | Yes to outsiders | Yes, by NIST's signature and pulse chain | One operator (NIST) could in principle know or set it | As drand |
-| **Bitcoin block hash at a named height** (offline alternative: needs no beacon service; readable from many independent sources or any node) | Yes. The height's time is uncertain by hours, so name the height, not the time | Yes. Any copy of the chain shows it | Costly: a miner could drop a found block and lose its reward, far more than this study is worth to anyone. Small reorg risk: use the hash at the named height as seen 6 blocks later | Owner reads it from any explorer, once |
-| Daily close of named public indices on a named future date | Yes, in the last digits | Partly. Data sources differ and closes can be revised; one exact source must be named | Hard to move on purpose, but the value has little randomness (a few digits per index); combine several and hash them | Owner reads it from the named source |
+| **Bitcoin block hash** (fallback) | Yes. Block times are uncertain by hours, so name the block by a rule, not a time | Yes. Any copy of the chain shows it | Costly: a miner could drop a found block and lose its reward, far more than this study is worth. Small reorg risk: take the hash as seen 6 blocks later | Owner reads it from any explorer, once |
+| Daily close of named public indices on a named future date | Yes, in the last digits | Partly. Sources differ and closes can be revised | Little randomness per index; must combine several | Owner reads it from the named source |
 | Dice (REV-14 section 8 allows it) | Only if rolled honestly | Only by witnesses | Easiest: re-rolls cannot be seen | None |
 
-Grinding (trying many values until a set looks good) is blocked in every source by the order of events: the
-generator, grammar and round are committed before the value exists, and the derivation is deterministic.
+**Recommendation: drand quicknet, one round, named by a sealed formula.**
+- **Pinned in amendment 005.** The quicknet chain hash and group public key, copied by hand from the drand
+  documentation by the person who seals 005 and matched against the `/info` page of both relays below. Research
+  expects the chain hash `52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971`, genesis time 1692803367
+  (Unix seconds) and period 3 s. Research did not contact any relay, so these must be checked at sealing.
+- **Which round.** T is 17:00:00 UTC (12:00 EST) on the second calendar day after the date of the decision record.
+  R is the first quicknet round at or after T: R = ceil((T - 1692803367) / 3) + 1. The decision record names R, T and
+  the P07 SHA. It is pushed to origin before T. So R's value is unknown to everyone when the decision is made and when
+  the engine build is fixed.
+- **Who reads it.** The owner, by hand, after T, from either relay (`https://api.drand.sh` or
+  `https://drand.cloudflare.com`, path `/<chain hash>/public/R`). The owner pastes the round number and signature into
+  one dated record, relayed verbatim with the time.
+- **Who checks it.** `mg_evidence beacon-verify` checks the signature offline, against the pinned key, with no
+  network. The randomness is sha256 of the signature. An invalid signature is a copying error. It is corrected from
+  the same public round. It is never a reason to fall back.
+- **Fallback, only for an outage.** Only if round R has no value at T + 24 h on both named relays. The owner records
+  both relay answers with the time before anyone derives a set. Then the seed comes from the first Bitcoin block whose
+  header time is at or after T + 96 h (three days after the fallback deadline), with its hash taken as seen 6 blocks
+  later. This block is mined after the drand deadline, so nobody knows both values when the fallback is invoked. A
+  combined seed (sha256 of both values, both required) was considered and rejected: a long drand outage would then
+  stall the study with no way out.
+- **Seed.** seed = sha256("mg.study400.seed/1" || randomness). Streams: `briefs/withheld` for the set, `order/...` for
+  REV-14 section 8's arm order and replicate subset.
+- **Grinding.** The grammar, generator specification and template text are hashed before A5; the engine build (P07)
+  and round R are fixed in the decision record before T; the fallback is defined by an outage, not a choice; and the
+  derivation is deterministic. So there is one value and one set. Two residual points: a Bitcoin miner sets its own
+  header time within about 2 hours, which gives that miner, not the project, a small choice at a high cost; and the
+  owner could refuse to read the value at all, which stops the study but does not give a second draw.
 
-**Recommendation:** drand quicknet, one named round, read by the owner. Named fallback: if that round cannot be
-verified within 7 days, the Bitcoin block hash at a named height. The seed is sha256 of the recorded value with a fixed
-label. The same value also gives REV-14 section 8's master seed, on separate streams (`briefs/...` and `order/...`).
-
-## 7. Risk that Round 8 product work is tuned to the generator
+## 7. Freeze points and the risk that Round 8 work is tuned to the grammar
 
 The risk: once the grammar is known, a Round 8 change to prompts, the request builder or the editing path could fit
-its templates, on purpose or not. Briefs drawn later from the same grammar would then favour the fitted arm. A
-volunteer set has the same risk only through the public template and check list.
+its templates, on purpose or not. Briefs drawn from that grammar would then favour the fitted arm.
 
-**Freeze points (proposed):**
-1. The grammar file and the generator source are committed **by sha256 only** before the next merge, into
-   round8/integ or main, of any Round 8 feature that changes the prompt kit, the scoped request builder (MG-1109), the
-   S, W or S-nolock request text, the MGL plan path, or the lock and editing path. Features merged before that hash
-   cannot have been fitted to a grammar that did not exist; the paper lists them with their merge dates.
-2. The grammar stays private (research only, outside the repo, hash committed) until the study's frozen build exists
-   (P07, the qualified release). Engineering builds and tests the generator on planted grammars only. Research may
-   check the real grammar with the generator's validator, which prints counts only.
-3. After P07 the grammar is committed in full, before the random value's publication time. From then on anyone can
-   re-derive the set.
-4. After the grammar hash, research does not propose a change to the areas in point 1 that is not already in the
-   Round 8 plan. If it must, the change is listed as a dated deviation with the reason.
+**Freeze points (one fixed event, not a merge judgment).**
+1. **Commit C005, before A5.** One commit holds: amendment 005; the sha256 of the grammar file; the sha256 of the
+   generator specification (algorithm, streams, sub-draw rule, canonical output, defect list, golden vectors); the
+   sha256 of the T_S, T_W and S-nolock template text as research has written it; the P08 grammar review note. Before
+   this commit, every template string has passed the outside-source overlap check (section 2.4).
+2. **Closed defect list.** After C005 the grammar may change only to fix a defect that the generator's validator
+   reports from this closed list, and only before any A5 or pilot cell has run, with the diff and the new hash
+   published in a dated commit:
+   - D1: a symbol is used but not defined, or a file does not parse;
+   - D2: a check rule cannot produce a target that fails on the base, by its own change-size rule;
+   - D3: a slot class (genre, scope kind) has no production that can pass inclusion rules 1-4 on planted test seeds;
+   - D4: a weight differs from the mechanical rule of section 2.5;
+   - D5: a template string holds an artist, work or brand name, or carries a hard flag from the outside-source check.
+   Any other change after C005 makes T5 unknown. The validator will probably not exist before A5. If so, no fix is
+   possible in practice: the grammar ships as hashed, and a defect lowers the yield (handled by the sub-draws and the
+   cut) and is reported.
+3. **Template text.** After C005, T_S, T_W and the S-nolock text change only by a dated deviation, and the paper
+   states the change as a limitation.
+4. **Grammar text private until P07.** Research holds the grammar text in the owner's private repository MG-doc
+   (folder `study400-grammar/`, pushed the same day as C005; GitHub keeps the backup), and the research lead is its
+   holder. Engineering builds and tests the generator on planted grammars only. After P07 the grammar is committed in
+   full to research/paper. It is public well before round R.
+5. **Generator source.** Hashed at P07. Its pass record must reproduce the specification's golden vectors byte for
+   byte.
+6. **No new research proposals in the fitted areas.** After C005, research does not propose a change to the prompt
+   kit, the scoped request builder (MG-1109), the S, W or S-nolock request text, the MGL plan path, or the lock and
+   editing path that is not already in the Round 8 plan. If it must, the change is listed as a dated deviation with
+   the reason.
 
-**Trade-off with reproducibility.** Keeping the grammar private until P07 costs no reproducibility, because the set is
-derived only after P07 and the full grammar is public before the value exists. The real cost is testing: engineering
-cannot run the real grammar, so a grammar-specific fault may show only at derivation. The validator and planted
-grammars reduce this. A fault found before the value exists is fixed by a dated deviation; after it, the set is kept
-and the fault reported.
+**Disclosure rule (not a funding input).** The paper lists every Round 8 feature merged into round8/integ or main
+after C005 that changed any area of point 6, with its merge date. This list never makes a trigger unknown.
 
-**Limit that remains.** Research writes the grammar and also steers Round 8 proposals. Hashing and privacy stop
-engineering from seeing it, not research from knowing it. The paper states this.
+**Limit that remains.** The template space existed in research's design before any hash: research wrote T_S, T_W,
+the S-nolock clause, the closed check list, the scope kinds, the genre labels and the slot design. Hashing and
+privacy stop engineering from seeing the grammar and stop later changes. They do not stop research from knowing it.
+MG-1109's templates are already in the Round 8 plan, so point 6 does not cover them. The paper states: "The same
+research session wrote the request templates and the brief grammar."
 
-**If the freeze points cannot be met** (for example a prompt-path feature merges before the hash, or the grammar is
-shown to engineering), the paper states, in its limitations: "The brief generator's grammar was known to
-[engineering / research] from [date]. Round 8 features [ids], merged after that date, changed [prompts / the request
-builder / the editing path] and could have been fitted to the grammar's distribution. The study cannot rule this out."
+**If the freeze points are broken** (for example the grammar is shown to engineering before P07, or a template text
+changes after C005), the paper states, in its limitations: "The brief generator's grammar was known to [engineering
+/ research] from [date]. Round 8 features [ids], merged after that date, changed [prompts / the request builder / the
+editing path] and could have been fitted to the grammar's distribution. The study cannot rule this out."
+
+**Trade-off with reproducibility.** Keeping the grammar private until P07 costs no reproducibility: the withheld set
+is derived only after round R, and the full grammar is public long before. The real cost is testing: engineering
+cannot run the real grammar, so a grammar-specific fault may show only at the yield test. The planted-grammar goldens
+reduce this.
 
 ## 8. Recommendation
 
-**(a), procedurally generated briefs**, with the drand round read by the owner (section 6), the freeze points of
-section 7, and O10 treated as moot (holdout source skipped, reason stated).
+**(a), procedurally generated briefs**, with C005 before A5 (section 7), a drand round after the decision moment
+checked offline (section 6), amendment 005 (section 9), and the holdout check decided separately (Question 3).
 
 Reasons:
-1. It needs no volunteers and no custodian: about half an owner hour.
-2. No person, research included, can see or choose a brief before registration. That is a stronger seal than one
-   person holding an archive, and anyone can check it by re-deriving the set.
+1. It needs no volunteers and no brief custodian: about half an owner hour.
+2. Nobody, research included, can see or pick a single withheld brief before the funding decision, and anyone can
+   check the set by re-deriving it. Research still chose the kinds of brief, before A5 and by hash (section 7).
 3. It keeps the owner's binding decisions: fresh briefs, one shared brief set for F1 and F2, equal thirds (O11), W as
-   one request (O02). It breaks no project rule, unlike (b), and keeps "fresh", unlike (c).
-4. Its main cost, templated wording and plans, narrows what H2 and H3 generalise to but does not favour one arm: every
-   arm gets the same base song and request. The paper states the narrower scope plainly.
-5. The sealed funding rule needs one amendment of one trigger's input. Thresholds, the cap and the decision table stay.
+   one request (O02). It needs no exception to the corpus rule, unlike (b), and keeps "fresh", unlike (c).
+4. Its costs are stated plainly: templated wording and plans narrow what H2 and H3 generalise to; they may also move
+   the S - W and S - S-nolock gaps in a direction we cannot know; and the briefs are no longer written outside
+   research. Section 2.5 limits the bias and reports it by kind.
+5. The sealed funding rule needs one amendment. It widens funding against the sealed text and must be approved
+   before A5 (section 9, item 10).
 
-Timing condition: amendment 005 must be sealed **before A5 starts**. The sealed rule (section 9) lets a change after
-A5 starts only narrow funding. Amendment 005 replaces an input that would otherwise probably make T5 unknown, so it can
-widen funding in practice. After A5 has started it could not be adopted.
+Timing condition: amendment 005 must be sealed **before A5 starts**. Sealed section 9 allows a change after A5 has
+started only if it narrows funding. Amendment 005 widens funding (without it T5 is unknown and F2 is released), so
+after A5 has started it could not be adopted. A5 has not started (readiness R06, "Blocked by the A5 run").
 
-## 9. Draft: amendment 005 to the sealed funding-trigger rule
+## 9. Draft: amendment 005 to the sealed funding-trigger rule (full text)
 
-File to create when the owner approves: `study400-funding-triggers-amendment-005.md`. Draft text:
+File to create when the owner approves: `study400-funding-triggers-amendment-005.md`, committed as C005 together
+with the hashes of section 7 point 1. Draft text:
 
 > # Amendment 005 to the sealed funding-trigger rule (study400-funding-triggers.md)
 >
 > Date: [date] (EST). Sealed before A5 and before any study call, with no outcome seen. Owner approval, relayed
 > verbatim by the PM session: "[owner's words]". The sealed rule (aa9786350), amendment 001 (35c4038c3), amendment 002
-> (cee7b2dd0), amendment 003 (d85fcbb1f) and amendment 004 are not edited. Where this text and an earlier text differ,
-> this text governs. Amendments 001-004 need no change.
+> (cee7b2dd0), amendment 003 (d85fcbb1f) and amendment 004 ([sha]) are not edited. Where this text and an earlier text
+> differ, this text governs. In particular it governs over amendment 003's line "T1-T5 are read from the S, W,
+> S-nolock and retest cells" for T5.
 >
 > Reason. The withheld briefs are no longer written by volunteers and held by a custodian. They are derived by a
-> committed generator from a public random value (study400-brief-source-options.md, option (a)). The sealed T5 reads
-> "the custodian's sealing certificate", which will not exist.
+> committed generator from a public random value (study400-brief-source-options.md rev 2026-12-09b, option (a)).
+> The sealed T5 reads "the custodian's sealing certificate", which will not exist.
 >
-> 1. **Derivation record (replaces the custodian's sealing certificate everywhere in the sealed rule).** One dated
->    record that holds: (i) the sha256 of the generator source and of the grammar file, each committed before the
->    freeze point of item 4; (ii) the random source and the round number (or block height) named in advance, and its
->    expected publication time; (iii) the value and its signature or proof, as the owner read it, relayed verbatim
->    with the time; (iv) the slot count (210) and the derived set's sha256; (v) N_sealed, the number of derived briefs
->    that pass REV-14 inclusion rules 1-4 and the outside-source overlap check, as the generator reports it; (vi) a
->    second derivation, by a person or machine other than the first, that gives the same set sha256.
-> 2. **T5, input (a).** Read "the derivation record: N_sealed and the derived set's sha256" in place of "the
->    custodian's sealing certificate: count of sealed, certified included briefs N_sealed and the sealed-set hash".
->    The threshold (N_sealed at least 130) and the cap on n (the largest multiple of 10 at or below N_sealed / 1.3) are
->    unchanged.
-> 3. **T5, input (b).** Add the generator's Round 8 id [MG-NNNN, as the lead allocates] to the ids that must be
->    recorded pass on the qualified release, beside MG-1078, MG-1079 and the paid-route id.
-> 4. **Freeze point.** The generator source and the grammar file are committed by sha256 before the next merge, into
->    round8/integ or main, of any Round 8 feature that changes the prompt kit, the scoped request builder, the S, W or
->    S-nolock request text, the MGL plan path or the lock and editing path. The grammar text is committed in full after
->    the qualified release (P07) and before the value's publication time. The named round's publication time is after
->    the registration commit and after P07.
-> 5. **T5, unknown.** T5 is unknown (not met) if: the derivation record is missing; any sha256 in it does not match the
->    committed files; the value has no recorded signature or proof; the commit of item 1 (i) is later than the freeze
->    point of item 4; the value was published before the registration commit; or the second derivation of item 1 (vi)
->    differs.
-> 6. **Dev briefs.** In sealed section 2 step 4, "research-written dev briefs" includes briefs research makes with the
->    committed generator at a named dev seed that is published and is never the study's value.
+> 1. **Commitments in this commit.** This commit holds the sha256 of: the grammar file [hash]; the generator
+>    specification [hash]; the T_S, T_W and S-nolock template text [hash]; the P08 grammar review note [hash]. It
+>    pins the drand quicknet chain hash [hash] and group public key [hex], each matched by hand against two relays
+>    (`https://api.drand.sh`, `https://drand.cloudflare.com`) at sealing.
+> 2. **T5, input (a), before the decision (yield test).** Replace "the custodian's sealing certificate: count of
+>    sealed, certified included briefs N_sealed and the sealed-set hash" with "the yield record: the generator, at
+>    the dev seed of item 6 on stream `dev/yield`, derives 210 slots on the qualified release (P07). N_yield is the
+>    number that pass REV-14 inclusion rules 1-5. The record holds N_yield, the derived set's sha256 and the P07
+>    SHA." Met if N_yield is at least 130. The cap at the decision moment is the largest multiple of 10 at or below
+>    N_yield / 1.3.
+> 3. **After the value (narrowing-only cut).** After round R (item 5) is read, the generator derives the withheld set
+>    on stream `briefs/withheld` on the same P07 SHA. N_w is the number of included briefs. Final n becomes the
+>    smaller of the decision's n and the largest multiple of 10 at or below N_w / 1.3. If that is below 100, F2 and D
+>    are released and reported "not run (brief yield)". This step reads one count of the withheld set and no outcome.
+>    It can only lower n or release F2. It is fixed now, so it involves no judgment.
+> 4. **T5, input (b).** Add the generator's Round 8 id [MG-NNNN, as the lead allocates] to the ids that must be
+>    recorded pass on the qualified release, beside MG-1078, MG-1079 and the paid-route id. That pass record must
+>    show the specification's golden vectors byte for byte and include `mg_evidence beacon-verify`.
+> 5. **The random value.** T is 17:00:00 UTC on the second calendar day after the decision record's date. R is the
+>    first quicknet round at or after T: R = ceil((T - 1692803367) / 3) + 1. The decision record names R, T and the
+>    P07 SHA, and is pushed to origin before T. The owner reads round R's signature by hand after T and records it
+>    verbatim with the time. `mg_evidence beacon-verify` checks it offline against the pinned key. An invalid
+>    signature is corrected from the same round. Fallback only if round R has no value at T + 24 h on both relays of
+>    item 1, recorded by the owner before any derivation: then the first Bitcoin block whose header time is at or
+>    after T + 96 h, its hash as seen 6 blocks later. seed = sha256("mg.study400.seed/1" || randomness).
+> 6. **Dev seed and dev briefs.** dev seed = sha256("mg.study400.dev/1" || grammar sha256 of item 1). Streams:
+>    `dev/pilot` (the 10 paid-pilot briefs) and `dev/yield` (item 2). In sealed section 2 step 4, "research-written
+>    dev briefs" includes briefs the committed generator makes at this dev seed. The A5 briefs stay hand-written by
+>    research.
 > 7. **Opening the set.** In sealed section 2 step 7 and REV-14 section 14 step 9, "the withheld set is opened" means
->    that a person first reads brief text or a base song from the derived set. Until the decision moment the
->    derivation is run headless and reports counts and hashes only. A person who reads brief text earlier is a dated
->    deviation, reported with the decision.
-> 8. **Section 3, dev material only.** The derivation record is an allowed input, like the custodian's certificate it
->    replaces. It gives counts and hashes only.
-> 9. **Effect.** No threshold, formula, decision-table step, allowed or forbidden input, or the decision moment is
->    changed. T1-T4 and T6 are unchanged. This amendment changes only where T5's brief count comes from, and adds one
->    required pass record. It is sealed before A5 starts, as sealed section 9 requires for any change that can widen
->    funding.
+>    that round R's value is read. Round R comes after the decision moment, so the set does not exist before it.
+> 8. **Section 3, dev material only.** The yield record is an allowed input. It gives counts and hashes of a dev-seed
+>    derivation only. The count N_w of item 3 is read after the decision moment, only for the cut.
+> 9. **T5 unknown.** T5 is unknown (not met) if: the yield record is missing; any sha256 in item 1 or in the yield
+>    record does not match the committed files; the grammar changed after this commit other than by a fix from the
+>    closed defect list (D1-D5, options paper section 7) made before any A5 or pilot cell ran, with diff and new hash
+>    published; the yield record or the generator's pass record names a SHA other than the qualified release; or
+>    the decision record does not name R, T and the P07 SHA. After the decision, the cut of item 3 is void, and F2 is
+>    released, if: round R was published before the decision record was pushed; the signature fails
+>    `beacon-verify`; the fallback was used without the recorded outage; the full grammar was not committed before
+>    T; the withheld set was derived on a SHA other than the P07 SHA in the decision record; or a second derivation
+>    by a person or machine other than the first gives a different set sha256.
+> 10. **Effect.** This amendment is a dated deviation under sealed section 9. It widens funding against the sealed
+>     text, which would give Release with no custodian. It is valid only if the owner approves it before A5 starts.
+>     Its brief-count test (T5 (a)) will in practice almost always pass, and its cap will almost never bind: with 8
+>     sub-draws per slot N_yield should be near 210, and 210 / 1.3 = 161 is above the 150 ceiling. Items 6, 7 and 8
+>     change three definitions (research-written dev brief, opening the set, allowed input). Items 3, 4 and 9 add
+>     narrowing routes: a cut or release after the value, one more required pass record, and new unknown conditions.
+>     Item 3 departs from the letter of sealed section 2 step 7 ("only then is the withheld brief set opened"),
+>     section 3 ("None reads the withheld set") and section 7 ("Final n ... is recorded before the withheld set is
+>     opened"; "The decision is not revisited"): a count of the withheld set is read after the decision, and it can
+>     lower n. It keeps sealed section 1: the outcome follows by arithmetic, and nobody chooses by judgment. No
+>     threshold of T1-T4 or T6, no formula of T1, no step of the decision table, no forbidden input and the single
+>     decision moment are changed.
 
-## 10. Other files that change if (a) is approved (not edited here)
+**Check against the sealed rule (M1).** The yield test is computed before the decision from dev material only, so
+sections 3 and 7 hold for the decision itself. The cut is arithmetic fixed in advance, so section 1 holds. It can only
+narrow, so section 9 would allow it even after A5. It does break the letter of three sealed sentences (item 10). This
+cannot be avoided while the round comes after the decision: the real count does not exist before it. The amendment
+says so instead of redefining the words.
 
-- REV-14: sections 2 (unit: plan from the grammar), 6 (inclusion by the generator), 8 (one beacon value for brief and
-  order seeds), 9 (rewritten: generator, derivation, freeze points, overlap against outside sources), 16 (listening key
-  holder and seed), 17 (O03 moot; O10 as section 2.4).
+## 10. Deviation log row (text for the lead)
+
+For the study's deviation log (REV-14 section 15) and the PM tracker, one row when C005 lands:
+
+| Date (EST) | Rule changed | Sections | Change | Widens or narrows | Approval | A5 started? | Commit |
+|---|---|---|---|---|---|---|---|
+| [date] | Sealed funding-trigger rule (aa9786350) via amendment 005 | SEALED 2 (steps 4, 7), 3, 4 (T5), 7, 9; A003 line 19 | T5 (a) reads a dev-seed yield test, not a custodian certificate; a narrowing-only cut of n after the withheld value; generator id added to T5 (b); three definitions changed (dev brief, opening, allowed input); new unknown conditions | Widens (Release without it); adds narrowing routes | Owner, verbatim via PM: "[words]", [time] | No (readiness R06 open) | [C005 SHA] |
+
+## 11. Other files that change if (a) is approved (not edited here)
+
+- REV-14: sections 2 (unit: plan from the grammar), 5 (population: grammar draws that pass inclusion on the P07
+  engine), 6 (inclusion by the generator; rule 5 for holdout flags only if Question 3 keeps the check), 8 (seed from
+  round R after the decision, streams), 9 (rewritten: generator, C005, freeze points, defect list, overlap against
+  outside sources), 11 (pre-registered by-kind descriptive results), 14 (order of events), 16 (listening key holder,
+  folder builder, closing rule, re-derivation check), 17 (O03 moot; O10 as Question 3).
+- CAND section 1: replace "Fresh briefs, written and sealed outside engineering and research" with "Fresh briefs,
+  drawn after the funding decision from a committed generator and a public random value; the generator's grammar
+  was written by research and hashed before the pilot".
+- CAND section 9, D1 (c): replace "fresh briefs sealed outside engineering, under a registered protocol" with
+  "briefs drawn after registration from a committed generator and a public random value; the generator's grammar
+  was written by research". Add that SeraEdit's author-written tasks and this study's research-written grammar share
+  the weakness of author-chosen task kinds, while differing in that no single brief is chosen.
 - r14-brief-authoring.md: the author template becomes the generator's output schema; sections 4-6 (who may see what,
-  sealing, pace) are replaced by the derivation record. Kit decision D1 is settled the other way (template plans), with
-  its stated cost.
+  sealing, pace) are replaced by the derivation records; the pre-seal feasibility step is dropped. Kit decision D1 is
+  settled the other way (template plans), with its stated cost.
 - r14-audit-rules.md: as section 2.4. A new short rules version for the grammar check and the duplicate test.
-- study400-owner-packet-1.md: O03 withdrawn; O10 answered as moot or kept as in 2.4.
-- Round 8 plan (engineering): one new id for the generator; MG-1110 scope narrows to outside sources and duplicates.
+- study400-owner-packet-1.md: O03 withdrawn; O10 answered by Question 3.
+- Round 8 plan (engineering): one new id for the generator and `beacon-verify` (16-30 h); MG-1110 scope narrows to
+  outside sources and duplicates.
 
-## 11. Ready-to-send owner questions
+## 12. Ready-to-send owner questions
 
-**Question 1 (brief source; needed before A5 starts).** The 400 USD study needs about 210 test briefs that nobody on
-the project can see or pick in advance. Instead of volunteers, how should they be made?
-- **A generator makes them from a public random number (Recommended).** Research writes a template grammar (genres,
-  song forms, the three kinds of part, the checks and the request wording). Engineering builds a small generator (one
-  Round 8 id). The grammar is fixed by hash before Round 8 changes to prompts or editing are merged, and kept private
-  until the study's build is frozen. The random number appears only after registration, so nobody can see or choose a
-  brief in advance, and anyone can re-create the set later. No volunteers and no custodian; about half an hour of your
-  time. Cost to validity: the requests and song plans are templated, so results hold for clear, template-like edit
-  requests, not for how real users word them. The holdout-prompt check (O10) is no longer needed, and the paper says
-  why. A sealed amendment (005) changes where the funding rule's brief count comes from; it must be sealed before the
-  free practice run A5 starts.
-- **Public-domain songs as base material (OpenEWLD, Mutopia).** Needs an exception to the project rule against copied
-  music and a new licence approval (current approval is for private fingerprints only). Only a few genres; the model
-  may know these tunes, which can affect the whole-song arm. Not recommended.
-- **Existing tuning prompts and variants.** No new work, but the product was tuned on them, so it breaks your "fresh
-  briefs" decision and the results would hold only for those prompts. Not recommended.
+Three questions. Each stands alone. Questions 1 and 2 are needed before the free practice run A5 starts; Question 3
+is needed before the study build is frozen (P07).
 
-**Question 2 (random number; needed before registration).** The briefs are drawn from one public random number named
-in advance. Reading it is a web lookup, so the app and the AI agents never fetch it; you read it once, by hand, after
-it is published, and paste it with its proof into one record. Which source?
-- **A named drand round, with a named Bitcoin block hash as the fallback (Recommended).** drand is a public randomness
-  service run by many independent groups; each value carries a signature anyone can check, and no single group can
-  predict or steer it. If the round cannot be checked within 7 days, the hash of a named future Bitcoin block is used:
-  also public and checkable by anyone, and very costly to steer.
-- **A named Bitcoin block hash only.** No beacon service needed; checkable from many sources; its exact time is
-  uncertain by hours.
-- **The closing values of named public stock indices on a named date.** Easy to understand, but data sources can
-  differ or revise a close, and each value holds little randomness, so several must be combined.
+**Question 1. How should the study's test cases be made, now that volunteers are out?**
+The 400 USD study needs about 210 test cases ("briefs": a short song plus a written edit request). Nobody on the
+project should be able to see or pick them before the money is committed.
+- **A program makes them from fixed rules and a public random number (Recommended).**
+  - How: research writes the rules (genres, song shapes, kinds of edit, and how requests are worded). The rules, the
+    program's design and the request wording are locked before A5 by a fingerprint (a sha256 hash: a short code
+    computed from a file, so any later change shows). Engineering builds the program. The random number is published
+    only after the funding decision, so nobody can see a test case before the money is committed. Anyone can rebuild
+    the set later and check it.
+  - Your time: about 30 minutes. No volunteers and no brief custodian. One person still holds the listening-test
+    answer key (proposed: the engineering lead session, which does not rate).
+  - Cost 1: research decides what kinds of request are tested, though not which ones. The cases are no longer
+    written outside research and engineering, as the plan promised, and the paper's novelty claim is reworded.
+  - Cost 2: requests are clear and template-like. That may make whole-song editing look better or worse than it
+    would with real users; we cannot tell which. Results hold only for this kind of request. We report results by
+    kind of request to show where it matters.
+  - Cost 3: engineering needs one new Round 8 feature, about 16-30 hours, including an offline checker for the random
+    number. If it is not finished and passing on the study build by the funding decision, the paid part is not run
+    and its money is released.
+  - Cost 4: the sealed funding rule needs a written change (amendment 005) before A5. It loosens the rule: without it,
+    the paid part would be cancelled for lack of a custodian. Its count test will nearly always pass. If fewer usable
+    cases come out than expected, the number of cases can only be cut, never raised.
+- **Public-domain songs as the base (OpenEWLD, Mutopia).** Most of the 16 genres cannot be filled. The AI model may
+  know these tunes, which can help or hurt the whole-song arm. It needs a new licence approval (the current one is
+  for private fingerprints only) and a second exception to the rule against copied music. Two engineering features.
+  Not recommended.
+- **The old tuning prompts and variants of them.** No new work. But the product was tuned on them, so it breaks your
+  "fresh briefs" decision, and results would hold only for those prompts. Not recommended.
+
+**Question 2. Which public random number should pick the test cases?**
+The number must be public, unpredictable and checkable. Reading it is a web lookup, so the app and the AI agents
+never fetch it. You read it once by hand and paste it into one record; a small offline tool then checks it.
+- **drand, with a Bitcoin block as an outage fallback (Recommended).** drand is a free public randomness service run
+  by many independent groups; no single group can predict or steer a value. Each value comes with a signature (a code
+  anyone can check with a free tool against drand's published key). The round is fixed by a formula: noon EST on the
+  second day after the funding decision. Only if drand publishes nothing for a day, the hash of the first Bitcoin
+  block mined three days later is used instead. Nobody can choose between the two.
+- **A Bitcoin block only.** No randomness service needed; checkable from many sources. Block times vary by hours, so
+  the block is fixed by a rule, and it takes a few extra days.
+- **Closing values of named stock indices on a named date.** Easy to understand. But data sources can differ or revise
+  a close, and each value holds little randomness, so several must be combined.
+
+**Question 3. Should the test cases be checked against the private holdout prompts?**
+You earlier chose "Custodian, with conditions" for this check. That answer assumed volunteers who might have seen
+those prompts. Under the program design, nobody who wrote any request wording has seen them (research never has).
+- **Skip the check and say why in the paper (Recommended).** No extra time. The cases are still checked against the
+  tuning prompts and the product's own examples. Risk: a chance likeness of a template sentence to a holdout prompt
+  would go unseen.
+- **Keep the check.** You run it once on the finished set, offline, and see counts only (about 30 minutes). A flagged
+  case is kept and counted, not replaced: replacing it would reveal which wording resembled a holdout prompt. This
+  needs a small change to the study's inclusion rule 5, for holdout flags only.
+
+## Change log
+
+- **Rev 2026-12-09b** (this revision). Answers every finding of the red team (2 blockers, 7 majors, 12 minors); see
+  the disposition table. Main changes: C005 commit before A5 with grammar, generator-specification and template-text
+  hashes (B1, B2, M3); closed defect list and no other grammar change (B2); round R after the decision moment, a
+  dev-seed yield test for T5 (a) and a narrowing-only cut (M1); arm bias stated as unknown, "does not favour one arm"
+  withdrawn, mechanical weights, P08 review and by-kind results (M2); departure from "outside engineering and
+  research" named and D1 (c) reworded (M4); pinned drand chain and key, offline `beacon-verify`, outage-only
+  fallback, P07 SHA in the decision record (M5); amendment item 10 rewritten and a deviation row added (M6); three
+  plain owner questions with all costs, O10 separate (M7); minors m1-m12. Also corrected: the closed check list has
+  six kinds, not five. Amendment 005 redrafted in full (section 9); the old "fixed by a dated deviation" sentence and
+  the merge-based freeze point removed.
+- **Rev 2026-12-09** (5580794ce). First version: options (a)-(d), recommendation (a), amendment 005 draft, two owner
+  questions.
+
+## Disposition of the red-team findings
+
+| Finding | Fix | Section |
+|---|---|---|
+| B1 freeze point unworkable | Freeze tied to commit C005 before A5: grammar hash and generator specification hash (algorithm, streams, goldens); generator source hashed at P07 and checked against the goldens; merge list kept only as a disclosure rule | 2.1, 7, 9 items 1, 4, 9 |
+| B2 grammar changeable after A5 | Grammar hashed in C005; only fixes from the closed defect list D1-D5, only before any A5 or pilot cell; any other change makes T5 unknown; open "dated deviation" sentence removed | 7 point 2, 9 item 9 |
+| M1 set public before the decision | Round R after the decision moment, by a sealed formula; T5 (a) becomes a yield test at a rule-fixed dev seed; narrowing-only cut after the value; check against the sealed rule stated, including the three sealed sentences it departs from | 6, 9 items 2, 3, 7, 10 and "Check against the sealed rule" |
+| M2 arm bias claim wrong | "does not favour one arm" withdrawn; direction stated as unknown with examples; mechanical weights and change sizes; P08 review; pre-registered per-scope-kind and per-check-kind results | 0, 2.3, 2.5, 8 |
+| M3 research wrote templates and grammar | T_S, T_W and S-nolock text hashed in C005; "same research session" stated; P08 checks grammar against T_S and T_W; "cannot have been fitted" sentence deleted | 2.3, 2.5, 7 |
+| M4 outside-research rule dropped silently | Departure named in 2.3 and Question 1; CAND section 1 and D1 (c) rewording | 2.3, 11, 12 Q1 |
+| M5 second draw via fallback and engine | Chain hash and key pinned; offline `mg_evidence beacon-verify` under the generator id; invalid signature corrected, never a fallback; fallback only if unpublished at T + 24 h on two named relays; Bitcoin block at T + 96 h, after the drand deadline; P07 SHA in the decision record before T | 2.2, 6, 9 items 1, 4, 5, 9 |
+| M6 Effect understated | Item 10 rewritten: widens funding, T5 count inert, three definitions changed, narrowing routes added, sealed sentences departed from; deviation row text | 9 item 10, 10 |
+| M7 Question 1 unfair | Questions rewritten in plain words with every cost; O10 its own question; three questions, recommended first, jargon glossed | 12 |
+| m1 A003 mentions T5 | Amendment 005 governs over A003 line 19 for T5 | 2.6, 9 header |
+| m2 Question 2 too late | Questions 1 and 2 needed before A5 | 12 |
+| m3 dev seed chosen by research | dev seed = sha256 of a fixed label and the grammar hash; streams `dev/pilot` and `dev/yield`; A5 stays hand-written | 2.4, 9 item 6 |
+| m4 listening key holder | Named holder and folder builder (engineering lead session, non-rater); fixed closing rule; holder never collects ratings; re-derivation check; "no brief custodian; one listening-key holder" | 2.2, 2.4, 12 Q1 |
+| m5 corpus rejection overstated | Decisive reasons first; "needs a second owner exception, as the fingerprint use did" | 3.3, 12 Q1 |
+| m6 O10 reversed inside Question 1 | Asked as Question 3; if kept, rule 5 amended for holdout flags only | 2.4, 11, 12 Q3 |
+| m7 estimand population | Population stated as grammar draws passing inclusion on the P07 engine; M4 diversity drop stated | 2.4, 11 |
+| m8 feasibility seed mismatch | Only inclusion at the brief seed; the kit's seed-0 feasibility step dropped, with the reason | 2.1 item 3, 11 |
+| m9 item 5 misses order checks | Order checks added: round after the pushed decision record, full grammar before T, P07 SHA match | 9 item 9 |
+| m10 grammar custody | Private repo MG-doc, folder `study400-grammar/`, research lead holds it, pushed the day of C005 | 7 point 4 |
+| m11 engineering estimate | 16-30 h range with its parts and dependencies; Release risk if late, in 2.2 and Question 1 | 2.2, 12 Q1 |
+| m12 plain language | Glosses for hash, signature, brief, amendment; says who checks the signature (the offline tool) | 12 |
