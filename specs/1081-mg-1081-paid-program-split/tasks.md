@@ -29,7 +29,7 @@
 
 ## Phase 5: User Story 3 - The paid program can be left out (P2)
 
-- [ ] T009 [US3] Configure check with `-DMIDIGENESIS_BUILD_REAL_RUN=OFF` (fresh temp build dir, configure only) asserting no `mg_real_run` target and the mock tests still configured, in tests/cmake/real_run_split_test.cmake (SC-003)
+- [x] T009 [US3] Configure check with `-DMIDIGENESIS_BUILD_REAL_RUN=OFF` (fresh temp build dir, configure only) asserting no `mg_real_run` target and the mock tests still configured, in tests/cmake/real_run_split_test.cmake (SC-003)
 
 ## Phase 6: User Story 4 - References follow the move (P2)
 
@@ -40,7 +40,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Parity by hand (SC-004, not a CTest): run `mg_real_run` with no args and `spend-total --key-ring-ledger <temp mock>`, compare to tests/fixtures/mg1081/; then reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
+- [x] T014 Parity by hand (SC-004, not a CTest): run `mg_real_run` with no args and `spend-total --key-ring-ledger <temp mock>`, compare to tests/fixtures/mg1081/; then reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
 
 ## Dependencies
 
@@ -73,3 +73,7 @@ MVP: US1 + US2 (the paid program leaves the test runner and cannot come back). T
   are unchanged.
 - T013: `git grep "mg_qt_tests real_validation"` finds no current runbook line (docs/lab/engineering/rounds/round6/operator
   has none); the only hit is the Round 8 master plan, a planning record, left unchanged.
+
+## Phase 8: Convergence
+
+- [x] T015 Record the FR-009 evidence in specs/1081-mg-1081-paid-program-split/quickstart.md: list the files changed by the MG-1081 commits and the programs whose sources they feed; product programs (midigenesis, midigenesis_ws, midigenesis_mcp, studio, mg_evidence) unchanged; mg_repo_check changes only by the FR-007 lab_bin list (a reference that FR-007 requires, so it is the one stated exception besides mg_qt_tests and mg_real_run) per FR-009 (partial)

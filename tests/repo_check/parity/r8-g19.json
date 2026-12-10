@@ -1,8 +1,17 @@
 {
   "batch": "R8-G19",
-  "mg": "MG-1087",
-  "note": "new Round 8 group G19 check (MG-1087 retirement record policy, R8F03-AC01), no old tool replaced",
+  "mg": "MG-1082, MG-1083, MG-1087",
+  "note": "new Round 8 group G19 checks (MG-1082 python-census, extended by MG-1083 with the family D map; MG-1087 retirement record policy, R8F03-AC01), no old tool replaced",
   "checks": [
+    {
+      "check": "python-census",
+      "tests": [
+        "governance.r8_python_census",
+        "governance.r8_python_census_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    },
     {
       "check": "retirement",
       "tests": [

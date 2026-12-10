@@ -1,0 +1,280 @@
+# MG-1082 (Round 8 F35-A, R8F35-AC01): one row per tracked Python file. Checked by mg_repo_check python-census
+# (governance.r8_python_census). Columns (tab-separated): path, class, successor, reason.
+#   native      successor: native command / parity test (the Python can go once no consumer is left)
+#   exception   successor: approved exception (speckit, daw-host, stats-oracle, theory-reference, citations)
+#   pending     successor: the Round 8 MG id that converts or retires it
+#   historical  kept for the record (research-owned one-off study tools); never run by a build or test
+# A new Python file needs a row here; a removed one loses its row in the same change.
+path	class	successor	reason
+.specify/scripts/python/check_prerequisites.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+.specify/scripts/python/common.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+.specify/scripts/python/create_new_feature.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+.specify/scripts/python/resolve_template.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+.specify/scripts/python/setup_plan.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+.specify/scripts/python/setup_tasks.py	exception	speckit	Spec Kit 1.2.4 Python scripts (owner exception, CLAUDE.md Spec Kit section)
+docs/lab/cookbook/listening_pairs.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/cookbook/score.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/cookbook/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/check_opportunities.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp166_gate_profile.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp167_check.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp167_mine.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp169_probe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp169_report.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp170_golden_churn.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp172_hygiene_probe.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp172_report.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp172_run.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp172_trace.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp173_trace.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp174_layout.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp174_replay.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/eng-support/tools/rp174_validate.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/ep-pilot/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/keep_songs.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/mg621-sentence/reference_recurrence.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/mg621-sentence/sentence_lab.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/p1/extract.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/archive/review-wave1/decisions.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/exp/briefs.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/common.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/posthoc_genre.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/posthoc_x3_levels.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/posthoc_x5_losses.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/posthoc_x7_null.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/stats.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x12_analyze.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x12_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x3_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x4_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x567_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x8_analyze.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/exp/x8_run.py	historical	-	Paper v1 experiment (X1-X8 and post hoc); not active (MG-1082 evidence/paper-v1-comparison.md); retirement is research's decision
+docs/lab/paper/tools/build_sources.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/tools/citation_health.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/tools/downloads.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/tools/integrate.py	historical	MG-1017	research tool; its counting rule is read as data by evidence.r8_sources_equivalence (mg_evidence sources check), never executed by a build or test
+docs/lab/paper/tools/oa.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/tools/reread_audit.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/paper/tools/test_integrate_redteam.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/params/refine.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/params/sweep.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/params/tables.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/__init__.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a0_studio_cli.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a10_recorded_llm.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a11_claims_alignment.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a12_end_user_fixes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a13_cpp_tooling.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a1_evidence_pipeline.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a2_autonomous_production.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a3_replay_toolsafety.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a4_redteam_stats.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a5_metamorphic_validity.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a6_cost_critique.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a8_mgl_theory.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/blocks/a9_agent_session_harness.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/build_proposal.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/power_recheck.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/r6_experiments.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/r6_features.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/r6_themes.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/round6/tools/validate_round6.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/songs/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/songs/fit.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/songs2/build.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/songs2/collide.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+docs/lab/songs2/melody.py	historical	-	research-owned one-off study or lab tool; no build, test or CI caller
+scripts/experiments/citations.py	exception	citations	citations (owner Q5, CLAUDE.md); native sources check MG-1017 beside it
+scripts/experiments/corpus.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/e01/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e02/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e03/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e04/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e05/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e06/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e07/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e08/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e09/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e10/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e11/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e13/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e14/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e15/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e17/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e26/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e29/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e31/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e32/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e34/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e35/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e36/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e39/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e41/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e42/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e43/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e44/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e46/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e47/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e48/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e49/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e50/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e51/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e52/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e56/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e57/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e58/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e59/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e60/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e63/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e64/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/e65/analysis.py	pending	MG-1085	per-entry analysis script; entry retirement or kit-op migration (R8F31-C)
+scripts/experiments/evidence.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/freeze.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/run_experiment.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/smf.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/stats.py	exception	stats-oracle	stats parity oracle until governance.r6_stats_parity covers every method (owner Q1 option A, MG-1048 r6_stats_parity_native)
+scripts/experiments/studio.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+scripts/experiments/theory_reference/test_theory_reference.py	exception	theory-reference	independent theory reference (inventory review I2; native oracle R8F34)
+scripts/experiments/theory_reference/theory_reference.py	exception	theory-reference	independent theory reference (inventory review I2; native oracle R8F34)
+scripts/experiments/validity.py	pending	MG-1084	experiment pipeline module still imported or run (see mg965_reconciliation.tsv); retired after MG-1083 converts its test consumers
+specs/rp-158-round6-inventory/contracts/check_inventory.py	historical	-	research feature contract script kept with its spec record
+tests/evidence/bundle/oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/evidence/cards/oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/evidence/claims/oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/evidence/entries/m4/equiv_m4.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/evidence/registry/oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/evidence/results/oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/corpus/critique_stored/stored_subset.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e01/test_e01_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e02/test_e02_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e03/test_e03_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e04/residual_e04.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e04/test_e04.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e04/test_e04_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e07/test_e07_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e13/e13_fixture.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e13/test_e13_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e14/test_e14.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e14/test_e14_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e15/residual_e15.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e15/test_e15.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e15/test_e15_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e17/test_e17.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e17/test_e17_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e26/test_e26.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e26/test_e26_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e29/test_e29.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e29/test_e29_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e31/test_e31.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e31/test_e31_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e32/test_e32.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e32/test_e32_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e34/residual_e34.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e34/test_e34.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e34/test_e34_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e35/test_e35.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e35/test_e35_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e36/test_e36.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e36/test_e36_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e39/test_e39.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e39/test_e39_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e41/test_e41.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e41/test_e41_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e42/test_e42.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e43/test_e43.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e43/test_e43_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e44/test_e44_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e46/test_e46.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e46/test_e46_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e47/test_e47.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e48/test_e48.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e49/test_e49.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e50/test_e50.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e50/test_e50_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e51/test_e51.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e52/test_e52.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e52/test_e52_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e56/test_e56.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e56/test_e56_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e57/test_e57.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e57/test_e57_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e58/test_e58.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e58/test_e58_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e59/test_e59_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e60/test_e60.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e60/test_e60_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e63/test_e63.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e63/test_e63_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e64/test_e64_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e65/test_e65.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/e65/test_e65_entry.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/holdout/standin.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/paper/citations/test_citations.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/paper/claims/claims_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/paper/claims/residual_family_holm_once.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/paper/tables/test_tables.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/cleanroom/cleanroom_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e81.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e82.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e83.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e84.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e85.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e86.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/fixtures/analyses/e87.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/orchestrator/pipeline_plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/reproduce/test_reproduce.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/pipeline/selfcheck/selfcheck_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/process/planted.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/cleanroom_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/equiv_e06.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/equiv_m6.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/op_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/planted_e93.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/release_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/reproduce_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/residual_template.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/run_all_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/run_entry_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/run_rendering_check.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/run_routes_analysis.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/test_helpers.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/test_recording_step.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/r7/test_runner_context.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/release/test_release.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/entry_m3.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/entry_m7.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/entry_m8.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/entry_plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/entry_sim.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/_common.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e90.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e91.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e92.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e93.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e94.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e95.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/fixtures/analyses/e97.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/oracle_evidence.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/oracle_runner.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/plant.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/test_deviation.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/test_stats_parity.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/test_unvalidated_method.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/runner/tmpclean.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/power_reference.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/r7/make_pins.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/stats_reference.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_construct_stats.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_effects.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_multiplicity.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_multiverse.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_null_wording.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_power.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_tost.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/r6/stats/test_validation.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/scripts/test_workspace_fault_oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tests/scripts/test_workspace_sqlite_oracle.py	pending	MG-1083	family D Python test, oracle or harness; converted to C++ or cmake -P with hand expected values, or retired with its old side
+tools/daw/ableton/MidiGenesisCheck/__init__.py	exception	daw-host	Ableton Live remote-script host package (host-required Python, R8F35 exception)

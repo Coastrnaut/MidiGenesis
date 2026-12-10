@@ -150,6 +150,7 @@ add_library(mg_evidence_lib STATIC
     kit/verify/compare.cpp
     kit/verify/paired.cpp
     kit/packet/packet.cpp
+    sources.cpp  # Round 8 F36 (MG-1017): sources check
     # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
     kit/promote/corpus.cpp
     kit/promote/regress.cpp
