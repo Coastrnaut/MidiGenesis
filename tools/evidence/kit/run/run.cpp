@@ -31,7 +31,9 @@ namespace {
     throw EvidenceError(kExitRefused, "evidence.kit." + code, message);
 }
 
-const std::set<std::string> kTerminal = {"ok", "failed", "timeout", "child_failed", "not_run", "not_sent", "cancelled"};
+// planned and started are journal states, not terminal statuses (data-model.md)
+const std::set<std::string> kTerminal = {"ok",     "failed",   "timeout",   "child_failed", "not_run",
+                                         "not_sent", "cancelled", "incomplete"};  // incomplete: MG-1044 kit recover
 
 struct Journal {
     fs::path path;
@@ -58,6 +60,12 @@ mg::Json line(const std::string& attempt, const std::string& status, const std::
     l["label"] = "native";
     l["artifact"] = nullptr;
     l["worst"] = nullptr;
+    // MG-1044 lineage and refusal fields: a kit-run attempt is its own unit (a retry would name retry_of)
+    l["unit"] = attempt;
+    l["retry_of"] = "";
+    l["replicate"] = std::int64_t{0};
+    l["refusal_code"] = "";
+    l["reason"] = "";
     return l;
 }
 
@@ -83,11 +91,12 @@ std::set<std::string> filesOutside(const fs::path& root) {
     for (auto it = fs::recursive_directory_iterator(root, ec); it != fs::recursive_directory_iterator(); it.increment(ec)) {
         if (ec) break;
         const std::string rel = pathToUtf8(fs::relative(it->path(), root, ec));
-        if (rel == "artifacts" || rel == "work") {
+        if (rel == "artifacts" || rel == "work" || rel == "responses") {
             it.disable_recursion_pending();
             continue;
         }
-        if (it->is_regular_file(ec) && rel != "attempts.jsonl" && rel != "result.json") out.insert(rel);
+        if (it->is_regular_file(ec) && rel != "attempts.jsonl" && rel != "result.json" && rel != "index.csv" &&
+            rel != "plan.json") out.insert(rel);
     }
     return out;
 }
@@ -130,6 +139,9 @@ Command runCommand() {
         fs::create_directories(root / "artifacts", ec);
         fs::create_directories(root / "work", ec);
         Journal j{root / "attempts.jsonl"};
+        // MG-1044: the plan travels with the run folder so `kit replay` reads one folder
+        if (!fs::exists(root / "plan.json", ec) && !writeBytes(root / "plan.json", pin.bytes))
+            throw EvidenceError(kExitIo, "evidence.io.write", "cannot write plan.json");
 
         // what the journal already holds (resume)
         std::map<std::string, std::string> last;
@@ -163,6 +175,10 @@ Command runCommand() {
             lines.push_back(l);
             last[l["attempt_id"].asString()] = l["status"].asString();
         };
+
+        // planned: one journal line per attempt not yet in the journal (a resumed run keeps its earlier lines)
+        for (const auto& at : attempts)
+            if (!last.count(at["attempt_id"].asString())) record(line(at["attempt_id"].asString(), "planned", mode));
 
         mg::Json env = mg::Json::object();
         const mg::Json actual = actualEnvironment();
@@ -204,6 +220,7 @@ Command runCommand() {
 
         Transport transport;
         transport.mode = mode;
+        transport.recordDir = root / "responses";
         if (runStatus.empty()) {
             for (std::size_t i = 0; i < attempts.size(); ++i) {
                 const mg::Json& at = attempts[i];
@@ -239,12 +256,15 @@ Command runCommand() {
                 ctx.workDir = work;
                 ctx.studio = a.value("studio").value_or("");
                 ctx.transport = &transport;
+                transport.beginAttempt(id);
                 const std::int64_t callsBefore = transport.mockCalls;
                 OpOutcome o = op.fn(ctx);
                 mg::Json l = line(id, o.status, mode);
                 l["code"] = o.code;
                 l["message"] = o.message;
+                l["reason"] = o.message;
                 l["layers"] = o.layer;
+                if (transport.recorded.size() > 0) l["responses"] = transport.recorded;
                 l["label"] = o.mock ? "mock" : "native";
                 l["spy"]["mock_calls"] = transport.mockCalls - callsBefore;
                 l["processes_started"] = std::int64_t{o.processesStarted};
@@ -263,11 +283,24 @@ Command runCommand() {
                     l["message"] = "the output is larger than the operation's declared maximum";
                 } else if (o.status == "ok") {
                     const std::string name = id + "-" + o.artifactName;
-                    const fs::path part = root / "artifacts" / (name + ".part");
+                    const fs::path part = root / "artifacts" / (name + ".part"), final = root / "artifacts" / name;
+                    // MG-1044 FR-006: never write onto an accepted artifact
+                    if (fs::exists(final, ec))
+                        refuse7("no_overwrite", "artifacts/" + name + " already exists; the run never writes onto an accepted artifact");
                     if (!writeBytes(part, o.artifact)) throw EvidenceError(kExitIo, "evidence.io.write", "cannot write " + name);
                     killPoint("artifact:" + id);
-                    fs::rename(part, root / "artifacts" / name, ec);
+                    fs::rename(part, final, ec);
                     if (ec) throw EvidenceError(kExitIo, "evidence.io.rename", "cannot rename " + name);
+                    killPoint("index:" + id);  // MG-1044: artifact -> index row -> terminal line
+                    {
+                        const bool fresh = !fs::exists(root / "index.csv", ec);
+                        std::ofstream idx(root / "index.csv", std::ios::binary | std::ios::app);
+                        if (fresh) idx << "path,bytes,sha256\n";
+                        idx << "artifacts/" << name << "," << o.artifact.size() << "," << sha256(o.artifact) << "\n";
+                        idx.flush();
+                        if (!idx) throw EvidenceError(kExitIo, "evidence.io.write", "cannot append to index.csv");
+                    }
+                    killPoint("terminal:" + id);
                     mg::Json art = mg::Json::object();
                     art["name"] = name;
                     art["bytes"] = static_cast<std::int64_t>(o.artifact.size());

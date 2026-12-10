@@ -612,13 +612,13 @@ elseif(MODE STREQUAL "cancel")
     registry_catalog()
     ev(pl kit plan --definition "${SRC}/runs/gen-dev.json" --operations "${OPS_REG}" --brief-sets "${BRF_RUN}"
        --briefs "${SRC}/briefs/three.json" --master-seed 11 --out "${WORK}/plan.json" --json)
-    # the third kill point is the third artifact write (brief 1's planted null_base failure writes none); the run
-    # pauses there and is killed by the timeout
+    # each ok attempt passes three kill points (artifact, index, terminal; MG-1044); point 7 is the third artifact
+    # write (brief 1's planted null_base failure writes none); the run pauses there and is killed by the timeout
     execute_process(COMMAND "${EXE}" kit run --plan "${WORK}/plan.json" --run-dir "${WORK}/run"
-                            --test-pause-file "${WORK}/pause.txt" --test-pause-at 3 --json
+                            --test-pause-file "${WORK}/pause.txt" --test-pause-at 7 --json
                     TIMEOUT 20 RESULT_VARIABLE krc OUTPUT_QUIET ERROR_QUIET)
-    file(STRINGS "${WORK}/pause.txt" pz REGEX "^PAUSED 3 artifact:")
-    string(REGEX REPLACE "^PAUSED 3 artifact:" "" third "${pz}")
+    file(STRINGS "${WORK}/pause.txt" pz REGEX "^PAUSED 7 artifact:")
+    string(REGEX REPLACE "^PAUSED 7 artifact:" "" third "${pz}")
     ne_vars(third EMPTY "cancel: paused at the third artifact write")
     file(GLOB partsbefore "${WORK}/run/artifacts/*.part")
     list(LENGTH partsbefore npb)
@@ -643,7 +643,7 @@ elseif(MODE STREQUAL "cancel")
     foreach(l IN LISTS all)
         string(JSON id GET "${l}" attempt_id)
         string(JSON s GET "${l}" status)
-        if(NOT s STREQUAL "started")
+        if(NOT s STREQUAL "started" AND NOT s STREQUAL "planned")
             list(APPEND terms "${id}")
         endif()
     endforeach()

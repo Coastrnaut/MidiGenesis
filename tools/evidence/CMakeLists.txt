@@ -138,7 +138,24 @@ add_library(mg_evidence_lib STATIC
     kit/ops/operations.cpp
     kit/run/plan.cpp
     kit/run/run.cpp
-    kit/run/report.cpp)
+    kit/run/report.cpp
+    # Round 8 MG-1044: kit attempt records (lineage, verify, sanitize, recover, curate, replay, fidelity)
+    kit/records/record.cpp
+    kit/records/lineage.cpp
+    kit/records/integrity.cpp
+    kit/records/sanitize.cpp
+    kit/records/replay.cpp
+    kit/records/fidelity.cpp
+    # Round 8 MG-1045: kit paired checks (check, compare, paired) and the blind listening packet
+    kit/verify/check.cpp
+    kit/verify/compare.cpp
+    kit/verify/paired.cpp
+    kit/packet/packet.cpp
+    # Round 8 MG-1046: kit dev corpus, regress, promotion record and grouped report
+    kit/promote/corpus.cpp
+    kit/promote/regress.cpp
+    kit/promote/promote.cpp
+    kit/promote/report.cpp)
 target_include_directories(mg_evidence_lib PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 # MG-1017: the counting rule data (sources/rule-v1.json) embedded as a raw string, LF only, so the command needs no
 # source tree; --rule FILE replaces it for one run.

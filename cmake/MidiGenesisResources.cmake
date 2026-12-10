@@ -5,7 +5,7 @@
 #
 # Rules (contract: specs/1018-mg-1018-canonical-resources-tree/contracts/resources-manifest.md): schema
 # mg.resources.manifest/1; per row id ([a-z0-9][a-z0-9-]* words joined by '.', unique), kind (design.tokens,
-# design.icon, ux.ia-catalogue, mgl.diagnostics, kit.schema (MG-1042, data only)), path (relative, under resources/, forward slashes, no '..'), schema_version 1, sha256
+# design.icon, ux.ia-catalogue, mgl.diagnostics, kit.schema (MG-1042, data only), kit.rules (MG-1044, data only), kit.corpus (MG-1046, data only)), path (relative, under resources/, forward slashes, no '..'), schema_version 1, sha256
 # (64 lower-case hex over the bytes with CRLF folded to LF, so one manifest serves LF and CRLF checkouts; the build
 # embeds the working-copy bytes unchanged), consumer, mode (embed, install or data; MG-1019: a data row is validated and digest-checked
 # here, never embedded or installed). Every .svg in a folder that holds an
@@ -68,7 +68,7 @@ function(mg_resources_validate manifest root out_problems out_rows)
             else()
                 list(APPEND ids "${v_id}")
             endif()
-            if(NOT v_kind MATCHES "^(design\\.tokens|design\\.icon|ux\\.ia-catalogue|mgl\\.diagnostics|kit\\.schema)$")
+            if(NOT v_kind MATCHES "^(design\\.tokens|design\\.icon|ux\\.ia-catalogue|mgl\\.diagnostics|kit\\.schema|kit\\.rules|kit\\.corpus)$")
                 list(APPEND problems "${where}: unknown kind ${v_kind}")
                 set(row_ok FALSE)
             endif()

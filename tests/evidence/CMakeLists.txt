@@ -321,3 +321,38 @@ foreach(_mg_kit plan modes env generate child parity cancel overhead catalog)
                      -DMODE=${_mg_kit} -P "${CMAKE_CURRENT_LIST_DIR}/kit/run.cmake")
     set_tests_properties(evidence.r8_kit_ops_${_mg_kit} PROPERTIES LABELS evidence TIMEOUT 600)
 endforeach()
+# MG-1044: kit attempt records (mg_evidence kit lineage | verify | sanitize | recover | curate | replay | fidelity) on
+# planted records (tests/evidence/kit/records/, hand-written expected verdicts) and dev runs; exit status only.
+foreach(_mg_rec lineage verify sanitize recover curate replay fidelity_s8 fidelity_s9 seed_request refusal)
+    add_test(NAME evidence.r8_kit_rec_${_mg_rec}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_rec_${_mg_rec}" -DMODE=${_mg_rec}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/records.cmake")
+    set_tests_properties(evidence.r8_kit_rec_${_mg_rec} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+# MG-1045: kit paired checks and the blind listening packet (mg_evidence kit check | compare | paired | packet) on
+# planted SMF listings (tests/evidence/kit/verify/, hand tables of rev10 S-1/S-2) turned into bytes by the test helper
+# mg_kit_hex2bin (no product code writes the goldens); exit status only.
+add_executable(mg_kit_hex2bin "${CMAKE_CURRENT_LIST_DIR}/kit/hex2bin/hex2bin.cpp")
+mg_apply_flags(mg_kit_hex2bin)
+foreach(_mg_ver check roundtrip compare paired faults packet boundary)
+    add_test(NAME evidence.r8_kit_ver_${_mg_ver}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DHEX2BIN=$<TARGET_FILE:mg_kit_hex2bin>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_ver_${_mg_ver}"
+                     -DMODE=${_mg_ver} -P "${CMAKE_CURRENT_LIST_DIR}/kit/verify.cmake")
+    set_tests_properties(evidence.r8_kit_ver_${_mg_ver} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
+# MG-1046: kit dev corpus, regress, promotion record and grouped report on the shipped dev corpus kit-dev v1, a planted
+# v2 and planted records; the test executable mg_evidence_kit_planted adds the test-only operation planted_boundary/1
+# (never in the shipped catalog). Exit status only.
+add_executable(mg_evidence_kit_planted "${CMAKE_CURRENT_LIST_DIR}/kit/promote/planted_main.cpp")
+target_link_libraries(mg_evidence_kit_planted PRIVATE mg_evidence_lib)
+mg_apply_flags(mg_evidence_kit_planted)
+foreach(_mg_prom corpus determinism regress record drift)
+    add_test(NAME evidence.r8_kit_prom_${_mg_prom}
+             COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DPLANTED=$<TARGET_FILE:mg_evidence_kit_planted>"
+                     "-DSRC=${CMAKE_CURRENT_LIST_DIR}/kit" "-DRES=${PROJECT_SOURCE_DIR}/resources/kit"
+                     "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_kit_prom_${_mg_prom}" -DMODE=${_mg_prom}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/kit/promote.cmake")
+    set_tests_properties(evidence.r8_kit_prom_${_mg_prom} PROPERTIES LABELS evidence TIMEOUT 600)
+endforeach()
