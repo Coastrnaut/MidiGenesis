@@ -281,7 +281,12 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
 - **FR-011**: Rendering MUST use only the existing render path: the MG-294 FluidSynth backend (44100 Hz, stereo, gain
   0.6, reverb and chorus off, one core) with the SoundFont approved by sha256 in the user-local approval manifest, or the
   existing oscillator for the whole packet with `--renderer osc`. No second renderer, no per-song program alignment,
-  no silent fallback (`listen.renderer_unavailable`), no mixing (`listen.mixed_renderer`).
+  no silent fallback (`listen.renderer_unavailable`), no mixing (`listen.mixed_renderer`). The renderer used (name,
+  version string, SoundFont sha256 or `midigenesis-osc-v1`) is recorded in the key header, `build.log` and
+  `provenance.json`; the dated ruling that allows the oscillator is research's and is not checked by the tool.
+- **FR-011a**: All renders and encodes MUST complete in `staging/` before any file is copied into the packet folder.
+  If any render, encode or loudness step fails, the command exits non-zero (`listen.render_failed`, or
+  `listen.clipping`), the packet folder stays empty, and `staging/` and `build.log` are kept for diagnosis.
 - **FR-012**: Integrated loudness MUST follow ITU-R BS.1770-5 Annex 1: stereo, G_L = G_R = 1.0; two biquads per channel
   (shelf, then high-pass) in double precision with zero initial state; coefficients computed at the render rate from
   the b5 §5.3 prototype constants (shelf f0 1681.974450955533 Hz, G 3.999843853973347 dB, Q 0.7071752369554196, Vb
@@ -300,14 +305,17 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
 **Folder layout, texts and provenance (b5 §7-§9, §11; rulings §66 G4/G6/G8, §67)**
 
 - **FR-015**: The packet folder MUST hold only `README.txt`, `sheet.csv` (sheet v2), `partA.m3u8`, `partB.m3u8`, the
-  2n + m WAVs (no LIST/INFO chunk, one shared modification time, copied in trial order from `staging/` in the key
-  folder) and `packet-manifest.json` (file names, sizes and WAV sha256 only).
+  2n + m WAVs (canonical 44-byte header, no LIST/INFO chunk, copied in trial order from `staging/` in the key folder;
+  every packet file then gets one shared modification time, the build's start time to the second, which is excluded
+  from the byte-identity check of FR-025) and `packet-manifest.json` (file names, sizes and WAV sha256 only).
 - **FR-016**: README MUST hold the three O8 lines of b5 §8 byte for byte, and one hard-stop line (rulings §66 G6): "Set
   a 60-minute timer when you start. Stop when it rings; items you have not answered count as not rated." It names no
   arm, build, lane or count of each.
 - **FR-017**: The sheet MUST be b5 §9 sheet v2 (header lines `packet_id`, `provenance`, `session_start_est`,
   `pause_start_est`, `pause_end_est`, `session_end_est`, `part_b_stopped_after`; item columns
   `part,item,file_a,file_b,choice,rating,time_est,reason`), UTF-8, LF.
+- **FR-017a**: The packet id MUST be `lp1-` followed by the first 16 hex characters of `mapping_sha256`; it is written
+  on the sheet, in the key header and in `provenance.json`, and unblind compares it with `--packet-id`.
 - **FR-018**: The key folder MUST receive `key.json` (b5 §7 fields including the Revision 2 fields, both seeds,
   `selection_sha256`, `mapping_sha256`, `limitation_sha256`, `report_table_sha256`), `build.log` (b5 §11 facts,
   append-only key=value lines) and `provenance.json` with: `label` = "exploratory listening; round8 build, not main",
@@ -351,7 +359,8 @@ own executable is not listed in the given bin-manifest. This provenance lives ou
   core-only host refuses `listen.renderer_unavailable` unless `--renderer osc`.
 - **FR-025**: All commands MUST be offline (no socket), cost nothing, be deterministic (byte-identical key, manifest,
   sheet and WAVs for the same inputs and seeds on Windows, Linux and macOS, LUFS compared at its stored 0.01), and
-  leave MG-284, MG-632 and MG-1045 outputs byte-identical (new options default off).
+  leave MG-284, MG-632 and MG-1045 outputs byte-identical (new options default off). They send no telemetry, and the
+  returned sheet, results and counts stay on the local disk (committing them to the private repo is research's step).
 - **FR-026**: Tests MUST use planted synthetic fixtures made by the tests; no paid-run song, no holdout path, no
   network.
 
