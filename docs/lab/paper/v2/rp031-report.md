@@ -1,0 +1,289 @@
+# RP-031 and the paid evidence supplement: report (SKELETON, no results)
+
+Status: skeleton written by research on 2026-12-09 while the paid runs were in progress. No run output was read to write
+it. Every table is empty. The only run fact stated is the stage 1 arm B fact in section 9, already reported elsewhere.
+Results are filled in only after the last paid line and the offline steps have ended.
+
+## 1. Framing
+
+- The owner ruled on 2026-12-09 that the RC1 freeze runs are **exploratory**. This covers RP-031 (stage 1) and the paid
+  supplement (stage 2).
+- The supplement registered a confirmatory Holm family of three comparisons (`paid-supplement-draft.md` §2). This report
+  applies that registered analysis exactly as registered. It reports the results as exploratory. They are not
+  confirmatory evidence, they move no claim grade, and they are outside the 17-primary family.
+- RP-031's own outcomes (protocol §5) are descriptive: no p values for them.
+- A null result means "not distinguishable at this n". It never means equivalence.
+- The paper cites this work as an exploratory pilot and supplement. It never substitutes for a missing recording.
+
+## 2. Registered texts and pins
+
+| Item | Value |
+|---|---|
+| Protocol | `docs/lab/paper/v2/rp031-protocol.md`, sha256 f84834c5... (full value: TODO, copy from the freeze row) |
+| Supplement | `docs/lab/paper/v2/paid-supplement-draft.md`, sha256 cbab5b65... (full value: TODO, copy from the registration row) |
+| Command file | `docs/lab/paper/v2/rp031-stage1-commands.md`, at the commits in section 8 |
+| Evidence build | freeze commit 3190b5597, freeze record 3b30d4a9b, release-folder manifest cddd8b152 |
+| Route binary (`RV`) | frozen `mg_qt_tests.exe real_validation` from the release folder of 3190b5597 (sha256 379ee276..., full value: TODO) |
+| Offline binaries (`WS`, `MG`) | frozen `midigenesis_ws.exe` and `midigenesis.exe` from the same release folder (TODO: confirm both names and sha256 in manifest cddd8b152) |
+| Worktree (`W`) | `C:/GIT/MidiGenesis/.claude/worktrees/freeze-mg769`, detached at 3190b5597 |
+| Model | `claude-opus-5-5`, pinned (section 8, item R1) |
+| Effort, timeout | `--effort medium`, `--timeout 600` (deviation item 32) |
+| Briefs | P001-P030 of `docs/lab/engineering/protocol/prompts/tuning.json`; verdicts from `scripts/experiments/prompt_attributes.json` |
+| Units | stage 1: P001-P006; stage 2: n = 30 (the registered cap), P001-P030 |
+| Arm D | k = 10 plans per brief, recorded before any call |
+| Engine seeds | 5 per plan (TODO: the seed list is not named in the registered text; record it before any adherence is computed) |
+| Holm family | m = 3: C vs A, C vs B, C vs D; one-sided, family alpha 0.05 |
+| Caps | stage 1: research share's spent at start plus 40.00; stage 2: `--cap 499.00` (500 share less the 1.00 margin, item 33) |
+| Hard stop | Sat 2026-12-12 23:59 EST |
+
+Custody: raw outputs, wire logs, songs and run records live in the private MidiGenesis-out repository. This file keeps
+only run ids, paths and sha256 values. No prompt or answer text is committed here.
+
+## 3. Provenance and C2 summary (one row per paid command line)
+
+Empty until the runs end.
+
+| Column | Definition |
+|---|---|
+| line | stage and block label, e.g. `s1/02-ab`, `s2/b3-d`, `s2/c-P014`, `s2/c2-P003`, `s2/var-a` |
+| run id | MidiGenesis-out run folder name |
+| out path | path relative to the MidiGenesis-out root |
+| rc | exit code of the line |
+| requests | requests dispatched (from the wire log) |
+| requested ids | distinct requested model ids on the line |
+| served ids | distinct served model ids on the line |
+| C2 | `pass` when every requested and served id equals `claude-opus-5-5`; otherwise `not_run / provenance_mismatch` |
+| replayed / refused | checkpoint replay summary from result.json (`replayed`, `refused`) |
+| uncertain | `real.uncertain` count plus dispatched-without-result count |
+| fallback | `none`, or the fallback seen (any value other than `none` is a stop) |
+| result.json sha256 | sha256 of the line's result.json |
+| wire log sha256 | sha256 of the redacted wire log |
+| checkpoint sha256 | sha256 of the checkpoint file after the line |
+| index.csv sha256 | sha256 of the run's index.csv after copy and re-check |
+| out-repo commit | MidiGenesis-out commit holding the batch |
+
+| line | run id | out path | rc | requests | requested ids | served ids | C2 | replayed / refused | uncertain | fallback | result.json sha256 | wire log sha256 | checkpoint sha256 | index.csv sha256 | out-repo commit |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | | | | | | |
+
+## 4. Attempt-ledger summary
+
+Every attempt is listed, including attempts that sent nothing. Empty until the runs end.
+
+| Column | Definition |
+|---|---|
+| # | attempt number in time order |
+| start EST | start time from the operator log |
+| stage / block | `s0`, `s1`, `s2/b2`..`s2/b5`, `s2/c2`, `s2/var` |
+| arm | A+B, D, C, C2, var-A, or `connect` |
+| brief | P0nn, or the prompt range for a bench line |
+| rc | exit code |
+| sent | requests dispatched |
+| charged USD | charged cost of the attempt |
+| class | one of: `ok`; `failed brief (model outcome, ITT)`; `usage refusal, nothing sent`; `cap refusal before dispatch`; `uncertain, not resent`; `not started (room)`; `skipped by ruling` |
+| ITT | whether the attempt yields a cell counted under intention to treat (yes / no) |
+| ruling | ruling sha that governs the attempt, if any |
+
+| # | start EST | stage / block | arm | brief | rc | sent | charged USD | class | ITT | ruling |
+|---|---|---|---|---|---|---|---|---|---|---|
+| | | | | | | | | | | |
+
+Totals row (filled later): attempts, requests sent, charged USD, research share spent before and after (`RV spend-total`).
+
+## 5. Analysis steps, in order
+
+All steps are offline and cost 0 USD. They run on the frozen binaries, outside every repository, after the last paid
+line. Adherence is computed only after the whole study ends (supplement §4). No step re-runs a paid line.
+
+1. **Close the spend record.** `RV spend-total` once after the last line. Record share spent and reserved.
+2. **Custody check.** For each run folder, re-check every file's sha256 against its index.csv.
+   - TODO: no `mg_evidence` or `studio` command for this check was found. Use `cmake -E sha256sum <file>` per file and
+     compare with index.csv. Any mismatch stops the analysis until resolved.
+3. **Provenance (C2) table.** Fill section 3 from each line's result.json and wire log. Any line that fails C2 is
+   `not_run / provenance_mismatch`, and its cells are failed under ITT.
+4. **Attempt ledger.** Fill section 4 from the operator log and the run notes.
+5. **Cell map.** Build the cell list: brief x arm (A, B, C, D) for P001-P030, plus C2 and the variance block.
+   - A, B and D come from the N = 30 folders `O2/b5-ab` and `O2/b5-d` (stage 1 replayed into them).
+   - C comes from stage 1 `O/04-c-P001`..`P006` and stage 2 `O2/c-P007`..`c-P030`.
+   - C2 comes from `O2/c2-P001`..`c2-P030`; the variance block from `O2/var-a` (seeds 2, 3, 4).
+   - Mark every cell `ok`, `failed`, `uncertain` or `not started`.
+6. **Arm D selection** (before any adherence). Per brief, write a pool.json `{"candidates": [{"file": <plan>, "seed": n}]}`
+   with the k plans, compile seed = plan seed number, then:
+   `WS studio lab rank --pool <pool dir> --ranker composite --json`.
+   The ranker never sees attribute verdicts. Ties go to the lowest seed. No compiled plan means a failed cell.
+7. **Arm R.** Per brief: `WS studio lab arm --arm A0 --prompt <text> --seed 1 --out <R dir>/P0nn.mid --json`.
+   The prompt text is read from tuning.json at run time and is never committed.
+8. **Validity.** Per plan:
+   - parse: `WS studio mgl validate --mgl <plan.mgl> --json` (no error-severity diagnostic = parses);
+   - compile and realise: `MG mgl compile <plan.mgl> --out <cell dir>/s<seed>.mid --seed <seed>` at each of the 5
+     engine seeds (rc 0 and a written file = realises).
+   - Record the failure code when it fails.
+   - TODO (rule before step 9): whether arm C's cell is its approved plan at 5 engine seeds or the route's final song.
+     The registered text says "each plan is realised offline at 5 engine seeds". Decide and commit the rule before
+     any adherence value exists.
+9. **Adherence** (E63 rule, realised notes). Per realised song:
+   `WS studio lab attributes --brief scripts/experiments/prompt_attributes.json --prompt-id P0nn --score <song.mid> --mode e63 --json`.
+   - No `--plan`: e63 uses the neutral plan, so verdicts come from notes, not declarations.
+   - Cell value = met / non-null verdicts, averaged over the 5 engine seeds.
+   - TODO: confirm the output field names for "met" in the MG-923 contract
+     (`specs/923-mg-923-studio-lab-attributes/contracts/lab-attributes-cli.md`).
+   - ITT: a failed, uncertain or not-started cell is 0. Per-protocol: those cells are dropped, pairwise.
+10. **Descriptive tables.** Medians and ranges per arm (tables T1-T3, T6). Optional interval for a median:
+    `WS studio stats bootstrap --params '{"method": "percentile", "statistic": "median", "units": [...]}' --json`.
+11. **Registered constants.** `WS studio stats describe --json`. Record bootstrap resamples, seed and method ids.
+12. **Registered comparisons** (exploratory framing). For X in A, B, D: write per-brief differences C - X (n = 30, ITT)
+    to a JSON file, then:
+    `WS studio stats paired --params '{"data": "<diffs C-X>.json", "test": "wilcoxon", "alternative": "greater", "hl": true, "mde_power": 0.80, "alpha": 0.05}' --json`.
+    - Method `wilcoxon_signed_rank_exact`, Hodges-Lehmann shift with its bootstrap interval, achieved MDE.
+    - TODO: the registered text says "one-sided" without naming the side. `greater` (C better) is the reading used
+      here; confirm against the registered sha before running.
+    - Repeat per-protocol as a sensitivity row (same command on the per-protocol differences).
+13. **Holm.** `WS studio stats adjust --params '{"correction": "holm", "p": [p_CA, p_CB, p_CD]}' --json`. ITT rows only.
+14. **C2 block** (descriptive). Per brief, C2 - C on the ITT values. Median and range; share of briefs where the two
+    samples differ in validity.
+15. **Variance block** (descriptive). Per brief, the four arm A samples (seed 1 and seeds 2-4). Per-brief range and SD
+    of adherence; median of those over briefs. TODO: the registered text names no single test-retest statistic; report
+    only these.
+16. **Cost for Round 7.** Per arm, cost per cell (median, range) from the wire logs. This is the RP-031 deliverable.
+17. **Write-up.** Fill the tables, then record the report's sha256 in the run notes. No prompt or answer text.
+
+## 6. Result tables (empty)
+
+### T1. Cost per arm (descriptive, from the wire logs)
+
+| Arm | cells | charged USD median | range | input tokens median | output tokens median | cache tokens median | calls median | repairs median | wall time s median |
+|---|---|---|---|---|---|---|---|---|---|
+| A | | | | | | | | | |
+| B | | | | | | | | | |
+| C | | | | | | | | | |
+| D (per brief, k plans) | | | | | | | | | |
+| C2 | | | | | | | | | |
+| var-A | | | | | | | | | |
+| R | | 0 | | | | | | | |
+
+Columns: medians over cells; range = min-max; tokens and calls from the wire log; wall time from the first dispatch to
+the last result of the cell.
+
+### T2. Validity per arm
+
+| Arm | cells | parses | compiles | realises (all 5 seeds) | failed (model outcome) | uncertain | not started | top failure codes |
+|---|---|---|---|---|---|---|---|---|
+| A | | | | | | | | |
+| B | | | | | | | | |
+| C | | | | | | | | |
+| D (selected plan) | | | | | | | | |
+| C2 | | | | | | | | |
+| var-A | | | | | | | | |
+| R | | | | | | | | |
+
+Counts out of the arm's cells. A cell realises when all 5 engine seeds give a song.
+
+### T3. Brief adherence per arm (median and range over briefs)
+
+| Arm | ITT n | ITT median | ITT range | PP n | PP median | PP range |
+|---|---|---|---|---|---|---|
+| A | | | | | | |
+| B | | | | | | |
+| C | | | | | | |
+| D | | | | | | |
+| R (context) | | | | | | |
+
+ITT: failed, uncertain and not-started cells count as 0. PP: only cells that realised.
+
+### T4. Registered comparisons, reported as exploratory (Holm family m = 3)
+
+| Comparison | analysis set | n pairs | zero differences | HL shift | HL 95% bootstrap interval | W statistic | raw p (one-sided) | Holm-adjusted p | achieved MDE (d) |
+|---|---|---|---|---|---|---|---|---|---|
+| C vs A | ITT | | | | | | | | |
+| C vs B | ITT | | | | | | | | |
+| C vs D | ITT | | | | | | | | |
+| C vs A | PP (sensitivity) | | | | | | | — | |
+| C vs B | PP (sensitivity) | | | | | | | — | |
+| C vs D | PP (sensitivity) | | | | | | | — | |
+
+Differences are C minus the other arm, per brief. Holm applies to the ITT rows only. These p values are exploratory.
+
+### T5. C2 block (second arm C sample, descriptive)
+
+| Measure | value |
+|---|---|
+| briefs with both samples | |
+| C2 - C adherence, median | |
+| C2 - C adherence, range | |
+| briefs where validity differs | |
+
+### T6. Variance block (arm A test-retest, descriptive)
+
+| Measure | value |
+|---|---|
+| briefs with 4 samples | |
+| per-brief adherence range, median over briefs | |
+| per-brief adherence SD, median over briefs | |
+| briefs where validity differs across the 4 samples | |
+
+### T7. Per-brief table
+
+| Brief | A | B | C | D | R | C2 | var-A (4 samples) | notes |
+|---|---|---|---|---|---|---|---|---|
+| P001 ... P030 | | | | | | | | |
+
+Cells hold ITT adherence; a failed cell shows 0 and its class in notes.
+
+### T8. Qwen stratum
+
+Not part of this release (stage 2 ruling 50ee0f937: it needs LM Studio). The table stays empty. It would never be pooled
+with Claude.
+
+## 7. Cost per cell for Round 7
+
+| Arm | cost per cell USD, median | range | cells |
+|---|---|---|---|
+| A | | | |
+| B | | | |
+| C | | | |
+| D (per brief) | | | |
+
+## 8. Deviations and rulings
+
+Deviation items 32-35 are in `docs/lab/paper/deviations.md` (on main; each also has a row in v2/deviation-log.md, TODO: copy the row numbers from there).
+Rulings are in `rp031-stage1-commands.md`.
+
+| # | What | Where | sha |
+|---|---|---|---|
+| D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 | 2cee6a447 |
+| D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 | f3ea014ef |
+| D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 | f37e7f2a2 |
+| D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 | 412db032c |
+| R0 | step 0 result: A+B n = 6, D n = 6 with k = 10, recorded before any call; arm C on measured cost (owner 16:29 EST) | command file, step 0 | 474afb218 |
+| R0b | arm C exact lines and the pre-brief room check | command file | e6a53c632 |
+| R1 | step 1 line 1: plain `connect` skipped, not retried; pin via preflight, `--model`, ring refusal and C2 | command file | 17a498cd8 |
+| R2 | arm C: add only `--work`, the folder the real aisong route requires; the rc 2 attempt sent nothing and is not a failed brief | command file | 150c29276 |
+| R3 | exact ruling times taken from the commits | command file | 2e1657a0d |
+| R4 | arm B run as registered (`--tool-iterations 2`, request bound 4); its stage 1 failures stand as model outcomes under ITT | TODO: the ruling text and sha were not found in this repository; copy them from the run notes | TODO |
+| R5 | stage 2: n = 30 (registered cap), cap 499.00, block order, checkpoint replay, C2 and variance block lines | command file | 50ee0f937 |
+| R6 | stage 2: an aisong plan refusal with clean provenance is a failed brief under ITT, not a stop | command file | 1386e257b |
+
+Earlier pins: command lines b42cdd2b0, RV path and Qt check a3c34cad1, RV/W paths b26c8bcbb.
+
+## 9. Limitations
+
+1. **Exploratory status.** The owner ruled the RC1 runs exploratory. The registered tests are reported, but not as
+   confirmatory evidence.
+2. **Arm order confounding.** `bench` runs A and B in its own loop. D and C are separate commands. Blocks go A+B, D, C,
+   and C2 and the variance block come last. Provider drift over the run is confounded with arm.
+3. **Arm B at the registered tool bound.** Stage 1 arm B: 6/6 `tool.loop_limit`. Arm B ran as registered
+   (`--tool-iterations 2`). Its result reflects that bound, not the tools arm at a larger bound.
+4. **Arm C on measured cost.** Arm C was admitted on measured cost, not the registered worst case (D34). A brief could
+   be stopped by the room rule or the cap. Such a brief counts as failed.
+5. **Model pinned without a live `connect` selection** (D35). The served id of every call is checked against the pin.
+6. **Development briefs.** The 30 tuning prompts were used to tune the prompt kit. The Claude arms may be favoured.
+7. **One host.** All runs used one Windows machine, one key ring and one provider window.
+8. **No listener evidence.** Adherence is a rule on realised notes. It is not musical quality. No listening was done.
+9. **Ties.** Adherence takes few values, so ties lower the power of the Wilcoxon test. The achieved MDE is reported.
+10. **Qwen stratum not run** in this release.
+
+## 10. Not in this report
+
+- No prompt or answer text, and no key material.
+- No result from the sealed holdout. This study does not touch it.
+- No claim grade change.
