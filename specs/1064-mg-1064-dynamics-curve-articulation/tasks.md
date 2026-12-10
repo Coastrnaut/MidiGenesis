@@ -41,3 +41,8 @@ T004 with T006/T007 (test sections); T005 with T009.
 ## Implementation strategy
 
 MVP = US1 (curve with locked lead exact), then US2 with the oracle.
+
+## Phase 6: Convergence
+
+- [ ] T012 Add an articulation fixture with a locked note inside the editable target track to tests/core_standalone/dynamics_articulation_check.cpp: the locked note keeps its duration and mark and is counted in lockedSkipped, per Spec Edge Cases / FR-006 (partial)
+- [ ] T013 Compare the whole time map (tempo and meter events, via the SMF bytes of a composition holding only the non-target tracks) before and after the curve in tests/core_standalone/dynamics_articulation_check.cpp, per FR-004 (partial)
