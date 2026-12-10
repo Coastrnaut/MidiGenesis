@@ -630,11 +630,11 @@ Dependency lines name only earlier ids: the ledger validator refuses a predecess
 
 **Dependency:** MG-1127. **Spec slug:** mg-1134-fullsong-records-resume. **Scope:** FS-C (research hand-off b9-fullsong-route-handoff.md): a checkpoint settings line, result.json aligned with aisong's fields, the kept .mid of every song, and qualification on the mock adapter and on local Qwen. Size M. Group G18 (Wave 4). Start: after MG-1127 passes. Files: the fullsong checkpoint and result writers, their tests. Shared files: none. **Acceptance:** the checkpoint holds the settings line, and a resume after a planted stop continues the same cell without resending an uncertain request; result.json carries the aisong fields; every song is kept as .mid with its sha256; qualification passes on the mock adapter and on local Qwen (loopback, no paid send); the feature's spec names the tests for each.
 
-### Phase — Round 8 wave 4, G21 reliability (F40)
+### Phase — Round 8 reserved ids
 
-#### MG-1135 — Long-path archive export
+#### MG-1135 — Reserved: steer H2 in-app adapter vs stdio MCP parity (proposed, not allocated)
 
-**Dependency:** none. **Spec slug:** mg-1135-long-path-archive-export. **Scope:** `studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none. **Acceptance:** `studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each.
+**Dependency:** none. **Spec slug:** mg-1135-reserved-steer-h2. **Scope:** reserved, not allocated: steer.md on round8/integ names MG-1135 as the proposed H2 (in-app adapter vs stdio MCP parity), which waits for owner or PM acceptance. No work, bind or spec folder under this id until then; on acceptance this entry gets its scope by a plan correction. (The long-path archive export first drafted here is MG-1139.) **Acceptance:** none until the owner or PM accepts H2.
 
 ### Phase — Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)
 
@@ -653,3 +653,9 @@ Dependency lines name only earlier ids: the ledger validator refuses a predecess
 #### MG-1138 — E31 new entry version using the album-aware log
 
 **Dependency:** MG-1137. **Spec slug:** mg-1138-e31-album-aware-log-entry. **Scope:** scripts/experiments/e31/analysis.py:75 passes the album's `log_run` to `auto log --run`; a new E31 entry version calls the album-aware log of MG-1137. Frozen records and the registered E31 version are untouched. Research rulings section 49. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: the new E31 entry version (tools/evidence/entries, scripts/experiments/e31), its tests. Shared files: none. **Acceptance:** the new E31 version reads the album run's decision log through the album-aware selector on dev fixtures; the registered E31 version and its frozen records are byte-unchanged; the feature's spec names the tests for each.
+
+### Phase — Round 8 wave 4, G21 reliability (F40)
+
+#### MG-1139 — Long-path archive export
+
+**Dependency:** none. **Spec slug:** mg-1139-long-path-archive-export. **Scope:** `studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief; first drafted as MG-1135 and moved here because steer.md (round8/integ) reserves MG-1135 for the proposed H2 in-app adapter vs stdio MCP parity. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none. **Acceptance:** `studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each.

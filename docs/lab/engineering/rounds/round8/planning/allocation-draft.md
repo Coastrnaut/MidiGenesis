@@ -234,10 +234,11 @@ Group G18, paid safety (X06):
 | MG-1132 | a6 R14 (MG-1102 follow-up) | R14 section 2 alignment of the scope-check layer, research goldens first (appended id) | MG-1102 | tests/oracles/lock | none | after R14 goldens |
 | MG-1133 | FS-B (b9 hand-off) | fullsong study inputs: brief and seed, form, tool-turn bound, matched prompts (appended id; M-L) | MG-1127, MG-1078, MG-1079 | fullsong input path | none | after MG-1127 |
 | MG-1134 | FS-C (b9 hand-off) | fullsong records and resume: checkpoint settings line, result.json aligned with aisong, kept .mid, mock and Qwen qualification (appended id) | MG-1127 | fullsong checkpoint/result writers | none | after MG-1127 |
-| MG-1135 | e057 path length (lead brief) | long-path archive export: verify at cwd 200+ chars on Windows (appended id; after T6) | none | src/workspace/archive_container.cpp | none | after T6 |
 | MG-1136 | rulings 46 | E31 summary null for an empty arm instead of 0 (appended id; after T6) | none | tools/evidence/entries/e31.cpp | none | after T6 |
 | MG-1137 | rulings 49 | studio auto log addresses an album run (appended id; after T6) | none | src/cli/studio_auto.cpp, src/composer/autonomous_album.* | none | after T6 |
 | MG-1138 | rulings 49 | new E31 entry version using the album-aware log (appended id; after T6) | MG-1137 | E31 entry version | none | after T6 |
+| MG-1135 | steer H2 (proposed) | reserved: in-app adapter vs stdio MCP parity; not allocated until the owner or PM accepts it | - | - | - | - |
+| MG-1139 | e057 path length (lead brief) | long-path archive export: verify at cwd 200+ chars on Windows (appended id; first drafted as MG-1135, moved: MG-1135 reserved for steer H2; after T6) | none | src/workspace/archive_container.cpp | none | after T6 |
 | MG-1082 | F35-A: R8F35-AC01, AC03 | MG-965 state reconciled (T007..T009 mismatches, PM decision), thin wrappers replaced, Paper v1 path | X06, MG-1081, MG-1015 | scripts/experiments/{run_experiment,studio,evidence,freeze,corpus,smf}.py, tests/governance/r7/thin_wrappers_* | S8 | X06 |
 
 Group G19, Python closure and retirement (X06):
