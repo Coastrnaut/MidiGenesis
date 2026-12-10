@@ -125,7 +125,7 @@ result with the independent SMF oracle.
 ### Functional Requirements
 
 - **FR-001 (proposal set)**: A person MUST be able to hold several pending proposals on the same base revision. Each
-  proposal is identified, keeps its base token, scope, seed and result, and has a state: pending, rejected or accepted.
+  proposal is identified, keeps its base token, scope, seed and result, and has a state: pending, rejected, accepted or stale (another member of the same base was accepted).
 - **FR-002 (audition and reject)**: Previewing a proposal and rejecting one or all proposals MUST NOT write a version,
   an undo step or a head change. "Reject all" marks every pending proposal of the base as rejected. A rejected proposal
   cannot be accepted (`regen.proposal_rejected`).
