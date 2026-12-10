@@ -8,7 +8,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write the folder census (one disposition per folder under tests/r6 and tests/r7, blockers with the naming record, research R1) to evidence/census.tsv
+- [x] T002 Write the folder census (one disposition per folder under tests/r6 and tests/r7, blockers with the naming record, research R1) to evidence/census.tsv
 - [ ] T003 List the moved tests (tests whose command, working directory or registration backtrace names a move-map folder, research R3) to evidence/moved-tests.txt and run them before the moves into evidence/run-before.txt (test token)
 
 ## Phase 3: User Story 2 - Stale test-path check (P1, built first)
