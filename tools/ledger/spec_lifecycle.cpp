@@ -474,12 +474,23 @@ std::optional<Plan> loadPlan(const std::string& file, std::string& bytesOut, std
     return p;
 }
 
+// A plan stays current while the HEAD it was made at is an ancestor of HEAD: later commits (the owner's authorization
+// record is committed after the plan) are allowed because every eligibility check is repeated at the current HEAD.
+bool planCurrent(const fs::path& repo, const Plan& p, std::optional<std::string>& head) {
+    head = resolveCommit(repo, "HEAD");
+    return head && lgit(repo, {"merge-base", "--is-ancestor", p.head, *head}).rc == 0;
+}
+
+std::string staleLine(const Plan& p, const std::optional<std::string>& head) {
+    return "SPEC_PLAN_STALE " + p.head + " (not an ancestor of HEAD " + (head ? *head : std::string("unresolved")) + ")";
+}
+
 // Findings of the dry-run comparison at the current HEAD (empty: identical).
 std::vector<std::string> dryRun(const fs::path& repo, const Plan& p, bool print) {
     std::vector<std::string> findings;
-    auto head = resolveCommit(repo, "HEAD");
-    if (!head || *head != p.head) {
-        findings.push_back("SPEC_PLAN_STALE " + p.head + " (HEAD is " + (head ? *head : std::string("unresolved")) + ")");
+    std::optional<std::string> head;
+    if (!planCurrent(repo, p, head)) {
+        findings.push_back(staleLine(p, head));
         return findings;
     }
     std::set<std::string> planned;
@@ -577,9 +588,9 @@ int doApply(const Paths& P, const Opts& o) {
     if (!cf) return usageErr(why);
     std::vector<std::string> findings;
     if (lgit(repo, {"diff", "--cached", "--quiet"}).rc != 0) findings.push_back("SPEC_DIRTY index has staged changes");
-    auto head = resolveCommit(repo, "HEAD");
-    if (!head || *head != p->head) {
-        findings.push_back("SPEC_PLAN_STALE " + p->head);
+    std::optional<std::string> head;
+    if (!planCurrent(repo, *p, head)) {
+        findings.push_back(staleLine(*p, head));
     } else {
         const Staging s =
             stage(repo, *cf, *head, p->features, exemptFiles(repo, {o.one("--citations"), o.one("--plan")}));

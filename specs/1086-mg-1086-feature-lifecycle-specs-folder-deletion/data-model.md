@@ -7,7 +7,7 @@
 | field | type | rule |
 |---|---|---|
 | schema | string | exactly `mg.r8.spec_deletion_plan/1` |
-| head | string | 40-hex commit the plan was made at; apply refuses another HEAD (`SPEC_PLAN_STALE`) |
+| head | string | 40-hex commit the plan was made at; dry-run and apply refuse when it is not an ancestor of HEAD (`SPEC_PLAN_STALE`) |
 | features | string[] | sorted, unique feature ids |
 | files | object[] | {id, path, sha256}; path starts with the feature's cited folder + `/`, is under `specs/`, has no `..`; sorted by path; non-empty |
 

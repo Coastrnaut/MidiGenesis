@@ -22,7 +22,7 @@ Block lines (any → exit 1, no plan written):
 
 ## dry-run
 Prints `git rm` dry-run lines as `would remove <path>`; differences as `SPEC_DIFF extra <path>` /
-`SPEC_DIFF missing <path>`; `SPEC_PLAN_STALE <head>` when HEAD moved. Then `spec lifecycle dry-run: OK (<n> files)`
+`SPEC_DIFF missing <path>`; `SPEC_PLAN_STALE <head>` when the plan's head is not an ancestor of HEAD. Then `spec lifecycle dry-run: OK (<n> files)`
 (exit 0) or `spec lifecycle dry-run: <n> findings` (exit 1). Never writes.
 
 ## apply

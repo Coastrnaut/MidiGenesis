@@ -144,7 +144,9 @@ that does not exist refuses the same way and the real tree's state is unchanged.
 ### Edge Cases
 
 - A plan whose file list names a path outside `specs/<folder>/` (hand-edited plan): refused at parse (`usage`, exit 2).
-- A plan made at another HEAD than apply runs on: refused (`SPEC_PLAN_STALE`), the plan records the HEAD it was made at.
+- A plan whose recorded HEAD is not an ancestor of the current HEAD: refused (`SPEC_PLAN_STALE`). Later commits on top
+  of the plan's HEAD are allowed (the authorization record is committed after the plan) because every eligibility,
+  digest, reader and dry-run check is repeated at the current HEAD.
 - Dirty working tree under a planned folder (modified or untracked file): blocks plan and apply (`SPEC_DIRTY`).
 - A feature with a null spec_path: not part of the lifecycle (counted, never planned).
 - A shallow clone without the cited commit: status reports `blocked` (unavailable), never `retired`.
