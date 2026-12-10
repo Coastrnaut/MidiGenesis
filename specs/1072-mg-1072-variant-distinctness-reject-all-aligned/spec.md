@@ -28,7 +28,8 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
   the stable track id (the same id in base and candidate); free compositions without shared ids (recipe compositions)
   by track order in the composition. Track names never enter the key.
 - Q: What does one reject-all cover? → A: The undecided candidates of one variant job when a job is named, otherwise
-  every undecided candidate of the task; "undecided" means no current rejection and no approval.
+  every undecided candidate of the task; "undecided" means no current rejection and no patch decision
+  (approve, reject or revise); a stale candidate (base no longer the head) without a decision is undecided.
 - Q: What form does the key take in records and reports? → A: The text `ev1:` followed by the lowercase hex SHA-256 of
   the canonical event lines (one line per event, sorted); the version prefix changes if the canonical form ever
   changes.
@@ -164,7 +165,8 @@ and that every note-on has a note-off by the stop.
   key is the text `ev1:` plus the lowercase hex SHA-256 of the sorted canonical event lines.
 - **FR-002**: The key MUST be restricted to the compared scope when a scope is given (the task's tracks and bars), so
   that equal material inside the scope is equal regardless of untouched material outside it, and MUST cover the whole
-  song when no scope is given.
+  song when no scope is given. Inside a scope, notes belong to it by onset bar; tempo and meter events are always
+  included whole (they define the bars).
 - **FR-003**: Each stored variant result MUST carry its distinctness key; a stored result whose key equals the key of an
   earlier stored result of the same job MUST be marked as a duplicate of the earliest such index; the existing
   record-hash `sameAs` mark is kept unchanged. Key and duplicate index are two new optional members of the variant
@@ -174,12 +176,15 @@ and that every note-on has a note-off by the stop.
 - **FR-005**: Results stored before this feature MUST keep their exact record bytes; their key is derived on load from
   the candidate version, and a key that cannot be derived is reported as unknown, never as distinct.
 - **FR-006**: The diversity check MUST compose one dev recipe brief (MG-1068 recipe interface) with at least five
-  seeds and one dev variant job, and write an event report listing per item: seed or index, key, group, note count and
-  the first differing event against the group's first member; the report contains no audio and no rating.
-- **FR-007**: The system MUST offer reject-all for the undecided candidates (no current rejection, no approval) of one
-  variant job when a job is named, otherwise of one task: each
-  receives the existing rejection record, all written in one transaction; rejected or approved candidates are skipped
-  with a reason; the rationale and actor are recorded.
+  seeds and one dev variant job, and write an event report (a text file in the check's work folder under the build
+  tree) listing per item: seed or index, key, group, note count and, for the first member of every group after the
+  first, the first canonical event line that differs from the first group's first member ("same as group N" for
+  duplicates); the report contains no audio and no rating.
+- **FR-007**: The system MUST offer reject-all for the undecided candidates (see Clarifications) of one variant job
+  when a job is named, otherwise of one task: each receives the existing rejection record, all written in one
+  transaction; other candidates are skipped with one reason each (`approved`, `revise`, `rejected` for a reject patch
+  decision, `already_rejected` for a current rejection record); the rationale and actor are recorded. With nothing to
+  reject, nothing is written and the result says so.
 - **FR-008**: Reject-all MUST NOT create, change or delete any version, branch, name, lock or head; candidate material
   MUST stay retained and reinstatable by the existing reinstate action.
 - **FR-009**: A failure during reject-all MUST leave no rejection of that request written (all or none); a failure or
@@ -188,10 +193,13 @@ and that every note-on has a note-off by the stop.
   permission, writing nothing.
 - **FR-011**: The system MUST build an aligned audition plan for two to eight variants and a selected bar: the common
   origin (bar and beat) and each variant's start position through its own tempo map; a selected bar at or beyond the
-  end of any variant is refused with a named code.
+  end of any variant (its last note end) is refused with `ab.align.bar`, a variant count outside 2..8 with
+  `ab.align.count`, and a variant index out of range with `ab.align.index`.
 - **FR-012**: The aligned plan MUST define switching between any two variants: the same musical position in the target
-  through its own tempo map, the note-offs for every note of the source sounding at the switch position, and whether to
-  resume playing (only when it was playing).
+  through its own tempo map (never before the target's origin), the note-offs for every note of the source sounding at
+  the switch position (a note sounds when its onset is at or after the origin and onset <= position < onset +
+  duration), and whether to resume playing (only when it was playing). Switching to the current variant keeps the
+  position and releases nothing.
 - **FR-013**: The aligned plan MUST define stop and cancel: note-offs for every sounding note, all-notes-off on every
   channel used by any loaded variant, and a cleared preview state (no loaded side, position back at the origin).
 - **FR-014**: Notes that start before the origin MUST NOT be started at the origin; playback from the origin plays
@@ -199,8 +207,9 @@ and that every note-on has a note-off by the stop.
 - **FR-015**: Everything in this feature MUST be part of the Qt-free core, use no network and no provider, and
   audition and reject-all MUST never write the accepted song.
 - **FR-016**: The checks MUST name their tests: `variant_distinct_check` (FR-001..006) and `audition_align_check`
-  (FR-011..014) as test executables, and the reject-all and crash cases (FR-007..010) as named cases of the candidate
-  store tests; each test is registered with a name that states the acceptance id it covers.
+  (FR-011..014) as test executables (CTest `core.variant_distinct`, `core.audition_align`), and the reject-all and
+  crash cases (FR-007..010) as named cases of the variant job check (CTest `core.variant_jobs`); each case prints the
+  acceptance id it covers (R8F20-AC02, AC03, AC04).
 
 ### Key Entities
 
@@ -238,6 +247,9 @@ and that every note-on has a note-off by the stop.
   proposal set of MG-1060 is not changed by this feature.
 - The diversity input uses the dev recipes shipped by MG-1068; if a recipe id changes, the check uses the catalog's
   first recipe with at least two roles.
+- R8F14-AC04 is a shared execution: its accept-then-undo half (exact old revision restored) is asserted by MG-1060;
+  this feature keeps the distinct R8F20-AC04 assertions (accepted song exact after audition and reject-all, recovery
+  after a crash during preview).
 - "Duplicates collapsed or marked" is met by marking: duplicates stay stored (material is never discarded silently) and
   are counted once.
 - The transport in tests is a recording stub of the plan's events; no audio device, no real-time timing; real playback
