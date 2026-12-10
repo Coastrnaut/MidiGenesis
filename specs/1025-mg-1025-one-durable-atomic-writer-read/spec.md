@@ -15,6 +15,29 @@ resources, so path defaults move first and the path helpers are not moved twice)
 implementation starts only after the lead reports MG-1018 done. Shared file order S12 (src/midi/smf.cpp,
 src/platform/** I/O, src/core/project.cpp): MG-1025 is the first writer.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Does the containment check resolve symbolic links and existing path parts, or compare text only? → A: It
+  resolves like the two identical studio variants do today (weakly canonical form of both paths: existing parts are
+  resolved, including links, the rest normalized), then compares whole components under the case rule. A link inside
+  the folder that points outside is therefore "outside".
+- Q: What is the temporary file's name, and are leftover temporary files cleaned up automatically? → A:
+  `.<target name>.<process id>-<counter>.tmp` in the target's folder. Leftovers from a killed process are never
+  deleted automatically (the tool never deletes files it did not create in this run); they are harmless and named so
+  a person can recognise them.
+- Q: How is the test fault switch reached, and can a normal run trigger it? → A: Only through an explicit option
+  passed by the caller (a test); there is no environment variable or file that turns it on, so normal runs cannot
+  trigger it.
+- Q: What does the save report if the replace succeeded but the folder flush on POSIX failed? → A: `io.rename` with a
+  message saying the new content is in place but may not be durable; this is the one failure after which the target
+  holds the new content, and it is documented as such.
+- Q: When two saves to one target race, which content wins? → A: The one whose replace happens last; each replace is
+  whole, so the target is always one complete content.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people saving songs and projects (a save must never leave a half-written or empty file), the tools that
@@ -117,7 +140,8 @@ folder, and must say clearly when no root is found.
 ### Edge Cases
 
 - The temporary file is created in the target's own folder (same volume), so the replace is atomic; its name is
-  unique per save (`.<name>.<unique>.tmp`), so concurrent saves do not share it.
+  unique per save (`.<target name>.<process id>-<counter>.tmp`), so concurrent saves do not share it; leftovers of a
+  killed process are not deleted automatically.
 - A leftover temporary file from a killed save is never read as the target and does not block the next save.
 - A target that is a folder, or a target whose folder does not exist, fails at creating the temporary file
   (`io.open`) and leaves nothing behind.
@@ -140,17 +164,20 @@ folder, and must say clearly when no root is found.
   file, and MUST return a typed error with the existing code of that step (`io.open`, `io.write`, `io.backup`,
   `io.rename`); it never throws.
 - **FR-003**: After a successful replace the routine MUST make the replace durable (folder flush on POSIX; write-through
-  replace on Windows).
-- **FR-004**: The routine MUST offer a test-only fault switch that makes a named step fail (create, write, flush,
-  backup, replace) or pause before the replace, without changing behaviour when unused.
+  replace on Windows). If the POSIX folder flush fails, it returns `io.rename` stating that the new content is in
+  place but may not be durable (the only failure that leaves the new content).
+- **FR-004**: The routine MUST offer a test-only fault switch, reachable only through an explicit caller option (no
+  environment variable or file), that makes a named step fail (create, write, flush, backup, replace) or pause before
+  the replace, without changing behaviour when unused.
 - **FR-005**: The existing core text save and MIDI byte save MUST forward to the one routine and keep their exact error
   codes and messages; the content they write MUST be byte-identical to today.
 - **FR-006**: There MUST be one size-capped file reader returning content or a typed error (`io.not_found`,
   `io.too_large`, `io.open`, `io.read`), never an empty string for failure; the existing core and MIDI readers forward
   to it and keep their codes and messages.
 - **FR-007**: There MUST be a generic UTF-8 path spelling (`/` separators) beside the existing native one, and one
-  containment check taking an explicit case rule (exact or case-insensitive) that normalizes `.` and `..` lexically and
-  compares whole path components.
+  containment check taking an explicit case rule (exact or case-insensitive) that resolves both paths to their weakly
+  canonical form (existing parts resolved, including links; `.` and `..` normalized) and compares whole path
+  components.
 - **FR-008**: There MUST be one repository-root finder taking a start folder and a marker file name, returning the
   folder or `io.not_found`.
 - **FR-009**: Product callers in `src/` whose current semantics are identical MUST be moved to the shared routines (the
