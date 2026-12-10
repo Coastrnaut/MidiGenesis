@@ -1,8 +1,8 @@
 {
   "format": "midigenesis.round8.ledger_append_provenance",
   "historical_count": 993,
-  "new_count": 140,
-  "cumulative_count": 1133,
+  "new_count": 141,
+  "cumulative_count": 1134,
   "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
   "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
   "warning": "Applied once by the lead with `mg_ledger extend --round 8`; never re-append. Historical entries are authoritative in .autonomy/ledger.json.",
@@ -3722,6 +3722,33 @@
       "spec_path": "specs/1139-mg-1139-long-path-archive-export",
       "scope": "`studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief; first drafted as MG-1135 and moved here because steer.md (round8/integ) reserves MG-1135 for the proposed H2 in-app adapter vs stdio MCP parity. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none",
       "acceptance": "`studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1140",
+      "name": "Listening packet per b5 Rev 3",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1045",
+        "MG-1102"
+      ],
+      "slug": "mg-1140-listening-packet-b5-rev3",
+      "spec_path": "specs/1140-mg-1140-listening-packet-b5-rev3",
+      "scope": "`studio listen packet` and `studio listen unblind`; `mg_evidence listening-check`; ITU-R BS.1770-5 integrated loudness through libebur128 (MIT); the O8 details: 15 ms fade-in, LUFS per excerpt, the section at the 30% start, a time stamp per trial, a pause between A and B; the draw details: the partial Fisher-Yates variant, the list and call order, and a redraw on a code collision, with `mapping_sha256` printed; built on MG-1045's packet and MG-1102's single render path, with no second renderer. Source: research rulings sections 66 and 67, agents-1210b/b64 runbook section 6, b5 Rev 3 (research/paper). Research accepts a hash-pinned round8 build labelled \"exploratory listening; round8 build, not main\". Group G10 (Wave 2). Start: after research's T6 verdict. Files: the studio listen commands, mg_evidence listening-check, the loudness wrapper, their tests. Shared files: none",
+      "acceptance": "draw_codes.py reproduces the key and `mapping_sha256` on planted pairs; BS.1770 integrated loudness is within 0.1 LU of the reference values; the packet uses the single render path (no second renderer); the O8 details are checked by `mg_evidence listening-check`; the feature's spec names the tests for each",
       "state": "pending",
       "attempts": 0,
       "source_revision": null,
