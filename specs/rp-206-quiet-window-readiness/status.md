@@ -27,3 +27,11 @@ distinct marker paths; 3 pause-wording families; 3 helpers to state. Overall: no
 ## Analyze
 
 0 critical, 0 high; 3 low (FR-011 ordering, constraints via the rules header).
+
+## Lead list received (2026-12-10 18:44 EST state, C:/GIT/MidiGenesis-tmp/quiet-window-readiness.md)
+
+- Running: p1b2-run.sh and p5-run.sh (global PAUSE), and p2-chain-wait.sh then p2-run.sh (marker). Ended: o-run, rr, rr-after-t1b, chain/chain2/chain3, offline-run/2/3, rp031. Not started: addon-block.
+- New pause copies: offline-run3.pause.sh, chain.pause.sh (now logs), t1b-l3-l6.pause.sh and t1bseg.pause.sh. Markers set and cleared by qw-set.sh / qw-clear.sh (12 paths, test 28/0).
+- Watchers: lane-watchdog stays on (lane-pause set). idle-watch and out-autocommit are suspended for the window.
+- Blocker: the running T1b chain (t1b-l3-l6.sh to t1bseg.sh) checks no marker. It is switched at a segment boundary (planned at the L6 seg3 handover). t1bseg580 must carry the pause check, and its no-send test must include a pause case.
+- Research verdict: NOT READY until that switch is logged. READY once it is logged and the qw-set dry run lists all 12 paths.
