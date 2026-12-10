@@ -99,6 +99,9 @@ the real tree passes.
 - `theory fixtures` keeps the pinned version 1 definitions digest constant (a digest, not a docs read); only the file
   read for check/write-manifest becomes an explicit `--definitions` input.
 - `stats power` direct forms (no `--entry`) need no file and are unchanged.
+- Implicit inputs that are not docs stay as they are: the corpus source list (scripts/experiments/corpus_sources.json),
+  the version 1 theory fixtures folder (tests/r6/theory/fixtures) and the pinned definitions digest.
+- `--p1 none` is an explicit answer (no P1 file), not a missing input.
 - Historical mode (reproducing a frozen RC1 command line that relied on the old defaults) is not provided here; it is
   handed to F46 (MG-1042 kit definitions), which records the explicit inputs per run.
 
@@ -112,8 +115,8 @@ the real tree passes.
   `write-manifest` (`--definitions`).
 - **FR-002**: A missing explicit input MUST be refused before any input or holdout file is opened, with `studio.usage.input_missing`, the message
   `missing input --<option> (<what>)` (all missing inputs listed in option order), exit 2, and no output files.
-- **FR-003**: No reader path in FR-001 MUST open a file under `<root>/docs/` by default; the docs path constants are
-  removed from the product source.
+- **FR-003**: The reader paths in FR-001 MUST NOT open any file under `<root>/docs/` unless the caller names it; the
+  docs path constants are removed from the product source.
 - **FR-004**: The CLI and MCP schemas of the six commands MUST describe the new options as required (or required with
   their entry form) and stop naming docs defaults.
 - **FR-005**: The in-repository callers (experiment scripts, CMake tests, the runbooks' command lines) MUST pass the
@@ -131,7 +134,9 @@ the real tree passes.
 
 ### Measurable Outcomes
 
-- **SC-001**: 6 of 6 commands give reference-equal output in a root without `docs/` with explicit inputs.
+- **SC-001**: 6 of 6 commands give reference-equal output in a root without `docs/` with explicit inputs (reference-
+  equal: the same exit code, stdout and written files byte for byte as a run of the same build on a synthetic root that
+  holds the same input files at their old docs locations and names them with the same options).
 - **SC-002**: 8 of 8 missing-input cases (one per explicit input) are refused by name with exit 2 and no files written.
 - **SC-003**: 0 docs path literals in the scanned reader files; 1 of 1 planted literal caught.
 - **SC-004**: every in-repository caller found by a search for the six command names passes its inputs explicitly
