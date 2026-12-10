@@ -1,6 +1,6 @@
 // MG-1083c2 (Round 8): Python text-mode helpers shared by the converted r7 harnesses (moved unchanged from
 // tests/r6/r7/op_harness.cpp, MG-1083c1): Path.read_text / write_text newline handling, str.splitlines for LF and CRLF,
-// and the scanner form of the ABSOLUTE regex of the old op_check.py and run_rendering_check.py. Standard library and
+// and the scanner form of the ABSOLUTE regex of the old op_check.py and run_rendering_check.py (both converted). Standard library and
 // tests/harness only.
 #pragma once
 

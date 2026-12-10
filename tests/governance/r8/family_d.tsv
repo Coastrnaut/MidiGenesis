@@ -92,12 +92,8 @@ tests/r6/r7/release_check.py	active-check	evidence.r7_release	MG-1083c3	active c
 tests/r6/r7/reproduce_check.py	active-check	evidence.r7_reproduce;evidence.r7_reproduce_tracks	MG-1083c3	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
 tests/r6/r7/residual_template.py	helper	-	MG-1083c4	no starting test and no family D importer found; reached from CMake scripts or kept data; review in its area slice
 tests/r6/r7/run_all_check.py	active-check	evidence.r7_run_all	MG-1083c5	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/r7/run_entry_check.py	active-check	evidence.r7_run_entry	MG-1083c2	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/r7/run_rendering_check.py	active-check	evidence.r7_run_rendering	MG-1083c2	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/r7/run_routes_analysis.py	helper	-	MG-1083c2	imported by tests/r6/r7/run_entry_check.py; converted with its first active importer
 tests/r6/r7/test_helpers.py	active-check	research.r7_helpers	MG-1083c4	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
 tests/r6/r7/test_recording_step.py	active-check	research.r7_recording_step	MG-1083c4	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
-tests/r6/r7/test_runner_context.py	active-check	research.r7_runner_context	MG-1083c2	active check; port to C++ or cmake -P with hand expected values, assertions compared before removal
 tests/r6/release/test_release.py	helper	-	MG-1083c3	imported by tests/r6/r7/release_check.py; converted with its first active importer
 tests/r6/runner/entry_m3.py	helper	-	extended-after-audit	imported only by historical parity code (tests/r6/e01/test_e01_entry.py, tests/r6/e03/test_e03_entry.py, tests/r6/e07/test_e07_entry.py); retired with them
 tests/r6/runner/entry_m7.py	helper	-	extended-after-audit	imported only by historical parity code (tests/r6/e13/test_e13_entry.py, tests/r6/e14/test_e14_entry.py, tests/r6/e15/test_e15_entry.py); retired with them
@@ -105,8 +101,8 @@ tests/r6/runner/entry_m8.py	helper	-	extended-after-audit	imported only by histo
 tests/r6/runner/entry_plant.py	helper	-	extended-after-audit	imported only by historical parity code (tests/evidence/entries/m4/equiv_m4.py, tests/r6/e02/test_e02_entry.py, tests/r6/e04/test_e04.py); retired with them
 tests/r6/runner/entry_sim.py	helper	-	extended-after-audit	imported only by historical parity code (tests/r6/e04/test_e04_entry.py, tests/r6/e31/test_e31_entry.py, tests/r6/e32/test_e32_entry.py); retired with them
 tests/r6/runner/oracle_evidence.py	helper	-	MG-1083c5	imported by tests/evidence/bundle/oracle.py, tests/evidence/cards/oracle.py, tests/evidence/claims/oracle.py, tests/evidence/registry/oracle.py...; converted with its first active importer
-tests/r6/runner/oracle_runner.py	helper	-	MG-1083c4	imported by tests/r6/r7/run_entry_check.py (active), tests/r6/stats/test_null_wording.py and the eNN historical parity tests; kept while imported (R8F35-AC02); moved here from slice B (2026-12-10)
-tests/r6/runner/plant.py	helper	-	MG-1083c4	imported by tests/r6/pipeline/orchestrator/pipeline_plant.py, tests/r6/r7/run_entry_check.py, tests/r6/r7/test_recording_step.py...; converted with its first active importer
+tests/r6/runner/oracle_runner.py	helper	-	MG-1083c4	imported by tests/r6/stats/test_null_wording.py and the eNN historical parity tests; kept while imported (R8F35-AC02); moved here from slice B (2026-12-10)
+tests/r6/runner/plant.py	helper	-	MG-1083c4	imported by tests/r6/pipeline/orchestrator/pipeline_plant.py, tests/r6/r7/test_recording_step.py...; converted with its first active importer
 tests/r6/runner/tmpclean.py	helper	-	MG-1083-F	imported by tests/evidence/entries/m4/equiv_m4.py, tests/r6/e04/test_e04_entry.py, tests/r6/e17/test_e17.py, tests/r6/e32/test_e32_entry.py...; converted with its first active importer
 tests/r6/stats/power_reference.py	helper	-	MG-1083-E	imported by tests/r6/stats/test_power.py; converted with its first active importer
 tests/r6/stats/stats_reference.py	helper	-	MG-1083-E	imported by tests/r6/stats/test_validation.py; converted with its first active importer

@@ -31,13 +31,13 @@
 
 ## Phase 6: Proof and removal
 
-- [ ] T012 Side by side: old and new on the real tree, logs evidence/old-run.txt and evidence/new-run.txt
-- [ ] T013 Mutation runner evidence/mutation-run.cmake (export copies with one literal of run_experiment.py changed) and log evidence/mutation-log.txt; every tree agrees; reachable ids caught, fixed-input ids named in the maps
-- [ ] T014 Delete tests/r6/r7/run_entry_check.py, run_rendering_check.py, test_runner_context.py; update run_routes_analysis.py docstring to name the new harness
+- [X] T012 Side by side: old and new on the real tree, logs evidence/old-run.txt and evidence/new-run.txt
+- [X] T013 Mutation runner evidence/mutation-run.cmake (export copies with one literal of run_experiment.py changed) and log evidence/mutation-log.txt; every tree agrees; reachable ids caught, fixed-input ids named in the maps
+- [X] T014 Delete tests/r6/r7/run_entry_check.py, run_rendering_check.py, test_runner_context.py; update run_routes_analysis.py docstring to name the new harness
 
 ## Phase 7: User Story 4 - census (P1)
 
-- [ ] T015 [US4] Update tests/governance/r8/python_census.tsv, family_d.tsv (run_routes_analysis.py kept as fixture), family_d_slices.tsv (MG-1083c2 removed, completion comment), mg965_reconciliation.tsv consumers
+- [X] T015 [US4] Update tests/governance/r8/python_census.tsv, family_d.tsv (run_routes_analysis.py kept as fixture), family_d_slices.tsv (MG-1083c2 removed, completion comment), mg965_reconciliation.tsv consumers
 - [ ] T016 [US4] Targeted tests through the test token (-j 4): the three tests, `^(governance|docs)\.`, `^evidence\.r7_`, the runner harness cases; log in evidence/targeted.txt; quickstart run record
 
 ## Dependencies

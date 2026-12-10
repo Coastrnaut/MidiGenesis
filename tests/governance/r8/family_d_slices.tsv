@@ -12,8 +12,11 @@
 # MG-1083c1 done (2026-12-10): evidence.r7_op_plan/_transcript/_replay/_new_experiment run as mg_core_tests r7_op_harness;
 # tests/r6/r7/op_check.py removed after the side-by-side and oracle-mutant proof
 # (specs/1083c1-mg-1083c1-op-family-d-tests-converted).
+# MG-1083c2 done (2026-12-10): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context run as
+# mg_core_tests r7_run_harness; run_entry_check.py, run_rendering_check.py and test_runner_context.py removed after the
+# side-by-side and mutation proof (specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/);
+# run_routes_analysis.py stays as a fixture analysis plug-in (census pending MG-1085).
 slice	area	tests	assertions	expected	hours
-MG-1083c2	tests/r6/r7 run entry	evidence.r7_run_entry, evidence.r7_run_rendering, research.r7_runner_context	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c3	tests/r6/r7 reproduce and release	evidence.r7_reproduce, evidence.r7_reproduce_tracks, evidence.r7_release	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
 MG-1083c4	tests/r6/r7 helpers and recording step	research.r7_helpers, research.r7_recording_step	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	3
 MG-1083c5	tests/r6/r7 clean room and run all	evidence.r7_cleanroom, evidence.r7_run_all	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
