@@ -892,7 +892,8 @@ class api:
         return client.call("consent show", *words, **given(locals()))
 
     @staticmethod
-    def corpus_attributes(client, *words, root: str = None, sources: str = None, write: bool = None, **host) -> Result:
+    def corpus_attributes(client, *words, holdout_prompts: str = None, preregistration: str = None, root: str = None,
+                          sources: str = None, tuning_prompts: str = None, write: bool = None, **host) -> Result:
         return client.call("corpus attributes", *words, **given(locals()))
 
     @staticmethod
@@ -901,7 +902,7 @@ class api:
         return client.call("corpus census", *words, **given(locals()))
 
     @staticmethod
-    def corpus_holdout_verify(client, *words, root: str = None, **host) -> Result:
+    def corpus_holdout_verify(client, *words, evidence_build: str = None, root: str = None, **host) -> Result:
         return client.call("corpus holdout-verify", *words, **given(locals()))
 
     @staticmethod
@@ -1316,12 +1317,13 @@ class api:
         return client.call("theory export-notes", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_check(client, *words, no_regenerate: bool = None, root: str = None, self_test: bool = None,
-                              **host) -> Result:
+    def theory_fixtures_check(client, *words, definitions: str = None, no_regenerate: bool = None, root: str = None,
+                              self_test: bool = None, **host) -> Result:
         return client.call("theory fixtures check", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_check_definitions(client, *words, root: str = None, self_test: bool = None, **host) -> Result:
+    def theory_fixtures_check_definitions(client, *words, definitions: str = None, root: str = None,
+                                          self_test: bool = None, **host) -> Result:
         return client.call("theory fixtures check-definitions", *words, **given(locals()))
 
     @staticmethod
@@ -1330,8 +1332,8 @@ class api:
         return client.call("theory fixtures generate", *words, **given(locals()))
 
     @staticmethod
-    def theory_fixtures_write_manifest(client, *words, out: str = None, overwrite: bool = None, root: str = None,
-                                       **host) -> Result:
+    def theory_fixtures_write_manifest(client, *words, definitions: str = None, out: str = None, overwrite: bool = None,
+                                       root: str = None, **host) -> Result:
         return client.call("theory fixtures write-manifest", *words, **given(locals()))
 
     @staticmethod
