@@ -4,15 +4,19 @@
 #   Lock file per case (mg.kit.locks/1): the case's lock entries (a track-less range entry is given once per base track
 #     holding notes, names from `mg_oracle_smf --tuples`), the scope range, and the brief inputs N_base, N_scope and the
 #     scope-check verdicts, which kit check takes as inputs (it does not evaluate SC1-SC3): they come from the oracle's
-#     result, so N_base, N_scope, E_max and the verdicts are not compared.
+#     result, so N_base, N_scope, E_max and the verdicts are not compared (a coverage gap: S11-8 needs them computed
+#     by the product, a MG-1045 amendment under a new id; research a6 section 1). The product's `reimport_equal` (O4)
+#     has no oracle counterpart and is not compared either.
 #   Compared fields (oracle -> product): P_num, P_den, P_defined -> p_defined, D_lock, L -> L_size, O -> O_size,
 #     R_scope, E, acceptable, round_trip_ok; a field the oracle reports as not scored (null) is not compared.
 #   G21 (key check) has no product counterpart: reported "not in product".
 #   Planted values: the product must not give a case's planted value of a compared field, unless that case/field is a
 #     listed divergence (then KNOWN: the product shows the defect the planted value models); other planted fields
 #     are "not in product".
-#   Every disagreement must be listed in product-divergences.json (KNOWN, pending research ruling); an unlisted one
-#     fails, and so does a listed one that agrees again (stale). No expected value or tolerance is changed by the list.
+#   Every disagreement must be listed in product-divergences.json `divergences` (KNOWN, pending research ruling); an
+#     unlisted one fails, and so does a listed one that agrees again (stale). No expected value or tolerance is changed
+#     by the list. PL-01..PL-05 were ruled by research (a6, c2b002b01) and fixed in kit check; they sit under
+#     `resolved`, which this driver does not read.
 #   `kit compare` over all cases is a cross-check: each mismatch it reports must be one the driver found.
 # Sets product_line for the final line; appends to failures.
 

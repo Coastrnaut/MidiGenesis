@@ -108,6 +108,7 @@
 #include "pianoroll_raster.h"
 #include "roll_audition_bridge.h"
 #include "simple_compose_page.h"
+#include "develop_idea_panel.h"
 #include "timeline_view.h"
 
 namespace mg::gui {
@@ -169,6 +170,7 @@ StudioShell::StudioShell(MainWindow* window) : QObject(window), w_(window) {
     // MG-596: four task pages over the five workspaces; Analyze and History are sections of the one Review page.
     pageWidgets_.resize(shell::kWorkspaces.size(), nullptr);
     composePage_ = new SimpleComposePage(w_, nullptr);  // MG-394 offline first-song flow, beside the AI card on Create
+    developIdea_ = new DevelopIdeaPanel(w_, nullptr);   // MG-1075 develop an imported idea, under the Compose page
     pageWidgets_[0] = buildCreatePage();
     pageWidgets_[1] = buildEditPage(legacy);
     pageWidgets_[2] = buildArrangePage();
@@ -499,6 +501,13 @@ QWidget* StudioShell::buildCreatePage() {
     column->addWidget(card);
     composePage_->setParent(page);
     column->addWidget(composePage_, 1);
+    // MG-1075: the panel sits in a scroll area so the Compose page keeps its minimum size (1280x720, 150/200% scale).
+    auto* developScroll = new QScrollArea(page);
+    developScroll->setWidgetResizable(true);
+    developScroll->setFrameShape(QFrame::NoFrame);
+    developScroll->setWidget(developIdea_);
+    developScroll->setMinimumHeight(1);  // explicit (0 would fall back to the size hint), so it never raises the page minimum
+    column->addWidget(developScroll);
     QWidget::setTabOrder(go, composePage_->promptEdit());
     exposeLabelTextTree(card);
     refreshCreateCard();

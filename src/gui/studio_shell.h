@@ -50,6 +50,7 @@ class ArrangementTimelineView;
 class PianoKeyboardWidget;
 class TransportAuditionOutput;
 class SimpleComposePage;
+class DevelopIdeaPanel;
 class GlobalTransportBar;
 class ProjectHeaderBar;
 class ContextInspectorPanel;
@@ -159,6 +160,7 @@ public:
 
     // MG-394: the Simple mode page of the Compose workspace.
     SimpleComposePage* composePage() const { return composePage_; }
+    DevelopIdeaPanel* developIdeaPanel() const { return developIdea_; }  // MG-1075, under the Compose page
 
     // Hosted editors (one instance each; views over the document, never owners).
     LayeredRollWidget* layeredRoll() const;
@@ -269,6 +271,7 @@ private:
     mg::tl::SharedSelection selection_;
     mg::tl::SharedPlayhead playhead_;
     SimpleComposePage* composePage_ = nullptr;  // MG-394
+    DevelopIdeaPanel* developIdea_ = nullptr;   // MG-1075
     GlobalTransportBar* transportBar_ = nullptr;  // MG-396
     ProjectHeaderBar* projectHeader_ = nullptr;   // MG-397
     QPointer<ContextInspectorPanel> inspector_;   // MG-398 (the dock may be destroyed before the shell)

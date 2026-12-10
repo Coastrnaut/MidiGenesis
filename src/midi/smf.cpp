@@ -150,6 +150,8 @@ Result<SmfFile> readSmf(const std::vector<std::uint8_t>& b, const ReadLimits& li
             tr.events.push_back(std::move(e));
         }
         if (!sawEot) return R::fail("midi.missing_eot", atOffset("track " + std::to_string(f.tracks.size()) + " lacks End Of Track", end));
+        if (lim.refuseDataAfterEot && pos != end)
+            return R::fail("midi.data_after_eot", atOffset("data after End Of Track in track " + std::to_string(f.tracks.size()), pos));
         pos = end;
         f.tracks.push_back(std::move(tr));
     }

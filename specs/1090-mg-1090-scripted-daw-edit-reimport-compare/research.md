@@ -8,7 +8,7 @@
 
 ## R2 Host edit API
 - Decision: REAPER ReaScript `MIDI_GetNote`, `MIDI_SetNote` (noSort true), then `MIDI_Sort` (master plan 3.5, ReaScript API
-  documentation). Export: the host's Export Project MIDI action; if not scriptable in the installed version, an owner step.
+  documentation). Export: the host's Export Project MIDI action; if not scriptable in the installed version, recorded `unavailable` (no manual step; amendment 001-no-manual-daw.md).
 - Rationale: documented calls; a custom writer is not a host export (spec FR-007).
 
 ## R3 The edit

@@ -5794,7 +5794,7 @@
         "6c0a4248de316025df8084aff3812aff299e2b73b7c12d5c89f537818eb1a093",
         "7b5af6da60dcaff995c3f50dfc0f6017ede29f1d03be1f34c7e42d1ba6e77d30",
         "9d926eb0fbcc7fffcefd3fb61e0cb27635375df20736a052763b47dd1a8425c7",
-        "a480eeb6786a40cc1cd8d4e5666182789f893c9e81d57c265229f2900c7ea8e1",
+        "36b37f3f5d6bccea52753a4b85a8aa7f0d2e36564c2974a20dd590970a34df81",
         "a555b0ff447e6e167c4b65ef477ca982dd931e3acfc6042a07f3b5ee16e9d9b6",
         "b301da4651f8b0ed0d089343e2fc74ef9ff9d5ee17d3ad9cbbce224a3598f0eb",
         "b60c3a8bd252a1f07ec9479aff903d11fb6a96910fee2cc5b4399bb826e4160d",
@@ -6610,7 +6610,7 @@
     {
       "path": "tests/oracles/lock/contract/manifest.sha256",
       "class": "input",
-      "count": 47,
+      "count": 49,
       "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
     },
     {

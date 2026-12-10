@@ -35,6 +35,7 @@ Reference for every keyboard-bound command of the studio window. Default keys ar
 | `actionBackupNamed` | File > Create Named Backup... | window | none | Alt+F, C |
 | `actionRestoreBackup` | File > Restore Backup as New Workspace... | window | none | Alt+F, R |
 | `actionExportArchive` | File > Export Portable Archive... | window | none | Alt+F, A |
+| `actionImportMidi` | File > Import MIDI... (MG-1075) | window | none | Alt+F, P |
 | `actionImportArchive` | File > Import Portable Archive as New Workspace... | window | none | Alt+F, I |
 | `actionBackupStatus` | File > Backup Status... | window | none | Alt+F, T |
 | `actionQuit` | File > Quit | window | Ctrl+Q | Ctrl+Q or Alt+F, Q |
@@ -305,6 +306,7 @@ and the header To start button.
 | `actionConnectAi` | File > Connect AI... | window | none | Alt+F, E |
 | `actionGuidedTour` | Help > Guided tour... | window | none | Alt+H, G |
 | `compare.abToggle` | Compare dock A/B: Switch A/B | panel:dockCompare | Ctrl+T | Ctrl+T |
+| `compose.export` | Compose page: Export MIDI (MG-1074) | panel:composePage | Alt+X | Alt+X |
 
 The top-level tabs Studio | Panels (MG-597, owner decision 2026-12-02) sit left of the page tabs: Ctrl+Tab switches
 from anywhere in the window (it is the window's command, so the tabs inside a panel are changed with Left and Right on

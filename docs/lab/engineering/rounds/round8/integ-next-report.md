@@ -111,3 +111,41 @@ except EBR-007 below. None of those failures was a 0xc0000142 start failure.
 - **Targeted chunks not run**: evidence, oracle, research, core, cli, mcp, studio and gui (offscreen). The
   evidence/oracle/research chunk was stopped part-way, with no results kept, when the lead paused all builds and tests
   because of 0xc0000142 popups. These chunks run once the lead sends "builds resume", at ctest `-j 4`.
+
+## Since the first draft (2026-12-10)
+
+Merges, each `--no-ff` and committed at once:
+
+| Merged | Tip | Merge commit |
+|---|---|---|
+| mg-1099-docs-pilot (spec folder) | 54d52008e | 3c9d5de38 |
+| six planning branches (plan-branch-audit, f07-f08, f27-f06, g1-census, g2-f02, g3-f19) | - | 31e443e2c .. 5d44e5c5d |
+| r8-positions-a6 | e43339a32 | 5efdc057c |
+| e32-nonfinite (final) | c268946b9 | b186183ef |
+| living backlog file only, from chore/r8-living-backlog | 49a4e4fcc | 5e5324f3b |
+| mg-1074-1077-taskpaths | 38c3e5d92 | 4ff4733ce |
+| specs-wave5 (MG-1112..1126 spec folders) | d2457b68f | 5d96a8142 |
+| origin/round8/integ (steer sections 13, 13.R4, 13.R5) | - | ad9d1fa47, df1b18654 and others |
+
+Ledger allocations on the pending ledger: MG-1111, MG-1112..1126 (MG-1099 split), MG-1127..1134, MG-1135 (reserved for
+steer H2, not allocated), MG-1136..1138 (E31, b63), MG-1139 (long-path archive export, moved from 1135, 40736c242),
+MG-1140 (listening packet, 490ef6dc3; render path corrected to MG-294/MG-284, 9a00d3847), MG-1141 and MG-1142
+(b2b34f8d9; MG-1142 scope names RepoCheckDriver.cmake:32, 9a00d3847). 143 Round 8 records; README 1136 records.
+Amendments: 001-no-manual-daw.md (cdfd64b74) and 002-docs-tooling-reconciled.md (621a791f2, named in the MG-1099 and
+MG-1100 notes, 1c5827a5c). Historical plan text is not edited.
+
+Fixes after the full run on 5d44e5c5d (stopped at 2144/2309 on the coordinator's word; 165 unrun tests in
+`.claude/worktrees/slot1-r8-unrun.txt`):
+
+| Test | Fix |
+|---|---|
+| core.r6_theory_v2_checkers | f87fdf48f: deferred registration with the Python reference (MG-1050 WIP dropped the oracle args) |
+| policy.repo_hygiene | 8d5f6a5c8: /home/ literals split in two core_standalone checks |
+| mcp.stdio_legacy, mcp.stdio_modern | ba89437f2: interop tools.catalog.txt regenerated (melody.vary, MG-1071) |
+| resources manifest, governance.r8_resources_digests | 426663012 and the pin commit before d28220e57: ia-catalogue 36b37f3f |
+| docs.panel_reference, r6_studio_action_audit pair, governance.r6_cli_parity | 0ee91c357: File > Import MIDI mapped like Open, regenerated |
+
+Governance/docs on 0ee91c357: 441/442, only EBR-007. That run shows the spec-folder checks accept the shared
+1112..1116 prefixes. Not yet run: the targeted area chunks (ux/shell/qt, evidence/kit/oracle, midi/smf, e32, core
+theory, redaction/secret_scan, mcp) and the 165-test serial tail. Both wait for the lead's GO after the E44 quiet
+window. build.core_only goes to the gate (B6).
