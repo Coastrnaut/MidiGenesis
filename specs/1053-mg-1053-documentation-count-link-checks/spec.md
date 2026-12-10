@@ -11,6 +11,22 @@ that counts the project's documents and validates their links, proven on planted
 after F43 (MG-1087 final documentation pruning); the check is not run as a gate on the live tree in this feature.
 Acceptance R8F44-AC01..AC06 (round8-master-plan.md section 6). Predecessor MG-1006 (read trace, merged).
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Is the check registered as a CTest run on the live tree in this feature? → A: No. Only the self-test on planted
+  roots and the disposable-repository test are registered; the live-tree count is wired by F43 (MG-1087).
+- Q: Do text files used as test data (for example `.txt` fixtures) count as documents? → A: Yes, unless a `data` rule
+  in the rules file names them with a reason; there is no folder exemption.
+- Q: Do generated documents count differently from hand-written ones? → A: No; a generated document in the tree is a
+  document like any other.
+- Q: How are product readers named for the native-independence part? → A: By a repeatable `--product-reader NAME`
+  option matching the reader column of the reads file; a reads file given without any product reader is an input
+  error (exit 2).
+- Q: What is the subcommand name and output? → A: `mg_repo_check docs-count`; stdout lists counted, exempt, unknown
+  and defect lines and a summary `docs-count: <n> of max <m>`; with `--out DIR` it also writes `DIR/counted.txt`.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The documentation count is exact and has no loophole (Priority: P1)
@@ -156,9 +172,10 @@ counted document.
 - **FR-007**: With `--require-no-specs` the check MUST fail for every file under `specs/`, and with a citations file
   (`<path>\t<commit>`) MUST fail for each citation whose commit is not 40 hex or whose path is still present.
   Reachability of the cited commit is proven by the disposable-repository test.
-- **FR-008**: With a reads file (MG-1006 `reads.tsv`: reader, path, status, dynamic) and a list of product readers,
-  the check MUST fail for each read by a product reader of a counted document.
-- **FR-009**: The check is read-only except for its optional output folder, offline, starts no process, and exits
+- **FR-008**: With a reads file (MG-1006 `reads.tsv`: reader, path, status, dynamic) and one or more
+  `--product-reader NAME` options (a reads file without any is an input error), the check MUST fail for each read by a product reader of a counted document.
+- **FR-009**: The check is the subcommand `mg_repo_check docs-count`; it prints the counted, exempt and unknown paths,
+  the defects and `docs-count: <n> of max <m>`, and with `--out DIR` writes `DIR/counted.txt`. It is read-only except for its optional output folder, offline, starts no process, and exits
   0 (pass), 1 (defects) or 2 (input error) per the repo_check exit table.
 - **FR-010**: Every behaviour is proven on planted roots in a self-test and one disposable-repository test; no test
   runs the count on the live tree.
