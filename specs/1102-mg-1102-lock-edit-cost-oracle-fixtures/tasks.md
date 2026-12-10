@@ -54,7 +54,7 @@
 - [X] T014 Write `tests/oracles/lock/PROTOCOL.md` (Author, Date, Sources read, Not read, R1-R7 table with an `| R2 case |` row, divergence rule, open items G21d and P04/P06) and reconfigure (`cmake --preset windows-msvc-ninja`)
 - [X] T015 Build `mg_oracle_lock`, `mg_oracle_smf`, `mg_oracle_theory` through the build token; run `oracle.lock_contract`, `governance.oracle_independence`, `governance.r6_pin_manifest`, `^oracle\.`, `^(governance|docs)\.` through the test token (-j 4 --timeout 900); logs to `specs/1102-mg-1102-lock-edit-cost-oracle-fixtures/evidence/`; classify failures (known integ items: r8_dispositions, r8_spec_readers, r8_loc_census, EBR-007)
 - [X] T016 Scope check (FR-015, FR-016): no diff under `src/`, `include/`, `scripts/experiments/`, `tests/oracles/fileformat/`, `cmake/OracleIndependence.cmake` since the MG-1037 merge; grep the driver for out/ or holdout paths; record `evidence/scope.txt`
-- [ ] T017 Report to the lead: the open items (G21d, product leg pending MG-1045, provisional rulings) and the PROTOCOL path for research's R7 review
+- [X] T017 Report to the lead: the open items (G21d, product leg pending MG-1045, provisional rulings) and the PROTOCOL path for research's R7 review
 
 ## Dependencies & Execution Order
 
