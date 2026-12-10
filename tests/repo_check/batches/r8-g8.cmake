@@ -12,3 +12,16 @@ set_tests_properties(governance.r8_test_paths PROPERTIES PASS_REGULAR_EXPRESSION
 set_tests_properties(governance.r8_test_paths_selftest PROPERTIES PASS_REGULAR_EXPRESSION "test paths self-test: OK \(6 cases\)")
 set_tests_properties(governance.r8_test_paths governance.r8_test_paths_selftest
     PROPERTIES TIMEOUT 300 LABELS "governance")
+# MG-1034 (R8F24-AC02/AC03): every declared test family has exactly its declared cases registered, each with its own
+# TEMP folder under <build>/test-temp; the self-test includes a crashing child beside a healthy one.
+add_test(NAME governance.r8_test_families
+    COMMAND ${CMAKE_COMMAND} "-DCTEST=${CMAKE_CTEST_COMMAND}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_families.cmake")
+add_test(NAME governance.r8_test_families_selftest
+    COMMAND ${CMAKE_COMMAND} -DSELF_TEST=ON "-DWORK=${CMAKE_BINARY_DIR}/r8_test_families"
+            -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/test_families.cmake")
+set_tests_properties(governance.r8_test_families PROPERTIES PASS_REGULAR_EXPRESSION "test families: OK")
+set_tests_properties(governance.r8_test_families_selftest PROPERTIES
+    PASS_REGULAR_EXPRESSION "test families self-test: OK \(6 cases\)")
+set_tests_properties(governance.r8_test_families governance.r8_test_families_selftest
+    PROPERTIES TIMEOUT 300 LABELS "governance")
