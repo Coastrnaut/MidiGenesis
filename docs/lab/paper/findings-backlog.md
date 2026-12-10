@@ -784,3 +784,20 @@ amendment window.
 New entries in this section: 9 (FB-070..FB-078). By status: H-MG 2 (FB-071, FB-073 partial), H-NR 1 (FB-072),
 OD 1 (FB-074), NH 4 (FB-070, FB-075, FB-076, FB-078), RO 1 (FB-077). Blocks the 400 USD study: 6 Yes, 1 Cond.
 (FB-070), 2 No.
+
+## 12. RP-190 placements of the six pilot-blocking entries (research, 2026-12-10 EST)
+
+The six "Yes" entries of section 11 were raised against the option-3 design (arms S, W, S-nolock, D) and its trigger
+rule T1-T6. The 400 USD study is now GEN vs P+ (F16), design v6.6 (0f22c0c34). Placement against v6.6 (details and
+design notes DN-3..DN-5 in `specs/rp-190-400-usd-study-design/lock-readiness.md` section 5 and `design-notes.md`):
+
+| FB | v6.6 section | Placement |
+|---|---|---|
+| FB-071 | none (GEN and P+ are whole-song workflows, §2, §5) | Not applicable to GEN vs P+; MG-1109 keeps it for the legacy arms only |
+| FB-072 | §13, §13.1, §20 (MG-1079 journal) | Applies: MG-1079 study-cap amendment (cap over every key and process, no opening balance outside, study end date); DN-3 |
+| FB-073 | none for MG-1109; paid guards in §20 and the §21 GO receipts | Not applicable as written (MG-1109 is not on the GEN vs P+ path) |
+| FB-075 | §4 F16 table, §6.1 Q8 | Applies: MG-1059 and MG-1050 clarify items (track-name event per track, notes in role range); DN-4 |
+| FB-076 | §3.1 copying check, §8 9c overlap alarm | Applies: MG-1110; DN-5 |
+| FB-078 | none (funding is the owner floor and B1, not T1-T6) | Not applicable to GEN vs P+ (legacy trigger rule, kept unactivated) |
+
+The commit that adds this section is the placement commit for all six.
