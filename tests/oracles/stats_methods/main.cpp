@@ -1,4 +1,4 @@
-// mg_oracle_stats_methods (MG-1047, R8F33; MG-1048; MG-1083j): independent statistics oracle. Standard C++20 only; it links no product
+// mg_oracle_stats_methods (MG-1047, R8F33; MG-1048; MG-1083j; MG-1083k): independent statistics oracle. Standard C++20 only; it links no product
 // library, includes no product header and reads only the files named on its command line (PROTOCOL.md).
 //
 //   mg_oracle_stats_methods <method> --in CASES.json [--plant P] [bootstrap options]
@@ -18,10 +18,13 @@
 #include "bootstrap.h"
 #include "effects.h"
 #include "icc.h"
+#include "normal.h"
 #include "out.h"
 #include "paired.h"
 #include "pcg32.h"
+#include "permutation.h"
 #include "proportion.h"
+#include "sizing.h"
 
 #include <algorithm>
 #include <cmath>
@@ -264,6 +267,48 @@ double clusterSizeArg(const JValue& args, bool required) {
     return m;
 }
 
+// ---- MG-1083k argument readers
+
+double probabilityArg(const JValue& args, const std::string& key, bool required) {
+    const double p = numberArg(args, key, 0.0, required);
+    if (!(p >= 0.0 && p <= 1.0)) throw Refusal(key, "outside [0, 1]");
+    return p;
+}
+
+double planningN(const JValue& args, const std::string& key) {
+    const double n = numberArg(args, key, 0.0, true);
+    if (n != std::floor(n) || n < 1.0) throw Refusal(key, "not an integer of at least 1");
+    return n;
+}
+
+double zArg(const JValue& args) {
+    const double z = numberArg(args, "z", sm::kZ975, false);
+    if (!(z > 0.0)) throw Refusal("z", "not positive");
+    return z;
+}
+
+// songs: one [high_values, low_values] pair per song.
+void songsArg(const JValue& args, std::vector<std::vector<double>>& high, std::vector<std::vector<double>>& low) {
+    const JValue* v = member(args, "songs");
+    if (v == nullptr) throw Refusal("songs", "missing");
+    if (v->kind != JValue::Kind::Array) throw Refusal("songs", "not an array");
+    if (v->arr.empty()) throw Refusal("songs", "empty");
+    for (std::size_t i = 0; i < v->arr.size(); ++i) {
+        const std::string name = "songs[" + std::to_string(i) + "]";
+        const JValue& s = v->arr[i];
+        if (s.kind != JValue::Kind::Array || s.arr.size() != 2) throw Refusal(name, "not a [high, low] pair");
+        std::vector<double> side[2];
+        for (int k = 0; k < 2; ++k) {
+            const std::string sname = name + "[" + std::to_string(k) + "]";
+            if (s.arr[k].kind != JValue::Kind::Array) throw Refusal(sname, "not an array");
+            for (std::size_t j = 0; j < s.arr[k].arr.size(); ++j)
+                side[k].push_back(number(s.arr[k].arr[j], sname + "[" + std::to_string(j) + "]"));
+        }
+        high.push_back(side[0]);
+        low.push_back(side[1]);
+    }
+}
+
 // ---- methods
 
 using Method = std::function<Result(const JValue& args, const Options& opt)>;
@@ -412,6 +457,55 @@ const std::vector<std::pair<std::string, Method>>& methods() {
              const double units = numberArg(a, "units", 0.0, true);
              if (units < 0.0) throw Refusal("units", "negative");
              return sm::effectiveN(units, clusterSizeArg(a, false), iccArg(a));
+         }},
+        // MG-1083k
+        {"permutation_test_exact",
+         [](const JValue& a, const Options&) {
+             const std::vector<double> d = diffsArg(a);
+             if (d.empty()) throw Refusal("diffs", "empty");
+             std::size_t m = 0;
+             for (double x : d) m += x != 0.0 ? 1 : 0;
+             if (m > 20) throw Refusal("diffs", "more than 20 non-zero differences (exact enumeration only)");
+             return sm::permutationTestExact(d);
+         }},
+        {"power_mcnemar",
+         [](const JValue& a, const Options&) {
+             const double n = planningN(a, "n");
+             if (n > 200) throw Refusal("n", "above 200");
+             const double pb = probabilityArg(a, "p_b", true), pc = probabilityArg(a, "p_c", true);
+             if (pb + pc > 1.0) throw Refusal("p_c", "p_b + p_c above 1");
+             const std::string alt = textArg(a, "alternative", "greater");
+             if (alt != "two-sided" && alt != "greater" && alt != "less")
+                 throw Refusal("alternative", "not two-sided, greater or less");
+             return sm::powerMcnemar(static_cast<std::int64_t>(n), pb, pc, unitLevel(a, "alpha", 0.05), alt);
+         }},
+        {"known_groups_estimate",
+         [](const JValue& a, const Options&) {
+             std::vector<std::vector<double>> high, low;
+             songsArg(a, high, low);
+             return sm::knownGroupsEstimate(high, low);
+         }},
+        {"wilson_halfwidth",
+         [](const JValue& a, const Options&) {
+             const double n = planningN(a, "n");
+             return sm::wilsonHalfwidth(n, probabilityArg(a, "p", true), zArg(a));
+         }},
+        {"newcombe_halfwidth",
+         [](const JValue& a, const Options&) {
+             const double n1 = planningN(a, "n1");
+             const double p1 = probabilityArg(a, "p1", true);
+             const double n2 = planningN(a, "n2");
+             const double p2 = probabilityArg(a, "p2", true);
+             return sm::newcombeHalfwidth(n1, p1, n2, p2, zArg(a));
+         }},
+        {"spearman_halfwidth",
+         [](const JValue& a, const Options&) {
+             const double n = planningN(a, "n");
+             const double rho = numberArg(a, "rho", 0.0, true);
+             if (!(rho >= -1.0 && rho <= 1.0)) throw Refusal("rho", "outside [-1, 1]");
+             const double level = levelArg(a);
+             const double z = level == 0.95 ? sm::kZ975 : sm::phiInv(1.0 - (1.0 - level) / 2.0);
+             return sm::spearmanHalfwidth(n, rho, z);
          }},
     };
     return table;

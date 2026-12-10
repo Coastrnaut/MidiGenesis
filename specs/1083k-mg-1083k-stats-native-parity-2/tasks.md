@@ -19,9 +19,9 @@ build/test tokens from the slot root.
 
 **Goal**: six oracle methods with goldens, plants and refusals. **Independent test**: oracle.stats_methods_contract with METHODS=32.
 
-- [ ] T003 [US1] Implement permutation_test_exact and power_mcnemar in tests/oracles/stats_methods/permutation.h/.cpp ("more than 20 non-zero" refused; "p_b + p_c > 1" refused; alternative default greater, alpha default 0.05)
-- [ ] T004 [P] [US1] Implement wilson_halfwidth, newcombe_halfwidth, spearman_halfwidth and known_groups_estimate in tests/oracles/stats_methods/sizing.h/.cpp (null with a reason at n <= 3 or abs(rho) = 1; empty pooled group null)
-- [ ] T005 [US1] Register the methods and argument readers (songs) in tests/oracles/stats_methods/main.cpp and the sources plus METHODS=32 in tests/oracles/stats_methods/Register.cmake
+- [X] T003 [US1] Implement permutation_test_exact and power_mcnemar in tests/oracles/stats_methods/permutation.h/.cpp ("more than 20 non-zero" refused; "p_b + p_c > 1" refused; alternative default greater, alpha default 0.05)
+- [X] T004 [P] [US1] Implement wilson_halfwidth, newcombe_halfwidth, spearman_halfwidth and known_groups_estimate in tests/oracles/stats_methods/sizing.h/.cpp (null with a reason at n <= 3 or abs(rho) = 1; empty pooled group null)
+- [X] T005 [US1] Register the methods and argument readers (songs) in tests/oracles/stats_methods/main.cpp and the sources plus METHODS=32 in tests/oracles/stats_methods/Register.cmake
 - [ ] T006 [US1] Add one planted golden per method under contract/planted/ and at least one refusal per method under contract/invalid/; rewrite contract/manifest.sha256 with StatsMethodsContract.cmake MODE=write-manifest; update contract/README.md
 - [ ] T007 [US1] Build Release through the build token and run oracle.stats_methods_contract through the test token; record the result here (no tolerance or golden changed after a run)
 - [ ] T008 [US1] Add the six method rows and update the "Not in the oracle" rows of permutationTest, powerMcnemar, knownGroups, wilsonHalfwidth, newcombeHalfwidth, spearmanHalfwidth in tests/oracles/stats_methods/PROTOCOL.md
