@@ -19,7 +19,7 @@ the lead releases implement once MG-1018/MG-1023/MG-1025 are reported done.
 ## Phase 3: User Story 1 - odd-meter map (P1)
 
 - [ ] T007 [US1] Add `--bars FILE` (bar start ticks from the track-0 meters, microseconds rounded to nearest from the track-0 tempos, up to the file end) in `tests/oracles/fileformat/smf_main.cpp` with a helper in `tests/oracles/fileformat/tuples.cpp`/`tuples.h`
-- [ ] T008 [US1] Add `pack <case> DIR` and the two timebase fixtures (built in code) in `tests/export/smf_contract/smf_contract_tool.cpp`
+- [ ] T008 [US1] Add `pack <case> DIR` and the two timebase fixtures (built in code; the AC04 fixture also holds a key change at bar 3 and a section marker at bar 3 so the conductor compare covers key and marker events) in `tests/export/smf_contract/smf_contract_tool.cpp`
 - [ ] T009 [US1] Write `tests/export/smf_contract/SmfPackTimebase.cmake`: export, run `--bars` on the song and every stem, compare with expected bars (ticks exact, us within 1), compare the Keys note tick; reject the moved-note plant
 - [ ] T010 [US1] Register CTest `export.smf_pack_timebase` (TIMEOUT 300, exit code) in `tests/export/smf_contract/CMakeLists.txt`
 
