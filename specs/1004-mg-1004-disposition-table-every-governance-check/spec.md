@@ -24,6 +24,16 @@ feature is implemented against MG-1005's planned contract (a CTest `--show-only=
 list in its own CTest driver until MG-1005 lands; the record waits for MG-1005's pass (enforced by MG-1001's ordering
 rule).
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: Which tests are in scope: every test labelled governance, or every test whose name starts with `governance.`? → A: Name prefix `governance.` only (the gate and CI select by that prefix); labels are recorded as consumers, not scope.
+- Q: Which log lines count as assertions for `run-honesty`? → A: Case lines of the repository's driver convention: a line that starts (after an optional `-- `) with `ok ` or `FAIL `.
+- Q: How is a pass on retry recognised in a captured log? → A: An attempt marker `attempt <n>` with n >= 2 (printed by the runner harness), or a CTest result line for one test that reads Failed before one that reads Passed.
+- Q: How is a row's mutation group chosen when the table is first written? → A: The companion `<test>_selftest` when one is registered; else the driver's planted-case name when its driver has planted cases; else `none`.
+- Q: Where is the retained failure record kept? → A: `<build tree>/governance/r8_run_honesty/<case>/failure.txt`, holding the refused log and the validator output; it is left in place after the run.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every governance test has one disposition row (Priority: P1)
@@ -89,7 +99,7 @@ is never counted as a pass.
 turn a flaky failure into a pass silently.
 
 **Independent Test**: run planted fixture runners, capture their output, and run the `run-honesty` validator over each
-captured log.
+captured log. Case lines and the retry rule follow the Clarifications.
 
 **Acceptance Scenarios**:
 
@@ -110,7 +120,8 @@ captured log.
 - A test list that is missing or not CTest json-v1 is an input error (exit 2) naming the file.
 - Tests registered in more than one build configuration appear once in the list; duplicates in the list are counted
   once.
-- `docs.*` tests are out of scope (governance only); the table may not hold rows for them.
+- `docs.*` tests and tests only labelled governance are out of scope (name prefix `governance.` only); the table may
+  not hold rows for them.
 - A validator log with a failed case line and the final line present is still refused (`FAILED-CASE`).
 - The oracle negative configure runs in a disposable build folder under the build tree; it never configures or touches
   the slot or gate build trees.
@@ -136,12 +147,12 @@ captured log.
   include, and one clean target; the repository's independence check MUST refuse the three contaminated targets with
   the target named and accept the clean one; the real oracle list MUST stay clean.
 - **FR-006**: `mg_repo_check run-honesty --log <file> --last <regex>` MUST read a captured runner log and report
-  `NO-ASSERTIONS` (no `ok`/`FAIL` case lines), `FAILED-CASE <name>`, `MISSING-LAST-CHECK` (the last non-empty line
-  does not match `--last`) and `RETRY-PASS` (the log shows a failed attempt followed by a pass), exit 1 on any, exit 0
+  `NO-ASSERTIONS` (no case line: after an optional `-- `, a line starting `ok ` or `FAIL `), `FAILED-CASE <name>`, `MISSING-LAST-CHECK` (the last non-empty line
+  does not match `--last`) and `RETRY-PASS` (an `attempt <n>` marker with n >= 2, or a CTest Failed result line followed by a Passed one for the same test), exit 1 on any, exit 0
   otherwise; it MUST have a planted `--self-test`.
 - **FR-007**: The test honesty driver (R8F03-AC06) MUST run planted fixture runners (exit before assertions, misleading
   OK, pass on retry, honest), capture each log, run `run-honesty` on it, print each per-case result, and keep each
-  refused log as a failure record under its work folder in the build tree.
+  refused log with the validator output as `<build tree>/governance/r8_run_honesty/<case>/failure.txt`.
 - **FR-008**: The tests MUST be registered in tests/governance/CMakeLists.txt as `governance.r8_dispositions`,
   `governance.r8_dispositions_selftest`, `governance.r8_oracle_isolation`, `governance.r8_run_honesty`,
   `governance.r8_run_honesty_selftest`, with parity records and honesty reasons as the repository requires.
@@ -177,7 +188,7 @@ captured log.
   contract); `docs.*` tests are covered by later features.
 - Initial dispositions default to `keep` for safety, oracle, coverage and test-honesty checks and to `undecided` where
   the invariant is a document hash or path; changing a disposition is a data edit reviewed under MG-1021/MG-1087.
-- The mutation group of a check with a companion `_selftest` test is that self-test; others are named from their
-  planted cases where the driver has them, otherwise `none`.
+- The mutation group of a check with a companion `<test>_selftest` test is that self-test; otherwise the driver's
+  planted-case name when the driver has planted cases; otherwise `none`.
 - The oracle negative configure reuses the repository's existing independence check rather than a new guard
   (R8F03: "Use existing native checks and CTest").
