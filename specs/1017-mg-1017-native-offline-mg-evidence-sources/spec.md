@@ -132,11 +132,12 @@ only, dev inputs).
 
 **Acceptance Scenarios**:
 
-1. **Given** the planted roots of tests/r6/paper/citations (one missing key, one duplicate, one hash mismatch, one
-   absent cache), **When** both checks run, **Then** their finding sets and exit classes are equal.
-2. **Given** a planted rule data file whose version differs from the one the historical report used, **When** the
-   comparison runs, **Then** it reports `method-mismatch` naming the rule version and does not change the historical
-   report.
+1. **Given** the MG-663 fixture root tests/r6/paper/citations/fixtures/paper and 4 variants planted from it in a
+   scratch copy (one missing key, one duplicate link, one cached file with a changed byte, no cache folder), **When**
+   both checks run on each of the 5 roots, **Then** their finding sets and exit classes are equal.
+2. **Given** a planted rule data file with version 2 (one countable condition changed), **When** the comparison
+   runs, **Then** the finding sets differ and the test reports `method-mismatch` naming rule version 2 against the
+   oracle's integrate.py rule, and the historical golden report is only read, never changed.
 
 ---
 
@@ -200,7 +201,9 @@ port quota.
 - **FR-011**: The feature MUST add a caller/disposition record (`tests/evidence/sources/dispositions.tsv`) for citations.py and the docs/lab/paper tools named
   in the planning note, with a test that each named caller exists.
 - **FR-012**: citations.py, its tests and `release.cpp`'s use of it MUST stay unchanged (deletion is X06 work after
-  this proof); no file under docs/lab/paper, out/ or the holdout is read by the tests or changed.
+  this proof); no file under docs/lab/paper is changed, and the only one read is `docs/lab/paper/tools/integrate.py`, passed
+  read-only to citations.py as the equivalence oracle's rule (as the MG-663 tests already do; its sha256 is taken
+  before and after the test); nothing under out/ or the holdout is read.
 - **FR-013**: The command MUST be built only when the research-tools build option of MG-1013 is ON (default per
   MG-1013), Qt-free, C++ and CMake only.
 
@@ -216,8 +219,8 @@ port quota.
 
 ### Measurable Outcomes
 
-- **SC-001**: On the planted roots, the native finding set equals citations.py's in 100% of cases (4 of 4 planted
-  roots), with equal exit classes.
+- **SC-001**: The native finding set equals citations.py's on 5 of 5 roots (the MG-663 fixture and 4 planted
+  variants), with equal exit classes.
 - **SC-002**: The hand dataset's table equals its golden in all fields over 2 runs (byte-identical).
 - **SC-003**: 3 of 3 planted private strings are absent from the public output and counted.
 - **SC-004**: 0 network libraries linked and 0 connection attempts in every test.

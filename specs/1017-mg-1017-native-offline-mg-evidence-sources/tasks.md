@@ -42,7 +42,7 @@ implementation gate). Tests are the acceptance evidence (spec names them per AC)
 
 ## Phase 7: User Story 5 - equivalence with citations.py (P2, AC06)
 
-- [ ] T015 [US5] Write `tests/evidence/sources/equivalence_test.cmake`: for each MG-663 planted root under tests/r6/paper/citations/fixtures (copied to a scratch folder), run `python -I scripts/experiments/citations.py --paper-dir R --json` and `mg_evidence sources check --paper-dir R --json`; compare keys (kind, id, status), recount (difference fields, per_reason), cache (work_key, status) and exit codes; a planted `--rule` with version 2 gives `method-mismatch` naming the version; the historical golden `tests/r6/paper/citations/report-golden.json` is only read
+- [ ] T015 [US5] Write `tests/evidence/sources/equivalence_test.cmake`: copy tests/r6/paper/citations/fixtures/paper to a scratch folder and plant 4 variants (missing key, duplicate link, changed cached byte, no cache folder); for each of the 5 roots run `python -I scripts/experiments/citations.py --paper-dir R --rule-file docs/lab/paper/tools/integrate.py --out-dir <scratch> --json` (integrate.py read-only, sha256 before and after equal) and `mg_evidence sources check --paper-dir R --json`; compare keys (kind, id, status), recount (difference fields, per_reason), cache (work_key, status) and exit codes; a planted `--rule` with version 2 gives `method-mismatch` naming the version; the historical golden `tests/r6/paper/citations/report-golden.json` is only read
 
 ## Phase 8: User Story 6 - caller dispositions (P3, AC04)
 

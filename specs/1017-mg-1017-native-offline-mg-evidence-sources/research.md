@@ -29,7 +29,8 @@
 
 ## R5 Equivalence
 - Decision: `equivalence_test.cmake` copies each MG-663 planted root to a scratch folder, runs
-  `python -I scripts/experiments/citations.py --paper-dir R --rule-file R/tools/integrate.py --json` and
+  `python -I scripts/experiments/citations.py --paper-dir R --rule-file docs/lab/paper/tools/integrate.py --json`
+  (the only docs/lab/paper file read, read-only, as the MG-663 tests do) and
   `mg_evidence sources check --paper-dir R --json`, and compares the finding sets (keys: kind+id+status; recount:
   difference fields and per-reason counts; cache: work_key+status) and exit codes. Python is found by CMake's
   Python3 (same guard as the MG-663 tests); without Python the test is not registered.
