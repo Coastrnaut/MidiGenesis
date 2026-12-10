@@ -62,3 +62,9 @@ T001 -> T002 -> T003 -> US1 (T004..T008) -> US2 (T009..T010) -> US3 (T011..T012)
 ## Implementation strategy
 
 MVP = US1 (import, lock, propose, accept/reject). Then undo, stale, log.
+
+## Phase 8: Convergence
+
+- [ ] T016 Make the Develop idea scope and status texts keyboard-reachable (Tab focus, selectable by keyboard) and check in tests/gui/test_develop_idea_task_path.cpp that every panel control of FR-010 (Import MIDI idea, track list, Lock hook, Add bass and drums, scope, Accept, Reject, Undo, Make a new proposal, status) is reached with Tab and named after its visible text per FR-010 (partial)
+- [ ] T017 Drive the stale case's Accept and Make a new proposal with Tab and Space instead of direct calls in tests/gui/test_develop_idea_task_path.cpp per FR-009 (partial)
+- [ ] T018 Assert the imported mark after File > Import MIDI (status words name the file, tracks, notes and import warnings; the undo step is "Import MIDI") in tests/gui/test_develop_idea_task_path.cpp per FR-001 (partial)
