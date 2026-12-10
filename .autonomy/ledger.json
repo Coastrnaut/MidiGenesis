@@ -100736,9 +100736,107 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1135",
+      "name": "Long-path archive export",
+      "phase": "Round 8 wave 4, G21 reliability (F40)",
+      "predecessors": [],
+      "slug": "mg-1135-long-path-archive-export",
+      "spec_path": "specs/1135-mg-1135-long-path-archive-export",
+      "scope": "`studio export --format archive` fails its verify step (ws.archive.io, src/workspace/archive_container.cpp:291) when the working folder is longer than about 155 characters on Windows; the parity test e057 fails in long worktree paths for this reason (already on 8555d5e46; probe C:/GIT/MidiGenesis-out/reserve-build/v2-evidence/e057-pathlength/probe.txt). Fix the archive write and verify paths for long working folders. Lead allocation 2026-12-10 on the coordinator's brief. Group G21 (Wave 4). Start: after research's T6 verdict; no product change before then. Files: src/workspace/archive_container.cpp, its tests. Shared files: none",
+      "acceptance": "`studio export --format archive` and its verify step succeed with a working folder of 200 or more characters on Windows, proven by a test that creates such a folder; e057 passes in a long worktree path; short-path archives are byte-identical to today; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1136",
+      "name": "E31 summary writes null for an empty arm",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [],
+      "slug": "mg-1136-e31-summary-null-empty-arm",
+      "spec_path": "specs/1136-mg-1136-e31-summary-null-empty-arm",
+      "scope": "tools/evidence/entries/e31.cpp writes 0 through `meanOr0` for an arm with no values (arm A's order percentile and relations_pass; 3190b5597 lines 326-329, 461, 488-490); it writes null (\"no source\") instead. Research rulings section 46. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: tools/evidence/entries/e31.cpp, its tests. Shared files: none",
+      "acceptance": "an empty arm's summary fields are null (no source), never 0, asserted by an empty-arm test; arms with values are byte-identical to today; frozen records untouched; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1137",
+      "name": "studio auto log addresses an album run",
+      "phase": "Round 8 wave 3, G17 studio tasks",
+      "predecessors": [],
+      "slug": "mg-1137-auto-log-album-run",
+      "spec_path": "specs/1137-mg-1137-auto-log-album-run",
+      "scope": "At 3190b5597 `studio auto log --run N` looks up only `auto/run-N` (src/cli/studio_auto.cpp:47, :122-131; schema :714/:717), while `auto album` creates `auto-album/run-N` (src/composer/autonomous_album.h:46, autonomous_album.cpp:300) and its `log_run` is a decision-log index (:332). Add an album selector (for example `--album-run N`) or have `auto album` return an id that `auto log` accepts. Research rulings section 49. Group G17 (Wave 3). Start: after research's T6 verdict; no product change before then. Files: src/cli/studio_auto.cpp, src/composer/autonomous_album.*, their tests. Shared files: none (MG-1111 also touches autonomous_album.cpp and studio_auto.cpp; schedule after or with it)",
+      "acceptance": "a test runs `studio auto album` then `studio auto log` on its run and succeeds; `auto log --run N` on `auto/run-N` behaves exactly as today; the schema documents the selector; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1138",
+      "name": "E31 new entry version using the album-aware log",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1137"
+      ],
+      "slug": "mg-1138-e31-album-aware-log-entry",
+      "spec_path": "specs/1138-mg-1138-e31-album-aware-log-entry",
+      "scope": "scripts/experiments/e31/analysis.py:75 passes the album's `log_run` to `auto log --run`; a new E31 entry version calls the album-aware log of MG-1137. Frozen records and the registered E31 version are untouched. Research rulings section 49. Group G10 (Wave 2). Start: after research's T6 verdict; no product change before then. Files: the new E31 entry version (tools/evidence/entries, scripts/experiments/e31), its tests. Shared files: none",
+      "acceptance": "the new E31 version reads the album run's decision log through the album-aware selector on dev fixtures; the registered E31 version and its frozen records are byte-unchanged; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-10T16:43:59+00:00",
+  "updated_utc": "2026-12-10T16:49:20+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -100924,13 +101022,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 135,
+    "new_count": 139,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 135 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 139 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
