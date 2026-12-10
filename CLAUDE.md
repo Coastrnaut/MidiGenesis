@@ -271,6 +271,12 @@ Engineering plans, round folders, release, security, research register and repor
   to stay under it: when the projected use at the reset is clearly below 100%, add agents back (resume paused ones from
   ROSTER.md first, then the ready queue) until the projection is near 100%; when it is above, cut. Re-check at every
   heartbeat and adjust both ways, so agents keep working and no usage is left unspent at the reset.
+  Owner, PM session 12:26 EST (confirmed in the lead session 12:34 EST, "Yes, extend it"): "use agents effiencinty and
+  intelligently to achieve 100% usage on the 5 hour windows. dont just cut agents, also make sure we are working on things
+  and backlog to keep the system progressing and research flowing with the 100% usage target". So: spend the window on
+  the highest-value ready work (paid-run and T6 path first, then the ready backlog: paused agents, queued ids, open
+  research asks); match the work to the budget rather than idling, and keep research's requests answered so its lane
+  never stalls on engineering.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
