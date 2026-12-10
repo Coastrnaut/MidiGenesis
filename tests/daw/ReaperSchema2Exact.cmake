@@ -5,6 +5,7 @@
 # written into a fresh copy and must fail with the expected check and line while note_counts and pitch_range agree.
 # schema1: the schema 1 run must recompute its stored comparison.json byte for byte (no --write) and show no exact check.
 # No DAW, no Lua interpreter, no network. Fails with FATAL_ERROR (non-zero exit) on any mismatch.
+cmake_minimum_required(VERSION 3.25)
 foreach(v RC FIXTURES WORK MODE)
     if(NOT DEFINED ${v})
         message(FATAL_ERROR "missing -D${v}")
