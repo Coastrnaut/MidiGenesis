@@ -1,0 +1,9 @@
+# T008 group A (slot-5 dc17c23fd, 2026-12-10 16:31:11 EST): base + clean-room mutants
+case base cleanroom old=pass(0 failed checks=56) new=pass(0 failed checks=56) agree=yes new_fail_ids=
+case base run_all old=pass(0 failed checks=32) new=pass(0 failed checks=32) agree=yes new_fail_ids=
+case m_identical cleanroom old=fail(3 failed) new=fail(3 failed) agree=yes new_fail_ids=CR-003;CR-012;CR-039
+case m_invalid cleanroom old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=CR-016
+case m_exit_io cleanroom old=fail(2 failed) new=fail(2 failed) agree=yes new_fail_ids=CR-031;CR-052
+case m_exit_io run_all old=pass(0 failed checks=32) new=pass(0 failed checks=32) agree=yes new_fail_ids=
+case m_doc_control cleanroom old=pass(0 failed checks=56) new=pass(0 failed checks=56) agree=yes new_fail_ids=
+disagreements=0
