@@ -1,0 +1,16 @@
+{
+  "batch": "R8-G19",
+  "mg": "MG-1082, MG-1083",
+  "note": "new Round 8 group G19 check (MG-1082 python-census, extended by MG-1083 with the family D map), no old tool replaced",
+  "checks": [
+    {
+      "check": "python-census",
+      "tests": [
+        "governance.r8_python_census",
+        "governance.r8_python_census_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}

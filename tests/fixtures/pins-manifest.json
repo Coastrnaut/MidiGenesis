@@ -5702,6 +5702,12 @@
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
     },
     {
+      "path": "tests/governance/r8/mg965_reconciliation.tsv",
+      "class": "input",
+      "count": 5,
+      "why": "MG-1082 MG-965 reconciliation record: sha256 of the LF-normalised bytes of each reconciled Python file (provenance of the reconciled state, recomputed and compared by mg_repo_check python-census), not an output pin"
+    },
+    {
       "path": "tests/governance/r8/resources_digests.cmake",
       "class": "determinism",
       "count": 18,
