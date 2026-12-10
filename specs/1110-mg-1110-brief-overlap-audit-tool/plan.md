@@ -1,113 +1,115 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Brief overlap-audit tool, counts only (MG-1110)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1042-1110-expkit` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1110-mg-1110-brief-overlap-audit-tool/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add an `audit` command family to `mg_evidence` (Qt-free, offline, deterministic): `audit measure` (one pair, values),
+`audit overlap` (a brief set against itself, its sources and optional corpus fingerprint folders; a counts-only report
+and an optional custodian flag log) and `audit fingerprint` (MusicXML, MIDI or note-list melodies to keyed
+fingerprint files). Every command first checks the rules file against `--rules-sha256`. The text measures T1-T5 and
+the motif measures M2a-8, M2a-7, M2b-10, M2c-12 and M2-corpus follow research's RULES rev 2026-12-09b; thresholds,
+mask steps and run lengths come from the rules file. Keyed hashes are HMAC-SHA256 with a custodian key read from a
+file outside every git working tree. Goldens are research's published cases, pinned as fixtures.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
+**Language/Version**: C++20 (standard library only; the tooling-portable rule of tools/evidence).
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
+**Primary Dependencies**: mg_core (mg::Json, `mg::midi::readSmf`), mg_evidence_lib (CLI table, `parseJson`, `dumps`,
+`sha256`, `readBytes`, `atomicWrite`). No new third-party code. No XML library: a small MusicXML subset reader.
 
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
+**Storage**: files only: rules JSON, brief-set JSON, corpus inputs, fingerprint folder, report JSON, flag log (JSON
+lines).
 
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
+**Testing**: CTest `cmake -P` drivers under tests/evidence/audit/ calling the built `mg_evidence` on pinned fixtures
+(the tests/evidence pattern), labels `evidence`.
 
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
+**Target Platform**: Windows x64 (record), Linux and macOS (development); byte-identical output (LF, sorted keys).
 
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: CLI tool command (repository tooling, never installed).
 
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
+**Performance Goals**: none measured (quiet-window rule: no timing). Pairwise cost is O(n^2) briefs x set sizes; 210
+briefs and a few hundred sources finish well inside the CTest timeout; no measurement is claimed.
 
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
+**Constraints**: Qt-free and network-free (`mg_assert_qt_free(mg_evidence)` and governance.r7_evidence_no_qt); no
+process start; the key never written; the report holds no text; dev fixtures only; never out/r6-holdout.
 
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Scale/Scope**: about 1,500 lines of C++ in 5 new files plus 3 one-line registrations; 1 test driver, about 10
+fixture files.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Check | Status |
+|---|---|---|
+| I Native toolchains | builds in the existing presets; standard C++ only; no platform `#ifdef` | pass |
+| II Offline, deterministic | no network, no process, no clock in outputs; sorted sets; integer fractions | pass |
+| III Modular, safe | lives in mg_evidence (tooling), not in mg_core or the product; no download | pass |
+| IV MIDI correctness | the SMF reader is mg_core's bounded `readSmf`; malformed input refused with a typed code | pass |
+| V Test-first evidence | each FR maps to a CTest case on pinned goldens; pending goldens are listed, never counted as passes | pass |
+| VI Honest quality | the tool reports overlap counts, never an originality guarantee; the report says the screen is not a proof | pass |
+| VII Privacy | no brief text in the report; key never logged; keyed hashes only in the custodian log | pass |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (pass); no violation to justify.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1110-mg-1110-brief-overlap-audit-tool/
+├── plan.md
+├── research.md
+├── data-model.md
+├── quickstart.md
+├── contracts/cli.md
+├── checklists/
+└── tasks.md            (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/evidence/audit/                 (new; MG-1110 owns the folder)
+├── audit.h                           shared types: Rules, NoteList, Fraction, measure results
+├── audit_rules.cpp                   rules load and sha256 check, key file, HMAC-SHA256
+├── audit_text.cpp                    normalise (NFKC table), mask steps, T1-T5
+├── audit_melody.cpp                  chains, tokens, exemptions, M2a/M2b/M2c, canonical token strings
+├── audit_readers.cpp                 note list, MusicXML subset, SMF skyline
+└── audit_commands.cpp                audit measure | overlap | fingerprint
+tools/evidence/CMakeLists.txt         +5 sources (S9: one contiguous block at the end of the list)
+tools/evidence/commands.h, commands.cpp  +1 declaration, +1 line in builtinCommands()
+tests/evidence/audit/                 (new) audit.cmake driver and fixtures
+tests/evidence/CMakeLists.txt         +1 block registering evidence.r8_audit_* tests
+tests/fixtures/pins-manifest.json     +1 rule: tests/evidence/audit/** class input (research source pins)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: a new subfolder keeps MG-1110's files disjoint from the other S9 writers (MG-1023, MG-1027,
+MG-1022, MG-1019, MG-1017, MG-1042..1046); the three shared files get one short block each, at the end, so merges stay
+trivial. MG-1110 is not in the S9 order of allocation-draft §3 (it was added later); divergence note: it writes S9
+before MG-1042 on this branch, touching only those three registration lines.
+
+## Phase 0 and Phase 1 outputs
+
+- [research.md](research.md): decisions R1-R10.
+- [data-model.md](data-model.md): rules, brief set, note list, tokens, report, flag log, fingerprint folder.
+- [contracts/cli.md](contracts/cli.md): the three commands, options, outputs, exit codes and diagnostic codes.
+- [quickstart.md](quickstart.md): validation scenarios.
+
+## Test plan (names the tests per acceptance item)
+
+| Acceptance | Test (CTest) | Cases |
+|---|---|---|
+| FB-076 OA-1..OA-7 written values | `evidence.r8_audit_text` | OA-1, OA-2, OA-5, OA-7 (rev b and 88ef63c85 rules), mask example; OA-3/4/6 listed pending |
+| FB-076 three motif pairs | `evidence.r8_audit_motif` | transposed (AR-M2a), one note changed (6 positions), scale run exempt; plus AR-M2b/c/d/f/w and the 3/4 bar |
+| report names rules sha256 + version; no text | `evidence.r8_audit_report` | planted set; scan for every 4-word run of every text and every field value |
+| key never leaks; in-tree key refused | `evidence.r8_audit_key` | all commands with a planted key; key in a planted git tree |
+| rules by sha256 | `evidence.r8_audit_rules` | wrong sha, tampered byte, bad field |
+| one canonical token string | `evidence.r8_audit_corpus` | one melody as note list, MusicXML, MIDI: identical files; planted corpus match |
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+No constitution violation. The scope is larger than the 3-4 h estimate only by the corpus readers the fold register
+added; the plan measures (M1, M3-M5) are split out (spec Out of scope).
