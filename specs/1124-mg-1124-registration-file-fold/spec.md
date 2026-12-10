@@ -59,6 +59,8 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 ### Edge Cases
 
 - A checkout without the locator row's commit (shallow): the check fails naming the row (MG-1123 FR-014 rule).
+- A row whose commit is not an ancestor of the head (for example on an unmerged branch): not accepted (FR-009).
+- The wave fails after landing: revert commit, retry as a new wave (FR-010).
 - Comments and the diagnostic message naming the historical contract path: they stay byte-unchanged (Windows outputs byte-identical) and are listed in the fold-readers allow file with that reason.
 - `tests/evidence/freeze/fixture/` already holds synthetic copies; they are not the registration files and are untouched.
 - The holdout: no holdout path is listed or read; name lists are filtered with `grep -iv holdout`.
@@ -75,6 +77,8 @@ Autonomous run: each answer is the recommended option, a reversible agent decisi
 - **FR-006**: The 5 files MUST fold in one wave with the owner's approval per path recorded verbatim with time; a new count record follows on the wave commit.
 - **FR-007**: The repath and registration tests MUST gain cases for a folded path with a resolving row (pass), without a row (fail) and with a wrong sha256 (fail).
 - **FR-008**: The spec and tasks MUST name the test for each acceptance item; the holdout rule holds for every listing.
+- **FR-009**: A locator row counts only if its commit is an ancestor of the head being checked (ancestor test through the existing git helper); otherwise the path is reported as removed.
+- **FR-010**: If the wave's checks fail after its commit, the wave is undone with a revert commit (no history rewrite), no count record is written, and the recorded approvals stay for the retry.
 
 ### Test map
 
