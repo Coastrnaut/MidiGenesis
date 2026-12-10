@@ -100,9 +100,11 @@ paid run, never the holdout).
    expected and the recorded configuration.
 2. **Given** an E43-shaped list and a listing that differs only in the program of the first call, **When** the
    difference is computed, **Then** it reports kind "changed" at position 0 naming both programs.
-3. **Given** a listing equal to the expected list, **When** the difference is computed, **Then** there is no
+3. **Given** an E17-shaped list and a listing that differs only in the arguments of one call, **When** the
+   difference is computed, **Then** it reports kind "changed" at that position.
+4. **Given** a listing equal to the expected list, **When** the difference is computed, **Then** there is no
    difference.
-4. **Given** a mutant of the comparison that ignores the configuration, **When** scenario 1 runs against it,
+5. **Given** a mutant of the comparison that ignores the configuration, **When** scenario 1 runs against it,
    **Then** the test fails (mutation caught; recorded once as feature evidence, the mutant is never committed).
 
 ### Edge Cases
@@ -111,12 +113,13 @@ paid run, never the holdout).
   feature reads, lists or hashes the holdout.
 - E26 and E39 depend on many other entries: their rows record the dependency so a retirement of a dependency is
   visible.
-- E41: the row and its retirement belong here; the metric relations it checks belong to F13. The row's successor
-  names F13 and the row closes only when every relation has an F13 test or a research reason to drop it.
-- Research-decides rows (E47, E48, E50) carry disposition `research-decides`; they block retirement like a pending
-  approval.
+- E41: the row (and the later retirement of its entry code by MG-1085) belongs here; the metric relations it checks
+  belong to F13. The row's successor names F13 and its notes say the row closes only when every relation has an F13
+  test or a research reason to drop it.
+- Research-decides rows (E47, E48, E50) carry disposition `research-decides`; the retirement query refuses them
+  with "disposition is not retire" until research sets a disposition.
 - A shallow clone or a checkout without Git: the coverage check still runs; the commit reachability part reports
-  "not verified" instead of failing, and the retirement query refuses (reachability unproven).
+  "not verified" instead of failing, and the retirement query refuses with "historical commit not reachable".
 - Line endings: the crosswalk is read the same with LF or CRLF.
 
 ## Requirements *(mandatory)*
@@ -141,18 +144,21 @@ paid run, never the holdout).
   F46 kit, MG-1016 for invariant tests, F13 for E41's relations, F34 for E51/E52), and for retire rows the retiring
   feature MG-1085 with the historical commit as the reference.
 - **FR-006**: The historical commit MUST be the MG-769 frozen commit `3190b5597e03c27e7654af6060f7b9c455e4675c` for
-  every row (the last commit where every entry's frozen step list, native analysis and harness are reachable
-  together), recorded in full.
+  every row (the commit the evidence build was frozen on; the registration files are unchanged between it and the
+  Round 8 base, so every entry's frozen step list, native analysis and harnesses are reachable there together),
+  recorded in full (40 hex digits).
 - **FR-007**: A crosswalk check (CTest `evidence.r8_crosswalk`) MUST fail, naming id and field, on: a registered id
   without a row; a row for an unregistered id; a duplicate row; an empty required field; a disposition or approval
-  outside the allowed sets; approved/rejected without reviewer or date; a frozen hash, MG feature, R6 id or
-  dependency list that differs from the registration files. It MUST print the totals per disposition and approval.
-- **FR-008**: The check MUST verify that the historical commit resolves in the repository when Git history is
-  available, and report "not verified" (not a failure) when it is not.
+  outside the allowed sets; approved/rejected without reviewer or date; a frozen hash, MG feature, R6 id,
+  dependency list or call provenance that differs from the registration files; a field with a forbidden character
+  (FR-015). It MUST print the totals per disposition and approval.
+- **FR-008**: The check MUST verify that every row's historical commit resolves in the repository when Git history
+  is available, failing on an unresolvable commit, and report "not verified" (not a failure) when Git history is not
+  available: no Git executable, the root is not a Git work tree, or the repository is shallow.
 - **FR-009**: A retirement query for one id MUST allow retirement only when the row exists, its disposition is
   `retire`, its approval is `approved` with reviewer and date, and its historical commit resolves; otherwise it MUST
-  refuse with exactly one named reason ("no crosswalk row", "disposition is not retire", "research approval
-  pending", "approval rejected", "historical commit not reachable").
+  refuse with exactly one named reason, the first that applies in this order: "no crosswalk row", "disposition is
+  not retire", "approval rejected", "research approval pending", "historical commit not reachable".
 - **FR-010**: A self-test (CTest `evidence.r8_crosswalk_selftest`) MUST run the check and the query on planted
   crosswalks derived at test time from the committed one, covering every failure of FR-007 and every reason of
   FR-009, plus one allowed case.
@@ -186,7 +192,7 @@ paid run, never the holdout).
   planted defects pass (AC01 negative).
 - **SC-003**: Retirement is refused for 42 of 42 ids on the committed crosswalk (all approvals pending), and each of
   the 5 refusal reasons plus the allowed case is shown on a planted crosswalk (AC01 negative).
-- **SC-004**: 4 of 4 hand-written call-provenance cases give the hand-written outcome, and the configuration-blind
+- **SC-004**: 4 of 4 hand-written (config-only, program-only, argv-only, equal) call-provenance cases give the hand-written outcome, and the configuration-blind
   mutant fails at least 1 case (AC03).
 - **SC-005**: 0 changes to entry code, registration files, `scripts/experiments/**` or `out/` in the feature's diff.
 
