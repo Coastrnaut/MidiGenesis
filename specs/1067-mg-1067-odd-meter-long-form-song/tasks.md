@@ -15,7 +15,7 @@
 
 **Independent test**: 3/4 and 7/8 sources extended to 32 bars, ticks against independent tables.
 
-- [ ] T003 [US1] Write cases meter34, meter78, conversion and mixed in tests/core_standalone/song_from_source_meter_check.cpp (3/4 starts 0/11520/34560, end 46080; 7/8 bar 1680 with kicks 0/480/960 and snare 960 per drum bar; conversion and mid-source meter change refused with no composition)
+- [ ] T003 [US1] Write cases meter34, meter78, conversion and mixed in tests/core_standalone/song_from_source_meter_check.cpp (3/4 starts 0/11520/34560, end 46080; 7/8 bar 1680 with kicks 0/480/960 and snare 960 per drum bar; conversion and mid-source meter change refused with no composition; equal target meter accepted byte-identical (FR-008); groups 2+2+2 on 7/8 refused with bad_groups)
 - [ ] T004 [US1] Implement single-meter validation (bad_source), targetMeter refusal (meter_conversion_unsupported, equal accepted per FR-008) and group validation (bad_groups) in src/arrange/song_from_source.cpp
 - [ ] T005 [US1] Implement x/8 Drums via gen::additiveDrumPattern per listed section with section-energy velocity scaling, role-engine fallback plus report note for other x/8 meters, in src/arrange/song_from_source.cpp
 
@@ -30,7 +30,7 @@
 
 **Independent test**: 96-bar song at 112 BPM; cancel, timeout and note-limit runs.
 
-- [ ] T008 [US3] Write cases long_form, cancel, timeout and too_large in tests/core_standalone/song_from_source_meter_check.cpp (repeat run byte-identical; hook cancels after the second section; fake clock passes the deadline; maxNotes below need; no composition in each failure; wall-clock time printed only)
+- [ ] T008 [US3] Write cases long_form, cancel, timeout and too_large in tests/core_standalone/song_from_source_meter_check.cpp (the MG-1066 source re-tempoed to 112 BPM, 96 bars; repeat run byte-identical; hook cancels after the second section; fake clock passes the deadline; maxNotes below need; no composition in each failure; wall-clock time printed only)
 - [ ] T009 [US3] Implement cooperative checks (cancel token, deadline via clockMs) before each section of each track and each transition, and the note limit on the finished song, in src/arrange/song_from_source.cpp
 
 ## Phase 6: Polish
