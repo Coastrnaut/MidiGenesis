@@ -15,6 +15,20 @@ naming MG-1019. Correction to the planning note: the `kRegistryFile` defaults in
 release.cpp, runall.cpp) name the experiment evidence registry `scripts/experiments/evidence_registry.json`, not the MGL
 diagnostics registry, so they are out of scope.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Which exit code does the taxonomy command use for a refused registry? → A: The same exit code the command already
+  uses for its other corpus input errors (`corpus.source`), so callers see one input-error class.
+- Q: Should the regeneration command also rewrite the manifest digest? → A: No; it prints the digest to record and the
+  manifest stays hand-edited (one writer for its layout); the freshness check fails until the row is updated.
+- Q: Do the generated grammar copies (EBNF, grammar JSON, schema) move to resources/mgl as well? → A: No; they are
+  generated views read by no product code, kept in docs/mgl/grammar until F43 decides (FR-007).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - The diagnostics registry lives with the other resources (Priority: P1)
@@ -57,7 +71,7 @@ malformed registries (each refused with its reason) and the canonical registry (
 
 1. **Given** no `--registry`, **When** the taxonomy runs, **Then** the registry path used is
    `<root>/resources/mgl/diagnostics.json`.
-2. **Given** a registry file that is not JSON, **When** the taxonomy runs, **Then** it exits with the corpus input error
+2. **Given** a registry file that is not JSON, **When** the taxonomy runs, **Then** it exits with the corpus input-error exit code (as for `corpus.source`)
    and the message `corpus.registry: <file>: not valid JSON`.
 3. **Given** a registry without a `codes` array, **When** run, **Then** `corpus.registry: <file>: no codes array`.
 4. **Given** a registry whose entry 2 has no string `code`, **When** run, **Then**
