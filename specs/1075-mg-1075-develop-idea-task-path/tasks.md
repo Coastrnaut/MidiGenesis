@@ -48,7 +48,7 @@ simple_compose_page/studio_shell).
 
 ## Phase 7: Polish & evidence
 
-- [ ] T015 Build (token) and run targeted tests `^(core\.develop_idea|core\.shell_simple|test_develop_idea_task_path|test_first_song_task_path|test_simple_mode|test_accessible_naming|test_focus_traversal|test_keyboard_action_map)$` and `^(governance|docs)\.`; save as build/logs/r8-ct-1075.log; fix any registry/menu snapshot test that lists File menu actions (actionImportMidi added)
+- [X] T015 Build (token) and run targeted tests `^(core\.develop_idea|core\.shell_simple|test_develop_idea_task_path|test_first_song_task_path|test_simple_mode|test_accessible_naming|test_focus_traversal|test_keyboard_action_map)$` and `^(governance|docs)\.`; save as build/logs/r8-ct-1075.log; fix any registry/menu snapshot test that lists File menu actions (actionImportMidi added)
 
 ## Dependencies
 
@@ -65,6 +65,6 @@ MVP = US1 (import, lock, propose, accept/reject). Then undo, stale, log.
 
 ## Phase 8: Convergence
 
-- [ ] T016 Make the Develop idea scope and status texts keyboard-reachable (Tab focus, selectable by keyboard) and check in tests/gui/test_develop_idea_task_path.cpp that every panel control of FR-010 (Import MIDI idea, track list, Lock hook, Add bass and drums, scope, Accept, Reject, Undo, Make a new proposal, status) is reached with Tab and named after its visible text per FR-010 (partial)
-- [ ] T017 Drive the stale case's Accept and Make a new proposal with Tab and Space instead of direct calls in tests/gui/test_develop_idea_task_path.cpp per FR-009 (partial)
-- [ ] T018 Assert the imported mark after File > Import MIDI (status words name the file, tracks, notes and import warnings; the undo step is "Import MIDI") in tests/gui/test_develop_idea_task_path.cpp per FR-001 (partial)
+- [X] T016 Make the Develop idea scope and status texts keyboard-reachable (Tab focus, selectable by keyboard) and check in tests/gui/test_develop_idea_task_path.cpp that every panel control of FR-010 (Import MIDI idea, track list, Lock hook, Add bass and drums, scope, Accept, Reject, Undo, Make a new proposal, status) is reached with Tab and named after its visible text per FR-010 (partial)
+- [X] T017 Drive the stale case's Accept and Make a new proposal with Tab and Space instead of direct calls in tests/gui/test_develop_idea_task_path.cpp per FR-009 (partial)
+- [X] T018 Assert the imported mark after File > Import MIDI (status words name the file, tracks, notes and import warnings; the undo step is "Import MIDI") in tests/gui/test_develop_idea_task_path.cpp per FR-001 (partial)

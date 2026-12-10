@@ -3356,7 +3356,8 @@
    "purpose": "Read a standard MIDI file into the song as one undoable change.",
    "users": [
     "composer",
-    "producer"
+    "producer",
+    "new_user"
    ],
    "frequency": "sometimes",
    "task": "song",
@@ -5452,7 +5453,8 @@
    "name": "Import MIDI file",
    "purpose": "Pick the MIDI file to import.",
    "users": [
-    "composer"
+    "composer",
+    "new_user"
    ],
    "frequency": "sometimes",
    "task": "song",
