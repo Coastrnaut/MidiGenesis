@@ -99840,9 +99840,64 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1102",
+      "name": "REV10 S-2/S-7 O2/O3 locked-material and edit-cost oracle with pinned fixtures G01-G21",
+      "phase": "Round 8 wave 2, G11 independent oracles",
+      "predecessors": [
+        "MG-1037"
+      ],
+      "slug": "mg-1102-lock-edit-cost-oracle-fixtures",
+      "spec_path": "specs/1102-mg-1102-lock-edit-cost-oracle-fixtures",
+      "scope": "independent O2/O3 oracle for locked material and edit cost (research handoff S-2 + S-7, owner \"Add MG-1102 and 1103 (Recommended)\"). Own oracle target (for example `mg_oracle_lock`) registered with `mg_add_oracle_target`; it reads the base SMF, the output SMF and a lock/scope JSON (lock tracks, lock tick ranges, N_scope, scope-check verdicts) and reuses the MG-1037 note-tuple layer source, never product code. O2: lock set L and output O as multisets of note tuples, P as an exact numerator and denominator, D_lock as the two set differences counted by sorted merge; a locked track missing from the output counts all its notes as lost. O3: R_scope, E, E_max = N_base + N_scope and the acceptable flag. Goldens G01-G21 become small SMF fixtures plus one JSON expectations file pinned by sha256 (the manifest digest equals the research S-6 hand-off value); a ctest runs oracle and product on each case and a `--perturb` run per case fills the mutation log. The SMF-level cases G09, G10, G14 and G17 sit in MG-1037's byte fixtures (tests/oracles/fileformat/**) and are read from there. Consumer MG-1045 (KIT-04 independent file/lock/intent checks); it can also serve MG-1059's independent event diff (R8F14-AC01). Handle REV10 S-2/S-7; group G11 (Wave 2). Start: PRE. Files: tests/oracles/lock/** (new), tests/oracles/CMakeLists.txt (target registration and the planted-case count of governance.oracle_independence). Shared files: S18. Draft predecessors: MG-1037; research S-6 hand-computed goldens and the R7 review before implement. Effort about 6 h",
+      "acceptance": "the planted-case table and independence rules R1-R7 of `docs/lab/research-review-audit/rev10-round8-handoff.md` section 3, and section 8 (21 of 21 cases pass on both sides, 21 of 21 perturbed runs fail on both sides with the perturbed field named, fixture manifest sha256 equal to the S-6 value) (handoff on research/paper at 32c168faf); the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1103",
+      "name": "REV10 S-10 Negative and positive controls N1-N4 and P1-P3",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1045",
+        "MG-1050",
+        "MG-1059",
+        "MG-1102"
+      ],
+      "slug": "mg-1103-negative-positive-controls",
+      "spec_path": "specs/1103-mg-1103-negative-positive-controls",
+      "scope": "a 0 USD control generator per dev brief (research handoff S-10, owner \"Add MG-1102 and 1103 (Recommended)\"): N1 the base song as output (R0); N2 each offline-arm output scored against a different brief's base and lock set (fixed derangement seed); N3 offline-arm outputs with k = 1, 2, 5 locked pitches changed by +1; N4 the scope checks run on the base song; P1 the engine's scope-only regeneration with locks; P2 a hand-made acceptable edit for 10 briefs (notes supplied by research); P3 as defined in rev10. N2 and N3 use offline outputs only. Expected values are written by research per brief before the generator runs, never taken from a first run; the generator links no oracle code and the oracle reads only its files. Staging: N1 and N3 first; P1 after MG-1059 (scoped regeneration with locks). MG-1102 is a predecessor because every control value must be reproduced by the O2/O3 oracle as well as the product; MG-1050 because N1 and N4 need the O5 range/density/program/bar-count scope checks (with the MG-1049 key check). Consumer MG-1045 (KIT-04 negative metadata/scope faults). Handle REV10 S-10; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/controls (new), its tests and dev-brief expectation files. Shared files: S9. Draft predecessors: MG-1045, MG-1102, MG-1050, MG-1059 (P1 only); research expected values and P2 notes. Effort about 3 h engineering plus 2 h research",
+      "acceptance": "`docs/lab/research-review-audit/rev10-round8-handoff.md` section 11 (handoff on research/paper at 32c168faf): on a dev brief with n = 20 locked notes, N_scope = 12 and 3 scope checks, the N1, N2, N3, N4, P1 and P2 values given there, each reproduced by both product and oracle; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-09T22:56:21+00:00",
+  "updated_utc": "2026-12-10T00:25:47+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -100028,13 +100083,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 102,
+    "new_count": 104,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 102 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 104 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
