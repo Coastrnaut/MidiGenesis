@@ -173,3 +173,8 @@ current (non-historical) runbooks finds no `mg_qt_tests real_validation`.
   and its comment); it is engineering-owned and stays the only Python touched.
 - The MG-1012 manifest covers a whole build folder (the bin-root), not an installed package; it therefore lists
   `mg_real_run`, which the freeze must hash.
+
+## Lead decisions 2026-12-10
+
+- Historical records (recorded evidence, freeze records, earlier spec folders and run logs) and the frozen runbooks of
+  the paid lane stay unchanged; only current references follow the move to `mg_real_run`. No FR/SC id changes.

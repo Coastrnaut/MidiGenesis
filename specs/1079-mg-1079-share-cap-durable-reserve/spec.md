@@ -259,3 +259,9 @@ object.
   read or written by tests.
 - Size: about 9-10 h; per cycle-time rule 7 the lead may split the budget profile (US5, FR-009..011) into a follow-up id;
   this spec keeps it with the fold register's "two slices" note (slice A: US1-US4, US6; slice B: US5).
+
+## Lead decisions 2026-12-10
+
+- The budget-profile slice (User Story 5, FR-009..FR-011) stays in MG-1079; no FR/SC id changes. If the implementation
+  of the slice runs over about 3 h it is split into a follow-up id under cycle-time rule 7 and a split note is added
+  here and in tasks.md.

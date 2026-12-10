@@ -175,3 +175,10 @@ to the same category as `tool.loop_limit`.
   tasks (`studio role` tool loops). The other callers (durable role loops, full-song workflow, comparative benchmark,
   propose and fuzz probes) stay off, so recorded experiment fixtures are unchanged; switching the library default at
   X06 is a lead/owner decision recorded as an open item.
+
+## Lead decisions 2026-12-10
+
+- The final-turn option is off by default in the library. It is turned on only by the tool-safety probe and the studio
+  role tasks. No FR/SC id changes.
+- No paid route turns the option on until research answers whether the Claude API accepts a request that carries
+  tool_use/tool_result blocks without a tool list; until then a paid route keeps today's behaviour at the limit.
