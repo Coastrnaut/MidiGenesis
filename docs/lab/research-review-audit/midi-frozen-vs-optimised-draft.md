@@ -110,3 +110,11 @@ provider_failed" with max_tokens 1, the provider max-tokens stop at the 8192 pla
 from the per-brief lines. Nothing else in §5 changes: F is still M3 as recorded, and O's preset (maximum token limits,
 32 turns, 5 repairs) is unchanged. The secondary reports the provider max-tokens rate per arm beside the plan-refusal
 rate.
+
+**O2 (2026-12-10 ~10:05 EST, research, before any O send): lane O hard cap.** Owner, PM session, ~09:50 EST (relayed
+verbatim): "$300 (Recommended)". The total cap of §5's spend rule is 300.00 USD for lane O as a whole: the 40-song
+comparison first, then production on new briefs with the same preset from what remains. Per send C <= min(S + W,
+S0 + 300.00), with S0 the named share's spent at O's first send; the comparison runs to its 40 songs before
+any production song. If the 40 comparison songs cannot all fit under the cap, the stream stops at the cap and the
+primary is reported over complete pairs with the stop disclosed; no production follows. Protocol sha256 after O2 is
+the one the deviation entry cites.
