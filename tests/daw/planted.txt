@@ -1,6 +1,6 @@
 # MG-1088 planted negatives for daw.reaper_schema2_exact (driver ReaperSchema2Exact.cmake).
 # name|check|count|old text|new text|expected fragment
-# count = how often the old text occurs in the agreeing report; the last occurrence is replaced.
+# count = how often the old text occurs in the agreeing report, and the last occurrence is replaced (no semicolons here).
 # check "-" = malformed report: only exit 1 and the fragment are required (no note_counts/pitch_range check).
 interior_pitch|notes_exact|1|"pitch": 67, "start_ppq": 480,|"pitch": 65, "start_ppq": 480,|Keys: file note missing in host: ch 0 pitch 67 vel 70 start 1.0 (tick 480) end 1.5 (tick 720)
 note_end|notes_exact|1|"end_ppq": 1440, "end_qn": 3.0,|"end_ppq": 1441, "end_qn": 3.002083,|Keys: host note not in file: ch 0 pitch 65 vel 75 start 2.5 end 3.002083

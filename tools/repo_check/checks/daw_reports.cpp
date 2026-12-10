@@ -550,9 +550,7 @@ void exactDiff(const std::string& tag, const char* what, const std::vector<T>& f
 
 // notes_exact and controls_exact for one schema 2 report (tracks matched as in reaperCompare).
 Checks reaperExact(const std::string& bytes, const ReaperExpected& exp, const V& rep) {
-    Checks checks;
-    auto& noteLines = checks["notes_exact"];
-    auto& eventLines = checks["controls_exact"];
+    std::vector<std::string> noteLines, eventLines;
     const auto data = oracle::parseSmf(bytes);
     const int ppq = data.division;
     std::vector<const V*> midiTracks;
@@ -603,6 +601,9 @@ Checks reaperExact(const std::string& bytes, const ReaperExpected& exp, const V&
         if (noEvents) eventLines.push_back(tag + ": schema 2 report has no event list");
         else exactDiff(tag, "event", fileEvents(ev, ppq), hostEvents, eventLines);
     }
+    Checks checks;
+    checks["notes_exact"] = noteLines;
+    checks["controls_exact"] = eventLines;
     return checks;
 }
 
