@@ -6,6 +6,7 @@
 #include "records/record.h"
 #include "promote/promote.h"
 #include "verify/verify.h"
+#include "recipes/recipes.h"
 #include "run/run.h"
 
 #include "canonjson.h"
@@ -254,6 +255,7 @@ std::vector<Command> kitCommands() {
     for (auto& c : kit::rec::recordCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1044
     for (auto& c : kit::ver::verifyCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1045
     for (auto& c : kit::prom::promoteCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1046
+    for (auto& c : kit::recipes::recipeCommands()) all.push_back(kit::traced(std::move(c)));  // MG-1069
     return all;
 }
 
