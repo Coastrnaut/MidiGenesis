@@ -16,6 +16,28 @@ base) and MG-1023..MG-1026 (group G6: error convention and text helpers, JSON pr
 helpers, hash helpers; their contracts are fixed in `specs/1023..1026-*/contracts/` on
 `round8/mg-1023-1027-errors-helpers`). Planning note F09-capability-layout.md (round8/plan-g2-f02) sections 2-4.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Should the round-named subcommands (for example `round3-guides`) also get capability-named aliases now? → A: No.
+  The subcommand names stay as the only registered names; a capability alias, if wanted, belongs to the test layout
+  feature MG-1033 (F24) and its name map, so this feature changes no public identifier.
+- Q: Where do the name map and the caller map live? → A: In this feature's evidence folder
+  (`specs/1028-mg-1028-dead-code-removal-round-name/evidence/name-map.tsv` and `caller-map.tsv`, tab-separated with a
+  header row), never in a permanent document; the search commands and their outputs are saved beside them.
+- Q: What counts as an external use in the caller map? → A: Any mention of a subcommand name in tracked files outside
+  `tools/repo_check` (documentation, CI workflows, CMake, scripts, tests), found by a search of the whole tracked tree
+  with `out/` excluded; C++ helper names inside the checker are internal and have no external use.
+- Q: Does the namespace rename reach checker files that are not round-named but use those namespaces (for example
+  `goldens.cpp` using `r284::`)? → A: Yes. Every use in `tools/repo_check` is updated in one mechanical commit, with no
+  namespace alias left behind, so SC-002 holds for the whole checker.
+- Q: How is the "list before the change" recorded for the subcommand list check? → A: As a committed sorted text file
+  under `tests/governance/r8/` captured from the checker built at the base revision (`mg_repo_check list`); changing
+  that file later is an explicit, reviewed edit.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Checker files named by what they check (R8F09-AC04) (Priority: P1)
@@ -119,25 +141,26 @@ base revision and every new path in the head revision.
 - **FR-001**: Each of the 14 round-named files in `tools/repo_check/checks` MUST be renamed to a capability name, with
   the rename recorded as a pure move before any content edit.
 - **FR-002**: Round-labelled C++ namespaces and registration identifiers inside the renamed files (for example
-  `r274`, `r6_280`, `round3_guides`) MUST be renamed by capability, and every user of them in `tools/repo_check`
-  updated.
+  `r274`, `r6_280`, `round3_guides`) MUST be renamed by capability, and every user of them anywhere in
+  `tools/repo_check` updated, with no namespace alias for the old name.
 - **FR-003**: Header comments of the renamed files MUST say what the file checks or provides; round and batch history
   is reduced to at most one provenance reference.
 - **FR-004**: Stable public identifiers MUST NOT change: subcommand names, CTest names, printed result and defect
   lines, exit codes, parity records, `tests/repo_check` batch files and the paths of historical documents the checks
   read.
-- **FR-005**: A name map MUST list, for each renamed file and identifier, the old name, the new name and the stable
+- **FR-005**: A name map (feature evidence `name-map.tsv`) MUST list, for each renamed file and identifier, the old name, the new name and the stable
   identifier kept (if any).
 - **FR-006**: A dead-code candidate list MUST cover every forward or duplicate helper in `tools/repo_check` that
   MG-1023..MG-1026 left behind, and every function in the renamed files that has no caller.
-- **FR-007**: Each candidate MUST have a caller map row covering static references (source, CMake, CI and script
+- **FR-007**: Each candidate MUST have a caller map row (feature evidence `caller-map.tsv`) covering static references (source, CMake, CI and script
   folders), dynamic registration (registered subcommand names, CTest registrations) and external use (documentation
   and CI naming the subcommand), plus the successor and the decision.
 - **FR-008**: A candidate MUST be deleted only if it has no remaining required caller after its callers are moved to
   the successor in the same change; a candidate with an unresolved caller MUST be kept with its reason.
 - **FR-009**: A name inventory check MUST fail when a file under `tools/repo_check` has a round-labelled name, and MUST
   be proven by a planted round-named file.
-- **FR-010**: A subcommand list check MUST compare the checker's registered subcommands with a recorded list and fail
+- **FR-010**: A subcommand list check MUST compare the checker's registered subcommands with a recorded list (a
+  committed sorted file under `tests/governance/r8/`, captured at the base revision) and fail
   on any missing or extra name, proven by a planted missing name.
 - **FR-011**: The new checks MUST be registered through the group's own batch file and parity record, editing no shared
   registration list, and MUST run with the governance tests.
@@ -170,7 +193,7 @@ base revision and every new path in the head revision.
 
 - G6 (MG-1023..MG-1026) is merged into this branch before implementation; until then the candidate list is drawn from
   G6's contracts and its branch head, and is re-checked after the merge.
-- Subcommand names stay because historical evidence, parity records and CTest registrations name them; a capability
-  alias for them is left to the test layout feature (MG-1033, F24) and its name map.
+- Subcommand names stay because historical evidence, parity records and CTest registrations name them (Clarification
+  1); a capability alias for them is left to the test layout feature (MG-1033, F24) and its name map.
 - No timing measurement is needed (AC02/AC04 have no timing part).
 - The build and the targeted tests run only through the machine's build and test tokens at below-normal priority.
