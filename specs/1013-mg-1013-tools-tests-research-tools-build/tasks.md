@@ -24,7 +24,7 @@ planted defect or on the missing option before the change it guards.
 
 - [X] T006 [US2] Add the core-only part of tests/cmake/core_only_test.cmake: Qt OFF, tests OFF, `-DCMAKE_DISABLE_FIND_PACKAGE_Python3=ON -DCMAKE_DISABLE_FIND_PACKAGE_Python=ON` in WORK/a and WORK/bb-second; target sets from the CMake file API codemodel (query written before configure); require mg_core, mg_ledger, mg_repo_check, mg_evidence; refuse mg_*_tests and test_* targets; each artifact path under its own binary dir
 - [X] T007 [US2] Add the docs-absent run: copy CMakeLists.txt, CMakePresets.json, cmake/, include/, src/, tools/, plugins/, tests/oracles/ into WORK/src-nodocs; configure; every docs/ path in the output must start with a pending entry (`docs/lab/engineering/rounds/round3/design/tokens.json`, `docs/lab/engineering/rounds/round3/design/icons/`); print `pending docs read: <path>`
-- [ ] T008 [US2] Add FULL=ON mode: build mg_core, mg_ledger, mg_evidence in both dirs and run each tool's usage/self check (exit 0); not registered by default
+- [X] T008 [US2] Add FULL=ON mode: build mg_core, mg_ledger, mg_evidence in both dirs and run each tool's usage/self check (exit 0); not registered by default
 
 ## Phase 5: User Story 3 - Oracle warnings (P2)
 
@@ -42,7 +42,7 @@ planted defect or on the missing option before the change it guards.
 
 ## Phase 8: Polish & verification
 
-- [ ] T014 Run each new script directly (configure-level parts) and record results; run core_only FULL=ON once through the build token for evidence
+- [X] T014 Run each new script directly (configure-level parts) and record results; run core_only FULL=ON once through the build token for evidence
 - [ ] T015 Reconfigure and build the slot through the build token; run `^build\.`, `^(governance|docs)\.` and `governance\.(oracle_independence|r7_fp_flags|r8_dep_graph.*)` through the test token (-j 4, --timeout 900); only the 4 known round8/integ failures may fail
 - [X] T016 Confirm FR-003: with the CMake file API, compare a default configure of the branch base (git worktree-free: a source copy of the base commit via `git archive` into TEMP) and of the branch head: same target names, and for every non-oracle target the same compile command fragments, defines and link fragments; record the comparison and the evidence list (FR-012)
 
@@ -69,3 +69,7 @@ MVP = US1 + US2 (tools usable without tests, core-only build checked). US3-US5 a
   targets (mg_oracle_*) differ only by the added `/W4 /WX` compile fragments.
 - Test-first logs: core_only 15 failures before the options; oracle_warnings failed (unused-variable oracle built)
   before mg_apply_warning_flags; option_split_fp found the MG-1012 regex token (fixed in MG-1012).
+- T008/T014: core_only FULL=ON run through the build token: core, mg_ledger and mg_evidence built in both binary dirs
+  (a, bb-second) with Qt, tests and Python off; usage lines mg_ledger exit 2, mg_evidence exit 0 in both; `core_only: OK`.
+  Direct script runs: oracle_warnings OK, incremental_graph OK (G1 33 product / 8 tool targets, planted link found,
+  G2 162 objects all under tools/ or tests/), option_split_fp OK, r7_fp_flags OK.
