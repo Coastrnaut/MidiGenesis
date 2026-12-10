@@ -223,7 +223,19 @@ Engineering plans, round folders, release, security, research register and repor
   earlier cap of 3 Round 8 build agents; the build/test token pools and gate.lock still cap concurrent builds), Round 8 on round8/* branches only with no merge into main, no full gates,
   and quiet windows for E46/E41/E49. Owner 2026-12-09 (lead session, "Yes, apply both"): until the X06 closeout, Round 8
   ledger allocations, binds and records live only on `round8/integ` (a branch-local pending ledger); main's
-  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main. Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
+  `.autonomy/ledger.json` gets no Round 8 change, and Round 8 passes are recorded only after the merge into main.
+  Owner amendment 2026-12-09 (~20:45 EST, PM session; confirmed in the lead session, "Yes, amend it"): "round8 can merge
+  into main after the experiments are done, while the midi run is happening. so focus on finishing the epxeriments plan and
+  completing those runs first, so we can merge ronud8 into main and start gating again". The paid lane runs all evidence
+  first (RP-031 stage 2, then the supplement blocks R-1..R-6 back to back, the 35 non-quiet offline entries beside them,
+  then one quiet window for E06/E29/E41/E46/E49 with nothing else on the machine) and the MIDI lane after it. Once the
+  experiments are done (RP-031 stage 2, R-1..R-6 and all 40 offline entries recorded, E43/E63 not_run holdout_sealed,
+  with research's verdict that its last evidence line has ended), Round 8 merges into main through batch gates while the
+  MIDI lane runs: the round8/integ pending ledger moves into main's ledger and Round 8 passes are recorded from main
+  gates. From that point this replaces the "no merge into main", "no full gates" and "main's ledger gets no Round 8
+  change until X06" rules above. Gates and builds never touch the frozen bin-root, the freeze worktree, the reserve-build
+  binary or the MidiGenesis-out run folders; the MIDI lane uses the bin-root binaries only.
+  Stages: last gate, candidate reconciliation (the 12 Round 7 ids, the 97 predecessors,
   MG-890/891/894/895/897 and all MG-898..993, three CIs green on the candidate), measurement containment (steer
   FZ-01..03), certificates A/B/C on one candidate, then one detached MG-769 freeze only on the PM's GO, then per-entry
   release. The gate result, candidate SHA, freeze record, MG-769 pass and first registered run are separate facts.
