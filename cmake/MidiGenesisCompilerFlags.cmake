@@ -68,4 +68,26 @@ function(mg_apply_flags target)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
     endif()
+    # BEGIN MG-1012 repro block (Round 8 F27-B, FB-013). Opt-in, default OFF: a default build is byte-identical to one
+    # without this block. When ON, the source and binary roots are trimmed from strings the compiler embeds, so two
+    # clean builds of one commit in different folders can give a byte-equal release manifest (cmake/repro_manifest.cmake,
+    # the manual windows-ci repro job). /d1trimfile is undocumented; the post-window localisation confirms it on the
+    # installed MSVC. Only path flags here: optimisation, floating-point and warning flags are never changed.
+    if(MIDIGENESIS_REPRODUCIBLE_PATHS)
+        file(TO_NATIVE_PATH "${CMAKE_SOURCE_DIR}" _mg_src_root)
+        file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" _mg_bin_root)
+        if(MSVC)
+            target_compile_options(${target} PRIVATE "/d1trimfile:${_mg_src_root}" "/d1trimfile:${_mg_bin_root}")
+            get_target_property(_mg_type ${target} TYPE)
+            if(_mg_type STREQUAL "EXECUTABLE" OR _mg_type STREQUAL "SHARED_LIBRARY" OR _mg_type STREQUAL "MODULE_LIBRARY")
+                # only where debug information is linked: the CodeView record then names the PDB file without its folder
+                target_link_options(${target} PRIVATE "$<$<CONFIG:Debug,RelWithDebInfo>:/PDBALTPATH:%_PDB%>")
+            endif()
+        else()
+            # the binary root lies under the source root, so its more specific map comes last
+            target_compile_options(${target} PRIVATE "-ffile-prefix-map=${CMAKE_SOURCE_DIR}=."
+                                                     "-ffile-prefix-map=${CMAKE_BINARY_DIR}=build")
+        endif()
+    endif()
+    # END MG-1012 repro block
 endfunction()
