@@ -49,6 +49,11 @@ Autonomous run: each answer is a documented reversible default.
 - Q: What is the test-set map for full-gate comparisons? → A: When a `ctest-list` or `ctest` step runs, the runner also
   lists the tests with `ctest --show-only=json-v1` (no test runs) and records the count and the SHA-256 of the sorted
   test names, so two full-gate samples can be compared only when their test sets match (MG-1009 does the comparison).
+- Q: How fine is the stale check's time comparison? → A: Microsecond file timestamps; when the file system gives
+  equal timestamps the sample is stale (never a pass by default). The touch is made at least one second after the
+  output's previous write by waiting up to one second when needed.
+- Q: Can the token probe disturb another holder? → A: No: each lock is tried with a zero timeout and released at once,
+  the same probe the build-token wrapper uses; a lock that is held is only counted.
 
 ## User Scenarios & Testing *(mandatory)*
 
