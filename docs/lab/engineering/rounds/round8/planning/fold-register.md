@@ -126,3 +126,14 @@ paid-route engineering follows X06.
 |---|---|---|
 | The attempt record gets a TYPED `refusal_code` field, separate from the free-text `reason`, holding the workspace code verbatim (`ws.service.locked`, from src/cli/studio_plan.cpp:283 and the service at service.cpp:555/:586), never the MCP rename `mcp.compile.locked` (authoring_tools.cpp:156). Checker failures `refusal_code_missing` (a refused S, S-nolock or D attempt with no code) and `field_missing`. Four planted mock-only records, zero paid calls | MG-1044 | t4-refusal-code-check.md section 4 |
 | The scoped request builder writes `refusal_code` from the plan-path result | MG-1109 | as above |
+
+## 400 USD study amendment-window hand-off (research `docs/lab/research-review-audit/round8-amendments-study400.md` at f28633904, sha256 9e26955354882ee2fb83381ef9c5d4def67638a7fb5762874561d2e5a4e77170)
+
+Folded now; the plan entries change at the amendment window.
+
+| Fold | Into | Notes |
+|---|---|---|
+| Typed `refusal_code` (the workspace code verbatim, never the MCP rename), S9-7 and S9-13 folded in; checker codes `refusal_code_missing`, `field_missing`; a closed status set so T2 is never unknown; 9 mock tests, about 1.5 h | MG-1044 | supersedes nothing in the T4 rows above; adds the closed status set and the test count |
+| Budget profile: a Qt-free profile (cap, shares, end date, opening balance, key labels, its own ledger), byte-identical to the frozen behaviour when absent (today hard-coded at real_validation.h:21-26 and key_ring.h:31-40, hard stop 2026-12-13T04:59Z, so the frozen design cannot run the 400 study after Dec 13); owner-only shares open only through a ledger entry quoting the owner; the profile sha256 on every dispatch line; 12 mock tests, about 5.5 h in two slices | MG-1079 | the one-off chore/reserve-share-midi branch (this window only, never merged, X06 decides) is not this design |
+| Dependencies MG-1043, 1044, 1078, 1079, 1080, 1081 (not MG-1059); specify input re-pinned from d00a009aa (withdrawn "base kept" rule) to f7dbb4411; effort 4-6 h (research) vs about 16.5 h (this register) reconciled at specify with the rule-7 split; 13 mock tests | MG-1109 | |
+| Arm D and the continuity oracle | held | no id until A5 |
