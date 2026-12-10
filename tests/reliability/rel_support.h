@@ -135,5 +135,6 @@ void pathsRoot();
 void pathsDeviceNames();
 void pathsUnicode();
 void pathsUnicodeCut();
+void pathsRoundTrip();  // MG-1093b
 
 }  // namespace mgrel

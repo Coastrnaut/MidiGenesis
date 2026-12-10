@@ -20,7 +20,9 @@ mg_apply_flags(reliability_check)
 set(MG_RELIABILITY_CASES crash_loop crash_paused race_service race_queue write_faults write_real malformed_smf
     malformed_mgl malformed_json process_tree process_temp
     # MG-1093 (F40-B): path, link, device-name and Unicode cases.
-    paths_contain paths_links paths_root paths_device_names paths_unicode paths_unicode_cut)
+    paths_contain paths_links paths_root paths_device_names paths_unicode paths_unicode_cut
+    # MG-1093b: export then import over every device form and long name.
+    paths_round_trip)
 mg_param_tests(FAMILY reliability NAME core.r8_reliability_@CASE@ CASES ${MG_RELIABILITY_CASES}
     COMMAND mg_core_tests reliability_check @CASE@
     PASS_REGULAR_EXPRESSION "reliability_check @CASE@: OK" TIMEOUT 600)

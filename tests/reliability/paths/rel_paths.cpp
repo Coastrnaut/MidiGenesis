@@ -86,6 +86,24 @@ bool caseInsensitiveFs(const fs::path& dir) {
 
 std::string mglText() { return mg::mgl::modelExamples().front().text; }
 
+// MG-1093b: an independent copy of the FR-001 device-name rule (spec specs/1113-mg-1093b-shared-file-name-rule): the
+// part before the first '.', trailing spaces removed, ASCII letters without case.
+bool deviceBaseFull(const std::string& s) {
+    std::string base = s.substr(0, s.find('.'));
+    while (!base.empty() && base.back() == ' ') base.pop_back();
+    std::string up;
+    for (char c : base) up += static_cast<char>((c >= 'a' && c <= 'z') ? c - 'a' + 'A' : c);
+    static const std::set<std::string> reserved = [] {
+        std::set<std::string> r = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};
+        for (const char* p : {"COM", "LPT"}) {
+            for (char d = '0'; d <= '9'; ++d) r.insert(std::string(p) + d);
+            for (const char* sup : {"\xC2\xB9", "\xC2\xB2", "\xC2\xB3"}) r.insert(std::string(p) + sup);
+        }
+        return r;
+    }();
+    return reserved.count(up) > 0;
+}
+
 }  // namespace
 
 // ---- US1: containment -----------------------------------------------------------------------------------------------
@@ -195,7 +213,10 @@ void pathsLinks() {
     if (tryLink(w / "missing", root / "dead", true).empty()) {
         const bool in = mg::isInsideDir(root / "dead" / "x.mid", root, mg::CaseRule::Exact);
         note("dangling_link", in ? "inside" : "outside");
+        // MG-1093b FR-007: a path through a dangling link is outside (MG-1093 finding 1).
+        expect(!in, "a path through a dangling folder link is judged outside");
         if (in) finding("containment", "root/dead/x.mid (dead -> ../missing)", "inside: a dangling link to an outside folder is not resolved");
+        expect(!mg::isInsideDir(root / "dead" / "x.mid", root, mg::CaseRule::Insensitive), "dangling link outside in the case-insensitive mode too");
         ++rows;
         // The atomic writer must not create the missing target folder through the link.
         const auto s = pf::saveAtomic(root / "dead" / "x.mid", "x");
@@ -306,35 +327,22 @@ void pathsDeviceNames() {
                                 "COM\xC2\xB9", "LPT\xC2\xB2.mid", "com\xC2\xB3", "AUX..mid", "CLOCK$"})
         rows.push_back({n, false, false});
 
-    auto deviceBase = [](const std::string& s) {
-        std::string base = s.substr(0, s.find('.'));
-        std::string up;
-        for (char c : base) up += static_cast<char>((c >= 'a' && c <= 'z') ? c - 'a' + 'A' : c);
-        static const std::set<std::string> reserved = {"CON",  "PRN",  "AUX",  "NUL",  "COM1", "COM2", "COM3", "COM4",
-                                                       "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3",
-                                                       "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"};
-        return reserved.count(up) > 0;
-    };
     int documented = 0;
     for (const auto& r : rows) {
         const std::string out = mg::exporter::safeFileName(r.name);
         const auto imp = mg::ws::validateArchiveEntryName(r.name);
         const bool importRefused = !imp.ok() && imp.error().code == "ws.archive.path";
-        if (r.documentedExport) {
-            expect(!deviceBase(out) && out.find_first_of("\\/:*?\"<>|") == std::string::npos,
-                   "export rule makes '" + escapeAscii(r.name) + "' safe (got '" + escapeAscii(out) + "')");
-            ++documented;
-        } else {
-            finding("export", r.name, "-> " + escapeAscii(out));
-        }
-        if (r.documentedImport) {
-            expect(importRefused, "import rule refuses '" + escapeAscii(r.name) + "' with ws.archive.path");
-            ++documented;
-        } else {
-            finding("import", r.name, importRefused ? "refused" : "accepted");
-        }
+        // MG-1093b FR-001..FR-003 (findings 3 and 4): the export result is never a device name, and a device name (or a
+        // component ending in a dot or space) is refused by the import rule; CLOCK$ and AUX..mid's export stay ordinary.
+        expect(!deviceBaseFull(out) && out.find_first_of("\\/:*?\"<>|") == std::string::npos,
+               "export rule makes '" + escapeAscii(r.name) + "' safe (got '" + escapeAscii(out) + "')");
+        const bool mustRefuse = deviceBaseFull(r.name) || r.name.back() == '.' || r.name.back() == ' ';
+        expect(importRefused == mustRefuse, "import rule " + std::string(mustRefuse ? "refuses" : "accepts") + " '" + escapeAscii(r.name) + "'");
+        documented += 2;
+        if (!r.documentedExport) note("export", escapeAscii(r.name) + " -> " + escapeAscii(out));
         // The two rules must agree: an exported name has to be importable.
         const auto back = mg::ws::validateArchiveEntryName(out);
+        expect(back.ok(), "export result '" + escapeAscii(out) + "' of '" + escapeAscii(r.name) + "' imports again");
         if (!back.ok()) finding("shared_rule", r.name, "export gives '" + escapeAscii(out) + "' which the import rule refuses");
     }
     count("rows", static_cast<long long>(rows.size()));
@@ -446,15 +454,69 @@ void pathsUnicodeCut() {
         const std::string out = mg::exporter::safeFileName(in);
         note("cut", label + " in=" + std::to_string(in.size()) + " out=" + std::to_string(out.size()));
         expect(out.size() <= 100, label + ": result is at most 100 bytes");
+        expect(isValidUtf8(out), label + ": result is valid UTF-8 (MG-1093b FR-004)");
+        expect(mg::ws::validateArchiveEntryName(out).ok(), label + ": result imports again");
         if (!isValidUtf8(out)) {
             ++split;
             finding("unicode_cut", label, "cut@100 splits a UTF-8 sequence (result " + std::to_string(out.size()) +
                                               " bytes, last bytes " + escapeAscii(out.substr(out.size() > 3 ? out.size() - 3 : 0)) + ")");
         }
     }
+    // MG-1093b acceptance (spec US2): exact cut points.
+    expect(mg::exporter::safeFileName("a" + repeat("\xC3\xA9", 60)) == "a" + repeat("\xC3\xA9", 49), "a + 49 two-byte characters (99 bytes)");
+    expect(mg::exporter::safeFileName("abc" + repeat("\xF0\x9F\x8E\xB5", 40)) == "abc" + repeat("\xF0\x9F\x8E\xB5", 24),
+           "3 ASCII + 24 four-byte characters (99 bytes)");
+    expect(mg::exporter::safeFileName(std::string(99, 'a') + " b") == std::string(99, 'a'), "a cut leaving a trailing space trims it");
     count("inputs", static_cast<long long>(inputs.size()));
     count("split", split);
     count("findings", g_findings);
+    cleanupOnSuccess(w);
+}
+
+// ---- MG-1093b US1: export then import over every case input ----------------------------------------------------------
+void pathsRoundTrip() {
+    const fs::path w = workRoot("paths_round_trip");  // names only pass through the rules
+    std::vector<std::string> names;
+    std::vector<std::string> bases = {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$", "CLOCK$"};
+    for (const char* p : {"COM", "LPT"}) {
+        for (char d = '0'; d <= '9'; ++d) bases.push_back(std::string(p) + d);
+        for (const char* sup : {"\xC2\xB9", "\xC2\xB2", "\xC2\xB3"}) bases.push_back(std::string(p) + sup);
+    }
+    for (const auto& b : bases) {
+        std::string lower, mixed;
+        for (std::size_t i = 0; i < b.size(); ++i) {
+            const char c = b[i];
+            const char lo = (c >= 'A' && c <= 'Z') ? static_cast<char>(c - 'A' + 'a') : c;
+            lower += lo;
+            mixed += i == 0 ? c : lo;
+        }
+        for (const std::string& n : {b, lower + ".mid", mixed + ".tar.mid", b + " .mid", lower + "   .txt", b + "."}) names.push_back(n);
+    }
+    auto repeat = [](const std::string& s, int n) {
+        std::string o;
+        for (int i = 0; i < n; ++i) o += s;
+        return o;
+    };
+    for (const std::string& n :
+         {std::string(), std::string("song."), std::string("song "), std::string("AUX..mid"), std::string("a\x7f" "b"), std::string("x\xff\xfey"),
+          std::string("\xC3"), std::string("caf\xC3\xA9\xE9"), repeat("\xC3\xA9", 60), "a" + repeat("\xC3\xA9", 60), repeat("\xE9\x9F\xB3", 50),
+          "ab" + repeat("\xE9\x9F\xB3", 40), repeat("\xF0\x9F\x8E\xB5", 40), "abc" + repeat("\xF0\x9F\x8E\xB5", 40),
+          repeat("a\xC3\xA9\xE9\x9F\xB3\xF0\x9F\x8E\xB5", 12), std::string(99, 'a') + " b", std::string(99, 'a') + ".b",
+          "CON." + std::string(120, 'x'), std::string("../evil/..\\name:*?.mid"), std::string("  _CON_  ")})
+        names.push_back(n);
+    int accepted = 0;
+    for (const auto& n : names) {
+        const std::string out = mg::exporter::safeFileName(n);
+        const auto back = mg::ws::validateArchiveEntryName(out);
+        expect(back.ok(), "export of '" + escapeAscii(n) + "' -> '" + escapeAscii(out) + "' imports again" +
+                              (back.ok() ? std::string() : ": " + back.error().message));
+        expect(!deviceBaseFull(out), "export of '" + escapeAscii(n) + "' is not a device name");
+        expect(isValidUtf8(out) && out.size() <= 101, "export of '" + escapeAscii(n) + "' is valid UTF-8 of at most 101 bytes");
+        if (back.ok()) ++accepted;
+    }
+    expect(names.size() >= 150, "round trip covers at least 150 names");
+    count("names", static_cast<long long>(names.size()));
+    count("accepted", accepted);
     cleanupOnSuccess(w);
 }
 
