@@ -468,11 +468,10 @@ void selfTest(Cases& c, const Context&) {
     };
     listing("base.json", "a.t b.t old.t");
     listing("cand.json", "a.t b.t c.t");
-    auto perf = [&](std::vector<std::string> extra = {}) {
-        std::vector<std::string> a = {"performance", "--summary", p("sum.tsv"), "--targets", p("targets.tsv"),
+    auto perf = [&](const char* targets = "targets.tsv") {
+        std::vector<std::string> a = {"performance", "--summary", p("sum.tsv"), "--targets", p(targets),
                                       "--retired", p("retired.tsv"), "--baseline-tests", p("base.json"),
                                       "--candidate-tests", p("cand.json")};
-        a.insert(a.end(), extra.begin(), extra.end());
         return runCaptured(run, ctx(a));
     };
     o = perf();
@@ -484,10 +483,10 @@ void selfTest(Cases& c, const Context&) {
     c.expect("perf-lost", o.contains("status=blocker") && o.contains("blocker lost check b.t") && o.contains("lost=1"));
     listing("cand.json", "a.t b.t");
     t.write("targets2.tsv", "# schema mg.performance_targets/1\nkind\tstep\ttarget_seconds\tnote\nedit\tgenerate\t5\tn\n");
-    o = perf({"--targets", p("targets2.tsv")});
+    o = perf("targets2.tsv");
     c.expect("perf-unmeasured", o.contains("status=not_run") && o.contains("target edit/generate not measured"));
     t.write("targets3.tsv", "# schema mg.performance_targets/1\nkind\tstep\ttarget_seconds\tnote\n");
-    o = perf({"--targets", p("targets3.tsv")});
+    o = perf("targets3.tsv");
     c.expect("perf-empty-targets", o.contains("status=not_run") && o.contains("no targets defined"));
     o = runCaptured(run, ctx({"performance", "--summary", p("sum.tsv"), "--targets", p("targets.tsv")}));
     c.expect("perf-no-listings", o.contains("status=not_run") && o.contains("lost checks not compared"));
