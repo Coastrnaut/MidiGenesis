@@ -4,9 +4,10 @@
 # MG-1083b done (2026-12-10): governance.r6_deviation_planted/_report and governance.r6_runner_refuses_unvalidated_method run as
 # r6_runner_harness cases; test_stats_parity.py and make_pins.py are census exception stats-oracle; the runner fixture
 # analyses are pending MG-1085; oracle_runner.py moved to MG-1083c (specs/1083b-mg-1083b-runner-family-d-tests-converted).
+# MG-1083d done (2026-12-10): tests/r6/process/planted.py retired (no caller; tests/r6/process/planted.cmake since MG-840);
+# the pipeline fixture analyses are pending MG-1085 (specs/1083d-mg-1083d-pipeline-family-d-dispositions).
 slice	area	tests	assertions	expected	hours
 MG-1083c	tests/r6/r7	research.r7_helpers, research.r7_recording_step, research.r7_runner_context, evidence.r7_op_*, evidence.r7_run_*	case-by-case assertion map from the Python tests to C++ cases	hand expected values written beside each case, not computed by the code under test	4
-MG-1083d	tests/r6/pipeline, process, release, holdout	evidence.r7_release, evidence.r7_reproduce*, evidence.r7_cleanroom, evidence.r7_run_all	planted pipeline cases kept	planted inputs with recorded outcomes	3
 MG-1083-E	tests/r6/stats	governance.r6_stats_*, governance.r6_null_wording, governance.r6_multiplicity_*, governance.r6_construct_stats, governance.r6_mtmm_stats, governance.r6_multiverse	every reference value and refusal	published or hand-worked reference values; never the product statistics module	3
 MG-1083-F	tests/r6/paper	governance.r6_citations_*, paper claim-table checks	claim-table and citation assertions	committed fixtures; citations.py stays an exception	2
 MG-1083-H	tests/scripts workspace oracles	governance.workspace_fault_oracle, governance.workspace_sqlite_oracle	fault and SQLite workspace invariants	an independent reference kept separate from the workspace code (reviewed before the Python goes)	3
