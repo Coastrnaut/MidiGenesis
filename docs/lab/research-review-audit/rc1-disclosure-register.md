@@ -395,3 +395,25 @@ Disclosure lines for the RP-031 report and the operator record:
    mismatch with nothing run; command lines are unchanged. Every block end re-hashes all 46 bin-root files."
 
 Status: disclosure, not a deviation (no protocol step changes). Placeholders are filled from the lead's evidence.
+
+## Addendum: offline execution root (2026-12-09, research ruling)
+
+Facts from the lead (via the PM): at 21:09:26-21:09:52 EST, E15, E04, E32, E08, E03, E31, E52 and E17 were each
+refused before execution (`wrong_build`: the evidence-build record's relative bin_root resolved against --root = the
+freeze worktree, where it does not exist; tools/evidence/runner_checks.cpp:220-229 at 3190b5597). Nothing ran; no
+result values exist; the refused folders are kept.
+
+Ruling (operator-contract.md items 1-3 at 3190b5597): run from a fresh detached worktree at 3190b5597 (rc1-exec), used
+only for runs, with a directory junction to the bin-root folder alone (never out/ as a whole); the freeze worktree
+stays untouched (its T016 __pycache__ would fail item 2). Re-run the 8 into Exx-r2/.
+
+Disclosure lines (filled from the lead's evidence):
+1. "The offline entries ran with --root = a fresh detached worktree at 3190b5597 (rc1-exec), not the freeze worktree.
+   The bin-root, recorded relative to --root, was reached through a directory junction to the frozen bin-root folder
+   (no copy; bytes checked against cddd8b152). The freeze worktree was left untouched."
+2. "E15, E04, E32, E08, E03, E31, E52 and E17 were first refused before execution (wrong_build; nothing ran, no
+   result values); the refused folders are kept in Exx/ and the entries were run in Exx-r2/."
+3. "The operator log first recorded the refusals as rc 0 (mg_evidence exits 0 on a refusal); a correction line
+   records each outcome from summary.json."
+
+Status: disclosure, not a deviation (the registered items 1-3 are followed).
