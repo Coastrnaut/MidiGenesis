@@ -168,6 +168,7 @@ namespace {
 // adapter sends and the Qt transport counters' deltas. A dry run must end with every count at 0.
 struct TransportSpyState {
     std::atomic<std::int64_t> chainBuilds{0}, wireSends{0}, adapterSends{0}, pinRefusals{0};
+    std::atomic<std::int64_t> cloudChainBuilds{0}, cloudAdapterSends{0};  // the Claude share of the two counts (FR-010)
     qt::TransportCounters base;
     bool plantDryRunSend = false;  // mgrv::testing::plantDryRunSend (tests only)
 } g_spy;
@@ -179,6 +180,8 @@ void resetSpy() {
     g_spy.wireSends = 0;
     g_spy.adapterSends = 0;
     g_spy.pinRefusals = 0;
+    g_spy.cloudChainBuilds = 0;
+    g_spy.cloudAdapterSends = 0;
     g_spy.base = qt::transportCounters();
 }
 
@@ -1533,6 +1536,7 @@ struct ChainBuilder {
     Result<std::unique_ptr<qt::ProviderChain>> build(double remainingUsd, ws::WorkspaceStore* store = nullptr, const std::string& budgetLabel = {},
                                                      const std::string& role = {}, bool useConsentStore = true) {
         ++g_spy.chainBuilds;
+        if (provider == "claude") ++g_spy.cloudChainBuilds;
         if (wire) wire->requestTimeoutMs = static_cast<std::int64_t>(timeoutSeconds) * 1000;  // MG-1079 request deadline
         qt::ProviderChainOptions o;
         o.entry = qt::ProviderEntryPoint::SmokeTool;
@@ -2179,6 +2183,8 @@ Json checkpointSummary(const std::shared_ptr<Checkpoint>& cp) {
 
 void plantedDryRunSend();  // MG-1078 planted defect (tests only), defined after the scripted mock adapter
 
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script);
+
 int cmdFullSong(const Args& a) {
     const QString outDir = a.get("out");
     const std::string provider = a.get("provider", "local").toStdString();
@@ -2190,13 +2196,16 @@ int cmdFullSong(const Args& a) {
     if (variantName == "tool_use") variant = orch::WorkflowVariant::ToolUse;
     else if (variantName == "offline") variant = orch::WorkflowVariant::Offline;
     else if (variantName != "plan_only") return 2;
+    // MG-1078 T030: --mock yes runs over the scripted adapters (never a transport); --mock-script ok | local_fail.
+    const bool mock = a.get("mock") == "yes";
+    const std::string mockScript = a.get("mock-script", "ok").toStdString();
+    if (mockScript != "ok" && mockScript != "local_fail") return 2;
 
     // MG-1078 (W01): --dry-run prices every provider window from the offline reference and stops before the workspace
     // store, the checkpoint, the chain and the wire log; nothing is sent (it was ignored before).
     const auto dryRun = strictYesNo(a, "dry-run", false);
     if (!dryRun) return 2;
     if (*dryRun) {
-        const bool mock = a.get("mock") == "yes";
         auto refDry = orch::offlineReference();
         if (!refDry.ok()) return 4;
         const auto all = orch::studyWindows(refDry.value());
@@ -2266,6 +2275,7 @@ int cmdFullSong(const Args& a) {
     cb.effort = a.get("effort", provider == "claude" ? "low" : "");
     cb.timeoutSeconds = a.num("timeout", provider == "local" ? 900 : 300);
     cb.wire = makeWire(a, provider, model, outDir);
+    if (mock) installMockAdapters(cb.factory, mockScript);
     if (variant != orch::WorkflowVariant::Offline && !cb.init(a.get("key-file"))) {
         std::fprintf(stderr, "blocked: %s\n", cb.error.c_str());
         return 3;
@@ -2388,7 +2398,7 @@ int cmdFullSong(const Args& a) {
 
 // Mocks for `--mock yes` (tests only; every result of such a run is labelled mock and never counts as real evidence).
 struct MockAdapterState {
-    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan)
+    std::string script = "ok";  // ok | plan_fail | plan_always (bench: every request without tools gets the plan) | local_fail
     std::atomic<int> calls{0};
     std::mutex m;
     bool planSent = false;
@@ -2416,6 +2426,7 @@ public:
     void cancel() override {}
     ai::StructuredResponse send(const ai::StructuredRequest& r) override {
         ++g_spy.adapterSends;
+        if (kind_ == ai::ProviderKind::Claude) ++g_spy.cloudAdapterSends;
         ++s_->calls;
         std::lock_guard<std::mutex> lk(s_->m);
         ai::StructuredResponse out;
@@ -2423,8 +2434,12 @@ public:
         out.providerKind = kind_;
         out.isMock = true;
         out.model = r.model;
-        out.ok = true;
         out.requestId = "mock-" + std::to_string(s_->calls.load());
+        if (s_->script == "local_fail" && kind_ != ai::ProviderKind::Claude) {  // MG-1078 T030: the local provider fails
+            out.failure = ai::makeFailure(ai::FailureKind::ServerError, "http.500", "scripted local failure (mock)", 500);
+            return out;
+        }
+        out.ok = true;
         out.usage.inputTokens = 100;
         out.usage.outputTokens = 20;
         out.usage.reported = true;
@@ -2452,6 +2467,13 @@ private:
     ai::ProviderKind kind_;
     std::shared_ptr<MockAdapterState> s_;
 };
+
+// MG-1078 T030: a mock fullsong run builds its provider chains over the scripted adapters (never a transport).
+void installMockAdapters(qt::ProviderFactory& factory, const std::string& script) {
+    auto state = std::make_shared<MockAdapterState>();
+    state->script = script;
+    factory.setAdapterBuilder([state](const qt::AdapterSpec& s) -> std::unique_ptr<ai::ModelProvider> { return std::make_unique<MockAdapter>(s.kind, state); });
+}
 
 void plantedDryRunSend() {
     MockAdapter m(ai::ProviderKind::LocalCompatible, std::make_shared<MockAdapterState>());
@@ -5370,8 +5392,8 @@ const std::set<std::string>* commandRow(const std::string& cmd) {
     static const std::map<std::string, std::set<std::string>> rows = {
         {"resume", {"db", "effort", "key-file", "kill-ms", "kill-send", "kill-tool", "max-iterations", "max-tokens", "target", "timeout"}},
         {"resolve", {"ack", "actor", "billable", "choice", "db"}},
-        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "no-think", "repairs", "rich-tools", "target",
-                      "timeout", "windows", "work", "workers"}},
+        {"fullsong", {"check-draft", "checkpoint", "critique", "effort", "key-file", "max-tokens", "mock-script", "no-think", "repairs", "rich-tools",
+                      "target", "timeout", "windows", "work", "workers"}},
         {"bench", {"a4", "arms", "checkpoint", "critique-budget", "effort", "keep-copy", "key-file", "max-tokens", "prompts", "repairs", "repo", "seeds",
                    "target", "timeout", "tool-iterations"}},
         {"connect", {"claude", "key-file", "local", "local-url", "pin-model"}},
@@ -5468,6 +5490,8 @@ TransportSpyCounts transportSpy() {
     c.transportAttempts = s["transport_attempts"].asInt();
     c.hostLookups = s["host_lookups"].asInt();
     c.networkObjects = s["network_objects"].asInt();
+    c.cloudChainBuilds = g_spy.cloudChainBuilds.load();
+    c.cloudAdapterSends = g_spy.cloudAdapterSends.load();
     return c;
 }
 namespace testing {

@@ -107,5 +107,7 @@ its row, the union check covers helpers).
 
 ## Phase 9: Convergence
 
-- [ ] T029 Add the planted over-share record (cap_usd above the share's cap, paid mode, mock key-ring ledger) to the tool-level records test in tests/qt/test_real_validation_authz.cpp, expecting `auth.over_share`, exit 3 and 0 spy counts per SC-003 (partial: covered in core.auth_record_check, not yet through the tool)
-- [ ] T030 Add a mock fullsong run whose local provider fails (scripted local mock) and assert 0 Claude chain builds and 0 cloud adapter sends in tests/qt/test_real_validation_authz.cpp per SC-005 / FR-010 (partial: the consent-denied and pin paths are tested, the failing-local no-fallback path is not)
+- [x] T029 Add the planted over-share record (cap_usd above the share's cap, paid mode, mock key-ring ledger) to the tool-level records test in tests/qt/test_real_validation_authz.cpp, expecting `auth.over_share`, exit 3 and 0 spy counts per SC-003 (partial: covered in core.auth_record_check, not yet through the tool)
+- [x] T030 Add a mock fullsong run whose local provider fails (scripted local mock) and assert 0 Claude chain builds and 0 cloud adapter sends in tests/qt/test_real_validation_authz.cpp per SC-005 / FR-010 (partial: the consent-denied and pin paths are tested, the failing-local no-fallback path is not)
+
+Implement pass (2026-12-10): T029 `overShareRecordThroughTool` (paid record 500.000001 USD on the research share, auth.over_share on cap_usd, exit 3, spy 0, no spend file). T030 `failingLocalNeverFallsBackToClaude`: a mock fullsong now builds its chains over the scripted adapters (`--mock-script ok|local_fail`, fullsong row), the spy counts the Claude share (`cloudChainBuilds`, `cloudAdapterSends`, not written to the records); the failing local run asks the local mock, 0 Claude builds, 0 cloud sends, 0 transport attempts. Targeted tests 4/4 passed (test_real_validation_authz, test_real_validation_budget, core.auth_record_*).

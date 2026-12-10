@@ -26,6 +26,7 @@ std::set<std::string> optionNamesFor(const std::string& command);
 // adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.
 struct TransportSpyCounts {
     std::int64_t chainBuilds = 0, adapterSends = 0, wireSends = 0, transportAttempts = 0, hostLookups = 0, networkObjects = 0;
+    std::int64_t cloudChainBuilds = 0, cloudAdapterSends = 0;  // the Claude share of chainBuilds and adapterSends (not in the records)
 };
 TransportSpyCounts transportSpy();
 namespace testing {
