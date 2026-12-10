@@ -39,7 +39,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T013 Build through the token; record the measured run time of `governance.r8_python_census` (SC-006, under 5 s); targeted tests `^(governance\.r8_python_census|governance\.r7_thin_wrappers)` and `^(governance|docs)\.`; record results and the census class counts in quickstart.md notes; confirm 0 bytes changed in specs/965-*, registration/deviation files and docs/lab/paper (SC-005)
+- [x] T013 Build through the token; record the measured run time of `governance.r8_python_census` (SC-006, under 5 s); targeted tests `^(governance\.r8_python_census|governance\.r7_thin_wrappers)` and `^(governance|docs)\.`; record results and the census class counts in quickstart.md notes; confirm 0 bytes changed in specs/965-*, registration/deviation files and docs/lab/paper (SC-005)
 
 ## Dependencies
 
