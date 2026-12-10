@@ -13,6 +13,29 @@ R8F08-AC01..AC06; decision rows 12B, B05, L05). Planning note `F08-shared-utilit
 (§2.1, §2.3 "Errors and exit codes" and "Strings", §3.2, §9 Q4/Q5), folded in here and not copied to permanent docs.
 Predecessor MG-1006 (G2 census: caller map); implementation starts only after the lead reports MG-1006 done.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Does the registry replace the existing domain error codes (for example `midi.truncated`, `ws.service.stale`)? →
+  A: No. The registry lists only the shared-helper families `io`, `json` and `proc`; existing domain codes stay valid
+  and unregistered. The family test works on any code; the boundary mappings treat an unregistered code as internal.
+- Q: How is the exit-table agreement checked: at compile time or by a test? → A: Both where possible: constants in
+  headers are checked at compile time against the canonical table, and one CTest unit test compares the run-time
+  tables (studio, legacy, workspace, MGL classes, evidence help table) number by number, with planted-mismatch cases
+  that must fail.
+- Q: Does the evidence tool's printed exit-code text (help output) change to the canonical wording? → A: No. Only
+  numbers and meaning keys are checked; each binary keeps its own one-line wording, so no help or catalog output
+  changes.
+- Q: Which callers move to the shared string helpers in this feature? → A: Only copies in `src/` outside RC1 paths
+  whose behaviour is byte-identical by review, listed in the plan; no move in `tools/evidence`, `tools/ledger`,
+  `tools/repo_check` or tests. Further moves follow the MG-1006 caller map in later features.
+- Q: Where does the string helper live so that `mg_ledger` (no core library) can include it? → A: In the platform
+  layer that `mg_ledger` already links (Qt-free, no core dependency); the core library sees it through its existing
+  link. Exact files are fixed in the plan.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users of this feature are the engineers and agents who write and review MidiGenesis code (Round 8 features
@@ -36,7 +59,8 @@ and well formed.
 
 1. **Given** the registry, **When** a test lists every registered code, **Then** each code has the form
    `<family>.<detail>` in lower-case ASCII letters, digits and `_`, belongs to one registered family (`io`, `json`,
-   `proc`) and appears once.
+   `proc`) and appears once. Existing domain codes (for example `midi.truncated`) are not in the registry and stay
+  valid.
 2. **Given** an error with code `io.not_found`, **When** a caller asks whether it is in family `io`, **Then** the
    answer is yes; for family `i` or `io.not` the answer is no.
 3. **Given** an error with message `cannot open` and a path `C:/x/song.mid`, **When** path context is added, **Then**
@@ -159,7 +183,8 @@ empty separators and lone carriage returns.
   Qt-free core header, and the studio table, the legacy and workspace tables, the workspace CLI constants, the evidence
   tool constants, the parameter parser constants and the MGL exit classes MUST either refer to it or be checked
   against it number by number.
-- **FR-006**: An agreement check MUST fail, naming the table and key, when any subset table uses a number that is not in
+- **FR-006**: An agreement check (compile-time for header constants, one unit test for run-time tables; printed
+  wording is not compared) MUST fail, naming the table and key, when any subset table uses a number that is not in
   the canonical table or gives a number a different meaning key; a planted mismatch case proves it.
 - **FR-007**: The repository checker's exit codes (0 ok, 1 defects, 2 error) MUST be named in one place with a comment
   saying why they differ, and the agreement check MUST list it as a separate documented table.
@@ -169,9 +194,10 @@ empty separators and lone carriage returns.
 - **FR-009**: The project MUST provide Qt-free string helpers usable without the core library: ASCII lower-case, trim
   (space, tab, LF, CR, FF, VT), split on one character (empty fields kept), join, replace-all (empty needle returns
   the input), CRLF-to-LF (lone CR kept), with prefix and suffix tests taken from the standard library.
-- **FR-010**: Local copies in product and tool code MAY be replaced by the shared string helpers only where a reviewer
-  confirms byte-identical behaviour and the caller's existing tests pass unchanged; the replaced call sites are listed
-  in the plan. Test-only copies, `tools/ledger` (shared file order S2) and RC1 paths are not edited.
+- **FR-010**: Local copies in `src/` (outside RC1 paths) MAY be replaced by the shared string helpers only where a
+  reviewer confirms byte-identical behaviour and the caller's existing tests pass unchanged; the replaced call sites
+  are listed in the plan. Copies in tests, `tools/evidence`, `tools/ledger` (shared file order S2) and
+  `tools/repo_check` are not edited by this feature.
 - **FR-011**: No existing exit code, error code string, error envelope, catalog output or fixture hash may change; the
   existing studio core, catalog and MGL exit tests MUST pass unchanged.
 - **FR-012**: The core library MUST stay Qt-free and network-free; the new headers MUST not include Qt or network
