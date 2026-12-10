@@ -67,5 +67,5 @@ MVP = US1 (adjustments; like everything here it starts only after the implement 
 
 ## Phase 7: Convergence
 
-- [ ] T018 Record in the parity report each `tests/r6/stats/r7/pins/*.json` file as covered or excluded with a reason (draw_order and multiverse pin product draws and multiverse rows, power pins sizing helpers outside the oracle) per US3/AC1 (partial)
-- [ ] T019 Align `data-model.md` bootstrap result fields with the implemented `low`/`high` (FR-015 naming) as a pre-gate wording edit per data-model.md (partial)
+- [X] T018 Record in the parity report each `tests/r6/stats/r7/pins/*.json` file as covered or excluded with a reason (draw_order and multiverse pin product draws and multiverse rows, power pins sizing helpers outside the oracle) per US3/AC1 (partial)
+- [X] T019 Align `data-model.md` bootstrap result fields with the implemented `low`/`high` (FR-015 naming) as a pre-gate wording edit per data-model.md (partial)

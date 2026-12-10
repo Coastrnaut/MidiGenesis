@@ -245,6 +245,39 @@ foreach(row IN ITEMS
 endforeach()
 message("not compared: bca_ci (the product exports no resample indices, research R10; product finding: the product falls back only below 2 units, the oracle below 20 non-zero differences, FR-015); percentile and cluster bootstrap bounds (same reason; the estimate is compared, the bounds are checked by oracle.stats_methods_contract and oracle.stats_bootstrap_mc); hodges_lehmann_ci (no product counterpart: hlExactInterval is the exact interval)")
 
+# Runtime pins (tests/r6/stats/r7/pins): each file covered or excluded with its reason (MG-1048 T018). A pin file
+# added later and not listed here fails the run.
+set(pin_reasons
+    "crt.json|used: the pinned CPython version decides whether the Python leg runs"
+    "draw_order.json|excluded: pins the product's own resample draw order, the oracle never reproduces the product generator (exact mode needs exported indices, research R10)"
+    "math.json|excluded: pins the product's portable math functions, not an oracle method result"
+    "multiverse.json|excluded: multiverse rows (bootstrap intervals on the product's draws), no exported indices"
+    "multiverse_decisions.json|excluded: multiverse decision shares, not an oracle method"
+    "power.json|excluded: sizing and power helpers (PROTOCOL.md Not in the oracle)"
+    "repr.json|excluded: number formatting, not statistics"
+    "rng.json|excluded: the product generator streams, the oracle uses its own PCG32"
+    "sum.json|excluded: summation order pins of the product port, not an oracle method")
+get_filename_component(ROOT "${ROOT}" ABSOLUTE)
+file(GLOB pin_files RELATIVE "${ROOT}/tests/r6/stats/r7/pins" "${ROOT}/tests/r6/stats/r7/pins/*.json")
+if(NOT pin_files)
+    list(APPEND failures "no runtime pin files found under ${ROOT}/tests/r6/stats/r7/pins")
+endif()
+foreach(pf IN LISTS pin_files)
+    set(reason "")
+    foreach(pr IN LISTS pin_reasons)
+        string(FIND "${pr}" "${pf}|" at)
+        if(at EQUAL 0)
+            string(LENGTH "${pf}|" len)
+            string(SUBSTRING "${pr}" ${len} -1 reason)
+        endif()
+    endforeach()
+    if(reason STREQUAL "")
+        list(APPEND failures "runtime pin ${pf} is neither covered nor excluded with a reason")
+    else()
+        message("runtime pin ${pf}: ${reason}")
+    endif()
+endforeach()
+
 if(failures)
     string(REPLACE ";" "\n  " f "${failures}")
     message(FATAL_ERROR "r6_stats_parity_native failed (python leg ${python_note}):\n  ${f}")

@@ -5,7 +5,8 @@ args `{p: [..], alpha?}` -> expect `{adjusted_p: [.. input order], rejected: int
 
 ## Bootstrap case
 args `{units: [..]}` or `{clusters: [[..], ..]}`, `level`, and either `indices: <file in contract/indices>` (exact) or
-`mc: {seed, stream, resamples}` -> expect `{lower, upper}` with tol class.
+`mc: {seed, stream, resamples}` -> expect `{estimate, low, high, resamples}` (cluster also `clusters`) with tol
+class (field names as FR-015; wording aligned at converge T019).
 
 ## Index matrix
 MG-1042's export format (fixed when MG-1042 merges): resample count, row length, rows of 0-based indices.
