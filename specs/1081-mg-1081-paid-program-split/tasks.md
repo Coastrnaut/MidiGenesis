@@ -40,7 +40,7 @@
 
 ## Phase 7: Polish
 
-- [ ] T014 Parity by hand (SC-004, not a CTest): run `mg_real_run` with no args and `spend-total --key-ring-ledger <temp mock>`, compare to tests/fixtures/mg1081/; then reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
+- [x] T014 Parity by hand (SC-004, not a CTest): run `mg_real_run` with no args and `spend-total --key-ring-ledger <temp mock>`, compare to tests/fixtures/mg1081/; then reconfigure, build through the token, run targeted tests (feature tests, `^(governance|docs)\.`, cmake/tiers, freeze_tools, repo_check, test_real_song_production) and record results in specs/1081-mg-1081-paid-program-split/quickstart.md notes
 
 ## Dependencies
 

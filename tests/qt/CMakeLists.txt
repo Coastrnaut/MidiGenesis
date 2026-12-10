@@ -186,6 +186,11 @@ if(MIDIGENESIS_BUILD_QT)
     # MG-1079: money limits (reservation, cumulative cap vs allowance, deadlines, truncation) of the same tool, mocks only.
     target_link_libraries(test_real_validation_budget PRIVATE mg_real_validation)
     set_tests_properties(test_real_validation_budget PROPERTIES RUN_SERIAL TRUE TIMEOUT 600)
+    # MG-1081 SC-004: usage and spend-total of the command library equal the base outputs (tests/fixtures/mg1081), on a
+    # temporary absent mock ledger, in process; never starts mg_real_run (serial: shares the tool code).
+    target_link_libraries(test_real_run_parity PRIVATE mg_real_validation)
+    target_compile_definitions(test_real_run_parity PRIVATE MG1081_FIXTURE_DIR="${PROJECT_SOURCE_DIR}/tests/fixtures/mg1081")
+    set_tests_properties(test_real_run_parity PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
     # RP-173 integrity (MG-642 FR-015): resuming a real song production run commits the selected song exactly once.
     # Same tool code with mock adapters only (serial, like test_real_song_production).
     mg_test_program(mg_qt_tests real_song_resume_commits_once integrity/real_song_resume_commits_once.cpp)
