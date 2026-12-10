@@ -291,6 +291,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   (`src/analysis/experiment_stats_*.cpp`, `paired_stats.cpp`, `portable_math.cpp`) or of `stats.py` while writing
   the oracle; the protocol file records what was read (cited literature, the MG-721 case argument names, the product
   header declarations already seen while planning) and what was not.
+  The product lines research named for the paired Newcombe interval and the Hodges-Lehmann interval (research
+  objection 2026-12-09 via PM) are not opened; FR-017 and FR-018 come from Newcombe 1998 and Hollander, Wolfe and
+  Chicken 2014 only.
 
 ### Key Entities
 
