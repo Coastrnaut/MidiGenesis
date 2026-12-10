@@ -50,7 +50,14 @@ JSON (sorted keys, UTF-8, LF), schema `mg.study400.brief/1` (proposed name).
 | A12 | `scope_tracks` | list of track names | `track`: exactly 1 pitched track. `section`: every track. `region`: 1 or 2 tracks | `[BASS]` |
 | A13 | `scope_bars` | `{from_bar, to_bar}` integers, 1-based, inclusive | `track`: 1 to A6. `section`: exactly the bars of one A7 section. `region`: 2-8 bars | `{13, 20}` |
 | A14 | `scope_checks` | list of 2-4 checks | Each: `check` (KEY, RANGE, DENSITY, PROGRAM, BARS), `track` (a scope track; not used by KEY and BARS), `params`. Rules in section 2 | RANGE BASS 45..57; DENSITY BASS 6.0..8.0 |
-| A15 | `originality` | boolean | `true` only if the author states: "I wrote this brief myself, by hand, without AI tools. It copies no song, melody, chord chart or text, and imitates no artist." | `true` |
+| A15 | `originality` | boolean | `true` only if the brief carries this statement (form AI, every brief under the exploratory design): "Written by the project's research session (an AI agent). It copies no song, melody, chord chart or text, imitates no artist, and names no real person or work." For a human author only (form H): "I wrote this brief myself, by hand, without AI tools. It copies no song, melody, chord chart or text, and imitates no artist." The form each brief carries (AI or H) is recorded beside its hash in the list-freeze commit | `true` (form AI) |
+
+Note on A15 (2026-12-09, research ruling NS-15-1, rev15-artifact-manifest.md section N5). The earlier A15 text made
+every author state "I wrote this brief myself, by hand, without AI tools." Under the owner's "Exploratory, dev
+briefs" decision (relayed verbatim by the PM, 2026-12-09) every brief is written by the project's research session,
+an AI agent session (study400-exploratory-design.md section 2.1). That statement would be false. A15 now states
+AI-session authorship. The hand-authorship form is kept only for a human author. No brief may claim "without AI
+tools" unless a human wrote it that way.
 
 Sub-fields: A7 has 3 per section, A8 has 6 per track, A13 has 2, A14 has 3 per check (14 sub-fields in all).
 
@@ -193,7 +200,10 @@ declared context exist only after registration (C1-C6). This is why authors neve
 
 ### 1.7 Author checklist (one per brief; every box must be ticked before submission)
 
-- [ ] 1. I wrote this brief by hand, without AI tools, and it is original (A15).
+- [ ] 1. This brief was written by the project's research session (an AI agent) and is original: it copies no song,
+      melody, chord chart or text, imitates no artist, and names no real person or work (A15, form AI). A human
+      author ticks the form H statement of A15 instead. (Changed 2026-12-09, NS-15-1. Old: "I wrote this brief by
+      hand, without AI tools, and it is original (A15)." That was false for research-written briefs.)
 - [ ] 2. The description (A1) is in my own words, 20-80 words, with no real names, no "in the style of", no lyrics.
 - [ ] 3. The description does not contradict the genre, key, tempo, metre, form or instruments.
 - [ ] 4. Genre is from the closed list; key is major or minor; tempo 40-220; metre is 2/4, 3/4, 4/4 or 6/8.
@@ -201,7 +211,8 @@ declared context exist only after registration (C1-C6). This is why authors neve
 - [ ] 6. 3-6 tracks, unique names, at most one DRUMS track on channel 10, no other track on channel 10.
 - [ ] 7. Every pitched track has a PROGRAM and a REGISTER at least 12 semitones wide.
 - [ ] 8. The MGL plan states exactly the fields above and uses none of the forbidden statements (A9).
-- [ ] 9. Every THEME melody is my own and is not a known tune, hook or riff.
+- [ ] 9. Every THEME melody was written for this brief by the author named in A15 and is not a known tune, hook or
+      riff. (Changed 2026-12-09, NS-15-1. Old: "Every THEME melody is my own and is not a known tune, hook or riff.")
 - [ ] 10. The edit request names the scope and the target of every check in plain musical words.
 - [ ] 11. The edit request asks for nothing outside the scope and does not change tempo or metre.
 - [ ] 12. The scope matches its kind: `track` 1 track all bars; `section` all tracks, one section; `region` 1-2
@@ -469,3 +480,21 @@ mode: counts reported; no quota.
 | D10 | Public corpora for M2 and the text measures, with licences | Name 1-2 public-domain melody sources at P05, or state the gap | Owner, P05 |
 | D11 | Engineering confirms the export writes each MGL track name as the SMF track-name event (needed for S11-19) and that `REGISTER` bounds every engine note (needed for RANGE by construction) | Confirm at the MG-1059 and MG-1050 specify step | Engineering |
 | D12 | Release of the briefs after the report | Owner decision at P06; not part of R14 | Owner |
+
+## Change log
+
+- 2026-12-09 (research ruling NS-15-1, rev15-artifact-manifest.md section N5; study400-exploratory-design.md rev c).
+  Under the owner's "Exploratory, dev briefs" every brief is written by the research AI session, so the old
+  attestation was false for them. No other field, rule or section changed.
+  1. A15. Old allowed value: "`true` only if the author states: "I wrote this brief myself, by hand, without AI
+     tools. It copies no song, melody, chord chart or text, and imitates no artist."" Example `true`. New: form AI
+     (research-session authorship, also "names no real person or work") for every brief under the exploratory
+     design; form H (the old text) for a human author only; the form is recorded beside each hash in the list-freeze
+     commit. Dated note added under the table.
+  2. Checklist item 1. Old: "I wrote this brief by hand, without AI tools, and it is original (A15)." New: the form
+     AI statement, with form H for a human author.
+  3. Checklist item 9. Old: "Every THEME melody is my own and is not a known tune, hook or riff." New: written for
+     this brief by the author named in A15.
+  Not changed here: the worked example's note in section 1.4 ("HOOK ... was written by hand for this file") and the
+  volunteer and custodian wording elsewhere in this kit, which the exploratory design suspends (design rev c section
+  2.1; READY R14 dropped).

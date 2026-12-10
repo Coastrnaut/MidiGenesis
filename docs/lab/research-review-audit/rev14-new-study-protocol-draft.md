@@ -172,6 +172,7 @@ one brief set: the REV-14 rows are F2 and the master 7.3 rows are F1. Rows of an
 | REV-14 | E0 | M5 | none | S9-11 |
 | REV-14 | Q (Q-S, Q-W) | M6 | loopback | S9-12 (Q-S also S9-7, Q-W also S9-8) |
 | master 7.3 | B | M5 | none | S9-11 |
+| study400 design rev c | B' (B rerun at the same seed; determinism control, rev 2026-12-09g) | M5 | none | S9-11; every B' output equals B byte for byte |
 | master 7.3 | C | M7 | none | S9-12a |
 | master 7.3 | A | M8 | none | S9-12b (A = M2, route paid, only if A is made a paid LLM whole-song plan; never both) |
 | master 7.3 | D (optional) | M7 | paid | S9-12a |
@@ -184,6 +185,11 @@ New record fields (written before dispatch on every attempt of every arm; sectio
 `context_sha256` = K0 (`context_given`); M8 has `regen_scope_sha256` equal to the whole-song scope
 (`scope_not_whole`). The same item for W is a proposed S9-8 addition (design-gap-routes.md section 6.2). Each mechanism gets one planted pass record and one planted fail record before the pilot
 (S9-5 planted table, S9-13).
+
+Context control C-x (rev 2026-12-09g; proposal only, rev10-fidelity-and-oracles.md NS-10-9 (b)): C given the
+declared context of another brief, deranged by the order seed. It is not an arm of this protocol until engineering
+accepts the S9-5 row (M7 with `context_sha256` equal to another brief's declared hash), the MG-1044 rule and the
+MG-1103 generator change. Until then the report says that a C advantage cannot be tied to the brief's own context.
 
 ## 4. Endpoints, fixed before any output
 
@@ -320,6 +326,13 @@ section 4; the defect is reported.
   rename `mcp.compile.locked`. It is empty unless status is `refused`. A refused S or S-nolock attempt with an empty
   code fails `refusal_code_missing`; an absent field fails `field_missing`. A repair attempt carries its own code;
   T4 and the checker read the first attempt only. MG-1109 writes the field; MG-1044 owns it and its check.
+- **Template check before send (rev 2026-12-09g, NS-10-4; engineering proposal inside MG-1109).** Before each S, W
+  or S-nolock send, the sha256 of the template text used to build the request (T_S, T_W or the S-nolock clause)
+  equals the hash in the list-freeze commit. A mismatch refuses the send (`template_mismatch`). A planted changed
+  template is refused before dispatch.
+- **Fidelity failures in the analysis (rev 2026-12-09g, NS-10-6; rev10-fidelity-and-oracles.md section 3.3).** A
+  fidelity failure stays in every analysis set (intention to treat). The per-protocol view drops it. A fidelity
+  failure rate above 5% in any arm is named in the summary, with the arm, the count and the codes.
 - **No resend of an uncertain request.** An uncertain cell is scored as its end state (normally no output, E_max).
 - A definite transport failure with no response and no charge may be retried once as a new logged attempt from
   the reserve. Nothing else is retried. The scored attempt is the first one that reaches a response.
@@ -332,6 +345,9 @@ section 4; the defect is reported.
   leaves fewer than 60 complete F2 briefs, F2 is reported as exploratory (rev 2026-12-09b).
 - All outputs, including failures and every replicate, go to the private MidiGenesis-out repository with an
   index.csv of sha256 values. This repository keeps only run ids, paths and hashes.
+- **Output paths (rev 2026-12-09g, NS-15-5).** The operator uses the path pattern of rev15-artifact-manifest.md
+  section N3 (`MidiGenesis-out/study400/<stage>/...`, one new folder per run and attempt, each with `index.csv`), or
+  records a different pattern once in this protocol, before the first study output.
 
 ## 8. Randomization, blocking and seeds
 
@@ -342,9 +358,12 @@ section 4; the defect is reported.
   which arm did better. A track change has no before-and-after window for continuity.
 - Within each brief, the order of all funded arms is seeded and interleaved (MG-1043 bench mode; rev 2026-12-09b,
   was "the three paid arms"). Briefs are run in block order, so drift over time is spread evenly across arms.
-- One master seed is drawn at registration (a public random beacon value or dice, recorded in the protocol). The
-  oracle's specified generator, not a standard-library distribution, derives every brief seed, arm order and the
-  replicate subset from it.
+- ~~One master seed is drawn at registration (a public random beacon value or dice, recorded in the protocol).~~
+  Struck 2026-12-09 (rev 2026-12-09g, NS-10-5): no public random value is used. The seed is the order seed of
+  study400-exploratory-design.md section 2.5: sha256("mg.study400.order/1" || main-list sha256), fixed by the list
+  freeze. The oracle's specified generator, not a standard-library distribution, derives every arm order and the
+  replicate subset from it. The MG-1043/MG-1044 seed checker (`seed_mismatch`) uses the same derivation. Stated limit:
+  research writes the list and could compute this seed before freezing (design section 2.5).
 - Each brief seed fixes the base-song realisation and every engine compile seed in all arms.
 - The Claude API takes no seed. Model sampling is not controlled, and the replicate block (section 13) measures it.
 
@@ -422,6 +441,12 @@ Rules, tool and corpora (rev 2026-12-09d):
   vocabulary) and plain counting for range, density, program and bar count.
 - Statistics come from `mg_oracle_stats`: exact Wilcoxon enumeration, Holm, Hodges-Lehmann on sorted Walsh
   averages, and the index-based bootstrap check.
+- Methods to add (rev 2026-12-09g, NS-10-1; engineering proposal, MG-1047 or a new id, product side in
+  `mg_evidence` the same): Newcombe hybrid score interval for paired proportions (Newcombe 1998, method 10, no
+  continuity correction); BCa bootstrap with the fixed percentile fallback when fewer than 20 paired differences are
+  non-zero; Hodges-Lehmann shift with the Wilcoxon-inverted interval from normal-approximation ranks, zeros kept;
+  Wilcoxon with zeros dropped and with Pratt's zero handling. `mg_oracle_stats` has none of these today. Goldens:
+  hand values per method, an all-ties case, 19 and 20 non-zero differences, a Hodges-Lehmann [0, 0] case.
 - Hand-checked goldens with sha256 and the planted negative-control set (section 3) must pass on both before any
   paid call. Any product/oracle disagreement on study data is a finding; the oracle value is reported beside it.
   Tolerances: integer counts exact; derived values as in reproduction-rules.md §2a.
@@ -465,6 +490,18 @@ Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 
   in S-nolock's favour, meaning lock enforcement cost more completions than it saved. That is reported as found.
   A result favouring S-nolock is reported as such and never reframed (rev 2026-12-09e). The two-sided H3 test
   already allows it. The lock-cost counts of section 4.3 are shown beside it (h3-lock-literature.md section 5).
+- **Blind analysis (rev 2026-12-09g, NS-10-7).** Arm labels are coded in the analysis files until the analysis
+  script and its sha256 are committed. The engineering lead holds the code key (the listening key holder). The
+  analysis-script commit is dated before the key is revealed.
+- **Within-arm null (rev 2026-12-09g, NS-10-8).** On the 30 replicate briefs, S vs S' and W vs W' are reported with
+  the headline method of study400-exploratory-design.md section 1.2 (Newcombe share difference), beside H2 and H3,
+  labelled "within-arm noise, same arm sampled twice". 0 USD beyond the replicate block. It is a scale for H2 and H3,
+  never a test of them.
+- **F1 determinism control (rev 2026-12-09g, NS-10-9 (a)).** B' equals B byte for byte on every brief (discordance
+  exactly 0). Any difference is a finding, reported beside F1.
+- This section's Holm and alpha text is replaced at P06 by the exploratory methods of
+  study400-exploratory-design.md section 1.2 (rev b, kept in rev c). The acceptance rule for oracle-product
+  disagreement under those methods (NS-10-3) waits on O12.
 - Reporting: all prespecified outcomes, nulls and deviations; effect sizes with intervals; per-stratum tables by
   scope kind (descriptive).
 
@@ -700,10 +737,45 @@ that depend on it are unknown, and unknown counts as not met.
 
 - **Within-study replication:** the replicate block gives test-retest agreement of E per arm (ICC and the share of
   briefs whose S - W sign flips). It is reported, not tested.
-- **Track A (independent Windows host):** recomputes every metric and test from the stored outputs, and reruns
-  the offline arms (R0, E0) and base songs. Paid calls are not repeated.
-- **Track B (Linux, same commit):** the same, under reproduction-rules.md §§1-3 tolerances and cause list.
-- Labels as in reproduction-rules.md §4. A reproduction outcome never re-grades the run of record.
+- **Reproduction (rev 2026-12-09g, NS-13-1; replaces Track A and Track B, old text in the change log).** Three steps,
+  in order, after the main block and before the study report, at 0 USD. Each step writes to a new folder and never
+  changes the record. Research reviews each step before the next starts.
+  1. **Step W**, "same-host recomputation (Windows, same release binaries)": recompute every reported number from
+     the stored outputs with the qualified release's binaries, checked first against the release manifest. Exact
+     equality. Any difference is a finding (nondeterminism or record error), never "within tolerance". If MG-1012
+     passes on the qualified release, step W adds a second clean build of the release SHA in another folder, with a
+     byte-equal release manifest (NS-13-3; engineering runs). If not, the report says "binary identity rests on the
+     stored release folder".
+  2. **Linux step**, "same host, same commit, alternate OS and toolchain (Linux)": a no-patch Linux build of the
+     release SHA. Recompute as in W; re-execute every 0 USD arm and control. Tolerances: the frozen table of
+     trackA-commands.md section 7.1, re-pinned here by sha256 (`<P06>`).
+  3. **A-ind**, "independent host, cross-platform, same project team (macOS arm64)": a no-patch macOS build of the
+     release SHA on a separate computer. Same scope as the Linux step. Tolerances: trackA-commands.md section 7.2,
+     re-pinned here by sha256 (`<P06>`).
+  A build that needs any patch makes its step "not reproduced (platform patch needed)". Labels and causes follow
+  reproduction-rules.md section 4 and the closed cause list. Scope per arm and output: rev13-status-2026-12-09.md
+  section 4.2. Paid and local-model cells are recomputed only (re-parse, re-compile and re-realise each stored plan
+  at its recorded seeds); paid calls are never repeated. MG-1097's second host is the A-ind host unless a second
+  Windows host exists; its "decisions" are the 4.2 list (signs, interval excludes 0, fallback applies, T1-T6, T1e, n
+  and arms), not Holm rejections (NS-13-2; engineering proposal).
+- **Command list (NS-13-4).** Research freezes a study command list by sha256 before the main block, modelled on
+  trackA-commands.md rev 2 (pinned scripts, identity checks, network off, spend proof, custody before and after each
+  step). Every open item is closed on a dev fixture first.
+- **Custody (NS-13-5).** Reproduction outputs go to MidiGenesis-out, a new folder per step and attempt
+  (`MidiGenesis-out/study400/repro/<step>/<utc>/`, section 7). This repository keeps paths and sha256 values only.
+  Hashes of the record are equal before and after each step.
+- **Track C (NS-13-6).** No migration record is needed: Round 8 is merged and gated before P07. Its role is taken by
+  the oracle-product agreement (section 10; rev10-fidelity-and-oracles.md sections 3.5 and 6) and, only if baseline
+  metrics are scored, MG-1106 parity.
+- **No independent-group reproduction (NS-13-7).** None is planned and none has a budget. The report says so. To make
+  one possible later, the public package holds the frozen command list, the tolerance tables, the briefs, the oracle
+  goldens and the per-cell index with sha256 values.
+- A reproduction outcome never re-grades the run of record. A mismatch is a finding cited beside the affected
+  estimate.
+- **Artifacts and licences (rev 2026-12-09g, NS-15-2).** What is public, what stays private in MidiGenesis-out, and
+  what is never shared follow rev15-artifact-manifest.md, "New study" section (rows 1-17), pinned by commit at P06
+  (`<P06>`). Raw outputs, wire logs and rater sheets stay in MidiGenesis-out. Rater data are published only within
+  the consent text (section 16; the default is an open owner row, NS-15-4). No third-party music is used.
 - **Deviations:** dated rows in a deviation log, with the original analysis kept. Any change after an outcome is
   seen is exploratory. The protocol is registered with a timestamp, the release SHA, the build recipe, the
   manifest, the sealed-set hash and this document's sha256.
@@ -803,6 +875,13 @@ of them."), verbatim as relayed by the PM:
   (question 10).
 - O03 (rev 2026-12-09f): "this is ridculous find a different experiment or something that doent reuire 70 hours of
   volunteer work". Rejects hand-written volunteer briefs; reopened (question 3).
+
+Open owner or PM rows named by the rev 2026-12-09g sources (research does not decide them): O12, with research's
+proposal NS-10-3 (acceptance rule on the sign of each estimate, whether each 95% interval excludes 0 and whether the
+mean-E fallback applies; oracle values primary, product values beside them); NS-15-3, the Anthropic terms version per
+study key and an LM Studio terms review before the paid pilot (PM with the owner); NS-15-4, whether per-rater coded
+choices may be published (default: aggregates only; with O07); O07; O08; C01 (strong or weaker R2 key case); C15
+(anonymisation of the owner's handle).
 
 Still open (rev 2026-12-09f): O03 and O10 (reopened by the O03 rejection; see the brief-source options, owner
 questions Q1-Q3), O06-O09, O12, O16 and O17. O02 and O11 are decided. Earlier (rev 2026-12-09e): O02, O03, O06-O12,
@@ -956,6 +1035,34 @@ now governed by the adopted trigger rule, but stay open for the owner's confirma
      text". Questions 3 (O03) and 10 (O10) reopened by the O03 rejection, with the owner's words; old question text
      kept. Old state: all four open. O10's answer is held pending the new brief design.
   8. Section 17, still open: O03, O06-O10, O12, O16, O17. Old (rev 2026-12-09e): O02, O03, O06-O12, O16 and O17.
+- rev 2026-12-09g (new-study proposals adopted as research rulings, 2026-12-09, research). Sources:
+  rev10-fidelity-and-oracles.md section 6.5 (NS-10-1, NS-10-4 to NS-10-9), rev13-status-2026-12-09.md sections
+  4.1-4.3 (NS-13-1 to NS-13-7), rev15-artifact-manifest.md section N5 (NS-15-2, NS-15-5),
+  study400-exploratory-design.md rev c. No hypothesis, endpoint, family, alpha, n, budget or trigger changed. The
+  sealed funding rule and amendments 001-004 are not touched. Engineering items are proposals. No run output was
+  read. Old values:
+  1. Section 3.1 arm map: new row B' (M5, none, S9-11; byte-equal to B; NS-10-9 (a)). New paragraph on C-x as a
+     proposal only (NS-10-9 (b)). Old: no B' row, no C-x text.
+  2. Section 7: new bullets "Template check before send" (NS-10-4, `template_mismatch`), "Fidelity failures in the
+     analysis" (NS-10-6, the 5% naming rule) and "Output paths" (NS-15-5). Old: none of the three.
+  3. Section 8, master seed. Old: "One master seed is drawn at registration (a public random beacon value or dice,
+     recorded in the protocol). The oracle's specified generator, not a standard-library distribution, derives every
+     brief seed, arm order and the replicate subset from it." New: the old sentence struck with a dated note; the
+     seed is the design's order seed (section 2.5); the seed checker uses it (NS-10-5).
+  4. Section 10: new bullet naming the stats methods to add (NS-10-1). Old: none.
+  5. Section 11: new bullets "Blind analysis" (NS-10-7), "Within-arm null" (NS-10-8), "F1 determinism control"
+     (NS-10-9 (a)), and a note that the Holm and alpha text is replaced at P06 by the design's exploratory methods,
+     with NS-10-3 waiting on O12. Old: none.
+  6. Section 15. Old: "**Track A (independent Windows host):** recomputes every metric and test from the stored
+     outputs, and reruns the offline arms (R0, E0) and base songs. Paid calls are not repeated." / "**Track B (Linux,
+     same commit):** the same, under reproduction-rules.md §§1-3 tolerances and cause list." / "Labels as in
+     reproduction-rules.md §4. A reproduction outcome never re-grades the run of record." New: step W, Linux step and
+     A-ind (macOS arm64) with labels, tolerances by sha256 and the patch rule (NS-13-1); MG-1097 decision list
+     (NS-13-2); step W rebuild check (NS-13-3); command list (NS-13-4); custody (NS-13-5); Track C sentence
+     (NS-13-6); no independent-group reproduction and the package contents (NS-13-7); artifacts and licences
+     paragraph (NS-15-2). The replication and deviations bullets are unchanged.
+  7. Section 17: new paragraph listing the open owner or PM rows (O12 with NS-10-3, NS-15-3, NS-15-4, O07, O08, C01,
+     C15). The "Still open" lists are unchanged.
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 

@@ -1,11 +1,19 @@
 # 400 USD study: the exploratory design on research-written dev briefs
 
-Date: 2026-12-09 (EST), rev b. Author: research lead. Status: design for the owner, through the PM. It registers
+Date: 2026-12-09 (EST), rev c. Author: research lead. Status: design for the owner, through the PM. It registers
 nothing, allocates no MG id, spends nothing and edits no sealed file. No run output, RC1 figure or study outcome was
 read. out/, the holdout, its backup and MidiGenesis-out were not opened or searched. Nobody handles the holdout prompts.
 
 Rev b answers the red team [study400-exploratory-design-redteam.md](study400-exploratory-design-redteam.md) (1
 blocker, 9 majors, 14 minors). The disposition table is section 14. "Rev a" means this file at 2a87ec376.
+
+Rev c folds in the new-study proposals adopted as research rulings on 2026-12-09:
+[rev10-fidelity-and-oracles.md](rev10-fidelity-and-oracles.md) section 6.5 (NS-10-1, NS-10-4 to NS-10-9),
+[rev13-status-2026-12-09.md](rev13-status-2026-12-09.md) section 4.3 (NS-13-1 to NS-13-7) and
+[rev15-artifact-manifest.md](rev15-artifact-manifest.md) section N5 (NS-15-1, NS-15-2, NS-15-5). It also fixes four
+errors in the section 12.1 paper text found by [rev17-tonight-recheck.md](rev17-tonight-recheck.md) (W1-W5).
+Engineering items stay proposals. NS-10-3 (O12), NS-15-3 and NS-15-4 stay open owner or PM rows (section 10).
+"Rev b" means this file at 6f54dedb2.
 
 **Owner decision**, relayed verbatim by the PM on 2026-12-09: "Exploratory, dev briefs". The withheld-brief design
 is dropped. Option (a) (generated briefs) is not chosen. The seed answer "drand, Bitcoin fallback (Rec.)" and the
@@ -121,6 +129,24 @@ reported as a sensitivity view, with its n. The no-output rule, the other sensit
 for S, "refused S keeps the base") and the per-scope-kind tables stay as in REV-14. A later confirmatory study sets
 its own family and alpha. These estimates may inform its size. They are never pooled with it.
 
+**Fidelity failures (rev c, NS-10-6; restores rev10 section 3.3).** A fidelity failure stays in every analysis set.
+The per-protocol view drops it. A fidelity failure rate above 5% in any arm is named in the summary, with the arm,
+the count and the failure codes.
+
+**Blind analysis (rev c, NS-10-7).** Arm labels are coded in the analysis files until the analysis script and its
+sha256 are committed. The engineering lead holds the code key (the same holder as the listening key, section 11).
+The analysis-script commit is dated before the key is revealed. Applies from the first main-block output.
+
+**Within-arm null (rev c, NS-10-8).** On the 30 replicate briefs (section 3.3), S vs S' and W vs W' are reported
+with the headline method (Newcombe share difference), beside H2 and H3. Label: "within-arm noise, same arm sampled
+twice". It adds no paid cell (0 USD beyond the replicate block). At n = 30 the interval is wide. It is a scale for
+H2 and H3, never a test of them.
+
+**F1 determinism control (rev c, NS-10-9).** B' is B rerun at the same seed, 0 USD. Every B' output must equal B
+byte for byte (discordance exactly 0). Any difference is a finding, reported beside F1. The context control C-x
+(C given another brief's declared context) is a proposal only (section 8.1 item 5); it is not part of this design
+until engineering and research accept it.
+
 ### 1.3 Expected precision at the planned n (not power)
 
 Assumptions: the POWER model exactly (N_base 200-800, N_scope 8-64, the "same" failure mix, low / central / high
@@ -178,6 +204,9 @@ why a precise statement about the size of a difference matters more here than a 
 - **Research writes every brief**: the nine A5 briefs, the 10 paid-pilot briefs and the main list. Research here is
   the project's research session, an AI agent session (Claude Code) that also wrote the request templates T_S, T_W
   and the S-nolock clause, and the kit. No volunteer, custodian or outside author writes or holds a brief.
+- **Originality attestation (rev c, NS-15-1).** Each brief's KIT A15 field states AI-session authorship, not
+  hand authorship (r14-brief-authoring.md A15 and checklist item 1, changed 2026-12-09). No brief claims "without AI
+  tools".
 - **Same model family.** The model under test is also a Claude model (REV-14 section 3, newest Opus). Briefs written
   by one model family and answered by the same family may share wording habits. The direction of any effect on S, W
   or S-nolock is unknown. The paper states this.
@@ -249,6 +278,10 @@ why a precise statement about the size of a difference matters more here than a 
 
 - **Order seed** = sha256("mg.study400.order/1" || main-list sha256). It drives the within-brief arm order, the
   replicate subset and the list order. No public random value is used.
+- **Seed checker (rev c, NS-10-5).** The MG-1043/MG-1044 seed checker (`seed_mismatch`) derives the expected arm
+  order from this order seed. The protocol's "public random beacon value or dice" wording (REV-14 section 8) is
+  struck in REV-14 rev g with a dated note. Acceptance: the recorded order equals the order precomputed from the
+  frozen list hash; a planted swap fails `seed_mismatch`.
 - **List order.** Within each scope kind, briefs are sorted by sha256(order seed || brief sha256). The block takes,
   for the split in force, the first included briefs of each kind in that order, interleaved kind by kind. So research
   does not place briefs by hand.
@@ -278,6 +311,7 @@ why a precise statement about the size of a difference matters more here than a 
 | S-nolock | F2 (H3) | yes | T3 and T4 are met (sealed definitions); never dropped by cost |
 | D | F1 secondary | yes | T6 is met, D's pilot failure share is at most 0.20, at least 10 charged D pilot cells, and the priority rule below |
 | B, C | F1 | no | always |
+| B' (rev c, NS-10-9) | F1 determinism control | no | always, beside B |
 | R0, E0, Q-S, Q-W | controls, strata | no | as REV-14 |
 
 Why T3 and T4 still gate S-nolock: without lock refusals in S (T4), S and S-nolock send the same bytes and differ only
@@ -635,10 +669,41 @@ Rev a said the Round 8 hand-off "needs no change beyond the MG-1109 hash check".
      qualified release". Under this design T5 is unknown. Proposed wording: "MG-1109 recorded pass on the qualified
      release is a block condition of the owner's exploratory choice (design section 7.5, kept from T5 input (b)),
      with the allocated id named in the decision record."
+   - (c) Template check (rev c, NS-10-4, research ruling; engineering proposal). Before each send, the sha256 of the
+     T_S, T_W and S-nolock template text used to build the request equals the hash in the list-freeze commit
+     (section 2.4). A mismatch refuses the send (`template_mismatch`). About 1 h, inside MG-1109. Acceptance: a
+     planted changed template is refused before dispatch; the normal path passes. Needed by: the paid pilot.
 3. **Inclusion script (new READY row).** Owner: engineering, inside the kit verify step (MG-1045), if engineering
    confirms at specify; otherwise research, as a research tool. Acceptance: rules 1-4 at each brief's seed, offline,
    with a per-brief log, and the same result on two runs. Needed by: the list freeze (before A5 if ready), and again
    at P07.
+
+Added in rev c (research rulings of 2026-12-09; each engineering part stays a proposal to engineering through the PM;
+R8A, the Round 8 plan and its files are not edited):
+4. **Stats oracle methods (NS-10-1; MG-1047 or a new id).** Name the methods of section 1.2 for `mg_oracle_stats`
+   and the product side in `mg_evidence`: Newcombe hybrid score interval for paired proportions (Newcombe 1998,
+   method 10, no continuity correction); BCa bootstrap, index-based, with the fixed percentile fallback when fewer
+   than 20 paired differences are non-zero; Hodges-Lehmann shift with the Wilcoxon-inverted interval from
+   normal-approximation ranks, zeros kept; Wilcoxon with zeros dropped and with Pratt's zero handling. Today
+   `mg_oracle_stats` has exact Wilcoxon, rank-biserial r and Holm only, and MG-1047 adds McNemar. Effort about 4 h
+   engineering, 2 h research (hand values). Acceptance: hand-computed goldens for each method, including an all-ties
+   case, cases with exactly 19 and 20 non-zero differences (the fallback edge) and a Hodges-Lehmann [0, 0] case; both
+   sides agree; a planted wrong value is caught. Needed by: P06.
+5. **Seed checker (NS-10-5; MG-1043/MG-1044).** The checker uses the order seed of section 2.5. About 1 h.
+   Acceptance as in section 2.5. Needed by: the paid pilot.
+6. **Context control C-x (NS-10-9 (b); proposal only).** C given the declared context of another brief, deranged by
+   the order seed, reported beside C vs B. Needs an S9-5 mechanism row (M7 with `context_sha256` equal to another
+   brief's declared hash), an MG-1044 rule and an MG-1103 generator change, with a planted pass and fail record.
+   About 2 h research, 2 h engineering. Not adopted until engineering accepts it; until then the paper states that a
+   C advantage cannot be tied to the brief's own context.
+7. **Reproduction (NS-13-2, NS-13-3).** MG-1097's acceptance (READY C12) names the decision list of
+   rev13-status-2026-12-09.md section 4.2 (signs, interval excludes 0, fallback applies, T1-T6, T1e, n and arms), not
+   Holm rejections; the second host is the macOS A-ind host unless a second Windows host exists. If MG-1012 (READY
+   C11) passes on the qualified release, step W adds a second clean build of the release SHA in another folder, with
+   a byte-equal release manifest; if not, the report says "binary identity rests on the stored release folder".
+8. **Output paths (NS-15-5).** The operator adopts the path pattern of rev15-artifact-manifest.md section N3
+   (`MidiGenesis-out/study400/<stage>/...`), or records a different one once in the protocol, before the first study
+   output.
 
 ### 8.2 Readiness tracker changes (proposals; READY is not edited here)
 
@@ -649,6 +714,9 @@ Rev a said the Round 8 hand-off "needs no change beyond the MG-1109 hash check".
 - R14 (custodian hand-off) closed as not needed; R15 continues (its section 6 loses the custodian roles); R16 not
   needed unless a THEME is used; O03 and O10 moot; O18 decided.
 - New rows: the list freeze, the inclusion script (section 8.1 item 3), the P07 re-check and amendment 005.
+- Rev c (applied in READY rev e): rows for section 8.1 items 2 (c) and 4-8; the KIT A15 attestation (NS-15-1); the
+  study command list (NS-13-4); open rows for NS-10-3 (O12), NS-15-3 (terms review) and NS-15-4 (consent default,
+  O07).
 
 ## 9. Order of events
 
@@ -663,7 +731,10 @@ Rev a said the Round 8 hand-off "needs no change beyond the MG-1109 hash check".
    arms and n the design's arithmetic gives, the default X, the ceiling, and the included counts. The owner accepts
    that block, names a smaller figure, or names none (route (ii)).
 8. Main block in blocks of 10, under section 5.4 and section 6.
-9. Analysis as section 1. Tracks A and B as REV-14 section 15.
+9. Analysis as section 1, blind until the analysis script is committed. Reproduction as REV-14 section 15 (rev g):
+   step W (same host, Windows), the Linux step, then A-ind (independent macOS host, same project team), all at
+   0 USD, after the main block and before the study report (NS-13-1). Rev b text: "Tracks A and B as REV-14 section
+   15."
 
 ## 10. Owner time
 
@@ -671,6 +742,12 @@ Rev a said the Round 8 hand-off "needs no change beyond the MG-1109 hash check".
 - At the decision moment: about 15 minutes to read one record and give one choice.
 - Listening, if kept: about 1-2 h if the owner rates up to 40 items.
 - Still open from REV-14 and not new here: O06 (model and effort), O07, O08, O09, O12, O16 and O17.
+- Open owner or PM rows named by the rev c sources (not decided by research): O12, with research's NS-10-3 proposal
+  (the acceptance rule reads the sign of each estimate, whether each 95% interval excludes 0 and whether the mean-E
+  fallback applies; oracle values primary, product values beside them); NS-15-3, the Anthropic terms version per
+  study key and an LM Studio terms review before the paid pilot (PM with the owner); NS-15-4, whether per-rater coded
+  choices may be published (default: aggregates only; owner, with O07); O08 registration venue; C01 strong or weaker
+  R2 key case; C15 anonymisation of the owner's handle.
 
 ## 11. Owner questions (two)
 
@@ -716,8 +793,8 @@ keep. It never changes the measured results. Someone who does not rate must hold
 **Status paragraph (MS:12-13).** Replace "That study is staged: a paid pilot of up to 28 USD, then outcome-blind
 funding triggers decide whether its paid family runs." with:
 
-> It is planned as a pre-specified exploratory study on test briefs written by the project's research session (an AI
-> agent), not on a withheld set, so it will make no confirmatory claim. A paid pilot of up to 28 USD comes first; any
+> It is planned as a pre-specified exploratory study on development briefs written by the project's research session
+> (an AI agent), not on a withheld set, so it will make no confirmatory claim. A paid pilot of up to 28 USD comes first; any
 > further paid spending is a separate, dated owner decision on fixed arithmetic.
 
 **Section 10.3, design paragraph.** Replace the text from "The owner approved a staged plan with two families on one
@@ -727,10 +804,10 @@ sealed set of fresh briefs." (MS:1166-1167) to "F1 keeps its full brief count in
 > pre-specified exploratory study on development briefs (2026-12-09). There is no withheld set. Every brief is
 > written by the project's research session, an AI agent session (Claude Code) that also wrote the request templates.
 > That agent is of the same model family as the model under test, so briefs and answers may share wording habits; the
-> direction of any effect is unknown. The same session had read RC1's results and knew the planned Round 8 changes
-> when it wrote the briefs. The briefs were checked for overlap with RC1's tuning prompts, the product's prompt kit
-> and the request templates, but not with RC1's holdout prompts, which nobody handles before its runs of record allow
-> it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any case before
+> direction of any effect is unknown. The same session wrote this report and knows the planned Round 8 changes, and
+> will write the briefs knowing both; the direction of that bias is unknown. Before the freeze the briefs will be
+> checked for overlap with RC1's tuning prompts, the product's prompt kit and the request templates, but not with
+> RC1's holdout prompts, which nobody handles before its runs of record allow it. The session freezes the list by its sha256 before the free pilot A5 if the list is ready, and in any case before
 > it reads any A5 output and before the first paid pilot call; the report gives the freeze date against A5. The list
 > order comes from a hash of the frozen list. The author could compute that hash before freezing, so it could in
 > principle have reworded briefs to change the order or which briefs fall inside n; nothing prevents this. F1 (CS-11)
@@ -740,14 +817,16 @@ sealed set of fresh briefs." (MS:1166-1167) to "F1 keeps its full brief count in
 > locks (S-nolock), on the note edits needed to reach an acceptable export (E). Each contrast is reported as a paired
 > difference with a 95% interval, led by the difference in the share of acceptable exports; p values are descriptive,
 > with no multiplicity family. A paid planner arm D for F1 is held until A5. A paid pilot runs on 10 development
-> briefs, within 28 USD. The sealed funding rule then releases the paid family, because no withheld set exists; a
-> paid block runs only if the owner chooses it in the one decision record, on arithmetic fixed before A5, at 60 to
+> briefs, within 28 USD. The sealed funding rule then gives "Release": under it no paid family runs and its held
+> money is released, because no withheld set exists. A paid block runs only if the owner chooses it in the one decision record, on arithmetic fixed before A5, at 60 to
 > 150 briefs. Results will hold for this list of research-written briefs only.
 
 **Section 10.3, table.** CS-1 status (MS:1184): "Family F2 (paid), exploratory. Paired differences with 95% intervals,
 led by the acceptable-export share; runs only if the owner funds a block at the decision moment". CS-2 (MS:1185):
 "Family F2, exploratory (S vs S-nolock on E); run only if pilot triggers T3 and T4 hold". CS-11 (MS:1194): "Family F1
-(0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules".
+(0 USD), exploratory, endpoint chosen after A5; paid arm D held until A5 and added last, by fixed rules". CS-1
+question (rev c, rev17-tonight-recheck.md W5): drop "(H2, primary)" and "(H1, tested secondary)". The design has no
+primary test and no tested secondary.
 
 **Section 10.3, rejected designs (MS:1196-1202).** Replace "any confirmatory design under 60 briefs;" with "any design
 under 60 briefs;". Replace "and using any outcome of the study itself to decide whether to fund its paid family. The
@@ -867,3 +946,36 @@ the lock-refusal share T4; none is a contrast between arms). The paid block, if 
   fixed mean-E fallback. Main-block pause reads non-outcome failures only. Kind counts 69 / 69 / 58. Paper and CAND
   text completed. Hand-off and readiness proposals listed. Question 1 rewritten in plain words. New scratch scripts
   `revb_t1e.py` and `revb_stats.py` (hashes above).
+- 2026-12-09, rev c (research). Folds in the new-study proposals adopted as research rulings: NS-10-1 and NS-10-4 to
+  NS-10-9 (rev10-fidelity-and-oracles.md section 6.5), NS-13-1 to NS-13-7 (rev13-status-2026-12-09.md section 4.3),
+  NS-15-1, NS-15-2 and NS-15-5 (rev15-artifact-manifest.md section N5). Fixes the four section 12.1 errors of
+  rev17-tonight-recheck.md (coordinator's request). No hypothesis, method, arm funding, trigger, n, budget or
+  amendment 005 text changed. No run output read. Old values:
+  1. Header: "rev b". New: rev c, with a paragraph naming the folded proposals.
+  2. Section 1.2: new paragraphs "Fidelity failures" (NS-10-6; the 5% naming rule of rev10 3.3, absent in rev b),
+     "Blind analysis" (NS-10-7; absent in rev b), "Within-arm null" (NS-10-8; rev b had the replicate block but no
+     S vs S' or W vs W' row) and "F1 determinism control" (NS-10-9, B' only; C-x a proposal). Old: no such text.
+  3. Section 2.1: new bullet on the A15 attestation (NS-15-1). Old: none.
+  4. Section 2.5: new bullet, the seed checker uses the order seed (NS-10-5). Old: none.
+  5. Section 3.1 arms table: new row B' (0 USD). Old: no B' row.
+  6. Section 8.1: new item 2 (c), the template-hash pre-send check in MG-1109 (NS-10-4). New items 4-8: stats oracle
+     methods (NS-10-1), seed checker (NS-10-5), C-x as a proposal only (NS-10-9 (b)), MG-1097 decision list and the
+     step W rebuild check (NS-13-2, NS-13-3), output path pattern (NS-15-5). Old: items 1-3 only, and MG-1109 with
+     items (a) and (b) only.
+  7. Section 8.2: new bullet naming the rev c readiness rows. Old: none.
+  8. Section 9, step 9. Old: "Analysis as section 1. Tracks A and B as REV-14 section 15." New: blind analysis; step
+     W, Linux step, A-ind (NS-13-1).
+  9. Section 10: new bullet listing the open owner or PM rows (O12 with NS-10-3, NS-15-3, NS-15-4, O08, C01, C15).
+     Old: none.
+  10. Section 12.1 status paragraph (W1). Old: "on test briefs written by the project's research session". New: "on
+      development briefs written by ...".
+  11. Section 12.1 design paragraph (W2, W3). Old: "The same session had read RC1's results and knew the planned
+      Round 8 changes when it wrote the briefs. The briefs were checked for overlap with ...". New: "The same session
+      wrote this report and knows the planned Round 8 changes, and will write the briefs knowing both; the direction
+      of that bias is unknown. Before the freeze the briefs will be checked for overlap with ...".
+  12. Section 12.1 design paragraph (W4). Old: "The sealed funding rule then releases the paid family, because no
+      withheld set exists; a paid block runs only ...". New: "The sealed funding rule then gives "Release": under it
+      no paid family runs and its held money is released, because no withheld set exists. A paid block runs only
+      ...".
+  13. Section 12.1 table (W5). New instruction: drop "(H2, primary)" and "(H1, tested secondary)" from the CS-1
+      question. Old: no instruction for the CS-1 question.
