@@ -9,7 +9,7 @@
 
 ## Phase 2: Foundational (checks first)
 
-- [ ] T002 Write tests/governance/r8/test_families.cmake (check, reset refusing any DIR not named `test-temp`, 6-case self-test incl. crash containment) per contracts/checks.md
+- [x] T002 Write tests/governance/r8/test_families.cmake (check, reset refusing any DIR not named `test-temp`, 6-case self-test incl. crash containment) per contracts/checks.md
 - [ ] T003 Write tests/cmake/MidiGenesisParamTests.cmake (`mg_param_tests`, family list `<build>/test-families.tsv` written at include, per-case TEMP/TMP/TMPDIR `<build>/test-temp/<name>` then given ENVIRONMENT, FIXTURES_REQUIRED mg_test_temp, reset test registered once) and include it from tests/CMakeLists.txt after the runner helper
 - [ ] T004 Register governance.r8_test_families and governance.r8_test_families_selftest in tests/repo_check/batches/r8-g8.cmake
 
