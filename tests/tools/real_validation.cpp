@@ -5576,7 +5576,7 @@ namespace mgrv {
 // reads. The rows were derived from the commands' call graphs; test_real_validation_authz checks that the union of the
 // rows covers every name the source reads.
 const std::set<std::string>& commonOptionNames() {
-    static const std::set<std::string> k = {"allowance-usd", "authorization", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
+    static const std::set<std::string> k = {"allowance-usd", "authorization", "budget-profile", "cap", "consent", "dry-run", "experiment", "key-ring-ledger", "mock", "model", "now-utc",
                                             "out", "preflight", "provider", "require-authorization", "retry", "share", "songs-root", "spend-file",
                                             "variant", "vault-prefix"};
     return k;

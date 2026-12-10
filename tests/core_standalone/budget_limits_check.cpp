@@ -134,7 +134,7 @@ void crashCase() {
 
 // ---- MG-1079b ----------------------------------------------------------------------------------------------------
 const char* kGoodProfile = R"({"schema":"mg.budget_profile/1","profile_id":"study-400","combined_cap_usd":"400",)"
-                           R"("shares":{"study":{"cap_usd":"300","owner_only":false},"reserve":{"cap_usd":"100.5","owner_only":true}},)"
+                           R"("shares":{"study":{"cap_usd":"299.5","owner_only":false},"reserve":{"cap_usd":"100.5","owner_only":true}},)"
                            R"("end_utc":"2027-01-31T04:59:00Z","opening_balance_usd":"0","key_labels":["s1","s2"],)"
                            R"("ledger_name":"study-400-ledger.jsonl","album_bible_max_tokens":8192})";
 
