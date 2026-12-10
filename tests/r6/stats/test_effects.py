@@ -2,7 +2,8 @@
 
   python -I tests/r6/stats/test_effects.py [--evidence FILE]
 
-Checks: published values (effects_reference.json: Newcombe 1998 Table II, Shrout and Fleiss 1979 ICC(1,1)); every
+Checks: published values (effects_reference.json: Newcombe 1998 Table II, the paired Table III methods 8 and 10 with
+the MG-1129 exact goldens, Shrout and Fleiss 1979 ICC(1,1)); every
 other value against a hand computation written here independently of the package; the planted clustered table (8
 clusters x 10 identical cases) gives the wider clustered interval; one unit per cluster equals the case-level interval;
 eight fields on every row and the zero count beside every rank-biserial; edge cases; BCa labelled sensitivity only and
@@ -106,7 +107,20 @@ def published():
     t = ref["icc1"]
     r = keep(S.icc1(t["targets"], resamples=R))
     check(round(r["estimate"], 2) == t["icc"], f"Shrout-Fleiss ICC(1,1): {r['estimate']}")
-    notes["published"] = {"newcombe_cases": len(ref["newcombe_hybrid_score"]["cases"]), "icc1": r["estimate"]}
+    pr, fns, exact = ref["newcombe_paired"], {"m8": S.paired_risk_difference, "m10": S.paired_risk_difference_m10}, 0
+    for c in pr["table3"]:  # MG-1129: printed Table III limits of methods 8 and 10 (null = not used)
+        for m, f in fns.items():
+            got = [round(v, 4) + 0.0 for v in keep(f(*c["table"]))["interval"]]
+            ok = all(w is None or g == w for g, w in zip(got, c[m]))
+            check(ok, f"Newcombe Table III {m} {c['table']}: got {got}")
+    for c in pr["exact"]:  # the rulings-36 goldens to 1e-12 (60-digit values)
+        for m, f in fns.items():
+            got = keep(f(*c["table"], c["level"]))["interval"]
+            for g, w in zip(got, map(float, c[m])):
+                exact += 1
+                check(abs(g - w) <= 1e-12 * max(abs(w), 1e-3), f"Newcombe {m} golden {c['table']} {c['level']}: {got}")
+    notes["published"] = {"newcombe_cases": len(ref["newcombe_hybrid_score"]["cases"]), "icc1": r["estimate"],
+                          "newcombe_paired_table3": len(pr["table3"]), "newcombe_paired_exact_limits": exact}
 
 
 def hand():
@@ -119,18 +133,24 @@ def hand():
     check(near(r["estimate"], h_median([a - b for a in x for b in y])), f"two-sample Hodges-Lehmann: {r}")
     r = keep(S.rank_biserial_row(d, resamples=R))
     check(near(r["estimate"], h_rank_biserial(d)) and r["zeros"] == 2, f"rank-biserial: {r}")
-    for a, b, c, dd in ((10, 8, 3, 20), (5, 0, 0, 5), (0, 4, 1, 7)):
-        r = keep(S.paired_risk_difference(a, b, c, dd))
+    # MG-1129: Newcombe 1998 paired method 8 (plain phi) and method 10 (numerator max(ad - bc - n/2, 0) when ad > bc);
+    # the last four tables give different phi, so a method 8/10 swap fails here.
+    for a, b, c, dd in ((10, 8, 3, 20), (5, 0, 0, 5), (0, 4, 1, 7), (20, 12, 2, 16), (35, 14, 0, 1), (1, 98, 0, 1),
+                        (27, 0, 0, 27)):
         n = a + b + c + dd
         p1, p2 = (a + b) / n, (a + c) / n
         l1, u1 = h_wilson(a + b, n)
         l2, u2 = h_wilson(a + c, n)
         den = (a + b) * (c + dd) * (a + c) * (b + dd)
-        phi = (a * dd - b * c) / math.sqrt(den) if den else 0.0
-        lo = p1 - p2 - math.sqrt(max(0, (p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2))
-        hi = p1 - p2 + math.sqrt(max(0, (u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2))
-        check(near(r["estimate"], p1 - p2) and near(r["interval"][0], max(-1, lo)) and
-              near(r["interval"][1], min(1, hi)), f"paired Newcombe {(a, b, c, dd)}: {r}")
+        top = a * dd - b * c
+        top10 = max(top - n / 2, 0) if top > 0 else top
+        for f, num in ((S.paired_risk_difference, top), (S.paired_risk_difference_m10, top10)):
+            r = keep(f(a, b, c, dd))
+            phi = num / math.sqrt(den) if den else 0.0
+            lo = p1 - p2 - math.sqrt(max(0, (p1 - l1) ** 2 - 2 * phi * (p1 - l1) * (u2 - p2) + (u2 - p2) ** 2))
+            hi = p1 - p2 + math.sqrt(max(0, (u1 - p1) ** 2 - 2 * phi * (u1 - p1) * (p2 - l2) + (p2 - l2) ** 2))
+            check(near(r["estimate"], p1 - p2) and near(r["phi"], phi) and near(r["interval"][0], max(-1, lo)) and
+                  near(r["interval"][1], min(1, hi)), f"paired Newcombe {f.__name__} {(a, b, c, dd)}: {r}")
     for k, n in ((3, 14), (10, 14), (81, 263)):
         lo, hi = S.clopper_pearson(k, n)
         check(abs(h_tail_ge(k, n, lo) - 0.025) < 1e-9 and abs(1 - h_tail_ge(k + 1, n, hi) - 0.025) < 1e-9,
