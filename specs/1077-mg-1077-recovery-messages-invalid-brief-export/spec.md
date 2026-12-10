@@ -13,6 +13,25 @@ failure; recover. Expect cause/action clear, project intact. Negative: no hidden
 Predecessors MG-1041 (bundle staging, replace consent, repeat export) and MG-1076. Later-id ordering MG-1091 is kept out
 of the dependency line (its text may refine wording later; this feature owns the catalogue).
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: Which wizard refusals are in scope? → A: The quick-start wizard's person-facing brief and title refusals
+  (`composer.brief.empty`, `composer.brief.limit`, `composer.brief.artist_reference`, `composer.quickstart.title`,
+  `composer.quickstart.limit`) are added to the catalogue; internal codes (json, schema, stored, save, state, unknown)
+  use the generic sentences.
+- Q: Where is the message shown? → A: In each route's existing status line (Compose page state, wizard status, export
+  assistant status, status bar for File export actions) as "<cause> <action>"; no new modal dialog is added.
+- Q: Where does the full detail (internal code, full path) go? → A: Into the status line's tooltip and accessible
+  description and the application log (MG-535 pattern), never into the visible sentences.
+- Q: How is "no partial output" decided? → A: The destination folder's listing (names and sizes) is identical before
+  and after the failed export, and no staging folder of the writer remains beside it.
+- Q: How is "exactly one attempt" observed? → A: Each export route goes through one counted entry point per command;
+  the test reads the count, and a failure never schedules another call (no timer, no retry loop).
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are people whose song brief is refused or whose export fails, and who need to know what went wrong, that
@@ -99,16 +118,19 @@ sentence, no internal code text in the sentences, and the generic fallback for a
 - **FR-001**: A single recovery catalogue MUST map each brief refusal code (`shell.simple.empty_brief`,
   `prompt_too_long`, `genre`, `tempo`, `length`, `key`, `plan`) and each export failure code (`production.no_parent`,
   `production.empty`, `production.exists`, `production.io`, `production.clip_range`, `bundle.no_parent`,
-  `bundle.unsafe_name`, `bundle.exists`, `bundle.io`, `bundle.swap`, `bundle.cancelled`) to one cause sentence and one
-  action sentence; unknown codes MUST get generic sentences.
+  `bundle.unsafe_name`, `bundle.exists`, `bundle.io`, `bundle.swap`, `bundle.cancelled`) and each person-facing wizard
+  refusal (`composer.brief.empty`, `composer.brief.limit`, `composer.brief.artist_reference`,
+  `composer.quickstart.title`, `composer.quickstart.limit`) to one cause sentence and one action sentence; unknown and
+  internal codes MUST get generic sentences.
 - **FR-002**: The Compose page, the quick-start wizard, the File export actions, the Compose page Export MIDI and the
   export assistant MUST show the catalogue's cause and action for a refusal or failure, keep what the person typed or
   chose, and move focus to the field to fix (brief) or keep it on the command (export).
 - **FR-003**: A brief refusal or an export failure MUST leave the song content and revision unchanged.
-- **FR-004**: A failed export MUST leave no partial output at the destination and no staging folder; it MUST be
-  attempted exactly once per command and never retried, resent or sent elsewhere automatically.
-- **FR-005**: Messages MUST show no internal codes and no full paths (folder or file names only); the full detail MUST
-  go to the existing log.
+- **FR-004**: A failed export MUST leave the destination folder's listing (names and sizes) unchanged and no staging
+  folder; it MUST be attempted exactly once per command (one counted entry point per route) and never retried, resent or sent elsewhere automatically.
+- **FR-005**: Messages MUST appear in the route's existing status line as "<cause> <action>", show no internal codes and
+  no full paths (folder or file names only); the full detail MUST go to the status line's tooltip and accessible
+  description and the application log.
 - **FR-006**: An automated fault test MUST cover each brief code and the four export fault kinds (missing folder,
   existing destination, injected write failure, read-only folder) through each export route and record the outcome per
   case (message, song unchanged, no partial output, attempts = 1).
