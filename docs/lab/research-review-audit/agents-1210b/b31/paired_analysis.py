@@ -182,13 +182,15 @@ def div(a, b):
     return None if a is None or not b else a / b
 
 
-def usd_per_accepted(stats_list):
-    """Billed USD (G5) when every line has it, else cells.jsonl usd (labelled). None when no accepted cell."""
-    all_billed = all(s["billed_usd"] is not None for s in stats_list)
-    usd = sum(s["billed_usd"] if all_billed else s["cells_usd"] for s in stats_list)
+def usd_per_accepted(stats_list, field="billed_usd"):
+    """USD per accepted cell. billed_usd (--billed) is the G5 source; cells_usd is only a labelled sensitivity.
+    per_accepted is None (not estimable) when a billed value is missing or no cell was accepted."""
     ok = sum(s["ok"] for s in stats_list)
-    return {"usd": usd, "ok": ok, "per_accepted": usd / ok if ok else None,
-            "source": "billed (G5)" if all_billed else "cells.jsonl usd (cross-check only, not G5)"}
+    vals = [s[field] for s in stats_list]
+    usd = None if not vals or any(v is None for v in vals) else sum(vals)
+    note = ("billed USD not given" if usd is None else "0 accepted cells" if not ok else None)
+    return {"usd": usd, "ok": ok, "per_accepted": None if note else usd / ok, "note": note,
+            "source": "billed (G5)" if field == "billed_usd" else "cells.jsonl usd (sensitivity, not G5)"}
 
 
 # ---------- T1b ----------
@@ -212,26 +214,38 @@ def analyse_t1b(lines, billed, booked):
     run12 = sum(s["reached"] for s in m12)
     ll12 = sum(s["loop_limit"] for s in m12)
     thr = 3 if run12 >= 60 else int(0.05 * run12)  # T1b-1: rounds down
-    rule_a = ll12 <= thr
+    rule_a = None if run12 == 0 else ll12 <= thr  # rulings 45: no @12 cell reached the model -> not estimable
     ci = medium["primary_m10"]
     rule_b = ci is not None and ci["estimate"] >= 0 and ci["lower"] > -0.05
     c12, c6 = usd_per_accepted(m12), usd_per_accepted(m6)
     ratio = div(c12["per_accepted"], c6["per_accepted"])
     rule_c = ratio is not None and ratio <= 1.25
+    c_note = None if ratio is not None else "not estimable: @12 %s; @6 %s" % (c12["note"] or "ok", c6["note"] or "ok")
+    s12, s6 = usd_per_accepted(m12, "cells_usd"), usd_per_accepted(m6, "cells_usd")
+    sens = {"at_12": s12, "at_6": s6, "ratio": div(s12["per_accepted"], s6["per_accepted"])}
     pairs_cost = complete_pair_cost(lines, medium)
 
     hi = high["primary_m10"]
     extra = []
-    if not rule_a:
+    if rule_a is None:
+        verdict = "not estimable at 12"
+        extra.append("no @12 medium cell reached the model (%d @12 medium records; lines run: %s)" % (
+            sum(s["cells"] for s in m12), ", ".join(n for n in ("L2", "L3") if n in stats) or "none"))
+    elif not rule_a:
         verdict = "12 still binding"
+    elif "billed USD not given" in (c12["note"], c6["note"]):  # rulings 45 addendum
+        verdict = "not estimable at 12: billed USD not given"
+        extra.append("(c) " + c_note)
     elif rule_b and rule_c:
         verdict = "12 supports a default change"
         if hi is not None and hi["estimate"] < 0:
             extra.append("not supported at high effort; the default stays 6")
     else:
         verdict = "no gain per USD shown at 12"
-        if rule_b and not rule_c:
+        if rule_b and not rule_c and ratio is not None:
             extra.append("12 not cost-effective; 9 untested")
+        if c_note:
+            extra.append("(c) " + c_note)
     codes = {}
     for n, (effort, _s, it) in T1B_LINES.items():
         if n in lines:
@@ -244,7 +258,7 @@ def analyse_t1b(lines, billed, booked):
             "rules": {"a": {"loop_limit_12": ll12, "run_12": run12, "threshold": thr, "holds": rule_a},
                       "b": {"estimate": ci and ci["estimate"], "lower": ci and ci["lower"], "holds": rule_b},
                       "c": {"at_12": c12, "at_6": c6, "ratio": ratio, "holds": rule_c,
-                            "note": None if ratio is not None else "not estimable", "complete_pairs": pairs_cost}},
+                            "note": c_note, "sensitivity_cells_usd": sens, "complete_pairs": pairs_cost}},
             "verdict": verdict, "verdict_extra": extra,
             "high_estimate_below_0": None if hi is None else hi["estimate"] < 0}
 
@@ -284,6 +298,7 @@ def analyse_rr1(lines, t1_lines, billed, booked):
     arms = {arm: line_stats("RR-1", fin, sup, billed, booked, arm) for arm in (TOOLS, DIRECT)}
     for arm in arms:
         arms[arm]["usd_per_accepted"] = usd_per_accepted([arms[arm]])
+        arms[arm]["usd_per_accepted_sensitivity"] = usd_per_accepted([arms[arm]], "cells_usd")
         arms[arm]["failure_codes"] = failure_codes(r for k, r in fin.items() if k[1] == arm)
     t, d = arms[TOOLS]["usd_per_accepted"]["per_accepted"], arms[DIRECT]["usd_per_accepted"]["per_accepted"]
     return {"study": "RR-1", "level": LEVEL, "pairs": res, "verdict": verdict, "out_of_protocol": checks,
@@ -294,7 +309,10 @@ def analyse_rr1(lines, t1_lines, billed, booked):
                        "m8": paired_interval(*pooled, level=LEVEL, method=8), "note": "descriptive only; no verdict"},
             "t1_rules_descriptive": {"loop_limit_tools": arms[TOOLS]["loop_limit"], "tools_cells": arms[TOOLS]["cells"],
                                      "estimate": ci and ci["estimate"], "lower": ci and ci["lower"],
-                                     "cost_ratio_tools_over_direct": div(t, d)}}
+                                     "cost_ratio_tools_over_direct": div(t, d),
+                                     "cost_ratio_sensitivity_cells_usd": div(
+                                         arms[TOOLS]["usd_per_accepted_sensitivity"]["per_accepted"],
+                                         arms[DIRECT]["usd_per_accepted_sensitivity"]["per_accepted"])}}
 
 
 # ---------- output ----------
@@ -348,11 +366,15 @@ def md_t1b(r):
     a, b, c = r["rules"]["a"], r["rules"]["b"], r["rules"]["c"]
     yn = lambda x: "holds" if x else "fails"  # noqa: E731
     L += ["", "## T1b-T5. Decision rules (medium)", "", "| Rule | Threshold | Value | Holds? |", "|---|---|---|---|",
-          "| (a) loop_limit @12 | <= %d of %d run | %d | %s |" % (a["threshold"], a["run_12"], a["loop_limit_12"], yn(a["holds"])),
+          "| (a) loop_limit @12 | <= %d of %d run | %d | %s |" % (a["threshold"], a["run_12"], a["loop_limit_12"],
+                                                                "not estimable" if a["holds"] is None else yn(a["holds"])),
           "| (b) estimate, lower bound | >= 0, > -0.05 | %s, %s | %s |" % (f6(b["estimate"]), f6(b["lower"]), yn(b["holds"])),
           "| (c) USD/accepted 12 / 6 | <= 1.25 | %s / %s = %s (%s) | %s |" % (
               f6(c["at_12"]["per_accepted"]), f6(c["at_6"]["per_accepted"]),
-              f6(c["ratio"]) if c["ratio"] is not None else "not estimable", c["at_12"]["source"], yn(c["holds"])),
+              f6(c["ratio"]) if c["ratio"] is not None else c["note"], c["at_12"]["source"], yn(c["holds"])),
+          "| (c) sensitivity, cells.jsonl usd (not G5) | | %s / %s = %s | |" % (
+              f6(c["sensitivity_cells_usd"]["at_12"]["per_accepted"]), f6(c["sensitivity_cells_usd"]["at_6"]["per_accepted"]),
+              f6(c["sensitivity_cells_usd"]["ratio"])),
           "| (c) complete pairs only (beside) | | %s / %s = %s (cells.jsonl usd) | |" % (
               f6(c["complete_pairs"]["12"]["per_accepted"]), f6(c["complete_pairs"]["6"]["per_accepted"]),
               f6(c["complete_pairs"]["ratio"])),
@@ -388,19 +410,20 @@ def md_rr1(r):
         L.append("| %s | %d | %d | %d | %s | %s | %s | %s |" % (label, sum(tab), tab[0] + tab[1], tab[0] + tab[2],
                                                                f6(m10 and m10["estimate"]), iv(m10), iv(m8), note))
     L += ["", "## RR-T3. Per arm", "",
-          "| Arm | Cells | Accepted | refused (excl.) | cap (excl.) | billing reruns | USD | USD source | USD per accepted | Requests | Repairs | Tool calls | loop_limit | Failure codes |",
+          "| Arm | Cells | Accepted | refused (excl.) | cap (excl.) | billing reruns | Billed USD (G5) | USD per accepted (G5) | cells.jsonl usd per accepted (sensitivity, not G5) | Requests | Repairs | Tool calls | loop_limit | Failure codes |",
           "|" + "---|" * 14]
     for arm, s in a.items():
-        u = s["usd_per_accepted"]
+        u, v = s["usd_per_accepted"], s["usd_per_accepted_sensitivity"]
         L.append("| %s | %d | %d | %d | %d | %d | %s | %s | %s | %d | %d | %d | %d | %s |" % (
-            arm, s["cells"], s["ok"], s["refused"], s["cap"], s["billing_reruns"], f6(u["usd"]), u["source"],
-            f6(u["per_accepted"]), s["requests"], s["repairs"], s["tool_calls"], s["loop_limit"],
+            arm, s["cells"], s["ok"], s["refused"], s["cap"], s["billing_reruns"], f6(u["usd"]),
+            f6(u["per_accepted"]) if u["note"] is None else "not estimable: " + u["note"], f6(v["per_accepted"]), s["requests"], s["repairs"], s["tool_calls"], s["loop_limit"],
             ", ".join("%s %d" % kv for kv in s["failure_codes"].items()) or "none"))
     d = r["t1_rules_descriptive"]
     L += ["", "Line billed USD (G5): %s; booked: %s." % (f6(r["line_billed_usd"]), f6(r["line_booked_usd"])), "",
           "T1's rules (a)-(c), values only (no verdict words, b4 RR-b): loop_limit %d of %d tools cells; estimate %s, "
-          "lower bound %s; tools/direct USD per accepted %s." % (d["loop_limit_tools"], d["tools_cells"], f6(d["estimate"]),
-                                                             f6(d["lower"]), f6(d["cost_ratio_tools_over_direct"])),
+          "lower bound %s; tools/direct USD per accepted %s (G5), %s (cells.jsonl usd, sensitivity, not G5)." % (
+              d["loop_limit_tools"], d["tools_cells"], f6(d["estimate"]), f6(d["lower"]),
+              f6(d["cost_ratio_tools_over_direct"]), f6(d["cost_ratio_sensitivity_cells_usd"])),
           "", "## Checks", "", "Out-of-protocol records dropped: %d" % len(r["out_of_protocol"])]
     L += ["- %s" % x for x in r["out_of_protocol"]]
     L += ["", "Superseded attempts (G2): %d" % len(r["superseded"])]

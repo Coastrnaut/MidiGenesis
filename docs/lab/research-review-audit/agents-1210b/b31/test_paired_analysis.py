@@ -143,9 +143,35 @@ class T1b(unittest.TestCase):
         self.assertEqual(res["verdict_extra"], ["12 not cost-effective; 9 untested"])
         self.assertIn("12 not cost-effective; 9 untested", md)
 
-    def test_no_billed_falls_back_to_cells_usd(self):
-        res, _, _ = run("t1b", t1b_files(self.root))
-        self.assertIn("not G5", res["rules"]["c"]["at_12"]["source"])
+    def test_no_billed_cost_not_estimable(self):
+        # rulings 45: --billed is the G5 source; cells.jsonl usd is only a labelled sensitivity
+        res, md, _ = run("t1b", t1b_files(self.root))
+        c = res["rules"]["c"]
+        self.assertIsNone(c["ratio"])
+        self.assertFalse(c["holds"])
+        self.assertEqual(c["at_12"]["note"], "billed USD not given")
+        self.assertAlmostEqual(c["sensitivity_cells_usd"]["ratio"], (0.3 * 53 / 35) / (0.3 * 60 / 29), places=12)
+        self.assertEqual(res["verdict"], "not estimable at 12: billed USD not given")  # rulings 45 addendum
+        self.assertNotIn("12 not cost-effective; 9 untested", res["verdict_extra"])
+        partial = ["--billed", "L1=5", "--billed", "L4=5", "--billed", "L2=6"]  # L3 missing
+        res, _, _ = run("t1b", t1b_files(self.root), partial)
+        self.assertEqual(res["verdict"], "not estimable at 12: billed USD not given")
+        self.assertIn("sensitivity, cells.jsonl usd (not G5)", md)
+
+    def test_no_12_cell_reached_model(self):
+        # rulings 45: no @12 medium cell reached the model -> "not estimable at 12", not a vacuous pass of (a)
+        specs = [s for s in t1b_files(self.root) if s.split("=")[0] in ("L1", "L4")]
+        res, md, _ = run("t1b", specs, BILLED)
+        self.assertIsNone(res["rules"]["a"]["holds"])
+        self.assertEqual(res["verdict"], "not estimable at 12")
+        self.assertIn("no @12 medium cell reached the model (0 @12 medium records; lines run: none)", res["verdict_extra"][0])
+        l2 = write(os.path.join(self.root, "L2z", "cells.jsonl"),
+                   [cell("claude-tools", "P%03d" % (j + 1), 4, "refused") for j in range(30)])
+        res, md, _ = run("t1b", specs + ["L2=" + l2], BILLED)
+        self.assertEqual(res["rules"]["a"]["run_12"], 0)
+        self.assertEqual(res["verdict"], "not estimable at 12")
+        self.assertIn("30 @12 medium records; lines run: L2", res["verdict_extra"][0])
+        self.assertIn("| (a) loop_limit @12 | <= 0 of 0 run | 0 | not estimable |", md)
 
     def test_high_replicate_negative(self):
         high = [("ok", "ok")] * 10 + [("fail", "ok")] * 10 + [("fail", "fail")] * 10

@@ -8,9 +8,9 @@ Outcome-blind: no MidiGenesis-out file was opened. The tests use synthetic cells
 | File | sha256 | What |
 |---|---|---|
 | newcombe.py | 9088cc4bb92339cfbdc5761a4355dd48032c15a71efbe65f7ad04953bba17c25 | Newcombe 1998 method 10 (true, continuity-corrected phi) and method 8 (plain phi) |
-| paired_analysis.py | c947d4d164935b9706abc57602dc0df97911188a84ab4087c086ad8e7dbe5259 | reads cells.jsonl, G2 dedupe, G3/G4 classes, paired 2x2, intervals, frozen rules, b4 shells as markdown + JSON |
+| paired_analysis.py | 95e57cafe52f4047a60b1eb1ad93dbfabc8171d1ac091e6312b847c2bef801a3 | reads cells.jsonl, G2 dedupe, G3/G4 classes, paired 2x2, intervals, frozen rules, b4 shells as markdown + JSON |
 | test_newcombe.py | 2eeb4700c3075eb8bba4007742f8e58ebb2f7f4bea1e65412ab956526eff77bc | section 36 goldens and Table III cross-check |
-| test_paired_analysis.py | 5878f9e13456bbfb5a7bdaf02e7f67a17f61b02e9a768e1a78386e96ada0eda8 | planted synthetic runs |
+| test_paired_analysis.py | 9c72c9f40f7e556742629de5c8776d9ea3318d2f74a8cae501321f494881c50f | planted synthetic runs |
 
 Python standard library only. Run everything with `python -I -B` (no bytecode cache written next to the files).
 
@@ -27,9 +27,11 @@ python -I -B paired_analysis.py rr1 --line RR-1=<OS>/RR-1 [--t1-line T1=<T1-s2> 
 - `--line NAME=PATH`: PATH is a line folder (its cells.jsonl is read) or a cells.jsonl. A name may repeat; the files are
   read in the order given. A T1b line that is not given counts as not run (cut study). Line settings (effort, seed,
   limit) come from t1b-protocol.md section 3.
-- `--billed`: billed USD from the wire log or result.json `wire_log_totals.charged_usd` (G5). Without it for every line,
-  rule (c) falls back to cells.jsonl `usd` and the output says "cross-check only, not G5" (rulings 20.2: that field is
-  cumulative across resumed lines).
+- `--billed`: billed USD from the wire log or result.json `wire_log_totals.charged_usd`. This is the only G5 cost
+  source (rulings 45). If a medium line has no `--billed` value, rule (c) is "not estimable: billed USD not given",
+  fails, and the verdict is "not estimable at 12: billed USD not given" (rulings 45 addendum). The cells.jsonl `usd` ratio is always shown beside it, as a sensitivity row labelled "not G5" (rulings 20.2:
+  that field is cumulative across resumed lines). The same applies to RR-1's per-arm cost
+  (`--billed RR-1:<arm>=USD`).
 - rr1 without `--t1-line` uses T1's published table (34, 20, 1, 5) from t1-report.md for the T1 row and the pooled row.
 
 ## What the script does (rules applied)
@@ -49,9 +51,12 @@ python -I -B paired_analysis.py rr1 --line RR-1=<OS>/RR-1 [--t1-line T1=<T1-s2> 
 - **Intervals:** Newcombe method 10 (rulings 36) at 90%, z = 1.644854; method 8 beside it as the sensitivity row.
 - **T1b:** pairs (prompt, seed) across @12 and @6 lines per effort; difference @12 - @6. Rule (a): `tool.loop_limit`
   among @12 medium cells that reached the model, threshold 3 when at least 60 ran, else floor(5% of those run) (T1b-1).
-  Rule (b): estimate >= 0 and method-10 lower > -0.05. Rule (c): USD per accepted at 12 / at 6 over all run medium
-  cells of L2+L3 and L1+L4, <= 1.25; 0 accepted gives "not estimable" and (c) fails; a complete-pairs row (cells.jsonl
-  usd) is shown beside (T1b-2). Verdict words as in t1b-protocol.md section 6, including the high-replicate addition
+  If no @12 medium cell reached the model, the verdict is "not estimable at 12" with the reason (record count and
+  lines run), not a vacuous pass of (a) (rulings 45).
+  Rule (b): estimate >= 0 and method-10 lower > -0.05. Rule (c): billed USD per accepted at 12 / at 6 over all run
+  medium cells of L2+L3 and L1+L4, <= 1.25; 0 accepted or a missing billed value gives "not estimable" and (c) fails
+  (the reason is added to the verdict; the 9 rule is used only when the ratio was computed). Rows beside it: cells.jsonl
+  usd (sensitivity, not G5) and complete pairs only (T1b-2). Verdict words as in t1b-protocol.md section 6, including the high-replicate addition
   and the 9 rule. Failure codes are the error up to ':', with the first mgl diagnostic code added for invalid plans.
 - **RR-1:** pairs (prompt, seed), seeds 31 and 32 (C2); tools - direct. Verdict: "T1 replicated" only when the
   method-10 lower bound is > 0, else "not replicated" (also when nothing is estimable). T1 row shows the recomputed
@@ -60,7 +65,7 @@ python -I -B paired_analysis.py rr1 --line RR-1=<OS>/RR-1 [--t1-line T1=<T1-s2> 
 - **Not covered:** T2 and protocol O analyses, the RR arm-sample analysis (RR-2..RR-5, waits for T6), and the process
   fields that are not in cells.jsonl (times, rc, S/W/C, key switches, re-hash logs); those come from the run logs.
 
-## Interpretation choices to confirm
+## Interpretation choices (rulings 45: 1-3 accepted, 4 replaced)
 
 1. "Reached the model" (G2) is input + output tokens > 0, as cells.jsonl has no answer flag.
 2. A cell that was sent but got no answer (input tokens > 0, output tokens 0, a provider or transport code) is
@@ -68,10 +73,10 @@ python -I -B paired_analysis.py rr1 --line RR-1=<OS>/RR-1 [--t1-line T1=<T1-s2> 
    outcomes"); a `budget.*` stop after tokens is G4 missingness.
 3. Rule (a) counts "cells run" as @12 medium cells that reached the model, so 0-token refused cells lower the
    denominator.
-4. If no @12 medium cell ran, rule (a) holds vacuously; (b) then fails (not estimable), so the verdict is
-   "no gain per USD shown at 12".
+4. Replaced by rulings 45: if no @12 medium cell reached the model, the verdict is "not estimable at 12" with the
+   reason.
 
-## Test output (2026-12-10 11:44 EST)
+## Test output (2026-12-10 11:47 EST, after the rulings 45 addendum)
 
 ```
 $ python -I -B test_newcombe.py
@@ -93,10 +98,11 @@ test_t1_from_cells (RR1) ... ok
 test_cost_fails_only (T1b) ... ok
 test_cut_study_lines_not_run (T1b) ... ok
 test_high_replicate_negative (T1b) ... ok
-test_no_billed_falls_back_to_cells_usd (T1b) ... ok
+test_no_12_cell_reached_model (T1b) ... ok
+test_no_billed_cost_not_estimable (T1b) ... ok
 test_planted_tables_and_default_change (T1b) ... ok
 test_still_binding (T1b) ... ok
-Ran 10 tests ... OK
+Ran 11 tests ... OK
 ```
 
 ## Goldens (95% unless stated; all pass)
@@ -123,6 +129,10 @@ Ran 10 tests ... OK
 - **Verdict branches:** a third @12 loop_limit gives "12 still binding"; billed 8 + 8 at @12 gives "no gain per USD
   shown at 12" plus "12 not cost-effective; 9 untested"; a high table 10/0/10/10 adds "not supported at high effort;
   the default stays 6"; L1+L2 only gives lines L3-L6 not run and 30 pairs.
+- **Rulings 45 cases:** L1+L4 only, and L1+L4 with an L2 of 30 zero-token records, both give "not estimable at 12"
+  with the reason. No `--billed` (or L3 missing from `--billed`) gives (c) "not estimable: billed USD not given" (fails, no 9 rule),
+  the verdict "not estimable at 12: billed USD not given", and the cells.jsonl
+  sensitivity ratio (0.3 x 53 / 35) / (0.3 x 60 / 29) = 0.731905.
 - **RR-1:** planted 30/18/2/8 with 2 refused direct cells and one billing rerun: "T1 replicated", pooled
   [64, 38, 3, 13]; T1 rebuilt from planted cells gives (34, 20, 1, 5) and 0.203371 to 0.422641; an empty direct arm
   gives 60 missing pairs, no interval and "not replicated".
