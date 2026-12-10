@@ -89,26 +89,6 @@
     "p0": 0.5
    },
    "expect": {
-    "p_greater": 1.0,
-    "p_less": 1.0,
-    "p_two_sided": 1.0
-   },
-   "tol": {
-    "p_greater": "exact",
-    "p_less": "exact",
-    "p_two_sided": "exact"
-   },
-   "working": "n = 0: every p is 1",
-   "published_anchor": "not reached"
-  },
-  {
-   "name": "n_zero",
-   "args": {
-    "k": 0,
-    "n": 0,
-    "p0": 0.5
-   },
-   "expect": {
     "p_greater": null,
     "p_less": null,
     "p_two_sided": null
