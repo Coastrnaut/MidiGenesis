@@ -17,7 +17,7 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tests/oracles/theory/` with `contract/{notes,expected,planted}/`; write `tests/oracles/theory/PROTOCOL.md` (Author, Date, Sources read: theory_reference.py v3, theory-definitions.md, -v2.md, amendments 1 and 2, theory-fixtures.md, theory-reference-protocol.md; Not read: the FR-004 list; R2 table per rule "port of an independent reference"; shared derivations: one definitions text, profiles from open implementations, CPython emulation written from the CPython docs; retired profile `as` with the definitions 12.1 GAP reference) and an empty-with-header `tests/oracles/theory/constants.txt`
+- [ ] T001 Create `tests/oracles/theory/` with `contract/{notes,expected,planted}/`; write `tests/oracles/theory/PROTOCOL.md` (Author, Date, Sources read: theory_reference.py v3, theory-definitions.md, -v2.md, amendments 1 and 2, theory-fixtures.md, theory-reference-protocol.md; Not read: the FR-004 list; R2 table per rule "port of an independent reference" plus the explicit R2 exception for `key.estimate` (same Krumhansl-Schmuckler Pearson procedure; mitigations: worked examples 12a-12d, `rotation` plant); shared derivations (research protocol review 2026-12-09 via PM, option c): one definitions text, the profile table shared with the product (key_estimate.cpp:17-21 per research) and the Python reference, the oracle checking rotation, correlation, ties and argmax but not the values, primary tables not read, development passages from the product fixture generator, CPython emulation written from the CPython docs; retired profile `as` with research's reason; a "Not in the oracle" table (`bass_weight`, `final_root_boost`, chord labeller, `as`, each with a reason); the Divergence section (MG-1047 FR-019 text); the note that the 8-digit shared-constant guard cannot see the profile tables; build and data paths (no product compile definitions, forced includes or include directories; command-line files only)) and an empty-with-header `tests/oracles/theory/constants.txt`
 
 ## Phase 2: Foundational (test material before code)
 
@@ -35,7 +35,7 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 
 - [ ] T011 [US1] Write `tests/oracles/theory/pyout.h/.cpp`: sorted compact JSON, Python float repr (shortest digits, `.0`, exponent below 1e-4 or from 1e16), ensure_ascii escapes, `round(x, 12)` by exact decimal expansion, CPython 3.12 compensated `sum()`
 - [ ] T012 [US1] Write `tests/oracles/theory/passage.h/.cpp`: mg.theory.notes/1 validation with the reference's field messages, voices, chord spans, `pre/1` and `sep/1` (definitions 2 V7, V13)
-- [ ] T013 [US1] Write `tests/oracles/theory/key.h/.cpp`: duration pitch-class vector, profiles typed from definitions 12.1 (`kk`, `temperley`), Pearson, ranking with ties at 1e-9 (12.3), empty and flat reasons, evidence fields; `as` refused
+- [ ] T013 [US1] Write `tests/oracles/theory/key.h/.cpp`: duration pitch-class vector, profiles typed by hand from `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md` heading "12.1 Profiles" (`kk`, `temperley`) with research's comment block from r8-key-profile-sources.md §4 beside them (file and heading, 10.1 in the eng-support copy, music21/Essentia/partitura 48/48, primary locators not read), Pearson, ranking with ties at 1e-9 (12.3), empty and flat reasons, evidence fields; `as` refused with exit 2 and "profile as is retired from the oracle scope; no primary claim uses it; port with the G21d values if one ever does"
 - [ ] T014 [US1] Write `tests/oracles/theory/main.cpp`: `check`, `compare`, `--profile`, `--definitions`, `--performed`, test-only `--plant`, exit codes and messages per contracts/oracle-theory-cli.md; build through the build token and run the key cases by hand
 
 ## Phase 4: User Story 2 - voice leading (P1)
@@ -62,7 +62,8 @@ The guard edits (T020-T022) wait until MG-1047's and MG-1048's guard commits are
 
 - [ ] T023 Reconfigure; run `oracle.theory_contract`, `governance.oracle_independence`, `^(governance|docs)\.`, `^oracle\.` and `core.r6_theory_voice_checkers` through the test token (-j 4 --timeout 900); save logs to `specs/1049-mg-1049-theory-oracle-key-finder-voice/evidence/`
 - [ ] T024 Scope check (FR-012/SC-004): no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/theory/`; record `evidence/scope.txt`
-- [ ] T025 Mark PROTOCOL.md ready for research's R7 review; list the open rulings (research.md R8) in the commit
+- [ ] T024a (FR-014) Record in `evidence/scope.txt` that the oracle target sets no compile definitions, forced includes or product include directories and opens only command-line files
+- [ ] T025 Mark PROTOCOL.md ready for research's second review (protocol review 2026-12-09); list the remaining opens (primary-table read, second review) in the commit and report the PROTOCOL.md path to the lead; any oracle-versus-reference or oracle-versus-golden difference found in T018 is classified per the Divergence section and reported, never fixed silently
 
 ## Dependencies
 
