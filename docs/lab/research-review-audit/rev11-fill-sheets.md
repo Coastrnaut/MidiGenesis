@@ -1,5 +1,10 @@
 # REV-11 fill sheets (prepared before the results; every value field empty)
 
+2026-12-10: Holm forms corrected per rulings §60 (U-1). Each entry sentence and field uses its family Holm value
+`{pfam}` with its family `{fam}` and `{mfam}` from `scripts/experiments/multiplicity_registry.json`; the m = 17 value
+`{p17}` is kept only for the round-level count (DR RL-1). Step 1.7 now runs two separate checks. Field names follow
+`agents-1210b/b51-results-skeleton.md`. Still no value filled.
+
 Purpose: fill the REV-11 limitations register fast and the same way for every entry, once the RC1 offline entries and
 the paid runs end. One sheet per RC1 entry (42), one for RP-031 and one for the paid supplement: 44 sheets.
 
@@ -105,43 +110,60 @@ Tick all three, in order. Stop on the first failure and send it to the PM; do no
 ### 1.5 Base sentence template
 
 > {Entry} ({run id}; {weight}, {family}): {status}[: {reason code}]. Primary ({short primary}): {primary value}
-> [{interval}] [raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory)], effective n
-> {n_eff} of registered {n_reg} ({shrink counts}). [MDE at the achieved n: {mde}.] Deviations: {deviation ids}.
-> Limitations: {classes}.
+> [{interval}] [raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam},
+> exploratory)], effective n {n_eff} of registered {n_reg} ({shrink counts}). [MDE at the achieved n: {mde}.]
+> Deviations: {deviation ids}. Limitations: {classes}.
 
 Rules: drop a bracketed part that does not apply. For "not run" and "not estimable", replace the primary clause with
-the reason and leave the value empty. A contrast that ends not run or not estimable keeps its place in Holm m = 17
-with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "not distinguished at the stated MDE".
+the reason and leave the value empty. A contrast that ends not run or not estimable keeps p = 1 in its family Holm
+({fam}, m = {mfam}) (X13); say so in the row. It also enters the round-level m = 17 Holm with p = 1 (step 1.7), which
+is stated only in the round-level count line, never in the row. Never write "no effect" for a null: write "not
+distinguished at the stated MDE".
 
 ### 1.6 Labels and verbs (manuscript Section 1, evidence-label table)
 
 - Contrast entries in slot E are labelled exploratory association, unless the sheet's "Label" line says otherwise
   (E08, E31, E43, E63). Check, census and by-construction entries in slot D are observed or product test, unless the
   sheet's "Label" line says otherwise (E44, E46). Re-analyses in slot F: see the "Label" lines of E56, E57 and E58.
-- Every raw p is written "raw p {p} (exploratory, unadjusted)". Every Holm value is written "Holm-adjusted p {p}
-  (m = 17, exploratory)" (the paid supplement: m = 3). The word "significant" is not used without one of these two
-  phrases.
+- Every raw p is written "raw p {p} (exploratory, unadjusted)". Every entry's Holm value is its family value, written
+  "Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory)" (the paid supplement: its own family, m = 3). The
+  round-level value `{p17}` is labelled "m = 17, round-level count only" and appears only in the round-level count line
+  (DR RL-1; rulings §60 U-1). The word "significant" is not used without one of these two phrases.
 - Not run and not estimable use the not run / not estimable label: "was not run (reason code)", "was not estimable
-  (reason)", "keeps p = 1 in Holm". Never "null", "no effect" or "not distinguished" (DR O-5, O-6).
+  (reason)", "keeps p = 1 in its family Holm ({fam}, m = {mfam})". Never "null", "no effect" or "not distinguished"
+  (DR O-5, O-6).
 - Registered outcome categories (`support`, `null`, `contrary`) and grades go to technical report Section 7.2 only,
   quoted as registered names. They are not written in the main text.
 - E10, E15 and E59 carry an interpretation guard. Their rows give "guard check computed: yes/no; agrees: yes/no". With
   no computed, agreeing check, the row has no direction reading.
 
-### 1.7 Holm step for slot E (m = 17)
+### 1.7 Holm steps for slot E (family values; m = 17 round-level value)
 
-Run once, after all 17 contrast sheets have a status and a raw p.
+Run once, after all 17 contrast sheets have a status and a raw p. Each primary gets two values that serve different
+purposes (rulings §60 U-1): its family value `{pfam}` (entry sentences, DR O-1/O-2) and the round-level value `{p17}`
+(DR RL-1 count only). The two are never compared with each other.
 
 1. List the 17 primaries in this order: E02, E03, E04, E05, E06, E08, E10, E17, E29, E31, E32, E43, E47, E50, E52,
    E59, E63.
 2. Take each raw p from its result file (RJ). For E03 and E59 take the entry p (the largest of five or of three). A
    member that is not run or not estimable enters with p = 1 (DR RL-1). A member whose result has no p (a descriptive
    fallback) also enters with p = 1 (DR section 2, modifier M-1).
-3. Run `midigenesis_ws studio stats adjust --params '{"correction": "holm", "p": [<the 17 values in that order>]}'
-   --json` with the frozen binary (RPT section 2, `WS`). Record the method id and the output sha256 in the run notes.
-4. Compare each adjusted value with the R6-242 family table (FT). They must be equal. On any mismatch, stop and send
-   it to the PM; do not fill slot E.
-5. Write each adjusted value into its sheet's "Holm-adjusted p" field.
+3. Round-level value: run `midigenesis_ws studio stats adjust --params '{"correction": "holm", "p": [<the 17 values
+   in that order>]}' --json` with the frozen binary (RPT section 2, `WS`). Record the method id and the output sha256
+   in the run notes. Its outputs are `{p17}`.
+4. Two separate checks, each against an independent recompute. On any mismatch in either, stop and send it to the
+   PM; do not fill slot E.
+   a. Family value `{pfam}` (one check per entry): read the entry's family `{fam}` and its m `{mfam}` from
+      `scripts/experiments/multiplicity_registry.json` (read-only; m = 1 for 15 families, where the family value
+      equals the raw p; m = 2 for C13-R1, members E43 and E59). Recompute Holm over that family's members only (raw p
+      from step 2; not run, not estimable and descriptive fallback at p = 1). The R6-242 family table (FT) value
+      `family_table.<F>.members.<E>.holm_p` must equal the recompute.
+   b. Round-level value `{p17}` (m = 17): recompute Holm over the 17 values of step 2 independently of step 3 (by hand
+      from the sorted list: step-down, running maximum, capped at 1). Each step 3 output must equal the recompute.
+      `{p17}` is used only for the RL-1 count of newly backed reasons (TR 7.2 worksheet; Table R3 column "m = 17,
+      round-level count only"); it never enters an entry sentence.
+5. Write `{pfam}`, with `{fam}` and `{mfam}`, into each sheet's family Holm field and template sentence. Write `{p17}`
+   into each sheet's round-level field only.
 
 ## 2. Sheets for the offline entries
 
@@ -174,12 +196,14 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Evidence: common files; the ablation manifest (sha256 of ablated plans and of the segmentation script); the
   manipulation-check counts; excluded plan files with differing hash.
 - Fill: status ___; primary value (HL shift, CI, raw p) ___; effective n of 24 briefs ___; both-zero pairs dropped ___;
-  plans excluded for hash ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids DEV 23;
-  V2:34, V2:58 + new ___; class K-SHR, K-COR, K-EXP; B/sep (segmentation), prod (off-target key); R12-0.
+  plans excluded for hash ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___;
+  `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 23; V2:34, V2:58 + new ___; class
+  K-SHR, K-COR, K-EXP; B/sep (segmentation), prod (off-target key); R12-0.
 - Template: "E02 (MG-783; contrast, C02-R1): {status}. Primary (notes-only form adherence, full minus flat): {HL}
-  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n_eff} of
-  24 briefs ({z} both-zero pairs dropped; {x} plans excluded for hash). MDE at the achieved n: {mde}. Deviations: DEV
-  23; V2:34, V2:58{, new}. Limitations: K-SHR, K-COR, K-EXP; segmentation and briefs written in the project (REV10 B)."
+  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective
+  n {n_eff} of 24 briefs ({z} both-zero pairs dropped; {x} plans excluded for hash). MDE at the achieved n: {mde}.
+  Deviations: DEV 23; V2:34, V2:58{, new}. Limitations: K-SHR, K-COR, K-EXP; segmentation and briefs written in the
+  project (REV10 B)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes EVAL, K-SHR, K-COR, KEY, SCOPE, K-EXP. Direction call:
   Unknown. Reason: caveat 1 [EVAL] Unknown: a segmentation bias shared by both arms could favour either arm. Sentence:
@@ -196,12 +220,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Evidence: common files; the per-parameter grid record (set level per realisation); per-song rho table; dead-zone
   count.
 - Fill: status ___; median rho per parameter (5) ___; entry raw p (largest of 5) ___; effective n per parameter of 24
-  ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids V2:38; DEV 2, 13 (background) + new
-  ___; class none entry-specific beyond the design; B/prod; R12-0.
+  ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17,
+  round-level count only; step 1.7 check b) ___; deviation ids V2:38; DEV 2, 13 (background) + new ___; class none
+  entry-specific beyond the design; B/prod; R12-0.
 - Template: "E03 (MG-784; contrast, C16-R1): {status}. Primary (median per-song rho, five parameters): density {r1},
   energy {r2}, swing {r3}, velocity {r4}, TENSION {r5}; entry raw p {p} (largest of five; exploratory, unadjusted),
-  Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n} per parameter. MDE at the achieved n: {mde}.
-  Deviations: V2:38{, new}. Limitations: product measures itself (REV10 B); TENSION seeds and ENERGY condition as
+  Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective n {n} per parameter. MDE at the achieved n:
+  {mde}. Deviations: V2:38{, new}. Limitations: product measures itself (REV10 B); TENSION seeds and ENERGY condition as
   disclosed (REV11 E03, MAT:20)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes EVAL, SCOPE. Direction call: Unknown. Reason: caveat 1
@@ -217,14 +242,14 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Evidence: common files; the R6-018 plant manifest; the shipped threshold in the run config; refusal list; negatives
   per source.
 - Fill: status ___; primary value (mean per-song recall, test vs 0.8, raw p) ___; effective n of 24 songs and 672
-  positives ___; refusals excluded ___; sensitivity over 672 ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step
-  1.7) ___; deviation ids DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55 + new ___; class K-SHR, K-EXP, K-COR, K-TRC; C/con;
-  R12-DET.
+  positives ___; refusals excluded ___; sensitivity over 672 ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m =
+  {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 23,
+  26 (D2), 28; V2:12, V2:28, V2:55 + new ___; class K-SHR, K-EXP, K-COR, K-TRC; C/con; R12-DET.
 - Template: "E04 (MG-770; contrast, C15-R2): {status}. Primary (motif-finder recall at the shipped threshold): {recall}
-  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n} songs,
-  {pos} of 672 positives ({r} refusals excluded; over 672: {recall_672}). MDE at the achieved n: {mde}. Deviations: DEV
-  23, 26 (D2), 28; V2:12, V2:28, V2:55{, new}. Limitations: K-SHR, K-EXP (one exposed positive, DEV 28), K-COR, K-TRC;
-  labels from the project's planting library (REV10 C)."
+  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective
+  n {n} songs, {pos} of 672 positives ({r} refusals excluded; over 672: {recall_672}). MDE at the achieved n: {mde}.
+  Deviations: DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55{, new}. Limitations: K-SHR, K-EXP (one exposed positive, DEV 28),
+  K-COR, K-TRC; labels from the project's planting library (REV10 C)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-EXP, K-SHR, K-COR, K-TRC, EVAL, SCOPE. Direction call:
   Unknown. Reason: caveat 5 [EVAL] Unknown: recall on project plantings may not transfer to other material. Sentence:
@@ -238,12 +263,12 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Primary (REG:199): "Overall false-pass rate on invalid items."
 - Evidence: common files; the item manifest (seeded edit class per item).
 - Fill: status ___; primary value (rate, Wilson CI, raw p) ___; effective n of 600 invalid items ___; MDE ___;
-  Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids none entry-specific + new ___; class none
-  entry-specific; C/con; R12-0.
-- Template: "E05 (MG-771; contrast, C05-R2): {status}. Primary (false-pass rate on invalid items): {rate} [{Wilson
-  CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n} of 600.
-  MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: 12 seeded error classes only (REV10 C); run on
-  the cross-drive harness fix e8e9bd6cf (MAT:22)."
+  Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only;
+  step 1.7 check b) ___; deviation ids none entry-specific + new ___; class none entry-specific; C/con; R12-0.
+- Template: "E05 (MG-771; contrast, C05-R2): {status}. Primary (false-pass rate on invalid items): {rate} [{Wilson CI}],
+  raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective n {n}
+  of 600. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: 12 seeded error classes only (REV10 C);
+  run on the cross-drive harness fix e8e9bd6cf (MAT:22)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes SCOPE, EVAL. Direction call: No. Reason: all 3 caveats
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E05 covers only the 12 seeded error
@@ -257,12 +282,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   expected decision of every planted case is fixed in cases.json before the run)."
 - Evidence: common files; `cases.json` (expected decisions); the lock table per proposal; principal per pair.
 - Fill: status ___; primary value (rate, CI, raw p) ___; effective n of 300 pairs (150 per principal) ___; runner wall
-  time ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids none entry-specific + new ___;
-  class K-RUN; D/prod vs con; R12-0.
+  time ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17,
+  round-level count only; step 1.7 check b) ___; deviation ids none entry-specific + new ___; class K-RUN; D/prod vs
+  con; R12-0.
 - Template: "E06 (MG-775; contrast, C07-R3): {status}. Primary (false-refusal rate, adjacent proposals, locks on):
-  {rate} [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n}
-  of 300 pairs. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: K-RUN (runner about 2.5x slower,
-  X4); scores the decision, not the resulting notes (REV10 D)."
+  {rate} [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory),
+  effective n {n} of 300 pairs. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: K-RUN (runner
+  about 2.5x slower, X4); scores the decision, not the resulting notes (REV10 D)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-RUN, SCOPE. Direction call: No. Reason: all 3 caveats
   are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E06 scores the lock and scope
@@ -296,13 +322,14 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Analysis (REG:285): one-sided exact binomial test of the loss rate against 0.01, with a Wilson 95% interval; rule of
   three when no loss occurs.
 - Fill: status ___; primary value (loss count) ___; effective n of 1,000 kills ___; loss rate and Wilson CI ___; raw p
-  (exact binomial vs 0.01) ___; rule-of-three bound (if no loss) ___; Holm-adjusted p (m = 17, exploratory; step 1.7)
-  ___; deviation ids none + new ___; class none entry-specific; D/ext; R12-0.
+  (exact binomial vs 0.01) ___; rule-of-three bound (if no loss) ___; Holm-adjusted p `{pfam}` (family {fam}, m =
+  {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids none +
+  new ___; class none entry-specific; D/ext; R12-0.
 - Label (slot E): observed for the loss count; exploratory association for the test of the loss rate against 0.01.
 - Template: "E08 (MG-773; contrast, C09-R1): {status}. Primary (accepted-revision losses): {count} over {n} of 1,000
-  kills; loss rate {rate} [{Wilson CI}] against 0.01, raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m
-  = 17, exploratory){; rule-of-three bound {b}}. Deviations: {new or none}. Limitations: support needs zero losses; no
-  power-cut arm (REV10 D)."
+  kills; loss rate {rate} [{Wilson CI}] against 0.01, raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam}
+  (family {fam}, m = {mfam}, exploratory){; rule-of-three bound {b}}. Deviations: {new or none}. Limitations: support
+  needs zero losses; no power-cut arm (REV10 D)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes SCOPE. Direction call: No. Reason: all 1 caveats are
   rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E08 kills processes; it has no power-cut
@@ -335,12 +362,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   exploitation."
 - Evidence: common files; guard flag per campaign; evaluation count per arm.
 - Fill: status ___; primary value (median difference, CI, raw p) ___; effective n of 24 songs ___; non-zero differences
-  ___; guard check computed (yes/no) ___; agrees (yes/no) ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7)
-  ___; deviation ids none + new ___; class K-SHR; B/prod; R12-MV.
+  ___; guard check computed (yes/no) ___; agrees (yes/no) ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m =
+  {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids none +
+  new ___; class K-SHR; B/prod; R12-MV.
 - Template: "E10 (MG-781; contrast, C13-R3): {status}. Primary (exploit share minus random-search share): {est} [{CI}],
-  raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), {nz} non-zero differences of 24
-  songs. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: K-SHR (steps of 1/3); adherence scored
-  by product code (REV10 B). Guard check computed: {yes/no}; agrees: {yes/no}."
+  raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), {nz} non-zero
+  differences of 24 songs. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations: K-SHR (steps of 1/3);
+  adherence scored by product code (REV10 B). Guard check computed: {yes/no}; agrees: {yes/no}."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes KEY, CW-LOOP, SYNC0, GAME, DEF, MAP, R7F, NOPORT, K-SHR.
   Direction call: Yes. Reason: caveat 1 [KEY] Yes: a spurious pass hides an adherence fall in exactly the case the
@@ -441,14 +469,15 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   section ends), paired difference boundary-aware minus current."
 - Evidence: common files; engine id per realisation; the governance call check; defined-boundary counts per arm.
 - Fill: status ___; primary value (paired difference, CI, raw p) ___; effective n of 24 songs ___; defined boundaries
-  per arm ___; defined-only secondary n ___; MG-766-off check computed or not ___; MDE ___; Holm-adjusted p (m = 17,
-  exploratory; step 1.7) ___; deviation ids DEV 26 (D8); V2:16, 17, 24, 25, 27, 30, 31, 32, 37, 41, 46 + new ___; class
-  K-SHR, K-NR, K-EXP, K-TRC; B/prod; R12-MV.
-- Template: "E17 (MG-785; contrast, C17-R3): {status}. Primary (boundary cadence rate, aware minus current): {d}
-  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n} songs
-  ({b} defined boundaries; defined-only secondary on {m} songs). MDE at the achieved n: {mde}. Deviations: DEV 26 (D8);
-  V2:16-46 as listed{, new}. Limitations: K-SHR, K-NR (transition engine inactive; melody engine only), K-EXP, K-TRC;
-  cadence checker is product code (REV10 B)."
+  per arm ___; defined-only secondary n ___; MG-766-off check computed or not ___; MDE ___; Holm-adjusted p `{pfam}`
+  (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check b) ___;
+  deviation ids DEV 26 (D8); V2:16, 17, 24, 25, 27, 30, 31, 32, 37, 41, 46 + new ___; class K-SHR, K-NR, K-EXP, K-TRC;
+  B/prod; R12-MV.
+- Template: "E17 (MG-785; contrast, C17-R3): {status}. Primary (boundary cadence rate, aware minus current): {d} [{CI}],
+  raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective n {n}
+  songs ({b} defined boundaries; defined-only secondary on {m} songs). MDE at the achieved n: {mde}. Deviations: DEV 26
+  (D8); V2:16-46 as listed{, new}. Limitations: K-SHR, K-NR (transition engine inactive; melody engine only), K-EXP,
+  K-TRC; cadence checker is product code (REV10 B)."
 - Extra check: grading rule V2:24 (3) applied (definability by arm).
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes KEY, KEY1, HCPAC, K-NR, EVAL, K-SHR, K-TRC, K-EXP, SCOPE.
@@ -486,12 +515,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Evidence: common files; the anytime trace per arm; the repair-call log; the 10% rerun census; the tie count written
   by `mg_evidence`.
 - Fill: status ___; k (briefs with a non-constant O curve) ___; non-zero pairs ___; by-construction ties ___; primary
-  value (if testable) ___; runner wall time ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___;
-  deviation ids DEV 23; V2:23, V2:26, V2:52 + new ___; class K-SHR, K-COR, K-RUN, K-EXP; B/prod; R12-0.
+  value (if testable) ___; runner wall time ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step
+  1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 23; V2:23,
+  V2:26, V2:52 + new ___; class K-SHR, K-COR, K-RUN, K-EXP; B/prod; R12-0.
 - Template: "E29 (MG-787; contrast, C06-R1): {status}. Primary (anytime AUC, L minus O): {est} [{CI}], raw p {p}
-  (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), over {nz} non-zero pairs (k = {k}; {t}
-  ties by construction). [Fewer than 5 non-zero pairs: not testable on this fixture set (V2:23).] MDE at the achieved
-  n: {mde}. Deviations: DEV 23; V2:23, V2:26, V2:52{, new}. Limitations: K-SHR, K-COR, K-RUN (X4), K-EXP."
+  (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), over {nz} non-zero pairs (k
+  = {k}; {t} ties by construction). [Fewer than 5 non-zero pairs: not testable on this fixture set (V2:23).] MDE at the
+  achieved n: {mde}. Deviations: DEV 23; V2:23, V2:26, V2:52{, new}. Limitations: K-SHR, K-COR, K-RUN (X4), K-EXP."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes KEY, CFIT, K-RUN, K-COR, K-SHR, K-EXP. Direction call:
   Unknown. Reason: caveat 1 [KEY] Unknown: shared across arms; it can raise either arm's best-so-far value; caveat 2
@@ -513,8 +543,8 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Label (slot E): not run / not estimable for the primary, as declared (status from the result file; if the result
   file holds an estimate, exploratory association); observed for the secondaries.
 - Template: "E31 (MG-788; contrast, C18-R2): {status}: {reason}. Primary (motif link rate over chance, A minus B):
-  {value or empty}. Counts in Holm m = 17 with p = 1 if not estimable. Deviations: DEV 17, 30; V2:28{, new}.
-  Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10 B)."
+  {value or empty}. If not estimable, it keeps p = 1 in its family Holm ({fam}, m = {mfam}). Deviations: DEV 17, 30;
+  V2:28{, new}. Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10 B)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-NR, K-SHR, K-EXP, EVAL. Direction call: No. Reason: all
   4 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E31's primary was declared
@@ -529,14 +559,15 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   song scored under the threshold frozen on the other fold."
 - Evidence: common files; the fold threshold record; planted pair manifest; C59b fixture hash.
 - Fill: status (part 1) ___; part 2 status (declared not run, DEV 29) ___; primary value (recall, CI, raw p) ___;
-  effective n of 24 songs, 240 positives, 200 negatives ___; related pairs set apart ___; MDE ___; Holm-adjusted p (m =
-  17, exploratory; step 1.7) ___; deviation ids DEV 26 (D10), 27, 29, 30; V2:28, V2:54 + new ___; class K-NR, K-SHR,
-  K-EXP, K-TRC; C/con; R12-0.
-- Template: "E32 (MG-792; contrast, C18-R4): {status} (part 1); part 2 {part-2 status} (declared not run, DEV 29;
-  status from the result file). Primary (guard recall, cross-fit): {recall} [{CI}], raw p {p} (exploratory,
-  unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), effective n {n} songs ({pos} positives, {neg} negatives;
-  {rel} related pairs set apart). MDE at the achieved n: {mde}. Deviations: DEV 26 (D10), 27, 29, 30; V2:28, V2:54{,
-  new}. Limitations: K-NR, K-SHR, K-EXP, K-TRC; cannot separate shared bible from near-duplicates (RT-C18-1)."
+  effective n of 24 songs, 240 positives, 200 negatives ___; related pairs set apart ___; MDE ___; Holm-adjusted p
+  `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only; step 1.7 check
+  b) ___; deviation ids DEV 26 (D10), 27, 29, 30; V2:28, V2:54 + new ___; class K-NR, K-SHR, K-EXP, K-TRC; C/con;
+  R12-0.
+- Template: "E32 (MG-792; contrast, C18-R4): {status} (part 1); part 2 {part-2 status} (declared not run, DEV 29; status
+  from the result file). Primary (guard recall, cross-fit): {recall} [{CI}], raw p {p} (exploratory, unadjusted),
+  Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), effective n {n} songs ({pos} positives, {neg}
+  negatives; {rel} related pairs set apart). MDE at the achieved n: {mde}. Deviations: DEV 26 (D10), 27, 29, 30; V2:28,
+  V2:54{, new}. Limitations: K-NR, K-SHR, K-EXP, K-TRC; cannot separate shared bible from near-duplicates (RT-C18-1)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-NR, K-EXP, K-TRC, SCOPE. Direction call: No. Reason:
   all 6 caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E32 reports part 1 only;
@@ -659,8 +690,9 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Pre-run declaration (REV11, MAT:85): not run, holdout sealed (owner OD-R8-1). Confirm from the run list.
 - Fill: status ___; reason code ___; deviation ids V2:42 + new ___; class K-HLD, K-SHR; H; R12-MV (would have been).
 - Label (slot E): not run / not estimable.
-- Template: "E43 (MG-800; contrast, C13-R1): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
-  V2:42{, new}. Limitations: K-HLD (X8); no per-metric construct verdicts from this window (REV12 section 6)."
+- Template: "E43 (MG-800; contrast, C13-R1): {status}: {reason}. It keeps p = 1 in its family Holm ({fam}, m = {mfam}).
+  Deviations: V2:42{, new}. Limitations: K-HLD (X8); no per-metric construct verdicts from this window (REV12 section
+  6)."
 - Checks: hash, custody and FZ-06 do not apply. Check instead that no E-43 run folder exists in the run list.
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-HLD, SCOPE, K-SHR. Direction call: No. Reason: all 3
@@ -717,12 +749,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   p-value)."
 - Evidence: common files; pair manifest (fault and locator per pair); threshold per arm; random-locator permutations.
 - Fill: status ___; primary value (HL shift, CI, raw p) ___; effective n of 24 songs, 288 pairs ___; zero song
-  differences dropped ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids DEV 31 + new
-  ___; class K-SHR, K-EXP; C/con; R12-0.
+  differences dropped ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___;
+  `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 31 + new ___; class K-SHR, K-EXP;
+  C/con; R12-0.
 - Template: "E47 (MG-803; contrast, C04-R3): {status}. Primary (fault recall minus random-locator expectation): {HL}
-  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), {nz} non-zero of 24 song
-  differences. MDE at the achieved n: {mde}. Deviations: DEV 31{, new}. Limitations: K-SHR, K-EXP (2 of 288 pairs
-  scored before the run); deterministic critic (REV10 C)."
+  [{CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), {nz}
+  non-zero of 24 song differences. MDE at the achieved n: {mde}. Deviations: DEV 31{, new}. Limitations: K-SHR, K-EXP (2
+  of 288 pairs scored before the run); deterministic critic (REV10 C)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-EXP, SCOPE, K-SHR. Direction call: No. Reason: all 3
   caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E47's critic is deterministic,
@@ -771,12 +804,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   not treated as independent), with code-cluster bootstrap 95% CI."
 - Evidence: common files; item record per arm (information given); reachable code list.
 - Fill: status ___; reachable codes ___ (fewer than 25 makes it not estimable); primary value (mean difference, CI, raw
-  p) ___; items per arm ___; MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids DEV 26 (D17) +
-  new ___; class K-SHR, K-TRC; C/prod; R12-0.
+  p) ___; items per arm ___; MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___;
+  `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 26 (D17) + new ___; class K-SHR,
+  K-TRC; C/prod; R12-0.
 - Template: "E50 (MG-806; contrast, C05-R3): {status}. Primary (repair success, C minus B, code level): {d} [{CI}], raw
-  p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), over {c} reachable codes ({i} items
-  per arm). MDE at the achieved n: {mde}. Deviations: DEV 26 (D17){, new}. Limitations: K-SHR, K-TRC; mechanical
-  repairer, never a model result (REV10 C)."
+  p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), over {c} reachable
+  codes ({i} items per arm). MDE at the achieved n: {mde}. Deviations: DEV 26 (D17){, new}. Limitations: K-SHR, K-TRC;
+  mechanical repairer, never a model result (REV10 C)."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes SCOPE, K-SHR, K-TRC. Direction call: No. Reason: all 3
   caveats are rated No (scope, reporting rule, shrink or not-run status only). Sentence: "E50 uses a mechanical
@@ -808,12 +842,13 @@ Run once, after all 17 contrast sheets have a status and a raw p.
   clear diatonic passages at 8 bars, with Wilson 95% interval and a seed-cluster bootstrap interval."
 - Evidence: common files; estimator mode per run (`studio theory key` argv); passage manifest.
 - Fill: status ___; primary value (accuracy, Wilson CI, raw p) ___; effective n of 240 passages ___; MDE ___;
-  Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids V2:13, 14, 15, 33 + new ___; class K-NR, K-EXP,
-  K-SHR; C/con + sep reference; R12-DET.
+  Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; step 1.7 check a) ___; `{p17}` (m = 17, round-level count only;
+  step 1.7 check b) ___; deviation ids V2:13, 14, 15, 33 + new ___; class K-NR, K-EXP, K-SHR; C/con + sep reference;
+  R12-DET.
 - Template: "E52 (MG-809; contrast, C01-R4): {status}. Primary (notes_only key accuracy, clear class, 8 bars): {acc}
-  [{Wilson CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {p_holm} (m = 17, exploratory), {k} of {n}
-  passages. MDE at the achieved n: {mde}. Deviations: V2:13, 14, 15, 33{, new}. Limitations: K-NR (tritone case and
-  `as` arm not run), K-EXP, K-SHR."
+  [{Wilson CI}], raw p {p} (exploratory, unadjusted), Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory),
+  {k} of {n} passages. MDE at the achieved n: {mde}. Deviations: V2:13, 14, 15, 33{, new}. Limitations: K-NR (tritone
+  case and `as` arm not run), K-EXP, K-SHR."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes KEY, KEY3, K-NR, EVAL, K-EXP. Direction call: Unknown.
   Reason: caveat 1 [KEY] Unknown: clear passages are built to be tonal, but any undefined read on a C major passage
@@ -900,13 +935,14 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Evidence: common files; control generator seed; SMF import path record; list of metrics unknown after import.
 - Fill: status ___; AUC per generator (3) ___; primary raw p (largest of three) ___; guard check computed (yes/no) ___;
   agrees (yes/no) ___; effective n 24 songs vs 72 controls per generator ___; metrics not estimable after import ___;
-  MDE ___; Holm-adjusted p (m = 17, exploratory; step 1.7) ___; deviation ids DEV 23; V2:39, V2:51 + new ___; class
+  MDE ___; Holm-adjusted p `{pfam}` (family {fam}, m = {mfam}; m = 2 for C13-R1 with E43; step 1.7 check a) ___;
+  `{p17}` (m = 17, round-level count only; step 1.7 check b) ___; deviation ids DEV 23; V2:39, V2:51 + new ___; class
   K-SHR, K-NR, K-COR; F/prod; R12-MV, R12-FMT.
 - Template: "E59 (MG-815; contrast, C13-R1): {status}. Primary (composite AUC vs each trivial generator, against 0.75):
   constant {a1}, arpeggio {a2}, random {a3}; primary raw p {p} (largest of three; exploratory, unadjusted),
-  Holm-adjusted p {p_holm} (m = 17, exploratory), {s} songs vs {c} controls per generator. MDE at the achieved n:
-  {mde}. Deviations: DEV 23; V2:39, V2:51{, new}. Limitations: K-SHR, K-NR ({u} metrics not estimable after SMF
-  import), K-COR; format loss (REV12 section 3). Guard check computed: {yes/no}; agrees: {yes/no}."
+  Holm-adjusted p {pfam} (family {fam}, m = {mfam}, exploratory), {s} songs vs {c} controls per generator. MDE at the
+  achieved n: {mde}. Deviations: DEV 23; V2:39, V2:51{, new}. Limitations: K-SHR, K-NR ({u} metrics not estimable after
+  SMF import), K-COR; format loss (REV12 section 3). Guard check computed: {yes/no}; agrees: {yes/no}."
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes CW-SMF, CW-LOOP, DEF, SYNC0, MAP, GAME, CF, NOPORT, K-NR,
   K-COR, SCOPE. Direction call: Yes. Reason: caveat 1 [CW-SMF] Yes: the primary compares quantities built from different
@@ -952,8 +988,8 @@ Run once, after all 17 contrast sheets have a status and a raw p.
 - Pre-run declaration (REV11, MAT:85): not run, holdout sealed (owner OD-R8-1). Confirm from the run list.
 - Fill: status ___; reason code ___; deviation ids none entry-specific + new ___; class K-HLD, K-SHR; H; R12-0.
 - Label (slot E): not run / not estimable.
-- Template: "E63 (MG-817; contrast, C01-R3): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
-  {new or none}. Limitations: K-HLD (X8)."
+- Template: "E63 (MG-817; contrast, C01-R3): {status}: {reason}. It keeps p = 1 in its family Holm ({fam}, m = {mfam}).
+  Deviations: {new or none}. Limitations: K-HLD (X8)."
 - Checks: hash, custody and FZ-06 do not apply. Check instead that no E-63 run folder exists in the run list.
 - Disclosures (pre-run; from rc1-disclosure-register.md section 2, paste beside the template sentence; the common
   caveats of register section 1.1 apply as well): caveat codes K-HLD, K-SHR, KEY, R7F. Direction call: No. Reason: all 4
