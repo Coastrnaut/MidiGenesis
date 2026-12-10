@@ -1,113 +1,83 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Repeatable baseline, timing hygiene and coverage denominator
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1009-mg-1009-repeatable-baseline-timing-hygiene-coverage/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Three tools for the Round 8 F06-a baseline (R8F06-AC01..AC03):
+
+1. A CMake driver `tests/governance/r8/baseline_repeatable.cmake` (modes `record` and `compare`) that generates the five
+   development cases twice with the built `midigenesis` (seed 2026, offline), hashes each file and its event dump from
+   the independent SMF oracle (`mg_oracle_smf --dump`), and writes the baseline record `mg.repeatable_baseline/1`
+   naming the build identity; `compare` refuses different builds and reports per-case mismatches.
+2. `mg_repo_check timing-summary` over MG-1008 manifests (`mg.timing_sample/1`): grouping, medians, ranges, raw
+   values, exclusions with reasons and refused comparisons.
+3. `mg_repo_check coverage-denominator` over an MG-1007 catalog and a CTest JUnit file (plus an optional mutation
+   map): per-capability and critical counts, uncatalogued-test and unknown-killer defects; branch coverage and
+   planted-fault runs stated as deferred to F24.
+
+Both commands live in one new source file, `tools/repo_check/checks/timing_summary.cpp`; the checker's CMakeLists globs
+`checks/*.cpp`, so the shared file S1 (`tools/repo_check/CMakeLists.txt`) needs no edit.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (MSVC, GCC, Clang); CMake 3.25+ scripts.
+**Primary Dependencies**: mg_repo_check helpers (`readJson`/`mg::Json`, `xml_lite.h`, `Reporter`, `TempTree`,
+`runCaptured`), `oracle::sha256Hex` already linked into mg_repo_check; `midigenesis` and `mg_oracle_smf` binaries for
+the CMake driver.
+**Storage**: Files only: input manifests, catalog TSV, JUnit XML, mutation map TSV; outputs TSV in `--out DIR`.
+**Testing**: CTest: `governance.r8_timing_summary_selftest`, `governance.r8_coverage_denominator_selftest` (planted
+cases in C++), `governance.r8_baseline_timing_fixture` and `governance.r8_baseline_coverage_fixture` (planted files in
+`tests/governance/r8/baseline_fixture/`), `governance.r8_baseline_repeatable` (real CLI, five cases, plus planted
+compare negatives).
+**Target Platform**: Windows x64 primary; the code is portable (Linux, macOS development).
+**Project Type**: repository tooling (CLI subcommands and CTest drivers).
+**Performance Goals**: each test well under a minute (five generations of a few seconds each).
+**Constraints**: offline; no provider, no real_validation, no holdout; no product timing samples during the paid
+window; Qt-free (mg_repo_check links mg_core only); no Python.
+**Scale/Scope**: manifests of tens of samples; catalogs of about 2000 rows.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| Qt-free core; mg_core never links Qt | Pass: mg_repo_check is Qt-free; nothing in src/core changes. |
+| Offline default, zero outbound connections | Pass: generation is offline, no provider; no network code. |
+| C++/CMake tooling, no new Python | Pass: C++ subcommands and a CMake driver. |
+| Preserve fixture hashes / historical evidence | Pass: no golden or fixture changes; outputs go to the build tree. |
+| Tests for every requirement, negative cases | Pass: self-tests and fixtures cover each FR; planted negatives for every refusal. |
+| No fabricated measurement | Pass: no timing sample taken; planted manifests are labelled planted. |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (Pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1009-mg-1009-repeatable-baseline-timing-hygiene-coverage/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/baseline-cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/timing_summary.cpp        # new: timing-summary and coverage-denominator
+tests/governance/r8/baseline_repeatable.cmake      # new: record/compare driver
+tests/governance/r8/baseline_fixture/              # new: planted manifests, catalog, JUnit, mutation map
+tests/governance/r8/baseline_fixture.cmake         # new: runs both commands on the planted files
+tests/repo_check/batches/r8-g2.cmake               # append registrations
+tests/repo_check/parity/r8-g2.json                 # append parity entries for the self-tests
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: one C++ source for both commands (they share the TSV writer and the small statistics), one
+driver for the CLI baseline, one driver for the planted fixtures.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
