@@ -1,0 +1,15 @@
+{
+  "batch": "R8-G2",
+  "mg": "MG-1005",
+  "note": "Round 8 group G2: new checks only (no Python or script replaced), so no old/new parity cases",
+  "checks": [
+    {
+      "check": "test-census",
+      "tests": [
+        "governance.r8_test_census_selftest"
+      ],
+      "replaces": [],
+      "cases": []
+    }
+  ]
+}
