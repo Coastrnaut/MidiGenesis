@@ -14,6 +14,27 @@ first as the contract), its implementation, the `recipes` CLI command, the MCP r
 lifecycle and promotion) builds on this interface and keeps its own lifecycle table; MG-1056, MG-1059, MG-1063,
 MG-1066 and MG-1072 order themselves after it.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Which compose settings may a caller override, and which come only from the recipe? → A: Only the tempo (inside the
+  recipe's tempo range), the seed and the title; key, meter, form, roles, strategies, instruments and ranges come only
+  from the recipe. A different key or form is a different recipe (or a new version).
+- Q: How is a recipe document identified as a recipe, and how is it versioned as a format? → A: A JSON object with
+  `"schema": "mg.recipe/1"` (required, exact); members are closed (an unknown member is `recipe.bad_json`); the built-in
+  catalog serialises to the same format, so `recipes show --json` output validates unchanged.
+- Q: Can one recipe use the same role twice (for example two lead parts)? → A: No: one entry per role, so the song has
+  one track per role (`recipe.duplicate_role`); a second part of the same kind needs a different role.
+- Q: What does the range move do when a note cannot be moved into the declared range? → A: It always can: a pitched
+  range spans at least an octave (FR-006 `recipe.range`), so an octave move always lands inside; locked notes do not
+  exist in a freshly composed song. The moves are counted per role in the manifest.
+- Q: Is the order of findings and of the catalog part of the contract? → A: Yes: catalog order is the built-in order of
+  FR-003; findings are ordered by field path in document order (top-level members in FR-002 order, then roles by index),
+  so CLI, MCP and tests compare lists exactly.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who wants a first audible song sketch without any account or key (CLI first, studio later),
@@ -146,9 +167,9 @@ project or file.
 
 - **FR-001**: The recipes interface MUST be one public header of the Qt-free core (no Qt, no network, no file I/O in
   the core functions; the CLI does the file I/O) published before its implementation as the feature contract.
-- **FR-002**: A recipe MUST carry: id (stable, ASCII `[a-z][a-z0-9_]{2,47}`), version (integer 1..999), name, use case,
+- **FR-002**: A recipe document (JSON object, `"schema": "mg.recipe/1"`, closed members) MUST carry: id (stable, ASCII `[a-z][a-z0-9_]{2,47}`), version (integer 1..999), name, use case,
   description, base preset id, tempo range and default (BPM), key (tonic and scale), meter, form (template id or inline
-  `label:bars,...`), and one entry per role with role name, strategy id, instrument name (optional), pitch range
+  `label:bars,...`), and exactly one entry per role (no role twice) with role name, strategy id, instrument name (optional), pitch range
   (pitched roles), minimum section energy and strategy parameter values (optional).
 - **FR-003**: The built-in catalog MUST contain, in this order, first-sketch recipes for the five genres of the
   MIDI-for-Ableton briefs over existing strategies only: `pop_first_sketch`, `rock_first_sketch`, `lofi_first_sketch`,
@@ -172,7 +193,7 @@ project or file.
   such moves is reported (never silent). Every existing compose path without a recipe MUST stay byte-identical.
 - **FR-008**: A composition made from a recipe MUST record `recipe` = `<id>@<version>` and the per-role strategy ids
   in its metadata.
-- **FR-009**: `midigenesis recipes` MUST offer `list [--json]`, `show ID [--json]`, `validate (ID | --file PATH)
+- **FR-009**: `midigenesis recipes` MUST offer (only `--tempo`, `--seed` and `--title` override a recipe at compose time) `list [--json]`, `show ID [--json]`, `validate (ID | --file PATH)
   [--json]` and `compose (ID | --file PATH) [--seed N] [--tempo BPM] [--title T] [--out FILE.mid] [--manifest
   FILE.json]`. Exit codes: 0 ok, 2 usage, 3 I/O, 4 parse, 5 validation or unknown id, 6 composition failure. Unknown
   options are usage errors naming the option.
