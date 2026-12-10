@@ -1,0 +1,13 @@
+kind	id	lines	status	reason
+arxiv	2402.00002	6	ok	-
+doi	10.1000/known	3	ok	-
+doi	10.2000/bibgap	4	bib-gap	-
+doi	10.2000/con	4	exempt	contrary use in the register
+doi	10.2000/onlybib	5	register-gap	-
+doi	10.2000/sys	4	exempt	compared system SysY
+doi	10.48550/arxiv.2402.00002	6	ok	-
+doi	10.9999/none	5	missing	-
+key	Ghost2019	3	missing	-
+key	Known2020	3,7	ok	-
+key	Known2021	3	ok	-
+key	Missing2	7	missing	-
