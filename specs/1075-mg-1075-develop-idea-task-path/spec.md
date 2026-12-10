@@ -130,8 +130,9 @@ evaluated".
 ### Functional Requirements
 
 - **FR-001**: The studio MUST offer Import MIDI (in the File menu and on the Compose page) that reads a standard MIDI
-  file offline into the song as one undoable change, marks the song as imported, and refuses non-MIDI or empty files
-  with a message and no change.
+  file offline into the song as one undoable change, marks the song as imported, reports in words the tracks, notes and
+  the number of import warnings the reader found (for example notes without an end), and refuses non-MIDI or empty
+  files with a message and no change.
 - **FR-002**: Importing over a song with unsaved changes MUST ask first; Cancel MUST leave the song unchanged.
 - **FR-003**: The Compose workspace MUST show a Develop idea panel with: the imported song's tracks and lock state, a
   Lock hook control, Add bass and drums, and the scope display of the current proposal.
@@ -140,13 +141,17 @@ evaluated".
   checks; locked tracks MUST stay unchanged.
 - **FR-005**: The scope display MUST state in words the tracks that change, the bar range, the protected tracks and
   their protected note counts, and the strategies used, before anything is committed.
-- **FR-006**: Accept MUST commit the proposal through the existing compare-and-commit path (workspace attached) or as one
-  document change after the same base check (legacy document); Reject MUST leave the song unchanged; Undo after accept
+- **FR-006**: Accept MUST commit the proposal as one change through the window's document after the base check; with a
+  song workspace attached, the document commits through the workspace's compare-and-commit path (its revision check
+  applies again), and in a legacy document it is one document change; Reject MUST leave the song unchanged; Undo after accept
   (the window's Undo command, also offered on the panel while the accepted revision is current) MUST restore the exact
   previous content and show the scope it takes back.
 - **FR-007**: Accepting a proposal whose base is no longer the current song MUST be refused with no change, mark the
   proposal out of date, show a plain message (cause and action) and offer to make a new proposal; nothing is resent,
   retried or merged automatically.
+- **FR-010**: Every Develop idea panel control (Import MIDI idea, track list, Lock hook, Add bass and drums, scope
+  text, Accept, Reject, Undo, Make a new proposal, status) MUST be reachable with Tab, operable with Space or Enter, and
+  carry an accessible name equal to its visible text (the track list: "Tracks of the idea").
 - **FR-008**: The whole path MUST make zero outbound connections and need no account or provider.
 - **FR-009**: An automated offscreen run MUST drive import, lock, add bass and drums, accept, undo and the stale case
   with key events only and write a task log (steps, interactions, measured times, completion, friction, hook file hash,
