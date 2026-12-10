@@ -99785,13 +99785,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-10T14:45:24+00:00",
+      "updated_utc": "2026-12-10T17:33:02+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Narrowed 2026-12-10 (owner and PM agreed 09:42 EST, routine lead allocation): count and plan only, zero deletion, Dependency none; the deletions are MG-1112..MG-1126 (A MG-1112, B MG-1113, C MG-1114, D1-D6 MG-1115..MG-1120, D0 MG-1121, D7 MG-1122, E MG-1123, E2 registration fold MG-1124, F MG-1125, G MG-1126) from count-record.md section 12 at 54d52008e. Execution: nothing runs before the experiments end; MG-1123 and MG-1124 wait for X06."
+        "Narrowed 2026-12-10 (owner and PM agreed 09:42 EST, routine lead allocation): count and plan only, zero deletion, Dependency none; the deletions are MG-1112..MG-1126 (A MG-1112, B MG-1113, C MG-1114, D1-D6 MG-1115..MG-1120, D0 MG-1121, D7 MG-1122, E MG-1123, E2 registration fold MG-1124, F MG-1125, G MG-1126) from count-record.md section 12 at 54d52008e. Execution: nothing runs before the experiments end; MG-1123 and MG-1124 wait for X06.",
+        "Amendment docs/lab/engineering/rounds/round8/amendments/002-docs-tooling-reconciled.md (owner via the PM 12:22 EST 2026-12-10, 'yes, reconcile the master plan'): master-plan 'no Sphinx' lines superseded by steer 11.10 and CLAUDE.md 547e7db7f; locked docs env only; <40 docs and the nine-file manual unchanged; no docs work starts from it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99814,13 +99815,14 @@
       "attempts": 0,
       "source_revision": null,
       "started_utc": null,
-      "updated_utc": "2026-12-10T14:45:22+00:00",
+      "updated_utc": "2026-12-10T17:33:06+00:00",
       "checks": [],
       "evidence": [],
       "blocker": null,
       "divergence": null,
       "notes": [
-        "Owner 2026-12-10 09:42 EST (PM session), verbatim: \"Manual in 9 files (Recommended)\": MG-1100 is capped at 9 manual files (MG-1099 split, count-record.md section 12 at 54d52008e)."
+        "Owner 2026-12-10 09:42 EST (PM session), verbatim: \"Manual in 9 files (Recommended)\": MG-1100 is capped at 9 manual files (MG-1099 split, count-record.md section 12 at 54d52008e).",
+        "Amendment docs/lab/engineering/rounds/round8/amendments/002-docs-tooling-reconciled.md (owner via the PM 12:22 EST 2026-12-10, 'yes, reconcile the master plan'): master-plan 'no Sphinx' lines superseded by steer 11.10 and CLAUDE.md 547e7db7f; locked docs env only; <40 docs and the nine-file manual unchanged; no docs work starts from it."
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -100950,7 +100952,7 @@
       "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-10T17:32:08+00:00",
+  "updated_utc": "2026-12-10T17:33:08+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
