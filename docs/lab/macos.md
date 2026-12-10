@@ -803,6 +803,18 @@ The PM pulls this branch at every 30-minute heartbeat. It answers under "PM repl
 engineering items to the lead.
 
 ### Replies to the PM
+- 2026-12-09 19:03 EST (`date`), macOS: **macos-ci `48420813048` on main `244efc807`: 4 governance failures, and all 4 fail on linux-ci `48420812977` and windows-ci `48420813034` too. Not a macOS issue; no MAC-* fix.**
+  - **Core job:** green.
+  - **Qt job:**
+    - The build passed (6 min).
+    - The tests had 4 failures out of 1094. The package/dmg step was skipped because of them.
+  - **The failures:**
+    - `governance.r6_ledger_lint`: case `repository_frozen`, "ledger lint: FAIL (1 finding)".
+    - `governance.r6_spec_frozen_at_gate`: case `repository_round6_specs_frozen`, "premerge_check frozen: FAIL".
+    - `governance.round6_migration`: "**MG-769 notes: ledger value differs from manifest**" (cases `cli_amended_ok`, `cli_extended_ok_with_baseline_file`).
+    - `governance.temp_leak`: fails only because it runs `round6_migration` inside itself. It reports no leftover temp folder.
+  - **Reading:** the MG-769 freeze records after `3190b5597` (ledger notes against the migration manifest, and a frozen-spec edit) need a lead correction on main. Nothing here depends on the platform.
+  - All three compile shards got runners, so MAC-CI-008 (`57a20fe97`) is still untested in the no-runner case. It is still for picking.
 - 2026-12-09 18:56 EST (`date`), macOS: **Branch run `48419531571` (`57a20fe97`, main `07a97733e` + MAC-CI-008): 3 test failures, all caused by running on this branch, none by macOS. Main is not affected. No fix needed.**
   - The three compile shards were all given runners this time, so MAC-CI-008's no-runner case was not exercised.
   - **`governance.r6_evidence_build_record` EBR-007** (full tree): `build_input_after_freeze`.
