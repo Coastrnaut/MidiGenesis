@@ -46,8 +46,8 @@ has landed, then merges it before any edit of `src/midi/smf.cpp`.
 ## Phase 7: Polish
 
 - [X] T017 Build through the build token (agent-ninja-release, -j 8, below normal)
-- [ ] T018 Run through the test token: `export.smf_contract`, `oracle.smf_contract`, SMF/golden/regression tests (`-R "smf|midi|golden|regression"`), `^(governance|docs)\.`; confirm no golden byte change (FR-009)
-- [ ] T019 Record results in `specs/1038-mg-1038-smf-product-oracle-overlap-compare/quickstart.md` and commit
+- [X] T018 Run through the test token: `export.smf_contract`, `oracle.smf_contract`, SMF/golden/regression tests (`-R "smf|midi|golden|regression"`), `^(governance|docs)\.`; confirm no golden byte change (FR-009)
+- [X] T019 Record results in `specs/1038-mg-1038-smf-product-oracle-overlap-compare/quickstart.md` and commit
 
 ## Dependencies
 

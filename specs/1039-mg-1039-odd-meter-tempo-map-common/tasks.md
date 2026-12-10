@@ -36,8 +36,8 @@ the lead releases implement once MG-1018/MG-1023/MG-1025 are reported done.
 ## Phase 6: Polish
 
 - [X] T015 Build through the build token (agent-ninja-release, -j 8, below normal)
-- [ ] T016 Run through the test token: `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `cli.midi_export`, production unit/core tests (`-R production`), Studio export tests, `^(governance|docs)\.`
-- [ ] T017 Record results in `specs/1039-mg-1039-odd-meter-tempo-map-common/quickstart.md` and commit
+- [X] T016 Run through the test token: `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `cli.midi_export`, production unit/core tests (`-R production`), Studio export tests, `^(governance|docs)\.`
+- [X] T017 Record results in `specs/1039-mg-1039-odd-meter-tempo-map-common/quickstart.md` and commit
 
 ## Dependencies
 

@@ -36,7 +36,7 @@ S17 first writer of `src/export/package.cpp`; the lead releases implement.
 
 - [X] T014 Build through the build token (agent-ninja-release, -j 8, below normal)
 - [ ] T015 Run through the test token: `export.bundle_safety`, `cli\.export.*`, bundle/album/parity/drop-report/gate-reasons core tests, Studio export tests, `^(governance|docs)\.`
-- [ ] T016 Record results and the behavior-change note in `specs/1041-mg-1041-bundle-staging-replace-consent-repeat/quickstart.md`; commit
+- [X] T016 Record results and the behavior-change note in `specs/1041-mg-1041-bundle-staging-replace-consent-repeat/quickstart.md`; commit
 
 ## Dependencies
 

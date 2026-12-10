@@ -38,8 +38,8 @@
 
 - [X] T016 Driver row: export the same case with and without clips; song and stem bytes identical; without clips stems.json has `version` 3 and `clips: []`; the historical byte identity of the song file stays covered by `cli.midi_export` and the Qt production test (T018)
 - [X] T017 Build through the build token (agent-ninja-release, -j 8, below normal)
-- [ ] T018 Run through the test token: `export.smf_pack_clips`, `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `governance.r6_oracle_smf_parity`, `cli.midi_export`, `-R production`, Studio export tests, `^(governance|docs)\.`
-- [ ] T019 Record results in `specs/1040-mg-1040-section-clips-export-pack/quickstart.md` and commit
+- [X] T018 Run through the test token: `export.smf_pack_clips`, `export.smf_pack_timebase`, `export.smf_contract`, `oracle\..*`, `governance.r6_oracle_smf_parity`, `cli.midi_export`, `-R production`, Studio export tests, `^(governance|docs)\.`
+- [X] T019 Record results in `specs/1040-mg-1040-section-clips-export-pack/quickstart.md` and commit
 
 ## Dependencies
 
