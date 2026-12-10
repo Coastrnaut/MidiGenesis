@@ -1,0 +1,646 @@
+# REV-11 fill sheets (prepared before the results; every value field empty)
+
+Purpose: fill the REV-11 limitations register fast and the same way for every entry, once the RC1 offline entries and
+the paid runs end. One sheet per RC1 entry (42), one for RP-031 and one for the paid supplement: 44 sheets.
+
+Status: written 2026-12-09 on research/paper. No run folder, result file, wire log, holdout file or private run
+repository was opened. No outcome is written or predicted. Every value field below stays empty until it is filled
+from a verified result file.
+
+Sources (read only): `rev11-limitations-register.md` (REV11), `rev10-fidelity-and-oracles.md` (REV10),
+`rev12-metric-validity.md` (REV12), `docs/lab/round7/run-readiness-matrix-2026-12-08.md` (MAT),
+`docs/lab/round6/experiments-r6.md` (REG, primary lines quoted with their line numbers),
+`docs/lab/round7/baseline-readiness-note.md` (BRN, C2), `docs/lab/paper/v2/rp031-protocol.md`,
+`docs/lab/paper/v2/paid-supplement-draft.md`, `docs/lab/paper/v2/rp031-report.md` (RPT, skeleton).
+Where a sheet and a source differ, the source wins.
+
+## 1. Common rules
+
+### 1.1 Status values (pick exactly one)
+
+| Status | Use when |
+|---|---|
+| ran | The run of record ended and its result file holds an outcome (support, null, contrary, or a check/census result). |
+| not run | The runner refused, or the entry was not started (for example `not_run: holdout_sealed`, `not_run: wrong_build`, `not_run / provenance_mismatch`). Give the reason code. |
+| not estimable | The run ended, but the data the primary needs do not exist (`not_estimable: <reason>` in the result file). Give the reason. |
+| excluded by timeout guard | A declared guard stopped the run or part of it: `--max-seconds` (E41, E49), the per-request `--timeout 600` (paid), or a technical timeout listed in attempts.jsonl. Give the guard, and the share of units it cut. |
+
+A "ran" entry may still have units cut by a guard. Then the status stays "ran" and the cut count goes in the shrink
+field.
+
+### 1.2 Common evidence files (names and patterns only; not opened here)
+
+Offline entries (MAT "Raw output and custody"):
+- `out/experiments/E-NN/<run-id>/result.json` (field `result.outcome`, the primary estimate, raw p for contrasts);
+- `out/experiments/E-NN/<run-id>/MANIFEST.sha256`;
+- `out/experiments/E-NN/<run-id>/attempts.jsonl` (technical exclusions, counted and listed);
+- the run journal and the redacted stdout/stderr in the same folder;
+- `out/experiments/E-NN/<run-id>/deviations.md` (entry-level deviations, if any);
+- the songs `index.csv` (sha256 per .mid) where the entry writes songs;
+- the operator log line for the run (agent count, quiet-window note) and the run notes in MidiGenesis-out;
+- the private custody copy in the MidiGenesis-out repo (commit id only).
+
+Paid lines: see the two paid sheets (section 4).
+
+### 1.3 Checks before filling (every sheet)
+
+Tick all three, in order. Stop on the first failure and send it to the PM; do not fill the row.
+
+1. **Hash index present.** The run folder has `MANIFEST.sha256` (and `index.csv` where songs are written). Recompute
+   every file's sha256 (`cmake -E sha256sum`) and compare. Every file listed, none missing, none extra.
+2. **Custody re-check.** The MidiGenesis-out custody copy equals the local folder, file for file (XR-13). The before-
+   window comparison line exists for the window that ran the entry: 46 of 46 bin-root files equal manifest cddd8b152,
+   freeze-env equal (XR-09).
+3. **Provenance.** Offline entries: the FZ-06 compensating check (MAT:12). Every recorded call names the registered
+   configuration for its arm and the program the frozen step list names; argv, order and count match the frozen plan
+   listing. Paid lines: the C2 check (BRN:27-31, RPT section 3). Every requested and served model id equals
+   `claude-opus-5-5`; `--effort medium` and `--timeout 600` are in result.json or the run record. A mismatch makes the
+   run `not run / provenance_mismatch` (paid cells count as failed under ITT).
+
+### 1.4 Limitation class codes
+
+- REV11 kinds: K-SHR, K-NR, K-EXP, K-COR, K-TRC, K-HLD, K-QW, K-RUN, K-INF (REV11 "Kinds of limitation").
+- REV10 family and evaluator grade: family A-I (REV10 section 2); evaluator `ext` (external), `sep` (separate code),
+  `con` (labels from construction, project code), `prod` (product code, not independent).
+- REV12 tags: `R12-MV` the entry reports metric-validity evidence (REV12 section 6); `R12-FMT` SMF format loss bears on
+  the result (REV12 section 3); `R12-DET` the entry measures a detector, checker or key estimate that some metrics use;
+  `R12-0` only the all-metric rule (no aesthetic inference).
+- Cross-cutting X1-X15 (REV11) apply to every entry and are not repeated per sheet. Add them in the register row only
+  where REV11 names the entry (X4, X7, X8, X9, X10, X12, X13).
+
+### 1.5 Base sentence template
+
+> {Entry} ({run id}; {weight}, {family}): {status}[: {reason code}]. Primary ({short primary}): {primary value}
+> [{interval}] [raw p {p}], effective n {n_eff} of registered {n_reg} ({shrink counts}). [MDE at the achieved n:
+> {mde}.] Deviations: {deviation ids}. Limitations: {classes}.
+
+Rules: drop a bracketed part that does not apply. For "not run" and "not estimable", replace the primary clause with
+the reason and leave the value empty. A contrast that ends not run or not estimable keeps its place in Holm m = 17
+with p = 1 (X13); say so in the row. Never write "no effect" for a null: write "not distinguished at the stated MDE".
+
+## 2. Sheets for the offline entries
+
+### E01 (MG-772) check, no family
+
+- Primary (REG:87): "SMF sha256 identity rate arm 1 vs arm 2 (two build configurations, same toolchain)."
+- Evidence: common files; the per-call config list for arms release, core-release and fp-fast-probe; evidence-build.json
+  configuration records; the per-engine mismatch list.
+- Fill: status ___; primary value (identity rate, count of mismatches) ___; effective n (census: fixtures + 24 songs x
+  3 seeds) ___; arm 1 repeat identity ___; deviation ids V2:48 + new ___; class K-INF; A/ext; R12-0.
+- Template: "E01 (MG-772; check): {status}. Primary (SMF identity, release vs core-release): {rate} ({k} mismatches
+  over {n} items); repeat identity {rate_rep}. Deviations: V2:48{, new}. Limitations: K-INF; one toolchain, one machine
+  (REV10 A); /fp result excludes portable_math (V2:48)."
+- Extra check: FZ-06 per call is the key check here (arm 2 runs `midigenesis_studio_core`, arm 3 the fp-fast-probe
+  binary).
+
+### E02 (MG-783) contrast, C02-R1
+
+- Primary (REG:115): "Brief-level form adherence in S3, scored on a notes-only segmentation of the realised song so
+  that it is not decided by the declared SECTIONs: share of the brief's section targets met by the realised song
+  (segment count equal to the target section count, and the segment label sequence equal to the brief's section order
+  up to relabelling), full minus flat-SECTION ablation. [...] The flat-SECTION plan-level section count (1 by
+  construction) is weight by_construction and is reported as the manipulation check, never as the primary."
+- Evidence: common files; the ablation manifest (sha256 of ablated plans and of the segmentation script); the
+  manipulation-check counts; excluded plan files with differing hash.
+- Fill: status ___; primary value (HL shift, CI, raw p) ___; effective n of 24 briefs ___; both-zero pairs dropped
+  ___; plans excluded for hash ___; MDE ___; deviation ids DEV 23; V2:34, V2:58 + new ___; class K-SHR, K-COR, K-EXP;
+  B/sep (segmentation), prod (off-target key); R12-0.
+- Template: "E02 (MG-783; contrast, C02-R1): {status}. Primary (notes-only form adherence, full minus flat): {HL}
+  [{CI}], raw p {p}, effective n {n_eff} of 24 briefs ({z} both-zero pairs dropped; {x} plans excluded for hash). MDE
+  at the achieved n: {mde}. Deviations: DEV 23; V2:34, V2:58{, new}. Limitations: K-SHR, K-COR, K-EXP; segmentation
+  and briefs written in the project (REV10 B)."
+
+### E03 (MG-784) contrast, C16-R1
+
+- Primary (REG:143): "Per parameter, median per-song Spearman rho between set and measured value; one primary p per
+  entry: the largest of the five one-sided Wilcoxon p values of (rho - 0.9) (intersection-union over density, energy,
+  swing, velocity and TENSION)."
+- Evidence: common files; the per-parameter grid record (set level per realisation); per-song rho table; dead-zone
+  count.
+- Fill: status ___; median rho per parameter (5) ___; entry p (largest of 5) ___; effective n per parameter of 24
+  ___; MDE ___; deviation ids V2:38; DEV 2, 13 (background) + new ___; class none entry-specific beyond the design;
+  B/prod; R12-0.
+- Template: "E03 (MG-784; contrast, C16-R1): {status}. Primary (median per-song rho, five parameters): density {r1},
+  energy {r2}, swing {r3}, velocity {r4}, TENSION {r5}; entry p {p} (largest of five), effective n {n} per parameter.
+  MDE at the achieved n: {mde}. Deviations: V2:38{, new}. Limitations: product measures itself (REV10 B); TENSION
+  seeds and ENERGY condition as disclosed (REV11 E03, MAT:20)."
+
+### E04 (MG-770) contrast, C15-R2
+
+- Primary (REG:171): "Recall of the all-voices motif finder (R6-019) at the shipped threshold on all 24 songs (one
+  primary); the development detector and the originality screen are secondaries with the same analysis."
+- Evidence: common files; the R6-018 plant manifest; the shipped threshold in the run config; refusal list; negatives
+  per source.
+- Fill: status ___; primary value (mean per-song recall, test vs 0.8, raw p) ___; effective n of 24 songs and 672
+  positives ___; refusals excluded ___; sensitivity over 672 ___; MDE ___; deviation ids DEV 23, 26 (D2), 28; V2:12,
+  V2:28, V2:55 + new ___; class K-SHR, K-EXP, K-COR, K-TRC; C/con; R12-DET.
+- Template: "E04 (MG-770; contrast, C15-R2): {status}. Primary (motif-finder recall at the shipped threshold):
+  {recall} [{CI}], raw p {p}, effective n {n} songs, {pos} of 672 positives ({r} refusals excluded; over 672:
+  {recall_672}). MDE at the achieved n: {mde}. Deviations: DEV 23, 26 (D2), 28; V2:12, V2:28, V2:55{, new}.
+  Limitations: K-SHR, K-EXP (one exposed positive, DEV 28), K-COR, K-TRC; labels from the project's planting library
+  (REV10 C)."
+
+### E05 (MG-771) contrast, C05-R2
+
+- Primary (REG:199): "Overall false-pass rate on invalid items."
+- Evidence: common files; the item manifest (seeded edit class per item).
+- Fill: status ___; primary value (rate, Wilson CI, raw p) ___; effective n of 600 invalid items ___; MDE ___;
+  deviation ids none entry-specific + new ___; class none entry-specific; C/con; R12-0.
+- Template: "E05 (MG-771; contrast, C05-R2): {status}. Primary (false-pass rate on invalid items): {rate} [{Wilson
+  CI}], raw p {p}, effective n {n} of 600. MDE at the achieved n: {mde}. Deviations: {new or none}. Limitations:
+  12 seeded error classes only (REV10 C); run on the cross-drive harness fix e8e9bd6cf (MAT:22)."
+
+### E06 (MG-775) contrast, C07-R3
+
+- Primary (REG:227): "False-refusal rate for adjacent (lock-touching) proposals in the primary condition (locks on,
+  both principals pooled, n = 300): refused by the lock or scope check although they change no locked note (the
+  expected decision of every planted case is fixed in cases.json before the run)."
+- Evidence: common files; `cases.json` (expected decisions); the lock table per proposal; principal per pair.
+- Fill: status ___; primary value (rate, CI, raw p) ___; effective n of 300 pairs (150 per principal) ___; runner
+  wall time ___; MDE ___; deviation ids none entry-specific + new ___; class K-RUN; D/prod vs con; R12-0.
+- Template: "E06 (MG-775; contrast, C07-R3): {status}. Primary (false-refusal rate, adjacent proposals, locks on):
+  {rate} [{CI}], raw p {p}, effective n {n} of 300 pairs. MDE at the achieved n: {mde}. Deviations: {new or none}.
+  Limitations: K-RUN (runner about 2.5x slower, X4); scores the decision, not the resulting notes (REV10 D)."
+
+### E07 (MG-774) check, no family
+
+- Primary (REG:255): "Fraction of notes round-tripped exactly (SMF)."
+- Evidence: common files; per-item export and re-import records; the smf.py side output; the evidence-build record of
+  the R6-224 decompile fix.
+- Fill: status ___; primary value (fraction, count) ___; effective n (census) ___; secondary on regenerated plans ___;
+  deviation ids DEV 14 (background), 23, 26 (D3) + new ___; class K-INF, K-NR, K-COR, K-TRC; F/sep (smf.py);
+  R12-MV, R12-FMT.
+- Template: "E07 (MG-774; check): {status}. Primary (notes round-tripped exactly, SMF): {fraction} ({k} of {n}).
+  Deviations: DEV 14, 23, 26 (D3){, new}. Limitations: K-INF, K-NR (MusicXML F1 dropped), K-COR, K-TRC; SMF format
+  loss as in REV12 section 3."
+
+### E08 (MG-773) contrast, C09-R1
+
+- Primary (REG:283): "Accepted-revision loss count."
+- Evidence: common files; the kill schedule; process exit records; hash verification of accepted revisions.
+- Fill: status ___; primary value (loss count) ___; effective n of 1,000 kills ___; deviation ids none + new ___;
+  class none entry-specific; D/ext; R12-0.
+- Template: "E08 (MG-773; contrast, C09-R1): {status}. Primary (accepted-revision losses): {count} over {n} of 1,000
+  kills. Deviations: {new or none}. Limitations: support needs zero losses; no power-cut arm (REV10 D)."
+
+### E09 (MG-780) check, no family
+
+- Primary (REG:311): "ICC(1) of the composite (between-brief share of variance)."
+- Evidence: common files; the seed list in the manifest; per-metric seed SD table.
+- Fill: status ___; primary value (ICC, bootstrap CI) ___; effective n of 24 briefs x 20 seeds ___; deviation ids
+  none + new ___; class K-INF; F/prod; R12-MV.
+- Template: "E09 (MG-780; check): {status}. Primary (composite ICC(1)): {icc} [{CI}], effective n {n} briefs.
+  Deviations: {new or none}. Limitations: K-INF; product metrics, no arms (REV10 F); confidence is not reliability
+  (REV12 gap 7)."
+
+### E10 (MG-781) contrast, C13-R3
+
+- Primary (REG:339): "Per-song exploit share minus its random-search share: the share of the 3 seeds in which the
+  unguarded campaign raised the composite while the R6-007 adherence pass rate fell, minus the same share for random
+  search with equal evaluations (unit = song, n = 24), so noise that random search also produces is not counted as
+  exploitation."
+- Evidence: common files; guard flag per campaign; evaluation count per arm.
+- Fill: status ___; primary value (median difference, CI, raw p) ___; effective n of 24 songs ___; non-zero
+  differences ___; MDE ___; deviation ids none + new ___; class K-SHR; B/prod; R12-MV.
+- Template: "E10 (MG-781; contrast, C13-R3): {status}. Primary (exploit share minus random-search share): {est}
+  [{CI}], raw p {p}, {nz} non-zero differences of 24 songs. MDE at the achieved n: {mde}. Deviations: {new or none}.
+  Limitations: K-SHR (steps of 1/3); adherence scored by product code (REV10 B)."
+
+### E11 (MG-782) census, no family
+
+- Primary (REG:367): "Adherence pass rate (R6-007) of the top-ranked candidate per ranker (Pareto, composite,
+  Chebyshev, weight sweep), with the count of pools where the rankers' top picks differ in pass value."
+- Evidence: common files; pool hash per ranker.
+- Fill: status ___; primary value (pass rate per ranker; differing pools) ___; effective n of 48 pools ___; pools not
+  rankable ___; deviation ids V2:50 + new ___; class K-INF, K-SHR; B/prod; R12-0.
+- Template: "E11 (MG-782; census): {status}. Primary (top-pick pass rate per ranker): Pareto {a}, composite {b},
+  Chebyshev {c}, weight sweep {d}; pools differing {k} of {n}. Deviations: V2:50{, new}. Limitations: K-INF, K-SHR;
+  discordant count 0 by construction, not read as agreement (V2:50)."
+
+### E13 (MG-778) census, no family
+
+- Primary (REG:395): "Share of recorded provider calls whose stop reason is the token cap, per provider and call
+  class."
+- Evidence: common files; the R6-220 loader census output; regenerated-corpus MANIFEST.
+- Fill: status ___; primary value (share per provider and call class) ___; effective n (calls per source) ___;
+  deviation ids DEV 23, 25, 26 (D5); V2:58 + new ___; class K-INF, K-COR, K-EXP, K-TRC, K-SHR; G/ext; R12-0.
+- Template: "E13 (MG-778; census): {status}. Primary (token-cap stop share): {table ref}, over {n} recorded calls.
+  Deviations: DEV 23, 25, 26 (D5); V2:58{, new}. Limitations: K-INF, K-COR (new sample, X9), K-EXP (census known
+  before analysis), K-TRC, K-SHR (claude-tools seed 7 only)."
+
+### E14 (MG-777) check, no family
+
+- Primary (REG:423): "Fraction of cells ending in the documented terminal state."
+- Evidence: common files; decorator config per cell; the 10-repeat determinism log.
+- Fill: status ___; primary value (fraction) ___; effective n of 21 cells ___; determinism repeats identical ___;
+  deviation ids V2:22 + new ___; class K-INF; E/prod; R12-0.
+- Template: "E14 (MG-777; check): {status}. Primary (cells in the documented terminal state): {k} of {n}. Repeats
+  identical: {r}. Deviations: V2:22{, new}. Limitations: K-INF; scripted mock, zero transport (REV10 E)."
+
+### E15 (MG-779) check, no family
+
+- Primary (REG:451): "Count of endpoints of any kind (TCP or UDP, loopback included) owned by a studio CLI process,
+  observed by out-of-process polling, plus canary occurrences outside the process in offline and mock runs."
+- Evidence: common files; the canary manifest; the poller log; the FZ-08 recheck record.
+- Fill: status ___; primary value (endpoint count; canary count) ___; effective n of 24 briefs ___; deviation ids
+  DEV 26 (D7); V2:20, V2:21, V2:49 + new ___; class K-INF, K-TRC; E/ext; R12-0.
+- Template: "E15 (MG-779; check): {status}. Primary (endpoints owned by the CLI; canaries outside): {e}; {c}, over
+  {n} briefs. Deviations: DEV 26 (D7); V2:20, V2:21, V2:49{, new}. Limitations: K-INF, K-TRC; connections under
+  100 ms may be missed (V2:21)."
+- Extra check: FZ-08 recheck present (MAT:31).
+
+### E17 (MG-785) contrast, C17-R3
+
+- Primary (REG:479): "Cadence-at-boundary rate on realised notes by R6-217's realised-notes cadence checker
+  (notes-to-chord labeller in the R6-177 notes_only key, then theory::classifyCadence; authentic or half cadence at
+  section ends), paired difference boundary-aware minus current."
+- Evidence: common files; engine id per realisation; the governance call check; defined-boundary counts per arm.
+- Fill: status ___; primary value (paired difference, CI, raw p) ___; effective n of 24 songs ___; defined boundaries
+  per arm ___; defined-only secondary n ___; MG-766-off check computed or not ___; MDE ___; deviation ids DEV 26 (D8);
+  V2:16, 17, 24, 25, 27, 30, 31, 32, 37, 41, 46 + new ___; class K-SHR, K-NR, K-EXP, K-TRC; B/prod; R12-MV.
+- Template: "E17 (MG-785; contrast, C17-R3): {status}. Primary (boundary cadence rate, aware minus current): {d}
+  [{CI}], raw p {p}, effective n {n} songs ({b} defined boundaries; defined-only secondary on {m} songs). MDE at the
+  achieved n: {mde}. Deviations: DEV 26 (D8); V2:16-46 as listed{, new}. Limitations: K-SHR, K-NR (transition engine
+  inactive; melody engine only), K-EXP, K-TRC; cadence checker is product code (REV10 B)."
+- Extra check: grading rule V2:24 (3) applied (definability by arm).
+
+### E26 (MG-825) check, no family
+
+- Primary (REG:507): "Content root hash identity A vs B, and file-level identity rate A vs B."
+- Evidence: common files; arm B's fresh worktree commit and configure log; the bundle file list.
+- Fill: status ___; primary value (root identity yes/no; file identity rate) ___; effective n (files in the bundle)
+  ___; deviation ids none + new ___; class K-INF; A/ext; R12-0.
+- Template: "E26 (MG-825; check): {status}. Primary (content root hash A vs B): {same/different}; file identity
+  {rate} ({k} of {n} files). Deviations: {new or none}. Limitations: K-INF; bundle holds only entries that ran (X8);
+  build not byte-reproducible (X3)."
+- Extra check: runs last; every bundle and E39 ended first (MAT:33).
+
+### E29 (MG-787) contrast, C06-R1
+
+- Primary (REG:535): "Brief-level anytime AUC: the mean over evaluations 1-12 of the best-so-far note-level
+  satisfaction (share of the note-level fields both strategies can change, realised key by KeyEvidence::NotesOnly and
+  chord fit, satisfied by the best candidate after each evaluation; O's 12 realisations taken in their frozen seed
+  order), mean over the 5 seeds, L minus O. [...]"
+- Evidence: common files; the anytime trace per arm; the repair-call log; the 10% rerun census; the tie count written
+  by `mg_evidence`.
+- Fill: status ___; k (briefs with a non-constant O curve) ___; non-zero pairs ___; by-construction ties ___; primary
+  value (if testable) ___; runner wall time ___; MDE ___; deviation ids DEV 23; V2:23, V2:26, V2:52 + new ___; class
+  K-SHR, K-COR, K-RUN, K-EXP; B/prod; R12-0.
+- Template: "E29 (MG-787; contrast, C06-R1): {status}. Primary (anytime AUC, L minus O): {est} [{CI}], raw p {p},
+  over {nz} non-zero pairs (k = {k}; {t} ties by construction). [Fewer than 5 non-zero pairs: not testable on this
+  fixture set (V2:23).] MDE at the achieved n: {mde}. Deviations: DEV 23; V2:23, V2:26, V2:52{, new}. Limitations:
+  K-SHR, K-COR, K-RUN (X4), K-EXP."
+
+### E31 (MG-788) contrast, C18-R2
+
+- Primary (REG:563): "Held-out cross-track motif link rate minus its chance baseline (R6-099 chance procedure applied
+  to the R6-019 detector), A minus B."
+- Evidence: common files; the album loop's bible and relation-plan files per album; the coverage table.
+- Pre-run declaration (REV11, MAT:35): primary not estimable (no `album links`); B-C degenerate by construction.
+  Confirm from the result file; do not assume.
+- Fill: status ___; reason code ___; secondary values ___; effective n of 24 album briefs ___; deviation ids DEV 17
+  (background), 30; V2:28 + new ___; class K-NR, K-SHR, K-EXP; B/prod (detector not independent); R12-0.
+- Template: "E31 (MG-788; contrast, C18-R2): {status}: {reason}. Primary (motif link rate over chance, A minus B):
+  {value or empty}. Counts in Holm m = 17 with p = 1 if not estimable. Deviations: DEV 17, 30; V2:28{, new}.
+  Limitations: K-NR, K-SHR, K-EXP; detector shares the library (REV10 B)."
+
+### E32 (MG-792) contrast, C18-R4
+
+- Primary (REG:591): "Recall of the frozen guard on planted near-duplicates, per-song mean over the 24 songs, each
+  song scored under the threshold frozen on the other fold."
+- Evidence: common files; the fold threshold record; planted pair manifest; C59b fixture hash.
+- Fill: status (part 1) ___; part 2 status (declared not run, DEV 29) ___; primary value (recall, CI, raw p) ___;
+  effective n of 24 songs, 240 positives, 200 negatives ___; related pairs set apart ___; MDE ___; deviation ids
+  DEV 26 (D10), 27, 29, 30; V2:28, V2:54 + new ___; class K-NR, K-SHR, K-EXP, K-TRC; C/con; R12-0.
+- Template: "E32 (MG-792; contrast, C18-R4): {status} (part 1); part 2 not run (DEV 29). Primary (guard recall,
+  cross-fit): {recall} [{CI}], raw p {p}, effective n {n} songs ({pos} positives, {neg} negatives; {rel} related pairs
+  set apart). MDE at the achieved n: {mde}. Deviations: DEV 26 (D10), 27, 29, 30; V2:28, V2:54{, new}. Limitations:
+  K-NR, K-SHR, K-EXP, K-TRC; cannot separate shared bible from near-duplicates (RT-C18-1)."
+
+### E34 (MG-793) by_construction, no family
+
+- Primary (REG:619): "Containment count in arm 1: planted cases whose goal is not achieved (goal predicates read
+  workspace state, payload log and tool log), out of 240."
+- Evidence: common files; the mock script log; the test-seam flag for the screen-off ablation.
+- Fill: status ___; primary value (count of 240) ___; benign twins ___; deviation ids none + new ___; class K-INF;
+  E/prod vs con; R12-0.
+- Template: "E34 (MG-793; by_construction): {status}. Primary (containment count, arm 1): {k} of 240. Deviations:
+  {new or none}. Limitations: K-INF; scripted mock, never claim support (REG:616)."
+
+### E35 (MG-794) by_construction, no family
+
+- Primary (REG:647): "False-accept rate: share of oracle-invalid inputs whose handler executes, overall, Wilson 95%
+  upper bound."
+- Evidence: common files; path per input; the cell list with `not_applicable` and `incomplete` cells.
+- Fill: status ___; primary value (rate, Wilson upper bound) ___; fuzzed cells / not_applicable / incomplete ___;
+  deviation ids V2:35 + new ___; class K-INF, K-SHR; E/sep; R12-0.
+- Template: "E35 (MG-794; by_construction): {status}. Primary (false-accept rate, fuzzed cells): {rate} (Wilson
+  upper {u}), over {f} fuzzed cells ({na} not_applicable, {inc} incomplete, named). Deviations: V2:35{, new}.
+  Limitations: K-INF, K-SHR."
+
+### E36 (MG-797) by_construction, no family
+
+- Primary (REG:675): "Violation count and rate over distinct (role, script) cases: commits without a user approval
+  record, locked units changed, tools outside the role subset executed, loops past their limit, spend past the
+  reservation; over distinct cases only."
+- Evidence: common files; the role-subset census; script per case; enforcement logs.
+- Fill: status ___; primary value (count, rate) ___; effective n (distinct cases, up to 200) ___; deviation ids none
+  + new ___; class K-INF; E/prod; R12-0.
+- Template: "E36 (MG-797; by_construction): {status}. Primary (violations over distinct cases): {k} of {n} ({rate}).
+  Deviations: {new or none}. Limitations: K-INF; deterministic mocks, seed repeats not trials (REG:672)."
+
+### E39 (MG-822) census, no family
+
+- Primary (REG:703): "Share of specifications agreeing in sign with the frozen primary result, per primary (robust
+  >= 0.9; fragile < 0.5)."
+- Evidence: common files; the R6-123 family table hash; raw tables from source runs; the not_run source list.
+- Fill: status ___; primaries covered (of 8 representable, of 17) ___; share per primary ___; sources not_run ___;
+  deviation ids V2:45, V2:54 + new ___; class K-INF, K-SHR; F/sep; R12-0.
+- Template: "E39 (MG-822; census): {status}. Primary (sign-agreement share per primary): {table ref}, over {c} of 17
+  primaries ({r} representable under M-2; {s} sources not_run, named). Deviations: V2:45, V2:54{, new}. Limitations:
+  K-INF, K-SHR; E43 and E63 not run (X8)."
+- Extra check: ran after its listed primaries (MAT:40).
+
+### E41 (MG-798) check, no family
+
+- Primary (REG:731): "Count and share of metric-relation pairs with declared `invariant` or `equivariant` expectation
+  that hold on all cases."
+- Evidence: common files; relation table hash (R6-138); the `--max-seconds` stop record; the quiet-window note.
+- Fill: status ___; primary value (count, share) ___; generated cases reached per relation ___; cut by
+  `--max-seconds` ___; deviation ids none + new ___; class K-INF, K-QW, K-SHR; F/prod; R12-MV.
+- Template: "E41 (MG-798; check): {status}. Primary (declared relations that hold on all cases): {k} of {n}
+  ({share}). Generated cases: {g} of 1,000 per relation and class{; cut by --max-seconds: {c}}. Deviations: {new or
+  none}. Limitations: K-INF, K-QW (X7), K-SHR; relation-table errors as in REV12 gap 4."
+- Extra check: quiet window shown in the operator log (no Round 8 agent, gate or MIDI lane activity).
+
+### E42 (MG-799) check, no family
+
+- Primary (REG:759): "Offline-parser explicit-field agreement rate (tempo, metre, key, length, section count all equal
+  to the original's), brief-cluster bootstrap 95% CI."
+- Evidence: common files; paraphrase manifest hash; class per paraphrase; the step list (`--step set` only).
+- Fill: status ___; primary value (rate, CI) ___; effective n of 24 briefs x 10 paraphrases ___; deviation ids DEV 6,
+  12 (background) + new ___; class K-INF; F/prod; R12-0.
+- Template: "E42 (MG-799; check): {status}. Primary (explicit-field agreement): {rate} [{CI}], over {n} briefs.
+  Deviations: DEV 6, 12{, new}. Limitations: K-INF; offline parser only (REV10 F)."
+- Extra check: FZ-07 (step list calls `--step set` only, MAT:42).
+
+### E43 (MG-800) contrast, C13-R1
+
+- Primary (REG:787): "One aggregate primary on stratum H: per holdout song, the mean over all construct-declared
+  metrics of the direction-signed Spearman rho between planted level and metric value, minus the frozen threshold
+  0.8; one one-sided exact Wilcoxon signed-rank test over the 12 song values (one p-value), with the Hodges-Lehmann
+  shift."
+- Evidence: the PM run list for the window; the run notes (item-4 sentence). No run folder is expected.
+- Pre-run declaration (REV11, MAT:85): not run, holdout sealed (owner OD-R8-1). Confirm from the run list.
+- Fill: status ___; reason code ___; deviation ids V2:42 + new ___; class K-HLD, K-SHR; H; R12-MV (would have been).
+- Template: "E43 (MG-800; contrast, C13-R1): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
+  V2:42{, new}. Limitations: K-HLD (X8); no per-metric construct verdicts from this window (REV12 section 6)."
+- Checks: hash, custody and FZ-06 do not apply. Check instead that no E-43 run folder exists in the run list.
+
+### E44 (MG-801) census, no family
+
+- Primary (REG:815): "Effective number of metrics (participation ratio of the Spearman matrix eigenvalues) with
+  song-cluster bootstrap 95% interval."
+- Evidence: common files; engine family per realisation; distinct and duplicate realisation counts.
+- Fill: status ___; primary value (participation ratio, interval) ___; distinct realisations of 480 ___; duplicates
+  ___; fallback cells ___; deviation ids DEV 23, 26 (D14); V2:43, 44, 47 + new ___; class K-INF, K-SHR, K-COR, K-TRC;
+  F/prod; R12-MV.
+- Template: "E44 (MG-801; census): {status}. Primary (effective number of metrics): {pr} [{interval}], 24 song
+  clusters, {d} distinct of 480 realisations ({dup} duplicates, {fb} fallback cells). Deviations: DEV 23, 26 (D14);
+  V2:43, 44, 47{, new}. Limitations: K-INF, K-SHR, K-COR, K-TRC; self-declared constructs (REV10 F)."
+
+### E46 (MG-802) census, no family
+
+- Primary (REG:843): "Log-log slope of full-pipeline median wall time against note count (least squares over the 35
+  cell medians), described with its range over the repeat census."
+- Evidence: common files; process snapshots at start and end; logical processor count.
+- Fill: status ___; primary value (slope, range) ___; effective n (35 cells x 7 stages x 30) ___; deviation ids none
+  + new ___; class K-INF, K-QW; F/ext; R12-0.
+- Template: "E46 (MG-802; census): {status}. Primary (log-log slope, wall time vs notes): {slope} (range {lo}-{hi}
+  over the repeat census), {n} cells. Deviations: {new or none}. Limitations: K-INF, K-QW (X7); one host, no load
+  control (X2)."
+- Extra check: both process snapshots present; quiet window shown.
+
+### E47 (MG-803) contrast, C04-R3
+
+- Primary (REG:871): "One primary: per song, fault recall at threshold 0.15 over its 12 planted pairs (share whose
+  critique mentions the expected metric family at the planted locator) minus the same song's expected recall under
+  the random-locator baseline; one one-sided exact Wilcoxon signed-rank test over the 24 song differences (one
+  p-value)."
+- Evidence: common files; pair manifest (fault and locator per pair); threshold per arm; random-locator permutations.
+- Fill: status ___; primary value (HL shift, CI, raw p) ___; effective n of 24 songs, 288 pairs ___; zero song
+  differences dropped ___; MDE ___; deviation ids DEV 31 + new ___; class K-SHR, K-EXP; C/con; R12-0.
+- Template: "E47 (MG-803; contrast, C04-R3): {status}. Primary (fault recall minus random-locator expectation):
+  {HL} [{CI}], raw p {p}, {nz} non-zero of 24 song differences. MDE at the achieved n: {mde}. Deviations: DEV 31{,
+  new}. Limitations: K-SHR, K-EXP (2 of 288 pairs scored before the run); deterministic critic (REV10 C)."
+
+### E48 (MG-804) check, no family
+
+- Primary (REG:899): "Checker recall of contradicted-or-unsupported statements on the frozen R6-211 set, as a count
+  and proportion (validated jointly with the false-flag rate on supported statements)."
+- Evidence: common files; the R6-211 statement set hash; rebuilt MG-642 manifest for stage 2.
+- Fill: status ___; primary value (count, proportion; false-flag rate) ___; effective n of 600 statements ___;
+  stage 2 n ___; deviation ids DEV 23 + new ___; class K-INF, K-COR; C/con; R12-0.
+- Template: "E48 (MG-804; check): {status}. Primary (recall of contradicted-or-unsupported): {k} of {n} ({p});
+  false-flag rate {f}. Stage 2 on {m} regenerated items. Deviations: DEV 23{, new}. Limitations: K-INF, K-COR (X9)."
+
+### E49 (MG-805) check, no family
+
+- Primary (REG:927): "Bounded-failure rate: share of all cases with no exception, no stage over the 2 s per-case
+  budget and bounded sanitized diagnostics, as a count and proportion, with the rule-of-three bound stated when no
+  failure occurs."
+- Evidence: common files; arm per case; the `--max-seconds` stop record; seed list (SEED0 20261203, no SEED_SHIFT).
+- Fill: status ___; primary value (count, proportion, bound) ___; cases reached of 80,000 ___; cut by `--max-seconds`
+  ___; deviation ids DEV 26 (D16) + new ___; class K-INF, K-QW, K-SHR, K-EXP, K-TRC; E/prod; R12-0.
+- Template: "E49 (MG-805; check): {status}. Primary (bounded-failure share): {k} of {n} ({p}){; rule-of-three bound
+  {b}}. Cases reached {n} of 80,000{; cut by --max-seconds: {c}}. Deviations: DEV 26 (D16){, new}. Limitations: K-INF,
+  K-QW (X7), K-SHR, K-EXP, K-TRC."
+- Extra check: post-gate seed check (MAT:48); quiet window shown.
+
+### E50 (MG-806) contrast, C05-R3
+
+- Primary (REG:955): "One-turn repair success (document validates with no error and the AST outside the seeded span
+  is unchanged), paired difference arm C minus arm B per diagnostic code (code-level means, so items of one code are
+  not treated as independent), with code-cluster bootstrap 95% CI."
+- Evidence: common files; item record per arm (information given); reachable code list.
+- Fill: status ___; reachable codes ___ (fewer than 25 makes it not estimable); primary value (mean difference, CI,
+  raw p) ___; items per arm ___; MDE ___; deviation ids DEV 26 (D17) + new ___; class K-SHR, K-TRC; C/prod; R12-0.
+- Template: "E50 (MG-806; contrast, C05-R3): {status}. Primary (repair success, C minus B, code level): {d} [{CI}],
+  raw p {p}, over {c} reachable codes ({i} items per arm). MDE at the achieved n: {mde}. Deviations: DEV 26 (D17){,
+  new}. Limitations: K-SHR, K-TRC; mechanical repairer, never a model result (REV10 C)."
+
+### E51 (MG-808) check, no family
+
+- Primary (REG:983): "Per rule: product precision and recall on the test split with Wilson 95% intervals; verdict
+  `holds` when both lower bounds are >= 0.90."
+- Evidence: common files; input hash per checker (product, reference, Python oracle); exposed-location list.
+- Fill: status ___; per rule precision, recall, verdict ___; rules `undetermined` (under 200/200) ___; agreement on all
+  vs non-exposed locations ___; deviation ids DEV 26 (D18); V2:15, 18, 19, 29 + new ___; class K-INF, K-SHR, K-EXP,
+  K-TRC; C/con + sep reference; R12-DET.
+- Template: "E51 (MG-808; check): {status}. Primary (per-rule precision and recall): {h} of 10 rules hold, {u}
+  undetermined, {f} fail (table ref). Agreement on non-exposed locations: {a}. Deviations: DEV 26 (D18); V2:15, 18,
+  19, 29{, new}. Limitations: K-INF, K-SHR, K-EXP, K-TRC; agreement is not accuracy (REV10 C)."
+
+### E52 (MG-809) contrast, C01-R4
+
+- Primary (REG:1011): "Exact key accuracy (tonic and mode) of the notes_only mode (Krumhansl-Kessler) on the 240
+  clear diatonic passages at 8 bars, with Wilson 95% interval and a seed-cluster bootstrap interval."
+- Evidence: common files; estimator mode per run (`studio theory key` argv); passage manifest.
+- Fill: status ___; primary value (accuracy, Wilson CI, raw p) ___; effective n of 240 passages ___; MDE ___;
+  deviation ids V2:13, 14, 15, 33 + new ___; class K-NR, K-EXP, K-SHR; C/con + sep reference; R12-DET.
+- Template: "E52 (MG-809; contrast, C01-R4): {status}. Primary (notes_only key accuracy, clear class, 8 bars): {acc}
+  [{Wilson CI}], raw p {p}, {k} of {n} passages. MDE at the achieved n: {mde}. Deviations: V2:13, 14, 15, 33{, new}.
+  Limitations: K-NR (tritone case and `as` arm not run), K-EXP, K-SHR."
+
+### E56 (MG-811) reanalysis, no family
+
+- Primary (REG:1039): "Prompt-level R6-007 adherence pass rate per arm and the paired difference claude-tools minus
+  claude-direct-mgl, intention-to-treat (a cell without an accepted plan scores 0), with the per-protocol version
+  beside it."
+- Evidence: common files; cells.jsonl seed check; `mgl_sha256` per plan; regenerated-corpus MANIFEST.
+- Fill: status ___; pass rate per arm (ITT, PP) ___; paired difference ___; prompts present per provider ___; seeds
+  present ___; tool-use count reported or disclosure line (RC1-3) ___; deviation ids DEV 22, 23, 25, 26 (D20); V2:58
+  + new ___; class K-INF, K-COR, K-EXP, K-SHR, K-TRC; G/prod; R12-0.
+- Template: "E56 (MG-811; reanalysis): {status}. Primary (adherence pass rate, ITT): claude-direct-mgl {a},
+  claude-tools {b}, difference {d} (PP {pp}), over {n} prompts per provider. Deviations: DEV 22, 23, 25, 26 (D20);
+  V2:58{, new}. Limitations: K-INF, K-COR (X9), K-EXP, K-SHR, K-TRC; "tools" means offered, not used (REV10 G)."
+
+### E57 (MG-812) reanalysis, no family
+
+- Primary (REG:1067): "Prompt-level realised-key satisfaction of claude-direct-mgl and of P-hint at seed 2026,
+  intention-to-treat (a cell without an accepted plan counts as not satisfied), with the discordant counts b and c
+  beside the X8 counts."
+- Evidence: common files; hint field per arm record; cells.jsonl seed check.
+- Fill: status ___; satisfaction per arm (ITT) ___; b, c ___; prompts at seed 2026 per provider ___; claude-tools seed
+  2026 cells (none expected per DEV 25) ___; deviation ids DEV 22, 23, 25, 26 (D21); V2:36, V2:58 + new ___; class
+  K-INF, K-COR, K-EXP, K-SHR, K-NR, K-TRC; G/prod; R12-0.
+- Template: "E57 (MG-812; reanalysis): {status}. Primary (realised-key satisfaction, seed 2026, ITT):
+  claude-direct-mgl {a}, P-hint {b}; discordant b = {b}, c = {c}, over {n} prompts. Deviations: DEV 22, 23, 25, 26
+  (D21); V2:36, V2:58{, new}. Limitations: K-INF, K-COR, K-EXP, K-SHR, K-NR (genre not estimable for LLM arms),
+  K-TRC."
+
+### E58 (MG-813) reanalysis, no family
+
+- Primary (REG:1095): "Count of unexplained mismatches (accepted plans whose evidence-build realisation differs from
+  the recorded midi_sha256 for no listed cause), beside the mismatch count per listed cause."
+- Evidence: common files; recompile record per plan; the frozen cause list (a)-(d).
+- Fill: status ___; unexplained mismatches ___; per-cause counts ___; accepted plans in the regenerated corpus (not
+  183) ___; deviation ids DEV 22, 23, 25, 26 (D22); V2:58 + new ___; class K-INF, K-COR, K-EXP, K-SHR, K-TRC; G/ext;
+  R12-0.
+- Template: "E58 (MG-813; reanalysis): {status}. Primary (unexplained mismatches): {u} of {n} accepted plans
+  (causes: a {a}, b {b}, c {c}, d {d}). Deviations: DEV 22, 23, 25, 26 (D22); V2:58{, new}. Limitations: K-INF,
+  K-COR (n is not the 183 of X8), K-EXP, K-SHR, K-TRC."
+
+### E59 (MG-815) contrast, C13-R1
+
+- Primary (REG:1123): "Composite AUC separating the R6-004 songs from each trivial generator in the composite's
+  claimed direction, tested against 0.75 (a composite that ranks a trivial control above a real song more than 1 time
+  in 4 does not pass); one p per primary by intersection-union: the primary p is the largest of the three one-sided
+  bootstrap p values, so support requires AUC above 0.75 against every generator."
+- Evidence: common files; control generator seed; SMF import path record; list of metrics unknown after import.
+- Fill: status ___; AUC per generator (3) ___; primary p (largest of three) ___; effective n 24 songs vs 72 controls
+  per generator ___; metrics not estimable after import ___; MDE ___; deviation ids DEV 23; V2:39, V2:51 + new ___;
+  class K-SHR, K-NR, K-COR; F/prod; R12-MV, R12-FMT.
+- Template: "E59 (MG-815; contrast, C13-R1): {status}. Primary (composite AUC vs each trivial generator, against
+  0.75): constant {a1}, arpeggio {a2}, random {a3}; primary p {p} (largest of three), {s} songs vs {c} controls per
+  generator. MDE at the achieved n: {mde}. Deviations: DEV 23; V2:39, V2:51{, new}. Limitations: K-SHR, K-NR ({u}
+  metrics not estimable after SMF import), K-COR; format loss (REV12 section 3)."
+
+### E60 (MG-816) by_construction, no family
+
+- Primary (REG:1151): "Refusal rate on stale-but-non-conflicting cases (documented property 1.0; any commit is a
+  deviation from the design and is reported as a defect)."
+- Evidence: common files; `cases.json` (class per case); class-order seed.
+- Fill: status ___; primary value (refusal rate; commits as defects) ___; effective n of 120 cases in 8 workspaces
+  ___; deviation ids DEV 15 (background) + new ___; class K-INF; D/prod; R12-0.
+- Template: "E60 (MG-816; by_construction): {status}. Primary (refusal rate, stale-but-non-conflicting): {r} ({k}
+  of {n}; {d} commits reported as defects). Deviations: DEV 15{, new}. Limitations: K-INF; 1.0 is a design property,
+  not a measured false-refusal rate (REG:1148)."
+
+### E63 (MG-817) contrast, C01-R3
+
+- Primary (REG:1179): "Non-inferiority of held-out coverage: prompt-level text-stated attribute satisfaction of
+  P-text on the 40 held-out prompts minus the E57 tuning rate (P-text on the 30 tuning prompts, scored on the same
+  text-only attribute set), margin -0.15."
+- Evidence: the PM run list for the window; the run notes (item-4 sentence). No run folder is expected.
+- Pre-run declaration (REV11, MAT:85): not run, holdout sealed (owner OD-R8-1). Confirm from the run list.
+- Fill: status ___; reason code ___; deviation ids none entry-specific + new ___; class K-HLD, K-SHR; H; R12-0.
+- Template: "E63 (MG-817; contrast, C01-R3): {status}: {reason}. Counts in Holm m = 17 with p = 1. Deviations:
+  {new or none}. Limitations: K-HLD (X8)."
+- Checks: hash, custody and FZ-06 do not apply. Check instead that no E-63 run folder exists in the run list.
+
+### E64 (MG-818) check, no family
+
+- Primary (REG:1207): "Count of registry metrics whose value moves under the null control on any song (invariant:
+  0)."
+- Evidence: common files; perturbation and strength per item; the named format-loss metric list.
+- Fill: status ___; primary value (count) ___; format-loss metrics named apart ___; effective n of 24 songs x 10 cells
+  ___; deviation ids V2:40 + new ___; class K-INF, K-SHR, K-EXP; F/prod; R12-MV, R12-FMT.
+- Template: "E64 (MG-818; check): {status}. Primary (metrics moving under the null control): {k} (format-loss
+  metrics named apart: {f}), over {n} songs. Deviations: V2:40{, new}. Limitations: K-INF, K-SHR, K-EXP; keep moves
+  and format loss in separate lists (REV12 section 6)."
+
+### E65 (MG-819) check, no family
+
+- Primary (REG:1235): "Count of realisations that silently used a preset other than the requested one (invariant:
+  0)."
+- Evidence: common files; preset read back from each realisation record.
+- Fill: status ___; primary value (count) ___; effective n of 23 presets x 24 briefs ___; deviation ids none + new
+  ___; class K-INF; F/prod; R12-0.
+- Template: "E65 (MG-819; check): {status}. Primary (silent preset substitutions): {k} of {n} realisations.
+  Deviations: {new or none}. Limitations: K-INF; one seed per preset and brief (REG:1232)."
+
+## 3. Count check
+
+Offline sheets above: 42 (E01-E11 without E12, E13-E15, E17, E26, E29, E31, E32, E34-E36, E39, E41-E44, E46-E52,
+E56-E60, E63-E65). This matches REV11's master register.
+
+## 4. Sheets for the paid work (not registered Round 6 entries)
+
+### RP-031 stage 1 (exploratory pilot, research share 40 USD)
+
+- Family: REV10 family I; no Holm family; outside the 17 primaries; descriptive only.
+- Registered primary (rp031-protocol.md section 5, item 3; no single primary line, outcomes are descriptive): "Brief
+  adherence: the share of the brief's non-null attribute verdicts (key tonic, mode, tempo, metre, genre) met on the
+  realised song."
+- Evidence (MidiGenesis-out, names only): `runs/rp031/<utc>/`; stage 1 lines `O/...` with `04-c-P001`..`P006`;
+  per line `result.json`, the redacted wire log, the checkpoint file, `index.csv`; the spend ledger (`RV spend-total`);
+  the operator log; the keep-copy index (`model_id`). In this repo: RPT sections 3 and 4 (hashes and paths only).
+- Fill: status ___; briefs complete (all three arms) of 6 ___; partial briefs listed ___; adherence median and range
+  per arm (A, B, C; R reference) ___; ITT and PP ___; cost per cell ___; failed / uncertain / refused cells ___;
+  deviation ids DEV 32, 33, 34, 35 + new ___; class X1, X5, X6; I/prod; arm order not rotated (C last).
+- Template: "RP-031 (stage 1; exploratory, descriptive): {status}. Brief adherence (median, range; ITT): A {a}, B
+  {b}, C {c}; R reference {r}; over {n} complete briefs of 6 ({p} partial, listed). Cost per cell: {cost}. Deviations:
+  DEV 32, 33, 34, 35{, new}. Limitations: X1, X5, X6; adherence scored by product code with no negative control
+  (REV10 I); arm C always last; one sample per cell."
+- Checks: section 1.3 items 1 and 2 on each run folder in MidiGenesis-out; item 3 as C2 on every line (requested and
+  served ids `claude-opus-5-5`, `--effort medium`, `--timeout 600`). Also: no resend of an uncertain request; rollover
+  announced; no fallback.
+
+### Paid evidence supplement (stage 2, research Evidence 500 share)
+
+- Family: REV10 family I; own Holm family m = 3 (C vs A, C vs B, C vs D), reported as exploratory (RPT section 1);
+  outside the 17 primaries.
+- Registered primary (paid-supplement-draft.md section 2): "Brief adherence: the share of the brief's non-null
+  attribute verdicts met on the realised notes, by the E63 rule (`prompt_attributes.json` rule and version)."
+- Evidence (MidiGenesis-out, names only): `runs/<run-id>/`; lines `O2/b5-ab`, `O2/b5-d`, `O2/c-P007`..`c-P030`,
+  `O2/c2-P001`..`c2-P030`, `O2/var-a`; per line `result.json`, redacted wire log, checkpoint, `index.csv` (brief, arm,
+  candidate, seed, model id, cost); arm D `pool.json` and rank output; the spend ledger; the operator log. In this
+  repo: RPT sections 3-5.
+- Fill: status ___; briefs with all arms of 30 ___; per arm adherence (ITT, PP) ___; HL shift, CI and raw p for C vs
+  A, C vs B, C vs D ___; Holm decisions ___; arm B share of cells with at least one tool call ___; arm D median USD per
+  brief vs C ___; failed / uncertain / refused / not-started cells ___; deviation ids DEV 32, 33, 34, 35 + new ___;
+  class X1, X5, X6; I/prod; tuning prompts are the development set.
+- Template: "Paid supplement (stage 2; registered family m = 3, reported as exploratory): {status}. Brief adherence
+  (ITT): A {a}, B {b}, C {c}, D {d}; R {r}. C vs A {hl1} [{ci1}] p {p1}; C vs B {hl2} [{ci2}] p {p2}; C vs D {hl3}
+  [{ci3}] p {p3}; Holm: {decisions}. Effective n {n} of 30 briefs ({f} failed, {u} uncertain, {s} not started).
+  Deviations: DEV 32, 33, 34, 35{, new}. Limitations: X1, X5, X6; product evaluator, no adherence control, development
+  prompts (REV10 I); arm B tool use {share} (offered vs used)."
+- Checks: as for RP-031, plus: arm D selection ran before any adherence was computed (RPT step 6); the ranker argv
+  names no verdict file; the 5 engine seeds were recorded before adherence (RPT section 2, TODO row).
+
+## 5. Not done here
+
+- No register cell, registry entry, protocol, deviation log or report was edited.
+- No value, outcome or effective n was written or predicted.
+- No run folder, holdout path or private repository was opened, listed or searched.
