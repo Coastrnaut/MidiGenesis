@@ -8,8 +8,8 @@ uncached-equivalent USD counter (E-36), the 0 USD feasibility phase (L-13), the 
 generator-tool screen (E-38), plus the raw answer and tool-result log R6 5.0 needs for Q10 (E-39) and a v5 draft row
 (R-29). Rows whose rule text now exists in v4 (`b87-study400-design-v4.md`, `96bdb808e`) or in R6 moved from open to
 drafted: R-06, R-07, R-08, R-17, R-18, R-19, R-20, R-22, R-23. Row text that v4 changed is updated in place, with v4
-line numbers. New totals: **102 rows: owner 21, lead 13, engineering 39, research 29; open 58, drafted 18, blocked 25,
-moot 1, pass 0** (section 3.3). The v4-vs-13.R5/R6 conflicts are in `agents-1210b/b89-v4-vs-r5-conflicts.md`.
+line numbers. New totals: **102 rows: owner 21, lead 13, engineering 39, research 29; open 59, drafted 18, blocked 25,
+moot 0, pass 0** (section 3.3). The v4-vs-13.R5/R6 conflicts are in `agents-1210b/b89-v4-vs-r5-conflicts.md`.
 
 Date: 2026-12-10 (EST). Doc-only research agent. This is a register of prerequisites. It records no pass. It freezes,
 seals, registers and spends nothing. Nothing was built or run. Only this file was edited in the refresh. No RC1
@@ -204,15 +204,15 @@ Rows: 102 (86 before the v4 refresh; 16 added: O-18..O-21, L-13, E-30..E-39, R-2
 | owner | 21 (O-01..O-21) | 21 | 0 | 0 | 0 |
 | lead | 13 (L-01..L-13) | 5 | 1 | 7 | 0 |
 | engineering | 39 (E-01..E-39) | 28 | 1 | 10 | 0 |
-| research | 29 (R-01..R-29) | 4 | 16 | 8 | 1 |
-| **Total** | **102** | **58** | **18** | **25** | **1** |
+| research | 29 (R-01..R-29) | 5 | 16 | 8 | 0 |
+| **Total** | **102** | **59** | **18** | **25** | **0** |
 
 | State | Rows | Ids |
 |---|---:|---|
-| open | 58 | O-01..O-21; L-03, L-04, L-05, L-07, L-08; E-06, E-08..E-14, E-16, E-18..E-27, E-29..E-33, E-35..E-37, E-39; R-04, R-05, R-21, R-29 |
+| open | 59 | O-01..O-21; L-03, L-04, L-05, L-07, L-08; E-06, E-08..E-14, E-16, E-18..E-27, E-29..E-33, E-35..E-37, E-39; R-02 (reopened, merged into Q9), R-04, R-05, R-21, R-29 |
 | drafted | 18 | L-12; E-15; R-01, R-03, R-06..R-09, R-12, R-13, R-17..R-20, R-22, R-23, R-27, R-28 |
 | blocked | 25 | L-01, L-02, L-06, L-09, L-10, L-11, L-13; E-01..E-05, E-07, E-17, E-28, E-34, E-38; R-10, R-11, R-14, R-15, R-16, R-24, R-25, R-26 |
-| moot | 1 | R-02 |
+| moot | 0 | none (R-02 reopened, b108) |
 | pass | 0 | none proved by a recorded source |
 
 Before the refresh: 86 rows (owner 17, lead 12, engineering 29, research 28); open 54, drafted 9, blocked 22, moot 1.
@@ -286,3 +286,4 @@ L-09..L-11; R-10, R-11, R-14..R-16; then the freeze (R-26). After the pilot: R-2
 before the analysis. Each row becomes pass only when its named evidence is committed; this register infers none.
 
 Change 2026-12-10 15:30 EST (b108): O-07, O-08 and L-11 replaced with the corrected text of b103 part 2 §5.3; R-02 reopened, merged into Q9 (b103 part 2 §5.2); section 3.3 totals not yet refreshed (moot 1 -> 0 pending the next refresh).
+- 2026-12-10 ~15:40 EST (b109): totals refreshed from a recount of all 102 rows: open 59, drafted 18, blocked 25, moot 0, pass 0 (R-02 counted open).
