@@ -17,6 +17,28 @@ folder), MG-1059 (scoped regeneration, a writer of song revisions). Successor MG
 Unicode) adds its cases to the same family and map. Start: PRE; separate processes; product (F08) changes only by
 request.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which list decides whether a test named in the fault map is "registered"? → A: The CTest test list of the same
+  build tree the check runs in (the check asks CTest for the list, it does not parse CMake files), so a test that is
+  declared but filtered out by a platform condition counts as not registered on that platform.
+- Q: What exactly does the crash child write, and through which product path? → A: The product's song project file
+  (the `.mgproj` format) of a small song whose content changes every revision; the loop rounds use the product's
+  project save (which goes through the shared atomic writer), and the paused round uses the shared atomic writer
+  directly with the same project bytes and its "hold before replace" test switch.
+- Q: How many crash rounds and over what delay range? → A: 20 seeded random rounds with kill delays between 20 ms and
+  400 ms after the child's first reported save, plus 1 paused round; at least 15 of the 20 must reach a file.
+- Q: How is the per-input time bound for malformed inputs enforced? → A: Each parse is timed in the test process and an
+  input over 2 s fails the case naming the input; an endless loop is caught by the test's own CTest timeout (600 s),
+  which also fails the case.
+- Q: What counts as a "success record" in the write-failure cases? → A: A small record file the test writes beside the
+  target only after the save returned success (the pattern of export callers: artifact first, record after); after a
+  failed save it must not exist.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the person whose song must survive a crash, a full disk or two edits at once, and the independent
@@ -177,12 +199,12 @@ once (the grandchild ended). The runner case counts the files in the test's own 
   review (`pending` or `confirmed:<reviewer>`).
 - **FR-002**: The map MUST include the existing fault coverage of Round 3 storage and crash work (MG-558..567) and of
   the atomic writer (MG-1025) as rows naming their existing tests, besides the rows of this feature.
-- **FR-003**: A map check test MUST fail when a named test is not registered, when a required acceptance id has no
+- **FR-003**: A map check test MUST fail when a named test is not in the CTest test list of the same build tree, when a required acceptance id has no
   covered row, when a row is malformed, or when a non-covered row has no reason; it MUST print counts of rows by status
   and by review state. The author of a row never sets `confirmed:`; rows start `pending`.
 - **FR-004**: Crash save (AC01): a child process writes successive complete song revisions through the product's atomic
-  writer and reports each accepted revision's hash; the test kills it at seeded random delays over several rounds and
-  once while it is held before the replace; after each kill the file MUST be a complete revision the child wrote, not
+  writer and reports each accepted revision's hash; the test kills it at 20 seeded random delays (20-400 ms after
+  the first reported save; at least 15 rounds must reach a file) and once while it is held before the replace; after each kill the file MUST be a complete revision the child wrote, not
   older than the last reported one, loadable by the product song reader; the temporary file is never loaded; a further
   save succeeds.
 - **FR-005**: Concurrency (AC02): two threads commit requests prepared against the same base token on the thread-safe
@@ -191,9 +213,11 @@ once (the grandchild ended). The runner case counts the files in the test's own 
   a person's refused edit is reported, never merged or dropped silently.
 - **FR-006**: Write failure (AC03): the atomic writer failing at each step, and real failures (parent is a file, target
   is a folder), MUST return the documented typed code with the path in the message, leave the old bytes unchanged and
-  leave no temporary file; the test's success record is written only after a successful save.
+  leave no temporary file; the test's success record (a file written beside the target only after the save returned success) MUST not exist after a
+  failed save.
 - **FR-007**: Malformed corpus (MAL): hand-written and derived malformed SMF, MGL and JSON inputs MUST each end in a
-  typed error or a valid result within a per-input time bound (default 2 s), never a crash; declared lengths beyond the
+  typed error or a valid result within a per-input time bound of 2 s measured in the test (an endless loop is caught by the
+  600 s test timeout), never a crash; declared lengths beyond the
   input MUST not cause allocation of the declared size.
 - **FR-008**: Process cleanup (PROC): a child that started a grandchild and is killed on timeout MUST leave no
   grandchild (its named lock becomes free within 10 s); 20 runs of the product command runner MUST leave the test's
