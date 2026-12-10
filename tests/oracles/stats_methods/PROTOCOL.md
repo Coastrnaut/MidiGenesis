@@ -37,6 +37,12 @@ MG-1083k sources (same rule: no paper opened, written from the author's knowledg
 | newcombe_unpaired_score (MG-1083j) | Wilson limits per arm; d -/+ sqrt of the squared distances to the limits (method 10); null with an empty arm | Newcombe 1998 (unpaired, Stat Med 17:873-890) | one method, from the paper |
 | design_effect (MG-1083j) | 1 + (m - 1) icc (icc default 0.3) | Kish 1965 | one closed form |
 | effective_n (MG-1083j) | units / (1 + (m - 1) icc) (m default 1, icc default 0.3) | Kish 1965 | one closed form |
+| permutation_test_exact (MG-1083k) | all 2^m sign vectors of the m non-zero differences; two-sided p = #{abs(S*) >= abs(S_obs) - 1e-9 sum abs(d)} / 2^m (floating ties count); n and mean over all differences; above 20 non-zero refused | Fisher 1935 §21; Good 2005 ch. 3 | separate method (mask enumeration; goldens counted on integer-scaled inputs); the product's sampled branch (above 16) is not covered |
+| power_mcnemar (MG-1083k) | sum of trinomial cells C(n,B) C(n-B,C) p_b^B p_c^C (1-p_b-p_c)^(n-B-C) whose exact McNemar p (the oracle's `exact_mcnemar`) is <= alpha; alternative default greater, alpha 0.05; n 1..200 | Miettinen 1968; Agresti 2013 §11.1 | separate check: goldens are rational sums worked by hand |
+| known_groups_estimate (MG-1083k) | high and low values pooled over all songs; AUC and Cliff's delta by the MG-1083j pair count; null with an empty pooled group | Bamber 1975; Cliff 1993 | one method (reuses the oracle's own pair count) |
+| wilson_halfwidth (MG-1083k) | z sqrt(p (1 - p) n + z^2 / 4) / (n + z^2) at the planned p | Wilson 1927 | one closed form |
+| newcombe_halfwidth (MG-1083k) | (U - L) / 2 of method 10 with the Wilson limits at the planned p1, p2 (exact 0 and 1 at the boundaries) | Newcombe 1998 (unpaired) | one closed form |
+| spearman_halfwidth (MG-1083k) | (tanh(atanh rho + z se) - tanh(atanh rho - z se)) / 2, se = sqrt((1 + rho^2 / 2) / (n - 3)); null at n <= 3 or abs(rho) = 1 | Fisher 1921; Bonett and Wright 2000 | one closed form |
 
 ### MG-1048 rules
 
@@ -78,7 +84,7 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | hodgesLehmann (percentile-bootstrap HL row) | not in the oracle: the bootstrap HL interval is not ported; only its estimate (`hodges_lehmann`) is covered; follow-up |
 | experiment_stats.h | hodgesLehmannClustered | not in the oracle: cluster-bootstrap HL; follow-up |
 | experiment_stats.h | hlExactInterval | not in the oracle: `hodges_lehmann_ci` is NOT its counterpart (normal-approximation C at level 0.95, HWC 2014 §3.2; the product function is the exact interval, default level 0.90); follow-up |
-| experiment_stats.h | wilson, wilsonHalfwidth | `wilson` covered by `wilson_ci`; `wilsonHalfwidth` (planning formula) not in the oracle: sizing helper, no claim rests on it |
+| experiment_stats.h | wilson, wilsonHalfwidth | `wilson` covered by `wilson_ci`; `wilsonHalfwidth` covered by `wilson_halfwidth` (MG-1083k) |
 | experiment_stats.h | clopperPearson | covered: `clopper_pearson_ci` |
 | experiment_stats.h | ruleOfThree | covered: `rule_of_three` |
 | experiment_stats.h | binomialExact | covered: `exact_binomial` |
@@ -92,16 +98,16 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | percentileBootstrapCi, clusterBootstrapCi, bootValues, bootIndexed, bootClusterIndexed, limits, quantile7 | covered by `percentile_bootstrap_ci`, `cluster_bootstrap_ci` (MG-1048): estimate compared three-way; bounds checked on given draws and by Monte Carlo against the MG-721 exact distributions (no product index export) |
 | experiment_stats.h | holm, bh, adjustFamilies | `holm`, `bh` covered by `holm`, `bh_fdr` (MG-1048); `adjustFamilies` (registry plumbing) not in the oracle |
 | experiment_stats.h | icc1 | covered by `icc_oneway` (MG-1048), the estimate; its cluster-bootstrap interval is not compared |
-| experiment_stats.h | permutationTest | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle before first primary use |
+| experiment_stats.h | permutationTest | exact branch (at most 16 non-zero differences) covered by `permutation_test_exact` (MG-1083k); the sampled branch above 16 is not in the oracle (seeded draws, no export, research R10) |
 | experiment_stats.h | tostPaired | not in the oracle: research ruling, follow-up, oracle before first primary use (MG-1083j remaining list) |
 | experiment_stats.h | cohenKappa | covered: `cohen_kappa` (MG-1083j; kappa, po, pe) |
 | experiment_stats.h | clusterMeanT, tSf | covered: `cluster_mean_t` (MG-1083j; t, df, mean, sd and the three p values; `tSf` through them) |
-| experiment_stats.h | spearman, ranks, spearmanHalfwidth | `spearman` and `ranks` covered by `spearman` (MG-1083j; the bootstrap row compares the estimate only, research R10); `spearmanHalfwidth` (planning formula) not in the oracle: sizing helper |
+| experiment_stats.h | spearman, ranks, spearmanHalfwidth | `spearman` and `ranks` covered by `spearman` (MG-1083j; the bootstrap row compares the estimate only, research R10); `spearmanHalfwidth` covered by `spearman_halfwidth` (MG-1083k) |
 | experiment_stats.h | aucMannWhitney | covered: `mann_whitney_auc` (MG-1083j) |
 | experiment_stats.h | kendallTauB | not in the oracle: research ruling, no oracle |
 | experiment_stats.h | rankBiserial | not in the oracle: effect-size row beside Wilcoxon; follow-up |
-| experiment_stats.h | pearsonR, correlationRow, correlationMatrix, jacobiEigenvalues, averageLinkage, clustersAt, effectiveNumber, effectiveNumberCi, mtmm, knownGroups, cliffsDelta, songMeans | `cliffsDelta` covered by `cliffs_delta` (MG-1083j); the rest not in the oracle: metric-structure analyses (redundancy, MTMM, known groups), no primary claim; follow-up |
-| experiment_stats.h | powerWilcoxon, powerSign, powerMcnemar, powerTost, powerBinomialLess, binomialMde, mde, wilcoxonCritical, nForPower, sizeEntry, freezeProblem, designEffect, effectiveN, newcombeHalfwidth, retrodesign | `designEffect`, `effectiveN` covered by `design_effect`, `effective_n` (MG-1083j, power group); the rest not in the oracle: sizing and power planning, no test result rests on them |
+| experiment_stats.h | pearsonR, correlationRow, correlationMatrix, jacobiEigenvalues, averageLinkage, clustersAt, effectiveNumber, effectiveNumberCi, mtmm, knownGroups, cliffsDelta, songMeans | `cliffsDelta` covered by `cliffs_delta` (MG-1083j); `knownGroups` estimate covered by `known_groups_estimate` (MG-1083k; its cluster-bootstrap interval is not compared, research R10); the rest not in the oracle: metric-structure analyses (redundancy, MTMM), no primary claim; follow-up |
+| experiment_stats.h | powerWilcoxon, powerSign, powerMcnemar, powerTost, powerBinomialLess, binomialMde, mde, wilcoxonCritical, nForPower, sizeEntry, freezeProblem, designEffect, effectiveN, newcombeHalfwidth, retrodesign | `designEffect`, `effectiveN` covered by `design_effect`, `effective_n` (MG-1083j, power group); `powerMcnemar` covered by `power_mcnemar` and `newcombeHalfwidth` by `newcombe_halfwidth` (MG-1083k, power group); the rest not in the oracle: Monte Carlo power on the product's stream and planning searches, no test result rests on them |
 | experiment_stats.h | phi, phiInv, zOf, binomCdf, mean, median, finite, pySum, plainSum, pyRound6, equivalenceOutcome, effectRow | not in the oracle as separate methods: numeric and row helpers; the oracle has its own arithmetic |
 | experiment_stats.h | PyRandom, RandomStream, drawIndices, drawClusterUnits, drawFlips, recordDraw, DrawRecordScope, PyInt | not in the oracle: random streams and CPython emulation; MG-1048 exact mode reads an index file instead |
 | experiment_stats.h | validateMultiverse, specificationCurve, curveSvg, multiversePreregistered, analyseSpecificationRow, simCells, simReplication, runSimulation | not in the oracle: multiverse and coverage-simulation tooling |
