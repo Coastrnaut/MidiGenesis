@@ -610,3 +610,177 @@ Handed but with no current row (re-hand at the next amendment window): FB-019, F
   - MG-1054, with the MG-1049 oracle case, takes D5 and D6.
   - The R7 rulings are confirmed at MG-1106's review.
   - Value changes visible in RC1 land only at X06, with a version bump where goldens change.
+
+## 11. Findings of 2026-12-09 night (research lead)
+
+Sources, all committed on research/paper under `docs/lab/research-review-audit/`: t4-refusal-code-check.md (f7dbb4411),
+design-gap-routes.md (d00a009aa, aligned in f7dbb4411), option3-400-redteam.md (315f27e97) and its dispositions in
+option3-400-proposal.md (a75175bcc), rc1-supplement-spend-plan.md (943095e2f), rc1-disclosure-register.md
+(12cb97f8d), r14-brief-authoring.md and r14-example-validation.md (ff1444ba3), rc1-fill-fixes.md (80cbdef5a),
+discordance-yield.md (4af3bc467), study400-funding-triggers.md (aa9786350) and its amendment 001 (35c4038c3).
+Round 8 rows are cited from round8/integ at e8fadff6d ("r8plan e8f:line"; fold register "fold e8f:line").
+
+"Relayed 2026-12-09" marks a placement already sent to the PM tonight. The others are still to relay, at the next
+amendment window.
+
+### FB-070 Typed `refusal_code` in the attempt record (T4)
+- **Finding.** MG-1044's planned attempt record has only a free `reason` field, not a typed refusal code. The funding
+  trigger T4 needs the code the workspace returned with each first S attempt. Without it, T4 is unknown, which counts
+  as not met. The MCP path also renames the code, so a route through MCP would not show `ws.service.locked`.
+- **Evidence.** t4-refusal-code-check.md:16-19, :23-46; r8plan e8f:209-211 (MG-1044 scope and acceptance name no
+  refusal code); study400-funding-triggers.md:114-122 (T4 and its unknown rule); `src/cli/studio_plan.cpp:283`
+  (plan path refuses with `ws.service.locked`); `src/mcp/authoring_tools.cpp:156` (renames it `mcp.compile.locked`);
+  `src/evolution/comparative_benchmark.cpp:824` (bench cells keep only a free `error` string).
+- **Change.** MG-1044 adds a typed `refusal_code` field beside `reason`. It holds the workspace code verbatim (for a
+  lock refusal `ws.service.locked`, never the MCP rename) and is empty unless `status` is `refused`. The fidelity
+  checker fails `refusal_code_missing` when a refused S, S-nolock or D attempt has no code, and `field_missing` when the
+  field is absent. MG-1109 writes the code from the plan-path result. The proposed fold text is
+  t4-refusal-code-check.md:75-85.
+- **Acceptance.** Planted records on mock transport (zero paid calls): (1) an S lock refusal with
+  `refusal_code` = `ws.service.locked` passes; (2) the same record without the field fails `field_missing`; (3) status
+  `refused` with an empty code fails `refusal_code_missing`; (4) a compile failure is not recorded as a lock refusal.
+  The bench route stays byte-unchanged.
+- **Status.** NH. Proposed for the next amendment window (t4-refusal-code-check.md:71). Relayed 2026-12-09 (PM passed it to the lead).
+- **Placement.** Amendment to MG-1044 (record and checker), with MG-1109 as the writer.
+- **Blocks 400 USD study.** Cond. Without the field, T4 is unknown, S-nolock and H3 are not run, and only H2 is
+  funded.
+
+### FB-071 No paid scoped route; one builder with S, W and S-nolock modes
+- **Finding.** No product route sends a scoped paid request. The only paid route is the whole-song bench. Arms S, W
+  and S-nolock need one shared scoped request builder, with S, W (scope `whole`) and S-nolock (the S bytes with no
+  lock) as modes. The bench route must stay byte-unchanged so RC1 records still replay. The arm-D planner path is a
+  further mode, held until the A5 pilot.
+- **Evidence.** design-gap-routes.md:24-50 (what exists; no r8plan row named a scoped request), :53-119 (shared
+  builder), :251-345 (route B, S-nolock), :363-555 (route C, W); `src/evolution/comparative_benchmark.cpp:425`,
+  `:441`; r8plan e8f:509-511 (MG-1109 allocated); fold e8f:86-111.
+- **Change.** As design-gap-routes.md sections 2, 4 and 6: the scoped request shape, templates T_S and T_W,
+  `scope_stripped_request_sha256` for S, and W's first-request hash checked equal to it (`request_differs`, in
+  MG-1044). The S and D lines that kept the base on refusal were aligned to the one no-output rule (f7dbb4411).
+- **Acceptance.** The mock and zero-transport tests of design-gap-routes.md 4.4 and 6.6 (transport spy count 0); the
+  bench route byte-unchanged in behaviour.
+- **Status.** H-MG: MG-1109 (r8plan e8f:509-511), relayed 2026-12-09 (owner "i agree, as you recommneded", fold
+  e8f:88). Arm D (proposed MG-1110) is held with no id until A5. The dependency error is FB-073.
+- **Placement.** MG-1109, group G10, start X06; split at specify under cycle-time rule 7 (fold e8f:110).
+- **Blocks 400 USD study.** Yes (T5 needs MG-1109 recorded pass).
+
+### FB-072 Study cap is hard-coded to the RC1 window (RT-04)
+- **Finding.** The cap code is not a 400 USD study cap. It hard-codes the combined cap (1000 USD), the shares
+  (research 500, engineering 400, reserve 100), the stop date (2026-12-12 23:59 EST) and an opening balance outside the
+  cap. `--cap` is clamped to the share. MG-1079's row has no study-cap item. What keeps spend under a cap is the
+  per-request guard and a reservation at or above the charge, not a block margin.
+- **Evidence.** `tests/tools/real_validation.h:21-23`; `tests/tools/real_validation.cpp:35-41` (guard at :413-420,
+  cross-process lock at :33-34); option3-400-redteam.md:110-136; option3-400-proposal.md:167-169, :423, :464;
+  r8plan e8f:365-367 (MG-1079 acceptance R8F39-AC02, AC03, AC05 only).
+- **Change.** MG-1079 makes the ring cap, shares, sub-caps and end date configurable for the study: a 400 USD cap
+  counted over every key and process, no opening balance outside it, the study's own deadline. The study uses
+  dedicated keys whose provider console limits sum to at most 400. Replicates run in blocks of 10 under the same start
+  rule.
+- **Acceptance.** A dry-run proof that `--cap 390` refuses the request that would cross it; a two-process mock run
+  cannot pass the check twice; a planted opening balance is counted inside the cap; a call after the study's end date
+  is refused before send.
+- **Status.** H-NR, relayed 2026-12-09 (revised option 3 proposal, a75175bcc). The MG-1079 row does not yet carry the
+  items.
+- **Placement.** Amendment to MG-1079 (new acceptance items), next amendment window.
+- **Blocks 400 USD study.** Yes.
+
+### FB-073 MG-1109 dependencies and paid-path hours (RT-07)
+- **Finding.** MG-1109's row lists only MG-1044 as its dependency (MG-1043 as a draft predecessor). The routes run
+  only in `mg_real_run` (MG-1081), need the leak scan of `base_plan` (MG-1080) and the paid guards (MG-1078, MG-1079).
+  S, W and S-nolock do not use scoped regeneration, so MG-1059 is not a dependency. The paid-path work is about 13.5 h
+  for the F2 routes and 21 h with arm D, all after X06. The split assumes O02 picks the one-shot route; `aisong`
+  voids it.
+- **Evidence.** option3-400-redteam.md:172-192; option3-400-proposal.md:424, :467; design-gap-routes.md:345, :554
+  (MG-1059 not extended); r8plan e8f:511 (dependency MG-1044 only).
+- **Change.** MG-1109 depends on MG-1043, MG-1044, MG-1078, MG-1079, MG-1080 and MG-1081. The schedule carries the
+  post-X06 hours. The O02 assumption is stated in the row.
+- **Acceptance.** The r8plan MG-1109 row and the pending ledger list the six dependencies; `mg_ledger validate` passes
+  on round8/integ; no MG-1109 test calls a paid route outside `mg_real_run`.
+- **Status.** H-MG (partial: the row exists, its dependencies are short), relayed 2026-12-09 (a75175bcc).
+- **Placement.** MG-1109 dependency edit at the next amendment window (lead, round8/integ).
+- **Blocks 400 USD study.** Yes.
+
+### FB-074 The 100 USD reserve is unselectable on the frozen build
+- **Finding.** On the frozen build the 100 USD reserve share is "owner-only and never selectable", so at most 900 of
+  the 1000 USD can be spent. Opening it needs a build change, which the freeze forbids.
+- **Evidence.** `tests/tools/real_validation.h:18-23`; `tests/tools/real_validation.cpp:35-41`;
+  rc1-supplement-spend-plan.md:31-36, :199-215.
+- **Change.** No change to the frozen build. Owner decisions via the PM: the RC1 supplement leaves the reserve unspent
+  ("Full ranked package (Recommended)"); the reserve may be spent on a separate unfrozen build for the MIDI lane only
+  ("spend the extra 100 on an unfrozen build if required"). Research's provenance conditions for that build are in
+  rc1-disclosure-register.md (12cb97f8d): the binary lives outside the frozen bin-root; every RC1 operator line records
+  the binary sha256 it ran; its spend starts only after research's last evidence line, unless a mock or dry run first
+  shows the frozen guard's accounting and replay checks unchanged; the one-stream process lock applies.
+- **Acceptance.** Every RC1 operator line records a binary hash that matches the frozen bin-root manifest cddd8b152;
+  the unfrozen build's spend lines are labelled "MIDI lane, owner reallocation, not evidence".
+- **Status.** OD (made), relayed 2026-12-09. The lasting fix is FB-072 (a configurable cap).
+- **Placement.** Lead, if the unfrozen build is made; RC1 disclosure by research.
+- **Blocks 400 USD study.** No.
+
+### FB-075 Track-name events on export and `REGISTER` bounds (R14 D11)
+- **Finding.** The brief kit matches tracks by name (S11-19) and builds RANGE checks that fail on the base by
+  construction. Both rest on two product facts that nobody has confirmed: the export writes each MGL track name as the
+  SMF track-name event, and every engine note stays inside its track's `REGISTER`.
+- **Evidence.** r14-brief-authoring.md:46 (A8: the name becomes the SMF track name), :183, :232, :470 (D11);
+  r14-example-validation.md:38 (the worked example's fails-on-base claim rests on D11); fold e8f:23 (the oracle tuple
+  keys on the track-name meta text).
+- **Change.** Engineering confirms both at the MG-1059 and MG-1050 specify step, and adds a test for each. If an
+  engine can leave `REGISTER`, the spec says which and the RANGE rule is restated.
+- **Acceptance.** On the R14 worked example (A9), the exported SMF has one track-name event per track, equal to
+  KEYS, BASS, PAD, LEAD and DRUMS; over a fixed set of seeds, every pitched note of every engine lies within its
+  track's `REGISTER`; a planted out-of-register note is reported.
+- **Status.** NH. Relayed 2026-12-09.
+- **Placement.** Clarify item for MG-1059 and MG-1050 (amendment note), engineering.
+- **Blocks 400 USD study.** Yes (track matching and the scope checks).
+
+### FB-076 Home of the brief overlap-audit tool (R14 D9)
+- **Finding.** The custodian's overlap audit (text measures A1 and A10, plan and motif measures A9) must be a
+  deterministic offline C++ program. No row holds it. Until it exists the custodian lints briefs but seals nothing.
+- **Evidence.** r14-brief-authoring.md:355-360 (3.6 Tool), :468 (D9); goldens OA-1..OA-7 in section 3.2;
+  r14-example-validation.md:81 (M2 makes no fingerprint for themes split by rests into runs under 5 tokens; left to
+  the audit rules file).
+- **Change.** A small Qt-free `mg_evidence` command, reading a rules file by sha256 and reporting counts only (no brief
+  text). Goldens: OA-1..OA-7 and the planted motif pairs (a transposed copy is flagged; a one-note change in a 6-note
+  theme is not; a scale run is exempt).
+- **Acceptance.** OA-1..OA-7 give the written values; the three planted motif pairs give the stated verdicts; the
+  report names the rules-file sha256 and the tool version; the output holds no brief text.
+- **Status.** NH. Relayed 2026-12-09.
+- **Placement.** New Round 8 id for the lead to allocate (G10 or G11); research supplies the rules file and goldens.
+- **Blocks 400 USD study.** Yes (no brief is sealed without it; T5 needs at least 130 sealed briefs).
+
+### FB-077 Holm fill step uses `studio stats adjust`
+- **Finding.** The RC1 fill sheets now have a Holm step over the 17 primaries (m = 17). It needs the
+  `studio stats adjust` command with `"correction": "holm"` on the frozen WS binary, its method id and output sha256,
+  and a cross-check against the R6-242 family table.
+- **Evidence.** rc1-fill-fixes.md:52-60; `src/cli/studio_stats.cpp:681` (MG-902), `:804` (the p-list example with
+  `"correction": "holm"`); docs/lab/engineering/reports/feature-evidence.md:933 (MG-902 pass).
+- **Change.** None for engineering. The command exists and is recorded pass before the freeze. Research runs the step.
+- **Acceptance.** The adjusted p values equal the R6-242 family table; any mismatch stops the fill (FS step 1.7).
+- **Status.** RO. No hand-off needed.
+- **Placement.** Research, RC1 fills.
+- **Blocks 400 USD study.** No.
+
+### FB-078 Engineering inputs of the sealed funding-trigger rule (discordance yield, T1-T6)
+- **Finding.** The owner adopted the outcome-blind trigger rule T1-T6 ("Approve both (Recommended)"), with the
+  pilot plus retest cap raised to 28 USD (amendment 001). Discordance yield shows the paid family's power rests on the
+  net gap and the split, not on the discordant count; D vs S is mostly noise and stays descriptive. The rule needs
+  four engineering inputs:
+  1. T3: the engineering lead scores the two S samples with the MG-1102 oracle and a script that reports exactly two
+     numbers (discordant briefs and n_pairs). No per-brief value and no count of acceptable exports is shown.
+  2. T4: a typed refusal code (FB-070).
+  3. T5: MG-1078, MG-1079 and MG-1109 recorded pass on the qualified release.
+  4. T6: if A5 picks the continuity primary, the continuity oracle (proposed MG-1111, held) with CO-1..CO-8 passing
+     and 12 planted wrong values detected.
+- **Evidence.** study400-funding-triggers.md:100-112 (T3), :114-122 (T4), :124-135 (T5), :136-148 (T6), :213-220
+  (pilot after X06); study400-funding-triggers-amendment-001.md; discordance-yield.md:151-167 (net gap, D vs S),
+  :187-203 (the triggers).
+- **Change.** A blind pair-count mode on the MG-1102 oracle (or a kit operation) that prints only the two numbers.
+  Items 2-4 are covered by FB-070, FB-071 to FB-073 and the held continuity oracle.
+- **Acceptance.** On planted S1 and S2 indicator files, the mode prints only `discordant` and `n_pairs`; a pair with
+  a missing end state is left out of n_pairs; no per-brief line is written to stdout, stderr or a log.
+- **Status.** NH for the blind mode. The rule itself was relayed 2026-12-09 and adopted by the owner.
+- **Placement.** Amendment to MG-1102 (blind pair-count mode), lead's choice of a kit operation instead.
+- **Blocks 400 USD study.** Yes (T3 is unknown without it, and only H2 is funded).
+
+New entries in this section: 9 (FB-070..FB-078). By status: H-MG 2 (FB-071, FB-073 partial), H-NR 1 (FB-072),
+OD 1 (FB-074), NH 4 (FB-070, FB-075, FB-076, FB-078), RO 1 (FB-077). Blocks the 400 USD study: 6 Yes, 1 Cond.
+(FB-070), 2 No.
