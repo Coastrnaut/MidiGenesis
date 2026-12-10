@@ -291,6 +291,11 @@ int adversarial() {
         {"aghp_ repeated", repeat("agh" + std::string("p_"), kMb)},
         {"-AKIA repeated", repeat("-AK" + std::string("IA"), kMb)},
         {"a-xoxb- repeated", repeat("a-xo" + std::string("xb-"), kMb)},
+        // The same prefixes in 200-byte runs (below the 256-byte long-run rule, so the glued pass scans every start).
+        {"_sk- runs", repeat(repeat("_sk-", 50) + " ", kMb)},
+        {"xoxa- runs", repeat(repeat("xo" + std::string("xa-"), 40) + " ", kMb)},
+        {"aghp_ runs", repeat(repeat("agh" + std::string("p_"), 40) + " ", kMb)},
+        {"-AKIA runs", repeat(repeat("-AK" + std::string("IA"), 40) + " ", kMb)},
     };
     double worst = 0;
     for (const auto& in : inputs) {
