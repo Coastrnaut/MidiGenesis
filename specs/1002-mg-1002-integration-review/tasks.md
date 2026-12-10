@@ -33,8 +33,8 @@
 
 ## Phase 7: Polish
 
-- [ ] T011 Reconfigure the slot build tree (new globbed registrations), run `ctest -R "^governance\.r8_integration_"` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results here (evidence per FR-010)
-- [ ] T012 Checklist count `grep -c "\- \[ \]" specs/1002-mg-1002-integration-review/checklists/*.md` is 0
+- [X] T011 Reconfigure the slot build tree (new globbed registrations), run `ctest -R "^governance\.r8_integration_"` and `^(governance|docs)\.` through the test token (`-j 4 --timeout 900`); record results here (evidence per FR-010)
+- [X] T012 Checklist count `grep -c "\- \[ \]" specs/1002-mg-1002-integration-review/checklists/*.md` is 0
 
 ## Dependencies
 
@@ -54,3 +54,9 @@ MVP is US1 (allowed paths block stray files), then US2 and US3 in the same scrip
 - 2026-12-09, direct `cmake -P` runs of the three drivers through the test token (log
   C:\GIT\MidiGenesis-tmp\mg-1000-1004-governance\ir1..3.log): integration_allowed_paths 27/27 ok,
   integration_ref_drift 17/17 ok, integration_cherry_picks 17/17 ok. The CTest run (T011) follows the slot reconfigure.
+- 2026-12-09, after the slot reconfigure, CTest through the test token (`-j 4 --timeout 900`, logs t3.log, t4.log):
+  governance.r8_integration_allowed_paths, governance.r8_integration_ref_drift and
+  governance.r8_integration_cherry_picks passed. The `^(governance|docs)\.` run (t2.log) failed only the brief's known
+  failures, governance.r6_evidence_build_record (build inputs changed after the MG-769 freeze on this Round 8 branch,
+  reported to the lead), and group defects since fixed and passing in t4.log (cmake_script_policy, batch parity, test
+  honesty). Checklists: 0 unticked.
