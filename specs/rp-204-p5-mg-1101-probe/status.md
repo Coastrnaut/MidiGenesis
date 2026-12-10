@@ -1,0 +1,28 @@
+# Status: RP-204 P5 and MG-1101 probe protocol check (CR-24)
+
+Date: 2026-12-10 ~18:35 EST. Base: research/paper 28f76ee28 working tree. Uncommitted (the research lead commits).
+
+## Files written
+
+- `docs/lab/research-review-audit/lanes/p5-check.md` (deliverable)
+- `specs/rp-204-p5-mg-1101-probe/` spec.md, plan.md, research.md, data-model.md, quickstart.md, tasks.md, handoff.md,
+  status.md, checklists/requirements.md, checklists/review.md
+
+## Tasks
+
+- Done (11/14): T001-T007, T010, T011, T013, T014.
+- Blocked (3): T008 (lead's first-send report, H2), T009 (passing lead-named no-send log on the final driver sha, H1),
+  T012 (final grep receipt after P5 ENDED, H3).
+
+## Verdicts
+
+G1, G3, G5, G7, G8, G9 met; G6 met as pre-receipt (0 P5 values); G2 and G4 open. Not passable until G2, G4 and the
+final receipt exist.
+
+## Checklists
+
+`grep -c "\- \[ \]"`: requirements.md 0, review.md 0.
+
+## Analyze
+
+0 critical, 0 high; 3 low (T010 `[P]` removed; G-ids enumerated in the record; FR-009 applied through the task rules).
