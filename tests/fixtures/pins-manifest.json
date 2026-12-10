@@ -9137,6 +9137,12 @@
       "why": "MG-717 construct level set: per (song, construct) output hashes of the planted level set (manifest.json) and its frozen sha256 with deviation entries (frozen.json); core.r6_construct_levels regenerates and compares, governance.r6_construct_levels_frozen checks the freeze; a change needs a deviation entry (paper determinism pin)"
     },
     {
+      "path": "tests/r6/metamorphic/relation_declarations_check.cpp",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1058 (Round 8 F13-d): kE41FrozenTableSha256 is the relation table sha256 the E41 entry froze (docs/lab/engineering/rounds/round6/metric-relations.md before MG-1058), printed beside the new hash for the E41 deviation note; a recorded provenance value, not an output pin"
+    },
+    {
       "path": "tests/r6/metric_cards/results/bad_verdict.json",
       "class": "input",
       "count": 1,

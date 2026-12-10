@@ -148,7 +148,7 @@
    "metric_registry_size": 124,
    "preset": null,
    "preset_source": "recorded by the experiment runner from docs/lab/engineering/rounds/round6/evidence-build.json (MG-769)",
-   "relation_declarations_sha256": "61adeeaae33647f3554ee9e200054e58fa53874692f8bea3d58be05e84b4fcb0",
+   "relation_declarations_sha256": "fbb14729409eecda0176825d2ab27e3c9bc5e3299802395bc1f615d07b075155",
    "schema": "midigenesis.r6.validity_manifest.v1",
    "seed": "11"
   },
