@@ -13,47 +13,47 @@ Depth: standard. Audience: reviewer before implement.
 
 ## Requirement Completeness
 
-- [ ] CHK001 Are both directions of the integer range (above the maximum and below the minimum) specified? [Completeness, Spec §US1, §FR-001]
-- [ ] CHK002 Is the class of literal that counts as an "integer literal" defined (no fraction, no exponent)? [Completeness, Spec §FR-001]
-- [ ] CHK003 Are all invalid UTF-8 classes listed (bad continuation, overlong, encoded surrogate, above U+10FFFF, truncated)? [Completeness, Spec §FR-002]
-- [ ] CHK004 Is it specified whether object keys are checked as well as values? [Completeness, Spec §FR-002]
-- [ ] CHK005 Are the exact accessor's outcomes for every value type specified? [Completeness, Spec §FR-004, Edge Cases]
-- [ ] CHK006 Is the error code for each refusal named and registered? [Completeness, Spec §FR-006]
+- [x] CHK001 Are both directions of the integer range (above the maximum and below the minimum) specified? [Completeness, Spec §US1, §FR-001]
+- [x] CHK002 Is the class of literal that counts as an "integer literal" defined (no fraction, no exponent)? [Completeness, Spec §FR-001]
+- [x] CHK003 Are all invalid UTF-8 classes listed (bad continuation, overlong, encoded surrogate, above U+10FFFF, truncated)? [Completeness, Spec §FR-002]
+- [x] CHK004 Is it specified whether object keys are checked as well as values? [Completeness, Spec §FR-002]
+- [x] CHK005 Are the exact accessor's outcomes for every value type specified? [Completeness, Spec §FR-004, Edge Cases]
+- [x] CHK006 Is the error code for each refusal named and registered? [Completeness, Spec §FR-006]
 
 ## Requirement Clarity
 
-- [ ] CHK007 Is the error location format (offset base, which byte) defined exactly? [Clarity, Spec Clarifications, §FR-001, §FR-002]
-- [ ] CHK008 Is "canonical order" of object keys defined (byte order of keys)? [Clarity, Spec §FR-008]
-- [ ] CHK009 Are the expected Python float spellings written out for every value in the hand list? [Clarity, Spec §US4]
-- [ ] CHK010 Is "strict entry point" defined in terms of which switches it turns on? [Clarity, Spec §FR-003]
+- [x] CHK007 Is the error location format (offset base, which byte) defined exactly? [Clarity, Spec Clarifications, §FR-001, §FR-002]
+- [x] CHK008 Is "canonical order" of object keys defined (byte order of keys)? [Clarity, Spec §FR-008]
+- [x] CHK009 Are the expected Python float spellings written out for every value in the hand list? [Clarity, Spec §US4]
+- [x] CHK010 Is "strict entry point" defined in terms of which switches it turns on? [Clarity, Spec §FR-003]
 
 ## Requirement Consistency
 
-- [ ] CHK011 Is the default-mode behaviour stated identically in the user stories, FR-003 and FR-010? [Consistency]
-- [ ] CHK012 Do the edge cases (`1e3`, integral doubles) agree with FR-004's "any other type" rule? [Consistency, Spec Edge Cases, §FR-004]
-- [ ] CHK013 Are the float-spelling copies that stay unchanged consistent between the edge cases and FR-009? [Consistency]
-- [ ] CHK014 Is the unsigned-constructor behaviour consistent between FR-005 and the clarifications? [Consistency]
+- [x] CHK011 Is the default-mode behaviour stated identically in the user stories, FR-003 and FR-010? [Consistency]
+- [x] CHK012 Do the edge cases (`1e3`, integral doubles) agree with FR-004's "any other type" rule? [Consistency, Spec Edge Cases, §FR-004]
+- [x] CHK013 Are the float-spelling copies that stay unchanged consistent between the edge cases and FR-009? [Consistency]
+- [x] CHK014 Is the unsigned-constructor behaviour consistent between FR-005 and the clarifications? [Consistency]
 
 ## Acceptance Criteria Quality
 
-- [ ] CHK015 Is the number of hand fixtures in SC-001 consistent with the scenarios listed? [Measurability, Spec §SC-001]
-- [ ] CHK016 Can "0 silent truncations" be measured from named fixtures? [Measurability, Spec §SC-002]
-- [ ] CHK017 Does every success criterion map to a named test? [Traceability, contracts]
+- [x] CHK015 Is the number of hand fixtures in SC-001 consistent with the scenarios listed? [Measurability, Spec §SC-001]
+- [x] CHK016 Can "0 silent truncations" be measured from named fixtures? [Measurability, Spec §SC-002]
+- [x] CHK017 Does every success criterion map to a named test? [Traceability, contracts]
 
 ## Scenario and Edge Case Coverage
 
-- [ ] CHK018 Are negative zero (integer and float) and escaped control characters covered? [Edge Case, Spec Edge Cases]
-- [ ] CHK019 Are valid multi-byte and supplementary characters covered as accepted cases? [Coverage, Spec §US2]
-- [ ] CHK020 Is round-trip stability (serialize, parse, serialize) required? [Coverage, Spec §US3]
-- [ ] CHK021 Is it stated that limits (size, depth, elements) are unaffected by strict mode? [Edge Case, Spec Edge Cases]
+- [x] CHK018 Are negative zero (integer and float) and escaped control characters covered? [Edge Case, Spec Edge Cases]
+- [x] CHK019 Are valid multi-byte and supplementary characters covered as accepted cases? [Coverage, Spec §US2]
+- [x] CHK020 Is round-trip stability (serialize, parse, serialize) required? [Coverage, Spec §US3]
+- [x] CHK021 Is it stated that limits (size, depth, elements) are unaffected by strict mode? [Edge Case, Spec Edge Cases]
 
 ## Compatibility, Scope and Dependencies
 
-- [ ] CHK022 Is the rule that strict mode is not enabled by default anywhere stated, with who decides later? [Scope, Spec §FR-011]
-- [ ] CHK023 Are the excluded copies (RC1 evidence tool, ledger, oracle) named with the reason? [Scope, Spec Edge Cases, research R5]
-- [ ] CHK024 Is the dependency on MG-1023's registry and text helpers stated? [Dependency, Spec Input, Assumptions]
-- [ ] CHK025 Is the assumed Python version for the expected spellings stated? [Assumption, Spec Assumptions]
-- [ ] CHK026 Is "no fixture hash change" stated as a requirement with its evidence? [Measurability, Spec §FR-010, §SC-005]
+- [x] CHK022 Is the rule that strict mode is not enabled by default anywhere stated, with who decides later? [Scope, Spec §FR-011]
+- [x] CHK023 Are the excluded copies (RC1 evidence tool, ledger, oracle) named with the reason? [Scope, Spec Edge Cases, research R5]
+- [x] CHK024 Is the dependency on MG-1023's registry and text helpers stated? [Dependency, Spec Input, Assumptions]
+- [x] CHK025 Is the assumed Python version for the expected spellings stated? [Assumption, Spec Assumptions]
+- [x] CHK026 Is "no fixture hash change" stated as a requirement with its evidence? [Measurability, Spec §FR-010, §SC-005]
 
 ## Notes
 

@@ -163,7 +163,8 @@ each forwarding copy with it on the same list.
   this feature) MUST be in the error registry.
 - **FR-007**: There MUST be one strict UTF-8 validator in the shared core text helpers; the MGL validator name MUST
   forward to it, and the strict JSON check MUST use it.
-- **FR-008**: Serialization MUST write object keys in one canonical order independent of insertion order, MUST keep
+- **FR-008**: Serialization MUST write object keys in one canonical order independent of insertion order (ascending
+  byte order of the UTF-8 key, as today), MUST keep
   array order, and repeat serialization MUST be byte-identical; a test MUST prove it for compact and indented forms.
 - **FR-009**: Where the core library is linked, the Python-style float spelling MUST come from one canonical function;
   the repository checker copies forward to it only after a test shows identical output on the hand list; NaN and
@@ -183,8 +184,10 @@ each forwarding copy with it on the same list.
 
 ### Measurable Outcomes
 
-- **SC-001**: All 12 hand-written number and string fixtures of User Stories 1-2 give the expected value or error code
-  in strict mode, and the default mode result for each equals today's result.
+- **SC-001**: All 11 hand-written fixtures of User Stories 1-2 (6 number cases: 9223372036854775807,
+  9223372036854775808, -9223372036854775809, 1.5, a string or null, 2^63 through the checked factory; 5 string cases:
+  C3 28, ED A0 80, C0 AF, C3 A9, F0 9F 8E B5) give the expected value or error code in strict mode, and the default
+  mode result for each equals today's result.
 - **SC-002**: 0 silent truncations in strict mode: every out-of-range integer and every fractional value read exactly
   is reported as an error.
 - **SC-003**: Three insertion orders give 1 identical serialized form (compact and indented), equal to the hand-written
