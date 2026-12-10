@@ -11,7 +11,7 @@ has landed, then merges it before any edit of `src/midi/smf.cpp`.
 
 ## Phase 2: Foundational (expectations before code)
 
-- [ ] T002 [P] Write hand-computed overlap expectations from FR-001 in `tests/export/smf_contract/expected/overlap_basic.txt`, `overlap_unison.txt`, `overlap_none.txt`, `overlap_chain.txt` (oracle note lines after export plus the report lines; unison 0-1 and 2-240)
+- [ ] T002 [P] Write hand-computed overlap expectations from FR-001 in `tests/export/smf_contract/expected/overlap_basic.txt`, `overlap_unison.txt`, `overlap_none.txt` (abutting), `overlap_chain.txt`, `overlap_cross_track.txt` (two tracks, pitch 60 overlapping across tracks: no rewrite) (oracle note lines after export plus the report lines; unison 0-1 and 2-240)
 - [ ] T003 [P] Write channel/control expectations from FR-004/FR-005 in `tests/export/smf_contract/expected/channels.txt` (per track: channel, tick-0 program for Bass 33 and Keys 0, none for Drums, CC64 127@0 and 0@1920, bends 8191@0 -8192@480 0@960, program 5@1920 on Keys only) and round-trip lines in `tests/export/smf_contract/expected/channels_roundtrip.txt`
 - [ ] T004 [P] Write import expectations for MG-1037 fixtures in `tests/export/smf_contract/expected/import_*.txt` (ac02_vel0_off, ac02_unmatched_off, ac02_missing_off, t4, t5, g14_plain, g14_running, g09, g10a): note lines at 480 PPQ and warning lines
 - [ ] T005 [P] Write refusal expectations in `tests/export/smf_contract/expected/refusals.txt` (fixture, code, offset equal to the oracle's) and allowed differences with reasons in `tests/export/smf_contract/expected/offsets.txt`
