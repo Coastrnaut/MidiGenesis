@@ -22,6 +22,7 @@ Autonomous run: each answer is the recommended option, recorded as a reversible 
 - Q: How is a proposed folder name repaired when the title is one of the newly covered device names? → A: The same way as today: " song" is added before the first period (or at the end), for example `COM0` becomes `COM0 song` and `CONIN$.mid` becomes `CONIN$ song.mid`.
 - Q: Do the messages or diagnostic codes change? → A: No; the newly covered names are reported with the existing `composer.location.reserved` code and wording.
 - Q: Does the rule differ between Windows, Linux and macOS? → A: No; as before, the quick start applies the Windows device-name rule on every platform so a song folder moves between platforms.
+- Q: Are any other device-name lists in the product left after this change? → A: No; a search of the product sources finds only the quick-start list and the shared rule, so after this feature the shared rule is the only one (SC-004). Letter case is compared for ASCII letters only, as in the shared rule (the old list used the C-locale lower-casing, which gives the same result).
 
 ## User Scenarios & Testing *(mandatory)*
 
