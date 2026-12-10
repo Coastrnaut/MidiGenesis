@@ -5,36 +5,36 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the old run: evidence.r7_cleanroom and evidence.r7_run_all through the test token, check counts in
+- [X] T001 Record the old run: evidence.r7_cleanroom and evidence.r7_run_all through the test token, check counts in
   specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/old-run.txt
 
 ## Phase 2: Foundational
 
-- [ ] T002 Move rewrite() unchanged from tests/r6/pipeline/cleanroom/cleanroom_planted_diff.cpp into
+- [X] T002 Move rewrite() unchanged from tests/r6/pipeline/cleanroom/cleanroom_planted_diff.cpp into
   tests/r6/pipeline/cleanroom/cleanroom_common.h (namespace cleanroom); cleanroom_planted_diff.cpp calls it
-- [ ] T003 Assertion map drafts (old line -> CR-nnn / RA-nnn, expected-value source) in
+- [X] T003 Assertion map drafts (old line -> CR-nnn / RA-nnn, expected-value source) in
   specs/1083c5-mg-1083c5-cleanroom-run-all-family-d-tests-converted/evidence/cleanroom_check.assertion-map.md and
   run_all_check.assertion-map.md
 
 ## Phase 3: User Story 1 - Clean-room equivalence (P1)
 
-- [ ] T004 [US1] tests/r6/r7/pipeline_harness.cpp case cleanroom: oracle launcher, both() with the declared
+- [X] T004 [US1] tests/r6/r7/pipeline_harness.cpp case cleanroom: oracle launcher, both() with the declared
   normalizations, compare-mode pairs and usage/input failures, planted report byte, commit mode on hb::PipelineRoot
   {"E81"} with the oracle library copied in, reference run through the oracle, the five planted failures; ids CR-nnn
 
 ## Phase 4: User Story 2 - Run-all equivalence (P1)
 
-- [ ] T005 [US2] tests/r6/r7/pipeline_harness.cpp case run_all: O1 dry run and usage exits, O2 planted root E81..E87
+- [X] T005 [US2] tests/r6/r7/pipeline_harness.cpp case run_all: O1 dry run and usage exits, O2 planted root E81..E87
   (deps E83<-E81,E82; E85<-E84) both tools, statuses, planted difference, journal cases, entry_hash_mismatch, the
   new-only missing-outcome and entry-timeout cases; ids RA-nnn
-- [ ] T006 [US1] [US2] Register r7_pipeline_harness with mg_r7_converted_test in tests/r6/experiments.cmake (beside
+- [X] T006 [US1] [US2] Register r7_pipeline_harness with mg_r7_converted_test in tests/r6/experiments.cmake (beside
   r7_repro_harness) and point evidence.r7_cleanroom / evidence.r7_run_all in tests/evidence/CMakeLists.txt at
   `mg_core_tests r7_pipeline_harness --case ...` with properties unchanged
-- [ ] T007 [US1] [US2] Reconfigure and build through the build token; old and new side by side on the real tree, log to
+- [X] T007 [US1] [US2] Reconfigure and build through the build token; old and new side by side on the real tree, log to
   evidence/new-run.txt (counts equal to old-run.txt)
-- [ ] T008 [US1] [US2] Mutation runner evidence/mutation-run.cmake (oracle export copies, one literal of evidence.py per
+- [X] T008 [US1] [US2] Mutation runner evidence/mutation-run.cmake (oracle export copies, one literal of evidence.py per
   copy, plus a control), run through the test token, log evidence/mutation-log.txt; all agree
-- [ ] T009 [US1] [US2] Fill the Reach sections of both maps
+- [X] T009 [US1] [US2] Fill the Reach sections of both maps
 - [ ] T010 [US1] [US2] Delete tests/r6/r7/cleanroom_check.py, tests/r6/r7/run_all_check.py,
   tests/r6/pipeline/cleanroom/cleanroom_common.py and tests/r6/pipeline/cleanroom/test_cleanroom_planted_diff.py
 

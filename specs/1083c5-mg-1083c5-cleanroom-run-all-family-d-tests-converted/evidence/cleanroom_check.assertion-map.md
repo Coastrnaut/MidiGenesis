@@ -34,3 +34,20 @@ is non-zero); the new `CleanRoom::both` makes the same checks in the same order,
 | (crash) | an exception or a missing oracle stopped the old script | CR-000 | harness error, always a failure |
 
 Checks with a conditional (error line only when the old exit is non-zero) keep the old condition, so the totals agree.
+
+## Reach (mutation proof)
+
+From evidence/mutation-log.txt (oracle evidence.py copies, one literal each; old and new verdicts agree in every case,
+with equal failed-check counts):
+
+| Mutant | Old failed | New failed | New ids reached |
+|--------|-----------:|-----------:|-----------------|
+| base | 0 of 56 | 0 of 56 | - |
+| m_identical (`identical` outcome word) | 3 | 3 | CR-003, CR-012, CR-039 |
+| m_invalid (`invalid_bundle` outcome word) | 1 | 1 | CR-016 |
+| m_exit_io (io exit 3 -> 4) | 2 | 2 | CR-031, CR-052 |
+| m_doc_control (docstring only, control) | 0 | 0 | - |
+
+The report-byte checks (CR-003/012/016/039) and the exit parity checks (CR-031/052) are reached through the oracle;
+the hand-value checks (CR-009, CR-018, CR-041, CR-046, CR-051, CR-060, CR-065) hold the new tool alone and were
+exercised by the first new run, which found the CR-060 harness defect (new-run.txt).

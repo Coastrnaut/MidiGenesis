@@ -30,3 +30,18 @@ source, O = the oracle's (pre-MG-964 evidence.py) own output on the same planted
 | (crash) | an exception or a missing oracle stopped the old script | RA-000 | harness error, always a failure |
 
 RA-025 and RA-026 have no oracle side in the old test either (fixed-input guards of mg_evidence alone).
+
+## Reach (mutation proof)
+
+From evidence/mutation-log.txt (old and new verdicts agree in every case, with equal failed-check counts):
+
+| Mutant | Old failed | New failed | New ids reached |
+|--------|-----------:|-----------:|-----------------|
+| base | 0 of 32 | 0 of 32 | - |
+| m_exit_io (io exit 3 -> 4; no run-all case exits 3, so a control here) | 0 | 0 | - |
+| m_unlisted (`unlisted file:` reason) | 1 | 1 | RA-015 |
+| m_stale (`stale_journal` outcome word) | 1 | 1 | RA-015 |
+| m_blocked (`blocked_by` status word) | 8 | 8 | RA-007, RA-009, RA-010, RA-011, RA-019, RA-021, RA-022, RA-023 |
+
+RA-016/017 (hand values on the new side) are not reached by an oracle mutant by design: the oracle mutant changes only
+the old side, so the agreement check RA-015 is the one that must fire, and it does.

@@ -7,3 +7,9 @@ case m_exit_io cleanroom old=fail(2 failed) new=fail(2 failed) agree=yes new_fai
 case m_exit_io run_all old=pass(0 failed checks=32) new=pass(0 failed checks=32) agree=yes new_fail_ids=
 case m_doc_control cleanroom old=pass(0 failed checks=56) new=pass(0 failed checks=56) agree=yes new_fail_ids=
 disagreements=0
+
+# T008 group B (slot-5 c293f4638, 2026-12-10 16:35:17 EST): run-all mutants
+case m_unlisted run_all old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RA-015
+case m_stale run_all old=fail(1 failed) new=fail(1 failed) agree=yes new_fail_ids=RA-015
+case m_blocked run_all old=fail(8 failed) new=fail(8 failed) agree=yes new_fail_ids=RA-007;RA-009;RA-010;RA-011;RA-019;RA-021;RA-022;RA-023
+disagreements=0
