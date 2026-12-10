@@ -384,3 +384,20 @@ the item that is open.
 >    (snapshot), XC-10 (snapshot): {all met | open: <ids>}.
 > No merge, gate or build ran inside the quiet window: {confirmed | broken at <hh:mm>, disclosed}.
 > Research listed and hashed files only and read no music outcome.
+
+## Standing GO (2026-12-09, about 23:10 EST)
+
+Given to the PM after the owner's "there is now exactly 800 left accross the keys 2 to 5, try to spend it all before
+the deadline" (22:46 EST), so the lane does not wait on research overnight.
+
+1. R-2 to R-6 run as written in section 2, through rv2.sh, each starting when the previous block's end check is
+   clean: rc 0 (or rc 3 for a pre-ruled cause only); spend-total logged and the block inside its allocation plus the 50
+   reserve; the share-vs-ring gap unchanged except for code-documented worst-case charges (real_validation.cpp:483-484
+   at 3190b5597), each listed by run#; re-hash 46/46; model claude-opus-5-5 throughout, no new uncertain,
+   dispatched-without-result or replay refusal, no fallback; "lock free" logged. E1, E2, S1, S3, S4 and D1 are logged
+   by the lead before the step they guard and audited by research afterwards. Room stops (S1) and time stops (section
+   4 item 6) are clean ends. Anything else is a STOP. A failed audit is disclosed, never re-run.
+2. The quiet window starts when R-6's (or the last block's) end check is clean and "lock free" is logged. Research
+   quiet (T1) starts automatically at that logged time and lasts until "window closed".
+3. At "window closed", if R-6's end check was clean, the lead writes the research sentinel with exactly 499.00 (T4,
+   given in advance). XC-04 stays open and does not block it.
