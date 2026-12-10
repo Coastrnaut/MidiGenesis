@@ -23,14 +23,17 @@ bin-root, the freeze worktree, the reserve-build binary or the MidiGenesis-out r
       (`grep -c "\- \[ \]" specs/<feature>/checklists/*.md` gives 0).
 - [ ] The windows, linux and macos CIs are green on the merge commit.
 
-## 2. MG ids the gate will record (pending ledger, state at integ-next)
+## 2. MG ids the gate will record (pending ledger, state at integ-next after the a6, e32 and 1074-1077 merges)
 
-- **Ready (83; tasks and checklists all ticked):** MG-1000..1021, 1023..1025, 1028..1038, 1040, 1041, 1043..1057,
-  1059..1073, 1078, 1080..1083, 1086..1089, 1092, 1093, 1101, 1102, 1108, 1110.
+- **Ready (85; tasks and checklists all ticked):** MG-1000..1021, 1023..1025, 1028..1038, 1040, 1041, 1043, 1044,
+  1046..1057, 1059..1075, 1078, 1080..1083, 1086..1089, 1092, 1093, 1101..1103, 1108, 1110.
 - **Spec folder present, open tasks (record only once 0):** MG-1022 (15), 1026 (1), 1027 (13), 1039 (1), 1042 (1),
-  1058 (12), 1079 (5), 1090 (4), 1103 (7), 1109 (15), and 1099 (19; narrowed to count and plan, zero deletion).
-- **Not started on this line (not recorded by this gate):** MG-1074..1077 (branch in progress), 1084, 1085, 1091,
-  1094..1098, 1100, 1104..1107, 1111 (album route), 1112..1126 (MG-1099 split; E/E2 wait for X06).
+  **1045 (T028: its own verify cases for the invalid-output rules, still to build)**, 1058 (12), **1076 (T001,
+  T004-T011; only T002/T003 implemented, 78253b9da)**, **1077 (T001-T012; through analyze, not implemented)**, 1079 (5),
+  1090 (4; Part B host roundtrip), 1099 (19; narrowed to count and plan, zero deletion), 1109 (15).
+- **No spec folder (37), not recorded by this gate:** MG-1084, 1085, 1091, 1094..1098, 1100, 1104..1107, 1111 (album
+  route), 1112..1126 (MG-1099 split; 1123/1124 wait for X06), 1127..1134 (allocated 2026-12-10: fullsong FS-A/B/C,
+  plan-stage limit, Newcombe method 10, a6 follow-ups).
 - The record command is `mg_ledger record MG-NNNN <gate manifest> --tests <feature regex>` for each id, from the one
   gate manifest.
 
@@ -38,21 +41,37 @@ bin-root, the freeze worktree, the reserve-build binary or the MidiGenesis-out r
 
 | Branch | Wait for |
 |---|---|
-| round8/e32-nonfinite | its agent's convergence (merged once at b74ae0e9b; the later commits are still owed) |
-| round8/mg-1074-1077-taskpaths | convergence |
 | round8/mg-1083bcd-famd | convergence |
-| round8/r8-positions-a6 | convergence |
 | round8/r8-rulings-a5a7 | convergence |
 | chore/reserve-share-midi* | the v2 reserve share being final |
-| round8/mg-1099-docs-pilot | the doc agent's later additions (spec folder only; merged up to 54d52008e) |
+| round8/mg-1099-docs-pilot | later doc additions only (spec folder; merged up to 54d52008e) |
+
+Merged since the first draft: the 6 planning branches, r8-positions-a6 (e43339a32), e32-nonfinite (c268946b9, final),
+mg-1074-1077-taskpaths (38c3e5d92), and the living backlog file from chore/r8-living-backlog 49a4e4fcc (the plan stub
+and the fold-register deletion were not taken).
 
 ## 4. Known failures and owners
 
-See `integ-next-report.md` for the full list and the slot-1 full run (`.claude/worktrees/slot1-r8-full.log`).
+The slot-1 full Release run on 5d44e5c5d (+ c75a6cc07) was stopped at 2144/2309 finished. The 165 unrun tests (the
+serial tail) are listed in `.claude/worktrees/slot1-r8-unrun.txt` and run as a targeted range on the next checkpoint.
+See `.claude/worktrees/slot1-r8-full.log` and `integ-next-report.md`.
 
 | Test | Cause | Owner and disposition |
 |---|---|---|
-| governance.r6_evidence_build_record | EBR-007, build inputs after the freeze | owner decision or new evidence build record; open |
+| governance.r6_evidence_build_record | EBR-007: build inputs after the freeze | stays open until a fresh evidence build record exists (owner/PM); not patched in code |
+| core.r6_theory_v2_checkers | MG-1050 WIP dc839aae7 dropped `_mg742_oracle_args` | fixed f87fdf48f (deferred registration, Python reference) |
+| policy.repo_hygiene, mcp.stdio_legacy, mcp.stdio_modern | under diagnosis on integ-next | lead (slot-1) |
+| build.core_only | core-only build check (MG-1013) | taken to the gate (B6: agents build no core trees) |
+
+## 4a. Research's s4 facts and the proposed order (proposed, owner/PM to confirm)
+
+- 29 ids have no spec: 20 of the 21 in Wave 5, plus MG-1084 and MG-1085 (research s4, before the 2026-12-10 allocations
+  MG-1111 and MG-1127..1134 were added).
+- About 10 features are partly built (the open-task list above).
+- EBR-007 fails until a fresh evidence build record exists.
+- The local round8/integ in slot-6 (463505914) is stale; origin's round8/integ equals integ-next.
+- Proposed order: (1) finish the partly built features before specifying Wave 5; (2) merge into main per wave
+  through staged gates; (3) start the first main gate with a fresh evidence build record.
 
 ## 5. Gate command
 
