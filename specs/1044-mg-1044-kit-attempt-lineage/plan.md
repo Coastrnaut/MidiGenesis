@@ -87,3 +87,31 @@ tests/evidence/kit/records/<family>/          planted records + expected.json pe
 ## Complexity Tracking
 
 None. The size (about 7 h) is handled by the two slices of the Clarifications.
+
+## Divergence notes and slice report (implement, 2026-12-10)
+
+Slices (Clarifications, T030): slice a (US1-US6) and slice b (US7-US8) are both implemented on this branch in one pass;
+evidence per slice: slice a `evidence.r8_kit_rec_{lineage,verify,sanitize,recover,curate,replay}`, slice b
+`evidence.r8_kit_rec_{fidelity_s8,fidelity_s9,seed_request,refusal}` plus the four comparative-benchmark tests run by
+name (study400 test 9). Reported to the PM through the lead.
+
+- MG-1043 `kit run` now writes the MG-1044 record fields on every line (`unit` = the attempt id, `retry_of` "",
+  `replicate` 0, `refusal_code` "", `reason`), copies the plan to `plan.json` in the run folder (so `kit replay` reads one
+  folder), appends `index.csv` rows, and passes three kill points per accepted artifact (`artifact:`, `index:`,
+  `terminal:`); a write onto an existing accepted artifact is refused (`evidence.kit.no_overwrite`, exit 7).
+- Recorded responses are `responses/<attempt id>-<seq>.json` (`mg.kit.response/1`), listed in the terminal line as
+  `responses: [{seq, file, sha256}]`.
+- `kit recover` marks attempts that `started` without a terminal line; attempts that are only `planned` were never
+  entered and are left for a resumed run.
+- Verify fixtures are made at test time from an MG-1043 dev run instead of checked-in folders; the changed MIDI byte is
+  one appended byte (CMake cannot rewrite a binary file in place), so the finding shows `sha256_mismatch` and
+  `size_mismatch` and the parse outcome. The sanitize fixture is also made at test time so the host name is the real
+  machine name.
+- The rules file carries the required-field lists (`core_required`, `call_required` only when `provider_calls` > 0,
+  `paid_required` for paid and loopback routes) and splits S9-6 into `global` (paid and loopback cells) and `every`
+  (S9-6c seed and S9-6d record pins, read on every arm, FR-011a). A record's `seed` field selects the definition seed
+  (default: the first). `refusal_code_missing` applies only when the field is present; an absent field is
+  `field_missing` (study400 test 2). The W request rule runs only when the record names a paired S attempt.
+- The planted families' records and expected verdicts were written once by a throwaway script whose expected codes
+  are typed by hand per record (not committed: no new Python tooling); seed placeholders (`@BS`, `@AO`, `@AO+1`,
+  `@AO=<arm>`) are filled by the driver from the plan made by `kit plan`, never from checker output.
