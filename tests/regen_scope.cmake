@@ -18,3 +18,25 @@ add_test(NAME core.regen_scope_oracle COMMAND ${CMAKE_COMMAND}
     "-DGOLDEN=${MG_REGEN_SCOPE}/boundary_golden.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/regen_scope_oracle"
     -P "${MG_REGEN_SCOPE}/RegenScopeOracle.cmake")
 set_tests_properties(core.regen_scope_oracle PROPERTIES PASS_REGULAR_EXPRESSION "regen scope oracle: OK" TIMEOUT 300)
+
+# MG-1060: US1 audition and reject write nothing (also across a reopen), US2 accept, undo and redo exact, stale and
+# out-of-scope refusals, US3 the imported hook with study eligibility. "--write DIR" writes hook.mid and out.mid.
+mg_test_program(mg_core_tests regen_undo_core_check core_standalone/regen_undo_check.cpp)
+target_link_libraries(regen_undo_core_check PRIVATE mg_core)
+mg_apply_flags(regen_undo_core_check)
+add_test(NAME core.regen_undo_standalone COMMAND mg_core_tests regen_undo_core_check)
+set_tests_properties(core.regen_undo_standalone PROPERTIES PASS_REGULAR_EXPRESSION "regen_undo_check: OK")
+# MG-1060 FR-007/FR-010: hook.mid and out.mid read only by the oracle, compared with the hand-written hook_golden.txt.
+add_test(NAME core.regen_import_oracle COMMAND ${CMAKE_COMMAND}
+    "-DTOOL=$<TARGET_FILE:mg_core_tests>" "-DSMF=$<TARGET_FILE:mg_oracle_smf>"
+    "-DGOLDEN=${MG_REGEN_SCOPE}/hook_golden.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/regen_import_oracle"
+    -P "${MG_REGEN_SCOPE}/RegenImportOracle.cmake")
+set_tests_properties(core.regen_import_oracle PROPERTIES PASS_REGULAR_EXPRESSION "regen import oracle: OK" TIMEOUT 300)
+
+# MG-1061: region context (read-only windows), the context arm's pickup and final-beat rules against hand tick tables,
+# the harmonic and rhythm join diagnostic on hand-made results, unavailable sides with the declared fallback, parity.
+mg_test_program(mg_core_tests region_context_core_check core_standalone/region_context_check.cpp)
+target_link_libraries(region_context_core_check PRIVATE mg_core)
+mg_apply_flags(region_context_core_check)
+add_test(NAME core.region_context_standalone COMMAND mg_core_tests region_context_core_check)
+set_tests_properties(core.region_context_standalone PROPERTIES PASS_REGULAR_EXPRESSION "region_context_check: OK")

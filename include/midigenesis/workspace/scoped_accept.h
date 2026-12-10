@@ -22,4 +22,10 @@ Result<ChangeRequest> scopedChangeRequest(const edit::ScopedProposal& proposal, 
 Result<CommitResult> acceptScopedProposal(WorkspaceService& service, const edit::ScopedProposal& proposal,
                                           std::string_view branch, const Actor& caller);
 
+// MG-1060: accepts member `id` of `set`: rejected -> regen.proposal_rejected; stale or accepted -> ws.service.stale (with
+// the regenerate hint); unknown -> regen.proposal_unknown; all refused before any service call. Otherwise
+// acceptScopedProposal, then markAccepted (every other pending member becomes stale). Nothing stored on any error.
+Result<CommitResult> acceptFromSet(WorkspaceService& service, edit::ProposalSet& set, edit::ProposalId id,
+                                   std::string_view branch, const Actor& caller);
+
 }  // namespace mg::ws

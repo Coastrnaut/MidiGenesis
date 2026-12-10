@@ -30,6 +30,7 @@
 
 namespace {
 using namespace mg;
+using namespace mg::midi;
 constexpr Tick kBar = 1920;
 constexpr Tick kA = 4 * kBar, kB = 8 * kBar;  // scope bars 5-8 (0-based 4..8)
 
@@ -163,12 +164,13 @@ int ac01(const Composition& base, Composition& result) {
         Note n; n.id = added.allocateId(); n.start = 9700; n.duration = 100; n.pitch = 50; n.velocity = 80;
         added.tracks[0].notes.push_back(n);
         CHECK(CODE(edit::checkScopedResult(base, added, r.scope), "regen.lock_violation"));
-        // An extra-protected note (by id) changed.
-        Composition extra = result;
+        // An extra-protected note (by id): the base Bass note at bar 6 was replaced by the regeneration.
         StableId keep = 0;
-        for (auto& x : extra.tracks[1].notes)
-            if (x.start == 9600) { x.velocity = 1; keep = x.id; }
-        if (keep != 0) CHECK(CODE(edit::checkScopedResult(base, extra, r.scope, {keep}), "regen.lock_violation"));
+        for (const auto& x : base.tracks[1].notes)
+            if (x.start == 5 * kBar) keep = x.id;
+        CHECK(keep != 0);
+        CHECK(CODE(edit::checkScopedResult(base, result, r.scope, {keep}), "regen.lock_violation"));
+        CHECK(CODE(edit::makeScopedProposal(base, "tok", result, r.scope, {keep}), "regen.lock_violation"));
     }
     std::printf("ac01: added %d removed %d leftOutProtected %d leftOutCollision %d shortened %d clipped %d\n", r.notesAdded,
                 r.notesRemoved, r.leftOutProtected, r.leftOutForCollision, r.shortenedForCollision, r.clippedAtEnd);

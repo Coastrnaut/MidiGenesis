@@ -1,6 +1,8 @@
 #pragma once
 // Editing operations shared by the studio and CLI (MG-110..MG-113). Every operation honours locks.
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -34,6 +36,7 @@ struct RegenSpec {
     int startBar = 0, endBar = 4;   // [startBar, endBar)
     std::uint64_t seed = 1;
     std::string strategy;           // empty = the track's recorded engine (or a role default when none is recorded)
+    bool contextAware = false;      // MG-1061 context arm (off: byte-identical to the basic arm)
 };
 
 // MG-1059 FR-001: the regeneration scope, in the form the workspace's declared-scope check reads.
@@ -65,6 +68,10 @@ struct RegenReport {
     int leftOutForCollision = 0;    // FR-004: fresh note left out (would overlap, < 30 ticks would remain)
     int leftOutProtected = 0;       // fresh note that would sound inside a locked region or section
     int clippedAtEnd = 0;           // fresh note shortened to the scope end
+    // MG-1061 context arm (zero and false in the basic arm).
+    int delayed = 0, dropped = 0, targetSkipped = 0;
+    bool contextApplied = false;    // contextAware and at least one side available for some track
+    bool contextUnavailable = false;  // contextAware and both sides unavailable for some track (declared fallback)
     std::vector<std::pair<StableId, ResolvedStrategy>> strategies;  // per selected track
     std::string eventHash;          // canonicalEventHash of the result over the selected tracks
     RegenScope scope;
@@ -112,5 +119,35 @@ Result<ScopedProposal> makeScopedProposal(const Composition& base, std::string b
 // FR-008: in-scope notes (start, duration, pitch, velocity per track) present in one proposal and not the other
 // (symmetric multiset difference). 0 when the bases or scopes differ. No ranking.
 std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b);
+
+// ---------------- MG-1060 proposal set (reject, accept, stale) ----------------
+// A pure value: proposals are read for audition, rejected, or marked accepted after the workspace commit
+// (ws::acceptFromSet). Nothing here writes to a workspace. Contract: specs/1060-.../contracts/proposal-set.md.
+using ProposalId = std::uint32_t;  // 1-based, in order of add
+enum class ProposalState { Pending, Rejected, Accepted, Stale };
+const char* proposalStateName(ProposalState s);  // pending | rejected | accepted | stale
+
+class ProposalSet {
+public:
+    ProposalId add(ScopedProposal proposal, std::uint64_t seed);
+    const ScopedProposal* get(ProposalId id) const;            // nullptr when unknown
+    std::optional<ProposalState> state(ProposalId id) const;   // nullopt when unknown
+    std::optional<std::uint64_t> seed(ProposalId id) const;    // the seed given to add (FR-001)
+    // Pending -> rejected. regen.proposal_unknown, regen.proposal_state (not pending).
+    Status reject(ProposalId id);
+    // Every pending member -> rejected; returns how many changed.
+    std::size_t rejectAll();
+    // Pending -> accepted, every other pending member -> stale. regen.proposal_unknown, regen.proposal_state.
+    Status markAccepted(ProposalId id);
+    std::size_t size() const { return members_.size(); }
+
+private:
+    struct Member {
+        ScopedProposal proposal;
+        std::uint64_t seed = 0;
+        ProposalState state = ProposalState::Pending;
+    };
+    std::vector<Member> members_;
+};
 
 }  // namespace mg::edit

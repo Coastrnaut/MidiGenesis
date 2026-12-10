@@ -9,6 +9,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/region_locks.h"
 #include "midigenesis/core/time.h"
+#include "midigenesis/generators/region_context.h"
 
 namespace mg::edit {
 
@@ -389,6 +390,22 @@ Result<RegenReport> regenerateRegion(Composition& c, const RegenSpec& spec) {
             if (prot.value().protects(id, probe)) { ++rep.leftOutProtected; continue; }
             candidates.push_back(n);
         }
+        if (spec.contextAware) {  // MG-1061: the context step on the basic fresh notes, then the same protection
+            const RegionContext ctx = buildRegionContext(c, rep.scope, id);
+            const ContextApplication app = applyContext(candidates, ctx, in.low, in.high, kept);
+            rep.delayed += app.delayed;
+            rep.dropped += app.dropped;
+            rep.targetSkipped += app.targetSkipped;
+            if (app.unavailable) rep.contextUnavailable = true;
+            else rep.contextApplied = true;
+            std::erase_if(candidates, [&](const Note& n) {
+                Note probe = n;
+                probe.duration = std::min(n.duration, b - n.start);
+                if (!prot.value().protects(id, probe)) return false;
+                ++rep.leftOutProtected;
+                return true;
+            });
+        }
         for (auto n : resolveFreshNotes(kept, std::move(candidates), a, b, rep)) {
             n.id = next.allocateId();
             kept.push_back(n);
@@ -451,6 +468,63 @@ std::size_t inScopeDifference(const ScopedProposal& a, const ScopedProposal& b) 
     std::vector<std::array<long long, 5>> d;
     std::set_symmetric_difference(x.begin(), x.end(), y.begin(), y.end(), std::back_inserter(d));
     return d.size();
+}
+
+// ---------------- MG-1060 proposal set ----------------
+
+const char* proposalStateName(ProposalState s) {
+    switch (s) {
+        case ProposalState::Pending: return "pending";
+        case ProposalState::Rejected: return "rejected";
+        case ProposalState::Accepted: return "accepted";
+        case ProposalState::Stale: return "stale";
+    }
+    return "pending";
+}
+
+ProposalId ProposalSet::add(ScopedProposal proposal, std::uint64_t seed) {
+    members_.push_back(Member{std::move(proposal), seed, ProposalState::Pending});
+    return static_cast<ProposalId>(members_.size());
+}
+
+const ScopedProposal* ProposalSet::get(ProposalId id) const {
+    return id >= 1 && id <= members_.size() ? &members_[id - 1].proposal : nullptr;
+}
+
+std::optional<ProposalState> ProposalSet::state(ProposalId id) const {
+    if (id < 1 || id > members_.size()) return std::nullopt;
+    return members_[id - 1].state;
+}
+
+std::optional<std::uint64_t> ProposalSet::seed(ProposalId id) const {
+    if (id < 1 || id > members_.size()) return std::nullopt;
+    return members_[id - 1].seed;
+}
+
+Status ProposalSet::reject(ProposalId id) {
+    if (id < 1 || id > members_.size()) return Status::fail("regen.proposal_unknown", "no proposal " + std::to_string(id));
+    auto& m = members_[id - 1];
+    if (m.state != ProposalState::Pending)
+        return Status::fail("regen.proposal_state", "proposal " + std::to_string(id) + " is " + proposalStateName(m.state) + ", not pending");
+    m.state = ProposalState::Rejected;
+    return okStatus();
+}
+
+std::size_t ProposalSet::rejectAll() {
+    std::size_t n = 0;
+    for (auto& m : members_)
+        if (m.state == ProposalState::Pending) { m.state = ProposalState::Rejected; ++n; }
+    return n;
+}
+
+Status ProposalSet::markAccepted(ProposalId id) {
+    if (id < 1 || id > members_.size()) return Status::fail("regen.proposal_unknown", "no proposal " + std::to_string(id));
+    if (members_[id - 1].state != ProposalState::Pending)
+        return Status::fail("regen.proposal_state", "proposal " + std::to_string(id) + " is " + proposalStateName(members_[id - 1].state) + ", not pending");
+    for (auto& m : members_)
+        if (m.state == ProposalState::Pending) m.state = ProposalState::Stale;
+    members_[id - 1].state = ProposalState::Accepted;
+    return okStatus();
 }
 
 }  // namespace mg::edit

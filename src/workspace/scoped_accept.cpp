@@ -39,4 +39,20 @@ Result<CommitResult> acceptScopedProposal(WorkspaceService& service, const edit:
     return res;
 }
 
+Result<CommitResult> acceptFromSet(WorkspaceService& service, edit::ProposalSet& set, edit::ProposalId id,
+                                   std::string_view branch, const Actor& caller) {
+    using R = Result<CommitResult>;
+    auto st = set.state(id);
+    if (!st) return R::fail("regen.proposal_unknown", "no proposal " + std::to_string(id));
+    if (*st == edit::ProposalState::Rejected)
+        return R::fail("regen.proposal_rejected", "proposal " + std::to_string(id) + " was rejected; nothing was changed");
+    if (*st != edit::ProposalState::Pending)
+        return R::fail("ws.service.stale", "proposal " + std::to_string(id) + " is " + edit::proposalStateName(*st) +
+                                               "; regenerate on the current version");
+    auto res = acceptScopedProposal(service, *set.get(id), branch, caller);
+    if (!res) return res;
+    (void)set.markAccepted(id);
+    return res;
+}
+
 }  // namespace mg::ws
