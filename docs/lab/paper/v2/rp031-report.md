@@ -246,16 +246,16 @@ with Claude.
 
 ## 8. Deviations and rulings
 
-Deviation items 32-35 are in `docs/lab/paper/deviations.md` (each also has a row in v2/deviation-log.md). The log's rows carry no numbers in the file; the numbers below come from
-the commit messages. Items 32 and 33 are log rows 32 and 33. Item 35 is log row 34. Item 34's commit names no row
-number; by the one-lower rule it is row 33, which clashes with item 33's "row 33" (open, see below). Items 32-34 are
-on origin/main. Item 35 (412db032c) is on local main but not yet on origin/main.
+Deviation items 32-35 are in `docs/lab/paper/deviations.md`; each also has a row in v2/deviation-log.md. The log's
+rows carry no numbers in the file, and commit messages number them inconsistently, so this report cites each
+deviation by its deviations.md item number and its append commit only, never by a log row number. Items 32-34 are
+on origin/main. Item 35 (412db032c) is on local main and reaches origin with the MG-769 re-record push.
 Rulings are in `rp031-stage1-commands.md`.
 
 | # | What | Where | sha |
 |---|---|---|---|
 | D32 | `--timeout 600` on every paid bench and aisong line; owner-approved | deviations.md item 32 (log row 32) | 2cee6a447 |
-| D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 (log row 33) | f3ea014ef |
+| D33 | 1.00 USD margin for stage 2's n; owner-approved | deviations.md item 33 | f3ea014ef |
 | D34 | arm C admitted on measured cost, not the per-cell worst case; owner-approved | deviations.md item 34 (log row: see note above) | f37e7f2a2 |
 | D35 | model pinned without a live `connect` selection; owner-approved | deviations.md item 35 (log row 34) | 412db032c |
 | R0 | step 0 result: A+B n = 6, D n = 6 with k = 10, recorded before any call; arm C on measured cost (owner 16:29 EST) | command file, step 0 | 474afb218 |
