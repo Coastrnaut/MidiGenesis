@@ -1,113 +1,71 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Byte-equal release-folder manifest (MG-1012)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1011-1014-buildci` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1012-mg-1012-byte-equal-release-folder-manifest/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+1. `cmake/repro_manifest.cmake` (new, `cmake -P`): modes `write`, `compare`, `check`, `parse`, `scan`
+   (contracts/repro-manifest.md). Pure CMake: `file(GLOB_RECURSE)`, `file(SHA256)`, `file(SIZE)`,
+   `file(STRINGS ... REGEX)` for the Qt build string and the scan (UTF-8, and `ENCODING UTF-16LE`).
+2. Option `MIDIGENESIS_REPRODUCIBLE_PATHS` (root CMakeLists.txt, default OFF). In `mg_apply_flags`
+   (cmake/MidiGenesisCompilerFlags.cmake), only when ON:
+   - MSVC: `/d1trimfile:<source root>` and `/d1trimfile:<binary root>` compile options (native separators);
+     `/PDBALTPATH:%_PDB%` link option only for configurations that link debug information (Debug, RelWithDebInfo).
+   - GCC/Clang: `-ffile-prefix-map=<source root>=.` then `-ffile-prefix-map=<binary root>=build` (the binary root is
+     inside the source root; the more specific map comes last).
+   - Nothing else: no optimisation, /fp, warning or define change.
+3. `tests/cmake/repro_manifest_test.cmake` (new), CTest `build.repro_manifest` in tests/build.cmake: planted folders in
+   WORK (contract §Planted cases) plus a source check that the option is declared OFF and the repro block adds no
+   optimisation, /fp or warning flag.
+4. windows-ci.yml: `workflow_dispatch` input `repro` (boolean, default false) and job `repro-release`
+   (`if: github.event_name == 'workflow_dispatch' && inputs.repro`, timeout 240, no sccache): checkout into `a` and
+   `repro-second-checkout-b`, Qt, MSVC environment, Python 3.12 (configure registers the tests), configure each with
+   the CI Ninja preset, `-DMIDIGENESIS_SCCACHE=OFF -DMIDIGENESIS_REPRODUCIBLE_PATHS=ON`, build Release, write both
+   manifests, scan both folders for both roots (information), compare (decides the job), upload manifests and report.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: CMake 3.25+ (script mode; `cmake_language(EXIT)` used when available, 3.29+); GitHub Actions YAML
+**Primary Dependencies**: none new
+**Storage**: manifest text files ("\n" endings)
+**Testing**: CTest `build.repro_manifest` (planted folders in the build tree); MG-1011's `build.ci_signal_policy` must
+still pass with the new job
+**Target Platform**: Windows (record), Linux/macOS (script portable; flags per compiler)
+**Project Type**: build configuration and a build-description tool
+**Performance Goals**: the planted test under 60 s (bounded by TIMEOUT 300); not sampled
+**Constraints**: option default OFF (Windows default outputs unchanged); never read out/r6-evidence, out/r6-holdout or
+the freeze worktree; no CI triggered in the paid window; MG-769 record and gate repro unchanged
+**Scale/Scope**: 2 new scripts, 3 edited CMake/YAML files, 1 registration
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- I Native toolchains, Windows outputs byte-identical by default: option OFF; flags only under the option. PASS
+- II Offline: the tool reads local files only; no download. PASS
+- V Test-first: planted test written before the tool; the test fails while the tool is missing. PASS
+- VI Honest quality: the repro job's result is the only reproducibility claim; the scan only localises; WIN
+  localisation and any remaining difference are disclosed, not assumed. PASS
+- VII Provenance: manifests contain no absolute path, host or time. PASS
+- No unsafe flags: governance.r7_fp_flags still runs; the test also checks the repro block. PASS
 
-[Gates determined based on constitution file]
+Post-design re-check: PASS.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1012-mg-1012-byte-equal-release-folder-manifest/  plan, research, data-model, quickstart, contracts/repro-manifest.md
+cmake/repro_manifest.cmake                  new
+cmake/MidiGenesisCompilerFlags.cmake        repro block in mg_apply_flags (S5, first writer)
+CMakeLists.txt                              option MIDIGENESIS_REPRODUCIBLE_PATHS (S5)
+tests/cmake/repro_manifest_test.cmake       new
+tests/build.cmake                           build.repro_manifest registration
+.github/workflows/windows-ci.yml            repro input and repro-release job (S3, after MG-1011)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
-
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the tool sits with the other `cmake -P` tools in cmake/; the test with the build-description
+checks. tools/evidence (S9) is not touched; the FB-014 record wiring is a named follow-up for its owner after X06.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
