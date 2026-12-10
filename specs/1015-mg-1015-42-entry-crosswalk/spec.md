@@ -127,8 +127,8 @@ paid run, never the holdout).
   (the 42 ids of `scripts/experiments/evidence_registry.json`), built from repository files only.
 - **FR-002**: Each row MUST carry: entry id; purpose (one line); registering MG feature and R6 id (as in the
   registry); frozen entry sha256 (as in `scripts/experiments/frozen.json`); input class (`dev-inputs` or
-  `holdout-input`); dependencies on other entries (from the registry); call provenance (the studio programs the
-  entry's registered steps call, or `none`); proposed disposition; kept invariants; successor; historical commit;
+  `holdout-input`); dependencies on other entries (from the registry, joined with ",", or `none`); call provenance (the registry's
+  studio steps joined with "; ", or `none`); proposed disposition; kept invariants; successor; historical commit;
   approval; reviewer; approval date; notes.
 - **FR-003**: Disposition MUST be one of `kit-operation`, `invariant-tests`, `retire`, `research-decides`. The
   committed proposals are the planning defaults: 6 kit-operation (E03, E07, E26, E32, E59, E65), 18 invariant-tests
@@ -202,4 +202,21 @@ paid run, never the holdout).
 
 ## Clarifications
 
-(filled by /speckit-clarify)
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (lead decision, recorded here).
+
+- Q: Where does the crosswalk file live so it stays in the S8 entry-catalog area without touching entry code or
+  registration files? → A: `tests/evidence/entries/crosswalk/entries.tsv`, beside its check and self-test (a new
+  folder; MG-1016 owns `tests/evidence/entries/m*`, so the folders stay disjoint).
+- Q: What exactly is the call-provenance column, and how is it checked? → A: the registry's `studio_steps` of the
+  entry joined with "; " in registry order, or `none` when the list is empty; the check requires equality with the
+  registry (10 entries record studio calls: E04, E07, E11, E13, E17, E31, E32, E43, E47, E51).
+- Q: Does the call-provenance test drive the evidence tool's command line or the comparison itself? → A: the
+  comparison itself (the recorded call-log difference shared by `run step call-log`), linked from the evidence
+  library in a small Qt-free test program; no run folder, no studio, no recorded run is needed.
+- Q: When research later approves, rejects or changes a row, is that a new MG id? → A: No. It is a data edit of the
+  row (approval, reviewer, date, disposition) checked by the same CTest; retirement still happens only in MG-1085.
+- Q: Which fields must match the registration files exactly? → A: MG feature, R6 id, dependency list (joined with
+  ",", or `none`), call provenance and frozen entry sha256; purpose, invariants, successor and notes are reviewed
+  text and only need to be non-empty (notes may be `-`).
