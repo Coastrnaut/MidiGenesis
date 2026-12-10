@@ -10,3 +10,11 @@ From the slot root, through the tokens:
 Expected: `r6_deviation_planted: OK checks=N`, `r6_deviation_report: OK checks=N`,
 `r6_runner_refuses_unvalidated_method: OK checks=N`, `python census: OK (...)`.
 Evidence: evidence/*.assertion-map.md, evidence/side-by-side.txt, evidence/mutation-log.txt.
+
+## Run record (2026-12-10)
+
+Targeted run (evidence/targeted.txt, 403 tests incl. fixtures, `^(governance|docs)\.` and `^evidence\.r7_runner`):
+399 passed; failed only governance.r6_evidence_build_record, r8_dispositions, r8_spec_readers, r8_loc_census (all on the
+brief's known-failure list). The three converted tests, r8_python_census(_selftest), r6_no_python_tooling(_selftest),
+r6_claim_table_rules_frozen and evidence.r7_runner_failure_standins passed. Mutation run: evidence/mutation-log.txt, 18/18
+cases agree.
