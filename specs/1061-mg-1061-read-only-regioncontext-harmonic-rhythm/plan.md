@@ -54,7 +54,7 @@ tests/regen_scope.cmake                           # registration line (file of M
 
 1. **Window**: before = [max(0, barToTick(startBar-1)), a); after = [b, min(songEnd, barToTick(endBar+1))) where
    songEnd = latest note end or chord end; a side is `unavailable` with `song_start` (startBar == 0), `song_end`
-   (b >= songEnd), or `empty` (no chord and no note in its window).
+   (b >= songEnd), or `empty_window` (no chord and no note in its window).
 2. **Context contents**: chord sounding at a (before side) and at b (after side; a chord starting at b counts), the
    regenerated track's last note starting before a (and its end) and first note starting at or after b, other tracks'
    onsets in each window (sorted, unique).
