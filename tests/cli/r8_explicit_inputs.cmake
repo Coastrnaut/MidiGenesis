@@ -167,6 +167,16 @@ foreach(_exe "${WS}" "${CORE}")
             endif()
             string(JSON _oa ERROR_VARIABLE _e3 REMOVE "${_oa}" result inputs p1 path)
             string(JSON _ob ERROR_VARIABLE _e4 REMOVE "${_ob}" result inputs p1 path)
+            # the written-file record of taxonomy.json hashes that path too: drop its size and hash (the files
+            # themselves are compared below with the path field removed)
+            foreach(_side a b)
+                string(JSON _wname ERROR_VARIABLE _e6 GET "${_o${_side}}" result written 0 name)
+                if(NOT _wname STREQUAL "taxonomy.json")
+                    fail("${_host} taxonomy: written[0] is '${_wname}', not taxonomy.json")
+                endif()
+                string(JSON _o${_side} ERROR_VARIABLE _e7 REMOVE "${_o${_side}}" result written 0 bytes)
+                string(JSON _o${_side} ERROR_VARIABLE _e8 REMOVE "${_o${_side}}" result written 0 sha256)
+            endforeach()
             # the written files carry the same path field (corpus.py format); compare them without it
             foreach(_side a b)
                 file(READ "${WORK}/out/${_host}/${_case}/${_side}/taxonomy.json" _tj)
@@ -208,15 +218,15 @@ file(MAKE_DIRECTORY "${_m}")
 set(_attr_all --tuning-prompts "${R_TUNING}" --holdout-prompts "${R_HOLDOUT}" --preregistration "${R_PREREG}")
 # <label>|<option>|<args...> (the args leave exactly that option out)
 set(_missing_cases
-    "attributes-tuning|tuning-prompts|corpus;attributes;--root;${B};--holdout-prompts;${R_HOLDOUT};--preregistration;${R_PREREG}"
-    "attributes-holdout|holdout-prompts|corpus;attributes;--root;${B};--tuning-prompts;${R_TUNING};--preregistration;${R_PREREG}"
-    "attributes-preregistration|preregistration|corpus;attributes;--root;${B};--tuning-prompts;${R_TUNING};--holdout-prompts;${R_HOLDOUT}"
-    "holdout-verify|evidence-build|corpus;holdout-verify;--root;${B}"
-    "taxonomy|p1|corpus;taxonomy;--root;${B};--registry;${B}/registry.json;--json-out;${_m}/taxonomy.json;--md;${_m}/taxonomy.md"
-    "stats-power-entry|experiments|stats;power;--entry;E02"
-    "theory-check|definitions|theory;fixtures;check;--root;${B};--no-regenerate"
-    "theory-check-definitions|definitions|theory;fixtures;check-definitions;--root;${B}"
-    "theory-write-manifest|definitions|theory;fixtures;write-manifest;--root;${B};--out;${_m}")
+    "attributes-tuning|tuning-prompts|corpus,attributes,--root,${B},--holdout-prompts,${R_HOLDOUT},--preregistration,${R_PREREG}"
+    "attributes-holdout|holdout-prompts|corpus,attributes,--root,${B},--tuning-prompts,${R_TUNING},--preregistration,${R_PREREG}"
+    "attributes-preregistration|preregistration|corpus,attributes,--root,${B},--tuning-prompts,${R_TUNING},--holdout-prompts,${R_HOLDOUT}"
+    "holdout-verify|evidence-build|corpus,holdout-verify,--root,${B}"
+    "taxonomy|p1|corpus,taxonomy,--root,${B},--registry,${B}/registry.json,--json-out,${_m}/taxonomy.json,--md,${_m}/taxonomy.md"
+    "stats-power-entry|experiments|stats,power,--entry,E02"
+    "theory-check|definitions|theory,fixtures,check,--root,${B},--no-regenerate"
+    "theory-check-definitions|definitions|theory,fixtures,check-definitions,--root,${B}"
+    "theory-write-manifest|definitions|theory,fixtures,write-manifest,--root,${B},--out,${_m}")
 foreach(_exe "${WS}" "${CORE}")
     get_filename_component(_host "${_exe}" NAME_WE)
     foreach(_row IN LISTS _missing_cases)
@@ -228,6 +238,7 @@ foreach(_exe "${WS}" "${CORE}")
         string(SUBSTRING "${_rest}" 0 ${_p2} _option)
         math(EXPR _s2 "${_p2} + 1")
         string(SUBSTRING "${_rest}" ${_s2} -1 _args)
+        string(REPLACE "," ";" _args "${_args}")
         studio("${_exe}" _o _rc ${_args})
         string(JSON _code ERROR_VARIABLE _e GET "${_o}" error code)
         string(JSON _msg ERROR_VARIABLE _e GET "${_o}" error message)

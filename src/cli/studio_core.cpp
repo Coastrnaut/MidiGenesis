@@ -764,7 +764,10 @@ int run(const std::vector<std::string>& args, const Host& host, std::ostream& ou
                     }
             if (row->name.rfind("corpus ", 0) == 0)  // MG-913: corpus census|read|attributes|taxonomy|holdout-verify
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"sources", "sources"}, {"source", "source"}, {"registry", "registry"},
-                                               {"p1", "p1"}, {"json-out", "json_out"}, {"md", "md"}, {"check", "check"}})
+                                               {"p1", "p1"}, {"json-out", "json_out"}, {"md", "md"}, {"check", "check"},
+                                               // MG-1022: the explicit research inputs
+                                               {"tuning-prompts", "tuning_prompts"}, {"holdout-prompts", "holdout_prompts"},
+                                               {"preregistration", "preregistration"}, {"evidence-build", "evidence_build"}})
                     if (p.has(opt)) params[key] = p.get(opt);
             if (row->name.rfind("stats ", 0) == 0) {  // MG-903..MG-905: entry ids and file paths stay strings
                 for (const auto& [opt, key] : {std::pair<const char*, const char*>{"entry", "entry"}, {"experiments", "experiments"},
