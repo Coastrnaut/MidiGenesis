@@ -28,8 +28,9 @@
 - I2 touched shared.h -> planned objects == {leaf.cpp.obj, app_a.cpp.obj} (+ relinks).
 - I3 deleted app_b output -> plan contains app_b only.
 - I4 no change -> plan empty (`ninja: no work to do`).
-- G1 graphviz of a configure-only real tree: no product target (defined under src/) depends on mg_evidence_lib or
-  mg_ledger_lib.
+- G1 file API codemodel of a configure-only real tree (tests OFF, Qt as in the build under test): no target defined at
+  the top level or under src/ depends on a target defined under tools/. Planted: a src/ program linking a tools/
+  library must be found.
 - G2 dep-graph `--changed tools/evidence/canonjson.h`: every target in the `changed` line is a tools/ target.
 - Output `incremental_graph: OK`.
 
