@@ -91,6 +91,19 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
     {
+      "test": "governance.backlog_view",
+      "invariant": "governance.backlog_view (CR-19, living backlog): the generated page docs/lab/engineering/backlog/backlog.md equals what mg_ledger backlog --write renders from the ledger's open features; stale after any ledger change until regenerated",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/r8/backlog.cmake (--write/--check on copies)",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.baseline_integrity",
       "invariant": "passes only when the output matches `136/136 historical records unchanged| evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched`",
       "consumers": [
@@ -172,6 +185,18 @@
         "ci"
       ],
       "mutation_group": "governance.cmake_script_policy_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.coverage_index_counts",
+      "invariant": "governance.coverage_index_counts (CR-11/CR-19): docs/lab/engineering/backlog/coverage-index.tsv has the 11-column header, 11 fields per row, unique source ids, only the R19-, REG: and RP- families, and the registered counts (323 rows: R19 40, register 102, RP 181)",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance"
+      ],
+      "mutation_group": "planted self-test in tests/governance/coverage_index.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },
@@ -3446,6 +3471,19 @@
         "label:ledger_cpp"
       ],
       "mutation_group": "planted cases in tests/ledger_cpp/r8/later_id.cmake",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_ledger_backlog",
+      "invariant": "governance.r8_ledger_backlog (CR-19, living backlog): mg_ledger backlog lists only open features with predecessors, open predecessors and group and start labels, with no round wording of its own; mg_ledger allocate gives the next free id as a dry run by default, refuses bad arguments with nothing written, and --apply on copies appends the plan entry, the pending record and the manifest so the copy validates as before",
+      "consumers": [
+        "gate",
+        "ci",
+        "label:governance",
+        "label:ledger_cpp"
+      ],
+      "mutation_group": "planted cases in tests/ledger_cpp/r8/backlog.cmake",
       "disposition": "keep",
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
     },

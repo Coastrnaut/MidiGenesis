@@ -890,3 +890,12 @@ add_test(NAME governance.r8_resources_manifest COMMAND ${CMAKE_COMMAND} "-DREPO=
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/resources_manifest.cmake")
 set_tests_properties(governance.r8_resources_manifest PROPERTIES LABELS governance TIMEOUT 300
     PASS_REGULAR_EXPRESSION "r8_resources_manifest: OK \\(11/11 malformed manifests refused with nothing written, 1/1 valid manifest passed\\)")
+
+# CR-11/CR-19 (steer.md section 7): the coverage index's header, row shape, unique source ids and per-family counts
+# (planted self-test first). The expected counts change in the same commit as the index.
+add_test(NAME governance.coverage_index_counts COMMAND ${CMAKE_COMMAND}
+    "-DINDEX=${PROJECT_SOURCE_DIR}/docs/lab/engineering/backlog/coverage-index.tsv"
+    "-DSCRATCH=${CMAKE_BINARY_DIR}/governance/coverage_index" -DROWS=323 -DR19=40 -DREG=102 -DRP=181
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/coverage_index.cmake")
+set_tests_properties(governance.coverage_index_counts PROPERTIES LABELS governance TIMEOUT 120
+    PASS_REGULAR_EXPRESSION "coverage index: OK \\(")

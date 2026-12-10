@@ -186,3 +186,5 @@ tests/fixtures/r6/album-reuse/** -text
 tests/fixtures/r6/album-briefs/** -text
 # MG-1109 scoped request goldens: T_S/T_W template bytes and their sha256 are compared exactly (LF)
 tests/fixtures/scoped/** -text
+# CR-11 coverage index: research's byte-exact copy; its SHA-256 in docs/lab/engineering/backlog/README.md
+docs/lab/engineering/backlog/coverage-index.tsv -text

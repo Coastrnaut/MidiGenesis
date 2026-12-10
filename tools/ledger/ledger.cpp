@@ -262,8 +262,11 @@ std::vector<PlanFeature> parseSpec(const Paths& paths) {
     // Round 8 allocation 2026-12-09 (lead brief, owner "Keep all 102"): MG-1000 and up live in round8-plan.md, read
     // after the active plan when that plan is the default autocreator.md (an MG_PLAN_PATH plan is read alone, as before).
     const fs::path activeDefault = paths.root / "docs" / "lab" / "engineering" / "autocreator.md";
-    if (paths.spec.lexically_normal() == activeDefault.lexically_normal())
+    if (paths.spec.lexically_normal() == activeDefault.lexically_normal()) {
         docs.push_back({paths.root / "docs" / "lab" / "engineering" / "rounds" / "round8" / "round8-plan.md", false});
+        // CR-19 (living backlog): entries allocated after the four-digit plan (`mg_ledger allocate --apply`)
+        docs.push_back({paths.root / "docs" / "lab" / "engineering" / "backlog" / "plan.md", false});
+    }
     std::string text;
     bool first = true;
     for (const auto& [p, required] : docs) {

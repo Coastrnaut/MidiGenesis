@@ -138,7 +138,7 @@ bool globMatch(const std::string& nameIn, const std::string& prefix, const std::
            name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
-// plan_files(root): the active plan, then sorted(rounds.glob("round*/round*-plan.md"))
+// plan_files(root): the active plan, then sorted(rounds.glob("round*/round*-plan.md")), then the backlog plan (CR-19)
 std::vector<fs::path> planFiles(const fs::path& root) {
     std::vector<fs::path> files = {root / "docs" / "lab" / "engineering" / "autocreator.md"};
     const fs::path rounds = root / "docs" / "lab" / "engineering" / "rounds";
@@ -162,6 +162,8 @@ std::vector<fs::path> planFiles(const fs::path& root) {
     }
     std::sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     for (auto& f : found) files.push_back(f.second);
+    // CR-19 (living backlog): the entries `mg_ledger allocate --apply` writes
+    files.push_back(root / "docs" / "lab" / "engineering" / "backlog" / "plan.md");
     return files;
 }
 

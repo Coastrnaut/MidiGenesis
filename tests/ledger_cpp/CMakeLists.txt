@@ -93,6 +93,10 @@ set_tests_properties(governance.r6_ledger_cpp_validate_diff governance.r6_ledger
 add_test(NAME governance.owner_review COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" owner-review --check)
 set_tests_properties(governance.owner_review PROPERTIES PASS_REGULAR_EXPRESSION "owner review up to date" TIMEOUT 120
     LABELS "governance;ledger_cpp")
+# CR-19 (living backlog): the generated page docs/lab/engineering/backlog/backlog.md matches the ledger
+add_test(NAME governance.backlog_view COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" backlog --check)
+set_tests_properties(governance.backlog_view PROPERTIES PASS_REGULAR_EXPRESSION "backlog view up to date" TIMEOUT 120
+    LABELS "governance;ledger_cpp")
 add_test(NAME governance.baseline_integrity COMMAND mg_ledger --root "${PROJECT_SOURCE_DIR}" baseline check)
 set_tests_properties(governance.baseline_integrity PROPERTIES
     PASS_REGULAR_EXPRESSION "136/136 historical records unchanged; evidence [0-9]+ checked, [0-9]+ not available locally, 0 mismatched"
@@ -170,9 +174,10 @@ add_test(NAME governance.r8_mgid_unit
 set_tests_properties(governance.r8_mgid_unit PROPERTIES PASS_REGULAR_EXPRESSION "mgid_test: all [0-9]+ cases pass"
     TIMEOUT 120 LABELS "governance;ledger_cpp")
 # MG-1001 (R8F01-AC01/AC05/AC06, research QA items 1-3): ledger roundtrip, stale writes, status accounting and later-id
-# ordering, each on copies under the build tree (the repository ledger is never written)
+# ordering, each on copies under the build tree (the repository ledger is never written); CR-19 adds ledger_backlog
+# (mg_ledger backlog and allocate, r8/backlog.cmake)
 foreach(_r8 "ledger_roundtrip;roundtrip_old" "ledger_stale;stale" "status_accounting;status_accounting"
-        "later_id_ordering;later_id")
+        "later_id_ordering;later_id" "ledger_backlog;backlog")
     list(GET _r8 0 _r8_test)
     list(GET _r8 1 _r8_driver)
     add_test(NAME governance.r8_${_r8_test}
