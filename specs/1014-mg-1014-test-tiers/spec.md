@@ -32,6 +32,25 @@ extended and release tiers are empty until audited dispositions name members.
 | T3 release | `tier_release` | release-candidate checks (path-independent repro, packaging, manual-adjacent) | none |
 | Paid | (none) | operator-only paid runs | never a registered test |
 
+## Clarifications
+
+### Session 2026-12-09
+
+- Q: How is a "test that starts a paid run" recognised at configure time? → A: A registered test is refused when one of
+  its command arguments is the paid-run subcommand name `real_validation`, or when it carries the label `paid`; the
+  real tree has none today (reversible lead default; the paid entry points stay operator-only).
+- Q: Which build families get tier presets in this feature? → A: The agent Ninja Release build and the Windows gate
+  Release builds (VS and Ninja); Linux and macOS tier presets follow with the tier CI jobs after X06 (reversible
+  default; FR-011 keeps CI unchanged).
+- Q: Which tests form the initial fast tier? → A: Every `governance.*` and `docs.*` test (the agent smoke set) plus the
+  `build.*` script checks; nothing else until MG-1036 selection (reversible default).
+- Q: How is an unavailable extended check shown as "not run"? → A: It is registered as a disabled test whose name,
+  reason and follow-up id are in its declaration; the test runner lists it under tests that did not run, and the
+  manifest lists it with reason and follow-up id; it is never counted in passed (reversible default).
+- Q: How is a pass that happened only on the rerun reported? → A: Through the gate's existing known-flaky reporting
+  (the counted attempt failed, the uncounted retry passed); the planted check feeds a real tier run log to that same
+  reporting and expects the test listed as flaky (the gate rule itself is unchanged).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Every test has one tier and the gate still runs everything (Priority: P1)
@@ -141,14 +160,15 @@ each by preset name instead of a hand-written pattern.
 - **FR-004**: A tier entry naming an unregistered test, a duplicate entry, or a test placed in two primary tiers MUST
   stop configuration with an error naming the entry (an entry marked conditional for a configuration-specific test is
   skipped where that test is not registered).
-- **FR-005**: A registered test whose command starts a paid run (the real-validation paid entry points with spending
-  enabled) MUST stop configuration; paid runs are never tests.
+- **FR-005**: A registered test with a command argument `real_validation` or the label `paid` MUST stop configuration
+  with an error naming the test; paid runs are never tests.
 - **FR-006**: At delivery the extended and release tiers MUST have no members, and the gate tier MUST equal the default
   full run in every configuration the reconciliation covers (no membership change before X06 and the audit).
-- **FR-007**: Test presets MUST exist for each tier (fast, gate, extended, release) on the agent build and on the
-  gate/full build family, selecting members by tier label; the gate preset is the "full gate" preset.
-- **FR-008**: An unavailable extended check MUST be declarable with a reason and a follow-up id; it MUST be reported as
-  not run in every run that selects it, MUST never count as passed, and a declaration missing either field MUST stop
+- **FR-007**: Test presets MUST exist for each tier (fast, gate, extended, release) on the agent Ninja Release build and
+  on the Windows gate Release builds (VS and Ninja), selecting members by tier label; the gate preset is the "full gate"
+  preset. Linux and macOS tier presets come with the tier CI jobs after X06.
+- **FR-008**: An unavailable extended check MUST be declarable with a reason and a follow-up id; it MUST be registered as
+  a disabled test so the test runner lists it among tests that did not run in every run that selects it, MUST never count as passed, and a declaration missing either field MUST stop
   configuration.
 - **FR-009**: A membership manifest per tier preset (sorted test names, one per line, with a count) MUST be producible
   from the configured tree, and a reconciliation check MUST fail when a test is in no primary tier or in two, when a fast
@@ -188,8 +208,8 @@ each by preset name instead of a hand-written pattern.
   delivered with only the fast subset and no extended or release members.
 - The disposition reference is a free-form audit row id string (for example `R8-AUDIT-0123`); its existence is checked
   by the audit tooling (F24/F05), not by this feature.
-- The initial fast subset is the governance/docs checks already used as the agent smoke set plus the build.* script
-  checks; choosing more fast members is later work (MG-1036 selection).
+- The initial fast subset is every `governance.*` and `docs.*` test plus the `build.*` script checks; choosing more fast
+  members is later work (MG-1036 selection).
 - The gate's existing single rerun and known-flaky reporting (cmake/gate.cmake) stay as they are; this feature proves
   they hold for tier runs and does not change them.
 - Tier CI jobs and the sanitizer jobs (MG-1094) come after X06.
