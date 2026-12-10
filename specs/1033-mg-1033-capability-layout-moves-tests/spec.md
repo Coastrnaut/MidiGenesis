@@ -15,6 +15,34 @@ Predecessors MG-1004 (disposition table), MG-1007 (capability catalog and taxono
 method and its blocker rule), all merged into the group branch. MG-1030 moves `src/` files at the same time, so this
 feature touches only `tests/` and its own check registration.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Which folders form the first tranche? → A: The Round 7 studio command folders `tests/r7/{analysis_outputs,
+  corpus,lab,plan,smf}` into `tests/cli/studio/<capability>`, `tests/r7/theory_fixtures` into `tests/theory/fixtures`,
+  and the Round 6 non-entry folders `tests/r6/{album_checks,audit,budget,multikey,recheck,revision,semantic_merge}`
+  into `tests/album/checks`, `tests/ai/{audit,budget,multikey}`, `tests/orchestration/recheck` and
+  `tests/workspace/{revision,semantic_merge}`; every other round-named folder is in the census with its reason.
+- Q: Does the pins manifest count as a pinned record? → A: Yes. `tests/fixtures/pins-manifest.json` names files with
+  their hashes and is regenerated only with a recorded reason, so a folder holding a file it names (for example
+  `tests/r7/validity_sets`, `tests/r7/linux_qt`) does not move; the same holds for the disposition table
+  (`tests/governance/dispositions.json`) and the stale-path allow list of MG-1029, which name mutation groups and
+  allowed paths.
+- Q: What exactly is compared in the before/after test list? → A: The sorted list of test names of the Release
+  configuration (equal), and for each moved test its labels and every property except command-line arguments that
+  name the moved file itself (those change by design and are listed); results are compared by running the moved tests
+  in both trees.
+- Q: Where is the move map kept and what does the stale check scan? → A: In a reviewed table
+  `tests/governance/r8/test-moves.tsv` (old folder, new folder, capability); the check scans text files under
+  `cmake/`, `tools/`, `tests/`, `scripts/`, `.github/`, `src/` and every `CMakeLists.txt`, and a reference is an old
+  folder path followed by `/` or by a character that cannot continue a path.
+- Q: How does the catalog keep the origin of moved tests? → A: One taxonomy row per new folder in
+  `tests/governance/r8/catalog_taxonomy.tsv` with the new capability and the old origin (`r6` or `r7`) in the origin
+  column.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tests found by capability, not by round (R8F24-AC04) (Priority: P1)
@@ -114,7 +142,7 @@ the naming record, entry folder left for F31/F25, later move with reason).
 - **FR-007**: A stale test-path check MUST fail when an active file names a moved-away path, or a move's new folder is
   missing, and pass otherwise; it MUST have a self-test with planted cases and be registered under the governance
   label.
-- **FR-008**: The capability catalog (MG-1007) MUST keep each moved test's origin; the capability of a moved test MAY
+- **FR-008**: The capability catalog (MG-1007) MUST keep each moved test's origin through a taxonomy row per new folder; the capability of a moved test MAY
   change to its new capability and every such change MUST be listed.
 - **FR-009**: The change MUST NOT touch product sources under `src/`, the recorded fixture archives or any file under
   `out/` or `.autonomy/evidence`.
