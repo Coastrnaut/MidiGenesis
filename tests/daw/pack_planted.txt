@@ -1,0 +1,10 @@
+# MG-1089 planted pack-report changes: name|check|count|old|new|state|fragment
+# count is how often old must occur in the agreeing report (always 1 here). In new, the two characters \n stand for a
+# line break. state DIFFER expects exit 1 and "<check> DIFFER", state info expects exit 0 and "<check> info".
+# No [ or ] characters in a row: CMake lists would not split rows or fields inside brackets.
+shifted_stem|one_origin|1|"source": "stems/02-Bass.mid", "position_qn": 0.0|"source": "stems/02-Bass.mid", "position_qn": 0.5|DIFFER|stems/02-Bass.mid: item starts at 0.5 (tick 240), pack origin 0
+clip_start|clip_intervals|1|"source": "clips/outro/02-Bass.mid", "position_qn": 7.0|"source": "clips/outro/02-Bass.mid", "position_qn": 3.5|DIFFER|clips/outro/02-Bass.mid: item starts at 3.5 (tick 1680), declared start 7.0 (tick 3360)
+duplicate_conductor|single_conductor|1|{"index": 1, "qn": 3.5, "sec": 1.75, "bpm": 100.0, "timesig_num": 0, "timesig_den": 0},|{"index": 1, "qn": 3.5, "sec": 1.75, "bpm": 100.0, "timesig_num": 0, "timesig_den": 0},\n    {"index": 1, "qn": 3.5, "sec": 1.75, "bpm": 100.0, "timesig_num": 0, "timesig_den": 0},|DIFFER|tempo 100.0 BPM at 3.5 QN appears 2 times
+wrong_track|roles|1|"name": "Keys", "items"|"name": "Bass", "items"|DIFFER|stems/01-Keys.mid on track "Bass", expected "Keys"
+stem_not_imported|roles|1|"source": "stems/02-Bass.mid"|"source": "stems/99-Other.mid"|DIFFER|stem not imported: stems/02-Bass.mid
+trimmed_clip|clip_trim|1|"source": "clips/outro/01-Keys.mid", "position_qn": 7.0, "end_qn": 11.0|"source": "clips/outro/01-Keys.mid", "position_qn": 7.0, "end_qn": 10.0|info|clip Outro clips/outro/01-Keys.mid: item ends at 10.0, declared end 11.0 (trimmed by 480 ticks)

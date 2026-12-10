@@ -11,3 +11,16 @@ add_test(NAME daw.reaper_schema1_unchanged COMMAND "${CMAKE_COMMAND}"
     "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_reaper_schema1_unchanged" -DMODE=schema1
     -P "${MG_DAW_TESTS}/ReaperSchema2Exact.cmake")
 set_tests_properties(daw.reaper_schema2_exact daw.reaper_schema1_unchanged PROPERTIES TIMEOUT 120 LABELS daw)
+
+# MG-1089 (Round 8 F22-2): pack and clip placement check. mg_oracle_daw_pack is an oracle-family program (oracle SMF and
+# JSON readers only), so governance.oracle_independence lists it. MidiGenesisOracles has an include guard.
+include(MidiGenesisOracles)
+mg_add_oracle_target(mg_oracle_daw_pack SOURCES
+    "${MG_DAW_TESTS}/pack_check.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/fileformat/smf.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
+add_test(NAME daw.pack_placement COMMAND "${CMAKE_COMMAND}"
+    "-DPROG=$<TARGET_FILE:mg_oracle_daw_pack>" "-DPACK=${MG_DAW_TESTS}/fixtures/pack"
+    "-DPLANTED=${MG_DAW_TESTS}/pack_planted.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_pack_placement"
+    -P "${MG_DAW_TESTS}/PackPlacement.cmake")
+set_tests_properties(daw.pack_placement PROPERTIES TIMEOUT 120 LABELS daw)
