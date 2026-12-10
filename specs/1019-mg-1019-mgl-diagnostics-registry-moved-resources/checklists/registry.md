@@ -39,3 +39,4 @@ PR reviewer.
 ## Dependencies
 
 - [ ] CHK015 - Is the dependency on MG-1018's module and the additions to it stated? [Dependency, Spec §Assumptions]
+- [ ] CHK016 - Is it stated why the registry move cannot change compile output (the registry is not a compile input)? [Assumption, Spec §US3, FR-007]
