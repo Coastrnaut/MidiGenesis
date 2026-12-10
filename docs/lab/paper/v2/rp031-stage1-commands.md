@@ -257,3 +257,13 @@ not edited.
   transport or replay failure, so it neither stops the run nor changes the cell; the cell's outcome is what the route
   produced. The report adds a descriptive column per arm C cell: role results with ok=false or stop_reason max_tokens.
   Their cost counts as usual.
+
+## RC1 exploratory supplement: protocol record (2026-12-09 evening)
+
+Owner approval, verbatim via the PM session: "Full ranked package (Recommended)". The protocol is
+`docs/lab/research-review-audit/rc1-supplement-spend-plan.md` at commit 943095e2f, committed blob sha256
+0802454d5c0908be43799b7a33c52a4121a757398ef99d519c87bdc109174205. It is recorded here before any supplement call.
+Runs use `--share research --cap S0+R0` (never above 499.00), the room and time stops in that file, no resend, no
+line in a quiet window and no fullsong dry-run. The per-block dry run confirms `--effort low|high` on the frozen
+binary first. Hand-over order with the engineering MIDI batches: recorded below by the lead's agreement before the
+first call. All supplement results are exploratory.
