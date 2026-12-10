@@ -46,8 +46,8 @@ token wrappers (`cmake -P cmake/msvc_env.cmake -- cmake [-DPOOL=test] -DMODE=try
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T012 Targeted ctest through the test token: `^build\.` plus `^(governance|docs)\.` (`-j 4 --timeout 900`), including governance.r7_linux_presets and governance.r7_fp_flags; known round8/integ failures (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak) ignored
-- [ ] T013 SC-006: compare `ninja -t commands` of the agent build before and after (base = the commit just before T005's commit, so MG-1011..1013 changes are excluded) and record "0 compile/link changes"; confirm no file under .github/workflows changed and no custody path was read (FR-011, FR-012)
+- [X] T012 Targeted ctest through the test token: `^build\.` plus `^(governance|docs)\.` (`-j 4 --timeout 900`), including governance.r7_linux_presets and governance.r7_fp_flags; known round8/integ failures (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, temp_leak) ignored
+- [X] T013 SC-006: compare `ninja -t commands` of the agent build before and after (base = the commit just before T005's commit, so MG-1011..1013 changes are excluded) and record "0 compile/link changes"; confirm no file under .github/workflows changed and no custody path was read (FR-011, FR-012)
 - [ ] T014 Tick tasks, commit, then run /speckit-converge
 
 ## Dependencies
