@@ -45,3 +45,8 @@ T005 and T007 (maps) can be written beside T003/T004/T006 (different files).
 ## Implementation strategy
 
 US1 and US2 cases first (old Python still present), prove, then delete and update the census (US3).
+
+## Phase 7: Convergence
+
+- [X] T014 Align FR-004 in specs/1083b-mg-1083b-runner-family-d-tests-converted/spec.md with SC-003: the tool-constant ids DP-003, DR-003, DR-005 and UM-002 are named in the assertion maps instead of being caught by an input mutation per FR-004 (contradicts)
+- [X] T015 Reword the oracle_runner.py reason in tests/governance/r8/family_d.tsv so no family D row names MG-1083b per SC-004 (partial)

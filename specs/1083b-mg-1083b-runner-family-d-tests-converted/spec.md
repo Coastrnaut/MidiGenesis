@@ -126,8 +126,9 @@ oracle loader moved to the slice of its remaining active importers, and slice B 
 - **FR-003**: Expected values MUST be hand-written in the test source or taken from the committed fixtures' `expect`
   fields, never computed by the code under test.
 - **FR-004**: Before the Python files are deleted, old and new tests MUST be run side by side on the real (dev) tree,
-  on synthetic inputs and on planted mutations, with each new assertion shown to catch at least one planted defect;
-  the logs MUST be kept in evidence/.
+  on synthetic inputs and on planted mutations, with each new assertion whose subject reads a planted input shown to
+  catch at least one planted defect (the tool-constant ids are named in the assertion maps, SC-003); the logs MUST be
+  kept in evidence/.
 - **FR-005**: The refusal test MUST keep writing its evidence record (test name, failures, runs) to the path given by
   `--evidence`.
 - **FR-006**: The census MUST class test_stats_parity.py and make_pins.py as exception stats-oracle, the runner fixture
