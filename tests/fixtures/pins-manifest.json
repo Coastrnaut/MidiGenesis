@@ -2853,6 +2853,12 @@
       "why": "provenance: published SHA-256 of the vendored MusicXML XSD files"
     },
     {
+      "path": "tests/fixtures/native/e07_fixture_data.inc",
+      "class": "input",
+      "count": 75,
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
+    },
+    {
       "path": "tests/fixtures/perf/baseline_bad_stats.json",
       "class": "input",
       "count": 6,
@@ -5405,6 +5411,12 @@
         "fe9d9051702afa9ef55fa28506197a2b89045ec3b357a99b54116cc02b6be1db"
       ],
       "why": "RP-180 #7 X1 census: input and SMF bytes of the paper's X1 compile/generate runs (regression.x1_census); a change is a new hashes_v(N+1).tsv with a reason (paper determinism pin)"
+    },
+    {
+      "path": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
     },
     {
       "path": "tests/governance/r8/resources_digests.cmake",
