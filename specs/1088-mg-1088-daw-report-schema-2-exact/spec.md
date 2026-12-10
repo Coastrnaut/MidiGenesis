@@ -193,6 +193,7 @@ re-checked after it: same bytes, exit 0.
 
 - **Run directory**: `inputs/manifest.json` (file name to SHA-256, `smf_export_version`), `inputs/*.mid`,
   `reports/<stem>.json`, optional `comparison.json`.
+- **Comparison record (schema 2 run)**: per file `report_schema` 2 and the checks `notes_exact`, `controls_exact`.
 - **Report (schema 2)**: the schema 1 project report plus `schema_version` 2 and, per MIDI take, `note_list` and
   `event_list`.
 - **Note tuple**: (channel, pitch, velocity, start, end, muted).

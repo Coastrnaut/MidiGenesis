@@ -9,7 +9,7 @@ description: "Tasks for MG-1088 DAW report schema 2 and exact comparator"
 
 ## Phase 1: Setup
 
-- [ ] T001 Write the fixture MIDI file `tests/daw/fixtures/odd_meter_schema2/inputs/odd_meter.mid` from the data-model.md fixture table (format 1, division 480, conductor + Keys + Bass) and its `inputs/manifest.json` (`files` {odd_meter.mid: sha256}, `smf_export_version` 3); confirm the bytes with `mg_oracle_smf --tuples` / `--dump`
+- [ ] T001 Write the fixture MIDI file `tests/daw/fixtures/odd_meter_schema2/inputs/odd_meter.mid` from the data-model.md fixture table (format 1, division 480, conductor + Keys + Bass) and its `inputs/manifest.json` (`files` {odd_meter.mid: sha256}, `smf_export_version` 3); the bytes are produced once by a throwaway script outside the repository (not repository tooling) and confirmed with `mg_oracle_smf --tuples` / `--dump` against the table
 - [ ] T002 Copy the same MIDI and manifest to `tests/daw/fixtures/odd_meter_schema1/inputs/`
 
 ## Phase 2: Foundational
@@ -23,7 +23,7 @@ description: "Tasks for MG-1088 DAW report schema 2 and exact comparator"
 **Independent test**: agreeing run passes `notes_exact`; interior pitch, end, velocity and duplicate plants fail with it.
 
 - [ ] T006 [US1] Write `tests/daw/planted.txt` rows `name|check|old text|new text|expected fragment` for interior_pitch, note_end, velocity, duplicate (data-model.md "Planted negatives")
-- [ ] T007 [US1] Write the driver `tests/daw/ReaperSchema2Exact.cmake`: copy the schema 2 fixture to the work dir, run `mg_repo_check daw-reaper-reports RUN_DIR`, require exit 0 and `notes_exact agree`/`controls_exact agree`; then per planted row require the old text exactly once, write the changed report into a fresh copy, require exit 1, `<check> DIFFER`, the fragment, and `note_counts agree` and `pitch_range agree`; print `reaper schema2 exact: OK (agree + 7 planted)`
+- [ ] T007 [US1] Write the driver `tests/daw/ReaperSchema2Exact.cmake`: copy the schema 2 fixture to the work dir, run `mg_repo_check daw-reaper-reports RUN_DIR`, require exit 0 and `notes_exact agree`/`controls_exact agree`; then per planted row require the old text exactly once, write the changed report into a fresh copy, require exit 1, `<check> DIFFER`, the fragment, and `note_counts agree` and `pitch_range agree`; then two malformed cases (`schema_version` 2 changed to 3 gives exit 1 and `unsupported report schema 3`; the first `"note_list"` key renamed gives `schema 2 report has no note list`); print `reaper schema2 exact: OK (agree + 7 planted + 2 malformed)`
 - [ ] T008 [US1] Register `daw.reaper_schema2_exact` and `daw.reaper_schema1_unchanged` in `tests/daw/CMakeLists.txt` (TIMEOUT 120, labels daw) and include it from `tests/CMakeLists.txt` (S1)
 - [ ] T009 [US1] In `tools/repo_check/checks/daw_reports.cpp` add schema detection in `reaperRun` ("schema_version" absent/1 → unchanged path; 2 → exact checks; other → "unsupported report schema N", counted bad) and the division guard ("division D too fine for the 1e-6 QN tolerance" above 500000)
 - [ ] T010 [US1] In `tools/repo_check/checks/daw_reports.cpp` add file-side note tuples (FIFO pairing per (channel, key) over the oracle events of each channel-bearing track, muted false), host-side tuples from `note_list` (QN to tick by llround, off grid when the difference exceeds 1e-6), the sorted multiset difference, and the `notes_exact` lines in the contract's forms with the 20-line cap; "schema 2 report has no note list" when absent; `report_schema: 2` per file in the record

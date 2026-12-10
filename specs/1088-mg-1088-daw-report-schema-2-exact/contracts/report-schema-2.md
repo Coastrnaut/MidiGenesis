@@ -30,5 +30,5 @@ All schema 1 fields are unchanged.
 - Exit 0 when nothing is DIFFER, else 1 (unchanged).
 
 ## CTest
-- `daw.reaper_schema2_exact`: prints `reaper schema2 exact: OK (agree + 7 planted)` on success.
+- `daw.reaper_schema2_exact`: prints `reaper schema2 exact: OK (agree + 7 planted + 2 malformed)` on success.
 - `daw.reaper_schema1_unchanged`: passes on `daw_reaper_reports`-style "unexplained_disagreements=0" and exit 0.
