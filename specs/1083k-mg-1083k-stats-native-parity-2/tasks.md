@@ -9,7 +9,7 @@ build/test tokens from the slot root.
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the MG-1083k reading list and "not read" list in tests/oracles/stats_methods/PROTOCOL.md header (sources: Fisher 1935, Good 2005, Miettinen 1968, Agresti 2013 §11.1, Wilson 1927, Newcombe 1998, Bonett and Wright 2000; repository files per research.md R7) before any oracle code
+- [X] T001 Record the MG-1083k reading list and "not read" list in tests/oracles/stats_methods/PROTOCOL.md header (sources: Fisher 1935, Good 2005, Miettinen 1968, Agresti 2013 §11.1, Wilson 1927, Newcombe 1998, Bonett and Wright 2000; repository files per research.md R7) before any oracle code
 
 ## Phase 2: Foundational
 
