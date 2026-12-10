@@ -131,7 +131,16 @@ Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
     auto r = platform::readLimited(mg::pathFromUtf8(path), maxBytes);
     if (r.ok()) return r;
     const std::string& code = r.error().code;
-    if (code == "io.not_found") return Result<std::string>::fail("io.not_found", "cannot read '" + path + "'");
+    if (code == "io.not_found") {
+        // A folder whose size the standard library reports (MSVC: 0) was an empty success before MG-1025 (T025).
+        std::error_code ec;
+        const std::filesystem::path p = mg::pathFromUtf8(path);
+        if (std::filesystem::is_directory(p, ec)) {
+            [[maybe_unused]] const auto size = std::filesystem::file_size(p, ec);
+            if (!ec) return std::string();
+        }
+        return Result<std::string>::fail("io.not_found", "cannot read '" + path + "'");
+    }
     if (code == "io.too_large") return Result<std::string>::fail("io.too_large", "file exceeds size limit");
     return Result<std::string>::fail("io.read", "short read");  // io.open / io.read: the old code read short here
 }

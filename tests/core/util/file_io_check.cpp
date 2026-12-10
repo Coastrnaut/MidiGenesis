@@ -227,6 +227,20 @@ void readCase(const fs::path& dir) {
     expect(!b2.ok() && b2.error().code == "io.too_large" && b2.error().message == "file exceeds size limit",
            "readFileBytes too large message");
     expect(mg::midi::readFileBytes(mg::pathToUtf8(dir / "ten.txt")).value().size() == 10, "readFileBytes bytes");
+    // A folder (T025): the forwards keep their pre-MG-1025 results (MSVC: file_size of a folder succeeds with 0, so
+    // readText gave an empty success and readFileBytes failed to open; libstdc++/libc++ refuse the size).
+    const std::string sub = mg::pathToUtf8(dir / "sub");
+    const auto tf = mg::readText(sub);
+    const auto bf = mg::midi::readFileBytes(sub);
+    if constexpr (pf::kWindows) {
+        expect(tf.ok() && tf.value().empty(), "readText folder: empty success as before");
+        expect(!bf.ok() && bf.error().code == "io.open" && bf.error().message == "cannot open '" + sub + "'",
+               "readFileBytes folder: io.open as before");
+    } else {
+        expect(!tf.ok() && tf.error().code == "io.not_found", "readText folder: io.not_found as before");
+        expect(!bf.ok() && bf.error().code == "io.not_found" && bf.error().message.rfind("cannot stat '", 0) == 0,
+               "readFileBytes folder: io.not_found as before");
+    }
 
     const std::string nf = mg::pathToUtf8(dir / "no-such-folder" / "x.mgproj");
     const auto w = mg::writeTextAtomic(nf, "x");

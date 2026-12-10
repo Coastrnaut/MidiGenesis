@@ -743,6 +743,13 @@ Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::si
     if (!r.ok()) {
         const Error& e = r.error();
         if (e.code == "io.not_found") {
+            // A folder: the old code's result (T025): MSVC reports a size (0), then the open failed.
+            std::error_code ec;
+            if (std::filesystem::is_directory(p, ec)) {
+                [[maybe_unused]] const auto size = std::filesystem::file_size(p, ec);
+                if (!ec) return R::fail("io.open", "cannot open '" + path + "'");
+                return R::fail("io.not_found", "cannot stat '" + path + "': " + ec.message());
+            }
             const std::string prefix = "cannot read '" + mg::pathToUtf8(p) + "'";
             const std::string rest = e.message.rfind(prefix, 0) == 0 ? e.message.substr(prefix.size()) : ": " + e.message;
             return R::fail("io.not_found", "cannot stat '" + path + "'" + rest);
