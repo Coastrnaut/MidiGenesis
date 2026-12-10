@@ -13,8 +13,7 @@ run test records both arms, a planted conflict and an anonymous listening pair.
 ## Technical Context
 
 **Language/Version**: C++20 (MSVC of record)
-**Primary Dependencies**: `mg_core` (`edit::regenerateRegion`, `buildRegionContext`, `applyContext`), `mg_orchestration`
-(variant jobs), `mg_evidence_lib` (kit registry)
+**Primary Dependencies**: `mg_core` (`edit::regenerateRegion`, `buildRegionContext`, `applyContext`), variant jobs (also in `mg_core`), `mg_evidence_lib` (kit registry)
 **Storage**: none (kit artifacts in the run folder)
 **Testing**: new core-standalone check `motif_continuity_check` (core runner), kit CMake script mode
 **Target Platform**: Windows x64 of record
