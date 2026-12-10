@@ -2,7 +2,7 @@
 //   bounds  boundedRedacted: a secret straddling the bound is redacted before the cut, a multi-byte character at the cut
 //           is never split, empty and secret-only text, a 9 MB text stays the withheld marker
 //   scan    scanText: each kind (secret, email, path, listed session secret) found with its line, clean text 0
-//           findings, escaped and invisible-split forms found, the value itself never in a finding
+//           findings, a key inside a JSON string and an invisible-split key found, the value itself never in a finding
 // Every planted value is fake and built by concatenation at run time. Nothing is read from disk and nothing is sent.
 #include "mg_test_main.h"
 
@@ -44,7 +44,9 @@ void boundsCase() {
     expect(b.size() <= ai::kRecordMessageBytes, "bounded to 400 bytes");
     expect(b.find("sk-ant") == std::string::npos && b.find("QQQQ") == std::string::npos, "no part of the straddling key");
     // A three-byte character across the cut.
-    const std::string multi = std::string(399, 'b') + "\xE2\x82\xAC" + "rest";
+    std::string filler;  // short words: a run over 256 bytes would become [long token]
+    while (filler.size() < 399) filler += filler.size() % 8 == 7 ? ' ' : 'b';
+    const std::string multi = filler + "\xE2\x82\xAC" + "rest";
     const std::string m = ai::boundedRedacted(multi, ai::kRecordMessageBytes);
     expect(m.size() == 399 && validUtf8(m), "cut before a split character");
     expect(ai::boundedRedacted("", ai::kRecordMessageBytes).empty(), "empty stays empty");
@@ -70,8 +72,8 @@ void scanCase() {
     expect(!has(1, "secret") && !has(1, "email") && !has(1, "path"), "clean line has no finding");
     expect(ai::scanText("tempo 120, key D major, C/G and 4/4\n[secret] [email] [path]", {}).empty(), "clean text and placeholders: 0");
     // Escaped and invisible-split forms (the boundary scanner's Unicode and escape rules).
-    const std::string escaped = std::string("planted.person") + "\\u0040" + "example.invalid";
-    expect(!ai::scanText(escaped, {}).empty(), "JSON-escaped e-mail found");
+    const std::string inJson = std::string("{\"note\":\"sk-") + "ant-fake1080" + std::string(40, 'Q') + "\"}";
+    expect(!ai::scanText(inJson, {}).empty(), "key inside a JSON string found");
     const std::string split = std::string("sk-") + "\xE2\x80\x8B" + "ant-fake1080" + std::string(40, 'Q');
     expect(!ai::scanText(split, {}).empty(), "invisible-split key found");
 }

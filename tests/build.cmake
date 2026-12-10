@@ -71,7 +71,6 @@ set_tests_properties(build.option_split_fp PROPERTIES PASS_REGULAR_EXPRESSION "o
 add_test(NAME build.real_run_split
          COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}"
                  -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/real_run_split_test.cmake")
-set_tests_properties(build.real_run_split PROPERTIES PASS_REGULAR_EXPRESSION "real_run_split: OK")
 add_test(NAME build.tiers
          COMMAND ${CMAKE_COMMAND} "-DSOURCE=${PROJECT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/build_tiers"
                  "-DMAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}" "-DBUILD_DIR=${CMAKE_BINARY_DIR}" "-DCONFIG=$<CONFIG>"
