@@ -100,15 +100,27 @@ The owner needs a negative proof that the cut is real: a generated prose file mu
 ### Functional Requirements
 
 - **FR-001**: Every generator that writes a tracked file under `docs/` at the base commit (at least the regeneration script, the golden-update script, the ledger evidence view and the ledger owner-review view) MUST write its output outside `docs/` after the change.
-- **FR-002**: Each of the 164 R15 rows of count record 1 MUST end the change either at a new path outside `docs/` with a named machine reader, or untracked (produced on demand into the build tree), and its old path MUST be removed from the tree in the same change.
+- **FR-002**: Each of the 164 R15 rows of count record 1, and each file found by the same generated-marker rule on the implementation base that was added after count record 1's commit, MUST end the change either at a new path outside `docs/` with a named machine reader, or untracked (produced on demand into the build tree), and its old path MUST be removed from the tree in the same change.
 - **FR-003**: Generated goldens MUST become test resources under `tests/` and their checks MUST read them there.
 - **FR-004**: Regeneration at the new path MUST be byte-identical to the base commit's file at the old path, except for listed self-path references; the move table MUST record old path, new path, base sha256, new sha256 and the reason for any difference.
 - **FR-005**: The two ledger views MUST move only if CLAUDE.md amendment (b) of count-record.md section 11 is recorded in the owner's words; otherwise they MUST stay byte-unchanged at their current paths and be reported as the residual.
 - **FR-006**: No reader of any moved old path MAY remain in source, tests, tools, CMake, scripts or CI after the change.
-- **FR-007**: A moved file that is tracked at its new path MUST have at least one named machine reader; prose with no machine reader MUST NOT be re-tracked under a data folder (R8F44-AC02 negative).
+- **FR-007**: A moved file that is tracked at its new path MUST have at least one named machine reader (a CTest test, a tool under `tools/`, a CMake script or a CI step that opens the file at that path; a link from a document is not a reader); prose with no machine reader MUST NOT be re-tracked under a data folder (R8F44-AC02 negative).
 - **FR-008**: The change MUST NOT touch frozen records, registration files, the paper, gated spec folders, `out/` or the sealed holdout, and MUST NOT run any binary from the frozen bin-root or the freeze worktree.
 - **FR-009**: The feature MUST record a recount on the change's commit giving the number of generated-marker files left under `docs/` (target 0, or 2 named ledger views while amendment (b) is missing) as a new count record entry, never an edit of count record 1.
-- **FR-010**: The spec and tasks MUST name, for each acceptance item, the test that proves it: the recount, the byte-identity comparison, `governance.owner_review`, the golden and regeneration checks, and the documentation-count negative.
+- **FR-010**: The spec and tasks MUST name, for each acceptance item, the test that proves it (test map below).
+- **FR-011**: Product binaries and their outputs MUST be unchanged on Windows (byte-identical); only generator output paths, test readers and the tracked tree change.
+
+### Test map
+
+| Acceptance item | Test |
+|---|---|
+| 0 generated-marker files under `docs/` (SC-001) | new CTest `governance.r8_generated_out_of_docs` (recount on the tree; residual list only `amendment-b-pending`) |
+| Regeneration byte-identical at the new paths (SC-002) | the `generated-staleness` label set at the new paths, checked by `governance.generated_staleness_labels`, plus the move-table comparison recorded in `move-table.tsv` |
+| `governance.owner_review` green (SC-003) | `governance.owner_review` |
+| No reader of an old path (SC-004) | `governance.r8_generated_out_of_docs` (searches src, include, tools, tests, cmake, scripts, .github for every old path in the move table) |
+| No disguised prose (SC-005, R8F44-AC02 negative) | `governance.r8_docs_count_selftest` with a planted unread generated-prose file under a data folder, counted as a document |
+| Metric cards unchanged | the metric-card checks under `tests/r6/metric_cards` and `tests/cli/studio/metric_card` |
 
 ### Key Entities
 
