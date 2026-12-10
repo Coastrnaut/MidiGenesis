@@ -1,113 +1,78 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Scripted DAW edit and reimport compare
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Branch**: `round8/mg-1088-1090-daw` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Two separable parts. **Part A (host-free, implemented now)**: an independent program `mg_oracle_daw_delta BEFORE AFTER
+EDIT [--ppq N]` computes the expected after notes from the before report and the edit description and compares them, the
+markers and the track names with the after report; CTest `daw.edit_delta` runs it on the MG-1088 odd-meter report, a
+committed edited report and five planted negatives. **Part B (host step, owner, not implemented before the REAPER
+install)**: an edit mode in `tools/daw/reaper_import_check.lua` (MIDI_GetNote / MIDI_SetNote / MIDI_Sort on a scratch
+import, before and after reports), an owner script `cmake/owner/reaper_roundtrip.cmake` (import, scripted edit, host
+Export Project MIDI or an owner step, reimport, Part A checks, record with host version and hashes; SKIPPED exit 4
+without REAPER). Part B's tasks stay open after analyze, per the lead's brief.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (standard library), CMake script driver; Part B: ReaScript Lua (host-required exception), CMake owner script
+**Primary Dependencies**: `tests/oracles/metric_family/json.{h,cpp}`; `mg_add_oracle_target`
+**Storage**: report files (read only)
+**Testing**: CTest `daw.edit_delta`; targeted `^daw\.`, `^(governance|docs)\.`
+**Target Platform**: Windows x64 of record; portable C++
+**Project Type**: native test tool (Part A); owner host automation (Part B)
+**Performance Goals**: < 60 s (SC-004)
+**Constraints**: Part A touches only `tests/daw/` (and `tests/fixtures/pins-manifest.json` only if a hash literal is added: none planned); no DAW,
+network or evidence access; Part B never runs in a gate, CI or the paid window, never downloads, never opens a user project
+**Scale/Scope**: 16-note report pair, 5 planted cases
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| I Native toolchains | Pass: C++/CMake; Lua only as the existing host-required exception (Part B). |
+| II Offline | Pass: no network; Part B starts only a given local REAPER. |
+| IV Verified MIDI correctness | Pass: expected delta computed independently of the host. |
+| V Test-first | Pass: committed pair and planted rows before the program. |
+| VI No unsupported claims | Pass: host roundtrip "not run"; no tested-in-REAPER/Live wording. |
 
-[Gates determined based on constitution file]
+Post-design re-check: Pass.
 
 ## Project Structure
 
-### Documentation (this feature)
-
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+tests/daw/
+├── delta_check.cpp            # Part A program (oracle family)
+├── EditDelta.cmake            # driver
+├── delta_planted.txt          # name|before|edit|old|new|fragment
+└── fixtures/delta/after.json  # MG-1088 odd_meter report with Keys note 0 pitch 60 -> 61
+tools/daw/reaper_import_check.lua        # Part B: MG_REAPER_EDIT mode (owner step, not implemented yet)
+cmake/owner/reaper_roundtrip.cmake       # Part B: owner roundtrip script (not implemented yet)
 ```
 
-### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
+## Design (Part A)
 
-```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
+1. Parse args; EDIT `none` or `TRACK:INDEX:FIELD:AMOUNT` parsed from the right; usage errors exit 2.
+2. Read both reports (`schema_version` 2 else "not a schema 2 report", exit 1). Per track (by name, in order): notes as
+   (channel, pitch, velocity, start tick, end tick, muted/off-grid flag) with the MG-1088 tick rule.
+3. Sort the before track's notes by (start, pitch, end, velocity, channel); apply the edit to note INDEX; range checks
+   (exit 2). Expected = edited multiset.
+4. Compare expected with the after track as sorted multisets: `TRACK: expected note missing in after: ...`,
+   `TRACK: after note not expected: ...`; when the edited note is missing add `expected edit not found: TRACK note I FIELD
+   old -> new`. Markers (qn, bpm, timesig) and the track name list compared; differences listed.
+5. Output `edit agree` or `edit DIFFER - lines`, then `edit delta: tracks=N notes=M differ=D`.
 
-tests/
-├── contract/
-├── integration/
-└── unit/
+## Design (Part B, owner step)
 
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
-```
-
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+- Lua: when `MG_REAPER_EDIT` is set, after import write the before report, pick note 0 of the first track with notes
+  (sorted as above), `MIDI_SetNote` pitch ±1, `MIDI_Sort`, write the after report, then run the host's Export Project MIDI
+  action to the given path if the host version supports it scripted, else stop and leave the export to the owner.
+- Owner script: REAPER path given (-DREAPER), else SKIPPED exit 4; runs the scratch import+edit, then a second
+  reaper_import run on the exported file; runs Part A twice (before/after with the edit, after/reimport with `none`);
+  writes `roundtrip-record.json` (host version, edit, export method, SHA-256 of input, export and three reports).
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| Deviation | Why | Simpler alternative rejected |
+|-----------|-----|------------------------------|
+| Part A in `tests/daw/` (plan entry lists only host files) | host-free check must be testable without REAPER, beside MG-1088/1089 fixtures | putting it in the Lua: untestable without the host |

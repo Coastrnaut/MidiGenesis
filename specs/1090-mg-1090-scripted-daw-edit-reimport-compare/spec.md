@@ -18,7 +18,8 @@ Autonomous run: each answer is the recommended reversible default (lead brief: n
 - Q: Where does the host-free delta check live? → A: As a standalone independent test program built from `tests/daw/`
   (`mg_oracle_daw_delta`, oracle family: oracle JSON reader only), beside the MG-1089 pack check; the plan entry's host
   files (`tools/daw/reaper_import_check.lua`, `cmake/owner/*.cmake`) hold only the host step.
-- Q: How is the edit description written? → A: One argument `TRACK|INDEX|FIELD|AMOUNT` (for example `Keys|0|pitch|+1`;
+- Q: How is the edit description written? → A: One argument `TRACK:INDEX:FIELD:AMOUNT` (for example `Keys:0:pitch:+1`,
+  read from the right so a track name may hold a colon;
   FIELD one of pitch, velocity, start, end; AMOUNT a signed integer in semitones, velocity steps or ticks), or `none`
   for no change.
 - Q: Which edit does the host script make? → A: Pitch +1 on note 0 of the first track that has notes (pitch -1 when the
@@ -109,7 +110,7 @@ steps and the record fields.
 - **FR-001**: A delta check MUST compare two schema 2 reports (before, after) with an edit description and print
   `edit agree` or `edit DIFFER - <lines>`, then a summary line; exit 0 on agree, 1 on any difference or unreadable or
   non-schema-2 input, 2 on usage errors.
-- **FR-002**: The edit description MUST be `TRACK|INDEX|FIELD|AMOUNT`: the track by name, the note by index in that
+- **FR-002**: The edit description MUST be `TRACK:INDEX:FIELD:AMOUNT`: the track by name, the note by index in that
   track's sorted note list in the before report (sorted by start, pitch, end, velocity, channel), and exactly one change
   (FIELD pitch, velocity, start or end; AMOUNT a signed integer); `none` means "no change". A malformed description, an
   unknown track, an index out of range or a result outside the MIDI range (pitch/velocity 0..127, end not after start)
