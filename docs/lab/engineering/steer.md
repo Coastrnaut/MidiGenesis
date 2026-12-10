@@ -931,6 +931,193 @@ These are new decision questions, not amendments or approvals. Keep approved Sec
 
 **Handoff and review limits.** PM should reconcile these recommendations with current branch states, not auto-allocate 27 new features. The completed review does not establish exact current expanded test counts, full code reachability/dead-code inventory, actual audio quality, current DAW behavior, all dynamic dependency readers or experimental results. It does establish the state counts, static size, concrete source risks, current planning inconsistencies and scoped proposals. No protected path was opened, no private result was inspected, no code/test run occurred, no scientific outcome was created and no new spending authorized. Owner decisions, actual evidence closeout, phase authority and separate license/publication approvals remain prerequisites.
 
-### 12.3 PM review of 12.2 (reserved)
+### 12.3 PM review of 12.2 (2026-12-09, about 22:50 EST)
+
+**Verdict: accept 12.2 as the planning basis, with the corrections and owner words below.** It is careful and keeps to the rules. Its central direction fits the owner's goals: make existing features dependable, audible, steerable and transferable into a DAW before adding more. This review folds in two inputs:
+- **Engineering:** the lead's input, at `C:/GIT/MidiGenesis-tmp/steer12-lead-input.md`. Doc-only; `ctest -N` listings were taken from non-frozen trees only.
+- **Research:** the research input, `docs/lab/research-review-audit/steer12-research-input.md` on `research/paper` (c8966b51a, rev b, with per-OPP files beside it; unfinished parts marked PARTIAL).
+
+Nothing here allocates an id or authorizes spend, implementation, a tag or a deletion.
+
+#### 12.3.1 Owner words given during this review (verbatim, PM session, 2026-12-09)
+
+| Time (EST) | Owner words | Effect |
+|---|---|---|
+| 22:25 | "i dont want any manual steps in ableton" | OPP-14 (an owner-run Live round trip) is dropped. Research's N2 (comparing the owner's own Ableton edits) is dropped. Ableton is qualified only by automated means: the SMF producer pack, the independent parser, and checks against Ableton's documented MIDI import rules. There is no claim of tested Live behaviour. |
+| ~22:30 | "automate daw work with reaper scripts" | DAW qualification becomes an automated REAPER round trip using ReaScript (12.3.4). |
+| 22:31 | "Wrapper guard now (Recommended)" | The MIDI lane runs only through a new wrapper, `mw.sh` (MidiGenesis-out 090d55e, sha256 e84edad1…0f77). It refuses `fullsong` in any form, any option not on a per-command allowlist, and any binary-hash mismatch, all before exec. `rv2.sh` stays unchanged for R-1..R-6. The binary fix is Round 8 NEW-1/NEW-2 (backlog fa78d4f26). Research's GO is still needed before the reserve preflight and M0. |
+
+#### 12.3.2 Corrections to 12.2 (verified by engineering or research)
+
+1. **Test counts.**
+   - The expanded `ctest -N` gives 2,001 on main's tree and 2,008 on the integ slot tree; the MG-769 gate reported 2,007.
+   - Largest groups: core 514, Qt/GUI executables 470, governance 301, cli 300, research 153. There are 159 RUN_SERIAL tests and none disabled.
+   - The "direct sites" table in 12.2.1 undercounts badly (governance 66 sites against 301 tests; qt 24 against 470).
+2. **`fullsong --dry-run` is still unfixed** on main and on the reserve branch:
+   - `cmdFullSong` never reads the flag;
+   - `Args` keeps unknown keys silently.
+   This is now V, not R. It is guarded by `mw.sh` (12.3.1).
+3. **CI at 244efc807.** The same 4 governance tests failed on all three platforms, because the MG-769 record commit edited a gated spec. That was fixed by reopen and re-record, and main has been green on all three since 6834610c2. The macOS "failure" at 3190b5597 was a *cancelled* shard (MG-1011 fixes the signal).
+4. **runner_slim** has been RUN_SERIAL since e07760e56, which is in the freeze, with no flake since. Close it after two more clean gates. **pin_manifest** has only a macOS CI workaround (dac22af7f), so it is an MG-1034/1094 performance item.
+5. **Backlog.**
+   - Exactly 17 later-id conditions; MG-1043/1078 is the only cycle, and it is already phased (mock now, live after X06).
+   - MG-1012's acceptance gap is in the plan and backlog only: the spec has FR-001..010, so map R8F27-AC07 at the window.
+   - MG-1086 is closed by the owner's "11.10 governs (Recommended)" (18124b2bf); its title and OD-R8-5 wording are renamed at the window.
+   - The backlog Python text is stale against CLAUDE.md 547e7db7f.
+   - MG-1109 needs MG-1078..1081 and MG-1101 as implement-phase conditions.
+6. **OPP-09** folds into MG-1060/1072/1073, not MG-1075.
+7. **The scientific state (12.2.1), per research:**
+   - The 48/77/58 repair-turn split comes from the lost raw record and cannot be verified, and the nine X8 error codes were derived by elimination.
+   - The manuscript now frames RC1 as exploratory.
+   - Literature: 392 links (196 direct, 118 analogous, 78 background); not a systematic review.
+   - 150 metrics are documented, 8 with construct evidence and none validated against listeners.
+
+8. **Claims research found wrong or outdated** (file:line in research's opp-* files):
+   - **OPP-02:** the strategy is logged (edit.cpp:173), but the GUI discards the log (mainwindow.cpp:1681-1682).
+   - **OPP-09:** selective acceptance already exists (MG-508, selective_acceptance.cpp).
+   - **OPP-10:** staging, the review panel and propose-only tests already exist.
+   - **OPP-11:** the "context-free" arm is in fact chord-aware (edit.cpp:138-155).
+   - **OPP-16:** in RC1 the tools arm was cheaper (largest cell 0.120 against 0.165 USD).
+   - **OPP-17:** the regex limit applies on Linux and macOS only; Windows is unbounded.
+   - **OPP-18/26:** the 4096 album truncation is in the test harness (real_validation.cpp:3304), not in the product.
+   - **OPP-23:** the cache key, the 256 MiB bound and cancel already exist (render_cache.h:42-52).
+   - **OPP-19:** follows the old Track A; deviation items 38-40 changed it.
+   - **OPP-21:** misses the existing audio metrics (metric_audio.cpp:93-107).
+   - **OPP-25:** misses the C55/C56 packaging.
+   - **OPP-07:** cites §3.2 where §3.3 is meant.
+   - **12.2.1:** the ledger counts are round8/integ's branch-local ledger, and round8 pushes do not trigger CI.
+   - **12.2.4:** the 2026 review (10.1007/s10462-026-11582-x) is a general music-generation review, not an evaluation-metrics review. The Ableton pages hold details 12.2 omits: Live exports SMF0 only, one clip, 96 ppq, and no tempo-map export.
+9. **Risks 12.2 missed** (verified by research or engineering):
+   - real_validation drops a bare trailing `--dry-run` (:4927-4930), ignores unknown flags (:818-834), and checks production's `--dry-run` loosely (:4295).
+   - `--preflight` probes only on the exact value "yes", and any other value sends (:4943 at 102204dcb). OPP-01 needs strict values on every no-send flag.
+   - SMF export can shorten locked notes (smf.cpp:287-311).
+   - An explicit strategy runs on every selected track whatever its role (edit.cpp:144).
+   - GUI regeneration takes an unrecorded wall-clock seed (mainwindow.cpp:840).
+   - Save blocks the UI thread with no bound (document.cpp:162-166).
+   - `governance.daw_reaper_reports` and `daw_ableton_reports` PASS when no local evidence exists (daw_reports.cpp:534); they should report not_run (OD-R8-15).
+   - SMF V3 was never imported into REAPER.
+   - Manual DAW steps remain in Round 8 (MG-1090/1091, R8F22-AC01..04, master plan §3.5).
+
+**Research ranking of the 27, top to bottom:** OPP-01, 02, 13, 04, 07, 20, 09, 15 first. Low: OPP-03 (process only), 05 (most gate time disappears with MG-1084's Python retirement), 12, 18, 19, 21, 22, 25. Only OPP-06 has no existing item. Engineering ranks 03 and 05 higher for throughput. The PM keeps 12.2's first five, with OPP-13 and OPP-20 as the next musician-visible items.
+
+#### 12.3.3 Verdicts on the 27 opportunities
+
+| OPP | PM verdict | Placement (fold target or NEW handle) |
+|---|---|---|
+| 01 paid dry-run refusal | **Agree; part done now** (`mw.sh`) | MG-1078 (R8F39-AC01), MG-1081; NEW-1/NEW-2 recorded |
+| 02 scoped regeneration | **Agree, amend AC.** edit.cpp:141-172 can return an error after an earlier track changed, so add "a second-track failure leaves the score and id allocator byte-identical" | MG-1059, 1060, 1061/1062 |
+| 03 phase-aware readiness | **Amend: keep it small.** Type existing plan fields; no second status | NEW (tools/ledger, an `mg_ledger ready` style), with NEW-4 |
+| 04 Ableton-ready pack | **Agree, automated qualification only** | MG-1037..1041 (G9), MG-1088..1091 (G20, re-scoped in 12.3.4) |
+| 05 gate time | **Amend:** measure first, no promised 25% | MG-1005..1009, 1013/1014, 1033..1036, 1094; NEW-3 as AC on MG-1034 |
+| 06 FluidSynth preview pack | **Amend: rights and feasibility only**, after X06. Behaviour stays user-installed (C) until an amendment | NEW (feasibility) |
+| 07 first-song recipe | **Agree** | MG-1056, 1066, 1068, 1074, 1096 |
+| 08 metric falsification | **Agree, amend:** build on the per-metric register and the independent oracle (MG-1047), no holdout | research R-A; MG-1102..1107 |
+| 09 aligned alternatives | **Agree** (fold corrected) | MG-1060, 1072, 1073 |
+| 10 role-tool edit preview | **Defer** until OPP-01/02 contracts exist | NEW, Wave 3 or later |
+| 11 context vs context-free | **Agree, amend:** actual-note joins plus D_lock; no overlap with the 400 USD briefs | research R-B |
+| 12 evidence-route reconstruction | **Narrow to M:** the disclosure half is done (deviation item 42); what remains is a prospective clean-registration contract | research R-C |
+| 13 groove and expression | **Agree** | MG-1063..1068 |
+| 14 Live round trip | **Dropped (owner 22:25)** | replaced by the REAPER round trip |
+| 15 motif to song | **Agree** | MG-1066, 1067, 1070, 1071 |
+| 16 tool-use vs plan-only | **Amend:** analyse MG-375 and the R-1 claude-tools data first. Any paid cells are feasibility only | research R-D |
+| 17 bounded redaction | **Agree, start earlier:** relax MG-1031's MG-1029 predecessor to a soft one | MG-1031, 1032, 1080 |
+| 18 compact album stages | **Amend:** refusal and accounting are already MG-1079; the compact stage contract is NEW and needs a research and owner ruling; never touch MG-642's stage table | MG-1079; NEW |
+| 19 reproduction ladder | **Agree:** already designed, order fixed by the owner (deviation item 40) | research R-C |
+| 20 recovery and keyboard | **Agree** | MG-1074..1077, 1092/1093 |
+| 21 renderer acoustic checks | **Amend:** engineering QA, not an experiment. Use REAPER's ReaSynth renders, which avoid the SoundFont rights question; checks only (non-silence, clipping, onset timing), no quality claim | with MG-1090 and OPP-06 |
+| 22 Python retirement with proof | **Agree** | MG-1028, 1035, 1042..1048, 1082..1087 |
+| 23 preview cache identity | **Agree, as AC** (cache key covers revision, backend/bank digest, gain, rate) | MG-1096, 1073 |
+| 24 the 400 USD exploratory study | **Agree, keep as designed** (rev c) | research; owner decisions pending |
+| 25 cross-platform packaging | **Amend:** the CI half is scoped; packaging follows OPP-06 | MG-1011, 1093, 1094; NEW with OPP-06 |
+| 26 album compression ablation | **Agree:** offline from recorded outputs first; a paid arm only under a separate dated cap | research R-D |
+| 27 seed and control sensitivity | **Agree:** merge into R-A with OPP-08, after E07/E09/E44/E59 report | research R-A |
+
+**Net:** 19 fold into existing items or research proposals, OPP-14 is dropped, OPP-10 is deferred, and NEW handles are OPP-03, OPP-06 feasibility, OPP-18's stage contract and OPP-25 packaging.
+
+#### 12.3.4 REAPER automation (owner direction)
+
+**What already exists** (main, verified):
+- `cmake/owner/reaper_import.cmake` starts `reaper -nosplash -new owner-tools/daw/reaper_import_check.lua` once, with a job list, a timeout of at most 300 s and a done marker. It exits 4 (SKIPPED) when REAPER is absent.
+- The Lua script imports each file, writes JSON reports, can render through ReaSynth, and quits without saving.
+- `mg_repo_check daw-reaper-reports` compares the reports with the independent SMF reader.
+- 41 files were recorded on REAPER 7.86 on Dec 1, and those findings led to the versioned SMF export (smf.h:57).
+
+**What still needs doing:**
+- The only manual step was REAPER's one-time multi-track import prompt. Proposal: a pinned, isolated resource folder (`-cfgfile`) that carries that preference. The exact `reaper.ini` key is unverified.
+- Scripted edits (`MIDI_GetNote/SetNote`), re-export (report "not automated" if it needs a dialog), a ReaSynth render, and a 4-file comparison: original, MidiGenesis-edited, REAPER import-export, REAPER-edited.
+
+**Research's design** (steer12-reaper-automation.md):
+- a portable profile with preset preferences;
+- import, with a full per-note report;
+- a round-trip write;
+- the N2' edits from a shared JSON, then an edited write;
+- an optional ReaSynth render;
+- the C++ SMF reader compares the 4 files, with 9 failure classes.
+
+ReaScript is Lua 5.4, command-line script runs work since v6.80, and the note, CC, tempo and render APIs are complete. "Export project MIDI" has no API (it is a dialog action), so the edited file is written by a script writer labelled "not a host export", or by write-back. It runs on the owner's machine only, about 3 days, inside MG-1090.
+
+**Limits:**
+- REAPER is a GUI application with no official headless or CI support; its command-line flags are documented only in community references.
+- So it runs on the owner's machine only, as a local `cmake -P` step, never in CI. CI keeps the report-replay and comparator tests.
+- Licence: a 60-day evaluation, then one computer at a time; silent on automated use.
+- REAPER is not installed on this machine.
+
+**Placement:** MG-1088..1091 (G20) are re-scoped to the automated round trip; MG-1020 moves the Lua to `tools/daw/`. 15 backlog rows that assume a manual DAW step are listed in the lead input, section 6, for re-scoping at the amendment window. The now-unused Ableton control-surface Python is proposed for retirement, with the owner's per-path approval.
+
+#### 12.3.5 New ideas from engineering and research (for 12.5)
+
+| Handle | Source | Idea | Size / cost |
+|---|---|---|---|
+| NEW-1 | eng | Refuse unhonoured `--dry-run` (fullsong, resume, resolve, connect) before dispatch; in Round 8 (the RC1 guard is `mw.sh`) | S |
+| NEW-2 | eng | Strict per-command argument allowlists in real_validation, mg_evidence and the studio CLIs: an unknown option exits 2 | S-M |
+| NEW-3 | eng | Convert RUN_SERIAL to CTest RESOURCE_LOCK or fixtures, measured on the same host (AC on MG-1034) | M |
+| NEW-4 | eng | Record-commit preflight: run the three frozen-drift checks before any ledger record or reopen push (would have prevented the 244efc807 triple-red) | S |
+| NEW-5 | eng | Section form edit: duplicate, move or delete a song section as one undoable operation, with join repair and locks kept | M |
+| N1 | research | MIDI-lane defect loop: diagnostics, guard metrics, MGL round trip and export-loss check over every RC1 MIDI-lane song; classify defects by stage; each class becomes a ticket with a fixture | $0 |
+| N2' | research | Scripted edit round trip, run in two arms: MidiGenesis CLI/MCP and REAPER ReaScript. A 4-file independent-parser comparison separates SMF-path loss from edit-scope errors | $0 |
+| N3 | research | Failure replay corpus: every failed, refused or truncated paid cell (stage 2, R-1..R-6) becomes a regression fixture for MG-1078..1081 and the repair loop | $0 |
+| N4 | research | Local Qwen arm on the same development briefs, matched to the Claude cells; the only provider comparison with no API spend | $0 |
+| N5 | research | Acceptance at the product's one-repair limit from the RC1 bench records, separate from the harness figures | $0 |
+| R-6 | research | Planted-defect calibration of the critique roles | $0 |
+| R-7 | research | Deterministic constraint repair before an LLM repair turn | $0 |
+| R-8 | research | Metamorphic tests for generators and export | $0 |
+| R-9 | research | Declared vs realised song form | $0 |
+| R-10 | research | Prompt caching and a batch route (saves paid spend) | $0 to build |
+| R-11 | research | Hook-diversity guard; playability profiles; energy-arc audit; REAPER take-lane export | $0 |
+| R-12 | research | Qwen draft plus Claude review cascade | ~10 USD, needs a new dated owner cap |
+
+**Research principles added to 12.2.4:**
+- arm labels stay coded until the analysis script is frozen;
+- no holdout use and no peeking;
+- metrics are guards, never quality judgements;
+- every song is kept as .mid with a sha256 index;
+- every experiment runs as a Spec Kit RP feature.
+R-A goes first, and step W of R-C can run beside it. The 20 USD pilot is feasibility only, needs its own dated owner cap, and is not authorized.
+
+#### 12.3.6 Recommendations on 12.2.5 (owner decides in 12.4)
+
+| Q | Engineering | Research | PM |
+|---|---|---|---|
+| Q1 safety and creative priority | A, plus NEW-1 | — | **A** (the guard is already in place for RC1) |
+| Q2 backlog allocation | A | — | **A** |
+| Q3 Ableton delivery | superseded | superseded | **Superseded by the owner's 22:25/22:30 words:** an SMF pack, the independent parser, Ableton's documented rules and the automated REAPER round trip |
+| Q4 FluidSynth | A | (OPP-21 via ReaSynth) | **A** (feasibility and rights only) |
+| Q5 creative workflow | A | — | **A**, plus NEW-5 |
+| Q6 album truncation | A | — | **A** |
+| Q7 offline experiments | — | A | **A** |
+| Q8 future paid research | — | A | **A** |
+| Q9 engineering throughput | A, amended: measure first, no promised 25% | — | **A amended** |
+| Q10 platforms | A | — | **A** |
+
+Research recommends A for every question, with Q3 settled by the REAPER automation.
+
+**New owner questions raised in this review:**
+- REAPER: install it (an owner action; no automatic download), a licence (the 60-day evaluation was used on 12-01, and no licence approval is on record), whether preferences may be preset in a portable profile, and the export route when no dialog-free export exists;
+- the REAPER script language: a narrow Lua exception for `tools/daw/*.lua` (lead recommends), against Python or a C++ extension;
+- installing and licensing REAPER (an owner action);
+- retiring the Ableton control-surface Python;
+- the three pending research questions (the 400 USD study's money and pilot rules, the listening key, the literature scope).
 
 ### 12.4 Owner decisions (reserved)
+
+### 12.5 Independent review, second pass: additional ideas (reserved for the reviewer)
