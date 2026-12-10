@@ -404,7 +404,7 @@
    "arxiv": "2201.10936",
    "openalex": "W4221148975",
    "url": "https://arxiv.org/abs/2201.10936",
-   "version": "published",
+   "version": "published (ICLR 2023; OpenReview forum NyR8OZFHw6i, venue title 'FIGARO: Controllable Music Generation using Learned and Expert Features'). Edition read: arXiv 2201.10936v4 (22 Feb 2024), the ICLR camera-ready PDF headed 'Published as a conference paper at ICLR 2023', whose printed title has the words swapped ('... using Expert and Learned Features'). The arXiv metadata of all four versions (v1 26 Jan 2022 to v4) and OpenAlex W4221148975 keep the v1 preprint title 'FIGARO: Generating Symbolic Music with Fine-Grained Artistic Control'.",
    "bibkey": "Rtte2023figaro",
    "cited_by_counted_link": true
   },
@@ -4702,7 +4702,7 @@
    "arxiv": "2301.12525",
    "openalex": "W4318752072",
    "url": "https://arxiv.org/abs/2301.12525",
-   "version": "published",
+   "version": "published (ISMIR 2023 proceedings; DataCite DOI 10.5281/zenodo.10265291 is the version DOI of Zenodo record 10265291, issued 2023-11-04, IsVersionOf the concept DOI 10.5281/zenodo.10265290; OpenAlex W6930077522 indexes the concept DOI and resolves both to it; Crossref has no record because the DOI is DataCite-registered). Edition read: arXiv 2301.12525v2 (14 Jul 2023), OpenAlex W4318752072; the Zenodo proceedings PDF was not read.",
    "bibkey": "Malandro2023composers",
    "cited_by_counted_link": true
   },

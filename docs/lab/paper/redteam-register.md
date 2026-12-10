@@ -8,7 +8,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (132 items): a 9, b 49, c 70, d 5 (combined 1); no answer_type 0
 - Review-response answers (2 items): a 0, b 0, c 2, d 0; no answer_type 0
 - Claim-level CL- items (19): a 2, b 8, c 8, d 1; no answer_type 0
-- wording_log entries: 107
+- wording_log entries: 109
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -266,7 +266,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (70 items): a 2, b 20, c 44, d 4; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (18): a 0, b 8, c 9, d 1; no answer_type 0
-- wording_log entries: 95
+- wording_log entries: 96
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|
@@ -589,7 +589,7 @@ Per claim: contrary entries (claim_contrary, reasons[].contrary, displaced_reaso
 - Red-team answers (83 items): a 1, b 20, c 61, d 1; no answer_type 0
 - Review-response answers (0 items): a 0, b 0, c 0, d 0; no answer_type 0
 - Claim-level CL- items (7): a 0, b 3, c 4, d 0; no answer_type 0
-- wording_log entries: 89
+- wording_log entries: 91
 
 | Level | Scope | Work | Stance | review_status | Reviewed by |
 |---|---|---|---|---|---|

@@ -1238,7 +1238,7 @@
      "arxiv": "2301.12525",
      "openalex": "W4318752072",
      "url": "https://arxiv.org/abs/2301.12525",
-     "version": "published",
+     "version": "published (ISMIR 2023 proceedings; DataCite DOI 10.5281/zenodo.10265291 is the version DOI of Zenodo record 10265291, issued 2023-11-04, IsVersionOf the concept DOI 10.5281/zenodo.10265290; OpenAlex W6930077522 indexes the concept DOI and resolves both to it; Crossref has no record because the DOI is DataCite-registered). Edition read: arXiv 2301.12525v2 (14 Jul 2023), OpenAlex W4318752072; the Zenodo proceedings PDF was not read.",
      "access": "full_text",
      "locator": "Sec 1 (PDF p.1); Sec 6 and Table 1 (PDF pp.5-6); Sec 7 and Table 2 (PDF p.6) (arXiv v2 PDF)",
      "finding": "A T5-style model rewrites arbitrary deleted track-measures inside a slice of a MIDI file while all other track-measures stay as context; it beat MMM on 16 of 18 objective infilling comparisons (Wilcoxon, p<0.01). In a 25-listener ranking test its infills were preferred over MMM (p<0.05), but real music was preferred over both.",
@@ -1580,7 +1580,8 @@
   "2026-12-09 directness audit (research-review-audit/directness-disagreements.md): reasons[C07-R3] doi:10.1145/568513.568515 directness_scope was: 'direct by the C07 domain rule (a score editor used in rehearsals) but partial for R3: role and symbol-type permissions set by the archivist, not person-set unit locks (review-round4-C07)'; now: 'indirect for R3 (directness audit 2026-12-09): role and symbol-type permissions set in advance by the archivist, not person-set locks on accepted units (review-round4-C07)'",
   "2026-12-09 directness audit (research-review-audit/uncounted-direct-ratings.md): reasons[C07-R1] doi:10.1145/568513.568515 directness was: 'direct'; now: 'indirect'",
   "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2611.29283 (ARRANGE: Agentic Skills for Layering Vocals; directness direct; not counted: no independent review and no cached PDF hash)",
-  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)"
+  "2026-12-09 lit sweep 2026-12 (research-review-audit/lit-sweep-integration.md): reasons[id=C07-R4].links added arxiv:2604.15597 (LLMs Corrupt Your Documents When You Delegate; directness indirect; not counted: no independent review and no cached PDF hash)",
+  "2026-12-09 register identity fix (research-review-audit/register-identity-fixes.md): reasons[id=C07-R4].links[work_key=doi:10.5281/zenodo.10265291].version was: 'published'; now: edition note (identity checked against arXiv, OpenReview, DataCite and OpenAlex; title and DOI unchanged)"
  ],
  "displaced_reasons": [
   {
