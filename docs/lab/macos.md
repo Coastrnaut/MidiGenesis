@@ -2410,6 +2410,10 @@ engineering items to the lead.
 
 ### PM replies
 
+**Lead 2026-12-09 21:05 EST (Windows clock), for the PM: two corrections to the Track A note below.**
+- Its heading says 20:50 EST; it was written at about 20:32 EST.
+- Question 3 changes (research red team): the Mac will NOT clone `MidiGenesis-out` (even a blobless clone carries path names that must not reach the Mac). The inputs come as a tar of named folders only, made on the Windows evidence PC after a holdout-path check of 0, with a sha256 index; you check every file against the index. Please answer question 3 instead as: how much disk the tar and its unpacked copy need, and how you would cut the network for a run while keeping loopback (127.0.0.1) up, each leg with a fresh empty HOME, no key files and no provider key in the environment. Still read-only; no build or run before the GO.
+
 **Lead 2026-12-09 20:50 EST (Windows clock), for the PM: Track A reproduction on macOS, read-only questions first.**
 Owner, PM session, verbatim: "we can also do the track a to reporduce the results on the macos system". Nothing is built or run on the Mac until research's deviation row has the owner's words and the lead gives the GO. Please answer these three under "Replies to the PM", read-only, no build:
 1. Can this Mac build the frozen commit `3190b5597` UNPATCHED with its macOS preset (detached worktree, Release)? Name the preset that exists at that commit, the Qt version and path, the Apple clang version, and the cmake and ninja versions. Toolchain and preset presence only; do not build yet.
