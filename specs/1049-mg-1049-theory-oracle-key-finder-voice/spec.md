@@ -43,10 +43,8 @@ reference stays as the parity oracle (owner rule "Round 8 all C++"; it is remove
 Autonomous run: each answer is the recommended reversible default (lead decision under the owner's standing rule),
 for research's R7 review before implement.
 
-- Q: Where do the key profile values come from, given the 1982 and 1999 tables were never read? → A: From the frozen
-  definitions section 12.1 (the contract both sides implement), typed by hand, not from the Python file or product;
-  the shared transcription is recorded in the protocol file as a known shared derivation, and the worked examples
-  12a-12d (whose r values the definitions state) are goldens that catch a wrong value or rotation (FR-005, FR-006).
+- Q: Where do the key profile values come from, given the 1982 and 1999 tables were never read? → A: (superseded by
+  the research protocol review answer below) From the frozen definitions table, as a known shared derivation.
 - Q: In the metadata-trap case, which rules use the declared key? → A: Only the tonal rules (leading tone, seventh,
   cadence) take the declared key as input, as the definitions say; `key.estimate` never reads it. The golden asserts
   both: the estimate is E major and the tonal findings name the declared key D minor in their evidence (US1 #4).
@@ -58,6 +56,35 @@ for research's R7 review before implement.
 - Q: How are the mutation switches exposed? → A: As a test-only `--plant <name>` option (interval, rotation,
   voice-order, cadence-order) that the contract check uses; it is not part of the consumer command contract and
   consumers never pass it (FR-009).
+
+### Session 2026-12-09 (research protocol review 2026-12-09 via PM)
+
+- Q: How are the key profiles sourced and disclosed? → A: Research ruling option (c), shared derivation disclosed: the
+  values are typed by hand from `docs/lab/engineering/rounds/round6/contracts/theory-definitions.md`, heading
+  "12.1 Profiles" (the same table is numbered 10.1 in `docs/lab/eng-support/theory-definitions/definitions.md`; both
+  are cited by file and heading). PROTOCOL.md states that the product shares this table (src/analysis/key_estimate.cpp
+  lines 17-21, location as reported by research; the body is not read) and the Python reference holds it too, so the
+  oracle checks rotation, correlation, ties and argmax independently, not the profile values. The source comment
+  beside the tables is research's text (r8-key-profile-sources.md §4): cross-checked digit by digit against music21,
+  Essentia and partitura (48/48 values equal), with Krumhansl 1990 p. 30 and Temperley 2007 Table 6.1 p. 86 as the
+  primary locators, not read (FR-005, FR-006).
+- Q: Is the oracle's key method an R2 "different method"? → A: No; an explicit R2 exception for `key.estimate` is
+  recorded for research's ruling: the oracle uses the same Krumhansl-Schmuckler Pearson procedure, mitigated by the
+  worked examples 12a-12d as goldens and the planted wrong-rotation switch (FR-006, FR-009).
+- Q: Why is the `as` profile not ported? → A: (research interim ruling, corrected reason) "retired from the oracle
+  scope; no primary claim uses it; port with the G21d values if one ever does". It is not unverified: g21d-key-profile.md
+  §3 verified it against two independent reproductions; its one consumer is E52's `notes_only_as` arm, which moves no
+  claim (FR-005).
+- Q: Which product theory behaviour has no oracle, and how are divergences ruled? → A: (T4, T5) PROTOCOL.md carries a
+  "Not in the oracle" table: product key parameters `bass_weight` and `final_root_boost` (the oracle runs the plain
+  procedure), the chord labeller, and the retired `as` profile, each with a reason; and the Divergence section shared
+  with the stats oracle (classes product defect, oracle defect, spec ambiguity; engineering proposes; research rules;
+  dated deviation for an oracle defect; no silent edit; no widening) (FR-013).
+- Q: Which shared inputs and guard limits does the protocol declare? → A: (T6, T7, interim item 4) The development
+  passages come from the product fixture generator (known shared input; the hand goldens are the independent anchor);
+  the shared-constant guard cannot see profile tables (at most 3 significant digits, and the oracle must equal them);
+  the oracle target uses no product compile definitions, forced includes or product include directories and reads no
+  product data files beyond the notes files named on its command line (FR-013, FR-014).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -170,8 +197,8 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
 - A note list that is not `mg.theory.notes/1` (missing voices, overlapping notes in one voice, negative duration):
   exit code 5 naming the field, as the Python reference.
 - `--performed` without `--definitions 2`: usage error, exit 2.
-- Profile `as` (unverified in the definitions, no consumer): refused with exit 2 and a message naming the retirement
-  reason (see FR-005).
+- Profile `as` (retired from the oracle scope, no primary claim uses it): refused with exit 2 and a message naming
+  the retirement reason (see FR-005).
 - A file that cannot be read: exit 3; a file that is not JSON: exit 5 (the Python reference's mapping, kept so
   consumers see the same codes).
 - An unknown rule outcome or a bug: exit 1 with `internal error`, never a verdict.
@@ -206,15 +233,22 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   `include/midigenesis/analysis/key_estimate.h` or `src/cli/studio_theory.cpp` (rule R1, plan "without reading
   src/theory"). Each function cites the definitions section it implements.
 - **FR-005**: Tables (roman vocabulary, dominant and tonic sets, key profiles `kk` and `temperley`, range profiles,
-  tie tolerance 1e-9, bar and beat ticks) MUST be transcribed from the definitions text (sections 2, 12.1, 12.3), not
-  copied from the Python file or product (rule R5). Profile `as` is not ported: the definitions mark it unverified and
-  no consumer uses it (E51 and E52 use `kk`); the oracle refuses it with exit 2 and the reason, and the protocol file
-  records the retirement with its reference (definitions section 12.1 GAP).
+  tie tolerance 1e-9, bar and beat ticks) MUST be typed by hand from the definitions text, cited by file and heading
+  (round6 contract `theory-definitions.md` sections 2, "12.1 Profiles", 12.3; the eng-support copy numbers the
+  profiles 10.1). Shared derivation, disclosed (research protocol review option c): the author has seen the same
+  table in the Python reference it ports (FR-004), and the product holds the same table; the check on the values is
+  a value-by-value comparison with the definitions plus research's external cross-check (music21, Essentia,
+  partitura, 48/48), whose comment text sits beside the tables. Profile `as` is not ported: "retired from the oracle
+  scope; no primary claim uses it; port with the G21d values if one ever does" (its one consumer, E52's
+  `notes_only_as` arm, moves no claim); the oracle refuses it with exit 2 and that reason.
 - **FR-006**: A native protocol file (`tests/oracles/theory/PROTOCOL.md`) MUST record the author, date, sources read
   (the Python reference, the definitions files and amendments, the fixture contract, the reference protocol), files not
-  read (FR-004 list), the R2 case per rule (port of an independent reference; key profiles re-transcribed from the
-  definitions), and the known shared derivations (one definitions text for product and oracle; profiles transcribed
-  from open implementations in the definitions, 1982/1999 tables not read).
+  read (FR-004 list), the R2 case per rule (port of an independent reference; for `key.estimate` an explicit R2
+  exception: same Krumhansl-Schmuckler Pearson procedure, mitigated by worked examples 12a-12d and the planted
+  rotation switch), and the known shared derivations (one definitions text for product and oracle; the profile table
+  shared with the product and the Python reference, the oracle checking rotation, correlation, ties and argmax but not
+  the values; profiles from open implementations, primary tables not read; development passages from the product
+  fixture generator).
 - **FR-007**: Hand goldens (`tests/oracles/theory/contract/`) MUST cover: AC01 at least 6 key cases (12a, 12c, 12d, an
   empty or flat case, the metadata trap, the dorian case); AC02 at least 6 voice cases (parallel fifths, parallel
   octaves, oblique no-finding, contrary no-finding, hidden outer, crossing); AC03 at least 5 spacing cases (7a, 7b,
@@ -238,6 +272,12 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   forbidden header names, with the product theory files (`src/theory/**`, `src/analysis/key_estimate.cpp`) as the
   shared-constant comparison set for this folder; one planted case (a strict planted folder including
   `key_estimate.h` from a local stub) proves the new names fire.
+- **FR-013**: PROTOCOL.md MUST also carry (research protocol review T4, T5, T7) a "Not in the oracle" table with one
+  row and reason per product theory function not covered (at least `bass_weight`, `final_root_boost`, the chord
+  labeller, the retired `as` profile), the Divergence section (FR-019 of MG-1047), and the note that the
+  shared-constant guard cannot see the profile tables.
+- **FR-014**: The oracle's sources and target MUST use no product compile definitions, forced includes or product
+  include directories and read only the files named on its command line (research interim criteria note).
 - **FR-012**: No file under `src/`, `include/`, `scripts/experiments/` (including the Python reference and its tests)
   changes, and the committed theory fixtures under `tests/r6/theory/` are not edited.
 
