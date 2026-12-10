@@ -108,3 +108,8 @@ test token (`cmake -P cmake/build_token.cmake`), Release only, `-j 8` below norm
 
 MVP: S1 + S2 (oracle agreement and loudness, the two §67 acceptance facts). Then S3-S5 for a buildable packet, S7 for the
 hand-over check, S6 for unblinding (needed only after the owner's session).
+
+## Phase 10: Convergence
+
+- [ ] T038 Run the G7 fade-in measurement (1 kHz sine at -12 dBFS from t = 0; checks a-c with per-check numbers logged) through both render paths, the MG-284 oscillator and the MG-294 FluidSynth backend (fake library), at 44.1 and 48 kHz, once S5 wires the packet pipeline; S3 measures cutExcerpt on planted sines only per US2/AC5 and research answer 2 (partial)
+- [ ] T039 Carry the SMF import report's marker warnings into `section_import_warnings` when the packet reads each song (sectionAtBar has no import report input) per FR-014 (partial)
