@@ -496,3 +496,13 @@ rows: no protocol term changed. Corrected after the lead's wire.jsonl reading: t
    work (evidence and MIDI lanes together) is therefore 800 USD, below the research share's room; if it binds, the
    frozen rank-order cut applies to the R-blocks. Key-2 accepted R-1 segment 2's first new dispatch at 22:45 EST, and
    the response model matched segment 1.
+6. **R-3, P010: HTTP 503 after send** (lead's report, 23:50 EST 2026-12-09). P001..P009 ended clean.
+   - **The event:** P010 (medium) made 9 calls normally. Call 10 got HTTP 503 `server_error` (`http.503`, `failed_before_sending` false). It was not resent, and nothing was uncertain: dispatched 10, without a result 0, uncertain_not_resent 0.
+   - **Charges:** the run charged 0.262968 USD, of which 0.02104 is the 503's charge. The frozen rule charges a request that failed after sending, with no reported usage, at its worst case (real_validation.cpp:483-484 at 3190b5597).
+   - **Spend:** research spend went 151.015138 → 151.278106.
+   - **Ring reserved:** grew 0.130600 → 0.147432 (+0.016832). This is the same class as the 0.130600 held since key-1's 400 on P022 s2: a ring-level hold left by a request that failed after sending.
+   - **Rulings (research):**
+     - P010 is recorded as a failed song (rc 3, plan `proposed`) under ITT, as for P022 s2, and is not re-run.
+     - Block check K07 is read as: the reserved amount may grow only by holds tied to listed failed-after-send requests (request id and amount); any other growth is still a stop.
+     - The 0.147432 total, and why the ring hold (0.016832) differs from the run's charge (0.02104), join the XC-04/05 reconciliation.
+   - **No result value was read.**
