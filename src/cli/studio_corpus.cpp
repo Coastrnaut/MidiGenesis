@@ -7,7 +7,9 @@
 //  - corpus taxonomy: the MGL diagnostic taxonomy (MG-739) with --json-out / --md files and --check.
 //  - corpus holdout-verify: the MG-776 seal verification of tests/fixtures/r6/holdout (seven outcomes).
 // The logic is mg_core's (include/midigenesis/analysis/corpus.h); these handlers parse options, call it and print.
-// Defaults are relative to --root (default "."). A root or path naming the sealed holdout folder or its backup is
+// Defaults are relative to --root (default "."). MG-1022: the research inputs (attributes --tuning-prompts,
+// --holdout-prompts, --preregistration; taxonomy --p1 FILE|none; holdout-verify --evidence-build) have no default and
+// are refused by name (studio.usage.input_missing, exit 2) before any file is read. A root or path naming the sealed holdout folder or its backup is
 // refused before any read (exit 7). The one process launch of the group: holdout-verify runs three read-only git
 // queries (log --diff-filter=A, status --porcelain, merge-base --is-ancestor) once an unseal record exists.
 // Offline: no provider, no network. Contract: specs/913-mg-913-studio-corpus-census-and-read/contracts/corpus-cli.md.
@@ -125,8 +127,14 @@ Result<Json> cmdAttributes(Invocation& inv) {
     if (hasArgs(inv)) return R::fail("studio.usage.corpus", "corpus attributes takes no positional words");
     if (inv.params["write"].asBool())
         return R::fail("studio.usage.corpus", "corpus attributes is check-only: the sidecars were frozen before any Round 6 scoring");
-    if (auto g = guardOptions(inv, {"root", "sources"})) return R(*g);
-    auto a = co::checkAttributes(opt(inv, "root"), opt(inv, "sources"));
+    if (auto m = missingInputs(inv.params, {{"tuning_prompts", "tuning prompt set"},
+                                            {"holdout_prompts", "holdout prompt set"},
+                                            {"preregistration", "preregistration record"}}))
+        return R(*m);
+    if (auto g = guardOptions(inv, {"root", "sources", "tuning_prompts", "holdout_prompts", "preregistration"})) return R(*g);
+    auto a = co::checkAttributes(opt(inv, "root"),
+                                 co::AttributeInputs{opt(inv, "tuning_prompts"), opt(inv, "holdout_prompts"), opt(inv, "preregistration")},
+                                 opt(inv, "sources"));
     if (!a.ok()) return R(studioError(a.error()));
     Json reasons = Json::array();
     for (const auto& r : a->reasons) reasons.push(r);
@@ -145,6 +153,7 @@ Result<Json> cmdTaxonomy(Invocation& inv) {
     const bool check = inv.params["check"].asBool();
     const std::string jsonOut = opt(inv, "json_out"), md = opt(inv, "md");
     if (check && jsonOut.empty() && md.empty()) return R::fail("studio.usage.corpus", "--check needs --json-out FILE and/or --md FILE to compare with");
+    if (auto m = missingInputs(inv.params, {{"p1", "P1 results file"}})) return R(*m);
     if (auto g = guardOptions(inv, {"root", "sources", "registry", "p1", "json_out", "md"})) return R(*g);
     auto doc = co::taxonomy(opt(inv, "root"), opt(inv, "sources"), opt(inv, "registry"), opt(inv, "p1"));
     if (!doc.ok()) return R(studioError(doc.error()));
@@ -231,10 +240,11 @@ private:
 Result<Json> cmdHoldoutVerify(Invocation& inv) {
     using R = Result<Json>;
     if (hasArgs(inv)) return R::fail("studio.usage.corpus", "corpus holdout-verify takes no positional words");
-    if (auto g = guardOptions(inv, {"root"})) return R(*g);
+    if (auto m = missingInputs(inv.params, {{"evidence_build", "evidence build record"}})) return R(*m);
+    if (auto g = guardOptions(inv, {"root", "evidence_build"})) return R(*g);
     const std::string root = opt(inv, "root").empty() ? std::string(".") : opt(inv, "root");
     StudioGit git(root);
-    auto doc = co::holdoutVerify(root, git);
+    auto doc = co::holdoutVerify(root, opt(inv, "evidence_build"), git);
     if (!doc.ok()) return R(studioError(doc.error()));
     return doc.value();
 }
@@ -287,6 +297,9 @@ CatalogInfo readCatalog() {
 CatalogInfo attributesCatalog() {
     CatalogInfo c;
     c.params = paramsOf(std::string(kRootProp) + ", " + kSourcesProp + ", " + kArgsProp + R"json(,
+        "tuning_prompts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--tuning-prompts FILE): the tuning prompt set"},
+        "holdout_prompts": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--holdout-prompts FILE): the holdout prompt set"},
+        "preregistration": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--preregistration FILE): the preregistration record holding holdout_sha256"},
         "write": {"type": "boolean", "description": "refused (exit 2): the sidecars are frozen"})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "reasons", "sidecars"], "properties": {
         "schema": {"type": "string", "enum": ["mg.corpus.attributes/1"]}, "outcome": {"type": "string", "enum": ["equal", "differs"]},
@@ -295,7 +308,8 @@ CatalogInfo attributesCatalog() {
     c.outcomes = {"equal", "differs"};
     c.sideEffect = "read";
     c.baseRevision = "none";
-    c.examples = {{{"studio", "corpus", "attributes", "--root", "{outdir}", "--json"}, 3, "a root without the prompt sets is studio.io.corpus"},
+    c.examples = {{{"studio", "corpus", "attributes", "--root", "{outdir}", "--json"}, 2,
+                   "without --tuning-prompts, --holdout-prompts and --preregistration is studio.usage.input_missing"},
                   {{"studio", "corpus", "attributes", "--write", "--json"}, 2, "--write is refused: the sidecars are frozen"}};
     return c;
 }
@@ -304,7 +318,7 @@ CatalogInfo taxonomyCatalog() {
     CatalogInfo c;
     c.params = paramsOf(std::string(kRootProp) + ", " + kSourcesProp + ", " + kArgsProp + R"json(,
         "registry": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the diagnostic registry (default <root>/resources/mgl/diagnostics.json)"},
-        "p1": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the P1 results file (default <root>/docs/lab/p1/RESULTS.md) or none"},
+        "p1": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--p1 FILE|none): the P1 results file, or none for no P1 rows"},
         "json_out": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "--json-out FILE: the taxonomy JSON (corpus.py format)"},
         "md": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "the taxonomy markdown"},
         "check": {"type": "boolean", "description": "compare with the --json-out / --md files instead of writing; outcome equal | differs"},
@@ -317,14 +331,15 @@ CatalogInfo taxonomyCatalog() {
     c.outcomes = {"equal", "differs"};
     c.sideEffect = "read";
     c.baseRevision = "none";
-    c.examples = {{{"studio", "corpus", "taxonomy", "--root", "{outdir}", "--json"}, 5, "a root without a source list is studio.validation.corpus.source"},
+    c.examples = {{{"studio", "corpus", "taxonomy", "--root", "{outdir}", "--p1", "none", "--json"}, 5, "a root without a source list is studio.validation.corpus.source"},
                   {{"studio", "corpus", "taxonomy", "--check", "--json"}, 2, "--check without --json-out or --md is studio.usage.corpus"}};
     return c;
 }
 
 CatalogInfo holdoutCatalog() {
     CatalogInfo c;
-    c.params = paramsOf(std::string(kRootProp) + ", " + kArgsProp);
+    c.params = paramsOf(std::string(kRootProp) + ", " + kArgsProp + R"json(,
+        "evidence_build": {"type": "string", "minLength": 1, "maxLength": 4096, "description": "required (--evidence-build FILE): the evidence-build record whose source_commit the unseal record must name"})json");
     c.output = schemaOf(R"json({"type": "object", "required": ["schema", "outcome", "files", "set_sha256", "problems"], "properties": {
         "schema": {"type": "string", "enum": ["midigenesis.r6.holdout_check.v1"]},
         "outcome": {"type": "string", "enum": ["sealed", "holdout_files_unexpected", "holdout_files_missing", "holdout_hash_mismatch", "unseal_not_after_freeze", "unseal_not_committed", "verified"]},
@@ -333,7 +348,8 @@ CatalogInfo holdoutCatalog() {
     c.outcomes = {"sealed", "holdout_files_unexpected", "holdout_files_missing", "holdout_hash_mismatch", "unseal_not_after_freeze", "unseal_not_committed", "verified"};
     c.sideEffect = "read";
     c.baseRevision = "none";
-    c.examples = {{{"studio", "corpus", "holdout-verify", "--root", "{outdir}", "--json"}, 3, "a root without sealed.sha256 is studio.io.corpus"}};
+    c.examples = {{{"studio", "corpus", "holdout-verify", "--root", "{outdir}", "--evidence-build", "{outdir}/evidence-build.json", "--json"}, 3,
+                   "a root without sealed.sha256 is studio.io.corpus"}};
     return c;
 }
 

@@ -1,5 +1,5 @@
 // MG-913: holdout seal verification of scripts/experiments/corpus.py (MG-776, R6-235), read-only. Reads
-// tests/fixtures/r6/holdout (sealed.sha256, the unsealed files, unseal.json), the evidence-build record and, once
+// tests/fixtures/r6/holdout (sealed.sha256, the unsealed files, unseal.json), the given evidence-build record and, once
 // unseal.json exists, three read-only git queries through GitQuery. Never the sealed holdout folder or its backup.
 #include <algorithm>
 #include <set>
@@ -17,7 +17,6 @@ namespace {
 
 const std::string kHashes = std::string(kHoldoutDir) + "/sealed.sha256";
 const std::string kUnseal = std::string(kHoldoutDir) + "/unseal.json";
-constexpr const char* kEvidenceBuild = "docs/lab/engineering/rounds/round6/evidence-build.json";
 
 using Entries = std::vector<std::pair<std::string, std::string>>;  // (sha256, path)
 
@@ -109,8 +108,7 @@ std::vector<std::string> extraFiles(const fs::path& root, const Entries& entries
     return out;
 }
 
-Json evidenceSourceCommit(const fs::path& root) {
-    const fs::path p = (root / kEvidenceBuild).lexically_normal();
+Json evidenceSourceCommit(const fs::path& p) {
     auto t = readText(utf8Of(p));
     if (!t.ok()) return Json();
     auto j = Json::parse(t.value());
@@ -134,10 +132,13 @@ Json summary(const std::string& outcome, const Entries& entries, const std::stri
 
 }  // namespace
 
-Result<Json> holdoutVerify(const std::string& rootText, GitQuery& git) {
+Result<Json> holdoutVerify(const std::string& rootText, const std::string& evidenceBuildPath, GitQuery& git) {
     try {
         const fs::path root = absoluteOf(rootText);
         guardPath(root);
+        if (evidenceBuildPath.empty()) fail("corpus.source", "the evidence-build record was not given");
+        const fs::path evidenceBuild = absoluteOf(evidenceBuildPath);
+        guardPath(evidenceBuild);
         const auto [entries, setHash] = holdoutHashes(root);
         const auto extra = extraFiles(root, entries);
         std::error_code ec;
@@ -162,7 +163,7 @@ Result<Json> holdoutVerify(const std::string& rootText, GitQuery& git) {
         if (!mismatched.empty() || !pyEqual(record["set_sha256"], Json(setHash)))
             return summary("holdout_hash_mismatch", entries, setHash, mismatched.empty() ? std::vector<std::string>{"set_sha256 in unseal.json"} : mismatched);
         if (!extra.empty()) return summary("holdout_files_unexpected", entries, setHash, extra);
-        const Json source = evidenceSourceCommit(root);
+        const Json source = evidenceSourceCommit(evidenceBuild);
         if (source.isNull() || !pyEqual(record["evidence_source_commit"], source))
             return summary("unseal_not_after_freeze", entries, setHash, {"evidence_source_commit differs from the evidence-build record"});
         auto added = git.addedCommits(kUnseal);

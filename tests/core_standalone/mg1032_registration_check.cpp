@@ -57,7 +57,7 @@ void holdout(const fs::path& base) {
     auto verify = [&](const std::string& sealed) {
         const fs::path root = base / ("case" + std::to_string(++n));
         writeFile(root / "tests/fixtures/r6/holdout/sealed.sha256", sealed);
-        return mg::analysis::corpus::holdoutVerify(root.string(), git);
+        return mg::analysis::corpus::holdoutVerify(root.string(), (root / "evidence-build.json").string(), git);
     };
     const std::string a = kHex + "  briefs/a.txt", b = kHex2 + "  songs/b.mid";
     {

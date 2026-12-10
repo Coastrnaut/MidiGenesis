@@ -9,6 +9,7 @@
 // reported in result.outcome with exit 0. Offline: no provider, no network, no process launches.
 #include <cstdint>
 #include <functional>
+#include <initializer_list>
 #include <iosfwd>
 #include <memory>
 #include <optional>
@@ -266,6 +267,17 @@ public:
     // dry run every check runs and nothing is written. Returns {format, bytes, sha256, written} (never the path).
     Result<Json> writeOutput(const std::string& path, const std::string& bytes, const std::string& format);
 };
+
+// MG-1022 (Round 8 F07-4): a research input the caller must name (no docs default). `key` is the params key
+// (`tuning_prompts` for --tuning-prompts), `what` its description in the refusal.
+struct RequiredInput {
+    const char* key;
+    const char* what;
+};
+// The refusal for every required input that is absent or empty in `params`, in the given order: code
+// studio.usage.input_missing (exit 2), one line `missing input --<option> (<what>)` per missing input. nullopt when all
+// are given. Callers check it before opening any file.
+std::optional<Error> missingInputs(const Json& params, std::initializer_list<RequiredInput> inputs);
 
 // MG-891: how analyze --all and snapshot realised an MGL plan: source mgl_plan, the seed (1 when --seed is absent),
 // the engine mode, humanize off and groove 0 (the MGL compiler never humanises and applies no groove), and the

@@ -3635,6 +3635,28 @@
       "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise; row added at the round8/integ-next pre-integration merge for a test the merged Round 8 groups register, for review by the owning feature"
     },
     {
+      "test": "governance.r8_reader_docs_reads",
+      "invariant": "MG-1022 (R8F07-AC04 part): the studio research readers name no docs/ path; their inputs are explicit options",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_reader_docs_reads_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
+      "test": "governance.r8_reader_docs_reads_selftest",
+      "invariant": "MG-1022: reader docs reads (planted self-test cases of the check: a planted docs literal is caught)",
+      "consumers": [
+        "gate",
+        "ci"
+      ],
+      "mutation_group": "governance.r8_reader_docs_reads_selftest",
+      "disposition": "keep",
+      "reason": "protects a ledger, gate, build, oracle, safety, privacy or test-honesty invariant; kept by default (R8F03) until a review under MG-1021/MG-1087 says otherwise"
+    },
+    {
       "test": "governance.r8_recorded_history",
       "invariant": "MG-1035: the exact source of every recorded entry archive is reachable in history",
       "consumers": [

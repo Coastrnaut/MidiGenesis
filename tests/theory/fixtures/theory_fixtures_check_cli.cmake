@@ -5,6 +5,7 @@
 #    "fixture file changed: dev/<name>";
 #  - check-definitions --root <repo> --self-test: exit 0, outcome pass;
 #  - a root without the inputs: 3 studio.io.inputs (all three commands); write-manifest without --out: 2 studio.usage.params;
+#  - MG-1022: --definitions FILE is required by all three (2 studio.usage.input_missing without it);
 #  - no result carries the scratch folder or repository path.
 # write-manifest's byte identity is proved in core.r7_theory_fixtures_check (it regenerates the test split).
 # Inputs: -DWS=<midigenesis_ws> -DCORE=<midigenesis_studio_core> -DREPO=<source root> -DWORK=<scratch dir>
@@ -30,8 +31,10 @@ endmacro()
 
 file(REMOVE_RECURSE "${WORK}")
 file(MAKE_DIRECTORY "${WORK}/empty")
+# MG-1022: the frozen definitions are a research input named explicitly (--definitions), here at their historical place
+set(DEFS "${REPO}/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md")
 
-run("${WS}" check _o _rc --root "${REPO}" --no-regenerate --self-test)
+run("${WS}" check _o _rc --root "${REPO}" --definitions "${DEFS}" --no-regenerate --self-test)
 string(JSON _res ERROR_VARIABLE _e GET "${_o}" result)
 if(NOT _rc EQUAL 0 OR _e)
     fail("check: exit ${_rc} ${_o}")
@@ -46,7 +49,7 @@ else()
         fail("the check result carries the repository path")
     endif()
 endif()
-run("${CORE}" check _oc _rcc --root "${REPO}" --no-regenerate --self-test)
+run("${CORE}" check _oc _rcc --root "${REPO}" --definitions "${DEFS}" --no-regenerate --self-test)
 string(JSON _resc ERROR_VARIABLE _e GET "${_oc}" result)
 if(NOT _rcc EQUAL 0 OR NOT _resc STREQUAL _res)
     fail("check: the Qt-free host's result differs (exit ${_rcc})")
@@ -61,7 +64,8 @@ file(GLOB _mids RELATIVE "${_copy}/tests/r6/theory/fixtures/dev" "${_copy}/tests
 list(SORT _mids)
 list(GET _mids 0 _mid)
 file(APPEND "${_copy}/tests/r6/theory/fixtures/dev/${_mid}" "x")
-run("${WS}" check _op _rcp --root "${_copy}" --no-regenerate)
+run("${WS}" check _op _rcp --root "${_copy}" --definitions "${_copy}/docs/lab/engineering/rounds/round6/contracts/theory-definitions.md"
+    --no-regenerate)
 string(JSON _resp ERROR_VARIABLE _e GET "${_op}" result)
 string(JSON _outp ERROR_VARIABLE _e2 GET "${_resp}" outcome)
 string(FIND "${_op}" "fixture file changed: dev/${_mid}" _hit)
@@ -75,16 +79,21 @@ if(NOT _leakp EQUAL -1)
     fail("the planted check result carries the scratch folder path")
 endif()
 
-run("${WS}" check-definitions _od _rcd --root "${REPO}" --self-test)
+run("${WS}" check-definitions _od _rcd --root "${REPO}" --definitions "${DEFS}" --self-test)
 string(JSON _outd ERROR_VARIABLE _e GET "${_od}" result outcome)
 if(NOT _rcd EQUAL 0 OR NOT _outd STREQUAL "pass")
     fail("check-definitions: exit ${_rcd} ${_od}")
 endif()
 
-expect_error("check missing inputs" check 3 studio.io.inputs --root "${WORK}/empty" --no-regenerate)
-expect_error("check-definitions missing inputs" check-definitions 3 studio.io.inputs --root "${WORK}/empty")
-expect_error("write-manifest missing inputs" write-manifest 3 studio.io.inputs --root "${WORK}/empty" --out "${WORK}/empty")
-expect_error("write-manifest without --out" write-manifest 2 studio.usage.params --root "${REPO}")
+expect_error("check missing inputs" check 3 studio.io.inputs --root "${WORK}/empty" --definitions "${DEFS}" --no-regenerate)
+expect_error("check-definitions missing inputs" check-definitions 3 studio.io.inputs --root "${WORK}/empty" --definitions "${DEFS}")
+expect_error("write-manifest missing inputs" write-manifest 3 studio.io.inputs --root "${WORK}/empty" --definitions "${DEFS}"
+             --out "${WORK}/empty")
+expect_error("write-manifest without --out" write-manifest 2 studio.usage.params --root "${REPO}" --definitions "${DEFS}")
+foreach(_a check check-definitions)
+    expect_error("${_a} without --definitions" ${_a} 2 studio.usage.input_missing --root "${REPO}")
+endforeach()
+expect_error("write-manifest without --definitions" write-manifest 2 studio.usage.input_missing --root "${REPO}" --out "${WORK}/empty")
 
 if(_failures)
     message(FATAL_ERROR "r7_theory_fixtures: ${_failures} failure(s)")

@@ -196,10 +196,12 @@ Result<Json> cmdPower(Invocation& inv) {
             if (p.contains("entry")) {
                 if (!p["entry"].isString()) return usage("entry must be a string such as E02");
                 if (p.contains("experiments") && !p["experiments"].isString()) return usage("experiments must be a file path");
+                // MG-1022: the experiments table is a research input the caller names (no docs default)
+                if (auto m = missingInputs(p, {{"experiments", "experiments table"}})) return Result<Json>(*m);
                 const std::string given = p["entry"].asString();
                 const auto id = xstats::normalizeEntryId(given);
                 if (!id) return usage("entry id " + xstats::pyReprString(given) + " is not E-NN");
-                const std::string path = p.contains("experiments") ? p["experiments"].asString() : "docs/lab/round6/experiments-r6.md";
+                const std::string path = p["experiments"].asString();
                 std::string bytes;
                 if (!readFileBytes(path, bytes)) return Result<Json>::fail("studio.usage.data", "cannot read the experiments file");
                 const auto field = xstats::entryField(bytes, *id);
@@ -237,7 +239,7 @@ CatalogInfo powerCatalog() {
     c.params = schemaOf(R"js({"type": "object", "additionalProperties": false, "properties": {
         "data": {"type": "string", "description": "JSON object file with the same params; its keys fill the ones not given inline"},
         "entry": {"type": "string", "description": "entry form (--entry): an experiment id such as E02, E2 or E-02"},
-        "experiments": {"type": "string", "description": "entry form only (--experiments): the experiments file, default docs/lab/round6/experiments-r6.md (read only)"},
+        "experiments": {"type": "string", "description": "entry form only, required there (--experiments FILE): the experiments table (read only)"},
         "units_text": {"type": "string", "description": "units form: the text of an entry's 'Units, sample size and power or precision' field"},
         "design": {"type": "object", "description": "design form: {test, ...arguments}; tests wilcoxon and sign (n, effect, alpha 0.05, search false), mcnemar (n, p_b, p_c, alpha 0.05, alternative greater|less|two-sided, search false), tost (n, margin, effect 0.0, sd 1.0, alpha 0.05), binomial_less (n, p1, p0, alpha 0.05), binomial_mde (n >= 0, p0, alpha 0.05, power 0.8), wilson_halfwidth (n, p, z 1.959963984540054), newcombe_halfwidth (n1, p1, n2, p2, z), spearman_halfwidth (n, rho, level 0.95), retrodesign (true_effect, se, alpha 0.05), design_effect (cluster_size, icc 0.3), effective_n (units, cluster_size 1, icc 0.3)"},
         "searches": {"type": "boolean", "description": "entry and units forms: also search the n for power 0.8 and the MDE, default true"},
@@ -260,7 +262,10 @@ CatalogInfo powerCatalog() {
                   {{"studio", "stats", "power", "--params", R"({"units_text": "n = 24 songs, Wilcoxon signed-rank, one-sided alpha 0.05, d 0.6", "searches": false})",
                     "--reps", "2000", "--json"}, 0, "sizes an entry's units text as the freeze gate does"},
                   {{"studio", "stats", "power", "--params", R"({"design": {"test": "ttest", "n": 3}})", "--json"}, 2, "an unknown design test is refused"},
-                  {{"studio", "stats", "power", "--entry", "E-x", "--json"}, 2, "an entry id that is not E-NN is refused"}};
+                  {{"studio", "stats", "power", "--entry", "E-x", "--experiments", "{outdir}/experiments.md", "--json"}, 2,
+                   "an entry id that is not E-NN is refused"},
+                  {{"studio", "stats", "power", "--entry", "E02", "--json"}, 2,
+                   "the entry form without --experiments is studio.usage.input_missing"}};
     return c;
 }
 

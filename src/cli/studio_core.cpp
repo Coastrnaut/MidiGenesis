@@ -289,6 +289,21 @@ Json realisationJson(const Invocation& inv, const Composition& score) {
     return r;
 }
 
+std::optional<Error> missingInputs(const Json& params, std::initializer_list<RequiredInput> inputs) {
+    std::string message;
+    for (const auto& in : inputs) {
+        const Json& v = params[in.key];
+        if (v.isString() && !v.asString().empty()) continue;
+        std::string option = in.key;
+        for (char& c : option)
+            if (c == '_') c = '-';
+        if (!message.empty()) message += '\n';
+        message += "missing input --" + option + " (" + in.what + ")";
+    }
+    if (message.empty()) return std::nullopt;
+    return Error{"studio.usage.input_missing", message};
+}
+
 std::string Invocation::branch() const {
     const Json& b = params["branch"];
     return b.isString() && !b.asString().empty() ? b.asString() : std::string("main");
