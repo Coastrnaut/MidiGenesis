@@ -1,0 +1,152 @@
+# governance.r8_ledger_backlog (CR-19, living backlog, steer.md section 4): `mg_ledger backlog` lists only open
+# features with predecessors, open predecessors, group and start labels and no "round" wording of its own; `mg_ledger
+# allocate` gives the next free id as a dry run by default (nothing written), prints the plan entry it would write,
+# refuses bad arguments with nothing written, and with --apply appends the plan entry, the pending record (note kept)
+# and the append manifest so that the copy still validates. Every case runs on COPIES under SCRATCH (ledger, plan,
+# manifest); the repository ledger, plan and manifest are never written (SHA-256 before and after).
+#   -DMG_LEDGER=<exe> -DREPO=<repo> -DSCRATCH=<dir>
+cmake_minimum_required(VERSION 3.28)
+set(DRIVER backlog.cmake)
+include("${CMAKE_CURRENT_LIST_DIR}/common.cmake")
+
+set(_live_plan "${REPO}/docs/lab/engineering/rounds/round8/round8-plan.md")
+set(_live_man "${REPO}/docs/lab/engineering/rounds/round8/ledger-append.json")
+file(SHA256 "${_live_plan}" _plan_before)
+file(SHA256 "${_live_man}" _man_before)
+
+# ---------------------------------------------------------------- backlog
+set(L "${SCRATCH}/ledger.json")
+_r8_copy_live("${L}")
+file(READ "${L}" J)
+_r8_feature_index("${J}" MG-1000 I0)
+_r8_feature_index("${J}" MG-1001 I1)
+string(JSON S0 GET "${J}" features ${I0} state)
+_r8_check("MG-1000 is open (fixture premise)" "NOT \"${S0}\" STREQUAL \"pass\"")
+string(JSON J SET "${J}" features ${I1} scope "\"Planted scope. Group G99 (planted). Start: after the planted verdict. Files: none\"")
+string(JSON J SET "${J}" features ${I1} predecessors "[\"MG-001\", \"MG-1000\"]")
+file(WRITE "${L}" "${J}")
+
+_r8_run("${L}" -- backlog)
+_r8_check("backlog exit 0" "rc EQUAL 0")
+_r8_has("header row" "id\tstate\tpredecessors\topen_predecessors\tgroup\tstart\tname\n")
+_r8_has("planted row: predecessors, open predecessors, labels"
+    "MG-1001\t${S0}\tMG-001,MG-1000\tMG-1000\tG99\tafter the planted verdict\t")
+_r8_lacks("no passed feature listed" "\tpass\t")
+_r8_lacks("MG-001 (pass) not listed" "\nMG-001\t")
+_r8_has("summary line" " open features of ")
+# the command's own wording (header and summary) never says "round"; names are ledger data and are printed as is
+string(REGEX MATCHALL "(^|\n)(id\t[^\n]*|# [^\n]*)" _own "${out}")
+string(TOLOWER "${_own}" _own)
+string(FIND "${_own}" "round" _rp)
+_r8_check("no round wording in the header and summary" "_rp EQUAL -1")
+
+string(JSON J SET "${J}" features ${I0} state "\"pass\"")
+file(WRITE "${L}" "${J}")
+_r8_run("${L}" -- backlog)
+_r8_has("open predecessors drop a passed one" "MG-1001\t${S0}\tMG-001,MG-1000\t-\tG99\t")
+
+_r8_run("${L}" -- backlog --state blocked)
+_r8_check("backlog --state exit 0" "rc EQUAL 0")
+_r8_lacks("--state blocked lists no pending feature" "\tpending\t")
+_r8_has("--state summary" " features in state blocked of ")
+_r8_run("${L}" -- backlog --bogus)
+_r8_check("backlog unknown option exit 2" "rc EQUAL 2")
+
+# ---------------------------------------------------------------- allocate
+_r8_copy_live("${L}")
+file(READ "${L}" J)
+string(JSON n LENGTH "${J}" features)
+math(EXPR last "${n} - 1")
+string(JSON lastId GET "${J}" features ${last} id)
+string(SUBSTRING "${lastId}" 3 -1 lastNum)
+math(EXPR nextNum "${lastNum} + 1")
+math(EXPR next2 "${lastNum} + 3")
+math(EXPR after1 "${lastNum} + 2")
+set(NEXT "MG-${nextNum}")
+string(TOLOWER "${NEXT}" nextLower)
+# the plan copy: the active plan followed by the four-digit plan (what parseSpec reads by default), read alone via
+# MG_PLAN_PATH, so the append lands in the copy
+set(P "${SCRATCH}/plan.md")
+file(READ "${REPO}/docs/lab/engineering/autocreator.md" _a)
+file(READ "${_live_plan}" _b)
+file(WRITE "${P}" "${_a}\n${_b}")
+set(M "${SCRATCH}/ledger-append.json")
+file(COPY_FILE "${_live_man}" "${M}")
+file(SHA256 "${L}" _l0)
+file(SHA256 "${P}" _p0)
+file(SHA256 "${M}" _m0)
+set(PE "MG_PLAN_PATH=${P}")
+
+_r8_run("${L}" ${PE} -- validate)
+string(REGEX MATCH "(ledger valid|[0-9]+ violation\\(s\\))" _v0 "${out}")
+_r8_check("copy validates before allocation (premise)" "NOT \"${_v0}\" STREQUAL \"\"")
+
+_r8_run("${L}" ${PE} -- allocate)
+_r8_check("allocate dry run exit 0" "rc EQUAL 0")
+_r8_has("next free id" "next free id: ${NEXT}\n")
+_r8_has("dry run says nothing written" "dry run: nothing written")
+_r8_run("${L}" ${PE} -- allocate --count 3)
+_r8_has("next three ids" "next free ids: ${NEXT}..MG-${next2} (3)")
+_r8_run("${L}" ${PE} -- allocate --count 0)
+_r8_check("--count 0 exit 2" "rc EQUAL 2")
+_r8_run("${L}" ${PE} -- allocate --name "Planted backlog entry" --slug planted-entry --deps "MG-1000, MG-1001"
+    --scope "Planted scope. Start: after the planted verdict." --acceptance "planted acceptance.")
+_r8_check("entry dry run exit 0" "rc EQUAL 0")
+# the heading's em dash reaches CMake through the console code page, so only the text around it is matched here (the
+# plan-file check below reads the UTF-8 bytes)
+string(REGEX MATCH "#### ${NEXT} [^\n]+ Planted backlog entry\n" _eh "${out}")
+_r8_check("entry heading" "NOT \"${_eh}\" STREQUAL \"\"")
+_r8_has("entry line" "**Dependency:** MG-1000, MG-1001. **Spec slug:** ${nextLower}-planted-entry. **Scope:** Planted scope. Start: after the planted verdict. **Acceptance:** planted acceptance.\n")
+_r8_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps none --scope s --acceptance a)
+_r8_check("--apply without --note exit 2" "rc EQUAL 2")
+_r8_run("${L}" ${PE} -- allocate --apply --name X --slug x --deps MG-9999 --scope s --acceptance a --note n
+    --manifest "${M}")
+_r8_check("unknown predecessor exit 1" "rc EQUAL 1")
+_r8_has("unknown predecessor refused" "REFUSED --deps: MG-9999 is not in the ledger")
+_r8_run("${L}" ${PE} -- allocate --apply --name X --slug Bad_Slug --deps none --scope s --acceptance a --note n
+    --manifest "${M}")
+_r8_has("bad slug refused" "REFUSED --slug must be lower-case")
+file(SHA256 "${L}" _l1)
+file(SHA256 "${P}" _p1)
+file(SHA256 "${M}" _m1)
+_r8_check("dry runs and refusals write nothing"
+    "\"${_l1}${_p1}${_m1}\" STREQUAL \"${_l0}${_p0}${_m0}\"")
+
+_r8_run("${L}" ${PE} -- allocate --apply --name "Planted backlog entry" --slug planted-entry --deps "MG-1000"
+    --scope "Planted scope" --acceptance "planted acceptance" --note "planted allocation note" --manifest "${M}")
+_r8_check("apply exit 0" "rc EQUAL 0")
+_r8_has("apply reports the id" "allocated ${NEXT} (${nextLower}-planted-entry)")
+file(READ "${L}" J2)
+_r8_feature_index("${J2}" "${NEXT}" IN)
+_r8_check("record appended" "NOT IN EQUAL -1")
+if(NOT IN EQUAL -1)
+    string(JSON st GET "${J2}" features ${IN} state)
+    string(JSON nt GET "${J2}" features ${IN} notes 0)
+    string(JSON pr GET "${J2}" features ${IN} predecessors 0)
+    string(JSON sp GET "${J2}" features ${IN} spec_path)
+    _r8_check("record pending" "\"${st}\" STREQUAL \"pending\"")
+    _r8_check("record keeps the note" "\"${nt}\" STREQUAL \"planted allocation note\"")
+    _r8_check("record predecessors" "\"${pr}\" STREQUAL \"MG-1000\"")
+    _r8_check("record spec path" "\"${sp}\" STREQUAL \"specs/${nextNum}-${nextLower}-planted-entry\"")
+endif()
+string(JSON c0 GET "${J}" round8 new_count)
+string(JSON c1 GET "${J2}" round8 new_count)
+math(EXPR c0p "${c0} + 1")
+_r8_check("declared count + 1" "c1 EQUAL c0p")
+file(READ "${M}" MJ)
+string(JSON mc GET "${MJ}" new_count)
+_r8_check("manifest count matches" "mc EQUAL c1")
+file(READ "${P}" PT)
+string(FIND "${PT}" "#### ${NEXT} — Planted backlog entry" _pp)
+_r8_check("plan entry appended" "NOT _pp EQUAL -1")
+_r8_run("${L}" ${PE} -- validate)
+string(REGEX MATCH "(ledger valid|[0-9]+ violation\\(s\\))" _v1 "${out}")
+_r8_check("copy validates as before after allocation" "\"${_v1}\" STREQUAL \"${_v0}\"")
+_r8_run("${L}" ${PE} -- allocate)
+_r8_has("next id moves on" "next free id: MG-${after1}\n")
+
+file(SHA256 "${_live_plan}" _plan_after)
+file(SHA256 "${_live_man}" _man_after)
+_r8_check("repository plan and manifest untouched"
+    "\"${_plan_after}${_man_after}\" STREQUAL \"${_plan_before}${_man_before}\"")
+_r8_finish()
