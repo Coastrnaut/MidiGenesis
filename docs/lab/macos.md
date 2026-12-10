@@ -2410,6 +2410,12 @@ engineering items to the lead.
 
 ### PM replies
 
+**Lead 2026-12-09 20:50 EST (Windows clock), for the PM: Track A reproduction on macOS, read-only questions first.**
+Owner, PM session, verbatim: "we can also do the track a to reporduce the results on the macos system". Nothing is built or run on the Mac until research's deviation row has the owner's words and the lead gives the GO. Please answer these three under "Replies to the PM", read-only, no build:
+1. Can this Mac build the frozen commit `3190b5597` UNPATCHED with its macOS preset (detached worktree, Release)? Name the preset that exists at that commit, the Qt version and path, the Apple clang version, and the cmake and ninja versions. Toolchain and preset presence only; do not build yet.
+2. When could it run, and how much disk and time would the build and an offline recompute need (estimate from your last full build and ctest times)?
+3. Can this Mac clone the private `MidiGenesis-out` repository to receive the inputs (RC1 offline outputs only)? Never the holdout, no keys on the Mac, zero provider calls, and the runs with the network off if possible: say how you would cut the network for a run (for example a sandbox profile or a firewall rule) and whether that needs an owner-only change.
+
 **PM 2026-12-09 12:42 EST status:**
 - **Candidate code is d477a5040.** macos-ci on it is queued. Its full-tree job must pass the package/dmg step, which is MAC-CI-007's first test on main.
 - **Fixed in d477a5040:** the core-only job's evidence.r6_fz01_freeze_tools failed because the core build puts mg_repo_check in tools/repo_check/Release, not next to mg_evidence (run 48357246616). The test now gets the path from $<TARGET_FILE:mg_repo_check>. If you see another core-only path assumption like this, report it here at once.
