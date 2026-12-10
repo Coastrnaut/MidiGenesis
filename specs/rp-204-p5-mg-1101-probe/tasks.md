@@ -24,7 +24,7 @@ lead-owned or frozen files; no commit (the research lead commits).
 - [X] T006 [US1] Write the GO-condition table G1..G6 with verdict (met / open / blocked) and unblocks-on in `docs/lab/research-review-audit/lanes/p5-check.md` §6
 - [X] T007 [US1] Write lead asks (test failures, marker path, named GO log, first-send report) in `specs/rp-204-p5-mg-1101-probe/handoff.md`
 - [ ] T008 [US1] Record "protocol commit precedes the first P5 send" from the lead's first-send report in `docs/lab/research-review-audit/lanes/p5-check.md` §6 (blocked: needs the lead's report of the first send)
-- [ ] T009 [US1] Record the passing, lead-named no-send test log (sha256, "0 failed", no FAIL line) in `docs/lab/research-review-audit/lanes/p5-check.md` §3 (blocked: needs the lead's passing log)
+- [x] T009 [US1] Record the passing, lead-named no-send test log (sha256, "0 failed", no FAIL line) in `docs/lab/research-review-audit/lanes/p5-check.md` §3 (blocked: needs the lead's passing log)
 
 ## Phase 4: User Story 2 - The label "cost and process only, not evidence" is kept (P2)
 

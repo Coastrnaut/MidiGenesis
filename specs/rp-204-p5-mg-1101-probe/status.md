@@ -26,3 +26,8 @@ final receipt exist.
 ## Analyze
 
 0 critical, 0 high; 3 low (T010 `[P]` removed; G-ids enumerated in the record; FR-009 applied through the task rules).
+
+## Lead report (2026-12-10, research lead check)
+
+- T009: k5-p5-test-lead4.log (18:34:32): TOTAL 37 passed, 0 failed, on p5-run.sh dd9ba63c (18:21:47), before the P5 start at 18:34:45. Verified by the research lead (tail, FAIL count 0, driver sha). The lead3 failures (18:25/18:26) were a shared scratch-folder collision, not the send path.
+- P5/PAUSE marker noted in P5-lead.log.
