@@ -104,9 +104,10 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 - **Findings (not graded).** 357 accurate, 35 overstated, 0 inaccurate. 134 support their reason, 258 only in
   narrower words, 0 fail to support. 30 locators partly wrong, 2 numbers wrong, 50 directness ratings changed (179 to
   196 indirect). Reviewer objections for section 3: 85 confirmed, 17 partly, 4 not.
-- **Dispositions.** Fixed: all record corrections (a6f090f39); 113 reason narrowings in the wording_log (the logs
-  count 115, a gap REV-17 noted). Rejected as engineering tasks, with reasons: C12-R3 already fixed at 185e8261b,
-  C10-R1 covered by E15, C03-R4 is a wording fix. Deferred to REV-09: the two links with no review.
+- **Dispositions.** Fixed: all record corrections (a6f090f39); 113 reason narrowings in the wording_log (114 entries
+  carry the label, one of them the REV-05 C01-R1 edit; rev17-narrowing-count.md). Rejected as engineering tasks, with
+  reasons: C12-R3 already fixed at 185e8261b, C10-R1 covered by E15, C03-R4 is a wording fix. Deferred to REV-09: the
+  two links with no review.
 - **Headline.** No link is wrong, but two thirds support their reason only in narrower wording.
 - **Working files.** `rev02-source-audit.md` (352245e48), `rev02-link-verdicts.csv` (352245e48), `rev02-fixes-C01..C20.md`
   (a6f090f39).
@@ -351,7 +352,8 @@ Working files are under `docs/lab/research-review-audit/` unless a path is given
 - **Dispositions.** Fixed: 59 edits (a620862bd); the three "MIDI cannot represent" phrasings and the C17 years
   (1cb810f3d, then 7e01158d3 for the last record); the SMF sentence now blames our writer, not the format
   (687eda93a); Okuda and Jo concept DOI (1cb810f3d); 7 record fixes for SCoRe, Tan and Angermeir (6ebfbb92d). Open:
-  the rerun on the filled manuscript (XR-23); the 113 vs 115 narrowing count; one DOI not checkable offline.
+  the rerun on the filled manuscript (XR-23); one DOI not checkable offline. Settled: the 113 vs 115 narrowing count
+  (rev17-narrowing-count.md).
 - **Headline.** Every found problem has a fix; a rerun after the rewrite is still owed.
 - **Working files.** `rev17-findings.csv`, `rev17-edits.json` (a620862bd), `rev17-leftovers.md` (1cb810f3d),
   `rev17-remaining-checks.md` (d97e22a0e), `rev17-leftover-fixes.md` (687eda93a), `rev17-delta-check.md`
