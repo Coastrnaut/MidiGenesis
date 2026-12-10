@@ -17,6 +17,29 @@ Files: `src/mgl/directives.cpp` (THEME development), the melody MCP tools source
 relation report), whose contracts are fixed for this feature; MG-1060 provides the import provenance and
 study-eligibility check.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, recorded as a reversible lead-agent default.
+
+- Q: Where is the MGL fold diagnostic switched on? → A: Only as an MGL compile option in the core (off by default).
+  No CLI flag or MCP argument is added in this feature (the CLI option table is another group's shared file); a
+  follow-up may expose it.
+- Q: How does the melody tool match output notes to input notes for `relation`? → A: By onset tick. Same onset and same
+  duration, pitch and velocity = kept; same onset with any field different = changed; output onsets absent from the
+  input = added; input onsets absent from the output = removed; several notes at one onset are matched in pitch order.
+  `contour_kept` compares the direction (up, down, same) between consecutive onsets present in both.
+- Q: When is a landing degree "incompatible" with locked harmony? → A: When the chord sounding at the landing note's
+  onset is locked and the landing degree's pitch class is not one of that chord's pitch classes; if that chord is
+  unlocked, there is no refusal and only the advisory landing finding is reported.
+- Q: How is an imported hook protected when the person has not locked it? → A: Its note ids are added to the protected
+  set of that one operation's post-check (a change to any of them refuses with `regen.lock_violation`); no lock is
+  written to the song.
+- Q: Where are the audition pair files written? → A: Into a caller-given folder: the two MIDI files in `<out>/listen/`
+  and the answer key and order seed in `<out>/key/` (outside the listening folder); tests use a folder under the build
+  tree; program 0 and the source velocities are fixed for both files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person who imports their own multi-voice MIDI sketch and develops one phrase of it; the AI roles and
@@ -136,22 +159,24 @@ octaves, changing the interval relationship.
   voice (pitch range, note count).
 - **FR-002 (develop around imported hook)**: Accompaniment and answer generation around an imported hook MUST use the
   MG-1059 scope path and MG-1070 operations; the selected hook stays exact and is treated as protected during the
-  operation even when the person has not locked it.
+  operation even when the person has not locked it (its note ids join that operation's protected set; no lock is
+  written).
 - **FR-003 (privacy)**: Results derived from an imported source MUST stay study-ineligible (MG-1060), and
   machine-readable reports of this feature MUST carry note ids, positions and counts, not pitch lists of the source.
-- **FR-004 (constraint conflict)**: A hard landing degree incompatible with the locked chord at the landing, or a hard
+- **FR-004 (constraint conflict)**: A hard landing degree whose pitch class is not in the locked chord sounding at the
+  landing onset, or a hard
   register the answer cannot meet without truncation, MUST be refused with a typed error (`motif.conflict` or
   `motif.range`) before any change; the operation MUST never truncate, move or omit notes, and never change locks, to
   satisfy a hard constraint. Cancelling a pending development stores nothing.
 - **FR-005 (audition pair)**: The system MUST write an audition pair (plain repetition and variation of the same source)
-  as two MIDI files with equal length and fixed program and velocity settings, in randomized order from a recorded
-  seed, with the answer key outside the listening folder and a response form with A, B, tie and neither. The
+  as two MIDI files (`<out>/listen/`) with equal length, program 0 and the source velocities, in randomized order from a recorded
+  seed, with the answer key and seed in `<out>/key/` outside the listening folder and a response form with A, B, tie and neither. The
   software never produces or infers a rating; AC06 stays `manual` until a person answers.
 - **FR-006 (melody relation)**: The melody variation tool output MUST gain a `relation` object computed from the notes:
-  `kept`, `changed`, `added`, `removed` (by onset matching), `contour_kept` (pitch direction sequence of notes at the
+  `kept`, `changed`, `added`, `removed` (by onset tick; several notes at one onset matched in pitch order), `contour_kept` (pitch direction sequence of notes at the
   input onsets unchanged), `inside_span`. Existing output fields stay byte-identical, and the tool's output schema and
   catalog entry are updated to list the field.
-- **FR-007 (MGL fold diagnostic)**: The MGL compiler MUST offer an opt-in option that reports octave folds made by THEME
+- **FR-007 (MGL fold diagnostic)**: The MGL compiler MUST offer an opt-in compile option (core only; no CLI or MCP switch in this feature) that reports octave folds made by THEME
   DEVELOPMENT as warnings `mgl.compile.development_fold` (theme, statement, development, folded count, source
   location). With the option off (default), compiled notes and diagnostics MUST be byte-identical; with it on, notes
   are unchanged. The code is registered in the MGL diagnostic registry.
