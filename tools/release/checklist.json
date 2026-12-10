@@ -1,0 +1,35 @@
+{
+  "schema": "midigenesis.release_checklist",
+  "version": 1,
+  "kinds": {
+    "trace_report": {"recorders": ["engineering"], "summary": "authority and traceability report on the candidate"},
+    "product_run": {"recorders": ["engineering"], "summary": "technical run of the area's product flow on the candidate build"},
+    "human_task": {"recorders": ["owner"], "summary": "task observed by the owner on the candidate build"},
+    "host_report": {"recorders": ["owner"], "summary": "DAW host import observed by the owner"},
+    "rights_review": {"recorders": ["owner"], "summary": "rights and provenance review of shipped MIDI"},
+    "research_signoff": {"recorders": ["research"], "summary": "research verdict on the science evidence"},
+    "review_signoff": {"recorders": ["pm", "research", "qa", "owner"], "summary": "independent review of the area"},
+    "package_check": {"recorders": ["engineering"], "summary": "native package and kit check"},
+    "gate_manifest": {"recorders": ["engineering"], "summary": "batch gate manifest and log of the candidate"},
+    "ci_run": {"recorders": ["engineering"], "summary": "Windows, Linux and macOS CI runs on the candidate"},
+    "security_review": {"recorders": ["engineering", "qa"], "summary": "security and reliability checks"},
+    "docs_check": {"recorders": ["engineering"], "summary": "documentation checks on the candidate"}
+  },
+  "areas": [
+    {"id": "authority", "title": "Authority and traceability", "blocking": true, "requires": ["trace_report", "review_signoff"]},
+    {"id": "offline_first_song", "title": "Offline first song", "blocking": true, "requires": ["product_run", "human_task"]},
+    {"id": "scoped_safety", "title": "Scoped safety", "blocking": true, "requires": ["product_run", "review_signoff"]},
+    {"id": "arrangement", "title": "Arrangement", "blocking": true, "requires": ["product_run"]},
+    {"id": "inspector_presets", "title": "Inspector and presets", "blocking": true, "requires": ["product_run", "human_task"]},
+    {"id": "midi_daw", "title": "MIDI and DAW", "blocking": true, "requires": ["product_run", "host_report"]},
+    {"id": "musician_tasks", "title": "Musician tasks", "blocking": true, "requires": ["human_task"]},
+    {"id": "starter_midi", "title": "Starter MIDI", "blocking": true, "requires": ["product_run", "rights_review"]},
+    {"id": "native_kit", "title": "Native and kit", "blocking": true, "requires": ["package_check"]},
+    {"id": "independent_science", "title": "Independent science", "blocking": true, "requires": ["research_signoff"]},
+    {"id": "tests_build", "title": "Tests and build", "blocking": true, "requires": ["gate_manifest", "ci_run"]},
+    {"id": "speed_readability", "title": "Speed and readability", "blocking": true, "requires": ["review_signoff"]},
+    {"id": "security_reliability", "title": "Security and reliability", "blocking": true, "requires": ["security_review"]},
+    {"id": "documentation", "title": "Documentation", "blocking": true, "requires": ["docs_check", "review_signoff"]},
+    {"id": "integration", "title": "Integration", "blocking": true, "requires": ["gate_manifest", "review_signoff"]}
+  ]
+}
