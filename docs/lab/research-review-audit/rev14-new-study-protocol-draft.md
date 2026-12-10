@@ -34,6 +34,15 @@ Owner decision O01, 2026-12-09, relayed verbatim by the PM (rev 2026-12-09c): "H
 - Both primaries are on E. So O01's other choice is settled too: E is the single primary endpoint, and P is a tested
   secondary. Preservation still enters E through D_lock (E = D_lock + R_scope).
 
+Later owner decisions and sealed amendments of 2026-12-09, relayed verbatim by the PM (rev 2026-12-09d):
+- D pilot guard: "Add the guard (Recommended)". Amendment 003 (d85fcbb1f) adds one check before the pilot's D step.
+  Amendment 004 (research corrections to 003, within that approval; it governs where the two differ) keeps T6
+  unchanged, needs at least 10 charged D cells, bounds the check by the D reservation with a 28 USD fallback, and
+  states the effect. Section 14.
+- Overlap-audit tool: "Add MG-1110 (Recommended)". MG-1110 is the brief overlap-audit tool. Section 9.3.
+- Corpora: "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)". Both are approved with conditions. Essen,
+  Nottingham and Ryan's are not approved. Section 9.3.
+
 ## 1. Questions and hypotheses
 
 Q1. When a person asks for a change to one part of an existing song, does scoped regeneration keep the rest of the
@@ -269,7 +278,8 @@ Applied by the custodian's script to the sealed set, before any paid call, and l
 2. the lock set holds at least 16 notes;
 3. the scope holds at least 8 base notes (N_scope >= 8);
 4. every scope check is evaluable on the base song and at least one fails there (a change is needed);
-5. no overlap flag (section 9.3).
+5. no open overlap flag (section 9.3). A hard flag is closed only by REVISE or REPLACE; a review flag may also be
+   closed by KEEP with a reason code (r14-audit-rules.md section 6; rev 2026-12-09d, was "no overlap flag").
 Exclusions after the first paid call are not allowed. A brief that later proves broken is kept and scored by
 section 4; the defect is reported.
 
@@ -346,6 +356,33 @@ Run by the custodian before sealing. Research sees counts and hashes only.
   Any pair at 0.5 or above on either is flagged. Exact duplicates of a description plus change request are flagged.
 - A flagged brief is replaced by a fresh one, which is audited again. The report lists counts, thresholds and the
   final maximum similarity.
+
+Rules, tool and corpora (rev 2026-12-09d):
+- **Rules file.** The audit follows [r14-audit-rules.md](r14-audit-rules.md). It keeps the two text measures and the
+  0.50 line above, and adds a masked text measure, an exact-duplicate test, and plan, melody, harmony, structure and
+  name measures (its section 5). It also sets the generic-material exemption, the genre list and the three
+  dispositions on a flag: REVISE, REPLACE, or KEEP with a reason code for review flags only (its section 6). The
+  custodian records the file's sha256 before the first tranche is audited. It is then frozen. Where the bullets above
+  and the rules file differ, the rules file governs.
+- **Tool.** The audit runs on MG-1110, the overlap-audit tool (owner, 2026-12-09, relayed verbatim by the PM: "Add
+  MG-1110 (Recommended)"). It is a small Qt-free `mg_evidence` command. It reads the rules file by sha256 and reports
+  counts only, never brief text. Its goldens are the planted cases of r14-audit-rules.md section 8. No brief is sealed
+  until MG-1110 passes on them.
+- **Public corpora.** Each brief's melodies are also checked against public corpora, as hashed 6-note fingerprints
+  (measures M2a and M2b). A corpus match is a review flag only. Owner, 2026-12-09, relayed verbatim by the PM: "1.
+  OpenEWLD (Recommended), 2. Mutopia (Recommended)" (r14-corpus-licences.md, owner decision).
+  - OpenEWLD: approved with conditions. MusicXML melodies only. The CC BY-NC metadata is never read or used. The
+    dataset is cited in the registered protocol. Any file later found to be in copyright is dropped.
+  - Mutopia: approved with conditions. Public-domain and CC BY pieces only (no CC BY-SA). Each piece's licence, source
+    URL and sha256 are logged. Mutopia is credited. Downloads are piece by piece, at a polite rate, from the official
+    site.
+  - Both: research downloads only when the MG-1110 work needs them, never an engineering agent. The copy is private,
+    in a gitignored folder, with fingerprints only. Nothing is committed or shared: not the files, the melodies or the
+    fingerprints.
+  - Not approved and not downloaded: the Essen Folksong Collection, the Nottingham Music Database and Ryan's Mammoth
+    Collection.
+  - Stated gap: the corpus check covers song-form lead sheets and classical themes only. It has no folk-song or
+    fiddle-tune coverage.
 
 ## 10. Independent metric oracles
 
@@ -450,7 +487,23 @@ Sensitivity table (d_z = mean paired difference / SD of differences):
 
 Rewritten (rev 2026-12-09b) from option3-400-proposal.md sections 1.1-1.4, the adopted trigger rule
 (study400-funding-triggers.md at aa9786350, T1 and section 5) and amendments 001 and 002. No budget is committed
-now (staged plan). The table is a planning view, not an allocation.
+now (staged plan). The table is a planning view, not an allocation. Revised (rev 2026-12-09d) to the T1 grid
+(option3-400-proposal.md, "T1 grid (rev 2026-12-09c)"), its red team (t1-grid-redteam.md) and amendments 003 and 004.
+
+**Funding condition (rev 2026-12-09d).** The sealed T1 decides funding. The planning tables below only illustrate
+it. In the grid's terms: m is the largest charged USD of any S, W or S-nolock pilot cell, d the largest charged USD
+of a D pilot cell, and r the guard's in-flight reservation per cell (0.78 USD, the RC1 dry-run ratio). The pilot
+spend is at most P = 38m + 10d. The red team confirmed both limits below by an independent exact recomputation.
+- F2 is funded (T1 met, without D) only if 578m + 10d ≤ 310 - 30r, that is 286.6 at r = 0.78. So m must be at
+  most about 0.49 USD (exact: 0.4958 at d = 0, 0.4889 at d = 0.40, 0.4855 at d = 0.60; at r = 1.56, 0.455 to 0.445).
+- D is kept at n ≥ 100 (Full F2) only if 578m + 160d ≤ 310 - 40r, that is 278.8 at r = 0.78. Above m = 0.427, D
+  is never kept at any d of the grid. Under "H2 alone" the D test leaves out S-nolock, so D survives more often.
+- At planning prices (0.60 priced, so m = 0.40 charged): T1 gives n = 120 without D. With D scaled (d = 0.267) it
+  gives n = 100 with D, at the minimum. If D costs as much as the main arms (d = 0.40) or P is taken at the planned
+  26.80, D is dropped and n = 120 without D.
+- In price-factor terms (f = 2.5m, D scaled with the rest, r = 0.78): T1 holds up to f = 1.23; D is kept up to
+  about f = 1.02; n = 110 with D needs f ≤ 0.94; n = 150 with D needs f ≤ 0.73.
+- Above that, the outcome is Release, never a smaller n or a narrower arm set by cost.
 
 O01 (rev 2026-12-09c) changes no line, price or rule here. S-nolock now carries primary H3, but it is still funded
 only by T3 and T4 and never by cost, as the sealed rule says. Without S-nolock the outcome is "H2 alone".
@@ -460,20 +513,21 @@ base plan (option3-400-proposal.md section 1.1). D 0.40 USD, an assumption, with
 native A, R0, E0 and the controls 0 USD. Only W has an RC1 analogue (RC1 arm A's largest stage-1 cell, 0.164776
 USD), and an imperfect one. The paid pilot measures the real cost per arm.
 
-**Planning view: full design at planning prices (n = 110 with D (optimistic; see T1 grid)).** (rev 2026-12-09c:
-this view leaves out the sealed T1's in-flight term K; option3-400-proposal.md, section "T1 grid".)
+**Planning view: full design at planning prices (n = 100 with D, the T1 result; rev 2026-12-09d, was n = 110).**
+The in-flight term K (up to 31.20 USD at r = 0.78 with D) is held inside the run cap while a block runs. It is a
+reservation, not spend, so it is not a line here.
 
 | Line | Cells | Planning USD |
 |---|---|---|
 | Paid pilot, option (f): 10 research-written dev briefs x (S, W, S-nolock, D) | 40 | 22.00 |
 | T3 retest: second S sample on the first 8 pilot briefs | 8 | 4.80 |
-| F2 main: 110 briefs x (S, W, S-nolock) | 330 | 198.00 |
-| F1 arm D: 110 briefs x D (only if D's condition holds) | 110 | 44.00 |
+| F2 main: 100 briefs x (S, W, S-nolock) | 300 | 180.00 |
+| F1 arm D: 100 briefs x D (only if D's condition holds) | 100 | 40.00 |
 | Replicates: 30 completed F2 briefs, second sample of S and W | 60 | 36.00 |
-| **Planned** | **548** | **304.80** |
+| **Planned** | **508** | **282.80** |
 | Reserve: one retry of a definite transport failure, or a price overrun; never raises n; not committed under Release | | 80.00 |
-| **Committed if everything is funded** | | **384.80** |
-| Slack to the run cap 390 / to the key-ring cap 400 | | 5.20 / 15.20 |
+| **Committed if everything is funded** | | **362.80** |
+| Slack to the run cap 390 / to the key-ring cap 400 | | 27.20 / 37.20 |
 
 A cell has at most 2 calls (one repair). There is no unallocated headroom any more: the rest of the 400 stays
 held until the decision moment and is released if the triggers do not fund it.
@@ -493,30 +547,34 @@ withheld set is opened. The sealed trigger rule governs; option3-400-proposal.md
 - n = the largest multiple of 10 in [60, 150] with n x B <= Room, then capped by T5 (at or below N_sealed / 1.3).
 - Funding (T1): F2 is funded only if this n, computed on S, W and S-nolock together, is at least 100. D is added
   only if n computed with c_D added to B and 10 x r_D added to K is still at least 100 (and T6 and D's failure
-  share hold). D is dropped first. S-nolock is dropped only by T3 or T4, never by cost: if S, W and S-nolock
+  share hold). D is also not added if the pilot's D step was not run by the guard, or if fewer than 10 D cells have
+  a charged USD value (amendments 003 and 004, section 14; rev 2026-12-09d). D is dropped first. S-nolock is dropped only by T3 or T4, never by cost: if S, W and S-nolock
   together give n below 100, the outcome is Release.
 - n is recorded before the withheld set is opened. The reserve never raises it.
 
-What the rule gives at a common price factor f (option3-400-proposal.md section 1.3; pilot at its 22 USD planning
-line; committed = planned + 80):
+What the sealed T1 gives at a common price factor f (rev 2026-12-09d; research arithmetic with exact fractions,
+hypothetical values). Assumptions as in the T1 grid: m = 0.4f for S, W and S-nolock, D scaled (d = 0.267f),
+r = max(0.78, m), every pilot cell at its largest charge, T2-T6 met, T5 not binding. The amendment 002 cost stop and
+the amendment 003/004 guard are applied. Planned = actual pilot spend + n x priced cost per brief + replicates;
+committed = planned + 80.
 
-| f | Arms kept | n | Planned | Committed |
-|---|---|---|---|---|
-| 0.50 | S, W, S-nolock, D | 150 (ceiling) | 205.0 | 285.0 |
-| 0.75 | S, W, S-nolock, D | 150 (ceiling) | 296.5 | 376.5 |
-| 1.00 | S, W, S-nolock, D | 110 | 300.0 | 380.0 |
-| 1.25 | S, W, S-nolock (D dropped) | 100 | 292.0 | 372.0 |
-| 1.50 | S, W, S-nolock | 80 | 292.0 | 372.0 |
-| 2.00 | S, W, S-nolock | 60 | 310.0 | 390.0 |
-| 2.50 | S, W (S-nolock dropped) | 60 | 292.0 | 372.0 |
+| f | Largest charge m | Outcome | n | Planned | Committed |
+|---|---|---|---|---|---|
+| 0.50 | 0.200 | Full F2 + D | 150 (ceiling) | 191.93 | 271.93 |
+| 0.75 | 0.300 | Full F2 + D | 140 | 271.40 | 351.40 |
+| 0.94 | 0.376 | Full F2 + D | 110 | 278.11 | 358.11 |
+| 1.00 | 0.400 | Full F2 + D | 100 | 273.87 | 353.87 |
+| 1.10 | 0.440 | Full F2, D dropped by the D test | 110 | 277.05 | 357.05 |
+| 1.23 | 0.492 | Full F2, D step skipped by the guard | 100 | 284.38 | 364.38 |
+| 1.25 and above | 0.500 or more | Release at the cost stop | none | pilot spend only | none |
 
-Limits of this table. It uses the mean pilot cost, the 22 USD pilot line and no in-flight term K. The sealed T1
-uses the largest pilot cell, the actual pilot spend (26.80 USD at planning prices with the retest) and K, so it gives
-the same or a smaller n. Example (research arithmetic, reservation assumed at the RC1 dry-run ratio of 0.78 USD per
-cell): at f = 1.0, T1 gives n = 120 without D (B 1.80, R 36, K 23.4, Room 223.8) and n = 90 with D (B 2.20, K 31.2,
-Room 216.0), so D is not added. Rows with n below 100 are not funded under T1 at all. T1 is met only if the largest
-S, W or S-nolock pilot cell costs at most about 0.49-0.53 USD (option3-400-proposal.md sections 1.3 and "Pilot within
-the 20 USD cap"). At planning prices exactly (0.60 actual), T1 fails and F2 is released.
+Limits of this table. It assumes one price factor for every arm. A real pilot will not be so even, so the funding
+condition above is the rule to read. It reads T1 under Full F2; under "H2 alone" the D test is looser. Rows with n
+below 100 do not exist under T1: a shortfall is Release (rev 2026-12-09d; the old rows f = 1.25 to 2.50 are in the
+change log). The worked example at f = 1.0 with D at 0.40 charged or P at the planned 26.80 still holds: n = 120
+without D (B 1.80, R 36, K 23.4, Room 223.8) and n = 90 with D (B 2.20, K 31.2, Room 216.0), so D is not added. T1
+is met only if the largest S, W or S-nolock pilot cell costs at most about 0.49 USD (rev 2026-12-09d, was "about
+0.49-0.53 USD"; the 0.53 figure left out K). At planning prices exactly (0.60 charged), T1 fails and F2 is released.
 
 **Cap safety (option3-400-proposal.md section 1.4).**
 - The per-request guard keeps spend under the cap: it refuses any send with spent + in flight + worst case above the
@@ -545,7 +603,8 @@ that depend on it are unknown, and unknown counts as not met.
 
 1. The trigger rule is sealed by its commit (aa9786350) before A5.
 2. Free A5 pilot: nine dev briefs, native, 0 USD. T6 is recorded when A5 closes, before the paid pilot. Only the
-   discordance share is read for T6, never its direction.
+   discordance share is read for T6, never its direction. T6 keeps this value. Nothing in the paid pilot changes it,
+   the D guard included (amendment 004 item 1; rev 2026-12-09d).
 3. Registration, P06, P07, and the owner's activation of the budget and keys at P08 (O17).
 4. Mock dry run on the qualified release (0 USD), then a no-send real-path probe (stops before dispatch).
 5. **Paid pilot (rev 2026-12-09b; amendments 001 and 002).** After X06, because it needs the scoped request builder
@@ -553,11 +612,35 @@ that depend on it are unknown, and unknown counts as not met.
    on the first 8 pilot briefs in seeded order. Fixed order:
    1. S, W and S-nolock, interleaved per brief in seeded order (30 cells);
    2. the 8 retest cells of S;
-   3. D on the 10 briefs (10 cells), last, so a cap stop can cut only D cells.
+   3. D on the 10 briefs (10 cells), last, so a cap stop can cut only D cells. It runs only if the D step guard
+      below passes (rev 2026-12-09d).
    Planning prices 0.60 USD per S, W, S-nolock and retest cell, 0.40 per D cell. Planned 26.80 USD; 27.58 with one
    in-flight worst-case reservation (0.78 USD).
    - **Cost stop after step 1.** Compute T1 with P = step-1 spend + 4.80 USD. If T1 cannot be met, stop: the outcome
      is Release, and neither the retest nor D runs. This reads cost fields only.
+   - **D step guard (rev 2026-12-09d; amendment 003, owner "Add the guard (Recommended)", as corrected by amendment
+     004).** D's pilot cells count in P, and the cost stop above does not see them. So, after the retest and before
+     the first D send, compute T1 (on S, W and S-nolock, as sealed) with P = the pilot's charged USD so far + 10 x u.
+     u is the larger of two values: the largest charged cost of any pilot cell so far, and the guard's worst-case
+     reservation for the D requests, computed with no send. A reservation is never below the charge, so this bounds
+     the D spend. If the reservation cannot be computed without a send, P is taken as 28.00 USD (the pilot cap). The
+     computation never uses `real_validation fullsong --dry-run`. It reads cost and reservation fields only.
+     - If T1 would fail, the D step is not run. D is reported as "not run (pilot room)" and is not added. T6 is not
+       changed (amendment 004 withdrew amendment 003's "T6 for D is 'not met'"). D is not added because, with no D
+       cells, D's failure share is unknown, and unknown counts as not met (sealed section 3).
+     - Otherwise the D step runs. T1 is then computed on the actual P, as sealed.
+     - T1-T5 are read from the S, W, S-nolock and retest cells.
+   - **Minimum D cells (rev 2026-12-09d; amendment 004 item 2).** If fewer than 10 D cells have a charged USD value
+     (for example a cap stop inside the D step), D is "not run (pilot room)" and is not added.
+   - **Effect of the guard (rev 2026-12-09d; amendment 004 items 4-6).** No threshold changes and no trigger is
+     added. D can only be dropped, never added. The guard widens F2 against amendment 002 in one band only: where the
+     D cells alone would turn a pass into Release, the outcome becomes the one the S, W, S-nolock and retest cells
+     support (Full F2 or H2 alone), without D. The owner approved this before A5. Under sealed section 9, no further
+     widening change may be made once A5 has started. The guard uses the three-arm T1 because T3 and T4 are not yet
+     known. Under H2 alone it can skip a D that the looser H2-alone test would keep (m about 0.482-0.496). This is
+     accepted. Worked edge (m = 0.49, d = 0.40): the margin before the D cells is 3.38 USD at the real spend (2.50 at
+     amendment 002's cost-stop estimate); after the D cells T1 would fail by 0.62, so the guard skips D and T1 is met
+     at n = 100.
    - Every pilot line runs under the cap-stop rule of section 13.
    - Cost, validity and refusal mechanics only. No P or E is read. Pilot outputs are kept but never pooled with the
      main block.
@@ -621,12 +704,16 @@ that depend on it are unknown, and unknown counts as not met.
    rev 2026-12-09b, option3-400-proposal.md section 1.3)? The budget of section 13 assumes the one-shot route.
 3. Who writes the withheld briefs, and who is custodian? Can the owner be custodian, or must it be someone outside
    the project?
-4. n = 100 with a range of 60-150 by the final-n rule, and an 80 USD reserve: acceptable? (rev 2026-12-09b) Under
-   the adopted trigger rule, n comes from T1's formula (100-150 when F2 is funded) and the 80 USD reserve is
-   committed only if F2 is funded (section 13). The slot stays open for the owner to confirm that reading.
-5. Keep the S-nolock mechanism arm, or drop it to raise n? (rev 2026-12-09b) Under the adopted trigger rule,
-   S-nolock runs only if T3 and T4 are met. At planning prices it costs 66 USD at n = 110 (optimistic; see T1 grid). The slot stays open for
-   the owner to confirm that reading.
+4. n and the reserve. SET BY THE ADOPTED RULE, no separate owner answer (rev 2026-12-09d; research reading, the PM may confirm). Owner, 2026-12-09, relayed verbatim by the PM:
+   "Approve both (Recommended)" (trigger rule T1-T6 adopted), with "Raise the pilot cap to $28 (Recommended)"
+   (amendment 001) and "Add the guard (Recommended)" (amendment 003, corrected by 004). n comes from T1's formula:
+   100-150 when F2 is funded, otherwise Release. The 80 USD reserve is committed only if F2 is funded (section 13).
+   Earlier text (rev 2026-12-09b): "n = 100 with a range of 60-150 by the final-n rule, and an 80 USD reserve:
+   acceptable? ... The slot stays open for the owner to confirm that reading."
+5. S-nolock. SET BY THE ADOPTED RULE (rev 2026-12-09d), as question 4. S-nolock runs only if T3 and T4 are met,
+   never dropped by cost. At planning prices it costs 60 USD at n = 100 (the T1 planning view, section 13).
+   Earlier text (rev 2026-12-09b/c): "Keep the S-nolock mechanism arm, or drop it to raise n? ... At planning prices
+   it costs 66 USD at n = 110 (optimistic; see T1 grid). The slot stays open for the owner to confirm that reading."
 6. Model and effort: newest Opus at registration, effort medium, as in the RC1 supplement?
 7. Listening: target number of volunteers, the consent text, and whether owner ratings are shown only separately.
 8. Registration: private timestamped commit, or a public registry?
@@ -634,6 +721,14 @@ that depend on it are unknown, and unknown counts as not met.
 10. May the custodian access the RC1 holdout prompts for the overlap audit, or should that source be skipped and
     the gap stated?
 11. Scope kinds: are track, section and region the right three, or should chord-only edits be a stratum?
+12. Public corpora for the overlap audit. DECIDED (rev 2026-12-09d). Owner, 2026-12-09, relayed verbatim by the PM:
+    "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)". OpenEWLD and Mutopia are approved with the conditions of
+    section 9.3. Essen, Nottingham and Ryan's are not approved. The folk-song and fiddle-tune gap is stated.
+13. Overlap-audit tool. DECIDED (rev 2026-12-09d). Owner, 2026-12-09, relayed verbatim by the PM: "Add MG-1110
+    (Recommended)". MG-1110 is the tool (section 9.3).
+
+Questions 12 and 13 are not O-slots of study400-readiness.md. They record decisions the audit needs (rev
+2026-12-09d).
 
 Owner-decision slots (rev 2026-12-09). Questions 1-11 above are slots O01-O11 in study400-readiness.md. Slots
 O12-O17 are listed there too: O12 primary analysis on oracle or product values (S11-18); O13 REV-14 design or
@@ -651,11 +746,17 @@ of them."), verbatim as relayed by the PM:
   "H2 alone" tests H2 at 0.025 (sections 4, 11, 12).
 - O14: "Approve both (Recommended)" (candidate-studies.md, "O14 decided"). The trigger rule T1-T6 decides whether
   the held money funds F2 and D, and the final n. No second paid study is in this plan. Follow-up decision: "Raise the
-  pilot cap to $28 (Recommended)" (amendment 001).
+  pilot cap to $28 (Recommended)" (amendment 001). Second follow-up (rev 2026-12-09d): "Add the guard
+  (Recommended)" (amendment 003, d85fcbb1f; corrected by research amendment 004 within that approval; section 14).
+- O04 and O05 (rev 2026-12-09d): decided through O14's answer, "Approve both (Recommended)". The trigger rule sets n,
+  the reserve and whether S-nolock runs (questions 4 and 5).
+- Corpora (rev 2026-12-09d): "1. OpenEWLD (Recommended), 2. Mutopia (Recommended)" (question 12).
+- Overlap-audit tool (rev 2026-12-09d): "Add MG-1110 (Recommended)" (question 13).
 
-Still open (rev 2026-12-09c; O01 removed from this list): O02-O12 and O15-O17. O04 and O05 are now governed by the
-adopted trigger rule, but stay open for the owner's confirmation. O17 is still needed before any paid call,
-the pilot included.
+Still open (rev 2026-12-09d; O04 and O05 removed from this list): O02, O03, O06-O12 and O15-O17. O10 (custodian
+access to the RC1 holdout prompts) is still open; the corpus decision does not answer it. O17 is still needed before
+any paid call, the pilot included. Earlier text (rev 2026-12-09c): "Still open: O02-O12 and O15-O17. O04 and O05 are
+now governed by the adopted trigger rule, but stay open for the owner's confirmation."
 
 ## Change log
 
@@ -741,6 +842,40 @@ the pilot included.
   8. Section 17: question 1 DECIDED, O01 answer recorded, O01 removed from "still open".
   9. Sections 13 and 17: the "n = 110 with D" planning view is marked "(optimistic; see T1 grid)": it leaves out the
      sealed T1's K term (option3-400-proposal.md, section "T1 grid", ebbacb814). The budget table is not reworked.
+- rev 2026-12-09d (sealed amendments 003 and 004, owner decisions, research). Sources:
+  study400-funding-triggers-amendment-003.md (d85fcbb1f; owner "Add the guard (Recommended)"),
+  study400-funding-triggers-amendment-004.md (research corrections, governs where it differs from 003),
+  option3-400-proposal.md "T1 grid (rev 2026-12-09c)", t1-grid-redteam.md, r14-audit-rules.md,
+  r14-corpus-licences.md (owner decision), findings-backlog.md FB-076 (owner "Add MG-1110 (Recommended)"). No run
+  output was read. Values in the new f table are research arithmetic (exact fractions) on hypothetical inputs.
+  1. Preamble: the guard, MG-1110 and corpus decisions quoted verbatim.
+  2. Section 6, inclusion rule 5: "no open overlap flag", closed by the dispositions of r14-audit-rules.md section 6.
+     Old: "no overlap flag (section 9.3)".
+  3. Section 9.3: new paragraph on the rules file (r14-audit-rules.md, frozen by its sha256; governs where it
+     differs), MG-1110 as the tool, the two approved corpora with their conditions, the three not approved, and the
+     stated folk-song and fiddle-tune gap. The existing method bullets are kept.
+  4. Section 13: new "Funding condition" paragraph with the confirmed T1 limits: T1 without D needs
+     578m + 10d ≤ 286.6 (m about 0.49); D kept at n ≥ 100 needs 578m + 160d ≤ 278.8, both at r = 0.78.
+  5. Section 13, planning view: n = 100 with D. Old values: header "n = 110 with D (optimistic; see T1 grid)"; F2 main
+     110 x 3 = 330 cells, 198.00 USD (now 300 cells, 180.00); D 110 cells, 44.00 (now 100 cells, 40.00); planned
+     548 cells, 304.80 (now 508, 282.80); committed 384.80 (now 362.80); slack 5.20 / 15.20 (now 27.20 / 37.20).
+  6. Section 13, final-n rule: D is also not added if the guard skipped the D step or fewer than 10 D cells were
+     charged.
+  7. Section 13, price-factor table replaced by the sealed T1 outcomes. Old table (option3-400-proposal.md section
+     1.3; mean pilot cost, 22 USD pilot, no K): f 0.50 all four arms n 150, planned 205.0, committed 285.0; f 0.75 all
+     four n 150, 296.5 / 376.5; f 1.00 all four n 110, 300.0 / 380.0; f 1.25 D dropped n 100, 292.0 / 372.0; f 1.50
+     S, W, S-nolock n 80, 292.0 / 372.0; f 2.00 same arms n 60, 310.0 / 390.0; f 2.50 S and W n 60, 292.0 / 372.0.
+     Rows below n = 100 or with a narrower arm set by cost do not occur under T1.
+  8. Section 13, limits paragraph: T1 limit "about 0.49 USD". Old: "about 0.49-0.53 USD" (0.53 left out K).
+  9. Section 14, item 2: T6 keeps its A5 value; nothing in the paid pilot changes it.
+  10. Section 14, item 5: the D step guard (bound u, 28.00 USD fallback, no `real_validation fullsong --dry-run`),
+      the minimum of 10 charged D cells, and the stated effect (one widening band, approved before A5, no further
+      widening once A5 has started; the H2-alone scope note; edge margin 3.38, not 2.50). Amendment 003's "T6 for D
+      is 'not met'" is not used (withdrawn by amendment 004).
+  11. Section 17: questions 4 and 5 (O04, O05) DECIDED through O14's answer, with the owner's words. Question 5's
+      cost now 60 USD at n = 100 (old: 66 USD at n = 110). New questions 12 (corpora) and 13 (MG-1110), DECIDED.
+      "Still open" now O02, O03, O06-O12 and O15-O17 (old: O02-O12 and O15-O17, with O04 and O05 awaiting
+      confirmation).
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 
