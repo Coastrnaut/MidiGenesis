@@ -72,6 +72,16 @@
       "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
     },
     {
+      "glob": "tests/fixtures/native/*_fixture_data.inc",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) native fixture data: the exact bytes of the recorded entry files written by the native fixture writer, generated from the recorded archive; the sha256 literals are the recorded manifest and case-file hashes (provenance of the test input, checked by research.r8_e07_native against tests/r6/e07/recorded/manifest.json), not an output pin"
+    },
+    {
+      "glob": "tests/governance/r8/recorded_history.cmake",
+      "class": "input",
+      "why": "MG-1035 (Round 8 F25) recorded-history self-test: the all-zero and all-one sha256 values are planted wrong archive hashes in a planted registry, which the check must refuse (HASH, MISSING); test input only"
+    },
+    {
       "glob": "tests/evidence/entries/e56/*.json",
       "class": "input",
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"

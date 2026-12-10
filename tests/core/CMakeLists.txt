@@ -1178,6 +1178,8 @@ set_tests_properties(core.r6_album_dup_mask PROPERTIES PASS_REGULAR_EXPRESSION "
 mg_test_program(mg_core_tests r7_smf_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/smf/smf_check.cpp)
 target_link_libraries(r7_smf_check PRIVATE mg_core)
 mg_apply_flags(r7_smf_check)
+# Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
+#   core.r7_smf_dump core.r7_smf_write
 mg_param_tests(FAMILY smf NAME core.r7_smf_@CASE@ CASES dump write
     COMMAND mg_core_tests r7_smf_check @CASE@ "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/smf/expected/core_oracle.json"
     PASS_REGULAR_EXPRESSION "r7_smf_check: OK" TIMEOUT 300)
@@ -1204,6 +1206,8 @@ set_tests_properties(core.r7_mgl_ablate core.r7_plan_set PROPERTIES PASS_REGULAR
 mg_test_program(mg_core_tests r7_lab_check ${PROJECT_SOURCE_DIR}/tests/cli/studio/lab/check/lab_check.cpp)
 target_link_libraries(r7_lab_check PRIVATE mg_core)
 mg_apply_flags(r7_lab_check)
+# Full case names, written out for the property-check lookup of tests/fixtures/pins-manifest.json:
+#   core.r7_lab_control core.r7_lab_perturb
 mg_param_tests(FAMILY lab NAME core.r7_lab_@CASE@ CASES control perturb
     COMMAND mg_core_tests r7_lab_check @CASE@ "${PROJECT_SOURCE_DIR}/tests/fixtures/r7/lab/expected/oracle.json"
             "${PROJECT_SOURCE_DIR}"

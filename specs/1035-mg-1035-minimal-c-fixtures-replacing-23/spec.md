@@ -162,7 +162,9 @@ versus native writing for the same preset, including the honest result when the 
 - **FR-008**: The feature MUST record measured cost samples (wall time and bytes, five per form) for archive
   extraction and native writing of E07, with both verdicts (R8F25-AC05).
 - **FR-009**: The feature MUST NOT delete, move or edit any archive, registry row, extraction rule, manifest, pin,
-  disposition or frozen record; the retirement mapping is recorded with status `proposed` and the prune stays open until
+  disposition or frozen record. The only manifest change allowed is classifying the feature's own new files: two
+  appended `tests/fixtures/pins-manifest.json` rules (class `input`) and their regenerated file rows, with every
+  existing rule and row unchanged. The retirement mapping is recorded with status `proposed` and the prune stays open until
   X06 (R8F25-AC06).
 - **FR-010**: The feature MUST list each of the other 22 entries as open with its archive size, file count and the
   reason (not converted in this pilot; archive pinned by `tests/fixtures/pins-manifest.json`).
