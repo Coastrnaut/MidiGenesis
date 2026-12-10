@@ -263,3 +263,168 @@ After accepted MG-769, release only eligible registered entries through authoriz
 ONGOING PM DELIVERABLE
 Maintain existing heartbeat/tracker, chronological actual actions and outstanding acknowledgements. For each update report Eastern time, main/gate/candidate/freeze SHAs (or unknown), feature counts from actual ledger, gate/CI results and log links, named role handoffs/acknowledgements, FZ finding disposition with source/evidence, blockers vs run limitations vs deferred work, next safe task, paid budget remaining from authorized records (never credentials), and owner-only decisions. Do not invent status, test outputs, time estimates or completed messages. Escalate only real blockers/new spend/rights/publication/protocol exceptions/destructive actions; make reversible operational choices under standing rules with rationale. The immediate success condition is a defensible frozen experimental measurement system and controlled handoff, not another engineering feature wave or a favorable paper result. Continue coordinating all steering through yourself as the PM; do not ask the owner to issue separate role prompts.
 ```
+
+## 11. Backlog transition and V-model documentation system (owner direction 2026-12-09 evening EST; PM analysis for review)
+
+**Status:** PM decision analysis for owner review. Item 11.1 is an owner-directed engineering chore that has started. Items 11.2–11.7 are options only; no engineering starts on them until the owner chooses. The owner-approved DOCMOD-01..15 decisions in [documentation-modernization.md](../process/documentation-modernization.md) stay in force where this section does not change them; every conflict is named in 11.4.
+
+Owner instruction, verbatim (PM session, 2026-12-09):
+
+> as part of round 8, i want to incorporate the featurelist and speckit plan and round document so fo instance this round 8 document into a living backlog markdown document, i want this transition to occur immediate as an engineering chore, the features should continue as they are, but we need to shift thinking from rounds to backlog. and for another item, i want to consider the documentation of the repo, i think there is a real opporuntity for synergy here if we can combine the speckit documents and the documentation files in docs together into a sphinx documenation system with needs and the v model. i wanna break down the system into specs, and rebuild using the speckit documents as input, iteritevely rebuild the speckit documents into a spinx doucmentation set. reference the lab/process/documentation plan. i want the sphinx needs to tracks requirements, this should be analyze further and put into the backlog on the round 8 branch. i want specifi emphasis on the v model and iterivetly retiring the speckit documentaiton into a fully finish documentaiton system for the musical platform. redo everything from scrath with the v model in reverse then rebuild with what you can from the existing speckit docsuments that still apply. many wont apply anymore and just be retired. the goal is to have a clean repo with very few docs in the docs folder and a comprehensive manual and sphinx dodcumentation that is compltely indeptendnt of the c++ build, so it doesnt slow anything down. backlog features can be implemented in waves and translated over to the documentation in waves to retriere the speckit feature files.
+
+### 11.1 Living backlog: chore started now
+
+Sent to the engineering lead (PM session, about 21:00 EST).
+- **What it is:** one doc-only agent, on a branch off `round8/integ`, makes a single living backlog file, for example `docs/lab/engineering/backlog.md`.
+- **What goes into it:** the Round 8 master plan, the fold register, the feature list MG-1000..1110 (ids unchanged) and the Spec Kit pointers.
+- **Each item records:** id, title, status (from the pending ledger), wave/priority, slot, dependencies, Spec Kit link and acceptance pointer.
+- **The old planning files:** the round plan and fold register become stubs or are retired. Pinned (sha256) files are referenced, never edited.
+- **Language:** moves from "rounds" to "backlog / waves". Running features, branches and ledger entries continue unchanged.
+- **Tooling:** the agent lists which tools (`mg_ledger`, the plan generator, governance tests, `tools/ledger/repath.cpp` registration paths) read the round files, and breaks none of them.
+- **Merge:** into `round8/integ` at the next amendment window. No `main` change before the evidence lane is done (deviation item 41).
+
+### 11.2 Current state relevant to the decision
+
+- **Existing design:** DOCMOD-01..15 already approve Sphinx + MyST + Sphinx-Needs, eleven volumes, deterministic Spec Kit extraction, arc42/ADR/Diátaxis, independent docs CI, GitHub Pages and PDFs (publication separately authorized), and a 60-item DM backlog (DM-001..060). It is read-only planning, not started.
+- **Repository size:** `specs/` holds 1,143 feature folders (about 66 MB). `docs/` outside `docs/lab` holds 76 files. Earlier owner decision: fewer than 40 docs in total (doc-cut packet: 34 planned).
+- **Records that limit "retiring" specs:**
+  - gated spec folders are evidence for recorded ledger passes, and `governance.r6_spec_frozen_at_gate` reads them;
+  - research registrations and paper records cite some by path and hash;
+  - the RC1 freeze record names 3190b5597.
+- **Python rule:** CLAUDE.md allows Python only for the experiment pipeline. Round 8 moves the rest to C++. Sphinx is Python, so any Sphinx route needs a narrow, named documentation exception (DOCMOD already flagged this).
+
+### 11.3 Existing software and method (web research, 2026-12-09)
+
+- **Sphinx-Needs** (useblocks, MIT):
+  - typed "need" objects (requirement, spec, implementation, test, or custom types) with link types, filters, tables, flows and a needs.json export/import (`needimport`, `needs_external_needs`);
+  - MyST Markdown is supported;
+  - its official demo models an automotive V with ASPICE SYS.1–SYS.5 and SWE.1–SWE.6 levels.
+  - Sources: https://sphinx-needs.readthedocs.io/ , https://sphinx-needs-demo.readthedocs.io/ , https://x-as-code.useblocks.com/tutorials/sphinx-needs-setup.html
+- **Sphinx-Test-Reports:**
+  - imports JUnit XML results as need objects;
+  - `tr_property_link_types` turns a JUnit property into links to requirement ids;
+  - CTest can write JUnit (`ctest --output-junit`), so the right side of the V can be fed from real test runs without touching the C++ build.
+  - Source: https://sphinx-test-reports.readthedocs.io/
+- **Eclipse S-CORE docs-as-code:** the strongest worked example of this approach at scale.
+  - A Sphinx-Needs metamodel in YAML declares types, mandatory options, link rules and checks; process requirements are traced to tool requirements.
+  - Its lesson (DR-007): keeping the metamodel and the process description in separate places created a cyclic dependency. Keep them in one place.
+  - Sources: https://eclipse-score.github.io/docs-as-code/main , https://eclipse-score.github.io/score/main/design_decisions/DR-007-infra.html
+- **Alternatives:**
+  - StrictDoc (Apache-2.0, its own SDoc format, ReqIF/HTML/PDF export, only partly Sphinx-compatible);
+  - Doorstop (one YAML file per requirement; too many files for a "few docs" goal);
+  - BMW LOBSTER + TRLC (traceability evidence; AGPL-3.0, fine as an outside tool but not to vendor into an MIT repo).
+  - Sources: https://strictdoc.readthedocs.io/en/latest/strictdoc_02_faq.html , https://github.com/bmw-software-engineering/lobster/wiki
+- **"Reverse V" (re-documenting an existing system):** requirements-recovery work (REVERE, RREDD) and a 2026 preprint on AI-assisted reverse documentation (Reversa) agree on three points.
+  - Legacy documents are not reliable truth: recover from the running system and tests first, then use old documents as evidence.
+  - Keep recovered and verified items apart from carried-over items.
+  - Sources: https://ucrel-web.lancs.ac.uk/people/paul/publications/rgs99_refsq.pdf , https://sol.sbc.org.br/index.php/sbqs/article/view/15435 , https://arxiv.org/pdf/2605.18684
+- **Limits:** the search results were mostly vendor documentation, the reverse-V literature is thin, and no tool was run here. Treat this as a reading list, not a verified evaluation.
+
+### 11.4 Conflicts with existing approved decisions (owner must resolve)
+
+| Existing rule | Owner direction 12-09 | Conflict |
+|---|---|---|
+| DOCMOD-05: C++ extraction and validation (`mg_docs`), Sphinx renders | "completely indeptendnt of the c++ build" | An `mg_docs` C++ tool adds to the C++ build; a Python Sphinx extension adds Python. |
+| DOCMOD-04 and CLAUDE.md: frozen and gated records keep exact paths and bytes | retire the Spec Kit feature files | Deleting gated specs breaks recorded evidence and `r6_spec_frozen_at_gate` unless an archive tag holds them (needs owner authorization). |
+| Owner 12-09: "delete, not archive"; fewer than 40 docs | a "comprehensive manual" | Sphinx source pages are many files; the count rule must say what a "doc" is. |
+| CLAUDE.md: Spec Kit's eight skills for every feature | retire Spec Kit documentation iteratively | Either Spec Kit writes into the Sphinx tree, or the workflow rule changes. |
+| CLAUDE.md / Round 8: Python only for experiments | Sphinx is Python | Needs a named documentation-environment exception. |
+| DOCMOD-12: physical migration only after the evidence window | "immediate" backlog chore | Only the backlog chore (11.1) is immediate; the docs system waits for a wave. |
+
+### 11.5 Decisions for the owner (options, pros and cons, PM recommendation first)
+
+**DOC-V1. Toolchain.**
+- (A, recommended) **Sphinx + MyST + Sphinx-Needs + Sphinx-Test-Reports,** in a locked, separate docs environment with a narrow Python exception. Pro: mature, V-model demos exist, already chosen by DOCMOD-01, tests link in from CTest JUnit. Con: a Python exception, and a docs CI job to maintain.
+- (B) **StrictDoc.** Pro: built for requirements, ReqIF export. Con: its own format, weaker manual and prose story, still Python.
+- (C) **Our own C++ generator.** Pro: no Python. Con: rebuilds what Sphinx gives, slows Round 8, adds to the C++ build. Not recommended.
+
+**DOC-V2. Independence from the C++ build.**
+- (A, recommended) **Docs build only in their own CI job and local command.** There is no CMake target. Inputs are plain files plus exported JSON (the ledger and CTest JUnit) read as data. DOCMOD-05's `mg_docs` is dropped; any checks are Sphinx-Needs warnings-as-errors plus a small docs test set inside the docs job.
+- (B) **Keep a small Qt-free `mg_docs` extractor,** built only on demand (not in the normal build). Pro: C++ rule kept. Con: still C++ work and maintenance.
+
+**DOC-V3. Reverse-V method.**
+- (A, recommended) **Rebuild top-down from the running product, then harvest.**
+  1. Write the V skeleton fresh: stakeholder needs, then system requirements, architecture, component specs, with a verification level for each, recovered from the current code, CLI/MCP and test suites.
+  2. Each existing Spec Kit FR/SC that still describes the product is linked in as `derived_from: MG_xxx_FR_yy`; the rest is retired.
+  - Pro: clean and true to today's product, few documents.
+  - Con: more up-front writing; needs an independent check that nothing still-binding is lost (DOCMOD AC-021).
+- (B) **Import all Spec Kit requirements as needs first, then prune.** Pro: nothing lost, mechanical. Con: imports about 1,100 features of noise, the opposite of "from scratch".
+- (C) **Rebuild with no harvest.** Pro: fastest clean slate. Con: loses real acceptance criteria and security/privacy rules. Not recommended.
+
+**DOC-V4. V levels.**
+- (A, recommended) **Four levels** (user needs, system requirements, architecture/component, unit), paired with acceptance, system, integration and unit tests, which map to the existing CTest families.
+- (B) **ASPICE-style SYS.1–5 and SWE.1–6.** Pro: an industry standard. Con: too heavy for a one-team music product.
+- (C) **Three levels.** Pro: smallest. Con: weak architecture traceability.
+
+**DOC-V5. Where tests come from (right side of the V).**
+- (A, recommended) **Requirement ids in CTest labels or properties,** exported with `ctest --output-junit`, imported by Sphinx-Test-Reports. Coverage gaps then show automatically.
+- (B) **Hand-written test needs.** Con: drift.
+
+**DOC-V6. Spec Kit's future.**
+- (A, recommended) **Keep the eight-skill workflow for new backlog items, but retarget its output.**
+  - The spec, plan and tasks become needs pages in the Sphinx tree; the `specs/NNN/` folder is temporary working space, deleted when the item is recorded.
+  - Changes CLAUDE.md's Spec Kit rule; owner words needed.
+- (B) **Keep `specs/` as is** and only mirror it into Sphinx. Con: two sources of truth, no cleanup.
+- (C) **Drop Spec Kit.** Con: loses the clarify/checklist/analyze discipline.
+
+**DOC-V7. Retiring existing spec folders.**
+- (A, recommended) **Wave-by-wave deletion behind one annotated archive tag.**
+  - The tag preserves original bytes in git history (tag creation needs owner authorization).
+  - Ledger entries and governance tests are repointed to "tag + path", with a planted test proving a retired spec is still readable from the tag.
+  - Specs cited by research registrations or the RC1 freeze record are deleted only after research confirms the citation resolves through the tag.
+- (B) **Move to an archive folder.** Con: contradicts "delete, not archive" and the doc count.
+- (C) **Keep them all.** Con: no clean repo.
+
+**DOC-V8. "Few docs" rule and layout.**
+- (A, recommended) **Sphinx sources live in one top-level `manual/` tree,** counted as one documentation system, not as individual docs. `docs/` keeps only the README-level files and licences, fitting the existing 34/39 cap. Built HTML/PDF is never committed.
+- (B) **Sources under `docs/`,** with the cap redefined.
+- (C) **Count every source page.** Con: unworkable for a full manual.
+
+**DOC-V9. Status source of truth.**
+- (A, recommended) **`.autonomy/ledger.json` stays the status authority.** Sphinx reads it as data and never writes status; pass is never inferred from text.
+- (B) **Needs become the status authority.** Con: a second ledger, and DOCMOD forbids competing ledgers.
+
+**DOC-V10. Scope of the first wave.**
+- (A, recommended) **Wave 0:**
+  - skeleton, metamodel (in one place, per S-CORE DR-007) and docs CI;
+  - the user-needs and system-requirement levels for the musical platform (studio, MGL, generators, AI providers, MIDI I/O);
+  - the CTest JUnit import;
+  - retire the first batch of spec folders whose features are fully covered.
+  - Then waves follow the backlog, so each backlog wave ships code and its docs, and retires its spec folders.
+- (B) **Docs-first big bang.** Con: blocks feature work and invites loss.
+
+**DOC-V11. Paper and research records.** (A, recommended) Out of scope for the V-model manual. They stay research-owned under the doc cut already approved; the manual links to them. The scientific volumes of DOCMOD-15 shrink to links.
+
+**DOC-V12. Timing.**
+- (A, recommended) **The backlog chore now (11.1).** Wave 0 analysis and backlog items are added on `round8/integ` now, as doc-only work. Wave 0 implementation starts once Round 8 merges into main (after the evidence lane, item 41). Deletions only after the X06 closeout.
+- (B) **Everything after X06.**
+
+### 11.6 Proposed backlog items (on `round8/integ`, after the owner's choices; no ids allocated yet)
+
+Temporary ids DV-01..DV-12, to be mapped to MG ids at allocation:
+
+| Id | Item |
+|---|---|
+| DV-01 | Docs metamodel (types, link types, levels, mandatory fields) |
+| DV-02 | Locked docs environment and Python exception record |
+| DV-03 | Docs CI job (warnings-as-errors, needs checks, link check offline) |
+| DV-04 | CTest requirement-id labels plus JUnit export and import |
+| DV-05 | Ledger JSON read-only adapter |
+| DV-06 | Wave 0 user needs |
+| DV-07 | Wave 0 system requirements |
+| DV-08 | Architecture level (arc42 skeleton) |
+| DV-09 | Spec Kit retarget (templates write needs pages) |
+| DV-10 | Archive tag and retirement procedure, with planted tests |
+| DV-11 | First retirement wave |
+| DV-12 | Independent loss audit (DOCMOD AC-021) and doc-count check |
+
+DM-001..060 are re-scoped against DV-01..12 in the same pass, and duplicates are dropped.
+
+### 11.7 Risks
+
+- **Silent loss of a still-binding rule when specs retire.** Mitigated by the independent loss audit and the archive tag.
+- **A second source of truth.** Mitigated by DOC-V9 and the retargeted Spec Kit.
+- **The Python exception creeping beyond docs.** Mitigated by a named, locked environment and a governance test.
+- **Docs drifting from code.** Mitigated by the right side of the V coming from real CTest runs.
+- **Disturbing frozen evidence.** Mitigated: nothing frozen is deleted before X06 and the research check.
+- **Effort.** A full manual is weeks of agent work; waves keep feature delivery moving.
