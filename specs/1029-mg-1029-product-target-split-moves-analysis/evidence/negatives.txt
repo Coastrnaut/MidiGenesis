@@ -1,0 +1,3 @@
+# MG-1029 negatives
+## forbidden include (T012): governance.r8_module_edges_selftest case 3 plants src/a/new.cpp including <midigenesis/c/c.h>, an edge missing from the table; the check reports 'module edges: NEW a -> c (src/a/new.cpp)' and the self-test requires that line
+-- module edges self-test: OK (3 cases)

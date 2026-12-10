@@ -28,10 +28,10 @@ binaries are copied out of the build folder before they are run or compared; no 
 
 **Goal**: four OBJECT units inside an unchanged mg_core. **Independent test**: byte-equal programs, equal members.
 
-- [ ] T009 [US1] In `src/CMakeLists.txt` (S6 only; the MG-1018 `mg_embed_resources(TARGET mg_core ...)` block, merged with G6, and the Qt-free checks untouched) remove analysis, midi, export, ai from the plain glob loop; add `mg_analysis`, `mg_midi`, `mg_export`, `mg_ai` OBJECT libraries with mg_core's include folders, `MIDIGENESIS_VERSION`, cxx_std_20, mg_platform usage and `mg_apply_flags`; build mg_core's source list in the old module order with `$<TARGET_OBJECTS:mg_<m>>` at each module's position; sources of each unit sorted by file name; update the module comment at the top of the file
-- [ ] T010 [US1] Reconfigure and build; compare `ninja -t commands` normalised (research R3) and the member list (folder parts stripped) with the baseline; if member order differs, stop and report per research R2 fallback
-- [ ] T011 [US1] Copy programs to `...\split\`, write the manifest and `MODE=compare` against before (expect `EQUAL`); save evidence/repro-compare-split.txt
-- [ ] T012 [US1] Record the forbidden-include negative from the `governance.r8_module_edges_selftest` log in evidence/negatives.txt (the missing-include negative is recorded in T016)
+- [x] T009 [US1] In `src/CMakeLists.txt` (S6 only; the MG-1018 `mg_embed_resources(TARGET mg_core ...)` block, merged with G6, and the Qt-free checks untouched) remove analysis, midi, export, ai from the plain glob loop; add `mg_analysis`, `mg_midi`, `mg_export`, `mg_ai` OBJECT libraries with mg_core's include folders, `MIDIGENESIS_VERSION`, cxx_std_20, mg_platform usage and `mg_apply_flags`; build mg_core's source list in the old module order with `$<TARGET_OBJECTS:mg_<m>>` at each module's position; sources of each unit sorted by file name; update the module comment at the top of the file
+- [x] T010 [US1] Reconfigure and build; compare `ninja -t commands` normalised (research R3) and the member list (folder parts stripped) with the baseline; if member order differs, stop and report per research R2 fallback
+- [x] T011 [US1] Copy programs to `...\split\`, write the manifest and `MODE=compare` against before (expect `EQUAL`); save evidence/repro-compare-split.txt
+- [x] T012 [US1] Record the forbidden-include negative from the `governance.r8_module_edges_selftest` log in evidence/negatives.txt (the missing-include negative is recorded in T016)
 
 ## Phase 4: User Story 2 - Capability folders (P1)
 
