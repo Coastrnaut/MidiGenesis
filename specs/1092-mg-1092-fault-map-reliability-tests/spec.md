@@ -107,9 +107,11 @@ exactly one new version whose content is one of the two proposals, and the refus
 
 1. **Given** two threads released together with requests on the same base token, **When** both commit, **Then** one
    commit succeeds, the other returns `ws.service.stale`, and the branch head is the winner's version.
-2. **Given** a person's manual edit racing an assistant's patch, **When** the assistant wins, **Then** the person's call
-   is refused stale with nothing stored and the person's change is still available to re-apply (never merged or dropped
-   silently); **When** the person wins, the patch is refused.
+2. **Given** a person's manual edit racing a non-person writer's change (the system actor) on the same branch,
+   **When** the other writer wins, **Then** the person's call is refused stale with nothing stored and the person's
+   request is returned to the caller unchanged, ready to re-apply (never merged or dropped silently); **When** the person
+   wins, the other change is refused the same way. (Agents cannot commit to the main branch at all, so an agent race is
+   not this scenario.)
 3. **Given** the same race submitted through the writer queue, **When** both futures resolve, **Then** the same
    one-wins rule holds and the queue does not retry or rebase.
 
@@ -130,7 +132,8 @@ successful save.
 **Acceptance Scenarios**:
 
 1. **Given** an existing file and a write failing at create, write, flush, backup or replace, **When** the save runs,
-   **Then** the code is `io.open`, `io.write`, `io.backup` or `io.rename` as documented, the message names the target,
+   **Then** the code is the documented one per step (create: `io.open`; write and flush: `io.write`; backup:
+   `io.backup`; replace: `io.rename`), the message names the target,
    the old bytes are unchanged and no temporary file remains.
 2. **Given** a target whose parent is a regular file, or a target that is an existing folder, **When** the save runs,
    **Then** it fails with a typed code naming the path, the folder (or file) is unchanged and no success record exists.
@@ -246,7 +249,8 @@ once (the grandchild ended). The runner case counts the files in the test's own 
   revisions the writer produced, none older than the last accepted one, all loadable.
 - **SC-003**: In at least 200 concurrent rounds per path (service and queue), exactly one commit succeeds in 100% of
   rounds and the other is refused stale with no extra version stored.
-- **SC-004**: 100% of write-failure cases (5 injected steps, 2 real failures) return the documented code with the path
+- **SC-004**: 100% of write-failure cases (5 injected steps; 2 real failure kinds - parent is a file, target
+  is a folder - through 2 product callers, the project save and the MIDI file writer) return the documented code with the path
   and leave the old file byte-identical and no temporary file.
 - **SC-005**: At least 1,000 malformed inputs across the three formats, 0 crashes, 0 inputs over the time bound.
 - **SC-006**: The grandchild is gone within 10 s of the kill in 100% of runs; 0 leftover temporary files after 20 runner

@@ -4,8 +4,9 @@
 - Decision: the map names existing tests instead of re-testing: Round 3 crash children (`test_crash_before_dispatch`,
   `test_crash_after_dispatch`, `test_crash_after_candidate`, `test_crash_during_approval`,
   `test_crash_during_manual_edit`, MG-558..562), storage faults (`core.fault_autosave_uncertain_standalone`,
-  `test_fault_disk_access`, `test_fault_corruption`, MG-563..564), the real-file race of MG-565, the atomic writer
-  (`core.util_save_atomic_faults|kill|race`, MG-1025) and MGL robustness (MG-166).
+  `test_fault_disk_access`, `test_fault_corruption`, MG-563..564), the real-file race `test_fault_edit_race` (MG-565), `test_fault_archive_portability` (MG-566),
+  `test_fault_consent_race` (MG-567), the atomic writer
+  (`core.util_save_atomic_faults|kill|race`, MG-1025) and MGL robustness `test_mgl_robustness` (MG-166). Names checked with `ctest -N` on 2026-12-10.
 - Rationale: the reviewer needs one map; duplicating those Qt/SQLite tests would add run time and no coverage.
 - Alternatives: a new SQLite crash test here (rejected: Qt-bound, already covered by MG-558..562).
 

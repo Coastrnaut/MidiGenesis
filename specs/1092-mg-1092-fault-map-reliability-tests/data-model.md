@@ -16,7 +16,7 @@ Required covered ids: R8F40-AC01, R8F40-AC02, R8F40-AC03, R8F40-MAL, R8F40-PROC 
 
 ## Case result line
 `reliability_check <case>: OK` plus count lines (`rounds=`, `files=`, `inputs=`, `typed_errors=`, `valid=`,
-`slowest_ms=`, `seed=`). A failing check prints `FAIL: <what>`; a skipped case prints `SKIPPED: <reason>` and does not
+`slowest_ms=`, `seed=`; the crash cases also print `last_ack_sha=` and `file_sha=` per round). A failing check prints `FAIL: <what>`; a skipped case prints `SKIPPED: <reason>` and does not
 print OK.
 
 ## Revision report (crash child stdout)
