@@ -72,3 +72,18 @@
   the dependency is only where the new files go and avoiding rename conflicts. Git's rename detection carries edits to
   moved files in a merge, so implementing on the old paths and merging MG-1029 afterwards would also work; waiting is
   the lead's call.
+
+## R9 Motivating findings: forms the retired regular expressions leak
+
+Found by reading `src/ai/privacy.cpp` (branch base 74acb434b); each is a hand fixture of `core.secret_scan_unicode` and a
+reviewed difference of `core.redaction_parity`. Reported to the lead for the PM and research on 2026-12-09; no change to
+frozen-build behaviour or evidence is made by this feature (Round 8 branch only).
+
+1. `api_key="value"` / `api_key='value'`: the api-key form needs an unquoted value (`[^\s,;"']+`), so a quoted value is
+   not redacted (and `"api_key"` with the quote only after the value is not the JSON form either).
+2. A JSON credential value that only starts with `"[secret]"` (for example `"[secret]abc"`) is skipped by the negative
+   lookahead `(?!"\[secret\]")`, so the rest of the value leaks.
+3. JSON credential names written with escapes (`"api_key"`, `"password"`) do not match the literal name list.
+4. A credential value without a closing quote (a truncated JSON text) does not match `"(?:[^"\]|\.)*"` and passes.
+5. A key split by an invisible character (`sk-ant-` + 4 characters + U+200B + the rest) is either not matched (fewer than
+   8 class characters before the split) or only partly replaced (the part after the split survives).
