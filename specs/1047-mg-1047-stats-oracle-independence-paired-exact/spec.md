@@ -60,6 +60,26 @@ to be confirmed by research's R7 review before implement.
   times (1 + 1e-7), the convention of the cited R `binom.test`/`fisher.test` documentation; the factor is a cited
   constant on the allow-list (FR-007).
 
+### Session 2026-12-09 (research objection 2026-12-09 via PM, NS-10-1)
+
+- Q: Must the oracle cover the paired Newcombe interval? → A: Yes (research objection 2026-12-09 via PM): new method
+  `newcombe_paired_score`, Newcombe 1998 method 10 (hybrid score, no continuity correction), the headline method of the
+  new study; derived from the paper only, never from product code (FR-017).
+- Q: Must the Hodges-Lehmann interval be covered, and which variant? → A: Yes (research objection 2026-12-09 via PM):
+  new method `hodges_lehmann_ci`, the Wilcoxon-inverted interval from normal-approximation ranks with zeros kept
+  (Hollander and Wolfe, large-sample form), no tie correction, level 0.95 only (FR-018); the estimate itself stays
+  `hodges_lehmann` (FR-006).
+- Q: Is Pratt's zero handling kept? → A: Yes (research objection 2026-12-09 via PM, unchanged): `pratt` beside `wilcox`
+  in FR-004, with explicit goldens for both rules.
+- Q: Which extra goldens does NS-10-1 require here? → A: (research objection 2026-12-09 via PM) a Wilcoxon all-ties
+  case (every |d| equal), a Hodges-Lehmann interval case whose interval is [0, 0] (all differences zero), at least 4
+  Newcombe cases (no discordance, one-sided discordance, a zero marginal giving phi = 0, a general table), and one
+  planted wrong value for each new method (FR-009, FR-012).
+- Q: What does the oracle do for a level other than 0.95 or a too-small sample in the new interval methods? → A: Level
+  other than 0.95 is refused (exit 5, field `level`) since both use the cited 97.5% quantile; `hodges_lehmann_ci`
+  with C < 1 (n too small) gives null bounds with reason "n too small for the normal-approximation interval";
+  `newcombe_paired_score` with n = 0 gives null bounds with reason "n is 0" (FR-017, FR-018).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A contaminated oracle cannot pass the independence guard (Priority: P1)
@@ -120,7 +140,8 @@ rejected.
 4. **Given** the same samples, **When** the oracle computes the sign test (zeros dropped), **Then** the counts and the
    exact binomial p values equal the goldens.
 5. **Given** a sample, **When** the oracle computes the Hodges-Lehmann one-sample estimate, **Then** it equals the
-   golden median of the pairwise (Walsh) averages.
+   golden median of the pairwise (Walsh) averages; **and When** it computes the Hodges-Lehmann interval, **Then** the
+   bounds equal the golden Walsh order statistics, including the all-zero sample whose interval is [0, 0].
 6. **Given** the oracle run with the planted tie-handling defect switched on (ordinal instead of mid ranks), **When**
    the contract check compares it with the goldens, **Then** at least one tie golden fails and the check reports the
    defect as caught.
@@ -154,6 +175,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
    the oracle is asked for any proportion method, **Then** it exits with code 5 and names the offending field.
 6. **Given** n = 0, **When** the oracle computes the Wilson interval or the rule of three, **Then** it reports the
    result as undefined (null bounds with a reason) rather than inventing a number.
+7. **Given** a paired two-by-two table (a, b, c, d), **When** the oracle computes the paired Newcombe interval, **Then**
+   the difference (b - c) / n and both bounds equal the hand-worked goldens within relative 1e-12, including a table
+   with a zero marginal (phi = 0) and a table with no discordant pairs.
 
 ---
 
@@ -190,8 +214,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   0 ok, 1 internal error, 2 usage, 3 input/output, 5 validation (the field named on standard error), the same table
   as the other oracles. It MUST accept the MG-721 reference case layout (`{"cases": [{"name", "args", ...}]}`, the
   argument names of `tests/r6/stats/reference/*.json`) so MG-1048 can run it on those files unchanged.
-- **FR-003**: Method ids in this feature: `wilcoxon_signed_rank_exact`, `sign_test`, `hodges_lehmann`, `wilson_ci`,
-  `clopper_pearson_ci`, `rule_of_three`, `exact_binomial`, `exact_mcnemar`, `fisher_exact`. Ids equal to MG-721
+- **FR-003**: Method ids in this feature (11): `wilcoxon_signed_rank_exact`, `sign_test`, `hodges_lehmann`,
+  `hodges_lehmann_ci`, `wilson_ci`, `clopper_pearson_ci`, `rule_of_three`, `exact_binomial`, `exact_mcnemar`,
+  `fisher_exact`, `newcombe_paired_score`. Ids equal to MG-721
   validated method ids where one exists. Arguments and result fields per method are listed in data-model.md; result
   names equal the MG-721 names (`w_plus`, `p_greater`, `p_less`, `p_two_sided`, `estimate`, `low`, `high`, `upper`,
   `p`) where they exist.
@@ -218,8 +243,9 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   bounds with `reason: "n is 0"`; exact binomial with n = 0, McNemar with b = c = 0 and Fisher with an all-zero
   table give p = 1 for every alternative.
 - **FR-009**: A golden table (`tests/oracles/stats_methods/contract/goldens/*.json`) MUST hold at least 6 paired
-  cases (including at least two with ties, two with zeros, one empty, one all-zero) and at least 12 proportion cases
-  (including 0/n, n/n, b = c = 0 and at least two Fisher tables), each with its expected values worked out by hand or
+  cases (including at least two with ties, one all-ties, two with zeros under each zero rule, one empty, one all-zero),
+  at least 3 Hodges-Lehmann interval cases (including the [0, 0] case), at least 12 proportion cases (including 0/n,
+  n/n, b = c = 0 and at least two Fisher tables) and at least 4 paired Newcombe cases, each with its expected values worked out by hand or
   taken from a cited published table, the working or citation written in the case, before the oracle code exists
   (rule R3). The goldens MUST be pinned by a sha256 manifest checked by the contract test.
 - **FR-010**: Every expected field of a golden MUST carry a declared tolerance (a field without one is a check error,
@@ -250,6 +276,17 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
   MUST still be detected.
 - **FR-015**: No file under `src/`, `include/`, `scripts/experiments/` (including `stats.py`) or the product test
   programs changes; MG-1026's product-to-oracle guard and its exception list are not edited.
+- **FR-017**: `newcombe_paired_score` (Newcombe 1998, method 10): args `a, b, c, d` (both, first only, second only,
+  neither; non-negative integers), n = a + b + c + d; theta = (b - c) / n; (l1, u1) and (l2, u2) the Wilson limits
+  (FR-007) of p1 = (a + b) / n and p2 = (a + c) / n; phi = (a d - b c) / sqrt((a + b)(c + d)(a + c)(b + d)), and
+  phi = 0 when that product is 0; delta = sqrt((p1 - l1)^2 - 2 phi (p1 - l1)(u2 - p2) + (u2 - p2)^2), epsilon =
+  sqrt((u1 - p1)^2 - 2 phi (u1 - p1)(p2 - l2) + (p2 - l2)^2); low = theta - delta, high = theta + epsilon; result
+  fields `diff`, `low`, `high`, `phi`; tolerance relative 1e-12.
+- **FR-018**: `hodges_lehmann_ci`: args `diffs`, `level` (0.95 only); every difference kept (zeros included); W the
+  sorted n(n+1)/2 Walsh averages; C = floor(n(n+1)/4 - z sqrt(n(n+1)(2n+1)/24) + 0.5) with z of FR-007 and no tie
+  correction (Hollander and Wolfe, large-sample approximation); low = W_(C), high = W_(M + 1 - C) (1-based, M the Walsh
+  count); result fields `estimate`, `low`, `high`, `c`, `walsh_count`; exact tolerance (order statistics of halves of
+  input sums).
 - **FR-016**: The oracle author MUST NOT read the bodies of the product statistics sources
   (`src/analysis/experiment_stats_*.cpp`, `paired_stats.cpp`, `portable_math.cpp`) or of `stats.py` while writing
   the oracle; the protocol file records what was read (cited literature, the MG-721 case argument names, the product
@@ -271,7 +308,7 @@ tolerance, and every invalid-input case is refused with exit code 5 naming the f
 
 - **SC-001**: The independence test reports 0 defects on the real oracle list and detects 6 of 6 planted cases (the
   existing 3 plus product header name, shared constant and missing authorship record).
-- **SC-002**: The contract test passes with 100% of paired and proportion goldens matching (at least 18 cases) and
+- **SC-002**: The contract test passes with 100% of paired and proportion goldens matching (at least 25 cases) and
   100% of planted wrong expectations rejected.
 - **SC-003**: With the tie-handling defect switched on, at least one golden fails and the contract test reports it
   caught.
