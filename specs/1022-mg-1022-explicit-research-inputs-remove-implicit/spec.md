@@ -1,131 +1,124 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Explicit research inputs, no implicit docs defaults (MG-1022)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1018-1022-resources` (group G5; spec folder bound by `mg_ledger bind MG-1022`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
-**Status**: Draft
+**Status**: Draft (specify..analyze only; implement waits for the lead's go after Sat Dec 12 23:59 EST: WIN-tagged,
+these readers are used by the RC1 runs)
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1022 (Round 8 F07-4). Explicit research inputs: remove implicit docs defaults (corpus
+attributes/holdout, stats power, theory fixtures); historical mode handed to F46. Acceptance R8F07-AC04 (part)."
+
+Sources: round8-plan.md (MG-1022 entry), round8-master-plan.md R8F07-AC04 ("all required paths work without docs reads;
+negative: planted doc dependency caught"). Dependency MG-1018 (resources tree).
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A research command reads only the inputs it is given (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A researcher runs a studio research command (corpus attributes, corpus holdout-verify, corpus taxonomy, stats power
+entry form, theory fixtures check or write-manifest) against a scratch tree that has no `docs/` folder, naming every
+input on the command line. The command works and never opens a file under `docs/`.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: R8F07-AC04: the product's required paths must work without documentation; documents can then
+move or be deleted (F43/F44) without breaking a research command.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: each command run in a synthetic root without `docs/`, every input given explicitly from a folder
+named `inputs/`, gives the same output as the same run with the inputs at their old docs locations.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a synthetic root without `docs/` and explicit input options for every input, **When** each of the six
+   commands runs, **Then** it exits 0 (or its documented verdict exit) with output equal to the reference run.
+2. **Given** the same commands, **When** they run, **Then** no file under `<root>/docs/` is opened (the synthetic root
+   has none, and the reference run with a docs copy gives the same output).
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - A missing input is refused by name (Priority: P1)
 
-[Describe this user journey in plain language]
+A researcher forgets one input. The command does not fall back to a docs path; it refuses with a bounded diagnostic that
+names the missing input and its option.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: each command, run with one explicit input left out, exits with the usage/validation code and a
+message naming that input's option.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** `corpus attributes` without `--tuning-prompts`, **When** it runs, **Then** it refuses with
+   `studio.validation.inputs.missing` and the text `missing input --tuning-prompts (tuning prompt set)`, writes nothing,
+   and exits 2.
+2. **Given** a docs file present at the old default location and the option left out, **When** the command runs,
+   **Then** it still refuses (the old location is never consulted).
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - A planted docs dependency is caught (Priority: P2)
 
-[Describe this user journey in plain language]
+A developer adds a new hard-coded `docs/` path to one of these readers. A repository check fails and names the file and
+the literal.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the check's planted case adds `"docs/lab/x.md"` to a copy of a reader and the check reports it;
+the real tree passes.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the real tree, **When** the docs-reads check runs, **Then** 0 docs path literals are found in the product
+   reader files it scans.
+2. **Given** a planted reader with a `docs/` literal, **When** the check runs, **Then** it fails naming the file, line
+   and literal.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- An explicit input path that names `out/r6-holdout` or its backup keeps the existing holdout refusal
+  (corpus.holdout_path); tests never create, list or read the real holdout.
+- `corpus taxonomy --p1 none` keeps meaning "no P1 file"; without `--p1` it now refuses instead of using the docs file.
+- `theory fixtures` keeps the pinned version 1 definitions digest constant (a digest, not a docs read); only the file
+  read for check/write-manifest becomes an explicit `--definitions` input.
+- `stats power` direct forms (no `--entry`) need no file and are unchanged.
+- Historical mode (reproducing a frozen RC1 command line that relied on the old defaults) is not provided here; it is
+  handed to F46 (MG-1042 kit definitions), which records the explicit inputs per run.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The six reader paths MUST take their research inputs only from explicit options: `corpus attributes`
+  (`--tuning-prompts`, `--holdout-prompts`, `--preregistration`), `corpus holdout-verify` (`--evidence-build`),
+  `corpus taxonomy` (`--p1 FILE|none`), `stats power --entry` (`--experiments`), `theory fixtures check` and
+  `write-manifest` (`--definitions`).
+- **FR-002**: A missing explicit input MUST be refused with `studio.validation.inputs.missing`, the message
+  `missing input --<option> (<what>)` (all missing inputs listed in option order), exit 2, and no output files.
+- **FR-003**: No reader path in FR-001 MUST open a file under `<root>/docs/` by default; the docs path constants are
+  removed from the product source.
+- **FR-004**: The CLI and MCP schemas of the six commands MUST describe the new options as required (or required with
+  their entry form) and stop naming docs defaults.
+- **FR-005**: The in-repository callers (experiment scripts, CMake tests, the runbooks' command lines) MUST pass the
+  inputs explicitly so their outputs are unchanged.
+- **FR-006**: A repository check MUST scan the reader source files for `docs/` path literals and fail with file, line
+  and literal; a planted case proves it; the test gets a dispositions row.
+- **FR-007**: Tests MUST use synthetic or planted inputs only; nothing reads `out/r6-holdout` or its backup.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Explicit input**: option name, human description, required-ness, the command it belongs to.
+- **Reader file set**: the product source files the docs-reads check scans (the six readers' sources and the corpus
+  header).
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 6 of 6 commands give reference-equal output in a root without `docs/` with explicit inputs.
+- **SC-002**: 8 of 8 missing-input cases (one per explicit input) are refused by name with exit 2 and no files written.
+- **SC-003**: 0 docs path literals in the scanned reader files; 1 of 1 planted literal caught.
+- **SC-004**: every in-repository caller found by a search for the six command names passes its inputs explicitly
+  (count recorded in tasks notes); their existing tests stay green.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Depends on MG-1018 (resources tree); no reader input moves into resources here (inputs stay research data supplied by
+  the caller).
+- The RC1 runs use the current binaries; this change is implemented only after the lead's go (Sat Dec 12 23:59 EST).
+- Exit code 2 is the studio usage/validation code for a missing option.
