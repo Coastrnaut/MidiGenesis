@@ -33,6 +33,11 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 - Q: Is branch or mutation coverage measured here? → A: No. This feature fixes the denominator (registrations per
   capability per preset and platform) and discloses any change against a previous catalog; measured branch and
   mutation coverage arrive with later F24 features (MG-1033 and successors).
+- Q: How is a previous catalog matched to the new one? → A: By (name, config, platform). A renamed test counts as a
+  drop plus an add unless a removal line names the new name as the successor of the old one; then the critical drop is
+  `mapped`, not a defect.
+- Q: What makes a command a retry? → A: A command argument `until-pass` or `until-pass:<n>` (CTest `--repeat`), or the
+  test name in the known-flaky list (`--known-flaky FILE`, one name per line, the gate's `known-flaky.txt` format).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -104,6 +109,7 @@ known-flaky name.
 - The same test name in two configurations gives two rows (one per config/platform), never merged.
 - A taxonomy row with an empty capability, an unknown pattern kind or a repeated pattern is an input error.
 - A removal line naming a test absent from the catalog is a defect (`unknown removal`).
+- A previous catalog with another header is an input error (exit 2).
 - Outputs are root-relative and contain no checkout or build path (census placeholders kept).
 
 ## Requirements *(mandatory)*
