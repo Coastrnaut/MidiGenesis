@@ -526,7 +526,7 @@ Later items, not part of X1-X8: items 23-25 record the regenerated recorded corp
 restore. Items 26-31 (2026-12-08) and 32-35 (2026-12-09, on the main branch) concern the RC1 runs. Section 6
 names each one beside the slot it touches. Table 11 also lists items 22, 23 and 25 beside the RC1 entries that cite them.
 
-**Summary of items 26-41.** Item 26: the move of the analyses from Python to C++ was compared old against new on
+**Summary of items 26-50.** Item 26: the move of the analyses from Python to C++ was compared old against new on
 development, synthetic, planted and intermediate inputs only; its open comparisons are deviations for 13 entries. Items
 27, 28, 30 and 31 record contact with registered material before the runs. The album near-duplicate guard was run once
 by hand on one registered song, with no statistic computed (E32). A product test planted one registered positive, one of
@@ -540,7 +540,17 @@ appended on main on 2026-12-09. Items 38-40 fix the planned reproduction route a
 recomputation on Windows, then Linux Track A on the same host, then the macOS A-ind leg on a second host of the same
 team (reproducibility statement). None has run, and none of these items reports an RC1 result. Item 41 lets the next engineering round merge into the main branch once research rules that the last evidence line
 has ended, while the MIDI lane still runs. Evidence and reproduction use only the frozen commit, its binaries and
-the stored outputs.
+the stored outputs. Item 42 runs the recorded-corpus entries as frozen, with no route to the regenerated corpus; their
+recorded-corpus parts are reported with a coverage table. Items 43 (T2), 44 (T1b) and 45 (RR) register three later
+exploratory studies on 2026-12-10, and item 48 a fourth, protocol O (the frozen build against an optimised build, with a
+tools-off pilot arm): none is an RC1 entry, none is pooled with RC1, and the MIDI-lane studies (T2, T1b, O) are "not
+evidence" by their own entries. Items 47 and 50 change only how two lines are sent, after the frozen build's dry-run gate
+refused each whole line before any send: RR-1 runs as one line per seed, and T1b line 2 as consecutive segments of about
+10 cells, with the same cells, settings, order, analysis and caps; item 50 also stops the lane-process check from
+counting lane O's binary. Items 46 and 49 each re-run one entry's analysis step alone on its recorded results, with no
+studio call and no spend: E32's on a corrected analysis build (Section 6.2, Slot E), and E44's unchanged on the frozen
+tool with the same 900 s bound (Slot D); each is reported beside the frozen record, never in its place. Protocol O and
+plan16k are described in Section 6.4.
 
 ### 4.6 Execution
 
@@ -986,6 +996,10 @@ Every results row of a paid line carries a suffix fixed before any count was rea
 | 44 | T1b: a later MIDI-lane exploratory study on the frozen bench (tool iterations 6 against 12); not evidence, not RC1, not pooled | Section 6.4 |
 | 45 | RR: a post-RC1 replication supplement on the frozen bench and the tuning briefs; exploratory, not RC1 entries, not pooled into any registered analysis | Section 6.4 |
 | 46 | E32: the analysis step re-run on E32-r2's records with a corrected analysis build (non-finite values written as null, nothing else changed); reported beside the frozen record, not as a frozen-build result | E32; SLOT E |
+| 47 | RR-1 (item 45) runs as two lines in order, RR-1a (seed 31) then RR-1b (seed 32), because the frozen build's dry-run gate refused the registered whole-bench line before any send (its worst case exceeded the research share's room); same cells, pairs, estimand, analysis and 150.00 USD cap; the protocol file is not edited; exploratory, not RC1, not pooled | Section 6.4 |
+| 48 | Protocol O: the frozen-build MIDI batch M3 (F) against one copied optimised build 65bcd68d7 (O) on 40 pairs, with an O-min arm whose roles are offered no tools ("exploratory tools-off pilot on development briefs", never pooled with O against F), then production batches; fixed before the first send; own ledger, key 5 only, hard cap 300.00 USD, run beside the frozen lines under its own lock, never in the quiet window (contention disclosed as a limitation); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 49 | E44: the analysis step alone, which reached the runner's 900 s bound in the run of record, re-run unchanged on a hash-checked copy of E44-r2's recorded calls with the frozen tool copied out, the identical command and the identical 900 s bound; no studio call, no spend; reported apart as exploratory, beside the frozen record and never in its place | E44; SLOT D |
+| 50 | T1b line 2 (item 44) runs as consecutive segments of about 10 cells, each with its own dry run, credit gate and cap, because the whole-line dry run was refused before any send; same 30 cells, settings and order, pooled as one line, with the split reported as a process fact; a refused segment ends the line and its later segments are recorded as not run (budget); the study cap is unchanged. Also: the shared lane-process check now excludes lane O's binary path only. Not evidence, not RC1, not pooled | Section 6.4 |
 | new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches; SLOT J |
 
 ### 6.4 Separate prospective exploratory studies (not RC1)
