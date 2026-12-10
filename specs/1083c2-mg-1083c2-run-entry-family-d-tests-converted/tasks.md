@@ -5,7 +5,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Record the baseline of the three old tests (check counts 137, 95, 16; times) in specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/old-run.txt
+- [X] T001 Record the baseline of the three old tests (check counts 137, 95, 16; times) in specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/old-run.txt
 
 ## Phase 2: Foundational
 
