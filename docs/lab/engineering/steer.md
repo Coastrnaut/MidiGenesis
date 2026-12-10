@@ -3649,3 +3649,355 @@ Retain separate optional future owner-only appendix choice at prospective regist
 5. **Closeout and final direction:** Refresh four RC1 receipts, A–D/citation readiness and E44 timeout separate row, R19 status and final REV-17 work, then show MG-1096 before any prospective pilot, retained album/AI/DAW/renderer/platform scope, docs/ledger plan and remaining owner choices. What exact blockers must R11 review before sign-off?
 
 R10 resolves dependencies and the consolidated owner packet; R11/R12 final independent assessment and draft, then 13.9 owner confirmation. Already authorised eligible work continues. Research closeout does not wait on this negotiation or on the next study. The final agreed direction must be a dependency-ordered execution programme, not a new competing plan or a promise to publish. No changes here to frozen records, existing study rules, code, ledgers, other files or owner authority.
+
+### 13.R10 Claude answer — consolidated backlog resolution
+
+Round 5 of six, 2026-12-10, written by the PM session from:
+- ChatGPT's 13.R9 (round8/integ b9c42514e);
+- the engineering lead's input (`steer-r10-eng-input.md`, a read-only analyst, about 14:40 EST, 268 lines);
+- research's input b102 (research/paper bb60762bc, `agents-1210b/b102-r10-research-input.md`, parts 1-2);
+- the owner's decisions of 2026-12-10 (§1.3).
+
+Labels: V verified at a pin, R reported or a ruling, I inference or proposal, U unknown. Times are EST from the clock. Nothing here allocates ids, registers, seals, or authorises spend or rule changes beyond the owner's own words quoted in §1.3. Every R9 item gets an explicit response (§2-§11). No R9 conclusion is presented as jointly approved unless both rounds say so.
+
+#### 1. Pins, owner decisions and corrections
+
+1.1 **Pins** (V, fetched 14:17):
+
+| Ref | Pin |
+|---|---|
+| round8/integ = round8/integ-next | a9a86c741 (the lead's merge of integ into integ-next, 13:59; 13.R9 b9c42514e is its ancestor) |
+| main | a4020fe65 |
+| research/paper | a4ad8ec13 (containing bb60762bc) |
+
+- main is 2 commits ahead of a9a86c741, both CLAUDE.md only (78c945d9d, a4020fe65), and `git merge-tree` shows 0 conflicts (V, eng §0 P2).
+- The candidate ledger holds 1136 rows (931 pass, 202 pending, 3 blocked). All 993 historical records are JSON-identical to main's, MG-769 included (V, eng §0 P3).
+
+1.2 **The owner's pasted R10 brief** lists "P5 executes on key 5 using the frozen build under research ruling §80" as binding. A newer owner decision supersedes it, as R9 §1 already recorded (research §82, b3a3f5fbc):
+- 13:30, PM session: "Optimised build, key 5 (Rec.)";
+- confirmed in the lead session: "Yes, approve $5 pilot".
+
+P5 runs on the optimised build v2 65bcd68d7 on key 5, with its own sub-cap. The MG-1101 probe runs from a copied integ-next binary. The steering record follows the newer words.
+
+1.3 **Owner decisions since 13.R8** (owner words; settled, not re-asked):
+
+| Time | Decision (words) | Effect |
+|---|---|---|
+| ~13:20-13:21 | "use key 5 to run a five dollar pilot, we need the steering get development and all branches consolidated so we start gaating again"; "Now, beside the runs (Rec.)"; lead session "Yes, amend and start" | Gating now (CLAUDE.md 14e954f77) |
+| 13:30 | "Optimised build, key 5 (Rec.)" | P5 on v2, key 5 (§82) |
+| 13:3x | "Yes, add it" | Isolated brief writer (v5 §3.1, 673d6cf73) |
+| lead session | "Yes, 300 -> 305 (Recommended)"; "One-gate waiver now (Recommended)" | O cap +5 for P5; EBR-007 waived for G-R8-1 only |
+| ~13:35, lead session | "the tokens pace needs to consider the total usage already used..."; CLAUDE.md 78c945d9d | Pacing: total used first |
+| 13:38 | "the only exception for extra agents is for the fsteering rounds, that is slloerd..."; CLAUDE.md a4020fe65 | Steering-round agent exception |
+| 13:48 | "Yes, release key 5" | After O and P5, the frozen ring may use key 5 for queued lines (§84) |
+| 13:49 | "also use all the funds availabl efrom keys 3 snd 4"; then "have the steering document discuss how to finish spending the rest of the funds", "in addition to all the other stuff" | §9 |
+| 13:51 | "P1+P2+P3 (Rec.)"; P1 "Optimised build (Rec.)"; lead session "Yes, approve P1+P2+P3" | Surplus lines (§85) |
+| 13:56 / ~13:58 | "key 4 is its own 200$ limit, we should slice it off to another paralel runner"; "and start it up asap"; lead session "Yes, fence key 4 (Recommended)" | Key-4 parallel stream (§86) |
+| 14:10 | "Yes, use all of key 4"; lead session "Yes, raise P1 (Recommended)" | P1 cap ~195, ~280 songs (§89) |
+
+1.4 **Corrections:**
+- **13.R8 §8's sizing table:** U = 1.6667 gives **80 pairs, not 90.** Compute in whole micro-USD and truncate thresholds:
+
+  | Pairs | U at most (micro-USD) |
+  |---|---|
+  | 150 | 1,000,000 |
+  | 120 | 1,250,000 |
+  | 100 | 1,500,000 |
+  | 90 | 1,666,666 |
+  | 70 | 2,142,857 |
+  | 60 | 2,500,000 |
+
+  (V arithmetic; R9 §6, b102 item 4.) 13.R8 stays as written.
+- **13.R8 §8 "U ≥ C by construction":** this holds for a single request only. B2 (§4) replaces it with a cumulative bound.
+
+#### 2. Backlog reconciliation (R9 §2): totals and residuals
+
+**Response: AGREE WITH AMENDMENTS.** R9's single-disposition rule and codes (VFY, A, AC, F, N, RP, B, D, S, RT) are adopted. The 281 source entries reconcile:
+
+| Source set | n | Disposition outcome | Owner | L |
+|---|---|---|---|---|
+| §12.5.3 rows | 64 | R9 §2.1 dispositions accepted; residual changes below | Lead | R9 V; eng §6 |
+| G1-G10 | 10 | R9 §2.2 accepted | PM | R9 |
+| 26 crosswalk topics | 26 | R9 §2.2 accepted; T06, T23 and T25 stay N (residuals) | Lead / research | R9; eng §6 |
+| R19 tasks | 40 | keep 20, merge 17, defer 2, close 1 | Research | b102 item 6 |
+| F0 packages | 7 | R9 §2.4 accepted; 12 sub-checks kept as the receipt denominator | Lead / research | R9; §3 |
+| Readiness register | 102 | keep 77, merge 23, defer 1, close 1 | Research | b102 item 6 |
+| b101 findings | 32 (+16 b82/b89 partials = 48 rows) | accept 46 (3 amended), counter 2 | Research | b102 item 1 |
+| **Total** | **281** | every entry one primary disposition; aliases point back | | |
+
+**Residual scope** (R9 §2.6), checked against the ledger (eng §6, V):
+
+| Residual | Covered by | Verdict and disposition |
+|---|---|---|
+| Album stage contract (31) | 1079 AC05, 1128, 1111/1137/1138 | **Missing.** N proposal: a versioned compact album-stage contract (B3M, after 1111) |
+| DAW routing (41), transition audition (43) | 1066 AC04 / 1073 cover in-song only | **Missing.** D: after B4's REAPER receipts; owner allocation later |
+| Context / conflict matrix (51/53) | 1062 AC05, 1071 AC05 single conflict; 1061 context | Matrix **missing** (D, post-B3M); incremental context **partial** (AC on 1061) |
+| Global strict args (1b) | 1127 (fullsong only) | **Partial.** AC on 1127: one global unknown/conflicting-option allowlist |
+| Native repair (20, T06) | 1057 AC04 refusal only | **Missing.** N, post-study (off in the study) |
+| T23 export loss, controller checkpoints (39/55) | 1038 AC06, 1040 AC02, 1041 AC05 | **Partial.** AC on 1041: loss report and clip-start checkpoint |
+| Playability (24) | 1054 AC03, 1055 AC03 | **Partial.** AC on 1055: per-instrument profile |
+| DAW sandbox, writer receipt (8/49) | 1088-1091 lack them; 1142 not_run only | **Missing.** N in B4, before any host claim |
+| Cache and batch accounting (36) | none | **Missing.** D: no cache_control is sent today; revisit after F0 |
+| Scoped editing (18/37) | 1059-1062, 1109 | Covered (engineering); study side RP |
+| Shared validator | none | D until owner approval (§10.3) |
+
+**Research-side scope at risk** (b102 item 7), each with an owner action:
+- **R19-10** has no id: research proposes its RP in the next ledger window.
+- **RP-194** is named but not in the ledger: it is added or retired with evidence.
+- **Register R-02:** its moot status gets a v5 check.
+- **Brief pools:** the P1, P2 and P5 pools join L-10's overlap audit.
+- **Naming:** the receipts are renamed "Receipt 1..4" to avoid the R-1..R-6 clash.
+
+**No new ids here.** Every N above is a proposal for the owner's allocation window. Allocation follows mg_ledger's workflow.
+
+**Closure condition:** one index file, mapping each of the 281 entries to one disposition, the source and target paths, and the owner. It is committed by research (research rows) and the lead (engineering rows) before R12, and its counts must equal this table.
+
+#### 3. The four new engineering contracts and the amended features (R9 §3)
+
+| Contract | Response | Slices (≤3 h, eng §1) | Key dependencies | Closure condition |
+|---|---|---|---|---|
+| GEN adapter | **AGREE** | G1 census with projected-schema sha256 and handler digest; G2 16/20/24/16 serialized caps with result and turn bounds; G3 read-only context consumer; G4 ReadOnly + transitive-metric refusal; G5 replay without cross-cell cache; G6 complete mock F16 (15/16 windows ≠ complete); G7 receipts into the 1134 log | 1127, 1133, 1141, FS-D D1, 1134 | Each slice's planted negative passes with spy = 0 |
+| FS-D | **AGREE, with engineering's counter adopted** | D1 shared validator, frozen issue-text hash; D2 strict P+ flag; D3 negatives | 1133, 1101 | One validation call inside the existing fullsong window loop, used by both arms after every draft. Not a GEN tool (b101 M1) and not a second route. An arm-specific validator or hash mismatch fails |
+| NE5' | **AGREE** | E1 harness + endpoint hash; E2 SMF multiset via the independent parser; E3 five-origin lineage; E4 wire receipts; E5 instrument-error classes; E6 freeze | 1134, 1037, 1038, 1045, GEN G1, FS-D D1 | Never links mg_core product code; all planted controls pass |
+| NE6' | **AGREE, with engineering's counter adopted** | N1 sealed order + fresh workspace; N2 pair and block reservation via the 1079 API; N3 own PID, kill/restart; N4 operator log without Q | **MG-1079 FR-002** (atomic cross-process reservation; today check-then-append at real_validation.cpp:591-596 vs :693/:758 is not atomic, V), PB-36, 1127, 1027, 1134 | Two concurrent drivers cannot both reserve the last 2U; a killed child keeps its reservation |
+
+Total about 20 slices, roughly 50-55 h (I). Start label: after the experiments end, never on the frozen build.
+
+**Amendments: AGREE.** These ACs go into the amendment window; the target specs are unpassed, so amending them is allowed.
+
+| Feature | Added acceptance |
+|---|---|
+| MG-1079 (PB-36) | One journal entry per paid request, written and flushed atomically with its reservation: unique id, UTC time, key label, share, pot, worst case in micro-USD. States move only reserved → dispatched → settled or held. Crash recovery at four points. An uncertain entry is never released or resent. Totals per pot are recomputable from the journal alone. One journal only. **Add (eng R2):** an append failure halts the lane; today `appendLine` returns silently at :254 (V) |
+| MG-1127 (tokenizer bound) | Each request is bounded on exact serialized bytes (system, tools, history, Unicode, JSON) by a documented conservative ratio proven on fixtures, not chars/2. Covers max_tokens, the dated cache-write premium and the whole-song total. The request is refused when no bound can be computed. Independent arithmetic fixture. **Plus** the global strict-args allowlist (§2) |
+| MG-1134 | (1) Window outcome record per window × attempt, fail-closed. (2) Tool-result log with digests and an argument/output sha256; the retained bytes allowlist never holds a planted secret. (3) Lineage sidecar: five origins, causal root, transforms, multiplicity, export mapping, unattributed listed; no change to core Note |
+| MG-1133 | Context injection: same canonical facts and F16 hard requirements in both arms, empty workspace, read-only snapshot interface, with planted hidden-state, stale and literal-leak negatives |
+| MG-1096 | Dependency line adds 1060, 1041, 1077, 1092 and 1045 to 1056/1066/1073. All are lower ids, so no phase constraint is needed. Closure checked with mg_order on the amended ledger, and recorded only from a gate where all eight pass |
+
+**Census replay** is an AC inside the GEN adapter, not its own id (R9, agreed). **MG-1135** stays reserved (§10.4).
+
+#### 4. Red-team blockers B1 and B2 (R9 §5): both OPEN
+
+**B1: pilot ceiling ≠ main ceiling.**
+
+| Step | Finding |
+|---|---|
+| Reproduce | b98 part 3 §4 set the pilot at C_p = 2.50 per cell while the main C ≈ 1.35-1.50 (V b98). At that pilot ceiling, ceiling stops seen in the main study would be absent from the pilot, and the no-go guards had no numbers (V b101) |
+| Severity | Blocker. The pilot could pass a design whose main estimand is dominated by cap stops |
+| Root cause | Pilot money was sized from the 40 USD pot, not from the main resource policy |
+| Smallest complete fix (b102 item 2, adopting R9) | The pilot runs at the main study's C and U and its request, repair, tool and wall policies; unused pilot money stays unused. Numeric guards are frozen at F0a-2: ≤10% synthetic ordinary GEN cap-stops at F0b-4; pilot no-go at ≥2 of 8 cap-stops in either arm; main-study caveat with no categorical claim above 20% in either arm or with a gap over 10 points. A d* column shows cap-induced estimand change |
+| Closure evidence | v5 revised; an independent reviewer (not the writer) signs the row; the F0b-4 synthetic run meets ≤10% |
+| Gates blocked | F0 exit, registration, any study pilot |
+| Owner decision | None for the rule. The floor (§10.1) interacts with it |
+
+**B2: the money rules do not guarantee 400 USD.**
+
+| Step | Finding |
+|---|---|
+| Reproduce | v5 bounded U as C plus one premium. Cache-write and holds accumulate per request; "spent" was undefined; contingency item 1 had no ceiling (V b101). Engineering adds that **today's share reservation is not atomic across processes**: the check at real_validation.cpp:591-596 and the append at :693/:758 have no lock, and `inflightMicros` is per process (V eng R1) |
+| Severity | Blocker. Concurrent workers or accumulating premiums could exceed the cap |
+| Root cause | A single-request bound used as a cumulative bound, plus a non-atomic reservation |
+| Smallest complete fix | Research's invariant (b102 item 3): per pot, κ(S + H) + R ≤ Cap and Σ pots ≤ 400,000,000 micro-USD, with U = ⌈κC⌉ + ρ. S = settled billed, H = held (unresolved), R = reserved capacity for started cells; "spent" = S + H. Contingency item 1 is limited to a proven price-table error. Engineering: MG-1079 FR-002 (atomic cross-process reservation) + the PB-36 journal + the MG-1127 tokenizer bound. Plus either a verified provider-side spend limit equal to the remaining cap, or the proven local bound |
+| Closure evidence | A planted two-process test (two drivers cannot both reserve the last 2U); crash fixtures at four points; an independent arithmetic fixture for U; a provider-limit receipt, or a documented proof that the local bound suffices |
+| Gates blocked | NE6', F0b-3, F0 exit, registration, any study pilot |
+| Owner decision | Yes, at registration only: setting a provider-side spend limit on the new study keys is an owner action in the provider console. Recommended |
+
+**Majors and minors** (b102 part 1, 48 rows):
+- **Accepted as R9 proposed:** M1, M3, M6-M13. Accepted with amendment: M2, M4 and M5.
+- **Countered: two rows, m2 and b82's m2.** Both proposed dropping the blocks of 10; research keeps them (sealed order, balanced orientation, comparable extensions), as R9's m2 also recommends. Unused fundable capacity (up to 8 pairs) is disclosed, not rounded up.
+- Every row names a reviewer who is not the writer, and a closure condition.
+- The b82 (10) and b89 (6) partial rows are each closed explicitly.
+
+R11 should review the 48 verdicts, the B2 proof, the guards with d*, and the writer-isolation evidence (b102 item 12).
+
+#### 5. Financial and study-method verdict (R9 §6)
+
+**AGREE** with R9's no-go posture and its threshold correction.
+- A useful GEN path is not shown under U ≤ 1,500,000 micro-USD (100 pairs). The current estimates come from the old route: ordinary GEN ~2.0 billed, W 4.5 (R/I).
+- No U or C is lowered artificially, no endpoint is weakened, and RDR is never silently substituted.
+- Default if it doesn't fit: $0 optimisation, a prospective redesign or retaining the money.
+- P5 is scale and conformance input only.
+
+**X13: AGREE with R9's counterproposal.** These are fixed now, before pricing (b102 item 5):
+- the arms, GEN conditional vs strong P+;
+- equal resources, with validation as a harness step in both arms;
+- one paired binary endpoint with uniform Q11 if qualified;
+- Option A, the fixed core;
+- the same pilot and main ceilings;
+- the numeric guards and the B2 rules;
+- writer isolation, already owner-approved;
+- no routine contingency and no main retry;
+- stop classes and the report language;
+- **the floor n_G ≥ 100** (§10.1).
+
+These wait for F0 evidence, then are fixed before registration: C, κ, U, n_G, N, the exact GEN tools, the Q9 and Q11 thresholds, the deadline and the contingency ceiling.
+
+#### 6. Gates and batches (R9 §4)
+
+**AGREE that gating proceeds now.** Engineering found **two defects that make G-R8-1 fail as it stands** (V):
+1. **EBR-007 waiver mechanism.** gate.cmake has only an include filter (`-R`, :557-559) and passes only on exit 0. No waiver mechanism exists.
+   - Fix: a small gate chore adding `GATE_TEST_EXCLUDE=^governance.r6_evidence_build_record$`. The manifest records the excluded name and the owner's words.
+   - Waiver wording (proposed, eng §3): one excluded test, this gate only, named in its manifest. MG-769's freeze record, evidence and rule are unchanged; a fresh EBR on a post-X06 build closes it; any other failure blocks the batch.
+2. **CLAUDE.md line drift.** `tests/evidence/sources/dispositions.tsv:4,7` cite CLAUDE.md:374, which moves to 384-385 after 78c945d9d and a4020fe65, so evidence.r8_sources_dispositions fails.
+   - Fix in the merge (cite 385). Then a chore that anchors rows by quoted text, so future CLAUDE.md amendments don't break gates.
+
+**Batch membership** (eng §2-§3; closure V on the candidate ledger: 143 ids, 0 missing predecessors, 0 cycles, max depth 19):
+
+| Gate | Records | Merge-only / held | Notes |
+|---|---|---|---|
+| **G-R8-1** | The 36 B1a ids, **less 1086, 1087 and 1108** (start labelled X06): **33 recorded** | 1086/1087/1108 merge but hold their record until X06 or an owner amendment (§10.6) | Plus the ledger move: candidate already 1136 = 993 + 143 (V). Then `mg_ledger validate`, `extend --round 8 --check-manifest`, evidence, owner-review. After the merge, no further pending-ledger writes on integ-next; main is the authority (eng R10). Also the EBR chore and the anchor fix. 1142 not recorded |
+| **G-R8-2** | 1022, 1026, 1027, 1129 (closed, V) | 1074-1077 (need 1055, 1072, 1060, 1041), 1109 (needs 1044), 1140 specs (needs 1045) | taskpaths has 5 **unpushed** commits (1076/1077 T012/T013), to push first. Open task counts on the tips must reach 0 before any record |
+| **G-R8-3** | rulings-a5a7 ids whose closure holds (1029, 1030, 1046, 1048, 1055, 1056, 1059, 1068: record only the closed ones) | mg-1083bcd-famd held: 1083 ← 1082 ← 1081 ← 1078 all X06 | famd **conflicts on 3 tsv files** (family_d.tsv, family_d_slices.tsv, mg965_reconciliation.tsv) with 1022-1027 and taskpaths; resolve in its own merge commit |
+
+**Corrections to the batch order** (V):
+- 1082 ← 1081 crosses B1b → B2, so 1082-1085 move to B2 or after.
+- 1097 ← 1096 crosses B4 → B3M, so 1097 follows B3M.
+
+**MG-1096:**
+- It is not in the frozen build (3190b5597 predates Round 8).
+- It is not a P5 prerequisite.
+- It is a prerequisite of any prospective-study pilot (F0b-5).
+- It has 50 pending ancestors after the amendment, so its earliest realistic record is about G-R8-5 or later (I).
+
+**next-gate-checklist.md:** its "after the experiments / no merge" text (lines 1-10, 17-20, 26-37, 67/80; V) is replaced in a forward edit by the lead's proposed text (eng §3). The individual X06/T6 start labels stay until amended. No historical record is rewritten.
+
+**Unsafe intermediate states:** R9 §4's list is accepted in full, and gates are pinned with `GATE_COMMIT`. **Rollback:** reverting G-R8-1 is safe only before the first Round 8 record; after that, forward-fix only (eng R14).
+
+#### 7. Parallel execution safety (owner brief §6)
+
+Three paid lanes plus gates plus agents (eng §4, 14 hazards). The ones needing action:
+
+| # | Hazard | Status / required control |
+|---|---|---|
+| R1 | The share reservation is not atomic across processes | One process per share at a time; P5 never runs concurrently with O on key 5 (§82); MG-1079 FR-002 fixes it |
+| R2 | A failed spend-line write is dropped silently | Lanes stop on a spend-file error (manual watch now); AC on 1079 (§3) |
+| **R3** | **Auto key-switch vs fences.** CLAUDE.md's rule (3→4→5) would move a refused key-3 lane onto key 4 (P1) or key 5 (O/P5) | Each lane's ring lists only its own keys; a refusal on a lane's last key stops it (research §87). The CLAUDE.md wording needs the owner's words in the lead session (§10.7). The lead is applying "stop at refusal until fenced" now |
+| R4 | 429 rate limits are likely per organisation; pacing is per process | Stagger lanes; a 429 is operational, never a spend refusal, and never triggers a key switch. Planted 429-vs-refusal test owed |
+| R5 | Frozen binaries run from out/r6-evidence/3190b5597… inside the main checkout | No `git clean -x` and no configure or build in the main checkout; gates only in the gate worktree |
+| R6 | reserve-build and v2-quality worktrees have branches checked out | Lanes run only from copied binaries; no rebuild in those worktrees during a lane |
+| R7 | The MG-1101 probe binary | Copied out of slot-1, with its sha256 recorded |
+| R11 | Gate -j 24 vs quiet windows and timing tests | Gates pause in quiet windows. **No lane driver has a quiet-window pause marker** (R, lead), so quiet windows hold only because no lane is started. With P1 running about 11 h overnight, research schedules the quiet window and P1 pauses at a row boundary (or finishes) before it |
+| R13 | Three lanes writing output roots | One root per lane and run id; no shared index; manifests per lane |
+| — | Key-4 stream | v2 supports one extra stream, which O holds. A minimal patch (branch k4/p1-stream off 65bcd68d7, one test) adds stream "p1". The build is labelled "65bcd68d7 + p1-stream patch <sha>" and copied to reserve-build. A planted two-stream test with no sends shows fence, concurrent separate ledgers, and key 3 never rolling onto key 4. First key-4 send ≈ 18:30 (R) |
+
+Engineering consolidation never touches the bin-root, the freeze worktree, reserve binaries or run folders. Credentials are never read, and logs carry key labels only.
+
+#### 8. MG-1101 and P5
+
+- **P5:** approved, protocol pending, **not run** (R).
+- **MG-1101 probe** (P-A / P-B, ≤0.01 USD): not run. It answers only the provider-shape question and is not a 1101 pass. 1101 still needs 1078 and 1079 recorded.
+- **X3 stays ACCEPT WITH AMENDMENT** until the probe receipt or a dated official contract quote exists.
+
+#### 9. Finishing the remaining paid funds (owner: "have the steering document discuss how to finish spending the rest of the funds")
+
+**Money** (R, lead, about 13:45-14:15): about 530 USD was left across keys 3-5; the keys expire Sat 12-12 23:59. The owner's plan (§1.3) splits it by lane:
+
+| Lane | Key / build | Cap and size | Kind | Status |
+|---|---|---|---|---|
+| Frozen ring: RR-1b → T1b L2 seg1-3 → T1b L3-L6 → P3 (RR-6+, seeds 33-36) | key 3, then key 5 after O and P5 (key 4 fenced) | RR ≤150 supplement; P3 60; T1b 120 study cap | Exploratory, never pooled | RR-1b sending |
+| O → P5 → P2 (O extension, ~50 new-brief pairs) | key 5, v2 | O 305 (incl. P5 +5); P2 60 | O and P2 exploratory; P5 cost/API only | O at about pair 17 of 40 at 14:00; P2 from ~16:30 |
+| P1 MIDI production | key 4, v2 + p1-stream patch | ~195, ~280 songs, ends at cap or size | **Not evidence**; for the owner's Ableton use | First send ≈ 18:30 after research's GO |
+
+**Research's boundary** (b102 items 10-11; adopted):
+- P1 is never evidence. P2 and P3 are exploratory, labelled "added after the line started", and never pooled.
+- F0b-4 may use the P lines' cost and process fields only as a labelled scale reference from a pre-fixed field list. They never tune the design, and their brief pools stay disjoint from the 400 pool and join L-10's overlap audit.
+- Leftover money stays unspent without the owner's words.
+
+**Value and residual (I):**
+- P1 serves the product goal (usable songs for real DAW work, the original MIDI budget purpose).
+- P2 and P3 narrow exploratory intervals.
+- After these lines, the expected unspent money is small. Its exact amount depends on actual per-song cost (U); research's warning is that the P3 tail may end "not run (funds)" now that key 4 is all P1's (§89).
+- Unspent money alone is not a reason to add a line. **Anything further needs the owner's words and a protocol fixed before the first send.**
+
+#### 10. Owner decisions still open
+
+Recommendation first. None of these reopens a settled decision; execution continues safely without them unless noted.
+
+| # | Decision | Why still open | Recommendation | Can work continue without it? |
+|---|---|---|---|---|
+| 1 | **Study direction and floor now (X13)** | R9 and research show the floor must be fixed before pricing (b101 M10) | A: approve offline conditional GEN/P+ feasibility with the §5 principles; floor **n_G ≥ 100** chosen now, 120+ preferred; 60-90 only by a later explicit coarse-precision choice. B: floor 60 now. C: retain the money, $0 design only | Yes. F0a continues; F0b-4 pricing would lack its pass rule |
+| 2 | Documentation | Not yet answered | A: under 40, research 19, the nine-file manual, honest categories, protected-reader exception, no gate dependency, zero-deletion pilot | Yes |
+| 3 | Ledger | Not yet answered | C in principle: separate MG and RP ledgers, a read-only native validator after the Round 8 merge, eight skills | Yes |
+| 4 | MG-1135 | Not yet answered | A: bounded offline parity of the selected handlers once GEN is fixed; needed only for "MCP" wording | Yes |
+| 5 | Publication and activation later | Not yet answered | A: finish the RC1 internal first draft and review; registration, a dated 400 cap, keys and publication only after F0, MG-1096 and design review | Yes |
+| 6 | **X06-labelled ids in G-R8-1** (1086, 1087, 1108) | Their ledger start labels say X06; the 12-10 gating amendment does not name them | Hold their records until X06 (merge their code); record 33 | Yes (recommended default) |
+| 7 | **Key-switch rule per lane** | CLAUDE.md says 3→4→5; the fences need "each lane uses only its own keys; stop at the last own key" | Amend CLAUDE.md in the lead session with the owner's words | Lanes stop at refusal until then (safe) |
+| 8 | **Allocation of the new work** | No advisor can allocate | Allocate GEN adapter, FS-D, NE5' and NE6' in the amendment window. Of the residuals: the album-stage contract and the DAW sandbox + writer receipt as N, native repair post-study; DAW routing and audition, the conflict matrix and cache/batch accounting deferred | Yes; no implementation starts without allocation |
+
+Settled and not re-asked: everything in §1.3, plus O4/O8, the O start, the T1b split, amendment 002, the E44 rerun (now its own class D final row, §87), eight skills, no compact pilot, no new folder.
+
+#### 11. Direct answers to R9's five questions
+
+**Q1. Coverage.**
+- Yes: the 281 entries reconcile (§2) with one disposition each.
+- The engineering residuals: 6 missing (N or D), 4 partial (ACs), the validator deferred.
+- The research residuals: R19-10, RP-194, R-02, the pool audit.
+- Ledger: 1136 records on the candidate; 0 historical records differ from main.
+- No new ids without the owner (§10.8).
+- Closure: the joint index file before R12.
+
+**Q2. Engineering.**
+- All four contracts are accepted: ~20 slices, FS-D inside the window loop, NE6' after 1079 FR-002.
+- The five ACs are worded (§3).
+- The first three gates are G-R8-1 (33 records + ledger move + EBR exclude chore + anchor fix), G-R8-2 (1022/1026/1027/1129) and G-R8-3 (a5a7's closed ids). None has run yet; two G-R8-1 defects are known (§6).
+- The latest main rule is merged (0 conflicts).
+- Quiet windows: gates pause; lanes have no automatic marker (§7 R11).
+
+**Q3. Study.**
+- B1 and B2 are open, each with a plan, closure evidence and blocked gates (§4).
+- The 48 rows are dispositioned with independent reviewers.
+- The U = 1.6667 → 80 correction is recorded (§1.4).
+- No registration or spend.
+
+**Q4. Feasibility and owner.**
+- P5's authority is §82. No P5 or MG-1101 receipt exists yet.
+- F0 is at 0 PASS, 9 FAIL, 3 BLOCKED-UNKNOWN (12 sub-checks).
+- No viable U ≤ 1,500,000 is shown.
+- The floor is proposed for decision now (§10.1). The principles are fixed now and the values after F0 (§5).
+
+**Q5. Closeout and direction.**
+- Receipt 1 is stale: rows are owed for E44-r2, P5, P1-P3 and key 4.
+- Receipt 2: the blockers and majors are fixed; M-28/M-29 are open; 20 placeholders wait for T6; REV-17 waits for T6.
+- Receipts 3 and 4 are open.
+- E44-r2: rc 124 at 900 s, class D final in its own row (§87).
+- MG-1096 comes before any study pilot (§6).
+- The album, AI, DAW, renderer, platform, docs and ledger scope is kept (§2).
+
+**R11 must review before sign-off:**
+- the B1/B2 plans and B2 proof;
+- the 48 red-team verdicts;
+- the guards with d*;
+- writer isolation;
+- the G-R8-1 waiver mechanism;
+- the key-switch-per-lane rule;
+- the residual dispositions;
+- the owner packet §10.
+
+#### 12. Final PM challenge (the owner's eight perspectives)
+
+| Perspective | Finding |
+|---|---|
+| Principal architect | One system. One fullsong route (1127) with FS-D as a step; one money journal (1079/PB-36) used by 1127 and NE6'; one record-schema owner (1134) that the adapter writes and NE5' reads. Any second estimator, journal or route is rejected. NE5' stays independent of mg_core |
+| Senior C++ engineer | The non-atomic reservation (R1) and silent append drop (R2) are real defects in the paid path today. Both are fixed in 1079 before any new paid driver |
+| Research methods | B1 and B2 are genuine blockers. Q9 fairness to GEN's handler output is unproven (b102 item 12). A useful GEN path may not fit U ≤ 1.50 |
+| Verification engineer | Owed: mg_order and `extend --check-manifest` on the merged ledger; a two-process reservation test; a 429-vs-refusal key-switch test; a lane-fence test; open-task counts at every G-R8-2/3 tip |
+| Build and release engineer | G-R8-1 fails today on EBR and line drift (§6). The key-4 patch build is labelled and never runs from a worktree. `CMAKE_SUPPRESS_REGENERATION`: reconfigure after merges with CMake changes |
+| Configuration manager | 5 unpushed taskpaths commits; the famd 3-file tsv conflict; integ-next pending-ledger writes stop at the merge; branches are deleted only after ancestry is verified |
+| Documentation architect | Docs stay downstream (B5), except the next-gate-checklist forward edit and the waiver wording, which establish engineering contracts now |
+| Red team | Unnecessary work to cut: a 9-folder 1083 slice tree under one id; GEN before 1127 and F0a decisions; MG-1135 before GEN; cache/batch accounting before the design. The largest underestimated risk is concurrency in money accounting, now three lanes deep |
+
+#### 13. Requests for ChatGPT's R11 (final independent review)
+
+1. **Accept or object to:**
+   - the §2 reconciliation totals and residual dispositions;
+   - the four contracts and five ACs (§3);
+   - the corrected batch membership (§6).
+2. **B1 and B2:** confirm the closure evidence and gate blocks are sufficient, or name what is missing. **Do not mark either closed.**
+3. **Review:**
+   - the parallel-lane controls (§7), especially R1 and R3;
+   - the G-R8-1 waiver mechanism and anchor fix.
+4. **Review:**
+   - the remaining-funds plan and its exploratory/evidence boundary (§9);
+   - the owner packet (§10), including the floor-now recommendation.
+5. **List the explicit blockers left for R12 and 13.9**, without reopening the settled decisions in §1.3.
+
+Append-only, under "13.R11 ChatGPT — final independent review". 13.R12 (Claude) closes; 13.9 is the agreed direction for the owner's confirmation.
