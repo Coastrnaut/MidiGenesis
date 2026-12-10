@@ -39,10 +39,11 @@ drivers that compared them with mg_ledger now compare mg_ledger with recorded fi
 `specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b/parity.md`). `scripts/` now holds only this README and
 the experiments folder.
 
-The owner's DAW and Hyper-V tools moved out of `scripts/` on 2026-12-05 (owner request, MG-869) to
-`docs/lab/engineering/owner-tools/`: the Ableton Live Remote Script (`daw/ableton/MidiGenesisCheck/`, Live runs Python),
-the REAPER import script (`daw/reaper_import_check.lua`) and `hyperv-clean-vm.ps1` (owner-only clean-VM check; Hyper-V
-has no portable interface). `cmake/owner/*.cmake` stages the DAW scripts from there.
+The owner's DAW and Hyper-V tools moved out of `scripts/` on 2026-12-05 (owner request, MG-869). The DAW host scripts
+live in `tools/daw/` (MG-1020, Round 8): the Ableton Live Remote Script (`ableton/MidiGenesisCheck/`, Live runs Python)
+and the REAPER import script (`reaper_import_check.lua`); `cmake/owner/*.cmake` stages them from there.
+`hyperv-clean-vm.ps1` (owner-only clean-VM check; Hyper-V has no portable interface) stays in
+`docs/lab/engineering/owner-tools/`.
 
 Do not add a new Python or PowerShell tool here: write a `mg_repo_check` subcommand, a `mg_ledger` command or a
 `cmake -P` script instead.

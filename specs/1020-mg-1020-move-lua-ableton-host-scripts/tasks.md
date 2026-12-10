@@ -9,28 +9,28 @@ description: "Task list for MG-1020 DAW host scripts to tools/daw; installed tre
 
 ## Phase 1: Setup
 
-- [ ] T001 `git mv docs/lab/engineering/owner-tools/daw/reaper_import_check.lua tools/daw/reaper_import_check.lua` and `git mv docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py tools/daw/ableton/MidiGenesisCheck/__init__.py` (bytes unchanged)
+- [X] T001 `git mv docs/lab/engineering/owner-tools/daw/reaper_import_check.lua tools/daw/reaper_import_check.lua` and `git mv docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py tools/daw/ableton/MidiGenesisCheck/__init__.py` (bytes unchanged)
 
 ## Phase 2: User Story 1 - owner runs the DAW checks from tools/daw (P1)
 
-- [ ] T002 [US1] cmake/owner/reaper_import.cmake: header comment, script path, dry-run message name `tools/daw/reaper_import_check.lua`
-- [ ] T003 [P] [US1] cmake/owner/ableton_import.cmake: header comment and stage copy from `tools/daw/ableton/MidiGenesisCheck/__init__.py`
-- [ ] T004 [P] [US1] tools/repo_check/checks/no_python_tooling.cpp: allow-list entry `tools/daw/ableton/` (same reason "Ableton Live Remote Script (Live runs Python)") replaces the old folder entry; self-test path `tools/daw/ableton/x/__init__.py`
-- [ ] T005 [P] [US1] tools/repo_check/checks/daw_reports.cpp comment and scripts/README.md paths
+- [X] T002 [US1] cmake/owner/reaper_import.cmake: header comment, script path, dry-run message name `tools/daw/reaper_import_check.lua`
+- [X] T003 [P] [US1] cmake/owner/ableton_import.cmake: header comment and stage copy from `tools/daw/ableton/MidiGenesisCheck/__init__.py`
+- [X] T004 [P] [US1] tools/repo_check/checks/no_python_tooling.cpp: allow-list entry `tools/daw/ableton/` (same reason "Ableton Live Remote Script (Live runs Python)") replaces the old folder entry; self-test path `tools/daw/ableton/x/__init__.py`
+- [X] T005 [P] [US1] tools/repo_check/checks/daw_reports.cpp comment and scripts/README.md paths
 
 ## Phase 3: User Story 2 - installed tree without a checkout (P1)
 
-- [ ] T006 [US2] tests/r8/install/install_tree.cmake: SC-001 digests of the two moved scripts (LF-folded; lua b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a, py 2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb); `cmake --install <BUILD> --prefix "<WORK>/mg install é"` (failure: exit code and log end, stop); manifest `<WORK>/installed-manifest.txt` lines `<relative path>\t<size>\t<sha256>` sorted; build-tree `generate --preset techno --seed 7`; installed generate and `midi-export` from `<WORK>/elsewhere` with PATH = OS folders only; SMF byte equality
-- [ ] T007 [US2] Register `cli.r8_install_tree_offline` in tests/cli/CMakeLists.txt (TIMEOUT 900, pass line per contracts/install-tree-test.md)
+- [X] T006 [US2] tests/r8/install/install_tree.cmake: SC-001 digests of the two moved scripts (LF-folded; lua b712500c012c739a89973c453a503ca010c6c9f5b255bcaeef93fe3b7922264a, py 2eec7c9325b51b1b0ce98ecd73e9c1e69bb17f5c8442d0f94c790998027bbddb); `cmake --install <BUILD> --prefix "<WORK>/mg install é"` (failure: exit code and log end, stop); manifest `<WORK>/installed-manifest.txt` lines `<relative path>\t<size>\t<sha256>` sorted; build-tree `generate --preset techno --seed 7`; installed generate and `midi-export` from `<WORK>/elsewhere` with PATH = OS folders only; SMF byte equality
+- [X] T007 [US2] Register `cli.r8_install_tree_offline` in tests/cli/CMakeLists.txt (TIMEOUT 900, pass line per contracts/install-tree-test.md)
 
 ## Phase 4: User Story 3 - docs dependencies caught (P2)
 
-- [ ] T008 [US3] In install_tree.cmake: docs-absence rule ("exit 0 and neither stdout nor stderr contains `docs/` or `docs\`") applied to generate and midi-export; planted run `midigenesis validate docs/planted.mid` from `<WORK>/elsewhere` must be flagged
+- [X] T008 [US3] In install_tree.cmake: docs-absence rule ("exit 0 and neither stdout nor stderr contains `docs/` or `docs\`") applied to generate and midi-export; planted run `midigenesis validate docs/planted.mid` from `<WORK>/elsewhere` must be flagged
 
 ## Phase 5: Polish
 
 - [ ] T009 Build and run cli.r8_install_tree_offline, the owner-tools repo_check test, the no-Python-tooling test and `^(governance|docs)\.`; record results here
-- [ ] T010 git grep: no code, cmake or test file names the old script paths (history files excluded)
+- [X] T010 git grep: no code, cmake or test file names the old script paths (history files excluded)
 
 ## Dependencies
 
