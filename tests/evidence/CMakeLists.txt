@@ -159,18 +159,38 @@ endif()
 
 # MG-951/952: `mg_evidence run --entry` against run_experiment.py (the oracle) on planted roots: every Context route,
 # the planted fixture entries, preflight and result faults, the prereg form; byte-equal run folders (tests/r6/r7).
+# MG-1083c2 (Round 8): evidence.r7_run_entry, evidence.r7_run_rendering and research.r7_runner_context
+# (tests/r6/experiments.cmake) converted from tests/r6/r7/run_entry_check.py, run_rendering_check.py and
+# test_runner_context.py to the C++ program r7_run_harness (same names, labels, timeouts, RUN_SERIAL, environment,
+# fixture and pass/fail lines; assertion maps in specs/1083c2-mg-1083c2-run-entry-family-d-tests-converted/evidence/).
+# The oracle export stays the old side; the planted analyses (run_routes_analysis.py, the stand-in texts) stay Python.
+if(Python3_EXECUTABLE)
+    mg_r7_converted_test(
+        NAME evidence.r7_run_*
+        PROGRAM r7_run_harness RUNNER mg_core_tests
+        SOURCES "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_harness.cpp"
+        SUBJECT_HEADERS
+        SUBJECT_LIBS
+        ALLOW_INCLUDES
+        ALLOW_LINKS
+        FIXTURES "${PROJECT_SOURCE_DIR}/tests/r6/runner/fixtures" "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_routes_analysis.py"
+        OLD_HARNESS tests/r6/r7/run_entry_check.py
+        SUBPROCESS_SCRIPTS scripts/experiments/freeze.py scripts/experiments/run_experiment.py)
+endif()
 if(Python3_EXECUTABLE AND TARGET midigenesis_ws AND TARGET midigenesis_ws_mcp AND TARGET midigenesis_studio_core
    AND TARGET midigenesis)
     add_test(NAME evidence.r7_run_entry
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_entry_check.py"
+             COMMAND mg_core_tests r7_run_harness --case run_entry
                      --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
-                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>")
+                     --standin "$<TARGET_FILE:mg_evidence_standin_cli>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
     set_tests_properties(evidence.r7_run_entry PROPERTIES LABELS evidence TIMEOUT 1800 RUN_SERIAL TRUE
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          FIXTURES_REQUIRED r7_oracle_runner PASS_REGULAR_EXPRESSION "r7_run_entry: OK")
     add_test(NAME evidence.r7_run_rendering
-             COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/tests/r6/r7/run_rendering_check.py"
-                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+             COMMAND mg_core_tests r7_run_harness --case run_rendering
+                     --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                     --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
     set_tests_properties(evidence.r7_run_rendering PROPERTIES LABELS evidence TIMEOUT 1800 FIXTURES_REQUIRED r7_oracle_runner
                          ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MG_R7_ORACLE_RUNNER=${MG_R7_ORACLE_RUNNER}"
                          PASS_REGULAR_EXPRESSION "r7_run_rendering: OK"

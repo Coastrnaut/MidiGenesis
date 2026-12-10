@@ -6,9 +6,11 @@
 - Alternatives: a second copy in run_harness.cpp (rejected, duplication); calling plant.py (rejected, Python harness).
 
 ## R2 Volatile setup lines
-- Decision: parse each setup/song.read line, set the hash field to "volatile", re-serialize canonically (sorted keys).
-- Rationale: the transform is applied to both sides; Python's sorted-key dumps has the same normalizing strength.
-- Alternatives: byte-exact Python dumps (unneeded: never compared with a third form).
+- Decision: parse each setup/song.read line, set the hash field to "volatile", re-serialize as json.dumps(rec,
+  sort_keys=True) writes it (spaced separators, ensure_ascii; shared helper mgh::pytext::pyDumps).
+- Rationale: the route-kind checks (RE-006) search the normalized text for `"kind": "setup"`, so the spacing is part of
+  the contract (first implement run: a compact re-serialization lost that substring, RE-006 failed once).
+- Alternatives: compact canonical form (rejected by that run).
 
 ## R3 Row O5 oracle
 - Decision: one `python -I -c` call importing the repository's run_experiment.py, printing wording_problems for every

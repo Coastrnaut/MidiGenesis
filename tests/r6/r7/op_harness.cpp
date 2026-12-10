@@ -19,6 +19,8 @@
 // `r7_op_<case>: FAILED (<n> problem(s))`.
 #include "files.h"
 #include "json_canon.h"
+#include "plant_root.h"
+#include "py_text.h"
 #include "subprocess.h"
 
 #include "mg_test_main.h"
@@ -42,6 +44,14 @@ namespace fs = std::filesystem;
 using mgh::JsonValue;
 
 namespace {
+
+using mgh::pytext::absoluteHits;
+using mgh::pytext::crlfToLf;
+using mgh::pytext::pyDumps;
+using mgh::pytext::pyString;
+using mgh::pytext::readText;
+using mgh::pytext::splitLines;
+using mgh::pytext::writeText;
 
 struct Exit {
     int code;
@@ -72,46 +82,6 @@ fs::path resolved(const std::string& s) {
     return p.make_preferred();
 }
 
-std::string crlfToLf(const std::string& s) {
-    std::string out;
-    out.reserve(s.size());
-    for (std::size_t i = 0; i < s.size(); ++i) {
-        if (s[i] == '\r' && i + 1 < s.size() && s[i + 1] == '\n') continue;
-        out += s[i];
-    }
-    return out;
-}
-
-// Python's Path.read_text / write_text (text mode: universal newlines in, os.linesep out).
-std::string readText(const fs::path& p) { return crlfToLf(mgh::readBytes(p)); }
-void writeText(const fs::path& p, const std::string& s) {
-#ifdef _WIN32
-    std::string out;
-    out.reserve(s.size() + 64);
-    for (char c : s) {
-        if (c == '\n') out += '\r';
-        out += c;
-    }
-    mgh::writeBytes(p, out);
-#else
-    mgh::writeBytes(p, s);
-#endif
-}
-
-std::vector<std::string> splitLines(const std::string& s) {  // str.splitlines for \n and \r\n
-    std::vector<std::string> out;
-    std::size_t start = 0;
-    while (start < s.size()) {
-        std::size_t nl = s.find('\n', start);
-        std::string line = s.substr(start, nl == std::string::npos ? std::string::npos : nl - start);
-        if (!line.empty() && line.back() == '\r') line.pop_back();
-        out.push_back(line);
-        if (nl == std::string::npos) break;
-        start = nl + 1;
-    }
-    return out;
-}
-
 std::string join(const std::vector<std::string>& v, const std::string& sep) {
     std::string out;
     for (std::size_t i = 0; i < v.size(); ++i) out += (i ? sep : "") + v[i];
@@ -132,76 +102,6 @@ std::string replaceAll(std::string s, const std::string& from, const std::string
     return s;
 }
 
-// json.dumps(doc, sort_keys=True, separators=(",", ":")) with ensure_ascii (non-ASCII as \uXXXX, surrogate pairs).
-void pyString(std::string& out, const std::string& s) {
-    static const char* hex = "0123456789abcdef";
-    auto u = [&](unsigned v) {
-        out += "\\u";
-        for (int sh = 12; sh >= 0; sh -= 4) out += hex[(v >> sh) & 0xf];
-    };
-    out += '"';
-    for (std::size_t i = 0; i < s.size();) {
-        const auto c = static_cast<unsigned char>(s[i]);
-        if (c < 0x80) {
-            switch (c) {
-                case '"': out += "\\\""; break;
-                case '\\': out += "\\\\"; break;
-                case '\n': out += "\\n"; break;
-                case '\r': out += "\\r"; break;
-                case '\t': out += "\\t"; break;
-                case '\b': out += "\\b"; break;
-                case '\f': out += "\\f"; break;
-                default:
-                    if (c < 0x20) u(c);
-                    else out += static_cast<char>(c);
-            }
-            ++i;
-            continue;
-        }
-        unsigned cp = 0;
-        int n = c >= 0xf0 ? 3 : c >= 0xe0 ? 2 : 1;
-        cp = c & (n == 3 ? 0x07 : n == 2 ? 0x0f : 0x1f);
-        for (int k = 1; k <= n && i + k < s.size(); ++k) cp = (cp << 6) | (static_cast<unsigned char>(s[i + k]) & 0x3f);
-        i += static_cast<std::size_t>(n) + 1;
-        if (cp >= 0x10000) {
-            cp -= 0x10000;
-            u(0xd800 + (cp >> 10));
-            u(0xdc00 + (cp & 0x3ff));
-        } else {
-            u(cp);
-        }
-    }
-    out += '"';
-}
-void pyDumps(std::string& out, const JsonValue& v) {
-    switch (v.kind) {
-        case JsonValue::Kind::Null: out += "null"; break;
-        case JsonValue::Kind::Bool: out += v.boolean ? "true" : "false"; break;
-        case JsonValue::Kind::Number: out += v.text; break;
-        case JsonValue::Kind::String: pyString(out, v.text); break;
-        case JsonValue::Kind::Array:
-            out += '[';
-            for (std::size_t i = 0; i < v.items.size(); ++i) {
-                if (i) out += ',';
-                pyDumps(out, v.items[i]);
-            }
-            out += ']';
-            break;
-        case JsonValue::Kind::Object: {
-            out += '{';
-            bool first = true;
-            for (const auto& [k, m] : v.members) {
-                if (!first) out += ',';
-                first = false;
-                pyString(out, k);
-                out += ':';
-                pyDumps(out, m);
-            }
-            out += '}';
-            break;
-        }
-    }
-}
 std::string canon(const JsonValue& v) {
     std::string s;
     pyDumps(s, v);
@@ -346,85 +246,19 @@ Both both(const std::function<Steps(const std::string&)>& steps, const fs::path&
 
 // ---------------------------------------------------------------------------------------------- planted root
 // tests/r6/runner/plant.py Planted() with no options (no binaries, no evidence record, no git), as `--write-root`
-// writes it: the fixture registry with its Index hashes, the claim-table rules, the validated methods, the fixture
-// analyses with _common.py, the fixture manifest, song.json, then freeze.py --write.
-const char* const kValidated =
-    "{\n  \"methods\": {\n    \"percentile_bootstrap_ci\": {\n      \"evidence\": \"planted\",\n      \"status\": "
-    "\"validated\"\n    },\n    \"sign_test\": {\n      \"evidence\": \"planted\",\n      \"status\": \"validated\"\n"
-    "    },\n    \"wilcoxon_signed_rank_exact\": {\n      \"evidence\": \"planted\",\n      \"status\": "
-    "\"validated\"\n    }\n  },\n  \"schema\": \"midigenesis.r6.validated_methods.v1\"\n}\n";
-
-// freeze.entry_texts: the text from `## Exx` up to the next `## ` line, trailing newlines stripped.
-std::map<std::string, std::string> entryTexts(const std::string& text) {
-    std::vector<std::string> lines;
-    std::size_t start = 0;
-    while (true) {
-        const std::size_t nl = text.find('\n', start);
-        lines.push_back(text.substr(start, nl == std::string::npos ? std::string::npos : nl - start));
-        if (nl == std::string::npos) break;
-        start = nl + 1;
-    }
-    std::map<std::string, std::string> out;
-    for (std::size_t i = 0; i < lines.size(); ++i) {
-        const std::string& l = lines[i];
-        if (l.rfind("## E", 0) != 0) continue;
-        std::size_t e = 4;
-        while (e < l.size() && std::isdigit(static_cast<unsigned char>(l[e]))) ++e;
-        if (e == 4 || l.find_first_not_of(" \t\r", e) != std::string::npos) continue;
-        std::size_t j = i + 1;
-        while (j < lines.size() && lines[j].rfind("## ", 0) != 0) ++j;
-        std::string body;
-        for (std::size_t k = i; k < j; ++k) body += (k > i ? "\n" : "") + lines[k];
-        while (!body.empty() && body.back() == '\n') body.pop_back();
-        out[l.substr(3, e - 3)] = body;
-    }
-    return out;
-}
-
-fs::path freshTemp(const std::string& prefix) {
-    std::random_device rd;
-    std::mt19937_64 gen((static_cast<unsigned long long>(rd()) << 32) ^ rd());
-    for (int i = 0; i < 100; ++i) {
-        char buf[32];
-        std::snprintf(buf, sizeof buf, "%08llx", static_cast<unsigned long long>(gen() & 0xffffffffULL));
-        const fs::path p = fs::temp_directory_path() / (prefix + buf);
-        std::error_code ec;
-        if (fs::create_directory(p, ec)) return p;
-    }
-    throw std::runtime_error("cannot create a temporary folder");
-}
-
+// writes it, through the shared port tests/harness/plant_root.h (MG-1083c2): the fixture registry with its Index
+// hashes, the claim-table rules, the validated methods, the fixture analyses with _common.py, the fixture manifest,
+// song.json, then freeze.py --write.
 void plantRoot(const Args& a, const fs::path& dest) {
-    const fs::path tmp = freshTemp("mg666-");
-    const fs::path r = tmp / "root";
-    const fs::path fix = a.repo / "tests" / "r6" / "runner" / "fixtures";
-    std::string text = crlfToLf(mgh::readBytes(fix / "entries.md"));
-    for (const auto& [eid, body] : entryTexts(text)) text = replaceAll(text, "{" + eid + "}", mgh::sha256Hex(body));
-    mgh::writeBytes(r / "docs/lab/round6/experiments-r6.md", text);
-    copyFile(a.repo / "docs/lab/engineering/rounds/round6/claim-table-rules.md",
-             r / "docs/lab/engineering/rounds/round6/claim-table-rules.md");
-    mgh::writeBytes(r / "scripts/experiments/validated_methods.json", kValidated);
-    for (const auto& e : fs::directory_iterator(fix / "analyses")) {
-        const std::string name = e.path().filename().string();
-        if (name.size() < 4 || name[0] != 'e' || e.path().extension() != ".py") continue;
-        const fs::path d = r / "scripts/experiments" / e.path().stem();
-        copyFile(e.path(), d / "analysis.py");
-        copyFile(fix / "analyses/_common.py", d / "_common.py");
+    mgh::plant::Env env;
+    env.repo = a.repo;
+    env.python = a.python;
+    try {
+        const mgh::plant::Planted pl(env, mgh::plant::PlantOpts{});
+        copyTree(pl.root, dest);
+    } catch (const std::exception& e) {
+        throw Exit{1, std::string("OP-030 planting the runner root failed: ") + e.what()};
     }
-    copyFile(a.repo / "tests/fixtures/r6/manifest.json", r / "tests/fixtures/r6/manifest.json");
-    copyFile(a.repo / "tests/fixtures/mgl/valid/reference_plan.json", r / "song.json");
-    mgh::RunSpec s;
-    s.program = ps(a.python);
-    s.args = {"-I", ps(a.repo / "scripts/experiments/freeze.py"), "--write", "--root", ps(r)};
-    s.workingDir = ps(tmp);
-    s.timeoutSeconds = 600.0;
-    const mgh::RunResult fr = mgh::run(s);
-    if (fr.exitCode != 0) {
-        removeTree(tmp);
-        throw Exit{1, "OP-030 planting the runner root failed: " + fr.out + fr.err};
-    }
-    copyTree(r, dest);
-    removeTree(tmp);
 }
 
 struct Root {
@@ -544,48 +378,6 @@ void casePlan(const Args& a) {
     planted("OP-003", "a changed document",
             !sameOutputs("planted", Out{0, "{\"a\": 1}\n", ""}, Out{0, "{\"a\": 2}\n", ""}).empty());
     planted("OP-004", "a changed exit code", !sameOutputs("planted", Out{2, "", ""}, Out{7, "", ""}).empty());
-}
-
-// op_check.py ABSOLUTE: rb'(?<![A-Za-z0-9])[A-Za-z]:[\\/]|(?:^|[\s"\'=(\[,])(?:/|\\\\)[A-Za-z0-9._~$-]' (re.M),
-// leftmost non-overlapping matches.
-std::vector<std::string> absoluteHits(const std::string& d) {
-    auto alpha = [](char c) { return std::isalpha(static_cast<unsigned char>(c)) != 0; };
-    auto alnum = [](char c) { return std::isalnum(static_cast<unsigned char>(c)) != 0; };
-    auto tailOk = [](char c) {
-        return std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '_' || c == '~' || c == '$' || c == '-';
-    };
-    auto rooted = [&](std::size_t i) -> std::size_t {  // length of (?:/|\\\\)[A-Za-z0-9._~$-] at i, or 0
-        if (i < d.size() && d[i] == '/' && i + 1 < d.size() && tailOk(d[i + 1])) return 2;
-        if (i + 1 < d.size() && d[i] == '\\' && d[i + 1] == '\\' && i + 2 < d.size() && tailOk(d[i + 2])) return 3;
-        return 0;
-    };
-    static const std::string pre = std::string(" \t\n\r\f\v") + "\"'=([,";
-    std::vector<std::string> hits;
-    std::size_t i = 0;
-    while (i < d.size()) {
-        if (alpha(d[i]) && i + 2 < d.size() && d[i + 1] == ':' && (d[i + 2] == '\\' || d[i + 2] == '/') &&
-            (i == 0 || !alnum(d[i - 1]))) {
-            hits.push_back(d.substr(i, 3));
-            i += 3;
-            continue;
-        }
-        if (i == 0 || d[i - 1] == '\n') {
-            if (const std::size_t len = rooted(i)) {
-                hits.push_back(d.substr(i, len));
-                i += len;
-                continue;
-            }
-        }
-        if (pre.find(d[i]) != std::string::npos) {
-            if (const std::size_t len = rooted(i + 1)) {
-                hits.push_back(d.substr(i, len + 1));
-                i += len + 1;
-                continue;
-            }
-        }
-        ++i;
-    }
-    return hits;
 }
 
 void caseTranscript(const Args& a) {

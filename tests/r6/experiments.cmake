@@ -1569,9 +1569,10 @@ if(TARGET mg_evidence AND TARGET midigenesis_ws)
                          "r7_recording_step: OK" TIMEOUT 1800 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     # MG-951: the analysis step's ForwardingContext against Context (attributes, exception types, analysis_error)
     if(TARGET midigenesis_studio_core)
-        add_test(NAME research.r7_runner_context COMMAND ${Python3_EXECUTABLE} -I
-                 "${CMAKE_CURRENT_SOURCE_DIR}/r6/r7/test_runner_context.py" --mg-evidence "$<TARGET_FILE:mg_evidence>"
-                 --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>")
+        # MG-1083c2 (Round 8): converted to the C++ program r7_run_harness (tests/evidence/CMakeLists.txt)
+        add_test(NAME research.r7_runner_context COMMAND mg_core_tests r7_run_harness --case runner_context
+                 --mg-evidence "$<TARGET_FILE:mg_evidence>" --dev-bin "$<TARGET_FILE_DIR:midigenesis_studio_core>"
+                 --repo "${PROJECT_SOURCE_DIR}" --python "${Python3_EXECUTABLE}" --git "${GIT_EXECUTABLE}")
         set_tests_properties(research.r7_runner_context PROPERTIES LABELS research PASS_REGULAR_EXPRESSION
                              "r7_runner_context: OK" FAIL_REGULAR_EXPRESSION "r7_runner_context: FAILED" TIMEOUT 1800
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
