@@ -43,7 +43,7 @@
   forms, which do not overlap in a way that changes the reported text: `passw` vs `private`).
 - Order of checks kept: size, drive, UNC, home/users/file URL, `sk-` key, credential word.
 
-## R9 Schema-bound defaults taken at implement (converge T022, reversible lead defaults)
+## R7 Schema-bound defaults taken at implement (converge T022, reversible lead defaults)
 
 - **Nested plain groups.** FR-007 refuses a group repeated by `*`, `+` or `{n,}` when every top-level atom of its content
   carries a quantifier. The scan also counts a plain (unquantified) group as quantified when its own content has an
