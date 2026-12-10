@@ -22,6 +22,7 @@
         "action:actionNew",
         "action:actionOpen",
         "action:actionSave",
+        "action:actionImportMidi",
         "action:actionExportBundle",
         "action:actionExportProductionMidi",
         "action:actionExportAssistant",
@@ -192,6 +193,18 @@
       "shortcut_native": "Ctrl+S",
       "checkable": false,
       "status_tip": "",
+      "shows_dock": ""
+    },
+    {
+      "id": "action:actionImportMidi",
+      "menu": "menu:File",
+      "text": "Import MIDI...",
+      "objectName": "actionImportMidi",
+      "mnemonic": "P",
+      "shortcut": "",
+      "shortcut_native": "",
+      "checkable": false,
+      "status_tip": "Read a standard MIDI file into the song; Undo brings the current song back",
       "shows_dock": ""
     },
     {
@@ -2003,6 +2016,21 @@
       "controls": []
     },
     {
+      "id": "dialog:QFileDialog:Import MIDI",
+      "kind": "live",
+      "class": "QFileDialog",
+      "title": "Import MIDI",
+      "modal": true,
+      "entries": [
+        "action:actionImportMidi",
+        "function:MainWindow::importMidiFileCommand"
+      ],
+      "files": [
+        "src/gui/mainwindow.cpp"
+      ],
+      "controls": []
+    },
+    {
       "id": "dialog:QFileDialog:Load key file",
       "kind": "source-scan",
       "class": "QFileDialog",
@@ -2170,6 +2198,7 @@
         "function:MainWindow::MainWindow",
         "function:MainWindow::askCloseAfterFailedSave",
         "function:MainWindow::exportBundleTo",
+        "function:MainWindow::importMidiFile",
         "function:MainWindow::newSongCommand",
         "function:TrackManagerPanel::confirmRemoval"
       ],
@@ -6206,6 +6235,7 @@
   "gaps": {
     "docks_without_menu_action": [],
     "actions_without_shortcut": [
+      "action:actionImportMidi",
       "action:actionExportBundle",
       "action:actionExportProductionMidi",
       "action:actionExportAssistant",
@@ -6353,9 +6383,9 @@
   },
   "counts": {
     "menus": 9,
-    "actions": 79,
+    "actions": 80,
     "docks": 16,
     "controls": 227,
-    "dialogs": 57
+    "dialogs": 58
   }
 }

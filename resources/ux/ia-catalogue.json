@@ -3346,6 +3346,39 @@
    "reachable_today": true
   },
   {
+   "id": "action:actionImportMidi",
+   "kind": "action",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import MIDI",
+   "purpose": "Read a standard MIDI file into the song as one undoable change.",
+   "users": [
+    "composer",
+    "producer",
+    "new_user"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import MIDI...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [
+    "File > Import MIDI...",
+    "Create > Develop an idea > Import MIDI idea"
+   ],
+   "keys": "Alt+F, P",
+   "help": "Bring a MIDI idea in; Undo brings the current song back.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
    "id": "action:actionImportArchive",
    "kind": "action",
    "shells": [
@@ -5406,6 +5439,35 @@
    "routes": [],
    "keys": "Alt+F, R",
    "help": "Pick the backup folder to restore from.",
+   "moved_by": "MG-586",
+   "covers": [],
+   "reachable_today": true
+  },
+  {
+   "id": "dialog:QFileDialog:Import MIDI",
+   "kind": "dialog",
+   "shells": [
+    "studio2",
+    "classic"
+   ],
+   "name": "Import MIDI file",
+   "purpose": "Pick the MIDI file to import.",
+   "users": [
+    "composer",
+    "new_user"
+   ],
+   "frequency": "sometimes",
+   "task": "song",
+   "primary": false,
+   "current": "File > Import MIDI...",
+   "home": {
+    "type": "contextual",
+    "target": "start/open"
+   },
+   "panels_group": null,
+   "routes": [],
+   "keys": "Alt+F, P",
+   "help": "Pick the MIDI file to bring in.",
    "moved_by": "MG-586",
    "covers": [],
    "reachable_today": true

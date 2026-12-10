@@ -1,0 +1,190 @@
+action	actionAbout
+action	actionAiRegenerate
+action	actionAiRevise
+action	actionAiVary
+action	actionAnnouncePosition
+action	actionBackupNamed
+action	actionBackupNow
+action	actionBackupStatus
+action	actionCandidateDecisions
+action	actionCommandPalette
+action	actionCompose
+action	actionComposeWithAi
+action	actionComposerWorkbench
+action	actionConnectAi
+action	actionExportArchive
+action	actionExportAssistant
+action	actionExportBundle
+action	actionExportProductionMidi
+action	actionExtensions
+action	actionFocusEditor
+action	actionFoldBottom
+action	actionFoldLeft
+action	actionFoldRight
+action	actionFollowPlayhead
+action	actionGenerateExtension
+action	actionGuidedTour
+action	actionImportArchive
+action	actionInstrumentBrowser
+action	actionInstrumentPreview
+action	actionKeyboardReference
+action	actionKeyboardShortcuts
+action	actionMakeVariations
+action	actionMergeFromBranch
+action	actionMidiDevices
+action	actionMidiPanic
+action	actionNew
+action	actionNewSong
+action	actionNextBar
+action	actionNextPanel
+action	actionOpen
+action	actionOpenAnalysisWindow
+action	actionOpenEditorWindow
+action	actionPlay
+action	actionPlayExternal
+action	actionPreviousBar
+action	actionPreviousPanel
+action	actionPromoteCandidate
+action	actionQuit
+action	actionRecord
+action	actionRecordArm
+action	actionRedo
+action	actionReducedMotion
+action	actionRegenerate
+action	actionRegisterPlanner
+action	actionResetLayout
+action	actionRestoreBackup
+action	actionRestoreVersion
+action	actionRetrySave
+action	actionReturnToStart
+action	actionSave
+action	actionSaveLayout
+action	actionSaveRecoveryCopy
+action	actionSearchHistory
+action	actionSettings
+action	actionShowChords
+action	actionShowCompare
+action	actionShowComposerSession
+action	actionShowEnergyCurve
+action	actionShowEvaluation
+action	actionShowGenerators
+action	actionShowHarmonyLane
+action	actionShowInspector
+action	actionShowJobs
+action	actionShowLibrary
+action	actionShowMgl
+action	actionShowModels
+action	actionShowMotifLane
+action	actionShowNotifications
+action	actionShowProgressMap
+action	actionShowProviderStudio
+action	actionShowQuality
+action	actionShowReviewCoverage
+action	actionShowRoleCatalog
+action	actionShowRoleConflicts
+action	actionShowRoleFilters
+action	actionShowRoleFindings
+action	actionShowRoleHandoffs
+action	actionShowRoleQueue
+action	actionShowRoleResults
+action	actionShowRoleSettings
+action	actionShowRoleTaskCards
+action	actionShowSectionEdit
+action	actionShowStageHistory
+action	actionShowTrackManager
+action	actionShowTracks
+action	actionShowVariations
+action	actionStartScreen
+action	actionStop
+action	actionStorageCleanup
+action	actionSwitchBranch
+action	actionSwitchStudioPanels
+action	actionTextSize100
+action	actionTextSize125
+action	actionTextSize150
+action	actionTextSize175
+action	actionTextSize200
+action	actionTextSize225
+action	actionTextSizeFollowSystem
+action	actionThemeDark
+action	actionThemeHighContrast
+action	actionThemeLight
+action	actionThemeSystem
+action	actionToggleLevel
+action	actionTrackMixer
+action	actionTranscriptControls
+action	actionTransportLoop
+action	actionUndo
+action	actionWorkspaceAnalyze
+action	actionWorkspaceArrange
+action	actionWorkspaceCompose
+action	actionWorkspaceEdit
+action	actionWorkspaceHistory
+dock	dockAgentOverlay
+dock	dockAiActivity
+dock	dockArrangementTemplates
+dock	dockChords
+dock	dockCompare
+dock	dockComposer
+dock	dockComposerSession
+dock	dockComposerWorkbench
+dock	dockEnergyCurve
+dock	dockEvaluation
+dock	dockGenerators
+dock	dockHarmonyLane
+dock	dockInspector
+dock	dockJobs
+dock	dockLibrary
+dock	dockMgl
+dock	dockModels
+dock	dockMotifLane
+dock	dockNotifications
+dock	dockProviderStudio
+dock	dockProviders
+dock	dockQuality
+dock	dockRegionLocks
+dock	dockRoles
+dock	dockSectionEdit
+dock	dockTrackManager
+dock	dockTracks
+dock	dockVariations
+dock	instrumentBrowserDock
+dock	instrumentPreviewDock
+dock	trackMixerDock
+shortcut	actionAiRegenerate	Ctrl+Alt+G
+shortcut	actionAiRevise	Ctrl+Alt+E
+shortcut	actionAiVary	Ctrl+Alt+Y
+shortcut	actionAnnouncePosition	Ctrl+Shift+Space
+shortcut	actionCommandPalette	Ctrl+K
+shortcut	actionCompose	Ctrl+G
+shortcut	actionFocusEditor	Ctrl+F11
+shortcut	actionFoldBottom	Ctrl+F9
+shortcut	actionFoldLeft	Ctrl+F7
+shortcut	actionFoldRight	Ctrl+F8
+shortcut	actionKeyboardReference	F1
+shortcut	actionNew	Ctrl+N
+shortcut	actionNextBar	]
+shortcut	actionNextPanel	F6
+shortcut	actionOpen	Ctrl+O
+shortcut	actionPlay	Space
+shortcut	actionPreviousBar	[
+shortcut	actionPreviousPanel	Shift+F6
+shortcut	actionQuit	Ctrl+Q
+shortcut	actionRecord	Ctrl+Shift+R
+shortcut	actionRedo	Ctrl+Y
+shortcut	actionRegenerate	Ctrl+R
+shortcut	actionReturnToStart	Ctrl+Home
+shortcut	actionSave	Ctrl+S
+shortcut	actionSearchHistory	Ctrl+Alt+H
+shortcut	actionSettings	Ctrl+,
+shortcut	actionStop	.
+shortcut	actionSwitchBranch	Ctrl+Alt+B
+shortcut	actionSwitchStudioPanels	Ctrl+Tab
+shortcut	actionToggleLevel	Ctrl+Shift+L
+shortcut	actionTransportLoop	Ctrl+L
+shortcut	actionUndo	Ctrl+Z
+shortcut	actionWorkspaceAnalyze	Ctrl+4
+shortcut	actionWorkspaceArrange	Ctrl+3
+shortcut	actionWorkspaceCompose	Ctrl+1
+shortcut	actionWorkspaceEdit	Ctrl+2
+shortcut	actionWorkspaceHistory	Ctrl+5
