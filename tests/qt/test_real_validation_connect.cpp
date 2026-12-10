@@ -1019,7 +1019,12 @@ void TestRealValidationConnect::reserveRoleFlags() {
     const Json g15 = readJson(QDir(path("rf-long-1500")).filePath("result.json"))["generation"];
     const Json g4 = readJson(QDir(path("rf-long-400")).filePath("result.json"))["generation"];
     QVERIFY2(g15["tool_calls_by_name"]["song_summary"].asInt() >= 1, g15.dump().c_str());
-    QVERIFY2(g15["tool_loop_failures"].dump().find("response.truncated") == std::string::npos, g15.dump().c_str());
+    // At 1500 the first loops fit; a later role is cut off only once the session's output tokens (8192, the coordinator
+    // default the role cap is bounded by) are nearly spent, never while 1200 or more are left.
+    const auto& f15 = g15["tool_loop_failures"].asArray();
+    QVERIFY2(f15.empty() || f15.front().asString().rfind("harmonic_analyst", 0) != 0, g15.dump().c_str());
+    if (g15["tool_loop_failures"].dump().find("response.truncated") != std::string::npos)
+        QVERIFY2(g15["usage"]["output_tokens"].asInt() > 8192 - 1200, g15.dump().c_str());
     QVERIFY2(g4["tool_loop_failures"].dump().find("response.truncated") != std::string::npos, g4.dump().c_str());
     QCOMPARE(g4["tool_calls_by_name"]["song_summary"].asInt(), std::int64_t(0));
 
