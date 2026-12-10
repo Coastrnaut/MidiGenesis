@@ -148,6 +148,8 @@ octaves, changing the interval relationship.
 - A melody tool call with an empty input line: `relation` counts are all zero except `added`.
 - Fold diagnostic on a theme whose development is `none` or unknown: no fold is possible, no warning.
 - Two folds in one statement: one warning with count 2.
+- Writing an audition pair into a folder whose `listen/` or `key/` already holds files: refused
+  (`export.audition.exists`), nothing overwritten.
 
 ## Requirements *(mandatory)*
 
@@ -183,6 +185,9 @@ octaves, changing the interval relationship.
 - **FR-008 (offline core)**: Motif, conflict, pair writing and MGL logic MUST stay in the Qt-free core; the tool lives
   in the MCP library; no provider or network; files only under the build tree in tests.
 
+- **FR-009 (independent reading)**: The imported-hook comparison MUST read the imported MIDI file only through the
+  separate SMF oracle program (MG-1037, no product code) and compare it with the test's own hand-written hook notes.
+
 ### Key Entities
 
 - **Voice choice**: pitch range, highest per onset or lowest per onset.
@@ -207,9 +212,16 @@ octaves, changing the interval relationship.
 - **SC-005**: With the fold option off, 100% of existing MGL compile fixtures are byte-identical; with it on, the
   planted fold fixture gives exactly one warning with the expected count, and a no-fold fixture gives none.
 
+### Evidence
+
+- `core.motif_import_standalone` (with the oracle comparison) and `core.mgl_fold_standalone` outputs, the extended
+  `unit.mcp_melody` run and the rerun MGL compile and diagnostic registry tests, saved by the implement step as
+  `evidence/motif-import-ctest.log` in this feature folder; the AC06 listening state is recorded there as `manual`.
+
 ## Assumptions
 
 - The audition pair uses MIDI only (no audio render in this feature); a fixed render for listening uses the existing
   offline render path later through MG-1045's packet, which this feature does not change.
 - The shared R8F15-AC05 execution (context-aware conflict) is completed in MG-1062; this feature asserts the motif side.
-- "Highest note per onset" is the default voice choice only when exactly one note starts at each onset.
+- For imported songs, "highest note per onset" is the default voice choice only when exactly one note starts at each
+  onset; otherwise the person must choose (FR-001). Generated songs keep MG-1070's default (highest note per onset).
