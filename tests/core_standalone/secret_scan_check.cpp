@@ -26,6 +26,14 @@ namespace ss = mg::ai::secretscan;
 const std::string kAnt = std::string("sk-") + "ant-";
 const std::string kAntKey = kAnt + "FAKEfake0123";
 const std::string kZw = "\xE2\x80\x8B";
+// MG-1031b planted fake keys, built from parts (obviously fake bodies).
+const std::string kGhBody = "FAKEfake0000000000000000";                   // 24 letters and digits
+const std::string kAkia = std::string("AK") + "IA" + "FAKEFAKE00000000";  // AKIA + 16
+const std::string kSlackBody = "FAKE-fake-000";                             // 13
+const std::string kSkBody = "FAKEfake000000000000000";                      // 23
+std::string gh(char t) { return std::string("gh") + t + "_" + kGhBody; }
+std::string slack(char t) { return std::string("xo") + "x" + t + "-" + kSlackBody; }
+const std::string kSk = std::string("sk") + "-" + kSkBody;
 const std::string kNbsp = "\xC2\xA0";
 const std::string kWithheld = "[text withheld: it could not be checked for private data]";
 
