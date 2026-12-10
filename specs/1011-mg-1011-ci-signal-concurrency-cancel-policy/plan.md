@@ -14,7 +14,7 @@ Edit the three workflow files and add one script-mode check:
   ref and still cancel; each manual run has its own group and is never cancelled.
 - **macOS compile shards** (FR-003): job-level `continue-on-error: true`; the "Compile this shard's object files" step
   gets `timeout-minutes: 20` and `continue-on-error: true`; the cache save keeps `if: always()`.
-- **Slowest tests** (FR-005): windows-ci test-summary already writes them; linux-ci test-summary gets the same list;
+- **Slowest tests** (FR-005): windows-ci and linux-ci test-summary already write them (kept);
   macos-ci core and qt jobs get an information-only step that reads ctest's `CTestCostData.txt` of that job and writes
   the 15 slowest tests to `$GITHUB_STEP_SUMMARY`.
 - **Queue facts** (FR-006): one information-only step in windows-ci and linux-ci test-summary and in macos-ci qt job

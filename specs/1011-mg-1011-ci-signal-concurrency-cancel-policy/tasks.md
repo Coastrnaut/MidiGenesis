@@ -40,7 +40,7 @@ the current workflow files.
 
 **Goal**: slowest tests and queue facts in every run summary. **Independent test**: rules R6, R7 pass.
 
-- [ ] T011 [P] [US3] .github/workflows/linux-ci.yml test-summary: write the 15 slowest tests (JUnit times already merged) to the run summary; add job-level `permissions: {contents: read, actions: read}` and an information-only queue-facts step (`gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs`, per job queue wait = started_at - created_at and run time = completed_at - started_at, continue-on-error, GH_TOKEN from github.token)
+- [ ] T011 [P] [US3] .github/workflows/linux-ci.yml test-summary (its "Merge the shard results" step already writes the 15 slowest tests; keep it): add job-level `permissions: {contents: read, actions: read}` and an information-only queue-facts step (`gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs`, per job queue wait = started_at - created_at and run time = completed_at - started_at, continue-on-error, GH_TOKEN from github.token)
 - [ ] T012 [P] [US3] .github/workflows/windows-ci.yml test-summary: job-level `permissions: {contents: read, actions: read}` and the same information-only queue-facts step (pwsh)
 - [ ] T013 [P] [US3] .github/workflows/macos-ci.yml core and qt jobs: information-only step "Slowest tests (information only)" reading build/ci/Testing/Temporary/CTestCostData.txt into $GITHUB_STEP_SUMMARY (top 15, `if: ${{ !cancelled() }}`, continue-on-error); qt job: information-only queue-facts step (qt already has actions: write at workflow level)
 
@@ -54,7 +54,8 @@ the current workflow files.
 
 - [ ] T015 Run `build.ci_signal_policy` through the test-token wrapper (`ctest --preset agent-ninja-release -R "^build\.ci_signal_policy$"`) and require `ci_signal_policy: OK` with 5 planted refusals; reconfigure first through the build token because tests/build.cmake changed
 - [ ] T016 Run targeted tests through the test token: `^(governance|docs)\.` and `^build\.` (-j 4 --timeout 900); only the 4 known round8/integ failures may fail
-- [ ] T017 Confirm no file outside the plan's list changed (`git diff --stat <base>..HEAD`): no CMake product file, preset or source; record the evidence (FR-012) in the feature report
+- [ ] T017 Note for the lead in the feature report: SC-004 and quickstart step 4 (manual run survives a push; summaries show slowest tests and queue facts) are confirmed only after the paid window on the first real runs
+- [ ] T018 Confirm no file outside the plan's list changed (`git diff --stat <base>..HEAD`): no CMake product file, preset or source; record the evidence (FR-012) in the feature report
 
 ## Dependencies & Execution Order
 
