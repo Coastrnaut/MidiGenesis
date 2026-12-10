@@ -18,6 +18,21 @@ patterns (`i % 4`, `i % 8`); in 7/8 (28 sixteenths per bar) its kick and snare l
 starts. The existing `additiveMeter` helper returns group-start offsets and is used only by the additive_meter_riff
 strategy. This feature adds a drum pattern unit built on that helper; the existing styles stay unchanged.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: recommended reversible defaults; recorded as lead-reviewable decisions in the commit.
+
+- Q: Is the new pattern a registered strategy or a function? → A: A function (drum pattern unit) beside the MG-1063
+  guide; registering a strategy would change the catalog counts and listings pinned elsewhere. MG-1067 calls it.
+- Q: Where does the snare go in 2+2+3? → A: On the last group start (eighth 5, tick 960 in the bar), the usual
+  backbeat placement for 2+2+3; for any grouping the rule is "last group start".
+- Q: Must the unit equal the meter's beat? → A: No; any unit is accepted when groups x unit fills the bar (7/8 with
+  eighths, or 7/16 with sixteenths); the check is on bar length only.
+- Q: Does the accent groove touch notes in bars that hold no note? → A: Bars without notes are not checked; the meter
+  check runs only on bars that hold a note.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are a person writing in 7/8 who wants drums that follow the 2+2+3 grouping, and the loop-to-song composer
