@@ -71,3 +71,7 @@ under a temporary root only.
 ## Implementation strategy
 
 MVP = US1 + US2 (the id module MG-1042 waits on, plus the registration refusals).
+
+## Phase 8: Convergence
+
+- [X] T022 Record in research.md the two reversible defaults of the schema bounds: a plain (unquantified) group whose content has an all-quantified alternative counts as quantified, so `((a+))*` is refused (stricter than the literal FR-007 wording), and the compiled-pattern cache drops its oldest entry (spec edge case) rather than clearing when full per FR-007, T015 (contradicts)

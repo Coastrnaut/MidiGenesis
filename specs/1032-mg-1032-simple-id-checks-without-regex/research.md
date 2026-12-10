@@ -42,3 +42,17 @@
   the earliest start wins; at one start the alternatives are tried in order (none shares a first letter except `p`
   forms, which do not overlap in a way that changes the reported text: `passw` vs `private`).
 - Order of checks kept: size, drive, UNC, home/users/file URL, `sk-` key, credential word.
+
+## R9 Schema-bound defaults taken at implement (converge T022, reversible lead defaults)
+
+- **Nested plain groups.** FR-007 refuses a group repeated by `*`, `+` or `{n,}` when every top-level atom of its content
+  carries a quantifier. The scan also counts a plain (unquantified) group as quantified when its own content has an
+  alternative made only of quantified atoms. So `((a+))*` is refused, the same as `(a+)*`. This is stricter than the literal
+  wording. It is applied per alternative too: `(a+|b)*` is refused because the alternative `a+` can repeat without a
+  required atom. None of the 8 patterns of the shipped MGL schema is affected (`core.mg1032_schema_bounds`). To revert,
+  count every unquantified atom as required in `scanAlternatives` (`src/mgl/schema.cpp`).
+- **Cache eviction.** The compiled-pattern cache keeps at most 64 patterns per thread. When full it drops the oldest entry,
+  as the spec edge case says, instead of clearing the whole cache (task T015's wording). The bound of 64 holds either way.
+- **Census visibility.** The retained regex is now built as the `std::regex(p, std::regex::ECMAScript)` temporary, so the
+  census lists it as a dynamic pattern (schema.cpp, digest `e95a6efc7c97`). Its reviewed purpose row sits in
+  `tests/governance/r8/regex-purposes.tsv` (reviewer MG-1032). Earlier, `optional::emplace` hid it from the census.
