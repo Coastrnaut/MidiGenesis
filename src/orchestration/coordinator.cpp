@@ -20,7 +20,7 @@
 #include "midigenesis/orchestration/theorist.h"
 #include "midigenesis/orchestration/transition_specialist.h"
 #include "midigenesis/workspace/workbench_bridge.h"
-#include "specialist_util.h"
+#include "specialists/specialist_util.h"
 
 namespace mg::orch {
 

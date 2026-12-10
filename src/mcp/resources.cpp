@@ -13,7 +13,7 @@
 #include "midigenesis/mcp/workspace.h"
 #include "midigenesis/mgl/examples.h"
 #include "midigenesis/mgl/schema.h"
-#include "tool_support.h"
+#include "tools/tool_support.h"
 
 namespace mg::mcp {
 
