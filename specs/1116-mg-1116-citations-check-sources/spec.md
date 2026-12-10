@@ -16,6 +16,18 @@
 - The Round 8 C++ citations work (MG-1017, native offline `mg_evidence sources check`) is the counting rule's new home; this feature starts after it.
 - Owner answer 2 (2026-12-10 09:26 EST, verbatim): "researches merge plan, but dont lose the assertion outline".
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run (CLAUDE.md "never stop a run to ask"): each question was answered with the recommended option as a reversible agent decision, reported to the lead in the hand-back.
+
+- Q: Which counts must match before and after? → A: All the recount reports today: counted links per reason and in total, the provenance-gated count (the rule including recorded source for revision 3 and later), and the agreement with the `sources.json` summary and the `SOURCES.md`/`sources.md` summary line.
+- Q: Does this feature delete `docs/lab/paper/tools/integrate.py`? → A: No. It removes every reader of it; the file's fate belongs to research's merge map (MG-1121).
+- Q: What happens to the recount in `scripts/experiments/citations.py`? → A: CTest `governance.r6_citations_recount` is switched to the C++ `mg_evidence sources` recount once parity holds; the Python `recount` subcommand then becomes a thin call to it (or is removed with the Round 8 C++ move), and nothing in it loads `integrate.py`.
+- Q: Is the `SOURCES.md` -> `sources.md` rename done here even before research merges its content? → A: Yes, byte-unchanged, because research's map names `sources.md` as the target and the rename only changes readers; research is told in the hand-back, and the content merge stays research's (MG-1121).
+- Q: How is the Python rule's result recorded as the parity baseline without running research code later? → A: Once, on the base commit, the current check's recount output (per reason, totals, provenance-gated count) is saved as a fixture under `tests/r6/paper/citations/` with the base SHA in its header; the parity test compares the C++ rule against that fixture.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same counted links from the new sources (Priority: P1)
@@ -83,7 +95,7 @@ Research needs its paper files untouched until it merges the 8 outputs itself: n
 
 - **FR-001**: The paper's counting rule MUST be implemented in C++ in the MG-1017 `mg_evidence sources` home and give, on the base commit's literature JSON, the same counted links per reason and in total as `integrate.py`'s `countable` rule.
 - **FR-002**: The citations check MUST read the merged topic files (`sources.md`, `assertionoutline.md`) when they exist, or else the old sources by pinned commit and sha256 from git objects; it MUST NOT read `docs/lab/paper/tools/integrate.py`.
-- **FR-003**: `governance.r6_citations_recount` MUST give the same counted links (total and per reason) before and after the change on the same content.
+- **FR-003**: `governance.r6_citations_recount` MUST give the same counted links (total and per reason), the same provenance-gated count and the same summary agreement before and after the change on the same content.
 - **FR-004**: `SOURCES.md` -> `sources.md` MUST be done as two `git mv` steps with every reader changed in the same change.
 - **FR-005**: No step of this change or its tests MAY run `integrate.py`'s `main()` or write any of its 8 outputs; their bytes stay unchanged until research merges them.
 - **FR-006**: After the change, no reader (tests, tools, scripts, cmake, CI) of a deleted or renamed path MAY remain.
