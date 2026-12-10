@@ -62,8 +62,10 @@ data-model.md, contracts/cli.md, quickstart.md)
 ## Phase 9: Polish
 
 - [X] T025 Add a pins-manifest rule for tests/evidence/audit/** (class input: research source pins) in tests/fixtures/pins-manifest.json
-- [ ] T026 Build Release through the build token and run the feature tests plus `^(governance|docs)\.` and the evidence area through the test token (`-j 4 --timeout 900`); record results here
-- [ ] T027 Remove nothing outside the feature; confirm Qt-free (`governance.r7_evidence_no_qt`) and record a divergence note for S9 (MG-1110 writes three registration lines before MG-1042)
+- [X] T026 Build Release through the build token and run the feature tests plus `^(governance|docs)\.` and the evidence area through the test token (`-j 4 --timeout 900`); record results here.
+  Result (2026-12-09): `evidence.r8_audit_{rules,text,motif,report,key,corpus}` 6/6 passed; `^evidence\.|^governance\.|^docs\.` 344/350 passed. The first run failed `governance.r6_pin_manifest` on the five planted/provenance hashes in tests/evidence/audit; fixed with two class-input rules and the `goldens_update CLASS=pins` entries (rerun passed). The other five failures are not MG-1110's: `r6_evidence_build_record` (expected on round8 branches), `r8_dispositions` and `r8_loc_census` (missing round8 registrations and unclassified resources/design/icons paths of other features), `r8_spec_readers` (UNDECLARED tools/repo_check/checks/read_trace.cpp, not in this branch's diff) and `r6_ledger_cpp_record_diff` case 17 (the cut of the branch ledger changed by the round8/integ extends).
+- [X] T027 Remove nothing outside the feature; confirm Qt-free (`governance.r7_evidence_no_qt`) and record a divergence note for S9 (MG-1110 writes three registration lines before MG-1042).
+  Result: nothing outside the feature removed; `governance.r7_evidence_no_qt` and `governance.r6_test_honesty` passed. Divergence note S9: MG-1110 is not in the allocation-draft §3 S9 order; it adds one contiguous block at the end of the tools/evidence/CMakeLists.txt source list and one registration block in tests/evidence/CMakeLists.txt ahead of MG-1042, so a later S9 writer merges by appending after it.
 
 ## Dependencies
 
