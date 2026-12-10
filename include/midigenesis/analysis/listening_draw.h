@@ -4,6 +4,8 @@
 // prints (selection_sha256, mapping_sha256) and the CSV readers for pairs.csv / pool.csv. Qt-free, no I/O except the
 // optional file readers; never looks at song content.
 #include <cstdint>
+#include <functional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -69,6 +71,10 @@ std::vector<T> partialDraw(RandomStream& rng, std::vector<T> v, std::size_t k) {
     if (v.size() > k) v.resize(k);
     return v;
 }
+
+// One blind code (b5 section 7, FR-007 step 10): 6 x ALPHABET[below(31)], the whole code redrawn while it is in
+// `used`; the new code is added to `used`. `below` is the order stream (a planted stream in the US1/AC4 test).
+std::string drawCode(const std::function<std::uint64_t(std::uint64_t)>& below, std::set<std::string>& used);
 
 // A string as Python json.dumps(ensure_ascii=True) writes it (quotes included). Input must be valid UTF-8.
 std::string pyJsonAsciiString(std::string_view utf8);

@@ -86,6 +86,22 @@ void unitCase() {
     expectEq(L::pyJsonAsciiString("a\"b\\c\n\x01\xC3\xA9\xF0\x9F\x8E\xB5\x7F"),
              std::string("\"a\\\"b\\\\c\\n\\u0001\\u00e9\\ud83c\\udfb5\x7F\""), "ensure_ascii escapes");
 
+    // US1/AC4: a planted order stream that repeats a code: the whole 6-character code is redrawn (not one character).
+    {
+        const std::vector<std::uint64_t> planted = {0, 1, 2, 3, 4, 5,  0, 1, 2, 3, 4, 5,  0, 1, 2, 3, 4, 6};
+        std::size_t calls = 0;
+        auto below = [&](std::uint64_t n) {
+            expectEq(n, std::uint64_t{31}, "code draws use below(31)");
+            return planted[calls++ % planted.size()];
+        };
+        std::set<std::string> used;
+        expectEq(L::drawCode(below, used), std::string("234567"), "first code");
+        expectEq(calls, std::size_t{6}, "one whole code drawn");
+        expectEq(L::drawCode(below, used), std::string("234568"), "repeat redrawn whole, then a new code");
+        expectEq(calls, std::size_t{18}, "the repeated code cost one whole redraw (12 more calls)");
+        expectEq(used.size(), std::size_t{2}, "both codes recorded");
+    }
+
     // Partial draw: k >= len keeps every element; the call count is min(k, len).
     {
         mg::RandomStream a(7), b(7);

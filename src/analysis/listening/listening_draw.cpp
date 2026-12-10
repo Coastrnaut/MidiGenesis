@@ -74,6 +74,14 @@ Error validation(std::string msg) { return Error{"listen.validation", std::move(
 
 }  // namespace
 
+std::string drawCode(const std::function<std::uint64_t(std::uint64_t)>& below, std::set<std::string>& used) {
+    while (true) {
+        std::string c;
+        for (int k = 0; k < 6; ++k) c += kCodeAlphabet[static_cast<std::size_t>(below(kCodeAlphabet.size()))];
+        if (used.insert(c).second) return c;
+    }
+}
+
 std::string pyJsonAsciiString(std::string_view s) {
     std::string out = "\"";
     std::size_t i = 0;
@@ -273,13 +281,8 @@ Result<DrawResult> drawPacket(const std::vector<PairRow>& pairs, const std::vect
     o.shuffle(trials);
     o.shuffle(picks);
     std::set<std::string> codes;
-    auto newCode = [&]() {
-        while (true) {
-            std::string c;
-            for (int k = 0; k < 6; ++k) c += kCodeAlphabet[static_cast<std::size_t>(o.below(kCodeAlphabet.size()))];
-            if (codes.insert(c).second) return c;
-        }
-    };
+    const std::function<std::uint64_t(std::uint64_t)> orderBelow = [&o](std::uint64_t n) { return o.below(n); };
+    auto newCode = [&]() { return drawCode(orderBelow, codes); };
     char num[8];
     for (std::size_t i = 0; i < trials.size(); ++i) {
         const auto* r = trials[i].first;
