@@ -320,7 +320,7 @@
   {
    "id": "RP-031",
    "title": "Provider experiments",
-   "acceptance": "Only with separate owner cap and availability; otherwise analyze existing logs and mark blocked.",
+   "acceptance": "Only with separate owner cap and availability; otherwise analyze existing logs and mark blocked. | Added 2026-12-10 (rescope, stage 2 registered analysis and report; nothing above overwritten): rp031-report.md has no empty slot; every number traced to a released file + sha256; method-8 bytes hash unchanged; non-writer PASS",
    "status": "in_progress",
    "evidence": [
     "docs/lab/paper/v2/rp031-stage1-commands.md: step 0 result, n=6 k=10 recorded before any call (474afb218); arm C exact lines and room check (e6a53c632); exact lines with --timeout 600 (b42cdd2b0, a3c34cad1); RV/W paths on freeze 3190b5597, record 3b30d4a9b (b26c8bcbb)",
@@ -333,7 +333,8 @@
    "progress": {
     "done": "step 0 no-send checks; stage 1 paid lines (A+B, D, C on P001-P006); stage 2 n and cap set; pre-analysis rulings; report skeleton",
     "open": "stage 2 paid lines to close (n = 30, cap 499.00, hard stop Sat 2026-12-12 23:59 EST); offline realisation and ranking at 0 USD; registered analysis; report filled; acceptance not yet met",
-    "audit": "2026-12-09 ledger audit: status moved from blocked to in_progress from the commits above; nothing marked done"
+    "audit": "2026-12-09 ledger audit: status moved from blocked to in_progress from the commits above; nothing marked done",
+    "rescope_2026_12_10": "Rescope (title: Provider experiments: RC1 stage 2 registered analysis and report): 0 USD offline steps, registered analysis and report fill for stage 2 after T6. Method 8 bytes and text stay; nothing pooled with lanes. Predecessors: T6. Priority P1. existing, rescope (ledger next_action); stage 2 and R-1..R-6 recorded, report skeleton only; no spec folder yet: needs a new `specs/rp-031-<slug>/`. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
    },
    "blockers_history": [
     "waits for MG-769 (evidence build freeze); MG-871/872 passed. Owner 2026-12-06 chose 'Exploratory, evidence build' and 'Newest Opus, smaller n': plan-first vs one-shot on real Claude (newest Opus; local Qwen alongside at 0 USD) on the evidence build, protocol frozen in docs/lab/paper/v2/deviation-log.md before any call, exploratory (no p, outside the 17-primary Holm family), 40 USD hard stop with announced key rollover; step 0 of the frozen protocol (engineering lead caution 2026-12-06): dry-run the paid path on the frozen build with the mock provider before the first real call: cap stop at 40 USD, announced key rollover, no silent resend; mock results never count as model evidence; any runner defect found goes to engineering before money is spent",
@@ -3593,6 +3594,715 @@
    "blockers": [],
    "spec": "specs/rp-187-commit-repoint",
    "description": "Engineering rewrote history 2026-12-05 (owner-directed force push). Research-owned files (docs/lab except docs/lab/engineering, specs/rp-*) cite about 667 distinct old commit ids in about 3,700 places, including the paper pin f30c9b8d and Table A1. Re-point them with the local untracked map (never committed, no extract); preregistered frozen text stays and gets a dated note; hashed manifests are re-hashed with a note; generated plan files via their generator."
+  },
+  {
+   "id": "RP-188",
+   "title": "RC1 internal first draft and review (manuscript + technical report)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Every b139 finding (0 blocker, 5 major, 12 minor) and b133 consistency item dispositioned with commit; a non-writer re-check, committed with file:line citations, finds 0 unsupported and 0 contradicted claims; 0 outcome sentences; RC1 slots are placeholders",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-188-rc1-internal-first-draft",
+   "description": "Finish the internal draft now (steer §5 item 5): REV-16 split, line reviews b115/b118/b139, fix logs b123/b142. No RC1 outcome text before T6. Origin/state: new (audit RP-188); folds RP-C (R19-10, 25-27); in progress: b142 log and ms/TR edits uncommitted. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-189",
+   "title": "docs/lab inventory and merge plan (toward < 40 docs)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Inventory lists every file with its class and readers; map gives keep / merge target / retire-after-X06 per living doc; honest counts (pages, files, protected) reported (11.10 Q7); research target = 19, total < 40; 0 frozen or repath.cpp registration paths in any merge list; parked docs-system records (11.10, documentation-modernization.md, DV/DM lists) marked keep (the only records protected from \"delete, not archive\", owner 18:19); 0 spec files copied or mirrored; reviews.md open items 21-22 closed or carried. One file walk may also serve RP-233 (b146 D4)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-189-docs-lab-inventory-merge",
+   "description": "Inventory every git-tracked docs/lab file outside docs/lab/engineering (687 .md today, holdout pruned): owner, readers, frozen/registered or living. Map each living doc to one of the 19 research targets; the plan moves and deletes nothing. Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the spec-file one-home rule (specs/NNN-… only, never copied). Origin/state: new (audit RP-189, subject changed: see §0). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-190",
+   "title": "400 USD study design v6.5 to an H1-lockable text",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "Dispositions file `A/b105/part-1-v6.5-dispositions.md` (f8ed5578f) lists every b140 F-id and b141 gap with a section; independent arithmetic re-run matches (n_G ≥ 100 at the stated U edge, g_max); each steer §8 value (≥ 2 of 8; 2..14 of 16; 16U ≤ 40,000,000; 20%; 10 points; 0.10/0.90) appears in v6.5 with the same value and condition, ticked by ST in a value-by-value table; L2, L3, L6 appear verbatim from b136 (18:19 EST), 0 blank owner cells; the 6 findings-backlog entries that block the study pilot (audit RP-195 / b73 §4) are placed, each with a commit; H1 byte range rule (§23a) passes a dry hash; ST PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-191"
+   ],
+   "spec": "specs/rp-190-400-usd-study-design",
+   "description": "Close v6.5 from the existing dispositions (b140 F1-F20, b141 gaps 1-5, owner literals b136 incl. L2/L3/L6 of 18:19); recompute ρ, W, U, n_G and fixture domain at N = 3 (144 dispatches) and state N = 4 (192) in Appendix Z. Fix pilot rules G2 and estimand rules G3 in the text. Place the 6 findings-backlog entries that block the study pilot. Origin/state: new (audit RP-190, superseded by RP-D; reuses the number); folds RP-D (R19-07 rubric text, 16, 28, 32; R19-21 deferred per b103) and R19-15, 19 (b84 B2); folds the audit's old RP-195 subject (6 pilot-blocking findings-backlog entries); v6.5 and its dispositions file exist (f8ed5578f); cites done RP-175 (power recheck). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-191",
+   "title": "Floor and funding-trigger record",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "One record cites every owner literal verbatim with EST times (incl. L2, L3, L6 of 18:19); trigger amendment 003 marked owner-approved, rejected or superseded by decision 1; sealed files' blob hashes unchanged; dated before any F0b-4 price receipt",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-191-floor-funding-trigger-record",
+   "description": "Record the owner floor (14:58 EST: n_G ≥ 100, 120 preferred, no waiver after pricing) and the H1 literals (b136: 17:50, X exposure 18:03, L2/L3/L6 18:19) against the sealed trigger rule T1-T6 and amendments 001-004. Origin/state: new (audit RP-191 rescoped); B1 item 5. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-192",
+   "title": "RC1 internal closeout (CR-28)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "One row per registered entry, supplement and lane with status, build id, intended/attempted/evaluable or \"unknown\"; 0 invented values; every listed disclosure sentence present; non-writer reviewer PASS with citations",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6; RP-031"
+   ],
+   "spec": "specs/rp-192-rc1-internal-closeout",
+   "description": "Receipts 1-4, M-28/M-29, the 20 placeholders, REV-17/A-D, per-entry disclosure register (REV-11), E44-r2 class D final in its own row with no rerun. Separate from any study, registration or publication. Origin/state: new (audit RP-192); folds RP-A (R19-01, 02, 09, 17, 36; b70 row 36 / b76 r19-36 \"extend RP-189\" superseded); templates b134, b109/b96 inventories ready. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-193",
+   "title": "RC1 supplement R-1..R-6 report (descriptive)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Each block's 15-21 checks reported with source; frozen protocol sha256 unchanged; 0 pooled or inferential statements; spend shown billed vs booked",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6; RP-031"
+   ],
+   "spec": "specs/rp-193-rc1-supplement-r-1",
+   "description": "Report the six supplement blocks apart from RC1 (XC-13), descriptive only, from the frozen protocol (943095e2f, fe52db931). Origin/state: new (audit RP-193); blocks recorded, report open. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-194",
+   "title": "Document cut after X06 (deletion wave)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Research count ≤ 19 and total < 40; every reader re-pointed; 0 frozen record, registration path or parked docs-system record removed; 0 archive copies of non-parked files; governance/docs ctest green via build token",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-189; RP-223; X06; eng: B16 (MG-1126), MG-1099; owner per-path approval"
+   ],
+   "spec": "specs/rp-194-document-cut-after-x06",
+   "description": "Delete the files the RP-223 waves emptied, only after X06 and per-path owner approval (11.10 Q6/Q8), from the RP-189 map; delete, not archive (12-09), except parked records, which are the only protected ones (owner 18:19). Aligns with eng MG-1099, 1121, 1122, 1125, 1126 and the one-home rule for spec files. Origin/state: new (audit RP-194 rescoped); rescopes R19-37 (topic merge packet); refresh index rows REG:L-07 and R19-37 when allocated (research supplies text, lead writes the index). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-195",
+   "title": "Living-doc terminology: backlog and feature, not round",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "grep of each living doc finds no \"Round N\" used as live planning (past-tense names of frozen records with the one glossary line allowed); 0 frozen/dated record diffs; findings-backlog FB placements kept",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-189; eng: backlog view merge (chore/cr19-living-backlog, `mg_ledger backlog --write`, steer §4.1)"
+   ],
+   "spec": "specs/rp-195-living-doc-terminology-backlog",
+   "description": "Terminology-only commits on every research living doc in the RP-189 map (first the six of b103 part 3 §B): \"backlog\"/\"feature\" for live planning; no folder renames; frozen and dated records untouched. First wave of RP-235. Origin/state: new (audit RP-195, subject changed: see §0; the audit's old subject is in RP-190). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-196",
+   "title": "50 red-team lines: v6 text plus non-writer PASS (CR-17)",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "50/50 lines have a v6.x section cite and a PASS by a reviewer who wrote none of v6-v6.5; 0 open blocker/major; table committed with counts",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-190 (v6.5 text committed)"
+   ],
+   "spec": "specs/rp-196-50-red-team-lines",
+   "description": "48 scored rows (32 b101 + 16 inherited b82/b89) and 2 notes; each needs v6 text and a non-writer PASS with citation. Includes b140's 13 majors on v6.4. Origin/state: new; folds R19-29 (b84 M9: independent design red team); b103 part 1 §3 list; b110/b114/b140 reviews done, PASS column open. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-197",
+   "title": "Q9 reference provenance and bounded domain",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Rule text frozen by hash; planted pass/fail cases give expected values; fallback text fixed before H1; Q9R PASS; census receipt from eng names every reference source",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1145 (B2 G1 census)"
+   ],
+   "spec": "specs/rp-197-q9-reference-provenance-bounded",
+   "description": "Independent reference provenance, bounded domain, and a uniform descriptive fallback fixed before freeze (b108 §Q9). Calibration on synthetic cases only by a blind Q9 reviewer; cases from b76 r19-07 used as planted cases (the R19-07 fold stays in RP-190). Origin/state: new; plan b108, cases r19-07 (b76). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-198",
+   "title": "Q10 lineage and independent multiset",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Checker report on the 13 + 7 planted cases gives the expected class each time; origin classes listed in the design; RT PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1134 sidecar AC; MG-1149 (B3 NE5')"
+   ],
+   "spec": "specs/rp-198-q10-lineage-independent-multiset",
+   "description": "Q10 closes on the five-origin lineage sidecar and NE5's independent SMF multiset (b108 §Q10). Research's rule text and the 13 + 7 planted cases go to MG-1149 as input files, not as a ledger edge (no cycle). Origin/state: new; plan b108. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-199",
+   "title": "Q11 window outcome, uniform or prospective",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "result.json negatives (missing, truncated accepted answer, offline material) fail in planted fixtures; rule hash in the design before H1; RT PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1134 window-outcome AC"
+   ],
+   "spec": "specs/rp-199-q11-window-outcome-uniform",
+   "description": "Q11 rule fixed uniformly or prospectively; offline accepted material fails a window (b108 §Q11). Research's rule text goes to MG-1134 as an input file, not as a ledger edge (no cycle). Origin/state: new; plan b108. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-200",
+   "title": "12 F0 sub-check receipt reviews",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "Each of the 12 rows has a committed receipt sha256 and a non-writer PASS; 0 rows closed by prose; MG-1096 tracked as the 13th, outside the 12",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: B2 GEN MG-1145..1147 (1, 2), MG-1133 (3), MG-1101/1133 (4), MG-1101 + probe (5), MG-1127 (6), B4/NE6' MG-1150/1151 (7), MG-1079 (8), B6 MG-1153 (9), B3/NE5' MG-1148/1149 + MG-1134 (10), MG-1134 (11), B7 MG-1134 AC H1-H5 (12)"
+   ],
+   "spec": "specs/rp-200-12-f0-sub-check",
+   "description": "Research review of the 12 F0 receipts (now 9 FAIL, 3 BLOCKED/UNKNOWN, b103 part 2 §4.3); research owns rule text and expected values, the lead owns receipts. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-201",
+   "title": "B1 study-method closure (CR-15)",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "5/5 items each with a receipt hash; ST's independent d* re-run reproduces d* − d ≤ larger cap-stop share (≤ 0.046 where G1 holds); denominator and domain fixed before pricing; ST and RT reviewers are non-writers of MG-1079 003 and MG-1152",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-191; RP-190; eng: MG-1152 (B1 receipt), MG-1147 (G6 mock); steer B2 per CR-15"
+   ],
+   "spec": "specs/rp-201-b1-study-method-closure",
+   "description": "Close B1 on all five items of steer §8: lead's both-arm F0b-4 receipt (G1 ≤ 4/40 per arm, RT-reviewed), ST re-run of d*, same-ceiling mock, decision-table hash, owner floor record. Origin/state: new; d* code b103 (dstar_r12.py), b113 lemma. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-202",
+   "title": "B2 money-safety independent ST/RT proof",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "ST proof text checked by RT; every §9 fixture class (contention, cap edges, crashes, partial write, disk full, corrupt journal, killed child, price change, overflow, refusal vs 429) has a passing log reviewed; 0 sends; ST and RT reviewers are non-writers of MG-1079 003 and MG-1152",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1079 (FR-002 journal, 003 fixtures), MG-1127, B4 NE6' (MG-1150/1151)"
+   ],
+   "spec": "specs/rp-202-b2-money-safety-independent",
+   "description": "Independent proof of κ(S + H) + R ≤ Cap per pot and Σ ≤ 400,000,000 micro-USD, and review of the lead's exact-binary zero-send fixtures (§9 list). Origin/state: new; b98 part 3 money notes as base. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-203",
+   "title": "H1 registration package (draft only)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Package cites H1 sha256; every b141 §14 gap closed; predecessors B1, B2, F0 exit, MG-1096 and design review shown PASS; owner literals L2, L3, L6 filled verbatim from b136 (18:19 EST); only the owner authority line left blank until given; 0 registration and 0 USD under this feature",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-190, 196, 197, 198, 199, 200, 201, 202; eng: MG-1096; owner authority (CR-31)"
+   ],
+   "spec": "specs/rp-203-h1-registration-package",
+   "description": "Turn the registration v2 draft `A/b143-h1-registration-v2.md` (f8ed5578f; replaces b141, 57c7d1783) into the package text on the locked v6.5. Registration itself, the dated 400 cap, keys and publication wait for separate owner authority (CR-31). Origin/state: new; registration v2 (b143) drafted; L2/L3/L6 given 18:19. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-204",
+   "title": "P5 and MG-1101 probe protocol (CR-24)",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "Protocol sha committed before the first P5 send; funding line states the probe's source; no-send test log named; protocol states P5 fields are cost/process only; 0 P5 values cited in RC1 or study text (grep receipt)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: O ends; eng: MG-1101"
+   ],
+   "spec": "specs/rp-204-p5-mg-1101-probe",
+   "description": "P5 protocol for cost and process only, with the probe's funding stated inside P5's 5 USD; GO needs the driver sha and a passing no-send test. Origin/state: new; rulings 112 (package verified, GO conditions). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-205",
+   "title": "P2 protocol and key-5 release facts (CR-25)",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "P2 protocol sha before first send; release record states the four facts with sources after O, P5 and P2 reconcile; 0 key-5 frozen sends before it",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-204; O, P5, P2 end"
+   ],
+   "spec": "specs/rp-205-p2-protocol-key-5",
+   "description": "P2 protocol (~50 new-brief pairs, cap 60, exploratory) and research's four §84 facts that release key 5 to the frozen ring after O, P5 and P2 end. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-206",
+   "title": "Quiet-window readiness (CR-23)",
+   "kind": "research",
+   "priority": "P0",
+   "acceptance": "Checklist from the lead's lane-to-wrapper list with one \"paused\" log line per lane and driver; window start time recorded after the last; 0 builds/gates in the window",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: lane wrappers (CR-23, lead-owned; lane-to-wrapper list from the lead)"
+   ],
+   "spec": "specs/rp-206-quiet-window-readiness",
+   "description": "Research verifies that every lane logged \"paused\" and every driver checks the PAUSE marker before E06/E29/E41/E46/E49 run with nothing else on the machine; the lead owns the wrappers (incl. the offline drivers, which do not reference PAUSE today, b148 A2-3). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-207",
+   "title": "Exploratory lane closeout reports",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Every b134 placeholder filled from the lead's process facts; P1 field list committed (sha) before first use (steer §3); \"exploratory, not evidence\" label on each; billed vs booked shown; 0 pooled numbers",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: lanes end; lead's process facts"
+   ],
+   "spec": "specs/rp-207-exploratory-lane-closeout-reports",
+   "description": "T1b, RR, P3, O, P5, P2 reports from the b134 templates; P1 only as cost/process scale reference from a pre-fixed field list (steer §3). Never pooled, never evidence. Origin/state: new; templates b134. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-208",
+   "title": "Method 10 independent check vs Newcombe Table III",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "All Table III rows reproduced within stated rounding by research code independent of MG-1129; RC1 text still says method 8",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1129 (after T6)"
+   ],
+   "spec": "specs/rp-208-method-10-independent-check",
+   "description": "Research's independent check of MG-1129's method 10 against Newcombe Table III; method 8 stays the RC1 method. Origin/state: new; b11, b18, b26. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-209",
+   "title": "Coverage index research rows (CR-11)",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Rows for every research-owned source id with disposition, acceptance, role, evidence status; refreshed rows REG:L-07 and R19-37 (RP-194) included; counts match steer §7 and the lead's count check passes; 0 research commits to coverage-index.tsv; research disposition (agree / amend, with reason) for each §7 residual (8 need-a-feature, 6 AC-closed, 5 deferred) recorded beside the lead's rows before the allocation window",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: governance.coverage_index_counts (4a617437b; family holding the 50 red-team lines to be confirmed, b148 A2-4)"
+   ],
+   "spec": "specs/rp-209-coverage-index-research-rows",
+   "description": "Supply the research and red-team rows (b104) for the lead's coverage-index.tsv: 281 primary entries and 50 red-team lines; research supplies text, the lead writes the index. Also research's share of the residual allocation (steer §10, decision 8). Origin/state: new; b104-coverage-rows.tsv. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-210",
+   "title": "T1/T2 reports",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Every figure traced to a released file hash; labels per lane; RT PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-210-t1-t2-reports",
+   "description": "After-T6 item 1: reports of T1 and T2 from released files. Origin/state: new; prep b4. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-211",
+   "title": "Metric-falsification residue",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Residue metric list committed (sha) before the run; each residual metric has a planted falsifying case and result; no quality claim",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-211-metric-falsification-residue",
+   "description": "After-T6 item 2. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-212",
+   "title": "Local-Qwen critique calibration",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Agreement statistic committed (sha) before the run; calibration table against fixed planted cases; seeds and model id recorded",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-212-local-qwen-critique-calibration",
+   "description": "After-T6 item 3, local model only, 0 USD, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-213",
+   "title": "Metamorphic residue",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Relation list committed (sha) before the run; each relation has planted inputs and expected invariance; failures listed",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-213-metamorphic-residue",
+   "description": "After-T6 item 4. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-214",
+   "title": "Seed sensitivity",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Seed set and spread statistic committed (sha) before the run; per-metric spread across that seed set; no pooling with RC1",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-214-seed-sensitivity",
+   "description": "After-T6 item 5, offline. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-215",
+   "title": "Declared vs realised structure",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Scope file of songs and the comparison rule committed (sha) before the run; declared form vs realised sections compared on every song in that scope file",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-215-declared-realised-structure",
+   "description": "After-T6 item 6. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-216",
+   "title": "Context-aware regeneration",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Protocol committed (sha) before the run; pre-registered comparison on dev fixtures; every pre-registered measure reported; 0 RC1 records used",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-216-context-aware-regeneration",
+   "description": "After-T6 item 7. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-217",
+   "title": "N1, N3, N5",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Source of N1/N3/N5 named (doc + line) and protocols committed (sha) before the run; each of N1/N3/N5 has protocol, run log and report",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-217-n1-n3-n5",
+   "description": "After-T6 item 8. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-218",
+   "title": "REAPER comparisons",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Comparison list committed (sha) before the run; comparisons from automated receipts only; 0 manual steps; 0 USD",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6; eng: MG-1156 (B11 DAW sandbox), MG-1090; owner REAPER install/licence decision (steer §10); no purchase"
+   ],
+   "spec": "specs/rp-218-reaper-comparisons",
+   "description": "After-T6 item 9; automated REAPER only, no manual DAW steps, no tested-Live claims; no purchase under this feature. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-219",
+   "title": "Local Qwen and formats",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Format list committed (sha) before the run; one log per format; local only",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-219-local-qwen-formats",
+   "description": "After-T6 item 10; local only, on released/bin-root binaries; no build. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-220",
+   "title": "Album continuity",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Cross-track measures committed (sha) before the run and computed on B12 (MG-1161) fixtures",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6; eng: MG-1161 (B12 album contract)"
+   ],
+   "spec": "specs/rp-220-album-continuity",
+   "description": "After-T6 item 11. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-221",
+   "title": "Symbolic checks",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Check list committed (sha) before the run; each check with a planted pass and a planted fail",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: T6"
+   ],
+   "spec": "specs/rp-221-symbolic-checks",
+   "description": "After-T6 item 12. Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-222",
+   "title": "Reproduction tracks (R19-11)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Each leg has SHA, label and log; reproduction labels from MG-1162 used (each leg exactly one of exact / tolerance / unavailable, b148 A2-5)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: X06; eng: MG-1162 (B10)"
+   ],
+   "spec": "specs/rp-222-reproduction-tracks",
+   "description": "Windows, WSL and macOS legs at one SHA, labelled exact / tolerance / unavailable; a patched build is never \"same-commit\". Origin/state: new; folds RP-H (REV-13); cites done RP-033 (Replication). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-223",
+   "title": "Consolidation waves (merge, no deletion)",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Per wave: list of merged files, reader re-points, 0 broken links (offline link check), 0 frozen/registered paths touched, parked records byte-identical, 0 PARKED source (MG-1183 list) in any wave; governance/docs ctest green via build token",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-189; RP-234 (renames first); eng: MG-1183, MG-1053/1113 (B17), MG-1099 am. 002; waves wait for a working dangling-reader check (MG-1053 + MG-1006 confirmed, or the check part of PARKED MG-1113 unparked; b148 A2-8/9)"
+   ],
+   "spec": "specs/rp-223-consolidation-waves",
+   "description": "Merge living research docs into the 19 targets in small waves from the RP-189 map, re-pointing readers; originals stay until RP-194. Parked docs-system records are carried as they are. Owner basis O-18:11: \"the repo needs to be easier to read and understand, it shouldnt expect an understanding of regex to understand, it should only require english and basic programming skills\" (full quote §0). Origin/state: new; cites done RP-186 (docs to lab). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-224",
+   "title": "Plain-English pass on research living docs",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Each target doc passes a written checklist (terms defined at first use, no regex, no unexplained abbreviation); a non-writer reader review PASS per doc; numbers and claims unchanged (diff review)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-223 (per doc); eng: MG-1169 (shared glossary with a named owner)"
+   ],
+   "spec": "specs/rp-224-plain-english-pass-research",
+   "description": "Rewrite the target docs so a reader needs only English and basic programming: short sentences, defined terms, one glossary, no unexplained symbols or regex. Owner basis O-18:11 (§0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-225",
+   "title": "Research Python readability (docs/lab tools)",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Each changed script gives byte-identical output on its existing fixtures before and after; a readability checklist passes per file; 0 frozen/registered tool diffs; 0 diffs to repath.cpp-listed paths; 0 edits to a tool on the C++ port list; still stdlib, run with `python -I`",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-189 (which tools stay)"
+   ],
+   "spec": "specs/rp-225-research-python-readability",
+   "description": "Make research-owned, non-frozen Python under docs/lab (108 files, ~30.9k lines today) readable with basic programming: plain names, comments, short functions, no clever one-liners; small changes only. Excluded: frozen tools, tools/ledger/repath.cpp registration paths, and tools the Round 8 all-C++ plan ports (owner 12-07; known now: docs/lab/paper/exp/stats.py (stats oracle, R8F33/23B), the independent theory reference (R8F34/R8-08), docs/lab/round6/tools and tools/blocks (plan generator, B28), docs/lab/engineering/owner-tools/daw/ableton/MidiGenesisCheck/__init__.py (moved by the plan); the full list is taken from the plan's per-script census before the first edit). Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181 (stale script lines). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-226",
+   "title": "Readability audit of scripts/experiments",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Findings table per file with line refs, proposed change and an equivalence test; handed to engineering as input to MG-1170 (B14)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-226-readability-audit-scripts-experiments",
+   "description": "Findings only: list where the 53 experiment scripts (~18.1k lines) still need regex, long functions or hidden logic, and what C++ command (studio, mg_evidence) would replace it. Research does not edit scripts/. Owner basis O-18:11 (§0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-227",
+   "title": "Regex removal audit: research checkers and docs",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Inventory with file:line and disposition (replaced / engineering-owned → MG-1164, MG-1166 / frozen, kept); replaced checks give identical results on planted pass and fail fixtures; 0 regex left in research living docs except quoted frozen text",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-225; eng: MG-1164 (B13), MG-1166 (B15)"
+   ],
+   "spec": "specs/rp-227-regex-removal-audit-research",
+   "description": "Inventory every regex in research-owned checkers (54 Python files use `re` across scripts/experiments and docs/lab) and every regex a research doc asks a reader to type (for example `ctest -R \"^(governance|docs)\\.\"`). Replace in research-owned non-frozen files with plain string checks or named commands. Owner basis O-18:11 (§0). Origin/state: new; cites done RP-181. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-228",
+   "title": "PARKED: test-report pilot acceptance (11.10 Q1)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Criteria list with planted compatible and incompatible JUnit fixtures; review verdict recorded; no product build, CTest run or provider call",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: owner Wave 0; unpark after rc.2 (criteria feed eng MG-1174, which follows this row; no reverse edge)",
+    "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+   ],
+   "spec": "specs/rp-228-test-report-pilot-acceptance",
+   "description": "Research's pass/fail criteria and independent review for the Sphinx-Test-Reports fixture pilot. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+  },
+  {
+   "id": "RP-229",
+   "title": "PARKED: research rows of the test-to-requirement mapping file (11.10 Q4)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every research-derived requirement has ≥ 1 mapped test or an explicit \"no test\" with reason; missing and stale results shown, not hidden; independent check of 10% of rows",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: eng: MG-1174 (B20); owner Wave 0; unpark after rc.2",
+    "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+   ],
+   "spec": "specs/rp-229-research-rows-test-requirement",
+   "description": "Research-derived requirements (claims C01-C20, endpoints, metric guards) mapped to existing tests in the versioned mapping file; the ledger alone owns status. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED; cites done RP-173 (traceability). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+  },
+  {
+   "id": "RP-230",
+   "title": "PARKED: requirements trace, research inputs (11.10 Q3)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Each input row cites its source record; 0 research obligation dropped in the loss audit; non-writer PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: owner Wave 0; unpark after rc.2 (inputs feed eng MG-1176/1177, which follow this row; B22 dropped here to avoid a cycle; the loss-audit share reviews MG-1181 waves as they come)",
+    "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+   ],
+   "spec": "specs/rp-230-requirements-trace-research-inputs",
+   "description": "Research inputs to the stakeholder and system layers (DV-06/07): evidence-backed needs, limits and per-obligation dispositions from the paper; research share of the independent loss audit (DV-12). PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+  },
+  {
+   "id": "RP-231",
+   "title": "PARKED: curated internal research view for the manual (11.10 Q9, DOCMOD-046/047)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every link resolves offline to a research original; 0 private or holdout paths in the allowlist; DOCMOD-15 amendment text ready for the owner",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-189; eng: MG-1171..1173 (B18), MG-1175 (B21), MG-1182; owner Wave 0; unpark after rc.2",
+    "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+   ],
+   "spec": "specs/rp-231-curated-internal-research-view",
+   "description": "Link list and views of research-owned originals for the Sphinx manual (no evidence moved), a public allowlist draft, and the DOCMOD-15 amendment text. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+  },
+  {
+   "id": "RP-232",
+   "title": "PARKED: research inputs to Spec Kit retirement (11.10 Q5/Q6)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Pin inventory with path, commit, blob hash and reader; 0 pinned folder on any retirement list; review verdict per wave",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: inventory part: owner Wave 0, unpark after rc.2 (feeds eng MG-1180; B24 dropped here to avoid a cycle); review part: eng MG-1180, MG-1086 am., MG-1181, X06, owner amendment",
+    "PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+   ],
+   "spec": "specs/rp-232-research-inputs-spec-kit",
+   "description": "Inventory of every research pin on specs/ and other gated paths (registration list, paper citations, rulings), so pinned folders stay live; research review of the retirement catalog and resolver. PARKED until after rc.2 (owner 18:19 EST); never deleted in a doc restructure. Owner basis O-18:11 (§0). Origin/state: new; PARKED. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f. PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure."
+  },
+  {
+   "id": "RP-233",
+   "title": "Remove rounds 1: inventory and frozen allow-list",
+   "kind": "research",
+   "priority": "P1",
+   "acceptance": "Inventory TSV: path, line, term, class, reason (registration path per tools/ledger/repath.cpp, path named in a *frozen.json, hash pin, dated record, deviations, gated spec, paper pin, or literature \"review round\" = different meaning); allow-list file lists every kept path with its reason and is shared with engineering's B25/B27 check; recount reproducible from one documented command; repath.cpp and frozen.json read only",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [],
+   "spec": "specs/rp-233-remove-rounds-1-inventory",
+   "description": "Find every live use of round/Round/R5-R8/round6/r6/r7/r8 in docs/lab paths and text (outside docs/lab/engineering) and in research Python; classify each live or frozen with its reason. Today (git-tracked, holdout never walked): 285 paths, 925 files / 32,822 lines of text, 129 Python files / 2,915 lines. Owner basis O-18:14: \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\"; scope O-18:15: \"All live files; frozen kept (Rec.)\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-234",
+   "title": "Remove rounds 2: renames by purpose",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Each rename has a reader list from a repo-wide search with 0 dangling readers after; 0 registration or frozen.json-named path moved (`mg_ledger` registration-unchanged OK); governance/docs ctest green via build token; engineering readers changed in the paired B26 change, landing in the same gated change (co-requisite)",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-233; eng: MG-1053/1006 (B17 reader check); B26 lands with this row in one gated change (co-requisite, not predecessor)"
+   ],
+   "spec": "specs/rp-234-remove-rounds-2-renames",
+   "description": "Rename live research folders and files to purpose names (for example docs/lab/round6/ living parts → an experiments-plan name; round7/, round8/ likewise), updating every reader repo-wide in the same change. Frozen paths stay put (docs/lab/round6/experiments-r6.md is a registration path). Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new; cites done RP-182 (scripts/r6 → experiments). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-235",
+   "title": "Remove rounds 3: reword live text",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Zero live matches outside the RP-233 allow-list (the B27 check passes for docs/lab and research Python); research scripts give byte-identical outputs on their fixtures; 0 frozen-record diffs",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-233; RP-195; eng: B27 (no MG home yet)"
+   ],
+   "spec": "specs/rp-235-remove-rounds-3-reword",
+   "description": "Reword all remaining live research text and Python comments/strings to \"current engineering work\" and \"feature backlog\"; RP-195 is its first wave (six docs). Frozen text and quotes of frozen records keep their names. Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new; cites done RP-182. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-236",
+   "title": "Remove rounds 4: research's CLAUDE.md section",
+   "kind": "research",
+   "priority": "P2",
+   "acceptance": "Commit touches only the research section; zero \"round\" used as live planning there; owner's 18:14/18:15 words cited verbatim in the commit; confirmed in the lead session per CLAUDE.md change rule",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-233; owner words in lead session"
+   ],
+   "spec": "specs/rp-236-remove-rounds-4-research",
+   "description": "Reword the research section of CLAUDE.md to backlog/feature terms in its own commit (CLAUDE.md alone, research section only). Owner basis O-18:14 and O-18:15 (verbatim §0). Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-237",
+   "title": "Remove rounds 5: one labelled history area",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Every moved file byte-identical (sha256 before = after); 0 registration path, frozen.json-named path or hash-pinned path moved; allow-list updated; every reader re-pointed; README lists moved and unmovable records with reasons",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: RP-233; RP-234; eng: B26, B27 (no MG home yet)"
+   ],
+   "spec": "specs/rp-237-remove-rounds-5-one",
+   "description": "Move frozen research records whose hashes and registration paths allow it under one labelled history folder with a README stating what each is and why it is kept; records that cannot move stay and are listed. Owner basis, verbatim: O-18:14 \"its needs to remove all mentions of rounds and things from tests and source code and documentation. we dont work in rounds anymore, its just current engineering work and the feature backlog, that is a big part of the refactor and simplification\" (2026-12-10 18:14 EST, PM relay) and O-18:15 \"All live files; frozen kept (Rec.)\" (18:15 EST); for this row they supersede steer §4's \"no folder renames\". Origin/state: new. bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
+  },
+  {
+   "id": "RP-238",
+   "title": "MG-1010 AC06 RC1 cost-baseline receipt (post-X06)",
+   "kind": "research",
+   "priority": "P3",
+   "acceptance": "Receipt with file sha256 per figure; 0 P-line or optimised-build values; non-writer PASS",
+   "status": "pending",
+   "evidence": [],
+   "blockers": [
+    "predecessors: X06; RP-192"
+   ],
+   "spec": "specs/rp-238-mg-1010-ac06-rc1",
+   "description": "Billed vs booked per RC1 entry from released files, frozen build only, never pooled (steer §5 item 6, CR-04: \"a post-X06 research receipt\"). Origin/state: new (steer §5.6, CR-04; b146 M1). bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f."
   }
  ],
  "baseline_note": "Pinned 2026-12-03 at origin/main f30c9b8d (previous value 5367ddd1 did not match docs/research.md, which names c1506e00; changes since c1506e00 are listed in baseline.md).",
@@ -4460,6 +5170,266 @@
    "date": "2026-12-09",
    "feature": "RP-034",
    "event": "post-done edit: REV-16 manuscript/technical-report split and placement (febaab8dd, 354e86c4b, b2b39e3dc), fact-check e92fcb86d with 3 major and 18 minor fixes, applied in 1bda1bbfc; status stays done; evidence pointer added; new work belongs to a proposed feature (docs/lab/research-review-audit/ledger-audit-2026-12-09.md)"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-031",
+   "event": "rescoped (id and history unchanged): stage 2 registered analysis and report after T6; acceptance appended, progress.rescope_2026_12_10 added; bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-188",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-189",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-190",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-191",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-192",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-193",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-194",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-195",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-196",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-197",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-198",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-199",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-200",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-201",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-202",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-203",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-204",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-205",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-206",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-207",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-208",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-209",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-210",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-211",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-212",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-213",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-214",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-215",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-216",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-217",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-218",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-219",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-220",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-221",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-222",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-223",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-224",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-225",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-226",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-227",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-228",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f; PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-229",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f; PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-230",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f; PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-231",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f; PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-232",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f; PARKED until after rc.2 (owner 18:19); never deleted in a doc restructure"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-233",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-234",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-235",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-236",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-237",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
+  },
+  {
+   "date": "2026-12-10",
+   "feature": "RP-238",
+   "event": "opened: bound 2026-12-10 from alloc-research.md (owner 18:05 'Draft and bind tonight'); steer.md 844e3741f"
   }
  ]
 }
