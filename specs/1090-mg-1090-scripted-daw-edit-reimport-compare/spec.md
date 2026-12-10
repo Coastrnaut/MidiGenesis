@@ -1,131 +1,128 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Scripted DAW edit and reimport compare
 
-**Feature Branch**: `[###-feature-name]`
-
-**Created**: [DATE]
-
+**Feature Branch**: `round8/mg-1088-1090-daw`
+**Created**: 2026-12-10
 **Status**: Draft
-
-**Input**: User description: "$ARGUMENTS"
+**Input**: MG-1090 (Round 8 F22-3, acceptance R8F22-AC04, master plan section 3.5 "Edit and roundtrip"): one deterministic
+safe note edit made by a host script in a scratch project, a report before and after the edit compared against an
+independently computed single-event delta; the host's own project MIDI export reimported through the existing import
+script; host version, settings and input/output hashes recorded. A custom file writer or report is not a host export.
+Unexplained loss blocks support. Depends on MG-1088 (report schema 2) and MG-1089.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - Only the intended edit changed (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A maintainer has two host reports of the same song: one taken right after import and one taken after the host script
+made one note edit. They want a verdict that the only difference between the two is exactly that edit, so that a host
+edit can never hide a lost, moved or duplicated note.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: This is the part that can be proven now, without a DAW, and it is what turns a host run into
+evidence (R8F22-AC04 "only expected edit").
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: Run the delta check on a committed before/after report pair whose after report holds exactly the
+declared edit; it agrees. Planted after reports (a second changed note, a lost note, a wrong edit value, an edit on
+another note) each produce a named difference.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a before report, an after report and an edit description naming track, note and the change (for example
+   pitch +1), **When** the after report differs from the before report by exactly that change, **Then** the check reports
+   `edit agree` and exits 0.
+2. **Given** an after report in which one other note also changed or vanished, **When** the check runs, **Then** it reports
+   `edit DIFFER` naming the unexpected note and exits 1.
+3. **Given** an after report in which the named note did not change, or changed by a different amount, **When** the check
+   runs, **Then** it reports `edit DIFFER` with "expected edit not found".
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Reimported host export matches the edited song (Priority: P2)
 
-[Describe this user journey in plain language]
+After the edit the host's own project MIDI export is reimported through the existing import script. The maintainer wants
+the reimport report compared with the edited (after) report, so the full roundtrip shows no unexplained loss.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: Needed for the host claim, but it needs a host run; the comparison itself reuses the same check.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: The same delta check with an empty edit description ("no change") on an after/reimport pair agrees
+on a committed pair and reports a planted lost note.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** the after report and the reimport report with no declared edit, **When** they hold the same notes, **Then**
+   the check agrees.
+2. **Given** a reimport report missing a note, **When** the check runs, **Then** it reports the loss and exits 1.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - Host roundtrip run is an owner step with a record (Priority: P3)
 
-[Describe this user journey in plain language]
+The owner, once REAPER is installed, runs the scripted edit and the host export, and gets a record naming the host
+version, the settings used, and the hashes of the input file, the exported file and the reports.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: The host run cannot happen in this feature's window (REAPER install pending); it stays an owner step.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: Without REAPER the owner script reports SKIPPED (exit 4) and starts nothing; its dry run lists the
+steps and the record fields.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** no REAPER, **When** the owner script runs, **Then** it reports SKIPPED and starts nothing.
+2. **Given** a host whose export cannot be automated, **When** the owner runs the step, **Then** the record names the
+   export as an owner (manual) step and never as a scripted export.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- Several notes share the named start and pitch: the edit description names the note by its index in the track's sorted
+  note list, and ties are resolved by that order.
+- The host re-sorts notes after the edit (MIDI_Sort): the comparison is by note content, not list position.
+- An edit that moves a note outside the item or onto another note: reported as written; the check compares only content.
+- Host normalization of note ends (for example overlapping same-key notes trimmed): reported as differences; a host
+  policy that explains them is recorded by the owner, never silently accepted.
+- Reports not of schema 2: refused ("not a schema 2 report").
+- Muted notes or off-grid positions: compared as they are reported, like MG-1088.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: A delta check MUST compare two schema 2 reports (before, after) with an edit description and print
+  `edit agree` or `edit DIFFER - <lines>`, then a summary line; exit 0 on agree, 1 on any difference or unreadable or
+  non-schema-2 input, 2 on usage errors.
+- **FR-002**: The edit description MUST name the track (by name), the note (by index in that track's sorted note list in
+  the before report) and exactly one change: pitch, velocity, start or end by a signed tick or semitone amount; an empty
+  description means "no change".
+- **FR-003**: The expected after notes MUST be computed independently from the before report and the edit description
+  (not read from the host), and compared with the after report as sorted multisets per track; every missing, extra or
+  changed note is a difference line.
+- **FR-004**: Tempo/meter markers and track names MUST also be equal between the two reports; a difference is reported.
+- **FR-005**: The same check with an empty edit description MUST serve the after-versus-reimport comparison.
+- **FR-006**: The host step (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
+  MUST be an owner step: without the host it reports SKIPPED and starts nothing; it never downloads anything, never
+  touches a user project and never runs during the paid window or a gate.
+- **FR-007**: The owner record MUST name the host version, the edit description, the export method (scripted or owner
+  step), and the SHA-256 of the input file, the exported file and the three reports. A file written by MidiGenesis or a
+  custom writer MUST NOT be recorded as a host export.
+- **FR-008**: Committed before/after/reimport fixtures and planted negatives (another note changed, a note lost, the
+  expected edit missing, a different amount, a reimport loss) MUST be checked by a test run on every build.
+- **FR-009**: No host, "tested in REAPER" or "tested in Live" claim is made by this feature; host evidence stays "not run"
+  until the owner's run exists.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Edit description**: track name, note index, field (pitch, velocity, start, end) and signed amount; or empty.
+- **Report pair**: two schema 2 reports of the same song (before/after, or after/reimport).
+- **Owner roundtrip record**: host version, settings, edit description, export method, file and report hashes.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
-### Measurable Outcomes
-
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: The committed agreeing pairs (edit and no-change) both agree.
+- **SC-002**: Each of the 5 planted negatives is reported as a difference naming the affected note (5 of 5).
+- **SC-003**: Without a host the owner step reports SKIPPED and starts nothing (verified by its dry run or test).
+- **SC-004**: The delta test finishes in under 60 seconds.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Reports follow MG-1088 schema 2 (note_list with channel, pitch, velocity, start/end in quarter notes).
+- REAPER is not installed in this window; the host step, its Lua edit code path and the owner record are specified
+  here and implemented only where they need no host; nothing is claimed as host-tested.
+- Ableton stays a manual operator task (MG-1091); no manual Ableton steps here.
