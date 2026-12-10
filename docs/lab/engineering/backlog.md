@@ -2443,8 +2443,15 @@ They are listed for a decision at the next amendment window.
    - Q7 calls for one canonical manual tree, so the lead decides at their specify step whether the final documents
      become manual chapters.
    - Their docs/ prose deletions are not spec-folder retirement, so Q6/Q8 do not apply to them.
-5. **R8F02 (MG-1003 reachable spec history, MG-1086 specs/ folder deletion) vs Q5, Q6 and Q8. Open, sharper than
-   before.**
+5. **R8F02 (MG-1003 reachable spec history, MG-1086 specs/ folder deletion) vs Q5, Q6 and Q8. Resolved by the owner
+   on 2026-12-09 (PM session, verbatim): "11.10 governs (Recommended)".**
+   - Decision row: MG-1086's spec-folder deletion is re-scoped to follow steer.md 11.10 Q6/Q8: a zero-deletion pilot,
+     readers migrated first, then signed waves after X06 with each record's exact commit, path and bytes preserved and
+     an explicit amendment. MG-1086's other cleanup carries on unchanged. OD-R8-5 ("No specs/ on main") is read under
+     this decision.
+   - Application: through `amendments/NNN.md` in MG-1086's specs/ folder at the next amendment window (its spec folder is
+     not created yet; if it is gated by then, never edit spec.md or plan.md, only the amendment).
+   - Background (unchanged below):
    - MG-1086 and OD-R8-5 ("remove active specs before merge. No specs/ on main after safe migration") would delete
      spec folders.
    - Q5 keeps the current folders. Q6/Q8 allow retirement only after X06, an explicit amendment, a zero-deletion
