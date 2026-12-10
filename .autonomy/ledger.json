@@ -77672,74 +77672,74 @@
       "scope": "The phase boundary between building and running: after every pre-freeze feature that changes a build has merged (the generated predecessor list), build ONCE from a detached worktree at the freeze commit (never from a feature slot) into {main}/out/r6-evidence/<commit>/{release,core-release,fp-fast-probe}, one directory per named configuration (release: windows-msvc-release (configure `cmake --preset windows-msvc -B <tree>`, build `cmake --build <tree> --config Release`; midigenesis_ws, midigenesis, midigenesis_ws_mcp); core-release: windows-msvc-core-release (configure `cmake --preset windows-msvc-core -B <tree>`, build `cmake --build <tree> --config Release`; Qt-free core tree; studio commands through midigenesis_studio_core); fp-fast-probe: windows-msvc-release with /fp:fast (configure `cmake --preset windows-msvc -B <tree>` in a fresh directory with the environment variable CXXFLAGS=/fp:fast, which CMake appends to the default flags at the first configure; build as release; the build presets cannot be used because release and fp-fast-probe share the configure preset's binaryDir; the E01 ablation tree; never used by any other arm)), and record docs/lab/engineering/rounds/round6/evidence-build.json: freeze commit, per configuration the preset, extra flags, compiler full version and flags and engine version string as reported by the tree's `midigenesis --version --json` (R6-003), the bin-root path, the fixture-set hash (R6-004 manifest), the sealed holdout hash file of R6-245, the input decisions for the prompt-parser branches (two prompt-parser branches are explicit pre-freeze inputs: fix/r5-prompt-key-parser (commit 4effd7d0: 30/30 tuning prompts parse a key instead of 18/30, a bare tonic is major unless m or min follows, an unstated key prints the notice 'key not stated; using <key> (default of preset X)'; the MG-286 benchmark stays pinned to PromptKeyGrammar::Round1) is merged into main before the freeze by R6-246, and fix/r5-prompt-tempo-parser (tempo parsing with an announced default) is either merged into main or excluded; evidence-build.json records `prompt_key_parser_fix: merged` with its merge commit and `prompt_tempo_parser_fix: merged` or `excluded` with the commit checked (copied from docs/lab/engineering/rounds/round6/parser-inputs.json of R6-246), and the freeze refuses while either branch is neither merged nor excluded), and the binary sha256 values (informational only: MSVC binaries embed paths and link timestamps). Every experiment feature runs its registered run only on these binaries: the R6-002 runner takes `--bin-root {main}/out/r6-evidence/<commit>`, checks each tree's `midigenesis --version --json` against the record and refuses another commit, configuration or compiler version as `not_run: wrong_build`; each entry declares the configuration of each arm. The freeze commit is the main commit merged at Step 0 once every generated predecessor has merged (this feature's own commits change no build input). Mock and dry runs before the freeze are allowed and are not of record. Reuse checks (R6-090) match on entry sha256, evidence source commit, preset, compiler full version, seeds, fixture-set hash, the commit of the driving tree, the sha256 of scripts/experiments/** and the runner version (never on binary sha256: MSVC binaries embed paths and link timestamps). A build-changing feature after the freeze needs a new freeze and a rerun of every registered entry, recorded as a deviation",
       "acceptance": "evidence-build.json lists every field for the three named configurations; the freeze commit descends from the merge commit of every predecessor of this feature in the ledger, all of them checked (governance.r6_evidence_build_after_products reads the full generated list, not a sample); the binaries were built from a detached worktree at the freeze commit, never in a slot; `prompt_key_parser_fix` is `merged` or `excluded`; a planted manifest from another commit is refused by the runner as `not_run: wrong_build`; a rebuild of the recorded commit and configuration with the same compiler version is accepted although its binary sha256 differs; the fp-fast-probe tree reports /fp:fast in its compile flags and the other two do not; governance.r6_evidence_build_record fails when a commit after the freeze commit changes a build input (src/, include/, cmake/, any CMakeLists.txt outside tests/, CMakePresets.json) and no newer record exists; `ctest --preset windows-msvc-release -R \"^(governance\\.r6_evidence_build_record|governance\\.r6_evidence_build_after_products|governance\\.r6_evidence_build_configurations)\"` passes",
       "state": "pass",
-      "attempts": 1,
-      "source_revision": "06b90be17bd4a59c869fe1a89b01b465b3945518",
+      "attempts": 3,
+      "source_revision": "539659b55cb39ffcfb447c509fc1bd43d1baa779",
       "started_utc": "2026-12-06T17:14:15+00:00",
-      "updated_utc": "2026-12-09T22:29:24+00:00",
+      "updated_utc": "2026-12-10T01:25:04+00:00",
       "checks": [
         {
           "name": "configure",
           "command": "cmake --preset windows-msvc",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/configure.log",
-          "log_sha256": "ffcd8e9dc5498d89f53c82d4a6725ddcc6f4ef43d1a99dcc34e9d4e5bdf3f575",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/configure.log",
+          "log_sha256": "b536e382f383ae3d1c7f52f0b69920d637778bc1d6596e89a0f7a90c779e398c",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         },
         {
           "name": "build-release",
           "command": "cmake --build --preset windows-msvc-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/build-release.log",
-          "log_sha256": "8d34e6f118c95e1192980a8adc58ce877aa633c31101222761df175a5724c821",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/build-release.log",
+          "log_sha256": "1ee36389e1826a0174ade2caa7a802c47aeba9d7dd08c99b2196b36075d8ddaf",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         },
         {
           "name": "test-release",
           "command": "ctest --preset windows-msvc-release --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/test-release.log",
-          "log_sha256": "3a7a877332207c4683f1521ae4dfa5494cca056bb120664486dc19ef11487142",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/test-release.log",
+          "log_sha256": "dd923df8a42c81b44f14e50b359ecba7aa23190a0fba7f6a6853d50afb1806e6",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         },
         {
           "name": "core-configure",
           "command": "cmake --preset windows-msvc-core",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/core-configure.log",
-          "log_sha256": "e9c5dba96d2a76610213f24111aca75df8cc4ea745c4329cbb79ae8173ebe1e5",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/core-configure.log",
+          "log_sha256": "492215aba9f3f62a1becb98d88ff0e8497536f5c618cab822da1aa7a640b29df",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         },
         {
           "name": "core-build-release",
           "command": "cmake --build --preset windows-msvc-core-release -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/core-build-release.log",
-          "log_sha256": "fd3d5db986046c4eee0d7505e7b6f6849d166652438ab2192dc13437bb9b6214",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/core-build-release.log",
+          "log_sha256": "bc2992d408bdf706eac22a0a66da9e0d118096bd5ca3fc6df975292afa6e31b4",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         },
         {
           "name": "core-test-release",
           "command": "ctest --preset windows-msvc-core-release --repeat until-pass:2 -j 24",
           "exit_code": 0,
-          "log": ".autonomy/evidence/MG-769/20261209T213937Z/core-test-release.log",
-          "log_sha256": "4c13cb6684f22c02d1827572cc798098e0130239eab1d6510f23810fe9b25f1a",
+          "log": ".autonomy/evidence/MG-769/20261210T001944Z/core-test-release.log",
+          "log_sha256": "f287b8cfce32c9bfe3079af7823fa99082a6e102cf141670105eb4b10895ed0d",
           "kind": "native-windows",
-          "run_id": "20261209T213937Z",
+          "run_id": "20261210T001944Z",
           "tests": "^(governance\\.r6_evidence_build_)"
         }
       ],
       "evidence": [
-        ".autonomy/evidence/MG-769/20261209T213937Z/manifest.json"
+        ".autonomy/evidence/MG-769/20261210T001944Z/manifest.json"
       ],
       "blocker": null,
       "divergence": null,
@@ -77753,7 +77753,9 @@
         "R6 proposal files: [\"docs/lab/engineering/rounds/round6/evidence-build.json\",\"scripts/r6/evidence_build.py\",\"tests/r6/evidence_build/\"]",
         "R6 proposal kind: build",
         "R6 proposal cost: offline",
-        "Freeze outcome frozen on 3190b5597 (record 3b30d4a9b, freeze-env and Qt listing in the same commit; bin-root manifest cddd8b152), same-version rebuild rebuild_matches (version fields equal, 7 of 8 binary sha256 differ as expected), post-freeze gate MG-769/20261209T213937Z on 06b90be17: 2007/2007 Release and 921/921 core, known-flaky usability.task_success_smoke (passed on rerun; follow-up). Tasks T015-T023 ticked after that gate (task ticks only, no FR/SC change)."
+        "amendment note: record correction 2026-12-09, specs/769-mg-769-evidence-build-freeze/amendments/002.md; Freeze outcome frozen on 3190b5597 (record 3b30d4a9b, freeze-env and Qt listing in the same commit; bin-root manifest cddd8b152), same-version rebuild rebuild_matches (version fields equal, 7 of 8 binary sha256 differ as expected), post-freeze gate MG-769/20261209T213937Z on 06b90be17: 2007/2007 Release and 921/921 core, known-flaky usability.task_success_smoke (passed on rerun; follow-up). Tasks T015-T023 ticked after that gate (task ticks only, no FR/SC change).",
+        "owner reopen 2026-12-09T23:31:42+00:00 (pass -> in_progress): lead correction under the owner's standing rule of 2026-12-06 (PM GO 2026-12-09 ~18:20 EST): record 244efc807 ticked T015-T021/T023 in specs/769 tasks.md after gate 20261209T213937Z on 06b90be17 (FROZEN-DRIFT); re-gated on the correction commit and re-recorded with the same freeze facts (amendments/002.md)",
+        "amendment note: re-recorded 2026-12-09 after the record correction (amendments/002.md): freeze facts unchanged (frozen on 3190b5597, record 3b30d4a9b, bin-root manifest cddd8b152; post-freeze gate 20261209T213937Z on 06b90be17, 2007/2007 Release and 921/921 core); correction gate 20261210T001944Z on 539659b55 passed every step (Release, core build and core tests); earlier correction gates 20261209T225056Z (r6_ledger_lint, r6_spec_frozen_at_gate: pass record not reopened) and 20261209T233207Z (owner_review stale) failed and were fixed by 3f9a0d94f and 539659b55"
       ],
       "real_validation": {
         "state": "not_applicable"
@@ -99840,9 +99842,242 @@
         "state": "not_applicable"
       },
       "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1102",
+      "name": "REV10 S-2/S-7 O2/O3 locked-material and edit-cost oracle with pinned fixtures G01-G21",
+      "phase": "Round 8 wave 2, G11 independent oracles",
+      "predecessors": [
+        "MG-1037"
+      ],
+      "slug": "mg-1102-lock-edit-cost-oracle-fixtures",
+      "spec_path": "specs/1102-mg-1102-lock-edit-cost-oracle-fixtures",
+      "scope": "independent O2/O3 oracle for locked material and edit cost (research handoff S-2 + S-7, owner \"Add MG-1102 and 1103 (Recommended)\"). Own oracle target (for example `mg_oracle_lock`) registered with `mg_add_oracle_target`; it reads the base SMF, the output SMF and a lock/scope JSON (lock tracks, lock tick ranges, N_scope, scope-check verdicts) and reuses the MG-1037 note-tuple layer source, never product code. O2: lock set L and output O as multisets of note tuples, P as an exact numerator and denominator, D_lock as the two set differences counted by sorted merge; a locked track missing from the output counts all its notes as lost. O3: R_scope, E, E_max = N_base + N_scope and the acceptable flag. Goldens G01-G21 become small SMF fixtures plus one JSON expectations file pinned by sha256 (the manifest digest equals the research S-6 hand-off value); a ctest runs oracle and product on each case and a `--perturb` run per case fills the mutation log. The SMF-level cases G09, G10, G14 and G17 sit in MG-1037's byte fixtures (tests/oracles/fileformat/**) and are read from there. Consumer MG-1045 (KIT-04 independent file/lock/intent checks); it can also serve MG-1059's independent event diff (R8F14-AC01). Handle REV10 S-2/S-7; group G11 (Wave 2). Start: PRE. Files: tests/oracles/lock/** (new), tests/oracles/CMakeLists.txt (target registration and the planted-case count of governance.oracle_independence). Shared files: S18. Draft predecessors: MG-1037; research S-6 hand-computed goldens and the R7 review before implement. Effort about 6 h",
+      "acceptance": "the planted-case table and independence rules R1-R7 of `docs/lab/research-review-audit/rev10-round8-handoff.md` section 3, and section 8 (21 of 21 cases pass on both sides, 21 of 21 perturbed runs fail on both sides with the perturbed field named, fixture manifest sha256 equal to the S-6 value) (handoff on research/paper at 32c168faf); the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1103",
+      "name": "REV10 S-10 Negative and positive controls N1-N4 and P1-P3",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1045",
+        "MG-1050",
+        "MG-1059",
+        "MG-1102"
+      ],
+      "slug": "mg-1103-negative-positive-controls",
+      "spec_path": "specs/1103-mg-1103-negative-positive-controls",
+      "scope": "a 0 USD control generator per dev brief (research handoff S-10, owner \"Add MG-1102 and 1103 (Recommended)\"): N1 the base song as output (R0); N2 each offline-arm output scored against a different brief's base and lock set (fixed derangement seed); N3 offline-arm outputs with k = 1, 2, 5 locked pitches changed by +1; N4 the scope checks run on the base song; P1 the engine's scope-only regeneration with locks; P2 a hand-made acceptable edit for 10 briefs (notes supplied by research); P3 as defined in rev10. N2 and N3 use offline outputs only. Expected values are written by research per brief before the generator runs, never taken from a first run; the generator links no oracle code and the oracle reads only its files. Staging: N1 and N3 first; P1 after MG-1059 (scoped regeneration with locks). MG-1102 is a predecessor because every control value must be reproduced by the O2/O3 oracle as well as the product; MG-1050 because N1 and N4 need the O5 range/density/program/bar-count scope checks (with the MG-1049 key check). Consumer MG-1045 (KIT-04 negative metadata/scope faults). Handle REV10 S-10; group G10 (Wave 2). Start: PRE. Files: tools/evidence/kit/controls (new), its tests and dev-brief expectation files. Shared files: S9. Draft predecessors: MG-1045, MG-1102, MG-1050, MG-1059 (P1 only); research expected values and P2 notes. Effort about 3 h engineering plus 2 h research",
+      "acceptance": "`docs/lab/research-review-audit/rev10-round8-handoff.md` section 11 (handoff on research/paper at 32c168faf): on a dev brief with n = 20 locked notes, N_scope = 12 and 3 scope checks, the N1, N2, N3, N4, P1 and P2 values given there, each reproduced by both product and oracle; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1104",
+      "name": "REV12 C_F/C_W Distinct composite names and a planted gaming case",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1058"
+      ],
+      "slug": "mg-1104-distinct-composite-names-gaming-case",
+      "spec_path": "specs/1104-mg-1104-distinct-composite-names-gaming-case",
+      "scope": "the two quantities called \"composite\" get distinct names (owner \"Add all three (Recommended)\", relayed by the PM). E09/E11's `lab rank --ranker composite` is the 4-metric fitness mean of leap_recovery, gap_fill, chord_tone_ratio and accent_alignment (src/cli/lab_commands.cpp:427-428, src/evolution/ranking.cpp:120-139); E10/E59's is the weight-profile composite (src/analysis/analysis.cpp:637-671). The old CLI name is refused with a pointer to the new names, never silently aliased. Planted gaming case: a repeated single note must not outscore a varied melody (today 0.8333 against 0.5625 on the rev12 fixtures F-rep and F-CT1). Lands only at X06; RC1 reports keep the old names as run. Handle REV12 3.3/5; group G13 (Wave 3). Start: X06. Files: src/evolution/ranking.cpp, src/cli/lab_commands.cpp, src/analysis/analysis.cpp (composite naming only), their tests. Shared files: none. Draft predecessors: MG-1058. Effort about 6 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.3 and 5 (risk 1): distinct names in CLI output and reports, refusal of the old name with a pointer, and the F-rep/F-CT1 planted case; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1105",
+      "name": "REV12 C_W Weight-profile composite on SMF input without silent renormalisation",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1104"
+      ],
+      "slug": "mg-1105-weight-composite-smf-no-renormalisation",
+      "spec_path": "specs/1105-mg-1105-weight-composite-smf-no-renormalisation",
+      "scope": "on SMF input the weight-profile composite reports its unknown weight units (8 of 18 on the rev12 fixtures) instead of renormalising silently; flat planned energy no longer yields energy_arc_fit 0.5 at weight 2, and a single-track song no longer yields role_separation 1.0: both are undefined with a reason. Planted cases W-chord, W-arp (section 3.4), RS-3 (3.11) and EA-2/EA-4 (3.12). Lands only at X06; RC1 reports keep the values as run. Handle REV12 3.4/3.11/3.12; group G13 (Wave 3). Start: X06. Files: src/analysis/analysis.cpp (weight loop, energy_arc_fit, role_separation), their tests. Shared files: none (after MG-1104 in the same file). Draft predecessors: MG-1104. Effort about 6-8 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) sections 3.4, 3.11, 3.12 and 5 (risk 3): unknown weight units reported, energy_arc_fit and role_separation undefined with a reason on those inputs; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1106",
+      "name": "REV12 Independent port of the baseline composite members",
+      "phase": "Round 8 wave 2, G11 independent oracles",
+      "predecessors": [
+        "MG-1105"
+      ],
+      "slug": "mg-1106-independent-baseline-composite-port",
+      "spec_path": "specs/1106-mg-1106-independent-baseline-composite-port",
+      "scope": "an independent recomputation of the 11 weight-profile composite metrics and the 3 fitness-composite metrics that tests/oracles/metric_family lacks: separate author, standard C++ only, under oracle-independence rules R1-R7 (docs/lab/round8/oracle-independence.md). Research supplies the rules, fixtures and golden values (rev12 sections 3.3-3.13); agents copy them and never derive them from a product run. Handle REV12 4 item 4; group G11 (after MG-1105). Start: X06 (after MG-1105 fixes the members it pins). Files: tests/oracles/metric_family/** (new members), tests/oracles/CMakeLists.txt. Shared files: S18. Draft predecessors: MG-1105; research goldens and R7 review. Effort about 6-8 h",
+      "acceptance": "`docs/lab/research-review-audit/rev12-construct-checks.md` (research/paper at 51932a979) section 4 item 4 and the planted cases of sections 3.3-3.13 with research's values; governance.oracle_independence lists the port; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1107",
+      "name": "FB-024 One melody-line rule across metric families",
+      "phase": "Round 8 wave 3, G13 actual-note intent and inspector (F13 with F21)",
+      "predecessors": [
+        "MG-1058"
+      ],
+      "slug": "mg-1107-one-melody-line-rule",
+      "spec_path": "specs/1107-mg-1107-one-melody-line-rule",
+      "scope": "today the baseline, interval and song metrics read the MG-617 line (analysis::melodyNotes), while form, development and expressive read \"Lead track, else highest mean pitch\" (owner \"Add both (Recommended)\", relayed by the PM). Fix: one melody-line function for all families, or a recorded rule per metric plus a divergence measure. Handle FB-024; group G13 (Wave 3). Start: X06 (metric values of registered entries change; RC1 reports keep the values as run). Files: src/analysis/analysis.cpp melody line, src/analysis/metric_form.cpp, metric_development.cpp, metric_expressive.cpp, metric_families.h, their tests. Shared files: none (metric_registry.cpp stays with MG-1058). Draft predecessors: MG-1058. Effort about 4 h",
+      "acceptance": "`docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-024: on the dev set, report the share of songs where the lines differ and the metric deltas; after the change all families read the same line; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1108",
+      "name": "FB-028 Plan-to-MGL realisation keeps the declared mode",
+      "phase": "Round 8 wave 3, G16 recipes, motif and audition core",
+      "predecessors": [],
+      "slug": "mg-1108-plan-to-mgl-keeps-declared-mode",
+      "spec_path": "specs/1108-mg-1108-plan-to-mgl-keeps-declared-mode",
+      "scope": "the plan-to-MGL realisation (`viaMgl`, src/evolution/comparative_benchmark.cpp:108, through ai::planToJson, mgl::migrateJson and mgl::compile) keeps the declared mode; the raised degree appears only where the plan asks for it (E57, P001, seed 2026: arms A1 and A2 declare D minor but sound F# above F; traced by MG-889) (owner \"Add both (Recommended)\", relayed by the PM). No Round 8 row owns this code path (no entry names comparative_benchmark.cpp, the plan JSON or the MGL compile path), so the Dependency is none; if the fix lands in src/mgl/directives.cpp it follows MG-1071 there. Handle FB-028; group G16 (Wave 3). Start: X06 (after the paid window and X06). Files: the realisation path the spec locates (src/evolution/comparative_benchmark.cpp, the src/ai plan JSON, the src/mgl compile path), tests/cli (cli.r6_lab_arm_minor_mode). Shared files: none. Draft predecessors: none; MG-889 trace. Effort about 3 h",
+      "acceptance": "`docs/lab/paper/findings-backlog.md` (research/paper at c26ed7ecb) FB-028: `cli.r6_lab_arm_minor_mode`, arms A1 and A2 for P001 seed 2026 have F# below 1% of duration, and the stored and notes-only keys read D minor; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1109",
+      "name": "Scoped paid request builder: S, W and S-nolock templates on a new paid route",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [
+        "MG-1044"
+      ],
+      "slug": "mg-1109-scoped-paid-request-builder",
+      "spec_path": "specs/1109-mg-1109-scoped-paid-request-builder",
+      "scope": "a scoped paid request builder (owner \"i agree, as you recommneded\", relayed by the PM): the S, W and S-nolock request templates on a new paid route. Today the only paid route is the whole-song bench (src/evolution/comparative_benchmark.cpp:425 `realArmSystemPrompt()`, :441 `realArmUserText()`), so arm S needs new route code too. One shared scoped request (system turn, user turn, at most one repair turn) with the bench route's model, effort and transport unchanged; the templates and route rules are taken from the cited research files, never copied into the plan. Paid calls are never tests: every test runs on a mock provider or zero transport (transport spy count 0). Held with no ids until the A5 pilot shows the need: the arm-D planner path and the independent continuity oracle. Handle 400 USD study staging; group G10 (with MG-1043/MG-1044). Start: X06. Files: a new scoped request route beside src/evolution/comparative_benchmark.cpp (the bench route stays byte-unchanged), its templates and mock-transport tests. Shared files: S9. Draft predecessors: MG-1044 (first-request hash and lineage fields), MG-1043 (eight-arm seeded order). Effort about 4-6 h",
+      "acceptance": "the scoped request shape, the S, W and S-nolock templates and their mock/zero-transport tests of `docs/lab/research-review-audit/design-gap-routes.md` sections 1, 2, 4 (route B, S-nolock) and 6 (route C, W whole-song) (research/paper at d00a009aa) and `docs/lab/research-review-audit/option3-400-proposal.md` (research/paper at f0037281d); no test makes a paid call; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
+    },
+    {
+      "id": "MG-1110",
+      "name": "FB-076 Brief overlap-audit tool (`mg_evidence`, counts only)",
+      "phase": "Round 8 wave 2, G10 native experiment kit (F46, absorbs F29, F30, F32, F37)",
+      "predecessors": [],
+      "slug": "mg-1110-brief-overlap-audit-tool",
+      "spec_path": "specs/1110-mg-1110-brief-overlap-audit-tool",
+      "scope": "the brief overlap-audit tool (owner \"Add MG-1110 (Recommended)\", relayed by the PM; research FB-076, R14 D9): a small Qt-free `mg_evidence` command, deterministic and offline, that reads an audit rules file by sha256 and reports counts only, never brief text, for the text measures A1 and A10 and the plan and motif measure A9 (r14-brief-authoring.md:355-360 section 3.6 and :468 D9; goldens OA-1..OA-7 in its section 3.2). Research supplies the rules file and the goldens; agents copy them and never derive them from a run. It blocks the 400 USD study: no brief is sealed without it. Placement G10 by subsystem: it is an `mg_evidence` command beside the kit tooling under tools/evidence (G11 holds the tests/oracles targets). No Round 8 row owns a brief audit, so the Dependency is none. Handle FB-076; group G10 (Wave 2). Start: PRE (offline tool, no RC1 entry reads it). Files: tools/evidence/ (new audit command and its registration), its tests and the research rules file and goldens as pinned fixtures. Shared files: S9. Draft predecessors: none; research rules file and goldens. Effort about 3-4 h",
+      "acceptance": "`docs/lab/paper/findings-backlog.md` FB-076 (research/paper at 88ef63c85, sha256 9ef4680528627cd850911ed38291fa065f3007374d5cf65d07b710ee0e3f57ed): OA-1..OA-7 give the written values; three planted motif pairs give the stated verdicts (a transposed copy is flagged, a one-note change in a 6-note theme is not, a scale run is exempt); the report names the rules-file sha256 and the tool version; the output holds no brief text; the feature's spec names the tests for each",
+      "state": "pending",
+      "attempts": 0,
+      "source_revision": null,
+      "started_utc": null,
+      "updated_utc": null,
+      "checks": [],
+      "evidence": [],
+      "blocker": null,
+      "divergence": null,
+      "notes": [],
+      "real_validation": {
+        "state": "not_applicable"
+      },
+      "next_action": "bind feature and execute actual SpecKit workflow"
     }
   ],
-  "updated_utc": "2026-12-09T22:56:21+00:00",
+  "updated_utc": "2026-12-10T01:25:07+00:00",
   "round2": {
     "baseline_revision": "02681fa5ccf1978354631bf47395f907f1d179cc",
     "baseline_count": 136,
@@ -100028,13 +100263,13 @@
   "round8": {
     "baseline_revision": "ceb5804e46eb5aff1e2a21d32af81c0daaaf23b0",
     "baseline_count": 993,
-    "new_count": 102,
+    "new_count": 111,
     "baseline_records_sha256": "2326fe64d55ce8f862c2b0c7209749c4a9219c7f43cad62dc9bdeaffdc4041a9",
     "plan": "docs/lab/engineering/rounds/round8/round8-plan.md",
     "historical_plan": "docs/lab/engineering/autocreator.md",
     "append_manifest": "docs/lab/engineering/rounds/round8/ledger-append.json",
     "owner_plan": "docs/lab/engineering/rounds/round8/round8-master-plan.md",
-    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 102 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
+    "scope_note": "Round 8 (owner OD-R8-14/15/16) with four-digit MG ids from MG-1000; the 993 prior records are preserved exactly as data (digest baseline_records_sha256 at baseline_revision); MG-994..MG-999 stay reserved by Round 7 and are never allocated by Round 8; 111 new records appended pending by `mg_ledger extend --round 8`; never re-append.",
     "first_id": "MG-1000",
     "reserved_ids": "MG-994..MG-999"
   }
