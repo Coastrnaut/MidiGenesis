@@ -12,6 +12,26 @@ hard vs advisory inspector, location") and §6 R8F21-AC01, AC02, AC03. Predecess
 format, actual-event checks) and MG-1038 (product/oracle SMF overlap compare). Shared files S19 (inspector) and S20
 (CLI command table). Implementation starts after MG-1054 is implemented in this branch and MG-1038 is reported done.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is the recommended reversible default (no blocking questions).
+
+- Q: What does `--findings` include when a brief is given? → A: The MG-1054 brief checks plus the inspector checks
+  (hanging note only for `.mid` inputs, where an import report exists; register clash always), in one
+  `midigenesis.findings/1` document.
+- Q: Does every inspector description recompute the findings? → A: No. The existing inspector description stays
+  byte-identical and unchanged in cost; a separate call takes findings computed once per published song and filters
+  them to the selection, so existing inspector tests keep their results.
+- Q: How is the register overlap of two parts measured? → A: Over the ticks where both tracks have a sounding note in
+  the section, take each track's lowest and highest sounding pitch; overlap = min(high A, high B) - max(low A, low B)
+  in semitones; a clash needs overlap >= 7 and co-sounding ticks >= 25% of the section's ticks.
+- Q: Does the MCP tool `evaluate.adherence` also gain findings? → A: No; this feature covers the two CLI routes
+  only. The MCP tool keeps its current output (a later feature may add it).
+- Q: What happens with `--findings` for a `.mgproj` input that cannot carry an import report? → A: The hanging-note
+  check is reported once as `not_estimable` (no import report), never silently skipped.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A hanging note is a located hard issue (Priority: P1)
@@ -96,7 +116,8 @@ A script or agent runs the adherence check and asks for the located findings too
 
 - A dangling note whose position cannot be matched to exactly one closed note: the finding is located at the track
   and tick from the import report with no note id, still hard.
-- No import report (song not imported from a file): the hanging-note check reports nothing.
+- No import report (song not imported from a MIDI file): the hanging-note check reports one `note.hanging` finding
+  with status `not_estimable` and no location, never a silent skip.
 - One pitched track only: no register clash.
 - Brief absent: only the inspector checks of stories 1 and 3 run; no brief-based finding.
 - `--findings` given twice: usage error (exit 2) as other repeated options.
