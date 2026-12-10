@@ -6,12 +6,12 @@ S17 first writer of `src/export/package.cpp`; the lead releases implement.
 
 ## Phase 1: Setup
 
-- [ ] T001 Create `tests/export/bundle_safety/` with `CMakeLists.txt` (`mg_test_program(mg_core_tests bundle_safety_check bundle_safety_check.cpp)`, CTest `export.bundle_safety` TIMEOUT 300, exit code) and one include line in `tests/CMakeLists.txt`
+- [X] T001 Create `tests/export/bundle_safety/` with `CMakeLists.txt` (`mg_test_program(mg_core_tests bundle_safety_check bundle_safety_check.cpp)`, CTest `export.bundle_safety` TIMEOUT 300, exit code) and one include line in `tests/CMakeLists.txt`
 
 ## Phase 2: Foundational (expectations before code)
 
-- [ ] T002 Hand-type `tests/export/bundle_safety/expected.txt`: one line per case with the expected code and folder outcome: collision without replace (`bundle.exists`, old hashes unchanged), with replace (new bundle, no helper folders), user `song.partial`/`song.previous` untouched, failure after swap (`bundle.swap`, old restored), target is a file (`bundle.exists`), `CON`→`_CON`, `aux.txt`→`_aux.txt`, `Café Ünïcode` kept, `a:b*c?`→`a_b_c`, `AC/DC`→`AC_DC`, `..\..\escape`/`../escape`/`..`→`bundle.unsafe_name`, missing parent→`bundle.no_parent`, read-only parent→`bundle.io`, repeat identity (all .mid/.json/.musicxml equal), planted MIDI byte change detected
-- [ ] T003 Commit inputs (WIP) before code
+- [X] T002 Hand-type `tests/export/bundle_safety/expected.txt`: one line per case with the expected code and folder outcome: collision without replace (`bundle.exists`, old hashes unchanged), with replace (new bundle, no helper folders), user `song.partial`/`song.previous` untouched, failure after swap (`bundle.swap`, old restored), target is a file (`bundle.exists`), `CON`→`_CON`, `aux.txt`→`_aux.txt`, `Café Ünïcode` kept, `a:b*c?`→`a_b_c`, `AC/DC`→`AC_DC`, `..\..\escape`/`../escape`/`..`→`bundle.unsafe_name`, missing parent→`bundle.no_parent`, read-only parent→`bundle.io`, repeat identity (all .mid/.json/.musicxml equal), planted MIDI byte change detected
+- [X] T003 Commit inputs (WIP) before code
 
 ## Phase 3: User Story 1 - consent and safe swap (P1)
 
