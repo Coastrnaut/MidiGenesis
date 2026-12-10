@@ -1,0 +1,18 @@
+tools/repo_check/checks/ab_protocol_text.h:166:        for (const auto& c : pyt::split(pyt::stripChars(line, "|"), '|')) cells.push_back(py::strip(c));
+tools/repo_check/checks/keyboard_journey.cpp:107:        for (const auto& x : pyt::split(pyt::stripChars(s, "|"), '|')) c.push_back(pyt::strip(pyt::stripChars(pyt::strip(x), "`")));
+tools/repo_check/checks/keyboard_journey.cpp:305:    Lines lines = pyt::split(t, '\n');
+tools/repo_check/checks/keyboard_journey.cpp:343:             Lines lines = pyt::split(t, '\n');
+tools/repo_check/checks/panel_reference.cpp:339:    const std::vector<std::string> lines = pyt::split(pyt::replaceAll(text, "\r\n", "\n"), '\n');
+tools/repo_check/checks/panel_reference.cpp:375:        const auto exp = pyt::split(expected, '\n');
+tools/repo_check/checks/panel_reference.cpp:376:        const auto got = pyt::split(text, '\n');
+tools/repo_check/checks/task_analysis.cpp:159:    const auto lines = pyt::split(pyt::replaceAll(text, "\r\n", "\n"), '\n');
+tools/repo_check/checks/task_analysis.cpp:428:    auto lines = pyt::split(text, '\n');
+tools/repo_check/checks/task_analysis.cpp:431:            auto c = pyt::split(pyt::stripChars(pyt::strip(ln), "|"), '|');
+tools/repo_check/checks/task_analysis.cpp:490:    auto lines = pyt::split(text, '\n');
+tools/repo_check/checks/task_success.cpp:404:            for (const auto& x : pyt::split(argv[i + 1], ','))
+tools/repo_check/checks/task_success.cpp:408:            for (const auto& itemText : pyt::split(argv[i + 1], ';')) {
+tools/repo_check/checks/ux_glossary.cpp:262:        for (const auto& raw : pyt::split(t.field("Avoid"), ',')) {
+tools/repo_check/checks/ux_glossary.cpp:290:        for (const auto& raw : pyt::split(t.field("Related"), ',')) {
+tools/repo_check/checks/ux_glossary.cpp:390:            for (const auto& x : pyt::split(pyt::stripChars(removeCode(s), "|"), '|')) c.push_back(pyt::strip(x));
+tools/repo_check/checks/ux_glossary.cpp:406:            auto parts = pyt::split(pyt::stripChars(pyt::strip(clean), "|"), '|');
+tools/repo_check/checks/ux_glossary.cpp:412:            const auto c = pyt::split(pyt::stripChars(s, "|"), '|');

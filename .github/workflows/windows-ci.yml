@@ -25,15 +25,23 @@ on:
       - '*.md'
       - '.autonomy/**'
   workflow_dispatch:
+    inputs:
+      repro:
+        # MG-1012: manual byte-reproducibility check (job repro-release); off unless chosen, so no push runs it.
+        description: 'Also run the two-folder release reproducibility check (repro-release, about 2-4 h)'
+        type: boolean
+        default: false
   # Debug-nightly variant (NOT active; owner decision pending): see docs/lab/engineering/process/ci-debug-nightly-proposal.md.
 permissions:
   contents: read
 # One run per ref; a newer push cancels the running one (C54). The old `false` (2026-12-01) let a started run finish
 # because a run then took 1-2 hours and record commits arrive minutes apart, so cancelling would have starved main of
 # finished runs; with a run under 30 minutes the newest run covers the newest commit.
+# MG-1011: a push or pull-request run is superseded by a newer one on the same ref (one group per ref); a manual run
+# (workflow_dispatch, used for record and candidate commits) gets a group of its own and is never cancelled.
 concurrency:
-  group: windows-ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: windows-ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   # Release build for the test shards (critical path; about 10 min warm with sccache).
   build-release:
@@ -306,6 +314,10 @@ jobs:
     # the workspace relative to it, which lands elsewhere on another OS.
     runs-on: windows-2025
     timeout-minutes: 10
+    # MG-1011: read access to this run's job records for the queue-facts step only (job-level, least privilege).
+    permissions:
+      contents: read
+      actions: read
     steps:
       - name: Download the shard logs
         uses: actions/download-artifact@v4
@@ -358,6 +370,28 @@ jobs:
         with:
           path: ~/ci-test-cost
           key: ctest-cost-${{ github.run_id }}
+      # MG-1011: per job of this run, the wait for a runner (start minus creation) and the run time (completion minus start),
+      # read from GitHub's own job records of this run; nothing is sampled. Information only: it never fails the run.
+      - name: Job queue and run times of this run (information only)
+        if: always()
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $raw = gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs?per_page=100"
+          if ($LASTEXITCODE -ne 0 -or -not $raw) { Write-Host "::warning::job records of this run not readable; no queue facts"; exit 0 }
+          $jobs = ($raw | Out-String | ConvertFrom-Json).jobs
+          $out = @("## Job queue and run times (information only, from this run's job records)", "",
+                   "| job | queue wait (min) | run time (min) |", "|---|---|---|")
+          foreach ($j in ($jobs | Sort-Object created_at)) {
+            $q = if ($j.started_at -and $j.created_at) { [math]::Round(([datetime]$j.started_at - [datetime]$j.created_at).TotalMinutes, 1) } else { 'not started' }
+            $r = if ($j.completed_at -and $j.started_at) { [math]::Round(([datetime]$j.completed_at - [datetime]$j.started_at).TotalMinutes, 1) } else { 'running' }
+            $out += "| $($j.name) | $q | $r |"
+          }
+          $out | Out-File -Append -Encoding utf8 $env:GITHUB_STEP_SUMMARY
+          $out | Write-Host
+          exit 0
   # Debug compile check of the full build, on every push (CLAUDE.md: "CI keeps the Debug compile check for the full
   # and the core build"), build only. C54: through sccache again, but without debug information
   # (CMAKE_MSVC_DEBUG_INFORMATION_FORMAT empty, the developer override in cmake/MidiGenesisCompilerCache.cmake): the
@@ -435,3 +469,82 @@ jobs:
         if: always()
         shell: pwsh
         run: sccache --show-stats
+
+  # MG-1012 (Round 8 F27-B, FB-013): byte reproducibility of the Release folder. Manual only (workflow_dispatch with
+  # repro = true); never on push or pull request. Two clean builds of the same commit in two checkout folders of
+  # different length, with no compiler cache and the opt-in MIDIGENESIS_REPRODUCIBLE_PATHS. Each Release folder gets a
+  # manifest (cmake/repro_manifest.cmake: every file except build by-products, with its SHA-256, size and the Qt version
+  # string); the two manifests must be byte-equal. The scan of both folders for both checkout roots is information only:
+  # it says where a difference comes from, the compare decides.
+  repro-release:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.repro }}
+    runs-on: windows-2022
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: a
+      - uses: actions/checkout@v4
+        with:
+          path: repro-second-checkout-b
+      - name: Install Qt 6.8 (MSVC x64, cached)
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: MSVC developer environment (Ninja needs vcvars64)
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          cmd /c "`"$vs\VC\Auxiliary\Build\vcvars64.bat`" >nul && set" | ForEach-Object {
+            if ($_ -match '^([^=]+)=(.*)$') { "$($Matches[1])=$($Matches[2])" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV }
+          }
+      - name: Python 3.12 for configure (preinstalled on the runner)
+        shell: pwsh
+        run: |
+          $py = Get-ChildItem "$env:RUNNER_TOOL_CACHE\Python" -Directory | Where-Object Name -like '3.12.*' | Sort-Object { [version]$_.Name } | Select-Object -Last 1
+          if (-not $py) { throw "no preinstalled Python 3.12 under $env:RUNNER_TOOL_CACHE\Python" }
+          "MG_PYTHON3=$((Join-Path (Join-Path $py.FullName 'x64') 'python.exe') -replace '\\','/')" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+      - name: Build Release in both folders (no compiler cache, reproducible paths)
+        shell: pwsh
+        run: |
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            Push-Location $d
+            cmake --preset windows-msvc-ci-ninja -DMIDIGENESIS_SCCACHE=OFF -DMIDIGENESIS_REPRODUCIBLE_PATHS=ON "-DPython3_EXECUTABLE=$env:MG_PYTHON3"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            cmake --build --preset windows-msvc-ci-ninja-release -j 4
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            Pop-Location
+          }
+      - name: Manifests of both Release folders
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force repro | Out-Null
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            cmake "-DMODE=write" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DOUT=repro/manifest-$d.txt" -P a/cmake/repro_manifest.cmake
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Where the checkout roots occur in the binaries (information only)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $roots = "$env:GITHUB_WORKSPACE\a|$env:GITHUB_WORKSPACE\repro-second-checkout-b"
+          foreach ($d in 'a', 'repro-second-checkout-b') {
+            cmake "-DMODE=scan" "-DDIR=$d/build/windows-msvc-ci-ninja/Release" "-DROOTS=$roots" -P a/cmake/repro_manifest.cmake 2>&1 | Tee-Object -Append repro/scan.txt
+          }
+          exit 0
+      - name: Compare the two manifests (decides this job)
+        shell: pwsh
+        run: |
+          cmake "-DMODE=compare" "-DA=repro/manifest-a.txt" "-DB=repro/manifest-repro-second-checkout-b.txt" -P a/cmake/repro_manifest.cmake 2>&1 | Tee-Object repro/compare.txt
+          exit $LASTEXITCODE
+      - name: Upload the manifests, scan and compare report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: repro-release
+          path: repro/
+          retention-days: 30

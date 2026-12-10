@@ -16907,7 +16907,7 @@ Parameter schema:
       "type": "string"
     },
     "registry": {
-      "description": "the diagnostic registry (default <root>/docs/mgl/grammar/diagnostics.json)",
+      "description": "the diagnostic registry (default <root>/resources/mgl/diagnostics.json)",
       "maxLength": 4096,
       "minLength": 1,
       "type": "string"

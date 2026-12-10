@@ -1,0 +1,28 @@
+# MG-1030 T006: references to the 71 moved files and folder scans over src/generators, src/orchestration, src/mcp (git grep over tracked
+# files only; specs/ excluded as history). kind: consumer, glob, folder-scan, planted, history, research-doc, product-comment, include
+file	line	reference	kind	action
+tests/unit/test_mcp_inspection.cpp	17	src/mcp/tool_support.h	include	updated
+tests/r6/autonomy/cli/dependency_direction_check.cpp	79	src/orchestration/autonomy_loop.cpp	consumer	updated
+tests/r6/autonomy/log/never_promotes_check.cpp	79	src/orchestration/autonomy_{loop,stop,log}.cpp	consumer	updated
+src/mcp/studio/studio_toolsafety_oracle.cpp	7	src/mcp/schema_validator.cpp	product-comment	updated (comment only)
+docs/cli/schema/studio-script.schema.json	4	src/mcp/schema_validator.cpp	consumer	updated (description prose; the file is read by test_r6_studio_script_cli for validation only, not hash-pinned)
+src (root files of orchestration and mcp)	-	specialist_util.h, tool_support.h	include	updated (context_compression, coordinator, critique_iteration, independent_critic, orchestrator, song_tools; music_context, permissions, quotas, resources)
+src/CMakeLists.txt	-	mcp/*.cpp	glob	updated (mg_mcp lists mcp, mcp/tools, mcp/protocol sorted by file name; never mcp/studio)
+src/CMakeLists.txt	-	generators, orchestration module globs	glob	updated (mg_generators, mg_orchestration OBJECT units, recursive, sorted by file name)
+tools/repo_check/checks/claims_docs.cpp	374	src/generators	folder-scan	updated (directory_iterator -> recursive: the engines with libm calls move to generators/engines)
+tests/unit/test_mcp_export.cpp	271	src/mcp	folder-scan	updated (directory_iterator over src/mcp, src/mcp/tools, src/mcp/protocol: export_tools.cpp moves to tools/)
+tests/r6/seams/seam_contract_frozen.cmake	320	src/generators/*.cpp, *.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
+tests/r6/boundary_melody/heldout_check.cmake	52	src/generators/*.cpp, *.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
+tests/r6/boundary_transitions/heldout_check.cmake	52	src/generators/*.cpp, *.h	folder-scan	untouched (GLOB_RECURSE, confirmed recursive)
+tests/core_standalone/r7_linux_build_check.cpp	51	src/generators	folder-scan	untouched (recursive_directory_iterator, r7_portable_source.h:582)
+tests/core_standalone/r6_registry_report_check.cpp	101	src/mcp	folder-scan	untouched (recursive_directory_iterator, line 84)
+tools/repo_check/checks/threat_model.cpp	39	src/orchestration, src/mcp	folder-scan	untouched (gov::rglobFiles, recursive)
+tools/repo_check/checks/workspace_access.cpp	21	src/mcp, src/orchestration	folder-scan	untouched (gov::rglobFiles, recursive)
+tools/repo_check/checks/qt_free_core.cpp	85	MG_CORE_MODULES	folder-scan	untouched (gov::rglobFiles per module, recursive)
+tests/governance/r8/module_edges.cmake	28	src/<module>	folder-scan	untouched (GLOB_RECURSE per subsystem; edges keyed by subsystem, unchanged)
+tests/governance/r8/source_paths.cmake	-	src/<subsystem>	planted	updated (8 subsystems, self-test case 6; planted paths of the repo_check self-tests on the allow list)
+tools/evidence/entries/e35.cpp	14	src/cli/studio_toolsafety_fuzz.cpp	consumer	updated (already stale before MG-1030: the file is in src/mcp/studio)
+tools/evidence/entries/e36.cpp	14	src/cli/studio_toolsafety.cpp	consumer	updated (already stale before MG-1030: no such file; the probes are src/mcp/studio/studio_toolsafety_*.cpp)
+docs/lab/reference/metrics/ranking.md	89	src/mcp/evolution_tools.cpp	research-doc	untouched (research-owned, no check reads it; follow-up for research: src/mcp/tools/evolution_tools.cpp)
+docs/lab/** (round6, eng-support, process, macos.md, paper, engineering rounds)	-	moved paths	history	untouched (historical records and plans; docs/lab/paper never edited)
+.autonomy/ledger.json	-	moved paths in features/notes and scope	history	untouched (ledger edited only through mg_ledger)

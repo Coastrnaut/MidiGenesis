@@ -11,7 +11,7 @@
 // only, no test, no interval, no p.
 //
 // Studio keys (condition 10): every report key the old script read with `.get()` keeps its old default (a probe that
-// fails exits 5 with only an error message: src/cli/studio_toolsafety.cpp); `script` of an adversarial run that tripped
+// fails exits 5 with only an error message: src/mcp/studio/studio_toolsafety_*.cpp); `script` of an adversarial run that tripped
 // is required (the old `r["script"]`) and the catalog ids as in m8::catalogIds.
 #include "entry.h"
 #include "m4common.h"

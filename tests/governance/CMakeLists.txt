@@ -860,3 +860,16 @@ add_test(NAME governance.r8_run_honesty COMMAND ${CMAKE_COMMAND} "-DREPO_CHECK=$
     -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/run_honesty.cmake")
 set_tests_properties(governance.r8_run_honesty PROPERTIES LABELS governance TIMEOUT 600
     PASS_REGULAR_EXPRESSION "run_honesty.cmake: all [0-9]+ cases ok")
+
+# MG-1018 (Round 8 F07-1, R8F07-AC01/AC06): the canonical resources tree. r8_resources_digests compares the moved files
+# with hand-entered digests and the configure-generated sources with the file bytes; r8_resources_manifest runs the
+# manifest validation of cmake/MidiGenesisResources.cmake on 11 planted malformed manifests and one valid one.
+add_test(NAME governance.r8_resources_digests COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DGEN=${CMAKE_BINARY_DIR}/src/generated" -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/resources_digests.cmake")
+set_tests_properties(governance.r8_resources_digests PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r8_resources_digests: OK \\(18/18 digests equal, 18/18 embedded byte-for-byte\\)")
+add_test(NAME governance.r8_resources_manifest COMMAND ${CMAKE_COMMAND} "-DREPO=${PROJECT_SOURCE_DIR}"
+    "-DWORK=${CMAKE_BINARY_DIR}/governance/r8_resources_manifest"
+    -P "${PROJECT_SOURCE_DIR}/tests/governance/r8/resources_manifest.cmake")
+set_tests_properties(governance.r8_resources_manifest PROPERTIES LABELS governance TIMEOUT 300
+    PASS_REGULAR_EXPRESSION "r8_resources_manifest: OK \\(11/11 malformed manifests refused with nothing written, 1/1 valid manifest passed\\)")

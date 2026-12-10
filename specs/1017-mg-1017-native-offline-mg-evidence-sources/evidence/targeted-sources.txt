@@ -1,0 +1,22 @@
+Test project C:/GIT/MidiGenesis/.claude/worktrees/slot-5/build/windows-msvc-ninja
+    Start 1661: evidence.r8_sources_recount
+    Start 1664: evidence.r8_sources_equivalence
+    Start 1665: evidence.r8_sources_dispositions
+    Start 1663: evidence.r8_sources_privacy
+1/7 Test #1663: evidence.r8_sources_privacy ........   Passed    0.04 sec
+    Start 1660: evidence.r8_sources_keys
+2/7 Test #1665: evidence.r8_sources_dispositions ...   Passed    0.06 sec
+    Start 1662: evidence.r8_sources_claims
+3/7 Test #1660: evidence.r8_sources_keys ...........   Passed    0.03 sec
+    Start 1666: evidence.r8_sources_no_network
+4/7 Test #1666: evidence.r8_sources_no_network .....   Passed    0.01 sec
+5/7 Test #1662: evidence.r8_sources_claims .........   Passed    0.03 sec
+6/7 Test #1661: evidence.r8_sources_recount ........   Passed    0.12 sec
+7/7 Test #1664: evidence.r8_sources_equivalence ....   Passed    0.74 sec
+
+100% tests passed out of 7
+
+Label Time Summary:
+evidence    =   1.03 sec*proc (7 tests)
+
+Total Test time (real) =   0.89 sec

@@ -21,7 +21,7 @@
 #include <sstream>
 #include <stdexcept>
 
-#include "../../../tests/oracles/fileformat/sha256.h"
+#include "midigenesis/core/project.h"  // MG-1026: product SHA-256 (was the oracle copy)
 #include "helpers/py_json.h"
 #include "repo_check.h"
 #include "midigenesis/core/platform.h"
@@ -326,7 +326,7 @@ private:
         if (!rel.empty() && fs::is_regular_file(at(rel), ec)) {
             bool ok = false;
             const std::string bytes = readBytes(at(rel), &ok);
-            if (ok) h = oracle::sha256Hex(bytes);
+            if (ok) h = mg::sha256Hex(std::string(bytes));
         }
         hash_[rel] = h;
         return h;
@@ -1002,7 +1002,7 @@ Value featureFor(int i, const std::string& digest, const std::string& rvState = 
 
 Fixture makeTemplate() {
     Fixture fx;
-    const std::string digest = oracle::sha256Hex(kLogBytes);
+    const std::string digest = mg::sha256Hex(std::string(kLogBytes));
     fx.put(kLogRel, kLogBytes);
     fx.put("README.md", "fixture\n");
     Value feats = Value::array();
@@ -1115,7 +1115,7 @@ void selfTest(Cases& c, const Context& ctx) {
     for (std::size_t i = 0; i + 1 < ctx.args.size(); ++i)
         if (ctx.args[i] == "--keep") keep = pathFromUtf8(ctx.args[i + 1]);
     const Fixture base = makeTemplate();
-    const std::string digest = oracle::sha256Hex(kLogBytes);
+    const std::string digest = mg::sha256Hex(std::string(kLogBytes));
     // Each case: mutate a copy, materialize it in a temporary tree (and under --keep), run, judge.
     auto plant = [&](const std::string& name, const std::function<void(Fixture&)>& mutate,
                      const std::function<bool(const fs::path&, std::string&)>& judge) {
@@ -1299,7 +1299,7 @@ void selfTest(Cases& c, const Context& ctx) {
               const std::string ev = R"({"tool": "scanner"})";
               fx.put(".autonomy/evidence/MG-541/scan.json", ev);
               fx.f("MG-541").set("real_validation", realRv("MG-541", "mock-run", ".autonomy/evidence/MG-541/scan.json",
-                                                            oracle::sha256Hex(ev)));
+                                                            mg::sha256Hex(std::string(ev))));
           },
           verifyRejected("RR3", "MG-541", {}));
     plant("real-pass-mock-marker-rr3",
@@ -1307,7 +1307,7 @@ void selfTest(Cases& c, const Context& ctx) {
               const std::string ev = R"({"provider": "mock", "model": "x"})";
               fx.put(".autonomy/evidence/MG-375/real.json", ev);
               fx.f("MG-375").set("real_validation", realRv("MG-375", "real-model", ".autonomy/evidence/MG-375/real.json",
-                                                            oracle::sha256Hex(ev)));
+                                                            mg::sha256Hex(std::string(ev))));
           },
           verifyRejected("RR3", "MG-375", {"mock"}));
     plant("real-pass-missing-evidence-rr3",
@@ -1328,7 +1328,7 @@ void selfTest(Cases& c, const Context& ctx) {
               const std::string ev = R"({"provider": "local", "model": "fixture-model"})";
               fx.put(".autonomy/evidence/MG-496/real.json", ev);
               fx.f("MG-496").set("real_validation", realRv("MG-496", "real-model", ".autonomy/evidence/MG-496/real.json",
-                                                            oracle::sha256Hex(ev)));
+                                                            mg::sha256Hex(std::string(ev))));
           },
           [](const fs::path& root, std::string& why) {
               why = "real evidence rejected";
