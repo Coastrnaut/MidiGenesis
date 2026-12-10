@@ -146,8 +146,8 @@ versus native writing for the same preset, including the honest result when the 
   unpacked `recorded/` folder with exactly the file paths the archive holds (plus `manifest.json`), and that the
   parent's `manifest.json` is the same object as the tracked one, so the per-file sha256 the entry tests check also
   binds the parent's files (R8F25-AC01).
-- **FR-002**: The history check MUST fail naming the entry (`MISSING` or `HASH`) on any unreachable or mismatching
-  source, and MUST report a skip (never a pass) when the repository has no full history.
+- **FR-002**: The history check MUST fail naming the entry on any unreachable or mismatching source (`MISSING` archive
+  or parent folder absent, `HASH` sha256 or size differs, `PATHS` path sets differ, `MANIFEST` manifest object differs), and MUST report a skip (never a pass) when the repository has no full history.
 - **FR-003**: A native fixture writer for E07 MUST write, into a fresh folder below the build tree, exactly the files
   listed in `tests/r6/e07/recorded/manifest.json` (plus that manifest) with the listed sha256 (R8F25-AC02).
 - **FR-004**: The E07 test program and its hand-written expected values MUST stay unchanged; the native run MUST use
@@ -170,6 +170,17 @@ versus native writing for the same preset, including the honest result when the 
   through the group's batch file; any folder walk MUST prune `.git`, `.claude`, `build`, `node_modules`, the root
   `out` and `r6-holdout*` before descending.
 
+### Acceptance, test and evidence map
+
+| AC | Requirements | Tests | Evidence (`evidence/`) |
+|----|--------------|-------|------------------------|
+| R8F25-AC01 | FR-001, FR-002 | `governance.r8_recorded_history`, `governance.r8_recorded_history_selftest` | `history.txt` |
+| R8F25-AC02 | FR-003, FR-004, FR-005 | `research.r8_e07_native`, `research.r8_e07_native_mutant` | `native-run.txt`, `mutant.txt`, `retirement-mapping.tsv` |
+| R8F25-AC03 | FR-006 | `governance.r8_native_fixture_faults` | `faults.txt` |
+| R8F25-AC04 | FR-007 | `governance.r8_e07_mutation_groups` | `mutation-groups.txt` |
+| R8F25-AC05 | FR-008 | cost driver (manual evidence run, not a CTest) | `cost-samples.tsv` |
+| R8F25-AC06 | FR-009, FR-010 | open until X06; changed-files proof | `retirement-mapping.tsv`, `open-entries.tsv`, `changed-files.txt` |
+
 ### Key Entities
 
 - **Archive row**: entry, file, sha256, bytes, files (from the registry).
@@ -187,11 +198,12 @@ versus native writing for the same preset, including the honest result when the 
   source present at its parent (`governance.r8_recorded_history`).
 - **SC-002**: The E07 test passes on the natively written folder with 0 changed hand-written expected values and 0
   file hash differences against the manifest (`research.r8_e07_native`).
-- **SC-003**: 1 planted behaviour mutant fails on a behaviour check (`research.r8_e07_native_mutant`); the self-tests of
-  the history check catch 2 of 2 planted defects.
+- **SC-003**: 1 planted behaviour mutant fails on a behaviour check (`research.r8_e07_native_mutant`); the self-test of
+  the history check (`governance.r8_recorded_history_selftest`) catches 2 of 2 planted defects.
 - **SC-004**: 3 of 3 planted faults end in a failure status with no output folder left or no accidental pass
   (`governance.r8_native_fixture_faults`).
-- **SC-005**: 8 of 8 recorded E07 mutation cases have all their case files in the native folder (mutation report).
+- **SC-005**: 8 of 8 recorded E07 mutation cases have all their case files in the native folder
+  (`governance.r8_e07_mutation_groups`).
 - **SC-006**: 10 cost samples recorded (5 per form) with disk and source bytes for both forms.
 - **SC-007**: 0 archives, registry rows, manifests, pins or frozen records changed by this feature (changed-files
   proof); 22 entries and the prune listed open.
