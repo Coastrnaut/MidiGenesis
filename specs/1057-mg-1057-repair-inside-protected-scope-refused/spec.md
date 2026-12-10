@@ -83,7 +83,7 @@ note one tick outside the span or on another track.
 
 ### Functional Requirements
 
-- **FR-001**: The analysis library MUST offer a repair request for one finding that carries a repair preview: it
+- **FR-001**: The shell (studio-facing, Qt-free) library MUST offer a repair request for one finding that carries a repair preview: it
   builds the repaired copy from the preview and returns either the repaired copy or a refusal; the input song is never
   modified.
 - **FR-002**: Before returning a repaired copy, the request MUST check the copy against the original with the
@@ -95,7 +95,11 @@ note one tick outside the span or on another track.
   refuses with `repair.outside_scope`, naming the first differing item. The same check is offered for a caller-made
   copy (scope check of an arbitrary proposed song against a finding).
 - **FR-004**: Refusal codes: `repair.locked`, `repair.outside_scope`, `repair.no_target`, `repair.unavailable`,
-  `repair.no_change`; each refusal carries the original's canonical hash so callers can show it is unchanged.
+  `repair.no_change`; each refusal carries the original's canonical hash so callers can show it is unchanged. The
+  conditions are tested in this order: finding without a repair preview (`repair.unavailable`), preview target note
+  not in the song (`repair.no_target`), copy built, copy equal to the original (`repair.no_change`), lock violations
+  (`repair.locked`), differences outside scope (`repair.outside_scope`). The canonical hash is the lowercase sha256
+  hex of the song's compact JSON serialisation.
 - **FR-005**: The result of a successful repair carries the original hash, the repaired hash and a one-line diff text
   ("note 17: end 3840 -> 1440"); committing it (one undo step through the studio document) is the caller's choice and
   outside this feature.
@@ -115,6 +119,8 @@ note one tick outside the span or on another track.
   original's canonical hash is identical before and after.
 - **SC-002**: The planted one-tick outside edit and the other-track edit are refused in 2 of 2 cases; the in-scope
   repair is accepted in 1 of 1.
+- **SC-004 (evidence)**: SC-001..SC-003 are shown by the CTest `core.findings_repair`
+  (tests/core_standalone/findings_repair_check.cpp, log line `findings_repair_check: OK`).
 - **SC-003**: An unlocked repair changes exactly the one field the preview names (independent event diff shows one
   change).
 
