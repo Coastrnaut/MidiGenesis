@@ -266,6 +266,11 @@ Engineering plans, round folders, release, security, research register and repor
   agents in both sessions at once (on 12-10: 3 engineering and 2 research agents, the paid-run and T6 critical path keeping
   priority) and tell the owner the numbers. This overrides the 6-8 agent rule while the budget is short. Briefs and reports
   stay short and point to files rather than pasting them.
+  Owner amendment (lead session 12:24 EST): "the rule should try to target 100% usage, not just make cuts, it also needs to
+  keep agents working to maintain full usage". The aim is to use the whole window, reaching about 100% at the reset, not
+  to stay under it: when the projected use at the reset is clearly below 100%, add agents back (resume paused ones from
+  ROSTER.md first, then the ready queue) until the projection is near 100%; when it is above, cut. Re-check at every
+  heartbeat and adjust both ways, so agents keep working and no usage is left unspent at the reset.
 
 ## Round 3 Studio 2.0 rules
 - Single durable Song Workspace Service for manual edits, MGL, agents, workbench, CLI and MCP. Persistent revision and branches, atomic validated commits, lock checks and stale revision refusal. No competing mutable scores. Preserve old .mgproj import/export and support a project directory plus portable archive.
