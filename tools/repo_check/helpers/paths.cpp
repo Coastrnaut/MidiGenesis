@@ -2,6 +2,7 @@
 // same line numbers.
 #include <system_error>
 
+#include "midigenesis/core/paths.h"
 #include "repo_check.h"
 
 namespace mg::repo_check {
@@ -22,17 +23,11 @@ std::string relPosix(const fs::path& root, const fs::path& p) {
     return utf8(rel);
 }
 
+// MG-1025: the shared finder (absolute + lexically_normal start, walk up to a regular CMakePresets.json).
 std::optional<fs::path> findRoot(const fs::path& start) {
-    std::error_code ec;
-    fs::path cur = fs::absolute(start, ec);
-    if (ec) return std::nullopt;
-    cur = cur.lexically_normal();
-    while (true) {
-        if (fs::is_regular_file(cur / "CMakePresets.json", ec)) return cur;
-        fs::path parent = cur.parent_path();
-        if (parent.empty() || parent == cur) return std::nullopt;
-        cur = parent;
-    }
+    auto r = mg::findRepoRoot(start, "CMakePresets.json");
+    if (!r.ok()) return std::nullopt;
+    return std::move(r).take();
 }
 
 std::string pySuffix(std::string_view path) {

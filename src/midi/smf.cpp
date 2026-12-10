@@ -1,5 +1,6 @@
 #include "midigenesis/midi/smf.h"
 #include "midigenesis/core/fs.h"
+#include "midigenesis/core/platform.h"
 #include "midigenesis/theory/theory.h"
 
 #include <algorithm>
@@ -734,44 +735,34 @@ std::string describeImportWarning(const ImportWarning& w) {
     return s;
 }
 
+// MG-1025: both forward to the shared platform routines and keep their own codes and messages (research R4).
 Result<std::vector<std::uint8_t>> readFileBytes(const std::string& path, std::size_t maxBytes) {
     using R = Result<std::vector<std::uint8_t>>;
-    std::error_code ec;
-    auto size = std::filesystem::file_size(mg::pathFromUtf8(path), ec);
-    if (ec) return R::fail("io.not_found", "cannot stat '" + path + "': " + ec.message());
-    if (size > maxBytes) return R::fail("io.too_large", "file exceeds size limit");
-    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary);
-    if (!in) return R::fail("io.open", "cannot open '" + path + "'");
-    std::vector<std::uint8_t> data(static_cast<std::size_t>(size));
-    if (size) in.read(reinterpret_cast<char*>(data.data()), static_cast<std::streamsize>(size));
-    if (!in && size) return R::fail("io.read", "short read on '" + path + "'");
-    return data;
+    const std::filesystem::path p = mg::pathFromUtf8(path);
+    auto r = platform::readLimited(p, maxBytes);
+    if (!r.ok()) {
+        const Error& e = r.error();
+        if (e.code == "io.not_found") {
+            const std::string prefix = "cannot read '" + mg::pathToUtf8(p) + "'";
+            const std::string rest = e.message.rfind(prefix, 0) == 0 ? e.message.substr(prefix.size()) : ": " + e.message;
+            return R::fail("io.not_found", "cannot stat '" + path + "'" + rest);
+        }
+        if (e.code == "io.too_large") return R::fail("io.too_large", "file exceeds size limit");
+        if (e.code == "io.open") return R::fail("io.open", "cannot open '" + path + "'");
+        return R::fail("io.read", "short read on '" + path + "'");
+    }
+    const std::string& s = r.value();
+    return std::vector<std::uint8_t>(s.begin(), s.end());
 }
 
 Status writeFileAtomic(const std::string& path, const std::vector<std::uint8_t>& bytes) {
-    namespace fs = std::filesystem;
-    fs::path target = mg::pathFromUtf8(path);
-    fs::path tmp = target;
-    tmp += ".tmp";
-    {
-        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-        if (!out) return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
-        out.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
-        out.flush();
-        if (!out) {
-            out.close();
-            std::error_code ec;
-            fs::remove(tmp, ec);
-            return Status::fail("io.write", "write failed for '" + path + "'");
-        }
-    }
-    std::error_code ec;
-    fs::rename(tmp, target, ec);  // MSVC: MoveFileExW(MOVEFILE_REPLACE_EXISTING)
-    if (ec) {
-        fs::remove(tmp, ec);
-        return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
-    }
-    return okStatus();
+    auto st = platform::saveAtomic(mg::pathFromUtf8(path),
+                                   std::string_view(reinterpret_cast<const char*>(bytes.data()), bytes.size()));
+    if (st.ok()) return st;
+    const std::string& code = st.error().code;
+    if (code == "io.open") return Status::fail("io.open", "cannot write temporary file for '" + path + "'");
+    if (code == "io.write") return Status::fail("io.write", "write failed for '" + path + "'");
+    return Status::fail("io.rename", "atomic rename failed for '" + path + "'");
 }
 
 }  // namespace mg::midi

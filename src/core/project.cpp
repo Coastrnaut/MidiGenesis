@@ -1,6 +1,7 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/core/fs.h"
 #include "midigenesis/core/memory_budget.h"
+#include "midigenesis/core/platform.h"
 
 #include <algorithm>
 #include <array>
@@ -109,53 +110,30 @@ Result<std::pair<std::string, std::uint64_t>> sha256File(const std::string& path
 }
 
 // ---------------- file helpers ----------------
+// MG-1025: both forward to the shared platform routines and keep their own codes and messages (research R4).
 Status writeTextAtomic(const std::string& path, const std::string& text, bool keepBackup) {
-    namespace fs = std::filesystem;
-    fs::path target = mg::pathFromUtf8(path);
-    fs::path tmp = target;
-    tmp += ".tmp";
-    {
-        std::ofstream out(tmp, std::ios::binary | std::ios::trunc);
-        if (!out) return Status::fail("io.open", "cannot create temporary file for '" + path + "'");
-        out.write(text.data(), static_cast<std::streamsize>(text.size()));
-        out.flush();
-        if (!out) {
-            out.close();
-            std::error_code ec;
-            fs::remove(tmp, ec);
-            return Status::fail("io.write", "write failed; original preserved");
-        }
-    }
-    std::error_code ec;
-    if (keepBackup && fs::exists(target, ec)) {
-        fs::path bak = target;
-        bak += ".bak";
-        fs::copy_file(target, bak, fs::copy_options::overwrite_existing, ec);
-        if (ec) {
-            fs::remove(tmp, ec);
-            return Status::fail("io.backup", "cannot create backup; original preserved");
-        }
-    }
-    fs::rename(tmp, target, ec);
-    if (ec) {
-        std::error_code ec2;
-        fs::remove(tmp, ec2);
-        return Status::fail("io.rename", "atomic replace failed: " + ec.message());
-    }
-    return okStatus();
+    const std::filesystem::path target = mg::pathFromUtf8(path);
+    platform::SaveOptions options;
+    options.keepBackup = keepBackup;
+    auto st = platform::saveAtomic(target, text, options);
+    if (st.ok()) return st;
+    const Error& e = st.error();
+    if (e.code == "io.open") return Status::fail("io.open", "cannot create temporary file for '" + path + "'");
+    if (e.code == "io.write") return Status::fail("io.write", "write failed; original preserved");
+    if (e.code == "io.backup") return Status::fail("io.backup", "cannot create backup; original preserved");
+    // io.rename: the system message of the shared result, as std::error_code::message() gave it before.
+    const std::string prefix = "cannot replace '" + mg::pathToUtf8(target) + "': ";
+    const bool own = e.message.rfind(prefix, 0) == 0;
+    return Status::fail("io.rename", "atomic replace failed: " + (own ? e.message.substr(prefix.size()) : e.message));
 }
 
 Result<std::string> readText(const std::string& path, std::size_t maxBytes) {
-    namespace fs = std::filesystem;
-    std::error_code ec;
-    auto size = fs::file_size(mg::pathFromUtf8(path), ec);
-    if (ec) return Result<std::string>::fail("io.not_found", "cannot read '" + path + "'");
-    if (size > maxBytes) return Result<std::string>::fail("io.too_large", "file exceeds size limit");
-    std::ifstream in(mg::pathFromUtf8(path), std::ios::binary);
-    std::string s(static_cast<std::size_t>(size), '\0');
-    if (size) in.read(s.data(), static_cast<std::streamsize>(size));
-    if (!in && size) return Result<std::string>::fail("io.read", "short read");
-    return s;
+    auto r = platform::readLimited(mg::pathFromUtf8(path), maxBytes);
+    if (r.ok()) return r;
+    const std::string& code = r.error().code;
+    if (code == "io.not_found") return Result<std::string>::fail("io.not_found", "cannot read '" + path + "'");
+    if (code == "io.too_large") return Result<std::string>::fail("io.too_large", "file exceeds size limit");
+    return Result<std::string>::fail("io.read", "short read");  // io.open / io.read: the old code read short here
 }
 
 // ---------------- project ----------------
