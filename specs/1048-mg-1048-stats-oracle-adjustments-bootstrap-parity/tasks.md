@@ -48,9 +48,9 @@ any oracle code (T003-T008 before T009).
 ## Phase 6: Polish
 
 - [X] T015 Extend `cmake/OracleIndependence.cmake` comparison set for the new files (S18, after MG-1047's guard commit); run `governance.oracle_independence`
-- [ ] T016 Run `oracle.stats_methods_contract`, `oracle.stats_bootstrap_mc`, `governance.r6_stats_parity_native`, `governance.r6_stats_parity`, `governance.oracle_independence` and `^(governance|docs)\.` through the test token (-j 4 --timeout 900); logs to `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/evidence/`
-- [ ] T016a (FR-017) Record in `evidence/scope.txt` that the oracle target has no compile definitions, forced includes or product include directories and that only the parity driver reads committed case files
-- [ ] T017 Scope check: no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/stats/reference/`; record `evidence/scope.txt`
+- [X] T016 Run `oracle.stats_methods_contract`, `oracle.stats_bootstrap_mc`, `governance.r6_stats_parity_native`, `governance.r6_stats_parity`, `governance.oracle_independence` and `^(governance|docs)\.` through the test token (-j 4 --timeout 900); logs to `specs/1048-mg-1048-stats-oracle-adjustments-bootstrap-parity/evidence/`
+- [X] T016a (FR-017) Record in `evidence/scope.txt` that the oracle target has no compile definitions, forced includes or product include directories and that only the parity driver reads committed case files
+- [X] T017 Scope check: no diff under `src/`, `include/`, `scripts/experiments/`, `tests/r6/stats/reference/`; record `evidence/scope.txt`
 
 ## Dependencies
 
