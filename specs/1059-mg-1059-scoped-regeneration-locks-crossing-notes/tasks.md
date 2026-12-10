@@ -1,0 +1,78 @@
+# Tasks: Scoped regeneration with locks, crossing notes, stale revision refusal and determinism (MG-1059)
+
+**Input**: Design documents from `specs/1059-mg-1059-scoped-regeneration-locks-crossing-notes/`
+**Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/regen-scope.md, quickstart.md
+**Tests**: requested (spec Independent Tests, constitution V test-first); hand-written expectations before code.
+**Gate for implementation**: the lead's word that MG-1030 and MG-1054 are converged.
+
+## Format: `[ID] [P?] [Story] Description`
+
+## Phase 1: Setup
+
+- [ ] T001 Merge origin/round8/mg-1028-1030-split (MG-1030) into round8/mg-1059-1071-regen in one go, commit the merge at once, push
+- [ ] T002 Merge origin/round8/mg-1054-1058-findings (MG-1054) into the branch in one go, commit at once, push; confirm include/midigenesis/analysis/findings.h exists
+- [ ] T003 Re-run `cmake --preset windows-msvc-ninja` (through the msvc_env wrapper) and build `agent-ninja-release` through the build token; record the baseline in the slot log
+
+## Phase 2: Foundational (blocking all stories)
+
+- [ ] T004 Declare `RegenScope`, extended `RegenReport` (removed, added, shortenedForCollision, leftOutForCollision, clippedAtEnd, strategies, eventHash, scope, log), `StrategyOrigin`, `ResolvedStrategy`, `ScopedProposal`, and the functions of contracts/regen-scope.md in include/midigenesis/generators/edit.h
+- [ ] T005 Implement `canonicalEventHash(c, tracks={})` in src/generators/edit.cpp: per track ascending id, `track <id>` then `<start> <duration> <pitch> <velocity>` sorted, ids excluded, LF-joined, sha256Hex
+- [ ] T006 Create tests/regen_scope.cmake (mg_test_program pattern, `core.regen_scope_standalone`, `core.regen_scope_oracle` via the mg_oracle_smf driver) and include it from tests/CMakeLists.txt
+- [ ] T007 Create tests/core_standalone/regen_scope_check.cpp skeleton with fixture builders (4-bar Lead/Bass/Drums/Chords song at 480 PPQ with a locked bass note, a locked bar-6 chord, a notes region lock and a crossing note into bar 5) printing `regen_scope_check: OK`
+
+## Phase 3: User Story 1 - locks and outside notes stay exact (P1)
+
+**Goal**: regenerating bars 5-8 changes nothing outside scope or under any lock. **Independent test**: product check plus oracle diff, planted one-tick change refused.
+
+- [ ] T008 [US1] Write the AC01 cases first in tests/core_standalone/regen_scope_check.cpp: outside and locked events identical (canonical hash of protected set), planted one-tick outside change refused with `regen.outside_scope` and the MG-1054 location text, locked track and unreadable region lock refused `regen.locked`
+- [ ] T009 [P] [US1] Write tests/core_standalone/regen_scope/RegenScopeOracle.cmake: export base and result .mid, run `mg_oracle_smf --tuples` on both, require equal tuples outside [a, b) and on locked notes (FR-014: oracle output and hand expectations only)
+- [ ] T010 [US1] Implement validation-first `regenerateRegion` on a copy in src/generators/edit.cpp: bad region, no/unknown/locked track, `regionLocksOf` error -> `regen.locked` (fail closed), protected set (outside onset, note lock, notes-kind region lock, `lockedSectionRegions`), assign only after the post-check
+- [ ] T011 [US1] Implement `checkScopedResult(before, after, scope, extraProtected)` in src/generators/edit.cpp with `regen.lock_violation` / `regen.outside_scope` and `analysis::locateNotes` + `locationText`
+- [ ] T012 [US1] Build and run `core.regen_scope_standalone` and `core.regen_scope_oracle` through the test token; fix until green
+
+## Phase 4: User Story 2 - crossing notes and collisions (P1)
+
+**Goal**: notes crossing the edges and same-pitch collisions follow one rule. **Independent test**: hand-written boundary golden.
+
+- [ ] T013 [US2] Hand-write tests/core_standalone/regen_scope/boundary_golden.txt (retained crossing note, fresh notes shortened when >= 30 ticks remain, left out otherwise, fresh-fresh case, clip at b) before code
+- [ ] T014 [US2] Add the AC02 case to tests/core_standalone/regen_scope_check.cpp comparing the result's boundary events and report counts with the golden
+- [ ] T015 [US2] Implement the collision rule and counts (shortenedForCollision, leftOutForCollision, clippedAtEnd) in src/generators/edit.cpp
+- [ ] T016 [US2] Run the targeted tests through the test token; fix until green
+
+## Phase 5: User Story 3 - stale proposal refused (P1)
+
+**Goal**: a proposal made on an old version is refused, nothing written. **Independent test**: memory workspace, edit between propose and accept.
+
+- [ ] T017 [US3] Add AC03 cases to tests/core_standalone/regen_scope_check.cpp: accept on current head succeeds; accept after another commit refused `ws.service.stale` with "; regenerate on the current version", head unchanged; out-of-scope planted result refused `ws.service.out_of_scope`; no automatic retry
+- [ ] T018 [US3] Implement `proposeRegeneration` and `makeScopedProposal` in src/generators/edit.cpp
+- [ ] T019 [US3] Create include/midigenesis/workspace/scoped_accept.h and src/workspace/scoped_accept.cpp (`scopedChangeRequest` with baseToken and DeclaredScope, `acceptScopedProposal`); add the source to the workspace target
+- [ ] T020 [US3] Run the targeted tests through the test token; fix until green
+
+## Phase 6: User Story 4 - determinism and stored strategy (P2)
+
+**Goal**: equal inputs give equal hashes; unknown recorded engine refused. **Independent test**: two runs, same hash; different seed counted.
+
+- [ ] T021 [US4] Add AC05 cases to tests/core_standalone/regen_scope_check.cpp: same seed -> equal eventHash 2 of 2; different seed -> diversity count without ranking; unknown recorded engine -> `regen.unknown_stored_strategy`
+- [ ] T022 [P] [US4] Add the unknown-recorded-engine case to tests/unit/test_edit.cpp
+- [ ] T023 [US4] Implement `resolveStoredStrategy` (explicit / recorded / role default; no silent substitution) and report strategies + eventHash in src/generators/edit.cpp
+- [ ] T024 [US4] Run the targeted tests through the test token; fix until green
+
+## Phase 7: Polish & cross-cutting
+
+- [ ] T025 Keep callers unchanged: src/gui/mainwindow.cpp regenerateSelection and the nativeVariantGenerator (src/orchestration/variants/ after MG-1030) surface the new codes; message text only
+- [ ] T026 Parity run (FR-010, SC-006): `unit.edit`, variant and studio regeneration tests, governance.r8_module_edges (no new edge); save evidence/parity-ctest.log
+- [ ] T027 Save evidence/regen-scope-ctest.log (targeted run output) in this feature folder
+- [ ] T028 Run `^(governance|docs)\.` through the test token (known integ failures excepted) and the touched-area tests
+
+## Dependencies
+
+T001-T003 -> T004-T007 -> US1 (T008-T012) -> US2 (T013-T016) -> US3 (T017-T020) -> US4 (T021-T024) -> Polish. US2..US4 reuse the
+copy-and-post-check path from US1. MG-1060, MG-1061, MG-1070 and MG-1071 depend on T018/T019.
+
+## Parallel examples
+
+- T009 (oracle driver) beside T008 (product cases); T022 (unit test) beside T021.
+
+## Implementation strategy
+
+MVP = US1 (locks and outside exactness); then US2, US3, US4 in order; each ends with a green targeted run and a commit.
