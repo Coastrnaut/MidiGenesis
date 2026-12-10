@@ -15,6 +15,29 @@ Merged from:
   S-1..S-12, the pre-pilot list);
 - [rev12-metric-validity.md](../research-review-audit/rev12-metric-validity.md) (metric gaps, section 7).
 
+Updated 2026-12-09 evening with the study-design work of that day, following
+[consolidation-map-addendum.md](../research-review-audit/consolidation-map-addendum.md) (ffb6df472). Merged inputs and
+their pins (research/paper):
+- [r05-design-memo.md](../research-review-audit/r05-design-memo.md) 394183433 (the two designs, RC1 cost per cell,
+  instruments, pilots, mechanism map, recommendation, owner question O13);
+- [option3-400-proposal.md](../research-review-audit/option3-400-proposal.md) f0037281d (option 3 at 400 USD: split,
+  final-n rule, cap-stop rule, exact McNemar power);
+- [design-gap-routes.md](../research-review-audit/design-gap-routes.md) f0037281d (scoped paid request builder, arm-D
+  planner path, S-nolock route). A section 6 "Route C: W whole-song" is being added in the working tree; it was not
+  committed when this update was written and is not merged here;
+- [continuity-oracle-proposal.md](../research-review-audit/continuity-oracle-proposal.md) 0815eefd1 (summary and
+  pointer only; its goldens go to the study kit);
+- [r08-novelty-prep.md](../research-review-audit/r08-novelty-prep.md) 584b7a542 and
+  [r08-full-reads.md](../research-review-audit/r08-full-reads.md) 5afa9a1eb (bounded novelty, with the full-reads
+  section 5 wording changes applied);
+- [study400-readiness.md](../research-review-audit/study400-readiness.md) 33805182e (prerequisites summary);
+- [s9-s11-protocol-clauses.md](../research-review-audit/s9-s11-protocol-clauses.md) 297361a3a (mechanism map summary).
+
+Pending: `discordance-yield.md` and `option3-400-redteam.md` were not committed when this update was written. Their
+content is not in this file (section 11).
+
+The source files stay in place until the cut.
+
 **About RC1.** RC1 means the exploratory runs on the release-candidate build. No RC1 result is stated or predicted
 here. There are none yet. Where a candidate says "what RC1 contributes", it means design rationale only: feasibility,
 mechanics, cost per cell and variance inputs for sensitivity rows. RC1 is never pooled with the new study, never used
@@ -44,14 +67,40 @@ as confirmatory evidence, and never used to pick a question by its p value or by
 | Plan with read-only MGL tools | 0.30 | 0.60 |
 | Product `aisong` route (multi-role) | 0.53-1.60 | 3.20 |
 | Direct notes (LLM writes every note; no recorded price) | none | 0.60-1.20 |
+| Arm D: S request plus declared context, locks, at most 1 repair (option 3) | none | 0.40 |
 
 Worst-case reservation can be far above actual spend (the tools arm reserves about 12.8 USD per prompt). Every paid
 study must fit its worst case, or run in blocks that each fit. The pilot of each paid study measures the real worst
 case before n is fixed.
 
+### 1.1 Cost per cell against RC1 (R05 section 2, option 3 section 1.1)
+
+RC1 had no scoped arm, no whole-song "keep everything" arm and no context arm. Its cells are whole-song MGL plans,
+the nearest cost analogue only. Only committed stage 1 maxima are cited; the RP-031 median table is still empty. A
+cell with no RC1 analogue says "no RC1 measure" (XR-21).
+
+| RC1 measure (RP-031, `claude-opus-5-5`, effort medium) | USD |
+|---|---|
+| Arm A (one MGL plan, at most 1 repair): largest stage 1 cell | 0.164776 (2x: 0.329552) |
+| Arm B (plan with read-only tools): largest stage 1 cell | 0.119724 (2x: 0.239448) |
+| Arm D (10 one-shot plans, no repair): largest brief | 0.820440 (about 0.08 per plan) |
+| Arm C (`aisong` route): largest brief | 0.769500 |
+| Worst-case reservation, step 0: A+B 12 cells / D 60 cells / C one brief | 9.351000 / 11.218800 / 46.700890 (C refused at 40.00 room) |
+
+| Study cell | Planning USD | RC1 analogue | Note |
+|---|---|---|---|
+| S, S-nolock (scoped plan) | 0.30 | no RC1 measure | Scoped requests carry the base song; token size unknown |
+| W (whole-song plan) | 0.60 | RC1 arm A, 2x max 0.33 | Planning price is about 3.6x the RC1 maximum |
+| D (contextual scoped plan) | 0.40 | no RC1 measure; arm A 2x 0.33 as sensitivity | Set by the paid pilot before n is fixed |
+| B, C, native A, R0, E0, controls | 0 | none needed | Time and compute recorded |
+
+In-flight reservation: RC1 step 0 reserved about 0.78 USD per cell against a largest actual cell of 0.164776 (about
+4.7x). A block of 10 briefs with 4 paid arms (40 cells) holds about 31 USD in flight.
+
 ## 2. Oracle and fidelity prerequisites (S-1..S-12)
 
-Owner placements (2026-12-09, relayed by the PM): MG-1102 = S-2 + S-7; MG-1103 = S-10; S-1 → MG-1037; S-3 → MG-1045;
+Owner placements (2026-12-09 evening, relayed verbatim by the PM; rev10-round8-handoff.md, owner section): "Add
+MG-1102 and 1103 (Recommended)", and for S-12 "No, not checked (Recommended)". MG-1102 = S-2 + S-7; MG-1103 = S-10; S-1 → MG-1037; S-3 → MG-1045;
 S-4 → MG-1049 and MG-1050 (chord-at-bar check dropped); S-5 → MG-1047; S-8 → MG-1044 with MG-1078; S-6, S-9 and S-11 stay
 with research. See rev10-round8-handoff.md.
 
@@ -98,12 +147,40 @@ Before the **free native pilot** (master plan A5, nine-brief dev panel, before r
 - S-1, S-2, S-3, S-6, S-7, and controls N1, N3 and P1 from S-10. P1 depends on MG-1059.
 - S-8 and S-12 can follow: no provider is called and no chord secondary is scored there.
 
-### 2.2 Arm names
+### 2.2 Arm names and the mechanism map (S9-5, revised 297361a3a)
 
 The REV-14 protocol names arms S, W, S-nolock, R0, E0 and Q. The Round 8 master plan section 7.3 names B (basic
 lock-and-replace), C (contextual), A (whole-song technical control) and optional D. The oracles do not depend on arm
-names. The fidelity fields and controls do, so they are keyed on mechanisms (lock table, request template, endpoint,
-provider-call count). The arm-to-rule map is fixed at P03/P06.
+names. The fidelity fields and controls do, so they are keyed on mechanisms. The S9-5 clause maps every arm of both
+designs to exactly one mechanism. At P06 the protocol keeps the rows of the chosen design.
+
+| Mechanism | Meaning |
+|---|---|
+| M1 locked | Lock set applied in the workspace before the plan is applied |
+| M2 unlocked, registered template | No lock; request follows the registered whole-song template |
+| M3 unlocked, same request as M1 | No lock; the M1 request for the same brief |
+| M4 null | Output is the base song; no provider call |
+| M5 offline locked | No provider call; locks as M1 |
+| M6 loopback | Every provider call goes to a loopback host |
+| M7 declared context, locked | Locks as M1, plus the brief's declared context; route none or paid per arm |
+| M8 offline unlocked whole-song | No provider call, no lock; the engine regenerates the whole song |
+
+| Design | Arm | Mechanism | Route | Rule |
+|---|---|---|---|---|
+| REV-14 | S / W / S-nolock | M1 / M2 / M3 | paid | S9-7 / S9-8 / S9-9 |
+| REV-14 | R0 / E0 | M4 / M5 | none | S9-10 / S9-11 |
+| REV-14 | Q-S, Q-W | M6 | loopback | S9-12 (plus S9-7 or S9-8) |
+| master 7.3 | B | M5 | none | S9-11 |
+| master 7.3 | C | M7 | none | S9-12a |
+| master 7.3 | A (native) | M8 | none | S9-12b (A = M2 only if P06 makes A a paid LLM plan) |
+| master 7.3 | D (optional) | M7 | paid | S9-12a |
+
+Key facts. B and E0 are the same mechanism (MG-1059 scoped regeneration, locks, no model), also control P1. The
+earlier tentative line "B and C = M1" was wrong: native arms make no provider call. New fields `route`,
+`context_sha256` and `regen_scope_sha256`, and manifest fields `declared_context_sha256`, `scope_sha256` and
+`whole_song_scope_sha256`, keep B and C apart. Six new failure codes (`route_mismatch`, `context_given`,
+`context_mismatch`, `context_empty`, `pair_differs`, `scope_not_whole`) each get a planted record. The clause file now
+has 41 clauses (S9-1..S9-17 with S9-12a and S9-12b; S11-1..S11-22), each with a Record line. Not registered.
 
 ### 2.3 Metric gaps that bear on every candidate (REV-12 section 7)
 
@@ -119,6 +196,46 @@ provider-call count). The arm-to-rule map is fixed at P03/P06.
 This is why the primary endpoints of the paid candidates are exact note-tuple counts and closed scope checks, not
 product quality metrics.
 
+### 2.4 Continuity oracle (proposal, 0815eefd1)
+
+It closes the R05 gap: master 7.3 primary candidate (2), "an independent boundary or continuity measure", had no
+oracle. The closed scope checks do not measure continuity, which is what arm C is meant to improve.
+
+- **PCO, pitch-class overlap with the context.** Pitch-class mass of the edited span against the bars just before and
+  after it, in [0, 1]; higher is closer. Suggested as the registered measure if candidate (2) is chosen.
+- **SJ, seam jump.** Pitch distance in semitones at the two seams of the span; lower is smaller. Pre-declared
+  secondary.
+- **Copy guard.** A review flag for verbatim, reordered or octave-shifted copies of a neighbour. Not a failure.
+- Binary form for exact McNemar: "kept" when the candidate is at least as good as the base song's own span. No
+  threshold is needed. Base unknown: the brief is excluded from that endpoint, decided before unblinding.
+- Works for every arm of both designs. Reads note tuples only; no product code; no fidelity field.
+- Neither measure is a sole primary. Each is paired with requested-edit success.
+- **No listening validity exists for either measure in this project.** Both are construct proxies and are always
+  reported with that word. The literature check (18 works) found no edit or infill continuity measure with a reported
+  correlation to listener judgments of the edited passage.
+- Goldens: 8 cases (CO-1..CO-8), 12 planted wrong values. They stay in the study kit, not here.
+- Not settled: whether candidate (2) is chosen (owner, after A5); the oracle's MG row (engineering, proposed
+  MG-1111); a grooving-similarity companion for drum-only scopes. Under the staged plan (section 10) the continuity
+  oracle is held until A5 shows it is needed.
+
+### 2.5 Readiness to P06 and the paid pilot (summary of study400-readiness.md, 33805182e)
+
+The tracker lists 48 prerequisites as of 33805182e: done 2 (R10 S-9/S-11 clauses, S-12), placed 14 (E01-E14, owner-approved
+Round 8 rows not yet built), open 15 (E15, J01, R01-R09, R11-R14), owner decision 17 (O01-O17). Plus 16
+conditional, release-only and not-blocking items (C01-C16). Since that pin, the R05 memo (394183433) and the R08 prep
+and full reads (584b7a542, 5afa9a1eb) are committed; the tracker states are not changed here.
+
+- **Plan file gap (E15).** MG-1102..MG-1108 are owner-approved, but `round8-plan.md` on round8/integ ended at MG-1101
+  at c4b46f8aa, and the S-item amendment notes are not in the plan.
+- **Critical path.** Research R11 → R01 → R02 (rulings, golden file, oracle spec reviews) gate MG-1037 and MG-1102.
+  The longest engineering chain to A5 is MG-1037 → MG-1054 → MG-1059 → MG-1103 control P1. The custodian and the
+  sealed brief set (O03) have the longest lead time. For the paid pilot only: X06, then wave 4 (MG-1078, MG-1079) and
+  the wave 5 qualified release (MG-1097, MG-1098).
+- **Order of stages.** A5 (free native pilot, nine dev briefs, before registration) → P04/P05 → P06 protocol freeze →
+  P07 qualified release and zero-send rehearsal → P08 reviewer and the owner's separate budget activation (O17) → S11-7
+  readiness note → paid pilot.
+- Research effort to P06: about 31.5 h over 13 steps.
+
 ## 3. The candidates
 
 For S-items, CS-1 and CS-2 use the REV-10 handoff directly. For CS-3..CS-10 the S-items listed are this draft's
@@ -126,7 +243,17 @@ reading of which layers each design reuses. They need confirmation when a candid
 
 ### CS-1. Scoped vs whole-song regeneration
 
-**Status: PRIMARY (owner's choice, 2026-12-09).** Protocol drafted, not registered.
+**Status: PRIMARY in the REV-14 draft** (recorded there as the owner's primary; no owner quote for that choice is in
+the research files). Protocol drafted, not registered. Owner question O13 then compared it with master 7.3 (CS-11).
+Under the staged plan (section 10) CS-1 is the paid family F2, added only if the outcome-blind trigger is met.
+
+- **Secondaries added after the SeraEdit re-read (r08-full-reads.md section 4).** Wrong refusal: refusals on
+  executable briefs over all executable briefs, expected-refusal briefs on a separate denominator. Preservation both
+  among produced outputs and over all briefs, with no output counted as a failure for E, so refusal cannot buy
+  preservation unseen. A no-repair replay of S's first responses as a 0 USD offline secondary.
+- **Proposed primary change (option 3 section 2.4).** F2 primary family = H2 (E, W - S) and H3 (E, S-nolock - S),
+  Holm m = 2; H1 (P) moves to the secondary family, since P under S is near 1 by construction. This answers O01 and
+  O05 together. Not decided.
 
 - **Question.** When a user asks to change one part of a song, does scoped regeneration keep the rest intact (Q1) and
   need fewer edits to reach an acceptable export (Q2) than regenerating the whole song?
@@ -158,7 +285,11 @@ reading of which layers each design reuses. They need confirmation when a candid
 
 ### CS-2. Lock enforcement vs scope instruction only
 
-**Status: CANDIDATE, nested in CS-1 as its secondary H3.** First arm dropped under the final-n rule.
+**Status: CANDIDATE, nested in CS-1 as its secondary H3.** First arm dropped under the REV-14 final-n rule. Option 3
+proposes moving H3 into F2's primary family and dropping D first instead. R08 found the lock-on vs lock-off ablation at
+an identical request template to be the new part of F2 (section 9). The S-nolock route is specified in
+design-gap-routes.md section 4 (same stored request bytes as S, lock-free copy never promoted, scored against the
+manifest's L).
 
 - **Question.** Is any S benefit due to the workspace locks, or only to telling the model the scope?
 - **Why.** Separates an engineering guarantee from a prompting effect (C07).
@@ -329,6 +460,42 @@ outcomes.
 - **Risks.** Mostly an engineering test with limited scientific novelty. Not a security boundary (actor identity is
   host-derived).
 
+### CS-11. Native basic vs contextual regeneration (master 7.3), with optional paid arm D
+
+**Status: CANDIDATE, the R05 memo's recommended frame.** Added 2026-12-09 from the R05 memo and option 3. Under the
+staged plan (section 10) it is family F1 and the working target. Not registered.
+
+- **Question.** With identical locks and the same generator, does contextual regeneration (declared adjacent notes,
+  motif, other roles' onsets) do the requested edit better than basic lock-and-replace?
+- **Why.** It follows the plan in force (master 7.3) and its fair-baseline rule, and avoids the S vs W ceiling. Its
+  primary costs 0 USD, so n can reach the 60 floor. It addresses C07 (locks) only through hard gates and controls,
+  not by a comparison.
+- **Arms.** B (native lock-and-replace, MG-1059; = E0 = control P1); C (B plus declared context, MG-1061); native A
+  (whole-song technical control, M8, never a preference competitor); optional D (paid contextual scoped plan under the
+  same locks: the S request plus C's context, reply as an MG-159 transaction realised by MG-1059, so D differs from C
+  only in who plans the scope).
+- **Unit.** One brief; seeds nested (master example: 3 seeds).
+- **Endpoints.** Primary chosen after A5 from: (1) paired requested-edit success or acceptable export (E = 0);
+  (2) an independent continuity measure (section 2.4); (3) blinded keep/edit preference. Locks (D_lock = 0) and file
+  validity are hard gates in every arm, scored by the MG-1102 oracle.
+- **Analysis.** Binary primary: exact McNemar. At least 6 discordant briefs, all one way, are needed at alpha 0.05
+  (7 at 0.025). Master's own guide: under about 10% discordance a binary endpoint is likely uninformative, and the
+  study narrows to exploratory.
+- **n.** At least 60 (the REV-14 floor), up to 150 under option 3. Master's "around 30 briefs" example is below the
+  floor. n costs authoring time, not USD.
+- **Power (option 3 section 2.2, exact enumeration, 80/20 split of discordant briefs, alpha 0.05).** Discordance
+  d = 0.20: 0.46 at n = 60, 0.74 at 100, 0.90 at 150. d = 0.10: 0.58 even at 150. More n does not rescue d = 0.10.
+- **Cost.** B, C, A, controls and A5: 0 USD. D: about 20-59 USD at n = 60 (1 or 3 seeds, 0.33 per cell, R05
+  sensitivity); 60 USD at n = 150 at 0.40 per brief, plus 4 in the pilot (option 3).
+- **Oracle and fidelity prerequisites.** The REV-14 measurement stack: MG-1037, MG-1102, MG-1045, MG-1049, MG-1050,
+  MG-1054, MG-1103 (N1, N3, P1 for A5), MG-1043 and MG-1044, MG-1047. Adds MG-1060, MG-1061, MG-1062 (wave 3, G14),
+  the M7/M8 fidelity fields, and, only if candidate (2) is chosen, a continuity oracle (proposed MG-1111). D adds the
+  arm-D planner path (proposed MG-1110) and the paid safety chain MG-1078, MG-1079.
+- **What RC1 contributes.** Arm A cost per cell as a sensitivity row for D. RC1 ran no native B or C arm.
+- **Risks.** B and C may agree on nearly every brief. Candidate (2) has only proxy validity. Candidate (3) with the
+  owner alone is the owner's paired judgment, not audience preference. Nine A5 briefs give an interval and a pattern,
+  not a threshold. C and D depend on MG-1061 and MG-1062, late in wave 3.
+
 ## 4. Summary table and ranking
 
 Value weighs the claim or gap closed, whether others depend on it, construct validity and feasibility at the cap.
@@ -346,12 +513,19 @@ Paid USD is planning cost with pilot, without reserve.
 | 8 | CS-5 located repair vs resampling | candidate | 60 eligible | 95-125 | S-1, S-4, S-5, S-8 |
 | 9 | CS-6 tool grounding | candidate | 60 | 85-150 | S-1, S-8, S-10 |
 | 10 | CS-7 roles vs single agent | precision only | 15-20 | 110-160 | S-1, S-4, S-8 |
+| not ranked | CS-11 native B vs C (+ optional D) | candidate; R05 recommended frame; staged-plan working target | 60-150 (A5 first) | 0 (D: 20-64) | S-1..S-4, S-6..S-8, S-10, M7/M8 fields |
+
+CS-11 was added after the ranking. Its place against CS-1 is the O13 question (sections 8 and 10), not a rank.
 
 **Budget fit.** CS-1 with CS-2 commits 239 USD (80 reserve), leaving about 161 USD. That headroom can do one of two
 things: raise CS-1's n under its final-n rule, or fund one second paid study at n about 60 (CS-3, CS-5 or CS-6). It
 cannot do both, and it cannot fund two second studies. This is an owner choice before registration. A second study
 gets its own Holm family and its own pilot stop. CS-8, CS-4 (grammar plans), CS-9 and CS-10 cost 0 USD and fit beside
 any choice.
+
+Option 3 (section 8.2) replaces this headroom view for the CS-1 + CS-11 pairing: one shared brief set, planned 283,
+committed 363, margin 37, run cap 390. A second paid study (CS-3, CS-5, CS-6) is then not affordable and would need a
+third brief set.
 
 **Engineering before activation.** The direct-notes arm and validator (CS-3); a fault-planting harness outside the
 agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equal budget (CS-5).
@@ -360,7 +534,7 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
 
 | Design | Reason |
 |---|---|
-| Pooling RC1 with the new study, or using RC1 effects as confirmatory | Owner decision 2026-12-09 and Round 8 §2.3. RC1 is design rationale only. |
+| Pooling RC1 with the new study, or using RC1 effects as confirmatory | Round 8 §2.3 (owner-approved plan). RC1 is design rationale only. |
 | Choosing questions by RC1 p values or attractive songs | Selection bias; forbidden by Round 8 §2.3. |
 | Reusing RC1 tuning or holdout prompts as evaluation briefs | Exposed, not fresh; the overlap audit would fail. |
 | Seeds, MIDI files or repair turns as independent units | Pseudo-replication; 400 files do not give n = 400. |
@@ -374,6 +548,15 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
 | Designs that need d_z 0.2 to show anything | About 250 briefs; not affordable. Report precise intervals instead. |
 | Any confirmatory design under 60 briefs | Below the floor; narrow the scope or re-approve instead. |
 | Comparison with commercial products or named artists' styles | No artist imitation; terms of service; not the product's question. |
+| Master 7.3 at "around 30 briefs" as confirmatory | Below the 60-brief floor. The native primary costs 0 USD, so n is limited by authoring, not money (R05). |
+| W as a preference competitor under the master frame | Master 7.3 warns against a deliberately weakened baseline; W ("keep everything else the same", no locks) may read as one. W stays a technical control there (R05). |
+| S-nolock under the master-only frame (option 1) | With locks a hard gate in every arm it tests nothing the native primary needs (R05). It stays in F2 if the paid family is added. |
+| n above 150 | d = 0.10 needs 240-280 briefs: beyond authoring capacity and the REV-14 range (option 3 section 2.3). |
+| A second paid study beside option 3 | Option 3 uses the headroom; CS-3, CS-5 and CS-6 need their own engineering and a third brief set (option 3 section 2.3). |
+| Extra n for S vs W alone | SeraEdit already reports this contrast; more n buys a tighter replication, not a new finding (option 3 section 2.3). |
+| A continuity measure as a sole primary | Proxy only, no listening validity; each is paired with edit success (continuity proposal section 6). |
+| Grooving similarity, onset density, register histogram, macro overlap, motif reuse, expectation models as the continuity oracle | Grid rule issues; already covered by the density check or SJ; needs a ground truth an edit lacks; product-side ids; needs a trained model (continuity proposal section 8). |
+| Using any 400 USD study primary to decide whether to add the paid family | Not outcome-blind. The trigger uses only pre-declared inputs (section 10). |
 
 ## 6. Reproduction principles (from the CS-1 draft)
 
@@ -400,3 +583,185 @@ agent's reach (CS-6, CS-8); matched per-role accounting (CS-7); best-of-N at equ
 10. May the custodian access the RC1 holdout prompts for the overlap audit, or should that source be skipped and
     the gap stated?
 11. Scope kinds: are track, section and region the right three, or should chord-only edits be a stratum?
+
+These 11 questions are readiness rows O01-O11. None is answered in the research files. Under the R05 frame O02 (W
+route) and O05 (S-nolock) would fall away for the native family; they still apply to F2. The readiness tracker adds
+O12-O17: O12 primary on oracle or product values (research recommends oracle); O13 study design; O14 headroom use;
+O15 protocol as its own frozen file or a frozen section of this file; O16 "measurement not agreed" also for the
+secondary Holm family (research recommends yes); O17 the owner's separate budget activation at P08.
+
+## 8. Study design options for O13 (R05 memo, option 3, route specs)
+
+### 8.1 The two designs and the R05 question
+
+| | Option R: REV-14 (CS-1 + CS-2) | Option M: master 7.3 (CS-11) |
+|---|---|---|
+| Paid arms | S, W, S-nolock | D only, if justified after A5 |
+| Primary | P and E, Holm m = 2, exact Wilcoxon | Chosen after A5; locks and validity are hard gates |
+| n | 100 (60-150); 130 briefs written | at least 60 (R05); "around 30" in master is below the floor |
+| Planned / committed USD | 159 / 239 | about 20-59 for D, else 0 |
+| Extra rows | S, W and S-nolock routes; MG-1078, MG-1079 | MG-1060..MG-1062; M7/M8 fields; D planner path; continuity oracle if candidate (2) |
+
+Both share the brief as unit, fresh sealed briefs, no RC1 pooling, oracle-scored endpoints, the 400 USD cap with
+worst-case reservation, and gates P01-P12. A5 (0 USD) comes first in every option. The paid pilot (10 research-written
+dev briefs) runs only if a paid arm is kept, after P06-P08, and reads only cost, validity and refusal mechanics.
+
+R05 recommendation: master 7.3 frame with the REV-14 oracle stack, A5 first; one optional paid D arm; W only as a
+technical control; S-nolock dropped; fallback to S vs W with E as single primary if A5 finds no informative endpoint.
+
+The O13 question as sent (R05 section 8), verbatim: "For the 400 USD study, which design do you choose? The free A5
+native pilot runs first in every option, before registration; a paid pilot runs only if a paid arm is kept, after
+P06-P08." Options: 1 master 7.3 frame with the REV-14 oracle stack (recommended); 2 REV-14 as drafted; 3 both as
+separate families; 4 master 7.3 strictly native.
+
+### 8.2 Option 3 at 400 USD (option3-400-proposal.md)
+
+Two registered families on one sealed brief set. **F1** (context question): native B vs C, 0 USD, with paid D as its
+secondary (D vs S and D vs C, Holm m = 2). **F2** (scope and lock question): paid S vs W and S vs S-nolock. Each family
+has its own Holm family and pilot stop. No correction across families; the protocol states that and that the shared
+briefs make the results correlated.
+
+Recommended split at n = 150:
+
+| Line | Cells | Planned USD | Committed USD |
+|---|---|---|---|
+| Paid pilot: 10 dev briefs x (S, W, S-nolock, D) | 40 | 16 | 16 |
+| F2 main: 150 x (S, W, S-nolock) at 1.20 per brief | 450 | 180 | 180 |
+| F1 arm D: 150 x D at 0.40 | 150 | 60 | 60 |
+| Replicates: 30 briefs, second S and W | 60 | 27 | 27 |
+| Reserve (transport retries and price overrun only) | | | 80 |
+| **Total** | 700 | **283** | **363** |
+| Margin never committed (one block's in-flight reservation) | | | 37 |
+| Run cap / key-ring hard cap | | | 390 / 400 (never reached) |
+
+Expected actual spend is about half of planned, near 140-150 USD (planning prices are twice the recorded ones).
+
+Final-n rule (fixed before the withheld set is opened): budget = 390 - 80 - actual pilot spend; n is the largest
+multiple of 10 in [60, 150] that fits. At 1.0x planning prices n = 150; at 1.5x n = 100; at 2.0x n = 70. If fewer than
+60 fit: drop D, then S-nolock, then narrow and re-approve. F2 never runs below 60 as confirmatory. F1's native primary
+keeps the full brief count.
+
+Cap-stop rule: every paid line runs with `--cap 390`; a block of 10 briefs starts only if spent + reserved + the
+block's worst case is at most 390, else the rest are "not run (cap)". The reserve never raises n after an outcome.
+Uncertain requests are never resent. No paid call before O17.
+
+Pilot stops: F1 becomes exploratory if A5 discordance is under about 10% and no valid continuity oracle exists, and D is
+then dropped before P06. F2 stops if more than half the cells of S, W or S-nolock fail technically; if only D fails
+that way, D is dropped.
+
+Costs beyond money: about 195 written briefs for n = 150 (130 for n = 100); research estimate 49-65 authoring hours
+and about 10 custodian hours. The declared context is computed by MG-1061 from the base song, not authored.
+
+Exact McNemar power at alpha 0.025 (Holm step 1), d = 0.20: 0.36 at n = 60, 0.63 at 100, 0.85 at 150. Wilcoxon on E,
+alpha 0.025: d_z 0.3 gives 0.76 at n = 100 and 0.91 at 150. The main paid reason for n = 150 is H3 (S vs S-nolock),
+likely a small, tie-heavy effect.
+
+The option 3 owner question as written, verbatim: "For the 400 USD study under option 3 (native B vs C plus paid S vs
+W, separate Holm families, one shared brief set), which split do you choose? In every option the hard cap stays 400
+and is never reached, the run cap is 390, the free A5 pilot runs first, and actual spend is likely about half of the
+committed figure." Splits: 1 n = 150, D kept, S-nolock in F2's primary family (recommended; planned 283, committed
+363); 2 n = 100, D kept, REV-14 primaries (planned 203, committed 283); 3 n = 150 without D (planned 219, committed
+299).
+
+### 8.3 Routes and new Round 8 rows (design-gap-routes.md, option 3 section 4)
+
+No product route or Round 8 row sent a scoped paid request when these files were written. The route spec defines one shared,
+Qt-free **scoped plan request builder** (proposed schema `mg.scoped.request/1`: brief text, base MGL plan, the MG-453
+scope payload built once from the locked base, a fixed reply rule; template hash with slots blanked; proposed
+`first_request_sha256`). Two thin modes sit on it:
+- **Route A, arm-D planner** (template T_D, adds `declared_context` in `mg.region.context/1`, the same bytes given to C;
+  reply `transaction`). About 11.5 h engineering, 3 h research, four slices.
+- **Route B, S-nolock** (the stored S request sent unchanged; plan applied to a lock-free copy that is never promoted;
+  reply `revised_plan`). About 4 h beyond the builder (8 h with it), 2.5 h research. Arm S is the same route with
+  locks.
+- Inherited rules for both: offline default and recorded consent (`mg.auth/1`), no fallback or silent switch, durable
+  worst-case reservation, no resend of uncertain requests, save before send, announced key rollover, matched model
+  ids, raw-media and leak checks. Acceptance tests run on a mock provider, transport spy or offline fixtures only.
+- The W template is not in the committed spec (section 11).
+
+Proposed new ids (the lead allocates; research allocates none): MG-1109 paid edit routes S, W, S-nolock; MG-1110
+arm-D planner path; MG-1111 continuity oracle, only if A5 picks candidate (2). Amendment notes for MG-1043, MG-1044 and
+MG-1062. Under the staged plan (section 10), the builder with the S, W and S-nolock templates becomes a Round 8 feature
+now; the D path and the continuity oracle are held.
+
+## 9. Bounded novelty per design (R08 prep, with the full-reads changes)
+
+Search 2026-12-09: OpenAlex, Crossref, arXiv; 63 queries, about 700 hits. Wording: "not found among the works
+examined", never "first". Each statement describes the design, not its results. 22 works were new to the register;
+seven were read in full (r08-full-reads.md) and have draft register rows. P06 cites a work only after its register row
+is integrated.
+
+**D1 (CS-1 with CS-2).** Among the works examined, none compares, on fresh withheld briefs and at a matched provider
+budget, a scoped LLM edit route with persistent workspace locks against a one-shot whole-song LLM route and against the
+same scoped request with locks off, with preservation of locked notes counted on realised MIDI note tuples by an
+oracle written separately from the product. Closest: SeraEdit (doi:10.1016/j.softx.2026.103158), which already
+compares scoped, protected, validated patches with a full rewrite and reports the protection/completion trade-off. So
+D1 cannot claim the scoped-vs-whole contrast, protected-scope validation or the trade-off as new. What remains: (a) the
+lock-on vs lock-off ablation at an identical request template (closest: arXiv:2609.04061, a preservation instruction
+in code, no enforcement arm); (b) an oracle-counted preservation endpoint on realised MIDI with a stated
+product-oracle agreement rule; (c) fresh briefs sealed outside engineering, under a registered protocol. The SeraEdit
+re-read confirms the matched-budget and fresh-brief gaps: SeraEdit states it is not an equal-call-budget comparison,
+and its tasks are author-written development tasks that overlap its pilots. D1 adds wrong refusal as a secondary. If W
+is the `aisong` route, SAFEdit (arXiv:2604.25737) and the matched-budget studies must be cited as prior and contrary
+evidence; At Equal Inference Cost (arXiv:2609.04217) only with its identity flag (the v1 date does not match the id's
+month; unresolved), or rely on arXiv:2604.02460.
+
+**D2 (CS-11).** Among the works examined, none compares, under identical exact locks, explicit declared context given
+to one native generator against the same generator without it, with oracle-counted preservation and a primary chosen
+from a free pilot before registration. Implicit context conditioning is standard: Composer's Assistant 2
+(arXiv:2407.14700) and MIDI-GPT (doi:10.1609/aaai.v39i2.32138) infill tracks or bars conditioned on the rest, with
+controls. MuseCPEval (arXiv:2512.14629) offers audio-domain preservation metrics, validated on 500 planted pairs and 11
+valid listeners; it has no note-exact preservation count on realised MIDI. D2 cannot claim context-conditioned
+infilling, held-fixed regions or preservation metrics for music editing as new. What remains: the explicit declared
+context contrast on one native generator under exact locks, the native-vs-AI-planner step (arm D, closest SeraEdit),
+and the prospectively chosen, oracle-checked endpoint. A continuity endpoint is checked against MuseCPEval and SMEBENCH
+(arXiv:2610.36715) before it is defined.
+
+**Q2 (both designs).** Among the works examined, none checks a music product's own edit-preservation and scope-check
+counts field by field against a separately written oracle, with hand-computed goldens, planted-error mutation fixtures
+and a "measurement not agreed" rule. Closest: StruSpec (doi:10.31224/7995), which validates a music-program checker
+against an official runtime and an independent semantics. Not that Groove (arXiv:2505.08203) has symbolic unit tests
+of request constraints, checked against one drummer on 31 development items (TPR 89%, TNR 94%); it does not test
+preservation. Independent re-implementation as a validation method is not new; only its application to these
+preservation measures under a prospective agreement rule is.
+
+Do not claim: "first" anything; that scoped or protected LLM music editing is new; that locks beat whole regeneration
+in general (RevGuard and SeraEdit show a trade-off; arXiv:2609.05779 shows whole-file generation winning in code);
+that role decomposition helps at matched budget; that a preservation metric is validated by listening.
+
+## 10. Status 2026-12-09
+
+Times are EST.
+
+- **O13 asked** (R05 memo, section 8.1 above). The owner's reply, relayed verbatim by the PM (about 19:45): "can we
+  do both and spend the full 400?" This is a question, not a choice. Research then sized option 3 at 400 USD (section
+  8.2).
+- **PM recommendation: staged commitment.** The PM recommended staging, with option 1 first and the rest of the money
+  held uncommitted (PM tracker note: "staged option 1 + hold ~340").
+- **Owner decision on the staged plan.** The owner approved the PM's staged plan, relayed verbatim by the PM (PM
+  session, about 20:30): "i agree, as you recommneded". As relayed, it means:
+  1. No budget commitment now. The split (D kept or not; n = 100 or 150; whether the paid family runs) is decided
+     after the free A5 pilot and the stage-2 results.
+  2. The working target for brief writing and engineering is the option 1 shape at n = 150 with D, on one shared
+     sealed brief set. About 130 briefs are needed in any case, and about 195 for the full design.
+  3. The outcome-blind trigger for adding the paid family is written down now (below).
+  4. Engineering: the scoped paid request builder (S, W and S-nolock templates) becomes a Round 8 feature now. The
+     arm-D planner path and the continuity oracle are held until A5 shows they are needed.
+- **Still open.** The split itself (option 3 question, section 8.2), O01-O12 and O14-O17. Nothing is registered or
+  funded. O17 (budget activation at P08) is still needed before any paid call.
+
+**Research's outcome-blind trigger for adding the paid family (F2).** Fixed before any 400 USD study outcome exists.
+- Allowed inputs only: (a) A5 informativeness as the protocol defines it (on the nine dev briefs, before
+  registration); (b) RC1 cost per cell (section 1.1); (c) the paid pilot's fidelity and stop checks (cost, validity,
+  refusal mechanics; option 3 pilot stops and final-n rule).
+- Never an input: any primary or secondary outcome of the 400 USD study itself, in either family, and no RC1 effect or
+  p value.
+- The decision to add F2 is recorded with its inputs before the withheld brief set is opened.
+- **Concrete criteria: pending.** They come in `discordance-yield.md`, which was not committed when this was written.
+
+## 11. Pending inputs
+
+- `discordance-yield.md`: not committed. Pending: the concrete trigger criteria (section 10) and any discordance and
+  yield estimates.
+- `option3-400-redteam.md`: not committed. Pending: red-team findings on option 3 and their dispositions.
+- `design-gap-routes.md` section 6 (Route C, W whole-song template): in the working tree, not committed. Pending.
