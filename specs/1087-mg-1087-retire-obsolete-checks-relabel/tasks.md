@@ -65,3 +65,7 @@ MVP: US1 (the AC01 policy). Then US2 and US3.
   STALE or BAD line.
 - SC-004: see converge (no real retirement row, no preset/gate/label change, no gated spec, frozen, registration or
   deviation record touched).
+
+## Phase 7: Convergence
+
+- [ ] T013 Add planted self-test cases for a relabel whose old name is still registered (STILL-REGISTERED) and still has a disposition row (STALE-DISPOSITION) in tools/repo_check/checks/retirement.cpp per FR-006 (partial)
