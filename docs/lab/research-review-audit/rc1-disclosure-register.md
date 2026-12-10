@@ -465,3 +465,23 @@ place; the old text was:
 
 No caveat, class, count or direction answer changes: a timeout exclusion shrinks n exactly as the old wording said a
 stop would, and it is reported the same way (count and list).
+
+## Addendum 2026-12-09 (late): R-1 interruption and key switch (draft, final after R-1 ends)
+
+These lines are drafted now and finalised with the block's end record. They are run-notes disclosures, not deviation
+rows: no protocol term changed.
+
+1. **R-1 in two segments.** 64 of 90 cells ran on key-1 until its credit ran out at 22:37 EST (rc=3, nothing resent).
+   The rest run after an announced key switch on the owner's words "Try keys 3-5 now". Model, frozen binary, flags,
+   checkpoint and output folder unchanged; the key affects billing only. If R-1 is never completed, the cells after
+   P022 s2 are reported as not run for a reason unrelated to outcomes (provider usage limit).
+2. **Key switch by local cap.** Key-2 was refused by an organisation-level console usage limit (HTTP 400, 0 tokens).
+   The frozen ring rolls over only on credit exhaustion, so the lead set key-2's local cap to 0.01 USD with the frozen
+   `studio keys caps` command (announced, reversible), and the ring's own pre-dispatch cap check moved the next dispatch
+   to the next key. Repeated for each later key that is capped.
+3. **P022 s2.** Refused by provider (usage limit) at 22:36, not resent by the frozen replay rule (marked
+   uncertain_not_resent); charged its worst case 0.188600 to the research share by the frozen accounting rule
+   (real_validation.cpp:483-484 at 3190b5597), 0 on the key. Main analysis: operational missingness, excluded from
+   ITT; sensitivity row: counted as 0.
+4. **R-1 outcomes.** The 63 completed cells all ended with `tool.loop_limit` at the registered `--tool-iterations 2`
+   (as stage 1's 6 of 6), failures and 0 under ITT (ruling 15883d90a). The plan was not changed after seeing them.
