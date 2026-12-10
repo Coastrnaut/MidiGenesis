@@ -20,6 +20,27 @@ Dec 12 23:59 EST); later samples are taken only in a quiet window. This feature 
 proves them on planted sample manifests. The repeatable-baseline and coverage parts measure no time and run now on
 development input only.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run: each answer is a documented reversible default.
+
+- Q: Which seeds and options do the five development cases use? → A: Seed 2026 for every case, the presets
+  `lofi_hiphop`, `pop`, `rnb`, `rock` and `trap`, no other option (`generate --preset P --seed 2026 --out F`); case id
+  is the preset name.
+- Q: Where is the baseline record kept, and is it committed? → A: The check writes it to its own build-tree output
+  folder; no record is committed by this feature. A record of the frozen build is taken later (after the paid window)
+  by the same check; two records are compared with the check's compare mode (`MODE=compare A=<record> B=<record>`).
+- Q: How does a comparison get its two sides in the timing summary? → A: `timing-summary --manifest FILE...` summarises;
+  `--baseline FILE... --candidate FILE...` (both repeatable, at least one each) compares, and the summary of each side is
+  written too. Outputs: `summary.tsv`, `excluded.tsv` and, when comparing, `compare.tsv`, each with a schema line.
+- Q: How are CTest result states mapped in the coverage denominator? → A: A test case with a `failure` or `error`
+  child, or status `fail`, is `failed`; one with a `skipped` child or status `notrun` or `disabled` is `skipped`; any
+  other listed case is `passed`; a catalog test absent from the result file is `not run`. Executed = passed + failed.
+- Q: How are medians and ratios printed? → A: Seconds with three decimals as read; ratio = candidate median / baseline
+  median with three decimals; a zero baseline median prints `n/a` instead of a ratio.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Repeatable musical baseline (Priority: P1)
@@ -141,12 +162,13 @@ defects.
 - **FR-001**: The repeatable-baseline check MUST generate each development case twice with the same built tool,
   preset, seed and options, fully offline (no provider, no network, no paid call).
 - **FR-002**: The development cases MUST be the five development genre presets (lo-fi hip-hop, pop, R&B, rock, trap)
-  with fixed seeds; no holdout material and no registered experiment input is read.
+  with seed 2026 (presets `lofi_hiphop`, `pop`, `rnb`, `rock`, `trap`); no holdout material and no registered
+  experiment input is read.
 - **FR-003**: For each case the check MUST compare the two files' SHA-256 and the SHA-256 of their event dumps from
   the independent file-format reader (MG-861 oracle), and record `match`, `mismatch` or `failed`.
 - **FR-004**: The baseline record (schema `mg.repeatable_baseline/1`) MUST name the build identity: the tool's
   `--version --json` provenance line and the SHA-256 of the tool binary.
-- **FR-005**: Comparing two baseline records MUST refuse with `different build: not compared` when the build
+- **FR-005**: Comparing two baseline records (the check's compare mode) MUST refuse with `different build: not compared` when the build
   identities differ, and MUST report each case whose file or event hash differs as `mismatch` with both values.
 - **FR-006**: The timing summary MUST read MG-1008 sample manifests (schema `mg.timing_sample/1`) only and refuse
   other schemas, invalid JSON, missing required fields and duplicate inputs (exit 2).
@@ -157,13 +179,16 @@ defects.
   exit code (`failed (exit N)`).
 - **FR-009**: A comparison of a baseline set and a candidate set MUST be refused, naming the differing field, when
   host id, preset, configuration or jobs differ, or for kinds `list` and `test` when the test-set count or hash
-  differs.
+  differs. A refused comparison exits 1 (the summaries are still written), so a refusal can never be read as a pass.
+  A group present on only one side is reported `only in baseline` or `only in candidate` with no ratio.
 - **FR-010**: A permitted comparison MUST print per group both medians, the candidate/baseline median ratio and
   mark it `insufficient samples` when either side has fewer than 3 clean or fewer than 5 warm samples (other kinds:
-  fewer than 3).
+  fewer than 3). Seconds and ratios print with three decimals; a zero baseline median prints `n/a`.
 - **FR-011**: The coverage denominator MUST read the MG-1007 catalog (schema `mg.capability_catalog/1`) for one named
   configuration and platform and one CTest JUnit result file, and count every catalog test in exactly one of passed,
-  failed, skipped or not run, per capability and in total.
+  failed, skipped or not run, per capability and in total: a `failure`/`error` child or status `fail` is failed, a
+  `skipped` child or status `notrun`/`disabled` is skipped, another listed case is passed, and a catalog test absent
+  from the result file is not run; executed = passed + failed.
 - **FR-012**: The coverage denominator MUST count critical tests separately and list every critical test that did
   not pass.
 - **FR-013**: The coverage denominator MUST report a test in the result file that the catalog does not list as a
