@@ -106,5 +106,6 @@ MVP = US1 + US2 (AC03). Then US3 (AC06) and US4. WIP commit per phase.
 
 ## Phase 8: Convergence
 
-- [ ] T024 Compute the 300 MiB zero-byte golden once with a one-off build of the independent oracle SHA-256 (`tests/oracles/fileformat/sha256.cpp`, built outside every product target through the build token), confirm it equals the value committed in `tests/core/util/hash_check.cpp`, and record the command in the test comment per FR-011 (partial)
-- [ ] T025 List the six additional oracle SHA-256 users moved to the product hash (claims_docs.cpp, daw_reports.cpp, protocol.cpp, r6_284_util.h, release_readiness.cpp, studio_cli.cpp) with disposition "moved" in `specs/1026-mg-1026-hash-helpers/plan.md` per SC-005 (partial)
+- [X] T024 Compute the 300 MiB zero-byte golden once with a one-off build of the independent oracle SHA-256 (`tests/oracles/fileformat/sha256.cpp`, built outside every product target through the build token), confirm it equals the value committed in `tests/core/util/hash_check.cpp`, and record the command in the test comment per FR-011 (partial)
+- [X] T025 List the six additional oracle SHA-256 users moved to the product hash (claims_docs.cpp, daw_reports.cpp, protocol.cpp, r6_284_util.h, release_readiness.cpp, studio_cli.cpp) with disposition "moved" in `specs/1026-mg-1026-hash-helpers/plan.md` per SC-005 (partial)
+- T024 result: the one-off oracle build (cl, through the build token, in the tmp folder) printed 17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0, equal to the committed golden; comment added (comment-only test change). T025: plan.md lists the six extra moved oracle users.

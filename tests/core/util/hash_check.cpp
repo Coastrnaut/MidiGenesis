@@ -66,6 +66,8 @@ void vectorsCase(const fs::path& dir) {
 void largeCase(const fs::path& dir) {
     // Golden: 314572800 zero bytes, computed once with an independent implementation (CPython hashlib, 2026-12-09:
     // python -c "import hashlib; print(hashlib.sha256(b'\0'*314572800).hexdigest())").
+    // Confirmed with the independent oracle (MG-1026 T024, 2026-12-09): a one-off build of
+    // tests/oracles/fileformat/sha256.cpp outside every product target, oracle::sha256Hex on 314572800 zero bytes.
     const std::string golden = "17a88af83717f68b8bd97873ffcf022c8aed703416fe9b08e0fa9e3287692bf0";
     const std::uint64_t size = 314572800ull;
     const fs::path f = dir / "zeros_300mib.bin";

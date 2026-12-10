@@ -26,6 +26,9 @@
     release_util.h:298 `rel::sha256Hex` and r6_283_util.h:248 call `mg::sha256Hex`; includes of
     tests/oracles/fileformat/sha256.h removed; tools/repo_check/CMakeLists.txt:46 drops the oracle sha256.cpp (smf.cpp
     stays, MG-862 exception).
+  - Moved as well (found while removing the oracle source from the checker, T025): the six other checker users of
+    the oracle `sha256Hex` (claims_docs.cpp, daw_reports.cpp, protocol.cpp, r6_284_util.h, release_readiness.cpp,
+    studio_cli.cpp) call `mg::sha256Hex`; daw_reports.cpp keeps its smf.h include (MG-862 exception).
 - Kept with reason: src/analysis/analysis.cpp:596 and src/pianoroll/render_cache.cpp:21 (hash whole values, not bytes);
   tools/ledger/sha256.cpp (no mg_core link, S2); tools/evidence/zipstore.cpp:33 (RC1 binary, S9); tests/oracles sha256
   (independence); checker SHA-1 (out of scope).
