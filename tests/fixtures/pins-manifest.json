@@ -2309,7 +2309,7 @@
     {
       "path": "tests/evidence/kit/catalogs/brief-sets-run.json",
       "class": "input",
-      "count": 2,
+      "count": 3,
       "why": "MG-1042 dev brief-set catalog: planted brief-set sha256 values (repeated 1, 2), test input only; MG-1043 brief-sets-run.json holds the LF sha256 of tests/evidence/kit/briefs/*.json, which kit plan checks (a changed briefs file is refused by evidence.r8_kit_ops_plan)"
     },
     {
@@ -2344,6 +2344,60 @@
       "class": "input",
       "count": 3,
       "why": "MG-1042 planted legacy registry copy (evidence_registry.json form): planted entry_sha256 and experiments_sha256 values (repeated a, b, c), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/records.cmake",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1044 records driver: planted lock and first-request hashes written into the sanitize fixture to show the view keeps them"
+    },
+    {
+      "path": "tests/evidence/kit/records/manifest.json",
+      "class": "input",
+      "count": 8,
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/records/pins.json",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1044 planted dev brief manifest and pins (lock-set, context, scope and record-pin hashes as repeated two-digit planted values), test input only"
+    },
+    {
+      "path": "tests/evidence/kit/records/refusal/attempts.jsonl",
+      "class": "input",
+      "count": 81,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s8/attempts.jsonl",
+      "class": "input",
+      "count": 62,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s8rate/attempts.jsonl",
+      "class": "input",
+      "count": 240,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s9codes/attempts.jsonl",
+      "class": "input",
+      "count": 152,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/s9mech/attempts.jsonl",
+      "class": "input",
+      "count": 130,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
+    },
+    {
+      "path": "tests/evidence/kit/records/seedreq/attempts.jsonl",
+      "class": "input",
+      "count": 59,
+      "why": "MG-1044 planted attempt records of the fidelity families (planted lock, template, context, scope, request, base and output hashes, repeated two-digit values); the verdicts come from the hand-written expected.json beside each file"
     },
     {
       "path": "tests/evidence/registry/registry.cmake",
