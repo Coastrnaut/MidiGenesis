@@ -82,4 +82,4 @@ MVP = US2 + US1 (parity proof and the long-input fix). US3 then US4 add the Unic
 
 ## Phase 8: Convergence
 
-- [ ] T029 Add a removed-word check to `tests/core_standalone/redaction_parity_check.cpp`: for every case (hand, mask and generated), every input word of at least 4 bytes (split at the run separators) that does not occur in the old output MUST NOT occur in the new output; report and fail otherwise per FR-004 (partial)
+- [X] T029 Add a removed-word check to `tests/core_standalone/redaction_parity_check.cpp`: for every case (hand, mask and generated), every input word of at least 4 bytes (split at the run separators) that does not occur in the old output MUST NOT occur in the new output; report and fail otherwise per FR-004 (partial)

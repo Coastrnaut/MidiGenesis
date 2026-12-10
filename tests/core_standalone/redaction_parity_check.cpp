@@ -262,6 +262,25 @@ std::size_t longestRun(const std::string& t) {
     return best;
 }
 
+// The words of a text (split at the run separators), at least 4 bytes long.
+std::vector<std::string> words(const std::string& t) {
+    std::vector<std::string> out;
+    std::string w;
+    auto flush = [&] {
+        if (w.size() >= 4) out.push_back(w);
+        w.clear();
+    };
+    for (const char ch : t) {
+        const unsigned char c = static_cast<unsigned char>(ch);
+        const bool sep = c == ' ' || c == '\t' || c == '\n' || c == '\v' || c == '\f' || c == '\r' || c == '"' || c == '\'' || c == '<' ||
+                         c == '>' || c == '|' || c == ',' || c == ';';
+        if (sep) flush();
+        else w += ch;
+    }
+    flush();
+    return out;
+}
+
 bool sameCounts(const RedactionReport& a, const RedactionReport& b) {
     return a.secrets == b.secrets && a.emails == b.emails && a.paths == b.paths && a.personal == b.personal;
 }
@@ -301,6 +320,10 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         for (const auto& v : values)
             if (!v.empty() && old.find(v) == std::string::npos && now.find(v) != std::string::npos)
                 fail(id, "weaker: '" + escape(v) + "' survives; text '" + escape(currentText) + "' old '" + escape(old) + "' new '" + escape(now) + "'");
+        // FR-004: every input word the old redaction removed is removed by the new one too.
+        for (const auto& w : words(currentText))
+            if (old.find(w) == std::string::npos && now.find(w) != std::string::npos)
+                fail(id, "weaker: word '" + escape(w) + "' survives; text '" + escape(currentText) + "' old '" + escape(old) + "' new '" + escape(now) + "'");
     };
 
     // 1. Hand cases.
@@ -309,6 +332,7 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         PrivacyPolicy p;
         p.secrets = c.secrets;
         RedactionReport ro, rn;
+        currentText = c.text;
         const std::string old = oracle::redactText(c.text, p, &ro);
         const std::string now = mg::ai::redactText(c.text, p, &rn);
         planted(c.id, c.planted, old, now);
@@ -372,6 +396,8 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
                                           : oracle::maskCredential(m.text, m.values);
         const std::string now = mg::ai::secretscan::maskKeys(
             m.text, m.connect ? mg::ai::secretscan::MaskProfile::Connect : mg::ai::secretscan::MaskProfile::Credential, m.values);
+        currentText = m.text;
+        planted(m.id, {}, old, now);
         if (old == now) {
             ++identical;
             continue;
