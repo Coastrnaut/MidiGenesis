@@ -14,6 +14,17 @@
 - Research's merge (MG-1121) removes the `evidence/literature/C*.json` files from the working tree. Their content is summarised in `assertionoutline.md` (claims, reasons, E-lines), but the outline carries citation keys and shortened findings, not the `work_key` (DOI/arXiv id), full quote and locator fields the check compares.
 - MG-1116 (citations check sources) is the predecessor: it establishes the pinned-source reader pattern for paper JSON.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is the recommended option, a reversible agent decision reported in the hand-back.
+
+- Q: Which of the two targets the plan entry allows (merged `assertionoutline.md` or a pinned commit) does the check use? → A: The pinned commit. The outline lacks the `work_key`, full quote and locator fields the strict comparison needs, so reading it would weaken the check; the plan entry allows either.
+- Q: How are the pinned bytes delivered to the check, given CI may use shallow clones? → A: As byte-unchanged copies under `tests/fixtures/style-bands/literature/` (`C13.json`, `C15.json`, `C16.json`) with a `pins.json` naming, per file, the source commit, original path and sha256; the check verifies each sha256 and reads only these copies. No `git` process at run time.
+- Q: Is the base output compared byte for byte, including WARN lines? → A: Yes: the whole standard output and the exit code; WARN lines are part of the check's result.
+- Q: Does the self-test keep using in-memory mutated copies? → A: Yes, unchanged; it mutates the copies loaded from the fixture directory instead of the working-tree files.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Same check result after the literature files move (Priority: P1)
@@ -52,16 +63,16 @@ The band file's human-reference values must stay tied to their verified literatu
 
 - Research's merged outline changes a finding's wording: the pin keeps the verified record bytes; the outline is not the comparison source (Clarifications).
 - A future band-file change needs new literature: a new feature adds a new pin; this feature does not.
-- The pinned commit object is absent (shallow clone): the check exits 2 with a message naming the commit; it never falls back to the working tree. CI checks out full history for this test or supplies a fixture directory (Clarifications).
+- A fixture copy is missing or its sha256 differs from `pins.json`: the check exits 2 naming the file and the pin commit; it never falls back to the working tree. No `git` process is needed, so shallow CI clones work (Clarifications).
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
-- **FR-001**: The check MUST read `C13.json`, `C15.json`, `C16.json` from a pinned source `{commit, path, sha256}` per file, verifying each sha256 before use.
+- **FR-001**: The check MUST read `C13.json`, `C15.json`, `C16.json` from byte-unchanged copies under `tests/fixtures/style-bands/literature/` whose `pins.json` records `{commit, path, sha256}` per file, verifying each sha256 before use.
 - **FR-002**: The check's full output and exit code MUST be identical before and after on the same band file, registry and C++ table.
 - **FR-003**: After the change, the check MUST NOT open `docs/lab/paper/evidence/literature/C*.json` from the working tree.
-- **FR-004**: A pin mismatch or an absent pinned object MUST exit 2 with a message naming the file and commit.
+- **FR-004**: A sha256 mismatch or a missing fixture copy MUST exit 2 with a message naming the file and pin commit.
 - **FR-005**: The self-test's mutation cases MUST all still be detected.
 - **FR-006**: The band file, registry and `metric_style.cpp` MUST NOT change in this feature.
 - **FR-007**: The check MUST run offline and never read `out/` or the sealed holdout.
@@ -77,7 +88,7 @@ The band file's human-reference values must stay tied to their verified literatu
 
 ### Key Entities
 
-- **Literature pin**: `{ commit, path, sha256 }` for each of C13, C15, C16.
+- **Literature pin**: `{ commit, path, sha256 }` for each of C13, C15, C16, in `tests/fixtures/style-bands/literature/pins.json`.
 
 ## Success Criteria *(mandatory)*
 
