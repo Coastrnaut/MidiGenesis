@@ -309,8 +309,8 @@ without a chord map, key or phrase end yields a not-applicable record, never a g
   appends the theory names and folder.
 - MG-1054 (finding vocabulary of the product) is a soft predecessor: the oracle keeps the definitions' rule ids and
   field names, which the Python reference already uses; a later product vocabulary change does not change the oracle.
-- Research's final oracle-independence criteria note is owed; R1-R7 apply. Rulings needed on the shared definitions
-  text, on profiles transcribed from open implementations (1982/1999 tables not read) and on the fixture generator
-  being product code are listed as open questions for the R7 review.
+- Research's oracle-independence criteria note is provisional (oracle-independence-criteria.md on research/paper); R1-R7
+  apply. Research ruled on the shared definitions text and profiles (option c, protocol review 2026-12-09) and on the
+  fixture generator (known shared input, T6); the primary-table read and a second PROTOCOL.md review stay open.
 - Implementation starts after MG-1047 is done in this branch (lead brief). Builds and tests only through the token
   wrappers, below normal, `-j 8`.
