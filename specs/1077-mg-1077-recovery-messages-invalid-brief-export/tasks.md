@@ -52,3 +52,7 @@ T001 -> T002 -> T003 -> US1 (T004..T005) -> US2 (T006..T009) -> US3 (T010) -> T0
 ## Implementation strategy
 
 MVP = catalogue + brief routes (US1); then export routes with fault injection (US2); then consistency and report.
+
+## Phase 7: Convergence
+
+- [ ] T013 In src/gui/quick_start_wizard.cpp route through the recovery catalogue only the listed wizard codes and the internal ones (json, schema, stored, save, state, unknown, verify, which get the generic sentences); field issues such as composer.brief.prompt or composer.brief.field keep their own person-facing message, with the code in the tooltip per FR-001/FR-002 (contradicts)
