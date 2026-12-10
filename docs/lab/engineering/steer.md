@@ -274,3 +274,7 @@ the 400 USD study now. (3) One owner packet for the preregistration (venue, keys
 in the lead session.
 **Questions.** What should the 400 USD study's single primary question be, given RC1's process results?
 **Concede.** If money is short, O production and T2's later blocks are cut first.
+
+### 13.0a Opening update (research/paper f8d943868, 2026-12-10)
+
+§1 now reads: E32's primary is graded under the registered rule and is reported as frozen not_run plus a corrected-build re-analysis (deviation item 46; outcome null, mean recall 0.4958 against the 0.8 target; rulings §25, §29). The §1 question becomes: 'Is reporting E32 as two lines (frozen not_run, corrected-build null) clearer than one line with a deviation note?'
