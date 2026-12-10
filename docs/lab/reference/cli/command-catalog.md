@@ -15493,7 +15493,7 @@ experimental research command: the blind listening packet of b5 Revision 3 (draw
 
 Examples:
 
-- `studio listen packet --config lp-config.json --packet {outdir}/packet --key-dir {outdir}/key --bin-manifest bin-manifest.txt --build-branch round8/integ --build-commit 0123456789ab --json` -> exit 0: build the blind listening packet; the key stays in the key folder
+- `studio listen packet --config lp-config.json --packet {outdir}/holdout/packet --key-dir {outdir}/key --bin-manifest bin-manifest.txt --build-branch round8/integ --build-commit 0123456789ab --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
 - `studio listen packet --json` -> exit 2: the paths are required
 
 Parameter schema:
@@ -15635,7 +15635,8 @@ experimental research command: join a locked listening sheet with the key; count
 
 Examples:
 
-- `studio listen unblind --packet-id lp1-0123456789abcdef --key-dir {outdir}/key --sheet sheet.csv --locked-sha256 0000000000000000000000000000000000000000000000000000000000000000 --json` -> exit 7: a sheet whose sha256 differs from the locked value is refused
+- `studio listen unblind --packet-id lp1-0123456789abcdef --key-dir {outdir}/holdout/key --sheet sheet.csv --locked-sha256 0000000000000000000000000000000000000000000000000000000000000000 --json` -> exit 7: a forbidden folder in any path is refused before anything is read (listen.forbidden_path)
+- `studio listen unblind --json` -> exit 2: the packet id, key folder, sheet and locked sha256 are required
 
 Parameter schema:
 
