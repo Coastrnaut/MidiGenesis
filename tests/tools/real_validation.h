@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string>
 
 namespace mgrv {
@@ -15,6 +16,8 @@ namespace mgrv {
 // clamped to it.
 inline constexpr double kHardCapUsd = 91.711733;
 int run(const QStringList& args);
+// MG-1078: every option name the commands read (one table); any other name is refused with real.unknown_option.
+const std::set<std::string>& optionNames();
 
 // MG-1078: counts of the last (or running) command, reset at the start of every run(): chains built, scripted mock
 // adapter sends, wire-guard sends and the Qt transport counters' deltas. A dry run must leave every count at 0.

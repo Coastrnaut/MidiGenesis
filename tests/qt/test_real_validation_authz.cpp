@@ -9,6 +9,7 @@
 #include <cmath>
 #include <QtTest>
 #include <functional>
+#include <QRegularExpression>
 
 #include "../tools/real_validation.h"
 #include "midigenesis/core/json.h"
@@ -61,6 +62,7 @@ private slots:
     void options();
     void consentAndPin();
     void resultRecordsCarrySpy();
+    void optionTableIsComplete();
 
 private:
     QTemporaryDir dir_;
@@ -199,6 +201,21 @@ void TestRealValidationAuthz::resultRecordsCarrySpy() {
     const QString out = path("prod-dry");
     QCOMPARE(mgrv::run({"real_validation", "production", "--dry-run", "yes", "--out", out, "--work", path("prod-work"), "--spend-file", path("p-spend.jsonl")}), 0);
     QVERIFY(spyZero());
+}
+
+void TestRealValidationAuthz::optionTableIsComplete() {
+    // Every option name the tool reads must be in its one table, or a real option would be refused as unknown.
+    QFile f(QStringLiteral(MG_RV_SOURCE));
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString src = QString::fromUtf8(f.readAll());
+    const QRegularExpression re(QStringLiteral(R"re((?:\b(?:a|wa)\.(?:get|num|dbl)\(|\.v\.count\(|strictYesNo\(a, )"([a-z0-9-]+)")re"));
+    int seen = 0;
+    for (auto it = re.globalMatch(src); it.hasNext();) {
+        const std::string name = it.next().captured(1).toStdString();
+        ++seen;
+        QVERIFY2(mgrv::optionNames().count(name), name.c_str());
+    }
+    QVERIFY(seen > 50);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

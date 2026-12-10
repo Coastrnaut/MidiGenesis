@@ -90,7 +90,11 @@ MVP = US1 (the dry-run defect, W01). Then US2 + US4 (the safety gate), then US3.
 
 ## Phase 8: Convergence
 
-- [ ] T025 Add the option-table completeness check: test_real_validation_authz reads tests/tools/real_validation.cpp (MG_SOURCE_DIR) and asserts every `a.get/num/dbl/v.count/strictYesNo` name is in the option table per US3 (partial)
+- [x] T025 Add the option-table completeness check: test_real_validation_authz reads tests/tools/real_validation.cpp (MG_SOURCE_DIR) and asserts every `a.get/num/dbl/v.count/strictYesNo` name is in the option table per US3 (partial)
 - [ ] T026 Restrict options per command (per-command rows, e.g. --pin-model refused on fullsong) in tests/tools/real_validation.cpp per US3/AC1 and contracts/cli.md (partial)
 - [ ] T027 Assert 0 spy counts for the bench and aisong dry runs (mock prompt file) in tests/qt/test_real_validation_authz.cpp per SC-001 (partial)
-- [ ] T028 Document `--consent granted|denied` and `--require-authorization` in specs/1078-mg-1078-authorization-record-real-dry-run/contracts/cli.md per US4 (unrequested: the consent switch was added to make consent.denied testable)
+- [x] T028 Document `--consent granted|denied` and `--require-authorization` in specs/1078-mg-1078-authorization-record-real-dry-run/contracts/cli.md per US4 (unrequested: the consent switch was added to make consent.denied testable)
+
+Converge notes (2026-12-10): T025 and T028 done; targeted tests 6/6 passed. T026 (per-command option rows) and T027
+(bench/aisong dry-run spy assertions; the shared finishDryRun path already stamps and checks the spy for them) stay open
+for a later converge pass; the one-table refusal already blocks every misspelled name.

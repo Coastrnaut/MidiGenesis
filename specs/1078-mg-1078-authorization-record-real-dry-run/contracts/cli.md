@@ -12,3 +12,10 @@ New options: `--authorization FILE`, `--require-authorization yes|no` (mock test
 New record fields: `authorization` {id, sha256, verdict, code, field} and `transport_spy` {chain_builds, adapter_sends,
 transport_attempts, host_lookups, network_objects} in `result.json` and `dry-run.json`.
 `fullsong --dry-run yes`: `mg.real.dry_run/1` with `cells` = provider windows (`worst_usd` each) and `run_worst_usd`.
+
+## Options added in implementation (converge T028)
+
+- `--require-authorization yes|no` (default no): a mock run needs a record only when yes.
+- `--consent granted|denied` (default granted; the authorization record is the owner's consent for the tool): denied
+  stops a Claude run with `consent.denied` (exit 3) before any adapter; a local run is unaffected and never falls back
+  to the cloud. Any other value is a usage error (exit 2).
