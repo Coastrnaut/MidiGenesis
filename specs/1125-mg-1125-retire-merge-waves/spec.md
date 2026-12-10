@@ -79,7 +79,7 @@ Autonomous run. Each answer below is the recommended option, recorded as a rever
 - **FR-003**: A C++ check `mg_repo_check wave-rows` (CTest `governance.r8_wave_rows`) MUST verify each wave list against the current count record's disposition list and the head tree, with a planted-row self-test.
 - **FR-004**: Before a path leaves, every reader MUST be migrated (`governance.r8_fold_readers` on the wave list).
 - **FR-005**: Retired files MUST be deleted with `git rm` (no archive folder); their history stays in git.
-- **FR-006**: Merges into CLAUDE.md MUST follow the section ownership rule (engineering sections by engineering; research section only by research) and land as small CLAUDE.md-only commits.
+- **FR-006**: Merges into CLAUDE.md MUST follow the section ownership rule (engineering sections by engineering; research section only by research) and land as small CLAUDE.md-only commits, in the daily amendment window between gates (throughput rule 4). A merge that changes an operative rule (for example `steer.md`'s rules or an agent runbook) quotes the owner's approval with its time in the commit message.
 - **FR-007**: Research-owned rows (R23 steering history, R27) MUST carry research's confirmation as well as the owner's approval.
 - **FR-008**: `steer.md` and `inventory-review.md` MUST retire only after X06 and after every item citing them is recorded; `steer.md`'s operative rules are merged into CLAUDE.md first.
 - **FR-009**: Each wave MUST be followed by a new count record on the wave commit; record 1 is never edited.
