@@ -91,6 +91,45 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
   table exists, so their goldens are hand-worked and say so; a source the author cannot read is never cited as read
   (the golden says "not reached" and the gap is reported to research) (FR-005).
 
+### Session 2026-12-10 (research rulings 2026-12-10 section 21, a5 draft adopted; applied on round8/r8-rulings-a5a7)
+
+- Q: How are the Wilson limits at k = 0 and k = n compared (divergence PD-01, k = 0, n = 300: product and `stats.py`
+  2^-60, oracle 0)? → A: Product defect (numerical, no decision effect). "For `wilson_ci`, the lower bound at k = 0 is
+  exactly 0 and the upper bound at k = n is exactly 1 (the score interval's limits at the boundary, Wilson 1927);
+  implementations return these values directly, not as centre ± half-width, and parity compares them exactly." The
+  k = n analogue (k = n = 10, 0.9999999999999999, which passed rel:1e-12 only) is recorded as PD-01b. No tolerance is
+  widened and no absolute floor is added; product and `stats.py` gain the two boundary branches together (FR-019).
+- Q: What is the exact binomial p at n = 0 (PD-02: product and `stats.py` null, oracle 1.0)? → A: Spec ambiguity,
+  resolved for null. "When n = 0 (or k is outside 0..n) `exact_binomial` returns null for `p_two_sided`, `p_greater`
+  and `p_less` with reason `no trials`; no p-value is defined without trials, and a null p enters a multiplicity family
+  only as a not-run member (p = 1, never rejected)." Beside it: "`exact_mcnemar` with no discordant pairs returns p = 1
+  (no evidence of a difference among observed pairs)." The oracle adopts the input-domain rule (the PD-03 pattern;
+  independence covers the algorithm, not the contract's domain rule); the oracle keeps refusing k > n as an argument
+  error (exit 5) (FR-020).
+- Q: The first clarification required "exactly the format MG-1042 fixes; no provisional format is invented", but R10
+  found that MG-1042 fixes no index export. Which format does exact mode read? → A: Dated amendment (2026-12-10,
+  replaces that answer): `mg.stats.indices/1` as defined in research.md R10 is accepted as the oracle's input format,
+  with these conditions: cluster indices refer to the non-empty clusters in input order (an input with empty clusters
+  is mapped by dropping them first, as the product does) and unit indices to that cluster's own unit list; the format
+  carries draws, not statistics, so the consumer applies the method's own undefined-resample rule; canonical bytes
+  (single spaces, no tab, no leading or trailing blank; LF in the hashed form) are required and a non-canonical line is
+  refused (exit 5); the optional `data_sha256` header key waits for `/2` (no product consumer has been written, and the
+  oracle does not yet compute a canonical units hash). Product percentile, cluster and BCa bounds are not called
+  "oracle-checked" in any report until the product exports its own draws in this format (follow-up: a product
+  `--export-indices FILE`, before any bootstrap bound is a primary) (FR-021).
+- Q: How do parity and goldens treat MG-721 generated reference values (MG-1083j F1, `cluster_mean_t` `clusters_0`,
+  low by relative 3.80e-10)? → A: Reference-data precision. The reference file stays unchanged; three-way parity keeps
+  rel 1e-10 for Student-t p values; MG-721 generated values are compared only at their stated class (`closed` = 1e-6
+  absolute); oracle Student-t goldens are closed-form hand values, never an MG-721 generated tail (PROTOCOL.md,
+  reference provenance).
+- Q: What TOST conventions does the contract state? → A: "Equivalence is declared iff the 90% interval of the estimate
+  lies strictly inside (-m, m) (and, for `tost_paired`, the larger one-sided Wilcoxon p is below 0.05 as well);
+  difference is declared by the two-sided test or 95% interval named per variant; `equivalence_outcome` maps
+  (different, equivalent) to the four fixed labels, margin printed with %g; a non-estimable input gives equivalent =
+  different = false, outcome `inconclusive`, with a reason." Written in PROTOCOL.md as contract text only; `tost` stays
+  in the not-in-oracle list (oracle coverage is MG-1083j or a follow-up; `tost_paired` waits for the exact HL interval
+  and comes before E63 or any primary use).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Multiplicity adjustments (Priority: P1)
@@ -207,7 +246,7 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-001**: The oracle adds `holm` and `bh_fdr` with the MG-721 argument and result names, adjusted p in input order,
   rejection count at the given alpha; ties are ordered by original index.
 - **FR-002**: The oracle adds `percentile_bootstrap_ci` and `cluster_bootstrap_ci` in two modes: exact (reads an index
-  matrix in the MG-1042 export format) and Monte Carlo (own generator, given seed and resample count).
+  matrix in the `mg.stats.indices/1` format, FR-021) and Monte Carlo (own generator, given seed and resample count).
 - **FR-003**: The Monte Carlo generator is PCG32 written from the published paper, verified against the paper's
   published output for its stated seed; it shares no code or constant with the product generator.
 - **FR-004**: Tolerances, declared here before any run: exact-mode bounds exact; Monte Carlo bounds within
@@ -246,7 +285,7 @@ oracle's methods before research can rule on retiring `stats.py`.
   include directories and read no product data files; only the parity driver reads committed case files.
 - **FR-015**: `bca_ci` (research objection 2026-12-09 via PM; Efron 1987; Efron and Tibshirani 1993 §14.3): args
   `diffs` (paired differences, the statistic is their mean), `level` (0.95 default), and either an index matrix (exact
-  mode, MG-1042 format) or `seed` and `resamples` (Monte Carlo mode, FR-003). If fewer than 20 differences are non-zero
+  mode, `mg.stats.indices/1`, FR-021) or `seed` and `resamples` (Monte Carlo mode, FR-003). If fewer than 20 differences are non-zero
   the result is the percentile interval of the same resamples (FR-014 rule) with `method: "percentile_fallback"` and
   the reason. Otherwise z0 = Phi^-1(#{theta* < theta_hat} / B), falling back the same way with reason "z0 undefined"
   when that proportion is 0 or 1; acceleration a = sum((m - theta_(i))^3) / (6 (sum((m - theta_(i))^2))^1.5) over the
@@ -260,7 +299,20 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-014**: The bootstrap intervals use the quantile rule of the MG-721 contract text, quoted in the oracle protocol.
 - **FR-010**: The independence guard covers the new sources (no product headers, no shared 8+ digit constants with the
   product stats files, protocol updated); guard edits follow MG-1047's (S18).
-- **FR-011**: No change under `src/`, `include/`, `scripts/experiments/` (stats.py kept) or the MG-721 reference files.
+- **FR-011**: No change under `src/`, `include/`, `scripts/experiments/` (stats.py kept) or the MG-721 reference files,
+  except the FR-019 boundary branches (amended 2026-12-10, research rulings section 21: the product's `wilson` and its
+  float-k copy in the power helpers, and `stats.py` `wilson`, changed together and nothing else).
+- **FR-019** (research rulings 2026-12-10 section 21, PD-01/PD-01b): `wilson_ci` returns low = 0 exactly at k = 0 and
+  high = 1 exactly at k = n (n > 0) in the product, `stats.py` and the oracle; the wilson goldens include (0, 300),
+  (300, 300), (0, 100) and (10, 10) and every wilson boundary field (golden and parity row) has tolerance `exact`;
+  interior bounds keep rel:1e-12. A planted product check (core.r7_stats_proportion) asserts the exact boundaries.
+- **FR-020** (PD-02): `exact_binomial` at n = 0 gives null `p_two_sided`, `p_greater`, `p_less` with reason
+  `no trials` in all three programs; golden `n_zero`; `exact_mcnemar` with b + c = 0 stays p = 1 (stated in PROTOCOL.md).
+  `parity/divergences.json` lists no open divergence once PD-01, PD-01b and PD-02 are resolved; the rulings are kept in
+  its `resolved` list.
+- **FR-021** (dated amendment 2026-12-10, R10): the index-matrix format is `mg.stats.indices/1` with the conditions of
+  the 2026-12-10 clarification (non-empty cluster index space, undefined-resample rule, canonical bytes refused
+  otherwise, `data_sha256` deferred to `/2`); invalid case `index_noncanonical` exits 5.
 - **FR-012**: The author does not read the product's stats sources or `stats.py` bodies while writing the methods
   (MG-1047 FR-016 rule), only cited sources and the MG-721 contract text. The parity driver calls `stats.py` and the
   product only through the command lines the existing `governance.r6_stats_parity` test uses (reading that test file
@@ -268,7 +320,8 @@ oracle's methods before research can rule on retiring `stats.py`.
 
 ### Key Entities
 
-- **Index matrix**: the product's exported resample indices (MG-1042 format): resample count, row length, indices.
+- **Index matrix**: resample indices in `mg.stats.indices/1` (FR-021): resample count, row length, indices; hand
+  matrices today, the product's own draws once it exports them.
 - **Parity case**: method, case source (MG-721 / D / S / P / pin), three results, tolerance class, verdict.
 - **Mutation switch**: name, the golden(s) it must break.
 
@@ -281,7 +334,7 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **SC-003**: 100% of committed cases of the 17 methods (BCa: cases with at least 20 non-zero differences) agree three-way within tolerance; non-implemented MG-721 ids
   listed with reasons.
 - **SC-004**: Planted wrong product values caught by both oracles, one per method group.
-- **SC-005**: No diff under FR-011 folders (the parity driver's logs go to the feature evidence folder only); contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
+- **SC-005**: No diff under FR-011 folders other than the FR-019 boundary branches (the parity driver's logs go to the feature evidence folder only); contract within 300 s, Monte Carlo within 600 s, parity within 900 s (no
   timing measured while experiment runs use the machine).
 
 ## Assumptions
