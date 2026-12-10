@@ -35,7 +35,7 @@
 **Goal**: notes crossing the edges and same-pitch collisions follow one rule. **Independent test**: hand-written boundary golden.
 
 - [ ] T013 [US2] Hand-write tests/core_standalone/regen_scope/boundary_golden.txt (retained crossing note, fresh notes shortened when >= 30 ticks remain, left out otherwise, fresh-fresh case, clip at b) before code
-- [ ] T014 [US2] Add the AC02 case to tests/core_standalone/regen_scope_check.cpp comparing the result's boundary events and report counts with the golden
+- [ ] T014 [US2] Add the AC02 case to tests/core_standalone/regen_scope_check.cpp comparing the result's boundary events and report counts with the golden; export the AC02 result and run the T009 oracle driver with `--spans` (0 overlapping same-pitch pairs, SC-002)
 - [ ] T015 [US2] Implement the collision rule and counts (shortenedForCollision, leftOutForCollision, clippedAtEnd) in src/generators/edit.cpp
 - [ ] T016 [US2] Run the targeted tests through the test token; fix until green
 
@@ -54,13 +54,13 @@
 
 - [ ] T021 [US4] Add AC05 cases to tests/core_standalone/regen_scope_check.cpp: same seed -> equal eventHash 2 of 2; different seed -> diversity count without ranking; unknown recorded engine -> `regen.unknown_stored_strategy`
 - [ ] T022 [P] [US4] Add the unknown-recorded-engine case to tests/unit/test_edit.cpp
-- [ ] T023 [US4] Implement `resolveStoredStrategy` (explicit / recorded / role default; no silent substitution) and report strategies + eventHash in src/generators/edit.cpp
+- [ ] T023 [US4] Implement `inScopeDifference(a, b)` (symmetric multiset difference of in-scope notes by start, duration, pitch, velocity; same base and scope required; no ranking) and `resolveStoredStrategy` (explicit / recorded / role default; no silent substitution) and report strategies + eventHash in src/generators/edit.cpp
 - [ ] T024 [US4] Run the targeted tests through the test token; fix until green
 
 ## Phase 7: Polish & cross-cutting
 
-- [ ] T025 Keep callers unchanged: src/gui/mainwindow.cpp regenerateSelection and the nativeVariantGenerator (src/orchestration/variants/ after MG-1030) surface the new codes; message text only
-- [ ] T026 Parity run (FR-010, SC-006): `unit.edit`, variant and studio regeneration tests, governance.r8_module_edges (no new edge); save evidence/parity-ctest.log
+- [ ] T025 Keep callers unchanged: src/gui/mainwindow.cpp regenerateSelection and the nativeVariantGenerator (src/orchestration/variants/ after MG-1030) surface the new codes; message text only; record in the evidence log that the role-default engine substitution of src/generators/edit.cpp is gone and no caller substitutes an engine (SC-005)
+- [ ] T026 Parity run (FR-010, SC-006): `unit.edit`, variant and studio regeneration tests, governance.r8_module_edges (no new edge; with the mg_core Qt-free configure check this also covers FR-012), `governance.r8_musical_baseline` (MG-1010 cases, SC-006); save evidence/parity-ctest.log
 - [ ] T027 Save evidence/regen-scope-ctest.log (targeted run output) in this feature folder
 - [ ] T028 Run `^(governance|docs)\.` through the test token (known integ failures excepted) and the touched-area tests
 
