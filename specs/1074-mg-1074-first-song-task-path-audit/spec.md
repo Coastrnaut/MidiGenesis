@@ -159,14 +159,17 @@ read "not evaluated".
   disposition; each removed step names its reason and replacement.
 - **FR-006**: Redundant steps marked removed in the inventory MUST be removed from the Simple level and the Compose
   page only; no menu action, Professional action, dock or shortcut may be removed (checked against a recorded "before"
-  list). An empty removal list is valid when the audit finds no redundant step.
+  list). An empty removal list is valid when the audit finds no redundant step. A step is redundant only when another
+  step on the same path already achieves its effect, or when one page control replaces a workspace switch plus a menu
+  walk for the same effect.
 - **FR-007**: The keyboard guide on the Compose page MUST mention the export step ("Tab to Export MIDI and press
   Space") and never an unbound key; no new global shortcut is added.
 - **FR-008**: An automated offscreen first-song run MUST drive the path with key events only and write a task log with
   steps, event counts, measured elapsed times, completion, software-observed friction, the exported file name, hash and
   note count, and "not evaluated" for human time and friction. One interaction is one key press or chord (typing the
   description counts as one; waiting is not an interaction). The log is JSON written to the path in
-  `MG_FIRST_SONG_REPORT` when that variable is set.
+  `MG_FIRST_SONG_REPORT` when that variable is set. The run waits at most 120 seconds for the compose job and then
+  records the task as not completed instead of waiting longer.
 - **FR-009**: The exported file MUST parse as a standard MIDI file whose notes equal the created song's notes (pitch,
   onset, duration, channel) as exported by the existing path.
 
@@ -183,8 +186,9 @@ read "not evaluated".
 
 - **SC-001**: In the automated run, a first song goes from an empty window to an exported, parseable MIDI file without
   leaving the Compose workspace, with 0 pointer events and 0 outbound connections.
-- **SC-002**: The required interaction count of the Simple Compose first-song path (describe to exported file) is
-  lower than or equal to the count measured before the change, as recorded in the inventory.
+- **SC-002**: The required interaction count of the Simple Compose first-song path (describe to exported file through
+  the page) is lower than or equal to the count of the route it replaces (the same song exported through the File menu
+  command), both measured in the same automated run and recorded in the inventory.
 - **SC-003**: 100% of Professional actions, docks and shortcuts recorded before the change are still reachable after it.
 - **SC-004**: The task log of every run has all fields; human task time and friction read "not evaluated" in 100% of
   logs.
