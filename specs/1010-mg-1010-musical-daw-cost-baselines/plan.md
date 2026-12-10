@@ -1,113 +1,80 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Musical, DAW and cost baselines
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1005-1010-census` | **Date**: 2026-12-09 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1010-mg-1010-musical-daw-cost-baselines/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Round 8 F06-b, staged. Now (R8F06-AC04): a musical baseline on development input.
+
+1. `mg_repo_check musical-baseline --cases cases.tsv --dumps DIR --identity FILE --out DIR` reads the committed case
+   table and, per case, the event dump `DIR/<case>.json` written by the independent SMF oracle (`mg_oracle_smf --dump`,
+   MG-861). It measures the first tempo (meta 0x51 at tick 0), tempo change count, pitched and drum note-on counts,
+   in-scale fraction against the requested key and out-of-scale pitch classes, and writes
+   `musical_baseline.tsv` (`mg.musical_baseline/1`). It never reads the project file, plan, key-signature (0x59) or
+   text events.
+2. `tests/governance/r8/musical_baseline.cmake` generates the five cases offline (`midigenesis generate --preset P
+   --seed 2026 --tempo T --key K --out`), dumps each with the oracle, writes the build identity (`--version --json`
+   and binary SHA-256, as MG-1009) and calls the check; MODE=test also reruns for byte identity and verifies the
+   committed `status.tsv` (AC04 measured, AC05/AC06 `not evaluated` with reasons).
+3. AC05 (DAW, owner session after the paid window) and AC06 (cost, after X06) get no tooling here: their record fields
+   are named in the spec and the status file says `not evaluated`.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20; CMake 3.25+ scripts.
+**Primary Dependencies**: mg_repo_check helpers (`readJson`/`mg::Json`, `Reporter`, `TempTree`, `runCaptured`);
+`midigenesis` and `mg_oracle_smf` for the driver.
+**Storage**: committed `tests/governance/r8/musical_baseline/{cases.tsv,status.tsv}`; outputs in the build tree.
+**Testing**: `governance.r8_musical_baseline_selftest` (planted dumps built in C++),
+`governance.r8_musical_baseline` (five real cases, offline).
+**Target Platform**: Windows x64 primary; portable.
+**Project Type**: repository tooling.
+**Performance Goals**: five offline generations, well under a minute; no timing recorded.
+**Constraints**: offline; no provider call, no DAW host, no real_validation, no RC1 or holdout read; no quality
+score; no Python; Qt-free.
+**Scale/Scope**: five cases of a few thousand notes.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+| Principle | Status |
+|-----------|--------|
+| Qt-free core | Pass: only mg_repo_check (Qt-free) and a CMake script change. |
+| Offline default | Pass: generation offline; no network code. |
+| C++/CMake tooling, no new Python | Pass. |
+| No fabricated listening or human evidence | Pass: listener scope `not auditioned`; AC05 not simulated. |
+| Spend and holdout rules | Pass: AC06 deferred; no RC1 spend, attempts or holdout read. |
+| Tests with negatives | Pass: planted off-scale, drums, no tempo, no pitched notes, bad mode, unreadable dump, duplicate case. |
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged (Pass).
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1010-mg-1010-musical-daw-cost-baselines/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/musical-baseline-cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/repo_check/checks/musical_baseline.cpp       # new: musical-baseline command and self-test
+tests/governance/r8/musical_baseline.cmake         # new: generate, dump, measure, status check
+tests/governance/r8/musical_baseline/cases.tsv     # new: five cases with requested tempo and key
+tests/governance/r8/musical_baseline/status.tsv    # new: AC04 measured, AC05/AC06 not evaluated
+tests/repo_check/batches/r8-g2.cmake               # append registrations (S1 append-only)
+tests/repo_check/parity/r8-g2.json                 # append parity entry
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: the measurement is a C++ check (testable with planted dumps); the CMake driver only runs the
+binaries, so the measurement never depends on the generator's own reporting.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
