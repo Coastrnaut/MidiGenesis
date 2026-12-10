@@ -1,131 +1,117 @@
-# Feature Specification: [FEATURE NAME]
+# Feature Specification: Doc-dependent critical checks move to typed data, first migration: the IA catalogue (MG-1021)
 
-**Feature Branch**: `[###-feature-name]`
+**Feature Branch**: `round8/mg-1018-1022-resources` (group G5; spec folder bound by `mg_ledger bind MG-1021`)
 
-**Created**: [DATE]
+**Created**: 2026-12-09
 
 **Status**: Draft
 
-**Input**: User description: "$ARGUMENTS"
+**Input**: User description: "MG-1021 (Round 8 F03-b). Doc-dependent critical checks move to typed data (a structured
+mutant fails with a field reason; an editorial rename passes). Acceptance R8F03-AC02. Dependencies MG-1004, MG-1018."
+
+Sources: round8-plan.md (MG-1021 entry), round8-master-plan.md R8F03-AC02, planning note
+`F03-governance-retirement.md` on `round8/plan-branch-audit` (design item 3 "Replace", table A.R with 62 doc-dependent
+checks; folded in). MG-1004's disposition table (`tests/governance/dispositions.json`, merged from G1) holds the rows.
+The fold register has no row naming MG-1021.
+
+Scope decision (lead default, reversible): this feature migrates the one critical check that reads the resource MG-1018
+moved, `governance.ia_catalogue` with its self-test `governance.ia_catalogue_negative`, and ships the pattern (assertion
+map, structured mutant, editorial rename). The other 61 rows of table A.R are untouched here and stay with MG-1087,
+which reviews the disposition table check by check.
 
 ## User Scenarios & Testing *(mandatory)*
 
-<!--
-  IMPORTANT: User stories should be PRIORITIZED as user journeys ordered by importance.
-  Each user story/journey must be INDEPENDENTLY TESTABLE - meaning if you implement just ONE of them,
-  you should still have a viable MVP (Minimum Viable Product) that delivers value.
+### User Story 1 - A wrong catalogue field is reported by name (Priority: P1)
 
-  Assign priorities (P1, P2, P3, etc.) to each story, where P1 is the most critical.
-  Think of each story as a standalone slice of functionality that can be:
-  - Developed independently
-  - Tested independently
-  - Deployed independently
-  - Demonstrated to users independently
--->
+A maintainer edits the information-architecture catalogue (`resources/ux/ia-catalogue.json`) and sets an item's
+`moved_by` to a feature that does not exist. The critical check fails and says which item and which field are wrong,
+based on the typed feature list (the ledger), not on headings in a planning document.
 
-### User Story 1 - [Brief Title] (Priority: P1)
+**Why this priority**: this is the invariant the check protects; it must not depend on prose.
 
-[Describe this user journey in plain language]
-
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently - e.g., "Can be fully tested by [specific action] and delivers [specific value]"]
+**Independent Test**: the check's planted cases include a catalogue whose item `menu:File` has `moved_by` `MG-999`;
+the check fails with that item, the field name `moved_by` and the value.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-2. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a catalogue item with `moved_by` naming no feature in the ledger, **When** the critical check runs,
+   **Then** it fails with `DEFECT feature <item id>: moved_by 'MG-999' is not a recorded feature (.autonomy/ledger.json)`.
+2. **Given** the real catalogue and ledger, **When** the critical check runs, **Then** it passes with 0 orphans and 0
+   defects, as before the migration.
 
 ---
 
-### User Story 2 - [Brief Title] (Priority: P2)
+### User Story 2 - Editing or renaming documents does not break the critical check (Priority: P1)
 
-[Describe this user journey in plain language]
+A writer rewords the Round 4 plan headings, deletes the plan, or renames the generated docs view of the catalogue. The
+critical check still passes, because it no longer reads either document.
 
-**Why this priority**: [Explain the value and why it has this priority level]
+**Why this priority**: R8F03-AC02 negative: a valid editorial change must not fail a critical check.
 
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: planted roots where the plan's headings are reworded, where the plan is absent and where the
+docs view is renamed; the critical check passes on each.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
+1. **Given** a planted root whose Round 4 plan headings are reworded (no `#### MG-NNN` lines), **When** the critical
+   check runs, **Then** it passes.
+2. **Given** a planted root with no Round 4 plan file, **When** the critical check runs, **Then** it passes.
+3. **Given** a planted root whose docs view file is renamed, **When** the critical check runs, **Then** it passes.
 
 ---
 
-### User Story 3 - [Brief Title] (Priority: P3)
+### User Story 3 - The docs view is still checked, separately (Priority: P2)
 
-[Describe this user journey in plain language]
+The catalogue's generated docs view stays fresh, but as a docs-view check, not a critical one.
 
-**Why this priority**: [Explain the value and why it has this priority level]
-
-**Independent Test**: [Describe how this can be tested independently]
+**Independent Test**: the docs-view check fails on a stale planted view and passes on a fresh one; its test is
+registered under the docs class.
 
 **Acceptance Scenarios**:
 
-1. **Given** [initial state], **When** [action], **Then** [expected outcome]
-
----
-
-[Add more user stories as needed, each with an assigned priority]
+1. **Given** the real catalogue and its docs view, **When** the docs-view check runs, **Then** it passes.
+2. **Given** a planted stale view, **When** the docs-view check runs, **Then** it reports `DEFECT stale_md`.
 
 ### Edge Cases
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right edge cases.
--->
-
-- What happens when [boundary condition]?
-- How does system handle [error scenario]?
+- A ledger that cannot be read or has no feature list makes the critical check fail with an input defect naming the
+  ledger (never a pass with an empty feature set).
+- `moved_by` absent, null or empty stays allowed (as before).
+- The typed UX inventory (`inventory.json`) stays an input of the critical check; moving it out of docs belongs to the
+  docs restructure (F43/F44), recorded in the assertion map.
 
 ## Requirements *(mandatory)*
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right functional requirements.
--->
-
 ### Functional Requirements
 
-- **FR-001**: System MUST [specific capability, e.g., "allow users to create accounts"]
-- **FR-002**: System MUST [specific capability, e.g., "validate email addresses"]
-- **FR-003**: Users MUST be able to [key interaction, e.g., "reset their password"]
-- **FR-004**: System MUST [data requirement, e.g., "persist user preferences"]
-- **FR-005**: System MUST [behavior, e.g., "log all security events"]
+- **FR-001**: The critical check's `feature` rule MUST take the allowed `moved_by` values from the ledger's feature
+  ids (read only), and its defect MUST name the item, the field `moved_by`, the value and the ledger.
+- **FR-002**: The critical check MUST NOT read the Round 4 plan or the catalogue's docs view.
+- **FR-003**: The docs-view freshness rule (`stale_md`) MUST run only with a docs-view option, registered as a separate
+  test in the docs class (`docs.ia_catalogue_view`), and its `--write-md` behaviour stays.
+- **FR-004**: The self-test MUST include: the structured mutant (field reason), the three editorial cases (reworded
+  plan, absent plan, renamed view) passing, an unreadable-ledger case failing, and the stale view failing under the
+  docs-view option; all existing planted cases keep their verdicts.
+- **FR-005**: An old/new assertion map MUST list every rule of the check with its input before and after.
+- **FR-006**: The disposition rows of `governance.ia_catalogue` and `governance.ia_catalogue_negative` MUST be updated
+  in the same change (invariant wording, reason naming MG-1021); the disposition check stays green.
 
-*Example of marking unclear requirements:*
+### Key Entities
 
-- **FR-006**: System MUST authenticate users via [NEEDS CLARIFICATION: auth method not specified - email/password, SSO, OAuth?]
-- **FR-007**: System MUST retain user data for [NEEDS CLARIFICATION: retention period not specified]
-
-### Key Entities *(include if feature involves data)*
-
-- **[Entity 1]**: [What it represents, key attributes without implementation]
-- **[Entity 2]**: [What it represents, relationships to other entities]
+- **Assertion map**: per rule: name, input before, input after, class (critical / docs view).
+- **Ledger feature ids**: the `id` of every entry in the ledger's feature list.
 
 ## Success Criteria *(mandatory)*
 
-<!--
-  ACTION REQUIRED: Define measurable success criteria.
-  These must be technology-agnostic and measurable.
--->
-
 ### Measurable Outcomes
 
-- **SC-001**: [Measurable metric, e.g., "Users can complete account creation in under 2 minutes"]
-- **SC-002**: [Measurable metric, e.g., "System handles 1000 concurrent users without degradation"]
-- **SC-003**: [User satisfaction metric, e.g., "90% of users successfully complete primary task on first attempt"]
-- **SC-004**: [Business metric, e.g., "Reduce support tickets related to [X] by 50%"]
+- **SC-001**: 1 of 1 structured mutant fails with the field reason.
+- **SC-002**: 3 of 3 editorial changes pass the critical check.
+- **SC-003**: the critical check on the real repository passes with the same item and coverage counts as before.
+- **SC-004**: every rule (13) appears in the assertion map; 0 rules read prose after the change.
 
 ## Assumptions
 
-<!--
-  ACTION REQUIRED: The content in this section represents placeholders.
-  Fill them out with the right assumptions based on reasonable defaults
-  chosen when the feature description did not specify certain details.
--->
-
-- [Assumption about target users, e.g., "Users have stable internet connectivity"]
-- [Assumption about scope boundaries, e.g., "Mobile support is out of scope for v1"]
-- [Assumption about data/environment, e.g., "Existing authentication system will be reused"]
-- [Dependency on existing system/service, e.g., "Requires access to the existing user profile API"]
+- Depends on MG-1004 (dispositions table) and MG-1018 (catalogue at resources/ux).
+- The ledger is the typed record of features (read only; never written here).
+- Builds and tests only through the token wrappers.
