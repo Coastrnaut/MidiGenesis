@@ -351,3 +351,5 @@ MG_REPO_CHECK(dispositions, "dispositions",
 MG_REPO_CHECK(run_honesty, "run-honesty",
               "MG-1004 (R8F03-AC06): a runner log has case lines, no failed case, the final check last and no retry pass",
               runHonesty, selfTestHonesty);
+
+}  // namespace mg::repo_check
