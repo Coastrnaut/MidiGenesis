@@ -6,7 +6,8 @@
 
 Extend the MG-1066 request with a target meter, additive groups, a pickup (length, policy) and run limits (cancel
 token, deadline with an injectable clock, note limit). Validation refuses meter changes inside the source, meter
-conversion and bad pickups. For x/8 sources the generated Drums role uses the MG-1065 additive pattern. The pickup
+conversion (an equal target meter is accepted, FR-008), drum groups that do not sum to an x/8 numerator (`bad_groups`)
+and bad pickup lengths or policies (`bad_pickup`). For x/8 sources the generated Drums role uses the MG-1065 additive pattern. The pickup
 policy `into_next` re-places the source's pickup notes before carried cycles only. Cancellation, deadline and note
 limit return errors and never a partial composition. With none of the new fields set the MG-1066 output is unchanged.
 
