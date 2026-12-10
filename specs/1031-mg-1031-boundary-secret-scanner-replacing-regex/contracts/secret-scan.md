@@ -21,6 +21,17 @@ std::size_t unicodeSpaceAt(std::string_view s, std::size_t i);
 `redactText` = `replaceListed` (policy + session secrets, min 4, `[secret]`) -> size check -> `replaceLongRuns` ->
 `redactPatterns` -> personal terms.
 
+## Two stages (implement finding, research R10)
+
+`redactPatterns` runs the secret passes 1-5 with the retired grammar (ASCII whitespace, contiguous class runs, literal
+JSON names, `=`/`:` only, unquoted api-key values, the case-insensitive `"[secret]"` lookahead skip, no unterminated JSON
+value, a backslash before a line break fails the JSON match), then passes 6-10, then passes 1-5 again with the added
+forms (marked I, U, the full-width separators, quoted values and the JSON rules of FR-008), then the split-tail rule:
+a placeholder written earlier and followed directly by continuation units (I) and more `[A-Za-z0-9._~+/=-]` bytes takes
+that tail (not counted again). Stage 1 therefore equals the retired output exactly; stage 2 only sees what stage 1 left,
+so an added form can never swallow the start of a form the retired passes caught. The mask profiles do the same: the
+retired rules first, then the added forms, then the split-tail rule (Credential).
+
 ## Free-text passes (each over the output of the previous; leftmost, greedy, non-overlapping)
 
 Notation: `ws` = ASCII space, `\t`, `\n`, `\v`, `\f`, `\r` (plus Unicode spaces where marked U); `tok(C)` = maximal run of

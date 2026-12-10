@@ -91,8 +91,7 @@ MG_TEST_MAIN(redaction_long_input_check) {
         const auto t0 = std::chrono::steady_clock::now();
         const std::string out = redactText(text, PrivacyPolicy{});
         const double s = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
-        std::fprintf(stderr, "redaction_long_input_check: case 6 (1.2 MB) took %.3f s
-", s);
+        std::fprintf(stderr, "redaction_long_input_check: case 6 (1.2 MB) took %.3f s\n", s);
         CHECK(!has(out, key) && !has(out, "FAKEtok12345") && !has(out, "pwFAKE77") && !has(out, "example.com"));
         CHECK(has(out, "\"password\": \"[secret]\""));
 #ifdef NDEBUG
@@ -108,8 +107,7 @@ MG_TEST_MAIN(redaction_long_input_check) {
         CHECK(r.secrets == 1 && r.total() == 1);
     }
     const double total = std::chrono::duration<double>(std::chrono::steady_clock::now() - kStart).count();
-    std::fprintf(stderr, "redaction_long_input_check: total %.3f s
-", total);
+    std::fprintf(stderr, "redaction_long_input_check: total %.3f s\n", total);
 #ifdef NDEBUG
     CHECK(total < 30.0);
 #endif

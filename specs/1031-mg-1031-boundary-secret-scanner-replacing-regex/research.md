@@ -87,3 +87,16 @@ frozen-build behaviour or evidence is made by this feature (Round 8 branch only)
 4. A credential value without a closing quote (a truncated JSON text) does not match `"(?:[^"\]|\.)*"` and passes.
 5. A key split by an invisible character (`sk-ant-` + 4 characters + U+200B + the rest) is either not matched (fewer than
    8 class characters before the split) or only partly replaced (the part after the split survives).
+
+## R10 Two stages instead of one extended grammar (implement finding)
+
+- Decision: run the retired grammar of each secret pass first (stage 1, byte-identical to the old passes), the path and
+  e-mail passes as before, then the added forms (stage 2) over the result, then a split-tail rule.
+- Why: the first implementation extended each pass in place (invisible continuation, Unicode spaces, full-width
+  separators, quoted values). `core.redaction_parity` found 34 generated texts where that was weaker than the old code:
+  an extended match swallowed the start of a following form the old code caught, for example
+  `sk-ant-ab` U+200B `cdefghij-Bearer <token>` (the extended key took `cdefghij-Bearer`, the token stayed) and
+  `api_key` U+FF1A `v=x-api-key: <value>` (the full-width form took `x-api-key:` into its value, the value stayed).
+  With two stages every old match is made first, so no added form can consume one. A tail of a key split by an invisible
+  character after an old match (`Bearer abcdefgh` U+200B `tail`) is joined by the split-tail rule.
+- Alternatives rejected: stopping extended tokens before known prefixes (an open-ended list, still order-dependent).

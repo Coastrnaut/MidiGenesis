@@ -296,9 +296,11 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         ++failures;
         std::fprintf(stderr, "FAIL %s: %s\n", id.c_str(), what.c_str());
     };
+    std::string currentText;
     auto planted = [&](const std::string& id, const std::vector<std::string>& values, const std::string& old, const std::string& now) {
         for (const auto& v : values)
-            if (!v.empty() && old.find(v) == std::string::npos && now.find(v) != std::string::npos) fail(id, "weaker: '" + escape(v) + "' survives");
+            if (!v.empty() && old.find(v) == std::string::npos && now.find(v) != std::string::npos)
+                fail(id, "weaker: '" + escape(v) + "' survives; text '" + escape(currentText) + "' old '" + escape(old) + "' new '" + escape(now) + "'");
     };
 
     // 1. Hand cases.
@@ -395,9 +397,12 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         std::string text;
         std::vector<std::string> plantedValues;
         std::set<std::string> tags;
+        const bool allowNewRule = rng() % 5u == 0;  // one text in five may hold new-rule fragments
         for (int k = 0; k < count; ++k) {
             const char* separator = k ? kSeparators[rng() % (sizeof kSeparators / sizeof *kSeparators)] : "";
-            const auto& f = frags[rng() % frags.size()];
+            const Fragment* pick = &frags[rng() % frags.size()];
+            while (!allowNewRule && !pick->tag.empty()) pick = &frags[rng() % frags.size()];
+            const auto& f = *pick;
             if (text.size() + 2 + f.text.size() > 4096) break;  // whole fragments only (a cut one would open a quote)
             text += separator;
             text += f.text;
@@ -409,6 +414,7 @@ MG_TEST_MAIN_ARGS(redaction_parity_check, int argc, char** argv) {
         ++cases;
         const std::string id = "gen-" + std::to_string(n);
         RedactionReport ro, rn;
+        currentText = text;
         const std::string old = oracle::redactText(text, PrivacyPolicy{}, &ro);
         const std::string now = mg::ai::redactText(text, PrivacyPolicy{}, &rn);
         planted(id, plantedValues, old, now);

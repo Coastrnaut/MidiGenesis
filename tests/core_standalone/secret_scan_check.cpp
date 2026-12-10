@@ -6,6 +6,7 @@
 // Expected outputs are written by hand. All values are fake and built by concatenation; no key file is read.
 #include "mg_test_main.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <string>
@@ -171,6 +172,8 @@ int unicode() {
         {"U+00AD in key", kAnt + "FAKE" + "\xC2\xAD" + "fake0123", "[secret]"},
         {"invalid UTF-8 in key", kAnt + "FAKE" + "\xFF" + "fake0123", "[secret]"},
         {"invisible after key stays", kAntKey + kZw + " x", "[secret]" + kZw + " x"},
+        {"key tail after U+200B", kAntKey + kZw + "tailFAKE x", "[secret] x"},
+        {"api key value tail after U+2060", "api" + std::string("_key=abcFAKE\xE2\x81\xA0") + "tail", "[secret]"},
         {"Bearer U+00A0", "Bearer" + kNbsp + tok, "[secret]"},
         {"Bearer U+2002", "Bearer\xE2\x80\x82" + tok, "[secret]"},
         {"Bearer U+2009", "Bearer\xE2\x80\x89" + tok, "[secret]"},
@@ -298,6 +301,7 @@ int mask() {
     expect("credential sk-ant- 4", credential("k " + kAnt + "abcd", {}), "k [REDACTED]");
     expect("credential sk-ant- 3", credential("k " + kAnt + "abc", {}), "k " + kAnt + "abc");
     expect("credential sk-ant- through U+200B", credential("k " + kAnt + "ab" + kZw + "cd", {}), "k [REDACTED]");
+    expect("credential sk-ant- tail after U+200B", credential("k " + kAntKey + kZw + "tail x", {}), "k [REDACTED] x");
     expect("credential bearer", credential("Bearer xyz", {}), "Bearer [REDACTED]");
     expect("credential bearer semicolon", credential("bearer abc;def", {}), "bearer [REDACTED];def");
     expect("credential bearer newline", credential("Bearer\nabc", {}), "Bearer\n[REDACTED]");

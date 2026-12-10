@@ -77,7 +77,7 @@ std::size_t skipSpaces(std::string_view s, std::size_t i, bool unicode) {
 // A token of class `cls` from i (rule I): class bytes, continued through continuation units that a class byte
 // follows. Returns the end; *count is the number of class bytes.
 template <class Cls>
-std::size_t scanToken(std::string_view s, std::size_t i, Cls cls, std::size_t* count) {
+std::size_t scanToken(std::string_view s, std::size_t i, Cls cls, std::size_t* count, bool continuation = true) {
     std::size_t e = i, n = 0;
     while (e < s.size()) {
         if (cls(at(s, e))) {
@@ -85,6 +85,7 @@ std::size_t scanToken(std::string_view s, std::size_t i, Cls cls, std::size_t* c
             ++n;
             continue;
         }
+        if (!continuation) break;
         std::size_t j = e;
         while (const std::size_t u = continuationAt(s, j)) j += u;
         if (j > e && j < s.size() && cls(at(s, j))) {
@@ -136,7 +137,7 @@ int hexValue(unsigned char c) {
 
 // The JSON string body from i (after the opening quote) decoded to lower-case ASCII; false when it is not a short
 // ASCII name. *close is the index of the closing quote.
-bool decodeName(std::string_view s, std::size_t i, std::string* name, std::size_t* close) {
+bool decodeName(std::string_view s, std::size_t i, std::string* name, std::size_t* close, bool escapes) {
     constexpr std::size_t kMaxEncoded = 128, kMaxDecoded = 24;
     name->clear();
     for (std::size_t k = i; k < s.size() && k - i <= kMaxEncoded;) {
@@ -147,6 +148,7 @@ bool decodeName(std::string_view s, std::size_t i, std::string* name, std::size_
         }
         if (name->size() >= kMaxDecoded) return false;
         if (c == '\\') {
+            if (!escapes) return false;  // the retired grammar names the fields literally
             const unsigned char e = at(s, k + 1);
             char d = 0;
             if (e == 'u') {
@@ -192,21 +194,29 @@ bool credentialName(std::string_view n) {
     return false;
 }
 
-std::string jsonCredentials(std::string_view s, int* count) {
+// ext false: the retired grammar (literal names, a backslash before a line break or the end fails the match, no
+// unterminated value, skipped when the value starts with "[secret]" in any case). ext true: the MG-1031 forms
+// (FR-008: escaped names, any byte after a backslash, an unterminated value to the end, only the exact placeholder
+// skipped).
+std::string jsonCredentials(std::string_view s, int* count, bool ext) {
     Out o(s);
     std::string name;
     std::size_t p = s.find('"');
     while (p != std::string_view::npos) {
         std::size_t close = 0;
-        if (decodeName(s, p + 1, &name, &close) && credentialName(name)) {
+        if (decodeName(s, p + 1, &name, &close, ext) && credentialName(name)) {
             std::size_t j = skipSpaces(s, close + 1, false);
             if (at(s, j) == ':' && j < s.size()) {
                 const std::size_t v = skipSpaces(s, j + 1, false);
-                if (v < s.size() && at(s, v) == '"') {
+                if (v < s.size() && at(s, v) == '"' && (ext || !icaseAt(s, v, "\"[secret]\""))) {
                     std::size_t k = v + 1, end = s.size();
-                    bool closed = false;
+                    bool closed = false, broken = false;
                     while (k < s.size()) {
                         if (at(s, k) == '\\') {
+                            if (!ext && (k + 1 >= s.size() || at(s, k + 1) == '\n' || at(s, k + 1) == '\r')) {
+                                broken = true;  // ECMAScript '.' matches no line terminator
+                                break;
+                            }
                             k += 2;
                             continue;
                         }
@@ -218,7 +228,7 @@ std::string jsonCredentials(std::string_view s, int* count) {
                         ++k;
                     }
                     const bool placeholder = closed && s.substr(v + 1, end - 1 - (v + 1)) == kSecret;
-                    if (!placeholder) {
+                    if (!broken && (closed || ext) && !placeholder) {
                         o.replace(v, end, "\"[secret]\"");
                         ++*count;
                         p = end >= s.size() ? std::string_view::npos : s.find('"', end);
@@ -234,12 +244,12 @@ std::string jsonCredentials(std::string_view s, int* count) {
 
 // ---- passes 2-5: key formats and auth forms -------------------------------------------------------------------
 
-std::string skAnt(std::string_view s, int* count) {
+std::string skAnt(std::string_view s, int* count, bool ext) {
     Out o(s);
     std::size_t p = s.find("sk-ant-");
     while (p != std::string_view::npos) {
         std::size_t n = 0;
-        const std::size_t e = scanToken(s, p + 7, keyClass, &n);
+        const std::size_t e = scanToken(s, p + 7, keyClass, &n, ext);
         if (n >= 8) {
             o.replace(p, e, kSecret);
             ++*count;
@@ -252,16 +262,16 @@ std::string skAnt(std::string_view s, int* count) {
 }
 
 // The end of a third-party key starting at k, 0 when none starts there.
-std::size_t thirdPartyKeyAt(std::string_view s, std::size_t k) {
+std::size_t thirdPartyKeyAt(std::string_view s, std::size_t k, bool ext) {
     std::size_t n = 0;
     if (exactAt(s, k, "sk-")) {
-        const std::size_t e = scanToken(s, k + 3, keyClass, &n);
+        const std::size_t e = scanToken(s, k + 3, keyClass, &n, ext);
         return n >= 20 ? e : 0;
     }
     if (exactAt(s, k, "gh")) {
         const unsigned char t = at(s, k + 2);
         if ((t == 'p' || t == 'o' || t == 'u' || t == 's' || t == 'r') && at(s, k + 3) == '_' && k + 3 < s.size()) {
-            const std::size_t e = scanToken(s, k + 4, alnum, &n);
+            const std::size_t e = scanToken(s, k + 4, alnum, &n, ext);
             return n >= 20 ? e : 0;
         }
         return 0;
@@ -275,7 +285,7 @@ std::size_t thirdPartyKeyAt(std::string_view s, std::size_t k) {
     if (exactAt(s, k, "xox")) {
         const unsigned char t = at(s, k + 3);
         if ((t == 'a' || t == 'b' || t == 'p' || t == 'r' || t == 's') && at(s, k + 4) == '-' && k + 4 < s.size()) {
-            const std::size_t e = scanToken(s, k + 5, slackClass, &n);
+            const std::size_t e = scanToken(s, k + 5, slackClass, &n, ext);
             return n >= 10 ? e : 0;
         }
     }
@@ -310,16 +320,16 @@ std::string boundaryPass(std::string_view s, Boundary boundary, Form formAt, std
     return o.finish();
 }
 
-std::string bearer(std::string_view s, int* count) {
+std::string bearer(std::string_view s, int* count, bool ext) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
         const unsigned char c = at(s, p);
         if ((c == 'b' || c == 'B') && icaseAt(s, p, "bearer")) {
-            const std::size_t j = skipSpaces(s, p + 6, true);
+            const std::size_t j = skipSpaces(s, p + 6, ext);
             if (j > p + 6) {
                 std::size_t n = 0;
-                const std::size_t e = scanToken(s, j, bearerClass, &n);
+                const std::size_t e = scanToken(s, j, bearerClass, &n, ext);
                 if (n >= 8) {
                     o.replace(p, e, kSecret);
                     ++*count;
@@ -334,26 +344,27 @@ std::string bearer(std::string_view s, int* count) {
 }
 
 // U+FF1A (fullwidth colon) and U+FF1D (fullwidth equals sign): EF BC 9A, EF BC 9D.
-std::size_t keySeparatorAt(std::string_view s, std::size_t i) {
+std::size_t keySeparatorAt(std::string_view s, std::size_t i, bool ext) {
     const unsigned char c = at(s, i);
     if (i < s.size() && (c == '=' || c == ':')) return 1;
+    if (!ext) return 0;
     if (c == 0xEF && at(s, i + 1) == 0xBC && (at(s, i + 2) == 0x9A || at(s, i + 2) == 0x9D) && i + 2 < s.size()) return 3;
     return 0;
 }
 
 // The end of `api[_-]?key ws* sep ws* VALUE` at a, 0 when none.
-std::size_t apiKeyFormAt(std::string_view s, std::size_t a) {
+std::size_t apiKeyFormAt(std::string_view s, std::size_t a, bool ext) {
     if (!icaseAt(s, a, "api")) return 0;
     std::size_t b = a + 3;
     if (at(s, b) == '_' || at(s, b) == '-') ++b;
     if (!icaseAt(s, b, "key")) return 0;
-    std::size_t j = skipSpaces(s, b + 3, true);
-    const std::size_t sep = keySeparatorAt(s, j);
+    std::size_t j = skipSpaces(s, b + 3, ext);
+    const std::size_t sep = keySeparatorAt(s, j, ext);
     if (!sep) return 0;
-    j = skipSpaces(s, j + sep, true);
+    j = skipSpaces(s, j + sep, ext);
     if (j >= s.size()) return 0;
     const unsigned char q = at(s, j);
-    if (q == '"' || q == '\'') {  // MG-1031 FR-003: a quoted value, to its closing quote or the end of the text
+    if (ext && (q == '"' || q == '\'')) {  // MG-1031 FR-003: a quoted value, to its closing quote or the end of the text
         const std::size_t close = s.find(static_cast<char>(q), j + 1);
         return close == std::string_view::npos ? s.size() : close + 1;
     }
@@ -362,14 +373,14 @@ std::size_t apiKeyFormAt(std::string_view s, std::size_t a) {
     return e > j ? e : 0;
 }
 
-std::string apiKeyForms(std::string_view s, int* count) {
+std::string apiKeyForms(std::string_view s, int* count, bool ext) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
         const unsigned char c = at(s, p);
         std::size_t e = 0;
-        if ((c == 'x' || c == 'X') && at(s, p + 1) == '-') e = apiKeyFormAt(s, p + 2);
-        if (!e && (c == 'a' || c == 'A')) e = apiKeyFormAt(s, p);
+        if ((c == 'x' || c == 'X') && at(s, p + 1) == '-') e = apiKeyFormAt(s, p + 2, ext);
+        if (!e && (c == 'a' || c == 'A')) e = apiKeyFormAt(s, p, ext);
         if (e) {
             o.replace(p, e, kSecret);
             ++*count;
@@ -377,6 +388,25 @@ std::string apiKeyForms(std::string_view s, int* count) {
             continue;
         }
         ++p;
+    }
+    return o.finish();
+}
+
+// Stage 2 tail rule (FR-006): a placeholder written by stage 1 followed directly by continuation units and more key
+// bytes is the rest of a split key ("[secret]" U+200B "tail"): the tail joins the placeholder. Stage 1 already replaced
+// every form it knows, so a tail can only hold the remainder of that key. Not counted again.
+bool tailClass(unsigned char c) { return bearerClass(c); }  // [A-Za-z0-9._~+/=-], a superset of the key classes
+std::string splitTails(std::string_view s, std::string_view placeholder) {
+    Out o(s);
+    for (std::size_t p = s.find(placeholder); p != std::string_view::npos; p = s.find(placeholder, p + 1)) {
+        if (p < o.last) continue;
+        const std::size_t after = p + placeholder.size();
+        if (!continuationAt(s, after)) continue;
+        std::size_t n = 0;
+        const std::size_t e = scanToken(s, after, tailClass, &n);
+        if (n == 0) continue;
+        o.replace(p, e, placeholder);
+        p = e - 1;
     }
     return o.finish();
 }
@@ -549,16 +579,23 @@ std::string replaceLongRuns(std::string_view text, int* count) {
 }
 
 std::string redactPatterns(std::string_view text, RedactionReport& r) {
+    // Stage 1: the retired passes, in their order, with their exact grammar (outputs equal the old ones). Stage 2: the
+    // MG-1031 forms over the result (escaped and unterminated JSON, quoted api-key values, invisible characters,
+    // invalid UTF-8, Unicode spaces, full-width separators). Stage 2 sees only what stage 1 left, so an added form can
+    // never swallow the start of a form the retired passes caught (found by core.redaction_parity, research R10).
     auto keyBoundary = [](unsigned char c) { return !keyClass(c); };
     auto driveBoundary = [](unsigned char c) { return !(alnum(c) || c == '_'); };
-    std::string t = jsonCredentials(text, &r.secrets);
-    t = skAnt(t, &r.secrets);
-    {
-        const std::string_view v = t;
-        t = boundaryPass(v, keyBoundary, [v](std::size_t k) { return thirdPartyKeyAt(v, k); }, kSecret, &r.secrets);
-    }
-    t = bearer(t, &r.secrets);
-    t = apiKeyForms(t, &r.secrets);
+    auto secretPasses = [&](std::string t, bool ext) {
+        t = jsonCredentials(t, &r.secrets, ext);
+        t = skAnt(t, &r.secrets, ext);
+        {
+            const std::string_view v = t;
+            t = boundaryPass(v, keyBoundary, [v, ext](std::size_t k) { return thirdPartyKeyAt(v, k, ext); }, kSecret, &r.secrets);
+        }
+        t = bearer(t, &r.secrets, ext);
+        return apiKeyForms(t, &r.secrets, ext);
+    };
+    std::string t = secretPasses(std::string(text), false);
     t = emails(t, &r.emails);
     t = fileUrls(t, &r.paths);
     t = uncPaths(t, &r.paths);
@@ -581,7 +618,7 @@ std::string redactPatterns(std::string_view text, RedactionReport& r) {
         const std::string_view v = t;
         t = boundaryPass(v, homeBoundary, [v](std::size_t k) { return absoluteUnixAt(v, k); }, "[path]", &r.paths);
     }
-    return t;
+    return splitTails(secretPasses(std::move(t), true), kSecret);
 }
 
 namespace {
@@ -608,13 +645,13 @@ std::string connectSkAnt(std::string_view s) {
     return o.finish();
 }
 
-std::string connectBearer(std::string_view s) {
+std::string connectBearer(std::string_view s, bool ext) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
         const unsigned char c = at(s, p);
         if ((c == 'b' || c == 'B') && icaseAt(s, p, "bearer")) {
-            const std::size_t space = at(s, p + 6) == ' ' && p + 6 < s.size() ? 1 : unicodeSpaceAt(s, p + 6);
+            const std::size_t space = at(s, p + 6) == ' ' && p + 6 < s.size() ? 1 : (ext ? unicodeSpaceAt(s, p + 6) : 0);
             if (space) {
                 const std::size_t start = p + 6 + space, end = connectEnd(s, start);
                 if (end > start && s.substr(start, end - start) != kMarker) {
@@ -641,12 +678,12 @@ std::size_t credentialValueEnd(std::string_view s, std::size_t i) {
     return i;
 }
 
-std::string credentialSkAnt(std::string_view s) {
+std::string credentialSkAnt(std::string_view s, bool ext) {
     Out o(s);
     std::size_t p = s.find("sk-ant-");
     while (p != std::string_view::npos) {
         std::size_t n = 0;
-        const std::size_t e = scanToken(s, p + 7, keyClass, &n);
+        const std::size_t e = scanToken(s, p + 7, keyClass, &n, ext);
         if (n >= 4) {
             o.replace(p, e, kMarker);
             p = s.find("sk-ant-", e);
@@ -657,15 +694,15 @@ std::string credentialSkAnt(std::string_view s) {
     return o.finish();
 }
 
-std::string credentialBearer(std::string_view s) {
+std::string credentialBearer(std::string_view s, bool ext) {
     Out o(s);
     std::size_t p = 0;
     while (p < s.size()) {
         const unsigned char c = at(s, p);
         if ((c == 'b' || c == 'B') && icaseAt(s, p, "bearer")) {
-            const std::size_t j = skipSpaces(s, p + 6, true);
-            const std::size_t e = credentialValueEnd(s, j);
-            if (j > p + 6 && e > j) {
+            const std::size_t j = skipSpaces(s, p + 6, ext);
+            const std::size_t e = j > p + 6 ? credentialValueEnd(s, j) : j;  // no space: no scan (linear)
+            if (e > j) {
                 o.replace(j, e, kMarker);
                 p = e;
                 continue;
@@ -710,8 +747,10 @@ std::string maskKeys(std::string_view text, MaskProfile profile, const std::vect
     }
     for (auto& v : sessionSecrets()) listed.push_back(std::move(v));
     std::string s = replaceListed(text, listed, 1, kMarker, nullptr);
-    if (profile == MaskProfile::Connect) return connectBearer(connectSkAnt(s));
-    return credentialApiKeyHeader(credentialBearer(credentialSkAnt(s)));
+    // Retired rules first, then the MG-1031 forms over the result (as in redactPatterns).
+    if (profile == MaskProfile::Connect) return connectBearer(connectBearer(connectSkAnt(s), false), true);
+    s = credentialApiKeyHeader(credentialBearer(credentialSkAnt(s, false), false));
+    return splitTails(credentialBearer(credentialSkAnt(s, true), true), kMarker);
 }
 
 }  // namespace mg::ai::secretscan
