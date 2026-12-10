@@ -71,4 +71,4 @@ MVP = US1 (coverage check and data). US2 adds the guard MG-1085 uses. US3 adds t
 
 ## Phase 7: Convergence
 
-- [ ] T015 Add a case to `tests/evidence/entries/crosswalk/crosswalk_selftest.cmake` that runs the retirement query on the committed crosswalk for every one of its 42 ids and requires `refused` for each (42 of 42) per SC-003 (partial)
+- [X] T015 Add a case to `tests/evidence/entries/crosswalk/crosswalk_selftest.cmake` that runs the retirement query on the committed crosswalk for every one of its 42 ids and requires `refused` for each (42 of 42) per SC-003 (partial)

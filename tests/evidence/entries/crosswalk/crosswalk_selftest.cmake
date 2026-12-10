@@ -151,6 +151,20 @@ else()
     message("case retire_allowed: skipped (no Git history: the allowed answer needs a reachable commit)")
 endif()
 
+# SC-003 (MG-1015 convergence T015): on the committed crosswalk every one of the 42 ids is refused retirement (all
+# approvals pending; non-retire dispositions refused first).
+string(REGEX MATCHALL "\nE[0-9][0-9]\t" _ids "\n${_base}")
+set(_nids 0)
+foreach(_id IN LISTS _ids)
+    string(STRIP "${_id}" _id)
+    math(EXPR _nids "${_nids} + 1")
+    run_case(retire_committed_${_id} "${_base}" nonzero "crosswalk: retire ${_id}: refused: " RETIRE ${_id})
+endforeach()
+if(NOT _nids EQUAL 42)
+    message("FAIL retire_committed_all: expected 42 committed ids, found ${_nids}")
+    math(EXPR _failures "${_failures} + 1")
+endif()
+
 if(_failures GREATER 0)
     message(FATAL_ERROR "r8_crosswalk_selftest: ${_failures} case(s) failed")
 endif()
