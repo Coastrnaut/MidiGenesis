@@ -166,3 +166,25 @@ counts as limited research evidence rather than private use only). Owner, PM ses
 5. **Reporting:** counts only, as one listener's preferences and a garbage screen, in their own table. The O3 sign test
    is dropped (no inferential reading), the counts are never pooled with metrics, and they are never a primary
    outcome. Whether metrics agree with the preferences is described only. No general listener claim is made.
+
+**O5 (2026-12-10, research, before any O send): O-min arm, an exploratory tool-turn pilot.** Owner, PM session,
+11:04 EST, relayed verbatim: "Fold into O, ~$30-100 (Recommended)". The option chosen: "Add 40 songs with only 2 tool
+turns beside the optimised build's 32-turn songs, same briefs and seeds. Paid from O's approved $300 by cutting O's
+extra production batches; no new cap. Earliest start ~16:00-17:00 today. The real tools-on vs tools-off question
+becomes the $400 study's main question after Round 8 wires it in." Design: `tool-use-pilot-feasibility.md`
+(research/paper 2cd94b5e6).
+1. **Arm O-min:** the same v2 binary, preset and options as O, except `--role-tool-turns 2` (O uses 32). The same 20
+   M3 briefs × seeds 4 and 5, giving 40 O vs O-min pairs.
+2. **Order:** within each brief and seed, O and O-min run back to back. Which goes first alternates by pair (O first
+   in odd pairs of the fixed brief order, O-min first in even pairs). This is fixed in the driver's order file before
+   any send.
+3. **Primary unchanged:** F vs O paired completion stays the registered primary. O vs O-min is a separate exploratory
+   contrast labelled "exploratory tool-turn pilot on development briefs; not RC1, not confirmatory": paired
+   completion with a 90% paired Newcombe interval. Tool calls, repairs, cost and guards are descriptive. No pooling
+   with F vs O.
+4. **Money:** inside O's 300.00 USD cap, with the same per-song bound, alarm (6.00) and credit gate. O-min songs are
+   funded before any O production batch, and production is cut first. If the cap stops the comparison, complete O
+   pairs take priority over O-min pairs, and every intended pair is reported with its missing reason.
+5. **Independence:** these briefs and seeds are development material. The 400 USD study uses fresh briefs and seeds
+   and cites this pilot only as design input.
+6. **Listening:** O4 is unchanged (part A stays F vs O).
