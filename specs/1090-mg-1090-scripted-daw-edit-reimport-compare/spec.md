@@ -119,7 +119,8 @@ steps and the record fields.
   (not read from the host), and compared with the after report as sorted multisets per track; every missing, extra or
   changed note is a difference line, and when the edited note is not in the after report the line
   `expected edit not found: TRACK note INDEX FIELD old -> new` is added.
-- **FR-004**: Tempo/meter markers and track names MUST also be equal between the two reports; a difference is reported.
+- **FR-004**: Tempo/meter markers, track names and each track's non-note events (`event_list`: kind, channel, number,
+  position, value) MUST also be equal between the two reports; a difference is reported (the edit never changes them).
 - **FR-005**: The same check with an empty edit description MUST serve the after-versus-reimport comparison.
 - **FR-006**: The host step (deterministic edit: pitch +1 on note 0 of the first track with notes, -1 at pitch 127) (scripted edit with the host's note get/set/sort calls, host project MIDI export, reimport)
   MUST be an owner step: without the host it reports SKIPPED (exit 4) and starts nothing; it never downloads anything, never
@@ -142,7 +143,8 @@ steps and the record fields.
 
 - **SC-001**: The committed agreeing pairs (edit and no-change) both agree.
 - **SC-002**: Each of the 5 planted negatives is reported as a difference naming the affected note (5 of 5).
-- **SC-003**: Without a host the owner step reports SKIPPED and starts nothing (verified by its dry run or test).
+- **SC-003**: Without a host the owner step reports SKIPPED and starts nothing (verified by its dry run or test). Part B:
+  open until the owner step is implemented after the REAPER install.
 - **SC-004**: The delta test finishes in under 60 seconds.
 
 ## Assumptions

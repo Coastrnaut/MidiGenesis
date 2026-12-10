@@ -21,7 +21,7 @@ owner host step: it stays open until the owner's REAPER install (lead brief), an
 ## Phase 3: User Story 1 - only the intended edit changed (P1) MVP
 
 - [ ] T005 [US1] In `tests/daw/delta_check.cpp`: argument and EDIT parsing from the right (`TRACK:INDEX:FIELD:AMOUNT` or `none`, FIELD pitch|velocity|start|end), schema 2 refusal, note extraction with the MG-1088 tick rule (`--ppq N`, default 480, 1e-6 QN), sort order (start, pitch, end, velocity, channel), edit application with range checks (pitch/velocity 0..127, end after start; exit 2)
-- [ ] T006 [US1] Multiset comparison per track with `TRACK: expected note missing in after:` / `TRACK: after note not expected:` lines, `expected edit not found: TRACK note I FIELD old -> new`, marker and track-name comparison, output and exit per contracts/edit-delta.md
+- [ ] T006 [US1] Multiset comparison per track with `TRACK: expected note missing in after:` / `TRACK: after note not expected:` lines, `expected edit not found: TRACK note I FIELD old -> new`, marker, track-name and per-track `event_list` comparison (kind, channel, number, position tick, value as a sorted multiset), output and exit per contracts/edit-delta.md
 
 ## Phase 4: User Story 2 - reimport matches the edited song (P2)
 

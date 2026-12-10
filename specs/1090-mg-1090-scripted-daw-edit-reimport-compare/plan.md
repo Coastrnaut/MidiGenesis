@@ -59,7 +59,7 @@ cmake/owner/reaper_roundtrip.cmake       # Part B: owner roundtrip script (not i
    (exit 2). Expected = edited multiset.
 4. Compare expected with the after track as sorted multisets: `TRACK: expected note missing in after: ...`,
    `TRACK: after note not expected: ...`; when the edited note is missing add `expected edit not found: TRACK note I FIELD
-   old -> new`. Markers (qn, bpm, timesig) and the track name list compared; differences listed.
+   old -> new`. Markers (qn, bpm, timesig), the track name list and each track's `event_list` (multiset) compared; differences listed.
 5. Output `edit agree` or `edit DIFFER - lines`, then `edit delta: tracks=N notes=M differ=D`.
 
 ## Design (Part B, owner step)
