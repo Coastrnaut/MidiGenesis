@@ -346,3 +346,124 @@ Total: research about 16 h (RC1 7-9 h, study 9 h); engineering about 25 h, all 0
 - No run output, holdout file or private run repository was opened.
 - Record field names in section 2.10 come from source code, not from run files. Whether each field is filled in the
   actual records is checked at RC1-2.
+
+## 6. New-study half, mapped to the exploratory design (added 2026-12-09)
+
+Status: research, 2026-12-09, research/paper at a0c1cff24. Read-only. Nothing built, run or registered. No run output
+was opened. This section closes the new-study half of REV-10 as REV-18 left it ("superseded (RC1) / open (new
+study)"). It does not edit the design, the protocol draft or the readiness tracker. Proposals below go to their
+owners through the PM.
+
+Sources:
+- the exploratory design [study400-exploratory-design.md](study400-exploratory-design.md) rev b (6f54dedb2), cited
+  "DES";
+- the protocol draft [rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) rev 2026-12-09f, cited
+  "PROT";
+- the readiness tracker [study400-readiness.md](study400-readiness.md) rev 2026-12-09d, cited "READY" with its row ids;
+- [s9-s11-protocol-clauses.md](s9-s11-protocol-clauses.md) ("S9", "S11"), [s6-golden-cases.md](s6-golden-cases.md),
+  [continuity-oracle-proposal.md](continuity-oracle-proposal.md), [rev10-round8-handoff.md](rev10-round8-handoff.md);
+- `tests/oracles/stats/stats.cpp` on research/paper, read for the methods it implements.
+
+What changed since sections 3-4 were written:
+- The study is a pre-specified exploratory comparison (DES 0, 1). No Holm family, no alpha. The headline is the
+  paired difference in the acceptable-export share with Newcombe's hybrid score interval. Mean E with BCa (and a
+  percentile fallback) is second. Hodges-Lehmann is third. p values are descriptive.
+- Research writes every brief, scope check and request template (DES 2.1). There is no withheld set, custodian or
+  outside author.
+- Two families on one list: F1 (B vs C, 0 USD; D paid, last) and F2 (S, W, S-nolock, paid). F1's endpoint is chosen
+  after A5 (DES 1.1, 4.1).
+- The arm order comes from an order seed hashed from the frozen list, not a public random value (DES 2.5).
+- The chord-at-a-bar scope check is withdrawn (PROT 4.2, owner S-12). Item S-12 of section 4 is closed by that.
+
+### 6.1 Independent oracles: covered and missing
+
+| Item | What the study needs (DES / PROT) | Where it is covered | State |
+|---|---|---|---|
+| O1 SMF note tuples | P, D_lock, E on 480 PPQ tuples (PROT 4) | READY E01, MG-1037 | covered (placed) |
+| O2, O3 lock and edit cost | P, D_lock, R_scope, E, E_max (PROT 4.1, 4.2) | READY E02, MG-1102; goldens G01-G22 (s6-golden-cases.md); R01, R11 | covered (placed); R01 and R11 open |
+| Product side | the same values from product code | READY E03, MG-1045 | covered (placed) |
+| O4 round trip | acceptable-export check 1 | MG-1102 and MG-1045 (E03 round trip 24/24) | covered |
+| O5 key | scope check "key and mode" | READY E04, MG-1049; C01 (third profile) owner decision open | covered with the weaker R2 case unless C01 is decided |
+| O5 counts | range, density, GM program, bar count | READY E05, MG-1050 | covered (placed) |
+| Chord at a bar | withdrawn (PROT 4.2) | none needed | closed (S-12) |
+| O6 statistics, McNemar | exact McNemar for F1 and rates (DES 1.2) | READY E06, MG-1047 | covered (placed) |
+| O6 statistics, rev b methods | Newcombe hybrid score paired interval (method 10); BCa with the "fewer than 20 non-zero differences" percentile fallback; Hodges-Lehmann with the Wilcoxon-inverted interval from normal-approximation ranks; Wilcoxon with zeros dropped and Pratt's zero handling | `mg_oracle_stats` on research/paper implements exact Wilcoxon, rank-biserial r and Holm (stats.cpp:311-487). No Newcombe, BCa, percentile fallback, Hodges-Lehmann interval or Pratt variant was found there. MG-1047 adds McNemar only | **missing** (proposal NS-10-1) |
+| Holm | no longer used (DES 13 item 1) | MG-1047, stats.cpp | not needed for the study |
+| Continuity oracle | F1 endpoint if A5 picks the continuity measure (DES 2.2, O11) | READY C17 (proposed MG-1111, held until A5); measures PCO and SJ in continuity-oracle-proposal.md | **open**: held until A5 (proposal NS-10-2) |
+| R7 spec reviews | one dated review per oracle target before implement (S11-2) | READY R02 | open (research) |
+| Acceptance rule | rev10 section 3.5 | S11 clauses (R10 done); O12 "oracle or product values as primary" | O12 open; item 9's wording names Holm (proposal NS-10-3) |
+
+### 6.2 Treatment fidelity: covered and missing
+
+| Check | Arm or step | Where it is covered | State |
+|---|---|---|---|
+| Per-attempt fields before dispatch (`route`, `context_sha256`, `regen_scope_sha256`, `refusal_code`, closed status set) and the rules-file checker | every arm | PROT 3.1, 7; S9-5..S9-13 (READY R10 done); READY E07, MG-1044 | covered (placed) |
+| Lock-table hash equals the brief's lock-set hash | S, E0 | rev10 3.3; S9-7, S9-11 | covered |
+| No lock; request is T_W | W | S9-8; MG-1109 W mode (READY E16) | covered |
+| Same first-request bytes as S; no lock | S-nolock | MG-1109 (stored S bytes, READY E16); S9-9 | covered |
+| Output equals base | R0 | S9-10 | covered |
+| Route none, 0 provider calls, context hash K0 | B | S9-11 | covered |
+| Route none, declared context hash | C | S9-12a | covered |
+| Route paid, declared context hash, model pinned = served | D | S9-12a; DES 6 (changed id refused) | covered |
+| Loopback host only | Q-S, Q-W | S9-12 | covered |
+| Brief manifest equals the frozen list hash, before every send | S, W, S-nolock, D | DES 8.1 item 2(a), MG-1109 | proposed in DES; not yet in READY E16 |
+| Request templates T_S, T_W and the S-nolock clause equal the hashes in the freeze commit | S, W, S-nolock | DES 2.4 puts the template sha256 in the freeze commit. No pre-send check compares the sent template with it | **missing** (proposal NS-10-4) |
+| Arm order equals the seeded order (`seed_mismatch`) | all funded arms | READY E08, MG-1043/MG-1044 | covered in form. PROT 8 still derives seeds from a "public random beacon value or dice". DES 2.5 replaces that with the order seed. The checker must use the DES 2.5 derivation (proposal NS-10-5) |
+| Blind T3 pair count | pilot retest | READY E02 (FB-078 pair-count mode) | covered |
+| Served model, no resend, announced rollover, cap guards | paid arms | DES 5.4, 6; MG-1078, MG-1079 (READY E12, E13) | covered |
+| Fidelity failure handling | all | rev10 3.3: ITT, per-protocol sensitivity, a rate above 5% in any arm named in the summary. DES 1.2 keeps complete pairs per contrast and the per-protocol view. The 5% naming rule is not in DES | **missing in DES** (proposal NS-10-6) |
+| Blind analysis (arm labels coded until the analysis script sha256 is recorded) | analysis | rev10 3.5 | **missing in DES and PROT** (proposal NS-10-7) |
+
+### 6.3 Negative and positive controls: covered and missing
+
+| Control | Family | Where it is covered | State |
+|---|---|---|---|
+| N1 R0 on every brief | F2 | READY E09, MG-1103; R03 | covered (placed); R03 open, blocked by R04 |
+| N2 deranged pairing of E0 outputs | F2 scorer | same | covered |
+| N3 planted lock violations k = 1, 2, 5 | F2 scorer | same | covered |
+| N4 scope checks fail on the base | all | inclusion rule 4 (PROT 6); R19, R21 | covered |
+| P1 E0 gives D_lock = 0 | F2 | READY E09, E10 (MG-1059) | covered |
+| P2 hand-made acceptable edits, 10 pilot briefs | F2 scorer | READY E09, R03 | covered (research writes them) |
+| P3 goldens G01-G22 | oracles | READY E02 | covered |
+| Within-arm null contrast for H2 and H3 | F2 | The replicate block (30 briefs, second S and W sample, DES 3.3) exists and is paid from R. No rule reports S vs S' or W vs W' with the headline method | **missing** (proposal NS-10-8) |
+| F1 determinism control (B vs B' at the same seed) | F1 | none | **missing** (proposal NS-10-9) |
+| F1 context control (C given another brief's declared context) | F1 | none. Without it, a C vs B difference cannot be tied to the brief's own context rather than to "any extra context" | **missing** (proposal NS-10-9) |
+| D negative control | F1-D | none. A deranged-context D arm would cost money | not proposed; disclose |
+| Same-family control (brief author and model under test are both Claude) | F2 | none possible inside 400 USD. The Qwen strata (Q-S, Q-W) differ in model family and can be read beside S and W as a description only | disclose (DES 2.1 already states it) |
+
+### 6.4 What the study cannot supply (disclose, do not change)
+
+- **No external ground truth.** Briefs, scope checks, templates, goldens and expected control values are all written
+  inside the project, now by the research AI session (DES 2.1). Section 3.5's line "Scope checks are written with the
+  briefs by outside authors" no longer holds. The oracles check the scorer, not whether the briefs are fair.
+- **Scope-check author equals brief author.** The same session that wrote the brief wrote its pass rule. Inclusion
+  rule 4 and the freeze before A5 limit, but do not remove, this.
+- **Order grinding.** The author can compute the order seed before freezing (DES 2.5). Not closed.
+- **Continuity is a proxy.** If A5 picks it, F1's endpoint has no listening validity (continuity-oracle-proposal.md).
+- **No holdout check** (DES 2.3 item 3). Not a fidelity item; listed for completeness.
+
+### 6.5 Proposals
+
+None edits the design, the protocol draft or READY. Each goes to the named owner through the PM.
+
+| Id | Proposal | Owner | Effort | Needed by | Acceptance |
+|---|---|---|---|---|---|
+| NS-10-1 | Extend the stats oracle scope (MG-1047 or a new id) with the rev b methods: Newcombe hybrid score interval for paired proportions (Newcombe 1998, method 10, no continuity correction); BCa bootstrap with index-based resampling and the fixed percentile fallback when fewer than 20 paired differences are non-zero; Hodges-Lehmann shift with the Wilcoxon-inverted interval from normal-approximation ranks, zeros kept; Wilcoxon with zeros dropped and with Pratt's handling. Product side in `mg_evidence` the same | engineering; research writes the hand values | about 4 h engineering, 2 h research | P06 | Hand-computed goldens for each method, including an all-ties case, a case with exactly 19 and 20 non-zero differences (fallback edge) and an [0, 0] Hodges-Lehmann case; both sides agree; a planted wrong value is caught |
+| NS-10-2 | Continuity oracle: if A5 picks the continuity endpoint, build PCO and SJ under R1-R7 with the goldens of continuity-oracle-proposal.md before any F1 main output is scored. F1 is 0 USD, so this gates F1 scoring, not a paid call | engineering (MG-1111 when allocated); research reviews (R02 form) | as in continuity-oracle-proposal.md | before F1 main scoring | goldens reproduced on both sides; `governance.oracle_independence` lists the target; the report says "proxy" |
+| NS-10-3 | Restate the acceptance rule for the exploratory analysis. Replace "a Holm rejection" in rev10 3.5 item 9 with: the sign of each estimate, whether each 95% interval excludes 0, and whether the mean-E fallback applies. A disagreement that changes any of these is reported both ways, "measurement not agreed". Recommend O12 = oracle values primary, product values beside them | research (protocol text at P06); owner or P08 for O12 | 1 h | P06 | Protocol section 10 names these three decision items; O12 recorded |
+| NS-10-4 | Pre-send template check in MG-1109: the sha256 of the T_S, T_W and S-nolock template text used to build each request equals the hash in the list-freeze commit. A mismatch refuses the send (`template_mismatch`) | engineering (inside MG-1109) | about 1 h | pilot | a planted changed template is refused before dispatch; the normal path passes |
+| NS-10-5 | Seed derivation: the MG-1043/MG-1044 seed checker uses the DES 2.5 order seed (sha256("mg.study400.order/1" \|\| main-list sha256)). PROT 8's beacon or dice text is replaced at P06 | research (PROT 8 at P06); engineering (checker) | 1 h each | pilot | the recorded order equals the precomputed order from the frozen hash; a planted swap fails `seed_mismatch` |
+| NS-10-6 | Keep the fidelity rule of rev10 3.3: fidelity failures stay in every analysis set; a per-protocol view drops them; a fidelity failure rate above 5% in any arm is named in the summary | research (P06) | 0.5 h | P06 | one sentence in the protocol's analysis section |
+| NS-10-7 | Blind analysis: arm labels are coded in the analysis files until the analysis script and its sha256 are committed. The code key is held by the engineering lead (the listening key holder in DES 11) | research (P06); engineering lead | 0.5 h | before the first main-block output is analysed | the analysis-script commit is dated before the key is revealed |
+| NS-10-8 | Within-arm null: on the 30 replicate briefs, report S vs S' and W vs W' with the headline method (Newcombe share difference), beside H2 and H3, labelled "within-arm noise, same arm sampled twice". It adds no paid cell. It is wide at n = 30 and is a scale for H2 and H3, never a test of them | research (P06) | 0.5 h | P06 | the analysis plan lists the two null rows with their n |
+| NS-10-9 | Two 0 USD F1 controls. (a) B' = B rerun at the same seed; every B' output must equal B byte for byte (determinism; discordance exactly 0). (b) C-x = C given the declared context of another brief, deranged by the order seed. C-x is reported beside C vs B, so a C advantage that C-x also shows is not tied to the brief's own context. C-x needs a mechanism row in S9-5 (M7 with `context_sha256` equal to another brief's declared hash) and a planted pass and fail record | research (S9-5 row, P06); engineering (MG-1044 rule, MG-1103 generator) | about 2 h research, 2 h engineering | before F1 main scoring | B' byte-equal on every brief; C-x records pass the new rule; a C-x record carrying its own brief's hash fails |
+
+Owners and stages for the open READY rows that this section depends on: R01, R02, R03, R11 (research), E15 (lead),
+C01 and O12 (owner or P08).
+
+### 6.6 REV-10 status after this section
+
+- RC1 half: done (sections 2-2.11), disclosures only.
+- New-study half: mapped. 25 oracle, fidelity and control rows are covered by placed items or decided rules (7, 11
+  and 7). Nine gaps have proposals (NS-10-1 to NS-10-9). Five items in 6.4 and two control rows in 6.3 (D, same family) stay disclosures. The continuity oracle waits for A5.
+- Still open: the proposals' acceptance by their owners; READY R01, R02, R03, R11; O12; C01.

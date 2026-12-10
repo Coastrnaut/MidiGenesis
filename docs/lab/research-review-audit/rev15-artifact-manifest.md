@@ -169,3 +169,113 @@ Sources: `docs/licenses/THIRD_PARTY_NOTICES.md` and `review-register.md` unless 
    rule for the PM and owner, not a licence grant.
 10. **Recorded studio responses** (`tests/r6/e05/fixtures/recorded/real-2`) need a secret and path scan before
     they go into a paper package.
+
+## New study (400 USD exploratory study): artifact manifest draft (added 2026-12-09)
+
+Status: research draft, 2026-12-09, research/paper at a0c1cff24. It closes the drafting part of the new-study half of
+REV-15 as REV-18 left it ("A legal artifact manifest is owed for the new study only"). It is not legal advice.
+Publication stays an owner decision. Nothing from the study exists yet. MidiGenesis-out was not opened; only path
+patterns are named below, and they are proposals.
+
+Sources: [study400-exploratory-design.md](study400-exploratory-design.md) rev b (6f54dedb2, "DES"),
+[rev14-new-study-protocol-draft.md](rev14-new-study-protocol-draft.md) rev 2026-12-09f ("PROT"),
+[r14-brief-authoring.md](r14-brief-authoring.md) ("KIT"), [r14-corpus-licences.md](r14-corpus-licences.md),
+[rev15-fixture-scan.md](rev15-fixture-scan.md) ("SCAN"), [study400-readiness.md](study400-readiness.md) ("READY"),
+and the sections above.
+
+### N0. Rules carried over
+
+- Every rule of "Rules that apply to every class" above holds. No source PDF, full text or extract is redistributed.
+- Sections 1-4 above (literature, engineering register, cached files, third-party software) apply unchanged to the
+  study's paper. New literature reads (for example the R08 full reads in PROT 1.1) follow section 1: citation, DOI or
+  URL, short attributed quotes, paraphrase.
+- Raw outputs go to the private MidiGenesis-out repository (PROT 7; owner decision OD-R8-2). This repository keeps
+  run ids, paths and sha256 values only.
+- RC1 data are never study data (PROT, binding decisions). The RC1 holdout prompts are never read, audited against
+  or packaged (DES 2.3 item 3). The RC1 tuning prompts are already public (section 5 above).
+- Nothing is published before the study report and the owner's publication decision. A tag, release or public
+  registry entry needs separate owner authorization.
+
+### N1. No copied music: how the design meets it
+
+- **No THEME in main-list briefs** (DES 2.2, research ruling, reversible until the list freeze). Every pitched track
+  comes from an engine at the brief's seed. No brief carries a melody written by anyone.
+- **No names or imitation.** KIT A1: no real people, artists, bands, composers, songs, albums, labels, films or games;
+  no "in the style of"; no lyrics. The 16 genre labels name no artist or work (KIT, genre list).
+- **No corpus.** No third-party corpus is downloaded or used. The OpenEWLD and Mutopia copy check is dropped with the
+  THEME rule (READY R16). If research ever uses a THEME in a brief, the corpus check runs on that brief, under the
+  owner's conditions (PROT 9.3): MusicXML melodies only from OpenEWLD, never its CC BY-NC metadata; PD and CC BY
+  Mutopia pieces only; a private gitignored copy; fingerprints only; nothing committed or shared.
+- **Overlap audit.** MG-1110 checks each brief against the RC1 tuning prompts, the RC1 paper and experiment briefs,
+  the product's prompt kit and examples, the templates, and the other briefs (DES 2.3 item 2).
+- **Gap found: the KIT originality attestation (A15) cannot be made as written.** KIT A15 and checklist item 1
+  require: "I wrote this brief myself, by hand, without AI tools." Under DES 2.1 every brief is written by the
+  research session, an AI agent. The attestation would be false. Proposal NS-15-1 below.
+
+### N2. Artifact table
+
+Licence column: "MIT" means project text or project output, released with the repository's MIT notice.
+
+| # | Artifact | Source and licence | Public | Private | Never |
+|---|---|---|---|---|---|
+| 1 | Protocol, design, amendments 001-005, decision record, deviation rows, readiness tracker | Project text. MIT | Yes | None | None |
+| 2 | Main brief list (at least 196 included), A5 briefs (9), pilot briefs (10) | Written by the research AI session with the KIT. MIT | The list sha256 at the freeze commit; the full text after it is committed to research/paper after P07 (DES 2.4) | Before P07: MG-doc and one copy outside any worktree (DES 2.4) | Any copy in an engineering branch before P07 |
+| 3 | Request templates T_S, T_W and the S-nolock clause | Project text. MIT | Text and sha256 (in the freeze commit) | None | None |
+| 4 | MG-1110 audit: counts report and per-brief flag report (code, value, source class, item id; no brief text, DES 8.1) | Project output. MIT | Counts at the freeze; the per-brief report with the briefs after P07 | Per-brief report before P07 (research only) | Brief text inside any report |
+| 5 | Inclusion logs (rules 1-4, before the freeze and on P07) | Project output. MIT | Yes, after P07 | None | None |
+| 6 | Oracle and statistics goldens (G01-G22, stats method cases, continuity goldens if used), planted corrupt SMF files, control expected values (N1-N4, P1-P3), mutation logs | Constructed by the project. MIT | Yes | None | None |
+| 7 | Base songs, R0, E0, B, C and control outputs (0 USD, engine-realised) | Project output. MIT | Per-cell index with sha256 and scores; the SMF files if the owner approves | MidiGenesis-out (all files) | None |
+| 8 | Paid outputs: S, W, S-nolock, D, pilot and replicate cells (MGL plans, SMF songs, sidecars, request and response bodies, wire logs) | Owner-generated output. Anthropic Commercial Terms, section B, as in section 7 above (the customer owns its outputs). Terms version per key to record (open item 8 above) | Per-cell index with sha256, statuses, scores, cost; summary statistics; examples the owner approves | MidiGenesis-out (all files) | Keys; raw transcripts or logs with key, account, request-id (`msg_`, `req_`, `toolu_`) or prompt-cache data |
+| 9 | Q-S and Q-W outputs (local Qwen over loopback LM Studio) | Owner-generated output. Qwen model card: Apache-2.0, no output restriction. LM Studio terms not reviewed (open item 8 above) | As row 8 | MidiGenesis-out | Model weights (never shipped or downloaded by MidiGenesis) |
+| 10 | Attempt ledger, spend ledger, budget-profile record (MG-1079), trigger records T1-T6 and T1e | Project records. MIT | A public view after a secret and path scan by the SCAN method (key shapes, `Bearer`, `x-api-key`, absolute paths, user, host and e-mail strings, provider request ids): run ids, statuses, hashes, costs, trigger values | Full records: MidiGenesis-out | Any credential; key labels only if the scan rules allow them |
+| 11 | Listening renders (up to 40 items) | Rendered with FluidSynth (LGPL-2.1+, user-installed) and FluidR3_GM 3.1 (MIT), section 4 above. Render output carries no LGPL duty | On owner approval, with the SoundFont credit line | MidiGenesis-out (audio is large; never in this repository) | The SoundFont or the FluidSynth library inside the package |
+| 12 | Listening answer key | Project record | Its sha256 before the first rating; the key after the last rating (DES 8) | Key holder (engineering lead) until reveal | The key inside the listening folder |
+| 13 | Rater data and consent text | Consent text: project text, MIT. Ratings: given by the owner and unpaid volunteers under that text (PROT 16) | Consent text; aggregate shares and per-item counts; owner ratings shown apart; per-rater coded choices only if the consent text says so | Rater-coded raw sheets (MidiGenesis-out) | Names, e-mail, contact details or any personal data beyond a rater code |
+| 14 | Reproduction outputs and reports (W, Linux, A-ind; rev13-status-2026-12-09.md section 4) | Project output. MIT | Reports and hashes | MidiGenesis-out (all files) | None |
+| 15 | Analysis scripts, oracles, `mg_evidence` commands, command lists | Project code. MIT | Yes | None | None |
+| 16 | Third-party public corpora (OpenEWLD, Mutopia) | Not used (row R16 dropped). If revived: PROT 9.3 conditions | Name, licence, version and citation only | Private gitignored copy, fingerprints only | The files, melodies or fingerprints |
+| 17 | RC1 holdout prompts | Sealed; not read by the study | Nothing | MidiGenesis-out only after the owner releases them | Any use as study material |
+
+### N3. Proposed path patterns in MidiGenesis-out (paths only; the repository was not opened)
+
+These follow the RC1 rule "a new folder per track and attempt" (rev13-reproduction-plan.md section 2). They are a
+proposal for the operator and the PM.
+
+| Stage | Proposed path | Index |
+|---|---|---|
+| A5 pilot | `MidiGenesis-out/study400/a5/<run-id>/` | `index.csv` (path, sha256) |
+| Paid pilot and T3 retest | `MidiGenesis-out/study400/pilot/<run-id>/` | same |
+| Main block, by block of 10 | `MidiGenesis-out/study400/main/<block>/<run-id>/` | same |
+| Replicates | `MidiGenesis-out/study400/replicates/<block>/<run-id>/` | same |
+| Offline arms and controls | `MidiGenesis-out/study400/offline/<run-id>/` | same |
+| Listening renders and rater sheets | `MidiGenesis-out/study400/listening/` | same |
+| Reproduction steps | `MidiGenesis-out/study400/repro/<step>/<utc>/` | same |
+
+The brief list's custody copies stay where DES 2.4 puts them (MG-doc and one copy outside any worktree), not in
+MidiGenesis-out.
+
+### N4. Before any public package of the study
+
+From SCAN section 7 and READY rows C14-C16, unchanged: rewrite or leave out files with machine paths (C16), the W3C
+licence line in `tests/fixtures/musicxml/xsd-4.0/SOURCE.md` and the qt-docs note (C14, MG-1094), and the owner's
+choice on anonymising the GitHub handle for a double-blind review (C15). New for the study: the scan of rows 8-10
+above, by the SCAN method, before any record leaves MidiGenesis-out.
+
+### N5. Proposals
+
+| Id | Proposal | Owner | Effort | Needed by | Acceptance |
+|---|---|---|---|---|---|
+| NS-15-1 | Change KIT A15 and checklist items 1 and 9 for research-written briefs: "Written by the project's research session (an AI agent). It copies no song, melody, chord chart or text, imitates no artist, and names no real person or work." Keep the old text for any human author. Record which form each brief carries | research (KIT owner) | 0.5 h | before the first main-list brief is written (R20) | every brief's A15 field matches its real author; no brief claims "without AI tools" |
+| NS-15-2 | Add a short "artifacts and licences" paragraph to the protocol at P06, pointing to this section: what is public, what stays in MidiGenesis-out, the consent limits on rater data, and that no third-party music is used | research (P06) | 0.5 h | P06 | the protocol names this section by commit |
+| NS-15-3 | Record the Anthropic terms version per study key, and review the LM Studio terms, before the paid pilot (closes open item 8 above for the study) | PM with the owner | 0.5 h | paid pilot | one dated line per key and one for LM Studio |
+| NS-15-4 | Consent text (PROT 16) states whether per-rater coded choices may be published. Default: aggregates only | research drafts; owner approves (O07) | 0.5 h | before the first rating | consent text committed; row 13's public column follows it |
+| NS-15-5 | The N3 path pattern adopted by the operator, or a different one recorded once in the protocol | engineering (operator), PM | none | pilot | one pattern recorded before the first study output |
+
+### N6. Still open for the new study
+
+- NS-15-1 to NS-15-5 (proposals; none placed).
+- Open items 1-10 above still apply where the study's paper cites the same works or ships the same files.
+- O07 (listening volunteers and consent), O08 (registration venue) and C15 (double-blind anonymisation) are owner
+  decisions.
+- Copyright status of text written by an AI agent session (rows 2-3) is not assessed here. The MIT notice covers
+  whatever rights the project holds; the paper states that an AI agent wrote the briefs.
