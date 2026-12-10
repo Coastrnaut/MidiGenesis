@@ -1,9 +1,10 @@
-# Protocol: independent statistics oracle `mg_oracle_stats_methods` (MG-1047, MG-1048)
+# Protocol: independent statistics oracle `mg_oracle_stats_methods` (MG-1047, MG-1048, MG-1083j)
 
 Author: G12 agent session (Round 8 group G11, independent oracles); did not write the Round 7 product port (MG-898..905) or `stats.py`
-Date: 2026-12-09 (MG-1047); 2026-12-10 (MG-1048 additions)
+Date: 2026-12-09 (MG-1047); 2026-12-10 (MG-1048 additions); 2026-12-10 (MG-1083j additions, Round 8 slot agent; did not write the product port or stats.py)
 Sources read: repository files only (listed at the end of this line); no paper or book was opened in this session, the methods are written from the author's knowledge of the cited literature, which research may check: Wilcoxon 1945; Pratt 1959 (zero rule); Hollander, Wolfe and Chicken 2014, Nonparametric Statistical Methods, 3rd ed., §3.1 (signed-rank test, two-sided convention), §3.2 (Hodges-Lehmann estimate and large-sample interval), §3.4 (sign test); Hodges and Lehmann 1963; Wilson 1927; Clopper and Pearson 1934; Hanley and Lippman-Hand 1983 (rule of three); McNemar 1947; Agresti 2013 §3.5 and §11.1; Fisher 1935; Newcombe 1998 (Statistics in Medicine 17:2635-2650, method 10); R `binom.test` and `fisher.test` documentation (method of small p-values). MG-1048 (same rule, no paper opened): Holm 1979 (Scand J Statist 6:65-70, step-down); Benjamini and Hochberg 1995 (J R Stat Soc B 57:289-300, step-up); Efron and Tibshirani 1993, An Introduction to the Bootstrap, ch. 13 (percentile interval) and §14.3 (BCa); Efron 1987 (JASA 82:171-185); Abramowitz and Stegun 1964, 26.2.2 and 7.1.2 (Phi through erfc); Hyndman and Fan 1996 (Am Stat 50:361-365, quantile type 7); O'Neill 2014 (PCG, HMC-CS-2014-0905, PCG32 XSH RR 64/32 and its demo output); Shrout and Fleiss 1979 (Psychol Bull 86:420-428, ICC(1)); McGraw and Wong 1996 (Psychol Methods 1:30-46, n0 with unequal groups). Repository files read: the MG-721 reference case files' argument names (`tests/r6/stats/reference/*.json`); product header declarations only (`include/midigenesis/analysis/experiment_stats.h`, `include/midigenesis/analysis/paired_stats.h`, the argument mapping of `referenceCall`); a literal-only grep (`grep -o` of 8+ digit decimals) of the product headers named in the guard rule, used to pick the planted constant; MG-1048: the MG-721 contract text naming the bootstrap quantile rule (`docs/lab/engineering/rounds/round6/contracts/analyze-seeds.md` line 29, `bootstrap` row, `quantile: "type7"`) and the MG-721 spec/plan wording of the two-stage cluster bootstrap (`specs/721-mg-721-statistics-library-validation/plan.md` D2); the MG-721 reference files in full for `holm`, `bh_fdr`, `icc_oneway`, `percentile_bootstrap_ci` and `cluster_bootstrap_ci` (their expected values and exact distributions, which the parity and Monte Carlo tests use; the BH 1995 and Shrout-Fleiss anchors are taken from their citations there); `tests/r6/runner/test_stats_parity.py` for its call surface (the `studio stats` command lines, `clean`, the `*_cases` and `*_expected` builders; FR-012 allows it); the MG-899..902 command contracts and data models (`specs/899..902/contracts`, `data-model.md`); the product's command outputs, observed by running `midigenesis_studio_core studio stats ...` on sample params
 Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/paired_stats.cpp`, `src/core/portable_math.cpp`, `scripts/experiments/stats.py`, `tests/r6/stats/stats_reference.py`, MG-863's `tests/oracles/stats/stats.cpp`, and the product lines research named for the paired Newcombe interval and the Hodges-Lehmann interval; MG-1048: the bodies of the product's `holm`, `bh`, `percentileBootstrapCi`, `clusterBootstrapCi`, `bcaCi`, `icc1`, `quantile7`, `RandomStream` and `PyRandom`, and the stats.py functions they port
+MG-1083j sources (same rule: no paper opened, written from the author's knowledge, research may check): Spearman 1904 (Am J Psychol 15:72-101); Kendall and Gibbons 1990 ch. 3 (mid-ranks); Mann and Whitney 1947 (Ann Math Statist 18:50-60); Bamber 1975 (J Math Psychol 12:387-415, AUC with ties one half); Cliff 1993 (Psychol Bull 114:494-509); Student 1908 (Biometrika 6:1-25); Abramowitz and Stegun 1964, 26.5.8, 26.7.1, 26.7.3, 26.7.4 (t tails, incomplete beta continued fraction); Cohen 1960 (Educ Psychol Meas 20:37-46); Breslow and Day 1980 §5.2 and Agresti 2013 §11.1 (conditional odds ratio of matched pairs); Newcombe 1998 (Stat Med 17:873-890, method 10, unpaired difference); Kish 1965 §8.2 (design effect). MG-1083j repository files read: the MG-721 reference files of spearman, mann_whitney_auc, cluster_mean_t, cohen_kappa (arguments and values); the `studio stats` contracts of specs/900, 901, 903 and 705 (signatures); the product's result JSON seen by running `studio stats`; `tests/r6/runner/test_stats_parity.py` (which stats.py function backs each result block). Not read: the bodies of stats.py and of src/analysis.
 
 ## Methods (rule R2 case per method)
 
@@ -26,6 +27,15 @@ Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/pai
 | cluster_bootstrap_ci (MG-1048) | two-stage: k clusters with replacement, then each chosen cluster's units with replacement; mean of all resampled units | MG-721 plan D2 (two-stage); Efron and Tibshirani 1993 | as above |
 | bca_ci (MG-1048) | z0 = Phi^-1(#{theta* < theta_hat} / B); jackknife acceleration; alpha_k = Phi(z0 + (z0 + z_k) / (1 - a (z0 + z_k))); type 7 at alpha_k; percentile fallback below 20 non-zero differences or with z0 undefined | Efron 1987; Efron and Tibshirani 1993 §14.3; A and S 26.2.2 | one method from the sources; Phi^-1 by bisection on erfc, no rational approximation |
 | icc_oneway (MG-1048) | one-way ANOVA MSB, MSW; n0 = (N - sum n_i^2 / N) / (k - 1); (MSB - MSW) / (MSB + (n0 - 1) MSW); null with a reason at a zero denominator | Shrout and Fleiss 1979 case 1; McGraw and Wong 1996 | one method, from the sources |
+| spearman (MG-1083j) | Pearson correlation of mid-ranks (stable sort, ties share the average rank); null when a side is constant; unequal lengths and fewer than 2 pairs refused | Spearman 1904; Kendall and Gibbons 1990 | one method, from the sources |
+| mann_whitney_auc (MG-1083j) | count of (high, low) pairs: (#greater + #ties / 2) / (n_h n_l); null with an empty group | Mann and Whitney 1947; Bamber 1975 | one method (pair count; the product's rank form is a different route) |
+| cliffs_delta (MG-1083j) | (#greater - #less) / (n_h n_l) over the same pair count; null with an empty group | Cliff 1993 | one method |
+| cluster_mean_t (MG-1083j) | one-sample t on the cluster means against mu, df k - 1; P(T > t) = I_{df/(df+t^2)}(df/2, 1/2) / 2 by the Lentz continued fraction (symmetry switch above (a+1)/(a+b+2)); null below 2 clusters or with no spread | Student 1908; A and S 26.7.1, 26.5.8 | separate check: goldens worked by the finite closed forms 26.7.3 (odd df) and 26.7.4 (even df) at 60 digits |
+| cohen_kappa (MG-1083j) | (po - pe) / (1 - pe) over the joint category set; null when pe = 1 | Cohen 1960 | one method |
+| mcnemar_odds_ratio (MG-1083j) | b / c; limits p / (1 - p) of the oracle's Clopper-Pearson limits of b of b + c; infinite values (c = 0) and b = c = 0 null | Breslow and Day 1980; Agresti 2013 §11.1 | one method, reusing the oracle's own Clopper-Pearson |
+| newcombe_unpaired_score (MG-1083j) | Wilson limits per arm; d -/+ sqrt of the squared distances to the limits (method 10); null with an empty arm | Newcombe 1998 (unpaired, Stat Med 17:873-890) | one method, from the paper |
+| design_effect (MG-1083j) | 1 + (m - 1) icc (icc default 0.3) | Kish 1965 | one closed form |
+| effective_n (MG-1083j) | units / (1 + (m - 1) icc) (m default 1, icc default 0.3) | Kish 1965 | one closed form |
 
 ### MG-1048 rules
 
@@ -48,7 +58,8 @@ Not read: the bodies of `src/analysis/experiment_stats_*.cpp`, `src/analysis/pai
 - Three-way parity (`governance.r6_stats_parity_native`, `parity/ThreeWayParity.cmake`): product command results,
   stats.py through `test_stats_parity.py`'s builders (pinned CPython only, else Not Run) and this oracle on the cases of
   `parity/cases.json`; tolerance exact for counts and decisions, rel:1e-12 for continuous values (it dominates 4 ULP);
-  bootstrap rows compare the estimate only (no product index export); classified differences awaiting research's
+  bootstrap rows compare the estimate only (no product index export); MG-1083j: `rel:1e-10` for Student t p values
+  (continued fraction), `published:4` and `published:6` for the Student 1908 values; classified differences awaiting research's
   ruling are listed in `parity/divergences.json` (reported KNOWN, never a tolerance change).
 
 ## Not in the oracle (research second review S5)
@@ -73,23 +84,23 @@ reason. MG-1048 FR-009 and US3 #4 carry the same list.
 | experiment_stats.h | mcnemarExact | covered: `exact_mcnemar` |
 | experiment_stats.h | fisherExact | covered: `fisher_exact` |
 | experiment_stats.h | pairedRiskDifference | covered: `newcombe_paired_score` (Newcombe 1998 method 10) |
-| experiment_stats.h | riskDifference | not in the oracle: unpaired Newcombe difference; follow-up |
-| experiment_stats.h | mcnemarOddsRatio | not in the oracle: follow-up |
+| experiment_stats.h | riskDifference | covered: `newcombe_unpaired_score` (MG-1083j; estimate and both limits) |
+| experiment_stats.h | mcnemarOddsRatio | covered: `mcnemar_odds_ratio` (MG-1083j; estimate and both limits) |
 | experiment_stats.h | bcaCi | covered by `bca_ci` (MG-1048) on given draws; not compared with the product: the product exports no resample indices (research R10) |
 | experiment_stats.h | bcaCi percentile fallback below 20 non-zero differences | `bca_ci` falls back below 20 non-zero differences or with z0 undefined (FR-015); product finding: the product falls back only below 2 units (fallback band, reported by the parity driver) |
 | experiment_stats.h | percentileBootstrapCi, clusterBootstrapCi, bootValues, bootIndexed, bootClusterIndexed, limits, quantile7 | covered by `percentile_bootstrap_ci`, `cluster_bootstrap_ci` (MG-1048): estimate compared three-way; bounds checked on given draws and by Monte Carlo against the MG-721 exact distributions (no product index export) |
 | experiment_stats.h | holm, bh, adjustFamilies | `holm`, `bh` covered by `holm`, `bh_fdr` (MG-1048); `adjustFamilies` (registry plumbing) not in the oracle |
 | experiment_stats.h | icc1 | covered by `icc_oneway` (MG-1048), the estimate; its cluster-bootstrap interval is not compared |
 | experiment_stats.h | permutationTest | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle before first primary use |
-| experiment_stats.h | tostPaired | not in the oracle: research ruling, follow-up, oracle before first primary use |
-| experiment_stats.h | cohenKappa | not in the oracle: research ruling, follow-up, oracle before first primary use |
-| experiment_stats.h | clusterMeanT, tSf | not in the oracle: research ruling, Round 8 follow-up after MG-1048, oracle now |
-| experiment_stats.h | spearman, ranks, spearmanHalfwidth | not in the oracle: research ruling for `spearman`, follow-up, oracle now; helpers with it |
-| experiment_stats.h | aucMannWhitney | not in the oracle: research ruling for `mann_whitney_auc`, follow-up, oracle now |
+| experiment_stats.h | tostPaired | not in the oracle: research ruling, follow-up, oracle before first primary use (MG-1083j remaining list) |
+| experiment_stats.h | cohenKappa | covered: `cohen_kappa` (MG-1083j; kappa, po, pe) |
+| experiment_stats.h | clusterMeanT, tSf | covered: `cluster_mean_t` (MG-1083j; t, df, mean, sd and the three p values; `tSf` through them) |
+| experiment_stats.h | spearman, ranks, spearmanHalfwidth | `spearman` and `ranks` covered by `spearman` (MG-1083j; the bootstrap row compares the estimate only, research R10); `spearmanHalfwidth` (planning formula) not in the oracle: sizing helper |
+| experiment_stats.h | aucMannWhitney | covered: `mann_whitney_auc` (MG-1083j) |
 | experiment_stats.h | kendallTauB | not in the oracle: research ruling, no oracle |
 | experiment_stats.h | rankBiserial | not in the oracle: effect-size row beside Wilcoxon; follow-up |
-| experiment_stats.h | pearsonR, correlationRow, correlationMatrix, jacobiEigenvalues, averageLinkage, clustersAt, effectiveNumber, effectiveNumberCi, mtmm, knownGroups, cliffsDelta, songMeans | not in the oracle: metric-structure analyses (redundancy, MTMM, known groups), no primary claim; follow-up |
-| experiment_stats.h | powerWilcoxon, powerSign, powerMcnemar, powerTost, powerBinomialLess, binomialMde, mde, wilcoxonCritical, nForPower, sizeEntry, freezeProblem, designEffect, effectiveN, newcombeHalfwidth, retrodesign | not in the oracle: sizing and power planning, no test result rests on them |
+| experiment_stats.h | pearsonR, correlationRow, correlationMatrix, jacobiEigenvalues, averageLinkage, clustersAt, effectiveNumber, effectiveNumberCi, mtmm, knownGroups, cliffsDelta, songMeans | `cliffsDelta` covered by `cliffs_delta` (MG-1083j); the rest not in the oracle: metric-structure analyses (redundancy, MTMM, known groups), no primary claim; follow-up |
+| experiment_stats.h | powerWilcoxon, powerSign, powerMcnemar, powerTost, powerBinomialLess, binomialMde, mde, wilcoxonCritical, nForPower, sizeEntry, freezeProblem, designEffect, effectiveN, newcombeHalfwidth, retrodesign | `designEffect`, `effectiveN` covered by `design_effect`, `effective_n` (MG-1083j, power group); the rest not in the oracle: sizing and power planning, no test result rests on them |
 | experiment_stats.h | phi, phiInv, zOf, binomCdf, mean, median, finite, pySum, plainSum, pyRound6, equivalenceOutcome, effectRow | not in the oracle as separate methods: numeric and row helpers; the oracle has its own arithmetic |
 | experiment_stats.h | PyRandom, RandomStream, drawIndices, drawClusterUnits, drawFlips, recordDraw, DrawRecordScope, PyInt | not in the oracle: random streams and CPython emulation; MG-1048 exact mode reads an index file instead |
 | experiment_stats.h | validateMultiverse, specificationCurve, curveSvg, multiversePreregistered, analyseSpecificationRow, simCells, simReplication, runSimulation | not in the oracle: multiverse and coverage-simulation tooling |

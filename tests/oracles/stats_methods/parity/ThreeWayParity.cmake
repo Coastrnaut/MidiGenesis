@@ -238,10 +238,10 @@ if(uncovered)
 endif()
 message("coverage: ${ndecl} declarations of experiment_stats.h and paired_stats.h, each listed in PROTOCOL.md (covered or with a reason)")
 foreach(row IN ITEMS
-        "cluster_mean_t|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "spearman|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "mann_whitney_auc|research ruling: Round 8 follow-up after MG-1048, oracle now"
-        "cohen_kappa|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
+        "cluster_mean_t|covered since MG-1083j (oracle method cluster_mean_t)"
+        "spearman|covered since MG-1083j (oracle method spearman)"
+        "mann_whitney_auc|covered since MG-1083j (oracle method mann_whitney_auc)"
+        "cohen_kappa|covered since MG-1083j (oracle method cohen_kappa)"
         "tost|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
         "permutation_test|research ruling: Round 8 follow-up after MG-1048, oracle before first primary use"
         "kendall_tau_b|research ruling: no oracle")
