@@ -57,3 +57,4 @@ Each song gets a no-send dry run first; the dry run's worst case W gates the sen
 - Batch 11: p1-batch-11.txt sha256 90b0ebe4ce9b728ed7b996df4026e76ec23c26a53cd3d78206f6cb76ef18d903 (25 briefs, writer Thu Dec 10 14:24:35 EST 2026; research spot-check passed 14:3x EST).
 - Batch 12: p1-batch-12.txt sha256 07f977b4eada9c0b2abb26a091833f821098e18ce4b9137cbb1d425ea191ff0d (25 briefs, writer Thu Dec 10 14:25:25 EST 2026; research spot-check passed 14:3x EST).
 - Note (research ruling): p1-0158 runs as written (sealed order kept); its mode wording names both D major pentatonic and D Mixolydian, an ambiguity only, logged in P1-run.log.
+- Cap (owner provider reading, relayed by the PM): key 4 "0 of 200" in the Anthropic console at 14:35 EST 2026-12-10, so the room is 200.00 and the P1 cap is 195.00 (room less 5.00).
