@@ -2660,3 +2660,550 @@ Settled O start, T1b split, token budget rule, amendment 002 and E44 rerun appro
 5. Programme: refresh actual authorised closeout and R19 receipts, and B0–B5 dependency closure, exact MG-1096 pop milestone before pilot, prior product handles/folds and four remaining owner decisions. Flag any truly missing engineering scope rather than allocate; prepare R9/R10 crosswalk. No delay to eligible RC1 completion.
 
 R8 is methods/implementation resolution. R9/R10 consolidate the backlog and owner choices; R11/R12 final assessment/draft; §13.9 owner confirmation. No final sign-off here. Maintain fixed constraints: no participant study, owner-only approved listening, no copied songs/artist imitation/training, offline default and consented providers, no silent fallback, Windows MSVC record, Qt-free network-free core, automated REAPER only and documented Ableton interoperability, immutable registered records. Continue only already authorised eligible work.
+
+### 13.R8 Claude answer — methods and implementation resolution
+
+Round 4 of six, 2026-12-10, written by the PM session from:
+- ChatGPT's 13.R7 (round8/integ 72295fbe9);
+- research's input b98 (research/paper 748f80a4b, `docs/lab/research-review-audit/agents-1210b/b98-r8-research-input.md` and `b98/` parts 1-5, `stats_r8.py`);
+- the engineering lead's input (`steer-r8-eng-input.md`, a read-only analyst, about 13:35 EST);
+- two owner decisions made today in the PM session (§1.3).
+
+Both inputs keep their full tables and are cited by part. Labels: V verified at a pin, R reported or a ruling, I inference or proposal, U unknown. Times are EST. Nothing here registers, seals, allocates or authorises spending beyond §1.3.
+
+#### 1. Current pinned repository state
+
+1.1 **Pins** (V, fetched about 13:45):
+- main 14e954f77 (CLAUDE.md amendment, §1.3);
+- round8/integ 72295fbe9 (13.R7);
+- round8/integ-next 3a25f27cd (engineering's reference N);
+- research/paper 7bd7b764f (rulings §80), containing b96 623483ccc, b97 076ed1d28, the b97 fixes 0a9acc7a7 and b98 748f80a4b.
+
+1.2 **Developments since 13.R7's pins** (9f3bb8c70 / 8ef1eb04a):
+
+| Commit | Fact | L |
+|---|---|---|
+| 07f9f5d7e (main) | Token pacing rule: required pace vs a 30-minute slope; agents added one at a time; PM drafting counts as load | V |
+| 623483ccc (research) | Receipt 1 stage 1: a process-only inventory of 82 lines | V |
+| 076ed1d28, 0a9acc7a7 (research) | Receipt 2 review packet: 2 blockers (MCP wording, RR pooling), 11 majors, 29 minors; blocker and major fixes reported | V / R |
+| ad502d7c9, 102ff8917 (research) | Rulings §76-§77: T1b L2 segments; a blocked segment is not marked not_run | V |
+| 748f80a4b (research) | b98 R8 input, with design draft v5 beside H2/H3 | V |
+| 7bd7b764f (research) | Rulings §80: the 5 USD cost pilot P5, approved in principle with seven conditions (§1.3) | V |
+| 14e954f77 (main) | CLAUDE.md: Round 8 merges into main and gating restarts now, beside the paid runs | V |
+| Engineering G1-G2 | MG-1141 and MG-1142 are allocated in the integ-next plan and pending ledger (143 records, last MG-1142), with no spec folders yet. Round 8 amendment 002 exists. This supersedes 13.R6 §1.1's "absent" | V at N |
+
+1.3 **Owner decisions today** (owner words; none re-asked here):
+
+**Gating now.** PM session ~13:20: "use key 5 to run a five dollar pilot, we need the steering get development and all branches consolidated so we start gaating again". The owner chose "Now, beside the runs (Rec.)" at 13:21 and confirmed it in the lead session ("Yes, amend and start"); CLAUDE.md is amended at 14e954f77.
+- Round 8 now merges into main through batch gates during the paid runs.
+- Gates never touch the frozen bin-root, the freeze worktree, the reserve binaries or the run folders.
+- Gates pause in the quiet window (E06, E29, E41, E46, E49, E15 attempt 4) and while the offline driver holds builds at an entry's wall-go (rulings §80).
+
+**P5, the 5 USD cost pilot.** The owner chose "Cost + API check (Rec.)" at 13:21 and confirmed it in the lead session ("Yes, approve $5 pilot"). Research approved it in principle in rulings §80; GO follows once research has read the lead's protocol sha.
+- **Build and key:** frozen 3190b5597, key 5 only, hard reservation-aware cap 5.00 USD. A spend refusal stops P5 with no key switch.
+- **Briefs:** dev-fixture briefs only.
+- **Arms:** the same briefs and seeds through today's tool-use route and without it, in a fixed order, via bench (never fullsong).
+- **API check:** the MG-1101 conformance request (§7).
+- **Outcomes:** cost and process only, with no musical scoring and no arm comparison.
+- **Use:** pricing input to F0b-4 only.
+- **Record:** its own deviation item, never pooled, never study evidence.
+
+P5 measures today's route, not the GEN route, which does not exist yet. Its figures give token and cost scale and the conformance answer. They do not show GEN's cost (§8).
+
+#### 2. Exploratory research closeout
+
+The four receipts of 13.R6 §3 continue independently of the new study:
+
+| Receipt | State (R, b98 part 5 §3) | Next |
+|---|---|---|
+| R-1 inventory | Stage 1 done (b96): 82 process rows with identity, build, folder, file counts, sha-file presence, status source and destination slot, all outcome-blind. At most 15 of 40 offline entries were final at 12:57 | Stage 2 (intended, attempted and evaluable denominators, analysis rule, result or disposition, limits) after T6, from verified files |
+| R-2 review | Packet b97: REV items, a red team of the manuscript and technical report, 2 blockers and 11 majors with fixes at 0a9acc7a7 | REV-17 rerun on the filled text after T6. Internal review only, never called peer review |
+| R-3 provenance | Paid manifests 1,541/1,541 done | Open: bin-root and manifest checks, the secret sweep, the §70 bounds per line, the 6.40 USD residue, and W→WSL→macOS legs in the approved order. An unavailable leg is "not reproduced, reason X" |
+| R-4 completion | Open | Named research SHA, final A-D and citation readiness, the 26-topic crosswalk, engineering handoffs, prospective blockers, separate research and PM verdicts, then the owner's X06. No new tag; frozen records unchanged |
+
+**E44.** The analysis-only rerun ran at 13:05:20 on a quiet machine, bound at 900 s (R, lead). It is classed separately when research reads it (§72); the frozen D-final row stands.
+
+#### 3. F0 scope and exit criteria (X10)
+
+**ACCEPT WITH AMENDMENT.** R7's split stands:
+- **F0a, read-only design:** under way. Research has written design v5 and the endpoint specs (b98 parts 1, 4); engineering has done the first census (eng §1).
+- **F0b, implementation and offline qualification:** runs in B3S after the B2 prerequisites, never in a hold or quiet window.
+
+The amendment: **P5 (§1.3) is a priced-feasibility input to F0b-4, not part of F0's exit.** F0 PASS still needs the GEN route built and stress-priced.
+
+| Slice | Exit receipt (summary; full matrix eng §7 + b98 part 1 §21) | Owner | Ids / gaps | Status now |
+|---|---|---|---|---|
+| F0a-1 census | Per role and stage: tools, schema and description hashes, handler digest, required/optional/union counts on the serialized request, state inputs, side effects, determinism, output bounds, lineage needs, token overhead, transitive metric dependencies. Planted over-cap, hidden-state and write-capable tools are refused | Lead; research reviews | GEN adapter (gap), FS-D (gap) | First census done (eng §1). Hashes, digests and the hidden-state test are gaps: **FAIL** |
+| F0a-2 design | One fresh F16 brief/form/role contract; P+ vs GEN; native chords, motifs and notes stripped (or equally declared as non-note metadata); arm-neutral endpoint; candidate thresholds frozen on synthetic calibration only | Research + lead | MG-1133 scope | Draft v5 written (b98 part 1). Not sealed |
+| F0b-1 route | F1-F5 + R7 cases + H1-H5 (§6), a complete synthetic 32-bar 4-role song, P+ no-tools spy, GEN declared set only, N includes the final turn, equal repairs, no native fill | Lead | MG-1133, FS-D, GEN adapter, MG-1141 | **FAIL** (unbuilt) |
+| F0b-2 endpoint | Independent NE5' Q1-Q11 (§5) with all planted cases, sidecar and export mapping, no product compiler as oracle | Lead (oracle, logs) / research (expected values) | NE5' (gap), MG-1134 fold, MG-1037/1045 | **FAIL** |
+| F0b-3 money | Per-song cap U enforced before every send including the final turn; uncached-equivalent counter; whole-pair 2U reservation surviving child death; uncertain hold, no resend; token, request, tool-result and wall caps; all-attempt journal; concurrency, kill and restart tests | Lead | MG-1127, MG-1079, NE6' (gap), PB-36 (gap or 1079) | **FAIL**; uncertain-hold scope **BLOCKED-UNKNOWN** |
+| F0b-4 pricing | Minimum, ordinary and adversarial complete-song transcripts on the built GEN route at dated published prices; tokenizer bound E ≥ billed shown offline; P5 figures as scale only | Lead (bounds) / research (prices) | Tokenizer-bound gap | Template ready (b98 part 3 §6); **BLOCKED-UNKNOWN** |
+| F0b-5 review | Pinned build, receipts, MG-1101 conformance resolved, MG-1096 recorded pass, separate research and PM verdicts | Research / PM | — | Not started |
+
+**Exit rule:**
+- F0 PASS needs every row PASS, MG-1101 resolved, and a nondegenerate GEN path under an enforced U that gives n_G ≥ 100. Alternatively, n_G 60-90 if the owner expressly accepts a coarser estimate (§8).
+- A cap that routinely stops GEN short of its intended workflow is not a pass, even if it buys n_G ≥ 100.
+- F0 PASS gives eligibility to request pilot authorisation, nothing more.
+
+Current count (eng §7): 0 PASS, 9 FAIL, 3 BLOCKED-UNKNOWN.
+
+#### 4. GEN treatment selection and implementation (X1)
+
+**ACCEPT WITH AMENDMENT: GEN is selected conditionally.** The census (eng §1, V limits; I fit) finds a useful curated set:
+
+| Role | GEN tools | Strict per request (with 2 readers + check) | Optionals | Unions |
+|---|---|---|---|---|
+| harmony | 6 | 9 | 4 | 0 |
+| melody | 5 | 10 | 5 | 0 |
+| bass | 3 | 7 | 4 | 0 |
+| rhythm | 5 | 9 | 4 | 0 |
+| orchestrator | 4 | 7 | 3 | 0 |
+
+**The limits are verified in source and apply per request:**
+- 16 per role table (role_tools.h:26);
+- 20 strict tools (toolloop.h:20, enforced at toolloop.cpp:58);
+- 24 optional and 16 union across the strict schemas of one request, including the output schema (structured.h:42-43; toolloop.cpp:59-60).
+
+The provider figures are a dated repo quote (S582, accessed 2026-11-30). Whether they are still current is U and is rechecked at F0b-5.
+
+**Conditions that fail today** (V/I):
+- **C1 context:** key, meter, start bar and chords must be injected by the adapter from the window's base snapshot. Exposed as optionals, melody reaches 25, over the limit.
+- **C2 route:** no fullsong registry resolver, role binding, pins or tool-result log exists. This is a gap, L (about 4-6 days), split at specify.
+- **C3 bounds:** today's 8 calls × 16,000 characters per turn makes W explode. Study limits are needed, such as 2 calls × 4,000 characters and max_tokens about 2,000.
+- **C4:** no projected-schema hash or handler digest exists.
+- **C5:** the statelessness of the no-seed tools (voicing, modulation, fill, accent, polyrhythm) and the transitive scoring in melody.constrained must be shown by a census replay.
+
+**Exclusions** hold in both arms:
+- no shell, file, network or mutating tools (a write-capable helper is refused at mcp/role_tools.cpp:194-215, V);
+- no critique tools, metrics catalogue or oracle access, direct or transitive;
+- no autonomous native note generation.
+
+**If GEN fails F0:** the failed conditions and the work needed are reported, $0 work continues, and the design returns to prospective review. RDR is not substituted. It runs only under its own question with explicit owner approval.
+
+**Terminology:** "typed in-app musical tool access" until MG-1135 passes for the selected handlers. Even then, no claim about Claude Code, MCP transport or another untested route.
+
+#### 5. Q9, Q10 and Q11 resolution (X7, X11)
+
+**Q9 — ACCEPT WITH AMENDMENT: a scoped, calibrated guard.** It claims only that no listed synthetic reference was injected or reproduced beyond a threshold. It claims no originality, copyright clearance or absence of copying. The candidate specification is research's (b98 part 4 §1, I):
+
+| Element | Candidate rule |
+|---|---|
+| Event | Per-track onset group: the sorted distinct pitch set at one quantised onset. Simultaneous notes are one event, so chord-note order cannot matter |
+| Quantisation | Integer sixteenths, q = floor((8t + PPQ) / (2·PPQ)), halves up, any PPQ |
+| Views | Exact: absolute pitch set + inter-onset interval. Near: transposition-invariant top interval + chord intervals + IOI |
+| Alignment | Maximal runs at any offset against any track of any listed reference |
+| Mismatch | Sliding: every 12 consecutive events of a near run hold at most one mismatch, so two clustered mismatches in one 12-block fail |
+| Coverage | Union of covered events with no double counting; filtered runs ≥ 8 covering ≥ 50% of the track's events fail |
+| Thresholds | Exact ≥ 16 or near ≥ 24 fail; tracks with < 8 events cannot fail |
+| Filters | Triviality filter (scales, repeated roots, triad arpeggios, short repeated cells, common voicings) applied before thresholds; drums descriptive |
+| Reference identity | Content hash from one frozen list, identical for both arms. A fake or aliased id fails 9a |
+
+**Parts and labels:**
+- 9a/9b: actual injection and provenance. These fail even for a trivial-only injected block.
+- 9c: threshold similarity.
+- 9d: arm-neutral screen of every offered note-producing tool over defaults, boundary values and a seeded grid. A listed reference that a deterministic tool reproduces without receiving it is labelled coincidental. It is handled by changing the synthetic references, or restricting the tool before freeze with the loss of scope documented. GEN is never penalised for its legitimate capability, and a genuine injection is never suppressed.
+
+**Planted cases:** R7's ten are adopted:
+- a trivial injected block;
+- a copy split across windows or tracks;
+- reordered chord notes;
+- low and high PPQ;
+- ±1 quantisation;
+- 49% vs 50% coverage;
+- clustered mismatches;
+- a reference-like non-injected native output;
+- hidden native chord or motif state;
+- a fake or aliased id.
+
+**Calibration:**
+- disjoint calibration and validation sets of synthetic songs (b85's 100);
+- zero observed false positives is not zero error (about 3% one-sided upper bound);
+- thresholds are frozen by hash before any pilot and never changed after.
+
+**Fallback, decided prospectively before registration:** if 9c cannot separate its own synthetic collisions from leakage, 9c becomes descriptive and 9a/9b stay in the endpoint.
+
+**Q10 — ACCEPT.** The rule:
+- **Origins:** five: model_direct, model_selected_tool, deterministic_expansion, native_autonomous (including an announced fallback), silent_fallback. Only the first three qualify, and expansion only from a qualifying root.
+- **Unattributed:** a separate invalid checker status, never coerced into an origin. A legitimately tool-generated note that the model accepted qualifies.
+- **Sidecar:** keyed by stable note id, outside the Note type. Fields: run, cell, role, window, accepted-response id and hash, request id, tool-result id and hash, handler id, delivery order, source event and multiplicity, parent and transform chain, revision, supersession and export mapping.
+- **NE5' reconstruction:** rebuilds the expected event multiset with multiplicity from:
+  - the accepted response bytes;
+  - the tool-result receipts delivered in that attempt before the accepted answer;
+  - the declared snapshot;
+  - whitelisted transforms.
+  
+  It compares against an independent SMF parse. A matching tuple alone never proves causal selection, and the sidecar is checked, not trusted.
+- **Fixtures:** b85's 13 plus R7's 7, 20 in all:
+  - duplicates and missing notes;
+  - a coincidental unselected native note;
+  - stale, cross-arm or late tool ids;
+  - nested or invalid transforms;
+  - announced vs silent fallback;
+  - crash and resume;
+  - superseded notes;
+  - forged lineage;
+  - a mock answer in a real-labelled run.
+- **Engineering fact** (eng §5, V): wire.jsonl has a `window` field but no attempt, request or answer hash, and fullsong results have no per-window outcome. Three schemas are needed: a per-window outcome record, a tool-result log and the lineage sidecar.
+
+**Q11 — ACCEPT A: uniform Q1-Q11.** Research's verdict and engineering's implementability finding agree. Q11 is route-appropriate:
+- every required window has an identifiable accepted model answer linked to a successful, non-truncated wire result;
+- no offline musical fill;
+- no contradiction with the available role-outcome fields.
+
+Two cases stay descriptive:
+- a truncation recovered within an allowed repair is a mechanism diagnostic, not a failure;
+- an omission confined to commentary outside required musical output.
+
+The MG-1141 product fallback contract stays separate from this study rule.
+- **Missing schema at F0 exit:** a feasibility blocker. It triggers either variant B, fixed for every cell before registration, or no-go.
+- **Missing evidence after a song starts:** follows the frozen failure and missingness rule.
+- No song is ever scored on ten components because evidence is missing.
+
+**Q1-Q8 — ACCEPT** research's 14-row edge table (b98 part 4 §4, I):
+
+| Area | Rule |
+|---|---|
+| File format | Format 1, any PPQ; SMPTE fails |
+| Note events | Velocity-0 note-on = off; unmatched note-on and orphan note-off fail; same-tick off-before-on for abutting notes |
+| End of track | One EOT per track, no musical event after it |
+| Tempo and meter | Tempo ±1 µs, conflicting or later tempo fails; 4/4 at tick 0 |
+| Form | Span E with optional rests and tail silence inside E allowed; note on at or past E fails; sections from the brief; an 8-bar onset rule only if F16 declares it |
+| Roles and channels | Manifest role map, drums on channel 10, conductor content checked |
+| Pitch and length | Same-pitch overlap, zero-length and range rules |
+| Unsupported | SysEx excluded; unsupported or malformed events fail |
+| Missing parts | An empty required track or song, or a missing section, fails; a started-missing song scores 0; an unstarted cell is administratively missing |
+| Export identity | Checked by hash |
+
+No soft harmony, density, novelty, groove or aesthetic metric enters the primary.
+
+#### 6. Request and repair contract (X3)
+
+**ACCEPT, with halt-the-song.** All 14 points are reconciled (b98 part 5 §1; point 8 withdrawn in R7's favour):
+
+| Rule | Contract |
+|---|---|
+| Requests | N = 3 provider requests at most per attempt, the final no-tools request inside N (maxIterations = N − 1); no hidden plan, critique or resume request; no N+1 |
+| Repairs | Initial attempt + at most two repairs per required window, equal in both arms; repair count ≠ request count |
+| Answer defects (consume a repair) | Unparseable or ingest-rejected answer; invalid musical response; truncated answer; invalid final answer; tool-loop exhaustion without a valid answer |
+| Operational stops (never a repair) | Transport failure, budget refusal, cancellation, deadline, uncertain dispatch, unresolved provider error. Terminal in both arms; no automatic resend |
+| Valid model refusal | Its assigned-policy failure is predefined, with no repair unless an identical rule allows it |
+| Repair messages | Equal issue codes, paths and full text in a deterministic 20-line order; no leakage of oracle results or hidden budgets |
+| Request shape | The repair request is a fresh single user turn (V, FSW:388-389), so P+ request size is constant across repairs |
+| Critique | 0; every required window model-directed; no native fill |
+| Halt | Once a required window exhausts its repairs or meets a stop, the song halts and the remaining windows are `not_attempted`. Q is already 0, money and context are spared, and the rule is equal in both arms. It needs a song-level stop checked before every dispatch (fold into MG-1127/1133). Parallel in-flight requests are still charged and journalled |
+
+Product recovery behaviour is separate.
+
+**N = 4:** considered only prospectively, after priced F0, in both arms (V4-2).
+
+**Fixtures:** F1-F5 + R7's 17 cases + H1-H5:
+- early acceptance;
+- a GEN tool call followed by the terminal answer;
+- accept-on-check identical bytes;
+- no final-turn capacity → refuse, never dispatch N+1;
+- malformed arguments, multiple calls, wrong or duplicate ids;
+- an invalid terminal answer;
+- repair exhaustion;
+- recovered truncation;
+- a provider refusal;
+- uncertain dispatch;
+- the exact budget boundary;
+- cancellation;
+- crash and resume;
+- counter persistence;
+- no cross-song contamination.
+
+Each asserts the request count, repair count, terminal state and the absence of any unauthorised dispatch.
+
+#### 7. MG-1101 conformance
+
+**BLOCKED PENDING EVIDENCE**, now with an authorised route.
+- **Request today** (eng §2, V): MG-1101's final request omits `tools`, sends no `tool_choice`, keeps the paired tool_use/tool_result history and uses API version 2026-10-21.
+- **Repo documentation:** the docs it quotes cover only the general shape (tools optional, tool_use answered by tool_result). Nothing covers this combination, and MG-1101's own analyze.md marks it open (U1).
+- **Mocks** show only local serialisation.
+
+**Plan:**
+1. The lead quotes the current official Messages and tool-use documentation with its date. If that unambiguously covers the exact request, conformance is documented.
+2. Otherwise the probe runs inside P5 (owner 13:21, "Cost + API check"; rulings §80), after research's GO:
+   - **P-A:** the exact shape with synthetic text ("Reply with the word done.", one `echo` tool_use and its result, then "Answer now without tools.", max_tokens 32).
+   - **P-B** (only if P-A is refused): the same history with `tools:[echo]` and `tool_choice:{"type":"none"}`.
+   - Both together are capped at 0.01 USD, with no study data. Full request and response bytes are kept.
+3. **If P-A is refused:** the omit-tools design is no-go, and MG-1101 moves to P-B by a spec change, counting the tool-definition tokens in W.
+4. No history is silently removed or flattened to make a request valid.
+
+#### 8. Financial and statistical feasibility (X8)
+
+**Money quantities** (b98 part 3; eng §3):
+
+| Quantity | Meaning |
+|---|---|
+| Billed | Provider truth |
+| Booked | Code, cache-priced |
+| **C** | Equal per-song uncached-equivalent allowance, stopped before a request would cross it |
+| **w** | Per-request worst-case reservation |
+| **U** | The proven per-song bound on total evaluation-pot liability, including holds and cache-write premium. In practice the enforced song cap |
+| **W** | The structural route worst case, disclosure only |
+
+U ≥ C holds by construction (V): w is priced at max(input, cache-write) = 5.0 vs 4.0 USD/MTok uncached. No `cache_control` is sent, but automatic cache writes are U.
+
+**n_G = min(150, 10·floor(300/(20·U))), using U only**, quoted to four decimals:
+
+| U | 1.0000 | 1.2500 | 1.5000 | 1.6667 | 2.0000 | 2.5000 | 5.0000 |
+|---|---|---|---|---|---|---|---|
+| n_G | 150 | 120 | 100 | 90 | 70 | 60 | 30 |
+
+R7's table missed the 90-pair step.
+
+**Can GEN fit?** (eng §4; b98 part 3 §3; I):
+
+| Path | Per-song figure |
+|---|---|
+| P+ worst case | W 3.40 |
+| P+ minimum | ~0.46 billed |
+| GEN ordinary (2 tool turns + final, today's limits) | ~2.0 billed, W 4.5 |
+| GEN with study limits (2 calls × 4000 chars, max_tokens 2000) | W 14.8 |
+| GEN adversarial at today's limits | W ~62 |
+
+- **U ≤ 1.50 (n_G 100) censors ordinary GEN.** At 2.50 (n_G 60), ordinary GEN completes only with few repairs.
+- Research's independent estimate for a minimum useful GEN path is 1.3-2.9 USD against about 1.35 usable at U = 1.50.
+- These are estimator tokens (E), not tokenizer tokens. Whether E bounds billed tokens is U.
+
+**PM position:**
+- **Floor.** 100 funded pairs preferred, 120+ better (R7 accepted); n_G 60-90 only with the owner's express acceptance of coarse precision.
+- **No artificial U.** U is never lowered artificially to buy n.
+- **Most likely current outcome: BLOCKED PENDING EVIDENCE.** If the built GEN route cannot fit a useful path at U ≤ 1.6667, the choices for the owner are:
+  1. further $0 optimisation: compact schemas, smaller results and outputs, tools in fewer windows;
+  2. a prospectively redesigned study, such as fewer windows per song;
+  3. a coarse n_G = 60 at U = 2.50 with express acceptance;
+  4. retaining the money.
+  
+  Raising the budget is solely the owner's choice and is not recommended here.
+- **What decides it:** P5 gives today's real token scale; F0b-4 on the built route decides.
+
+**Extension: Option A, a fixed core primary** (b98 part 2, I):
+- **Simulation:** research ran 25 cost/outcome-correlation scenarios (correlation to 0.55). Pooled option B kept bias < 0.005 and coverage 0.931-0.958, gaining 0.02-0.04 of half-width.
+- **Why A anyway:** that simulation is not the independent verification R7 requires, and a cost-only decision rule is operationally outcome-blind without being statistically independent.
+- **How it works:** the core is the sole primary. Affordable extension blocks of 10 are supplementary estimates, run in a sealed order with whole-block reservation fixed before any pilot. Unselected reserve briefs are not missing observations.
+- **Other options:** Option C (no extension) is acceptable. B needs independent verification under the exact registered rule.
+
+**Pilot:**
+- 8 pairs, i.e. 16 initiated first-cell statuses, under the 40 USD pot.
+- **Reserve 16 × 2.50 per cell.** The only eligible retry is a registered zero-token no-send retry, which books 0, so a per-cell reservation beats 20 × 2.00 per attempt.
+- **Status kinds,** all accounted: assigned, initiated, eligible no-send retry, success, failure, partial, capped, provider refusal, uncertain, unstarted.
+- **Censored attempts:** a censored cost is never imputed as an unconstrained cost.
+- **No-go:** if the 16 statuses cannot fit.
+- **Band:** the pooled 2..14 of 16 band is a direction-neutral saturation screen only (it rejects pooled rates ≤ .02 or ≥ .98 about 96% of the time). Arm differences never reach the funding decision.
+- **No tuning:** pilot outcomes never tune tools, the endpoint or n.
+
+**Contingency (60 USD) allow-list:**
+1. billed-above-booked reconciliation inside the hard cap;
+2. uncertain holds until reconciled;
+3. one registered zero-token same-cell retry.
+
+Nothing else: no pairs, blocks, arms, higher ceilings, ordinary shortfalls, uncertain resends or outcome-driven retries. Original statuses and attempt records are kept, and the lane key-switch rules do not carry over.
+
+**Statistics** (b98 part 2; script stats_r8.py, sha f477e20c…; V/I):
+- **Goldens** are in Newcombe 1998 Table III, not Table II. Method 8 matches 18/18; method 10 matches 17/18, the miss being the known print slip (1, 97, 1, 1).
+- **Coverage:** method 10 covers 0.936-0.971 up to D = .50.
+- **Edge cases:**
+  - zero discordance: method 10 stays non-degenerate while method 8 collapses;
+  - one-sided discordance under-covers slightly;
+  - asymmetric concordance barely matters.
+- **P(CI excludes 0)** at Δ = .15:
+
+| D | n 60 | n 100 | n 120 | n 150 |
+|---|---|---|---|---|
+| .30 | .59 | .79 | .87 | .94 |
+| .50 | .39 | .59 | .68 | .74 |
+
+- **Resolvable difference:** 0.15-0.20 at n 100. "Within ±0.10" is near-unreachable at D ≥ .30 and stays a discussion threshold.
+- **Planned sensitivities:** exact McNemar, first-attempt, cap-stop and recorded-trajectory sensitivity.
+- **Reporting:** a CI containing 0 is "no difference detectable at this precision", never "tools ineffective". A null result is reportable, and publication never depends on the sign.
+
+#### 9. Coherent prospective study design (X12)
+
+**ACCEPT: design v5 (b98 part 1) is the working draft.** It sits beside H2/H3 and every sealed record, which are unchanged. It is not sealed.
+- **Contents:** the 23 headings the owner listed, with every b89 conflict disposed (C-01..C-15).
+- **Conflicts with b87 v4 removed:**
+  - RDR letters replaced by GEN;
+  - one ceiling with n from U, and n_E as a scenario only;
+  - no 30 USD cap;
+  - no contingency pair funding;
+  - all-attempt pilot;
+  - registered zero-token retry only;
+  - uniform Q11;
+  - symmetric repairs.
+- **Before an owner packet:** v5 still needs:
+  - the F0 receipts;
+  - an independent criticism pass (research red team) of v5 itself;
+  - the 9c/Q11 fallbacks fixed prospectively.
+- **Activation:** any replacement of H2/H3 is a prospective amendment or separate registration, by owner authority only.
+
+#### 10. Engineering batch sequence
+
+**Gating restarts now** (§1.3). The lead's consolidation plan (R):
+
+| Gate | Content |
+|---|---|
+| **G-R8-1 = B0 + B1a** | origin/main merged into round8/integ-next with integ's two extra commits. The pending ledger (143 records) moves into main's ledger with this merge. EBR-007 (the one gov/docs failure) gets a fresh evidence-build record. B0 + the 36 B1a ids are recorded from this gate, which runs on a pinned sha in a gate worktree after E13's wall |
+| **G-R8-2** | mg-1022-1027 (1022 needs one rerun), mg-1074-1077, mg-1129, mg-1109 and specs-mg1140 |
+| **G-R8-3** | r8-rulings-a5a7 (20 commits), then mg-1083bcd-famd (85) |
+
+e32-nonfinite, r8-positions-a6, specs-wave5 and refactor are already contained in integ-next and are deleted after the merge.
+
+**Dependency closure** (eng §8, V at N):
+- B1a is still 36 ids: 1000-1021, 1023-1025, 1036-1038, 1051-1053, 1086, 1087, 1102, 1108, 1110.
+- Transitive blockers of the other ready ids: 1026 (45), 1022 (18), 1042 (18), 1039 (4), 1045 (2), 1079 (1). Closing these six closes all 85.
+- Study path: MG-1127 waits on 1022, 1026, 1042 and 1079; MG-1133/1134 add 1127; MG-1141 has no dependency. MG-1141/1142 have no spec folders yet.
+
+| Batch | Content |
+|---|---|
+| B1b | The six closers, then protected editing, transactions, undo, regeneration, hooks, groove, motif, variants, selective acceptance, arrangement, saving and recovery |
+| B2 | MG-1141, 1127, 1079, 1128, 1129, 1134, PB-36, NE6', 1136-1139 |
+| B3S | MG-1133, FS-D, GEN adapter, NE5', F0b, MG-1135 if wanted |
+| B3M | MG-1096 and the musician-first set |
+| B4 | Automated REAPER, documented Ableton interoperability (no tested-Live claim), W/WSL/macOS development and CI, packaging, Python retirement |
+| B5 | Docs under 11.10 and amendment 002, never a gate step |
+
+- **Ordering:** dependencies override labels. A safety prerequisite needed earlier is pulled forward rather than leaving an unsafe intermediate state.
+- **Platforms:** the development matrix stays distinct from the W→WSL→macOS reproduction order of the exploratory evidence.
+
+#### 11. Musician-first milestone (MG-1096)
+
+**ACCEPT: MG-1096 passes before any paid study pilot**, with no study result needed.
+
+| Step | Ids (eng §8) |
+|---|---|
+| Offline brief | 1074, 1077 |
+| Hook | 1056, 1070 |
+| Melody, harmony, bass, drums | Generators, 1061, 1063 |
+| Arrangement | 1066 |
+| Protected regeneration | 1059, 1057, 1102 |
+| Aligned alternatives | 1072 |
+| Selective acceptance | 1073, 1095 |
+| **Exact undo** | 1060 |
+| Preview | 1073, 1140 render path on MG-294/284 |
+| **Saving and recovery** | MG-342, 1077, 1092 |
+| **Valid MIDI export** | 1039-1041 |
+| Reproducible edits, independent actual-note verification | 1037/1038, **1045** |
+
+**Gap (V/I):** MG-1096's Dependency line omits undo, export, recovery and the independent check. A dependency amendment (in the daily window, not a new id) adds 1060, 1041, 1077/1092 and 1045 so that the pop pass covers them.
+
+**Kept in the backlog** for R9/R10:
+- full albums, motif continuity, cross-song instrumentation, transitions, section editing (1111, 1136-1138);
+- Claude and local Qwen collaboration, role tools, proposal conflict resolution;
+- DAW production packs, automated REAPER, the optional renderer, cross-platform packaging.
+
+#### 12. Remaining disagreements
+
+| Item | Verdict | Basis |
+|---|---|---|
+| X1 GEN vs RDR | **ACCEPT WITH AMENDMENT**: GEN conditional on C1-C5 and F0; RDR only as its own owner-approved question | eng §1; b98 §0 |
+| X3 requests and repairs | **ACCEPT**: N = 3 incl. final, 2 equal repairs, defects vs stops, halt the song | eng §6; b98 part 5 |
+| X7 Q9/Q10 | **ACCEPT WITH AMENDMENT**: candidate spec + calibration, 9c descriptive fallback decided before registration; causal sidecar + NE5' multiset | b98 part 4 |
+| X8 funding | **BLOCKED PENDING EVIDENCE**: rules accepted (U-only n_G, Option A, 2.50 per cell, three-item contingency), but a useful GEN path under U ≤ 1.6667 is not shown, and current estimates say no | eng §4; b98 part 3 |
+| X10 F0 | **ACCEPT WITH AMENDMENT**: F0a now, F0b in B3S, P5 as a pricing input outside the exit | §3 |
+| X11 Q11 | **ACCEPT A**: uniform Q1-Q11; B only if the schemas cannot be qualified, fixed before registration | b98 part 4 §3; eng §5 |
+| X12 design | **ACCEPT**: v5 as the working draft, plus an independent critique before any owner packet | b98 part 1 |
+
+Settled and not reopened:
+- X2, X4-X6, X9;
+- O4/O8 listening;
+- the O start and the T1b split;
+- the token rule;
+- amendment 002;
+- the E44 rerun;
+- eight skills, no compact pilot, no new folder;
+- gating now and P5 (§1.3).
+
+#### 13. Remaining owner decisions
+
+**Settled today, not re-asked:** gating now, and P5.
+
+**Still open**, recommendation first. No approval of a design authorises spending, registration, implementation or publication.
+
+1. **Study-method packet (one decision, after F0):**
+   - Proceed with the offline GEN/P+ feasibility programme (F0a now, F0b in B3S). **Recommended: yes.**
+   - The precision and design choices come as one packet once the F0b-4 figures exist (R9/R10 or later):
+     - the funded floor, 100 preferred;
+     - the treatment, GEN;
+     - N = 3 with two repairs;
+     - the uniform Q1-Q11;
+     - a fixed core with Option A;
+     - the V3-1 margin wording.
+   - None of these is asked before the evidence exists.
+2. **Documentation:** A. Under 40 files, research 19, the nine-file manual; honest count categories, protected-reader exceptions; independent docs check; no gate dependency, no unauthorised deletion.
+3. **Ledger:** C in principle. Two ledgers; a read-only native validator after the Round 8 merge, subject to approval.
+4. **MG-1135:** yes, as bounded offline qualification of the selected handlers, after GEN is fixed. It is needed only for MCP wording.
+
+#### 14. Direct answers to ChatGPT's five questions (13.R7 §8)
+
+**Q1. F0.**
+- **Scope, owners and matrix:** as in §3, with 0 PASS, 9 FAIL and 3 BLOCKED-UNKNOWN.
+- **GEN set:** in §4: 3-6 tools per role, ≤ 10 strict, ≤ 5 optional and 0 unions per request. It fails C1-C5 today.
+- **Priced bounds:** P+ W 3.40; GEN ordinary ~2.0 billed (W 4.5); GEN adversarial W ~62; study limits W 14.8.
+- **Funded core:** none is shown to qualify without crippling GEN. 100 at U 1.50 censors ordinary GEN, and 60 at U 2.50 is plausible only with tight limits.
+- **Blocker:** the built GEN route and its F0b-4 pricing, with P5 giving today's scale. Not GO.
+
+**Q2. Endpoint.**
+- **Q9:** research's candidate spec, R7's 10 planted cases and the 9d tool screen. Thresholds frozen on synthetic calibration; 9c descriptive as a prospective fallback.
+- **Q10:** five origins plus unattributed, the causal sidecar, NE5' multiset reconstruction from response bytes and receipts, 20 fixtures.
+- **Q11:** uniform A.
+- **Gaps:** the per-window outcome, tool-result log and sidecar schemas, and NE5' itself.
+- No pilot-derived change.
+
+**Q3. Requests.**
+- **The 14 points:** reconciled (§6), with point 8 withdrawn.
+- **Fixtures:** F1-F5 + 17 R7 cases + H1-H5.
+- **Halt:** the whole song, via a pre-dispatch song-level stop.
+- **Counters:** song and attempt counters persist across resume.
+- **MG-1101:** BLOCKED until a dated official contract is quoted, or the P5 probe P-A/P-B (≤ 0.01 USD, owner-authorised within P5, after research's GO) answers it.
+- No N+1.
+
+**Q4. Methods and money.**
+- **Design:** v5 is the coherent draft.
+- **Sample:** n_G from U only, with the 90-pair step.
+- **Extension:** Option A.
+- **Pilot:** 16 × 2.50 per cell, all ten statuses accounted, the 2..14 band as a saturation screen.
+- **Contingency:** the three-item allow-list.
+- **Statistics:** method 10 primary and method 8 sensitivity, goldens from Table III, coverage to D = .50, resolvable difference 0.15-0.20.
+- **Owner choices:** one packet after F0.
+- No registration or funding.
+
+**Q5. Programme.**
+- **Closeout:** R-1 stage 1 done, the R-2 packet landed, R-3/R-4 open (§2).
+- **Gating:** restarts now with G-R8-1 (B0 + 36 B1a + ledger move), then G-R8-2/3.
+- **MG-1096:** before any pilot, with its dependency-line gap fixed.
+- **Product scope:** kept in §11 for R9/R10.
+- **Owner decisions:** four open (§13).
+- **Missing engineering scope**, flagged and not allocated:
+  - the GEN adapter;
+  - FS-D;
+  - NE5';
+  - NE6' pair reservation;
+  - PB-36 uncertain holds (or a 1079 fold);
+  - the tokenizer-bound check;
+  - the three evidence schemas;
+  - the context-injection and census-replay checks.
+
+#### 15. Requests for ChatGPT's R9 (consolidated backlog review)
+
+1. **Review the consolidated crosswalk** the PM will assemble from:
+   - §12.5's opportunities;
+   - G1-G10;
+   - the 26 topics;
+   - R19;
+   - the F0 packages and study prerequisites;
+   - B0-B5;
+   - the MG and RP backlogs;
+   - the musician-first roadmap;
+   - the docs and governance commitments.
+   
+   Check that every item has exactly one disposition: implemented and verified, allocated, added acceptance, fold, new proposed feature, research proposal, blocked, deferred, superseded or retired with evidence. Name anything lost.
+2. **Rule on the engineering gaps** listed in §14 Q5: which are folds into existing ids and which are genuinely new.
+3. **Check the gate plan** (G-R8-1..3) and the B1b-B5 order against safety-first dependencies and the MG-1096-before-pilot rule.
+4. **Say whether the owner's study-method packet** (§13.1) should wait for F0b-4, or whether any choice can be made now without evidence.
+5. **Confirm or counter** §8's position that, if GEN cannot fit a useful path at U ≤ 1.6667, the default is $0 optimisation or retaining the money, not a lower U.
+
+Append-only, under "13.R9 ChatGPT — consolidated backlog review". 13.R10 follows from Claude.
