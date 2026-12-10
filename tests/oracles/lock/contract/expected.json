@@ -636,7 +636,17 @@
     "E_max": 16,
     "acceptable": false,
     "round_trip_ok": false,
-    "flag_count": 1
+    "flag_count": 1,
+    "flags": [
+     {
+      "name": "ppq_not_integral",
+      "track": "Piano",
+      "index": 1,
+      "tick": 2305,
+      "division": 384,
+      "reason": null
+     }
+    ]
    },
    "planted": {
     "field": "flag_count",
@@ -691,7 +701,17 @@
     "E_max": 16,
     "acceptable": false,
     "round_trip_ok": false,
-    "flag_count": 1
+    "flag_count": 1,
+    "flags": [
+     {
+      "name": "ppq_not_integral",
+      "track": "Piano",
+      "index": 1,
+      "tick": 5761,
+      "division": 960,
+      "reason": null
+     }
+    ]
    },
    "planted": {
     "field": "E",
@@ -984,7 +1004,17 @@
     "E_max": 16,
     "acceptable": false,
     "round_trip_ok": true,
-    "flag_count": 0
+    "flag_count": 0,
+    "flags": [
+     {
+      "name": "locked_program_changed",
+      "track": "Piano",
+      "index": 1,
+      "tick": -1,
+      "division": -1,
+      "reason": null
+     }
+    ]
    },
    "planted": {
     "field": "D_lock",

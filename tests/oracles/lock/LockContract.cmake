@@ -161,7 +161,7 @@ function(run_case idx plant planted)
     else()
         set(ok FALSE PARENT_SCOPE)
     endif()
-    set(text "${tag}${cout}" PARENT_SCOPE)
+    set(text "${tag}\n${cout}" PARENT_SCOPE)
 endfunction()
 
 # (4) Cases and (5) planted values.

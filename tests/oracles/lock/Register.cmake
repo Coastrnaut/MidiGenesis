@@ -16,4 +16,5 @@ add_test(NAME oracle.lock_contract COMMAND ${CMAKE_COMMAND}
     "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}/oracles" "-DWORK=${CMAKE_BINARY_DIR}/oracles/lock"
     -P "${MG_LOCK_ORACLE_DIR}/LockContract.cmake")
 set_tests_properties(oracle.lock_contract PROPERTIES TIMEOUT 300
-    PASS_REGULAR_EXPRESSION "oracle lock contract: 21/21 S-6 groups, G22 1/1, 29/29 planted values rejected, 5/5 mutations caught; product: not run \\(MG-1045\\)")
+    # The regex has no ";" (a CMake list separator would split it into two alternatives); "." stands for it.
+    PASS_REGULAR_EXPRESSION "oracle lock contract: 21/21 S-6 groups, G22 1/1, 29/29 planted values rejected, 5/5 mutations caught. product: not run \\(MG-1045\\)")

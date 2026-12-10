@@ -597,7 +597,8 @@ std::string score(const ScoreArgs& a) {
         for (std::size_t i = 0; i < scopeNotes.size(); ++i)
             t << (i ? ",\n   " : "\n   ") << "{\"tick\": " << scopeNotes[i].onset - c.scope.start
               << ", \"dur\": " << scopeNotes[i].duration << ", \"pitch\": " << scopeNotes[i].pitch << "}";
-        t << "\n  ]}\n ]\n}\n";
+        // No declared key, chords or phrase ends: the key estimate reads the notes only (S-6 G21c).
+        t << "\n  ]}\n ],\n \"key\": null,\n \"chords\": [],\n \"phrase_ends\": []\n}\n";
         std::ofstream f(a.theoryNotes, std::ios::binary | std::ios::trunc);
         if (!f || !(f << t.str())) throw IoError(a.theoryNotes + ": cannot write");
     }
