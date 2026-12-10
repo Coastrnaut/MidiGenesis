@@ -20,6 +20,10 @@
 #include "midigenesis/core/project.h"
 #include "midigenesis/midi/smf.h"
 
+namespace mg::platform::detail {
+unsigned long currentProcessId();  // the platform seam of MG-1025 (platform_windows.cpp / platform_posix.cpp)
+}
+
 namespace mg::exporter {
 
 namespace fs = std::filesystem;
@@ -688,13 +692,13 @@ std::vector<std::uint8_t> trackFile(const Composition& c, std::size_t ti) {
     return midi::writeSmf(f);
 }
 
-// MG-1041 (FR-001): a token no other export call shares (steady clock and a process-wide counter, the rule of the
-// production MIDI export), so a helper folder never collides with a user folder or another call's folder.
+// MG-1041 (FR-001, Clarifications answer 3): a token no other export call shares (process id, steady clock and a
+// process-wide counter), so a helper folder never collides with a user folder or another call's folder.
 std::string helperToken() {
     static std::atomic<unsigned long long> counter{0};
-    char token[48];
-    std::snprintf(token, sizeof token, "%llx-%llx", static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()),
-                  counter.fetch_add(1) + 1);
+    char token[64];
+    std::snprintf(token, sizeof token, "%llx-%llx-%llx", static_cast<unsigned long long>(platform::detail::currentProcessId()),
+                  static_cast<unsigned long long>(std::chrono::steady_clock::now().time_since_epoch().count()), counter.fetch_add(1) + 1);
     return token;
 }
 
@@ -748,7 +752,8 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
         return okStatus();
     };
     auto writeText = [&](const std::string& rel, const std::string& text) { return writeBytes(rel, std::vector<std::uint8_t>(text.begin(), text.end())); };
-#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return _st.error(); } } while (0)
+// MG-1041 (FR-008): a failed file write is bundle.io (the cause stays in the message); this call's staging is removed.
+#define MG_TRY(expr) do { auto _st = (expr); if (!_st) { cleanup(); return R::fail("bundle.io", "[" + _st.error().code + "] " + _st.error().message); } } while (0)
     midi::SmfExportReport midiReport;
     MG_TRY(writeBytes("full_composition.mid", midi::writeSmf(midi::compositionToSmf(c, midi::SmfExportVersion::V3, &midiReport))));
     Json chords = Json::array();
@@ -853,7 +858,7 @@ Result<BundleResult> exportBundle(const Composition& c, const gen::ComposeReques
     std::string manText = manifest.dump(1) + "\n";
     {
         auto st = midi::writeFileAtomic(pathToUtf8(staging / "manifest.json"), std::vector<std::uint8_t>(manText.begin(), manText.end()));
-        if (!st) { cleanup(); return st.error(); }
+        if (!st) { cleanup(); return R::fail("bundle.io", "[" + st.error().code + "] " + st.error().message); }
     }
 #undef MG_TRY
     // MG-1041 (FR-002, FR-003): the target is checked again (it may have appeared meanwhile); the previous bundle moves

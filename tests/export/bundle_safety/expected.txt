@@ -2,6 +2,7 @@ collision_no_replace bundle.exists old_unchanged
 collision_replace ok new_bundle no_helpers
 user_folders ok song.partial_untouched song.previous_untouched no_helpers
 fail_after_swap bundle.swap old_restored no_helpers
+write_failure bundle.io old_unchanged no_helpers
 target_file bundle.exists file_unchanged
 name_reserved ok _CON
 name_reserved_ext ok _aux.txt

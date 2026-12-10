@@ -185,6 +185,18 @@ MG_TEST_MAIN_ARGS(bundle_safety_check, int argc, char** argv) {
             auto r = exporter::exportBundle(b, nullptr, pathToUtf8(p), "song", bo);
             got.push_back("fail_after_swap " + code(r) + (hashTree(p / "song") == before ? " old_restored" : " old_lost") + (noHelpers(p) ? " no_helpers" : " helpers_left"));
         }
+        // FR-008: a write that fails while staging is bundle.io; only this call's staging is removed, the old bundle stays
+        {
+            const fs::path p = root / "write";
+            fs::create_directories(p);
+            if (!exporter::exportBundle(a, nullptr, pathToUtf8(p), "song", quick())) throw std::runtime_error("write: first export failed");
+            const auto before = hashTree(p / "song");
+            auto bo = quick();
+            bo.replace = true;
+            bo.failAfterFile = "chord_progression.json";
+            auto r = exporter::exportBundle(b, nullptr, pathToUtf8(p), "song", bo);
+            got.push_back("write_failure " + code(r) + (hashTree(p / "song") == before ? " old_unchanged" : " old_changed") + (noHelpers(p) ? " no_helpers" : " helpers_left"));
+        }
         // US1: a file with the bundle's name is never replaced, even with replace
         {
             const fs::path p = root / "file";
