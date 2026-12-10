@@ -58,6 +58,16 @@ std::string toTextNewlines(std::string_view lf) {
     }
 }
 
+const char* runKindName(RunKind kind) {
+    switch (kind) {
+        case RunKind::Exited: return "exited";
+        case RunKind::Timeout: return "timeout";
+        case RunKind::StartFailed: return "start_failed";
+        case RunKind::OutputCap: return "output_cap";
+    }
+    return "start_failed";
+}
+
 CommandResult runCommand(const std::string& program, const std::vector<std::string>& args,
                          const CommandOptions& options) {
     CommandResult res;

@@ -1334,6 +1334,21 @@ add_test(NAME core.util_paths COMMAND mg_core_tests util_file_io_check paths "${
 set_tests_properties(core.util_save_atomic_faults core.util_save_atomic_kill core.util_save_atomic_race
                      core.util_read_limited core.util_paths PROPERTIES PASS_REGULAR_EXPRESSION "file_io_check: OK")
 set_tests_properties(core.util_save_atomic_kill PROPERTIES RUN_SERIAL TRUE TIMEOUT 120)
+# MG-1027 (Round 8 F08-5, AC04): the bounded child run of the platform seam (mg::platform::runBounded) and its JSON
+# form, against a separate test child (standard library only, no product code) so the modes are the same everywhere.
+add_executable(mg_test_bounded_child "${CMAKE_CURRENT_LIST_DIR}/util/bounded_child.cpp")
+mg_apply_flags(mg_test_bounded_child)
+mg_test_program(mg_core_tests util_bounded_run_check "${CMAKE_CURRENT_LIST_DIR}/util/bounded_run_check.cpp")
+target_link_libraries(util_bounded_run_check PRIVATE mg_core)
+mg_apply_flags(util_bounded_run_check)
+set(MG_UTIL_BOUNDED_WORK "${CMAKE_CURRENT_BINARY_DIR}/util_bounded")
+foreach(_case exit timeout json cap start_failed args)
+    add_test(NAME core.util_run_bounded_${_case}
+             COMMAND mg_core_tests util_bounded_run_check ${_case} $<TARGET_FILE:mg_test_bounded_child>
+                     "${MG_UTIL_BOUNDED_WORK}/${_case}")
+    set_tests_properties(core.util_run_bounded_${_case} PROPERTIES PASS_REGULAR_EXPRESSION "bounded_run_check: OK"
+                         TIMEOUT 300)
+endforeach()
 # MG-1101: one final request without tools at the tool-loop limit (option off by default), scripted mocks only (Qt-free).
 mg_test_program(mg_core_tests final_turn_check core_standalone/final_turn_check.cpp)
 target_link_libraries(final_turn_check PRIVATE mg_core)
