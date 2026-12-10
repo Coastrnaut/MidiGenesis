@@ -794,3 +794,10 @@ tested F2 secondary; that family is the acceptable-as-is rate, the full preserva
 triggers give "H2 alone", H2 is tested alone at two-sided alpha 0.025 (sealed rule, section 5). Earlier text in
 sections 3, 7 and 10 that names H1 + H2 as primary or O01 as open is kept as written and is superseded by this entry.
 The protocol is rev14-new-study-protocol-draft.md rev 2026-12-09c.
+
+## Repeat-run guard: owner decision (2026-12-09)
+
+Owner answer relayed verbatim by the PM: "Keep as is (Recommended)". The 8 pilot repeat runs (T3 retest) stay as
+sealed, with no guard; no amendment. The residual risk is a retest cell above about 0.91 USD at m = 0.49
+(t1-grid-redteam.md finding 7). Amendments 003 (d85fcbb1f) and 004 (1bda1bbfc) are the only additions to the sealed
+rule since amendment 002.
