@@ -267,3 +267,20 @@ Runs use `--share research --cap S0+R0` (never above 499.00), the room and time 
 line in a quiet window and no fullsong dry-run. The per-block dry run confirms `--effort low|high` on the frozen
 binary first. Hand-over order with the engineering MIDI batches: recorded below by the lead's agreement before the
 first call. All supplement results are exploratory.
+
+### Supplement hand-over order (agreed with the lead, 2026-12-09 evening, before any supplement call)
+
+One paid stream per machine (process lock). Order after stage 2 closes (C2 and the variance block included):
+R-1, M0, R-2, M1, R-3, M2, R-4, M3, R-5, M4, R-6, M5 (R-k = research rank k of the protocol at 943095e2f; M-k =
+the lead's owner-approved MIDI batches). Whichever side finishes first gives the rest of the window to the other.
+Hand-over: each side writes a "lock free" line with the time in its room log when a block ends; the other side
+starts only after reading it and seeing in spend-total no reserved amount for the finished line. S0 is read from
+spend-total right after stage 2 closes, R0 = min(370, 499.00 - S0), and the ranks that fit are logged before R-1.
+The lead runs the research lines exactly as in the protocol's section 5 table (`--share research --cap S0+R0`,
+model claude-opus-5-5, checkpoints, keep-copy, outputs per block), with the stage 2 guards (provenance; replay
+refused 0; uncertain and dispatched-without-result 0; rc 3 a failed brief only under the 1386e257b rule; any other
+rc stops). Research checks the exact command lines before R-1 and each block's evidence after it. The 35 non-quiet
+offline entries start with R-1, and each operator line names the running line. The five quiet entries run in one
+hand-over gap with no paid line in flight, after research reports "research quiet". Stops: no new research bench
+line after Sat Dec 12 22:00 EST and no new aisong brief after 22:30 EST; blocks that do not fit are cut from the
+bottom.
