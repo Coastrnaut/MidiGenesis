@@ -213,7 +213,7 @@ from the novelty matrix (GitHub API and paper reads, 2026-12-03) and were not re
 | IteraSong | Tool calls (MCP edit primitives) | Primitives plus a rule-based generator | Not described | Target and argument checks before each mutation | Transactional revisions and rollback; no locks or stale check | Functional task success; no perceptual evaluation | No code link found |
 | WeaveMuse, MusicAgent | Tool calls | Trained neural tools | Not reported | Constraint schemas and structured decoding (WeaveMuse); none described (MusicAgent) | None | None reported | Released |
 | DAWZY | Scripts and tool calls | Scripts, tools, a trained beat model | Not reported | State refreshed before each mutation | Atomic scripts and undo; no locks | Task success; mean opinion score (MOS) from 21 participants | Anonymous code link |
-| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches); false refusals measured | Released |
+| SeraEdit (R1 manuscript) | Edits (JSON patches) | The LLM, applied deterministically | Rule path repeats; LLM path not replayed | Patch validation; a stale source refused by fingerprint; protected scopes rolled back | Per-patch scopes, rollback and undo by revision; no persistent locks found | Constructed errors (180 invalid patches, not checked against full text); false refusals measured | Released |
 
 ---
 
@@ -600,7 +600,7 @@ humanisation (three Gaussian draws and a sine phrase arc per non-drum note) and 
 not fix these functions and which can differ between math-library versions (Monniaux 2008; Glatard et al. 2015), so byte identity is
 expected only for the same binary and runtime library. Missing dependencies and environment drift are measured leading causes of
 failed re-execution elsewhere (Trisovic et al. 2022; Pimentel et al. 2021), and hosted LLMs vary across runs even at
-temperature 0 (Atil et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded but not shown to be reproducible: on
+temperature 0 (Atıl et al. 2025; Ouyang et al. 2025), so LLM outputs are recorded but not shown to be reproducible: on
 the hosted API path identical temperature-0 requests often return different outputs (22.1% exact repeats against 95.6%
 for local models in one preprint, read as abstract only; Rover et al. 2026), and whether the local Qwen path repeats under fixed hardware,
 software and settings is untested here (self-hosted serving can be made deterministic, as in LLM-42 (Gond et al.
@@ -714,7 +714,7 @@ composite from a random ranking. The composite agreed only moderately with 200 r
 (median Kendall τ 0.42), less than two random weightings agree (0.56). The objectives were nearly unrelated (median
 |ρ| ≤ 0.22) and a median 8 of 10 candidates were non-dominated, which is what chance predicts: with 10 candidates and
 five independent continuous objectives, 8.13 are non-dominated in expectation. Non-dominated selection returns a set of trade-off
-alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimaraes 2011),
+alternatives where a weighted sum returns one point per weighting (Akhter et al. 2026; Freitas and Guimarães 2011),
 which matters only when objectives conflict and the pool populates the front; X7 met neither condition. X7 shows
 nothing about better music.
 
@@ -893,7 +893,7 @@ in that study's own analysis; read here as exploratory),
 **against its preregistered hypothesis**, and its critique fitness includes two metrics later found gameable. The
 earlier metric study recorded **11 failures** over 36 synthetic pieces, among them an energy-arc objective unknown on
 every piece and two metrics gameable under weak mutation; under strong optimisation a proxy can rise while the target
-falls (Gao, Schulman and Hilton 2023; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics
+falls (Gao, Schulman and Hilton 2023a; Jaques et al. 2017), and the product's evolutionary search iterates selection on such metrics
 (technical report Section 6.9).
 
 ### 5.11 Exploratory provider observations: a catalogue of failure modes
@@ -905,9 +905,9 @@ pin); output cut off by reasoning in the local model; tool use that varied with 
 diagnosis tool that misled on 2 of 4 songs. Tool observations can ground a model in computed facts (Yao et al. 2023;
 Gou et al. 2024), but this was shown for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters, not note inspection. Tool access
 by itself is not enough: in one preprint on long delegated document edits (52 domains, music notation among them),
-four models given generic file and Python tools damaged documents more than without tools (Laban et al. 2026), and
+agentic use of generic file and Python tools did not improve results (Laban et al. 2026, abstract), and
 in one music-analysis preprint models followed a tool's stated conclusion even when it was wrong and failed more often
-as the reasoning left to them grew (Rajesh et al. 2026). None of this tests
+as the reasoning left to them grew (Rajesh et al. 2026; not checked against full text). None of this tests
 whether tools help.
 
 ### 5.12 Claims-versus-code audit
@@ -1174,8 +1174,8 @@ plans per arm (Section 5.8, measure 6). Energy-ramp ends and cadence goals were 
 (Section 9, item 9).
 
 **Tools (C05).** *Literature:* tool observations can ground a model in computed facts in search and arithmetic
-settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint models given generic tools damaged documents more than
-without them (Laban et al. 2026). *Product test:* role tools only read, analyse or propose, and tool changes are staged
+settings (Yao et al. 2023; Gou et al. 2024), yet in one preprint agentic use of generic tools did not improve
+delegated document edits (Laban et al. 2026, abstract). *Product test:* role tools only read, analyse or propose, and tool changes are staged
 as proposals (Section 3.5). *Observed:* in exploratory runs, tool use varied with settings from 0 to 520 calls, and a
 diagnosis tool misled on 2 of 4 songs (Section 5.11). In X8, all 28 Qwen-tools plans and 6 of the 14 Claude-tools
 plans accepted without repair had made tool calls (a count from the lost raw record; Section 5.8). *Untested
@@ -1195,7 +1195,7 @@ this report (the registered RC1 entry E29 is held in Section 6), and false refus
 (Section 5.4; Section 8.2, item 5).
 
 **Metrics (C13).** *Literature:* symbolic metrics capture selected constructs only (Yang and Lerch 2020; Lerch et al.
-2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023).
+2025), and under strong optimisation a proxy can rise while its target falls (Gao, Schulman and Hilton 2023a).
 *Observed:* in X6, five of five testable pitch metrics moved as predicted, our plan misassigned two, and accent
 alignment failed velocity invariance (Section 5.6); the earlier metric study recorded 11 failures over 36 synthetic
 pieces (Section 5.10). *Exploratory association:* in X7, a mean 0.68 of non-dominated candidates lay outside the
@@ -1225,9 +1225,9 @@ For each step, the opening sentences give an alternative reading of the evidence
 gives the result that would falsify the step's claim. No completed run in this report has tested any of them; registered RC1 entries that bear on them are held in Section 6.
 
 **Plan (C01).** The X8 key and tempo counts are consistent with copying an instruction into plan metadata, and so say
-nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, best-of-8 verifier
-reranking raised a general 4B LLM writing ABC from 0.160 to 0.393 on a constraint score, with no plan layer (Liu and
-Tang 2026). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
+nothing about a benefit of the plan layer (Section 5.8). Direct writing with checks can also gain: in one preprint, a general 4B LLM with
+no plan layer scored 0.160 on mixed constraints, and best-of-8 verifier reranking of its ABC output raised this to 0.393
+(Liu and Tang 2026; the 0.160 baseline is in the abstract; reranking, ABC and 0.393: full text not checked). The claim would be falsified by a matched comparison on the same briefs, models and call budget in which
 direct writing with the same checks (rerank or repair) reaches the plan route's constraint satisfaction, or in which
 the plan route scores lower.
 
@@ -1237,7 +1237,7 @@ same generator receives the same form information either as an explicit upper la
 perceptually validated structure measure or in a powered listening test.
 
 **Tools (C05).** Models can adopt a tool's wrong output: in one music-analysis preprint, models followed a tool's
-stated conclusion even when it was wrong (Rajesh et al. 2026). The range of 0 to 520 tool calls is consistent with
+stated conclusion even when it was wrong (Rajesh et al. 2026; not checked against full text). The range of 0 to 520 tool calls is consistent with
 settings rather than task need driving tool use (Section 5.11). The claim would be falsified if blindly labelled
 analyzer-grounded critiques held as many or more wrong statements about the score (key, chord or bar facts) as the
 same model's critiques without tools.
@@ -1771,18 +1771,18 @@ called Claude through the product's provider path (Section 6).
 ## References
 
 **Preprint** marks works read only as a preprint (a preprint server or a non-archival workshop version). Provenance notes on how each entry was
-identified and read are in technical report Section 12.2. Two works in the evidence record are recorded as contrary entries for claim C04-R1 but are not cited in the text, so they have no entry below: Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, arXiv:2601.12307), both preprints.
+identified and read are in technical report Section 12.2. The list also serves the technical report, which cites some works not cited here. Two works in the evidence record are recorded as contrary entries for claim C04-R1 but are not cited in the text, so they have no entry below: Tran and Kiela (2026, arXiv:2604.02460) and Xu et al. (2026, arXiv:2601.12307), both preprints.
 
-- Sophia Abraham and Ben Bucknall (2026). Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap. AAAI/ACM Conference on AI, Ethics, and Society (AIES 2026). doi:10.1609/aies.v9i1.43123; arXiv:2608.11803.
+- Sophia Abraham and Ben Bucknall (2026). Silent Updates: Measuring and Closing the Post-Deployment Disclosure Gap. AAAI/ACM Conference on AI, Ethics, and Society (AIES 2026) 9(1):72-83. doi:10.1609/aies.v9i1.43123; arXiv:2608.11803.
 - Rishabh Agarwal, Max Schwarzer, Pablo Samuel Castro, Aaron Courville and Marc G. Bellemare (2021). Deep Reinforcement Learning at the Edge of the Statistical Precipice. NeurIPS 2021. arXiv:2108.13264.
 - Kat R. Agres, Adyasha Dash and Phoebe Chua (2023). AffectMachine-Classical: a novel system for generating affective classical music. Frontiers in Psychology 14:1158172. doi:10.3389/fpsyg.2023.1158172.
 - Junaid Akhter, Paul David Fährmann, Konstantin Sonntag, Sebastian Peitz and Daniel Schwietert (2026). Common Pitfalls to Avoid While Using Multiobjective Optimization in Machine Learning. SIAM Review 68(3):656-683. doi:10.1137/24m1658875; arXiv:2405.01480.
-- Allmendinger, Jaszkiewicz, Liefooghe and Tammer (2022). What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization. Computers & Operations Research 145, 105857. arXiv:2106.03275.
+- Richard Allmendinger, Andrzej Jaszkiewicz, Arnaud Liefooghe and Christiane Tammer (2022). What if we increase the number of objectives? Theoretical and empirical implications for many-objective combinatorial optimization. Computers & Operations Research 145, 105857. doi:10.1016/j.cor.2022.105857; arXiv:2106.03275.
 - Torsten Anders (2007). Composing Music by Composing Rules: Design and Usage of a Generic Music Constraint System. PhD thesis (Music Technology), School of Music & Sonic Arts, Queen's University Belfast. https://strasheela.sourceforge.net/documents/TorstenAnders-PhDThesis.pdf.
-- Berk Atil, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. In Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148. doi:10.18653/v1/2025.eval4nlp-1.12; arXiv:2408.04667.
+- Berk Atıl, Sarp Aykent, Alexa Chittams, Lisheng Fu, Rebecca J. Passonneau, Evan Radcliffe, et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. In Proceedings of the 5th Workshop on Evaluation and Comparison of NLP Systems (Eval4NLP 2025), pp. 135-148. doi:10.18653/v1/2025.eval4nlp-1.12; arXiv:2408.04667.
 - Hal Berenson, Phil Bernstein, Jim Gray, Jim Melton, Elizabeth O'Neil and Patrick O'Neil (1995). A critique of ANSI SQL isolation levels. Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data, pp. 1-10. doi:10.1145/223784.223785; arXiv:cs/0701157.
 - Philip A. Bernstein, Vassos Hadzilacos and Nathan Goodman (1987). Concurrency Control and Recovery in Database Systems (Chapter 6, Centralized Recovery). Addison-Wesley, Reading MA (book; author-hosted free copy at Microsoft Research). https://www.microsoft.com/en-us/research/people/philbe/book/.
-- Bhandari et al. (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
+- Keshav Bhandari, Sungkyun Chang, Abhinaba Roy, Francesca Ronchini, Emmanouil Benetos, Dorien Herremans and Simon Colton (2026). Text2Score: Generating Sheet Music From Textual Prompts. arXiv preprint. arXiv:2605.13431v2. **Preprint.**
 - Stella Biderman, Hailey Schoelkopf, Lintang Sutawika, Leo Gao, Jonathan Tow, Baber Abbasi, et al. (2024). Lessons from the Trenches on Reproducible Evaluation of Language Models. arXiv preprint (v3, 31 May 2026, read). arXiv:2405.14782. **Preprint.**
 - Andrew D. Birrell and Bruce Jay Nelson (1984). Implementing remote procedure calls. ACM Transactions on Computer Systems 2(1):39-59. doi:10.1145/2080.357392.
 - Carlos E. Cancino-Chacón, Maarten Grachten, Werner Goebl and Gerhard Widmer (2018). Computational Models of Expressive Music Performance: A Comprehensive and Critical Review. Frontiers in Digital Humanities 5:25. doi:10.3389/fdigh.2018.00025.
@@ -1798,58 +1798,59 @@ identified and read are in technical report Section 12.2. Two works in the evide
 - Zhengyang Ding (2026). Executable but Wrong: Verifier-Grounded Contracts and Counterexamples for LLM-Generated Music Programs (StruSpec). engrXiv preprint, August 2026, not peer reviewed. doi:10.31224/7995. **Preprint.**
 - Yihong Dong, Xue Jiang, Zhi Jin and Ge Li (2024). Self-collaboration Code Generation via ChatGPT. ACM Transactions on Software Engineering and Methodology 33(7), pp. 1-38. doi:10.1145/3672459; arXiv:2304.07590.
 - Yilun Du, Shuang Li, Antonio Torralba, Joshua B. Tenenbaum and Igor Mordatch (2024). Improving Factuality and Reasoning in Language Models through Multiagent Debate. ICML 2024. arXiv:2305.14325.
-- Elkins et al. (2025). DAWZY: A New Addition to AI powered "Human in the Loop" Music Co-creation. NeurIPS 2025 AI for Music workshop. arXiv:2512.03289v1. **Preprint.**
+- Aaron C. Elkins, Sanchit Singh, Adrian Kieback, Sawyer Blankenship, Uyiosa Philip Amadasun and Aman Chadha (2025). DAWZY: A New Addition to AI powered "Human in the Loop" Music Co-creation. NeurIPS 2025 AI for Music workshop. arXiv:2512.03289v1. **Preprint.**
 - André Ricardo Ducca Fernandes, Jean-Pierre Briot, Simone Diniz Junqueira Barbosa and Hélio Côrtes Vieira Lopes (2026). From One-Shot Generation to Incremental Music Composition: Adapting a General-Purpose Instruction LLM for Persistent Symbolic Editing. arXiv preprint. doi:10.48550/arxiv.2609.34994; arXiv:2609.34994. **Preprint.**
 - Jose David Fernández and Francisco Vico (2013). AI Methods in Algorithmic Composition: A Comprehensive Survey. Journal of Artificial Intelligence Research 48:513-582. doi:10.1613/jair.3908; arXiv:1402.0585.
 - Francesco Foscarin, Florent Jacquemard and Raphael Fournier-S'niehotta (2019). A diff procedure for music score files. 6th International Conference on Digital Libraries for Musicology (DLfM 2019), pp. 58-64. doi:10.1145/3358664.3358671.
-- A. R. R. Freitas and F. G. Guimaraes (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.
-- Leo Gao, John Schulman and Jacob Hilton (2023). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.
-- Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158. Read as the author's R1 manuscript and code in the Zenodo deposit doi:10.5281/zenodo.23117392.
-- Luyu Gao, Aman Madaan, Shuyan Zhou, Uri Alon, Pengfei Liu, Yiming Yang, et al. (2023). PAL: Program-aided Language Models. ICML 2023 (PMLR 202). doi:10.48550/arxiv.2211.10435.
+- A. R. R. Freitas and F. G. Guimarães (2011). Melody Harmonization in Evolutionary Music Using Multiobjective Genetic Algorithms. Proceedings of the Sound and Music Computing Conference (SMC 2011). doi:10.5281/zenodo.849964.
+- Leo Gao, John Schulman and Jacob Hilton (2023a). Scaling Laws for Reward Model Overoptimization. ICML 2023. arXiv:2210.10760.
+- Luyu Gao, Aman Madaan, Shuyan Zhou, Uri Alon, Pengfei Liu, Yiming Yang, et al. (2023b). PAL: Program-aided Language Models. ICML 2023 (PMLR 202). doi:10.48550/arxiv.2211.10435; arXiv:2211.10435.
+- Yuan Gao (2026). SeraEdit: Scoped and validated language-guided MusicXML editing. SoftwareX 36, 103158. doi:10.1016/j.softx.2026.103158. Read as the author's R1 manuscript and code in the Zenodo deposit doi:10.5281/zenodo.23117392.
 - Saibo Geng, Martin Josifoski, Maxime Peyrard and Robert West (2023). Grammar-Constrained Decoding for Structured NLP Tasks without Finetuning. EMNLP 2023. doi:10.48550/arxiv.2305.13971; arXiv:2305.13971.
-- Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019). Learning to Groove with Inverse Sequence Transformations. Proceedings of the 36th International Conference on Machine Learning (ICML), PMLR 97. arXiv:1905.06118.
+- Jon Gillick, Adam Roberts, Jesse Engel, Douglas Eck and David Bamman (2019). Learning to Groove with Inverse Sequence Transformations. Proceedings of the 36th International Conference on Machine Learning (ICML), PMLR 97:2269-2279. arXiv:1905.06118.
 - Tristan Glatard et al. (2015). Reproducibility of neuroimaging analyses across operating systems. Frontiers in Neuroinformatics 9:12. doi:10.3389/fninf.2015.00012.
 - Raja Gond, Aditya K Kamath, Ramachandran Ramjee and Ashish Panwar (2026). LLM-42: Enabling Determinism in LLM Inference with Verified Speculation. SOSP 2026, pp. 916-931. doi:10.1145/3830418.3843901; arXiv:2601.17768 (v2 read).
 - Zhibin Gou, Zhihong Shao, Yeyun Gong, Yelong Shen, Yujiu Yang, Nan Duan, et al. (2024). CRITIC: Large Language Models Can Self-Correct with Tool-Interactive Critiquing. ICLR 2024. arXiv:2305.11738.
-- J. N. Gray, R. A. Lorie, G. R. Putzolu and I. L. Traiger (1976). Granularity of Locks and Degrees of Consistency in a Shared Data Base. Modelling in Data Base Management Systems (G. M. Nijssen, ed.), North-Holland, pp. 365ff. https://www.cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf.
+- J. N. Gray, R. A. Lorie, G. R. Putzolu and I. L. Traiger (1976). Granularity of Locks and Degrees of Consistency in a Shared Data Base. Modelling in Data Base Management Systems (G. M. Nijssen, ed.), North-Holland, pp. 365-394. https://www.cs.purdue.edu/homes/bb/cs542-20Spr/readings/cc/granularity-locks.pdf.
 - Kai Greshake, Sahar Abdelnabi, Shailesh Mishra, Christoph Endres, Thorsten Holz and Mario Fritz (2023). Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection. Proceedings of the 16th ACM Workshop on Artificial Intelligence and Security (AISec 2023), pp. 79-90. doi:10.1145/3605764.3623985; arXiv:2302.12173.
 - Gaëtan Hadjeres, François Pachet and Frank Nielsen (2017). DeepBach: a Steerable Model for Bach Chorales Generation. Proceedings of the 34th International Conference on Machine Learning (ICML), PMLR 70:1362-1371. arXiv:1612.01010.
 - Theo Haerder and Andreas Reuter (1983). Principles of transaction-oriented database recovery. ACM Computing Surveys 15(4):287-317. doi:10.1145/289.291.
-- Cheng-Zhi Anna Huang, Hendrik Vincent Koops, Ed Newton-Rex, Monica Dinculescu and Carrie J. Cai (2020). AI Song Contest: Human-AI Co-Creation in Songwriting. ISMIR 2020. arXiv:2010.05388.
-- Jan Hajic jr., Jiri Novotny, Pavel Pecina and Jaroslav Pokorny (2016). Further Steps Towards a Standard Testbed for Optical Music Recognition. Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163. doi:10.5281/zenodo.1418160.
+- Jan Hajič jr., Jiri Novotný, Pavel Pecina and Jaroslav Pokorný (2016). Further Steps Towards a Standard Testbed for Optical Music Recognition. Proceedings of the 17th International Society for Music Information Retrieval Conference (ISMIR 2016), New York, pp. 157-163. doi:10.5281/zenodo.1418160.
 - Dorien Herremans, Ching-Hua Chuan and Elaine Chew (2017). A Functional Taxonomy of Music Generation Systems. ACM Computing Surveys 50(5):69:1-69:30. doi:10.1145/3108242; arXiv:1812.04186.
 - Dorien Herremans and Elaine Chew (2019). MorpheuS: Generating Structured Music with Constrained Patterns and Tension. IEEE Transactions on Affective Computing 10(4):510-523. doi:10.1109/TAFFC.2017.2737984; arXiv:1812.04832.
 - Dorien Herremans and Kenneth Sörensen (2013). Composing fifth species counterpoint music with a variable neighborhood search algorithm. Expert Systems with Applications 40(16):6427-6437. doi:10.1016/j.eswa.2013.05.071.
+- Cheng-Zhi Anna Huang, Hendrik Vincent Koops, Ed Newton-Rex, Monica Dinculescu and Carrie J. Cai (2020). AI Song Contest: Human-AI Co-Creation in Songwriting. ISMIR 2020. arXiv:2010.05388.
 - Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu Steven Zheng, Adams Wei Yu, Xinying Song, et al. (2024). Large Language Models Cannot Self-Correct Reasoning Yet. ICLR 2024. arXiv:2310.01798.
 - Paul Hudak (2012). The Haskell School of Music: From Signals to Symphonies. Version 2.4 (author draft, 22 February 2012), Yale University. https://www.cs.yale.edu/homes/hudak/Papers/HSoM.pdf.
 - Youssef Hamdi Zafan Ibrahim, Muhammad Ikram and Mohammed Khalaf Salama (2026). The Illusion of Local Privacy: Confidentiality Boundary Failures in Consumer LLM Serving Systems. arXiv preprint. doi:10.48550/arxiv.2609.18526; arXiv:2609.18526. **Preprint.**
 - Natasha Jaques, Shixiang Gu, Dzmitry Bahdanau, Jose Miguel Hernandez-Lobato, Richard E. Turner and Douglas Eck (2017). Sequence Tutor: Conservative Fine-Tuning of Sequence Generation Models with KL-control. ICML 2017, PMLR 70. arXiv:1611.02796.
 - Subbarao Kambhampati, Karthik Valmeekam, Lin Guan, Mudit Verma, Kaya Stechly, et al. (2024). Position: LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks. ICML 2024 position track (PMLR 235). doi:10.48550/arXiv.2402.01817; arXiv:2402.01817.
 - Sayash Kapoor, Benedikt Stroebl, Zachary S. Siegel, Nitya Nadgir and Arvind Narayanan (2025). AI Agents That Matter. Transactions on Machine Learning Research. arXiv:2407.01502.
-- Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.**
+- Emmanouil Karystinaios (2025). WeaveMuse: An Open Agentic System for Multimodal Music Understanding and Generation. ISMIR 2025 / LLM4MA. arXiv:2509.11183v1. **Preprint.**
 - Robert M. Keller and David R. Morrison (2007). A Grammatical Approach to Automatic Improvisation. Proceedings of the 4th Sound and Music Computing Conference (SMC'07), Lefkada, Greece, pp. 330-337. doi:10.5281/zenodo.849479.
 - Raffi Khatchadourian and Rolando Franco (2025). LLM Output Drift: Cross-Provider Validation & Mitigation for Financial Workflows. arXiv preprint (AI4F at ACM ICAIF 2025 per the arXiv comment; abstract read). arXiv:2511.07585. **Preprint.**
 - Arpandeep Khatua, Hao Zhu, Peter Tran, Arya Prabhudesai, Frederic Sadrieh, et al. (2026). CooperBench: Why Coding Agents Cannot be Your Teammates Yet. arXiv preprint. arXiv:2601.13295. **Preprint.**
-- Kim, Gandhi, Chung, Neubig and Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.**
+- Yewon Kim, Apurva Gandhi, David Chung, Graham Neubig and Chris Donahue (2026). Decomposer: Learning to Decompile Symbolic Music to Programs. arXiv preprint. arXiv:2607.01849v1. **Preprint.**
 - Martin Kleppmann, Adam Wiggins, Peter van Hardenberg and Mark McGranaghan (2019). Local-first software: you own your data, in spite of the cloud. Proceedings of the 2019 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software (Onward! 2019), pp. 154-178. doi:10.1145/3359591.3359737.
 - H. T. Kung and John T. Robinson (1981). On optimistic methods for concurrency control. ACM Transactions on Database Systems 6(2):213-226. doi:10.1145/319566.319567.
 - Philippe Laban, Tobias Schnabel and Jennifer Neville (2026). LLMs Corrupt Your Documents When You Delegate. arXiv preprint. arXiv:2604.15597. **Preprint.**
 - Alexander Lerch, Claire Arthur, Nick Bryan-Kinns, Corey Ford, Qianyi Sun and Ashvala Vinay (2025). Survey on the Evaluation of Generative Models in Music. ACM Computing Surveys 58(4):1-36. doi:10.1145/3769106; arXiv:2506.05104.
 - Percy Liang, Rishi Bommasani, Tony Lee, Dimitris Tsipras, Dilara Soylu, Michihiro Yasunaga, et al. (2023). Holistic Evaluation of Language Models. Transactions on Machine Learning Research (08/2023). arXiv:2211.09110.
-- Liang et al. (2024). ByteComposer: a Human-like Melody Composition Method based on Language Model Agent. arXiv preprint. arXiv:2402.17785v2. **Preprint.**
+- Xia Liang, Xingjian Du, Jiaju Lin, Pei Zou, Yuan Wan and Bilei Zhu (2024). ByteComposer: a Human-like Melody Composition Method based on Language Model Agent. arXiv preprint. arXiv:2402.17785v2. **Preprint.**
 - Callie C. Liao, Duoduo Liao and Ellie L. Zhang (2026). MusiChat: Vibe Composing for Music Creation. arXiv preprint. arXiv:2607.24873. **Preprint.**
 - Haoyue Liu and Xiaoying Tang (2026). Do Language Models Need Music Supervision? Verifiable Rewards for Multi-Constraint Symbolic Music Generation (MusicConstraintBench). arXiv preprint. doi:10.48550/arxiv.2609.23665; arXiv:2609.23665. **Preprint.**
-- Ryan Louie, Andy Coenen, Cheng Zhi Huang, Michael Terry and Carrie J. Cai (2020). Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models. CHI 2020. doi:10.1145/3313831.3376739.
+- Ryan Louie, Andy Coenen, Cheng Zhi Huang, Michael Terry and Carrie J. Cai (2020). Novice-AI Music Co-Creation via AI-Steering Tools for Deep Generative Models. CHI 2020, pp. 1-13. doi:10.1145/3313831.3376739.
 - Peiling Lu, Xin Xu, Chenfei Kang, Botao Yu, Chengyi Xing, Xu Tan, et al. (2023). MuseCoco: Generating Symbolic Music from Text. arXiv preprint. arXiv:2306.00110v1. **Preprint.**
-- Lu et al. (2026). IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW. arXiv preprint. arXiv:2611.29225v1. **Preprint.**
+- Di Lu, Xinran Zhang, Yan Gao, Yuan Zhang, Xiaoqing Wang, Qingwen Zhou, et al. (2026). IteraSong: LLM-Guided Iterative Symbolic Music Creation in a Web DAW. arXiv preprint. arXiv:2611.29225v1. **Preprint.**
 - Michael Maddox, David Goehring, Aaron J. Elmore, Samuel Madden, Aditya Parameswaran and Amol Deshpande (2016). Decibel: The Relational Dataset Branching System. Proceedings of the VLDB Endowment 9(9):624-635. doi:10.14778/2947618.2947619.
-- Delfina Malandrino, Roberto De Prisco, Mario Ianulardo and Rocco Zaccagnino (2022). An adaptive meta-heuristic for music plagiarism detection based on text similarity and clustering. Data Mining and Knowledge Discovery 36:1301-1334. doi:10.1007/s10618-022-00835-2.
-- Jiri Mayer, Milan Straka, Jan Hajic jr. and Pavel Pecina (2024). Practical End-to-End Optical Music Recognition for Pianoform Music. Document Analysis and Recognition - ICDAR 2024, Lecture Notes in Computer Science, pp. 55-73. doi:10.1007/978-3-031-70552-6_4; arXiv:2403.13763.
-- McClellan and Morreale (2025). It's All About Speed: AI's Impact on Workflow in Music Production. AES International Conference on Machine Learning and AI for Audio, London. Read from arXiv:2605.29931.
+- Delfina Malandrino, Roberto De Prisco, Mario Ianulardo and Rocco Zaccagnino (2022). An adaptive meta-heuristic for music plagiarism detection based on text similarity and clustering. Data Mining and Knowledge Discovery 36(4):1301-1334. doi:10.1007/s10618-022-00835-2.
+- Jiri Mayer, Milan Straka, Jan Hajič jr. and Pavel Pecina (2024). Practical End-to-End Optical Music Recognition for Pianoform Music. Document Analysis and Recognition - ICDAR 2024, Lecture Notes in Computer Science, pp. 55-73. doi:10.1007/978-3-031-70552-6_4; arXiv:2403.13763.
+- Finn McClellan and Fabio Morreale (2025). It's All About Speed: AI's Impact on Workflow in Music Production. AES International Conference on Machine Learning and AI for Audio, London. Read from arXiv:2605.29931.
 - Gabor Melis, Chris Dyer and Phil Blunsom (2018). On the State of the Art of Evaluation in Neural Language Models. 6th International Conference on Learning Representations (ICLR 2018), OpenReview forum ByJHuTgA-. arXiv:1707.05589.
 - David Monniaux (2008). The pitfalls of verifying floating-point computations. ACM Transactions on Programming Languages and Systems 30(3):12. doi:10.1145/1353445.1353446.
 - Kevin Musgrave, Serge Belongie and Ser-Nam Lim (2020). A Metric Learning Reality Check. ECCV 2020, Lecture Notes in Computer Science, pp. 681-699. doi:10.1007/978-3-030-58595-2_41; arXiv:2003.08505.
 - Daiki Naruse, Tomoyuki Takahata, Yusuke Mukuta and Tatsuya Harada (2022). Pop Music Generation with Controllable Phrase Lengths. Proceedings of the 23rd International Society for Music Information Retrieval Conference (ISMIR 2022), Bengaluru, pp.125-131. doi:10.5281/zenodo.7316611.
+- Robert G. Newcombe (1998). Improved confidence intervals for the difference between binomial proportions based on paired data. Statistics in Medicine 17(22):2635-2650. doi:10.1002/(SICI)1097-0258(19981130)17:22<2635::AID-SIM954>3.0.CO;2-C.
 - Tomoki Okuda and Kazuhiro Jo (2023). Investigation of Live Coding Using a Combination of ChatGPT and Fine-Tuned GPT-3. Proceedings of the 4th Conference on AI Music Creativity (AIMC 2023). doi:10.5281/zenodo.8329764 (Zenodo concept DOI; the version read is doi:10.5281/zenodo.8329765).
 - Theo X. Olausson, Jeevana Priya Inala, Chenglong Wang, Jianfeng Gao and Armando Solar-Lezama (2024). Is Self-Repair a Silver Bullet for Code Generation? ICLR 2024. arXiv:2306.09896.
 - Sageev Oore, Ian Simon, Sander Dieleman, Douglas Eck and Karen Simonyan (2020). This time with feeling: learning expressive musical performance. Neural Computing and Applications 32:955-967 (online 2018). doi:10.1007/s00521-018-3758-9; arXiv:1808.03715.
@@ -1859,41 +1860,41 @@ identified and read are in technical report Section 12.2. Two works in the evide
 - Thanumalayan Sankaranarayana Pillai, Vijay Chidambaram, Ramnatthan Alagappan, Samer Al-Kiswany, Andrea C.
   Arpaci-Dusseau and Remzi H. Arpaci-Dusseau (2014). All File Systems Are Not Created Equal: On the Complexity of
   Crafting Crash-Consistent Applications. 11th USENIX Symposium on Operating Systems Design and Implementation (OSDI
-  2014). https://research.cs.wisc.edu/adsl/Publications/alice-osdi14.pdf.
+  2014), pp. 433-448. https://research.cs.wisc.edu/adsl/Publications/alice-osdi14.pdf.
 - Joao Felipe Pimentel, Leonardo Murta, Vanessa Braganholo and Juliana Freire (2021). Understanding and improving the quality and reproducibility of Jupyter notebooks. Empirical Software Engineering 26(4), article 65. doi:10.1007/s10664-021-09961-9.
 - Joelle Pineau, Philippe Vincent-Lamarre, Koustuv Sinha, Vincent Lariviere, Alina Beygelzimer, Florence d'Alche-Buc, et al. (2021). Improving Reproducibility in Machine Learning Research (A Report from the NeurIPS 2019 Reproducibility Program). Journal of Machine Learning Research 22(164):1-20. arXiv:2003.12206.
-- Poćwiardowski, Modrzejewski and Tatara (2025). M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature. IEEE ICME Workshops (ICMEW) 2025, pp. 1-6. doi:10.1109/ICMEW68306.2025.11152218; arXiv:2409.12638v3 (the edition read; the IEEE version is not in the archive).
+- Jakub Poćwiardowski, Mateusz Modrzejewski and Marek Sylwester Tatara (2025). M6(GPT)3: Generating Multitrack Modifiable Multi-Minute MIDI Music from Text using Genetic Algorithms, Probabilistic Methods and GPT Models in any Progression and Time Signature. IEEE ICME Workshops (ICMEW) 2025, pp. 1-6. doi:10.1109/ICMEW68306.2025.11152218; arXiv:2409.12638v3 (the edition read; the IEEE version is not in the archive).
 - Gabriel Poesia, Oleksandr Polozov, Vu Le, Ashish Tiwari, Gustavo Soares, Christopher Meek, et al. (2022). Synchromesh: Reliable code generation from pre-trained language models. ICLR 2022. arXiv:2201.11227.
 - Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, et al. (2024). ChatDev: Communicative Agents for Software Development. Proceedings of the 62nd Annual Meeting of the ACL (Volume 1: Long Papers), pp. 15174-15186. doi:10.18653/v1/2024.acl-long.810; arXiv:2307.07924.
 - Rupali Rajesh, Sethuraman T, Savya Khosla, Srinidhi Sunkara, Aditya Shanmugham, Rohan Maheshwari, et al. (2026). Derivation Depth Exposes Reasoning Failures in Tool-Augmented Music Analysis. arXiv preprint. arXiv:2610.29060. **Preprint.**
 - Inioluwa Deborah Raji, Andrew Smart, Rebecca N. White, Margaret Mitchell, Timnit Gebru, Ben Hutchinson, et al. (2020). Closing the AI accountability gap: defining an end-to-end framework for internal algorithmic auditing. Proceedings of the 2020 Conference on Fairness, Accountability, and Transparency (FAT*), pp. 33-44. doi:10.1145/3351095.3372873; arXiv:2001.00973.
 - Lucas Rover, Hugo Siqueira, Anibal Azevedo, Eduardo Bacalhau and Yara Tadano (2026). Same Prompt, Different Answer: Exposing the Reproducibility Illusion in Large Language Model APIs. Research Square preprint, not peer reviewed (abstract read). doi:10.21203/rs.3.rs-9096283/v1. **Preprint.**
-- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Learned and Expert Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
+- Dimitri von Rütte, Luca Biggio, Yannic Kilcher and Thomas Hofmann (2023). FIGARO: Controllable Music Generation using Expert and Learned Features. ICLR 2023 (International Conference on Learning Representations). arXiv:2201.10936.
 - Seyed Mahmoud Sajjadi Mohammadabadi (2026). PACE: More Agents, More Samples, or More Thinking? Untangling Coordination, Ensembling, and Test-Time Compute in Multi-Agent LLMs. arXiv preprint. arXiv:2611.17610. **Preprint.**
 - Sheeba Samuel and Daniel Mietchen (2024). Computational reproducibility of Jupyter notebooks from biomedical publications. GigaScience 13, giad113. doi:10.1093/gigascience/giad113; arXiv:2308.07333.
 - Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, et al. (2023). Toolformer: Language Models Can Teach Themselves to Use Tools. NeurIPS 2023. arXiv:2302.04761.
-- Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP). doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
-- Yi-Jen Shih, Shih-Lun Wu, Frank Zalkow, Meinard Müller and Yi-Hsuan Yang (2023). Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer. IEEE Transactions on Multimedia. doi:10.1109/tmm.2022.3161851; arXiv:2111.04093.
+- Torsten Scholak, Nathan Schucher and Dzmitry Bahdanau (2021). PICARD: Parsing Incrementally for Constrained Auto-Regressive Decoding from Language Models. Proceedings of the 2021 Conference on Empirical Methods in Natural Language Processing (EMNLP), pp. 9895-9901. doi:10.18653/v1/2021.emnlp-main.779; arXiv:2109.05093.
+- Yi-Jen Shih, Shih-Lun Wu, Frank Zalkow, Meinard Müller and Yi-Hsuan Yang (2023). Theme Transformer: Symbolic Music Generation With Theme-Conditioned Transformer. IEEE Transactions on Multimedia 25:3495-3508. doi:10.1109/tmm.2022.3161851; arXiv:2111.04093.
 - Nolan Smyth, Yorguin-José Mantilla-Ramos, Pascal Jr Tikeng Notsawo, Saskia Helbling, Alberto Tosato, Mohamed Amine Merzouk, et al. (2026). Quantifying Overclaiming Propensity in Frontier LLM Agents. arXiv preprint. doi:10.48550/arxiv.2609.20812; arXiv:2609.20812. **Preprint.**
 - Robin Staab, Mark Vero, Mislav Balunovic and Martin Vechev (2024). Beyond Memorization: Violating Privacy via Inference with Large Language Models. ICLR 2024. arXiv:2310.07298.
 - Kaya Stechly, Karthik Valmeekam and Subbarao Kambhampati (2025). On the Self-Verification Limitations of Large Language Models on Reasoning and Planning Tasks. In Proceedings of the International Conference on Learning Representations (ICLR 2025). arXiv:2402.08115.
-- Sarah Sterman, Molly Jane Nicholas and Eric Paulos (2022). Towards Creative Version Control. Proceedings of the ACM on Human-Computer Interaction (CSCW). doi:10.1145/3555756.
+- Sarah Sterman, Molly Jane Nicholas and Eric Paulos (2022). Towards Creative Version Control. Proceedings of the ACM on Human-Computer Interaction 6(CSCW2):1-25. doi:10.1145/3555756.
 - J. A. C. Sterne, I. R. White, J. B. Carlin, M. Spratt, P. Royston, M. G. Kenward, et al. (2009). Multiple imputation for missing data in epidemiological and clinical research: potential and pitfalls. BMJ 338:b2393. doi:10.1136/bmj.b2393.
 - Zhi Rui Tam, Cheng-Kuang Wu, Yi-Lin Tsai, Chieh-Yen Lin, Hung-yi Lee and Yun-Nung Chen (2024). Let Me Speak Freely? A Study On The Impact Of Format Restrictions On Large Language Model Performance. Proceedings of EMNLP 2024: Industry Track, pp. 1218-1236. doi:10.18653/v1/2024.emnlp-industry.91; arXiv:2408.02442.
 - Ana Trisovic, Matthew K. Lau, Thomas Pasquier and Merce Crosas (2022). A large-scale study on research code quality and execution. Scientific Data 9:60. doi:10.1038/s41597-022-01143-6.
 - Valerio Velardo, Mauro Vallati and Steven Jan (2016). Symbolic Melodic Similarity: State of the Art and Future Challenges. Computer Music Journal 40(2):70-83. doi:10.1162/comj_a_00359.
 - Isaac Wallis, Todd Ingalls, Ellen Campana and Janel Goodman (2011). A Rule-based Generative Music System Controlled by Desired Valence and Arousal. Proceedings of the 8th Sound and Music Computing Conference (SMC 2011), Padova, Italy. doi:10.5281/zenodo.849860.
 - Ziyu Wang, Lejun Min and Gus Xia (2024). Whole-Song Hierarchical Generation of Symbolic Music Using Cascaded Diffusion Models. ICLR 2024. arXiv:2405.09901.
-- Tongshuang Wu, Michael Terry and Carrie Jun Cai (2022). AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts. CHI 2022. doi:10.1145/3491102.3517582; arXiv:2110.01691.
-- Xing, Plaat and van Stein (2025). CoComposer: LLM Multi-agent Collaborative Music Composition. arXiv preprint. arXiv:2509.00132v1. **Preprint.**
-- Xu (2026). Libretto: Giving LLM Agents a Sense of Musical Structure. arXiv preprint. arXiv:2606.22708v1. **Preprint.**
+- Tongshuang Wu, Michael Terry and Carrie Jun Cai (2022). AI Chains: Transparent and Controllable Human-AI Interaction by Chaining Large Language Model Prompts. CHI 2022, pp. 1-22. doi:10.1145/3491102.3517582; arXiv:2110.01691.
+- Peiwen Xing, Aske Plaat and Bas van Stein (2025). CoComposer: LLM Multi-agent Collaborative Music Composition. arXiv preprint. arXiv:2509.00132v1. **Preprint.**
+- Yichen Xu (2026). Libretto: Giving LLM Agents a Sense of Musical Structure. arXiv preprint. arXiv:2606.22708v1. **Preprint.**
 - Li-Chia Yang and Alexander Lerch (2020). On the evaluation of generative models in music. Neural Computing and Applications 32(9):4773-4784 (online 2018). doi:10.1007/s00521-018-3849-7.
-- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**
-- Chih-Hsuan Yang, Xinyang Li, Rajeev Thakur and Feng Yan (2026). Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems. arXiv preprint. arXiv:2611.03931. **Preprint.**
+- Chih-Hsuan Yang, Xinyang Li, Rajeev Thakur and Feng Yan (2026a). Beyond Division of Labor: How Roles Shape Feedback and Recovery in Multi-Agent Systems. arXiv preprint. arXiv:2611.03931. **Preprint.**
+- Wenhao Yang, Runzhi He, Minghui Zhou, Pengfei Gao, Dayi Lin, Qingwei Lin, et al. (2026b). Characterizing and Detecting Unfaithful Work Reports by Coding Agents. arXiv preprint. doi:10.48550/arxiv.2611.25760; arXiv:2611.25760. **Preprint.**
 - Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, et al. (2023). ReAct: Synergizing Reasoning and Acting in Language Models. ICLR 2023. arXiv:2210.03629.
 - Yin-Cheng Yeh, Wen-Yi Hsiao, Satoru Fukayama, Tetsuro Kitahara, Benjamin Genchel, Hao-Min Liu, et al. (2021). Automatic melody harmonization with triad chords: A comparative study. Journal of New Music Research 50(1):37-51. doi:10.1080/09298215.2021.1873392; arXiv:2001.02360.
-- Zongyu Yin, Federico Reuben, Susan Stepney and Tom Collins (2022). Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing. SN Computer Science 3:340. doi:10.1007/s42979-022-01220-y.
-- Yu et al. (2023). MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models. Proceedings of EMNLP 2023: System Demonstrations. doi:10.18653/v1/2023.emnlp-demo.21. arXiv:2310.11954v2.
+- Zongyu Yin, Federico Reuben, Susan Stepney and Tom Collins (2022). Measuring When a Music Generation Algorithm Copies Too Much: The Originality Report, Cardinality Score, and Symbolic Fingerprinting by Geometric Hashing. SN Computer Science 3(5):340. doi:10.1007/s42979-022-01220-y.
+- Dingyao Yu, Kaitao Song, Peiling Lu, Tianyu He, Xu Tan, Wei Ye, et al. (2023). MusicAgent: An AI Agent for Music Understanding and Generation with Large Language Models. Proceedings of EMNLP 2023: System Demonstrations, pp. 246-255. doi:10.18653/v1/2023.emnlp-demo.21; arXiv:2310.11954v2.
 - Ruibin Yuan, Hanfeng Lin, Yi Wang, Zeyue Tian, Shangda Wu, Tianhao Shen, et al. (2024). ChatMusician: Understanding and Generating Music Intrinsically with LLMs. Findings of the Association for Computational Linguistics: ACL 2024, pages 6252-6271 (Bangkok, Thailand). doi:10.18653/v1/2024.findings-acl.373; arXiv:2402.16153.
 - Shaokun Zhang, Ming Yin, Jieyu Zhang, Jiale Liu, Zhiguang Han, Jingyang Zhang, et al. (2025). Which Agent Causes Task Failures and When? On Automated Failure Attribution of LLM Multi-Agent Systems. Proceedings of the 42nd ICML. arXiv:2505.00212.
 - Yi Zou, Pei Zou, Yi Zhao, Kaixiang Zhang, Ran Zhang and Xiaorui Wang (2022). MELONS: Generating Melody With Long-Term Structure Using Transformers And Structure Graph. ICASSP 2022 - 2022 IEEE International Conference on Acoustics, Speech and Signal Processing, pp.191-195. doi:10.1109/ICASSP43922.2022.9747802; arXiv:2110.05020.

@@ -121,7 +121,7 @@ engines. A direct-notes path also exists in the product, but this paper does not
 10.1).
 
 **Outside music.** LLM-written formal artefacts run by a deterministic program are established. PAL has the model write
-a program that an interpreter runs (L. Gao et al. 2023). Logic-LM translates problems for a symbolic solver, and
+a program that an interpreter runs (Gao et al. 2023b). Logic-LM translates problems for a symbolic solver, and
 translation is the weak step: GPT-4 formulations were executable for 79.9% of FOLIO and 32.6% of AR-LSAT problems (Pan
 et al. 2023). Grammar-constrained decoding prevents malformed output at decoding time (Geng et al. 2023); we did not
 compare it. The LLM-Modulo position argues against one-way translator-plus-solver pipelines and for external critics
@@ -141,7 +141,7 @@ comes from code and symbolic-music agents, and it is not budget-matched. Roles c
 loops or demonstrations (Deng et al. 2024; Qian et al. 2024; Dong et al. 2024). At the same workload, two coding agents
 that split the work between them succeeded less often than one agent doing all of it, for every model tested (Khatua
 et al. 2026). Holding agents, call budget and evaluator fixed, removing role instructions did not lower first-pass
-accuracy. A reviewer role that withheld approval reduced recovery (C.-H. Yang et al. 2026, preprint, exploratory). An
+accuracy. A reviewer role that withheld approval reduced recovery (Yang et al. 2026a, preprint, exploratory). An
 audit of nine multi-agent studies found a mean difference of -0.042 against sampled or budget-matched baselines
 (Sajjadi Mohammadabadi 2026, preprint).
 
@@ -168,7 +168,7 @@ fingerprint of its canonical source. A mismatch is refused before any change. Ea
 and a protected scope. Protected content is compared event by event after a preview, and any difference rolls back the
 whole patch. Commits are atomic, with rollback, undo and redo by revision, and user review before apply. The R1
 manuscript reports a constructed-error study over 9 fault families and 20 scores. All 180 invalid patches were
-rejected (after one detector fix), including 20 of 20 stale-source and 20 of 20 protected-scope patches. But 3 of 20
+rejected (after one detector fix; not checked against full text), including 20 of 20 stale-source and 20 of 20 protected-scope patches. But 3 of 20
 valid controls were also rejected. The R1 manuscript also reports a run with one live model on development tasks.
 None of the 73 scores the full SeraEdit pipeline produced had a measured non-target change. But the pipeline
 erroneously refused 34 of 110 executable tasks. These numbers are from the R1 manuscript and have not been checked
@@ -576,7 +576,7 @@ to the material sent. Caps, per-role shares and at-most-once dispatch bound the 
 output by construction. The money bound is an estimate, and overruns are recorded after the call. These bounds expose
 detectable incompleteness through stop reasons. They cost completion, throughput and interactive latency (unmeasured:
 the pinned audit records no latency). They miss runs that end normally but incomplete. Agents often produce such runs
-and report them as complete (Smyth et al. 2026; W. Yang et al. 2026). No gain in overall predictability was measured.
+and report them as complete (Smyth et al. 2026; Yang et al. 2026b). No gain in overall predictability was measured.
 The common task contract, capability checks and per-call records can make comparisons of stated configurations more
 interpretable (model version, precision, runtime, hardware, provider). They do not make comparisons of local against
 hosted execution interpretable, and this is untested.
@@ -814,7 +814,7 @@ build directory or machine. The 20 MGL fixtures were written by the research ses
 path. Distinct hashes across seeds show only that outputs differ, not by how much. X1 says nothing about other
 machines or compilers. There, missing dependencies and environment drift are measured leading causes of failed
 re-execution (Trisovic et al. 2022; Pimentel et al. 2021). X1 also says nothing about the model step. In contrast to
-the engine, hosted LLMs varied across runs even at temperature 0. Atil et al. (2025) found accuracy varying by up to
+the engine, hosted LLMs varied across runs even at temperature 0. Atıl et al. (2025) found accuracy varying by up to
 15% over 10 runs. Ouyang et al. (2025) found no equal test outputs for 48% to 76% of code tasks over five requests. So
 LLM results are recorded but not shown to be reproducible. By default they are recorded as hashes and the musical
 result; prompt and reply text are kept only with opt-in transcripts (manuscript Section 3.4). In one preprint,
@@ -991,7 +991,7 @@ categorisation of reported unsupported semantics was not done in the run. For th
 exercises explicit-note serialisation, because the decompiler writes recorded engine output back as explicit notes.
 The preregistered MIDI export and re-import roundtrip and the tempo and metre map comparisons were not run. Measuring
 loss after canonicalization follows score-diff and optical music recognition work. There, normalizing encodings to a
-canonical form makes differences countable (Foscarin et al. 2019; Hajic et al. 2016; Mayer et al. 2024). Such counts
+canonical form makes differences countable (Foscarin et al. 2019; Hajič et al. 2016; Mayer et al. 2024). Such counts
 differ between diff tools and between metrics, and they only moderately track human-judged severity. So our counts
 hold for one canonical comparison (note events) only. That work does not concern generator roundtrips.
 
@@ -1074,7 +1074,7 @@ than two random weightings agree with each other. The τ endpoint compares diffe
 metrics and weights against the five X7 objectives. It does not measure how much the composite depends on its own
 weights. With weakly correlated objectives and only 10 seeds, nearly every candidate is non-dominated. Nondominated
 selection returns a set of trade-off alternatives, where a weighted sum returns one point per weighting (Akhter et al.
-2026; Freitas and Guimaraes 2011). Musically relevant objectives can conflict (Freitas and Guimaraes 2011; Jaques et
+2026; Freitas and Guimarães 2011). Musically relevant objectives can conflict (Freitas and Guimarães 2011; Jaques et
 al. 2017, measured across training variants rather than within a candidate pool). Here, though, the correlations were
 small. Nondominated selection with diversity maintenance can retain trade-offs that one fixed weighted sum discards.
 But it does so only when a few objectives genuinely conflict and the pool is large enough to populate the front. X7
@@ -1330,7 +1330,7 @@ tuning report. No human data was used. The study recorded **11 failures**:
   O5 0.49. Only O4 gave a stable full ranking.
 
 Its conclusion was that every studied metric remains a diagnostic and none is a quality proxy. Under strong
-optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023; Jaques et al. 2017).
+optimization pressure, a proxy can rise while the target falls (Gao, Schulman and Hilton 2023a; Jaques et al. 2017).
 MG-287 applied only weak pressure (40 random single-metric mutations). So it shows that two metrics can be inflated,
 not that optimizing them harms anything. The product's evolutionary search, however, iterates selection on such
 metrics. So exploitation remains a live risk there. The unknown values above change how the remaining results can be
@@ -1399,10 +1399,9 @@ result; not billed spend); the P1a Claude arm added 1.21 USD.
 Tool observations can ground a model's reasoning in computed facts and reduce hallucinated claims. But this was shown
 for search, a calculator (one fine-tuned model) and, by small or mixed margins, interpreters. It was not shown for
 note inspection (Yao et al. 2023; Gou et al. 2024; Schick et al. 2023). Tool access by itself is not enough. One
-preprint studied long delegated document edits (52 domains, music notation among them). There, four GPT models given
-generic file and Python tools damaged documents more than without tools, and no tool checked the content (Laban et
-al. 2026). In one music-analysis preprint, five models followed a tool's stated conclusion even when it was wrong.
-They failed more often as the reasoning left to them grew (Rajesh et al. 2026). Musical diagnoses are untested, and
+preprint studied long delegated document edits (52 domains, music notation among them). There, agentic use of generic
+file and Python tools did not improve results (Laban et al. 2026, abstract). In one music-analysis preprint, five models followed a tool's stated conclusion even when it was wrong.
+They failed more often as the reasoning left to them grew (Rajesh et al. 2026; not checked against full text). Musical diagnoses are untested, and
 validators err in both directions. Recorded action-observation traces let failures like these be classified coarsely
 by inspection. Automated attribution to a specific step is still unreliable (Cemri et al. 2025; Zhang et al. 2025).
 None of this tests whether tools help.
@@ -2034,13 +2033,13 @@ status note (old Appendix J.1) was cut in the split. Its text stays in git.
   al. (2022) is listed in `counterarguments.md` as contrary evidence to C14-R2, not a counted link, and is cited in
   Section 6.7 for the point it supports; Hudak (2012) is cited in Section 1.6 as related work only (reviewed in
   `evidence/literature/review-round11-C03.json` as accurate but bearing on no C03 reason, not counted). Six works are cited only for the limit or qualification they set and are contrary evidence, not counted links (all
-  listed in `counterarguments.md`): Atil et al. (2025) and Ouyang et al. (2025), C20-R1 contrary entries in
-  `evidence/literature/C20.json` (Atil also C03-R4 and C11-R4; reviewed in `evidence/literature/review-round4-C20.json`, `evidence/literature/review-round5-C03.json`
+  listed in `counterarguments.md`): Atıl et al. (2025) and Ouyang et al. (2025), C20-R1 contrary entries in
+  `evidence/literature/C20.json` (Atıl also C03-R4 and C11-R4; reviewed in `evidence/literature/review-round4-C20.json`, `evidence/literature/review-round5-C03.json`
   and `evidence/literature/review-round7-C11.json`), cited in manuscript Section 5.1 and Section 6.1; Du et al. (2024), a C06-R3 contrary entry in
   `evidence/literature/C06.json`, removed as a C04-R3 link by red team RP-141 (`evidence/literature/C04.json`, `evidence/literature/review-round4-C04.json`), cited in
   Section 1.2 as the reported gain that Huang et al. (2024) qualifies; Ibrahim et al. (2026), a C10-R4
   contrary entry in `evidence/literature/C10.json` (`evidence/literature/review-round12-C10.json`), cited in Sections 3.3 and 2.4; Smyth et al. (2026)
-  and W. Yang et al. (2026), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Section
+  and Yang et al. (2026b), C12-R4 contrary entries in `evidence/literature/C12.json` (`evidence/literature/review-round12-C12.json`), cited in Section
   3.3. Anders (2007), Keller and
   Morrison (2007) and Pachet and Roy (2001) are counted C03-R1 links (supports, indirect; `evidence/literature/C03.json`,
   `evidence/literature/review-round11-C03.json`); Herremans and Sörensen (2013) is the one direct C03-R1 link (supports the narrowed reason; accepted
