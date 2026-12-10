@@ -176,7 +176,7 @@ the hand-written canonical JSON byte for byte.
 - **FR-005**: The existing reason texts, the `--dump` output and the `--self-test` output MUST stay byte-identical, so
   `governance.r6_oracle_smf_parity` stays at 23/23.
 - **FR-006**: A new check mode MUST print one refusal line `<reason> at offset <N> (track <T>, status <S>)` or an
-  `ok` line with format, division and track count.
+  `ok` line with format, division, track count and each chunk's declared length.
 - **FR-007**: The oracle MUST refuse a chunk whose declared length exceeds the remaining bytes before making any
   buffer of that length (truncated and oversize cases); the decision uses only the declared length and the count of
   remaining bytes, so the oversize fixture (declared 0xFFFFFFF0, a few bytes present) is refused at once.
@@ -186,7 +186,9 @@ the hand-written canonical JSON byte for byte.
   first out; an unclosed note ends at its track's end-of-track tick.
 - **FR-010**: The tuple layer MUST produce per note (track id, track index, program, pitch, onset, duration, velocity)
   with onset and duration at 480 PPQ by integer arithmetic t × 480 / division, onset and off scaled separately; a
-  remainder sets `ppq_not_integral` (track, tick, division) for that file and the affected note yields no tuple.
+  remainder sets `ppq_not_integral` (track, tick, division) for that file and the affected note yields no tuple. Tempo
+  and meter event ticks are scaled the same way; a remainder there sets the same flag on that track and drops that map
+  entry.
 - **FR-011**: Channel MUST NOT be part of the tuple; the program is the track's first program change, or `none`.
 - **FR-012**: The track id MUST be the text of the track's first track-name meta event; the track index MUST be a
   separate recorded field never used as the key; among tracks holding at least one note-on, a missing name or a name

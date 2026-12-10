@@ -16,7 +16,7 @@ All paths are relative to the repository root. Fixture folder `C = tests/oracles
 - [ ] T005 [P] Write hex listings for H10 T1-T8 in `C/hex/t1.hex` .. `t8.hex` (T7 holds notes at onsets 959, 960, 1919, 1920)
 - [ ] T006 [P] Write hex listings for S6 in `C/hex/g09.hex`, `g10a.hex`, `g10b.hex`, `g10c.hex`, `g14_plain.hex`, `g14_running.hex` (G14 T1 bytes verbatim from S6; B0/B8 conductor per the Clarifications encoding)
 - [ ] T007 [P] Write track-identity listings `C/hex/tid_missing_name.hex` and `tid_duplicate_name.hex`
-- [ ] T008 Write hand-computed expected outputs in `C/expected/*.txt` for every case (check lines with offsets counted from the hex listings, the AC01 dump, tuples JSON per contracts/oracle-smf-cli.md; the nine `corrupt_*` check lines with their current reasons and counted offsets), and fill `C/cases.txt`
+- [ ] T008 Write hand-computed expected outputs in `C/expected/*.txt` for every case (check lines with offsets counted from the hex listings, the AC01 dump, tuples JSON per contracts/oracle-smf-cli.md; the nine `corrupt_*` check lines with their current reasons and counted offsets), and fill `C/cases.txt`; T1 and T2 share one expected file `expected/t1_t2.tuples.txt` (byte identity); T7 uses mode `region` with region [960, 1920)
 - [ ] T009 Write planted wrong expectations in `C/planted/*.txt` (one field changed each: AC01 chunk length, AC02 duration, AC05 offset, T4 LIFO tuple, G09 onset unscaled, G10a false flag, G10b rounded onset, G14 LIFO tuple, tid missing flag) and list them in `C/cases.txt`
 - [ ] T010 Commit inputs (WIP) before any code change
 

@@ -32,6 +32,6 @@ Sort order: index, onset, pitch, duration, velocity.
 Flags sort by flag name, then track, then tick, then key.
 
 ## Contract case
-Row of `contract/cases.txt`: `name mode fixture expected` where mode is `check`, `tuples` or `dump`, fixture is a
+Row of `contract/cases.txt`: `name mode fixture expected` where mode is `check`, `tuples`, `dump` or `region` (fixture's note onsets tested against the region given in the row), fixture is a
 `mid/` name or a `planted/` corrupt file, expected is a file in `expected/`. Planted wrong expectations are listed
 as `planted <case> <file>`.
