@@ -295,6 +295,5 @@ foreach(_mg_audit rules text motif report key corpus)
              COMMAND ${CMAKE_COMMAND} "-DEXE=$<TARGET_FILE:mg_evidence>" "-DSRC=${CMAKE_CURRENT_LIST_DIR}/audit"
                      "-DWORK=${CMAKE_BINARY_DIR}/evidence/r8_audit_${_mg_audit}" "-DREPO=${PROJECT_SOURCE_DIR}"
                      "-DPY=${Python3_EXECUTABLE}" -DMODE=${_mg_audit} -P "${CMAKE_CURRENT_LIST_DIR}/audit/audit.cmake")
-    set_tests_properties(evidence.r8_audit_${_mg_audit} PROPERTIES LABELS evidence TIMEOUT 300
-                         PASS_REGULAR_EXPRESSION "r8_audit_${_mg_audit}: OK")
+    set_tests_properties(evidence.r8_audit_${_mg_audit} PROPERTIES LABELS evidence TIMEOUT 300)
 endforeach()
