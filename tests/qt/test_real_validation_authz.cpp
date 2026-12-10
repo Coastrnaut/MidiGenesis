@@ -8,6 +8,7 @@
 #include <QTemporaryDir>
 #include <cmath>
 #include <QtTest>
+#include <functional>
 
 #include "../tools/real_validation.h"
 #include "midigenesis/core/json.h"
@@ -20,6 +21,27 @@ Json readJson(const QString& path) {
     if (!f.open(QIODevice::ReadOnly)) return Json();
     auto j = Json::parse(f.readAll().toStdString());
     return j.ok() ? j.value() : Json();
+}
+// A fake mg.auth/1 record for a local-model fullsong run (no money); fields overridden by `edit`.
+QByteArray record(const std::function<void(Json&)>& edit = {}) {
+    Json j = Json::object();
+    j["schema"] = "mg.auth/1";
+    j["authorization_id"] = "auth-fake-local";
+    j["mode"] = "local_model";
+    j["provider"] = "local";
+    j["model"] = "fake-local-model";
+    j["share"] = "none";
+    j["cap_usd"] = "0";
+    Json c = Json::array();
+    c.mutArray().push_back(Json("fullsong"));
+    j["commands"] = c;
+    j["not_before_utc"] = "2026-12-01T00:00:00Z";
+    j["not_after_utc"] = "2026-12-12T00:00:00Z";
+    j["approved_by"] = "owner";
+    j["approval_quote"] = "FAKE quote for a test";
+    j["approved_utc"] = "2026-12-01T00:00:00Z";
+    if (edit) edit(j);
+    return QByteArray::fromStdString(j.dump());
 }
 bool spyZero() {
     const auto s = mgrv::transportSpy();
@@ -35,6 +57,7 @@ private slots:
     void dryrunFullsongSendsNothing();
     void dryrunFullsongOffline();
     void plantedSendIsCaught();
+    void records();
 
 private:
     QTemporaryDir dir_;
@@ -85,6 +108,60 @@ void TestRealValidationAuthz::plantedSendIsCaught() {
     const Json d = readJson(QDir(out).filePath("dry-run.json"));
     QCOMPARE(QString::fromStdString(d["code"].asString()), QString("real.dry_run_send"));
     QCOMPARE(QString::fromStdString(d["verdict"].asString()), QString("refused"));
+}
+
+void TestRealValidationAuthz::records() {
+    // Clock inside the record's window: 2026-12-05T00:00:00Z.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    struct Case { const char* name; QByteArray bytes; const char* code; };
+    const std::vector<Case> cases = {
+        {"malformed", "{not json", "auth.malformed"},
+        {"unknown", record([](Json& j) { j["extra"] = "x"; }), "auth.unknown_field"},
+        {"missing_field", record([](Json& j) { j.mutObject().erase("model"); }), "auth.missing_field"},
+        {"wrong_provider", record([](Json& j) { j["model"] = "other-model"; }), "auth.mismatch"},
+        {"wrong_command", record([](Json& j) { Json c = Json::array(); c.mutArray().push_back(Json("bench")); j["commands"] = c; }), "auth.mismatch"},
+        {"expired", record([](Json& j) { j["not_after_utc"] = "2026-12-02T00:00:00Z"; }), "auth.expired"},
+        {"not_yet", record([](Json& j) { j["not_before_utc"] = "2026-12-06T00:00:00Z"; }), "auth.not_yet_valid"},
+    };
+    for (const auto& c : cases) {
+        const QString file = path(QString("auth-%1.json").arg(c.name)), out = path(QString("auth-out-%1").arg(c.name));
+        QFile f(file);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(c.bytes);
+        f.close();
+        const int rc = run("fullsong", {"--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--require-authorization", "yes",
+                                         "--authorization", file, "--dry-run", "yes", "--out", out});
+        QVERIFY2(rc == 3, c.name);
+        QVERIFY2(spyZero(), c.name);
+        const Json r = readJson(QDir(out).filePath("authorization-refused.json"));
+        QCOMPARE(QString::fromStdString(r["code"].asString()), QString(c.code));
+        QVERIFY(!QFile(QDir(out).filePath("authorization-refused.json")).readAll().contains("FAKE quote"));
+    }
+    // Missing record when required (mock with --require-authorization yes).
+    QCOMPARE(run("fullsong", {"--provider", "local", "--mock", "yes", "--require-authorization", "yes", "--out", path("auth-none")}), 3);
+    QCOMPARE(QString::fromStdString(readJson(QDir(path("auth-none")).filePath("authorization-refused.json"))["code"].asString()), QString("auth.missing"));
+    // Clock unavailable.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>());
+    const QString okFile = path("auth-ok.json");
+    {
+        QFile f(okFile);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(record());
+    }
+    QCOMPARE(run("fullsong", {"--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--require-authorization", "yes", "--authorization",
+                              okFile, "--dry-run", "yes", "--out", path("auth-clock")}),
+             3);
+    // A valid record with a dry run is validated, reported and nothing is sent.
+    mgrv::testing::setAuthorizationClock(std::optional<std::int64_t>(1796428800000LL));
+    QCOMPARE(run("fullsong", {"--provider", "local", "--model", "fake-local-model", "--mock", "yes", "--require-authorization", "yes", "--authorization",
+                              okFile, "--dry-run", "yes", "--out", path("auth-ok-out")}),
+             0);
+    QVERIFY(spyZero());
+    const Json d = readJson(QDir(path("auth-ok-out")).filePath("dry-run.json"));
+    QCOMPARE(QString::fromStdString(d["authorization"]["verdict"].asString()), QString("accepted"));
+    QCOMPARE(QString::fromStdString(d["authorization"]["authorization_id"].asString()), QString("auth-fake-local"));
+    QCOMPARE(d["authorization"]["sha256"].asString().size(), std::size_t(64));
+    mgrv::testing::setAuthorizationClock(std::nullopt);
 }
 
 MG_QTEST_GUILESS_MAIN(test_real_validation_authz, TestRealValidationAuthz)

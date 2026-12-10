@@ -60,6 +60,7 @@
 //   bench --mock yes              scripted adapter (tests only): every cell is marked mock and is never a result.
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -87,6 +88,7 @@
 #include <vector>
 
 #include "../core_standalone/session_mode_fixture.h"
+#include "midigenesis/ai/authorization.h"
 #include "midigenesis/ai/budget.h"
 #include "midigenesis/ai/claude_connect.h"
 #include "midigenesis/ai/model_parameters.h"
@@ -155,6 +157,9 @@ struct TransportSpyState {
     qt::TransportCounters base;
     bool plantDryRunSend = false;  // mgrv::testing::plantDryRunSend (tests only)
 } g_spy;
+// MG-1078: the authorization verdict of the current command ({} when no record was given), reported in dry-run.json.
+Json g_auth;
+std::optional<std::optional<std::int64_t>> g_testClock;  // mgrv::testing::setAuthorizationClock (tests only)
 void resetSpy() {
     g_spy.chainBuilds = 0;
     g_spy.wireSends = 0;
@@ -1214,6 +1219,7 @@ int finishDryRun(const QString& outDir, Json j, const Json& cells, double runWor
         reasons.push(Json("real.dry_run_send: the dry run built a chain or sent a request"));
         j["code"] = "real.dry_run_send";
     }
+    if (g_auth.isObject()) j["authorization"] = g_auth;
     j["schema"] = "mg.real.dry_run/1";
     j["mock"] = mock;
     j["sent"] = std::int64_t(0);
@@ -4766,6 +4772,71 @@ QString balanceFileFor(const QString& ledger) { return QDir(QFileInfo(ledger).ab
 double shareCapOf(const std::string& share) { return share == "research" ? kShareResearchUsd : share == "engineering" ? kShareEngineeringUsd : 0.0; }
 
 // 0 = go on; 2 = usage. Resets the per-run state (tests call run() several times in one process).
+// MG-1078: the authorization gate. A real (non-mock, non-dry-run, non-offline, non-preflight) run of a command that can
+// contact a provider needs --authorization <mg.auth/1 file> matching the command line; a mock run needs one only with
+// --require-authorization yes. A given record is always validated (dry runs too) and reported. Exit 3 on refusal,
+// before the share, the run lock or any chain. Never prints or copies the approval quote.
+int authorizationGate(Args& a, const QString& cmd) {
+    g_auth = Json();
+    static const std::set<QString> kSending = {"fullsong", "bench", "aisong", "production", "resume", "resolve", "connect"};
+    if (!kSending.count(cmd)) return 0;
+    const auto requireOpt = strictYesNo(a, "require-authorization", false);
+    if (!requireOpt) return 2;
+    const bool mock = a.get("mock") == "yes";
+    const bool dry = a.get("dry-run") == "yes" || a.get("preflight") == "yes" || a.get("variant") == "offline";
+    const bool required = mock ? *requireOpt : !dry && !(cmd == "resolve" && a.get("retry") != "yes");
+    const QString file = a.get("authorization");
+    auto refuse = [&](const std::string& code, const std::string& field, const std::string& message) {
+        g_auth = Json::object();
+        g_auth["verdict"] = "refused";
+        g_auth["code"] = code;
+        g_auth["field"] = field;
+        std::fprintf(stderr, "blocked: %s%s%s: %s; nothing was sent
+", code.c_str(), field.empty() ? "" : " ", field.c_str(), message.c_str());
+        if (!a.get("out").isEmpty()) {
+            QDir().mkpath(a.get("out"));
+            Json j = g_auth;
+            j["schema"] = "mg.real.authorization_refused/1";
+            j["command"] = cmd.toStdString();
+            j["utc"] = nowUtc();
+            writeFile(QDir(a.get("out")).filePath("authorization-refused.json"), j.dump());
+        }
+        return 3;
+    };
+    if (file.isEmpty()) return required ? refuse("auth.missing", "", "this run needs --authorization FILE (mg.auth/1)") : 0;
+    QFile f(file);
+    if (!f.open(QIODevice::ReadOnly)) return refuse("auth.malformed", "record", "the file could not be read");
+    const QByteArray bytes = f.read(static_cast<qint64>(ai::kAuthMaxBytes) + 1);
+    auto rec = ai::parseAuthorization(std::string_view(bytes.constData(), static_cast<std::size_t>(bytes.size())));
+    if (!rec) {
+        const std::string m = rec.error().message;
+        const auto colon = m.find(':');
+        return refuse(rec.error().code, colon == std::string::npos ? "" : m.substr(0, colon), "the record was refused");
+    }
+    const std::string provider = a.get("provider", "local").toStdString();
+    ai::AuthorizationRequest q;
+    q.provider = provider == "claude" ? "claude" : "local";
+    q.mode = provider == "claude" ? "paid" : "local_model";
+    q.model = a.get("model", provider == "claude" ? "claude-opus-5-5" : kQwenModel).toStdString();
+    q.share = provider == "claude" ? a.get("share").toStdString() : "none";
+    q.command = cmd.toStdString();
+    std::optional<std::int64_t> now = QDateTime::currentMSecsSinceEpoch();
+    if (g_testClock) now = *g_testClock;
+    const std::int64_t shareMicros = static_cast<std::int64_t>(std::llround(shareCapOf(q.share) * 1e6));
+    const auto v = ai::checkAuthorization(rec.value(), q, now, shareMicros);
+    if (!v.ok) return refuse(v.code, v.field, v.message);
+    if (q.mode == "paid") {  // effective cap = min(record, --cap, share); the share clamp is applied later as before
+        const double recordCap = static_cast<double>(rec.value().capMicros) / 1e6;
+        if (!a.v.count("cap") || a.dbl("cap", recordCap) > recordCap) a.v["cap"] = QString::number(recordCap, 'f', 6);
+    }
+    const QByteArray sha = QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex();
+    g_auth = Json::object();
+    g_auth["verdict"] = "accepted";
+    g_auth["authorization_id"] = rec.value().authorizationId;
+    g_auth["sha256"] = sha.toStdString();
+    return 0;
+}
+
 int resolveShare(const Args& a) {
     g_share = ShareConfig{};
     g_ring.reset();
@@ -5032,6 +5103,7 @@ int run(const QStringList& args) {
     const QString cmd = args[1];
     resetSpy();
     if (cmd == "spend-total") return cmdSpendTotal(a);
+    if (const int code = authorizationGate(a, cmd); code != 0) return code;
     if (const int code = resolveShare(a); code != 0) return code;
     RingRunLock ringLock;
     if (g_share.ring && !g_share.mock && !ringLock.acquire()) {
@@ -5062,5 +5134,6 @@ TransportSpyCounts transportSpy() {
 }
 namespace testing {
 void plantDryRunSend(bool on) { g_spy.plantDryRunSend = on; }
+void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis) { g_testClock = utcMillis; }
 }  // namespace testing
 }  // namespace mgrv

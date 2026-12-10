@@ -6,6 +6,7 @@
 #include <QStringList>
 
 #include <cstdint>
+#include <optional>
 
 namespace mgrv {
 // Hard total Claude spend cap of every real run of this tool across the shared spend ledger, in USD. Owner approval
@@ -23,6 +24,8 @@ TransportSpyCounts transportSpy();
 namespace testing {
 // Plants a defect for the dry-run test: the fullsong dry run sends one request to a scripted mock adapter.
 void plantDryRunSend(bool on);
+// The UTC clock the authorization check uses: nullopt = the system clock; a value holding nullopt = "unavailable".
+void setAuthorizationClock(std::optional<std::optional<std::int64_t>> utcMillis);
 }  // namespace testing
 
 // Round 6 shares (chore C15, owner 2026-12-05; amounts owner 2026-12-07, chore C32): real Claude runs charge the MG-871
