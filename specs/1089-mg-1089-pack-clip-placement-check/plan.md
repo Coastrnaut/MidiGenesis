@@ -44,7 +44,7 @@ tests/daw/
 ├── CMakeLists.txt                 # + mg_oracle_daw_pack target and daw.pack_placement
 ├── pack_check.cpp                 # the program (oracle family)
 ├── PackPlacement.cmake            # driver: agree, planted rows, trim case
-├── pack_planted.txt               # name|check|count|old|new|fragment (state DIFFER or info)
+├── pack_planted.txt               # name|check|count|old|new|state|fragment (state DIFFER or info)
 └── fixtures/pack/
     ├── stems.json                 # v3 subset (ppq, tempos, meters, song, stems, clips)
     ├── pack_song.mid, stems/01-Keys.mid, stems/02-Bass.mid, clips/outro/01-Keys.mid, clips/outro/02-Bass.mid
