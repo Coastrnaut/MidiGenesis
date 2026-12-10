@@ -48,7 +48,8 @@ the spec; expected values come from the rev10 hand tables (sections 2-3) and are
 
 - [X] T020 Boundary test `evidence.r8_kit_ver_boundary`: scan `tools/evidence/kit/verify/**` and `tools/evidence/kit/packet/**` for `tests/oracles` includes and link of `mg_oracle_*` targets; fail on any
 - [X] T021 Compare the FR-002 formulas with `rev14-new-study-protocol-draft.md:77-114` and record any difference for research in plan.md
-- [ ] T022 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+- [X] T022 Run the targeted tests through the test token: `^evidence\.r8_kit_`, `^governance\.`, `^docs\.`; record results here
+  Results 2026-12-10 (slot-1, test token, Release Ninja, head after da5adfc94): r8_kit_ plus evolution.scoped_request 39/39 passed; docs 49/49 passed; governance 350 run: the 16 wrong_build stale-binary failures (r6_runner_*, r6_pipeline_reuse, r6_selfcheck_*, r6_reproduce_*, r6_release_*, r6_evidence_build_configurations) pass on a fresh full build (rerun 16/17), r6_model_ref_single_source fixed and passing, quality_gate and quality_gate_negative pass after the T11 fake-key fix (da5adfc94); remaining failures are the known integ ones not to fix: EBR-007 (r6_evidence_build_record), r8_dispositions, r8_spec_readers, r8_loc_census.
 
 ## Dependencies
 

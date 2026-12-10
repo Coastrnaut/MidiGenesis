@@ -92,7 +92,9 @@ tests/fixtures/scoped/                           T_S and T_W goldens, dev briefs
   `evolution.scoped_request`, the dev briefs and the T_S/T_W goldens under `tests/fixtures/scoped/` (`-text` in
   .gitattributes; pins rule class determinism). The bench files have no diff.
 - **First-request and template bytes.** First request = canonical JSON `{"system": <text>, "user": <mg.scoped.request/1
-  object>}`; the user turn sent is the compact user object. Template bytes = line 1 the blanked first request, then one
+  object>}`; the user turn sent is the compact user object. Template bytes = line 1 the canonical `{"system_sha256", "user"}` with the user object blanked (the system text
+  enters by its sha256, because its `mgl::modelReference()` tail carries the schema hash whose single source is
+  include/midigenesis/mgl/schema.h, governance.r6_model_ref_single_source), then one
   JSON-string line per registered repair text of the mode (compile error for all modes, the lock-refusal line for S and
   S_nolock). FR-005 "T_W = T_S minus `"scope":""`" therefore holds for line 1 (the request), checked byte for byte; the
   lock-refusal line is in T_S only, as the Clarifications require. Recorded hashes: see `tests/fixtures/scoped/T_S.sha256`

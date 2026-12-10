@@ -7,8 +7,9 @@
 #   determinism  section_sketch/1 on the v1 dev split, 3 seeds, 2 arms, two runs: 24 units and 48 attempts each, equal
 #                artifact sha256, spy real sends 0; a definition naming version 9 is refused (corpus_unknown); the
 #                wall time of each run is printed (goal under 60 s, reported, not asserted)
-#   regress      the base against the test-only planted_boundary/1: both diagnostics one per section per brief per
-#                attempt, base 0, exit 5; self comparison 0, exit 0; closed key list; other split or seeds refused;
+#   regress      the base against the test-only planted_boundary/1: both event diagnostics one per section per brief per
+#                attempt, base 0, exit 5; import_failed 0, a planted unreadable artifact 1; self comparison 0, exit 0;
+#                closed key list; other split or seeds refused;
 #                the shipped catalog does not list planted_boundary
 #   record       a valid technical record is written once as <sha256>.json; a rewrite is a no-op; too broad, score
 #                field, uncited listening, stale base, subject not compared, retire without callers_checked and a
@@ -213,6 +214,21 @@ elseif(MODE STREQUAL "regress")
         endforeach()
         check_eq("${got}" "${want}" "regress: ${name} by brief")
     endforeach()
+    string(JSON i0 GET "${rj}" diagnostics 2 name)
+    string(JSON ib GET "${rj}" diagnostics 2 base count)
+    string(JSON ic GET "${rj}" diagnostics 2 candidate count)
+    check_eq("${i0}|${ib}|${ic}" "import_failed|0|0" "regress: the MG-1045 import check finds no unreadable artifact in either run")
+    # a planted unreadable artifact in a copy of the base run is counted as import_failed (MG-1045 fault name)
+    file(COPY "${WORK}/base/" DESTINATION "${WORK}/broken")
+    file(GLOB arts "${WORK}/broken/artifacts/*.mid")
+    list(GET arts 0 a0)
+    file(WRITE "${a0}" "not a midi file")
+    ev(bk kit regress --base-run "${WORK}/base" --candidate-run "${WORK}/broken" --out "${WORK}/broken.json" --json)
+    err_code(bk c)
+    file(READ "${WORK}/broken.json" bj)
+    string(JSON bi GET "${bj}" diagnostics 2 candidate count)
+    string(JSON bx GET "${bj}" diagnostics 0 candidate count)
+    check_eq("${c}|${bi}|${bx}" "5|evidence.kit.regress|1|0" "regress: one planted unreadable artifact is one import_failed finding (exit 5)")
     ev(s kit regress --base-run "${WORK}/base" --candidate-run "${WORK}/base" --out "${WORK}/self.json" --json)
     check_eq("${s_RC}" "0" "regress: a self comparison exits 0")
     file(READ "${WORK}/self.json" sj)

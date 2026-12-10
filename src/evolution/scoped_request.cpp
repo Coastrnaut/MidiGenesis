@@ -38,6 +38,15 @@ std::string requestBytes(const std::string& system, const Json& user) {
     return r.dump();
 }
 
+// Template framing: the system turn by its sha256 (the text itself carries mgl::modelReference(), whose schema hash
+// has one source, include/midigenesis/mgl/schema.h; governance.r6_model_ref_single_source), the user turn blanked.
+std::string templateRequestBytes(const std::string& system, const Json& blankUser) {
+    Json r = Json::object();
+    r["system_sha256"] = sha256Hex(system);
+    r["user"] = blankUser;
+    return r.dump();
+}
+
 }  // namespace
 
 std::string scopedModeName(ScopedMode m) {
@@ -94,7 +103,7 @@ Result<ScopedRequest> buildScopedRequest(const ScopedBrief& b, ScopedMode mode) 
     const Json user = userObject(b, withScope, false);
     r.userBytes = user.dump();
     r.firstRequestBytes = requestBytes(r.systemText, user);
-    r.templateBytes = requestBytes(r.systemText, userObject(b, withScope, true)) + "\n" +
+    r.templateBytes = templateRequestBytes(r.systemText, userObject(b, withScope, true)) + "\n" +
                       Json(scopedCompileRepairText({"{diagnostic}"})).dump() + "\n";
     if (withScope) r.templateBytes += Json(scopedLockRefusalLine("{lock}")).dump() + "\n";
     r.firstRequestSha256 = sha256Hex(r.firstRequestBytes);
