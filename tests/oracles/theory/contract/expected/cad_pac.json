@@ -1,0 +1,19 @@
+{
+ "working": "definitions 11 worked example 11a: V -> I, root position, top C5: PAC",
+ "findings": [
+  {
+   "rule_id": "cad.type",
+   "subtype": "PAC",
+   "tick": 1920,
+   "voices": [
+    "S",
+    "B"
+   ],
+   "severity": "info",
+   "evidence": {
+    "iac_reason": []
+   }
+  }
+ ],
+ "tol": {}
+}

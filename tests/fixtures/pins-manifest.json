@@ -18,6 +18,21 @@
       "why": "MG-1088 (Round 8 F22-1) DAW report fixtures: each run directory's inputs/manifest.json names the SHA-256 of its hand-made odd_meter.mid, which mg_repo_check daw-reaper-reports verifies before comparing; provenance of test input, not an output pin"
     },
     {
+      "glob": "tests/oracles/stats_methods/contract/*",
+      "class": "input",
+      "why": "MG-1047 (Round 8 F34) independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted and invalid case files; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/theory/contract/*",
+      "class": "input",
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "glob": "tests/oracles/lock/contract/*",
+      "class": "input",
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
       "glob": "tests/r6/*/fixtures/MANIFEST.json",
       "class": "input",
       "why": "MG-976..982 (Round 7 HD/HE) entry fixture manifests (mg.r7.entry_fixtures/1): the sha256 of each captured or planted fixture file, provenance of the test input, not an output pin; research.r6_eNN checks the files against them"
@@ -65,6 +80,23 @@
       "glob": "tests/evidence/entries/m4/fixtures/captures/manifest.json",
       "class": "input",
       "why": "MG-940..944 (research condition 9): real studio output on development inputs (slot Release build, offline, mock provider only; E51/E48/E49/E42/E47 under m4/fixtures/captures, E56 and E58 bounded dry runs on development plans), pinned by each folder's manifest.json; file, note, plan and revision hashes are recorded output read as test input by research.r7_equiv_eNN (key presence), not output pins"
+    },
+    {
+    },
+    {
+      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
+      "class": "input",
+      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/entries.tsv",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
+    },
+    {
+      "glob": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
+      "class": "input",
+      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
     },
     {
       "glob": "tests/evidence/kit/legacy/*.json",
@@ -125,21 +157,6 @@
       "glob": "tests/evidence/audit/rules-*.json",
       "class": "input",
       "why": "MG-1110 audit rules files (mg.audit.rules/1): rules_doc_sha256 is the provenance hash of the research rules document the file was written from; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/sources/fixtures/*/evidence/literature/*.json",
-      "class": "input",
-      "why": "MG-1017 (Round 8 F36) sources check hand fixtures: cache_sha256 of a claim link is a planted recorded hash (repeated digits) that only decides the provenance gate (a hash is recorded or not), test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/entries/crosswalk/entries.tsv",
-      "class": "input",
-      "why": "MG-1015 (Round 8 F31-A) 42-entry crosswalk: frozen_sha256 is the sha256 of each registered entry's frozen registration file, copied from the registration files as provenance and compared by evidence.r8_crosswalk against them; test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/entries/crosswalk/crosswalk_selftest.cmake",
-      "class": "input",
-      "why": "MG-1015 (Round 8 F31-A) crosswalk self-test: the all-zero frozen_sha256 is a planted wrong registration hash written into a planted crosswalk so the check must refuse it; test input only"
     },
     {
       "glob": "tests/fixtures/native/*_fixture_data.inc",
@@ -851,16 +868,6 @@
       "glob": "tests/evidence/registry/registry.cmake",
       "class": "input",
       "why": "MG-908 registry test: the all-zero digest is a planted wrong entry hash for the entry_hash_mismatch case, test input, not an output pin"
-    },
-    {
-      "glob": "tests/evidence/audit/rules-*.json",
-      "class": "input",
-      "why": "MG-1110 audit rules fixtures: rules_doc_sha256 names the research rules document (r14-audit-rules.md at c9160a445, r14-brief-authoring.md at 88ef63c85) the fixture was transcribed from; the tool reports it, it is not an output pin"
-    },
-    {
-      "glob": "tests/evidence/audit/audit.cmake",
-      "class": "input",
-      "why": "MG-1110 audit test: planted HMAC keys (hex form) written to a temporary folder for the key-leak scan, test inputs, not output pins"
     },
     {
       "glob": "tests/evidence/registry/transcript.cmake",
@@ -6576,6 +6583,42 @@
       "class": "input",
       "count": 1,
       "why": "MG-1086 spec lifecycle refusal driver: the all-zero sha256 is a planted wrong plan-file digest written into a plan that apply must refuse on the real tree (it never matches any file), test input only"
+    },
+    {
+      "path": "tests/oracles/lock/LockContract.cmake",
+      "class": "input",
+      "count": 1,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the sha256 of the S-6 case file (docs/lab/research-review-audit/s6-golden-cases.md at 41942816c) that expected.json must name; an input identity checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/lock/contract/expected.json",
+      "class": "input",
+      "count": 10,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: the S-6 source digest and the nine G17 corrupt-file digests copied from S-6; input identities checked by oracle.lock_contract, not output pins"
+    },
+    {
+      "path": "tests/oracles/lock/contract/manifest.sha256",
+      "class": "input",
+      "count": 47,
+      "why": "MG-1102 (Round 8) independent lock and edit-cost oracle contract: manifest.sha256 pins the hand-typed hex listings, the derived mid fixtures and expected.json; provenance of test input checked by oracle.lock_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/stats_methods/contract/manifest.sha256",
+      "class": "input",
+      "count": 69,
+      "why": "MG-1047 (Round 8 F34) and MG-1048 independent statistics oracle contract: manifest.sha256 pins the hand-written goldens, planted, invalid and index-matrix case files and the PCG32 vector; provenance of test input checked by oracle.stats_methods_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/contract/manifest.sha256",
+      "class": "input",
+      "count": 73,
+      "why": "MG-1049 (Round 8 F34) independent theory oracle contract: manifest.sha256 pins the hand-written notes, expected and planted files; provenance of test input checked by oracle.theory_contract, not an output pin"
+    },
+    {
+      "path": "tests/oracles/theory/passage.cpp",
+      "class": "input",
+      "count": 2,
+      "why": "MG-1049 (Round 8 F34) theory oracle: the sha256 of the theory definitions files (v1 and v2) that the Python reference reports in its output, reproduced as an input identity (provenance of the definitions read); checked byte for byte by oracle.theory_parity, not an output pin"
     },
     {
       "path": "tests/r6/album_arc/r6_studio_album_arc.cmake",

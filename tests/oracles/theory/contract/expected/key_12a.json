@@ -1,0 +1,24 @@
+{
+ "working": "definitions 12 worked example 12a: x = (C 3, D 1, E 1, F 1, G 1, A 1, B 1); kk pearson C major 0.9061, runner-up A minor 0.7142, margin 0.1919",
+ "key": {
+  "key": {
+   "tonic_pc": 0,
+   "mode": "major"
+  },
+  "tied": false,
+  "score": 0.9061,
+  "runner_up": {
+   "key": {
+    "tonic_pc": 9,
+    "mode": "minor"
+   },
+   "score": 0.7142
+  },
+  "margin": 0.1919
+ },
+ "tol": {
+  "score": "abs:0.00005",
+  "runner_up.score": "abs:0.00005",
+  "margin": "abs:0.00005"
+ }
+}

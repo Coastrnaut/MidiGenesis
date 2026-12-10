@@ -1,0 +1,70 @@
+{
+ "schema": "mg.theory.notes/1",
+ "passage_id": "sp_7c",
+ "ppq": 480,
+ "meter": [
+  4,
+  4
+ ],
+ "voices": [
+  {
+   "name": "S",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 64
+    }
+   ]
+  },
+  {
+   "name": "A",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 60
+    }
+   ]
+  },
+  {
+   "name": "T",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 55
+    }
+   ]
+  },
+  {
+   "name": "B",
+   "range": [
+    0,
+    127
+   ],
+   "notes": [
+    {
+     "tick": 0,
+     "dur": 480,
+     "pitch": 36
+    }
+   ]
+  }
+ ],
+ "key": null,
+ "chords": [],
+ "phrase_ends": []
+}

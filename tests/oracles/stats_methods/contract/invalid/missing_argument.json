@@ -1,0 +1,13 @@
+{
+ "method": "wilson_ci",
+ "expect_exit": 5,
+ "expect_field": "n",
+ "cases": [
+  {
+   "name": "no_n",
+   "args": {
+    "k": 1
+   }
+  }
+ ]
+}

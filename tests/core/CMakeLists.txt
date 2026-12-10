@@ -167,13 +167,21 @@ find_package(Python3 3.10 COMPONENTS Interpreter)
 mg_test_program(mg_core_tests r6_theory_voice_checkers_check ${PROJECT_SOURCE_DIR}/tests/r6/theory/voice/voice_checkers_check.cpp)
 target_link_libraries(r6_theory_voice_checkers_check PRIVATE mg_core)
 mg_apply_flags(r6_theory_voice_checkers_check)
-set(_mg742_oracle_args)
-if(Python3_EXECUTABLE)
-    set(_mg742_oracle_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
-endif()
-add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
-         "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_mg742_oracle_args})
-set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
+# MG-1050: the native theory oracle (mg_oracle_theory, tests/oracles/theory) is the black box when its target exists;
+# the Python reference stays the fallback. The oracle target is defined later (tests/oracles, included after this
+# file), so the registration is deferred to the end of the tests directory, where `if(TARGET ...)` can see it.
+function(_mg1050_register_voice_checkers)
+    set(_args)
+    if(TARGET mg_oracle_theory)
+        set(_args --oracle "$<TARGET_FILE:mg_oracle_theory>")
+    elseif(Python3_EXECUTABLE)
+        set(_args --python "${Python3_EXECUTABLE}" --reference "${PROJECT_SOURCE_DIR}/scripts/experiments/theory_reference/theory_reference.py")
+    endif()
+    add_test(NAME core.r6_theory_voice_checkers COMMAND mg_core_tests r6_theory_voice_checkers_check
+             "${PROJECT_SOURCE_DIR}/tests/r6/theory/fixtures/dev" "${PROJECT_SOURCE_DIR}" ${_args})
+    set_tests_properties(core.r6_theory_voice_checkers PROPERTIES PASS_REGULAR_EXPRESSION "r6_theory_voice_checkers_check: OK .* oracle=ran" TIMEOUT 300)
+endfunction()
+cmake_language(DEFER CALL _mg1050_register_voice_checkers)
 # MG-753 (R6-217): located cadence checker (realised_notes and chord_map modes) and the notes-to-chord labeller.
 # MG-890 (seam deviation 3): core.r6_theory_cadence_sep1, the realised_notes outer-voice separation sep/1 (V7).
 foreach(_mg753 r6_theory_cadence_checker r6_theory_cadence_modes r6_theory_chord_labeller r6_theory_cadence_sep1)

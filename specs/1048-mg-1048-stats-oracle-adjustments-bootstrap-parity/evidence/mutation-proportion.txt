@@ -1,0 +1,4 @@
+row proportion/binomial/k7_n20_p0.5/exact_binomial (planted) p_greater: product 0.9423408508300781 python 0.9423408508300781 native 0.9423408508300781 (rel:1e-12): agree
+row proportion/binomial/k7_n20_p0.5/exact_binomial (planted) p_less: product 0.13158798217773438 python 0.13158798217773438 native 0.13158798217773438 (rel:1e-12): agree
+row proportion/binomial/k7_n20_p0.5/exact_binomial (planted) p_two_sided: product 0.5123 python 0.26317596435546875 native 0.26317596435546875 (rel:1e-12): DISAGREE
+planted proportion/binomial/k7_n20_p0.5/exact_binomial: caught
