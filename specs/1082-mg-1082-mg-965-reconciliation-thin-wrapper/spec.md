@@ -12,6 +12,31 @@ only if active, historical differences explicit; remove Python-style wrappers on
 R8F35-AC01 (census) and R8F35-AC03 (Paper v1). Dependencies MG-1015 (42-entry crosswalk), MG-1081. Files named by the
 plan: scripts/experiments/{run_experiment,studio,evidence,freeze,corpus,smf}.py and tests/governance/r7/thin_wrappers_*.
 
+## Clarifications
+
+### Session 2026-12-10
+
+Autonomous run: each answer is a documented reversible default (no blocking questions).
+
+- Q: Where do the census and the reconciliation record live, and what runs their checks? → A: Engineering-owned files
+  under `tests/governance/r8/` (`python_census.tsv`, `mg965_reconciliation.tsv`); one read-only repository-check
+  subcommand (`python-census`) checks both and the thin-wrapper cross-check, registered as `governance.r8_python_census`
+  with a planted self-test `governance.r8_python_census_selftest`.
+- Q: What counts as a consumer of a Python module in FR-001/FR-002? → A: A tracked file outside `specs/`, `.autonomy/`,
+  `docs/lab/` and the census files themselves whose text has `import <module>`, `from <module> import` or
+  `<module>.py`; the scan reads the tracked-file list given to the check (no version-control call inside the test).
+- Q: Is the Paper v1 statistics script active? → A: No: no build, test, CI step or current runbook runs
+  `docs/lab/paper/exp/` (the X1 census test runs the C++ command). Its 9 functions are therefore reported as "not
+  active" with their native counterpart; per R8F35 ("Paper v1 native stats only if active") the old-versus-native
+  comparison is a one-off finding report on hand inputs plus the committed X8 inputs where they apply, run once by hand,
+  not a CTest; the Paper v1 files stay byte-unchanged and their retirement is research's decision (open item).
+- Q: Does this feature delete any Python? → A: No file is deleted here: every candidate still has a consumer
+  (smf.py, validity.py and freeze.py are imported by family D tests and entry analyses; studio.py and run_experiment.py
+  are the runner path). Removal belongs to MG-1083/MG-1084/MG-1085 as named by the census successor ids.
+- Q: How is a census class assigned for the docs/lab Python? → A: Research-owned one-off tools with no build or test
+  caller are "historical" (successor: the Round 8 lab-tool features or retirement by research); any that a CMake file
+  or test runs is "pending" with its successor id.
+
 ## User Scenarios & Testing *(mandatory)*
 
 The users are the engineering lead, research and QA reviewers who must decide, for every Python file still in the
