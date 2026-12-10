@@ -48,6 +48,14 @@ Autonomous run (CLAUDE.md: no blocking questions); each answer is the recommende
   slowest tests (from ctest's own per-test durations of that run) to the run summary; timeouts stay at their current
   values, and the check refuses a lowered or raised timeout on a test job unless the check's recorded values change in
   the same commit with a reason.
+- Q: How long may the macOS compile step run before it is ended? → A: 20 minutes, 8 minutes below the 28-minute job
+  limit, so set-up (about 3-5 min) and the cache save still fit inside the job limit.
+- Q: Which jobs get the extra permission to read the run's job records? → A: Only the job that writes the queue facts
+  gets `actions: read` at job level; workflow-level permissions stay `contents: read` (macos-ci keeps its existing
+  `actions: write` for cache deletion). Least privilege; no secret is used.
+- Q: In which test presets does `build.ci_signal_policy` run? → A: In every preset that registers tests/build.cmake
+  (Release, core-only and the Linux/macOS presets); it is a script-only check that needs no compiler, no Qt and no
+  Python, and it reads only files in the checkout.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -155,7 +163,7 @@ name and no exit on mismatch.
 - **FR-002**: Push and pull-request runs MUST keep one concurrency group per workflow and ref with cancel-in-progress
   (superseded runs still cancel).
 - **FR-003**: The macOS cache-warming compile shard job MUST be non-blocking at job level, its compile step MUST have a
-  step time limit below the job limit and MUST NOT fail the job, and its cache save MUST run whatever the compile
+  step time limit of 20 minutes (job limit 28) and MUST NOT fail the job, and its cache save MUST run whatever the compile
   outcome.
 - **FR-004**: Every job that builds the product, runs tests or merges test results MUST stay blocking (no job-level or
   test-step continue-on-error).
@@ -163,7 +171,8 @@ name and no exit on mismatch.
   qt jobs MUST each write their 15 slowest tests to the job summary; these steps MUST NOT fail a job.
 - **FR-006**: Each workflow MUST write, for every job of the run, its queue wait (start minus creation) and run time
   (completion minus start) from the run's own job records to the run summary; the step MUST NOT fail the run and MUST
-  read only the job records of the current run.
+  read only the job records of the current run. Only that job gets `actions: read`, at job level; workflow-level
+  permissions stay as they are.
 - **FR-007**: linux-ci MUST have an information-only step that prints the glibc version, the math runtime name and
   whether a committed pin set under tests/fixtures/runtime-pins/ covers it; the step MUST NOT fail the job.
 - **FR-008**: Test job timeouts MUST stay at their current values: windows-ci test 60 min, linux-ci test 60 min,
