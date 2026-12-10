@@ -257,6 +257,11 @@ families of section 11:
 - **Preservation among produced outputs**, per arm, beside P over all briefs (section 4.1, two views), with the
   count of no-output cells per arm and per cause (W no plan, compile failure, lock refusal, provider error,
   uncertain, invalid export).
+- **Lock cost beside E (rev 2026-12-09e).** For each of S, S-nolock and W, reported beside E: (a) the count of
+  failed repairs, where the one repair attempt did not reach acceptance; (b) the count of lock refusals by
+  `refusal_code` (section 7); (c) the count of cells at E_max. These are counts only, with no test. They are in no
+  Holm family. They show whether enforced locks cost E through refusals and failed repairs
+  (h3-lock-literature.md section 5, S3 and S4).
 
 ## 5. Estimand
 
@@ -434,6 +439,8 @@ Two families on one brief set (rev 2026-12-09b, option3-400-proposal.md section 
   cells take the top ranks (option3-400-proposal.md section 2.3; rev 2026-12-09b). This is said plainly in the
   report. The same holds for H3 (rev 2026-12-09c): an S refusal-heavy mix takes it to about 0.04, and H3 can reject
   in S-nolock's favour, meaning lock enforcement cost more completions than it saved. That is reported as found.
+  A result favouring S-nolock is reported as such and never reframed (rev 2026-12-09e). The two-sided H3 test
+  already allows it. The lock-cost counts of section 4.3 are shown beside it (h3-lock-literature.md section 5).
 - Reporting: all prespecified outcomes, nulls and deviations; effect sizes with intervals; per-stratum tables by
   scope kind (descriptive).
 
@@ -876,6 +883,12 @@ now governed by the adopted trigger rule, but stay open for the owner's confirma
       cost now 60 USD at n = 100 (old: 66 USD at n = 110). New questions 12 (corpora) and 13 (MG-1110), DECIDED.
       "Still open" now O02, O03, O06-O12 and O15-O17 (old: O02-O12 and O15-O17, with O04 and O05 awaiting
       confirmation).
+- rev 2026-12-09e (H3 lock literature, research). Source: h3-lock-literature.md section 5 (S3, S4: enforced locks
+  can cause refusals and failed repairs, so E can favour S-nolock). No hypothesis, alpha, family or n changed. H3 is
+  two-sided in section 11 as it stood ("F2 primary family (Holm, m = 2, two-sided alpha 0.05").
+  1. Section 4.3: new descriptive bullet "Lock cost beside E": failed repairs, lock refusals by `refusal_code` and
+     E_max cells, per S, S-nolock and W; no test, in no Holm family.
+  2. Section 11, expected-ceiling bullet: a result favouring S-nolock is reported as such, never reframed.
 
 ### Research ruling on the S refusal reversal (2026-12-09, research lead; reversible until registration)
 
