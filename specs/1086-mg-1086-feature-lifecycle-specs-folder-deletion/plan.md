@@ -1,113 +1,81 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: Feature lifecycle and specs/ folder deletion (MG-1086)
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Branch**: `round8/mg-1086-1087-lifecycle` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
-
-**Note**: This template is filled in by the `/speckit-plan` command; its definition describes the execution workflow.
+**Input**: Feature specification from `specs/1086-mg-1086-feature-lifecycle-specs-folder-deletion/spec.md`
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+Add `mg_ledger spec-lifecycle status|plan|dry-run|apply` on top of MG-1003's citation file and history reader. Status
+classifies each ledger feature with a spec_path as active, cited, retired or blocked. Plan builds a staged deletion
+path list (`mg.r8.spec_deletion_plan/1`) only from cited, reachable, byte-identical, reader-free, clean folders; any
+unknown, drifted, dirty or still-read file blocks. Dry-run compares the plan with `git rm --dry-run` of exactly those
+paths. Apply checks a committed authorization record (`mg.r8.spec_retirement_authorization/1`) first and refuses with
+exit 3 before any Git write when it is absent or does not name the exact plan; with it, apply re-checks everything and
+removes exactly the listed files with one `git rm` per file, then proves the staged change equals the plan. Nothing is
+committed by the tool. Three CMake drivers exercise the lifecycle (AC04), the staged deletion (AC06) and the refusal
+(owner rule) on disposable repositories under the build tree; the refusal driver also proves that apply refuses on
+this repository's real tree and leaves it unchanged. No real spec folder or record is touched.
 
 ## Technical Context
 
-<!--
-  ACTION REQUIRED: Replace the content in this section with the technical details
-  for the project. The structure here is presented in advisory capacity to guide
-  the iteration process.
--->
-
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]
-
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]
-
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
-
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]
-
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]
-
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]
-
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]
-
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: C++20 (portable standard library only; mg_ledger_lib), CMake 3.28+ scripts for the drivers.
+**Primary Dependencies**: MG-1003 `spec_history.h` (citation parse, `citeSpecFolder`), `runGit` (platform seam),
+`sha256.h`, `json.h`, `text.h`/`output.h`.
+**Storage**: plan file JSON (written only where `--out` points); authorization record JSON tracked in the repository
+being changed (none in this repository).
+**Testing**: CTest `governance.r8_spec_lifecycle_merge`, `governance.r8_spec_lifecycle_delete`,
+`governance.r8_spec_lifecycle_refusal` (cmake -P drivers, labels governance;ledger_cpp).
+**Target Platform**: Windows x64 primary; Linux and macOS through the same portable code (no platform branch).
+**Project Type**: tooling (CLI subcommands).
+**Performance Goals**: one `git grep` per planned feature for the reader search; no timing target.
+**Constraints**: `-c protocol.allow=never` on every Git call; status/plan/dry-run read-only; apply writes only the
+index and working tree of the given repository, never refs or commits; authorization checked first; owner rule
+(FR-008): no real specs/ change and no authorization record added here.
+**Scale/Scope**: disposable repositories with 1-3 features; the real tree is touched only by the read-only refusal
+case.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+- Principle I (platforms): portable C++20 and CMake; Windows output of existing commands unchanged. PASS.
+- Qt-free core: tooling only, mg_core untouched. PASS.
+- Tooling in C++/CMake, no new Python. PASS.
+- Offline default: no network; protocols disabled on every Git call. PASS.
+- Provenance and record preservation (Principle VII): no gated spec folder, ledger record or frozen record is edited
+  or deleted; deletion refused without an owner authorization record; tests only on disposable repositories. PASS.
+- Test-first, evidence-backed (Principle V): every refusal and block code has a planted negative case. PASS.
 
-[Gates determined based on constitution file]
+Post-design re-check: unchanged, PASS.
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
-├── plan.md              # This file (/speckit-plan command output)
-├── research.md          # Phase 0 output (/speckit-plan command)
-├── data-model.md        # Phase 1 output (/speckit-plan command)
-├── quickstart.md        # Phase 1 output (/speckit-plan command)
-├── contracts/           # Phase 1 output (/speckit-plan command)
-└── tasks.md             # Phase 2 output (/speckit-tasks command - NOT created by /speckit-plan)
+specs/1086-mg-1086-feature-lifecycle-specs-folder-deletion/
+├── plan.md, research.md, data-model.md, quickstart.md
+├── contracts/cli.md
+├── checklists/
+└── tasks.md
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+tools/ledger/spec_lifecycle.h, spec_lifecycle.cpp   # status, plan, dry-run, apply (new)
+tools/ledger/CMakeLists.txt                          # add spec_lifecycle.cpp to mg_ledger_lib
+tools/ledger/main.cpp                                # dispatch `spec-lifecycle`
+tests/ledger_cpp/spec_lifecycle/common.cmake         # helpers (includes ../spec_history/common.cmake)
+tests/ledger_cpp/spec_lifecycle/merge.cmake          # AC04 lifecycle through ordinary merge (+ squash negative)
+tests/ledger_cpp/spec_lifecycle/delete.cmake         # AC06 plan, dry-run, authorized apply, block codes
+tests/ledger_cpp/spec_lifecycle/refusal.cmake        # owner rule: unauthorized apply refused, real tree unchanged
+tests/ledger_cpp/CMakeLists.txt                      # register the three tests
+tests/governance/r8/spec_readers.json                # declare the new sources (MG-1003 census)
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: a sibling of spec_history in mg_ledger_lib (shared file S2), reusing its citation parser and
+Git wrapper; drivers next to MG-1003's.
 
 ## Complexity Tracking
 
-> **Fill ONLY if Constitution Check has violations that must be justified**
-
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+None.
