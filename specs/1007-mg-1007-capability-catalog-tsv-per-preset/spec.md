@@ -20,7 +20,8 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 
 - Q: What is matched to place a test in a capability? → A: The reviewed taxonomy table
   (`tests/governance/r8/catalog_taxonomy.tsv`) with two pattern kinds: `name:<prefix>` on the CTest name and
-  `reg:<prefix>` on the first registration-chain file outside `cmake/` (checkout-relative). A name pattern wins over a
+  `reg:<prefix>` on the first registration-chain file outside `cmake/` (checkout-relative; helpers such as
+  `cmake/MidiGenesisRepoCheck.cmake` are skipped so the calling batch file is matched). A name pattern wins over a
   registration pattern; within a kind the longest prefix wins. No match is `unmapped`.
 - Q: How is origin (core, r6, r7) decided? → A: From the same registration file: a path below `tests/r6/` or a
   registration file named `r6_*` is `r6`, `tests/r7/` or `r7_*` is `r7`; otherwise `core`. The taxonomy table may
@@ -30,6 +31,8 @@ Autonomous run: each answer is a documented reversible default (no blocking ques
 - Q: What does the catalog do with a proposed removal? → A: A removal list (`--removals FILE`, lines
   `name<TAB>successor`) is checked: an `unmapped` test, or a critical test whose successor is empty or is not a test in
   the catalog, blocks the removal (defect, exit 1). The catalog never removes anything itself.
+  A successor is present when a catalog row with that name exists in the same config and platform as the removed
+  row; the check runs per config/platform.
 - Q: Is branch or mutation coverage measured here? → A: No. This feature fixes the denominator (registrations per
   capability per preset and platform) and discloses any change against a previous catalog; measured branch and
   mutation coverage arrive with later F24 features (MG-1033 and successors).
