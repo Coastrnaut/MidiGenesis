@@ -97,3 +97,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats/Register.cmake")
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/stats_methods/Register.cmake")
 # MG-1049 (R8F34): independent theory oracle (mg_oracle_theory) and oracle.theory_contract.
 include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/theory/Register.cmake")
+# MG-1102: independent locked-material and edit-cost oracle (O2/O3, S-6 cases G01-G22) and its contract test.
+include("${CMAKE_CURRENT_SOURCE_DIR}/oracles/lock/Register.cmake")
