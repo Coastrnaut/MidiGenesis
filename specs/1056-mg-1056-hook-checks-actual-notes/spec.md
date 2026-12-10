@@ -103,12 +103,23 @@ reported, never silently moved or rejected.
 - **FR-001**: The analysis library MUST offer hook generation: count 1..3, length 2..4 bars, start bar, key, chord
   map, time map, seed and declared range; candidates come from a fixed ordered list of existing melody/motif engines
   (one engine per candidate slot, the slot's seed derived deterministically from the request seed).
-- **FR-002**: The declared range defaults to 18 semitones centred in the lead role window and MAY be set by the caller
-  (span 12..36 semitones, inside 0..127); otherwise the request is refused (`hooks.range`).
+- **FR-002**: The declared range defaults to 60..78 and MAY be set by the caller
+  (span 12..36 semitones, inside 0..127); otherwise the request is refused (`hooks.range`). The default is the fixed
+  range 60..78 (MIDI pitches, 18 semitones inside the Lead window G3..A5 = 55..81), per the clarification. Other refusals: count outside 1..3
+  (`hooks.count`), bars outside 2..4 (`hooks.bars`), start bar below 1 (`hooks.start`), keep index outside the
+  produced candidates (`hooks.keep`).
 - **FR-003**: Each candidate MUST be checked with MG-1054 findings: hard `hook.bounds` (one per note outside the
   range), hard `hook.length` (a note starting before or ending after the hook's bars, or no note), hard `hook.too_few`
   (fewer than 3 notes), hard `hook.identical`; advisory `hook.phrase`, `hook.rhythm`, `hook.contour`,
   `hook.repetition`, `hook.strong_beat_chord_tones`.
+- **FR-003a (identity)**: Two candidates are identical when they have the same number of notes, the same onsets and
+  durations relative to the hook start, and the same interval sequence between successive notes (so a transposed
+  copy is identical); the later one is rejected naming the earlier one's index.
+- **FR-003b (measures)**: phrase = last note end minus first onset in bars and beats; rhythm = number of onsets and
+  number of distinct durations; contour = pitch span (max - min) and number of direction changes (sign changes of
+  successive non-zero intervals); repetition = share of interval pairs (two successive intervals) that occur more
+  than once, among all interval pairs (0 when there are fewer than 2 pairs); strong-beat chord tones = count of
+  strong-beat onsets whose pitch class is in the sounding chord, out of all strong-beat onsets.
 - **FR-004**: Strong-beat chord tones MUST use the engines' existing strong-beat rule and the chord sounding at each
   onset; non-chord tones are listed and located, never altered.
 - **FR-005**: A candidate is valid exactly when it has no hard finding. Invalid and identical candidates are rejected
@@ -133,6 +144,8 @@ reported, never silently moved or rejected.
   durations, span, direction changes, repeated-cell share, strong-beat chord-tone count) in 100% of cases.
 - **SC-002**: Invalid fixtures (empty, 2 notes, out of bars, out of range, identical, transposed identical) are all
   rejected; the unusual-but-valid fixture is kept (0 false rejections).
+- **SC-004 (evidence)**: SC-001..SC-003 are shown by the CTest `core.hook_checks`
+  (tests/core_standalone/hook_checks_check.cpp, log line `hook_checks_check: OK`).
 - **SC-003**: Two generations with the same request give byte-identical results; the generated set has at most 3
   candidates, each within its bars and range.
 
