@@ -55,5 +55,5 @@ that passed before the moves passes after (evidence/run-compare.txt); negatives 
 
 ## Phase 8: Convergence
 
-- [ ] T014 Add a taxonomy row with origin for each of the 10 remaining new folders in tests/governance/r8/catalog_taxonomy.tsv (only 3 registration folders have one) and re-run the catalog diff per FR-008 (partial)
-- [ ] T015 Record in specs/1033-mg-1033-capability-layout-moves-tests/evidence/compare.txt that the 3 added names are MG-1034's registrations and the moves alone add and remove 0 names per SC-001 (partial)
+- [x] T014 Add a taxonomy row with origin for each of the 10 remaining new folders in tests/governance/r8/catalog_taxonomy.tsv (only 3 registration folders have one) and re-run the catalog diff per FR-008 (partial)
+- [x] T015 Record in specs/1033-mg-1033-capability-layout-moves-tests/evidence/compare.txt that the 3 added names are MG-1034's registrations and the moves alone add and remove 0 names per SC-001 (partial)

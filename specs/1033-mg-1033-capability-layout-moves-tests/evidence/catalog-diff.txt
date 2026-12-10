@@ -69,3 +69,4 @@
 > core.r7_theory_fixtures_check	theory	r7
 > core.r7_theory_fixtures_v1	theory	r7
 > core.r7_theory_fixtures_v2	theory	r7
+## T014: taxonomy rows for the 10 remaining new folders added; catalog of the moved tests unchanged (they hold no registration file, so the rows are inert and record the folder's capability and origin for later registrations)
