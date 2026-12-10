@@ -1,4 +1,4 @@
-# Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048)
+# Contract cases of mg_oracle_stats_methods (MG-1047, MG-1048, MG-1083j, MG-1083k)
 
 - `goldens/<method>.json`: hand-worked cases (`{"method", "cases": [{"name", "args", "expect", "tol", "working",
   "published_anchor"}]}`), written before the oracle code. Each case shows its working: exact rational counting
@@ -27,6 +27,10 @@
   `published:4` / `published:6` for the Student 1908 t and p as quoted in the MG-721 file.
 - MG-1083j goldens (nine association and effect methods) show the working as exact fractions or 60-digit decimal
   evaluations of the closed forms (Student t by A and S 26.7.3/26.7.4, Clopper-Pearson by bisection on exact tails).
+- MG-1083k goldens (`permutation_test_exact`, `power_mcnemar`, `known_groups_estimate`, `wilson_halfwidth`,
+  `newcombe_halfwidth`, `spearman_halfwidth`) show the working as exact counts (sign vectors enumerated on integer-scaled
+  differences; rational sums of trinomial cells with the exact one-sided or two-sided McNemar p) or 50-digit decimal
+  evaluations of the closed forms; tolerances `exact` (counts and the dyadic permutation p) and `rel:1e-12`.
 - `manifest.sha256`: sha256 of the LF-normalised text of every case file, sorted by path. After adding or editing a case
   (with the reason in the commit), rewrite it with
   `cmake -DDIR=tests/oracles/stats_methods/contract -DMODE=write-manifest -P tests/oracles/stats_methods/StatsMethodsContract.cmake`.
