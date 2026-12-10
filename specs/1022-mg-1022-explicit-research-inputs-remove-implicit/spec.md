@@ -30,6 +30,10 @@ default.
 - Q: Which files does the docs-reads check scan? → A: src/analysis/corpus_attributes.cpp, corpus_holdout.cpp,
   corpus_taxonomy.cpp, include/midigenesis/analysis/corpus.h, src/cli/studio_corpus.cpp, studio_stats_power.cpp and
   studio_theory_fixtures.cpp; a wider product scan belongs to F42 (R8F42-AC02).
+- Q: Is `--evidence-build` required by `corpus holdout-verify` even when the holdout has no unseal record yet? → A: Yes,
+  always required (one rule per command; the refusal comes before any holdout file is touched). SC-002 counts 8 cases:
+  3 for corpus attributes, 1 each for holdout-verify, taxonomy and stats power `--entry`, and `--definitions` for theory
+  fixtures check and write-manifest.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -106,7 +110,7 @@ the real tree passes.
   (`--tuning-prompts`, `--holdout-prompts`, `--preregistration`), `corpus holdout-verify` (`--evidence-build`),
   `corpus taxonomy` (`--p1 FILE|none`), `stats power --entry` (`--experiments`), `theory fixtures check` and
   `write-manifest` (`--definitions`).
-- **FR-002**: A missing explicit input MUST be refused with `studio.usage.input_missing`, the message
+- **FR-002**: A missing explicit input MUST be refused before any input or holdout file is opened, with `studio.usage.input_missing`, the message
   `missing input --<option> (<what>)` (all missing inputs listed in option order), exit 2, and no output files.
 - **FR-003**: No reader path in FR-001 MUST open a file under `<root>/docs/` by default; the docs path constants are
   removed from the product source.
