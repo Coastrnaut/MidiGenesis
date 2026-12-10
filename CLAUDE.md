@@ -34,6 +34,14 @@ Engineering plans, round folders, release, security, research register and repor
   steps calling those commands (about 50-120 lines). Python stays only for those scripts, the stats parity oracle until
   `governance.r6_stats_parity` covers every method, the independent theory reference, and citations.py. Every move is
   proven equivalent on dev, synthetic and planted inputs only before the old Python is removed (round7-plan.md).
+  Owner amendment 2026-12-09 (DOC-V1/V2, steer.md 11.9 "all recommended"; confirmed in the lead session, "Yes, add it"):
+  the documentation system is a second named Python exception. Sphinx, MyST, Sphinx-Needs and Sphinx-Test-Reports run
+  only in one locked docs environment (pinned versions and wheel hashes, licences recorded, no automatic downloads) used
+  by the separate docs CI job and one local docs command. It may hold only Sphinx configuration and small read-only docs
+  adapters (ledger JSON and existing CTest JUnit artifacts read as data). It never builds the product, runs CTest, calls a
+  provider or writes ledger status. Documentation is never a CMake target, build step, test-preset step or gate step, and
+  no product build, test or runtime reads `manual/`. DOCMOD-05's `mg_docs` C++ tool is dropped. No other Python is added
+  under this exception. It takes effect when the docs-environment backlog item (DV-02) is recorded, after Round 8 is on main.
 - Offline default: zero outbound connections unless user explicitly enables a provider. Permit configured Claude HTTPS and approved compatible HTTPS LLM endpoints, and localhost HTTP (LM Studio/Qwen). Enforce TLS, host/redirect allowlists, consent, minimized payload, secure Windows credential storage, redacted logs, rate/time/token/cost limits and cancellation. No silent remote fallback, telemetry, automatic downloads, unauthorized spending or unsupported consumer-account automation. Mocks never count as real models.
   Owner amendment 2026-12-01 (Round 4, MG-585): the studio offers AI generation first (start screen) and falls back to
   offline. Still: zero outbound connections until the person accepts; cloud consent recorded; the offline fallback is
@@ -263,10 +271,18 @@ Qt-free core proof: `cmake --preset windows-msvc-core` + `windows-msvc-core-debu
 ## Spec Kit
 Spec Kit 1.2.4, Claude integration, Python scripts (`.specify/scripts/python`). Skills:
 `/speckit-specify`, `-clarify`, `-plan`, `-checklist`, `-tasks`, `-analyze`, `-implement`,
-`-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature.
+`-converge`. One `specs/NNN-mg-XXX-slug/` directory per feature (temporary once DV-09 is recorded, see below).
 **Run the full Spec Kit skill workflow for every feature**: bind it (`mg_ledger bind MG-XXX`),
 then invoke all eight skills in order — specify, clarify, plan, checklist, tasks, analyze, implement,
 converge — before gating. Never substitute scripts that write spec artifacts directly.
+Owner amendment 2026-12-09 (DOC-V6, steer.md 11.9 "all recommended"; confirmed in the lead session, "Yes, add it"): once
+the docs backlog item DV-09 is recorded, the eight skills stay mandatory and in the same order, but their output is
+retargeted: the requirements, design and verification they produce are written as needs pages in the `manual/` tree, and
+the `specs/NNNN-mg-NNNN-<slug>/` folder becomes temporary working space, deleted once the item is recorded, with its exact
+commit cited in the ledger. Spec folders of already-gated features are not touched by this rule; they retire only wave by
+wave behind the annotated archive tag after X06 (DOC-V7, separate owner authorization). Until DV-09 is recorded the
+current rule applies unchanged. The no-edit rule for gated specs, the checklist-before-implement rule and `mg_ledger bind`
+are unchanged.
 **Review checklists before implement, not after the gate (lesson 2026-12-03)**: Round 5 agents generated checklists
 but left every item `[ ]`. `mg_ledger set ... pass` refuses unchecked items, and editing spec.md/plan.md after the gated
 revision makes the evidence stale, so 23 of 27 gated features needed spec fixes and a second gate. Every feature agent
