@@ -440,7 +440,7 @@ TheoryReview reviewHarmony(const Snapshot& snapshot, const TheoryOptions& option
         schema["required"] = reqd;
         schema["additionalProperties"] = false;
         req.outputSchema = schema;
-        req.maxTokens = std::min(ctx.budget.maxOutputTokens, 400);
+        req.maxTokens = roleRequestMaxTokens(ctx.budget, 400);
         const ProviderAnswer ans = askProvider(*ctx.provider, std::move(req), ctx.budget, rv.provenance, ctx.tools.get());
         std::string why;
         if (!ans.ok) {

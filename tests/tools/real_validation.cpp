@@ -63,6 +63,12 @@
 //            verify pass recomputes every sha256 and checks every column against out/ (<out>/keep-copy.json; exit 4 when
 //            it fails). No key material, no transcripts.
 //   bench --mock yes              scripted adapter (tests only): every cell is marked mock and is never a result.
+// Reserve lane, unfrozen build only (owner 2026-12-09 23:09 EST, MIDI-lane 2x2 study; never RC1):
+//   aisong --role-max-tokens N    per-request output tokens of the specialist and theorist roles (400..4096, default
+//            400 = byte-identical requests; the melody specialist keeps 600 unless N > 600).
+//   aisong --role-tool-turns N    provider calls one role's tool loop may make (2..8, default 4; still within the
+//            session's calls and fair share). Both are recorded in result.json, dry-run.json and the checkpoint (a resume
+//            with other values is refused, exit 2, nothing sent); the dry run prices role calls at max(--max-tokens, N).
 // Exit codes: 0 done, 2 usage, 3 refused/blocked (see output), 4 tool error, 99 deliberate kill.
 #include <QCoreApplication>
 #include <QDateTime>
@@ -699,6 +705,8 @@ struct Checkpoint {
     std::set<std::string> dispatched;   // key#ordinal dispatched in an earlier process
     std::map<std::string, int> ordinals;
     int replayed = 0, uncertain = 0, refused = 0;
+    std::optional<Json> aisongSettings;  // reserve lane: the first "aisong_settings" line (role flags of the run)
+    bool hasEntries = false;             // any dispatch/answer/failed line
     void load() {
         QFile f(path);
         if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) return;
@@ -709,6 +717,11 @@ struct Checkpoint {
             if (!p.ok() || !p.value().isObject()) continue;  // a torn last line (crash while writing) is ignored
             const auto& o = p.value();
             const std::string ev = o["event"].asString();
+            if (ev == "aisong_settings") {
+                if (!aisongSettings) aisongSettings = o;
+                continue;
+            }
+            hasEntries = true;
             if (ev == "dispatch") dispatched.insert(o["key"].asString());
             else if (ev == "answer") {
                 saved[o["key"].asString()] = o["response"];
@@ -2750,7 +2763,27 @@ struct AiSongOptions {
     bool hints = false;
     QString keepCopy;
     bool dryRun = false;
+    // Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, "Both T1 and T2 (Recommended)"; MIDI-lane 2x2 study,
+    // not RC1): --role-max-tokens N (400..4096, default 400: every request byte-identical to the build without it) is the
+    // per-request output token cap of the literal-capped roles (orch::SessionConfig::roleMaxTokens; the melody specialist
+    // keeps 600 unless N is above 600; lead composer and critic unchanged); --role-tool-turns N (2..8, default 4) is
+    // RoleToolPolicy::maxTurnsPerRole (still within the coordinator's per-session calls and fair share).
+    int roleMaxTokens = 400;
+    int roleToolTurns = orch::kDefaultRoleToolTurns;
 };
+// A strict decimal integer option in [lo, hi] (absent = def); nullopt after printing a usage line.
+std::optional<int> strictIntOption(const Args& a, const std::string& key, int lo, int hi, int def) {
+    if (!a.v.count(key)) return def;
+    const QString v = a.get(key);
+    bool ok = !v.isEmpty() && v.size() <= 6;
+    for (const QChar c : v) ok = ok && c >= '0' && c <= '9';
+    const int n = ok ? v.toInt(&ok) : 0;
+    if (!ok || n < lo || n > hi) {
+        std::fprintf(stderr, "usage: --%s N (decimal, %d..%d; got '%s'); nothing sent\n", key.c_str(), lo, hi, v.toStdString().c_str());
+        return std::nullopt;
+    }
+    return n;
+}
 int aisongOptions(const Args& a, AiSongOptions& o) {
     if (a.v.count("seed")) {
         const QString v = a.get("seed");
@@ -2791,6 +2824,11 @@ int aisongOptions(const Args& a, AiSongOptions& o) {
     const auto hints = strictYesNo(a, "hints", false);
     const auto dry = strictYesNo(a, "dry-run", false);
     if (!hints || !dry) return 2;
+    const auto roleTokens = strictIntOption(a, "role-max-tokens", orch::kMinRoleMaxTokens, orch::kMaxRoleMaxTokens, 400);
+    const auto roleTurns = strictIntOption(a, "role-tool-turns", orch::kMinRoleToolTurns, orch::kMaxRoleToolTurns, orch::kDefaultRoleToolTurns);
+    if (!roleTokens || !roleTurns) return 2;
+    o.roleMaxTokens = *roleTokens;
+    o.roleToolTurns = *roleTurns;
     o.hints = *hints;
     o.dryRun = *dry;
     if (o.hints && !o.prompt) {
@@ -2838,7 +2876,9 @@ int cmdAiSong(const Args& a) {
         const std::int64_t planFirst = ai::estimateInputTokensUpperBound(planReq) + 400;
         const int planRequests = 1 + orch::kMaxLlmPlanRepairTurns;
         const double planWorst = price ? dryCellUsd(planFirst, planRequests, planMax, *price) : 0.0;
-        const double roleWorst = price ? dryCellUsd(kDryRoleFixedTokens + 400, calls, maxTokensOpt, *price) : 0.0;
+        // Reserve lane: role calls are priced at the larger of the request limit and --role-max-tokens (an upper bound).
+        const int roleMax = std::max(maxTokensOpt, opt.roleMaxTokens);
+        const double roleWorst = price ? dryCellUsd(kDryRoleFixedTokens + 400, calls, roleMax, *price) : 0.0;
         const std::string unit = opt.briefId.empty() ? std::string("aisong") : opt.briefId;
         Json cells = Json::array();
         Json pc = Json::object();
@@ -2852,7 +2892,7 @@ int cmdAiSong(const Args& a) {
         rc["cell"] = unit + "|s" + std::to_string(opt.seed) + "|roles";
         rc["requests"] = calls;
         rc["first_input_tokens"] = kDryRoleFixedTokens + 400;
-        rc["max_tokens"] = maxTokensOpt;
+        rc["max_tokens"] = roleMax;
         rc["worst_usd"] = roleWorst;
         cells.push(rc);
         Json j = Json::object();
@@ -2863,6 +2903,8 @@ int cmdAiSong(const Args& a) {
         j["brief_id"] = opt.briefId;
         j["hints"] = opt.hints;
         j["brief_hash"] = composer::briefHash(brief);
+        j["role_max_tokens"] = opt.roleMaxTokens;
+        j["role_tool_turns"] = opt.roleToolTurns;
         j["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
         return finishDryRun(outDir, j, cells, planWorst + roleWorst, reasons, provider, mock);
     }
@@ -2906,6 +2948,8 @@ int cmdAiSong(const Args& a) {
     out["provider"] = provider;
     out["model"] = model;
     out["max_tokens"] = cb.maxTokens;
+    out["role_max_tokens"] = opt.roleMaxTokens;  // reserve lane (recorded for a resume's flag check)
+    out["role_tool_turns"] = opt.roleToolTurns;
     out["effort"] = cb.effort.toStdString();
     out["cap_usd"] = cb.wire->cap;
     out["price_source"] = provider == "claude" ? std::string(kPriceSource) : std::string("local model, no price");
@@ -2935,6 +2979,33 @@ int cmdAiSong(const Args& a) {
     for (const auto& l : chain->layers()) layers.push(Json(l));
     out["chain_layers"] = layers;
     const auto checkpoint = makeCheckpoint(a);
+    if (checkpoint) {
+        // Reserve lane: a resume must use the flags its checkpoint was written with (a checkpoint without a settings line,
+        // written by a build without these flags, ran with the defaults 400 and 4). Checked before anything is sent.
+        Json want = Json::object();
+        want["role_max_tokens"] = opt.roleMaxTokens;
+        want["role_tool_turns"] = opt.roleToolTurns;
+        Json had = checkpoint->aisongSettings.value_or(Json());
+        if (!checkpoint->aisongSettings && checkpoint->hasEntries) {
+            had = Json::object();
+            had["role_max_tokens"] = 400;
+            had["role_tool_turns"] = orch::kDefaultRoleToolTurns;
+        }
+        if (had.isObject() && (had["role_max_tokens"].asInt() != opt.roleMaxTokens || had["role_tool_turns"].asInt() != opt.roleToolTurns)) {
+            out["error"] = "checkpoint settings differ: the checkpoint ran with --role-max-tokens " + std::to_string(had["role_max_tokens"].asInt()) +
+                           " --role-tool-turns " + std::to_string(had["role_tool_turns"].asInt()) + "; nothing sent";
+            out["checkpoint_settings"] = had;
+            return finish(2);
+        }
+        if (!checkpoint->aisongSettings) {
+            Json s = Json::object();
+            s["event"] = "aisong_settings";
+            s["role_max_tokens"] = opt.roleMaxTokens;
+            s["role_tool_turns"] = opt.roleToolTurns;
+            s["utc"] = nowUtc();
+            appendLine(checkpoint->path, s);
+        }
+    }
     std::unique_ptr<ReplayProvider> replay;
     if (checkpoint) replay = std::make_unique<ReplayProvider>(*chain, checkpoint, cb.wire, aisongKeyOf);
     ai::ModelProvider& p = replay ? static_cast<ai::ModelProvider&>(*replay) : static_cast<ai::ModelProvider&>(*chain);
@@ -3104,6 +3175,8 @@ int cmdAiSong(const Args& a) {
     cfg.provider = &p;
     cfg.model = model;
     cfg.tools = policy;
+    cfg.roleMaxTokens = opt.roleMaxTokens;      // reserve lane (400 = the role literals)
+    policy->maxTurnsPerRole = opt.roleToolTurns;  // reserve lane (default 4)
     if (auto bad = orch::validateSessionConfig(cfg)) {
         out["error"] = "session config: " + *bad;
         return done(4);

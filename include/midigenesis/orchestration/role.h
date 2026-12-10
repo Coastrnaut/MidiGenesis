@@ -54,7 +54,19 @@ struct ProviderBudget {
     // MG-611: output tokens a whole tool loop may use (0 = maxOutputTokens x remaining calls). The coordinator sets the
     // session's remaining output tokens.
     std::int64_t maxLoopOutputTokens = 0;
+    // Reserve lane, unfrozen build (owner 2026-12-09 23:09 EST, MIDI-lane 2x2 study; not RC1): the per-request output
+    // token cap of the roles that hold a literal cap (specialists and theorist 400, melody specialist 600). 0 = those
+    // literals. A value above a role's literal replaces it (and lifts askProvider's ceiling to it); a value at or below
+    // it keeps the literal, so 400 leaves every request byte-identical and the melody specialist keeps 600 unless set
+    // above 600. The coordinator sets it from SessionConfig::roleMaxTokens, bounded by the session's output tokens left.
+    int roleMaxTokens = 0;
 };
+
+// The maxTokens of a role request whose literal cap is `roleDefault` (see ProviderBudget::roleMaxTokens).
+inline int roleRequestMaxTokens(const ProviderBudget& b, int roleDefault) {
+    if (b.roleMaxTokens > roleDefault) return b.roleMaxTokens;
+    return b.maxOutputTokens < roleDefault ? b.maxOutputTokens : roleDefault;
+}
 
 class RoleToolSession;  // MG-611, orchestration/role_tool_session.h
 

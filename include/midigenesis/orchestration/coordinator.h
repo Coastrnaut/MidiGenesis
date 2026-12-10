@@ -75,7 +75,12 @@ struct SessionConfig {
     // tool use, consults the provider through a bounded tool loop (up to the policy's turns, within the session call
     // and output token budgets); proposals made with the propose tool join the role's proposals in the review merge.
     std::shared_ptr<const RoleToolPolicy> tools;
+    // Reserve lane, unfrozen build (owner 2026-12-09): per-request output token cap of the literal-capped provider roles
+    // (ProviderBudget::roleMaxTokens). 0 = the role literals; else 400..4096 (400 = byte-identical to 0).
+    int roleMaxTokens = 0;
 };
+inline constexpr int kMinRoleMaxTokens = 400;
+inline constexpr int kMaxRoleMaxTokens = 4096;
 // Empty when valid, else the reason (error code orch.coord.bad_config).
 std::optional<std::string> validateSessionConfig(const SessionConfig& config);
 // Roles in run order (stage order, then configuration order; lead_composer prepended for a brief by default;

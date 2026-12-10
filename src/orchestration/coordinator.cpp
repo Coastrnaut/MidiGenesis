@@ -139,6 +139,8 @@ std::optional<std::string> validateSessionConfig(const SessionConfig& c) {
     if (b.proposalsPerSession < 1 || b.proposalsPerSession > 32) return "proposalsPerSession must be 1..32";
     if (b.findingsPerSession < 1 || b.findingsPerSession > 1024) return "findingsPerSession must be 1..1024";
     if (c.parallelWorkers < 1 || c.parallelWorkers > kMaxCoordinatorWorkers) return "parallelWorkers must be 1..4";
+    if (c.roleMaxTokens != 0 && (c.roleMaxTokens < kMinRoleMaxTokens || c.roleMaxTokens > kMaxRoleMaxTokens))
+        return "roleMaxTokens must be 0 or 400..4096";
     if (!std::isfinite(c.criticThreshold) || c.criticThreshold <= 0 || c.criticThreshold > 1) return "criticThreshold must be in (0, 1]";
     std::vector<std::string> seen;
     for (const auto& r : c.roles) {
@@ -474,6 +476,7 @@ RoleContext Coordinator::contextFor(const std::string& role, bool allowProvider)
     ctx.provider = config_.provider;
     ctx.budget.maxCalls = calls;
     ctx.budget.maxOutputTokens = static_cast<int>(std::min<std::int64_t>(ctx.budget.maxOutputTokens, tokens));
+    if (config_.roleMaxTokens > 0) ctx.budget.roleMaxTokens = static_cast<int>(std::min<std::int64_t>(config_.roleMaxTokens, tokens));
     return ctx;
 }
 

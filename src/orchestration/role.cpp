@@ -342,7 +342,8 @@ ProviderAnswer askProvider(ai::ModelProvider& provider, ai::StructuredRequest re
     if (req.role.empty()) req.role = prov.role;
     if (prov.calls >= budget.maxCalls) return failWith("call budget exhausted (" + std::to_string(budget.maxCalls) + " calls)");
     if (budget.maxOutputTokens <= 0) return failWith("token budget is zero");
-    req.maxTokens = req.maxTokens > 0 ? std::min(req.maxTokens, budget.maxOutputTokens) : budget.maxOutputTokens;
+    // Reserve lane: a role request may ask up to the role cap set above the role's literal (roleMaxTokens, 0 = none).
+    req.maxTokens = req.maxTokens > 0 ? std::min(req.maxTokens, std::max(budget.maxOutputTokens, budget.roleMaxTokens)) : budget.maxOutputTokens;
     const auto caps = provider.capabilities();
     const std::optional<Json> answerSchema = req.outputSchema;
     if (!caps.structuredOutput) req.outputSchema.reset();  // the system prompt still asks for one JSON object
