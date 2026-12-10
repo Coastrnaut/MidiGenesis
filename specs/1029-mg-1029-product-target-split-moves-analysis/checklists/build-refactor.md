@@ -9,47 +9,47 @@ implementation is done. `/speckit-implement` reads these markers but never chang
 
 ## Byte Equality and Link Behaviour
 
-- [ ] CHK001 Is "byte-equal" defined with the exact build, configuration and set of programs compared? [Clarity, Spec §FR-003, Clarifications]
-- [ ] CHK002 Is it stated which step must be byte-equal and which step (the cohesion split) may change program bytes? [Consistency, Spec §FR-003, §FR-009, plan step 7]
-- [ ] CHK003 Is the normalisation for the compile-command comparison specified (unit output folder, moved source path)? [Clarity, Spec §FR-002, research R3]
-- [ ] CHK004 Is core-library member order (and therefore static initialisation) addressed with a stated comparison? [Completeness, Spec §FR-001, research R2]
-- [ ] CHK005 Is the fallback defined when the build system does not keep member order? [Exception Flow, research R2]
+- [x] CHK001 Is "byte-equal" defined with the exact build, configuration and set of programs compared? [Clarity, Spec §FR-003, Clarifications]
+- [x] CHK002 Is it stated which step must be byte-equal and which step (the cohesion split) may change program bytes? [Consistency, Spec §FR-003, §FR-009, plan step 7]
+- [x] CHK003 Is the normalisation for the compile-command comparison specified (unit output folder, moved source path)? [Clarity, Spec §FR-002, research R3]
+- [x] CHK004 Is core-library member order (and therefore static initialisation) addressed with a stated comparison? [Completeness, Spec §FR-001, research R2]
+- [x] CHK005 Is the fallback defined when the build system does not keep member order? [Exception Flow, research R2]
 
 ## Dependency Direction
 
-- [ ] CHK006 Is "dependency edge" defined precisely enough to be counted (which files, which include forms)? [Clarity, Spec §FR-004, contracts/checks.md]
-- [ ] CHK007 Is the treatment of existing cycles and of removed edges stated? [Edge Case, Spec §FR-004, contracts/checks.md]
+- [x] CHK006 Is "dependency edge" defined precisely enough to be counted (which files, which include forms)? [Clarity, Spec §FR-004, contracts/checks.md]
+- [x] CHK007 Is the treatment of existing cycles and of removed edges stated? [Edge Case, Spec §FR-004, contracts/checks.md]
 
 ## Moves and Blockers
 
-- [ ] CHK008 Is the move rule (threshold, which subsystems, headers stay) stated unambiguously? [Clarity, Spec §FR-005]
-- [ ] CHK009 Does the move map name every file that moves and its folder? [Completeness, data-model]
-- [ ] CHK010 Are all blocker kinds defined (frozen/pinned, registration path, product text naming the path)? [Completeness, Spec §FR-006, Clarifications, research R4]
-- [ ] CHK011 Is the case of a blocker discovered at implement time inside a planned cluster addressed? [Edge Case, data-model]
+- [x] CHK008 Is the move rule (threshold, which subsystems, headers stay) stated unambiguously? [Clarity, Spec §FR-005]
+- [x] CHK009 Does the move map name every file that moves and its folder? [Completeness, data-model]
+- [x] CHK010 Are all blocker kinds defined (frozen/pinned, registration path, product text naming the path)? [Completeness, Spec §FR-006, Clarifications, research R4]
+- [x] CHK011 Is the case of a blocker discovered at implement time inside a planned cluster addressed? [Edge Case, data-model]
 
 ## Path Consumers
 
-- [ ] CHK012 Are glob patterns and folder scans counted as path consumers, with an empty glob treated as stale? [Coverage, Spec §FR-008, research R6]
-- [ ] CHK013 Is the scanned area of the stale-path check stated and is history excluded explicitly? [Clarity, Spec §FR-007, §FR-008]
-- [ ] CHK014 Is the allow-list format and review rule for planted paths defined? [Completeness, data-model]
+- [x] CHK012 Are glob patterns and folder scans counted as path consumers, with an empty glob treated as stale? [Coverage, Spec §FR-008, research R6]
+- [x] CHK013 Is the scanned area of the stale-path check stated and is history excluded explicitly? [Clarity, Spec §FR-007, §FR-008]
+- [x] CHK014 Is the allow-list format and review rule for planted paths defined? [Completeness, data-model]
 
 ## Compatibility and Behaviour
 
-- [ ] CHK015 Are the compatibility surfaces of AC06 (project, MGL, CLI, MCP) each tied to existing tests? [Coverage, Spec §FR-011]
-- [ ] CHK016 Is the musical-output equality requirement (baseline songs) stated with its comparison? [Measurability, Spec §FR-010, §SC-003]
+- [x] CHK015 Are the compatibility surfaces of AC06 (project, MGL, CLI, MCP) each tied to existing tests? [Coverage, Spec §FR-011]
+- [x] CHK016 Is the musical-output equality requirement (baseline songs) stated with its comparison? [Measurability, Spec §FR-010, §SC-003]
 
 ## Cohesion and Timing
 
-- [ ] CHK017 Are the three split units and the public-header rule specified? [Completeness, Spec §FR-009, Clarifications]
-- [ ] CHK018 Is the timing deferral (when, how, what is recorded meanwhile) specified? [Completeness, Spec §FR-012, research R8]
+- [x] CHK017 Are the three split units and the public-header rule specified? [Completeness, Spec §FR-009, Clarifications]
+- [x] CHK018 Is the timing deferral (when, how, what is recorded meanwhile) specified? [Completeness, Spec §FR-012, research R8]
 
 ## Boundaries and Dependencies
 
-- [ ] CHK019 Are the S6 order and the MG-1018 embed paths stated as untouched constraints? [Dependency, Spec §FR-013, Input]
-- [ ] CHK020 Are the out-of-scope files (MG-1030 subsystems, tests layout, S12/S15/S16/S17 file contents) listed? [Completeness, Spec §FR-014]
-- [ ] CHK021 Is the MG-1009 implementation prerequisite (not on the base) stated with what happens until it is merged? [Dependency, Assumption, plan Summary]
-- [ ] CHK022 Is the merge risk with other branches editing moved files handled by a stated rule? [Non-Functional, Spec Edge Cases]
-- [ ] CHK023 Are custody paths and machine-load rules stated for the before/after builds and binary copies? [Non-Functional, plan Constraints]
+- [x] CHK019 Are the S6 order and the MG-1018 embed paths stated as untouched constraints? [Dependency, Spec §FR-013, Input]
+- [x] CHK020 Are the out-of-scope files (MG-1030 subsystems, tests layout, S12/S15/S16/S17 file contents) listed? [Completeness, Spec §FR-014]
+- [x] CHK021 Is the MG-1009 implementation prerequisite (not on the base) stated with what happens until it is merged? [Dependency, Assumption, plan Summary]
+- [x] CHK022 Is the merge risk with other branches editing moved files handled by a stated rule? [Non-Functional, Spec Edge Cases]
+- [x] CHK023 Are custody paths and machine-load rules stated for the before/after builds and binary copies? [Non-Functional, plan Constraints]
 
 ## Notes
 

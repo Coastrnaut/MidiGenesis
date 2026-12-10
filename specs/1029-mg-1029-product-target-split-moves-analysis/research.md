@@ -20,9 +20,9 @@
   `$<TARGET_OBJECTS:mg_<m>>` at that module's position; each module's sources sorted by file name (the old flat glob
   order), so subfolders do not reorder members. The archive member list (`lib /list` on MSVC, `ar t` elsewhere) is
   compared before/after with folder parts stripped. If CMake does not keep the generator-expression position in the
-  archive command, the fallback is to keep the module sources as mg_core sources and use the OBJECT library only as a
-  named unit compiled from the same files is rejected (double compile); instead the plan stops and reports the member
-  order difference with the program comparison result (programs may still be equal).
+  archive command, the fallback is to stop before the moves and report the member order difference together with the
+  program comparison result (the programs may still be equal); compiling the same files twice (once in mg_core, once
+  in a named unit) is rejected.
 - Rationale: one archive with the same members keeps link resolution and static initialisation identical.
 - Alternatives: INTERFACE mg_core over separate static libraries (rejected, R1).
 

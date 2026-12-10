@@ -143,28 +143,29 @@ unchanged; the timing row is recorded after the paid window.
   MUST stay unchanged.
 - **FR-002**: Compile options, include folders and definitions of every moved object MUST equal those it had in the
   core library (compile commands equal after normalising the unit output folder and the moved source path).
-- **FR-003**: Product programs (every executable built from `src/`) built before and after with the same
-  configuration MUST be byte-equal; any difference
+- **FR-003**: Product programs (every executable built from `src/`) built before and after the target split and the moves (and before the
+  cohesion split of FR-009, which moves code between objects) with the same configuration MUST be byte-equal; any difference
   MUST be listed with its cause in the evidence and MUST NOT come from compiled code.
 - **FR-004**: The current subsystem dependency edges of every product subsystem (which subsystem's sources and public
   headers directly include which other subsystem's headers) MUST be recorded in a reviewed table; a check MUST fail on any edge not recorded, proven by a planted include.
   Existing cycles are recorded as they are and named in the evidence as later work.
-- **FR-005**: analysis and ai sources MUST be moved into capability folders (move map in the plan); midi and export
+- **FR-005**: The analysis and ai source clusters named in the move map (data-model.md) MUST be moved into their
+  capability folders, except files found to be blocked (FR-006), which stay in place; midi and export
   sources stay flat; public headers under `include/midigenesis/` MUST NOT move.
 - **FR-006**: A source named by a frozen or pinned record MUST NOT move; the list of such sources and the record
   naming each MUST be in the evidence.
-- **FR-007**: Every active test, tool, CMake and CI reference to a moved source path MUST be updated in the same
-  change; historical documents and specs MUST NOT be edited.
+- **FR-007**: Every active test, tool, CMake and CI reference to a moved source path (literal path, glob or folder
+  scan; folder scans reviewed one by one and listed in the evidence) MUST be updated in the same change; historical documents and specs MUST NOT be edited.
 - **FR-008**: A stale-path check MUST fail when an active file (under `cmake/`, `tools/`, `tests/`, `scripts/`,
   `.github/`, or any `CMakeLists.txt`, comments included) names a product source path under the four subsystems that
-  does not exist, with a reviewed allow list for planted paths, proven by a planted
+  does not exist, or a glob over those folders that matches no file, with a reviewed allow list for planted paths, proven by a planted
   stale reference.
 - **FR-009**: The brief adherence implementation MUST be split into three units (brief parsing, adherence instrument,
   attribute verdicts) with its public header and signatures unchanged, unchanged behaviour and no new include cycle.
 - **FR-010**: The repeatable baseline (MG-1009) MUST give equal song bytes for every development case before and
   after.
 - **FR-011**: Existing compatibility tests of legacy projects, MGL, CLI and MCP public identifiers MUST pass
-  unchanged; no public identifier is renamed.
+  unchanged, and their CTest names MUST be listed in the evidence; no public identifier is renamed.
 - **FR-012**: The build-timing comparison for the split and the moves MUST be taken only in a quiet window after the
   paid window closes; until then the evidence records it as pending.
 - **FR-013**: The configure-time embed inputs of MG-1018 (design tokens, icons, information-architecture catalogue) in
@@ -197,6 +198,9 @@ unchanged; the timing row is recorded after the paid window.
 ## Assumptions
 
 - MG-1028 is implemented first on this branch (pipelined rule); MG-1029 implementation follows it.
+- MG-1009's implementation (the repeatable baseline driver) is not on the base 074ab6e70 nor in the G6 merge; the
+  lead merges it before MG-1029 implementation. Until then the baseline comparison of FR-010 cannot run and
+  implementation does not start.
 - The capability folder assignment is a plan decision; it can be revised before implementation without changing these
   requirements.
 - Timing is not measured before Sat Dec 12 23:59 EST (paid window); a later quiet window gives the numbers.
