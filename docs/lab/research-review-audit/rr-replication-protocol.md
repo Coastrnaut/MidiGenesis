@@ -99,3 +99,10 @@ The owner answered in this research session: "yea draft the repeat studies as re
 - **Time correction.** Section 6 gives the owner's "Yes, cap 150" at "13:46 EST". That time was UTC: the shell's America/New_York lookup fell back to GMT. The correct time is **08:46 EST**.
 - **Second approval, same decision.** The owner also approved in the PM session (relayed verbatim by the PM, Thu 2026-12-10 EST): "Run, cap $150 (Recommended)". The options offered were cap 150, cap 100 or don't run.
 - **Unchanged:** the cap (150.00) and the rest of the protocol.
+
+**C2 (2026-12-10 09:00 EST, research, before any RR send): seed labels for RR-1 and RR-2.**
+
+- **The collision.** The lead's check of the run records (operator-binary.log, room.log, cells.jsonl) shows claude-direct-mgl seed labels 1-10 used by RP-031 stage 2's D draws and 11-20 by R-5 D2. RR-1's direct arm at 6 and 7 would repeat labels. claude-tools used 1-4. Labels 21-30 are unused.
+- **The fix:** RR-1 and RR-2 use **`--seeds 31,32`** for both arms. RR-4 keeps 21-30. RR-3 and RR-5 keep aisong `--seed 1` with fresh checkpoints.
+- **Why both lines move.** The bench compiles each plan at its cell seed (real_validation.cpp:3783-3785 at 3190b5597). Distinct labels therefore also keep realisations distinct from earlier lines. RR-1 and RR-2 stay aligned on the same labels.
+- **Section 3 and section 4 read with 31,32 in place of 6,7.** The pooled T1 + RR-1 estimate covers seeds 2, 3, 31 and 32. The arm samples are counted by sample number, not by label.
