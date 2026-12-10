@@ -53,9 +53,10 @@ equals the hand-written "after" list, and the product's rewrite report names eve
 1. **Given** a track with note A (pitch 60, start 0, length 480) and note B (pitch 60, start 240, length 480),
    **When** it is exported, **Then** the oracle reads two notes: A from 0 to 239 and B from 240 to 720, and the
    product report holds one line naming track, pitch, A's old end 480, new end 239 and B's start 240.
-2. **Given** a unison double (two pitch-60 notes both starting at 0, lengths 480 and 240), **When** it is exported,
-   **Then** both notes are present (the earlier keeps at least one tick, the later restarts one tick after it), the
-   report names the moved start, and the note count is unchanged.
+2. **Given** a unison double (two pitch-60 notes both starting at 0; the first stored note length 480, the second 240;
+   notes are ordered by start, pitch and stored id), **When** it is exported, **Then** both notes are present: the
+   first from 0 to 1 (one tick), the second restarting at 2 and ending at its own end 240; the report names the moved
+   start (2 instead of 0), and the note count is unchanged.
 3. **Given** a track with no same-pitch overlap, **When** it is exported, **Then** the report is empty and the oracle
    note list equals the stored notes exactly.
 4. **Given** the "before" and "after" note lists of each overlap case, **When** the check runs, **Then** both lists
@@ -148,7 +149,9 @@ message ends with ` at offset N`, where N equals the oracle's offset.
 
 - **FR-001**: The export pairing rule MUST be stated in one place: current export version 3 shortens the earlier of
   two same-key notes to end one tick before the later start (minimum one tick); a unison double that cannot fit
-  restarts one tick after the shortened note and keeps its own end; note count is preserved; every rewrite is reported.
+  restarts one tick after the shortened note and keeps its own end; note count is preserved; every rewrite is reported
+  with one line naming the track (number and name), the pitch, the earlier note's start, old end and new end, and the
+  later note's start (and its new start when moved). Notes are ordered by start, pitch and stored id before the rule.
 - **FR-002**: An overlap check MUST export the overlap cases and compare the oracle note list with the hand-written
   "after" list and the product report with the hand-written report lines, exactly.
 - **FR-003**: An import compare MUST read MG-1037's fixtures with the product reader and import and compare the notes
