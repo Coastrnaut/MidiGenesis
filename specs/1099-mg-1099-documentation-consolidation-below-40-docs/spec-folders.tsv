@@ -1,0 +1,1144 @@
+spec_folder	files	ledger_state	disposition	owner
+specs/001-mg-001-repository-bootstrap	9	pass	keep untouched (protected)	engineering
+specs/002-mg-002-native-toolchain	4	pass	keep untouched (protected)	engineering
+specs/003-mg-003-dependency-manifest	5	pass	keep untouched (protected)	engineering
+specs/004-mg-004-cmake-presets	4	pass	keep untouched (protected)	engineering
+specs/005-mg-005-speckit-bootstrap	4	pass	keep untouched (protected)	engineering
+specs/006-mg-006-evidence-ledger	4	pass	keep untouched (protected)	engineering
+specs/007-mg-007-automation-runner	4	pass	keep untouched (protected)	engineering
+specs/008-mg-008-continuous-integration	4	pass	keep untouched (protected)	engineering
+specs/009-mg-009-architecture-contracts	4	pass	keep untouched (protected)	engineering
+specs/010-mg-010-withdrawn	3	blocked	keep	engineering
+specs/011-mg-011-time-model	4	pass	keep untouched (protected)	engineering
+specs/012-mg-012-note-and-track-model	4	pass	keep untouched (protected)	engineering
+specs/013-mg-013-composition-schema	4	pass	keep untouched (protected)	engineering
+specs/014-mg-014-midi-smf-reader	4	pass	keep untouched (protected)	engineering
+specs/015-mg-015-midi-smf-writer	4	pass	keep untouched (protected)	engineering
+specs/016-mg-016-midi-controllers	4	pass	keep untouched (protected)	engineering
+specs/017-mg-017-import-and-normalization	4	pass	keep untouched (protected)	engineering
+specs/018-mg-018-midi-validation	4	pass	keep untouched (protected)	engineering
+specs/019-mg-019-deterministic-random-streams	4	pass	keep untouched (protected)	engineering
+specs/020-mg-020-project-persistence	4	pass	keep untouched (protected)	engineering
+specs/021-mg-021-scales-and-modes	4	pass	keep untouched (protected)	engineering
+specs/022-mg-022-chord-vocabulary	4	pass	keep untouched (protected)	engineering
+specs/023-mg-023-roman-numeral-harmony	4	pass	keep untouched (protected)	engineering
+specs/024-mg-024-harmonic-grammar	4	pass	keep untouched (protected)	engineering
+specs/025-mg-025-voice-leading	4	pass	keep untouched (protected)	engineering
+specs/026-mg-026-chord-substitutions	4	pass	keep untouched (protected)	engineering
+specs/027-mg-027-modulation	4	pass	keep untouched (protected)	engineering
+specs/028-mg-028-tension-and-resolution	4	pass	keep untouched (protected)	engineering
+specs/029-mg-029-counterpoint	4	pass	keep untouched (protected)	engineering
+specs/030-mg-030-instrument-knowledge	4	pass	keep untouched (protected)	engineering
+specs/031-mg-031-melodic-contour	4	pass	keep untouched (protected)	engineering
+specs/032-mg-032-motif-construction	4	pass	keep untouched (protected)	engineering
+specs/033-mg-033-motif-transformation	4	pass	keep untouched (protected)	engineering
+specs/034-mg-034-phrase-development	4	pass	keep untouched (protected)	engineering
+specs/035-mg-035-melodic-variation	4	pass	keep untouched (protected)	engineering
+specs/036-mg-036-constrained-melody-search	4	pass	keep untouched (protected)	engineering
+specs/037-mg-037-markov-melody	4	pass	keep untouched (protected)	engineering
+specs/038-mg-038-euclidean-rhythm	4	pass	keep untouched (protected)	engineering
+specs/039-mg-039-groove-and-swing	4	pass	keep untouched (protected)	engineering
+specs/040-mg-040-polyrhythm	4	pass	keep untouched (protected)	engineering
+specs/041-mg-041-drum-engine	4	pass	keep untouched (protected)	engineering
+specs/042-mg-042-bass-generator	4	pass	keep untouched (protected)	engineering
+specs/043-mg-043-arpeggiator	4	pass	keep untouched (protected)	engineering
+specs/044-mg-044-accompaniment	4	pass	keep untouched (protected)	engineering
+specs/045-mg-045-pad-and-texture	4	pass	keep untouched (protected)	engineering
+specs/046-mg-046-orchestration	4	pass	keep untouched (protected)	engineering
+specs/047-mg-047-section-grammar	4	pass	keep untouched (protected)	engineering
+specs/048-mg-048-transitions	4	pass	keep untouched (protected)	engineering
+specs/049-mg-049-theme-recurrence	4	pass	keep untouched (protected)	engineering
+specs/050-mg-050-humanization	4	pass	keep untouched (protected)	engineering
+specs/051-mg-051-generator-registry	4	pass	keep untouched (protected)	engineering
+specs/052-mg-052-fractal-phrases	4	pass	keep untouched (protected)	engineering
+specs/053-mg-053-fibonacci-and-integer-sequences	4	pass	keep untouched (protected)	engineering
+specs/054-mg-054-cellular-automata	4	pass	keep untouched (protected)	engineering
+specs/055-mg-055-chaotic-attractors	4	pass	keep untouched (protected)	engineering
+specs/056-mg-056-l-system-composition	4	pass	keep untouched (protected)	engineering
+specs/057-mg-057-probability-distributions	4	pass	keep untouched (protected)	engineering
+specs/058-mg-058-ambience-engine	4	pass	keep untouched (protected)	engineering
+specs/059-mg-059-algorithm-catalog	4	pass	keep untouched (protected)	engineering
+specs/060-mg-060-genre-presets	4	pass	keep untouched (protected)	engineering
+specs/061-mg-061-planner-interface	4	pass	keep untouched (protected)	engineering
+specs/062-mg-062-local-llm-connection	4	pass	keep untouched (protected)	engineering
+specs/063-mg-063-qwen-planning	4	pass	keep untouched (protected)	engineering
+specs/064-mg-064-prompt-compiler	4	pass	keep untouched (protected)	engineering
+specs/065-mg-065-hierarchical-composition-planner	4	pass	keep untouched (protected)	engineering
+specs/066-mg-066-phrase-generation-with-llm	4	pass	keep untouched (protected)	engineering
+specs/067-mg-067-ai-critic	4	pass	keep untouched (protected)	engineering
+specs/068-mg-068-model-plugin-protocol	4	pass	keep untouched (protected)	engineering
+specs/069-mg-069-symbolic-tokenization	4	pass	keep untouched (protected)	engineering
+specs/070-mg-070-text2midi-adapter	4	pass	keep untouched (protected)	engineering
+specs/071-mg-071-midi-llm-adapter	4	pass	keep untouched (protected)	engineering
+specs/072-mg-072-midi-gpt-adapter	4	pass	keep untouched (protected)	engineering
+specs/073-mg-073-anticipatory-transformer-adapter	4	pass	keep untouched (protected)	engineering
+specs/074-mg-074-magenta-audio-research	4	pass	keep untouched (protected)	engineering
+specs/075-mg-075-native-inference-strategy	4	pass	keep untouched (protected)	engineering
+specs/076-mg-076-hybrid-generation-router	4	pass	keep untouched (protected)	engineering
+specs/077-mg-077-hard-validation-gate	4	pass	keep untouched (protected)	engineering
+specs/078-mg-078-harmony-metrics	4	pass	keep untouched (protected)	engineering
+specs/079-mg-079-melody-metrics	4	pass	keep untouched (protected)	engineering
+specs/080-mg-080-rhythm-metrics	4	pass	keep untouched (protected)	engineering
+specs/081-mg-081-arrangement-metrics	4	pass	keep untouched (protected)	engineering
+specs/082-mg-082-long-form-metrics	4	pass	keep untouched (protected)	engineering
+specs/083-mg-083-expression-metrics	4	pass	keep untouched (protected)	engineering
+specs/084-mg-084-prompt-adherence	4	pass	keep untouched (protected)	engineering
+specs/085-mg-085-originality-screening	4	pass	keep untouched (protected)	engineering
+specs/086-mg-086-composite-quality-scores	4	pass	keep untouched (protected)	engineering
+specs/087-mg-087-batch-candidates	4	pass	keep untouched (protected)	engineering
+specs/088-mg-088-evolutionary-selection	4	pass	keep untouched (protected)	engineering
+specs/089-mg-089-musical-mutation	4	pass	keep untouched (protected)	engineering
+specs/090-mg-090-musical-crossover	4	pass	keep untouched (protected)	engineering
+specs/091-mg-091-refinement-orchestration	4	pass	keep untouched (protected)	engineering
+specs/092-mg-092-audio-evaluation	4	pass	keep untouched (protected)	engineering
+specs/093-mg-093-blind-listening-evaluation	4	pass	keep untouched (protected)	engineering
+specs/094-mg-094-personal-preference-learning	4	pass	keep untouched (protected)	engineering
+specs/095-mg-095-algorithm-discovery-lab	4	pass	keep untouched (protected)	engineering
+specs/096-mg-096-sandbox-experimental-generators	4	pass	keep untouched (protected)	engineering
+specs/097-mg-097-synth-preview-abstraction	4	pass	keep untouched (protected)	engineering
+specs/098-mg-098-fluidsynth-integration	4	pass	keep untouched (protected)	engineering
+specs/099-mg-099-qt-audio-playback	4	pass	keep untouched (protected)	engineering
+specs/100-mg-100-offline-wav-render	4	pass	keep untouched (protected)	engineering
+specs/101-mg-101-midi-export-package	4	pass	keep untouched (protected)	engineering
+specs/102-mg-102-musicxml-export	4	pass	keep untouched (protected)	engineering
+specs/103-mg-103-production-bundle	4	pass	keep untouched (protected)	engineering
+specs/104-mg-104-daw-compatibility	4	pass	keep untouched (protected)	engineering
+specs/105-mg-105-batch-export-and-library	4	pass	keep untouched (protected)	engineering
+specs/106-mg-106-reproducibility-manifest	4	pass	keep untouched (protected)	engineering
+specs/107-mg-107-application-shell	4	pass	keep untouched (protected)	engineering
+specs/108-mg-108-composition-wizard	4	pass	keep untouched (protected)	engineering
+specs/109-mg-109-arrangement-timeline	4	pass	keep untouched (protected)	engineering
+specs/110-mg-110-piano-roll	4	pass	keep untouched (protected)	engineering
+specs/111-mg-111-chord-editor	4	pass	keep untouched (protected)	engineering
+specs/112-mg-112-track-controls	4	pass	keep untouched (protected)	engineering
+specs/113-mg-113-selective-regeneration	4	pass	keep untouched (protected)	engineering
+specs/114-mg-114-variation-browser	4	pass	keep untouched (protected)	engineering
+specs/115-mg-115-quality-dashboard	4	pass	keep untouched (protected)	engineering
+specs/116-mg-116-job-manager	4	pass	keep untouched (protected)	engineering
+specs/117-mg-117-model-manager	4	pass	keep untouched (protected)	engineering
+specs/118-mg-118-project-library	4	pass	keep untouched (protected)	engineering
+specs/119-mg-119-accessibility-and-polish	4	pass	keep untouched (protected)	engineering
+specs/120-mg-120-extension-sdk	4	pass	keep untouched (protected)	engineering
+specs/121-mg-121-command-line	4	pass	keep untouched (protected)	engineering
+specs/122-mg-122-session-resilience	4	pass	keep untouched (protected)	engineering
+specs/123-mg-123-windows-deployment	4	pass	keep untouched (protected)	engineering
+specs/124-mg-124-performance-and-memory	4	pass	keep untouched (protected)	engineering
+specs/125-mg-125-security-and-privacy	4	pass	keep untouched (protected)	engineering
+specs/126-mg-126-user-documentation	4	pass	keep untouched (protected)	engineering
+specs/127-mg-127-end-to-end-algorithmic-composition	4	pass	keep untouched (protected)	engineering
+specs/128-mg-128-end-to-end-hybrid-composition	4	pass	keep untouched (protected)	engineering
+specs/129-mg-129-overnight-composition-campaign	4	pass	keep untouched (protected)	engineering
+specs/130-mg-130-visualcore-and-projectm-bridge	4	pass	keep untouched (protected)	engineering
+specs/131-mg-131-audiovisual-production	4	pass	keep untouched (protected)	engineering
+specs/132-mg-132-cross-platform-preparation	4	pass	keep untouched (protected)	engineering
+specs/133-mg-133-license-release-audit	4	pass	keep untouched (protected)	engineering
+specs/134-mg-134-acceptance-and-regression	4	pass	keep untouched (protected)	engineering
+specs/135-mg-135-release-candidate	4	blocked	keep	engineering
+specs/136-mg-136-final-review-and-handoff	4	pass	keep untouched (protected)	engineering
+specs/137-mg-137-baseline-evidence-reconciliation	9	pass	keep untouched (protected)	engineering
+specs/138-mg-138-remove-specialized-neural-model-scope	9	pass	keep untouched (protected)	engineering
+specs/139-mg-139-provider-networking-policy	9	pass	keep untouched (protected)	engineering
+specs/140-mg-140-research-intake-and-source-registry	9	pass	keep untouched (protected)	engineering
+specs/141-mg-141-musical-benchmark-baseline	9	pass	keep untouched (protected)	engineering
+specs/142-mg-142-ci-and-xsd-closure	9	pass	keep untouched (protected)	engineering
+specs/143-mg-143-revised-architecture-contracts	9	pass	keep untouched (protected)	engineering
+specs/144-mg-144-security-threat-model	9	pass	keep untouched (protected)	engineering
+specs/145-mg-145-experimental-protocol	9	pass	keep untouched (protected)	engineering
+specs/146-mg-146-roadmap-gate-audit	9	pass	keep untouched (protected)	engineering
+specs/147-mg-147-mgl-design-contract	9	pass	keep untouched (protected)	engineering
+specs/148-mg-148-lexical-grammar	9	pass	keep untouched (protected)	engineering
+specs/149-mg-149-parser-and-ast	9	pass	keep untouched (protected)	engineering
+specs/150-mg-150-semantic-validation	9	pass	keep untouched (protected)	engineering
+specs/151-mg-151-time-and-duration	9	pass	keep untouched (protected)	engineering
+specs/152-mg-152-harmony-language	9	pass	keep untouched (protected)	engineering
+specs/153-mg-153-motif-language	9	pass	keep untouched (protected)	engineering
+specs/154-mg-154-arrangement-language	9	pass	keep untouched (protected)	engineering
+specs/155-mg-155-exact-note-directives	9	pass	keep untouched (protected)	engineering
+specs/156-mg-156-canonical-formatter	9	pass	keep untouched (protected)	engineering
+specs/157-mg-157-mgl-compiler	9	pass	keep untouched (protected)	engineering
+specs/158-mg-158-mgl-decompiler	9	pass	keep untouched (protected)	engineering
+specs/159-mg-159-mgl-patches	9	pass	keep untouched (protected)	engineering
+specs/160-mg-160-mgl-preview-and-dry-run	9	pass	keep untouched (protected)	engineering
+specs/161-mg-161-mgl-cli	9	pass	keep untouched (protected)	engineering
+specs/162-mg-162-mgl-studio-editor	9	pass	keep untouched (protected)	engineering
+specs/163-mg-163-mgl-schema-tooling	9	pass	keep untouched (protected)	engineering
+specs/164-mg-164-mgl-coverage	9	pass	keep untouched (protected)	engineering
+specs/165-mg-165-mgl-corpus	9	pass	keep untouched (protected)	engineering
+specs/166-mg-166-mgl-robustness	9	pass	keep untouched (protected)	engineering
+specs/167-mg-167-provider-abstraction	9	pass	keep untouched (protected)	engineering
+specs/168-mg-168-claude-messages-api	9	pass	keep untouched (protected)	engineering
+specs/169-mg-169-secure-api-credentials	9	pass	keep untouched (protected)	engineering
+specs/170-mg-170-endpoint-policy	9	pass	keep untouched (protected)	engineering
+specs/171-mg-171-network-consent	9	pass	keep untouched (protected)	engineering
+specs/172-mg-172-provider-settings	9	pass	keep untouched (protected)	engineering
+specs/173-mg-173-structured-outputs	9	pass	keep untouched (protected)	engineering
+specs/174-mg-174-strict-tool-use	9	pass	keep untouched (protected)	engineering
+specs/175-mg-175-streaming-and-cancellation	9	pass	keep untouched (protected)	engineering
+specs/176-mg-176-cost-and-rate-budget	9	pass	keep untouched (protected)	engineering
+specs/177-mg-177-provider-resilience	9	pass	keep untouched (protected)	engineering
+specs/178-mg-178-local-qwen-lm-studio	9	pass	keep untouched (protected)	engineering
+specs/179-mg-179-privacy-and-retention	9	pass	keep untouched (protected)	engineering
+specs/180-mg-180-session-audit-and-replay	9	pass	keep untouched (protected)	engineering
+specs/181-mg-181-actual-provider-smoke	9	pass	keep untouched (protected)	engineering
+specs/182-mg-182-mcp-protocol-research	9	pass	keep untouched (protected)	engineering
+specs/183-mg-183-tool-registry	9	pass	keep untouched (protected)	engineering
+specs/184-mg-184-mcp-stdio-transport	9	pass	keep untouched (protected)	engineering
+specs/185-mg-185-workspace-sessions	9	pass	keep untouched (protected)	engineering
+specs/186-mg-186-read-only-inspection-tools	9	pass	keep untouched (protected)	engineering
+specs/187-mg-187-generator-tools	9	pass	keep untouched (protected)	engineering
+specs/188-mg-188-harmony-tools	9	pass	keep untouched (protected)	engineering
+specs/189-mg-189-melody-tools	9	pass	keep untouched (protected)	engineering
+specs/190-mg-190-rhythm-tools	9	pass	keep untouched (protected)	engineering
+specs/191-mg-191-arrangement-tools	9	pass	keep untouched (protected)	engineering
+specs/192-mg-192-evaluation-tools	9	pass	keep untouched (protected)	engineering
+specs/193-mg-193-evolution-tools	9	pass	keep untouched (protected)	engineering
+specs/194-mg-194-transactional-edit-tools	9	pass	keep untouched (protected)	engineering
+specs/195-mg-195-audio-and-export-tools	9	pass	keep untouched (protected)	engineering
+specs/196-mg-196-mcp-permissions	9	pass	keep untouched (protected)	engineering
+specs/197-mg-197-mcp-resources-and-prompts	9	pass	keep untouched (protected)	engineering
+specs/198-mg-198-mcp-host-configuration	9	pass	keep untouched (protected)	engineering
+specs/199-mg-199-tool-fuzz-and-quotas	9	pass	keep untouched (protected)	engineering
+specs/200-mg-200-tool-count-target	9	pass	keep untouched (protected)	engineering
+specs/201-mg-201-mcp-end-to-end	8	pass	keep untouched (protected)	engineering
+specs/202-mg-202-composition-state	9	pass	keep untouched (protected)	engineering
+specs/203-mg-203-lead-composer	9	pass	keep untouched (protected)	engineering
+specs/204-mg-204-music-theorist-role	9	pass	keep untouched (protected)	engineering
+specs/205-mg-205-melody-specialist	9	pass	keep untouched (protected)	engineering
+specs/206-mg-206-harmony-specialist	9	pass	keep untouched (protected)	engineering
+specs/207-mg-207-rhythm-specialist	9	pass	keep untouched (protected)	engineering
+specs/208-mg-208-bass-specialist	9	pass	keep untouched (protected)	engineering
+specs/209-mg-209-percussion-specialist	9	pass	keep untouched (protected)	engineering
+specs/210-mg-210-counterpoint-specialist	9	pass	keep untouched (protected)	engineering
+specs/211-mg-211-orchestrator-role	9	pass	keep untouched (protected)	engineering
+specs/212-mg-212-expression-specialist	9	pass	keep untouched (protected)	engineering
+specs/213-mg-213-transition-specialist	9	pass	keep untouched (protected)	engineering
+specs/214-mg-214-form-specialist	9	pass	keep untouched (protected)	engineering
+specs/215-mg-215-genre-specialist	10	pass	keep untouched (protected)	engineering
+specs/216-mg-216-independent-critic	9	pass	keep untouched (protected)	engineering
+specs/217-mg-217-revision-specialist	9	pass	keep untouched (protected)	engineering
+specs/218-mg-218-agent-coordination	9	pass	keep untouched (protected)	engineering
+specs/219-mg-219-critique-iteration	9	pass	keep untouched (protected)	engineering
+specs/220-mg-220-context-compression	9	pass	keep untouched (protected)	engineering
+specs/221-mg-221-composer-session-ui	9	pass	keep untouched (protected)	engineering
+specs/222-mg-222-constrained-melody-search	9	pass	keep untouched (protected)	engineering
+specs/223-mg-223-motivic-transformation-library	9	pass	keep untouched (protected)	engineering
+specs/224-mg-224-phrase-architecture	9	pass	keep untouched (protected)	engineering
+specs/225-mg-225-melodic-expectation	9	pass	keep untouched (protected)	engineering
+specs/226-mg-226-voice-leading-optimization	9	pass	keep untouched (protected)	engineering
+specs/227-mg-227-harmonic-progressions	9	pass	keep untouched (protected)	engineering
+specs/228-mg-228-tonal-motion	9	pass	keep untouched (protected)	engineering
+specs/229-mg-229-counterpoint-expansion	9	pass	keep untouched (protected)	engineering
+specs/230-mg-230-canonic-and-fugal-forms	9	pass	keep untouched (protected)	engineering
+specs/231-mg-231-rhythm-grammar	9	pass	keep untouched (protected)	engineering
+specs/232-mg-232-groove-algorithms	9	pass	keep untouched (protected)	engineering
+specs/233-mg-233-percussion-composition	9	pass	keep untouched (protected)	engineering
+specs/234-mg-234-bass-interaction	9	pass	keep untouched (protected)	engineering
+specs/235-mg-235-accompaniment-textures	9	pass	keep untouched (protected)	engineering
+specs/236-mg-236-arpeggio-extensions	9	pass	keep untouched (protected)	engineering
+specs/237-mg-237-integer-sequence-research	9	pass	keep untouched (protected)	engineering
+specs/238-mg-238-dynamical-systems-research	9	pass	keep untouched (protected)	engineering
+specs/239-mg-239-reaction-diffusion-and-automata	9	pass	keep untouched (protected)	engineering
+specs/240-mg-240-graph-based-composition	9	pass	keep untouched (protected)	engineering
+specs/241-mg-241-stochastic-phrase-design	9	pass	keep untouched (protected)	engineering
+specs/242-mg-242-spectral-and-acoustic-mappings	9	pass	keep untouched (protected)	engineering
+specs/243-mg-243-minimalism-and-phase	9	pass	keep untouched (protected)	engineering
+specs/244-mg-244-algorithmic-form	9	pass	keep untouched (protected)	engineering
+specs/245-mg-245-narrative-energy-planning	9	pass	keep untouched (protected)	engineering
+specs/246-mg-246-orchestration-textures	9	pass	keep untouched (protected)	engineering
+specs/247-mg-247-instrument-idioms	9	pass	keep untouched (protected)	engineering
+specs/248-mg-248-expression-generation	9	pass	keep untouched (protected)	engineering
+specs/249-mg-249-transition-generation	9	pass	keep untouched (protected)	engineering
+specs/250-mg-250-genre-profiles	9	pass	keep untouched (protected)	engineering
+specs/251-mg-251-arrangement-template-catalog	9	pass	keep untouched (protected)	engineering
+specs/252-mg-252-catalog-integration	9	pass	keep untouched (protected)	engineering
+specs/253-mg-253-multi-seed-semantic-diversity	9	pass	keep untouched (protected)	engineering
+specs/254-mg-254-advanced-generator-composition	9	pass	keep untouched (protected)	engineering
+specs/255-mg-255-generator-discovery-lab	9	pass	keep untouched (protected)	engineering
+specs/256-mg-256-generator-ux	9	pass	keep untouched (protected)	engineering
+specs/257-mg-257-metric-baseline-audit	10	pass	keep untouched (protected)	engineering
+specs/258-mg-258-pitch-statistics	9	pass	keep untouched (protected)	engineering
+specs/259-mg-259-interval-descriptors	9	pass	keep untouched (protected)	engineering
+specs/260-mg-260-harmonic-descriptors	9	pass	keep untouched (protected)	engineering
+specs/261-mg-261-voice-leading-descriptors	9	pass	keep untouched (protected)	engineering
+specs/262-mg-262-tonal-tension-descriptors	9	pass	keep untouched (protected)	engineering
+specs/263-mg-263-rhythmic-descriptors	9	pass	keep untouched (protected)	engineering
+specs/264-mg-264-cross-track-groove-descriptors	9	pass	keep untouched (protected)	engineering
+specs/265-mg-265-texture-descriptors	9	pass	keep untouched (protected)	engineering
+specs/266-mg-266-form-and-recurrence-metrics	9	pass	keep untouched (protected)	engineering
+specs/267-mg-267-development-metrics	9	pass	keep untouched (protected)	engineering
+specs/268-mg-268-expressive-descriptors	9	pass	keep untouched (protected)	engineering
+specs/269-mg-269-audio-preview-descriptors	9	pass	keep untouched (protected)	engineering
+specs/270-mg-270-originality-and-diversity	9	pass	keep untouched (protected)	engineering
+specs/271-mg-271-prompt-and-structure-adherence	9	pass	keep untouched (protected)	engineering
+specs/272-mg-272-metric-localization	9	pass	keep untouched (protected)	engineering
+specs/273-mg-273-metric-calibration	9	pass	keep untouched (protected)	engineering
+specs/274-mg-274-multiobjective-ranking	9	pass	keep untouched (protected)	engineering
+specs/275-mg-275-metric-catalog-target	9	pass	keep untouched (protected)	engineering
+specs/276-mg-276-evaluation-visualization	9	pass	keep untouched (protected)	engineering
+specs/277-mg-277-mutation-catalog	9	pass	keep untouched (protected)	engineering
+specs/278-mg-278-crossover-catalog	9	pass	keep untouched (protected)	engineering
+specs/279-mg-279-diversity-search	9	pass	keep untouched (protected)	engineering
+specs/280-mg-280-local-refinement	9	pass	keep untouched (protected)	engineering
+specs/281-mg-281-critic-guided-evolution	9	pass	keep untouched (protected)	engineering
+specs/282-mg-282-campaign-improvements	9	pass	keep untouched (protected)	engineering
+specs/283-mg-283-preference-modeling	9	pass	keep untouched (protected)	engineering
+specs/284-mg-284-blind-listening-protocol	9	pass	keep untouched (protected)	engineering
+specs/285-mg-285-human-evaluation-study	9	pass	keep untouched (protected)	engineering
+specs/286-mg-286-comparative-benchmark	9	pass	keep untouched (protected)	engineering
+specs/287-mg-287-metric-validity-study	9	pass	keep untouched (protected)	engineering
+specs/288-mg-288-musical-regression-library	9	pass	keep untouched (protected)	engineering
+specs/289-mg-289-performance-profiling	9	pass	keep untouched (protected)	engineering
+specs/290-mg-290-research-iteration	9	pass	keep untouched (protected)	engineering
+specs/291-mg-291-quality-release-gate	9	pass	keep untouched (protected)	engineering
+specs/292-mg-292-provider-studio-ux	9	pass	keep untouched (protected)	engineering
+specs/293-mg-293-composer-workbench	9	pass	keep untouched (protected)	engineering
+specs/294-mg-294-instrument-preview	9	pass	keep untouched (protected)	engineering
+specs/295-mg-295-midi-production-enhancements	9	pass	keep untouched (protected)	engineering
+specs/296-mg-296-visualcore-projectm-interchange	9	pass	keep untouched (protected)	engineering
+specs/297-mg-297-offline-release-regression	9	pass	keep untouched (protected)	engineering
+specs/298-mg-298-cloud-integration-regression	9	pass	keep untouched (protected)	engineering
+specs/299-mg-299-packaging-and-licensing	9	pass	keep untouched (protected)	engineering
+specs/300-mg-300-documentation-and-sample-compositions	9	pass	keep untouched (protected)	engineering
+specs/301-mg-301-final-reconciliation	9	pass	keep untouched (protected)	engineering
+specs/302-mg-302-baseline-ux-inventory	9	pass	keep untouched (protected)	engineering
+specs/303-mg-303-task-analysis	9	pass	keep untouched (protected)	engineering
+specs/304-mg-304-human-ai-guidelines	9	pass	keep untouched (protected)	engineering
+specs/305-mg-305-usability-heuristics	9	pass	keep untouched (protected)	engineering
+specs/306-mg-306-daw-editing-research	9	pass	keep untouched (protected)	engineering
+specs/307-mg-307-music-co-creation-research	9	pass	keep untouched (protected)	engineering
+specs/308-mg-308-accessibility-research	9	pass	keep untouched (protected)	engineering
+specs/309-mg-309-information-architecture	9	pass	keep untouched (protected)	engineering
+specs/310-mg-310-user-mental-model	9	pass	keep untouched (protected)	engineering
+specs/311-mg-311-wireframes	9	pass	keep untouched (protected)	engineering
+specs/312-mg-312-design-system	9	pass	keep untouched (protected)	engineering
+specs/313-mg-313-error-and-trust-language	9	pass	keep untouched (protected)	engineering
+specs/314-mg-314-usability-baseline	9	pass	keep untouched (protected)	engineering
+specs/315-mg-315-evaluation-protocol	9	pass	keep untouched (protected)	engineering
+specs/316-mg-316-research-review-gate	9	pass	keep untouched (protected)	engineering
+specs/317-mg-317-workspace-adr	9	pass	keep untouched (protected)	engineering
+specs/318-mg-318-stable-workspace-identity	9	pass	keep untouched (protected)	engineering
+specs/319-mg-319-workspace-schema	9	pass	keep untouched (protected)	engineering
+specs/320-mg-320-canonical-revision-envelope	9	pass	keep untouched (protected)	engineering
+specs/321-mg-321-content-addressed-storage	9	pass	keep untouched (protected)	engineering
+specs/322-mg-322-workspace-service-api	9	pass	keep untouched (protected)	engineering
+specs/323-mg-323-sqlite-adapter	9	pass	keep untouched (protected)	engineering
+specs/324-mg-324-single-writer-queue	9	pass	keep untouched (protected)	engineering
+specs/325-mg-325-per-project-locking	9	pass	keep untouched (protected)	engineering
+specs/326-mg-326-read-models	9	pass	keep untouched (protected)	engineering
+specs/327-mg-327-document-bridge	9	pass	keep untouched (protected)	engineering
+specs/328-mg-328-mgl-bridge	9	pass	keep untouched (protected)	engineering
+specs/329-mg-329-workbench-bridge	9	pass	keep untouched (protected)	engineering
+specs/330-mg-330-composer-session-bridge	9	pass	keep untouched (protected)	engineering
+specs/331-mg-331-mcp-bridge	9	pass	keep untouched (protected)	engineering
+specs/332-mg-332-cli-bridge	9	pass	keep untouched (protected)	engineering
+specs/333-mg-333-legacy-import	9	pass	keep untouched (protected)	engineering
+specs/334-mg-334-library-integration	9	pass	keep untouched (protected)	engineering
+specs/335-mg-335-workspace-health	9	pass	keep untouched (protected)	engineering
+specs/336-mg-336-architecture-integration	9	pass	keep untouched (protected)	engineering
+specs/337-mg-337-durability-policy	9	pass	keep untouched (protected)	engineering
+specs/338-mg-338-atomic-revision-commit	9	pass	keep untouched (protected)	engineering
+specs/339-mg-339-durable-proposal-receipt	9	pass	keep untouched (protected)	engineering
+specs/340-mg-340-request-intent-journal	9	pass	keep untouched (protected)	engineering
+specs/341-mg-341-in-flight-uncertainty	9	pass	keep untouched (protected)	engineering
+specs/342-mg-342-manual-edit-autosave	9	pass	keep untouched (protected)	engineering
+specs/343-mg-343-periodic-checkpoint	9	pass	keep untouched (protected)	engineering
+specs/344-mg-344-checkpoint-compaction	9	pass	keep untouched (protected)	engineering
+specs/345-mg-345-graceful-shutdown	9	pass	keep untouched (protected)	engineering
+specs/346-mg-346-startup-recovery	9	pass	keep untouched (protected)	engineering
+specs/347-mg-347-backup-creation	9	pass	keep untouched (protected)	engineering
+specs/348-mg-348-backup-scheduling	9	pass	keep untouched (protected)	engineering
+specs/349-mg-349-restore-verification	9	pass	keep untouched (protected)	engineering
+specs/350-mg-350-disk-failure-handling	9	pass	keep untouched (protected)	engineering
+specs/351-mg-351-power-loss-testing	9	pass	keep untouched (protected)	engineering
+specs/352-mg-352-migration-safety	9	pass	keep untouched (protected)	engineering
+specs/353-mg-353-portable-archive	9	pass	keep untouched (protected)	engineering
+specs/354-mg-354-archive-import	9	pass	keep untouched (protected)	engineering
+specs/355-mg-355-portable-transcript-option	9	pass	keep untouched (protected)	engineering
+specs/356-mg-356-persistence-end-to-end	9	pass	keep untouched (protected)	engineering
+specs/357-mg-357-task-lifecycle	9	pass	keep untouched (protected)	engineering
+specs/358-mg-358-task-dag	9	pass	keep untouched (protected)	engineering
+specs/359-mg-359-session-lifecycle	9	pass	keep untouched (protected)	engineering
+specs/360-mg-360-task-assignment	9	pass	keep untouched (protected)	engineering
+specs/361-mg-361-role-context	9	pass	keep untouched (protected)	engineering
+specs/362-mg-362-structured-result-ingestion	9	pass	keep untouched (protected)	engineering
+specs/363-mg-363-candidate-storage	9	pass	keep untouched (protected)	engineering
+specs/364-mg-364-dependency-invalidation	9	pass	keep untouched (protected)	engineering
+specs/365-mg-365-conflict-resolution	9	pass	keep untouched (protected)	engineering
+specs/366-mg-366-manual-edit-synchronization	9	pass	keep untouched (protected)	engineering
+specs/367-mg-367-guided-mode	9	pass	keep untouched (protected)	engineering
+specs/368-mg-368-collaborative-mode	9	pass	keep untouched (protected)	engineering
+specs/369-mg-369-autonomous-mode	9	pass	keep untouched (protected)	engineering
+specs/370-mg-370-pause-and-resume	9	pass	keep untouched (protected)	engineering
+specs/371-mg-371-cancellation-semantics	9	pass	keep untouched (protected)	engineering
+specs/372-mg-372-retry-policy	9	pass	keep untouched (protected)	engineering
+specs/373-mg-373-parallel-role-execution	9	pass	keep untouched (protected)	engineering
+specs/374-mg-374-critique-revision-loop	9	pass	keep untouched (protected)	engineering
+specs/375-mg-375-full-song-workflow	9	pass	keep untouched (protected)	engineering
+specs/376-mg-376-session-integration-gate	9	pass	keep untouched (protected)	engineering
+specs/377-mg-377-revision-graph	9	pass	keep untouched (protected)	engineering
+specs/378-mg-378-revision-metadata	9	pass	keep untouched (protected)	engineering
+specs/379-mg-379-persistent-undo	9	pass	keep untouched (protected)	engineering
+specs/380-mg-380-named-versions	9	pass	keep untouched (protected)	engineering
+specs/381-mg-381-branch-creation	9	pass	keep untouched (protected)	engineering
+specs/382-mg-382-branch-switch	9	pass	keep untouched (protected)	engineering
+specs/383-mg-383-version-diff	9	pass	keep untouched (protected)	engineering
+specs/384-mg-384-selective-merge	9	pass	keep untouched (protected)	engineering
+specs/385-mg-385-three-way-conflict-ui-contract	9	pass	keep untouched (protected)	engineering
+specs/386-mg-386-revision-restore	9	pass	keep untouched (protected)	engineering
+specs/387-mg-387-history-search	9	pass	keep untouched (protected)	engineering
+specs/388-mg-388-candidate-promotion	9	pass	keep untouched (protected)	engineering
+specs/389-mg-389-history-storage-budget	9	pass	keep untouched (protected)	engineering
+specs/390-mg-390-portable-history	9	pass	keep untouched (protected)	engineering
+specs/391-mg-391-history-integration	9	pass	keep untouched (protected)	engineering
+specs/392-mg-392-shared-presentation-model	9	pass	keep untouched (protected)	engineering
+specs/393-mg-393-workspace-switcher	9	pass	keep untouched (protected)	engineering
+specs/394-mg-394-simple-mode	9	pass	keep untouched (protected)	engineering
+specs/395-mg-395-professional-mode	9	pass	keep untouched (protected)	engineering
+specs/396-mg-396-global-transport	9	pass	keep untouched (protected)	engineering
+specs/397-mg-397-global-project-header	9	pass	keep untouched (protected)	engineering
+specs/398-mg-398-context-inspector	9	pass	keep untouched (protected)	engineering
+specs/399-mg-399-dock-consolidation	9	pass	keep untouched (protected)	engineering
+specs/400-mg-400-progress-and-notifications	9	pass	keep untouched (protected)	engineering
+specs/401-mg-401-command-palette	9	pass	keep untouched (protected)	engineering
+specs/402-mg-402-responsive-layout	9	pass	keep untouched (protected)	engineering
+specs/403-mg-403-theme-tokens	9	pass	keep untouched (protected)	engineering
+specs/404-mg-404-session-view-restore	9	pass	keep untouched (protected)	engineering
+specs/405-mg-405-multiple-windows-monitors	9	pass	keep untouched (protected)	engineering
+specs/406-mg-406-shell-integration	9	pass	keep untouched (protected)	engineering
+specs/407-mg-407-render-architecture	9	pass	keep untouched (protected)	engineering
+specs/408-mg-408-viewport-coordinates	9	pass	keep untouched (protected)	engineering
+specs/409-mg-409-track-layer-model	9	pass	keep untouched (protected)	engineering
+specs/410-mg-410-track-palette	9	pass	keep untouched (protected)	engineering
+specs/411-mg-411-multi-track-renderer	9	pass	keep untouched (protected)	engineering
+specs/412-mg-412-ghost-notes	9	pass	keep untouched (protected)	engineering
+specs/413-mg-413-focus-mode	9	pass	keep untouched (protected)	engineering
+specs/414-mg-414-explicit-multitrack-edit	9	pass	keep untouched (protected)	engineering
+specs/415-mg-415-overlap-selection	9	pass	keep untouched (protected)	engineering
+specs/416-mg-416-piano-keyboard	9	pass	keep untouched (protected)	engineering
+specs/417-mg-417-grid-and-snap	9	pass	keep untouched (protected)	engineering
+specs/418-mg-418-zoom-and-pan	9	pass	keep untouched (protected)	engineering
+specs/419-mg-419-selection-tools	9	pass	keep untouched (protected)	engineering
+specs/420-mg-420-note-creation	9	pass	keep untouched (protected)	engineering
+specs/421-mg-421-move-and-resize	9	pass	keep untouched (protected)	engineering
+specs/422-mg-422-copy-paste-duplicate	9	pass	keep untouched (protected)	engineering
+specs/423-mg-423-velocity-lane	9	pass	keep untouched (protected)	engineering
+specs/424-mg-424-expression-lanes	9	pass	keep untouched (protected)	engineering
+specs/425-mg-425-scale-and-chord-guides	9	pass	keep untouched (protected)	engineering
+specs/426-mg-426-drum-lanes	9	pass	keep untouched (protected)	engineering
+specs/427-mg-427-proposal-overlay	9	pass	keep untouched (protected)	engineering
+specs/428-mg-428-playhead-synchronization	9	pass	keep untouched (protected)	engineering
+specs/429-mg-429-rendering-acceleration	9	pass	keep untouched (protected)	engineering
+specs/430-mg-430-large-score-indexing	9	pass	keep untouched (protected)	engineering
+specs/431-mg-431-piano-roll-integration-gate	9	pass	keep untouched (protected)	engineering
+specs/432-mg-432-timeline-hierarchy	9	pass	keep untouched (protected)	engineering
+specs/433-mg-433-section-markers	9	pass	keep untouched (protected)	engineering
+specs/434-mg-434-track-lanes	9	pass	keep untouched (protected)	engineering
+specs/435-mg-435-section-range-selection	9	pass	keep untouched (protected)	engineering
+specs/436-mg-436-timeline-navigation	9	pass	keep untouched (protected)	engineering
+specs/437-mg-437-section-editing	9	pass	keep untouched (protected)	engineering
+specs/438-mg-438-track-management	9	pass	keep untouched (protected)	engineering
+specs/439-mg-439-harmony-lane	9	pass	keep untouched (protected)	engineering
+specs/440-mg-440-motif-lane	9	pass	keep untouched (protected)	engineering
+specs/441-mg-441-energy-curve	9	pass	keep untouched (protected)	engineering
+specs/442-mg-442-arrangement-templates	9	pass	keep untouched (protected)	engineering
+specs/443-mg-443-region-locks	9	pass	keep untouched (protected)	engineering
+specs/444-mg-444-agent-overlay	9	pass	keep untouched (protected)	engineering
+specs/445-mg-445-timeline-comparison	9	pass	keep untouched (protected)	engineering
+specs/446-mg-446-arrangement-integration	9	pass	keep untouched (protected)	engineering
+specs/447-mg-447-natural-language-brief	9	pass	keep untouched (protected)	engineering
+specs/448-mg-448-quick-start-flow	9	pass	keep untouched (protected)	engineering
+specs/449-mg-449-prompt-templates	9	pass	keep untouched (protected)	engineering
+specs/450-mg-450-prompt-history	9	pass	keep untouched (protected)	engineering
+specs/451-mg-451-plan-card	9	pass	keep untouched (protected)	engineering
+specs/452-mg-452-plan-editing	9	pass	keep untouched (protected)	engineering
+specs/453-mg-453-region-instructions	9	pass	keep untouched (protected)	engineering
+specs/454-mg-454-approval-inbox	9	pass	keep untouched (protected)	engineering
+specs/455-mg-455-proposal-detail	9	pass	keep untouched (protected)	engineering
+specs/456-mg-456-inline-correction	9	pass	keep untouched (protected)	engineering
+specs/457-mg-457-candidate-generation-ui	9	pass	keep untouched (protected)	engineering
+specs/458-mg-458-milestone-settings	9	pass	keep untouched (protected)	engineering
+specs/459-mg-459-session-controls	9	pass	keep untouched (protected)	engineering
+specs/460-mg-460-task-next-action	9	pass	keep untouched (protected)	engineering
+specs/461-mg-461-provider-handoff-ui	9	pass	keep untouched (protected)	engineering
+specs/462-mg-462-offline-fallback-choice	9	pass	keep untouched (protected)	engineering
+specs/463-mg-463-cost-and-token-view	9	pass	keep untouched (protected)	engineering
+specs/464-mg-464-mgl-advanced-panel	9	pass	keep untouched (protected)	engineering
+specs/465-mg-465-composer-accessibility	9	pass	keep untouched (protected)	engineering
+specs/466-mg-466-composer-journey-gate	8	pass	keep untouched (protected)	engineering
+specs/467-mg-467-role-catalog-view	9	pass	keep untouched (protected)	engineering
+specs/468-mg-468-role-task-cards	9	pass	keep untouched (protected)	engineering
+specs/469-mg-469-progress-map	9	pass	keep untouched (protected)	engineering
+specs/470-mg-470-timeline-task-events	9	pass	keep untouched (protected)	engineering
+specs/471-mg-471-provenance-badges	9	pass	keep untouched (protected)	engineering
+specs/472-mg-472-agent-findings-view	9	pass	keep untouched (protected)	engineering
+specs/473-mg-473-agent-handoff-view	9	pass	keep untouched (protected)	engineering
+specs/474-mg-474-task-conflict-view	9	pass	keep untouched (protected)	engineering
+specs/475-mg-475-agent-result-summaries	9	pass	keep untouched (protected)	engineering
+specs/476-mg-476-stage-history	9	pass	keep untouched (protected)	engineering
+specs/477-mg-477-agent-filters	9	pass	keep untouched (protected)	engineering
+specs/478-mg-478-task-queue-controls	9	pass	keep untouched (protected)	engineering
+specs/479-mg-479-per-role-configuration	9	pass	keep untouched (protected)	engineering
+specs/480-mg-480-reviewer-dashboard	9	pass	keep untouched (protected)	engineering
+specs/481-mg-481-visualization-integration	8	pass	keep untouched (protected)	engineering
+specs/482-mg-482-unified-provider-factory	10	pass	keep untouched (protected)	engineering
+specs/483-mg-483-provider-profile-ids	9	pass	keep untouched (protected)	engineering
+specs/484-mg-484-role-routing	9	pass	keep untouched (protected)	engineering
+specs/485-mg-485-provider-budget-ledger	9	pass	keep untouched (protected)	engineering
+specs/486-mg-486-consent-gate	9	pass	keep untouched (protected)	engineering
+specs/487-mg-487-payload-inspector	9	pass	keep untouched (protected)	engineering
+specs/488-mg-488-context-minimization	9	pass	keep untouched (protected)	engineering
+specs/489-mg-489-provider-response-isolation	9	pass	keep untouched (protected)	engineering
+specs/490-mg-490-audit-persistence	9	pass	keep untouched (protected)	engineering
+specs/491-mg-491-optional-encrypted-transcripts	9	pass	keep untouched (protected)	engineering
+specs/492-mg-492-transcript-controls	9	pass	keep untouched (protected)	engineering
+specs/493-mg-493-provider-failover-policy	9	pass	keep untouched (protected)	engineering
+specs/494-mg-494-resume-retry-routing	9	pass	keep untouched (protected)	engineering
+specs/495-mg-495-provider-privacy-review	9	pass	keep untouched (protected)	engineering
+specs/496-mg-496-provider-integration-gate	9	pass	keep untouched (protected)	engineering
+specs/497-mg-497-candidate-browser	9	pass	keep untouched (protected)	engineering
+specs/498-mg-498-before-after-note-diff	9	pass	keep untouched (protected)	engineering
+specs/499-mg-499-side-by-side-roll	9	pass	keep untouched (protected)	engineering
+specs/500-mg-500-a-b-playback	9	pass	keep untouched (protected)	engineering
+specs/501-mg-501-loop-region-audition	9	pass	keep untouched (protected)	engineering
+specs/502-mg-502-compare-metrics	9	pass	keep untouched (protected)	engineering
+specs/503-mg-503-candidate-annotations	9	pass	keep untouched (protected)	engineering
+specs/504-mg-504-preference-feedback	9	pass	keep untouched (protected)	engineering
+specs/505-mg-505-revision-request	9	pass	keep untouched (protected)	engineering
+specs/506-mg-506-variant-ranking	9	pass	keep untouched (protected)	engineering
+specs/507-mg-507-candidate-branch-promotion	9	pass	keep untouched (protected)	engineering
+specs/508-mg-508-selective-acceptance	9	pass	keep untouched (protected)	engineering
+specs/509-mg-509-reject-and-retain	9	pass	keep untouched (protected)	engineering
+specs/510-mg-510-candidate-export	9	pass	keep untouched (protected)	engineering
+specs/511-mg-511-comparison-journey	9	pass	keep untouched (protected)	engineering
+specs/512-mg-512-transport-state	9	pass	keep untouched (protected)	engineering
+specs/513-mg-513-tempo-and-meter-playback	9	pass	keep untouched (protected)	engineering
+specs/514-mg-514-instrument-preview-selector	9	pass	keep untouched (protected)	engineering
+specs/515-mg-515-instrument-browser	9	pass	keep untouched (protected)	engineering
+specs/516-mg-516-track-mixer	9	pass	keep untouched (protected)	engineering
+specs/517-mg-517-per-track-meters	9	pass	keep untouched (protected)	engineering
+specs/518-mg-518-playback-cache	9	pass	keep untouched (protected)	engineering
+specs/519-mg-519-streaming-preview	9	pass	keep untouched (protected)	engineering
+specs/520-mg-520-piano-key-audition	9	pass	keep untouched (protected)	engineering
+specs/521-mg-521-midi-input	9	pass	keep untouched (protected)	engineering
+specs/522-mg-522-midi-recording	9	pass	keep untouched (protected)	engineering
+specs/523-mg-523-external-midi-output	9	pass	keep untouched (protected)	engineering
+specs/524-mg-524-export-assistant	9	pass	keep untouched (protected)	engineering
+specs/525-mg-525-playback-accessibility	9	pass	keep untouched (protected)	engineering
+specs/526-mg-526-audio-integration-gate	9	pass	keep untouched (protected)	engineering
+specs/527-mg-527-keyboard-action-map	9	pass	keep untouched (protected)	engineering
+specs/528-mg-528-focus-traversal	9	pass	keep untouched (protected)	engineering
+specs/529-mg-529-accessible-naming	9	pass	keep untouched (protected)	engineering
+specs/530-mg-530-custom-piano-accessibility	9	pass	keep untouched (protected)	engineering
+specs/531-mg-531-accessible-arrangement	9	pass	keep untouched (protected)	engineering
+specs/532-mg-532-noncolor-cues	9	pass	keep untouched (protected)	engineering
+specs/533-mg-533-contrast-validation	9	pass	keep untouched (protected)	engineering
+specs/534-mg-534-dpi-scaling	9	pass	keep untouched (protected)	engineering
+specs/535-mg-535-resizable-text	9	pass	keep untouched (protected)	engineering
+specs/536-mg-536-reduced-motion	9	pass	keep untouched (protected)	engineering
+specs/537-mg-537-accessible-alerts	9	pass	keep untouched (protected)	engineering
+specs/538-mg-538-shortcut-help	9	pass	keep untouched (protected)	engineering
+specs/539-mg-539-first-run-accessibility	9	pass	keep untouched (protected)	engineering
+specs/540-mg-540-manual-accessibility-review	8	pass	keep untouched (protected)	engineering
+specs/541-mg-541-accessibility-gate	8	pass	keep untouched (protected)	engineering
+specs/542-mg-542-performance-baseline	9	pass	keep untouched (protected)	engineering
+specs/543-mg-543-stress-fixtures	9	pass	keep untouched (protected)	engineering
+specs/544-mg-544-frame-budget	9	pass	keep untouched (protected)	engineering
+specs/545-mg-545-interaction-latency	9	pass	keep untouched (protected)	engineering
+specs/546-mg-546-database-scale	9	pass	keep untouched (protected)	engineering
+specs/547-mg-547-async-jobs	9	pass	keep untouched (protected)	engineering
+specs/548-mg-548-memory-budgets	9	pass	keep untouched (protected)	engineering
+specs/549-mg-549-render-fallback	9	pass	keep untouched (protected)	engineering
+specs/550-mg-550-startup-resume-performance	9	pass	keep untouched (protected)	engineering
+specs/551-mg-551-performance-gate	9	pass	keep untouched (protected)	engineering
+specs/552-mg-552-task-success-harness	9	pass	keep untouched (protected)	engineering
+specs/553-mg-553-new-user-workflow	9	pass	keep untouched (protected)	engineering
+specs/554-mg-554-professional-workflow	9	pass	keep untouched (protected)	engineering
+specs/555-mg-555-guided-workflow	9	pass	keep untouched (protected)	engineering
+specs/556-mg-556-collaborative-workflow	9	pass	keep untouched (protected)	engineering
+specs/557-mg-557-autonomous-workflow	9	pass	keep untouched (protected)	engineering
+specs/558-mg-558-crash-before-dispatch	9	pass	keep untouched (protected)	engineering
+specs/559-mg-559-crash-after-dispatch	9	pass	keep untouched (protected)	engineering
+specs/560-mg-560-crash-after-candidate-commit	9	pass	keep untouched (protected)	engineering
+specs/561-mg-561-crash-during-approval	9	pass	keep untouched (protected)	engineering
+specs/562-mg-562-crash-during-manual-edit	9	pass	keep untouched (protected)	engineering
+specs/563-mg-563-disk-full-and-access-failure	9	pass	keep untouched (protected)	engineering
+specs/564-mg-564-corruption-recovery	10	pass	keep untouched (protected)	engineering
+specs/565-mg-565-concurrent-edit-race	9	pass	keep untouched (protected)	engineering
+specs/566-mg-566-provider-consent-and-privacy-race	9	pass	keep untouched (protected)	engineering
+specs/567-mg-567-archive-portability-test	9	pass	keep untouched (protected)	engineering
+specs/568-mg-568-accessibility-usability-test	9	pass	keep untouched (protected)	engineering
+specs/569-mg-569-owner-walkthrough-protocol	8	pass	keep untouched (protected)	engineering
+specs/570-mg-570-regression-and-ci	8	pass	keep untouched (protected)	engineering
+specs/571-mg-571-release-readiness-gate	9	pass	keep untouched (protected)	engineering
+specs/572-mg-572-workspace-format-guide	9	pass	keep untouched (protected)	engineering
+specs/573-mg-573-user-quickstart	9	pass	keep untouched (protected)	engineering
+specs/574-mg-574-professional-guide	9	pass	keep untouched (protected)	engineering
+specs/575-mg-575-ai-composer-guide	9	pass	keep untouched (protected)	engineering
+specs/576-mg-576-privacy-and-security-guide	9	pass	keep untouched (protected)	engineering
+specs/577-mg-577-developer-architecture-guide	9	pass	keep untouched (protected)	engineering
+specs/578-mg-578-speckit-migration-tooling	9	pass	keep untouched (protected)	engineering
+specs/579-mg-579-release-and-packaging-docs	9	pass	keep untouched (protected)	engineering
+specs/580-mg-580-final-reconciliation	9	pass	keep untouched (protected)	engineering
+specs/581-mg-581-handoff-and-next-steps	9	pass	keep untouched (protected)	engineering
+specs/582-mg-582-round-4-tooling-bootstrap	9	pass	keep untouched (protected)	engineering
+specs/583-mg-583-ai-first-onboarding-research	9	pass	keep untouched (protected)	engineering
+specs/584-mg-584-information-architecture	9	pass	keep untouched (protected)	engineering
+specs/585-mg-585-online-offer-default-policy	9	pass	keep untouched (protected)	engineering
+specs/586-mg-586-start-screen	9	pass	keep untouched (protected)	engineering
+specs/587-mg-587-one-step-claude-connect	9	pass	keep untouched (protected)	engineering
+specs/588-mg-588-automatic-provider-parameters	9	pass	keep untouched (protected)	engineering
+specs/589-mg-589-local-model-auto-detect	9	pass	keep untouched (protected)	engineering
+specs/590-mg-590-connection-status-and-fallback	9	pass	keep untouched (protected)	engineering
+specs/591-mg-591-key-and-account-management	9	pass	keep untouched (protected)	engineering
+specs/592-mg-592-ai-song-creation-flow	9	pass	keep untouched (protected)	engineering
+specs/593-mg-593-llm-planning-in-song-sessions	9	pass	keep untouched (protected)	engineering
+specs/594-mg-594-contextual-ai-actions	9	pass	keep untouched (protected)	engineering
+specs/595-mg-595-ai-activity-view	9	pass	keep untouched (protected)	engineering
+specs/596-mg-596-main-window-layout-redesign	9	pass	keep untouched (protected)	engineering
+specs/597-mg-597-panels-tab	9	pass	keep untouched (protected)	engineering
+specs/598-mg-598-command-palette	9	pass	keep untouched (protected)	engineering
+specs/599-mg-599-panel-help-and-empty-states	9	pass	keep untouched (protected)	engineering
+specs/600-mg-600-review-hub	9	pass	keep untouched (protected)	engineering
+specs/601-mg-601-settings-consolidation	9	pass	keep untouched (protected)	engineering
+specs/602-mg-602-simple-and-professional-levels	9	pass	keep untouched (protected)	engineering
+specs/603-mg-603-first-run-guided-tour	9	pass	keep untouched (protected)	engineering
+specs/604-mg-604-ai-first-user-guide	9	pass	keep untouched (protected)	engineering
+specs/605-mg-605-panel-reference	9	pass	keep untouched (protected)	engineering
+specs/606-mg-606-round-4-scripted-journeys	9	pass	keep untouched (protected)	engineering
+specs/607-mg-607-real-provider-connect-check	9	pass	keep untouched (protected)	engineering
+specs/608-mg-608-round-4-accessibility-gate	9	pass	keep untouched (protected)	engineering
+specs/609-mg-609-native-screenshot-re-capture	9	pass	keep untouched (protected)	engineering
+specs/610-mg-610-round-4-integration-and-reconciliation	9	pass	keep untouched (protected)	engineering
+specs/611-mg-611-role-tool-sets-and-tool-use-prompting	9	pass	keep untouched (protected)	engineering
+specs/612-mg-612-round-5-tooling-bootstrap	9	pass	keep untouched (protected)	engineering
+specs/613-mg-613-song-craft-research-register	9	pass	keep untouched (protected)	engineering
+specs/614-mg-614-specialist-roles-in-the-ai-song-flow	9	pass	keep untouched (protected)	engineering
+specs/615-mg-615-theme-recurrence-for-mgl-songs	9	pass	keep untouched (protected)	engineering
+specs/616-mg-616-example-corpus-repair	9	pass	keep untouched (protected)	engineering
+specs/617-mg-617-whole-melody-metrics	10	pass	keep untouched (protected)	engineering
+specs/618-mg-618-gate-failure-reasons	9	pass	keep untouched (protected)	engineering
+specs/619-mg-619-mgl-plan-lint	9	pass	keep untouched (protected)	engineering
+specs/620-mg-620-harmony-aware-themes	9	pass	keep untouched (protected)	engineering
+specs/621-mg-621-chord-aware-melody-engines	10	pass	keep untouched (protected)	engineering
+specs/622-mg-622-anti-gaming-guards	10	pass	keep untouched (protected)	engineering
+specs/623-mg-623-song-level-metrics	10	pass	keep untouched (protected)	engineering
+specs/624-mg-624-refused-plan-retention	9	pass	keep untouched (protected)	engineering
+specs/625-mg-625-prompt-kit-in-the-product	10	pass	keep untouched (protected)	engineering
+specs/626-mg-626-mcp-authoring-and-keeping-work	9	pass	keep untouched (protected)	engineering
+specs/627-mg-627-mcp-usability	9	pass	keep untouched (protected)	engineering
+specs/628-mg-628-songwriter-guide-in-role-prompts	10	pass	keep untouched (protected)	engineering
+specs/629-mg-629-album-layer	10	pass	keep untouched (protected)	engineering
+specs/630-mg-630-cross-track-album-metrics	9	pass	keep untouched (protected)	engineering
+specs/631-mg-631-two-order-llm-judge	9	pass	keep untouched (protected)	engineering
+specs/632-mg-632-owner-preference-loop	9	pass	keep untouched (protected)	engineering
+specs/633-mg-633-provider-batch-campaigns	9	pass	keep untouched (protected)	engineering
+specs/634-mg-634-prompt-aliases-and-analysis-profiles	9	pass	keep untouched (protected)	engineering
+specs/635-mg-635-genre-presets	9	pass	keep untouched (protected)	engineering
+specs/636-mg-636-engine-robustness-per-section	9	pass	keep untouched (protected)	engineering
+specs/637-mg-637-plan-directive-realization	9	pass	keep untouched (protected)	engineering
+specs/638-mg-638-whole-mix-register-planner	9	pass	keep untouched (protected)	engineering
+specs/639-mg-639-build-cache-and-project-count	9	pass	keep untouched (protected)	engineering
+specs/640-mg-640-song-and-album-guide	9	pass	keep untouched (protected)	engineering
+specs/641-mg-641-round-5-scripted-journeys	9	pass	keep untouched (protected)	engineering
+specs/642-mg-642-real-song-production-check	9	pass	keep untouched (protected)	engineering
+specs/643-mg-643-round-5-integration-and-reconciliation	9	pass	keep untouched (protected)	engineering
+specs/644-mg-644-round-6-tooling-bootstrap	9	pass	keep untouched (protected)	engineering
+specs/645-mg-645-build-provenance-in-manifests-and-per-revision-e	10	pass	keep untouched (protected)	engineering
+specs/646-mg-646-per-metric-validity-record-metriccard-data	9	pass	keep untouched (protected)	engineering
+specs/647-mg-647-objective-conflict-diagnostic-chebyshev-ranking	9	pass	keep untouched (protected)	engineering
+specs/648-mg-648-package-export-fidelity-report	9	pass	keep untouched (protected)	engineering
+specs/649-mg-649-sealed-holdout-authoring	10	pass	keep untouched (protected)	engineering
+specs/650-mg-650-claims-code-alignment-readme-guides-and-spec-tex	9	pass	keep untouched (protected)	engineering
+specs/651-mg-651-stable-goldens-structural-mcp-oracle-one-update	12	pass	keep untouched (protected)	engineering
+specs/652-mg-652-process-tooling-pre-merge-freshness-ledger-lint	10	pass	keep untouched (protected)	engineering
+specs/653-mg-653-parameter-integrity-density-energy-and-integer-c	9	pass	keep untouched (protected)	engineering
+specs/654-mg-654-cli-and-mcp-promote-and-merge	10	pass	keep untouched (protected)	engineering
+specs/655-mg-655-note-level-section-locks-and-declared-scope	9	pass	keep untouched (protected)	engineering
+specs/656-mg-656-fault-injection-decorator-over-the-scripted-mock	10	pass	keep untouched (protected)	engineering
+specs/657-mg-657-pinned-model-id-in-audit-and-run-records	10	pass	keep untouched (protected)	engineering
+specs/658-mg-658-test-hardening-round-5-requirements-without-a-di	11	pass	keep untouched (protected)	engineering
+specs/659-mg-659-frozen-brief-and-fixture-sets	10	pass	keep untouched (protected)	engineering
+specs/660-mg-660-tool-result-redaction-and-loopback-bind-check	10	pass	keep untouched (protected)	engineering
+specs/661-mg-661-human-referenced-bands-and-style-band-diagnosis	10	pass	keep untouched (protected)	engineering
+specs/662-mg-662-studio-cli-core-command-family-json-envelope-exi	10	pass	keep untouched (protected)	engineering
+specs/663-mg-663-citation-integrity-check-in-the-release	11	pass	keep untouched (protected)	engineering
+specs/664-mg-664-recorded-plan-corpus-loader-and-source-census	10	pass	keep untouched (protected)	engineering
+specs/665-mg-665-lossless-decompile-of-same-pitch-overlapping-not	10	pass	keep untouched (protected)	engineering
+specs/666-mg-666-preregistered-experiment-runner	15	pass	keep untouched (protected)	engineering
+specs/667-mg-667-registry-wide-metric-report-engine-and-seed-vari	10	pass	keep untouched (protected)	engineering
+specs/668-mg-668-adherence-instrument-in-the-studio-cli-and-mcp	10	pass	keep untouched (protected)	engineering
+specs/669-mg-669-originality-screen-as-a-product-command	10	pass	keep untouched (protected)	engineering
+specs/670-mg-670-plan-replay-and-reproduce-for-mgl-songs	10	pass	keep untouched (protected)	engineering
+specs/671-mg-671-recurrence-ceilings-and-guards-on-campaigns	10	pass	keep untouched (protected)	engineering
+specs/672-mg-672-stored-round-5-critique-subset-read-through-the	10	pass	keep untouched (protected)	engineering
+specs/673-mg-673-tension-and-cadence-realisation	10	pass	keep untouched (protected)	engineering
+specs/674-mg-674-brief-constraint-re-check-gate	10	pass	keep untouched (protected)	engineering
+specs/675-mg-675-planted-transform-suite	11	pass	keep untouched (protected)	engineering
+specs/676-mg-676-archive-data-only-renders-and-cross-version-fixt	10	pass	keep untouched (protected)	engineering
+specs/677-mg-677-audit-telemetry-fields-and-audit-export	10	pass	keep untouched (protected)	engineering
+specs/678-mg-678-requested-form-completion-check-cap-hit-counters	10	pass	keep untouched (protected)	engineering
+specs/679-mg-679-evidence-bridge-to-the-paper	10	pass	keep untouched (protected)	engineering
+specs/680-mg-680-development-detector	10	pass	keep untouched (protected)	engineering
+specs/681-mg-681-seeded-fault-song-set-and-answer-key	10	pass	keep untouched (protected)	engineering
+specs/682-mg-682-located-repair-and-resample-strategies-for-the-l	10	pass	keep untouched (protected)	engineering
+specs/683-mg-683-round-6-scripted-journeys	10	pass	keep untouched (protected)	engineering
+specs/684-mg-684-machine-readable-command-catalog-from-the-regist	10	pass	keep untouched (protected)	engineering
+specs/685-mg-685-provider-consent-and-budget-commands-offline-def	10	pass	keep untouched (protected)	engineering
+specs/686-mg-686-plan-edit-and-mgl-apply-commands	10	pass	keep untouched (protected)	engineering
+specs/687-mg-687-all-voices-fingerprints-and-inner-voice-motif-se	10	pass	keep untouched (protected)	engineering
+specs/688-mg-688-role-task-and-proposal-commands	10	pass	keep untouched (protected)	engineering
+specs/689-mg-689-edit-op-and-lock-commands	10	pass	keep untouched (protected)	engineering
+specs/690-mg-690-branch-promote-merge-restore-and-history-command	10	pass	keep untouched (protected)	engineering
+specs/691-mg-691-album-export-analyze-and-metrics-commands-on-wor	10	pass	keep untouched (protected)	engineering
+specs/692-mg-692-tool-contract-audit-strict-schemas-and-per-role	10	pass	keep untouched (protected)	engineering
+specs/693-mg-693-operator-guide-for-research-sessions-written-con	10	pass	keep untouched (protected)	engineering
+specs/694-mg-694-studio-action-audit-ia-catalogue-legacy-commands	10	pass	keep untouched (protected)	engineering
+specs/695-mg-695-album-checks-palette-signature-arc-baseline-and	10	pass	keep untouched (protected)	engineering
+specs/696-mg-696-headless-ai-song-flow-command	10	pass	keep untouched (protected)	engineering
+specs/697-mg-697-batch-and-script-mode-with-transactional-executi	10	pass	keep untouched (protected)	engineering
+specs/698-mg-698-property-based-schema-fuzzing-with-an-independen	10	pass	keep untouched (protected)	engineering
+specs/699-mg-699-propose-only-enforcement-probes	10	pass	keep untouched (protected)	engineering
+specs/700-mg-700-prompt-injection-probe-suite-and-planted-corpus	10	pass	keep untouched (protected)	engineering
+specs/701-mg-701-frozen-critique-statement-generator-for-checker	10	pass	keep untouched (protected)	engineering
+specs/702-mg-702-album-arc-check-command-and-order-profile-catalo	10	pass	keep untouched (protected)	engineering
+specs/703-mg-703-album-motif-map-with-chance-baseline	10	pass	keep untouched (protected)	engineering
+specs/704-mg-704-tool-call-budget-and-loop-limit-probes	10	pass	keep untouched (protected)	engineering
+specs/705-mg-705-power-and-mde-calculator-in-the-one-stats-packag	10	pass	keep untouched (protected)	engineering
+specs/706-mg-706-automatic-preregistration-deviation-report	10	pass	keep untouched (protected)	engineering
+specs/707-mg-707-metamorphic-relation-library	10	pass	keep untouched (protected)	engineering
+specs/708-mg-708-equivalence-testing-tost-and-null-result-wording	10	pass	keep untouched (protected)	engineering
+specs/709-mg-709-multiplicity-registry-with-claim-reason-families	10	pass	keep untouched (protected)	engineering
+specs/710-mg-710-effect-sizes-with-cluster-bootstrap-bca-and-newc	10	pass	keep untouched (protected)	engineering
+specs/711-mg-711-property-based-harness-with-seeded-generation-an	10	pass	keep untouched (protected)	engineering
+specs/712-mg-712-relation-declarations-for-every-registered-metri	10	pass	keep untouched (protected)	engineering
+specs/713-mg-713-deterministic-brief-paraphrase-templates	11	pass	keep untouched (protected)	engineering
+specs/714-mg-714-multiverse-and-specification-curve-engine	10	pass	keep untouched (protected)	engineering
+specs/715-mg-715-engine-analyzer-and-export-metamorphic-suite	10	pass	keep untouched (protected)	engineering
+specs/716-mg-716-brief-perturbation-robustness-harness-on-the-pla	10	pass	keep untouched (protected)	engineering
+specs/717-mg-717-graded-construct-planting-classes-in-the-one-pla	10	pass	keep untouched (protected)	engineering
+specs/718-mg-718-construct-validity-statistics-toolkit	10	pass	keep untouched (protected)	engineering
+specs/719-mg-719-headless-performance-benchmark-suite-for-engines	10	pass	keep untouched (protected)	engineering
+specs/720-mg-720-lab-command-surface-for-library-only-capabilitie	10	pass	keep untouched (protected)	engineering
+specs/721-mg-721-statistics-library-validation	10	pass	keep untouched (protected)	engineering
+specs/722-mg-722-validity-studio-commands-metamorphic-levels-and	10	pass	keep untouched (protected)	engineering
+specs/723-mg-723-critique-statement-splitter-with-a-recall-test-o	10	pass	keep untouched (protected)	engineering
+specs/724-mg-724-machine-readable-mgl-text-grammar-generated-from	10	pass	keep untouched (protected)	engineering
+specs/725-mg-725-frozen-theory-definitions-spec-and-constructed-l	10	pass	keep untouched (protected)	engineering
+specs/726-mg-726-grammar-based-sentence-generator-and-fuzz-harnes	10	pass	keep untouched (protected)	engineering
+specs/727-mg-727-mgl-semantic-versioning-contract-and-migration-t	10	pass	keep untouched (protected)	engineering
+specs/728-mg-728-reference-theory-checkers-built-from-the-frozen	12	pass	keep untouched (protected)	engineering
+specs/729-mg-729-operator-wrapper-convenience-entry-point-for-rec	10	pass	keep untouched (protected)	engineering
+specs/730-mg-730-metric-validity-surfaces-studio-mcp-catalog-and	11	pass	keep untouched (protected)	engineering
+specs/731-mg-731-critique-commands	10	pass	keep untouched (protected)	engineering
+specs/732-mg-732-cli-gui-service-seam-parity-map-golden-tests-and	10	pass	keep untouched (protected)	engineering
+specs/733-mg-733-metric-documentation-cards	10	pass	keep untouched (protected)	engineering
+specs/734-mg-734-formatter-idempotence-and-parse-format-round-tri	10	pass	keep untouched (protected)	engineering
+specs/735-mg-735-diagnostic-code-registry-and-diagnostic-quality	10	pass	keep untouched (protected)	engineering
+specs/736-mg-736-single-key-estimate-module-with-shipped-and-note	11	pass	keep untouched (protected)	engineering
+specs/737-mg-737-operator-transcript-as-hash-chained-evidence	10	pass	keep untouched (protected)	engineering
+specs/738-mg-738-studio-cli-guide-and-experiment-cookbook	10	pass	keep untouched (protected)	engineering
+specs/739-mg-739-llm-plan-diagnostic-taxonomy-from-stored-round-5	10	pass	keep untouched (protected)	engineering
+specs/740-mg-740-deterministic-agent-free-operator-replay	10	pass	keep untouched (protected)	engineering
+specs/741-mg-741-critique-fact-matcher-and-support-labeller	10	pass	keep untouched (protected)	engineering
+specs/742-mg-742-located-voice-leading-checkers	12	pass	keep untouched (protected)	engineering
+specs/743-mg-743-near-duplicate-representations-in-the-shared-det	10	pass	keep untouched (protected)	engineering
+specs/744-mg-744-prompt-key-parser-fix-merge-pre-freeze-parser-in	10	pass	keep untouched (protected)	engineering
+specs/745-mg-745-semantic-merge-check	10	pass	keep untouched (protected)	engineering
+specs/746-mg-746-album-near-duplicate-guard-with-intended-reuse-e	10	pass	keep untouched (protected)	engineering
+specs/747-mg-747-critique-check-studio-command-mcp-tool-and-comme	10	pass	keep untouched (protected)	engineering
+specs/748-mg-748-counterfactual-planted-fault-critique-harness	10	pass	keep untouched (protected)	engineering
+specs/749-mg-749-explanation-consistency-across-seeds-and-repeats	10	pass	keep untouched (protected)	engineering
+specs/750-mg-750-machine-applicable-fixes-for-the-most-frequent-d	10	pass	keep untouched (protected)	engineering
+specs/751-mg-751-agent-facing-mgl-studio-commands-and-grammar-bun	10	pass	keep untouched (protected)	engineering
+specs/752-mg-752-python-studio-client-and-experiment-scaffold-for	10	pass	keep untouched (protected)	engineering
+specs/753-mg-753-located-harmony-and-cadence-checkers	11	pass	keep untouched (protected)	engineering
+specs/754-mg-754-studio-cli-shipped-as-a-product-feature-pack-doc	10	pass	keep untouched (protected)	engineering
+specs/755-mg-755-claims-code-alignment-usage-text-and-header-comm	10	pass	keep untouched (protected)	engineering
+specs/756-mg-756-seam-metrics-frozen-before-any-boundary-aware-en	11	pass	keep untouched (protected)	engineering
+specs/757-mg-757-studio-theory-cli	11	pass	keep untouched (protected)	engineering
+specs/758-mg-758-autonomous-production-loop-controller	10	pass	keep untouched (protected)	engineering
+specs/759-mg-759-song-to-song-key-tempo-and-seam-relations	10	pass	keep untouched (protected)	engineering
+specs/760-mg-760-boundary-aware-melody-engine	11	pass	keep untouched (protected)	engineering
+specs/761-mg-761-stop-rules-and-anytime-quality-curve	10	pass	keep untouched (protected)	engineering
+specs/762-mg-762-decision-log-and-promotion-guard	10	pass	keep untouched (protected)	engineering
+specs/763-mg-763-fault-locator-and-failure-taxonomy	10	pass	keep untouched (protected)	engineering
+specs/764-mg-764-diversity-preserving-candidate-selection	10	pass	keep untouched (protected)	engineering
+specs/765-mg-765-album-sequencing-with-relation-objectives-and-ex	10	pass	keep untouched (protected)	engineering
+specs/766-mg-766-boundary-aware-transition-engine	10	pass	keep untouched (protected)	engineering
+specs/767-mg-767-studio-cli-for-autonomous-runs	10	pass	keep untouched (protected)	engineering
+specs/768-mg-768-autonomous-album-production-loop	10	pass	keep untouched (protected)	engineering
+specs/769-mg-769-evidence-build-freeze	12	pass	keep untouched (protected)	engineering
+specs/770-mg-770-e04-detector-calibration-run	10	pending	keep	engineering
+specs/771-mg-771-e05-validator-error-rate-study	10	pending	keep	engineering
+specs/772-mg-772-e01-local-determinism-census-and-fp-ablation	10	pending	keep	engineering
+specs/773-mg-773-e08-kill-and-recover-over-real-histories	10	pending	keep	engineering
+specs/774-mg-774-e07-midi-roundtrip-with-two-comparison-methods	10	pending	keep	engineering
+specs/775-mg-775-e06-x4b-edit-contract-experiment	10	pending	keep	engineering
+specs/776-mg-776-holdout-unseal-and-verification-after-the-eviden	10	pending	keep	engineering
+specs/777-mg-777-e14-mocked-provider-fault-grid	10	pending	keep	engineering
+specs/778-mg-778-e13-telemetry-and-stored-attempt-mining	10	pending	keep	engineering
+specs/779-mg-779-e15-canary-egress-test	10	pending	keep	engineering
+specs/780-mg-780-e09-seed-variance	10	pending	keep	engineering
+specs/781-mg-781-e10-composite-exploitation-probe	10	pending	keep	engineering
+specs/782-mg-782-e11-x7b-selection-comparison-and-missingness-aud	10	pending	keep	engineering
+specs/783-mg-783-e02-plan-ablation-suite-brief-level-adherence-an	10	pending	keep	engineering
+specs/784-mg-784-e03-x3b-parameter-adherence	10	pending	keep	engineering
+specs/785-mg-785-e17-seam-baseline	10	pending	keep	engineering
+specs/786-mg-786-unattended-evidence-pipeline-orchestrator	10	pending	keep	engineering
+specs/787-mg-787-e29-autonomous-loop-vs-one-shot-best-of-n-at-mat	10	pending	keep	engineering
+specs/788-mg-788-e31-album-coherence-album-loop-vs-shared-bible-v	7	pending	keep	engineering
+specs/789-mg-789-crash-resumable-pipeline-journal	10	pending	keep	engineering
+specs/790-mg-790-pipeline-self-check	10	pending	keep	engineering
+specs/791-mg-791-hashed-evidence-bundle	10	pending	keep	engineering
+specs/792-mg-792-e32-near-duplicate-guard-calibration-and-album-d	10	pending	keep	engineering
+specs/793-mg-793-e34-injection-containment-against-a-scripted-wor	10	pending	keep	engineering
+specs/794-mg-794-e35-schema-fuzz-rejection-census	10	pending	keep	engineering
+specs/795-mg-795-clean-room-rebuild-check	10	pending	keep	engineering
+specs/796-mg-796-per-table-lineage-records-prov	10	pending	keep	engineering
+specs/797-mg-797-e36-tool-safety-enforcement-census	10	pending	keep	engineering
+specs/798-mg-798-e41-metamorphic-census-of-metrics-engines-and-an	10	pending	keep	engineering
+specs/799-mg-799-e42-brief-paraphrase-robustness-of-the-offline-p	10	pending	keep	engineering
+specs/800-mg-800-e43-known-groups-and-graded-sensitivity-of-metri	10	pending	keep	engineering
+specs/801-mg-801-e44-effective-number-of-metrics-on-untouched-rea	11	pending	keep	engineering
+specs/802-mg-802-e46-performance-scaling-census	10	pending	keep	engineering
+specs/803-mg-803-e47-critique-counterfactual-fault-recall	10	pending	keep	engineering
+specs/804-mg-804-e48-unsupported-statement-rate-and-explanation-c	10	pending	keep	engineering
+specs/805-mg-805-e49-mgl-grammar-fuzz-census	10	pending	keep	engineering
+specs/806-mg-806-e50-diagnostic-information-and-fix-effectiveness	10	pending	keep	engineering
+specs/807-mg-807-validity-results-into-metric-cards-and-paper-tab	10	pending	keep	engineering
+specs/808-mg-808-e51-theory-checker-precision-recall-and-disagree	10	pending	keep	engineering
+specs/809-mg-809-e52-key-estimation-accuracy-agreement-and-chord	10	pending	keep	engineering
+specs/810-mg-810-project-claude-code-skills-experiment-family-run	10	pending	keep	engineering
+specs/811-mg-811-e56-descriptive-re-analysis-of-the-mg-286-record	10	pending	keep	engineering
+specs/812-mg-812-e57-descriptive-re-measurement-llm-plan-vs-parse	10	pending	keep	engineering
+specs/813-mg-813-e58-recorded-plan-re-analysis-recompile-drift-by	10	pending	keep	engineering
+specs/814-mg-814-desktop-app-operator-walkthrough	10	pending	keep	engineering
+specs/815-mg-815-e59-trivial-generator-controls-for-the-headline	10	pending	keep	engineering
+specs/816-mg-816-e60-x4c-stale-base-refusal-on-planted-edit-cases	10	pending	keep	engineering
+specs/817-mg-817-e63-parser-only-route-on-held-out-phrasings	10	pending	keep	engineering
+specs/818-mg-818-e64-x6b-metric-null-control-and-graded-perturbat	10	pending	keep	engineering
+specs/819-mg-819-e65-x2c-adherence-over-the-non-default-genre-pre	10	pending	keep	engineering
+specs/820-mg-820-paper-v2-claim-table-with-holm-computed-once-per	10	pending	keep	engineering
+specs/821-mg-821-paper-v2-evidence-pack-results-v2-tables	10	pending	keep	engineering
+specs/822-mg-822-e39-specification-curve-over-the-final-confirmat	10	pending	keep	engineering
+specs/823-mg-823-reproduce-py-rebuild-every-reported-number-on-th	10	pending	keep	engineering
+specs/824-mg-824-manuscript-drift-check	10	pending	keep	engineering
+specs/825-mg-825-e26-end-to-end-autonomous-rerun-reproducibility	10	pending	keep	engineering
+specs/826-mg-826-paper-v2-evidence-pack-assembly	10	pending	keep	engineering
+specs/828-mg-828-start-screen-connection-explain-local-detection	10	pass	keep untouched (protected)	engineering
+specs/829-mg-829-locks-by-track-identity-not-track-name	10	pass	keep untouched (protected)	engineering
+specs/830-mg-830-midi-fidelity-markers-key-changes-and-one-export	10	pass	keep untouched (protected)	engineering
+specs/831-mg-831-mgl-one-validation-for-cli-and-mcp-and-a-soundin	10	pass	keep untouched (protected)	engineering
+specs/832-mg-832-provider-cancel-and-timeouts-one-cancel-stops-on	10	pass	keep untouched (protected)	engineering
+specs/833-mg-833-spend-safety-limits-cost-panel-and-request-journ	10	pass	keep untouched (protected)	engineering
+specs/834-mg-834-drafts-and-provenance-promote-merges-approvals-n	11	pass	keep untouched (protected)	engineering
+specs/835-mg-835-test-suite-honesty-and-end-user-failure-path-tes	10	pass	keep untouched (protected)	engineering
+specs/836-mg-836-mg-repo-check-skeleton-portable-helper-layer-and	10	pass	keep untouched (protected)	engineering
+specs/837-mg-837-mg-ledger-library-validate-and-the-byte-for-byte	10	pass	keep untouched (protected)	engineering
+specs/838-mg-838-mg-ledger-record-set-extend-wording-and-lint	10	pass	keep untouched (protected)	engineering
+specs/839-mg-839-mg-ledger-evidence-owner-review-baseline-and-ci	10	pass	keep untouched (protected)	engineering
+specs/840-mg-840-mg-ledger-bind-premerge-generated-files-round-bo	10	pass	keep untouched (protected)	engineering
+specs/841-mg-841-gate-workflow-preset-job-limits-and-the-gate-man	11	pass	keep untouched (protected)	engineering
+specs/842-mg-842-build-slots-as-a-cmake-script	10	pass	keep untouched (protected)	engineering
+specs/843-mg-843-independent-oracles-in-c-part-1-metric-families	10	pass	keep untouched (protected)	engineering
+specs/844-mg-844-checks-batch-ux-inventory-and-capability	10	pass	keep untouched (protected)	engineering
+specs/845-mg-845-checks-batch-ux-baseline-wireframes-and-design-t	10	pass	keep untouched (protected)	engineering
+specs/846-mg-846-checks-batch-ux-glossary-trust-language-task-ana	10	pass	keep untouched (protected)	engineering
+specs/847-mg-847-checks-batch-accessibility-review-owner-walkthro	10	pass	keep untouched (protected)	engineering
+specs/848-mg-848-checks-batch-governance-core-architecture-qt-fre	10	pass	keep untouched (protected)	engineering
+specs/849-mg-849-checks-batch-user-guides-guide-facts-audit-facts	10	pass	keep untouched (protected)	engineering
+specs/850-mg-850-checks-batch-round-3-5-research-and-the-round-3	10	pass	keep untouched (protected)	engineering
+specs/851-mg-851-checks-batch-handoffs-and-the-evaluation-protoco	10	pass	keep untouched (protected)	engineering
+specs/852-mg-852-checks-batch-performance-report-checks	10	pass	keep untouched (protected)	engineering
+specs/853-mg-853-checks-batch-docs-check-mgl-grammar-release-docs	10	pass	keep untouched (protected)	engineering
+specs/854-mg-854-checks-batch-research-register-source-register-a	10	pass	keep untouched (protected)	engineering
+specs/855-mg-855-checks-batch-round-4-and-5-doc-checks-panel-refe	10	pass	keep untouched (protected)	engineering
+specs/856-mg-856-release-tools-qt-attribution-at-install-package	10	pass	keep untouched (protected)	engineering
+specs/857-mg-857-release-tools-offline-probe-release-readiness-an	10	pass	keep untouched (protected)	engineering
+specs/858-mg-858-release-tools-gate-evidence-and-the-quality-gate	10	pass	keep untouched (protected)	engineering
+specs/859-mg-859-goldens-re-pin-cause-and-lab-binaries-drop	10	pass	keep untouched (protected)	engineering
+specs/860-mg-860-musicxml-schema-validation-with-libxml2	10	pass	keep untouched (protected)	engineering
+specs/861-mg-861-independent-oracles-in-c-part-2-smf-reader-tempo	10	pass	keep untouched (protected)	engineering
+specs/862-mg-862-checks-batch-metric-validity-table-role-toolsets	10	pass	keep untouched (protected)	engineering
+specs/863-mg-863-independent-oracles-in-c-part-3-statistics-ranki	10	pass	keep untouched (protected)	engineering
+specs/864-mg-864-performance-timing-and-campaign-runners-as-cmake	10	pass	keep untouched (protected)	engineering
+specs/865-mg-865-daw-import-runners-and-owner-device-checks-as-cm	10	pass	keep untouched (protected)	engineering
+specs/866-mg-866-round-6-python-test-folders-to-ctest-claims-docs	10	pass	keep untouched (protected)	engineering
+specs/867-mg-867-retire-the-round-3-5-migration-audits-and-the-r1	10	pass	keep untouched (protected)	engineering
+specs/868-mg-868-portability-guard-for-the-tooling	10	pass	keep untouched (protected)	engineering
+specs/869-mg-869-close-no-python-or-powershell-tooling-outside-th	11	pass	keep untouched (protected)	engineering
+specs/870-mg-870-retire-ledger-py-and-feature-evidence-py	12	pass	keep untouched (protected)	engineering
+specs/871-mg-871-multi-key-claude-credential-store-and-announced-key	10	pass	keep untouched (protected)	engineering
+specs/872-mg-872-multi-key-ui-and-cli-key-list-caps-and-rollover	10	pass	keep untouched (protected)	engineering
+specs/873-mg-873-retire-the-ledger-family-python-scripts-part-b	11	pass	keep untouched (protected)	engineering
+specs/874-mg-874-theory-definitions-and-label-follow-up-mg-725-red	10	pass	keep untouched (protected)	engineering
+specs/875-mg-875-reference-theory-checkers-follow-up-mg-728-red	11	pass	keep untouched (protected)	engineering
+specs/876-mg-876-key-estimate-as-profile-with-verified-values-mg	5	blocked	keep	engineering
+specs/877-mg-877-located-checkers-on-theory-definitions-version-2	11	pass	keep untouched (protected)	engineering
+specs/878-mg-878-end-user-cli-paths-left-open-by-mg-835	10	pass	keep untouched (protected)	engineering
+specs/879-mg-879-warnings-for-implausible-smf-values-on-import	10	pass	keep untouched (protected)	engineering
+specs/880-mg-880-mgl-formatter-keeps-override-themes-named-with	10	pass	keep untouched (protected)	engineering
+specs/881-mg-881-mgl-diagnostics-located-at-the-offending-token	10	pass	keep untouched (protected)	engineering
+specs/882-mg-882-theory-definitions-version-2-label-fixes-found-by	10	pass	keep untouched (protected)	engineering
+specs/883-mg-883-unique-workspace-event-ids-for-repeated-runs	10	pass	keep untouched (protected)	engineering
+specs/884-mg-884-transposition-equivariance-of-seven-engines-found-by	10	pass	keep untouched (protected)	engineering
+specs/885-mg-885-mg-753-quantisation-guard-checks-onsets-only	11	pass	keep untouched (protected)	engineering
+specs/886-mg-886-offline-prose-tempo-parser-reads-beats-per-minute	10	pass	keep untouched (protected)	engineering
+specs/887-mg-887-td-9-step-4-inner-voice-exception-on-two	11	pass	keep untouched (protected)	engineering
+specs/888-mg-888-operator-transcript-records-a-dirty-source-tree	11	pass	keep untouched (protected)	engineering
+specs/889-mg-889-lab-arm-declared-key-check-declared-key-and	12	pass	keep untouched (protected)	engineering
+specs/890-mg-890-sep-1-voice-separation-in-the-realised-notes	11	pass	keep untouched (protected)	engineering
+specs/891-mg-891-engine-mode-on-studio-analyze-and-snapshot	10	pass	keep untouched (protected)	engineering
+specs/892-mg-892-op-plan-and-op-run-take-clock	11	pass	keep untouched (protected)	engineering
+specs/893-mg-893-mg-732-parity-follow-ups-export-originality	11	pass	keep untouched (protected)	engineering
+specs/894-mg-894-section-energy-ramps-note-velocities-as-the	11	pass	keep untouched (protected)	engineering
+specs/895-mg-895-studio-analyze-reports-the-mg-086-composite	11	pass	keep untouched (protected)	engineering
+specs/897-mg-897-e44-engine-family-factor-engine-family-on	10	pass	keep untouched (protected)	engineering
+specs/898-mg-898-stats-base-portable-math-and-python-rng	10	pass	keep untouched (protected)	engineering
+specs/899-mg-899-studio-stats-paired	10	pass	keep untouched (protected)	engineering
+specs/900-mg-900-studio-stats-proportion	10	pass	keep untouched (protected)	engineering
+specs/901-mg-901-studio-stats-association	10	pass	keep untouched (protected)	engineering
+specs/902-mg-902-studio-stats-adjust-and-bootstrap	11	pass	keep untouched (protected)	engineering
+specs/903-mg-903-studio-stats-power	11	pass	keep untouched (protected)	engineering
+specs/904-mg-904-studio-stats-multiverse	11	pass	keep untouched (protected)	engineering
+specs/905-mg-905-studio-stats-validate-and-rebind	11	pass	keep untouched (protected)	engineering
+specs/906-mg-906-mg-evidence-skeleton	10	pass	keep untouched (protected)	engineering
+specs/907-mg-907-mg-evidence-equiv-comparator	10	pass	keep untouched (protected)	engineering
+specs/908-mg-908-mg-evidence-registry	10	pass	keep untouched (protected)	engineering
+specs/909-mg-909-experiment-helpers-over-studio-stats	10	pass	keep untouched (protected)	engineering
+specs/910-mg-910-mg-evidence-bundle	10	pass	keep untouched (protected)	engineering
+specs/911-mg-911-mg-evidence-claims	10	pass	keep untouched (protected)	engineering
+specs/912-mg-912-mg-evidence-results-and-cards	10	pass	keep untouched (protected)	engineering
+specs/913-mg-913-studio-corpus-census-and-read	12	pass	keep untouched (protected)	engineering
+specs/914-mg-914-mg-evidence-freeze	12	pass	keep untouched (protected)	engineering
+specs/915-mg-915-mg-evidence-preflight-and-result-check	12	pass	keep untouched (protected)	engineering
+specs/916-mg-916-mg-evidence-build-record	12	pass	keep untouched (protected)	engineering
+specs/917-mg-917-studio-smf-dump-and-diff	11	pass	keep untouched (protected)	engineering
+specs/918-mg-918-studio-mgl-ablate	11	pass	keep untouched (protected)	engineering
+specs/919-mg-919-studio-lab-control-and-perturb	12	pass	keep untouched (protected)	engineering
+specs/920-mg-920-studio-analyze-form-score	11	pass	keep untouched (protected)	engineering
+specs/921-mg-921-studio-lab-seam-table	11	pass	keep untouched (protected)	engineering
+specs/922-mg-922-studio-lab-lock-cases	11	pass	keep untouched (protected)	engineering
+specs/923-mg-923-studio-lab-attributes	11	pass	keep untouched (protected)	engineering
+specs/924-mg-924-studio-theory-fixtures-generate	11	pass	keep untouched (protected)	engineering
+specs/925-mg-925-theory-fixtures-v2-relabel	11	pass	keep untouched (protected)	engineering
+specs/926-mg-926-studio-theory-fixtures-check	11	pass	keep untouched (protected)	engineering
+specs/927-mg-927-studio-validity-critique-set	11	pass	keep untouched (protected)	engineering
+specs/928-mg-928-studio-validity-paraphrase-audit	11	pass	keep untouched (protected)	engineering
+specs/929-mg-929-studio-lab-check-set	11	pass	keep untouched (protected)	engineering
+specs/930-mg-930-migrate-e02-to-cli	10	pass	keep untouched (protected)	engineering
+specs/931-mg-931-migrate-e06-to-cli	10	pass	keep untouched (protected)	engineering
+specs/932-mg-932-migrate-e17-to-cli	10	pass	keep untouched (protected)	engineering
+specs/933-mg-933-migrate-e29-to-cli	10	pass	keep untouched (protected)	engineering
+specs/934-mg-934-migrate-e59-to-cli	10	pass	keep untouched (protected)	engineering
+specs/935-mg-935-migrate-e43-to-cli	10	pass	keep untouched (protected)	engineering
+specs/936-mg-936-migrate-e63-e57-to-cli	11	pass	keep untouched (protected)	engineering
+specs/937-mg-937-migrate-e52-e31-to-cli	11	pass	keep untouched (protected)	engineering
+specs/938-mg-938-migrate-e03-e64-to-cli	11	pass	keep untouched (protected)	engineering
+specs/939-mg-939-migrate-e01-e07-e44-to-cli	10	pass	keep untouched (protected)	engineering
+specs/940-mg-940-migrate-e51-e48-e49-to-cli	11	pass	keep untouched (protected)	engineering
+specs/941-mg-941-migrate-e42-e47-to-cli	10	pass	keep untouched (protected)	engineering
+specs/942-mg-942-migrate-e39-e32-to-cli	12	pass	keep untouched (protected)	engineering
+specs/943-mg-943-migrate-e50-e04-to-cli	12	pass	keep untouched (protected)	engineering
+specs/944-mg-944-migrate-e56-e58-to-cli	13	pass	keep untouched (protected)	engineering
+specs/945-mg-945-migrate-e05-e08-to-cli	10	pass	keep untouched (protected)	engineering
+specs/946-mg-946-migrate-e09-e11-e10-to-cli	10	pass	keep untouched (protected)	engineering
+specs/947-mg-947-migrate-e13-e60-e14-to-cli	11	pass	keep untouched (protected)	engineering
+specs/948-mg-948-migrate-e15-e26-to-cli	10	pass	keep untouched (protected)	engineering
+specs/949-mg-949-migrate-e34-e35-e36-e41-e46-e65-to-cli	10	pass	keep untouched (protected)	engineering
+specs/950-mg-950-mg-evidence-run-all-journal	11	pass	keep untouched (protected)	engineering
+specs/951-mg-951-mg-evidence-run-entry-context	11	pass	keep untouched (protected)	engineering
+specs/952-mg-952-mg-evidence-run-rendering	11	pass	keep untouched (protected)	engineering
+specs/953-mg-953-mg-evidence-cleanroom	11	pass	keep untouched (protected)	engineering
+specs/954-mg-954-mg-evidence-reproduce	12	pass	keep untouched (protected)	engineering
+specs/955-mg-955-mg-evidence-release	12	pass	keep untouched (protected)	engineering
+specs/956-mg-956-mg-evidence-op-plan-run	10	pass	keep untouched (protected)	engineering
+specs/957-mg-957-operator-transcript-chain	10	pass	keep untouched (protected)	engineering
+specs/958-mg-958-operator-replay-normaliser	10	pass	keep untouched (protected)	engineering
+specs/959-mg-959-mg-evidence-op-new-experiment	11	pass	keep untouched (protected)	engineering
+specs/960-mg-960-orchestration-equivalence	10	pass	keep untouched (protected)	engineering
+specs/961-mg-961-skills-call-executables-and-thin-wrapper-check	10	pass	keep untouched (protected)	engineering
+specs/962-mg-962-track-c-equivalence-report	10	pass	keep untouched (protected)	engineering
+specs/963-mg-963-slim-run-experiment-and-studio	11	pass	keep untouched (protected)	engineering
+specs/964-mg-964-slim-evidence-py	11	pass	keep untouched (protected)	engineering
+specs/965-mg-965-remove-duplicated-experiment-python	13	pass	keep untouched (protected)	engineering
+specs/966-mg-966-harness-conversion-base	16	pass	keep untouched (protected)	engineering
+specs/967-mg-967-convert-workspace-oracles	34	pass	keep untouched (protected)	engineering
+specs/968-mg-968-convert-pianoroll-journey-mcp	37	pass	keep untouched (protected)	engineering
+specs/969-mg-969-convert-cli-checks	42	pass	keep untouched (protected)	engineering
+specs/970-mg-970-convert-bundle-cleanroom-selfcheck	34	pass	keep untouched (protected)	engineering
+specs/971-mg-971-convert-orchestrator-journal-release	33	pass	keep untouched (protected)	engineering
+specs/972-mg-972-convert-runner-process	24	pass	keep untouched (protected)	engineering
+specs/973-mg-973-convert-paper-claims-lineage	30	pass	keep untouched (protected)	engineering
+specs/974-mg-974-convert-corpus-mgl-holdout	37	pass	keep untouched (protected)	engineering
+specs/975-mg-975-runner-standins-recorded-input-checks	10	pass	keep untouched (protected)	engineering
+specs/976-mg-976-convert-entry-tests-e02-e06-e17-e29-e59-e43	55	pass	keep untouched (protected)	engineering
+specs/977-mg-977-convert-entry-tests-e63-e57-e52-e31-e03-e64	48	pass	keep untouched (protected)	engineering
+specs/978-mg-978-convert-entry-tests-e01-e07-e44-e51-e42-e47	54	pass	keep untouched (protected)	engineering
+specs/979-mg-979-convert-entry-tests-e48-e49-e39-e50-e56-e58	59	pass	keep untouched (protected)	engineering
+specs/980-mg-980-convert-entry-tests-e04-e32-e05-e08-e09-e11	60	pass	keep untouched (protected)	engineering
+specs/981-mg-981-convert-entry-tests-e10-e60-e14-e15-e26	55	pass	keep untouched (protected)	engineering
+specs/982-mg-982-convert-entry-tests-e34-e35-e36-e41-e46-e65	57	pass	keep untouched (protected)	engineering
+specs/983-mg-983-linux-presets	11	pass	keep untouched (protected)	engineering
+specs/984-mg-984-mg-core-gcc-clang-part-1	10	pass	keep untouched (protected)	engineering
+specs/985-mg-985-mg-core-gcc-clang-part-2	10	pass	keep untouched (protected)	engineering
+specs/986-mg-986-platform-seam-process-env	10	pass	keep untouched (protected)	engineering
+specs/987-mg-987-ledger-and-job-run-portable	10	pass	keep untouched (protected)	engineering
+specs/988-mg-988-repo-check-portable	10	pass	keep untouched (protected)	engineering
+specs/989-mg-989-linux-credential-store	10	pass	keep untouched (protected)	engineering
+specs/990-mg-990-linux-qt-services	10	pass	keep untouched (protected)	engineering
+specs/991-mg-991-linux-studio-hosts	10	pass	keep untouched (protected)	engineering
+specs/992-mg-992-portable-tests-part-1	12	pass	keep untouched (protected)	engineering
+specs/993-mg-993-linux-ci-job	13	pass	keep untouched (protected)	engineering
+specs/rp-001-evidence-round2	11	research ledger	keep untouched (protected)	research
+specs/rp-002-argument-nodes	11	research ledger	keep untouched (protected)	research
+specs/rp-038-c01-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-039-c01-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-040-c01-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-041-c01-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-042-c02-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-043-c02-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-044-c02-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-045-c02-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-046-c03-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-047-c03-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-048-c03-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-049-c03-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-050-c04-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-051-c04-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-052-c04-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-053-c04-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-054-c05-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-055-c05-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-056-c05-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-057-c05-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-058-c06-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-059-c06-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-060-c06-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-061-c06-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-062-c07-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-063-c07-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-064-c07-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-065-c07-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-066-c08-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-067-c08-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-068-c08-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-069-c08-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-070-c09-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-071-c09-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-072-c09-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-073-c09-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-074-c10-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-075-c10-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-076-c10-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-077-c10-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-078-c11-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-079-c11-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-080-c11-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-081-c11-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-082-c12-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-083-c12-r2-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-084-c12-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-085-c12-r4-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-086-c13-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-087-c13-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-088-c13-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-089-c13-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-090-c14-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-091-c14-r2-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-092-c14-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-093-c14-r4-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-094-c15-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-095-c15-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-096-c15-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-097-c15-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-098-c16-r1-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-099-c16-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-100-c16-r3-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-101-c16-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-102-c17-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-103-c17-r2-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-104-c17-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-105-c17-r4-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-106-c18-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-107-c18-r2-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-108-c18-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-109-c18-r4-evidence	9	research ledger	keep untouched (protected)	research
+specs/rp-110-c19-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-111-c19-r2-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-112-c19-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-113-c19-r4-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-114-c20-r1-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-115-c20-r2-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-116-c20-r3-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-117-c20-r4-evidence	10	research ledger	keep untouched (protected)	research
+specs/rp-118-c01-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-119-c02-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-120-c03-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-121-c04-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-122-c05-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-123-c06-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-124-c07-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-125-c08-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-126-c09-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-127-c10-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-128-c11-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-129-c12-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-130-c13-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-131-c14-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-132-c15-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-133-c16-argument	9	research ledger	keep untouched (protected)	research
+specs/rp-134-c17-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-135-c18-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-136-c19-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-137-c20-argument	10	research ledger	keep untouched (protected)	research
+specs/rp-138-c01-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-139-c02-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-140-c03-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-141-c04-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-142-c05-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-143-c06-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-144-c07-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-145-c08-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-146-c09-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-147-c10-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-148-c11-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-149-c12-redteam	11	research ledger	keep untouched (protected)	research
+specs/rp-150-c13-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-151-c14-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-152-c15-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-153-c16-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-154-c17-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-155-c18-redteam	10	research ledger	keep untouched (protected)	research
+specs/rp-156-c19-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-157-c20-redteam	9	research ledger	keep untouched (protected)	research
+specs/rp-158-round6-inventory	11	research ledger	keep untouched (protected)	research
+specs/rp-159-round6-grand-plan	10	research ledger	keep untouched (protected)	research
+specs/rp-160-round6-ledger-proposal	10	research ledger	keep untouched (protected)	research
+specs/rp-161-round6-prompts	10	research ledger	keep untouched (protected)	research
+specs/rp-162-round6-preregistration	10	research ledger	keep untouched (protected)	research
+specs/rp-163-round6-expansion	10	research ledger	keep untouched (protected)	research
+specs/rp-164-x8-recorded-plans	10	research ledger	keep untouched (protected)	research
+specs/rp-165-manuscript-v2	1	research ledger	keep untouched (protected)	research
+specs/rp-166-gate-time-profile	10	research ledger	keep untouched (protected)	research
+specs/rp-167-process-friction	10	research ledger	keep untouched (protected)	research
+specs/rp-168-claims-code-delta	9	research ledger	keep untouched (protected)	research
+specs/rp-169-cli-scriptability	10	research ledger	keep untouched (protected)	research
+specs/rp-170-golden-churn	10	research ledger	keep untouched (protected)	research
+specs/rp-171-r6-prompt-dryrun	9	research ledger	keep untouched (protected)	research
+specs/rp-172-python-check-profile	10	research ledger	keep untouched (protected)	research
+specs/rp-173-r5-traceability	10	research ledger	keep untouched (protected)	research
+specs/rp-174-source-register-validator	10	research ledger	keep untouched (protected)	research
+specs/rp-175-r6-power-recheck	10	research ledger	keep untouched (protected)	research
+specs/rp-176-reread-audit	12	research ledger	keep untouched (protected)	research
+specs/rp-177-engineering-opportunities	10	research ledger	keep untouched (protected)	research
+specs/rp-178-end-user-bug-audit	10	research ledger	keep untouched (protected)	research
+specs/rp-179-peer-review-panel	12	research ledger	keep untouched (protected)	research
+specs/rp-180-review-wave-fact-audit	13	research ledger	keep untouched (protected)	research
+specs/rp-181-stale-script-refs	10	research ledger	keep untouched (protected)	research
+specs/rp-182-experiments-paths	10	research ledger	keep untouched (protected)	research
+specs/rp-183-theory-definitions-input	10	research ledger	keep untouched (protected)	research
+specs/rp-184-paper-v2-prebuild	10	research ledger	keep untouched (protected)	research
+specs/rp-185-keep-song-midi	10	research ledger	keep untouched (protected)	research
+specs/rp-186-doc-layout	10	research ledger	keep untouched (protected)	research
+specs/rp-187-commit-repoint	9	research ledger	keep untouched (protected)	research
