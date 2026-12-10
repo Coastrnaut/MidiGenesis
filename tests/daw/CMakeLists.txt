@@ -24,3 +24,15 @@ add_test(NAME daw.pack_placement COMMAND "${CMAKE_COMMAND}"
     "-DPLANTED=${MG_DAW_TESTS}/pack_planted.txt" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_pack_placement"
     -P "${MG_DAW_TESTS}/PackPlacement.cmake")
 set_tests_properties(daw.pack_placement PROPERTIES TIMEOUT 120 LABELS daw)
+
+# MG-1090 (Round 8 F22-3) Part A: host-free edit delta check (oracle family, oracle JSON reader only). The host roundtrip
+# (Part B) is an owner step and has no test here.
+mg_add_oracle_target(mg_oracle_daw_delta SOURCES
+    "${MG_DAW_TESTS}/delta_check.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/oracles/metric_family/json.cpp")
+add_test(NAME daw.edit_delta COMMAND "${CMAKE_COMMAND}"
+    "-DPROG=$<TARGET_FILE:mg_oracle_daw_delta>"
+    "-DODD=${MG_DAW_TESTS}/fixtures/odd_meter_schema2/reports/odd_meter.json"
+    "-DAFTER=${MG_DAW_TESTS}/fixtures/delta/after.json" "-DPLANTED=${MG_DAW_TESTS}/delta_planted.txt"
+    "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/daw_edit_delta" -P "${MG_DAW_TESTS}/EditDelta.cmake")
+set_tests_properties(daw.edit_delta PROPERTIES TIMEOUT 120 LABELS daw)
