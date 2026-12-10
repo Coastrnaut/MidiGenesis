@@ -74,7 +74,7 @@ without a checked record nobody can tell when that point is reached.
 
 **Independent Test**: the coverage check passes on the real tree and reports the covered and uncovered counts; a
 planted test call of an unrecorded function, a stale row, a parity method name not present in the parity cases and a
-duplicate row each fail it.
+duplicate row and a wrong tests column each fail it.
 
 **Acceptance Scenarios**:
 
@@ -86,6 +86,7 @@ duplicate row each fail it.
 4. **Given** a row naming a parity method absent from the parity cases, **When** the check runs, **Then** it fails
    (coverage-method).
 5. **Given** two rows for one function, **When** the check runs, **Then** it fails (coverage-duplicate).
+6. **Given** a row whose tests column omits a calling file, **When** the check runs, **Then** it fails (coverage-tests).
 
 ---
 
@@ -126,8 +127,12 @@ deleted unless its every assertion is mapped and proven equal.
   on dev, synthetic and planted inputs before its Python goes.
 - **FR-003**: A coverage record MUST hold one row per stats.py top-level function called by a slice-e test: function,
   calling test files, parity method (one of the parity case methods) or `-`.
-- **FR-004**: A native coverage check MUST fail on coverage-unknown, coverage-stale, coverage-method and
-  coverage-duplicate, and MUST report the covered and uncovered counts and "every method covered: yes|no".
+- **FR-004**: A native coverage check MUST fail on coverage-unknown (a called function with no row), coverage-stale (a
+  row for a function no slice-e test calls), coverage-method (a parity name absent from the parity cases),
+  coverage-duplicate (two rows for one function) and coverage-tests (a row whose tests column differs from the computed
+  calling files), and MUST report the covered and uncovered counts and "every method covered: yes|no", where yes means
+  every row names a parity method (a necessary condition only: the CLAUDE.md retirement of stats.py also needs
+  governance.r6_stats_parity itself to cover them, which the record does not claim).
 - **FR-005**: The coverage check MUST run offline, read committed files only, start no process and need no Python.
 - **FR-006**: Kept files MUST keep their census rows (pending MG-1083) and map rows (MG-1083e); governance.r8_python_census
   MUST stay green.
@@ -147,7 +152,7 @@ deleted unless its every assertion is mapped and proven equal.
 
 - **SC-001**: 100% of the assertion sites of the eight test files have one disposition row; per-file counts equal a
   recount.
-- **SC-002**: 100% of the stats.py functions called by slice-e tests have one coverage row; each of the 4 planted
+- **SC-002**: 100% of the stats.py functions called by slice-e tests have one coverage row; each of the 5 planted
   coverage defects is caught.
 - **SC-003**: 0 retained-Python assertion groups converted; every non-retained group converted or none exists (stated).
 - **SC-004**: The Python census check and its self-test pass; 0 slice-e Python files deleted without a full map.
