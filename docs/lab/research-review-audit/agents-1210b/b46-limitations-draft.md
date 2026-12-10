@@ -14,6 +14,11 @@ register (`b76/r19-17-limitations-register.md`): section 0's line map refreshed;
 reworded or extended; items 41-44 added (route B, corpus gap, model drift, negative-results reporting rule). Change log:
 `b90-r19-17-apply-log.md`. Still outcome-blind. Total 44.
 
+**Placement, 2026-12-10 (EST), doc-only research agent (b99).** Placed in manuscript Section 8.3 (31 items, renumbered;
+items 18 and 32 merged, items 24 and 35 merged), with item 33 as manuscript 8.2 item 23. Items 1, 8, 9, 11, 19 and
+42 match 8.2; items 15-17 are covered by Slots E and H; item 40 is dropped in favour of 8.2 item 19 (newer, with the
+U and L bounds); item 38 was reworded to match Section 10.3. Log: `b99-fix-log.md`.
+
 Doc-only research agent, 2026-12-10 (EST). Draft for the research lead. Nothing was built, run, sent or committed, and
 no existing file was edited. No sealed-set path was opened, listed or searched.
 **Outcome-blind.** This draft states no RC1 outcome, adherence value, rank, interval or count derived from results. It
@@ -279,8 +284,10 @@ symbolic metric used in RC1.
     claim is made for these in-process tools.
     <!-- source: b70 part 4 §6.3 (rv:2029, 2041-2044; fsw:396; durable_critique.cpp:428-447); midi-tooluse-evidence.md :36-39; b70 part 5-7-8-9-11 D2 -->
 40. **Songs called model-written may hold offline parts.** When a role answer stops at the token limit, the product
-    refuses it and the specialist falls back to the offline generator without saying so. The song still ends with
-    rc 0, and no field records which parts came from the fallback. This is a measurement limit for every paid line
+    refuses it and the specialist falls back to the offline generator without announcing it. The song still ends with
+    rc 0. The run's result file records no role provenance and no fallback reason; a coordinator log line carries the
+    fallback label only for a step's first provenance (b81 Section 1.2), so the records the analyses read do not show
+    which parts came from the fallback. This is a measurement limit for every paid line
     that counts or scores model output: RP-031, R-1..R-6, the MIDI lane, T1, T1b, T2, RR and O. Where a role answer
     was truncated, the song is not known to be fully model-written. No result is reclassified. At T6 each line
     reports its count of truncated role answers beside its result, with the words "includes offline fallback parts

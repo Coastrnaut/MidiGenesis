@@ -9,7 +9,7 @@ Recorded LLM-Written Plans". Repository: MidiGenesis (internal). Licence: MIT.
 AI-assisted pass. One team, one Windows host and no human participants. No listening result is reported here; the only listening planned is the owner's own blind session, counted as limited evidence and reported apart (Section 6.4). Everything from runs is
 exploratory and descriptive. By the owner's decision of 2026-12-09, RC1 is registered exploratory: its entries were registered and frozen before the runs, but the freeze and the runs were a dry run of the machinery and the MIDI production system, to develop a strategy for later research worth peer review. Registration fixes what ran and how it is analysed; it makes no result confirmatory. Studies started after the freeze are separate exploratory studies (Section 6.4). The registered primary question is not answered here. The later study planned under a 400
 USD hard cap (the "400 USD study") does not take it up either. It asks narrower questions about scoped regeneration
-under locks and about declared context (Section 10.3). It is the next study. After RC1 the owner steered its primary toward MCP tool use on full songs; that change is not decided (Section 10.3). It is planned as a pre-specified exploratory study on development briefs
+under locks and about declared context (Section 10.3). It is the next study. After RC1 the owner steered its primary toward typed musical tool access on full songs; that change is not decided (Section 10.3). It is a draft (not registered, not sealed), planned as a pre-specified exploratory study on development briefs
 written by the project's research session (an AI agent), not on a withheld set, so it will make no confirmatory claim. A
 paid pilot of up to 28 USD comes first. Any further paid spending is planned, subject to the owner's funding decision: a
 separate, dated owner decision on fixed arithmetic. It cites this report only as design rationale, never as evidence.
@@ -27,7 +27,7 @@ tasks and resources. This report does not answer it: no arm compared plans with 
 other, at a matched budget. One registered contrast, the paid supplement's role route (arm C) against one-shot plans
 designed to match arm C's median cost (arm D), is part of the RC1 runs; like every RC1 result it is exploratory and is
 held in Section 6. The question stays open; the later 400 USD study, which comes next, asks a narrower question. Its written design concerns scoped regeneration
-and declared context; its primary is being re-scoped toward MCP tool use on full songs, not yet decided (Section 10.3). The question this internal report does answer is descriptive: what one system's
+and declared context; its primary is being re-scoped toward typed musical tool access on full songs, not yet decided (Section 10.3). The question this internal report does answer is descriptive: what one system's
 deterministic substrate did with plans it was given.
 
 In the open-source system MidiGenesis, a language model (Claude or a local Qwen) writes a song plan in a schema- and range-validated
@@ -82,7 +82,7 @@ design; they are not evidence that it works.
   engines?" This report does not answer it. No arm compares plans with direct note writing, or models with each other,
   at a matched budget. The question stays open, with its wording unchanged. The later 400 USD study, which comes next, does not test it
   either. Its written design asks about scoped regeneration under locks and declared context; its primary is being
-  re-scoped toward MCP tool use on full songs, and that is not decided (Section 10.3).
+  re-scoped toward typed musical tool access on full songs, and that is not decided (Section 10.3).
 - **Registered contrast held for RC1 (exploratory).** The one contrast of roles against one-shot plans registered as a
   matched-budget contrast (paid supplement arm C against arm D) is part of RC1 and is held in Section 6. It does not
   turn the open question into an answered one. **[post-run: arm C against arm D exploratory estimate, interval, n and
@@ -329,8 +329,8 @@ rationale, not an evaluated result (technical report Sections 3.3 and 2.4).
 
 ### 3.5 Roles and tools (implemented, tested-repo, observed)
 
-There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 MCP tools that only read,
-analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools.
+There are 20 role profiles; the coordinator runs 9 of them. Each role gets at most 16 tools from the musical tool registry (the registry the stdio MCP server also serves) that only read,
+analyse or propose (a provider request carries at most 20 strict tools), and tool changes are staged as proposals. No role gets shell, network, file or code tools. At the pinned build a role answer cut off at the output token limit is refused (`src/orchestration/role.cpp:400` at f30c9b8d), and the role's part then falls back to the offline generator (`src/orchestration/specialist_util.cpp:163-164`; Section 8.2, item 19); this role path is separate from plan validation, which refuses an invalid plan with no offline fallback (Section 3.1).
 
 ### 3.6 Song workspace (implemented, tested-repo, tested-X4)
 
@@ -514,7 +514,7 @@ samples (Section 4.4).
 
 ### 4.5 Deviations
 
-The deviations file has 22 entries: 1-7 written during the runs, 8-16 added after the adversarial review, 17-21
+Entries 1-22 of the deviations file belong to the pinned-build work (X1-X8): 1-7 written during the runs, 8-16 added after the adversarial review, 17-21
 added later the same day (19 and 20 updated on 2026-12-04, UTC), and 22, for X8, after its run. Entries 19-21 record the
 literature process and a wording correction; the other 19 concern experiments. None changes a preregistered result.
 The consequential ones are the X2 ceiling (6) and genre fallback (12), the X3 integer truncation (13), the X4 harness
@@ -934,14 +934,19 @@ Every results row of a paid line carries a suffix fixed before any count was rea
   raw p (exploratory, unadjusted), the Holm-adjusted p within the entry's registered claim family with its m stated
   (exploratory; m = 1 for every family except C13-R1, where E43 and E59 give m = 2) as computed, and the MDE at the
   achieved n. Holm across all 17 primaries (m = 17) is used only for the round-level count of newly backed reasons
-  (`v2/decision-rules.md` rule RL-1; technical report Section 7.2), never in a single entry's row.
+  (`v2/decision-rules.md` rule RL-1; technical report Section 7.2), never in a single entry's row. Secondaries are
+  adjusted by Benjamini-Hochberg within each entry, as the multiplicity registry
+  (`scripts/experiments/multiplicity_registry.json`) sets; where one registration text says Holm, the registry
+  governs, and the adjusted values stay exploratory.
   Registered outcome categories and grades stay out of the main text (Section 6.1); technical report Section 7.2 holds
   them. Labelled exploratory association, except: E08's loss count is observed (its registered test of the loss rate
   against 0.01 is an exploratory association); E31's primary was declared not estimable before the run (not run / not
   estimable, status from the result file; it keeps p = 1 in Holm; of its secondaries only the B and C order percentiles,
   conformance, near-duplicate flags and evaluations used have a source, and the B vs C (shared bible vs independent
   songs) number cannot be produced because B equals C by construction (SLOT H)); E43 and E63 are registered not_run because the
-  holdout stays sealed (OD-R8-1) (not run / not estimable, status confirmed from the run list). E10 and E59 carry
+  holdout stays sealed (OD-R8-1) (not run / not estimable, status confirmed from the run list); E52, a primary, is
+  reported in Slot H with no estimate and with the status and reason from its result file, and it keeps p = 1 in Holm
+  if the result file confirms that no estimate exists. E10 and E59 carry
   pre-run interpretation guards: each row gives "guard check computed: yes/no; agrees: yes/no", and with no computed,
   agreeing check it gives no direction reading. E32 is reported in three lines, and none replaces another (deviation
   item 46; research rulings 2026-12-10 §25 and §29 with its correction): (1) the run of record on the frozen build
@@ -959,7 +964,10 @@ Every results row of a paid line carries a suffix fixed before any count was rea
   reported.
 - **[RC1 SLOT G, empty: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-35; cost per arm;
   failures. Exploratory; RP-031 has no significance test by its protocol. The RR replication supplement (items 45 and 47) and
-  the MIDI-lane studies are not part of this slot; they are in Section 6.4.
+  the MIDI-lane studies are not part of this slot; they are in Section 6.4. RR's A, B, C and D lines are post-RC1 samples. They are reported only in Slot K, never added to Slot G's arm rows or to item 36's supplement rows, and never pooled with either.
+  Cost is billed USD from the wire logs, with booked but not billed USD beside it; the unreconciled residue of about
+  6.40 USD between the shares and the key-ring total (rulings §62) is stated beside every cost total as "unreconciled,
+  under review", never as zero, until the lead's per-send list closes it.
 - **[RC1 SLOT H, empty: not run or not estimable.]** Every entry or part that did not run, with its reason. Declared
   before the runs not to run: E43 and E63 (registered not_run because the holdout stays sealed, OD-R8-1) and E32 part 2
   (item 29); each status is confirmed from the run list or result file. E32's primary, with its three lines, is in Slot
@@ -999,24 +1007,26 @@ Every results row of a paid line carries a suffix fixed before any count was rea
 | 42 | The recorded-corpus entries ran as frozen, with no route to the regenerated corpus (item 23); their recorded-corpus parts are reported with the coverage table | E02, E04, E07, E13, E29, E44, E48, E56, E57, E58, E59 |
 | 43 | T2: a later MIDI-lane exploratory study on the unfrozen reserve build 8555d5e46; not evidence, not RC1, not pooled | Section 6.4 |
 | 44 | T1b: a later MIDI-lane exploratory study on the frozen bench (tool iterations 6 against 12); not evidence, not RC1, not pooled | Section 6.4 |
-| 45 | RR: a post-RC1 replication supplement on the frozen bench and the tuning briefs; exploratory, not RC1 entries, not pooled into any registered analysis | Section 6.4 |
+| 45 | RR: a post-RC1 replication supplement on the frozen bench and the tuning briefs; exploratory, not RC1 entries, not pooled into any registered analysis; its A, B, C and D lines are post-RC1 samples, reported only in Slot K, never added to Slot G's arm rows or to item 36's supplement rows, and never pooled with either | Section 6.4; SLOT K |
 | 46 | E32: the analysis step re-run on E32-r2's records with a corrected analysis build (non-finite values written as null, nothing else changed); reported beside the frozen record, not as a frozen-build result | E32; SLOT E |
 | 47 | RR-1 (item 45) runs as two lines in order, RR-1a (seed 31) then RR-1b (seed 32), because the frozen build's dry-run gate refused the registered whole-bench line before any send (its worst case exceeded the research share's room); same cells, pairs, estimand, analysis and 150.00 USD cap; the protocol file is not edited; exploratory, not RC1, not pooled | Section 6.4 |
-| 48 | Protocol O: the frozen-build MIDI batch M3 (F) against one copied optimised build 65bcd68d7 (O) on 40 pairs, with an O-min arm whose roles are offered no tools ("exploratory tools-off pilot on development briefs", never pooled with O against F), then production batches; fixed before the first send; own ledger, key 5 only, hard cap 300.00 USD, run beside the frozen lines under its own lock, never in the quiet window (contention disclosed as a limitation); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
+| 48 | Protocol O: the frozen-build MIDI batch M3 (F) against one copied optimised build 65bcd68d7 (O) on 40 pairs, with an O-min arm whose roles are offered no tools ("exploratory tools-off pilot on development briefs", never pooled with O against F), then production batches; fixed before the first send; own ledger, key 5 only, hard cap 300.00 USD, run beside the frozen lines under its own lock, never in the quiet window (contention disclosed as a limitation, Section 8.2, item 23); not evidence, not RC1, not pooled | Section 6.4; SLOT K |
 | 49 | E44: the analysis step alone, which reached the runner's 900 s bound in the run of record, re-run unchanged on a hash-checked copy of E44-r2's recorded calls with the frozen tool copied out, the identical command and the identical 900 s bound; no studio call, no spend; reported apart as exploratory, beside the frozen record and never in its place | E44; SLOT D |
 | 50 | T1b line 2 (item 44) runs as consecutive segments of about 10 cells, each with its own dry run, credit gate and cap, because the whole-line dry run was refused before any send; same 30 cells, settings and order, pooled as one line, with the split reported as a process fact; a refused segment ends the line and its later segments are recorded as not run (budget); the study cap is unchanged. Also: the shared lane-process check now excludes lane O's binary path only. Not evidence, not RC1, not pooled | Section 6.4 |
 | new | **[RC1 placeholder, empty: any deviation added during or after the RC1 runs (a fill sheet's "+ new" field), by its deviations.md item number, with a short summary.]** | the entry or slot it touches; SLOT J |
 
 ### 6.4 Separate prospective exploratory studies (not RC1)
 
-Studies started after the freeze are not RC1. Each was fixed in its own protocol or deviation entry before its first
-send, runs on development briefs, has its own table and labels, and is never pooled with RC1 or used as an RC1 estimate.
+Studies started after the freeze are not RC1. Each was fixed in its own protocol, deviation entry or research ruling
+before its first send, runs on development briefs, has its own table and labels, and is never pooled with RC1 or used as an RC1 estimate.
 None is confirmatory. Their data are never a test set for the 400 USD study, which uses fresh briefs and seeds and
 cites them as design input only (Section 10.3). Paired intervals use Newcombe's method 10 (continuity-corrected phi),
 with method 8 (plain phi) beside it as a sensitivity row. Cost is billed USD from the wire logs, with booked but not
 billed USD beside it.
 
-- **T1** (protocol midi-lane-studies-protocol.md, the protocol cited by item 43): frozen bench, claude-tools at 6 tool
+- **T1** (protocol `research-review-audit/midi-lane-studies-protocol.md` Section 2, frozen at 0568fe356 on 2026-12-09
+  with amendments A1 and A2 before the first T1 send; the same file holds T2's protocol, which item 43 cites; T1 has
+  no deviation item): frozen bench, claude-tools at 6 tool
   iterations against claude-direct-mgl on the tuning prompts. MIDI lane; not evidence. Its first report printed a
   method-8 interval under the method-10 label; it is re-reported with method 10, method 8 beside it, as a disclosed
   correction.
@@ -1024,17 +1034,20 @@ billed USD beside it.
 - **T2** (item 43): the unfrozen reserve build 8555d5e46, a 2 x 2 song design. MIDI lane; not evidence.
 - **RR** (items 45 and 47): a replication supplement on the frozen bench and the RC1 tuning briefs; RR-1 repeats T1.
   Exploratory; not RC1. RR-1 gets a verdict on its replication criterion only; T1 and RR-1 pooled are reported with an
-  interval and no verdict.
+  interval and no verdict. RR's A, B, C and D lines are post-RC1 samples. They are reported only in Slot K, never added to Slot G's arm rows or to item 36's supplement rows, and never pooled with either.
 - **Protocol O** (item 48): the frozen-build songs (F) against an optimised build (O), paired completion as its
   primary, with an O-min arm in which the roles are offered no tools (`--role-tools off`), chosen and recorded before
   the first O send. O-min against O is labelled "exploratory tools-off pilot on development briefs", is reported with
   calls per song beside it, and is not pooled with F against O. Production batches are reported as production, never
   as a comparison.
-- **plan16k** (research rulings 2026-12-10 §1, §27): frozen-build songs at a 16000-token plan limit, labelled and never
+- **plan16k** (fixed in research rulings 2026-12-10 §1 and §27 before its first send; the first song under §1 was
+  refused at its dry run with nothing sent): frozen-build songs at a 16000-token plan limit, labelled and never
   pooled with the 8192-token songs. MIDI lane; not evidence.
 
 **[SLOT K, empty: one row per study: intended, attempted, completed and missing units with reasons, cost, and the
-primary estimate with its interval where the protocol has one. Filled only from verified result files.]**
+primary estimate with its interval where the protocol has one. Filled only from verified result files.]** Every Slot K
+row that counts or scores model output carries the Section 6.1 suffix "includes offline fallback parts where roles
+were truncated (U = __, L = __)", with that line's own U and L (rulings §70).
 
 **Owner listening (limited evidence).** The project owner may listen blind in one session of at most 60 minutes
 (protocol O amendments O4 and O8): 20 frozen-against-optimised pairs of fixed 45 s excerpts, then a 10-excerpt garbage
@@ -1297,13 +1310,160 @@ Beyond the threats above (full list of the earlier limitations in technical repo
 18. **Literature audit scope.** The audit read every counted link and every contrary entry at its cited source.
    It did not read all 547 files of the paper folder or all 807 cached PDFs in full. The owner has not yet
    accepted this narrower scope.
-19. **Silent offline fallback in the RC1 build.** In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and the product filled that role's part with its offline generator without recording it. The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts. The build kept no per-role record, so the number of affected songs is not known. For each paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent fallback (Section 3.1).
+19. **Silent offline fallback in the RC1 build.** In the evidence build (3190b5597), a role answer that stopped at the output token limit was refused, and the product filled that role's part with its offline generator without announcing it. The run's result file, which the analyses read, does not record the fallback: it keeps no role provenance and no fallback reason. A coordinator log line carries the fallback label only for a step's first provenance, so a later fallback in the same step leaves no log trace; inside the workspace, a proposal from such a step names the offline engine as its author (code reading at 3190b5597 in `research-review-audit/agents-1210b/b81-mg1141-1142-acceptance.md` Section 1.2, at 375d33afd). The song still completed normally. Songs counted in the model arms may therefore contain offline-generated parts. No record the analyses read covers every fallback per role, so the number of affected songs is not known. For each paid line we report the number of truncated role answers as an upper bound and, where the route names roles, a lower bound on roles affected. Results that compare or describe model-written music hold only for "the product as shipped, including any offline fallback". They are not estimates for fully model-written songs. The defect has been reported for repair (MG-1141). Any later study will count fallback parts per role and treat a song with one as not model-written. This role path is separate from the plan validator, which refuses an invalid plan with no silent fallback (Section 3.1).
 20. **[RC1 SLOT J, empty: limitations that appear only in the RC1 run outputs.]**
 21. **RC1 was a dry run.** By the owner's decision of 2026-12-09, the freeze and the RC1 runs tested the machinery and
    the MIDI production system to develop a strategy for later research. Its registered entries give exploratory
    estimates only, and what RC1 changed in later designs is feasibility and mechanics, not expected answers.
 22. **Owner listening is one listener.** The only listening planned is the owner's own blind session of at most 60
    minutes, counts only (Section 6.4). It cannot show quality, generalise to other listeners or validate any metric.
+23. **Lane O ran beside the frozen lines.** By the owner's choice, the exploratory O line ran in parallel with the
+   frozen paid lines, on its own run lock, key 5 only, under a joint credit gate, and never inside the quiet window
+   (rulings §64). The two lanes competed for the same host, network and provider, so timing, provider errors and
+   retries in either lane may reflect that load. Each O row logs the other lane's line, so the overlap is known per
+   row, but its effect is not measured. This is a disclosed limit, not a deviation.
+
+### 8.3 RC1 limitations
+
+RC1 is exploratory. Each limitation below holds whatever the results are, and Section 8.1 still applies to every
+symbolic metric used in RC1. Limits already listed in Section 8.2 (items 16, 17, 19 and 21-23) are not repeated.
+
+**Design**
+
+1. **One frozen build.** Every RC1 run (offline entries, RP-031 and the paid supplement) used the frozen build
+   3190b5597. Not every registered entry ran (Slot H). Later lines ran on other builds: T2 on the reserve build
+   8555d5e46, O and O-min on 65bcd68d7, and the E32 re-analysis on a writer fix (c268946b9). Each is labelled by build
+   and never pooled with RC1.
+2. **Development material, not a withheld set.** The tuning prompts and the MIDI-lane briefs were written by the
+   project's research session, an AI agent of the same model family as the model under test, which knew the
+   hypotheses. Wording that favours one arm cannot be ruled out, and its direction is unknown.
+3. **Entries are not independent.** They share one build, one host and the same fixtures. E13 and E56-E58 read the
+   same regenerated corpus, whose census was known before analysis. E11's pools are engine seeds of one plan. E31's
+   album briefs are built from 24 songs, and neighbouring briefs share 5 of 6 songs.
+4. **Order and load confounds.** In R-2 the low and high effort cells ran after the medium cells, so drift is
+   confounded with effort. R-3 ran in three segments, and two MIDI-lane songs ran inside its pause. Offline entries ran
+   beside paid lines and Round 8 agents; timing entries were moved to a quiet window after E15's third attempt timed
+   out under load.
+5. **Arms that do not differ as registered.** In E31, arms B and C realise the same songs and both carry a bible, so B
+   equals C by construction; the registered shared-bible contrast cannot be produced. In the later O line, O changes
+   several settings at once and cannot isolate one cause, and the song context in role turns can differ between O and
+   O-min.
+6. **One model id, one route per line.** Paid lines used one pinned model id (`claude-opus-5-5`, as listed on
+   2026-12-09) and one route and template per line. Results may not hold for other models, versions, routes or
+   effort settings.
+7. **The next study's endpoint is not settled.** An earlier draft of the 400 USD study used the share of eight-bar
+   windows accepted on the first attempt. That rate is computed by the product's own validator, which the tool arm
+   also calls, so it partly measures compliance with the grader. The study is a draft, not registered and not sealed
+   (Section 10.3); research's review proposes an endpoint scored on the exported MIDI by a check independent of the
+   product, under one equal resource ceiling for all arms. This is research's position, not an owner decision. RC1
+   and the earlier pilots used the older, grader-based framing and cannot answer a complete-song question.
+
+**Measurement**
+
+8. **One General MIDI render.** Listening excerpts are rendered with FluidSynth and one SoundFont (FluidR3_GM). The
+   renderer is an untested confound for symbolic music. Levels are matched by RMS; integrated loudness is logged as a
+   check only.
+9. **The listening packet uses a Round 8 build.** The packet tool (render, blinding, loudness) does not exist on the
+   frozen build or on the main branch. It is a new Round 8 feature, and the packet is made from a hash-pinned copy of
+   that build, labelled "exploratory listening; round8 build, not main". The songs come from the frozen and later
+   lines; only the packaging and render path are newer. The session cannot start until that tool passes its own
+   tests (rulings §66, §67). **[post-run: the build's commit and manifest sha256, and whether the session ran.]**
+10. **Fields not recorded.** Turns per role loop, the role on each send and a budget-token counter are not in the run
+    records. T2's reduced caps are therefore inferred from wire-log dispatch values and treated as an upper bound,
+    with a sensitivity row without them.
+11. **What "tools" means depends on a flag.** In the frozen code the harness song readers and the draft check are
+    offered only with `--rich-tools yes`. With `--rich-tools no`, the tool arm gets only the three `evaluate_*`
+    critique tools, which return metric values and overlap with the guards. Any statement about tool access, in RC1
+    or the earlier MG-375 runs, names the flag and the offered list; the exact list for the 2026-12-02 medium run is
+    unverified. No MCP claim is made for these in-process tools.
+12. **Arm B's tool route, as registered.** Arm B's tool route ran under the registered tool-iteration bound
+    (`--tool-iterations 2`) and its final-turn rule. Any statement about arm B describes that route as registered,
+    not tool access in general; a route that stops at its bound shows a route limit, not evidence against tools. The
+    per-protocol C vs B row is not estimable by ruling (rulings §20.7). **[post-run: the count of arm B cells that
+    ended at the bound.]**
+13. **The same model id may not mean the same model later.** The run checks only that the requested and served id
+    strings equal the pin. Whether the model behind an id stays unchanged cannot be checked from the records, and
+    hosted outputs often differ even at temperature 0. X8 replays answers from one older version of each model, and
+    the regenerated corpus may come from a later snapshot, so RC1, X8 and the next study cannot be assumed comparable
+    on the model step.
+
+**Analysis**
+
+14. **Newcombe interval mislabel.** The stats library and its C++ port compute Newcombe's method 8 (plain phi) under
+    the label "method 10", and their test and the Round 8 oracle repeat the same formula, so neither could catch it.
+    No RC1 registered entry calls the function; the paired-binary entries use exact McNemar. The one affected
+    interval, the post-RC1 T1 study, is re-reported under true method 10 (Section 6.4), and later lines report method
+    10 with method 8 beside it.
+15. **A validity guard can stop an entry.** E52 has no estimate: its registered guard refused the cluster bootstrap
+    (status and reason from its result file; Slot H). No general check compared each method's minimum with the planned
+    n before sealing.
+16. **Definitions fixed during the runs.** Some analysis rules were fixed after runs began but before the values they
+    govern were read: the arm C cell rule for route failures, the attempt and refusal rules, the T2 field map and the
+    corrected reduced-cap rule. Four exposures are disclosed. One agent's screen showed one stage-2 cell's metric
+    fields, unrecorded; T2's per-attempt commit counts were read while T2 ran; one doc-only agent displayed the
+    outcome field of six registered entries, whose analysis was frozen before they ran; and another tallied cell
+    status values in six paid folders and saw a role-result token. The values were not recorded or used. No
+    registered rule changed after any of them; we cannot prove that no later wording choice was touched by them.
+17. **Route failures are classified by a rule.** A provider error after a plan was proposed (for example HTTP 503)
+    is a route failure, not a plan refusal. It is not resent and is not counted as a failed plan in the refusal
+    tally; in arm C it follows the arm C cell rule (rulings §20.6). A different rule would move cells between the
+    failed and route-failure counts.
+18. **Null and negative results get equal weight.** Null and negative RC1 results, and entries that did not run, are
+    reported in Section 6 with the same prominence as positive ones; a final unresolved disposition is reported with
+    its reason. **[post-run: the list of null and negative results.]**
+
+**Process**
+
+19. **Deviations.** The deviation log grew during the runs (items 32-50, Table 11). Owner-approved changes include the
+    pinned model id instead of a live selection, arm C admitted on measured cost, extra exploratory paid cells, MIDI
+    lines on an unfrozen build, the release of held corpus entries and the E32 re-analysis. **[post-run: deviations
+    added during or after the runs.]**
+20. **Drivers changed after protocols froze.** T2's pinned driver was replaced twice (a spend read, then a rerun
+    option) and T1b's once, and the key-switch matcher was widened mid-lane. Research diffed each change; none
+    altered what was sent, the caps or the order.
+21. **Stale operator-log fields.** From 2026-12-09 21:37 the operator log's concurrency field repeats one start-time
+    value, and early entries name the paid line at their start only. Paid lines that overlapped each entry are taken
+    from the room and MIDI run logs instead. **[post-run: the per-entry overlap list.]**
+22. **Key switches and attempt-2 reruns.** The evidence lane rolled from key 1 to key 2 once. On T2, key 2 refused
+    22 rows for credit before any token; by the owner's rule they were rerun as the same cells on the next key as
+    attempt 2, which replaces the protocol's "not rerun" rule. A cell's outcome is its last attempt that reached the
+    model, and attempt 1 stays in the log. **[post-run: any later switch and the rerun count per line.]**
+23. **Booked cost differs from billed cost, and a gap is unreconciled.** The spend ledger books worst cases, and the
+    key ring and the share book failed results differently. We report billed cost from the wire logs, with
+    booked-not-billed amounts beside it. The research, engineering and reserve shares exceed the key-ring total by
+    about 12.57 USD: about 4.20 is T2's 22 zero-token credit refusals, booked but never billed, and about 6.40 USD is
+    still unexplained. It is reported as "unreconciled, under review", never as zero (rulings §62). **[post-run: the
+    per-send reconciliation.]**
+24. **Lost or overwritten attempts and false stops.** Earlier R-5 rank attempts wrote the same folders as the final
+    run and were overwritten. R-3 had one 39 s false stop, and T2 one false stop with nothing sent; both came from
+    driver process checks.
+25. **Readiness gaps known before the freeze.** E31's `auto log` fault was on record in a fixture and an equivalence
+    note before the freeze but was not carried into the entry text or the readiness matrix. No readiness step ran
+    every arm end to end or checked that registered arms differ on the build.
+26. **T2 closed at 6 of 24 blocks.** The launch command set blocks 1-6, so 24 of the 96 planned rows ran; no cap,
+    time stop or alarm cut it short. The range was set before any T2 result existed, but research learned that the
+    range was short only after a "complete" report and after reading the result. Blocks 7-24 are not run, because
+    adding them now would follow the result. T2 is reported as "24 of 96 planned rows; the block range was set at
+    launch", and its power is well below the protocol's plan.
+27. **E44 is not run of record.** Its recorded calls and gate finished, but the analysis step hit the runner's 900 s
+    bound under load. The not-run status stands (status fixed by ruling before T6; rulings §69, §72). The
+    owner-approved analysis-only rerun (item 49) is reported beside it, never in its place; E44 is a census entry, so
+    no Holm term changes. **[post-run: the rerun's status.]**
+
+**External validity**
+
+28. **One host; same-host recomputation is not reproduction.** Every RC1 run used one Windows PC. Step W recomputes
+    the reported numbers on that PC with the same frozen binaries; it checks repeatability, not independence. The
+    build is not byte-reproducible, so the frozen binary bytes are the only exact identity of what ran.
+    **[post-run: the status of the Linux and macOS legs.]**
+29. **Narrow material.** Thirty tuning prompts and twenty MIDI-lane briefs, written by one agent, in Western popular,
+    jazz and art idioms. Nothing is known about other briefs, styles or traditions.
+30. **No people and no production use.** Apart from the one planned owner session (Section 8.2, item 22), no
+    listener, musician or producer took part, and no use inside a DAW was tested. The render is inspection audio, not
+    a production sound.
+31. **Later lines are outcome-informed.** T1b, T2, RR, O, O-min, plan16k and any E32 rerun were designed or changed
+    after earlier results were known. They are exploratory pilots for design input, not evidence for the paper's
+    claims (see also item 26 and Section 8.2, item 23).
 
 ---
 
@@ -1349,7 +1509,7 @@ This internal report does not claim:
     counts from one session of at most 60 minutes.
 23. That E32's corrected-build re-analysis or its planned rerun is a frozen-build result. The run of record stays as
     recorded beside them.
-24. That the 400 USD study's primary is decided. It is being re-scoped toward MCP tool use on full songs (Section 10.3).
+24. That the 400 USD study's primary is decided. The study is a draft, not registered and not sealed; its primary is being re-scoped toward typed musical tool access on full songs (Section 10.3).
 
 The "400 USD study" is the later study named in the abstract. Technical report Section 9.3 gives the evidence notes behind some of these items.
 
@@ -1358,7 +1518,7 @@ The "400 USD study" is the later study named in the abstract. Technical report S
 ## 10. Open tests and the planned 400 USD study
 
 Sections 10.1 and 10.2 list tests this report could not run. The planned 400 USD study, as written, does not run these arms or reruns
-(Section 10.3). If its primary is re-scoped to MCP tool use on full songs, it would add a tools-on against tools-off
+(Section 10.3). If its primary is re-scoped to typed musical tool access on full songs, it would add a tools-on against tools-off
 contrast, which is not the tool-grounded diagnosis arm of Section 10.1. It scores its own endpoints on realised notes, which touches Section 10.2, item 3 only for its own
 briefs. The tests stay open for later work under a separate approval.
 
@@ -1389,13 +1549,16 @@ blocked.
 ### 10.3 Candidate questions
 
 The questions in this subsection are untested hypotheses. The design facts below describe a plan; no part of the study
-has run. A design was chosen but not registered, and its primary is being reconsidered (below). No money is committed. The owner approved a cap of up to 28 USD for a
+has run. The study is a draft: its design and primary are not registered and not sealed, and its primary is being
+reconsidered (below). What is sealed is only the funding-trigger rule (`research-review-audit/study400-funding-triggers.md`
+at aa9786350, with amendments 001-004), which decides whether a paid family is funded and fixes no primary or endpoint.
+No money is committed. The owner approved a cap of up to 28 USD for a
 paid pilot, to be spent only after budget activation (O17). The owner approved a staged plan with two families on one
 set of fresh briefs, then chose to run it as a pre-specified exploratory study on development briefs (2026-12-09). On 2026-12-10, after RC1 was declared a dry run,
-the owner steered the study toward MCP tool use: whether the product's tools improve full MIDI songs. Research proposes,
+the owner steered the study toward typed musical tool access: whether the product's in-process song tools improve full MIDI songs. Research proposes,
 as a candidate single primary, tools against plan-only on full songs with the same model, briefs, budget and seeds,
-after the tool route's loop-limit failure is fixed and qualified in the next engineering round. This is not decided. A
-sealed primary changes only by a prospective amendment before any outcome or spend. Until then the F1 and F2 design
+after the tool route's loop-limit failure is fixed and qualified in the next engineering round. This is not decided. No
+primary is sealed; any change is recorded in a dated amendment before any outcome is read or any study money is spent. Until then the F1 and F2 design
 below is the written design; if the change is made, F2's scoped-regeneration question becomes a secondary or a later
 study. The O-min pilot and the T1b and RR bench lines are design input only (Section 6.4). There
 is no withheld set. Every brief is written by the project's research session, an AI agent session (Claude Code) that
@@ -1416,9 +1579,9 @@ tuples (track, pitch, onset, duration, velocity), so a one-step velocity change 
 chord-symbol changes are not seen. Each contrast is reported as a paired difference
 with a 95% interval, led by the difference in the share of acceptable exports; p values are descriptive, with no
 multiplicity family. A paid planner arm D for F1 is held until A5. The study's arms B, C and D are not RC1's arms C and
-D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding rule then gives "Release": under it no paid
-family runs and its held money is released, because no withheld set exists. Any paid block is planned, subject to the owner's funding decision: it runs only if the
-owner chooses it in the one decision record, on arithmetic planned to be fixed before A5, at a planned 60 to 150 briefs.
+D. A paid pilot runs on 10 development briefs, within 28 USD. The sealed funding-trigger rule then gives "Release": under it no paid
+family is funded by the rule and its held money is released, because no withheld set exists. The owner's one decision record can still override that outcome: a paid block runs only if the
+owner chooses it there, on arithmetic planned to be fixed before A5, at a planned 60 to 150 briefs.
 Results will hold for this list of research-written briefs only. No main-list brief carries a user-written theme: every pitched track takes its melody from an engine, so the study
 does not cover edits to themes a person wrote. The briefs are written before the next engineering round changes the engine. They are re-checked on its qualified
 release, and a brief that then fails is dropped in list order and never replaced, so n can shrink. The candidate register (`candidate-studies.md`) keeps
