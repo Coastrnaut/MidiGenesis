@@ -19,6 +19,21 @@ moved, `governance.ia_catalogue` with its self-test `governance.ia_catalogue_neg
 map, structured mutant, editorial rename). The other 61 rows of table A.R are untouched here and stay with MG-1087,
 which reviews the disposition table check by check.
 
+## Clarifications
+
+### Session 2026-12-09
+
+Autonomous run (lead rule: no blocking questions); each answer is the recommended option, recorded as a reversible
+default.
+
+- Q: Does any ledger feature id count as a valid `moved_by`, or only Round 4 ids? → A: Any feature id recorded in the
+  ledger (the field records which feature moved the item; the old rule accepted any Round 4 plan heading, and every
+  current value is a Round 4 id, so behaviour on the real catalogue is unchanged).
+- Q: How many rules does the check have for the assertion map? → A: 12 (orphan, owner, duplicate, missing, home,
+  group, view_only, help, feature, stale_md, input, reachable); SC-004 counts 12.
+- Q: Does the docs-view test belong in the dispositions table? → A: No; the table holds governance.* tests only and
+  `docs.ia_catalogue_view` is a docs-class test (F44); only the two governance rows change.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - A wrong catalogue field is reported by name (Priority: P1)
@@ -108,7 +123,7 @@ registered under the docs class.
 - **SC-001**: 1 of 1 structured mutant fails with the field reason.
 - **SC-002**: 3 of 3 editorial changes pass the critical check.
 - **SC-003**: the critical check on the real repository passes with the same item and coverage counts as before.
-- **SC-004**: every rule (13) appears in the assertion map; 0 rules read prose after the change.
+- **SC-004**: every rule (12) appears in the assertion map; 0 rules read prose after the change.
 
 ## Assumptions
 
