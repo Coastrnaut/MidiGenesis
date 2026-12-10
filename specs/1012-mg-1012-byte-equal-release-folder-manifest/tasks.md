@@ -66,3 +66,7 @@ round8/integ ones (r6_ledger_lint, r6_spec_frozen_at_gate, round6_migration, tem
 governance.r6_tooling_portable (fixed in 91e809f31 and c32c68502, both re-run and passing); governance.r6_evidence_build_record
 (EBR-007 "build input after freeze": every Round 8 branch that changes a build input fails it, including MG-1005/1008
 commits from the census group; not fixable on a round8 branch without changing the freeze rule, reported to the lead).
+
+## Phase 8: Convergence
+
+- [ ] T016 Record the justification for tests/cmake/fixtures/repro_manifest_u16_planted.bin, a committed planted UTF-16LE file outside the plan's file list (it replaced a PowerShell/printf call that governance.r6_tooling_portable refuses), and confirm it holds only the planted root string per plan: Project Structure (unrequested)
