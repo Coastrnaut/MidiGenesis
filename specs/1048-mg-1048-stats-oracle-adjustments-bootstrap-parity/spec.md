@@ -70,6 +70,21 @@ the oracle checks the product's quantile arithmetic on the product's own draws w
   forced includes, no product include directories and read no product data files (only their own contract folder and
   the committed MG-721/D/S/P/capture case files named by the parity driver); the guard hardening for these gaps is a
   separate backlog row, not done here (FR-017).
+- Q: How is the not-in-oracle list built? → A: (research protocol review 2026-12-09 via PM, S5) From two censuses: the
+  MG-721 ids and the product's public statistics header declarations (`include/midigenesis/analysis/experiment_stats.h`
+  and `paired_stats.h`, declarations only, the reading FR-012 allows), one line per product function: covered by
+  which oracle method, or not covered with a reason. Known rows: the paired risk difference (covered by
+  `newcombe_paired_score`), the exact HL interval (not covered: the oracle has the normal-approximation interval
+  NS-10-1 names; follow-up), the percentile-bootstrap HL interval (not covered: follow-up), BCa (covered by `bca_ci`)
+  (FR-009).
+- Q: Who rules on a divergence between product, `stats.py` and the oracle? → A: (research protocol review 2026-12-09
+  via PM, S4) The oracle protocol's Divergence section: engineering classifies each difference by the written
+  definition as product defect, oracle defect or spec ambiguity and proposes it; research rules; an oracle defect is
+  fixed only under a dated deviation entry and all legs rerun; goldens and oracle are never edited silently and no
+  tolerance is widened (FR-018).
+- Q: What does the protocol say about the Monte Carlo standard error? → A: (research protocol review 2026-12-09 via PM,
+  S9) The SE formula is frozen as declared before any run, and the 0.02 x width floor is stated as the binding term
+  (FR-004).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -150,9 +165,10 @@ oracle's methods before research can rule on retiring `stats.py`.
    the native comparison flag it.
 3. **Given** a CPython other than the pinned one, **When** the native mode runs, **Then** the product-versus-native
    comparison still runs and the Python leg is reported Not Run (the existing rule), never passed.
-4. **Given** the MG-721 ids the oracle does not implement (8 ids: `cluster_mean_t`, `cohen_kappa`, `icc_oneway`,
-   `kendall_tau_b`, `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`), **Then**
-   the parity report lists them as "not in the oracle" with a reason, so no method is silently uncovered.
+4. **Given** the MG-721 ids the oracle does not implement (7 ids: `cluster_mean_t`, `cohen_kappa`, `kendall_tau_b`,
+   `mann_whitney_auc`, `permutation_test`, `spearman`, `tost`) and every public product statistics function, **Then**
+   the parity report lists each as covered (by which oracle method) or "not in the oracle" with a reason (FR-009), so
+   no method is silently uncovered.
 
 ### Edge Cases
 
@@ -163,6 +179,8 @@ oracle's methods before research can rule on retiring `stats.py`.
 - The index export format not yet merged from MG-1042: implement waits (stated in Assumptions); exact mode goldens use
   the format as MG-1042 fixes it, written after MG-1042 is merged.
 - Monte Carlo failure: a bound outside the tolerance is a finding, never a tolerance change.
+- Any three-way difference: classified and ruled under FR-018, never resolved by editing a golden or the oracle
+  silently.
 
 ## Requirements *(mandatory)*
 
@@ -199,7 +217,14 @@ oracle's methods before research can rule on retiring `stats.py`.
 - **FR-009**: The parity report lists every MG-721 id not implemented by the oracle (7) with research's ruling as the
   reason: `cluster_mean_t`, `spearman`, `mann_whitney_auc` (Round 8 follow-up after MG-1048, oracle now); `cohen_kappa`,
   `tost`, `permutation_test` (Round 8 follow-up after MG-1048, oracle before first primary use); `kendall_tau_b` (no
-  oracle); and the BCa fallback-band product finding (FR-015).
+  oracle); plus one line per public product statistics function (declarations of `experiment_stats.h` and
+  `paired_stats.h`), covered by a named oracle method or not covered with a reason (research protocol review S5); and
+  the BCa fallback-band product finding (FR-015).
+- **FR-018**: The oracle protocol (`tests/oracles/stats_methods/PROTOCOL.md`, shared with MG-1047) carries a
+  Divergence section (research protocol review 2026-12-09 via PM, S4): classes product defect, oracle defect, spec
+  ambiguity; engineering proposes the class with the written definition; research rules; an oracle defect needs a
+  dated deviation entry and a rerun of every leg; no silent golden or oracle edit; no tolerance widening. The protocol
+  also states that the Monte Carlo SE formula is frozen and the 0.02 x width floor is the binding term (S9).
 - **FR-016**: `icc_oneway` (research interim ruling 2026-12-09 via PM): args `groups` (list of lists of numbers, the
   MG-721 name), result `icc`; with k groups, sizes n_i, N = sum n_i: MSB = sum n_i (mean_i - grand)^2 / (k - 1), MSW =
   sum sum (x - mean_i)^2 / (N - k), n0 = (N - sum n_i^2 / N) / (k - 1), icc = (MSB - MSW) / (MSB + (n0 - 1) MSW);
