@@ -45,6 +45,16 @@ MG-1052).
   HOLD and an existing tag is a blocker (planning note §8 Q3 default). The engine never creates tags, pushes or merges.
 - Q: MG-1002 and MG-1004 are not on this base. → A: Divergence note: their outputs are referenced as evidence kinds
   (`integration_review`, `run_honesty`) that a record can carry; the engine does not run them.
+- Q: How does the engine know a record really comes from the owner? → A: It cannot authenticate people. A record
+  declares `recorded_by`, and owner authorization records must quote the owner's words, time and session; the evidence
+  folder is written only by the lead's binding script or the owner. The report states this limit; the engine only
+  refuses records whose declared recorder is not allowed for the kind (reversible default, no signing scheme in Round 8).
+- Q: Which of the fifteen areas block a release? → A: All fifteen are blocking (master plan §8 lists each with a
+  blocking rule); an area can only be relaxed by a later checklist version with the owner's decision (reversible
+  default).
+- Q: Where are evidence records kept by default? → A: In a folder the caller names; the binding script defaults to
+  `.autonomy/evidence/release/<candidate>/` (local, gitignored), so records never enter tracked files (reversible
+  default).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -137,7 +147,7 @@ blocker; with an authorization naming it, it is accepted.
 ### Functional Requirements
 
 - **FR-001**: A typed checklist data file MUST exist outside docs/ with a schema name and version, listing the fifteen
-  §8 areas, each with an id, a title, a blocking flag and its required evidence kinds; kinds that only a person can
+  §8 areas, each with an id, a title, a blocking flag (true for all fifteen in version 1) and its required evidence kinds; kinds that only a person can
   supply are marked with who may record them (owner or research).
 - **FR-002**: A `release-checklist` subcommand of the repository check program MUST validate the checklist
   (`--validate`) and evaluate it (`evaluate`) against a folder of evidence records for one candidate commit, starting no
@@ -158,7 +168,8 @@ blocker; with an authorization naming it, it is accepted.
   commit id, tree cleanliness and the digests of the named evidence files, and MUST refuse to record a pass from a
   dirty tree.
 - **FR-010**: The evaluation report MUST list per area: status, the records used, and why each other record was
-  rejected (stale reason, wrong recorder), plus the verdict and the decision.
+  rejected (stale reason, wrong recorder), plus the verdict, the decision and a line stating that recorders are
+  declared, not authenticated.
 - **FR-011**: Planted checks MUST cover every status, stale reason, the rerun rule, the recorder rule, the
   authorization decision, RR4 with and without authorization, and repository immutability; they write only under their
   work folder and read no docs.
