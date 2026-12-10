@@ -1,0 +1,19 @@
+# MG-1059 AC01/AC02 hand-written expectations for the regen_scope fixture (480 PPQ, 4/4, 12 bars), written from the
+# fixture definition in regen_scope_check.cpp before the code. The regenerated scope is bars 5-8 (0-based 4..8) on
+# Lead, Bass and Drums: ticks [7680, 15360). Lines "note <track name> <pitch> <onset> <duration> <velocity>" must be
+# present unchanged in the oracle tuples of result.mid (retained boundary and protected notes).
+scope 7680 15360
+selected Lead Bass Drums
+# Lead: crossing note from bar 4 beat 4.5 into the scope (onset outside, retained), note exactly at the scope end.
+note Lead 67 7440 960 90
+note Lead 72 15360 480 90
+# Lead: note-locked note inside the scope.
+note Lead 74 8640 480 90
+# Lead: notes under the region lock rl1 [9600, 11520) (notes kind, Lead only).
+note Lead 76 9600 480 90
+note Lead 77 10560 960 90
+# Lead: note inside the locked section "bridge" [11520, 13440).
+note Lead 79 12480 480 90
+# Bass: locked note in bar 5, note at the scope end.
+note Bass 40 7680 960 100
+note Bass 43 15360 960 100
