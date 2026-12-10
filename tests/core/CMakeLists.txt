@@ -297,6 +297,7 @@ add_test(NAME core.role_tool_use COMMAND mg_core_tests role_tool_use_check)
 set_tests_properties(core.role_tool_use PROPERTIES PASS_REGULAR_EXPRESSION "role_tool_use_check: OK")
 # Reserve lane, unfrozen build (owner 2026-12-09): role output token cap and tool turns of the coordinator (mock only).
 mg_test_program(mg_core_tests role_token_settings_check core_standalone/role_token_settings_check.cpp)
+target_link_libraries(role_token_settings_check PRIVATE mg_core)
 mg_apply_flags(role_token_settings_check)
 add_test(NAME core.role_token_settings COMMAND mg_core_tests role_token_settings_check)
 set_tests_properties(core.role_token_settings PROPERTIES PASS_REGULAR_EXPRESSION "role_token_settings_check: OK")
