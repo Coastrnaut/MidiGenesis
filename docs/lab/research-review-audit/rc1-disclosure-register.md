@@ -376,3 +376,22 @@ Origin main between the two records also carries three owner-approved deviation 
 412db032c (item 35 / row 34), 09b64b285 (item 36 / row 35) and 6deba9dcf (item 37 / row 36). They touch only
 docs/lab/paper/deviations.md and docs/lab/paper/v2/deviation-log.md. Research byte-checked them on origin (as relayed
 by the PM).
+
+## Addendum: runner binary provenance (2026-12-09, research ruling before R-1)
+
+Facts from the lead (relayed by the PM): rv.sh (sha256 db1bc9f5...3633) was created at 17:32:31 EST and is unchanged
+since; its exec line is the fixed bin-root path to mg_qt_tests.exe. It records no per-invocation binary hash.
+
+Disclosure lines for the RP-031 report and the operator record:
+1. "Stages 1 and 2 recorded no per-invocation binary hash. Binary provenance rests on the runner's fixed bin-root path
+   (rv.sh, sha256 db1bc9f538e372259a40b2132ebb3d34a15fd0b379ad84ce267199d6285c3633) and on bin-root checks against
+   manifest cddd8b152: the window manifest at 17:32:11 EST (equal to cddd8b152), the executable check at 20:11:17,
+   the whole-bin-root re-hash at 21:03:40 (46/46) and the re-hash at stage 2 close. Stage 1's paid lines
+   (17:32:42-18:14:51) are bracketed by the 17:32:11 manifest and the 20:11:17 check. The no-send records before
+   17:32 spent nothing."
+2. "From R-1, R-1 to R-6 ran through rv2.sh (sha256 <final>, MidiGenesis-out commit <sha>), and the offline entries
+   through me2.sh (sha256 <x>). Each hashes the executable before every invocation, logs it against the cddd8b152
+   value (mg_qt_tests.exe 379ee276...1741; mg_evidence.exe 07c1b190...1c20) to a fixed log path, and refuses on a
+   mismatch with nothing run; command lines are unchanged. Every block end re-hashes all 46 bin-root files."
+
+Status: disclosure, not a deviation (no protocol step changes). Placeholders are filled from the lead's evidence.
