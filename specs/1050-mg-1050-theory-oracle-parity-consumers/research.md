@@ -41,8 +41,8 @@
 - E52 shape: `check --definitions 1 --profile kk`, the `key.estimate` finding's key/tied/margin to 4 decimals.
 - Failure propagation: the driver is run once with each planted stub as the oracle and must exit non-zero naming the
   passage; the CTest wraps these as `oracle.theory_entry_boundary` (real) and two `WILL_FAIL` cases.
-- Expected findings are written by hand (definitions references) and also checked against the Python reference in
-  the parity test's style is NOT needed: the hand values are the anchor (R3 of the independence rules).
+- Expected findings are written by hand with definitions references; they are the anchor (independence rule R3) and
+  are not generated from either program.
 
 ## R8 Crosswalk and invariant map (S8)
 - invariants.tsv rows `E51/E52 ... pending ... F34 (MG-1049, MG-1050)` become kind `native-new`, test

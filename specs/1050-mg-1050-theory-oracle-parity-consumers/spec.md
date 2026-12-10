@@ -25,7 +25,7 @@ boundary on synthetic replay now.
   `temperley`: 1,976 runs per program (415 x 2 x 2 + 158 x 2).
 - Q: How is the Python reference run in the parity test, one process per passage or a batch script? → A: One `check`
   process per run through its command line, exactly as consumers call it (no new Python file); the test's timeout is
-  1,800 s and it is marked RUN_SERIAL-free but PROCESSORS 2.
+  1,800 s and it reserves 2 processors.
 - Q: Where is the parity test driver written? → A: A CMake script driver beside the oracle (tests/oracles/theory),
   judged by exit code, as MG-1037/MG-1049 (owner rule: test harnesses in C++/CMake, no new Python).
 - Q: What does the E51/E52 boundary test compare against? → A: Hand-written expected findings for 6 synthetic replay
@@ -114,7 +114,7 @@ the run window is a small, already-tested change.
   and reported; anywhere else a failure.
 - Profile `as`: not part of parity (retired by MG-1049); the parity grid has no `as` column.
 - No Python on the machine: `oracle.theory_parity` cannot run and fails with a clear message (it is a parity test; it
-  is not skipped silently); `core.r6_theory_voice_checkers` no longer needs Python.
+  is not skipped silently); `core.r6_theory_voice_checkers` and `oracle.theory_entry_boundary` do not need Python.
 - The run window: no file under `scripts/experiments/e51|e52` changes in this feature.
 
 ## Requirements *(mandatory)*
@@ -131,7 +131,8 @@ the run window is a small, already-tested change.
 ### Functional Requirements
 
 - **FR-001**: A parity test runs the native oracle and the Python reference (each through its `check` command, one
-  process per run) on the parity grid of the Clarifications (1,976 runs) and compares the outputs byte for byte.
+  process per run) on the parity grid of the Clarifications (1,976 runs) and compares their standard output byte for byte (for
+  runs either program rejects, FR-005 compares exit code and first stderr line instead).
 - **FR-002**: The only allowed difference is the predeclared fallback: the key `score`, `margin` and runner-up
   `score` values may differ by at most relative 1e-12; every such run is counted and reported; any other difference
   fails the test naming passage, version, profile and the first differing field.
@@ -149,8 +150,10 @@ the run window is a small, already-tested change.
   non-zero exit naming the passage.
 - **FR-009**: The oracle links no product library and includes no product header; the independence guard proves it
   (`mg_oracle_theory` in its real list; the existing planted product-link case shows the rule fires).
-- **FR-010**: The E51/E52 rows of the entries crosswalk and invariant list name the new retained tests; the call-site
-  switch is recorded as deferred to after the run window.
+- **FR-010**: The two E51/E52 `pending` rows of the retained-invariant map
+  (`tests/evidence/entries/minv/invariants.tsv`) become kind `native-new` naming `oracle.theory_entry_boundary`, with
+  the successor note "call-site switch after the run window"; the entries crosswalk (`entries.tsv`) is not edited; the
+  map's own check and self-test stay green.
 - **FR-011**: No file under `src/`, `include/`, `scripts/experiments/` (including the Python reference) or
   `tests/r6/theory/fixtures/` changes; the Python reference is not deleted.
 - **FR-012**: Parity, boundary and consumer tests read committed files only; they never read experiment outputs,
@@ -181,8 +184,10 @@ the run window is a small, already-tested change.
 ## Assumptions
 
 - MG-1049 is done in the branch (oracle, goldens, mutation switches) before implement; MG-1015's crosswalk is merged.
-- The tests/governance/CMakeLists.txt edits (if any) follow MG-1048's (S11); the parity test is registered beside the
-  oracle (tests/oracles), so S11 edits are expected to be none.
+- Shared files: tests/governance/CMakeLists.txt (S11, after MG-1048) is expected not to change, since the new tests are
+  registered beside the oracle; `invariants.tsv` (S8, after MG-1016) changes in two rows only; MG-1049's
+  `tests/oracles/theory/Register.cmake` and `main.cpp` gain the two tests and a test-only `compare-number` subcommand,
+  edited only after MG-1049 is done. None of these makes MG-1050 wait beyond MG-1049.
 - The dev passages are produced by the product fixture generator; research rules on this in the R7 review (open item
   from MG-1049).
 - The entry call-site switch, and retiring the Python reference, are later decisions (after the run window and after
