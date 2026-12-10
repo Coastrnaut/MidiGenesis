@@ -27,8 +27,9 @@ predicted here.
 The registered primary question (`paper/researchquestions.md`) is comparative. It asks what advantages or
 disadvantages in control, structural adherence, validity and reproducibility come from combining general-purpose LLMs,
 the MGL plan language and deterministic engines, under matched tasks and resources. The internal paper does not
-answer that question. No arm compares plans with direct note writing, roles with one generalist, or models with each
-other at matched budget. The question the internal paper can answer is narrower: what the deterministic substrate
+answer that question. No arm compares plans with direct note writing, or models with each other, at matched budget.
+One registered contrast does compare roles with one-shot plans at a matched median cost: paid supplement arm C (the
+role route) against arm D (k one-shot plans). It is part of RC1, is exploratory, and is held in Section 5.13. The question the internal paper can answer is narrower: what the deterministic substrate
 does with plans it is given, on one machine and build, and which of its mechanisms work, fail or cannot be measured as
 built. The comparative question passes, unchanged in wording, to the $400 study.
 
@@ -50,7 +51,8 @@ one team and one Windows host, and was not reviewed by people outside the projec
 2. On one machine and build, the step from accepted plan to MIDI repeated exactly, and recorded plans stayed valid.
 3. The audit found real defects at each stage, listed with counts, and some planned measures could not run.
 4. Literature motivates each design choice, often by analogy from other fields; it is not evidence about this system.
-5. Whether plans, roles, tools or models help at matched cost is untested; the $400 study is designed to test it.
+5. Whether plans, roles, tools or models help at matched cost is not shown. One exploratory contrast, paid supplement
+   arm C against arm D, is held in Section 5.13 (RC1); the $400 study is designed to test the question.
 
 ---
 
@@ -169,7 +171,7 @@ No text is written here before the runs end. The section has fixed slots only:
   **Exploratory association**. Grades from `v2/decision-rules.md` go to the technical report as a record, not to the
   main text (lead decision, reversible).
 - **[RC1 SLOT F: re-analyses of recorded X8 units.]** E56, E57, E58. Describe only.
-- **[RC1 SLOT G: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-34; cost per arm; failures.
+- **[RC1 SLOT G: paid supplement and RP-031.]** Arms A+B, D and C as run under items 32-35; cost per arm; failures.
   Exploratory, no significance test for RP-031 (per its protocol).
 - **[RC1 SLOT H: not run or not estimable.]** Every entry or part that did not run (E32 part 2 is already declared),
   with its reason. Not counted as an exclusion unless registered as one.
@@ -230,7 +232,8 @@ The internal paper does not claim:
    accepted X8 plans held constructs the compiler validates but does not generate).
 4. That models write valid MGL unaided, or any success rate for the product. X8 is conditioned on earlier acceptance,
    with up to two repair turns where the product allows one.
-5. That roles, tools, critics or several agents help. Those comparisons did not run at matched budget.
+5. That roles, tools, critics or several agents help. Apart from paid supplement arm C against arm D, an exploratory
+   contrast held in Section 5.13 (RC1), those comparisons did not run at matched budget.
 6. That Claude and Qwen, or any two models, differ in ability.
 7. That any metric measures musical quality, or that Pareto or composite selection picks better pieces.
 8. That the plan/engine split causes any result. No ablation isolates it.
@@ -388,7 +391,7 @@ Round 8 ruling; this map proposes, it does not authorise.
 | `deviation-log.md` | merge into `deviations.md` | registration file named in `repath.cpp`; same rows already appear in both logs; needs owner approval and an engineering change to the registration list |
 | `equivalence-checklist.md` | merge into `experiments.md` (methods audit) | read by tests; after readers move |
 | `reproduction-plan.md`, `reproduction-rules.md` | merge into `candidate-studies.md` (reproduction principles) | Round 8 plan: "useful comparison principles, not an RC1 gate"; read by tests |
-| `rp031-protocol.md`, `paid-supplement-draft.md`, `paid-supplement-row-draft.md`, `rp031-stage1-commands.md` | merge into `experiments.md` (registered text quoted with its sha256) | protocol hashes are cited by deviation items 32-34; delete only after the quote is checked against the hash |
+| `rp031-protocol.md`, `paid-supplement-draft.md`, `paid-supplement-row-draft.md`, `rp031-stage1-commands.md` | merge into `experiments.md` (registered text quoted with its sha256) | protocol hashes are cited by deviation items 32-35; delete only after the quote is checked against the hash |
 | `factcheck-brief.md`, `redteam-brief.md` | merge into `reviews.md` (method) | |
 
 #### `docs/lab/research-review.md` and `docs/lab/research-review-audit/`
@@ -429,7 +432,7 @@ the Round 8 documentation phase; the 8-12 total is reached only when that map al
 ## 7. Disclosures that must appear
 
 Each item is named in the internal paper beside the result it touches, and summarised in Section 4 (Method). Items
-26-31 are on `research/paper`; items 32-34 are on `main` (appended 2026-12-09) and reach this branch at the next main
+26-31 are on `research/paper`; items 32-35 are on `main` (appended 2026-12-09) and reach this branch at the next main
 merge. Wording in the paper is a short faithful summary; `deviations.md` keeps the verbatim text and approvals.
 
 | Item | Date | What must be said | Where in the paper |
@@ -443,6 +446,7 @@ merge. Wording in the paper is a short faithful summary; `deviations.md` keeps t
 | 32 | 2026-12-09 | Paid supplement and RP-031: every paid request uses `--timeout 600` instead of the default 300 s; a request unanswered at 600 s is failed and never resent. Decided before any paid call. | Method; SLOT G |
 | 33 | 2026-12-09 | Paid supplement: stage 2's n uses the share balance less a 1.00 USD margin, capped at 30; it can only lower n. | Method; SLOT G |
 | 34 | 2026-12-09 | Arm C admitted on measured cost, not the per-cell worst case (46.70 USD per brief). Stage 1 runs A+B and D as registered, then C on P001-P006 under the same 40 USD cap with a twice-the-largest-cost start rule; decided after the no-send dry run and before any paid call; results exploratory. | Method; SLOT G |
+| 35 | 2026-12-09 | RP-031 and paid supplement: the model is pinned to `claude-opus-5-5` (the newest Opus on 2026-12-09) by step 0's preflight, `--model` on every line, the key ring's refusal of unknown models, and a per-line served-model check, not by a live `connect` selection; decided before any paid call; results exploratory. | Method; SLOT G |
 
 Also required, from earlier items and the record: the internal X1-X7 registration (committed about 11 minutes before
 the first run), the X4 harness committed after its run (item 8), unlogged `analyze` runs (item 9), the X8 pre-plan
@@ -459,3 +463,33 @@ simulated, AI-assisted passes.
    frozen-by-hash files. Both need the owner's words and an engineering change to `tools/ledger/repath.cpp`'s list.
 3. Deletions marked "after readers move" wait for Round 8 to repoint the tests and scripts that read those paths.
 4. The 8-12 file total holds only if the research-owned subfolders get their own map (section 6.2, last paragraph).
+
+---
+
+## Corrections 2026-12-09
+
+The REV-17 delta check (`rev17-delta-check.md`, fixes 1-3) found that this plan said no arm compared roles with one
+generalist at matched budget. The paid supplement registers arm C (the role route) against arm D (k one-shot plans at
+a matched median cost) (`v2/paid-supplement-draft.md:24-25`, `:31`). Deviation item 35 now exists on `main`.
+
+1. Section 1.1. Old: "No arm compares plans with direct note writing, roles with one generalist, or models with each
+   other at matched budget." New: "No arm compares plans with direct note writing, or models with each other, at
+   matched budget. One registered contrast does compare roles with one-shot plans at a matched median cost: paid
+   supplement arm C (the role route) against arm D (k one-shot plans). It is part of RC1, is exploratory, and is held
+   in Section 5.13."
+2. Section 1.3, sentence 5. Old: "Whether plans, roles, tools or models help at matched cost is untested; the $400
+   study is designed to test it." New: "Whether plans, roles, tools or models help at matched cost is not shown. One
+   exploratory contrast, paid supplement arm C against arm D, is held in Section 5.13 (RC1); the $400 study is designed
+   to test the question."
+3. Section 2.8, SLOT G. Old: "as run under items 32-34". New: "as run under items 32-35".
+4. Section 3, claim 5. Old: "That roles, tools, critics or several agents help. Those comparisons did not run at
+   matched budget." New: "That roles, tools, critics or several agents help. Apart from paid supplement arm C against
+   arm D, an exploratory contrast held in Section 5.13 (RC1), those comparisons did not run at matched budget."
+5. Section 6.2, row `rp031-protocol.md` etc. Old: "cited by deviation items 32-34". New: "cited by deviation items
+   32-35".
+6. Section 7, opening paragraph. Old: "items 32-34 are on `main`". New: "items 32-35 are on `main`".
+7. Section 7, table. Old: no row for item 35. New: a row for item 35 (model pinned to `claude-opus-5-5` without a live
+   `connect` selection; decided before any paid call; Method; SLOT G).
+
+Claim 2 of Section 3 ("No such arm ran at matched budget", plans against direct note writing) is unchanged: arm D is
+one-shot plans, not direct note writing.
