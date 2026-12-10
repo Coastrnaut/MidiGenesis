@@ -172,7 +172,11 @@ FB-076: the report names the rules sha256.
 - **FR-004**: T1 (word 5-gram Jaccard), T2 (character 8-gram Jaccard, spaces included), T3 (T1 and T2 on masked texts;
   hard when both normalised texts have at least the floor's word count, review otherwise), T4 (normalised A1 + A10
   equal) and T5 (word 3-gram containment over the smaller set) MUST be computed for A1, A10 and A1 + A10 separately,
-  as exact integer fractions, with the tier and line of the rules file and `n/a` rules of RULES 1.
+  as exact integer fractions, with the tier and line of the rules file and `n/a` rules of RULES 1. T1, T2 and T3 are
+  Jaccard (shared / union of the two sets); T5 is shared / size of the smaller word 3-gram set. A1 + A10 is A1, one
+  space and A10 before normalising. Flag codes are the measure plus the field (`T1-A1`, `T3-A10`, `T5-A1A10`; `T4`
+  has no field) and carry the tier of RULES 5 (T1, T2, T4 hard; T3 hard or review by the word floor; T5 review). An
+  item without a field gives `n/a` for that field's measures.
 - **FR-005**: Melody input MUST become one canonical note list (pitch, onset, duration in ticks at 480 PPQ) whatever
   the source form; chains, M2a tokens (interval, reduced duration ratio) and M2b tokens (interval) MUST be built from
   that list only, with rests up to the bridge length bridged and never part of a token.
@@ -181,12 +185,16 @@ FB-076: the report names the rules sha256.
 - **FR-007**: Between two briefs the tool MUST raise M2a-8 (shared live M2a run of at least 8 notes, hard), M2a-7
   (shared live 7-note M2a run, or a live 6-note chain of one occurring whole in the other, review), M2b-10 (shared live
   10-note M2b run, or a live 6-9 note chain of one occurring whole as an M2b run in the other, review) and M2c-12 (the
-  tolerant 12-note fingerprint of RULES 2.3, review), with run lengths read from the rules file.
+  tolerant 12-note fingerprint of RULES 2.3, review), with run lengths read from the rules file. Flag codes are
+  `M2a-8`, `M2a-7`, `M2b-10`, `M2c-12` and `M2-corpus`; an item without themes gives `n/a` (no flag).
+- **FR-007a**: Pairs compared: every brief with every other brief (once per unordered pair) and every brief with every
+  source item; sources are never compared with each other and no item with itself. The brief with the higher slot
+  number acts on a brief-brief flag; the brief acts on a source flag (RULES 1).
 - **FR-008**: The tool MUST count the read list (chains under 6 notes, and chains of 6 or more notes with no live
   window) per brief and report only the count.
 - **FR-009**: The overlap report MUST hold only: briefs audited, pairs compared per source class, flags per code and
   tier, the maximum per measure and source class as an exact fraction or count, the read-list count, the rules-file
-  sha256 and the tool version; it MUST hold no brief text, no theme, no token string, no slot-to-match link and no
+  sha256 and the tool version (`mg_evidence/1 (MG-906) audit/1 (MG-1110)`); it MUST hold no brief text, no theme, no token string, no slot-to-match link and no
   per-brief overlap field.
 - **FR-010**: The custodian flag log (`--log FILE`, optional) MUST write one canonical JSON line per flag with the
   RULES 6.3 fields the tool can know (`flag_id`, `rules_sha256`, `tool_version`, `code`, `value`, `slot`,
@@ -203,7 +211,8 @@ FB-076: the report names the rules sha256.
   (fingerprint, source-file sha256, keyed item hash) and `manifest.json` (input count, melody count, melodies under 6
   notes after bridging, window and exempt-window counts, sha256 of each output file, rules sha256, tool version).
 - **FR-013**: `audit overlap --corpus DIR` MUST read such a folder (checking the manifest's sha256 of `m2a.txt` and its
-  rules sha256) and raise `M2-corpus` (review) for a brief sharing a live M2a run of at least the rules file's corpus
+  rules sha256; `--corpus` without `--key-file` is a usage error, exit 2, because corpus fingerprints are keyed) and
+  raise `M2-corpus` (review) for a brief sharing a live M2a run of at least the rules file's corpus
   length with a corpus item, counted per corpus id.
 - **FR-014**: The tool MUST make no network connection and start no process; it reads only the files named on its
   command line.

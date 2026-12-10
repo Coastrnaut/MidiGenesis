@@ -18,7 +18,7 @@ Result `mg.audit.measure/1` (data-model "Pair result"). Values only; no text.
 [--key-file FILE --log FILE]`
 
 Writes REPORT (`mg.audit.report/1`, pretty JSON) atomically; with `--log` (needs `--key-file`) writes the flag log.
-`--log` without `--key-file`: exit 2 `evidence.usage.argument`. Result: `{report_sha256, flags_total, hard, review}`.
+`--log` or `--corpus` without `--key-file`: exit 2 `evidence.usage.argument`. Result: `{report_sha256, flags_total, hard, review}`.
 
 ## `audit fingerprint`
 
